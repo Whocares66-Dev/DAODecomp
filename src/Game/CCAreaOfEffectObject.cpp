@@ -3,8 +3,6 @@
 
 #include "CRules.h"
 #include "CCParty.h"
-#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
-#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "CCAreaOfEffectObject.h"
 #include "StateAnimator.h"
 #include "AIMaster.h"
@@ -13,6 +11,7 @@
 #include "CClientExoApp.h"
 #include "CGameObjectArray.h"
 #include "CScriptEvent.h"
+#include "CResGFF.h"
 #include "Clock.h"
 #include "EC/WorldTimer.h"
 #include "ECMemory/ECMemory.h"
@@ -25,18 +24,16 @@
 #include "Gff4/Template.h"
 #include "SaveSchema.h"
 
+extern const int DAT_00B5940C;
+extern const bool DAT_00B59409;
+extern CRules *g_rules;
+
 // Object-ID lists use the pointer-element push_back (0x006F1340), also seen in
 // CCTrigger::SetLocation. Packed grid cells use the unsigned overload (0x0049D170).
 static inline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &ids, const unsigned int &id)
 {
     reinterpret_cast<std::vector<void *> *>(&ids)->push_back(reinterpret_cast<void *const &>(id));
 }
-
-extern const int DAT_00B5940C;
-
-extern const bool DAT_00B59409;
-
-extern CRules *g_rules;
 
 static inline void SetAreaEffectTag(CCAreaOfEffectObject &object, const ECBase::ECString &tag)
 {
@@ -55,12 +52,10 @@ static inline const Vector3 &AsVector3(const Math::Vector4f &v)
     return *reinterpret_cast<const Vector3 *>(&v);
 }
 
-static inline void *AsAbilityArg(const unsigned int &abilityId)
+static inline void *AsAbilityArg(int abilityId)
 {
     return reinterpret_cast<void *>(abilityId);
 }
-
-class CResGFF;
 
 static inline Math::Vector4f Difference(const __m128 &a, const __m128 &b)
 {
@@ -68,8 +63,6 @@ static inline Math::Vector4f Difference(const __m128 &a, const __m128 &b)
     result.v = _mm_sub_ps(a, b);
     return result;
 }
-
-extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x007E45E0
 void CCAreaOfEffectObject::FreeStateBuffers()
@@ -124,11 +117,9 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 // FUNCTION: 0x007E4730
 void CCAreaOfEffectObject::CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out)
 {
-    Math::Vector4f v(x, y, 0.0f);
+    __declspec(align(16)) Vector3 v(x, y, 0.0f);
     Math::Vector4f r;
-    Math::Vector4f *rot = Quaternion::RotateVector(&r, q, reinterpret_cast<const Vector3 *>(&v));
-    __m128 sum = _mm_add_ps(*base, rot->v);
-    *out = sum;
+    *out = _mm_add_ps(*base, Quaternion::RotateVector(&r, q, &v)->v);
 }
 
 // FUNCTION: 0x007E4780
@@ -161,8 +152,8 @@ void CCAreaOfEffectObject::AIUpdate(float arg)
 // FUNCTION: 0x007E4810
 int CCAreaOfEffectObject::ContainsPoint(const float *point)
 {
-    const Math::Vector4f &pt = *reinterpret_cast<const Math::Vector4f *>(point);
-    Math::Vector4f d = Difference(pt.v, this->position.v);
+    const __m128 pt = _mm_load_ps(point);
+    Math::Vector4f d = Difference(pt, this->position.v);
     float dist = (d.x * d.x + d.y * d.y) + d.z * d.z;
     float r2 = this->radius * this->radius;
     if (dist <= r2)
@@ -180,7 +171,7 @@ int CCAreaOfEffectObject::ContainsPoint(const float *point)
                 for (int i = 0; i < 4; ++i)
                 {
                     int j = (i == 3) ? 0 : i + 1;
-                    Math::Vector4f p = Difference(pt.v, c[i].simd);
+                    Math::Vector4f p = Difference(pt, c[i].simd);
                     Math::Vector4f edge = Difference(this->corners[j].simd, this->corners[i].simd);
                     float cross = edge.x * p.y - p.x * edge.y;
                     if (cross > zero)
@@ -217,13 +208,12 @@ void CCAreaOfEffectObject::SetShape(char shape, float a, float b)
     }
 }
 
-// From src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp
 // FUNCTION: 0x007E4A30
 void CCAreaOfEffectObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject,
                                                  unsigned char runNow)
 {
     a = this->creatorId;
-    otherObject = (void *)this->abilityId;
+    otherObject = AsAbilityArg(abilityId);
     CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
 }
 
@@ -289,7 +279,6 @@ void CCAreaOfEffectObject::Update()
     StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
 }
 
-// From src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp
 // FUNCTION: 0x007E4C70
 void CCAreaOfEffectObject::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
@@ -364,67 +353,62 @@ void CCAreaOfEffectObject::SetAreaEffectId(int areaEffectId)
 // FUNCTION: 0x007E5060
 int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, Gff4::BlockRef *gff4Struct)
 {
-    int local_74 = 0;
-    unsigned char local_75;
-    bool local_6d = false;
-    float local_6c;
-    float local_68;
+    int result = 0;
+    unsigned char byteValue;
+    bool loadedLegacyFields = false;
 
     if (gff3Struct != 0)
     {
         CCObject::ReadFields(gff3Struct, resGff, 2);
-        CResGFF *gff = gff3Struct;
-        unsigned int *h = resGff;
-        int iVar6 = gff->ReadFieldINT(h, "AreaEffectId", &local_74, 0);
-        this->areaEffectId = iVar6;
-        this->SetAreaEffectId(iVar6);
-        local_6d = true;
-        local_75 = gff->ReadFieldBYTE(h, "Shape", &local_74, 0);
-        iVar6 = gff->ReadFieldINT(h, "SpellLeve", &local_74, 0);
-        this->spellLevel = iVar6;
-        if (local_75 == 'S')
+        int loadedId = gff3Struct->ReadFieldINT(resGff, "AreaEffectId", &result, 0);
+        this->areaEffectId = loadedId;
+        this->SetAreaEffectId(loadedId);
+        loadedLegacyFields = true;
+        byteValue = gff3Struct->ReadFieldBYTE(resGff, "Shape", &result, 0);
+        this->spellLevel = gff3Struct->ReadFieldINT(resGff, "SpellLeve", &result, 0);
+        if (byteValue == 'S')
         {
-            local_68 = gff->ReadFieldFLOAT(h, "Radius", &local_74, 0.0f);
-            this->SetShape('S', local_68, 0.0f);
+            float shapeRadius = gff3Struct->ReadFieldFLOAT(resGff, "Radius", &result, 0.0f);
+            this->SetShape('S', shapeRadius, 0.0f);
         }
-        else if (local_75 == 'R')
+        else if (byteValue == 'R')
         {
-            local_68 = gff->ReadFieldFLOAT(h, "Length", &local_74, 0.0f);
-            local_6c = gff->ReadFieldFLOAT(h, "Width", &local_74, 0.0f);
-            this->SetShape('R', local_6c, local_68);
+            float shapeLength = gff3Struct->ReadFieldFLOAT(resGff, "Length", &result, 0.0f);
+            float shapeWidth = gff3Struct->ReadFieldFLOAT(resGff, "Width", &result, 0.0f);
+            this->SetShape('R', shapeWidth, shapeLength);
         }
-        this->attachedToId = gff->ReadFieldDWORD(resGff, "LinkedToObject", &local_74, 0);
-        this->creatorId = gff->ReadFieldDWORD(resGff, "CreatorId", &local_74, 0);
-        this->lastEntered = gff->ReadFieldDWORD(resGff, "LastEntered", &local_74, 0);
-        this->lastLeft = gff->ReadFieldDWORD(resGff, "LastLeft", &local_74, 0);
-        this->durationMs = gff->ReadFieldDWORD(resGff, "Duration", &local_74, 0);
-        this->durationType = gff->ReadFieldBYTE(h, "DurationType", &local_74, 0);
+        this->attachedToId = gff3Struct->ReadFieldDWORD(resGff, "LinkedToObject", &result, 0);
+        this->creatorId = gff3Struct->ReadFieldDWORD(resGff, "CreatorId", &result, 0);
+        this->lastEntered = gff3Struct->ReadFieldDWORD(resGff, "LastEntered", &result, 0);
+        this->lastLeft = gff3Struct->ReadFieldDWORD(resGff, "LastLeft", &result, 0);
+        this->durationMs = gff3Struct->ReadFieldDWORD(resGff, "Duration", &result, 0);
+        this->durationType = gff3Struct->ReadFieldBYTE(resGff, "DurationType", &result, 0);
     }
-    Gff4::BlockRef *g4 = gff4Struct;
-    if (g4->block != 0)
+    if (gff4Struct->block != 0)
     {
-        local_74 = CCObject::LoadFromStruct(g4);
-        this->areaEffectId = g4->GetRawDword(0x40db, *(const unsigned int *)&this->areaEffectId);
-        local_75 = this->shape;
-        this->shape = g4->GetUInt8(0x40dc, local_75);
-        this->radius = g4->GetFloat(0x40dd, this->radius);
-        this->width = g4->GetFloat(0x40de, this->width);
-        this->length = g4->GetFloat(0x40df, this->length);
-        *(unsigned int *)&local_6c = this->creatorId;
-        this->creatorId = g4->GetRawDword(0x40e0, *(const unsigned int *)&local_6c);
-        *(unsigned int *)&local_6c = this->durationMs;
-        this->durationMs = g4->GetRawDword(0x40e1, *(const unsigned int *)&local_6c);
-        this->durationType = g4->GetUInt8(0x40e2, this->durationType);
-        local_75 = (unsigned char)this->placeAtOwnerPending;
-        this->placeAtOwnerPending = g4->GetUInt8(0x40e3, local_75);
-        this->abilityId = g4->GetRawDword(0x416e, *(const unsigned int *)&this->abilityId);
-        // Exe quirk: default value pointer for flags (0x416f) is &this->abilityId (+0x4d4, lea ebx,[esi+0x4d4] at
-        // 0x007E5364).
-        this->flags = g4->GetRawDword(0x416f, *(const unsigned int *)&this->abilityId);
-        if (g4->HasField(0x4170))
+        result = CCObject::LoadFromStruct(gff4Struct);
+        this->areaEffectId = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEID,
+                                                     reinterpret_cast<const unsigned int &>(this->areaEffectId));
+        byteValue = this->shape;
+        this->shape = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEShape, byteValue);
+        this->radius = gff4Struct->GetFloat(Gff4::FieldId::SavegameAOERadius, this->radius);
+        this->width = gff4Struct->GetFloat(Gff4::FieldId::SavegameAOEWidth, this->width);
+        this->length = gff4Struct->GetFloat(Gff4::FieldId::SavegameAOELength, this->length);
+        unsigned int defaultCreator = this->creatorId;
+        this->creatorId = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOECreator, defaultCreator);
+        unsigned int duration = this->durationMs;
+        this->durationMs = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEDuration, duration);
+        this->durationType = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEDurationType, this->durationType);
+        byteValue = (unsigned char)this->placeAtOwnerPending;
+        this->placeAtOwnerPending = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOELinked, byteValue);
+        const unsigned int &ability = reinterpret_cast<const unsigned int &>(abilityId);
+        abilityId = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEAbilityID, ability);
+        // GOG passes the ability ID as the default for flags (lea ebx, [esi+0x4d4] at 0x007E5364).
+        this->flags = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEFlags, ability);
+        if (gff4Struct->HasField(Gff4::FieldId::SavegameAOEStationary))
         {
-            local_75 = (unsigned char)this->stationary;
-            this->stationary = g4->GetUInt8(0x4170, local_75);
+            byteValue = (unsigned char)this->stationary;
+            this->stationary = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEStationary, byteValue);
         }
         switch (this->shape)
         {
@@ -438,25 +422,20 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
         this->heartbeatPending = false;
     }
     C2DASource *table = g_rules->gdaStore->FindTable(0x60);
-    if (!local_6d && table != 0)
+    if (!loadedLegacyFields && table != 0)
     {
         this->vf68();
-        ECBase::ECString a;
-        table->GetStringByRowId(this->areaEffectId, 0xb49ca166, &a);
-        SetAreaEffectTag(*this, a.ToIdentifier());
-        SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification> *attr = &this->CGameObject_data;
-        int v = attr->Get();
-        ECBase::ECString *tag = &this->tagText;
-        g_clientExoApp->GetModule()->SetNamedSlot(tag, v);
-        ECBase::ECString s;
-        const wchar_t *p = tag->c_str();
-        ECBase::ECString::Format(&s, L"(%u)%ls", attr->Get(), p);
-        const wchar_t *q = s.c_str();
-        this->vf70(q);
+        ECBase::ECString tagName;
+        table->GetStringByRowId(this->areaEffectId, 0xb49ca166, &tagName);
+        SetAreaEffectTag(*this, tagName.ToIdentifier());
+        int objectId = CGameObject_data.Get();
+        g_clientExoApp->GetModule()->SetNamedSlot(&tagText, objectId);
+        ECBase::ECString text;
+        ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
+        this->vf70(text.c_str());
         this->vf64();
     }
-    return local_74;
+    return result;
 }
 
 // FUNCTION: 0x007E5560
@@ -479,16 +458,6 @@ void CCAreaOfEffectObject::ExitListedCreatures(int unused)
     }
 }
 
-// From src/Game/0x007E5670_CCAreaOfEffectObject_RemoveFromArea.cpp
-// The count as an int phi (sar/je in both tests); the key in its own block shares the
-// count temporary's slot; the barriers keep the three exits' epilogues separate.
-static __forceinline int StampedCellsNonEmpty(ECBase::ECDynArray<unsigned int> *cells)
-{
-    if (cells->RawFirst() == 0)
-        return 0;
-    return cells->RawLast() - cells->RawFirst();
-}
-
 // FUNCTION: 0x007E5670
 void CCAreaOfEffectObject::RemoveFromArea()
 {
@@ -507,17 +476,17 @@ void CCAreaOfEffectObject::RemoveFromArea()
             Pathfinding::AreaGridMap *grids = w->areaGrids;
             if (grids != 0)
             {
-                void **slot = (void **)grids->Find((int)area->CGameObject_data.Get());
-                Pathfinding::Grid *grid = slot != 0 ? (Pathfinding::Grid *)*slot : 0;
+                Pathfinding::AreaGridEntry *entry = grids->Find(area->CGameObject_data.Get());
+                Pathfinding::Grid *grid = entry != 0 ? entry->grid : 0;
                 if (grid != 0)
                 {
                     ECBase::ECDynArray<unsigned int> *cells = &this->stampedGridCells;
                     for (;;)
                     {
-                        if (!StampedCellsNonEmpty(cells))
+                        if (!cells->InlineSize())
                             break;
                         unsigned int v = cells->Back();
-                        if (StampedCellsNonEmpty(cells))
+                        if (cells->InlineSize())
                         {
                             cells->RawLastRef() = cells->RawLast() - 1;
                         }
@@ -534,7 +503,6 @@ void CCAreaOfEffectObject::RemoveFromArea()
     this->areaId = (unsigned int)-1;
 }
 
-// From src/Game/0x007E5770_CCAreaOfEffectObject_CCAreaOfEffectObject.cpp
 // FUNCTION: 0x007E5770
 CCAreaOfEffectObject::~CCAreaOfEffectObject()
 {
@@ -573,7 +541,6 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
     }
 }
 
-// From src/Game/0x007E5950_CCAreaOfEffectObject_ScanCreatures.cpp
 // FUNCTION: 0x007E5950
 void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math::Vector4f *to)
 {
@@ -616,9 +583,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
     }
     GetArea()->FindObjectIndexByX(&start, (float)(scan.minX - radius - 0.5));
 
-    // size() is out of line in this unit (GetCreaturesInside 0x007E5E60); here the exe has VC8's inline
-    // vector::size, which another element type's vector still gives
-    for (unsigned int i = start; i < reinterpret_cast<const std::vector<int> *>(list)->size(); ++i)
+    for (unsigned int i = start; i < list->size(); ++i)
     {
         if (objects->GetGameObject((*list)[i], &scan.object) == DAT_00B59409 && scan.object->AsObject() &&
             (unsigned char)scan.object->AsObject()->IsActive() && !scan.object->AsObject()->ForScript_IsDead())
@@ -629,7 +594,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                 scan.present = CGameObject_data.Get();
                 scan.present = creature->triggerSet.VectorContains(scan.present);
 
-                int inside;
+                bool inside = false;
                 if (shape == 'S')
                 {
                     if (from)
@@ -653,27 +618,22 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                                                                 AsAbilityArg(abilityId), 0);
                             }
                         }
-                        __m128 previous = from->v;
-                        _ReadWriteBarrier();
-                        currentOffset.v = _mm_sub_ps(creature->position.v, previous);
+                        currentOffset.v = _mm_sub_ps(creature->position.v, from->v);
                         inside = Vector3::Magnitude(AsVector3(currentOffset)) <= radius;
                     }
                     else
                     {
                         stationaryOffset.v = _mm_sub_ps(creature->position.v, destination.v);
-                        inside = Vector3::Magnitude(AsVector3(stationaryOffset)) <= radius;
-                        if (inside)
-                            _ReadWriteBarrier();
+                        if (Vector3::Magnitude(AsVector3(stationaryOffset)) <= radius)
+                            inside = true;
                     }
                 }
-                else
+                else if (ContainsPoint(&creature->position.x) == 1)
                 {
-                    inside = ContainsPoint(&creature->position.x);
-                    if (inside == 1)
-                        _ReadWriteBarrier();
+                    inside = true;
                 }
 
-                if (inside == 1)
+                if (inside)
                 {
                     if (!scan.present)
                     {
@@ -811,7 +771,7 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPo
     const Math::Vector4f *newPosition = rawPosition;
     if (shape == 'R' && corners)
     {
-        Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
+        Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), &AsVector3(orientation));
         CornerFromLocal(&newPosition->v, &rotation, length * 0.5, width * 0.5, &corners[0].simd);
         CornerFromLocal(&newPosition->v, &rotation, length * 0.5, -width * 0.5, &corners[1].simd);
         CornerFromLocal(&newPosition->v, &rotation, -length * 0.5, -width * 0.5, &corners[2].simd);
@@ -920,7 +880,6 @@ CCAreaOfEffectObject *CCAreaOfEffectObject::AsAreaOfEffectObject()
     return this;
 }
 
-// From src/Save/0x007E6630_SaveSchema_MakeAOE1Template.cpp
 // FUNCTION: 0x007E6630
 unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
 {
@@ -928,17 +887,17 @@ unsigned int __cdecl SaveSchema::MakeAOE1Template(Gff4::RootedFile *schema)
     CCObject::SaveSchema_IdTagPosition(&tmpl, schema);
     CCObject::SaveSchema_Orientation(&tmpl, schema);
     AddObjectEventScriptField(&tmpl, schema);
-    AddField(tmpl, 0x40db, 5);
-    AddField(tmpl, 0x40dc, 0);
-    AddField(tmpl, 0x40dd, 8);
-    AddField(tmpl, 0x40de, 8);
-    AddField(tmpl, 0x40df, 8);
-    AddField(tmpl, 0x40e0, 5);
-    AddField(tmpl, 0x40e1, 4);
-    AddField(tmpl, 0x40e2, 0);
-    AddField(tmpl, 0x40e3, 0);
-    AddField(tmpl, 0x416e, 5);
-    AddField(tmpl, 0x416f, 5);
-    AddField(tmpl, 0x4170, 0);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEID, 5);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEShape, 0);
+    AddField(tmpl, Gff4::FieldId::SavegameAOERadius, 8);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEWidth, 8);
+    AddField(tmpl, Gff4::FieldId::SavegameAOELength, 8);
+    AddField(tmpl, Gff4::FieldId::SavegameAOECreator, 5);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEDuration, 4);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEDurationType, 0);
+    AddField(tmpl, Gff4::FieldId::SavegameAOELinked, 0);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEAbilityID, 5);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEFlags, 5);
+    AddField(tmpl, Gff4::FieldId::SavegameAOEStationary, 0);
     return schema->AddTemplate(&tmpl);
 }

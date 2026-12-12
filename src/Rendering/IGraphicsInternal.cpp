@@ -82,6 +82,7 @@
 #include <map>
 #include <string>
 #include "Resources.h"
+#include "DefaultSetOps.h"
 
 // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
@@ -1933,11 +1934,8 @@ template <> DefaultSet<GuiMovieEntry>::DefaultSet(GuiMovieEntry defaultEntry)
     defaultValue = new GuiMovieEntry(defaultEntry);
 }
 
-// FUNCTION: 0x0052A980
-template <> DefaultSet<GuiMovieEntry>::~DefaultSet()
-{
-    delete defaultValue;
-}
+// FUNCTION: 0x0052A980 DefaultSet<GuiMovieEntry>::~DefaultSet
+template DefaultSet<GuiMovieEntry>::~DefaultSet();
 
 // FUNCTION: 0x0052AC20
 Eclipse::IGraphicsInternal::IGraphicsInternal()

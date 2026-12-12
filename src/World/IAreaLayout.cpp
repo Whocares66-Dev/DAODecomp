@@ -613,7 +613,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     {
         Math::Vector4f direction;
         reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e),
-                                Math::Vector4f(0.0f, 0.0f, 0.0f));
+                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
         sunlightDirection.v = direction.v;
     }
     if (reader.GetTemplateView().FindFieldById(0xc4d))
@@ -712,9 +712,9 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
                 const wchar_t *label = room.ReadStringPtr(field, &labelDefault);
                 Math::Vector4f min, max;
                 room.ReadFloatVector3(&min, room.GetTemplateView().FindFieldById(0xc44),
-                                      Math::Vector4f(0.0f, 0.0f, 0.0f));
+                                      Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
                 room.ReadFloatVector3(&max, room.GetTemplateView().FindFieldById(0xc45),
-                                      Math::Vector4f(0.0f, 0.0f, 0.0f));
+                                      Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
                 roomIdOfCell.entries.insert(std::pair<const int, int>(i, id));
                 roomBounds.insert(key, EC::RoomBounds(min, max, label));
             }
@@ -724,14 +724,14 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     {
         Math::Vector4f value;
         reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(0xc42),
-                                Math::Vector4f(0.0f, 0.0f, 0.0f));
+                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
         v50.v = value.v;
     }
     Gff4::TemplateView view;
     {
         Math::Vector4f value;
         reader.ReadFloatVector3(&value, reader.GetTemplateView(&view)->FindFieldById(0xc43),
-                                Math::Vector4f(0.0f, 0.0f, 0.0f));
+                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
         v60.v = value.v;
     }
     // An address-taken local in a last scope: VC8 packs the frame like the exe only with it (0x158, not 0x178).

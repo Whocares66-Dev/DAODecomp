@@ -14,7 +14,7 @@
 // - Primary table (CGameObject's 29 slots, no new ones): slot 0 destructor, 15
 // AsEffectsHolder, 24 GetDebugString.
 //   Slot 2 (0x0079AF30, folded "return this") overrides CGameObject's AsArea.
-// - SEffectsHolder table (+0xCC): Get 8, GetObjectType 9, RunEventScript 10,
+// - SEffectsHolder table (+0xCC): Get 8, GetObjectType 9, RunEffectEventScript 10,
 // GetObjectTimer 11, CreateVisualForEffect 15,
 //   CreateVisual 16, RemoveVfx 17 (and slot 2, 0x00689A90 returning effectList:
 //   EffectsHolder::GetEffectList).
@@ -169,7 +169,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     virtual void GetDebugString(ECBase::ECString *);         // CGameObject slot 24
     virtual EffectList *GetEffectList();         // EffectsHolder slot 2, 0x00689A90
     virtual unsigned int Get();                  // SEffectsHolder slot 8
-    virtual void RunEventScript(int);            // SEffectsHolder slot 10
+    virtual void RunEffectEventScript(CScriptEvent *event); // SEffectsHolder slot 10
     virtual ObjectTimer *GetObjectTimer();              // SEffectsHolder slot 11
     virtual Messages::ClassInfo *GetClassInfo(); // SmartObject slot 0
     virtual void RegisterClass();                // SmartObject slot 2
@@ -319,7 +319,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // IRoomLayout::CanSeeRoom, on it; RoomsSeen passes GetRoomById's result)
     bool RoomsConnectedForSight(IRoomLayout *room, unsigned int roomId);
     void RoomsSeen(ECBase::ECDynArray<int> *param_1);       // 0x006886F0
-    void RunAreaEventScript(void *event);                   // 0x0067D6D0
+    void RunAreaEventScript(CScriptEvent *event);           // 0x0067D6D0
     void RunEventScript(CScriptEvent *event, ECBase::ECString *script); // 0x0067BFB0
     void SelectFrameBufferEffects(IRoomLayout *source);            // 0x0067E350
     void SetCurrent(bool current);                          // 0x006880E0

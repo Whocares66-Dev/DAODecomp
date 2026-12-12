@@ -15,7 +15,7 @@
 #include "Angle.h"
 #include "Geometry.h"
 #pragma intrinsic(fabs, sqrt)
-#include "Core/PointerArray.h"
+#include "Core/PointerArrayOps.h"
 #include "IRoomLayout.h"
 #include "PtrVector.h"
 #include <vector>
@@ -40,13 +40,6 @@ namespace std
 {
 template __declspec(noinline) void vector<MeleeRing *>::resize(size_type); // 0x0063D330
 
-}
-
-__declspec(noinline) inline void Core::PointerArray::Free() throw()
-{
-    ::operator delete(data);
-    data = 0;
-    count = 0;
 }
 
 // MeleeRing tuning constant in .rdata (0x00B230F4; s_placesPerRing and s_ringTableIds follow it at 0x00B230F8 and

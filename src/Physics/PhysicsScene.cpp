@@ -65,6 +65,7 @@
 #include "ECBase/ECDynArrayOps.h"
 #include <vector>
 #include "Physics/NxConversions.h"
+#include "DefaultSetOps.h"
 
 class NxMaterial;
 
@@ -268,11 +269,6 @@ template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 }
 
 template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
-
-template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
-{
-    delete defaultValue;
-}
 
 template <>
 unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::GetObjectId(NxSweepQueryHit entity);

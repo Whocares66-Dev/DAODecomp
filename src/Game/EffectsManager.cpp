@@ -651,7 +651,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
             CScriptEvent *ev = new CScriptEvent();
             ev->type = ScriptConst::EVENT_TYPE_APPLY_EFFECT;
             ev->SetEffect(0, effect);
-            holder->RunEventScript(reinterpret_cast<int>(ev));
+            holder->RunEffectEventScript(ev);
         }
         StartEffectVisual(holder, effect, 0);
     }
@@ -980,7 +980,7 @@ void EffectsManager::RaiseRemoveEffect(SEffectsHolder *holder, CGameEffect *effe
             CScriptEvent *ev = new CScriptEvent();
             ev->type = ScriptConst::EVENT_TYPE_REMOVE_EFFECT;
             ev->SetEffect(0, effect);
-            holder->RunEventScript((int)ev);
+            holder->RunEffectEventScript(ev);
         }
         RemoveVisualEffect(holder, effect);
     }

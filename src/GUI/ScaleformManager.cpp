@@ -53,6 +53,7 @@
 #include "gfx/GJPEGUtil.h"
 #include "GJPEGSystem_jpeglib.h"
 #include <vector>
+#include "DefaultSetOps.h"
 class GFxMovieView;
 
 namespace GUI
@@ -1788,11 +1789,6 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 // FUNCTION: 0x00AD5BC0 `dynamic atexit destructor for 'DAT_00c312dc''
 
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
-
-template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
-{
-    delete defaultValue;
-}
 
 template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Erase(Iterator &it)
 {

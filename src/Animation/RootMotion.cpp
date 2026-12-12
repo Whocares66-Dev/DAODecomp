@@ -238,11 +238,10 @@ void RootMotion::Rebase(Math::Vector4f *a, Math::Vector4f *b)
         v.x = 0;
         v.y = 0;
         v.z = 0;
-        clip->GetGobTranslation(clipTimeMs, reinterpret_cast<Vector3 *>(&v));
+        clip->GetGobTranslation(clipTimeMs, &v);
         s = translationScale;
         Math::Vector4f buf;
-        Math::Vector4f *r = (Math::Vector4f *)Quaternion::RotateVector(
-            &buf, &baseOrientation, (const Vector3 *)&v);
+        Math::Vector4f *r = Quaternion::RotateVector(&buf, &baseOrientation, reinterpret_cast<const Vector3 *>(&v));
         Math::Vector4f d;
         d.x = r->x * s;
         d.y = r->y * s;

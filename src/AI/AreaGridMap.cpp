@@ -9,6 +9,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include <float.h>
+#include "Gff4/ReadFloatVector3.h"
 
 typedef Gff4::StructReader::ListPointer ListPointer;
 
@@ -55,28 +56,6 @@ template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
             _Ptr = parent;
         _Ptr = parent;
     }
-}
-
-
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const Gff4::Field *field,
-                                                                                 const Math::Vector4f &fallback)
-{
-    if (field != 0)
-    {
-        Gff4::ImageView imageInfo;
-        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
-        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
-        int offset = dataPtr + field->offset - dataBase;
-        Gff4::CopyFloatVector3(&out->x, dataBase, offset);
-    }
-    else
-    {
-        out->x = fallback.x;
-        out->y = fallback.y;
-        out->z = fallback.z;
-    }
-    return out;
 }
 
 // FUNCTION: 0x00A48570
@@ -256,11 +235,11 @@ void Pathfinding::AreaGridEntry::Load(Gff4::StructReader key, bool loadAbstracti
         {
             Math::Vector4f value;
             reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridBasePos),
-                                    Math::Vector4f(0.0f, 0.0f, 0.0f));
+                                    Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
             Grid *originGrid = grid;
             _mm_store_ps(&originGrid->originX, value.v);
             reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNormal),
-                                    Math::Vector4f(0.0f, 0.0f, 0.0f));
+                                    Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
             grid->SetNormal(&value);
         }
 

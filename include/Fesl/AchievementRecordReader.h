@@ -15,7 +15,11 @@ class AchievementRecordReader
     bool ReadNextChange(ChangeRecord *change);          // 0x004222B0
     bool ReadNextAchievement(AchievementRecord *value); // 0x004263A0
 
-  private:
+  protected:
+    // NextChunkReader sets both cursor fields in its own constructor.
+    AchievementRecordReader()
+    {
+    }
     TxnPacket *owner;
     int index;
 };

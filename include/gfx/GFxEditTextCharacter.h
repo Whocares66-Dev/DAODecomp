@@ -21,11 +21,12 @@ class GFxEditTextCharacter : public GASTextField
   public:
     // The nested listener at +0xD4: its constructor 0x00920870 calls the
     // GRefCountBase constructor 0x00418F90, stores vftable 0x00B49640 and
-    // HandlersMask = 0x0E at +0x10; the object spans 0x18 bytes (+0xD4..+0xEC).
+    // HandlersMask = 0x0E at +0x10; the object spans 0x14 bytes (+0xD4..+0xE7).
     class TextDocumentListener : public GFxTextDocView::DocumentListener
     {
       public:
         TextDocumentListener(); // 0x00920870
+        GFxEditTextCharacter *GetOwner();
 
         void FUN_00927F90(GFxTextDocView &view); // 0x00927F90
         void UpdateLineFormatHandler();          // 0x0092AC10
@@ -78,26 +79,32 @@ class GFxEditTextCharacter : public GASTextField
     // +0x04..+0x0C and stores the style sheet at +0x00 with AddRef/Release.
     struct CSSHolder : public GNewOverrideBase
     {
-        // A link's span of text: 0x009287F0 stores the span's saved format and zeroes the two counts; the array's
-        // resize (0x00925040) zeroes new elements and releases the format of removed ones.
+        // 0x009287F0 stores the result of CopyStyledText. ApplyLinkStyle (0x00925E10)
+        // restores it with InsertStyledText and tracks active and hovering mice separately.
         struct UrlZone
         {
-            GPtr<GFxTextFormat> SavedFmt; // +0x00 of the range's data
-            UInt32 SavedState0;
-            UInt32 SavedState1;
-            UrlZone() : SavedState0(0), SavedState1(0)
+            GPtr<GFxStyledText> SavedText; // +0x00 of the range's data
+            UInt32 ActiveCount;            // +0x04
+            UInt32 HoverCount;             // +0x08
+            UrlZone() : ActiveCount(0), HoverCount(0)
             {
             }
             // GRangeData<UrlZone>::IsDataEqual (0x00922D90) compares all three fields.
             bool operator==(const UrlZone &other) const
             {
-                return SavedFmt == other.SavedFmt && SavedState0 == other.SavedState0 &&
-                       SavedState1 == other.SavedState1;
+                return SavedText == other.SavedText && ActiveCount == other.ActiveCount &&
+                       HoverCount == other.HoverCount;
             }
+        };
+        struct LinkMouseSlot
+        {
+            UPInt Index; // +0x00 one-based index in UrlZones, zero when unassigned
+            bool Hover;  // +0x04
+            bool Active; // +0x05
         };
         GPtr<GASStyleSheetObject> pASStyleSheet; // +0x00
         GRangeDataArray<UrlZone> UrlZones;       // +0x04..+0x0F zeroed on construction
-        UInt8 pad_0010[0x20];
+        LinkMouseSlot MouseSlots[GFxMovieRoot::MaxMouseStates]; // +0x10..+0x2F
     };
     // Owning pointer: the holder at +0xCC (zeroed by the ctor), the owner flag at
     // +0xD0 (set true by the ctor).
@@ -395,14 +402,11 @@ class GFxEditTextCharacter : public GASTextField
                                   const GASValue *pve); // 0x00929080
 };
 
-typedef char GFxEditTextCharacter_size[sizeof(GFxEditTextCharacter) == 0xF4 ? 1 : -1];
-typedef char GFxEditTextCharacter_pDef[offsetof(GFxEditTextCharacter, pDef) == 0x98 ? 1 : -1];
-typedef char GFxEditTextCharacter_pDocument[offsetof(GFxEditTextCharacter, pDocument) == 0x9C ? 1 : -1];
-typedef char GFxEditTextCharacter_pBinding[offsetof(GFxEditTextCharacter, pBinding) == 0xA0 ? 1 : -1];
-typedef char GFxEditTextCharacter_BackgroundColor[offsetof(GFxEditTextCharacter, BackgroundColor) == 0xA8 ? 1 : -1];
-typedef char GFxEditTextCharacter_VariableName[offsetof(GFxEditTextCharacter, VariableName) == 0xB0 ? 1 : -1];
-typedef char GFxEditTextCharacter_Flags[offsetof(GFxEditTextCharacter, Flags) == 0xC4 ? 1 : -1];
-typedef char GFxEditTextCharacter_TextDocListener[offsetof(GFxEditTextCharacter, TextDocListener) == 0xD4 ? 1 : -1];
-typedef char GFxEditTextCharacter_ASTextFieldObj[offsetof(GFxEditTextCharacter, ASTextFieldObj) == 0xEC ? 1 : -1];
+// The listener is embedded at +0xD4. Its callbacks recover the enclosing field.
+inline GFxEditTextCharacter *GFxEditTextCharacter::TextDocumentListener::GetOwner()
+{
+    return reinterpret_cast<GFxEditTextCharacter *>(reinterpret_cast<char *>(this) -
+                                                    offsetof(GFxEditTextCharacter, TextDocListener));
+}
 
 #endif

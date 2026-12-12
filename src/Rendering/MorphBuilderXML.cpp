@@ -27,6 +27,7 @@
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "Gff4/ReadFloatVector3.h"
 namespace XMLParser3000 { class XMLNodeBuilder; }
 namespace Graphics { class GraphicsDriver; }
 
@@ -36,7 +37,7 @@ inline void StoreVector(float *out, const float &x, const float &y, const float 
     v.x = x;
     v.y = y;
     v.z = z;
-    *(__m128 *)out = v.v;
+    _mm_store_ps(out, v.v);
 }
 
 // out of line in the exe (0x004D29A0)
@@ -207,26 +208,7 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 }
 } // namespace Gff4
 
-// From src/Resources/0x00587F20_Gff4_StructReader_ReadFloatVector3.cpp
-// FUNCTION: 0x00587F20
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
-                                                                                 const Field *valueRef,
-                                                                                 const float *defaultValue)
-{
-    if (valueRef != 0)
-    {
-        Gff4::ImageView local;
-        Gff4::FileHeader *header = GetQword_0x0(&local)->data;
-        int base = (int)header + header->dataOffset;
-        int offset = (int)dataPtr + valueRef->offset - base;
-        CopyFloatVector3(&outVector3->x, (const char *)base, offset);
-        return outVector3;
-    }
-    outVector3->x = defaultValue[0];
-    outVector3->y = defaultValue[1];
-    outVector3->z = defaultValue[2];
-    return outVector3;
-}
+// FUNCTION: 0x00587F20 Gff4::StructReader::ReadFloatVector3
 
 // Kept: the exe's shape is plain definitions, but src/World/CRoom.cpp still defines inline COMDAT copies of the same
 // signatures, so strong definitions would be duplicate symbols.

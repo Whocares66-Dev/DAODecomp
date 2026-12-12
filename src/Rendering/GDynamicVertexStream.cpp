@@ -4,6 +4,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include <string.h>
+#include "Math/Vector3.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DBatch.h"
@@ -489,10 +490,7 @@ void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, i
                     {
                         break;
                     }
-                    struct
-                    {
-                        float x, y, z;
-                    } temp;
+                    Vector3 temp;
                     temp.x = s[0];
                     int t = *(int *)&s[7];
                     temp.y = s[3];

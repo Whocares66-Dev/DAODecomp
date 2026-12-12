@@ -17,7 +17,7 @@
 #include "CRules.h"
 #include "AI.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-
+#include "Math/Vector4fDistance.h"
 
 float g_lookDistanceLimitsSquared[4];
 
@@ -568,22 +568,9 @@ namespace Lod
 
 }
 
-
 float RandomUnitFloat();
 
 extern float g_lookDistanceLimitsSquared[4];
-
-// SAMEUNIT 0x0045B080: Math::Vector4f::DistanceSquared's body, visible here as a COMDAT.
-inline float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
-{
-    __m128 va = _mm_load_ps(&a->x);
-    __m128 vb = _mm_load_ps(&b->x);
-    __m128 d = _mm_sub_ps(va, vb);
-    __declspec(align(16)) float r[4];
-    _mm_store_ps(r, d);
-    float s = (r[1] * r[1] + r[0] * r[0]) + r[2] * r[2];
-    return s;
-}
 
 // FUNCTION: 0x006CAD80
 void LookAt::Update(float dt)
@@ -685,8 +672,7 @@ void LookAt::Update(float dt)
                 if (object && (!object->GetCreature() || !object->GetCreature()->stealthMode))
                 {
                     GetObjectEyePlacement(object, &target, 0, 0, &aim);
-                    if (Math::Vector4f::DistanceSquared((Math::Vector4f *)&pos, (Math::Vector4f *)&target) <
-                        g_lookDistanceLimitsSquared[slot])
+                    if (Math::Vector4f::DistanceSquared(&pos, &target) < g_lookDistanceLimitsSquared[slot])
                     {
                         Math::Vector4f diff;
                         diff.v = _mm_sub_ps(target.v, pos.v);

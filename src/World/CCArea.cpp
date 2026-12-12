@@ -228,6 +228,7 @@ template <> std::vector<unsigned int>::~vector() throw();
 #include "Response.h"
 #include "SelectResponseMessage.h"
 #include "MapWithDescriptor.h"
+#include "Gff4/ReadFloatVector3.h"
 
 template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
@@ -2066,9 +2067,9 @@ unsigned int Gff4::BlockRef::GetListElementDword(int n)
 // FUNCTION: 0x0067D390 std::vector<unsigned int>::size
 
 // FUNCTION: 0x0067D6D0
-void CCArea::RunAreaEventScript(void *event)
+void CCArea::RunAreaEventScript(CScriptEvent *event)
 {
-    RunEventScript(static_cast<CScriptEvent *>(event), &eventScriptName);
+    RunEventScript(event, &eventScriptName);
 }
 
 // FUNCTION: 0x0067D6F0
@@ -2479,7 +2480,7 @@ void CCArea::HandleEvent(int type, int a2, void *p, int a4, int a5)
     }
     else if (p != 0)
     {
-        RunAreaEventScript(p);
+        RunAreaEventScript(static_cast<CScriptEvent *>(p));
     }
 }
 
@@ -5126,30 +5127,9 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
 static __forceinline void ReadMinimapVector(Gff4::StructReader &sr, Math::Vector4f *out, unsigned int id,
                                             const Math::Vector4f &def)
 {
-    sr.ReadFloatVector3(out, sr.GetTemplateView().FindFieldById(id), def);
+    sr.ReadFloatVector3(out, sr.GetTemplateView().FindFieldById(id), &def.x);
 }
 
-// The original 0x00587F20 body is visible to this caller.
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
-                                                                                 const Gff4::Field *field,
-                                                                                 const Math::Vector4f &fallback)
-{
-    if (field != 0)
-    {
-        Gff4::ImageView imageInfo;
-        Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
-        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
-        int offset = dataPtr + field->offset - dataBase;
-        Gff4::CopyFloatVector3(&out->x, dataBase, offset);
-    }
-    else
-    {
-        out->x = fallback.x;
-        out->y = fallback.y;
-        out->z = fallback.z;
-    }
-    return out;
-}
 
 static __forceinline unsigned char *MapBytes(ECBase::ECDynArray<unsigned char> &arr)
 {
@@ -5313,9 +5293,9 @@ void SEffectsHolder::SEffectsHolder_SetControllerInteractionCount(unsigned char)
 }
 
 // FUNCTION: 0x00689B20
-void CCArea::RunEventScript(int eventId)
+void CCArea::RunEffectEventScript(CScriptEvent *event)
 {
-    RunAreaEventScript(reinterpret_cast<void *>(eventId));
+    RunAreaEventScript(event);
 }
 
 // FUNCTION: 0x00689BF0

@@ -23,8 +23,8 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     typedef std::pair<typename Set::iterator, bool> MutableIterator;
     // Out of line in the exe (each owner calls them). Insert and the
     // constructor are defined below, so each user's object instantiates them
-    // (CCCreature's emits 0x006B1120). The destructor, operator= and Contains
-    // are defined in their users' files (PhysicsScene's emits the destructor
+    // (CCCreature's emits 0x006B1120). The destructor is in DefaultSetOps.h. It, operator=
+    // and Contains are visible to selected users (PhysicsScene's emits the destructor
     // 0x00827A30): CCCreature::FindPerceptionNewcomers 0x006B8540 calls
     // Contains with its body hidden (the id's address escapes), and a visible
     // destructor or operator= can change which erase(first, last) the linker

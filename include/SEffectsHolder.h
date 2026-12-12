@@ -3,6 +3,7 @@
 #include "CGameEffect.h"
 namespace Math { class Vector4f; }
 
+class CScriptEvent;
 class AnimBase;
 class VisualEffectParams;
 class ObjectTimer;
@@ -16,7 +17,7 @@ class SEffectsHolder : public EffectsHolder
                                                                 CCObject::QueueEffectAnimation */
     virtual unsigned int Get() = 0;
     virtual unsigned char GetObjectType() = 0;
-    virtual void RunEventScript(int event_id) = 0;
+    virtual void RunEffectEventScript(CScriptEvent *event) = 0; // slot 10
     virtual ObjectTimer *GetObjectTimer() = 0;
     virtual void PlayAnimation(unsigned int animId); /* new slot 12, not yet matched, named
                                                         after CCObject::PlayAnimation */

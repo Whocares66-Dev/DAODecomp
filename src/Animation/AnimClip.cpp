@@ -1,10 +1,7 @@
-// The original translation unit of the object 0x00A38B50..0x00A39560 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// Animation clip sampling and GOB tracks, 0x00A38B50..0x00A39560.
 
 #include "PCH/AnimationPCH.h"
-#include "dao_vc8_intrin.h"
 #include "AnimClip.h"
-#include "Math/Vector3f.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 
@@ -19,24 +16,10 @@ __forceinline Math::Vector4f ScaleKeyVector(const Math::Vector4f &vector, float 
 
 __forceinline Math::Vector4f AddKeyVectors(const Math::Vector4f &left, const Math::Vector4f &right)
 {
-    Math::Vector4f sum;
-    sum.v = _mm_add_ps(left.v, right.v);
-    return sum;
-}
-
-__forceinline Vector3 *AsVector3(float *p)
-{
-    return reinterpret_cast<Vector3 *>(p);
+    return Math::Vector4f(_mm_add_ps(left.v, right.v));
 }
 
 } // namespace
-
-__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
-{
-    return storage;
-}
-
-// From src/Core/0x004CB640_Quaternion_Multiply.cpp
 
 // FUNCTION: 0x00A38B50
 AnimClip::~AnimClip()
@@ -55,54 +38,35 @@ const AnimClip::VectorKey *AnimClip::NextVectorKey(const VectorKey *key)
     return key + 1;
 }
 
-// From src/Core/0x00A38B80_Quaternion_Negate.cpp
 // FUNCTION: 0x00A38B80
 Quaternion Quaternion::Negate()
 {
-    Quaternion q;
-    q.x = -x;
-    q.y = -y;
-    q.z = -z;
-    q.w = -w;
-    return q;
+    return Quaternion(-x, -y, -z, -w);
 }
 
 // FUNCTION: 0x00A38BB0
-float *AnimClip::CopyRotationKeyValue(float *__restrict out, const RotationKey *key)
+Quaternion AnimClip::CopyRotationKeyValue(const RotationKey *key)
 {
-    out[0] = key->value[0];
-    out[1] = key->value[1];
-    out[2] = key->value[2];
-    out[3] = key->value[3];
-    return out;
+    return key->value;
 }
 
 // FUNCTION: 0x00A38BD0
-Vector3 *AnimClip::CopyVectorKeyValue(Vector3 *__restrict out, const VectorKey *key)
+Math::Vector4f AnimClip::CopyVectorKeyValue(const VectorKey *key)
 {
-    out->x = key->value[0];
-    out->y = key->value[1];
-    out->z = key->value[2];
-    return out;
+    return Math::Vector4f(key->value.x, key->value.y, key->value.z);
 }
 
 // FUNCTION: 0x00A38BF0
-float *__cdecl AnimClip::InterpolateRotationKeys(float *out, float t0, float t1, float x, float *q0, float *q1)
+Quaternion AnimClip::InterpolateRotationKeys(float t0, float t1, float time, Quaternion &q0, Quaternion &q1)
 {
-    float t = (x - t0) / (t1 - t0);
-    float d = Math::VectorUA4f::Dot4(q0, q1);
-    Quaternion *dst = reinterpret_cast<Quaternion *>(out);
-    Quaternion *left = reinterpret_cast<Quaternion *>(q0);
-    Quaternion *right = reinterpret_cast<Quaternion *>(q1);
-    if (d < 0.0f)
-    {
-        Quaternion::Slerp(dst, left, &right->Negate(), t);
-    }
+    float t = (time - t0) / (t1 - t0);
+    Quaternion result;
+    // Choose the shorter arc between the two orientations.
+    if (Math::VectorUA4f::Dot4(&q0.x, &q1.x) < 0.0f)
+        Quaternion::Slerp(&result, &q0, &q1.Negate(), t);
     else
-    {
-        Quaternion::Slerp(dst, left, right, t);
-    }
-    return out;
+        Quaternion::Slerp(&result, &q0, &q1, t);
+    return result;
 }
 
 // FUNCTION: 0x00A38C60
@@ -114,124 +78,126 @@ Math::Vector4f AnimClip::InterpolateVectorKeys(float t0, float t1, float time, c
 }
 
 // FUNCTION: 0x00A38D20
-float *__cdecl AnimClip::SampleRotationKeys(float *out, const RotationKey *keys, unsigned int count, float time)
+Quaternion AnimClip::SampleRotationKeys(const RotationKey *keys, unsigned int count, float time)
 {
     const RotationKey *prev = keys;
-    if (!(time < keys->time) && count != 1)
+    if (time < keys->time || count == 1)
+        return CopyRotationKeyValue(keys);
+
+    const RotationKey *cur = NextRotationKey(keys);
+    for (unsigned int i = 1; i < count; ++i)
     {
-        const RotationKey *cur = NextRotationKey(keys);
-        unsigned int i = 1;
-        if (1 < count)
+        if (cur->time > time)
         {
-            do
-            {
-                if (cur->time > time)
-                {
-                    Math::Float4 local_20;
-                    Math::Float4 local_10;
-                    CopyRotationKeyValue(&local_20.x, prev);
-                    CopyRotationKeyValue(&local_10.x, cur);
-                    InterpolateRotationKeys(out, prev->time, cur->time, time, &local_20.x, &local_10.x);
-                    return out;
-                }
-                prev = cur;
-                cur = NextRotationKey(cur);
-                i++;
-            } while (i < count);
+            Quaternion a = CopyRotationKeyValue(prev);
+            Quaternion b = CopyRotationKeyValue(cur);
+            return InterpolateRotationKeys(prev->time, cur->time, time, a, b);
         }
+        prev = cur;
+        cur = NextRotationKey(cur);
     }
-    CopyRotationKeyValue(out, prev);
-    return out;
+    return CopyRotationKeyValue(prev);
+}
+
+// FUNCTION: 0x00A38DE0
+Math::Vector4f AnimClip::SampleVectorKeys(const VectorKey *keys, unsigned int count, float time)
+{
+    const VectorKey *prev = keys;
+    if (time < keys->time || count == 1)
+        return CopyVectorKeyValue(keys);
+
+    const VectorKey *cur = NextVectorKey(keys);
+    for (unsigned int i = 1; i < count; ++i)
+    {
+        if (cur->time > time)
+        {
+            Math::Vector4f a = CopyVectorKeyValue(prev);
+            Math::Vector4f b = CopyVectorKeyValue(cur);
+            return InterpolateVectorKeys(prev->time, cur->time, time, a, b);
+        }
+        prev = cur;
+        cur = NextVectorKey(cur);
+    }
+    return CopyVectorKeyValue(prev);
+}
+
+// The original callers depend on the registers this out-of-line helper
+// preserves.
+// FUNCTION: 0x00A38EA0
+__declspec(noinline) bool Gff4::ImageView::HasGff4Header() const
+{
+    return IsValid();
+}
+
+// FUNCTION: 0x00A38ED0
+int AnimClip::GetLengthMs()
+{
+    float defaultLength = 0.0f;
+    Gff4::StructReader storage;
+    Gff4::StructReader *root = GetRootStructReader(&storage);
+    return static_cast<int>(root->ReadFloat(FindField(*root, 0xfa9), &defaultLength) * 1000.0);
+}
+
+// FUNCTION: 0x00A38F20
+bool AnimClip::HasGobAnim()
+{
+    unsigned char defaultValue = 0;
+    Gff4::StructReader storage;
+    Gff4::StructReader *root = GetRootStructReader(&storage);
+    return root->ReadByte(FindField(*root, 0xfa8), &defaultValue) != 0;
 }
 
 // FUNCTION: 0x00A38F70
 bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
 {
-    Gff4::StructReader root;
-    Gff4::ListReader list;
-    Gff4::StructReader *sr = (GetRootStructReader(&root));
-    Gff4::Field *field = FindField(*sr, 0xfa5);
-    sr->ReadList(&list, field);
-
-    unsigned int i = 0;
-    for (;;)
+    Gff4::ListReader tracks;
     {
-        if (i >= (list.first ? *list.first : 0))
-            return false;
-        root.Gff4::StructReader::StructReader(list.GetStructElement(i));
+        Gff4::StructReader storage;
+        Gff4::StructReader *root = GetRootStructReader(&storage);
+        root->ReadList(&tracks, FindField(*root, 0xfa5));
+    }
+    for (unsigned int i = 0; i < Gff4::ListCount(tracks); ++i)
+    {
+        Gff4::StructReader track = tracks.GetStructElement(i);
         const wchar_t *defaultName = 0;
-        field = FindField(root, 4000);
-        int r = wcscmp(root.ReadStringPtr(field, &defaultName), L"gob_gobrotation");
-        if (r == 0)
-        {
-            field = FindField(root, 0xfa4);
-            ListPointer listPointer;
-            root.MakeListReader(&listPointer, field);
-            if (!listPointer.data)
-                return false;
-            if (listPointer.offset != -1 && *ListPointer::HeaderAt(listPointer.data, listPointer.offset) != 0)
-            {
-                ListPointer keys = listPointer;
-                float t = (float)((double)timeMs / 1000.0);
-                float rotation[4];
-                float *pf = SampleRotationKeys(rotation, ListPointer::EntriesAt<RotationKey>(keys.data, keys.offset),
-                                               *ListPointer::HeaderAt(keys.data, keys.offset) / 5, t);
-                out->x = pf[0];
-                out->y = pf[1];
-                out->z = pf[2];
-                out->w = pf[3];
-                return true;
-            }
+        if (wcscmp(track.ReadStringPtr(FindField(track, 0xfa0), &defaultName), L"gob_gobrotation") != 0)
+            continue;
+
+        ListPointer list;
+        track.MakeListReader(&list, FindField(track, 0xfa4));
+        if (!list.data || list.offset == ~0u || *ListPointer::HeaderAt(list.data, list.offset) == 0)
             return false;
-        }
-        i++;
+        const ListPointer keys = list;
+        unsigned int count = *ListPointer::HeaderAt(keys.data, keys.offset) / (sizeof(RotationKey) / sizeof(float));
+        *out = SampleRotationKeys(ListPointer::EntriesAt<RotationKey>(keys.data, keys.offset), count, timeMs / 1000.0);
+        return true;
     }
     return false;
 }
 
 // FUNCTION: 0x00A390F0
-bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
+bool AnimClip::GetGobTranslation(int timeMs, Math::Vector4f *out)
 {
     Gff4::ListReader tracks;
     {
-        Gff4::StructReader rootStorage;
-        Gff4::TemplateView rootView;
-        Gff4::StructReader *root = (GetRootStructReader(&rootStorage));
-        root->ReadList(&tracks, root->GetTemplateView(&rootView)->FindFieldById(0xfa5));
+        Gff4::StructReader storage;
+        Gff4::StructReader *root = GetRootStructReader(&storage);
+        root->ReadList(&tracks, FindField(*root, 0xfa5));
     }
-
-    for (unsigned int i = 0; i < (tracks.first ? *tracks.first : 0); ++i)
+    for (unsigned int i = 0; i < Gff4::ListCount(tracks); ++i)
     {
-        Gff4::StructReader track(tracks.GetStructElement(i));
-        {
-            const wchar_t *defaultName = 0;
-            Gff4::TemplateView trackView;
-            Gff4::Field *nameField = track.GetTemplateView(&trackView)->FindFieldById(0xfa0);
-            if (wcscmp(track.ReadStringPtr(nameField, &defaultName),
-                       L"gob_gobtranslation") != 0)
-                continue;
-        }
+        Gff4::StructReader track = tracks.GetStructElement(i);
+        const wchar_t *defaultName = 0;
+        if (wcscmp(track.ReadStringPtr(FindField(track, 0xfa0), &defaultName), L"gob_gobtranslation") != 0)
+            continue;
 
-        ListPointer keys;
-        {
-            ListPointer listPointer;
-            Gff4::TemplateView trackView;
-            track.MakeListReader(&listPointer, track.GetTemplateView(&trackView)->FindFieldById(0xfa4));
-            if (!listPointer.data || listPointer.offset == ~0u)
-                return false;
-            if (*ListPointer::HeaderAt(listPointer.data, listPointer.offset) == 0)
-                return false;
-            keys = listPointer;
-        }
-
-        unsigned int count = *ListPointer::HeaderAt(keys.data, keys.offset) / 4;
-        {
-            Math::Vector4f sample;
-            float *result =
-                SampleVectorKeys(&sample.x, ListPointer::EntriesAt<VectorKey>(keys.data, keys.offset), count,
-                                (timeMs / 1000.0));
-            *reinterpret_cast<__m128 *>(out) = *reinterpret_cast<const __m128 *>(result);
-        }
+        ListPointer list;
+        track.MakeListReader(&list, FindField(track, 0xfa4));
+        if (!list.data || list.offset == ~0u || *ListPointer::HeaderAt(list.data, list.offset) == 0)
+            return false;
+        const ListPointer keys = list;
+        unsigned int count = *ListPointer::HeaderAt(keys.data, keys.offset) / (sizeof(VectorKey) / sizeof(float));
+        out->v = SampleVectorKeys(ListPointer::EntriesAt<VectorKey>(keys.data, keys.offset), count, timeMs / 1000.0).v;
         return true;
     }
     return false;
@@ -244,84 +210,15 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
     bool result = false;
     if (HasGff4Header())
     {
-        __declspec(align(16)) Vector3 zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
-        result = GetGobTranslation(timeMs, &zero);
-        // a POD output buffer: a vector with a constructor here schedules the x87
-        // product differently
-        AxisVector3 rot;
-        float *r = &Quaternion::RotateVector(AsVector3(&rot.x), q, &zero)->x;
-        Math::Float4 scaled;
-        scaled.x = r[0] * scale;
-        scaled.y = r[1] * scale;
-        scaled.z = r[2] * scale;
-        out->v = _mm_add_ps(base->v, *(const __m128 *)&scaled);
+        Math::Vector4f translation(0.0f, 0.0f, 0.0f);
+        result = GetGobTranslation(timeMs, &translation);
+        Math::Vector4f rotated;
+        const Math::Vector4f *r =
+            Quaternion::RotateVector(&rotated, q, reinterpret_cast<const Vector3 *>(&translation));
+        Math::Vector4f scaled = ScaleKeyVector(*r, scale);
+        out->v = _mm_add_ps(base->v, scaled.v);
     }
     return result;
-}
-
-// FUNCTION: 0x00A38DE0
-float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, const VectorKey *keys, unsigned int count, float time)
-{
-    const VectorKey *cur = keys;
-    if (!(time < cur->time) && count != 1)
-    {
-        const VectorKey *next = NextVectorKey(cur);
-        unsigned int i = 1;
-        while (i < count)
-        {
-            if (next->time > time)
-            {
-                Math::Vector4f a;
-                Math::Vector4f b;
-                CopyVectorKeyValue(AsVector3(&a.x), cur);
-                CopyVectorKeyValue(AsVector3(&b.x), next);
-                reinterpret_cast<Math::Vector4f *>(out)->Math::Vector4f::Vector4f(
-                    InterpolateVectorKeys(cur->time, next->time, time, a, b));
-                return out;
-            }
-            cur = next;
-            next = NextVectorKey(next);
-            ++i;
-        }
-        CopyVectorKeyValue(AsVector3(out), cur);
-        return out;
-    }
-    CopyVectorKeyValue(AsVector3(out), cur);
-    return out;
-}
-
-// The original callers depend on the registers this out-of-line helper
-// preserves.
-// FUNCTION: 0x00A38EA0
-__declspec(noinline) bool Gff4::ImageView::HasGff4Header() const
-{
-    return data != 0 && size > 0x1c && data->magic == 0x20464647 && data->version == 0x302e3456;
-}
-
-// FUNCTION: 0x00A38ED0
-int AnimClip::GetLengthMs()
-{
-    float local24 = 0.0f;
-    Gff4::StructReader local20;
-    Gff4::TemplateView local10;
-    Gff4::StructReader *reader = (GetRootStructReader(&local20));
-    Gff4::Field *field = reader->GetTemplateView(&local10)->FindFieldById(0xfa9);
-    return (int)(reader->ReadFloat(field, &local24) * 1000.0);
-}
-
-// FUNCTION: 0x00A38F20
-bool AnimClip::HasGobAnim()
-{
-    unsigned char local_21 = 0;
-    Gff4::StructReader local_20;
-    Gff4::TemplateView local_10;
-    Gff4::StructReader *r = (GetRootStructReader(&local_20));
-    Gff4::Field *field = r->GetTemplateView(&local_10)->FindFieldById(0xfa8);
-    unsigned char v = r->ReadByte(field, &local_21);
-    return v != 0;
 }
 
 // FUNCTION: 0x00A39300
@@ -330,11 +227,7 @@ bool AnimClip::GetRootRotation(int timeMs, const Quaternion *base, float scale, 
     bool result = false;
     if (HasGff4Header())
     {
-        Quaternion q;
-        q.x = 0.0f;
-        q.y = 0.0f;
-        q.z = 0.0f;
-        q.w = 1.0f;
+        Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
         result = GetGobRotation(timeMs, &q);
         if (scale != 1.0f)
         {
@@ -343,16 +236,21 @@ bool AnimClip::GetRootRotation(int timeMs, const Quaternion *base, float scale, 
             float roll = Quaternion::Roll(q) * scale;
             q = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
         }
-        Quaternion product;
-        out->v = *(__m128 *)Quaternion::Multiply(&product, q, *base)
-                      ->GetYAxis(reinterpret_cast<Vector3 *>(&Math::Vector4f()));
+        {
+            Quaternion product;
+            Math::Vector4f axis;
+            // GetYAxis writes xyz. The caller copies the whole aligned vector.
+            const Vector3 *direction =
+                Quaternion::Multiply(&product, q, *base)->GetYAxis(reinterpret_cast<Vector3 *>(&axis));
+            out->v = reinterpret_cast<const Math::Vector4f *>(direction)->v;
+        }
     }
     return result;
 }
 
 // FUNCTION: 0x00A39430
-AnimClip::AnimClip(Resources a, unsigned int b)
-    : Gff4::ImageView(a.Data(), a.Size()), resource(a), id(b), startTranslation(0.0f, 0.0f, 0.0f),
+AnimClip::AnimClip(Resources resource, unsigned int id)
+    : Gff4::ImageView(resource.Data(), resource.Size()), resource(resource), id(id), startTranslation(0.0f, 0.0f, 0.0f),
       endTranslation(0.0f, 0.0f, 0.0f)
 {
     GetGobTranslation(0, &startTranslation);
@@ -364,11 +262,7 @@ bool AnimClip::HasGobYaw()
 {
     bool result = false;
     int len = GetLengthMs();
-    Quaternion q;
-    q.x = 0.0f;
-    q.y = 0.0f;
-    q.z = 0.0f;
-    q.w = 1.0f;
+    Quaternion q(0.0f, 0.0f, 0.0f, 1.0f);
     if (GetGobRotation(len, &q))
     {
         float y = fabs(Quaternion::Yaw(&q));

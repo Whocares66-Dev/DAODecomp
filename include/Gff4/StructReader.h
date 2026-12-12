@@ -131,6 +131,8 @@ class StructReader
         char *data;
         unsigned int offset;
 
+        ECBase::ECString GetElement(unsigned int index) const; // 0x0058C970
+
         // The list is a count word followed by its entries
         static const unsigned int *HeaderAt(const char *data, unsigned int offset)
         {
@@ -146,9 +148,7 @@ class StructReader
     Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue); // 0x0057E790
     __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id,
                                                              void *defaultValue); // 0x00589D70
-    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue);
-    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field,
-                                     const Math::Vector4f &fallback); // 0x00587F20
+    Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290
     __declspec(noalias) ListPtr *GetListPtrById(ListPtr *__restrict out, unsigned int id);

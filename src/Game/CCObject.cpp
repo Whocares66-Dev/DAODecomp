@@ -3048,7 +3048,7 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 
 // FUNCTION: 0x0069A110 CCObject::SetMouseOver
 
-// FUNCTION: 0x0069A130 CCObject::RunEventScript
+// FUNCTION: 0x0069A130 CCObject::RunEffectEventScript
 
 // FUNCTION: 0x0069A140
 CCObject::~CCObject()

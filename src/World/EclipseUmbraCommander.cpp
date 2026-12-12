@@ -42,6 +42,7 @@
 #include <math.h>
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+#include "Math/Vector4fDistance.h"
 
 extern unsigned int g_multisampleRequest;
 
@@ -138,18 +139,7 @@ void Renderer::ShutdownUmbra()
     }
 }
 
-// From src/Core/0x0045B080_Math_Vector4f_DistanceSquared.cpp
-// FUNCTION: 0x0045B080
-inline __declspec(noinline) float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
-{
-    __m128 va = _mm_load_ps(&a->x);
-    __m128 vb = _mm_load_ps(&b->x);
-    __m128 d = _mm_sub_ps(va, vb);
-    __declspec(align(16)) float r[4];
-    _mm_store_ps(r, d);
-    float s = (r[1] * r[1] + r[0] * r[0]) + r[2] * r[2];
-    return s;
-}
+// FUNCTION: 0x0045B080 Math::Vector4f::DistanceSquared
 
 extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_DistanceSquared)(
     const Math::Vector4f *, const Math::Vector4f *) = &Math::Vector4f::DistanceSquared;

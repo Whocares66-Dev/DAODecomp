@@ -15,6 +15,12 @@ class VertexRenderStream;
 
 namespace GraphicsStructures
 {
+struct TrailSegment
+{
+    Vector3f start; // +0x00
+    Vector3f end;   // +0x10
+};
+
 class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Graphics::IRenderableNode
 {
   public:
@@ -40,7 +46,7 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     void UpdateTrail();                                  // 0x005B0F60
 
     float length;                                // +0x1AC
-    void *segments;                              // +0x1B0
+    TrailSegment *segments;                      // +0x1B0
     Graphics::VertexRenderStream *positionStream;  // +0x1B4
     Graphics::VertexRenderStream *attributeStream; // +0x1B8
     int segmentCount;                            // +0x1BC

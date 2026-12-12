@@ -1,10 +1,6 @@
 #include "PCH/CorePCH.h"
 #include "DefaultSet.h"
-
-template <class T, class Pr> DefaultSet<T, Pr>::~DefaultSet()
-{
-    delete defaultValue;
-}
+#include "DefaultSetOps.h"
 
 template <class T, class Pr> DefaultSet<T, Pr> &DefaultSet<T, Pr>::operator=(const DefaultSet &other)
 {

@@ -169,7 +169,7 @@ bool LockerManager::AcquireLockerUrl()
             {
                 static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf2C(download2924);
                 TransactorImpl *u = static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf00();
-                u->FUN_00430430(download2924, download2928, 10000);
+                u->SendBlocking(download2924, download2928, 10000);
                 if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
                 {
                     ECBase::ECString w130;

@@ -37,6 +37,7 @@
 #include "ECFileAccess/FileAccess.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+#include "DefaultSetOps.h"
 
 extern CRules *g_rules;
 
@@ -809,11 +810,8 @@ template <> DefaultSet<int>::DefaultSet(int defaultValue) : defaultValue(new int
 {
 }
 
-// FUNCTION: 0x006CF4A0
-template <> DefaultSet<int>::~DefaultSet()
-{
-    delete defaultValue;
-}
+// FUNCTION: 0x006CF4A0 DefaultSet<int>::~DefaultSet
+template DefaultSet<int>::~DefaultSet();
 
 // From src/Save/0x006CF4E0_SaveLoadProxy_ClearSaves.cpp
 // FUNCTION: 0x006CF4E0

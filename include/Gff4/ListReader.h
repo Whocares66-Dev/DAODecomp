@@ -24,7 +24,6 @@ class ListReader
     TemplateView *GetElementTemplateView(TemplateView *out);
     StructReader GetStructElement(unsigned int index);
     int IsValid();
-    ECBase::ECString GetElement(unsigned int index);
     union {
         unsigned int listAddress;
         unsigned int *first;

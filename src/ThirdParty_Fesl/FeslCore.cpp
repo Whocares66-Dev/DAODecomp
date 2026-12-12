@@ -12848,10 +12848,9 @@ bool TransactorImpl::FUN_004303C0(TxnPacket *packet, int id)
     return false;
 }
 
-// From src/ThirdParty_Fesl/0x00430430_FUN_00430430.cpp
 // Starts a transaction and waits for its completion.
 // FUNCTION: 0x00430430
-void TransactorImpl::FUN_00430430(TxnPacket *request, TxnPacket *response, unsigned timeout)
+void TransactorImpl::SendBlocking(TxnPacket *request, TxnPacket *response, unsigned timeout)
 {
     response->Clear();
     if (request->GetStatusValue())

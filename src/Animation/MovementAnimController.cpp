@@ -680,12 +680,9 @@ void MovementAnimController::EnterStop()
             AnimClip *node = data.animBase->GetNodeById(clip);
             if (node)
             {
-                __declspec(align(16)) Vector3 gob;
-                gob.x = 0.0f;
-                gob.y = 0.0f;
-                gob.z = 0.0f;
+                Math::Vector4f gob(0.0f, 0.0f, 0.0f);
                 node->GetGobTranslation(0, &gob);
-                float mag = Vector3::Magnitude(node->endTranslation);
+                float mag = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(node->endTranslation));
                 double r = data.remainingDistance / mag;
                 if (r < 0.25)
                 {

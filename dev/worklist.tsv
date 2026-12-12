@@ -1044,7 +1044,7 @@ address	name	where	decompiled
 0x00430210	FUN_00430210	cpp	yes
 0x00430320	FUN_00430320	cpp	yes
 0x004303C0	FUN_004303C0	cpp	yes
-0x00430430	FUN_00430430	cpp	yes
+0x00430430	TransactorImpl::SendBlocking	cpp	yes
 0x004305B0	FUN_004305B0	cpp	yes
 0x00430720	FUN_00430720	cpp	yes
 0x00430840	TransactorImpl::Nonblock	cpp	yes
@@ -1350,7 +1350,7 @@ address	name	where	decompiled
 0x0043A370	FUN_0043A370	cpp	yes
 0x0043A400	FUN_0043A400	cpp	yes
 0x0043A470	FUN_0043A470	cpp	yes
-0x0043A510	FUN_0043A510	cpp	yes
+0x0043A510	eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry>::~pair	cpp	yes
 0x0043A570	FUN_0043A570	cpp	yes
 0x0043A630	FUN_0043A630	cpp	yes
 0x0043A770	FUN_0043A770	cpp	yes
@@ -1367,7 +1367,7 @@ address	name	where	decompiled
 0x0043AF10	FUN_0043AF10	cpp	yes
 0x0043AF50	FUN_0043AF50	cpp	yes
 0x0043B260	FUN_0043B260	cpp	yes
-0x0043B2C0	FUN_0043B2C0	cpp	yes
+0x0043B2C0	eastl::vector<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry>,eastl::allocator>::DoDestroyValues	cpp	yes
 0x0043B340	FUN_0043B340	cpp	yes
 0x0043B390	FUN_0043B390	cpp	yes
 0x0043B620	FUN_0043B620	cpp	yes
@@ -5890,7 +5890,7 @@ address	name	where	decompiled
 0x0058C680	Gff4::CopyVector4At	cpp	yes
 0x0058C850	GraphicsStructures::ModelHierarchyReader::VisitMeshNode	cpp	yes
 0x0058C940	GraphicsStructures::ModelHierarchyReader::VisitLightProbeNode	cpp	yes
-0x0058C970	Gff4::ListReader::GetElement	cpp	yes
+0x0058C970	Gff4::StructReader::ListPointer::GetElement	cpp	yes
 0x0058C9D0	Gff4::StructReader::ReadMatrix4	cpp	yes
 0x0058CA80	Gff4::ReadVector4At	cpp	yes
 0x0058CB40	GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation	cpp	yes
@@ -14824,11 +14824,11 @@ address	name	where	decompiled
 0x007FFC10	GUI::CharGenMorphConfig::~CharGenMorphConfig	cpp	yes
 0x007FFD70	GUI::CharGenMorphConfig::LookupKeyword	cpp	yes
 0x00800670	GUI::ComposeMorphTask::ReloadPartModel	cpp	yes
-0x008007C0	GUI::MorphMatParamList::operator=	cpp	yes
-0x008007E0	GUI::MorphMatVecParamList::operator=	cpp	yes
-0x00800800	GUI::MorphTextureParamList::operator=	cpp	yes
+0x008007C0	ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::operator=	cpp	yes
+0x008007E0	ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::operator=	cpp	yes
+0x00800800	ECBase::ECDynArray<GUI::HeadPreset::Texture>::operator=	cpp	yes
 0x00800B20	GUI::CharGenMorphConfig::HandleElement	cpp	yes
-0x00802220	WStringVector_DefaultConstruct	header	yes
+0x00802220	ECBase::ECDynArray<ECBase::ECString>::`default constructor closure'	header	yes
 0x00802260	GUI::CharGenMorphConfig::StartElementCallback	cpp	yes
 0x00802290	GUI::CharGenMorphConfig::Load	cpp	yes
 0x00802870	GUI::GUIPaperdoll::SetMorphTexture	cpp	yes

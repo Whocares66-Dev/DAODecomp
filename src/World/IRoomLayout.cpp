@@ -514,7 +514,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     defaults.z = 0.0f;
 
     Gff4::Field *fld;
-    rd->ReadFloatVector3(&v80, rd->GetTemplateView().FindFieldById(4), defaults);
+    rd->ReadFloatVector3(&v80, rd->GetTemplateView().FindFieldById(4), &defaults.x);
     defaults.x = 0.0f;
     defaults.y = 0.0f;
     defaults.z = 0.0f;

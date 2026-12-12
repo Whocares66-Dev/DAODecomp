@@ -9,8 +9,6 @@
 #include "SaveLoadProxy.h"
 
 #define LOCSTRING_ASSIGN
-#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
-#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
 #include "AutoLevelUpMessage.h"
 #include "MapWithDescriptor.h"
@@ -204,7 +202,6 @@
 #include "ItemRepository.h"
 #include "SpellRimSlots.h"
 #include "Input.h"
-#include "LookAt.h"
 #include "Graphics/IAnimatable.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
@@ -265,16 +262,6 @@
 #include "EffectsManager.h"
 #include "KDCreatureNode.h"
 #include "Core/ListQueue.h"
-
-class CreatureProperty;
-template <> ECBase::ECString **ECBase::ECDynArray<ECBase::ECString *>::At(unsigned int);
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::
-    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::insert(
-        size_type, const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &,
-        size_type, size_type);
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::reserve(size_type);
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
@@ -1135,12 +1122,6 @@ Messages::ClassInfo AutoLevelUpMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo OpenStoreMessage::s_classInfo = {-1, 0};
 
-void operator delete(void *p) throw();
-
-class CNetLayer;
-
-extern CClientExoApp *g_clientExoApp;
-
 CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
@@ -1151,20 +1132,12 @@ static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *ou
     table->GetString(id, out, 0);
 }
 
+// GETLOWRESTIMER calls the import thunk at 0x0041E870.
 extern "C" unsigned long __stdcall GetTickCount();
 
 #pragma intrinsic(_ReadWriteBarrier)
 #undef GetObject
 #undef FindResource
-#define Refresh()                                                                                                      \
-    Refresh();                                                                                                         \
-    void *FindResource(void *name)
-#undef Refresh
-#define LoadEnvironmentTables()                                                                                        \
-    LoadEnvironmentTables();                                                                                           \
-    void *FindTableByName(void *name)
-#undef LoadEnvironmentTables
-
 namespace ScriptType = Scripting::ScriptType;
 
 namespace VMError = Scripting::VMError;
@@ -1193,8 +1166,6 @@ enum ServerCommandId
 
 extern "C" void _ReadWriteBarrier(void);
 
-int _ftol2_sse();
-
 void ForScript_PreloadCharGen();
 
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
@@ -1210,10 +1181,6 @@ static __forceinline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int
 }
 
 extern CClientOptions *g_ClientOptions;
-
-class CCObject;
-
-void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2);
 
 extern const float g_lineOfSightEyeHeight;
 
@@ -1231,13 +1198,9 @@ extern const unsigned char DAT_00B59403;
 
 extern const int g_invalidTeamId;
 
-void __cdecl SetFacing(CCObject *object, Vector3 *facing);
-
 extern const bool DAT_00B59409;
 
 extern int g_timeBeforeDecay;
-
-#pragma intrinsic(_WriteBarrier)
 
 bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
 
@@ -1397,6 +1360,12 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 extern const double DAT_00ADE210;
 
+// StackPopEngineStructure writes a pointer through an untyped VM output slot.
+template <class T> static __forceinline void **StructureOut(T **out)
+{
+    return reinterpret_cast<void **>(out);
+}
+
 static __forceinline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
@@ -1406,8 +1375,6 @@ static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
 {
     return reinterpret_cast<const Vector3 *>(v);
 }
-
-extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1423,16 +1390,6 @@ unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
 
 extern LodManager g_lodManager;
 
-typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
-void *operator new(unsigned int size);
-
-void operator delete(void *p);
-
-extern CVirtualMachine *g_pVirtualMachine;
-
-extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
-
 extern const unsigned char DAT_00B593FA;
 
 extern const unsigned char DAT_00B59402;
@@ -1440,69 +1397,6 @@ extern const unsigned char DAT_00B59402;
 extern const unsigned int DAT_00AF0468;
 
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
-
-static __forceinline ScriptVariableTable *GetVariables(CCObject *object, ScriptVariableTable CCObject::*member)
-{
-    return &(object->*member);
-}
-
-// The inline message lifetime in this command tears down the Message base
-// directly.
-class CraftingMessageScope;
-
-inline void *operator new(size_t, CraftingMessageScope *storage) throw()
-{
-    return storage;
-}
-
-class CraftingMessageScope
-{
-  public:
-    __forceinline ShowCraftingGUIMessage *get()
-    {
-        return reinterpret_cast<ShowCraftingGUIMessage *>(storage);
-    }
-
-    __forceinline CraftingMessageScope(const int &value)
-    {
-        int requestedMode = value;
-        ShowCraftingGUIMessage *message = new (this) ShowCraftingGUIMessage;
-        message->craftingSkillId = requestedMode;
-    }
-
-    ~CraftingMessageScope()
-    {
-        static_cast<Messages::Message *>(get())->Message::~Message();
-    }
-
-  private:
-    unsigned int storage[sizeof(ShowCraftingGUIMessage) / sizeof(unsigned int)];
-};
-
-static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
-{
-    return reinterpret_cast<Vector3 *>(v);
-}
-
-// By-value 16-byte position helper: the argument copies decide the load order.
-struct PositionCopy
-{
-    float x, y, z, w;
-    __forceinline PositionCopy()
-    {
-    }
-    __forceinline PositionCopy(const PositionCopy &v)
-    {
-        *(__m128 *)this = *(__m128 *)&v;
-    }
-};
-
-__forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
-{
-    __declspec(align(16)) PositionCopy d;
-    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&b, *(__m128 *)&a);
-    return d;
-}
 
 CVirtualMachine *g_pVirtualMachine;
 
@@ -1553,8 +1447,7 @@ void Journal::SetStoryPlot(ECBase::ECString w0)
 }
 
 // FUNCTION: 0x0064DC00
-GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, bool canAddItems)
-    : Messages::Message()
+GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, bool canAddItems) : Messages::Message()
 {
     this->container = container;
     this->canAddItems = canAddItems;
@@ -1574,7 +1467,7 @@ Messages::ClassInfo *AutoLevelUpMessage::GetType() const
 void AutoLevelUpMessage::InitType()
 {
     if (StaticClassInfo()->id == -1)
-        {
+    {
         Messages::GameMessage::StaticClassInfo();
     }
 }
@@ -1674,7 +1567,7 @@ Messages::ClassInfo *ShowPartyPickerMessage::GetType() const
 void ShowPartyPickerMessage::InitType()
 {
     if (StaticClassInfo()->id == -1)
-        {
+    {
         Messages::GameMessage::StaticClassInfo();
     }
 }
@@ -2192,8 +2085,7 @@ int ScriptCommand::GETVECTORNORMALIZE(int, int)
         return VMError::StackUnderflow;
     if (in.x != 0.0f && in.y != 0.0f && in.z != 0.0f)
     {
-        Vector3 *r = Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)&in);
-        out.v = *(__m128 *)r;
+        out.v = Vector3::Normalized(&tmp, &in)->v;
     }
     return g_pVirtualMachine->StackPushVector(&out.x) != 0 ? 0 : VMError::StackOverflow;
 }
@@ -2451,11 +2343,11 @@ int ScriptCommand::INTTOHEXSTRING(int, int)
 // FUNCTION: 0x0064FCA0
 int ScriptCommand::INTTOCHAR(int, int)
 {
-    char v[4];
+    int v;
     ECBase::ECString s;
-    if (g_pVirtualMachine->StackPopInteger((int *)v) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&v) == 0)
         return VMError::StackUnderflow;
-    ((&s))->IntToWide(v[0]);
+    s.IntToWide(static_cast<char>(v));
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2625,7 +2517,7 @@ int ScriptCommand::GETEVENTINTEGER(int, int)
     int uStack;
     int iStack;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   (void **)&pCStack) == 0)
+                                                   StructureOut(&pCStack)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
         return VMError::StackUnderflow;
@@ -2646,7 +2538,8 @@ int ScriptCommand::SETEVENTINTEGER(int, int)
     CDataArrays *cs;
     int a;
     int b;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&cs) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   StructureOut(&cs)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return VMError::StackUnderflow;
@@ -2669,7 +2562,7 @@ int ScriptCommand::GETEVENTFLOAT(int, int)
     int uStack;
     float fStack;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   (void **)&pCStack) == 0)
+                                                   StructureOut(&pCStack)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
         return VMError::StackUnderflow;
@@ -2689,7 +2582,7 @@ int ScriptCommand::SETEVENTFLOAT(int, int)
     int uStack;
     float fStack;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   (void **)&pCStack) == 0)
+                                                   StructureOut(&pCStack)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
         return VMError::StackUnderflow;
@@ -2709,8 +2602,8 @@ int ScriptCommand::GETEVENTOBJECT(int, int)
 {
     CDataArrays *pStack;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&pStack) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   StructureOut(&pStack)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return VMError::StackUnderflow;
@@ -2728,8 +2621,8 @@ int ScriptCommand::SETEVENTOBJECT(int, int)
     CDataArrays *pStack;
     int idx;
     int obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&pStack) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   StructureOut(&pStack)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return VMError::StackUnderflow;
@@ -2749,7 +2642,8 @@ int ScriptCommand::GETEVENTSTRING(int, int)
     ECBase::ECString s;
     CDataArrays *arr;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   StructureOut(&arr)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return VMError::StackUnderflow;
@@ -2767,7 +2661,8 @@ int ScriptCommand::SETEVENTSTRING(int, int)
     ECBase::ECString s;
     CDataArrays *arr;
     int idx;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   StructureOut(&arr)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return VMError::StackUnderflow;
@@ -2868,8 +2763,8 @@ SmartData::SmartObject *SmartData::TokenManager::GetObjectByName(ECBase::ECStrin
 int ScriptCommand::GETAREAFROMLOCATION(int, int)
 {
     CScriptLocation *obj = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, (void **)&obj) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                   StructureOut(&obj)) == 0)
         return VMError::StackUnderflow;
     int v = obj->area;
     if (g_pVirtualMachine->StackPushObject(v) == 0)
@@ -2886,8 +2781,8 @@ int ScriptCommand::SETLOCATIONAREA(int, int)
 {
     CScriptLocation *obj = 0;
     int value;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, (void **)&obj) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                   StructureOut(&obj)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)
         return VMError::StackUnderflow;
@@ -2904,8 +2799,8 @@ int ScriptCommand::SETLOCATIONAREA(int, int)
 int ScriptCommand::ISCOMMANDPLAYERISSUED(int, int)
 {
     Command *obj = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Command - ScriptType::EngineStructure, (void **)&obj) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Command - ScriptType::EngineStructure,
+                                                   StructureOut(&obj)) == 0)
         return VMError::StackUnderflow;
     int value = 0;
     if (obj != 0)
@@ -2965,7 +2860,7 @@ int ScriptCommand::GetEffectValue(int id, int)
     CDataArrays *arr = 0;
     int idx;
     float f;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&arr)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -3019,8 +2914,8 @@ int ScriptCommand::SetEffectValue(int param, int)
         int i;
         float f;
     } value;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Effect - ScriptType::EngineStructure, (void **)&arr) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Effect - ScriptType::EngineStructure,
+                                                   StructureOut(&arr)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&id) == 0)
         return VMError::StackUnderflow;
@@ -3190,7 +3085,7 @@ int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)
         if (e == 0)
             return 0;
         {
-            Renderer::FBFloat32Resource *r = (Renderer::FBFloat32Resource *)e->FindResource(&res);
+            Renderer::FBFloat32Resource *r = static_cast<Renderer::FBFloat32Resource *>(e->FindResource(&res));
             if (r != 0 && r->kind == 3)
                 r->SetValue(value);
         }
@@ -3534,7 +3429,7 @@ CVirtualMachineCommands::~CVirtualMachineCommands() throw()
 {
     if (commandTable != 0)
     {
-        operator delete(commandTable);
+        delete[] commandTable;
         commandTable = 0;
     }
 }
@@ -3562,25 +3457,25 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     gff->AddStructField(&index, gffStruct, "GameDefinedStrct", kind);
     if (kind == 0)
     {
-        return ((CScriptEvent *)structure)->WriteToResGFF(gff, &index);
+        return static_cast<CScriptEvent *>(structure)->WriteToResGFF(gff, &index);
     }
     if (kind == 1)
     {
-        return ((CScriptLocation *)structure)->WriteToGff(gff, &index);
+        return static_cast<CScriptLocation *>(structure)->WriteToGff(gff, &index);
     }
     if (kind == 2)
     {
         buf.block = 0;
         buf.blockOffset = 0;
         buf.offset = 0;
-        return ((Command *)structure)->Write(gff, &index, buf);
+        return static_cast<Command *>(structure)->Write(gff, &index, buf);
     }
     if (kind == 3)
     {
         buf.block = 0;
         buf.blockOffset = 0;
         buf.offset = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index, &buf);
+        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &buf);
         return kind - 2;
     }
     if (kind == 4)
@@ -3588,7 +3483,7 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
         buf.block = 0;
         buf.blockOffset = 0;
         buf.offset = 0;
-        ((CGameEffect *)structure)->WriteToSave(gff, &index, &buf);
+        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &buf);
         return kind - 3;
     }
     if (kind == 5)
@@ -3656,7 +3551,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CRes
     }
     else if (type == 5)
     {
-        *out = (void *)gff->ReadFieldDWORD(gffStruct, "PlayerID", &result, 0);
+        *out = reinterpret_cast<void *>(gff->ReadFieldDWORD(gffStruct, "PlayerID", &result, 0));
         return 1;
     }
     return 0;
@@ -3671,23 +3566,23 @@ int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void *a, void
     {
         if (type == 0)
         {
-            return ((CScriptEvent *)a)->Equals((const CScriptEvent *)b);
+            return static_cast<CScriptEvent *>(a)->Equals(static_cast<const CScriptEvent *>(b));
         }
         if (type == 1)
         {
-            return (unsigned char)((CScriptLocation *)a)->Equals((const CScriptLocation *)b);
+            return (unsigned char)static_cast<CScriptLocation *>(a)->Equals(static_cast<const CScriptLocation *>(b));
         }
         if (type == 2)
         {
-            return ((Command *)a)->operator==(*(const Command *)b);
+            return static_cast<Command *>(a)->operator==(*static_cast<const Command *>(b));
         }
         if (type == 3)
         {
-            return ((CGameEffect *)a)->id == ((CGameEffect *)b)->id;
+            return static_cast<CGameEffect *>(a)->id == static_cast<CGameEffect *>(b)->id;
         }
         if (type == 4)
         {
-            return ((CGameEffect *)a)->id == ((CGameEffect *)b)->id;
+            return static_cast<CGameEffect *>(a)->id == static_cast<CGameEffect *>(b)->id;
         }
         if (type == 5)
         {
@@ -3730,7 +3625,8 @@ void *CVirtualMachineCommands::CreateGameDefinedStructure(int type)
 }
 
 // FUNCTION: 0x00652EA0
-void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel, ECBase::ECString **outValue)
+void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel,
+                                             ECBase::ECString **outValue)
 {
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     ECBase::ECString *fourth;
@@ -3922,10 +3818,11 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, int *length)
     if (result != 0 && result != 1)
     {
         *length = 4;
-        **(char **)buffer = 0x44;
-        (*(char **)buffer)[1] = 0x30;
-        (*(char **)buffer)[2] = 0x58;
-        (*(char **)buffer)[3] = 0x65;
+        char **reply = static_cast<char **>(buffer);
+        (*reply)[0] = 0x44;
+        (*reply)[1] = 0x30;
+        (*reply)[2] = 0x58;
+        (*reply)[3] = 0x65;
         result = 1;
     }
     return result;
@@ -4360,7 +4257,7 @@ int ScriptCommand::GETTLKTABLESTRING(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return VMError::StackUnderflow;
-    if (flag != DAT_00AF1110 && flag != DAT_00AF1111)
+    if (flag != static_cast<int>(DAT_00AF1110) && flag != static_cast<int>(DAT_00AF1111))
         flag = DAT_00AF1110;
     SetTlkFlagAndGet(g_tlkTable, flag, id, &s1);
     s2 = s1;
@@ -4450,7 +4347,7 @@ int ScriptCommand::REMOVEITEMSUBITEM(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&rune) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCItem *item = ((CClientExoApp *)g_clientExoApp)->GetItemById(itemId);
+    CCItem *item = g_clientExoApp->GetItemById(itemId);
     if (item != 0)
     {
         DetachRuneFromItemMessage msg;
@@ -4506,20 +4403,20 @@ int ScriptCommand::GETFACING(int, int argc)
 }
 
 // FUNCTION: 0x00655170
-void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2)
+void __cdecl SetFacing(CCObject *object, Math::Vector4f *facing)
 {
-    if (!param_1->IsActive())
+    if (!object->IsActive())
     {
-        param_1->SetOrientation((const Math::Vector4f *)param_2);
+        object->SetOrientation(facing);
         return;
     }
-    CCCreature *pvVar3 = param_1->GetCreature();
-    if (pvVar3 != 0)
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0)
     {
-        pvVar3->movementController.SetDesiredFacing(&param_2->x);
+        creature->movementController.SetDesiredFacing(&facing->x);
         return;
     }
-    param_1->SetFacingAngle(Vector3::ToAngle(*param_2));
+    object->SetFacingAngle(Vector3::ToAngle(*AsConstVector3(facing)));
 }
 
 // From src/Scripting/0x006551D0_ScriptCommand_SETFACING.cpp
@@ -4529,7 +4426,7 @@ int ScriptCommand::SETFACING(int, int argc)
     int flag;
     float angle;
     int obj;
-    __declspec(align(16)) Vector3 v;
+    Math::Vector4f v;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
@@ -4655,7 +4552,7 @@ int ScriptCommand::SETPOSITION(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return VMError::StackUnderflow;
-    CCObject *obj = (CCObject *)g_clientExoApp->GetGameObjectById(objF);
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objF);
     if (obj == 0)
         return 0;
     if (obj->AsObject() == 0)
@@ -4682,8 +4579,7 @@ int ScriptCommand::SETPOSITION(int, int)
                 if (controlled != 0)
                 {
                     Math::Vector4f diff;
-                    _mm_store_ps(&diff.x,
-                                 _mm_sub_ps(_mm_load_ps(&pos.x), _mm_load_ps(&controlled->position.x)));
+                    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&pos.x), _mm_load_ps(&controlled->position.x)));
                     if (Vector3::LengthSquared2D(&diff.x) < 0.01f)
                         c->PlaceInPartyFormation(controlled, &pos.x);
                 }
@@ -4692,11 +4588,10 @@ int ScriptCommand::SETPOSITION(int, int)
         out.x = 0.0f;
         out.y = 0.0f;
         out.z = 0.0f;
-        int r = area->GetSafeLocation((&pos), 5.0f, c->Movement(), 1, (&out), true, 1,
-                                      0.0f);
+        int r = area->GetSafeLocation((&pos), 5.0f, c->Movement(), 1, (&out), true, 1, 0.0f);
         if (r == 1)
         {
-            ((EffectsHolder *)(SEffectsHolder *)c)->RemoveSyncEffects();
+            static_cast<SEffectsHolder *>(c)->RemoveSyncEffects();
             c->syncAlign.SetRate(0.0f);
             c->syncAlign.StopPartnerRate();
             AnimBase *anim = c->GetAnimation();
@@ -4742,7 +4637,7 @@ int ScriptCommand::SETFACINGPOSITION(int, int)
     diff.v = _mm_sub_ps(pos.v, co->position.v);
     Math::Vector4f *norm = Vector3::Normalized(&tmp, &diff);
     diff.v = norm->v;
-    SetFacing(co, AsVector3(&diff));
+    SetFacing(co, &diff);
     return 0;
 }
 
@@ -4788,7 +4683,7 @@ int ScriptCommand::SETFACINGOBJECT(int, int argc)
                 _mm_store_ps(&v.x, _mm_load_ps(&tmp.x));
             }
 
-            SetFacing(self, AsVector3(&v));
+            SetFacing(self, &v);
         }
     }
     return 0;
@@ -4849,17 +4744,17 @@ int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
     int id2;
     if (g_pVirtualMachine->StackPopObject(&id2) == 0)
         return -0x27f;
-    CCObject *o1 = (CCObject *)g_clientExoApp->GetGameObjectById(id1);
-    CCObject *o2 = (CCObject *)g_clientExoApp->GetGameObjectById(id2);
-    if (o1 != 0 && o1->AsObject() != 0 && o2 != 0 && o2->AsObject() != 0)
+    CGameObject *first = g_clientExoApp->GetGameObjectById(id1);
+    CGameObject *second = g_clientExoApp->GetGameObjectById(id2);
+    if (first && first->AsObject() && second && second->AsObject())
     {
-        o1 = o1->AsObject();
-        o2 = o2->AsObject();
+        CCObject *o1 = first->AsObject();
+        CCObject *o2 = second->AsObject();
         if (o1 != 0 && o2 != 0 && o1->AsObject() != 0 && o2->AsObject() != 0)
         {
             __declspec(align(16)) Math::Vector4f diff;
-            diff.v = *(__m128 *)&Subtract(*(PositionCopy *)&o2->position, *(PositionCopy *)&o1->position);
-            dist = Vector3::Magnitude(*(Vector3 *)&diff);
+            diff.v = _mm_sub_ps(o2->position.v, o1->position.v);
+            dist = Vector3::Magnitude(*AsConstVector3(&diff));
         }
     }
     return g_pVirtualMachine->StackPushFloat(dist) ? 0 : -0x27e;
@@ -4871,9 +4766,9 @@ int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
 {
     CScriptLocation *a;
     CScriptLocation *b;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&a) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&a)) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&b) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&b)) == 0)
         return Scripting::VMError::StackUnderflow;
     float d = -1.0f;
     if (a->area == b->area)
@@ -5350,8 +5245,7 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
         return -638;
     if (found != 0)
     {
-        found->~CScriptLocation();
-        ::operator delete(found);
+        delete found;
     }
     return 0;
 }
@@ -5371,7 +5265,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     {
         return -639;
     }
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&loc) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&loc)) == 0)
     {
         return -639;
     }
@@ -5435,7 +5329,7 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
     // Exe quirk: pushes the player ID value cast to void *, whereas SETLOCALPLAYER pops an
     // int * and dereferences *structure; consistent only because CopyGameDefinedStructure
     // (0x00674AF0) returns source unchanged for type 5 (Player).
-    if (g_pVirtualMachine->StackPushEngineStructure(5, (void *)result) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(5, reinterpret_cast<void *>(result)) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
 }
@@ -5454,7 +5348,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
     // Exe quirk: mixes pointer and value with GETLOCALPLAYER (pops type 5 as int * and
     // dereferences *structure, then deletes it); consistent only because
     // CopyGameDefinedStructure (0x00674AF0) returns source verbatim for type 5 (Player).
-    if (g_pVirtualMachine->StackPopEngineStructure(5, (void **)&structure) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(5, StructureOut(&structure)) == 0)
         return -639;
     CGameObject *go = g_clientExoApp->GetGameObjectById(objectId);
     if (go != 0)
@@ -5483,7 +5377,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
             sb->ForScript_SetLocalPlayer(&key, *structure, 0, true);
         }
     }
-    ::operator delete(structure);
+    delete structure;
     return 0;
 }
 
@@ -5541,7 +5435,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&st)) == 0)
         return Scripting::VMError::StackUnderflow;
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
@@ -5569,7 +5463,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         if (backend != 0)
         {
             ScriptVariableKey key(g_pVirtualMachine->GetDword_0x0(), &name, 1);
-            backend->ForScript_SetLocalEvent(&key, (CScriptEvent *)(const CScriptEvent *)st, 0, true);
+            backend->ForScript_SetLocalEvent(&key, st, 0, true);
         }
     }
     if (st != 0)
@@ -5674,7 +5568,7 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&st)) == 0)
         return Scripting::VMError::StackUnderflow;
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (obj != 0)
@@ -5832,7 +5726,7 @@ int ScriptCommand::SIGNALEVENT(int, int argc)
     int flag = 0;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&st) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&st)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -5866,7 +5760,7 @@ int ScriptCommand::DELAYEVENT(int, int argc)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString name;
     if (argc >= 4)
@@ -5921,7 +5815,7 @@ int ScriptCommand::EVENT(int, int)
 int ScriptCommand::ISEVENTVALID(int, int)
 {
     CScriptEvent *obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     int r = 0;
     if (obj != 0 && obj->type != 0)
@@ -5969,7 +5863,7 @@ int ScriptCommand::GETEVENTCREATOR(int, int)
 {
     CScriptEvent *obj = 0;
     int id = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (obj != 0)
         id = obj->creator;
@@ -5986,7 +5880,7 @@ int ScriptCommand::SETEVENTCREATOR(int, int)
 {
     CScriptEvent *obj;
     int value;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6004,7 +5898,7 @@ int ScriptCommand::SETEVENTCREATOR(int, int)
 int ScriptCommand::GETEVENTTYPE(int, int)
 {
     CScriptEvent *s;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&s) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&s)) == 0)
         return Scripting::VMError::StackUnderflow;
     int v = 0;
     if (s != 0)
@@ -6022,7 +5916,7 @@ int ScriptCommand::SETEVENTTYPE(int, int)
 {
     CScriptEvent *obj;
     int value;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6040,7 +5934,8 @@ int ScriptCommand::SETEVENTTYPE(int, int)
 int ScriptCommand::GETEVENTLOCATION(int, int)
 {
     CScriptEvent *arr;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
+                                                   StructureOut(&arr)) == 0)
         return VMError::StackUnderflow;
     int idx;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
@@ -6079,11 +5974,11 @@ int ScriptCommand::SETEVENTLOCATION(int, int)
     CScriptLocation *pos = 0;
     int idx;
     Math::Vector4f vec;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&event) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&event)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&pos) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&pos)) == 0)
         return Scripting::VMError::StackUnderflow;
     vec.x = pos->position.x;
     vec.y = pos->position.y;
@@ -6108,8 +6003,8 @@ int ScriptCommand::HANDLEEVENT(int, int)
     ECBase::ECString name;
     int zero = 0;
     CScriptEvent *ev;
-    ev = (CScriptEvent *)zero;
-    if (g_pVirtualMachine->StackPopEngineStructure(zero, (void **)&ev) == zero)
+    ev = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(zero, StructureOut(&ev)) == zero)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopResource(&name) == zero)
         return Scripting::VMError::StackUnderflow;
@@ -6118,9 +6013,9 @@ int ScriptCommand::HANDLEEVENT(int, int)
     script = script.Left(pos);
     CGameObject *obj = g_clientExoApp->GetGameObjectById(selfId);
 
-    if (obj != (CGameObject *)zero)
+    if (obj != 0)
     {
-        if (obj->AsObject() != (CCObject *)zero)
+        if (obj->AsObject() != 0)
         {
             CCObject *o = obj->AsObject();
             if (script.size() == zero)
@@ -6160,7 +6055,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
     CGameObject *o = 0;
     ECBase::ECString s;
     CScriptEvent *ev = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&ev)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6211,27 +6106,19 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
     return 0;
 }
 
-struct ScriptEventObjectId
-{
-    int value;
-    __forceinline ScriptEventObjectId()
-    {
-    }
-};
-
 // From src/Scripting/0x00658AA0_ScriptCommand_SETEVENTSCRIPT.cpp
 // FUNCTION: 0x00658AA0
 int ScriptCommand::SETEVENTSCRIPT(int, int)
 {
-    ScriptEventObjectId id;
+    int id;
     ECBase::ECString resource;
-    if (g_pVirtualMachine->StackPopObject(&id.value) == 0)
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopResource(&resource) == 0)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString script(resource);
     script = script.Left(script.find(L'.', 0));
-    CGameObject *obj = g_clientExoApp->GetGameObjectById(id.value);
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
     if (obj != 0)
     {
         if (obj->AsObject() != 0)
@@ -6391,7 +6278,7 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
 int ScriptCommand::GETEVENTTARGET(int, int)
 {
     CScriptEvent *s;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&s) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&s)) == 0)
         return Scripting::VMError::StackUnderflow;
     int id = s->target;
     if (g_pVirtualMachine->StackPushObject(id) == 0)
@@ -6408,7 +6295,7 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
     CScriptEvent *ev;
     int idx;
     CScriptEvent::ResourceName s;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&ev)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6435,7 +6322,7 @@ int ScriptCommand::SETEVENTRESOURCE(int, int)
     CScriptEvent *backend;
     int idx;
     CScriptEvent::ResourceName s;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&backend) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&backend)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -6587,15 +6474,6 @@ push:
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
-}
-
-struct CResRefPlace
-{
-};
-
-__forceinline void *__cdecl operator new(size_t, void *p, CResRefPlace) throw()
-{
-    return p;
 }
 
 // From src/Scripting/0x006597E0_ScriptCommand_GETOBJECTBYTAG.cpp
@@ -7171,7 +7049,7 @@ int ScriptCommand::TRIGGERPERCEPTION(int, int)
         CCArea *area = creature->Area();
         if (area != 0)
         {
-            CRoom *room = (CRoom *)(area->GetRoomById(creature->roomId));
+            CRoom *room = static_cast<CRoom *>(area->GetRoomById(creature->roomId));
             if (room != 0)
                 result = creature->TriggerPerception(id2, active, area, room, creature->position);
         }
@@ -7387,8 +7265,7 @@ int ScriptCommand::LOCATION(int, int)
     p->orientation.simd = dir.v;
     if (g_pVirtualMachine->StackPushEngineStructure(1, p) == 0)
         return Scripting::VMError::StackOverflow;
-    p->~CScriptLocation();
-    operator delete(p);
+    delete p;
     return 0;
 }
 
@@ -7398,7 +7275,7 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
 {
     CScriptLocation *local = 0;
     unsigned result = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&local) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&local)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (local != 0)
     {
@@ -7412,7 +7289,7 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
             Math::Vector4f b;
             AssignVec16(b, LocOri(local));
             float zero = 0.0f;
-            if ((a.x == zero && a.y == zero && a.z == zero) && Vector3::Magnitude(*(const Vector3 *)&b) == 0.0f)
+            if ((a.x == zero && a.y == zero && a.z == zero) && Vector3::Magnitude(*AsConstVector3(&b)) == 0.0f)
                 result = 0;
         }
     }
@@ -7423,6 +7300,18 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
         delete local;
     }
     return 0;
+}
+
+// The two stack locations in ISLOCATIONSAFE and GETSAFELOCATION carry no
+// security cookie. Their cleanup calls the class destructors at 0x00A62590
+// and 0x00A62880.
+struct MovementStorage
+{
+};
+
+__forceinline void *__cdecl operator new(size_t, void *p, MovementStorage) throw()
+{
+    return p;
 }
 
 class LocalMovementParameters
@@ -7436,7 +7325,7 @@ class LocalMovementParameters
     }
     __forceinline LocalMovementParameters()
     {
-        new (storage, CResRefPlace()) MovementParameters;
+        new (storage, MovementStorage()) MovementParameters;
     }
     __forceinline ~LocalMovementParameters()
     {
@@ -7455,18 +7344,18 @@ class LocalMovementPath
     }
     __forceinline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
     {
-        new (storage, CResRefPlace()) MovementPath(world, params);
+        new (storage, MovementStorage()) MovementPath(world, params);
     }
     __forceinline ~LocalMovementPath()
     {
-        get()->Free();
+        get()->~MovementPath();
     }
 };
 
 struct SafeLocationLocals
 {
     Math::Vector4f out;
-    Vector3 pos;
+    Math::Vector4f pos;
     __forceinline SafeLocationLocals()
     {
     }
@@ -7478,7 +7367,7 @@ int ScriptCommand::ISLOCATIONSAFE(int, int)
 {
     CScriptLocation *p = 0;
     int value = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&p) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&p)) == 0)
         return Scripting::VMError::StackUnderflow;
     unsigned areaId = p->area;
     CCArea *area = g_clientExoApp->GetAreaById(areaId);
@@ -7512,7 +7401,7 @@ int ScriptCommand::GETSAFELOCATION(int, int)
     locals.out.x = 0.0f;
     locals.out.y = 0.0f;
     locals.out.z = 0.0f;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     unsigned areaId = obj->area;
     CClientExoApp *app = g_clientExoApp;
@@ -7526,9 +7415,8 @@ int ScriptCommand::GETSAFELOCATION(int, int)
         locals.pos.x = obj->position.x;
         locals.pos.y = obj->position.y;
         locals.pos.z = obj->position.z;
-        if (area->GetSafeLocation((const Math::Vector4f *)&locals.pos, 20.0f, path.get(), 1, &locals.out, true, 0,
-                                  0.0f) == 0)
-            _mm_store_ps((float *)obj, _mm_load_ps(&locals.out.x));
+        if (area->GetSafeLocation(&locals.pos, 20.0f, path.get(), 1, &locals.out, true, 0, 0.0f) == 0)
+            obj->position.simd = locals.out.v;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, obj) == 0)
         return Scripting::VMError::StackOverflow;
@@ -7569,7 +7457,7 @@ int ScriptCommand::SETLOCATION(int, int)
     CScriptLocation *p = 0;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&p) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&p)) == 0)
         return Scripting::VMError::StackUnderflow;
     CCObject *obj = g_clientExoApp->GetObjectById(objId);
     if (obj != 0)
@@ -7612,7 +7500,7 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
     out.x = 0.0f;
     out.y = 0.0f;
     out.z = 0.0f;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&raw) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&raw)) == 0)
         return Scripting::VMError::StackUnderflow;
     tmp.x = raw->position.x;
     tmp.y = raw->position.y;
@@ -7636,7 +7524,7 @@ int ScriptCommand::SETLOCATIONPOSITION(int, int)
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&raw) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&raw)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -7655,8 +7543,8 @@ int ScriptCommand::SETLOCATIONPOSITION(int, int)
 int ScriptCommand::GETFACINGFROMLOCATION(int, int)
 {
     CScriptLocation *obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, (void **)&obj) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                   StructureOut(&obj)) == 0)
         return VMError::StackUnderflow;
     Math::Vector4f tmp;
     tmp.x = obj->orientation.x;
@@ -7665,14 +7553,12 @@ int ScriptCommand::GETFACINGFROMLOCATION(int, int)
     Math::Vector4f n;
     Vector3::Normalized(&n, &tmp);
     n.y = n.y * -1.0;
-    float angle = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(n));
+    float angle = Vector3::ToAngle(*AsConstVector3(&n));
     if (g_pVirtualMachine->StackPushFloat(angle) == 0)
         return VMError::StackOverflow;
     if (obj != 0)
     {
-        CScriptLocation *p = obj;
-        p->~CScriptLocation();
-        ::operator delete(p);
+        delete obj;
     }
     return 0;
 }
@@ -7684,8 +7570,8 @@ int ScriptCommand::SETLOCATIONFACING(int, int)
     CScriptLocation *obj = 0;
     float angle;
     Math::Vector4f v;
-    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, (void **)&obj) ==
-        0)
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                   StructureOut(&obj)) == 0)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
         return VMError::StackUnderflow;
@@ -7708,7 +7594,7 @@ int ScriptCommand::GETORIENTATIONFROMLOCATION(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     CScriptLocation *p = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&p) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&p)) == 0)
         return Scripting::VMError::StackUnderflow;
     Math::Vector4f t;
     t.x = p->orientation.x;
@@ -7731,7 +7617,7 @@ int ScriptCommand::SETLOCATIONORIENTATION(int, int)
     v.y = 0.0f;
     v.z = 0.0f;
     CScriptLocation *obj = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&obj)) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return -639;
@@ -7742,9 +7628,7 @@ int ScriptCommand::SETLOCATIONORIENTATION(int, int)
         return -638;
     if (obj != 0)
     {
-        CScriptLocation *p = obj;
-        p->~CScriptLocation();
-        ::operator delete(p);
+        delete obj;
     }
     return 0;
 }
@@ -8111,7 +7995,7 @@ int ScriptCommand::INTERACTWITHOBJECT(int, int)
 int ScriptCommand::GetEffectProperty(int prop, int)
 {
     CGameEffect *obj;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     int result = -1;
     if (obj != 0)
@@ -8162,7 +8046,7 @@ int ScriptCommand::SetEffectProperty(int prop, int)
 {
     CGameEffect *eff;
     int value;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&eff) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&eff)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (prop != 0x265)
     {
@@ -8237,7 +8121,7 @@ int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&impact) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&location) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&location)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (argc >= 5)
     {
@@ -8315,8 +8199,8 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
     int ability = 0;
 
     if (!g_pVirtualMachine->StackPopInteger(&durationType) ||
-        !g_pVirtualMachine->StackPopEngineStructure(3, (void **)&rawEffect) ||
-        !g_pVirtualMachine->StackPopEngineStructure(1, (void **)&rawLocation) ||
+        !g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&rawEffect)) ||
+        !g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&rawLocation)) ||
         !g_pVirtualMachine->StackPopFloat(&duration) || !g_pVirtualMachine->StackPopObject(&creatorId) ||
         (argumentCount >= 6 && !g_pVirtualMachine->StackPopInteger(&ability)))
     {
@@ -8382,7 +8266,7 @@ int ScriptCommand::APPLYEFFECTONOBJECT(int, int argumentCount)
     int ability = 0;
 
     if (!g_pVirtualMachine->StackPopInteger(&durationType) ||
-        !g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effect) ||
+        !g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&effect)) ||
         !g_pVirtualMachine->StackPopObject(&targetId) || !g_pVirtualMachine->StackPopFloat(&duration) ||
         !g_pVirtualMachine->StackPopObject(&creatorId) ||
         (argumentCount >= 6 && !g_pVirtualMachine->StackPopInteger(&ability)))
@@ -8615,7 +8499,7 @@ int ScriptCommand::SET_MUSIC_VOLUME_STATE_BY_TAG(int, int)
 int ScriptCommand::GETEFFECTVALID(int, int)
 {
     CGameEffect *p = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&p) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&p)) == 0)
         return -639;
     int r = 1;
     if (p == 0 || p->effectType == 0 || p->invalid == 1)
@@ -8631,7 +8515,7 @@ int ScriptCommand::GETEFFECTVALID(int, int)
 // FUNCTION: 0x0065D300
 int ScriptCommand::EFFECTVISUALEFFECT(int, int)
 {
-    unsigned char durBytes[4];
+    int durationType;
     int value;
     float f;
     int abilityId;
@@ -8643,7 +8527,7 @@ int ScriptCommand::EFFECTVISUALEFFECT(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger((int *)durBytes) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&durationType) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -8652,7 +8536,7 @@ int ScriptCommand::EFFECTVISUALEFFECT(int, int)
     CGameEffect *e = new CGameEffect(4);
     if (e != 0)
     {
-        e->durationType = durBytes[0];
+        e->durationType = static_cast<unsigned char>(durationType);
         e->SetInteger(0, value);
         unsigned int dur;
         dur = (unsigned int)(f * 1000.0);
@@ -8970,13 +8854,13 @@ int ScriptCommand::SETATTACKRESULT(int, int)
     if (g_pVirtualMachine->StackPopInteger(&resultMain) == 0)
         return -639;
     CGameEffect *effectMain = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effectMain) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&effectMain)) == 0)
         return -639;
     int resultOff = 0;
     if (g_pVirtualMachine->StackPopInteger(&resultOff) == 0)
         return -639;
     CGameEffect *effectOff = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effectOff) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&effectOff)) == 0)
         return -639;
     CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
@@ -9044,7 +8928,7 @@ int ScriptCommand::SETABILITYRESULT(int, int argc)
             tmp.x = vec->x;
             tmp.y = vec->y;
             tmp.z = vec->z;
-            CastRecord *p = ((CCCreature *)obj)->GetCastRecord();
+            CastRecord *p = static_cast<CCCreature *>(obj)->GetCastRecord();
             if (p != 0)
             {
                 p->targetId = o0;
@@ -10092,7 +9976,7 @@ int ScriptCommand::SetEffectEngineValue(int param_1, int)
     int obj;
     Math::Vector4f vec;
 
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&eng) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&eng)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -10534,7 +10418,7 @@ int ScriptCommand::GETTACTICCOMMANDITEM(int, int)
     if (g_pVirtualMachine->StackPopInteger(&row) == 0)
         return Scripting::VMError::StackUnderflow;
     row = row - 1;
-    PartyTacticEntry *e = (PartyTacticEntry *)PartyTactics::EntryOf(obj, row);
+    PartyTacticEntry *e = PartyTactics::EntryOf(obj, row);
     if (e != 0)
         s = e->itemTag;
     if (g_pVirtualMachine->StackPushString(&s) == 0)
@@ -10591,7 +10475,7 @@ int ScriptCommand::SETTACTICENTRY(int, int)
     bool ok = PartyTactics::IsCommandValid(obj, target, conditionGroupValid, command, commandParam, -1);
     if (conditionValid != 0 && targetValid != 0 && commandValid != 0 && conditionGroupValid != 0 && ok)
     {
-        PartyTacticEntry *p = (PartyTacticEntry *)PartyTactics::EntryOf(obj, row);
+        PartyTacticEntry *p = PartyTactics::EntryOf(obj, row);
         if (p != 0)
         {
             p->enabled.Set(enabled != 0);
@@ -10802,7 +10686,7 @@ int ScriptCommand::SETPROJECTILEIMPACTEVENT(int, int)
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     ev = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&ev)) == 0)
         return Scripting::VMError::StackUnderflow;
     CProjectile *p = g_clientExoApp->GetProjectileById(id);
     if (p != 0)
@@ -10948,7 +10832,7 @@ int ScriptCommand::PLAYSOUNDSET(int, int argc)
     CCCreature *creature = g_clientExoApp->GetCreatureById(objId);
     if (creature != 0)
     {
-        GUI::GUIInventory *h = (GUI::GUIInventory *)g_clientExoApp->guiSystem->Scene(8);
+        GUI::GUIInventory *h = static_cast<GUI::GUIInventory *>(g_clientExoApp->guiSystem->Scene(8));
         if (h != 0 && h->shown != 0)
         {
             GUI::GUIPaperdoll *in = h->paperdoll;
@@ -11423,17 +11307,50 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
     return 0;
 }
 
+// The inline message lifetime in this command tears down the Message base
+// directly.
+class CraftingMessageScope;
+
+inline void *operator new(size_t, CraftingMessageScope *storage) throw()
+{
+    return storage;
+}
+
+class CraftingMessageScope
+{
+  public:
+    __forceinline ShowCraftingGUIMessage *get()
+    {
+        return reinterpret_cast<ShowCraftingGUIMessage *>(storage);
+    }
+
+    __forceinline CraftingMessageScope(const int &value)
+    {
+        int requestedMode = value;
+        ShowCraftingGUIMessage *message = new (this) ShowCraftingGUIMessage;
+        message->craftingSkillId = requestedMode;
+    }
+
+    ~CraftingMessageScope()
+    {
+        static_cast<Messages::Message *>(get())->Message::~Message();
+    }
+
+  private:
+    unsigned int storage[sizeof(ShowCraftingGUIMessage) / sizeof(unsigned int)];
+};
+
 // From src/Scripting/0x00663AB0_ScriptCommand_SHOWCRAFTINGGUI.cpp
 // FUNCTION: 0x00663AB0
-int ScriptCommand::SHOWCRAFTINGGUI(int param_1, int)
+int ScriptCommand::SHOWCRAFTINGGUI(int commandId, int)
 {
-    if (param_1 == 0x163)
+    if (commandId == 0x163)
     {
-        param_1 = 0;
-        int ok = g_pVirtualMachine->StackPopInteger(&param_1);
+        commandId = 0;
+        int ok = g_pVirtualMachine->StackPopInteger(&commandId);
         if (ok == 0)
             return Scripting::VMError::StackUnderflow;
-        int value = param_1;
+        int value = commandId;
         if (value != 0)
         {
             CraftingMessageScope msg(value);
@@ -11484,7 +11401,7 @@ int ScriptCommand::SETGAMECOMPLETIONPERCENTAGE(int, int)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUICharacterRecord *rec = (GUI::GUICharacterRecord *)gui->Scene(0);
+        GUI::GUICharacterRecord *rec = static_cast<GUI::GUICharacterRecord *>(gui->Scene(0));
         if (rec != 0)
             rec->ForScript_SetGameCompletionPercentage(v);
     }
@@ -11719,7 +11636,7 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
 {
     CScriptLocation *loc = new CScriptLocation();
     CGameEffect *arr;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&arr)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (arr != 0 && arr->effectType == 4)
     {
@@ -12892,7 +12809,7 @@ int ScriptCommand::SETROAMLOCATION(int, int)
     Math::Vector4f v;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&data) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&data)) == 0)
         return Scripting::VMError::StackUnderflow;
     CCCreature *creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature != 0)
@@ -12990,8 +12907,7 @@ int ScriptCommand::OPENJOURNALPRCTAB(int, int count)
     }
     GUI::GoToJournalPRCTabMessage msg;
     msg.name = text;
-    IGUISystem *gui = g_clientExoApp->guiSystem;
-    Messages::Send(&msg, gui);
+    Messages::Send(&msg, GuiSystemOf(g_clientExoApp));
     return 0;
 }
 
@@ -13076,101 +12992,38 @@ static __forceinline int Duration(const CGameEffect &source)
     return source.duration;
 }
 
-struct IntArrayView : ECBase::ECDynArray<int>
-{
-    __forceinline int &AtChecked(unsigned int n)
-    {
-        if (n < InlineSize())
-        {
-            if (!(n < InlineSize()))
-                _invalid_parameter_noinfo();
-            return *(this->_Myfirst + n);
-        }
-        return ECBase::ECDynArray<int>::s_default;
-    }
-};
-
-struct FloatArrayView : ECBase::ECDynArray<float>
-{
-    __forceinline float &AtChecked(unsigned int n)
-    {
-        if (n < InlineSize())
-        {
-            if (!(n < InlineSize()))
-                _invalid_parameter_noinfo();
-            return *(this->_Myfirst + n);
-        }
-        return ECBase::ECDynArray<float>::s_default;
-    }
-};
-
-struct StringArrayView : ECBase::ECDynArray<ECString>
-{
-    __forceinline ECString &AtChecked(unsigned int n)
-    {
-        if (n < InlineSize())
-        {
-            if (!(n < InlineSize()))
-                _invalid_parameter_noinfo();
-            return *(this->_Myfirst + n);
-        }
-        return ECBase::ECDynArray<ECString>::s_default;
-    }
-};
-
-struct UintArrayView : ECBase::ECDynArray<unsigned>
-{
-    __forceinline unsigned &AtChecked(unsigned int n)
-    {
-        if (n < InlineSize())
-        {
-            if (!(n < InlineSize()))
-                _invalid_parameter_noinfo();
-            return *(this->_Myfirst + n);
-        }
-        return ECBase::ECDynArray<unsigned>::s_default;
-    }
-    __forceinline const unsigned &AtEffect(unsigned int n)
-    {
-        if (n < InlineSize())
-        {
-            if (!(n < InlineSize()))
-                _invalid_parameter_noinfo();
-            return *(this->_Myfirst + n);
-        }
-        if (n < InlineSize())
-            _invalid_parameter_noinfo();
-        return ECBase::ECDynArray<unsigned>::s_default;
-    }
-};
-
 static __forceinline int &DescribeIntElem(ECBase::ECDynArray<int> &a, unsigned int n)
 {
-    return static_cast<IntArrayView &>(a).AtChecked(n);
+    return a[n];
 }
 
 static __forceinline float &DescribeFloatElem(ECBase::ECDynArray<float> &a, unsigned int n)
 {
-    return static_cast<FloatArrayView &>(a).AtChecked(n);
+    return a[n];
 }
 
 static __forceinline ECString &DescribeStringElem(ECBase::ECDynArray<ECString> &a, unsigned int n)
 {
-    return static_cast<StringArrayView &>(a).AtChecked(n);
+    return a[n];
 }
 
 static __forceinline unsigned &DescribeUintElem(ECBase::ECDynArray<unsigned> &a, unsigned int n)
 {
-    return static_cast<UintArrayView &>(a).AtChecked(n);
+    return a[n];
 }
 
 static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned> &objects, unsigned index)
 {
-    return static_cast<UintArrayView &>(objects).AtEffect(index);
+    if (index < objects.InlineSize())
+        return objects.CheckedAt(index);
+    if (index < objects.InlineSize())
+        _invalid_parameter_noinfo();
+    return ECBase::ECDynArray<unsigned>::s_default;
 }
 
 static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields, const wchar_t *labelFormat,
-                                                const wchar_t *valueFormat, int *count, ECString **labels, ECString **values)
+                                                const wchar_t *valueFormat, int *count, ECString **labels,
+                                                ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13185,7 +13038,8 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields,
 }
 
 static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *fields, const wchar_t *labelFormat,
-                                                const wchar_t *valueFormat, int *count, ECString **labels, ECString **values)
+                                                const wchar_t *valueFormat, int *count, ECString **labels,
+                                                ECString **values)
 {
     for (unsigned index = 0; index < fields->size(); ++index)
     {
@@ -13215,8 +13069,8 @@ static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fie
 }
 
 // FUNCTION: 0x00666F10
-void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status, ECBase::ECString **outLabel,
-                                                           ECBase::ECString **outValue)
+void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status,
+                                                           ECBase::ECString **outLabel, ECBase::ECString **outValue)
 {
     ECString *label;
     ECString *value;
@@ -13757,7 +13611,8 @@ int ScriptCommand::SETTAG(int, int)
 // Creates an object of the template at a script location. Inline in
 // CREATEOBJECT 0x00669550: the caller's CResRef is made first, then the
 // position is filled in between the pushes.
-static inline CCObject *CreateObjectAt(CCArea *area, int type, const ResRef &templateRef, const CScriptLocation *location)
+static inline CCObject *CreateObjectAt(CCArea *area, int type, const ResRef &templateRef,
+                                       const CScriptLocation *location)
 {
     Math::Vector4f pos;
     pos.x = location->position.x;
@@ -13777,7 +13632,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
     if (g_pVirtualMachine->StackPopResource(&resource) == 0)
         return Scripting::VMError::StackUnderflow;
     CScriptLocation *p = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&p) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&p)) == 0)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString name;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -13974,11 +13829,11 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
 {
     CGameObject *gameObj = 0;
     int type;
-    unsigned objId;
+    int objId;
     int slot;
     if (g_pVirtualMachine->StackPopInteger(&type) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopObject((int *)&objId) == 0)
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return VMError::StackUnderflow;
     int defaultSlot = static_cast<int>(ScriptConst::INVALID_WEAPON_SET);
     slot = defaultSlot;
@@ -14308,7 +14163,7 @@ int ScriptCommand::SHOWSTARTMENU(int, int argc)
             IGUISystem *gs = g_clientExoApp->guiSystem;
             if (gs != 0)
             {
-                GUI::GUICharacterRecord *o = (GUI::GUICharacterRecord *)gs->Scene(0);
+                GUI::GUICharacterRecord *o = static_cast<GUI::GUICharacterRecord *>(gs->Scene(0));
                 if (o != 0)
                 {
                     double f = o->attr.Get();
@@ -14728,7 +14583,7 @@ int ScriptCommand::STARTCHARGEN(int, int)
 int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
 {
     CGameEffect *arr;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&arr) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&arr)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (arr != 0 && (arr->effectType == 0x3f4 || arr->effectType == 0x422))
     {
@@ -15043,56 +14898,55 @@ int ScriptCommand::ISITEMINDESTRUCTIBLE(int, int)
 
 // From src/Scripting/0x0066BE50_ScriptCommand_SetObjectProperty.cpp
 // FUNCTION: 0x0066BE50
-int ScriptCommand::SetObjectProperty(int param_1, int param_2)
+int ScriptCommand::SetObjectProperty(int commandId, int argc)
 {
-    int local_10 = 0;
-    unsigned int local_c[3];
-    if (g_pVirtualMachine->StackPopObject((int *)&local_c[0]) == 0)
+    int value = 0;
+    int objectId;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (param_2 > 1 && g_pVirtualMachine->StackPopInteger(&local_10) == 0)
+    if (argc > 1 && g_pVirtualMachine->StackPopInteger(&value) == 0)
         return Scripting::VMError::StackUnderflow;
-    CCObject *obj = g_clientExoApp->GetObjectById(local_c[0]);
+    CCObject *obj = g_clientExoApp->GetObjectById(objectId);
     if (obj == 0)
         return 0;
     {
         CCCreature *creature = obj->GetCreature();
         if (creature != 0)
         {
-            switch (param_1)
+            switch (commandId)
             {
             case 0x148:
-                creature->stats.Get()->SetQuickslotBar(local_10);
+                creature->stats.Get()->SetQuickslotBar(value);
                 return 0;
             case 0x149:
-                creature->stats.Get()->SetQuickbarLocked(0 < local_10);
+                creature->stats.Get()->SetQuickbarLocked(0 < value);
                 return 0;
             case 0x14d:
                 creature->stats.Get()->properties.ResetToDefaults();
                 return 0;
             case 0x282:
-                creature->SetIsStatue(local_10 != 0);
+                creature->SetIsStatue(value != 0);
                 return 0;
             case 0x283:
-                creature->SetGhost(local_10);
+                creature->SetGhost(value);
                 return 0;
             case 0x2f6:
-                creature->SetStealthEnabled(local_10);
+                creature->SetStealthEnabled(value);
                 return 0;
             case 0x325:
-                creature->SetLookAtEnabled(local_10 != 0);
+                creature->SetLookAtEnabled(value != 0);
                 return 0;
             case 0x2fc:
-                creature->trackable = local_10;
+                creature->trackable = value;
                 return 0;
             case 0x32d:
-                creature->itemConditionResult = local_10;
+                creature->itemConditionResult = value;
                 return 0;
-            case 0x347:
-                local_c[1] = 0;
-                local_c[2] = 0xb;
-                creature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)&local_c[1], local_10 == 0,
-                                                                0, true);
-                if (local_10 != 0)
+            case 0x347: {
+                ScriptVariableKey key;
+                key.mode = 0xb;
+                creature->scriptVariables.ForScript_SetLocalInt(&key, value == 0, 0, true);
+                if (value != 0)
                 {
                     if (creature->physicsController == 0)
                         creature->CreatePhysicsController(-1.0f, -1.0f);
@@ -15103,32 +14957,33 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
                 creature->SetControllerInteractionCount(0);
                 return 0;
             }
+            }
         }
         CCItem *item = obj->AsItem();
         if (item != 0)
         {
-            switch (param_1)
+            switch (commandId)
             {
             case 0x128:
-                item->droppable = local_10 != 0;
+                item->droppable = value != 0;
                 return 0;
             case 0x285:
-                item->SetDamaged(local_10);
+                item->SetDamaged(value);
                 return 0;
             }
         }
         CCAreaOfEffectObject *aoe = obj->AsAreaOfEffectObject();
-        if (aoe != 0 && param_1 == 0x14f)
+        if (aoe != 0 && commandId == 0x14f)
         {
-            aoe->flags = local_10;
+            aoe->flags = value;
             return 0;
         }
         CCPlaceable *p = obj->AsPlaceable();
-        if (p == 0 || param_1 != 0x2ba)
+        if (p == 0 || commandId != 0x2ba)
         {
-            if (param_1 == 0x2a4)
+            if (commandId == 0x2a4)
             {
-                obj->SetObjectInteractive(local_10 != 0);
+                obj->SetObjectInteractive(value != 0);
             }
         }
         else if (p->isBodyBag != 0)
@@ -15137,7 +14992,7 @@ int ScriptCommand::SetObjectProperty(int param_1, int param_2)
             CCCreature *c2 = g_clientExoApp->GetCreatureById(cid);
             if (c2 != 0)
             {
-                c2->SetDecayDelay(local_10);
+                c2->SetDecayDelay(value);
                 return 0;
             }
         }
@@ -15714,7 +15569,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
         return 0;
     {
         int size = res.Size();
-        view.data = (Gff4::FileHeader *)res.Data();
+        view.data = static_cast<Gff4::FileHeader *>(res.Data());
         view.size = size;
         if (view.IsValid())
         {
@@ -15805,25 +15660,6 @@ int ScriptCommand::SETNUMTACTICS(int, int argc)
     return 0;
 }
 
-struct AddInArrayView : AddInsManager
-{
-    __forceinline AddInRecord &AtChecked(unsigned int n)
-    {
-        if (n < InlineSize())
-        {
-            if (!(n < InlineSize()))
-                _invalid_parameter_noinfo();
-            return *(this->_Myfirst + n);
-        }
-        return ECBase::ECDynArray<AddInRecord>::s_default;
-    }
-};
-
-static __forceinline AddInRecord &PrcElem(AddInsManager &m, unsigned int n)
-{
-    return static_cast<AddInArrayView &>(m).AtChecked(n);
-}
-
 // FUNCTION: 0x0066D6D0
 int ScriptCommand::GETPRCENABLED(int, int)
 {
@@ -15837,18 +15673,18 @@ int ScriptCommand::GETPRCENABLED(int, int)
     {
         do
         {
-            AddInRecord *rec = &PrcElem(*mgr, i);
+            AddInRecord *rec = &(*mgr)[i];
             if (rec->w1c == name)
             {
-                value = PrcElem(*mgr, i).enabled;
-                if (PrcElem(*mgr, i).b15e != 0)
+                value = (*mgr)[i].enabled;
+                if ((*mgr)[i].b15e != 0)
                 {
-                    if (PrcElem(*mgr, i).b15f == 0)
+                    if ((*mgr)[i].b15f == 0)
                         value = 0;
                 }
-                if (PrcElem(*mgr, i).b175 != 0)
+                if ((*mgr)[i].b175 != 0)
                 {
-                    if (PrcElem(*mgr, i).b176 != 0)
+                    if ((*mgr)[i].b176 != 0)
                         break;
                 }
                 value = 0;
@@ -15991,7 +15827,7 @@ int ScriptCommand::SETWORLDMAPLOCATIONSTATUS(int argc, int argCount)
 // FUNCTION: 0x0066DD60
 bool CCCreatureStats::HasActiveModalAbility(unsigned int ability)
 {
-    return activeModalAbilities.VectorContains(*(int *)&ability);
+    return activeModalAbilities.VectorContains(reinterpret_cast<const int &>(ability));
 }
 
 // From src/Scripting/0x0066DD80_ScriptCommand_ISMODALABILITYACTIVE.cpp
@@ -16106,7 +15942,7 @@ int ScriptCommand::ADDCOMMAND(int, int paramCount)
 
     if (g_pVirtualMachine->StackPopObject(&local_c) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_14) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&local_14)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&local_4) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -16170,7 +16006,7 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
 // FUNCTION: 0x0066E3A0
 void CVirtualMachineCmdImplementer::ReleaseCommand(void *command)
 {
-    if (*(Command **)command != 0)
+    if (*static_cast<Command **>(command) != 0)
     {
         CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
         handler->pool.Release(static_cast<Command **>(command));
@@ -16194,7 +16030,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&cmd)) == 0)
         return Scripting::VMError::StackUnderflow;
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj)
@@ -16384,7 +16220,7 @@ int ScriptCommand::REMOVECOMMAND(int, int)
     Command *cmd;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&cmd)) == 0)
         return Scripting::VMError::StackUnderflow;
     CCObject *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
@@ -16399,7 +16235,7 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
 {
     Command *cmd = 0;
     unsigned char type = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&cmd)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (cmd != 0)
         type = cmd->type;
@@ -16414,7 +16250,7 @@ int ScriptCommand::GETCOMMANDTYPE(int, int)
 int ScriptCommand::GETCOMMANDPRIORITY(int, int)
 {
     Command *cmd = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&cmd)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
         return Scripting::VMError::StackOverflow;
@@ -16429,7 +16265,7 @@ int ScriptCommand::GETCOMMANDINT(int, int)
     int value = 0;
     Command *cmd = 0;
     int idx = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&cmd)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -16448,7 +16284,7 @@ int ScriptCommand::SETCOMMANDINT(int, int)
     Command *local_c = 0;
     int local_4 = 0;
     int local_8 = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_c) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&local_c)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&local_8) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -16467,7 +16303,7 @@ int ScriptCommand::GETCOMMANDFLOAT(int, int)
     float result = 0.0f;
     Command *obj = 0;
     int index = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&obj)) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return -639;
@@ -16489,7 +16325,7 @@ int ScriptCommand::SETCOMMANDFLOAT(int, int)
     f = 0.0f;
     cs = 0;
     idx = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cs) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&cs)) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return -639;
@@ -16510,7 +16346,7 @@ int ScriptCommand::GETCOMMANDOBJECT(int, int)
     Command *local8 = 0;
     int local4 = 0;
     int value = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local8) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&local8)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&local4) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -16529,7 +16365,7 @@ int ScriptCommand::SETCOMMANDOBJECT(int, int)
     Command *local_c = 0;
     int local_4 = 0;
     int local_8 = -1;
-    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&local_c) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(2, StructureOut(&local_c)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopObject(&local_8) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -16561,7 +16397,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
     int mode = 1;
     int flag = defaults.flag;
     CScriptLocation *args;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&args) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&args)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -16686,7 +16522,7 @@ int ScriptCommand::COMMANDMOVEAWAYFROMOBJECT(int, int)
 int ScriptCommand::COMMANDFLY(int, int argc)
 {
     CScriptLocation *loc = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&loc) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&loc)) == 0)
         return Scripting::VMError::StackUnderflow;
     int flag = 0;
     if (argc > 1)
@@ -16982,7 +16818,7 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
     Command *cmds[1];
     ScriptCommand *self = this;
     cmds[0] = cmd;
-    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&params) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&params)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (handler != 0)
     {
@@ -17092,7 +16928,7 @@ int ScriptCommand::COMMANDDOEVENT(int, int)
     CSCommandHandler *handler = ai->commandHandler;
     Command *command = 0;
     CScriptEvent *ev;
-    if (g_pVirtualMachine->StackPopEngineStructure(0, (void **)&ev) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(0, StructureOut(&ev)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (ev != 0)
     {
@@ -17218,7 +17054,7 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
     if (!g_pVirtualMachine->StackPopInteger(&shape))
         return Scripting::VMError::StackUnderflow;
     CScriptLocation *loc = 0;
-    if (!g_pVirtualMachine->StackPopEngineStructure(1, (void **)&loc))
+    if (!g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&loc)))
         return Scripting::VMError::StackUnderflow;
     float unusedParamC = 65505.0f, reach, coneAngleOrRadius;
     if (!g_pVirtualMachine->StackPopFloat(&coneAngleOrRadius))
@@ -17385,7 +17221,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
     }
     else if (command == 0x1b2)
     {
-        if (!g_pVirtualMachine->StackPopEngineStructure(1, (void **)&location))
+        if (!g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&location)))
             return Scripting::VMError::StackUnderflow;
     }
     if (command == 0x1b3)
@@ -17442,7 +17278,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
         temp.y = location->position.y;
         temp.z = location->position.z;
         position.v = temp.v;
-        CCArea *area = (CCArea *)app->GetGameObjectById(GetLocationArea(location));
+        CCArea *area = static_cast<CCArea *>(app->GetGameObjectById(GetLocationArea(location)));
         if (area)
             found = area->GetNearestObjectsToLocation(&position, flags, count);
     }
@@ -17485,8 +17321,8 @@ static __forceinline float ClusterDistance(const Math::Vector4f &center, const C
     point.x = other.position.x;
     point.y = other.position.y;
     point.z = other.position.z;
-    Vector3f difference(_mm_sub_ps(center.v, point.v));
-    return Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&difference));
+    Math::Vector4f difference(_mm_sub_ps(center.v, point.v));
+    return Vector3::Magnitude(*AsConstVector3(&difference));
 }
 
 template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
@@ -17676,7 +17512,7 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
     float duration;
     if (g_pVirtualMachine->StackPopInteger(&durationType) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effect) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&effect)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&duration) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -17766,15 +17602,13 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 }
                 if (mode != 2)
                 {
-                    ItemLocation *equipment = (ItemLocation *)creature->inventory.Get();
+                    void *inventory = creature->inventory.Get();
                     if (extra)
                     {
-                        equipment = (ItemLocation *)((char *)equipment + 8);
-                        ItemIteratorHandle it(
-                            ((SmartData::Attribute<ItemLocation *, SmartData::NoMemberLookup,
-                                                   SmartData::InternalStorage, SmartData::ObserverNotification> *)
-                                 equipment)
-                                ->Get());
+                        typedef SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>
+                            BackpackAttribute;
+                        inventory = &static_cast<Inventory *>(inventory)->backpack;
+                        ItemIteratorHandle it(static_cast<BackpackAttribute *>(inventory)->Get());
                         for (;;)
                         {
                             if (!(it.handle ? it.handle->IsValidBool() : false))
@@ -17794,7 +17628,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     }
                     else
                     {
-                        ItemIteratorHandle it(equipment);
+                        ItemIteratorHandle it(static_cast<Inventory *>(inventory));
                         for (;;)
                         {
                             if (!(it.handle ? it.handle->IsValidBool() : false))
@@ -17925,7 +17759,7 @@ int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc)
     }
     else
     {
-        CCAreaOfEffectObject *aoe = (CCAreaOfEffectObject *)g_clientExoApp->GetAreaOfEffectObjectById(objectId);
+        CCAreaOfEffectObject *aoe = g_clientExoApp->GetAreaOfEffectObjectById(objectId);
         if (aoe)
             aoe->GetCreaturesInside(&objects);
     }
@@ -18070,9 +17904,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         elems->DeleteAll(false);
     if (arr != 0)
     {
-        ScriptArray *old = arr;
-        old->~ScriptArray();
-        ::operator delete(old);
+        delete arr;
         arr = 0;
     }
     ReleaseCommand(&cmd);
@@ -18095,8 +17927,7 @@ int ScriptCommand::GETABILITIESDUETOAOES(int, int)
         {
             for (unsigned int i = 0; i < triggers->size(); ++i)
             {
-                CCAreaOfEffectObject *aoe =
-                    (CCAreaOfEffectObject *)g_clientExoApp->GetAreaOfEffectObjectById((*triggers)[i]);
+                CCAreaOfEffectObject *aoe = g_clientExoApp->GetAreaOfEffectObjectById((*triggers)[i]);
                 int ability;
                 if (aoe != 0 && (ability = aoe->abilityId) != 0)
                     list.push_back(ability);
@@ -18457,7 +18288,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
     CGameEffect *obj = 0;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&obj) == 0)
+    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&obj)) == 0)
         return Scripting::VMError::StackUnderflow;
     CGameObject *go = g_clientExoApp->GetGameObjectById(objId);
     EffectsHolder *h = go->AsEffectsHolder();
@@ -18618,7 +18449,7 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
     {
         if (source != 0)
         {
-            return new CScriptEvent(*(CScriptEvent *)source);
+            return new CScriptEvent(*static_cast<CScriptEvent *>(source));
         }
     }
     else if (structureType == 1)
@@ -18639,7 +18470,7 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
             if (h != 0)
             {
                 Command *c = static_cast<CommandPool *>(&h->pool)->AllocateCommand();
-                c->CopyFrom((const Command *)source);
+                c->CopyFrom(static_cast<const Command *>(source));
                 return c;
             }
         }
@@ -18648,11 +18479,11 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
     {
         if (structureType != 3 && structureType != 4)
         {
-            return (void *)((structureType != 5) - 1 & (unsigned)source);
+            return structureType == 5 ? source : 0;
         }
         if (source != 0)
         {
-            return new CGameEffect(*(CGameEffect *)source);
+            return new CGameEffect(*static_cast<CGameEffect *>(source));
         }
     }
     return 0;
@@ -18778,8 +18609,8 @@ static __forceinline CVirtualMachineCommands::CommandHandler FoldedCommandHandle
 // FUNCTION: 0x00675210
 void CVirtualMachineCommands::InitializeCommands()
 {
-    commandTable = (CommandHandler *)::operator new(0xd7c);
-    for (int i = 0; i < 0x35f; ++i)
+    commandTable = new CommandHandler[NUM_COMMANDS];
+    for (int i = 0; i < static_cast<int>(NUM_COMMANDS); ++i)
     {
         commandTable[i] = 0;
     }

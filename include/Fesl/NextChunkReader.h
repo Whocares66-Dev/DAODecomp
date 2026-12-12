@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Fesl/AchievementRecordReader.h"
+
 namespace Fesl
 {
 
@@ -9,8 +11,9 @@ struct AchievementDefPacket;
 struct AchievementGroupDefinition;
 struct AchievementHistoryPacket;
 
-// The next-chunk cursor constructed by 0x00422230.
-class NextChunkReader
+// 0x00422230 initializes the shared owner and index, then the next-chunk flag.
+// 0x0043BBD0 passes this cursor to AchievementRecordReader::ReadNextAchievement.
+class NextChunkReader : public AchievementRecordReader
 {
   public:
     explicit NextChunkReader(TxnPacket *fields); // 0x00422230
@@ -22,8 +25,6 @@ class NextChunkReader
     bool ReadNextGroupHistory(AchievementHistoryPacket *value);  // 0x00426790
 
   private:
-    TxnPacket *owner;
-    int index;
     bool nextChunk;
 };
 

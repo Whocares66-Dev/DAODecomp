@@ -15,26 +15,19 @@
 #include "Math/Matrix4x4fArray.h"
 #include "Renderer/SubmissionQueueProgram.h"
 
-// Externally defined STL specializations (prevents redundant COMDAT bloat and preserves VC8 COFF wave order).
-template <> void std::list<void *>::push_back(void *const &);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-
-namespace XMLParser2
-{
-
-} // namespace XMLParser2
-
-extern const unsigned int DAT_00AF046C;
-
+// GOG calls push_back (0x0054B3E0), the event cursor constructor (0x005389F0) and
+// size (0x007B51E0) out of line.
+template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
+template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
 
 // FUNCTION: 0x0080E280
 void Animation::AnimationManager::Update(double now)
 {
     double dt = now - this->lastTime;
-    if (!(dt < 0.10000000149011612))
+    if (!(dt < 0.1f))
     {
-        dt = 0.10000000149011612;
+        dt = 0.1f;
     }
     this->pauseIndependentFrameDelta = dt;
     this->pauseIndependentFrameDelta *= this->timeScale;
@@ -68,13 +61,17 @@ template <> void Core::ListQueue<void *>::DeleteAll() throw()
     clear();
 }
 
+static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    return reader->ReadDword(field, &def);
+}
+
 // FUNCTION: 0x0080E360
 unsigned int Clip::EventKey::GetId()
 {
-    Gff4::TemplateView view;
-    unsigned int defaultValue = 0;
-    Gff4::Field *field = GetTemplateView(&view)->GetFieldByIndex(1);
-    return ReadDword(field, &defaultValue);
+    return ReadDwordAt(this, 1, 0);
 }
 
 // FUNCTION: 0x0080E3A0
@@ -92,10 +89,16 @@ void Animation::AnimationManager::ClearEvents(unsigned char which)
     }
 }
 
+// The file header stores the byte offset from the start of the image to the data block.
+static __forceinline char *ImageData(Gff4::FileHeader *header)
+{
+    unsigned int offset = header->dataOffset;
+    return reinterpret_cast<char *>(header) + offset;
+}
+
 static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsigned int fieldId)
 {
-    Gff4::TemplateView view;
-    Gff4::Field *field = sr->GetTemplateView(&view)->FindFieldById(fieldId);
+    Gff4::Field *field = FindField(*sr, fieldId);
     if (field != 0)
     {
         int offset;
@@ -103,19 +106,13 @@ static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsig
         if (offset != -1)
         {
             const unsigned int type = static_cast<unsigned short>(field->typeWord);
-            const unsigned int imageAddress = reinterpret_cast<unsigned int>(sr->image);
-            const unsigned int listAddress = sr->image->dataOffset + imageAddress + offset;
-            return Gff4::ListReader(listAddress, sr->image, sr->imageSize, type);
+            char *listData = ImageData(sr->image) + offset;
+            Gff4::ListReader list(0, sr->image, sr->imageSize, type);
+            list.base = listData;
+            return list;
         }
     }
     return Gff4::ListReader(0, 0, 0, 0xffffffff);
-}
-
-static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
-    return reader->ReadDword(field, &def);
 }
 
 static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
@@ -136,7 +133,7 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     res = Resources::Find(evtName, DAT_00AF046C);
     if (res.resource != 0)
     {
-        unsigned int size = (res.Size());
+        unsigned int size = res.Size();
         Gff4::ImageView image(res.Data(), size);
         if (image.IsValid())
         {
@@ -146,10 +143,10 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
             list = ReadListById(&root, 0xfb4);
             if (list.first != 0)
             {
-                for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
+                for (unsigned int i = 0; i < Gff4::ListCount(list); ++i)
                 {
                     element = list.GetStructElement(i);
-                    if (ReadDwordAt(&element, 1, 0) == (eventId))
+                    if (ReadDwordAt(&element, 1, 0) == static_cast<unsigned int>(eventId))
                     {
                         return ReadDoubleAt(&element, 0, 0.0);
                     }
@@ -160,10 +157,12 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     return -1.0;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+// WStringMap exposes const handles. SynchSafePointer::Get reads its target through a non-const member.
+template <class T>
+static __forceinline void AddMemoryFootprint(const Multithreading::SynchSafePointer<T> &handle, int *a, int *b)
 {
-    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
+    if (handle.IsValid())
+        const_cast<Multithreading::SynchSafePointer<T> &>(handle).Get()->GetMemoryFootprint(a, b);
 }
 
 // FUNCTION: 0x0080E6E0
@@ -178,11 +177,7 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
         WStringMap<Multithreading::SynchSafePointer<AnimationTree> >::Iterator it;
         for (trees.Begin(it); it.valid; trees.Next(it))
         {
-            const Multithreading::SynchSafePointer<AnimationTree> &h = trees.Value(it);
-            if (h.target != 0)
-            {
-                const_cast<Multithreading::SynchSafePointer<AnimationTree> &>(h).Get()->GetMemoryFootprint(a, b);
-            }
+            AddMemoryFootprint(trees.Value(it), a, b);
         }
     }
 
@@ -190,11 +185,7 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
         WStringMap<Multithreading::SynchSafePointer<ModelAnimation> >::Iterator it;
         for (animations.Begin(it); it.valid; animations.Next(it))
         {
-            const Multithreading::SynchSafePointer<ModelAnimation> &h = animations.Value(it);
-            if (h.target != 0)
-            {
-                const_cast<Multithreading::SynchSafePointer<ModelAnimation> &>(h).Get()->GetMemoryFootprint(a, b);
-            }
+            AddMemoryFootprint(animations.Value(it), a, b);
         }
     }
 
@@ -205,9 +196,8 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
         *b += subB;
     }
 
-    *a += (CallListSize(&listA0)) * 4;
-    int prev = *a;
-    *a = prev + (CallListSize(&listB0)) * 4;
+    *a += listA0.size() * sizeof(void *);
+    *a += listB0.size() * sizeof(void *);
 }
 
 // FUNCTION: 0x0080E8C0
@@ -227,37 +217,24 @@ void *Animation::AnimationManager::PopEvent(unsigned char which)
     return result;
 }
 
-static __forceinline const char *ImageData(const Gff4::FileHeader *header)
-{
-    const char *bytes = reinterpret_cast<const char *>(header);
-    unsigned int offset = header->dataOffset;
-    return bytes + offset;
-}
-
-static __forceinline const unsigned int *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)
+static __forceinline const char *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)
 {
     if (field)
     {
-        int fieldOffset = field->offset;
-        const char *fields = reader.dataPtr;
-        unsigned int offset = *reinterpret_cast<const unsigned int *>(fields + fieldOffset);
+        unsigned int offset;
+        memcpy(&offset, reader.dataPtr + field->offset, sizeof(offset));
         if (offset != ~0u)
         {
-            return reinterpret_cast<const unsigned int *>(ImageData(reader.image) + offset);
+            return ImageData(reader.image) + offset;
         }
     }
     return 0;
 }
 
-static __forceinline const unsigned int *ReadClipList(Gff4::StructReader &reader, Gff4::TemplateView &view)
-{
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0xfb5);
-    return ResolveClipList(reader, field);
-}
-
 static __forceinline const wchar_t *GffString(const char *base, int offset)
 {
-    return reinterpret_cast<const wchar_t *>(base + offset + sizeof(unsigned int));
+    // A GFF4 string stores its length before the UTF-16 characters.
+    return Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(base, offset);
 }
 
 // FUNCTION: 0x0080ECF0
@@ -273,7 +250,6 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
     Gff4::ImageView image;
     Gff4::StructReader root;
     Gff4::ImageView imageWords;
-    Gff4::TemplateView view;
     Resources resource = Resources::Find(treeName, DAT_00AF046C);
     if (resource.resource)
     {
@@ -305,13 +281,11 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
             }
         }
         image.GetRootStructReader(&root);
-        unsigned int dataOffset = 0;
-        Gff4::FileHeader *header = root.GetQword_0x0(&imageWords)->data;
-        dataOffset = header->dataOffset;
-        const char *strings = reinterpret_cast<const char *>(header) + dataOffset;
-        const unsigned int *list = ReadClipList(root, view);
-        const AnimationTree::Node *treeNodes = reinterpret_cast<const AnimationTree::Node *>(list + 1);
-        unsigned int count = list ? *list : 0;
+        const char *strings = ImageData(root.GetQword_0x0(&imageWords)->data);
+        typedef Gff4::StructReader::ListPointer ListPointer;
+        const char *list = ResolveClipList(root, FindField(root, 0xfb5));
+        const AnimationTree::Node *treeNodes = ListPointer::EntriesAt<AnimationTree::Node>(list, 0);
+        unsigned int count = list ? *ListPointer::HeaderAt(list, 0) : 0;
         for (unsigned int i = 0; i < count; ++i)
         {
             if (treeNodes[i].clipOffset != -1)
@@ -416,7 +390,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
     AnimationEvent *event = static_cast<AnimationEvent *>(*list->GetFirst(&found));
     while (found.second == true)
     {
-        if (event != 0 && event->owner == (unsigned int)owner)
+        if (event != 0 && event->owner == static_cast<unsigned int>(owner))
         {
             key.second = found.second;
             key.first = found.first;
@@ -469,7 +443,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     {
         const Multithreading::SynchSafePointer<AnimationTree> &v = r.it->second;
         out = v;
-        if (out.target != 0)
+        if (out.IsValid())
             out.MakeStrong();
     }
     lock.Unlock();
@@ -490,7 +464,7 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
     {
         const Multithreading::SynchSafePointer<ModelAnimation> &v = r.it->second;
         out = v;
-        if (out.target != 0)
+        if (out.IsValid())
             out.MakeStrong();
     }
     lock.Unlock();
@@ -502,7 +476,7 @@ Multithreading::SynchSafePointer<Animation::ModelAnimation> Animation::Animation
     const ECBase::ECString &name)
 {
     Multithreading::SynchSafePointer<ModelAnimation> local = this->FindAnimation(name);
-    if (local.target != 0)
+    if (local.IsValid())
     {
         return local;
     }
@@ -514,7 +488,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     const ECBase::ECString &name)
 {
     Multithreading::SynchSafePointer<AnimationTree> tree = FindTree(name);
-    if (tree.target)
+    if (tree.IsValid())
         return tree;
     Resources res = Resources::Find(name, DAT_00AF046C);
     if (res.resource)
@@ -551,7 +525,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
             XMLParser2::DestroyXMLParser(parser);
         }
     }
-    if (tree.target)
+    if (tree.IsValid())
     {
         HandleArgument<AnimationTree> handle = {&tree};
         RegisterTree(handle, name);
@@ -590,11 +564,11 @@ float Animation::AnimationManager::GetAnimationLength(const ECBase::ECString &na
 {
     float result = -1.0f;
     Multithreading::SynchSafePointer<ModelAnimation> h = FindAnimation(name);
-    if (h.target == 0)
+    if (!h.IsValid())
     {
         h = LoadAnimation(name);
     }
-    if (h.target != 0)
+    if (h.IsValid())
     {
         Animation::ModelAnimation *m = h.Get();
         m->Load();
@@ -607,11 +581,11 @@ float Animation::AnimationManager::GetAnimationLength(const ECBase::ECString &na
 unsigned char Animation::AnimationManager::IsAdditive(const ECBase::ECString &clipName)
 {
     Multithreading::SynchSafePointer<ModelAnimation> local = this->FindAnimation(clipName);
-    if (local.target == 0)
+    if (!local.IsValid())
     {
         local = this->LoadAnimation(clipName);
     }
-    if (local.target != 0)
+    if (local.IsValid())
     {
         Animation::ModelAnimation *m = local.Get();
         m->Load();
@@ -624,11 +598,11 @@ unsigned char Animation::AnimationManager::IsAdditive(const ECBase::ECString &cl
 unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString &clipName)
 {
     Multithreading::SynchSafePointer<ModelAnimation> h = this->FindAnimation(clipName);
-    if (h.target == 0)
+    if (!h.IsValid())
     {
         h = this->LoadAnimation(clipName);
     }
-    if (h.target != 0)
+    if (h.IsValid())
     {
         Animation::ModelAnimation *m = h.Get();
         m->Load();

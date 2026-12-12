@@ -856,7 +856,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     {
         Math::Vector4f black(0.0f, 0.0f, 0.0f);
         Math::Vector4f color;
-        root.ReadFloatVector3(&color, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogColor), black);
+        root.ReadFloatVector3(&color, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogColor), &black.x);
         SetFogColor(color);
         Vector3 fog;
         fog.x = 0.0f;

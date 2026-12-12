@@ -3,19 +3,11 @@
 
 #include "GraphicsStructures/SpriteParticle.h"
 #include "Math/MathEpsilon.h"
-#include "Math/MathPi.h"
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Math/Vector3f.h"
-#include "Math/Matrix4x4f.h"
-#include "dao_vc8_intrin.h"
+#include "Quaternion.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
-class Quaternion;
-
-namespace Math
-{
-
-}
 
 extern const double g_randomScale15;
 
@@ -26,27 +18,37 @@ extern const float DAT_00AFA650;
 namespace GraphicsStructures
 {
 unsigned int ParticleRandomSeedSpread;
+} // namespace GraphicsStructures
 
-}
-
-static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v)
+// SpriteParticle stores aligned XYZ vectors as __m128. The shared vector routines
+// operate on the first three components and return their output pointer.
+static inline Vector3 &AsVector3(__m128 &v)
 {
-    out.x = -v.x;
-    out.y = -v.y;
-    out.z = -v.z;
-    return reinterpret_cast<const Vector3 &>(out);
+    return reinterpret_cast<Vector3 &>(v);
 }
-
-static inline Vector3 &AsVector3(__m128 &v);
 
 static inline const Vector3 &AsVector3(const __m128 &v)
 {
     return reinterpret_cast<const Vector3 &>(v);
 }
 
-static inline const Vector3f &AsVector3f(const Math::Vector4f &v)
+static inline Vector3 *VectorOutput(Math::Vector4f &v)
 {
-    return reinterpret_cast<const Vector3f &>(v);
+    return &AsVector3(v.v);
+}
+
+// The call sites read aligned output buffers or the 16-aligned UnitY constant.
+static inline const __m128 &AsSimd(const Vector3 *v)
+{
+    return *reinterpret_cast<const __m128 *>(v);
+}
+
+static inline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v)
+{
+    out.x = -v.x;
+    out.y = -v.y;
+    out.z = -v.z;
+    return AsVector3(out.v);
 }
 
 static inline void ScaleXYZ(Vector3f &scaled, const Math::Vector4f &v, float scale)
@@ -142,7 +144,6 @@ inline __declspec(noinline) void __cdecl Vector3::NormalizedPair(const Vector3 &
     _mm_store_ps(normalB, v);
 }
 
-// From src/Core/0x0057BEC0_Vector3_Normalized.cpp
 // FUNCTION: 0x0057BEC0
 inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
 {
@@ -161,7 +162,6 @@ inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, c
 void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, EmitterParameters *settings, float dt)
 {
     float zero = 0.0f;
-    Math::Vector4f direction;
     struct
     {
         Vector3f delta;
@@ -230,33 +230,33 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     if (!(settings->flags1 & 0x40))
         return;
 
-    direction.v = _mm_sub_ps(settings->v50.v, position);
-    const Math::Vector4f &dirRef = direction;
-    double y = dirRef.y, x = dirRef.x, z = dirRef.z;
-    float lengthSquared = (float)(x * x + y * y + z * z);
+    Vector3f direction(_mm_sub_ps(settings->v50.v, position));
+    const Vector3f &offset = direction;
+    double y = offset.y, x = offset.x, z = offset.z;
+    float lengthSquared = static_cast<float>(x * x + y * y + z * z);
     struct
     {
-        const float *lengthSquared;
-        const Vector3 *fallback;
-    } target = {&lengthSquared, &AsVector3(velocity)};
-    if (DAT_00AFA650 > *target.lengthSquared)
+        const float &lengthSquared;
+        const Vector3 &fallback;
+    } target = {lengthSquared, AsVector3(velocity)};
+    if (DAT_00AFA650 > target.lengthSquared)
     {
         Math::Vector4f temp;
-        direction.v = *reinterpret_cast<const __m128 *>(Vector3::Normalized(&AsVector3(temp.v), *target.fallback));
+        direction.simd = AsSimd(Vector3::Normalized(VectorOutput(temp), target.fallback));
     }
     else
     {
-        float inverseLength = FastInvSqrt(*target.lengthSquared);
+        float inverseLength = FastInvSqrt(target.lengthSquared);
         Math::Vector4f factors;
         factors.x = inverseLength;
         factors.y = inverseLength;
         factors.z = inverseLength;
-        direction.v = _mm_mul_ps(factors.v, direction.v);
+        direction.simd = _mm_mul_ps(factors.v, direction.simd);
     }
 
     if (settings->targetRadius == -1.0f)
     {
-        position = (AsVector3f(direction).ScaledDirection(settings->targetAttraction * dt) + Vector3f(position)).simd;
+        position = (direction.ScaledDirection(settings->targetAttraction * dt) + Vector3f(position)).simd;
     }
     else
     {
@@ -269,10 +269,10 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
             double distance = Math::FastSqrtNoRefine(lengthSquared);
             float estimate = rcp;
             float inverseRadius = (2.0 - estimate * radius) * estimate;
-            position = (AsVector3f(direction).ScaledDirection(
-                            dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction)) +
-                        Vector3f(position))
-                           .simd;
+            position =
+                (direction.ScaledDirection(dt * ((1.0f - distance * inverseRadius) * settings->targetAttraction)) +
+                 Vector3f(position))
+                    .simd;
         }
     }
 
@@ -280,7 +280,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
     {
         const Vector3 &speed = AsVector3(velocity);
         double vy = speed.y, vx = speed.x, vz = speed.z;
-        float speedSquared = (float)(vx * vx + vy * vy + vz * vz);
+        float speedSquared = static_cast<float>(vx * vx + vy * vy + vz * vz);
         float timeSquared = dt * dt;
         if (lengthSquared < timeSquared * speedSquared)
             age = -1.0f;
@@ -288,14 +288,15 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
 }
 
 // FUNCTION: 0x0057C340
-void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *params, EmitterUpdateContext *, float dt)
+void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *params, EmitterUpdateContext *,
+                                                             float dt)
 {
     unsigned int seed = ParticleRandomSeedSpread * 0x343fd + 0x269ec3;
-    int r = (int)((seed >> 16) & 0x7fff);
+    int draw = (seed >> 16) & 0x7fff;
     ParticleRandomSeedSpread = seed;
-    float rnd = (float)((double)r * 3.0518509447574615e-05);
-    float prod = params->invMovementSpreadUpdateDelay * dt;
-    if (rnd <= prod)
+    float probabilitySample = static_cast<float>(draw * 3.0518509447574615e-05);
+    float probability = params->invMovementSpreadUpdateDelay * dt;
+    if (probabilitySample <= probability)
     {
         Math::Vector4f axis(0.0f, 0.0f, 0.0f);
         Math::Vector4f secondAxis(0.0f, 0.0f, 0.0f);
@@ -317,140 +318,161 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *
         {
             seed = seed * 0x343fd + 0x269ec3;
             ParticleRandomSeedSpread = seed;
-            float t = (float)((double)(int)((seed >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0);
+            int sample = (seed >> 16) & 0x7fff;
+            float t = static_cast<float>(sample * 6.103701889514923e-05 - 1.0);
             float angle = t * params->movementSpreadX;
             Math::Vector4f out;
             Vector3 *res =
-                Vector3::RotateAboutAxis(&AsVector3(out.v), &AsVector3(this->velocity), &AsVector3(axis.v), angle);
-            velocity = *reinterpret_cast<const __m128 *>(res);
+                Vector3::RotateAboutAxis(VectorOutput(out), &AsVector3(this->velocity), &AsVector3(axis.v), angle);
+            velocity = AsSimd(res);
         }
         if (params->movementSpreadY != 0.0f)
         {
             unsigned int s = ParticleRandomSeedSpread * 0x343fd + 0x269ec3;
             ParticleRandomSeedSpread = s;
-            float t = (float)((double)(int)((s >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0);
+            int sample = (s >> 16) & 0x7fff;
+            float t = static_cast<float>(sample * 6.103701889514923e-05 - 1.0);
             float angle = t * params->movementSpreadY;
             Math::Vector4f out;
-            Vector3 *res = Vector3::RotateAboutAxis(&AsVector3(out.v), &AsVector3(this->velocity),
+            Vector3 *res = Vector3::RotateAboutAxis(VectorOutput(out), &AsVector3(this->velocity),
                                                     &AsVector3(secondAxis.v), angle);
-            velocity = *reinterpret_cast<const __m128 *>(res);
+            velocity = AsSimd(res);
         }
     }
 }
 
 // FUNCTION: 0x0057C4F0 Vector3f::UnitZ
 
-// Preserve the out-of-line axis vector accessors used by InitOrientation.
-#pragma inline_depth(0)
-
 // FUNCTION: 0x0057C520
-void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *a, EmitterParameters *params, float base, float range,
-                                                         Quaternion *frame)
+void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *context, EmitterParameters *params,
+                                                         float base, float range, Quaternion *frame)
 {
     struct Locals
     {
         Math::Vector4f tmp, neg, diff, rotate, y, x, cross4, cross3, inner;
-    } l;
+    } vectors;
     ParticleRandomSeedSpread = ParticleRandomSeedSpread * 0x343fd + 0x269ec3;
-    int r = (int)((ParticleRandomSeedSpread >> 0x10) & 0x7fff);
-    float t = (float)((double)r * g_randomScale15 - 1.0);
+    int sample = (ParticleRandomSeedSpread >> 16) & 0x7fff;
+    float t = static_cast<float>(sample * g_randomScale15 - 1.0);
     roll = t * range + base;
 
-    Math::Vector4f res;
+    Math::Vector4f orientationNormal;
     switch (params->orientationMode)
     {
     case 0: {
-        Math::Vector4f &tmp = l.tmp;
-        tmp.x = -a->vectors[2].x;
-        tmp.y = -a->vectors[2].y;
-        tmp.z = -a->vectors[2].z;
+        Math::Vector4f &tmp = vectors.tmp;
+        tmp.x = -context->vectors[2].x;
+        tmp.y = -context->vectors[2].y;
+        tmp.z = -context->vectors[2].z;
         axisA = tmp.v;
-        axisB = a->vectors[3].v;
-        tmp.x = -a->vectors[1].x;
-        tmp.y = -a->vectors[1].y;
-        tmp.z = -a->vectors[1].z;
-        res.v = tmp.v;
+        axisB = context->vectors[3].v;
+        tmp.x = -context->vectors[1].x;
+        tmp.y = -context->vectors[1].y;
+        tmp.z = -context->vectors[1].z;
+        orientationNormal.v = tmp.v;
         break;
     }
     case 1: {
-        Quaternion *q = frame;
-        q->GetXAxis(reinterpret_cast<Vector3 *>(&l.x));
-        axisA = l.x.v;
-        q->GetYAxis(&AsVector3(l.y.v));
-        axisB = l.y.v;
-        q->GetZAxis(&AsVector3(l.diff.v));
-        res.v = l.diff.v;
+        frame->GetXAxis(VectorOutput(vectors.x));
+        axisA = vectors.x.v;
+        frame->GetYAxis(VectorOutput(vectors.y));
+        axisB = vectors.y.v;
+        frame->GetZAxis(VectorOutput(vectors.diff));
+        orientationNormal.v = vectors.diff.v;
         break;
     }
     case 2: {
-        axisA = *(__m128 *)((Vector3 *)&Vector3f::UnitX());
-        axisB = *(__m128 *)Vector3::UnitY();
-        res.v = Vector3f::UnitZ().simd;
+        axisA = Vector3f::UnitX().simd;
+        axisB = AsSimd(Vector3::UnitY());
+        orientationNormal.v = Vector3f::UnitZ().simd;
         break;
     }
     case 3: {
-        Vector3::NormalizedPair(
-            Negate(l.neg, (const Vector3 &)velocity),
-            *Vector3::Cross((Vector3 *)&l.inner, &Negate(l.tmp, (const Vector3 &)velocity), (const Vector3 *)&a->vectors[1]),
-            axisA.m128_f32, axisB.m128_f32);
-        res.v = *(__m128 *)Vector3::Cross((Vector3 *)&l.cross4, (const Vector3 *)&axisA, (const Vector3 *)&axisB);
+        Vector3::NormalizedPair(Negate(vectors.neg, AsVector3(velocity)),
+                                *Vector3::Cross(VectorOutput(vectors.inner), &Negate(vectors.tmp, AsVector3(velocity)),
+                                                &AsVector3(context->vectors[1].v)),
+                                axisA.m128_f32, axisB.m128_f32);
+        orientationNormal.v =
+            AsSimd(Vector3::Cross(VectorOutput(vectors.cross4), &AsVector3(axisA), &AsVector3(axisB)));
         break;
     }
     case 4: {
-        Math::Vector4f &diff = l.diff;
-        const __m128 origin = _mm_load_ps(&a->vectors[0].x);
+        Math::Vector4f &diff = vectors.diff;
+        const __m128 origin = _mm_load_ps(&context->vectors[0].x);
         diff.v = _mm_sub_ps(position, origin);
-        const Vector3 &nz = Negate(l.neg, *(const Vector3 *)&Vector3f::UnitZ());
-        Vector3::NormalizedPair(Negate(l.tmp, *(const Vector3 *)&Vector3f::UnitZ()),
-                                *Vector3::Cross((Vector3 *)&l.cross3, &nz, (const Vector3 *)&diff), axisA.m128_f32,
+        const Vector3 &nz = Negate(vectors.neg, AsVector3(Vector3f::UnitZ().simd));
+        Vector3::NormalizedPair(Negate(vectors.tmp, AsVector3(Vector3f::UnitZ().simd)),
+                                *Vector3::Cross(VectorOutput(vectors.cross3), &nz, &AsVector3(diff.v)), axisA.m128_f32,
                                 axisB.m128_f32);
-        res.v = *(__m128 *)Vector3::Cross((Vector3 *)&l.rotate, (const Vector3 *)&axisA, (const Vector3 *)&axisB);
+        orientationNormal.v =
+            AsSimd(Vector3::Cross(VectorOutput(vectors.rotate), &AsVector3(axisA), &AsVector3(axisB)));
         break;
     }
     default:
         goto done;
     }
-    normal = res.v;
+    normal = orientationNormal.v;
 done:
     if (roll != 0.0f)
     {
-        float *p1 = &Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisA, (Vector3 *)&normal, roll)->x;
-        axisA = *(__m128 *)p1;
-        _ReadWriteBarrier();
-        float *p2 = &Vector3::RotateAboutAxis((Vector3 *)&l.rotate, (Vector3 *)&axisB, (Vector3 *)&normal, roll)->x;
-        axisB = *(__m128 *)p2;
+        _mm_store_ps(axisA.m128_f32, AsSimd(Vector3::RotateAboutAxis(VectorOutput(vectors.rotate), &AsVector3(axisA),
+                                                                     &AsVector3(normal), roll)));
+        axisB =
+            AsSimd(Vector3::RotateAboutAxis(VectorOutput(vectors.rotate), &AsVector3(axisB), &AsVector3(normal), roll));
     }
 }
 
-#pragma inline_depth()
-
-static inline Vector3 *VectorOutput(Math::Vector4f &v)
-{
-    return &AsVector3(v.v);
-}
-
-static inline const __m128 &AsSimd(const Vector3 *v)
-{
-    return *reinterpret_cast<const __m128 *>(v);
-}
-
-static inline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
+static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
                                             const GraphicsStructures::EmitterUpdateContext &context, Vector3 &direction,
                                             __m128 *axis, float dt, Math::Vector4f &basis,
                                             Math::Vector4f &spinAxesRight, Math::Vector4f &spinAxesUp,
                                             Math::Vector4f &inner, Math::Vector4f &rotatedA, Math::Vector4f &rotatedB,
-                                            Math::Vector4f &side);
+                                            Math::Vector4f &side)
+{
+    float angle = dt * p.rotationSpeed * p.s_twoPi;
+    if (angle != 0.0f)
+    {
+        p.axisA = AsSimd(
+            Vector3::RotateAboutAxis(VectorOutput(spinAxesRight), &AsVector3(p.axisA), &AsVector3(*axis), angle));
+        p.axisB =
+            AsSimd(Vector3::RotateAboutAxis(VectorOutput(spinAxesUp), &AsVector3(p.axisB), &AsVector3(*axis), angle));
+        Vector3::Cross(VectorOutput(basis), &direction,
+                       Vector3::Cross(VectorOutput(inner), &direction, &AsVector3(context.vectors[1].v)));
+        Quaternion rotation = Quaternion::FromTo(&AsVector3(*axis), &AsVector3(basis.v));
+        *axis = basis.v;
+        p.axisA = Quaternion::RotateVector(&rotatedA, &rotation, &AsVector3(p.axisA))->v;
+        p.axisB = Quaternion::RotateVector(&rotatedB, &rotation, &AsVector3(p.axisB))->v;
+    }
+    else
+    {
+        basis.x = -direction.x;
+        basis.y = -direction.y;
+        basis.z = -direction.z;
+        direction.x = -direction.x;
+        direction.y = -direction.y;
+        direction.z = -direction.z;
+        __m128 origin = context.vectors[0].v;
+        __m128 pos = p.position;
+        Vector3f difference(_mm_sub_ps(pos, origin));
+        Vector3::NormalizedPair(direction,
+                                *Vector3::Cross(VectorOutput(side), &AsVector3(basis.v), &AsVector3(difference.simd)),
+                                p.axisA.m128_f32, p.axisB.m128_f32);
+        return false;
+    }
+    return true;
+}
 
 // FUNCTION: 0x0057C7B0
-void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext *updateContext, EmitterParameters *params, float dt)
+void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext *updateContext,
+                                                           EmitterParameters *params, float dt)
 {
-    rotationSpeed *= 1.0f;
     const EmitterParameters &settings = *params;
     const EmitterUpdateContext &context = *updateContext;
     if (!movementSpreadDisabled && (settings.movementSpreadX != 0.0f || settings.movementSpreadY != 0.0f))
         ApplyMovementSpread(params, updateContext, dt);
     const float &acceleration = settings.rotationalAcceleration;
-    if (acceleration != 0.0f)
+    const bool accelerating = acceleration != 0.0f;
+    if (accelerating)
         rotationSpeed += acceleration * dt;
     __m128 *axis = &normal;
     double delta = dt * rotationSpeed * s_twoPi;
@@ -511,51 +533,6 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(EmitterUpdateContext 
         return;
     }
     Vector3::NormalizedPair(AsVector3(axisA), AsVector3(axisB), axisA.m128_f32, axisB.m128_f32);
-}
-
-static __forceinline Vector3 &AsVector3(__m128 &v)
-{
-    return reinterpret_cast<Vector3 &>(v);
-}
-
-static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
-                                            const GraphicsStructures::EmitterUpdateContext &context, Vector3 &direction,
-                                            __m128 *axis, float dt, Math::Vector4f &basis,
-                                            Math::Vector4f &spinAxesRight, Math::Vector4f &spinAxesUp,
-                                            Math::Vector4f &inner, Math::Vector4f &rotatedA, Math::Vector4f &rotatedB,
-                                            Math::Vector4f &side)
-{
-    float angle = dt * p.rotationSpeed * p.s_twoPi;
-    if (angle != 0.0f)
-    {
-        p.axisA = AsSimd(
-            Vector3::RotateAboutAxis(VectorOutput(spinAxesRight), &AsVector3(p.axisA), &AsVector3(*axis), angle));
-        p.axisB =
-            AsSimd(Vector3::RotateAboutAxis(VectorOutput(spinAxesUp), &AsVector3(p.axisB), &AsVector3(*axis), angle));
-        Vector3::Cross(VectorOutput(basis), &direction,
-                       Vector3::Cross(VectorOutput(inner), &direction, &AsVector3(context.vectors[1].v)));
-        Quaternion rotation = Quaternion::FromTo(&AsVector3(*axis), &AsVector3(basis.v));
-        *axis = basis.v;
-        p.axisA = Quaternion::RotateVector(&rotatedA, &rotation, &AsVector3(p.axisA))->v;
-        p.axisB = Quaternion::RotateVector(&rotatedB, &rotation, &AsVector3(p.axisB))->v;
-    }
-    else
-    {
-        basis.x = -direction.x;
-        basis.y = -direction.y;
-        basis.z = -direction.z;
-        direction.x = -direction.x;
-        direction.y = -direction.y;
-        direction.z = -direction.z;
-        __m128 origin = context.vectors[0].v;
-        __m128 pos = p.position;
-        Vector3f difference(_mm_sub_ps(pos, origin));
-        Vector3::NormalizedPair(direction,
-                                *Vector3::Cross(VectorOutput(side), &AsVector3(basis.v), &AsVector3(difference.simd)),
-                                p.axisA.m128_f32, p.axisB.m128_f32);
-        return false;
-    }
-    return true;
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)

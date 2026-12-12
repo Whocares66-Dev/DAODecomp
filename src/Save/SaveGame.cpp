@@ -47,14 +47,9 @@ using ECBase::ECString;
 
 using Gff4::BlockRef;
 
-static inline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
-{
-    ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
-}
-
 static inline void SetText(BlockRef &item, unsigned field, const ECString &value)
 {
-    item.SetStringById(field, const_cast<ECString *>(&value));
+    item.SetStringById(field, &value);
 }
 
 static inline void SetInt(BlockRef &item, unsigned field, int value)
@@ -81,8 +76,7 @@ static __forceinline float PropertyValue(CreatureProperties &properties, unsigne
 {
     float value;
     if (id < properties.size() && properties[id] != 0)
-        value = current ? (*properties.At(id))->GetCurrent()
-                        : (*properties.At(id))->GetTotal();
+        value = current ? (*properties.At(id))->GetCurrent() : (*properties.At(id))->GetTotal();
     else
         value = 0.0f;
     return value;
@@ -151,8 +145,6 @@ template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>:
 
 extern "C" __int64 __cdecl _time64(__int64 *timer);
 
-template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front();
-
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 
 namespace Gff4
@@ -162,15 +154,6 @@ unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 
 } // namespace Gff4
-
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
 
 extern const double DAT_00ADE210;
 
@@ -248,7 +231,7 @@ Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
     if (block->FindChild(offset + 4, &child))
     {
         unsigned int *p = ReadDword(&tmp);
-        unsigned char w = (unsigned char)(*p >> 30);
+        unsigned char w = static_cast<unsigned char>(*p >> 30);
         if (w & 1)
         {
             unsigned int *q = ReadDword(&tmp);
@@ -286,7 +269,7 @@ bool Gff4::Handle::IsReferenceNull()
 // FUNCTION: 0x00642DF0
 void Gff4::Block::WriteUInt64(unsigned int offset, const unsigned long long *value)
 {
-    *(unsigned long long *)((unsigned char *)this->data + offset) = *value;
+    *(unsigned long long *)(data + offset) = *value;
 }
 
 // From src/Resources/0x00642E10_Gff4_BlockRef_GetTypeWord.cpp
@@ -298,7 +281,6 @@ int *Gff4::Handle::GetTypeWord(int *out)
 }
 
 // FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
-template CreatureProperty **ECBase::ECDynArray<CreatureProperty *>::At(unsigned int n);
 
 // From src/Save/0x00642E50_SaveGame_SaveGame.cpp
 // FUNCTION: 0x00642E50
@@ -479,18 +461,14 @@ void SaveGame::GetStorySoFarStruct(Gff4::BlockRef *outHandle)
             Gff4::BlockRef story = root.GetStructField(Gff4::FieldId::SavegameStorySoFar);
             if (story.block != 0)
             {
-                unsigned int *o = (unsigned int *)outHandle;
-                o[0] = (unsigned int)story.block;
-                o[1] = story.blockOffset;
-                o[2] = story.offset;
+                *outHandle = story;
                 return;
             }
         }
     }
-    unsigned int *o = (unsigned int *)outHandle;
-    o[0] = 0;
-    o[1] = 0;
-    o[2] = 0;
+    outHandle->block = 0;
+    outHandle->blockOffset = 0;
+    outHandle->offset = 0;
 }
 
 // FUNCTION: 0x00643220
@@ -557,7 +535,7 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
     if (field)
     {
         Gff4::TypeWord tw = field->typeWord;
-        unsigned char ref = (unsigned char)((tw.value >> 29) & 1);
+        bool ref = (tw.value & 0x20000000) != 0;
         if (ref)
         {
             tw.value &= 0xdfffffff;
@@ -595,8 +573,7 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &v
 // FUNCTION: 0x00643400
 unsigned long long Gff4::Block::ReadUInt64(Gff4::Block *file, int offset)
 {
-    Gff4::Block *block = file;
-    return *(unsigned long long *)((unsigned char *)block->data + offset);
+    return *(const unsigned long long *)(file->data + offset);
 }
 
 // FUNCTION: 0x00643420
@@ -763,7 +740,7 @@ unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset, TypeWord 
 // FUNCTION: 0x006439A0
 Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool create)
 {
-    const unsigned int areaListField = 0x3e81;
+    const unsigned int areaListField = Gff4::FieldId::SavegameAreaList;
     const unsigned int areaNameField = 1;
     Gff4::BlockRef out;
 
@@ -771,7 +748,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
         goto missing;
 
     {
-        struct __declspec(align(8)) AreaReferences
+        struct AreaReferences
         {
             Gff4::BlockRef genericList;
             Gff4::BlockRef structList;
@@ -932,9 +909,8 @@ ECBase::ECString __cdecl SaveGame::CharacterSavesFolder(const ECBase::ECString *
 {
     const ECBase::ECString *folder = characterFolder;
     ECBase::ECString result;
-    ECBase::ECString::Format(
-        &result, L"%ls%ls\\Saves",
-        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(), folder->c_str());
+    ECBase::ECString::Format(&result, L"%ls%ls\\Saves", ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
+                             folder->c_str());
     return result;
 }
 
@@ -942,10 +918,8 @@ ECBase::ECString __cdecl SaveGame::CharacterSavesFolder(const ECBase::ECString *
 ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character, int slot, int kind)
 {
     ECBase::ECString result;
-    ECBase::ECString::Format(
-        &result, L"%ls%ls\\Saves\\%ls%d",
-        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
-        character.c_str(), SlotPrefix(kind).c_str(), slot);
+    ECBase::ECString::Format(&result, L"%ls%ls\\Saves\\%ls%d", ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
+                             character.c_str(), SlotPrefix(kind).c_str(), slot);
     return result;
 }
 
@@ -1032,9 +1006,11 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             root->SetAttribute("Module", g_clientExoApp->GetModule()->ForScript_GetName().ToUtf8().c_str());
         }
     }
+    // The executable passes one zero dword by reference for both the timestamp and string
+    // defaults in these loops. A missing field would make the callee read beyond that word.
     Gff4::BlockRef record;
     Gff4::BlockRef events;
-    story.GetStructListField(&events, 0x424a);
+    story.GetStructListField(&events, Gff4::FieldId::SavegameStorySoFarEventList);
     if (events.block != 0)
     {
         for (unsigned int i = 0; i < events.GetListCount(); ++i)
@@ -1043,12 +1019,13 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             if (!record.block)
                 continue;
             ECBase::ECString utc;
-            int id = GetDword(record, 0x424b, 0u);
-            int playTime = GetDword(record, 0x424c, 0u);
-            unsigned long long timestamp =
-                record.GetUInt64(0x424d, *(const unsigned long long *)&((const unsigned int &)0u));
+            int id = GetDword(record, Gff4::FieldId::SavegameStorySoFarEventID, 0u);
+            int playTime = GetDword(record, Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
+            unsigned long long timestamp = record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC,
+                                                            *(const unsigned long long *)&((const unsigned int &)0u));
             ECBase::ECString screenshot =
-                record.GetStringById(0x424e, reinterpret_cast<const ECBase::ECString &>((const int &)0));
+                record.GetStringById(Gff4::FieldId::SavegameStorySoFarScreenshot,
+                                     reinterpret_cast<const ECBase::ECString &>((const int &)0));
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -1062,7 +1039,7 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
         }
     }
     Gff4::BlockRef levels;
-    story.GetStructListField(&levels, 0x424f);
+    story.GetStructListField(&levels, Gff4::FieldId::SavegameStorySoFarLevelUpList);
     if (levels.block != 0)
     {
         for (unsigned int i = 0; i < levels.GetListCount(); ++i)
@@ -1071,10 +1048,10 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             if (!record.block)
                 continue;
             ECBase::ECString utc;
-            int id = GetDword(record, 0x424b, 0u);
-            int playTime = GetDword(record, 0x424c, 0u);
-            unsigned long long timestamp =
-                record.GetUInt64(0x424d, *(const unsigned long long *)&((const unsigned int &)0u));
+            int id = GetDword(record, Gff4::FieldId::SavegameStorySoFarEventID, 0u);
+            int playTime = GetDword(record, Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
+            unsigned long long timestamp = record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC,
+                                                            *(const unsigned long long *)&((const unsigned int &)0u));
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -1082,15 +1059,15 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             event->SetAttribute("utc", utc.ToUtf8().c_str());
             event->SetAttribute("L", heroLevel);
             TiXmlElement *data = new TiXmlElement("LevelData");
-            ECBase::ECString area =
-                record.GetStringById(0x4250, reinterpret_cast<const ECBase::ECString &>((const int &)0));
-            int level = GetDword(record, 0x4251, 0u);
-            int money = GetDword(record, 0x4252, 0u);
-            int currentHealth = GetDword(record, 0x4253, 0u);
-            int maxHealth = GetDword(record, 0x4254, 0u);
-            int currentStamina = GetDword(record, 0x4255, 0u);
-            int maxStamina = GetDword(record, 0x4256, 0u);
-            int xp = GetDword(record, 0x4257, 0u);
+            ECBase::ECString area = record.GetStringById(Gff4::FieldId::SavegameStorySoFarArea,
+                                                         reinterpret_cast<const ECBase::ECString &>((const int &)0));
+            int level = GetDword(record, Gff4::FieldId::SavegameStorySoFarLevel, 0u);
+            int money = GetDword(record, Gff4::FieldId::SavegameStorySoFarMoney, 0u);
+            int currentHealth = GetDword(record, Gff4::FieldId::SavegameStorySoFarCurrentHealth, 0u);
+            int maxHealth = GetDword(record, Gff4::FieldId::SavegameStorySoFarTotalHealth, 0u);
+            int currentStamina = GetDword(record, Gff4::FieldId::SavegameStorySoFarCurrentStamina, 0u);
+            int maxStamina = GetDword(record, Gff4::FieldId::SavegameStorySoFarTotalStamina, 0u);
+            int xp = GetDword(record, Gff4::FieldId::SavegameStorySoFarCurrentXP, 0u);
             data->SetAttribute("Area", area.ToUtf8().c_str());
             data->SetAttribute("Money", money);
             data->SetAttribute("CurrentHealth", currentHealth);
@@ -1099,13 +1076,13 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             data->SetAttribute("MaxStamina", maxStamina);
             data->SetAttribute("Level", level);
             data->SetAttribute("XP", xp);
-            WriteAbilityList(record, 0x4258, data, "SpellList", "Sp");
-            WriteAbilityList(record, 0x4259, data, "TalentList", "Tal");
-            WriteAbilityList(record, 0x425a, data, "SkillList", "Sk");
+            WriteAbilityList(record, Gff4::FieldId::SavegameStorySoFarSpellList, data, "SpellList", "Sp");
+            WriteAbilityList(record, Gff4::FieldId::SavegameStorySoFarTalentList, data, "TalentList", "Tal");
+            WriteAbilityList(record, Gff4::FieldId::SavegameStorySoFarSkillList, data, "SkillList", "Sk");
             Gff4::BlockRef statEntry;
             Gff4::BlockRef itemEntry;
             Gff4::BlockRef stats;
-            record.GetStructListField(&stats, 0x425b);
+            record.GetStructListField(&stats, Gff4::FieldId::SavegameStorySoFarAttributeList);
             if (stats.block != 0 && stats.GetListCount() > 0)
             {
                 int statRows[6] = {1, 2, 3, 4, 5, 6};
@@ -1119,14 +1096,16 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                         ECBase::ECString name;
                         g_rules->gdaStore->FindTable(0x62)->GetStringByRowId(statRows[j], 0x1f872a59, &name);
                         TiXmlElement *statElement = new TiXmlElement(name.ToUtf8().c_str());
-                        statElement->SetAttribute("Base", GetDword(statEntry, 0x425c, 0u));
-                        statElement->SetAttribute("Modifier", GetDword(statEntry, 0x425d, 0u));
+                        statElement->SetAttribute(
+                            "Base", GetDword(statEntry, Gff4::FieldId::SavegameStorySoFarAttributeBase, 0u));
+                        statElement->SetAttribute(
+                            "Modifier", GetDword(statEntry, Gff4::FieldId::SavegameStorySoFarAttributeModifier, 0u));
                         list->LinkEndChild(statElement);
                     }
                 }
             }
             Gff4::BlockRef items;
-            record.GetStructListField(&items, 0x425e);
+            record.GetStructListField(&items, Gff4::FieldId::SavegameStorySoFarEquipmentList);
             if (items.block != 0 && items.GetListCount() > 0)
             {
                 TiXmlElement *equipped = new TiXmlElement("EquippedItems");
@@ -1137,16 +1116,19 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                     if (itemEntry.block != 0)
                     {
                         TiXmlElement *slotEl = new TiXmlElement("Slot");
-                        slotEl->SetAttribute("Index", GetDword(itemEntry, 0x425f, 0u));
+                        slotEl->SetAttribute("Index",
+                                             GetDword(itemEntry, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, 0u));
                         slotEl->SetAttribute(
-                            "ResRef",
-                            itemEntry.GetStringById(0x4260, reinterpret_cast<const ECBase::ECString &>((const int &)0))
-                                .ToUtf8()
-                                .c_str());
-                        slotEl->SetAttribute("StackSize", GetDword(itemEntry, 0x4261, 0u));
+                            "ResRef", itemEntry
+                                          .GetStringById(Gff4::FieldId::SavegameStorySoFarEquipmentResRef,
+                                                         reinterpret_cast<const ECBase::ECString &>((const int &)0))
+                                          .ToUtf8()
+                                          .c_str());
+                        slotEl->SetAttribute(
+                            "StackSize", GetDword(itemEntry, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, 0u));
                         equipped->LinkEndChild(slotEl);
                         Gff4::BlockRef props;
-                        itemEntry.GetStructListField(&props, 0x4264);
+                        itemEntry.GetStructListField(&props, Gff4::FieldId::SavegameStorySoFarItemData);
                         if (props.block != 0 && props.GetListCount() > 0)
                         {
                             TiXmlElement *propList = new TiXmlElement("ItemPropertyList");
@@ -1162,9 +1144,11 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                                 TiXmlElement *propertyElement = new TiXmlElement("ItemProperty");
                                 TiXmlElement *powerElement = new TiXmlElement("ItemPropertyPower");
                                 propertyElement->SetAttribute("Index", k);
-                                propertyElement->SetAttribute("ID", GetDword(prop, 0x4262, 0u));
+                                propertyElement->SetAttribute(
+                                    "ID", GetDword(prop, Gff4::FieldId::SavegameStorySoFarItemProperty, 0u));
                                 powerElement->SetAttribute("Index", k);
-                                powerElement->SetAttribute("ID", GetDword(prop, 0x4263, 0u));
+                                powerElement->SetAttribute(
+                                    "ID", GetDword(prop, Gff4::FieldId::SavegameStorySoFarItemPower, 0u));
                                 propList->LinkEndChild(propertyElement);
                                 powerList->LinkEndChild(powerElement);
                             }
@@ -1237,11 +1221,11 @@ extern const unsigned int DAT_00AF0458;
 // FUNCTION: 0x006454D0
 bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
 {
-    const unsigned int *p = (const unsigned int *)data;
-    bool valid = p && size > 28 && p[0] == 0x20464647 && p[1] == 0x302e3456;
+    const Gff4::FileHeader *header = static_cast<const Gff4::FileHeader *>(data);
+    bool valid = header && size > sizeof(*header) && header->magic == 0x20464647 && header->version == 0x302e3456;
     if (!valid)
         return valid;
-    bool r = p[2] == 0x20204350;
+    bool r = header->platform == 0x20204350;
     return r;
 }
 
@@ -1373,10 +1357,9 @@ bool SaveGame::Read(ECBase::ECString *path)
             ECBase::ECString source;
             ECBase::ECString destination;
             ECBase::ECString::Format(&source, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
-            ECBase::ECString::Format(
-                &destination, L"%ls%ls\\%ls.jpg",
-                ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
-                characterFolderName.c_str(), characterFolderName.c_str());
+            ECBase::ECString::Format(&destination, L"%ls%ls\\%ls.jpg",
+                                     ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
+                                     characterFolderName.c_str(), characterFolderName.c_str());
             ECFileAccess::CopyFile(source, destination, false);
         }
         else
@@ -1456,8 +1439,7 @@ bool SaveGame::CreateCharacterFolder()
     {
         characterFolderName = MakeNewHeroFolderName();
     }
-    ECBase::ECString folder(
-        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str());
+    ECBase::ECString folder(ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str());
     folder.append(characterFolderName.c_str());
     if (!ECFileAccess::CreateDirectory(folder, true))
     {
@@ -1553,10 +1535,8 @@ void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECS
 
     ECBase::ECString src;
     ECBase::ECString dst;
-    ECBase::ECString::Format(
-        &src, L"%ls%ls\\%ls.jpg",
-        ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
-        characterFolderName.c_str(), characterFolderName.c_str());
+    ECBase::ECString::Format(&src, L"%ls%ls\\%ls.jpg", ECFileAccess::Aliases::Get()->Find(L"PLAYERS").c_str(),
+                             characterFolderName.c_str(), characterFolderName.c_str());
     ECBase::ECString::Format(&dst, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
     ECFileAccess::CopyFile(src, dst, false);
 
@@ -1641,8 +1621,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
     if (spells.block)
     {
-        ECBase::ECDynArray<unsigned> *abilities =
-            stats->GetAbilityVector(2);
+        ECBase::ECDynArray<unsigned> *abilities = stats->GetAbilityVector(2);
         spells.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
             spells.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
@@ -1651,8 +1630,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     entry.GetStructFieldRef(&talents, Gff4::FieldId::SavegameStorySoFarTalentList);
     if (talents.block)
     {
-        ECBase::ECDynArray<unsigned> *abilities =
-            stats->GetAbilityVector(1);
+        ECBase::ECDynArray<unsigned> *abilities = stats->GetAbilityVector(1);
         talents.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
             talents.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
@@ -1661,8 +1639,7 @@ void SaveGame::RecordStorySoFarLevelUp()
     entry.GetStructFieldRef(&skills, Gff4::FieldId::SavegameStorySoFarSkillList);
     if (skills.block)
     {
-        ECBase::ECDynArray<unsigned> *abilities =
-            stats->GetAbilityVector(3);
+        ECBase::ECDynArray<unsigned> *abilities = stats->GetAbilityVector(3);
         skills.ResizeList(abilities->InlineSize());
         for (unsigned i = 0; i < abilities->size(); ++i)
             skills.SetListElementDword(i, reinterpret_cast<int *>(&(*abilities)[i]));
@@ -1732,33 +1709,10 @@ static inline unsigned char GetFieldFlags(const Gff4::Field *field)
     return static_cast<unsigned char>(field->typeWord >> 30);
 }
 
-static inline void InitImage(Gff4::ImageView &image, unsigned char *buffer, unsigned int length)
-{
-    image.data = (Gff4::FileHeader *)buffer;
-    image.size = length;
-}
-
 // FUNCTION: 0x00647280
 bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
 {
-    // The image header, template view and list readers reuse stack storage.
-    union {
-        struct
-        {
-            unsigned int count, offset;
-            Gff4::ImageView image;
-        };
-        struct
-        {
-            unsigned int oldListStorage[sizeof(Gff4::ListReader) / sizeof(unsigned int)];
-            union {
-                Gff4::TemplateView tmpView;
-                unsigned int listStorage[sizeof(Gff4::ListReader) / sizeof(unsigned int)];
-            };
-            unsigned int rootStorage[sizeof(Gff4::StructReader) / sizeof(unsigned int)];
-        } readers;
-    };
-    InitImage(image, fileBuffer, fileSize);
+    Gff4::ImageView image(fileBuffer, fileSize);
     ECBase::ECString lang(*g_ClientOptions->attr118.GetValueAddress());
     lang = lang.ToLowerAscii();
     unsigned int id;
@@ -1783,30 +1737,27 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
 
     if (image.IsValid())
     {
-        Gff4::StructReader &root = *new (readers.rootStorage) Gff4::StructReader;
+        Gff4::StructReader root;
         image.GetRootStructReader(&root);
         if (root.dataPtr != 0)
         {
-            Gff4::Field *field =
-                root.GetTemplateView(&readers.tmpView)->FindFieldById(Gff4::FieldId::SavegameAddinsList);
+            Gff4::Field *field = FindField(root, Gff4::FieldId::SavegameAddinsList);
             if ((GetFieldFlags(field) & 1) != 0)
             {
-                Gff4::ListReader &list = *new (readers.listStorage) Gff4::ListReader;
+                Gff4::ListReader list;
                 root.ReadListById(&list, Gff4::FieldId::SavegameAddinsList);
-                if (list.listAddress != 0)
+                if (list.first)
                 {
-                    count = *list.first;
+                    unsigned int count = *list.first;
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
                         addIns->At(i)->first = list.GetStructElement(i).ReadWStringById(
                             Gff4::FieldId::StructSavegameAddinUID, ECBase::ECString());
-                        addIns->At(i)->second =
-                            list.GetStructElement(i).ReadWStringById(id, ECBase::ECString());
+                        addIns->At(i)->second = list.GetStructElement(i).ReadWStringById(id, ECBase::ECString());
                         if (addIns->At(i)->second.size() == 0)
                         {
-                            addIns->At(i)->second =
-                                addIns->At(i)->first;
+                            addIns->At(i)->second = addIns->At(i)->first;
                         }
                     }
                     return true;
@@ -1814,11 +1765,11 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
             }
             else
             {
-                Gff4::ListReader &oldList = *new (readers.oldListStorage) Gff4::ListReader;
-                root.GetListReaderById(reinterpret_cast<Gff4::StructReader::ListPointer *>(&oldList), Gff4::FieldId::SavegameAddinsList);
-                if (oldList.listAddress != 0 && oldList.fieldBase != -1)
+                Gff4::StructReader::ListPointer oldList;
+                root.GetListReaderById(&oldList, Gff4::FieldId::SavegameAddinsList);
+                if (oldList.data && oldList.offset != ~0u)
                 {
-                    unsigned int count = *(unsigned int *)(oldList.fieldBase + oldList.listAddress);
+                    unsigned int count = *Gff4::StructReader::ListPointer::HeaderAt(oldList.data, oldList.offset);
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
@@ -1994,11 +1945,11 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
             {
                 if (root.HasField(0x41a9))
                 {
-                    SetStringById(root, 0x41a9, abil->GetModuleListWithCurrent());
+                    SetText(root, 0x41a9, abil->GetModuleListWithCurrent());
                 }
                 if (root.HasField(0x41aa))
                 {
-                    SetStringById(root, 0x41aa, abil->GetModuleOverrideListWithCurrent());
+                    SetText(root, 0x41aa, abil->GetModuleOverrideListWithCurrent());
                 }
             }
         }

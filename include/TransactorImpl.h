@@ -28,7 +28,7 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
   public:
     explicit TransactorImpl(ServiceHubImpl *hub); // 0x0042FA30
     virtual ~TransactorImpl();                    // 0x0042FB40 (scalar deleting)
-    virtual void FUN_00430430(Fesl::TxnPacket *request, Fesl::TxnPacket *response,
+    virtual void SendBlocking(Fesl::TxnPacket *request, Fesl::TxnPacket *response,
                               unsigned timeout); // 0x00430430
     virtual void SendWithCallback(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
                                   unsigned timeout); // 0x004305B0

@@ -19,15 +19,10 @@
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
 #include "ResourceHandle.h"
-#include "dao_vc8_intrin.h"
 #include <d3d9.h>
-#include <ddraw.h>
-#include <new>
 #include <string.h>
 #include <windows.h>
-namespace Graphics { class TextureInternal; }
 
-#pragma intrinsic(_ReadBarrier)
 namespace TexManager
 {
 namespace DDS
@@ -73,9 +68,6 @@ extern const unsigned int kFourCCA16B16G16R16F = 0x00000071u;
 Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                                      const DDSFormat *, int);
 
-Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, unsigned,
-                                                             Graphics::GraphicsDriver *, const DDSFormat *, int);
-
 Graphics::TextureInternal *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, unsigned, Graphics::GraphicsDriver *,
                                            const DDSFormat *, int);
 
@@ -93,8 +85,7 @@ TexManager::DDSResourceHelper *CreateDDSResourceHelper()
 // FUNCTION: 0x0084AE70
 bool __cdecl TexManager::DDS::IsDXT1(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 4) != 0 && p->fourCC == 0x31545844)
+    if ((ddspf->flags & kDdpfFourCC) != 0 && ddspf->fourCC == kFourCCDXT1)
         return true;
     return false;
 }
@@ -102,8 +93,7 @@ bool __cdecl TexManager::DDS::IsDXT1(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084AE90
 bool __cdecl TexManager::DDS::IsDXT3(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 4) != 0 && p->fourCC == 0x33545844)
+    if ((ddspf->flags & kDdpfFourCC) != 0 && ddspf->fourCC == kFourCCDXT3)
         return true;
     return false;
 }
@@ -111,8 +101,7 @@ bool __cdecl TexManager::DDS::IsDXT3(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084AEB0
 bool __cdecl TexManager::DDS::IsDXT5(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 4) != 0 && p->fourCC == 0x35545844)
+    if ((ddspf->flags & kDdpfFourCC) != 0 && ddspf->fourCC == kFourCCDXT5)
         return true;
     return false;
 }
@@ -120,8 +109,7 @@ bool __cdecl TexManager::DDS::IsDXT5(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084AED0
 bool __cdecl TexManager::DDS::IsATI2(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 4) != 0 && p->fourCC == 0x32495441)
+    if ((ddspf->flags & kDdpfFourCC) != 0 && ddspf->fourCC == kFourCCATI2)
         return true;
     return false;
 }
@@ -137,9 +125,8 @@ bool __cdecl TexManager::DDS::IsCompressedFormatId(unsigned int formatId)
 // FUNCTION: 0x0084AF10
 bool __cdecl TexManager::DDS::IsA8R8G8B8(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 0x40) != 0 && (p->flags & 1) != 0 && p->rgbBitCount == 0x20 && p->rMask == 0xff0000 &&
-        p->gMask == 0xff00 && p->bMask == 0xff && p->aMask == 0xff000000)
+    if ((ddspf->flags & kDdpfRgb) != 0 && (ddspf->flags & kDdpfAlphaPixels) != 0 && ddspf->rgbBitCount == 0x20 &&
+        ddspf->rMask == 0xff0000 && ddspf->gMask == 0xff00 && ddspf->bMask == 0xff && ddspf->aMask == 0xff000000)
         return true;
     return false;
 }
@@ -147,9 +134,8 @@ bool __cdecl TexManager::DDS::IsA8R8G8B8(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084AF60
 bool __cdecl TexManager::DDS::IsR8G8B8(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 0x40) != 0 && (p->flags & 1) == 0 && p->rgbBitCount == 0x18 && p->rMask == 0xff0000 &&
-        p->gMask == 0xff00 && p->bMask == 0xff)
+    if ((ddspf->flags & kDdpfRgb) != 0 && (ddspf->flags & kDdpfAlphaPixels) == 0 && ddspf->rgbBitCount == 0x18 &&
+        ddspf->rMask == 0xff0000 && ddspf->gMask == 0xff00 && ddspf->bMask == 0xff)
         return true;
     return false;
 }
@@ -157,9 +143,8 @@ bool __cdecl TexManager::DDS::IsR8G8B8(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084AFA0
 bool __cdecl TexManager::DDS::IsX8R8G8B8(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 0x40) != 0 && (p->flags & 1) == 0 && p->rgbBitCount == 0x20 && p->rMask == 0xff0000 &&
-        p->gMask == 0xff00 && p->bMask == 0xff)
+    if ((ddspf->flags & kDdpfRgb) != 0 && (ddspf->flags & kDdpfAlphaPixels) == 0 && ddspf->rgbBitCount == 0x20 &&
+        ddspf->rMask == 0xff0000 && ddspf->gMask == 0xff00 && ddspf->bMask == 0xff)
         return true;
     return false;
 }
@@ -167,9 +152,8 @@ bool __cdecl TexManager::DDS::IsX8R8G8B8(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084AFE0
 bool __cdecl TexManager::DDS::IsA4R4G4B4(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 0x40) != 0 && (p->flags & 1) != 0 && p->rgbBitCount == 0x10 && p->rMask == 0xf00 &&
-        p->gMask == 0xf0 && p->bMask == 0xf && p->aMask == 0xf000)
+    if ((ddspf->flags & kDdpfRgb) != 0 && (ddspf->flags & kDdpfAlphaPixels) != 0 && ddspf->rgbBitCount == 0x10 &&
+        ddspf->rMask == 0xf00 && ddspf->gMask == 0xf0 && ddspf->bMask == 0xf && ddspf->aMask == 0xf000)
         return true;
     return false;
 }
@@ -177,8 +161,7 @@ bool __cdecl TexManager::DDS::IsA4R4G4B4(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084B020
 bool __cdecl TexManager::DDS::IsFloatFourCC(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if ((p->flags & 4) != 0 && (p->fourCC & 0x71) != 0)
+    if ((ddspf->flags & kDdpfFourCC) != 0 && (ddspf->fourCC & kFourCCA16B16G16R16F) != 0)
         return true;
     return false;
 }
@@ -186,8 +169,7 @@ bool __cdecl TexManager::DDS::IsFloatFourCC(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084B040
 bool __cdecl TexManager::DDS::IsL8(const DDSPixelFormat *ddspf)
 {
-    const DDSPixelFormat *p = ddspf;
-    if (p->rgbBitCount == 8 && p->rMask == 0xff && p->gMask == 0 && p->bMask == 0)
+    if (ddspf->rgbBitCount == 8 && ddspf->rMask == 0xff && ddspf->gMask == 0 && ddspf->bMask == 0)
         return true;
     return false;
 }
@@ -195,11 +177,13 @@ bool __cdecl TexManager::DDS::IsL8(const DDSPixelFormat *ddspf)
 // FUNCTION: 0x0084B070
 bool __cdecl TexManager::DDS::IsCubeMap(const unsigned int *caps)
 {
-    if ((caps[0] & 8) != 0)
+    if ((caps[0] & kDdsCapsComplex) != 0)
     {
         unsigned int f = caps[1];
-        if ((f & 0x200) != 0 && (f & 0x400) != 0 && (f & 0x800) != 0 && (f & 0x1000) != 0 && (f & 0x2000) != 0 &&
-            (f & 0x4000) != 0 && (f & 0x8000) != 0)
+        if ((f & kDdsCaps2CubeMap) != 0 && (f & kDdsCaps2CubeMapPositiveX) != 0 &&
+            (f & kDdsCaps2CubeMapNegativeX) != 0 && (f & kDdsCaps2CubeMapPositiveY) != 0 &&
+            (f & kDdsCaps2CubeMapNegativeY) != 0 && (f & kDdsCaps2CubeMapPositiveZ) != 0 &&
+            (f & kDdsCaps2CubeMapNegativeZ) != 0)
             return true;
     }
     return false;
@@ -208,10 +192,9 @@ bool __cdecl TexManager::DDS::IsCubeMap(const unsigned int *caps)
 // FUNCTION: 0x0084B0C0
 bool __cdecl TexManager::DDS::IsVolume(const DDSFileHeader *ddsHeader)
 {
-    const DDSFileHeader *p = ddsHeader;
-    if ((p->caps[1] & 0x200000) != 0 && p->depth > 0)
+    if ((ddsHeader->caps[1] & kDdsCaps2Volume) != 0 && ddsHeader->depth > 0)
     {
-        if (p->depth == 1)
+        if (ddsHeader->depth == 1)
             return false;
         return true;
     }
@@ -270,18 +253,18 @@ const DDSFormat *__cdecl DDS::GetFormatInfo(const DDSPixelFormat *pixelFormat)
 // FUNCTION: 0x0084B1B0
 unsigned int TexManager::LargestPowerOfTwoBelow(unsigned int n)
 {
-    unsigned int uVar1 = 1;
-    unsigned int uVar2 = 2;
-    if (uVar2 >= n)
+    unsigned int power = 1;
+    unsigned int nextPower = 2;
+    if (nextPower >= n)
     {
-        return uVar1;
+        return power;
     }
     do
     {
-        uVar2 = uVar2 * 2;
-        uVar1 = uVar1 * 2;
-    } while (uVar2 < n);
-    return uVar1;
+        nextPower = nextPower * 2;
+        power = power * 2;
+    } while (nextPower < n);
+    return power;
 }
 
 // FUNCTION: 0x0084B1D0
@@ -290,59 +273,57 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFallback(const DDSFileHe
                                                                  const DDSFormat *formatInfo, int)
 {
     int levels = 1;
-    unsigned int uVar5 = h->width;
-    unsigned int uVar4 = h->height;
-    unsigned int uVar6 = h->depth;
-    if ((h->flags & 0x20000) != 0)
+    unsigned int width = h->width;
+    unsigned int height = h->height;
+    unsigned int depth = h->depth;
+    if ((h->flags & DDS::kDdsdMipMapCount) != 0)
     {
         levels = h->mipCount;
     }
-    unsigned int uVar3 = device->GetCapabilities()->maxVolumeExtent;
-    if ((uVar3 & (uVar3 - 1)) != 0)
+    unsigned int maxExtent = device->GetCapabilities()->maxVolumeExtent;
+    if ((maxExtent & (maxExtent - 1)) != 0)
     {
-        uVar3 = LargestPowerOfTwoBelow(uVar3);
+        maxExtent = LargestPowerOfTwoBelow(maxExtent);
     }
-    if (uVar5 >= uVar3)
+    if (width >= maxExtent)
     {
-        uVar5 = uVar3;
+        width = maxExtent;
     }
-    if (uVar4 >= uVar3)
+    if (height >= maxExtent)
     {
-        uVar4 = uVar3;
+        height = maxExtent;
     }
-    if (uVar6 >= uVar3)
+    if (depth >= maxExtent)
     {
-        uVar6 = uVar3;
+        depth = maxExtent;
     }
+    // The fallback walks the largest dimension down to zero but passes the original level count.
     if (levels != 1)
     {
-        unsigned int mx = uVar4 > uVar6 ? uVar4 : uVar6;
-        unsigned int m;
-        if (uVar5 > (uVar4 > uVar6 ? uVar4 : uVar6))
+        unsigned int extent;
+        if (width > (height > depth ? height : depth))
         {
-            m = uVar5;
+            extent = width;
         }
         else
         {
-            m = uVar4 > uVar6 ? uVar4 : uVar6;
+            extent = height > depth ? height : depth;
         }
-        for (; m > 0; m = m >> 1)
-        {
-        }
+        while (extent > 0)
+            extent >>= 1;
     }
-    return device->CreateVolumeTextureFromMemory(uVar5, uVar4, uVar6, levels, 0, formatInfo->format, h,
-                                                 size);
+    return device->CreateVolumeTextureFromMemory(width, height, depth, levels, 0, formatInfo->format, h, size);
 }
 
 // FUNCTION: 0x0084B280
 Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, unsigned size,
-                                                        Graphics::GraphicsDriver *device, const DDSFormat *fi, int arg5)
+                                                        Graphics::GraphicsDriver *device, const DDSFormat *fi, int pool)
 {
     int maxSkip = TextureManager::Get()->GetMipSkip();
     unsigned int width = h->width;
     unsigned int height = h->height;
     unsigned int mips = 1;
-    if (h->flags & 0x20000)
+    if (h->flags & DDS::kDdsdMipMapCount)
     {
         mips = h->mipCount;
     }
@@ -364,7 +345,8 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
     if (width != 0 && height != 0)
     {
         TextureManager *mgr = TextureManager::Get();
-        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(mgr->GetTexturePool()->AcquireTexture(width, height, mips, fi->format, arg5));
+        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(
+            mgr->GetTexturePool()->AcquireTexture(width, height, mips, fi->format, pool));
         if (tex != 0)
         {
             for (unsigned int level = 0; level < mips; level++)
@@ -376,7 +358,7 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
                 rc.bottom = height;
                 rc.right = width;
                 tex->LockLevel(level, &rc, &lr, 0);
-                char *dst = (char *)lr.bits;
+                char *dst = static_cast<char *>(lr.bits);
                 if (fi->id == 4)
                 {
                     int j = 0;
@@ -409,7 +391,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
                                                                const DDSFormat *format, int pool)
 {
     unsigned levels = 1;
-    if (header->flags & 0x20000)
+    if (header->flags & DDS::kDdsdMipMapCount)
     {
         levels = header->mipCount;
     }
@@ -432,10 +414,11 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
     unsigned face = 0;
     do
     {
+        // All ten formats in DDS::GetFormatInfo have a positive byte count.
         __assume(format->bpp > 0);
-        int width = header->width;
-        int height = header->height;
-        int byteCount = height * width * format->bpp;
+        unsigned width = header->width;
+        unsigned height = header->height;
+        unsigned byteCount = height * width * format->bpp;
         for (unsigned level = 0; level < levels; ++level)
         {
             rect.top = 0;
@@ -448,7 +431,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
             if (format->id == 4)
             {
                 unsigned dstOffset = 0;
-                for (unsigned srcOffset = 0; srcOffset < static_cast<unsigned>(byteCount); srcOffset += format->bpp)
+                for (unsigned srcOffset = 0; srcOffset < byteCount; srcOffset += format->bpp)
                 {
                     memcpy(dst + dstOffset, src + srcOffset, 3);
                     dstOffset += format->dstBpp;
@@ -460,11 +443,15 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
             }
             texture->UnlockFace(face, level);
             src += byteCount;
-            width = static_cast<unsigned>(width) >> 1;
-            if (!width)
+            unsigned halfWidth = width >> 1;
+            if (halfWidth)
+                width = halfWidth;
+            else
                 width = 1;
-            height = static_cast<unsigned>(height) >> 1;
-            if (!height)
+            unsigned halfHeight = height >> 1;
+            if (halfHeight)
+                height = halfHeight;
+            else
                 height = 1;
             __assume(format->bpp > 0);
             byteCount = height * width * format->bpp;
@@ -476,39 +463,32 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
 // FUNCTION: 0x0084B630
 Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHeader *header, unsigned size,
                                                                 Graphics::GraphicsDriver *device,
-                                                                const DDSFormat *format, int arg5)
+                                                                const DDSFormat *format, int pool)
 {
     unsigned width = header->width;
     unsigned height = header->height;
     unsigned depth = header->depth;
     unsigned levels = 1;
-    if (header->flags & 0x20000)
+    if (header->flags & DDS::kDdsdMipMapCount)
     {
         levels = header->mipCount;
     }
     unsigned maxExtent = device->GetCapabilities()->maxVolumeExtent;
     if (width > maxExtent || height > maxExtent || depth > maxExtent)
     {
-        return CreateVolumeTextureFallback(header, size, device, format, arg5);
+        return CreateVolumeTextureFallback(header, size, device, format, pool);
     }
 
     unsigned byteCount = depth * height * width * format->dstBpp;
-    Graphics::TextureVolume *created = device->CreateVolumeTexture(
-        width, height, depth, levels, 0, format->format);
-    Graphics::TextureVolume *volatile texture = created;
-    if (!created)
+    Graphics::TextureVolume *texture = device->CreateVolumeTexture(width, height, depth, levels, 0, format->format);
+    if (!texture)
     {
         return 0;
     }
 
     const unsigned char *src = reinterpret_cast<const unsigned char *>(header + 1);
-    unsigned &level = reinterpret_cast<unsigned &>(const_cast<Graphics::GraphicsDriver *&>(device));
-    static_cast<unsigned &>(level) = 0;
-    unsigned nextLevel = 0;
-    if (nextLevel < levels)
+    for (unsigned level = 0; level < levels; ++level)
     {
-        do
-        {
             D3DBOX box;
             box.Left = 0;
             box.Top = 0;
@@ -523,27 +503,23 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
 
             unsigned halfWidth = width >> 1;
             if (halfWidth)
-            {
                 width = halfWidth;
-            }
             else
-            {
                 width = 1;
-            }
-            height >>= 1;
-            if (!height)
+            unsigned halfHeight = height >> 1;
+            if (halfHeight)
+                height = halfHeight;
+            else
                 height = 1;
-            depth >>= 1;
-            if (!depth)
+            unsigned halfDepth = depth >> 1;
+            if (halfDepth)
+                depth = halfDepth;
+            else
                 depth = 1;
             src += byteCount;
             byteCount = depth * height * width * format->dstBpp;
-            nextLevel = level + 1;
-            level = nextLevel;
-        } while (nextLevel < levels);
-        return texture;
     }
-    return created;
+    return texture;
 }
 
 // FUNCTION: 0x0084B7C0
@@ -568,11 +544,10 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                                                                   Graphics::GraphicsDriver *device, const DDSFormat *fi,
                                                                   int keepSmallMips)
 {
-    int n;
     unsigned int mips = 1;
-    unsigned int W = h->width;
-    unsigned int H = h->height;
-    if ((h->flags & 0x20000) != 0)
+    unsigned int width = h->width;
+    unsigned int height = h->height;
+    if ((h->flags & DDS::kDdsdMipMapCount) != 0)
     {
         mips = h->mipCount;
     }
@@ -580,69 +555,71 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
     {
         for (;;)
         {
-            if ((W >> (mips - 1)) >= 4 && (H >> (mips - 1)) >= 4)
+            if ((width >> (mips - 1)) >= 4 && (height >> (mips - 1)) >= 4)
             {
                 break;
             }
             mips--;
         }
     }
-    unsigned int size = ((MaxU(fi->blockDim, W) / fi->blockDim) * MaxU(fi->blockDim, H) / fi->blockDim) * fi->dstBpp;
+    unsigned int byteCount =
+        ((MaxU(fi->blockDim, width) / fi->blockDim) * MaxU(fi->blockDim, height) / fi->blockDim) * fi->dstBpp;
 
     TexManager::TextureManager *tm = TexManager::TextureManager::Get();
-    n = tm->GetMipSkip();
-    int lw = (int)W << (n - 1);
-    int lh = (int)H << (n - 1);
-    Graphics::GraphicsDriver *dev = device;
-    int lim1 = dev->GetCapabilities()->maxTextureWidth;
-    int lim2 = dev->GetCapabilities()->maxTextureHeight;
-    while (lw > lim1 || lh > lim2)
+    int mipSkip = tm->GetMipSkip();
+    int scaledWidth = width << (mipSkip - 1);
+    int scaledHeight = height << (mipSkip - 1);
+    int maxWidth = device->GetCapabilities()->maxTextureWidth;
+    int maxHeight = device->GetCapabilities()->maxTextureHeight;
+    while (scaledWidth > maxWidth || scaledHeight > maxHeight)
     {
-        n++;
-        lw = lw / 2;
-        lh = lh / 2;
+        mipSkip++;
+        scaledWidth = scaledWidth / 2;
+        scaledHeight = scaledHeight / 2;
     }
 
-    const char *pSrc = reinterpret_cast<const char *>(h + 1);
+    const char *src = reinterpret_cast<const char *>(h + 1);
     unsigned int i;
-    unsigned int nm1 = (unsigned int)(n - 1);
-    if (mips > nm1)
+    unsigned int skipCount = mipSkip - 1;
+    if (mips > skipCount)
     {
         i = 0;
-        if (nm1 > 0)
+        if (skipCount > 0)
         {
             do
             {
-                unsigned int w2 = W >> 1;
-                if ((w2 & 3) != 0)
+                unsigned int halfWidth = width >> 1;
+                if ((halfWidth & 3) != 0)
                 {
                     break;
                 }
-                unsigned int h2 = H >> 1;
-                if ((h2 & 3) != 0)
+                unsigned int halfHeight = height >> 1;
+                if ((halfHeight & 3) != 0)
                 {
                     break;
                 }
-                if (w2 > 0)
-                    W = w2;
+                if (halfWidth > 0)
+                    width = halfWidth;
                 else
-                    W = 1;
-                if (h2 > 0)
-                    H = h2;
+                    width = 1;
+                if (halfHeight > 0)
+                    height = halfHeight;
                 else
-                    H = 1;
-                pSrc += size;
-                size = ((MaxU(fi->blockDim, W) / fi->blockDim) * MaxU(fi->blockDim, H) / fi->blockDim) * fi->dstBpp;
+                    height = 1;
+                src += byteCount;
+                byteCount = ((MaxU(fi->blockDim, width) / fi->blockDim) * MaxU(fi->blockDim, height) / fi->blockDim) *
+                            fi->dstBpp;
                 mips--;
                 i++;
-            } while (i < nm1);
+            } while (i < skipCount);
         }
     }
 
-    if (W != 0 && H != 0)
+    if (width != 0 && height != 0)
     {
         TextureManager *tm2 = TextureManager::Get();
-        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(tm2->GetTexturePool()->AcquireTexture(W, H, mips, fi->format, keepSmallMips));
+        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(
+            tm2->GetTexturePool()->AcquireTexture(width, height, mips, fi->format, keepSmallMips));
         if (tex != 0)
         {
             unsigned int k = 0;
@@ -651,16 +628,16 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                 do
                 {
                     RECT rc;
-                    rc.bottom = H;
+                    rc.bottom = height;
                     rc.top = 0;
                     rc.left = 0;
-                    rc.right = W;
+                    rc.right = width;
                     Graphics::LockedRect lr;
                     tex->LockLevel(k, &rc, &lr, 0);
                     unsigned int across = (fi->blockDim - rc.left + rc.right - 1) / fi->blockDim;
                     unsigned int rowBytes = across * fi->dstBpp;
-                    char *bits = (char *)lr.bits;
-                    const char *rowSrc = pSrc;
+                    char *bits = static_cast<char *>(lr.bits);
+                    const char *rowSrc = src;
                     for (unsigned int r = 0; r < (fi->blockDim - rc.top + rc.bottom - 1) / fi->blockDim; ++r)
                     {
                         memcpy(bits, rowSrc, rowBytes);
@@ -668,18 +645,20 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                         rowSrc += rowBytes;
                     }
                     tex->UnlockLevel(k);
-                    unsigned int w2 = W >> 1;
-                    if (w2)
-                        W = w2;
+                    unsigned int halfWidth = width >> 1;
+                    if (halfWidth)
+                        width = halfWidth;
                     else
-                        W = 1;
-                    unsigned int h2 = H >> 1;
-                    if (h2)
-                        H = h2;
+                        width = 1;
+                    unsigned int halfHeight = height >> 1;
+                    if (halfHeight)
+                        height = halfHeight;
                     else
-                        H = 1;
-                    pSrc += size;
-                    size = ((MaxU(fi->blockDim, W) / fi->blockDim) * MaxU(fi->blockDim, H) / fi->blockDim) * fi->dstBpp;
+                        height = 1;
+                    src += byteCount;
+                    byteCount =
+                        ((MaxU(fi->blockDim, width) / fi->blockDim) * MaxU(fi->blockDim, height) / fi->blockDim) *
+                        fi->dstBpp;
                 } while (++k < mips);
             }
             return tex;
@@ -697,7 +676,7 @@ Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(cons
     unsigned width = header->width;
     unsigned height = header->height;
     unsigned depth = header->depth;
-    if (header->flags & 0x20000)
+    if (header->flags & DDS::kDdsdMipMapCount)
         levels = header->mipCount;
     unsigned maxExtent = device->GetCapabilities()->maxVolumeExtent;
     if (width > maxExtent || height > maxExtent || depth > maxExtent)
@@ -746,6 +725,7 @@ bool TexManager::DDSResourceHelper::InPlace()
 
 namespace TexManager
 {
+// The first face size reads the saved height after checking the mip dimensions.
 static inline unsigned int CompressedSize(unsigned int width, const volatile unsigned int &storedHeight,
                                                  const DDSFormat *fmt)
 {
@@ -768,11 +748,11 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
     unsigned int levels = 1;
     unsigned int initialHeight = header->height;
     unsigned int height = initialHeight;
-    unsigned int width = header->width;
-    if (width <= (unsigned int)device->GetCapabilities()->maxTextureWidth &&
-        initialHeight <= (unsigned int)device->GetCapabilities()->maxTextureHeight)
+    unsigned width = header->width;
+    if (width <= static_cast<unsigned int>(device->GetCapabilities()->maxTextureWidth) &&
+        initialHeight <= static_cast<unsigned int>(device->GetCapabilities()->maxTextureHeight))
     {
-        if (header->flags & 0x20000)
+        if (header->flags & DDS::kDdsdMipMapCount)
             levels = header->mipCount;
         if (!keepSmallMips)
         {
@@ -785,7 +765,7 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
             device->CreateTextureCubeMap(header->width, levels, 0, fmt->format, keepSmallMips);
         if (texture)
         {
-            const char *source = reinterpret_cast<const char *>(header) + sizeof(DWORD) + sizeof(DDSURFACEDESC2);
+            const char *source = reinterpret_cast<const char *>(header + 1);
             for (unsigned int face = 0; face < 6; ++face)
             {
                 unsigned int count = initialCount;
@@ -802,13 +782,13 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
                     texture->LockFace(face, level, &region, &locked, 0);
                     memcpy(locked.bits, source, count);
                     texture->UnlockFace(face, level);
-                    unsigned int halfWidth = mipWidth >> 1;
-                    if ((int)halfWidth > 0)
+                    int halfWidth = mipWidth >> 1;
+                    if (halfWidth > 0)
                         mipWidth = halfWidth;
                     else
                         mipWidth = 1;
-                    unsigned int halfHeight = height >> 1;
-                    if ((int)halfHeight > 0)
+                    int halfHeight = height >> 1;
+                    if (halfHeight > 0)
                         height = halfHeight;
                     else
                         height = 1;
@@ -846,8 +826,8 @@ Graphics::TextureInternal *__cdecl TexManager::CreateCompressedTextureFromDDS(co
 // FUNCTION: 0x0084BFA0
 Graphics::TextureInternal *TexManager::MakeTexture(const DDSFileHeader *header, unsigned size, Graphics::GraphicsDriver *device, int pool)
 {
-    if (header->magic == 0x20534444 && header->size == 0x7c && (header->flags & 0x1000) != 0 &&
-        (header->flags & 1) != 0)
+    if (header->magic == DDS::kDdsMagic && header->size == DDS::kDdsHeaderSize &&
+        (header->flags & DDS::kDdsdPixelFormat) != 0 && (header->flags & DDS::kDdsdCaps) != 0)
     {
         const DDSFormat *formatInfo =
             DDS::GetFormatInfo(&header->pixelFormat);

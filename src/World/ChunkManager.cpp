@@ -48,7 +48,7 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 #include "Physics/IPhysicsScene.h"
-#include "Core/PointerArray.h"
+#include "Core/PointerArrayOps.h"
 #include "IRoomLayout.h"
 #include "PtrVector.h"
 #include <vector>
@@ -95,7 +95,6 @@ static inline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned i
     return static_cast<IRoomLayout **>(rooms.data)[i];
 }
 
-
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
@@ -126,11 +125,9 @@ template <> inline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutpu
 
 } // namespace ECBase
 
-
 // From src/World/0x005C89B0_EC_ChunkManager_LoadTrees.cpp
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
 // which the original's unit did not)
-
 
 // From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
 // FUNCTION: 0x005C81D0
@@ -305,14 +302,7 @@ void Core::PointerArray::DeleteAll()
     }
 }
 
-// From src/Core/0x005C8650_Core_PointerArray_Free.cpp
-// FUNCTION: 0x005C8650
-inline __declspec(noinline) void Core::PointerArray::Free() throw()
-{
-    ::operator delete(data);
-    data = 0;
-    count = 0;
-}
+// FUNCTION: 0x005C8650 Core::PointerArray::Free
 
 // FUNCTION: 0x005C8670
 void EC::ChunkManager::Unload()

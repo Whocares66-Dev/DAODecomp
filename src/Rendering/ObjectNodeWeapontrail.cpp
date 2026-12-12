@@ -20,9 +20,6 @@
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Math.h"
-
-bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
 #include <new>
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -30,10 +27,7 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>
-#include <ostream>
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
 #include <xmmintrin.h>
 #include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -51,7 +45,7 @@ using namespace Graphics;
 // FUNCTION: 0x005B0C60
 unsigned ObjectNodeWeapontrailBlueprint::GetNodeSize()
 {
-    return 480;
+    return sizeof(ObjectNodeWeapontrail);
 }
 
 // FUNCTION: 0x005B0C70
@@ -59,8 +53,7 @@ void ObjectNodeWeapontrail::RenderPasses(Renderer::RenderContext *context, Graph
 {
     if (enabled || fading)
     {
-        materialInstance->RenderPasses(GetDrawBatch(), context, 1, pass,
-                                       index);
+        materialInstance->RenderPasses(GetDrawBatch(), context, 1, pass, index);
     }
 }
 
@@ -78,58 +71,55 @@ bool ObjectNodeMesh::RemoveTextureParameter(ECBase::ECString *name)
 // FUNCTION: 0x005B0CD0
 void ObjectNodeWeapontrail::GetMemoryFootprint(int *size, int *shared)
 {
-    int *ownBytes = size;
-    int *sharedBytes = shared;
-    *ownBytes = 0;
-    *sharedBytes = 0;
-    *ownBytes += sizeof(ObjectNodeWeapontrail);
+    *size = 0;
+    *shared = 0;
+    *size += sizeof(ObjectNodeWeapontrail);
     int own, other;
     if (drawBatch != 0)
     {
         drawBatch->GetMemoryFootprint(&own, &other);
-        *ownBytes += own;
-        *sharedBytes += other;
+        *size += own;
+        *shared += other;
     }
     ObjectNode::GetMemoryFootprint(&own, &other);
-    *ownBytes += own;
-    *sharedBytes += other;
+    *size += own;
+    *shared += other;
 }
 
 // FUNCTION: 0x005B0D50
 void ObjectNodeWeapontrail::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *tally = visitor;
     ObjectNode::CollectResourceFootprint(visitor);
     if (positionStream != 0)
     {
-        positionStream->CollectResourceFootprint(tally);
+        positionStream->CollectResourceFootprint(visitor);
     }
     if (attributeStream != 0)
     {
-        attributeStream->CollectResourceFootprint(tally);
+        attributeStream->CollectResourceFootprint(visitor);
     }
     if (drawBatch != 0)
     {
-        drawBatch->CollectResourceFootprint(tally);
+        drawBatch->CollectResourceFootprint(visitor);
     }
 }
 
 } // namespace GraphicsStructures
 
-// From src/Core/0x005B0DB0_Vector3_Lerp.cpp
+// Only the result needs 16-byte alignment. The inputs supply x, y and z.
 // FUNCTION: 0x005B0DB0
 float *__cdecl Vector3::Lerp(float *out, float *a, float *b, float t)
 {
-    __declspec(align(16)) float s1[4];
-    __declspec(align(16)) float s2[4];
-    s1[0] = b[0] * t;
-    s1[1] = b[1] * t;
-    s1[2] = b[2] * t;
-    float omt = 1.0f - t;
-    s2[0] = a[0] * omt;
-    s2[1] = a[1] * omt;
-    s2[2] = a[2] * omt;
-    __m128 r = _mm_add_ps(_mm_load_ps(s2), _mm_load_ps(s1));
+    Math::Vector4f weightedB;
+    Math::Vector4f weightedA;
+    weightedB.x = b[0] * t;
+    weightedB.y = b[1] * t;
+    weightedB.z = b[2] * t;
+    const float remaining = 1.0f - t;
+    weightedA.x = a[0] * remaining;
+    weightedA.y = a[1] * remaining;
+    weightedA.z = a[2] * remaining;
+    __m128 r = _mm_add_ps(_mm_load_ps(&weightedA.x), _mm_load_ps(&weightedB.x));
     _mm_store_ps(out, r);
     return out;
 }
@@ -139,9 +129,9 @@ namespace GraphicsStructures
 // FUNCTION: 0x005B0E20
 ObjectNodeWeapontrail::~ObjectNodeWeapontrail()
 {
-    ::operator delete(segments);
+    delete[] segments;
     Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
-    driver->DestroyStream(static_cast<Graphics::VertexRenderStream *volatile &>(positionStream));
+    driver->DestroyStream(positionStream);
     driver->DestroyStream(attributeStream);
 }
 
@@ -153,16 +143,23 @@ Math::Matrix4x4f *ObjectNodeMesh::GetModelWorldMatrix()
 
 } // namespace GraphicsStructures
 
-namespace Math
-{
-
-}
-
 namespace
 {
+using GraphicsStructures::TrailSegment;
 using Math::Vector4f;
 
-inline void ScaleTrailOffset(Vector4f &offset, const Vector3 &direction, float bend)
+// The math routines use the first three components of the aligned vectors.
+inline const Vector3 *NormalizeDirection(Vector4f &out, const Vector4f &v)
+{
+    return Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&v));
+}
+
+inline const Vector3 *TrailAxis()
+{
+    return reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ());
+}
+
+inline void ScaleTrailOffset(Vector4f &offset, const Vector4f &direction, float bend)
 {
     const float &x = direction.x, &y = direction.y, &z = direction.z;
     offset.x = x * bend;
@@ -175,10 +172,10 @@ inline __m128 AddPositions(const Vector4f *a, const Vector4f *b)
     return _mm_add_ps(a->v, b->v);
 }
 
-__forceinline void ShiftTrailHistory(Vector4f *history, int steps, int retained)
+__forceinline void ShiftTrailHistory(TrailSegment *history, int steps, int retained)
 {
     if (retained > 0)
-        memmove(history + steps * 2, history, retained * 2 * sizeof(Vector4f));
+        memmove(history + steps, history, retained * sizeof(TrailSegment));
 }
 
 __forceinline void TransformPoint(Vector4f &out, Math::Matrix4x4f &matrix, float z)
@@ -204,13 +201,13 @@ template <class V> inline __m128 ScaleXYZ(const V &direction, float s)
     return scaled.v;
 }
 
-inline void StorePosition(Vector4f &target, const Vector4f &v)
+inline void StorePosition(Vector3f &target, const Vector4f &v)
 {
     // Each stream position holds three floats in a 16-byte slot.
     memcpy(&target.x, &v.x, sizeof(Vector3));
 }
 
-inline __m128 Interpolate(Vector4f &a, Vector4f &b, float fraction)
+inline __m128 Interpolate(Vector3f &a, Vector4f &b, float fraction)
 {
     Vector4f result;
     const float *p = Vector3::Lerp(&result.x, &a.x, &b.x, fraction);
@@ -243,8 +240,8 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
     {
         for (int i = 0; i < segmentCount; ++i)
         {
-            StorePosition(static_cast<Vector4f *>(segments)[2 * i], base);
-            StorePosition(static_cast<Vector4f *>(segments)[2 * i + 1], tip);
+            StorePosition(segments[i].start, base);
+            StorePosition(segments[i].end, tip);
         }
         resetPending = false;
         previousRotation = rotation;
@@ -255,24 +252,24 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
         int count = segmentCount;
         // Limit the number of new samples to the available trail history.
         steps = count < (steps >= 0 ? steps : 0) ? count : (steps < 0 ? 0 : steps);
-        Vector4f *history = static_cast<Vector4f *>(segments);
+        TrailSegment *history = segments;
         if (fading)
         {
             fadeProgress += static_cast<float>(dt);
-            StorePosition(history[0], base);
-            StorePosition(static_cast<Vector4f *>(segments)[1], tip);
+            StorePosition(history[0].start, base);
+            StorePosition(segments[0].end, tip);
             previousRotation = rotation;
             for (int i = 1; i < segmentCount; ++i)
             {
-                Vector4f *current = static_cast<Vector4f *>(segments) + 2 * i;
+                TrailSegment *current = &segments[i];
                 Vector4f root, end;
                 double retain = 1.0f - fadeProgress;
-                __m128 keepRoot = ScaleXYZ(current[0], retain);
-                root.v = _mm_add_ps(ScaleXYZ(current[-2], fadeProgress), keepRoot);
-                __m128 keepEnd = ScaleXYZ(current[1], retain);
-                end.v = _mm_add_ps(ScaleXYZ(current[-1], fadeProgress), keepEnd);
-                current[0].v = root.v;
-                static_cast<Vector4f *>(segments)[2 * i + 1].v = end.v;
+                __m128 keepRoot = ScaleXYZ(current->start, retain);
+                root.v = _mm_add_ps(ScaleXYZ(current[-1].start, fadeProgress), keepRoot);
+                __m128 keepEnd = ScaleXYZ(current->end, retain);
+                end.v = _mm_add_ps(ScaleXYZ(current[-1].end, fadeProgress), keepEnd);
+                current->start.simd = root.v;
+                segments[i].end.simd = end.v;
             }
             if (fadeProgress >= 1.0f)
             {
@@ -297,9 +294,9 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
             Vector4f halfMovement;
             {
                 Vector4f separation, movement;
-                movement.v = _mm_sub_ps(base.v, history[0].v);
+                movement.v = _mm_sub_ps(base.v, history[0].start.simd);
                 Vector3::DivideScalar(&halfMovement, &movement, 2.0f);
-                previousBase.v = history[0].v;
+                previousBase.v = history[0].start.simd;
                 separation.v = _mm_sub_ps(previousBase.v, halfMovement.v);
                 radius = LengthXYZ(separation);
             }
@@ -312,13 +309,11 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
             {
                 Vector4f axisBefore, axisNow;
                 axisNow.v = _mm_sub_ps(tip.v, base.v);
-                axisBefore.v = _mm_sub_ps(history[1].v, previousBase.v);
+                axisBefore.v = _mm_sub_ps(history[0].end.simd, previousBase.v);
                 Vector4f unitBefore;
                 Vector4f unitNow;
-                Vector3 *currentDirection = Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&unitNow),
-                                                                       reinterpret_cast<Vector3 *>(&axisNow));
-                Vector3 *previousDirection = Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&unitBefore),
-                                                                        reinterpret_cast<Vector3 *>(&axisBefore));
+                const Vector3 *currentDirection = NormalizeDirection(unitNow, axisNow);
+                const Vector3 *previousDirection = NormalizeDirection(unitBefore, axisBefore);
                 alignment =
                     fabsf(previousDirection->y * currentDirection->y + previousDirection->x * currentDirection->x +
                           previousDirection->z * currentDirection->z);
@@ -332,36 +327,33 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
                     Quaternion scratch;
                     interpolated = *Quaternion::Slerp(&scratch, &previousRotation, &rotation, fraction);
                     Vector4f separation;
-                    separation.v = _mm_sub_ps(Interpolate(history[0], base, fraction), halfMovement.v);
-                    float phase = static_cast<float>(LengthXYZ(separation) * reciprocal * 3.1415927410125732 * 0.5);
+                    separation.v = _mm_sub_ps(Interpolate(history[0].start, base, fraction), halfMovement.v);
+                    float phase = static_cast<float>(LengthXYZ(separation) * reciprocal * 3.1415927410125732f * 0.5);
                     float bend = static_cast<float>((cosf(phase) * radius * 0.5) * (0.5 * (alignment * -1.0) + 0.5));
                     Vector4f bendDirection;
                     Vector4f offset;
-                    ScaleTrailOffset(offset,
-                                     *Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&bendDirection),
-                                                               &interpolated, (Vector3 *)&Vector3f::UnitZ()),
+                    ScaleTrailOffset(offset, *Quaternion::RotateVector(&bendDirection, &interpolated, TrailAxis()),
                                      bend);
                     Vector4f linearPoint;
-                    const float *linearRoot = Vector3::Lerp(&linearPoint.x, &history[0].x, &base.x, fraction);
+                    const float *linearRoot = Vector3::Lerp(&linearPoint.x, &history[0].start.x, &base.x, fraction);
+                    // Lerp returns the aligned linearPoint passed as its output.
                     root.v = AddPositions(&offset, reinterpret_cast<const Vector4f *>(linearRoot));
                     Vector4f tipDirection;
-                    const Vector3 *axis = (Vector3 *)&Vector3f::UnitZ();
+                    const Vector3 *axis = TrailAxis();
                     float trailLength = length;
-                    end.v = _mm_add_ps(ScaleXYZ(*Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&tipDirection),
-                                                                          &interpolated, axis),
-                                                trailLength),
-                                       root.v);
+                    end.v = _mm_add_ps(
+                        ScaleXYZ(*Quaternion::RotateVector(&tipDirection, &interpolated, axis), trailLength), root.v);
                 }
                 else
                 {
-                    root.v = Interpolate(history[0], base, fraction);
-                    end.v = Interpolate(history[1], tip, fraction);
+                    root.v = Interpolate(history[0].start, base, fraction);
+                    end.v = Interpolate(history[0].end, tip, fraction);
                 }
-                StorePosition(static_cast<Vector4f *>(segments)[2 * i], root);
-                StorePosition(static_cast<Vector4f *>(segments)[2 * i + 1], end);
+                StorePosition(segments[i].start, root);
+                StorePosition(segments[i].end, end);
             }
-            StorePosition(static_cast<Vector4f *>(segments)[0], base);
-            StorePosition(static_cast<Vector4f *>(segments)[1], tip);
+            StorePosition(segments[0].start, base);
+            StorePosition(segments[0].end, tip);
             previousRotation = rotation;
         }
     }
@@ -369,8 +361,8 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
     if (enabled || fading)
     {
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        void *dst = driver->LockBuffer(positionStream, 0, segmentCount * (2 * sizeof(Vector4f)), 1);
-        memcpy(dst, segments, segmentCount * (2 * sizeof(Vector4f)));
+        void *dst = driver->LockBuffer(positionStream, 0, segmentCount * sizeof(TrailSegment), 1);
+        memcpy(dst, segments, segmentCount * sizeof(TrailSegment));
         driver->UnlockBuffer(positionStream);
         drawBatch->SetElementCount(segmentCount * 2);
     }
@@ -381,7 +373,7 @@ namespace GraphicsStructures
 // FUNCTION: 0x005B1820
 void ObjectNodeWeapontrail::UpdateBonePalette()
 {
-    if (enabled == 0 && fading == 0)
+    if (!enabled && !fading)
     {
         return;
     }
@@ -403,17 +395,15 @@ void ObjectNodeWeapontrail::Render(Renderer::RenderContext *context)
 // FUNCTION: 0x005B18A0
 void GraphicsStructures::ObjectNodeWeapontrailBlueprint::GetMemoryFootprint(int *size, int *shared)
 {
-    int a;
-    int b;
+    int ownBytes, sharedBytes;
     *size = 0;
     *shared = 0;
-    *size = *size + 0x180;
-    int sizeWithFirstName = *size + name_138.size() * sizeof(wchar_t);
-    *size = sizeWithFirstName;
-    *size = sizeWithFirstName + name2.size() * sizeof(wchar_t);
-    ObjectNodeBlueprint::GetMemoryFootprint(&a, &b);
-    *size = *size + a;
-    *shared = *shared + b;
+    *size += sizeof(*this);
+    *size += name_138.size() * sizeof(wchar_t);
+    *size += name2.size() * sizeof(wchar_t);
+    ObjectNodeBlueprint::GetMemoryFootprint(&ownBytes, &sharedBytes);
+    *size += ownBytes;
+    *shared += sharedBytes;
 }
 
 // FUNCTION: 0x005B1900
@@ -429,7 +419,7 @@ GraphicsStructures::ObjectNodeWeapontrail::ObjectNodeWeapontrail(Object *owner, 
 namespace GraphicsStructures
 {
 // FUNCTION: 0x005B1A00
-void *ObjectNodeWeapontrail_Construct(void *mem, Object *owner, ObjectNodeBlueprint *blueprint)
+ObjectNodeWeapontrail *ObjectNodeWeapontrail_Construct(void *mem, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (mem) ObjectNodeWeapontrail(owner, blueprint);
 }
@@ -438,12 +428,6 @@ void *ObjectNodeWeapontrail_Construct(void *mem, Object *owner, ObjectNodeBluepr
 
 namespace
 {
-struct TrailSegment
-{
-    Vector3f start;
-    Vector3f end;
-};
-
 struct TrailVertex
 {
     D3DCOLOR color;
@@ -511,18 +495,17 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
     streams.push_back(attributes);
 
     node->drawBatch = driver->CreateBatchWithPrimitive(&streams, 0, 1, 0, 0, decl, 1);
-    owner->AddRenderableNode(&static_cast<Graphics::IRenderableNode &>(*node));
+    owner->AddRenderableNode(node);
 }
 
 } // namespace
 
 // FUNCTION: 0x005B1A60
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBlueprint::Instantiate(
-    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *driverArg)
+    char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint,
+    Graphics::GraphicsDriver *driver)
 {
-    Graphics::GraphicsDriver *driver = driverArg;
-    ObjectNodeWeapontrail *node =
-        static_cast<ObjectNodeWeapontrail *>(ObjectNodeWeapontrail_Construct(*cursor, owner, this));
+    ObjectNodeWeapontrail *node = ObjectNodeWeapontrail_Construct(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeWeapontrail);
     InitNode(owner, auxiliary, node, driver);
 
@@ -534,7 +517,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeWeapontrailBluepri
     unsigned count = children.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driverArg);
+        ObjectNode *child = children[i]->Instantiate(cursor, auxiliary, owner, target, objectBlueprint, driver);
         if (child != 0)
         {
             node->AddChild(child);

@@ -93,6 +93,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     void FUN_00441330(const AchievementDefinitionEntry &entry);                            // 0x00441330
     void UpsertEntry(const AchievementDefinitionEntry &entry);                             // 0x0043D000
 
+    void FUN_0043BBD0(TxnPacket *response, int unused);     // 0x0043BBD0
     void FUN_0043C940(TxnPacket *, AchievementGrantList *); // 0x0043C940
     void FUN_0043D0E0(TxnPacket *response, int unused);     // 0x0043D0E0
     void FUN_0043AF50(TxnPacket *response, int unused);     // 0x0043AF50

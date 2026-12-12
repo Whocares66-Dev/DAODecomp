@@ -4661,15 +4661,13 @@ static inline unsigned int ListLength(const Gff4::StructReader::ListPointer &lis
 // FUNCTION: 0x007D92E0
 void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float weight)
 {
-    Math::Vector4f vec;
     unsigned int positionWords = ListLength(gadPosition);
-    AnimClip::SampleVectorKeys(
-        &vec.x, Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset),
+    Math::Vector4f vec = AnimClip::SampleVectorKeys(
+        Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset),
         positionWords / 4, tLocal);
     unsigned int rotationWords = ListLength(gadRotation);
-    Quaternion rot;
-    AnimClip::SampleRotationKeys(
-        &rot.x, Gff4::StructReader::ListPointer::EntriesAt<AnimClip::RotationKey>(gadRotation.data, gadRotation.offset),
+    Quaternion rot = AnimClip::SampleRotationKeys(
+        Gff4::StructReader::ListPointer::EntriesAt<AnimClip::RotationKey>(gadRotation.data, gadRotation.offset),
         rotationWords / 5, tLocal);
 
     RotateGadDelta(&vec);
