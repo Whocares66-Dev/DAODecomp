@@ -5,13 +5,11 @@
 
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "MapLocation.h"
 
 #include "CCModule.h"
 #include "CSAreaList.h"
 #include "ObjectTimer.h"
 #include "EventListener.h"
-#include <string>
 #include <cstring>
 #include <new>
 #include "dao_vc8_intrin.h"
@@ -67,23 +65,16 @@
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
 #include "Quaternion.h"
-#include "Map.h"
-#include "ECMemory/Pools.h"
-#include <string.h>
-#include <stdlib.h>
 #include <wchar.h>
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/RootedFile.h"
 #include "Math/Vector4f.h"
-#include "Math/Vector3.h"
 #include <vector>
 #include "Gff4/ListReader.h"
 #include "Gff4/ReadList.h"
 #include "ECResMan.h"
 #include "ECResMan/ResMan.h"
-#include "RimLoadedMessage.h"
-#include "Messages/DataStream.h"
 #include "Graphics/ISceneInstance.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
@@ -146,7 +137,6 @@ unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames;
 
 // FUNCTION: 0x005FE060
 inline ArrivalPoint::~ArrivalPoint()

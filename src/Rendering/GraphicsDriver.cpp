@@ -107,7 +107,7 @@ void Graphics::GraphicsDriver::SetShaderParameterData(Shader *shader, D3DDriver:
 }
 
 // FUNCTION: 0x0053A950
-void Graphics::GraphicsDriver::vfunction91(Texture2D *texture, int level, int *rect, LockedRect *locked, int)
+void Graphics::GraphicsDriver::LockTexture(Texture2D *texture, int level, const tagRECT *rect, LockedRect *locked, int)
 {
     texture->GetDynamicData(level, rect, locked);
 }
@@ -154,8 +154,8 @@ void Graphics::GraphicsDriver::SetRenderTargetTexture(RenderTarget *target, int 
 }
 
 // FUNCTION: 0x0053AAB0
-void Graphics::GraphicsDriver::UploadTextureLevel(Texture2D *texture, int level, int *rect, LockedRect *source,
-                                                  unsigned int flags)
+void Graphics::GraphicsDriver::UploadTextureLevel(Texture2D *texture, int level, const tagRECT *rect,
+                                                  LockedRect *source, unsigned int flags)
 {
     LockedRect locked;
     texture->LockLevel(level, rect, &locked, flags);

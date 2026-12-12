@@ -102,7 +102,7 @@ Renderer::RenderCommandProcessorTask::RenderCommandProcessorTask(Renderer::Threa
 // FUNCTION: 0x00A1EDA0
 void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring)
 {
-    int rect[4];
+    RECT rect;
     unsigned cmd = Read<unsigned>(ring);
     switch (cmd)
     {
@@ -124,11 +124,11 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdSetScissorRect: {
-        rect[0] = Read<unsigned>(ring);
-        rect[1] = Read<unsigned>(ring);
-        rect[2] = Read<unsigned>(ring);
-        rect[3] = Read<unsigned>(ring);
-        wrappedDriver->SetScissorRect((const tagRECT *)rect);
+        rect.left = Read<int>(ring);
+        rect.top = Read<int>(ring);
+        rect.right = Read<int>(ring);
+        rect.bottom = Read<int>(ring);
+        wrappedDriver->SetScissorRect(&rect);
         break;
     }
     case CmdUnbindRenderTarget: {
@@ -367,17 +367,17 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     case CmdUploadTextureLevel: {
         Graphics::Texture2D *tex = Read<Graphics::Texture2D *>(ring);
         unsigned level = Read<unsigned>(ring);
-        rect[0] = Read<unsigned>(ring);
-        rect[2] = Read<unsigned>(ring);
-        rect[3] = Read<unsigned>(ring);
-        rect[1] = Read<unsigned>(ring);
+        rect.left = Read<int>(ring);
+        rect.right = Read<int>(ring);
+        rect.bottom = Read<int>(ring);
+        rect.top = Read<int>(ring);
         unsigned flags = Read<unsigned>(ring);
         unsigned size = Read<unsigned>(ring);
         Graphics::LockedRect dst;
-        tex->LockLevel(level, rect, &dst, flags);
+        tex->LockLevel(level, &rect, &dst, flags);
         Graphics::LockedRect src;
         tex->LockMutex();
-        tex->GetDynamicData(0, rect, &src);
+        tex->GetDynamicData(0, &rect, &src);
         memcpy(dst.pBits, src.pBits, size);
         tex->UnlockMutex();
         tex->UnlockLevel(level);

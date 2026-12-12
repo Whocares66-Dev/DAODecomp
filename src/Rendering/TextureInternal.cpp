@@ -49,15 +49,15 @@ void Graphics::TextureInternal::UnlockMutex()
 
 // From src/Rendering/0x00554500_Graphics_TextureInternal_CopyRectFrom.cpp
 // FUNCTION: 0x00554500
-bool Graphics::TextureInternal::CopyRectFrom(Texture2D *source, int *sourceRect, int *destinationRect, int level,
-                                             int unused)
+bool Graphics::TextureInternal::CopyRectFrom(Texture2D *source, const tagRECT *sourceRect,
+                                             const tagRECT *destinationRect, int level, int unused)
 {
     return false;
 }
 
 // From src/Rendering/0x00554510_Graphics_Texture2D_LockSystemCopy.cpp
 // FUNCTION: 0x00554510
-void Graphics::Texture2D::GetDynamicData(int level, int *rect, LockedRect *locked)
+void Graphics::Texture2D::GetDynamicData(int level, const tagRECT *rect, LockedRect *locked)
 {
     int size = GetBytesPerPixel() * GetHeight() * GetWidth();
     if (systemCopy == 0)
@@ -65,11 +65,11 @@ void Graphics::Texture2D::GetDynamicData(int level, int *rect, LockedRect *locke
         systemCopy = ::operator new(size);
     }
     locked->Pitch = GetBytesPerPixel() * GetWidth();
-    int t1 = GetBytesPerPixel() * rect[0] + rect[1] * locked->Pitch;
+    int t1 = GetBytesPerPixel() * rect->left + rect->top * locked->Pitch;
     locked->pBits = static_cast<char *>(systemCopy) + t1;
-    int s2 = GetBytesPerPixel() * rect[0];
-    int d = (rect[3] - rect[1]) * locked->Pitch - s2;
-    lockedSpan = (GetBytesPerPixel() * rect[2] - locked->Pitch) + d;
+    int s2 = GetBytesPerPixel() * rect->left;
+    int d = (rect->bottom - rect->top) * locked->Pitch - s2;
+    lockedSpan = (GetBytesPerPixel() * rect->right - locked->Pitch) + d;
 }
 
 // From src/Rendering/0x005545C0_Graphics_Texture2D_UnlockTopLevel.cpp
@@ -246,7 +246,8 @@ bool Graphics::Texture2D::WriteRect(int *rect, char *buffer, int level, int unus
 
 // From src/Rendering/0x00554B10_Graphics_Texture2D_CopyRectFrom.cpp
 // FUNCTION: 0x00554B10
-bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int *dstRect, int level, int unused)
+bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, const tagRECT *srcRect, const tagRECT *dstRect, int level,
+                                       int unused)
 {
     LockedRect source;
     LockedRect destination;
@@ -269,8 +270,8 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int 
     int sourcePitch = source.Pitch;
     int destinationPitch = destination.Pitch;
     int bytesPerUnit = GetBytesPerPixel();
-    int height = srcRect[3] - srcRect[1];
-    int width = srcRect[2] - srcRect[0];
+    int height = srcRect->bottom - srcRect->top;
+    int width = srcRect->right - srcRect->left;
     if (format == 0x16 || format == 0x17 || format == 0x18 || format == 0x19 || format == 0x1a || format == 0x28)
     {
         height /= 4;

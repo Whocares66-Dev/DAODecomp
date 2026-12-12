@@ -468,7 +468,7 @@ ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
         bool skipStacking = (g_inventoryFlags & 1) != 0;
 
         CCItem *existing = GetItemAt(location);
-        if (!skipStacking && (!existing || static_cast<unsigned char>(item->CanStack(existing))))
+        if (!skipStacking && (!existing || item->CanStack(existing)))
         {
             if (existing)
             {
@@ -503,8 +503,7 @@ ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
                     if (current)
                     {
                         int id = it.CurrentId();
-                        if (id != item->CGameObject_data.Get() && static_cast<unsigned char>(item->CanStack(current)) &&
-                            current->MergeStack(item))
+                        if (id != item->CGameObject_data.Get() && item->CanStack(current) && current->MergeStack(item))
                         {
                             item->ForScript_DestroyObject(0);
                             result.item = current;

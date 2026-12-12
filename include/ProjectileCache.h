@@ -23,10 +23,10 @@ class ProjectileCache : public TwoDimArrayCache
         float minSpeed;
         float topSpeed;
         float impactTimeout;
-        bool staticCollisions;
-        bool dynamicCollisions;
-        bool simulation;
-        bool alphaFade;
+        unsigned char staticCollisions;
+        unsigned char dynamicCollisions;
+        unsigned char simulation;
+        unsigned char alphaFade;
     };
     virtual ProjectileEntry *CreateEntry();
 };

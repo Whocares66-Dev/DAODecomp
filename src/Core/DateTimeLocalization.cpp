@@ -13,11 +13,6 @@ extern CRules *g_rules;
 
 using ECBase::ECString;
 
-static inline void ReplaceAll(ECString &text, const ECString &from, const ECString &to)
-{
-    text.ReplaceAll(&from, &to);
-}
-
 // FUNCTION: 0x0061FBA0
 bool __cdecl DateTimeLocalization::ReadColumnForTag(const ECString &tag, unsigned int columnHash, ECBase::ECString *outString)
 {
@@ -86,11 +81,11 @@ void __cdecl DateTimeLocalization::FormatElapsedTime(int seconds, ECString *outS
         minutes += hours * -60;
     }
     DateTimeLocalization::ReadColumn(0x9c75fe7c, outString);
-    ReplaceAll(*outString, L"[hh]", L"%d");
+    outString->ReplaceAll(L"[hh]", L"%d");
     ECString::Format(outString, outString->c_str(), hours);
-    ReplaceAll(*outString, L"[mm]", L"%02d");
+    outString->ReplaceAll(L"[mm]", L"%02d");
     ECString::Format(outString, outString->c_str(), minutes);
-    ReplaceAll(*outString, L"[ss]", L"%02d");
+    outString->ReplaceAll(L"[ss]", L"%02d");
     ECString::Format(outString, outString->c_str(), secs);
 }
 
@@ -113,24 +108,24 @@ void __cdecl DateTimeLocalization::ApplyDateTimeFormat(__time64_t time, ECString
     }
     if (day == 1 && locale.EqualsNoCase(L"fr-fr"))
     {
-        ReplaceAll(*formatInOut, L"[d]", L"%der");
+        formatInOut->ReplaceAll(L"[d]", L"%der");
     }
-    ReplaceAll(*formatInOut, L"[d]", L"%d");
+    formatInOut->ReplaceAll(L"[d]", L"%d");
     ECString::Format(formatInOut, formatInOut->c_str(), day);
-    ReplaceAll(*formatInOut, L"[dd]", L"%02d");
+    formatInOut->ReplaceAll(L"[dd]", L"%02d");
     ECString::Format(formatInOut, formatInOut->c_str(), day);
-    ReplaceAll(*formatInOut, L"[mon]", L"%ls");
+    formatInOut->ReplaceAll(L"[mon]", L"%ls");
     {
         ECString::Format(formatInOut, formatInOut->c_str(), LocString(s_monthNameStringIds[month]).GetText()->c_str());
     }
-    ReplaceAll(*formatInOut, L"[M]", L"%d");
+    formatInOut->ReplaceAll(L"[M]", L"%d");
     int monthNumber = month;
     ECString::Format(formatInOut, formatInOut->c_str(), monthNumber + 1);
-    ReplaceAll(*formatInOut, L"[MM]", L"%02d");
+    formatInOut->ReplaceAll(L"[MM]", L"%02d");
     ECString::Format(formatInOut, formatInOut->c_str(), monthNumber + 1);
-    ReplaceAll(*formatInOut, L"[yyyy]", L"%d");
+    formatInOut->ReplaceAll(L"[yyyy]", L"%d");
     ECString::Format(formatInOut, formatInOut->c_str(), year);
-    ReplaceAll(*formatInOut, L"[12h]", L"%d");
+    formatInOut->ReplaceAll(L"[12h]", L"%d");
     int hour12;
     if (hour >= 13)
         hour12 = hour - 12;
@@ -139,14 +134,14 @@ void __cdecl DateTimeLocalization::ApplyDateTimeFormat(__time64_t time, ECString
     else
         hour12 = hour;
     ECString::Format(formatInOut, formatInOut->c_str(), hour12);
-    ReplaceAll(*formatInOut, L"[24h]", L"%d");
+    formatInOut->ReplaceAll(L"[24h]", L"%d");
     ECString::Format(formatInOut, formatInOut->c_str(), hour);
-    ReplaceAll(*formatInOut, L"[AM/PM]", L"%ls");
+    formatInOut->ReplaceAll(L"[AM/PM]", L"%ls");
     {
         ECString::Format(formatInOut, formatInOut->c_str(),
                          LocString(hour >= 12 ? 0x52440 : 0x5243f).GetText()->c_str());
     }
-    ReplaceAll(*formatInOut, L"[mm]", L"%02d");
+    formatInOut->ReplaceAll(L"[mm]", L"%02d");
     ECString::Format(formatInOut, formatInOut->c_str(), minute);
 }
 

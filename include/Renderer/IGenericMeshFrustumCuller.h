@@ -24,11 +24,10 @@ class IGenericMeshFrustumCuller : public ICuller
     virtual void FilterObjects(std::vector<Graphics::IRenderable *> *, std::vector<Graphics::IRenderable *> *);
     virtual bool TestNode(Graphics::IRenderableNode *);
     virtual bool TestObject(Graphics::IRenderable *);
-    virtual bool TestSphere(float *, float);
+    virtual bool TestSphere(const Math::Vector4f *center, float radius);
     bool MatchesCategory(Graphics::IBaseObject *); // 0x00A247B0
     Math::Plane frustumPlanes[6];
     bool isPerspective;
-    int pad224[3];
     Math::Vector4f cameraPosition, cameraForward, cameraRight, cameraUp;
     float tanSideWide, tanSideHigh, secSideWide, secSideHigh, nearDistance, farDistance;
 };

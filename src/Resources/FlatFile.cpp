@@ -209,7 +209,7 @@ bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b)
 }
 
 // FUNCTION: 0x00A2A9C0
-void *Gff4::FlatRef::GetDataPtr()
+unsigned char *Gff4::FlatRef::GetDataPtr()
 {
     return file->data.Begin() + dataOffset;
 }
@@ -218,55 +218,9 @@ void *Gff4::FlatRef::GetDataPtr()
 void *Gff4::FlatRef::GetFieldPtr(Field *field)
 {
     int off = field->offset;
-    return static_cast<unsigned char *>(GetDataPtr()) + off;
+    return GetDataPtr() + off;
 }
 
-// FUNCTION: 0x00A2AA30
-void Gff4::FlatRef::SetOffsetField(Field *field, unsigned int value)
-{
-    if (field)
-    {
-        unsigned int flags = field->typeWord;
-        bool isOffset = ((flags >> 0x1d) & 1) != 0;
-        if (!isOffset)
-        {
-            isOffset = ((flags >> 0x1f) & 1) != 0;
-            if (!isOffset)
-            {
-                if ((flags & 0xffff) != kFieldTypeString)
-                    return;
-            }
-        }
-        if ((flags & 0xffff) == 0xffff)
-        {
-            unsigned char isList = (unsigned char)((flags >> 0x1f) & 1);
-            if (!isList)
-                return;
-        }
-        memcpy(GetFieldPtr(field), &value, sizeof(value));
-    }
-}
-
-// FUNCTION: 0x00A2AA80
-void Gff4::FlatRef::SetGenericRef(Field *field, TypeWord type, unsigned int offset)
-{
-    if (field != 0)
-    {
-        unsigned int flags = field->typeWord;
-        unsigned char hi = (unsigned char)(flags >> 29);
-        if ((hi & 1) != 0)
-        {
-            if ((flags & 0xffff) == 0xffff)
-            {
-                unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
-                p[0] = type.value;
-                p[1] = offset;
-            }
-        }
-    }
-}
-
-// GFF4 type-word flags: bit 29 marks a reference field, bit 30 a struct field (tested as bools).
 static inline bool IsReference(unsigned int typeWord)
 {
     return ((typeWord >> 29) & 1) != 0;
@@ -277,6 +231,35 @@ static inline bool IsStruct(unsigned int typeWord)
     return ((typeWord >> 30) & 1) != 0;
 }
 
+// FUNCTION: 0x00A2AA30
+void Gff4::FlatRef::SetOffsetField(Field *field, unsigned int value)
+{
+    if (field)
+    {
+        unsigned int flags = field->typeWord;
+        if (!IsReference(flags) && !static_cast<bool>((flags >> 31) & 1) && (flags & 0xffff) != kFieldTypeString)
+            return;
+        if ((flags & 0xffff) == 0xffff && !static_cast<bool>((flags >> 31) & 1))
+            return;
+        memcpy(GetFieldPtr(field), &value, sizeof(value));
+    }
+}
+
+// FUNCTION: 0x00A2AA80
+void Gff4::FlatRef::SetGenericRef(Field *field, TypeWord type, unsigned int offset)
+{
+    if (field != 0)
+    {
+        unsigned int flags = field->typeWord;
+        if (IsReference(flags) && (flags & 0xffff) == 0xffff)
+        {
+            unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
+            p[0] = type.value;
+            p[1] = offset;
+        }
+    }
+}
+
 // FUNCTION: 0x00A2AAC0
 void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
 {
@@ -284,9 +267,9 @@ void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
     {
         FlatFile *f = this->file;
         const unsigned char *base = f->data.GetData();
-        unsigned int off = static_cast<unsigned char *>(target->GetDataPtr()) - base;
+        unsigned int off = target->GetDataPtr() - base;
         unsigned int w = field->typeWord;
-        if (((w << 16) >> 16) == 0xffff)
+        if ((w & 0xffff) == 0xffff)
         {
             TypeWord t(target->index | 0x40000000);
             this->SetGenericRef(field, t, off);

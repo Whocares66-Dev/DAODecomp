@@ -17,15 +17,14 @@ class CShadowCasterCuller : public IGenericMeshFrustumCuller
     }
     virtual bool TestNode(Graphics::IRenderableNode *);
     virtual bool TestObject(Graphics::IRenderable *);
-    virtual bool TestSphere(float *, float);
+    virtual bool TestSphere(const Math::Vector4f *center, float radius);
     bool IsCasterCandidate(GraphicsStructures::ObjectNodeMesh *node); // 0x00A23F50 (this unused)
-    bool IsSphereReachable(float *, float);
-    bool SweepSphereAgainstPlane(float *, float *, int, float *, float);
+    bool IsSphereReachable(const Math::Vector4f *center, float radius);
+    bool SweepSphereAgainstPlane(float *outLo, float *outHi, int plane, const Math::Vector4f *point, float radius);
     static float s_farPlaneScale, s_defaultCasterDistance;
     Vector3 sunDirection;
-    int pad2;
     unsigned long long terrainCategoryMask;
     float sweepLimit, rangeSquared;
-    Vector3 anchorPosition;
+    Math::Vector4f anchorPosition; // +0x2B0, loaded with movaps by IsSphereReachable
 };
 } // namespace Renderer

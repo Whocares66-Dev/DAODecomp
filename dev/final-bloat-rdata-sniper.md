@@ -145,8 +145,8 @@ Every single byte of the **`-184 B` `.xdata$x`** and **`-20 B` `.rdata$sxdata`**
 | **`+32 B`** | Size diff | `0x00B98C9C` | `OnlineFeatures.cpp.obj` `Online::HttpRequest::~HttpRequest` | Same root cause as `.text` #9 (`250 B` vs `89 B` — extra unwind states!) |
 | **`-88 B`** | Missing tree | GOG `0x00BE77C0` | `0x00A53880` `std::vector<?>::vector` (Pathfinding `FineSearch`) | Missing/folded `vector` ctor EH tree in `FineSearch.cpp` |
 | **`-60 B`** | Missing tree | GOG `0x00BD6738` | `0x007D9F30` `std::_Tree<wstring, FollowerAniHackEntry>::_Erase` | Missing/folded `_Erase` EH tree in `Cutscene.cpp` |
-| **`-52 B`** | Missing tree | GOG `0x00BBBC2C` | `0x00654B50` `ScriptCommand::GETTLKTABLESTRING` (`ScriptCommand.cpp`) | Ours over-folded EH handler with another `ScriptCommand` (GOG kept distinct unwind thunk) |
-| **`-52 B`** | Missing tree | GOG `0x00BBBDA0` | `0x00657B40` `ScriptCommand::SETLOCALRESOURCE` (`ScriptCommand.cpp`) | Same — ours folded EH handler where GOG unwound a wrapper thunk |
+| **`-52 B`** | Missing tree | GOG `0x00BBBC2C` | `0x00654B50` `CVirtualMachineCommands::GETTLKTABLESTRING` (`ScriptCommand.cpp`) | Ours over-folded EH handler with another `CVirtualMachineCommands` handler (GOG kept distinct unwind thunk) |
+| **`-52 B`** | Missing tree | GOG `0x00BBBDA0` | `0x00657B40` `CVirtualMachineCommands::SETLOCALRESOURCE` (`ScriptCommand.cpp`) | Same — ours folded EH handler where GOG unwound a wrapper thunk |
 | **`-52 B`** | Missing tree | GOG `0x00BBC164` | `0x00655E90` `RESOURCETOSTRING` + `0x0065ECB0` `PLAYMOVIE` (`ScriptCommand.cpp`) | Same — ours folded EH handler where GOG unwound a wrapper thunk |
 | **`-52 B`** | Missing tree | GOG `0x00BC21AC` | `0x00AD1310` (`.text$yc` dynamic initializer) | Missing dynamic initializer EH tree (paired with `.text$yc` `-112 B`) |
 | **`-52 B`** | Missing tree | GOG `0x00BDA788` | `0x00810A60` `map<ECString, SynchSafePointer<AnimationTree>>::operator[]` (`AnimationManager.cpp`) | Ours folded `0x00810A60` with `0x00458D60` (`FrameBufferEffects.cpp`, `-240 B` in `.text`!) |

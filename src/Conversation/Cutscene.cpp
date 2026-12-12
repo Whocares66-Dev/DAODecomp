@@ -284,11 +284,6 @@ static inline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const ClipReco
         clips.push_back(record);
 }
 
-static inline void ReplaceExtension(ECBase::ECString &name, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    name.ReplaceAll(&from, &to);
-}
-
 static inline const wchar_t *ReadSpeakLineName(Gff4::StructReader *reader, unsigned id, const wchar_t *&fallback,
                                                Gff4::TemplateView &view)
 {
@@ -3511,7 +3506,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 q.z = 0;
                 q.w = 1.0f;
                 c->UpdateAndGetWorldTranslation(&p.x);
-                c->UpdateAndGetWorldRotation(&q.x);
+                c->UpdateAndGetWorldRotation(&q);
                 {
                     Math::Vector4f tmp3;
                     actor->SetModelPlace(tmp3.FromHomogeneous(Math::Vector4f::AddHomogeneous(
@@ -5175,7 +5170,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
     if (!name44.empty())
     {
         ECBase::ECString path(name44);
-        ReplaceExtension(path, L".ani", L".evt");
+        path.ReplaceAll(L".ani", L".evt");
         Resources resource = Resources::Find(path, DAT_00AF046C);
         if (resource.resource)
         {
@@ -6384,10 +6379,10 @@ void CutscenePlayer::ApplyHenchmanActions()
         {
             Gff4::ImageView image(henchmanActions.image, henchmanActions.imageSize);
             _WriteBarrier();
-            unsigned int value = henchmanActions.list[i * 2 + 2];
+            unsigned int value = henchmanActions.Entries()[i].offset;
             Gff4::GenericRef ref;
             ref.image = image.data;
-            ref.typeIndex = static_cast<unsigned short>(henchmanActions.list[i * 2 + 1]);
+            ref.typeIndex = henchmanActions.Entries()[i].type;
             ref.imageSize = image.size;
             ref.a = value;
             Gff4::StructReader reader;

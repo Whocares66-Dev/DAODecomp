@@ -8,6 +8,7 @@
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FlatRef.h"
+#include "Gff4/GenericListEntry.h"
 #include "Gff4/Template.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
@@ -195,7 +196,7 @@ static inline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::
 
 static __forceinline void WriteModelChildEntry(const Gff4::FlatBlockRef &entry, Gff4::FlatRef child)
 {
-    unsigned offset = static_cast<unsigned char *>(child.GetDataPtr()) - entry.file->data.Begin();
+    unsigned offset = child.GetDataPtr() - entry.file->data.Begin();
     memcpy(entry.file->data.Begin() + entry.offset + sizeof(unsigned), &offset, sizeof(offset));
     // The first word identifies a struct reference and its template.
     unsigned tag = child.index | 0x40000000;
@@ -2803,7 +2804,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
                 const unsigned long &childOffset = offsets[i];
-                Gff4::FlatBlockRef entry(list.file, list.offset + sizeof(unsigned) + i * 2 * sizeof(unsigned));
+                Gff4::FlatBlockRef entry(list.file,
+                                         list.offset + sizeof(unsigned) + i * sizeof(Gff4::GenericListEntry));
                 Gff4::FlatRef child;
                 WriteModelChildEntry(entry, *file->GetRefAtOffset(&child, childOffset));
             }
@@ -3043,7 +3045,8 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
                 const unsigned long &childOffset = offsets[i];
-                Gff4::FlatBlockRef entry(list.file, list.offset + sizeof(unsigned) + i * 2 * sizeof(unsigned));
+                Gff4::FlatBlockRef entry(list.file,
+                                         list.offset + sizeof(unsigned) + i * sizeof(Gff4::GenericListEntry));
                 Gff4::FlatRef child;
                 WriteModelChildEntry(entry, *file->GetRefAtOffset(&child, childOffset));
             }

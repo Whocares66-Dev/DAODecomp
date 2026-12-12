@@ -8,7 +8,7 @@ namespace Gff4
 struct GenericListEntry
 {
     unsigned short type; // +0x0
-    unsigned short pad;  // +0x2
+    unsigned short flags; // +0x2, bit 14 marks a struct in WriteModelChildEntry
     int offset;          // +0x4
 };
 } // namespace Gff4

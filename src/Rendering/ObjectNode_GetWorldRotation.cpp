@@ -117,16 +117,16 @@ int __cdecl GetExportValueId(ECBase::ECString *name)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x0055DAE0
-void GraphicsStructures::ObjectNode::GetWorldRotation(float *quat4)
+void GraphicsStructures::ObjectNode::GetWorldRotation(Quaternion *rotation)
 {
-    worldMatrix.ToQuaternion(quat4, owner->GetScale());
+    worldMatrix.ToQuaternion(rotation, owner->GetScale());
 }
 
 // FUNCTION: 0x0055DB10
-void GraphicsStructures::ObjectNode::UpdateAndGetWorldRotation(float *quat4)
+void GraphicsStructures::ObjectNode::UpdateAndGetWorldRotation(Quaternion *rotation)
 {
     owner->UpdateTransforms(0);
-    worldMatrix.ToQuaternion(quat4, owner->GetScale());
+    worldMatrix.ToQuaternion(rotation, owner->GetScale());
 }
 
 // FUNCTION: 0x0055DB50
@@ -274,10 +274,10 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
 }
 
 // FUNCTION: 0x0055DFB0
-void GraphicsStructures::ObjectNode::GetWorldMatrix(void *matrix16)
+void GraphicsStructures::ObjectNode::GetWorldMatrix(Math::Matrix4x4f *outMatrix)
 {
     owner->EnsureTransformsUpdated();
-    *static_cast<Math::Matrix4x4f *>(matrix16) = worldMatrix;
+    *outMatrix = worldMatrix;
 }
 
 // FUNCTION: 0x0055E000
@@ -396,7 +396,7 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(Physics::PhysicsObject 
         if (actor != 0)
         {
             SetPhysicsActor(actor);
-            actor->SetUnk1C(static_cast<Physics::ISimulatableNode *>(this));
+            actor->SetSimulatableNode(this);
         }
     }
 }

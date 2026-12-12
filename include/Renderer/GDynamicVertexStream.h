@@ -29,8 +29,8 @@ class GDynamicVertexStream
     void *LockVertices(int count, int stride);                                                            // 0x00A26670
     bool PrepareIndexedPrimitive(int *drawParams);                                                        // 0x00A26A70
     void ResetSizes();                                                                                    // 0x00A26590
-    void SetIndexData(void *indices, int count);                                                          // 0x00A26600
-    void SetVertexData(void *vertices, int count, int format);                                            // 0x00A265B0
+    void SetIndexData(const void *indices, int count);                                                    // 0x00A26600
+    void SetVertexData(const void *vertices, int count, int format);                                      // 0x00A265B0
     void UnlockIndices();                                                                                 // 0x00A267A0
     void UnlockVertices();                                                                                // 0x00A26700
     bool UploadVertexRange(int firstVertex, int count);                                                   // 0x00A267C0
@@ -44,7 +44,7 @@ class GDynamicVertexStream
 
     int vertexBytesUsed;                 // +0x0
     int indexBytesUsed;                  // +0x4
-    void *sourceVertices;                // +0x8: SetVertexData's vertices
+    const void *sourceVertices;          // +0x8: SetVertexData's vertices
     const unsigned short *sourceIndices; // +0xC: SetIndexData's indices
     int vertexFormat;
     int vertexStride;

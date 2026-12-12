@@ -40,7 +40,7 @@ class ICameraInternal : public Graphics::ICamera
     virtual float *GetUp(float *out);              // override slot 12, matched, 0x00465B30
     virtual float *GetRight(float *out);           // override slot 13, matched, 0x00465B70
     virtual float *GetPosition(float *out);        // override slot 14, matched, 0x00465A20
-    virtual float *GetOrientation(float *outQuat); // override slot 15, matched, 0x004656D0
+    virtual Quaternion *GetOrientation(Quaternion *outQuat); // override slot 15, matched, 0x004656D0
     virtual float GetFar();                       // override slot 16, matched, 0x00465760
     virtual void ProjectToScreenInt(const Math::Vector4f &world, int *x, int *y,
                                     char *inFront); // override slot 18, matched, 0x00465700

@@ -46,11 +46,6 @@ static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, Resource
     return map.defaultKey;
 }
 
-static inline bool FolderEndsWith(ECBase::ECString &folder, const ECBase::ECString &suffix)
-{
-    return folder.EndsWith(&suffix, 1);
-}
-
 } // namespace ECResMan
 
 // FUNCTION: 0x004CEB90
@@ -348,7 +343,7 @@ DirectorySource::DirectorySource(const ECBase::ECString &name, unsigned char sub
     if (!this->name.empty())
     {
         folder = ECFileAccess::Aliases::Get()->Path(name);
-        if (FolderEndsWith(folder, L"\\") != true)
+        if (folder.EndsWith(L"\\", 1) != true)
         {
             folder.append(L"\\");
         }

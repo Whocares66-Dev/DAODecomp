@@ -21,16 +21,16 @@ class Texture2D : public TextureInternal
                           int unused); // slot 13, 0x005548C0
     virtual bool WriteRect(int *rect, char *buffer, int level,
                            int unused); // slot 14, 0x00554A10
-    virtual bool CopyRectFrom(Texture2D *source, int *sourceRect, int *destinationRect, int level,
+    virtual bool CopyRectFrom(Texture2D *source, const tagRECT *sourceRect, const tagRECT *destinationRect, int level,
                               int unused); // slot 15, 0x00554B10
     virtual bool LockTopLevel(int *width, int *height, int *pitch,
                               void **bits); // slot 16, 0x00554C50
     virtual bool UnlockTopLevel();          // slot 17, 0x005545C0
-    virtual void LockLevel(int level, const void *rect, LockedRect *locked,
+    virtual void LockLevel(int level, const tagRECT *rect, LockedRect *locked,
                            unsigned flags) = 0; // slot 21
     virtual void UnlockLevel(int level) = 0;    // slot 22
 
-    void GetDynamicData(int level, int *rect, LockedRect *locked); // 0x00554510
+    void GetDynamicData(int level, const tagRECT *rect, LockedRect *locked); // 0x00554510
 
     void *systemCopy; // +0x24
     int lockedSpan;   // +0x28

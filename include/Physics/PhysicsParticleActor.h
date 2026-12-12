@@ -2,32 +2,22 @@
 // Physics::PhysicsParticleActor: the one-shape actor of a physics sprite
 // particle (vftable 0x00B26C2C, 33 slots; RTTI 0x00C1268C: PhysicsParticleActor
 // : IPhysicsActor : Graphics::IMemoryFootprint). 0x18 bytes:
-// PhysicsSpriteParticle:: CreatePhysicsActor 0x00554080 allocates it with
+// PhysicsSpriteParticle::CreatePhysicsActor 0x00554080 allocates it with
 // operator new(0x18). Fields from the constructor 0x00819950 (+4 = its
 // argument, +8 = 0, +0xC = -1, +0x14 = 0), Create 0x0081AD50 (+0x14 = owner,
 // +0xC = the prototype's +0x50), GetNxActor 0x008197B0 (+8) and ClearEmitter
-// 0x008197D0 (+0x14 = 0). Slots 0-12 are declared, with the library's names and
-// IPhysicsActor's signatures (Physics/PhysicsActor.h, the same interface); the
-// folded stubs from slot 13 on are not declared yet.
-#include "Physics/PhysicsActor.h" // Physics::IPhysicsActor
+// 0x008197D0 (+0x14 = 0).
+#include "Physics/IPhysicsActor.h"
 
-class NxActor;
 class NxShape;
 class NxShapeDesc;
-namespace GraphicsStructures
-{
-class PhysicsSpriteParticle;
-}
-namespace Physics
-{
-class PhysicsScene;
-} // namespace Physics
 namespace GraphicsStructures
 {
 class PhysicsSpriteParticle;
 } // namespace GraphicsStructures
 namespace Physics
 {
+class PhysicsScene;
 class RigidBodyPrototype;
 class ShapePrototype;
 
@@ -57,8 +47,8 @@ class PhysicsParticleActor : public IPhysicsActor
     virtual bool IsStatic();                                    // 16 0x008199A0
     virtual bool Slot17();                                 // 17 0x004137C0 (Stub::ReturnTrue)
     virtual ISimulatable *GetOwnerSimulatable();                                       // 18 0x004137B0 (Stub::ReturnZero)
-    virtual void SetUnk1C(void *arg);                             // 19 0x00455850 (Stub::NoOp_4)
-    virtual void *GetUnk1C();                                       // 20 0x004137B0 (Stub::ReturnZero)
+    virtual void SetSimulatableNode(ISimulatableNode *arg);                            // 19 0x00455850 (Stub::NoOp_4)
+    virtual ISimulatableNode *GetSimulatableNode(); // 20 0x004137B0 (Stub::ReturnZero)
     virtual void GetJointsWithActor(IPhysicsActor *otherActor,
                                     std::vector<IPhysicsJoint *> &outVector); // 21 0x0081AC40
     virtual void SetGroupsMaskBits(unsigned int mask, bool on);            // 22 0x00819A40

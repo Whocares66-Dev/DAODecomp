@@ -92,7 +92,7 @@ void Renderer::ICameraInternal::SetFloat13C(float value)
 
 // From src/Rendering/0x004656D0_Renderer_ICameraInternal_GetOrientation.cpp
 // FUNCTION: 0x004656D0
-float *Renderer::ICameraInternal::GetOrientation(float *outQuat)
+Quaternion *Renderer::ICameraInternal::GetOrientation(Quaternion *outQuat)
 {
     return view.ToQuaternion(outQuat, 1.0f);
 }

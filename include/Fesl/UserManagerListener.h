@@ -2,15 +2,18 @@
 
 namespace Fesl
 {
-// The listeners UserManagerImpl keeps at +0xC0 (a ListenerList). 0x00442EE0 tells them through slot 1 when it
-// adds a user record (the record, its name list and the count).
+class UserKey;
+class UserInfo;
+
+// UserManagerImpl notifies listeners at +0xC0 on insertion (0x00443630) and removal
+// (0x004432C0). Both calls pass a key, an array of user pointers and its count.
 class UserManagerListener
 {
   public:
     virtual ~UserManagerListener()
     {
     }
-    virtual void vf04(void *key, void *entries, int count) = 0;
-    virtual void vf08(void *key, void *entries, int count) = 0;
+    virtual void vf04(UserKey *key, UserInfo **users, int count) = 0;
+    virtual void vf08(UserKey *key, UserInfo **users, int count) = 0;
 };
 } // namespace Fesl

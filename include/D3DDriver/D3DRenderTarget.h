@@ -4,21 +4,17 @@
 // (structs.csv, `push 0x58` at 0x00869678). Bases: Graphics::RenderTarget at +0
 // (Token vptr +0, IMemoryFootprint vptr +4, 0x20 bytes) and D3DResetable at
 // +0x20 (0xC bytes). Constructors 0x008766C0 (a back buffer: the driver's
-// viewport is created and sized) and 0x00876880 (a texture or cube-face
+// viewport is created and sized) and 0x00876880 (a 2-D texture
 // target), destructor 0x00876A50 (scalar deleting 0x00876F10).
 #include <d3d9.h>
 #include "Graphics/RenderTarget.h"
 #include "D3DDriver/D3DResetable.h"
 
-namespace Graphics
-{
-class TextureInternal;
-}
-
 namespace D3DDriver
 {
 class D3DGraphicsDriver;
 class D3DTexture2D;
+class D3DTextureCubeMap;
 
 class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
 {
@@ -55,17 +51,18 @@ class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
     int level;                           // +0x2C
     D3DFORMAT depthFormat;               // +0x30 (D3DSURFACE_DESC.Format of the depth surface)
     D3DCUBEMAP_FACES face;               // +0x34
-    Graphics::TextureInternal *texture;  // +0x38 (2-D texture or cube map)
+    union {                              // +0x38, selected by isTexture2DTarget on reset
+        D3DTexture2D *texture;
+        D3DTextureCubeMap *cubeTexture;
+    };
     unsigned char isTexture2DTarget;     // +0x3C
     bool isBackBuffer;                   // +0x3D
-    char pad_003E[2];                    // +0x3E
     IDirect3DSurface9 *colorSurface;     // +0x40
     IDirect3DSurface9 *depthSurface;     // +0x44
     int backBufferIndex;                 // +0x48
     int unk4C;                           // +0x4C
     unsigned char useDeviceDepthStencil; // +0x50
     bool depthSurfaceNotOwned;           // +0x51
-    char pad_0052[2];                    // +0x52
     int depthMode;                       // +0x54
 };
 } // namespace D3DDriver

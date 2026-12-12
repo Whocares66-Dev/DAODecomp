@@ -764,8 +764,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalAnchors(const Vecto
     Physics::JointPrototype *d = joint;
     if (d)
     {
-        d->localAnchorA.v = a->simd;
-        d->localAnchorB.v = b->simd;
+        d->localAnchorA = *a;
+        d->localAnchorB = *b;
     }
 }
 
@@ -777,8 +777,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalAxes(const Vector3f
     Physics::JointPrototype *d = joint;
     if (d)
     {
-        d->localAxisA.v = a->simd;
-        d->localAxisB.v = b->simd;
+        d->localAxisA = *a;
+        d->localAxisB = *b;
     }
 }
 
@@ -790,8 +790,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetJointLocalNormals(const Vecto
     Physics::JointPrototype *d = joint;
     if (d)
     {
-        d->localNormalA.v = a->simd;
-        d->localNormalB.v = b->simd;
+        d->localNormalA = *a;
+        d->localNormalB = *b;
     }
 }
 
@@ -852,7 +852,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DrivePosition(const Math::V
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveLinearVelocity(const Math::Vector4f &v)
 {
     if (joint)
-        static_cast<Physics::D6JointPrototype *>(joint)->driveLinearVelocity.v = v.v;
+        static_cast<Physics::D6JointPrototype *>(joint)->driveLinearVelocity.simd = v.v;
 }
 
 // From
@@ -861,7 +861,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveLinearVelocity(const M
 void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveAngularVelocity(const Math::Vector4f &v)
 {
     if (joint)
-        static_cast<Physics::D6JointPrototype *>(joint)->driveAngularVelocity.v = v.v;
+        static_cast<Physics::D6JointPrototype *>(joint)->driveAngularVelocity.simd = v.v;
 }
 
 // From
@@ -871,8 +871,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints(const Vector3f *
 {
     if (joint != 0)
     {
-        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyA.v = a->simd;
-        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyB.v = b->simd;
+        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyA = *a;
+        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyB = *b;
     }
 }
 
@@ -882,7 +882,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints(const Vector3f *
 void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingAxis(const Math::Vector4f &axis)
 {
     if (joint != 0)
-        static_cast<Physics::SphericalJointPrototype *>(joint)->swingAxis.v = axis.v;
+        static_cast<Physics::SphericalJointPrototype *>(joint)->swingAxis.simd = axis.v;
 }
 
 // FUNCTION: 0x005AFE40

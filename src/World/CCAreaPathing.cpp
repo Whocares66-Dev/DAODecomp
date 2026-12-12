@@ -756,7 +756,7 @@ void CCArea::ObjectsNearCreature(CCCreature *creature, float radius, bool filter
     IRoomLayout *room = RoomAt(&creature->position);
     if (room != 0)
     {
-        std::vector<CreatureTreeEntry> *q = SpatialQuerySphere(&room->masks, &sphere);
+        ECBase::ECDynArray<CreatureTreeEntry> *q = SpatialQuerySphere(&room->masks, &sphere);
         unsigned int count = q->size();
         CreatureTreeEntry *base = q->empty() ? 0 : &q->front();
         for (unsigned int i = 0; i < count; ++i)

@@ -3,15 +3,10 @@
 #include "Graphics/GraphicsDriver.h"
 #include <string.h>
 
-static inline D3DDriver::D3DStateChange DefaultStateChange(const D3DDriver::D3DStateChange &value)
-{
-    return value;
-}
-
 // FUNCTION: 0x00AD3C10 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::D3DStateChange>::s_default''
 template <>
 D3DDriver::D3DStateChange ECBase::ECDynArray<D3DDriver::D3DStateChange>::s_default =
-    DefaultStateChange(D3DDriver::D3DStateChange());
+    D3DDriver::D3DStateChange(D3DDriver::D3DStateChange());
 
 // FUNCTION: 0x0086E490
 void D3DDriver::D3DDeviceStateBlock::Reset()

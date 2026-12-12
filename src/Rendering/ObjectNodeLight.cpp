@@ -262,6 +262,12 @@ void GraphicsStructures::ObjectNodeLight::MarkPriority()
     priority = true;
 }
 
+// FUNCTION: 0x0053CC40
+int GraphicsStructures::ObjectNodeLight::Get()
+{
+    return affectDomain;
+}
+
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0053CC50

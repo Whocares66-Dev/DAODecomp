@@ -35,11 +35,6 @@ extern CTlkTable *g_tlkTable;
 
 extern const unsigned int DAT_00AF046C;
 
-static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    s.ReplaceAll(&from, &to);
-}
-
 // FUNCTION: 0x005FB800
 void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString &texturesFolder,
                                                 ECBase::ECString &patchTexturesFolder)
@@ -218,7 +213,7 @@ void ModuleResourceManager::UnloadModuleResources()
         if (g_tlkTable != 0)
         {
             ECBase::ECString tlkName(*pkg);
-            ReplaceAllStr(tlkName, L" ", L"");
+            tlkName.ReplaceAll(L" ", L"");
             g_tlkTable->UnloadFile(tlkName);
         }
         ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_PATCH"));
@@ -395,7 +390,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                             if (g_tlkTable != 0)
                             {
                                 ECBase::ECString tlkName(pkg);
-                                ReplaceAllStr(tlkName, L" ", L"");
+                                tlkName.ReplaceAll(L" ", L"");
                                 g_tlkTable->LoadTables(tlkName);
                             }
                         }

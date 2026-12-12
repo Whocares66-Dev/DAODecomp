@@ -1196,74 +1196,73 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
     if (creature != 0 && creature->IsDead() != 1 && target != 0 &&
         target->CGameObject_data.Get() != creature->CGameObject_data.Get())
     {
-        struct JumpVectors
-        {
-            Math::Vector4f facing, pos, outPos, delta;
-            Math::Vector4f scaleDefault, normalPlaceable, scaleCreature, nearest;
-            Math::Vector4f normalCreature, normalDefault;
-        };
-        JumpVectors v;
-        __m128 lhs, rhs, fv, posValue;
+        Math::Vector4f facing;
+        Math::Vector4f pos;
+        Math::Vector4f outPos;
+        Math::Vector4f delta;
+        Math::Vector4f normalPlaceable;
+        Math::Vector4f nearest;
+        Math::Vector4f normalCreature;
+        Math::Vector4f normalDefault;
+        __m128 lhs, rhs, posValue;
         Math::Vector4f *normalOut;
-        SetXYZ(v.pos, 0.0f, 0.0f, 0.0f);
-        SetXYZ(v.facing, 0.0f, 0.0f, 0.0f);
+        SetXYZ(pos, 0.0f, 0.0f, 0.0f);
+        SetXYZ(facing, 0.0f, 0.0f, 0.0f);
         _ReadWriteBarrier();
         int ty = target->objectType;
         switch (ty)
         {
         default:
-            rhs = static_cast<Math::Vector4f *>(
-                      Vector3::Scale3(&v.scaleDefault, &target->orientation.x, creature->PersonalSpace()))
-                      ->v;
+            rhs = Vector3::Scale3(&target->orientation.x, creature->PersonalSpace()).v;
             lhs = target->position.v;
-            normalOut = &v.normalDefault;
+            normalOut = &normalDefault;
             _ReadWriteBarrier();
             posValue = _mm_add_ps(lhs, rhs);
-            v.pos.v = posValue;
-            v.delta.v = _mm_sub_ps(target->position.v, posValue);
-            fv = Vector3::Normalized(normalOut, &v.delta)->v;
+            pos.v = posValue;
+            delta.v = _mm_sub_ps(target->position.v, posValue);
+            facing.v = Vector3::Normalized(normalOut, &delta)->v;
             goto StoreLocation;
         case 13:
-            v.pos.v = target->position.v;
-            fv = target->orientation.v;
+            pos.v = target->position.v;
+            facing.v = target->orientation.v;
             goto StoreLocation;
         case 10: {
             CCPlaceable *pl = target->AsPlaceable();
-            v.pos.v = pl->GetNearestPointInList(&v.nearest, &pl->position)->v;
-            v.delta.v = _mm_sub_ps(pl->position.v, v.pos.v);
-            fv = Vector3::Normalized(&v.normalPlaceable, &v.delta)->v;
+            pos.v = pl->GetNearestPointInList(&nearest, &pl->position)->v;
+            delta.v = _mm_sub_ps(pl->position.v, pos.v);
+            facing.v = Vector3::Normalized(&normalPlaceable, &delta)->v;
         }
             goto StoreLocation;
         case 6: {
             CCCreature *pc = target->GetCreature();
             if (pc && pc->IsControlled() && creature->InPartyByte())
             {
-                creature->PlaceInPartyFormation(pc, &v.pos);
-                fv = creature->orientation.v;
+                creature->PlaceInPartyFormation(pc, &pos);
+                facing.v = creature->orientation.v;
                 goto StoreLocation;
             }
             float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
-            Vector3::RotateAboutAxis(&v.delta, &Vector3f::UnitX(), &Vector3f::UnitZ(), angle);
+            Math::Vector4f direction;
+            Vector3::RotateAboutAxis(&direction, &Vector3f::UnitX(), &Vector3f::UnitZ(), angle);
             float ts = target->PersonalSpace();
             float s = creature->PersonalSpace() + ts;
-            lhs = static_cast<Math::Vector4f *>(Vector3::Scale3(&v.scaleCreature, &v.delta.x, s))->v;
+            lhs = Vector3::Scale3(&direction.x, s).v;
             rhs = target->position.v;
-            normalOut = &v.normalCreature;
+            normalOut = &normalCreature;
         }
         }
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
-        v.pos.v = posValue;
-        v.delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
-        fv = Vector3::Normalized(normalOut, &v.delta)->v;
+        pos.v = posValue;
+        delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
+        facing.v = Vector3::Normalized(normalOut, &delta)->v;
     StoreLocation:
-        v.facing.v = fv;
         CCArea *area = target->Area();
         if (area == 0)
             return -1;
         creature->Movement()->Clear();
-        SetXYZ(v.outPos, 0.0f, 0.0f, 0.0f);
-        int ok = area->GetSafeLocation(&v.pos, 5.0f, creature->Movement(), 0, &v.outPos, true, 1, 0.0f);
+        SetXYZ(outPos, 0.0f, 0.0f, 0.0f);
+        int ok = area->GetSafeLocation(&pos, 5.0f, creature->Movement(), 0, &outPos, true, 1, 0.0f);
         if (ok != 1)
             return -1;
         creature->RemoveSyncEffects();
@@ -1271,9 +1270,9 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         creature->syncAlign.StopPartnerRate();
         if (area == creature->GetArea())
         {
-            creature->SetPosition(&v.outPos, false);
-            creature->SetOrientation(&v.facing);
-            creature->ReattachAreasOfEffect(&v.outPos, area->CGameObject_data.Get());
+            creature->SetPosition(&outPos, false);
+            creature->SetOrientation(&facing);
+            creature->ReattachAreasOfEffect(&outPos, area->CGameObject_data.Get());
             return 1;
         }
         CCPlayer *player = g_clientExoApp->player;
@@ -1291,8 +1290,8 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                     {
                         ArrivalPoint ap;
                         ap.areaTag = area->tag;
-                        ap.position.v = v.outPos.v;
-                        ap.facing.v = v.facing.v;
+                        ap.position.v = outPos.v;
+                        ap.facing.v = facing.v;
                         g_clientExoApp->SetGameMode(9, 1, new GameModeLoadingData(5, &ap));
                         return 1;
                     }
@@ -1300,7 +1299,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 return -1;
             }
         }
-        creature->SetLocation(area, &v.outPos, 0);
+        creature->SetLocation(area, &outPos, 0);
         return 1;
     }
     return -3;

@@ -310,9 +310,8 @@ D3DDriver::ShaderParameter *::Renderer::ThreadedGraphicsDriver::vfunction70(
     return wrappedDriver->vfunction70(shader, name);
 }
 
-// From src/Rendering/0x00A22170_Renderer_ThreadedGraphicsDriver_vfunction91.cpp
 // FUNCTION: 0x00A22170
-void ::Renderer::ThreadedGraphicsDriver::vfunction91(Graphics::Texture2D *texture, int level, int *rect,
+void ::Renderer::ThreadedGraphicsDriver::LockTexture(Graphics::Texture2D *texture, int level, const tagRECT *rect,
                                                      Graphics::LockedRect *locked, int)
 {
     texture->LockMutex();
@@ -1402,8 +1401,9 @@ void ::Renderer::ThreadedGraphicsDriver::SetShaderConstants(int startRegister, v
 // From
 // src/Rendering/0x00A23AE0_Renderer_ThreadedGraphicsDriver_UploadTextureLevel.cpp
 // FUNCTION: 0x00A23AE0
-void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(Graphics::Texture2D *texture, int level, int *rect,
-                                                            Graphics::LockedRect *source, unsigned int flags)
+void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(Graphics::Texture2D *texture, int level,
+                                                            const tagRECT *rect, Graphics::LockedRect *source,
+                                                            unsigned int flags)
 {
     texture->UnlockMutex();
     GraphicsCommandRing *ring = commandRing;
@@ -1421,13 +1421,13 @@ void ::Renderer::ThreadedGraphicsDriver::UploadTextureLevel(Graphics::Texture2D 
     r = commandRing;
     r->PushInt(level);
     r = commandRing;
-    r->PushInt(rect[0]);
+    r->PushInt(rect->left);
     r = commandRing;
-    r->PushInt(rect[2]);
+    r->PushInt(rect->right);
     r = commandRing;
-    r->PushInt(rect[3]);
+    r->PushInt(rect->bottom);
     r = commandRing;
-    r->PushInt(rect[1]);
+    r->PushInt(rect->top);
     r = commandRing;
     r->PushInt(flags);
     r = commandRing;

@@ -2,8 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Graphics/MaterialPass.h"
 #include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/MaterialPass.h"
 #include "Graphics/MaterialPixelShader.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Graphics/MaterialStateManager.h"
@@ -38,12 +38,8 @@ ECBase::ECDynArray<char *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 // FUNCTION: 0x00AD5AD0 `dynamic atexit destructor for 'ECBase::ECDynArray<D3DDriver::ShaderConstant>::s_default''
 
 // FUNCTION: 0x00ACF230 `dynamic initializer for 'ECBase::ECDynArray<Graphics::MaterialParameterBlock::Range>::s_default''
-template <>
-Graphics::MaterialParameterBlock::Range ECBase::ECDynArray<Graphics::MaterialParameterBlock::Range>::s_default =
-    Graphics::MaterialParameterBlock::Range();
 
 // FUNCTION: 0x00ACF250 `dynamic initializer for 'ECBase::ECDynArray<Graphics::ParamRange>::s_default''
-template <> Graphics::ParamRange ECBase::ECDynArray<Graphics::ParamRange>::s_default = Graphics::ParamRange();
 
 namespace Renderer
 {

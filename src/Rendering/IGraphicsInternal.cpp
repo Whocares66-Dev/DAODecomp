@@ -174,17 +174,6 @@ void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned in
 
 } // namespace SpeedTree
 
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-} // namespace ShadowMaps
-
-void *__cdecl GetColorCurveTextureRef();
-
-} // namespace Renderer
-
 extern bool g_forceSimplePixelShader;
 
 extern bool g_materialGlobalFlag;

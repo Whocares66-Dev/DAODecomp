@@ -51,7 +51,7 @@ class ECString : public PoolString
     BaseString &replace(size_type offset, size_type count,
                         const ECString &value); // 0x004C2F70
     unsigned rfind(const wchar_t *text) const;  // 0x004C1030
-    unsigned rfind(wchar_t ch); // 0x004C1070
+    unsigned rfind(wchar_t ch) const;           // 0x004C1070
     // The two-argument find_*_of: ECString's own, out of line in its object right after rfind (callers keep the
     // string's address escaped across them; the stock in-class members would inline).
     using BaseString::find_first_not_of;
@@ -66,7 +66,7 @@ class ECString : public PoolString
     unsigned long long ToInt64();                         // 0x004C0A10
     bool EqualsNoCase(const ECString &other) const;       // 0x004C0A50
     bool EqualsNoCase(const wchar_t *str) const;          // 0x004C0AA0
-    bool PrefixEqualsNoCase(ECString *other, unsigned n); // 0x004C0B00
+    bool PrefixEqualsNoCase(const ECString *other, unsigned n) const; // 0x004C0B00
     bool EqualsNoCase(const wchar_t *s, unsigned count) const; // 0x004C0B60
 
     // const: std::_Mismatch<const ECString *> calls it (inline in
@@ -100,7 +100,7 @@ class ECString : public PoolString
     ECString operator+(long n) const;                // 0x004C3510
     ECString operator+(unsigned long n) const;       // 0x004C3580
 
-    bool EndsWith(const ECString *suffix, unsigned n); // 0x004C0EC0
+    bool EndsWith(const ECString &suffix, unsigned n) const; // 0x004C0EC0
     bool EndsWithNoCase(const ECString &suffix,
                         unsigned count) const;             // 0x004C0F10
     int Find(const wchar_t *chars, unsigned start) const;  // 0x004C0FB0
@@ -115,8 +115,8 @@ class ECString : public PoolString
     // returned by value.
     PoolCharString ToNarrow() const;                                    // 0x004C3AE0
     bool StartsWith(wchar_t *s, unsigned n);                            // 0x004C2E50
-    int ReplaceFirst(const ECString *from, const ECString *to, int start);  // 0x004C2FC0
-    void ReplaceAll(const ECString *from, const ECString *to);              // 0x004C3000
+    int ReplaceFirst(const ECString &from, const ECString &to, int start);  // 0x004C2FC0
+    void ReplaceAll(const ECString &from, const ECString &to);              // 0x004C3000
     static void __cdecl Format(ECString *dest, const wchar_t *format, ...); // 0x004C3030
 
     // Folded with PoolString's default ctor (0x004C0D90), copy ctor (0x004C2510),

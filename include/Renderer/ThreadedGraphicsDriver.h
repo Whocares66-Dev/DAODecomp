@@ -173,9 +173,10 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void UnlockBuffer(Graphics::RenderStream *buffer);     // 0x00A22EA0
     virtual IUmbraRenderer *GetUmbraRenderer();                    // 0x00A222B0
     virtual void DestroyUmbraRenderer(IUmbraRenderer *renderer);   // 0x00A222C0
-    virtual void vfunction91(Graphics::Texture2D *texture, int level, int *rect, Graphics::LockedRect *locked,
+    virtual void LockTexture(Graphics::Texture2D *texture, int level, const tagRECT *rect, Graphics::LockedRect *locked,
                              int unused); // 0x00A22170
-    virtual void UploadTextureLevel(Graphics::Texture2D *texture, int level, int *rect, Graphics::LockedRect *source,
+    virtual void UploadTextureLevel(Graphics::Texture2D *texture, int level, const tagRECT *rect,
+                                    Graphics::LockedRect *source,
                                     unsigned int flags); // 0x00A23AE0
     virtual void SetGammaRamp(const unsigned short *red, const unsigned short *green,
                               const unsigned short *blue); // 0x00A23BF0

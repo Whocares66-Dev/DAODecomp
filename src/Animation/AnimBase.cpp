@@ -356,16 +356,15 @@ bool AnimBase::SetOrientation(const Quaternion *orientation)
 // FUNCTION: 0x00A5CD00
 Quaternion *AnimBase::GetOrientation(Quaternion *outQuat)
 {
-    Quaternion *out = outQuat;
     AnimModelLods *lods = modelLods;
-    void *model = lods->currentModel;
-    out->x = 0.0f;
-    out->y = 0.0f;
-    out->z = 0.0f;
-    out->w = 1.0f;
+    Graphics::IBaseObject *model = lods->currentModel;
+    outQuat->x = 0.0f;
+    outQuat->y = 0.0f;
+    outQuat->z = 0.0f;
+    outQuat->w = 1.0f;
     if (model)
     {
-        *out = lods->currentModel->GetOrientation();
+        *outQuat = lods->currentModel->GetOrientation();
     }
     return outQuat;
 }
@@ -2571,44 +2570,33 @@ bool AnimBase::RemoveTree(const ECBase::ECString *tree, unsigned int flags)
 // FUNCTION: 0x00A62300
 AnimBase::~AnimBase()
 {
-    struct Iter
-    {
-        WStringMap<AnimBase::TreeRecord *>::Map::iterator pos;
-        bool valid;
-        __forceinline bool Next(WStringMap<AnimBase::TreeRecord *> *m)
-        {
-            ++pos;
-            bool result;
-            if (pos == m->map.end())
-            {
-                result = false;
-                valid = result;
-            }
-            else
-            {
-                result = valid;
-            }
-            return result;
-        }
-    };
-    Iter it;
+    typedef WStringMap<AnimBase::TreeRecord *> Trees;
+    Trees::FindResult current;
     Multithreading::ScopedLock lock(&mutex, true);
-    WStringMap<AnimBase::TreeRecord *> *map = &treeRecords;
-    if (!map->map.empty())
+
+    Trees *records = &treeRecords;
+    if (!records->map.empty())
     {
-        it.pos = map->map.begin();
+        current.it = records->map.begin();
         bool cont = true;
-        it.valid = cont;
+        current.found = cont;
         do
         {
-            Iter old;
-            old.pos = it.pos;
-            old.valid = cont;
+            Trees::FindResult old(current.it, cont);
             const ECBase::ECString *tree;
             if (cont)
             {
-                cont = it.Next(map);
-                tree = &old.pos->first;
+                ++current.it;
+                if (current.it == records->map.end())
+                {
+                    cont = false;
+                    current.found = cont;
+                }
+                else
+                {
+                    cont = current.found;
+                }
+                tree = &old.it->first;
             }
             else
             {
@@ -2618,9 +2606,9 @@ AnimBase::~AnimBase()
             {
                 RemoveTree(tree, 0xf);
             }
-            else if (old.valid)
+            else if (old.found)
             {
-                map->map.erase(old.pos);
+                records->map.erase(old.it);
             }
         } while (cont);
     }

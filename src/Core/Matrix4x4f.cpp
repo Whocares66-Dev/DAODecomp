@@ -1,5 +1,6 @@
 #include "PCH/CorePCH.h"
 #include "Math/Matrix4x4f.h"
+#include "Quaternion.h"
 #include "Endian.h"
 #include "Math/Vector3f.h"
 #include <dao_x87.h>
@@ -61,7 +62,7 @@ Math::Matrix4x4f *Math::Matrix4x4f::GetZero(void)
 }
 
 // FUNCTION: 0x004D33F0
-float *Math::Matrix4x4f::ToQuaternion(float *out, float scale)
+Quaternion *Math::Matrix4x4f::ToQuaternion(Quaternion *out, float scale)
 {
     int next[3];
     float q[4];
@@ -95,11 +96,11 @@ float *Math::Matrix4x4f::ToQuaternion(float *out, float scale)
     if (tr > 0.0)
     {
         float s = (float)sqrt(1.0 + (double)tr);
-        out[3] = (float)(s * 0.5);
+        out->w = (float)(s * 0.5);
         float f = (float)(0.5 / s);
-        out[0] = (M[9] - M[6]) * f;
-        out[1] = (M[2] - M[8]) * f;
-        out[2] = (M[4] - M[1]) * f;
+        out->x = (M[9] - M[6]) * f;
+        out->y = (M[2] - M[8]) * f;
+        out->z = (M[4] - M[1]) * f;
         return out;
     }
     int i = (M[5] > M[0]) ? 1 : 0;
@@ -115,10 +116,10 @@ float *Math::Matrix4x4f::ToQuaternion(float *out, float scale)
     q[3] = (A[j * 3 + k] - A[k * 3 + j]) * f;
     q[j] = (A[i * 3 + j] + A[j * 3 + i]) * f;
     q[k] = (A[i * 3 + k] + A[k * 3 + i]) * f;
-    out[0] = q[0];
-    out[1] = q[1];
-    out[2] = q[2];
-    out[3] = q[3];
+    out->x = q[0];
+    out->y = q[1];
+    out->z = q[2];
+    out->w = q[3];
     return out;
 }
 
@@ -291,7 +292,7 @@ Math::Matrix4x4f *__cdecl Math::Matrix4x4f::FromScale(Matrix4x4f *out, float *sc
 }
 
 // FUNCTION: 0x004D3B30
-Math::Matrix4x4f *__cdecl Math::Matrix4x4f::FromTranslation(Matrix4x4f *out, float *translation)
+Math::Matrix4x4f *__cdecl Math::Matrix4x4f::FromTranslation(Matrix4x4f *out, const float *translation)
 {
     *out = *GetIdentity();
     out->m03 = translation[0];

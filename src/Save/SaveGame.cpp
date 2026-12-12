@@ -14,7 +14,7 @@
 #include "ItemIteratorHandle.h"
 #include "BuildVersion.h"
 #include "SaveLoadProxy.h"
-#include "ECFileAccess/DirectoryEntry.h"
+#include "ECFileAccess/Directory.h"
 #include "ECFileAccess/FileAccess.h"
 #include "WorldDatabase.h"
 #include "AIMaster.h"
@@ -93,11 +93,6 @@ enum SaveKind
 
 namespace ECFileAccess
 {
-bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
-
-bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
-                       ECBase::ECList<DirectoryEntry> &files, bool sort);
-
 bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
 
 } // namespace ECFileAccess
@@ -109,9 +104,6 @@ extern unsigned int g_scriptVarTemplateSVF1;
 extern unsigned int g_scriptVarTemplateSVS1;
 extern unsigned int g_scriptVarTemplateSVO1;
 extern unsigned int g_scriptVarTemplateSVR1;
-
-// the cursor of ECList::front is built by a call (0x005389F0)
-extern template std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace Gff4
 {
@@ -1166,13 +1158,13 @@ template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::Directory
 }
 
 // FUNCTION: 0x00645650
-bool SaveGame::Read(ECBase::ECString *path)
+bool SaveGame::Read(const ECBase::ECString &path)
 {
     bool ok = false;
     unsigned char *buffer = 0;
     unsigned int size = 0;
     {
-        ECFileAccess::FileAccess file(*path, DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
         if (file.handle != INVALID_HANDLE_VALUE)
         {
             size = file.Size();
@@ -1209,14 +1201,14 @@ bool SaveGame::Read(ECBase::ECString *path)
     fileSize = size;
     g_clientExoApp->saveLoadProxy->SetLastPlayedGame(path);
     ECBase::ECString prefix(ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
-    if (path->PrefixEqualsNoCase(&prefix, prefix.size()))
+    if (path.PrefixEqualsNoCase(&prefix, prefix.size()))
     {
-        characterFolderName = path->CheckedSubstring(prefix.size(), -1);
+        characterFolderName = path.CheckedSubstring(prefix.size(), -1);
         if (static_cast<int>(characterFolderName.find(L'\\', 0)) >= 0)
         {
             unsigned end = characterFolderName.find(L'\\', 0);
             characterFolderName = characterFolderName.CheckedSubstring(0, end);
-            ECBase::ECString folder = path->CheckedSubstring(0, path->rfind(L'\\'));
+            ECBase::ECString folder = path.CheckedSubstring(0, path.rfind(L'\\'));
             ECBase::ECString source;
             ECBase::ECString destination;
             ECBase::ECString::Format(&source, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
@@ -1335,7 +1327,7 @@ bool SaveGame::LoadFromSlot(ECBase::ECString *character, int slot, int kind)
         ECBase::ECString out = FindSave(*character, slot, kind);
         if (out.size() > 0)
         {
-            if (Read(&out))
+            if (Read(out))
             {
                 characterFolderName = *character;
                 return true;
@@ -1401,7 +1393,7 @@ void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECS
     ECFileAccess::CopyFile(src, dst, false);
 
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-    proxy->SetLastPlayedGame(&dasPath);
+    proxy->SetLastPlayedGame(dasPath);
     if (!copyToPath->empty() && !ECFileAccess::CopyFile(dasPath, *copyToPath, false))
     {
         return;

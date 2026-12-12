@@ -16,9 +16,6 @@ extern template void std::vector<Animation::BlendNode>::resize(unsigned);
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
 
-template <>
-Animation::ClipContribution ECBase::ECDynArray<Animation::ClipContribution>::s_default = Animation::ClipContribution();
-
 // FUNCTION: 0x00813630
 float ModelAnimationTree::GetWeightByName(const wchar_t *name)
 {

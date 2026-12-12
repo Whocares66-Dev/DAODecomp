@@ -34,9 +34,7 @@ typedef ECBase::ECDynArray<Graphics::IRenderableNode *> RenderableNodes;
 // The emitter triangle default at 0x00C1EF64 follows this unit's renderable-node default
 // and precedes FBEffectBuilderXML2's s_text. Its initializer occupies .CRT$XCU 0x00ADA9E0.
 // FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
-template <>
-__declspec(selectany) GraphicsStructures::TriangleIndices16
-    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
+template GraphicsStructures::TriangleIndices16 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default;
 
 // These template members are called out of line in the executable.
 extern template std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();

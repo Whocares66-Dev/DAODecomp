@@ -467,8 +467,9 @@ MapWithDescriptor DAT_00c34c80((LocString()));
 
 AreaEntry DAT_00c34cb8;
 
+// FUNCTION: 0x00AD0E90 `dynamic initializer for 'ECBase::ECDynArray<AreaEntry>::s_default''
 // FUNCTION: 0x00AD0EB0 `dynamic initializer for 'ECBase::ECDynArray<PooledVfx>::s_default''
-template <> PooledVfx ECBase::ECDynArray<PooledVfx>::s_default = PooledVfx();
+// FUNCTION: 0x00AD6E80 `dynamic atexit destructor for 'ECBase::ECDynArray<AreaEntry>::s_default''
 
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
@@ -4051,7 +4052,7 @@ IKDNode *CCArea::AllocCreatureTreeNode(int type)
 }
 
 // FUNCTION: 0x00685B50
-int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *result, RoomMask *roomMask,
+int CCArea::SpatialQueryNode(IKDNode *node, ECBase::ECDynArray<CreatureTreeEntry> *result, RoomMask *roomMask,
                              const Math::Vector4f *center, float radius2)
 {
     union {
@@ -4500,7 +4501,7 @@ void CCArea::RebuildCreatureTree()
 
 // From src/World/0x00686F70_CCArea_SpatialQuerySphere.cpp
 // FUNCTION: 0x00686F70
-std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *unused, Math::Sphere *sphere)
+ECBase::ECDynArray<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *roomMask, Math::Sphere *sphere)
 {
     queryResult.Clear(false);
     if (creatureTree != 0)
@@ -4511,7 +4512,7 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(RoomMask *unused, Mat
         queryBranchesCulled = 0;
         float r = sphere->radius;
         float r2 = r * r;
-        SpatialQueryNode(creatureTree, &queryResult, unused, &sphere->center, r2);
+        SpatialQueryNode(creatureTree, &queryResult, roomMask, &sphere->center, r2);
     }
     return &queryResult;
 }

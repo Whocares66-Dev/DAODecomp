@@ -127,7 +127,7 @@ class CCItem : public CCObject, public CItem
     void SumPropertyPower(int propertyId, int *sum,
                           char includeRunes); // 0x007556D0
     bool CanMergeWith(CCItem *other);         // 0x00755A70
-    int CanStack(CCItem *other);                // 0x00755CB0
+    bool CanStack(CCItem *other);             // 0x00755CB0
     bool MergeStack(CCItem *other);           // 0x00755D10
     bool IgnoresRequirements();               // 0x00755E50
     void RemoveProperty(int propertyId);      // 0x007562E0

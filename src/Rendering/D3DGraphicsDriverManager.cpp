@@ -27,9 +27,9 @@ double DAT_00c3a0c0 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x00AD3B80 `dynamic initializer for 'DAT_00c3a0c0''
 
 // FUNCTION: 0x00AD3B90 `dynamic initializer for 'ECBase::ECDynArray<_D3DDISPLAYMODE>::s_default''
-template <> D3DDISPLAYMODE ECBase::ECDynArray<D3DDISPLAYMODE>::s_default = D3DDISPLAYMODE();
 
-template __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
+// CD3DEnumeration.cpp instantiates the shared empty() used by FitCreationParametersToMode (0x00866F95).
+extern template bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
 
 namespace D3DDriver
 {

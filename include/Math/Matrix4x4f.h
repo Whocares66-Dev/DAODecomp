@@ -3,6 +3,8 @@
 
 #include <xmmintrin.h>
 
+class Quaternion;
+
 namespace Math
 {
 
@@ -29,9 +31,8 @@ class Matrix4x4f
                                               float zNear, float zFar);
     Matrix4x4f &operator=(const float *src);
     static Matrix4x4f *GetZero(void);
-    float *ToQuaternion(float *out,
-                        float scale); // returns out (ICameraInternal::GetOrientation
-                                      // tail-returns eax)
+    Quaternion *ToQuaternion(Quaternion *out, float scale); // returns out (ICameraInternal::GetOrientation
+                                                            // tail-returns eax)
     static Matrix4x4f *__cdecl OrthoOffCenterLH(Matrix4x4f *out, float l, float r, float b, float t, float zn,
                                                 float zf);
     void SetRow(unsigned int row, const Vector4f &v);
@@ -46,7 +47,7 @@ class Matrix4x4f
 
     static Matrix4x4f *__cdecl FromScale(Matrix4x4f *out, float *scale);
 
-    static Matrix4x4f *__cdecl FromTranslation(Matrix4x4f *out, float *translation);
+    static Matrix4x4f *__cdecl FromTranslation(Matrix4x4f *out, const float *translation);
 
     static Matrix4x4f TranslationFromVector4(const Vector4f &v);
     static Matrix4x4f *__cdecl FromAxisAngle(Matrix4x4f *out, const float *axis, float angle);

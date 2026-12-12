@@ -17,11 +17,17 @@ class ConnectionState10;
 class TxnPacket
 {
   public:
+    enum RequiredState
+    {
+        Connected = 3,
+        Ready = 4
+    };
+
     TxnPacket();                       // 0x00424420
     TxnPacket(char *buffer, int size); // 0x00424460
     __forceinline explicit TxnPacket(const TxnPacket &rhs) : value(rhs.value)
     {
-        packetMode = rhs.packetMode;
+        requiredState = rhs.requiredState;
         encrypted = rhs.encrypted;
         transactionId = rhs.transactionId;
         messageType = rhs.messageType;
@@ -80,21 +86,21 @@ class TxnPacket
     {
         return length;
     }
-    __forceinline int GetUnk24() const
+    int GetTransactionId() const
     {
         return transactionId;
     }
-    __forceinline void SetUnk24(int value)
+    void SetTransactionId(int value)
     {
         transactionId = value;
     }
-    __forceinline void SetUnk28(int value)
+    void SetRequiredState(RequiredState value)
     {
-        packetMode = value;
+        requiredState = value;
     }
-    __forceinline int GetUnk28() const
+    RequiredState GetRequiredState() const
     {
-        return packetMode;
+        return requiredState;
     }
     __forceinline int GetMessageType() const
     {
@@ -165,7 +171,8 @@ class TxnPacket
     unsigned messageType; // +0x18
     int flags;
     int status;
-    int transactionId, packetMode;
+    int transactionId;           // +0x24
+    RequiredState requiredState; // +0x28: checked against ConnectionStateNotifier before sending
     char encrypted;
     Chunk *first;
     Chunk *last;

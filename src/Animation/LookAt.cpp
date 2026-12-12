@@ -18,6 +18,7 @@
 #include "AI.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "Math/Vector4fDistance.h"
+#include <new>
 
 float g_lookDistanceLimitsSquared[4];
 float RandomUnitFloat();
@@ -280,7 +281,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Mat
             if (follow[2] == 0 || !cfg->bodyController.hasClips)
             {
                 Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
-                hook->GetWorldRotation(&rotation.x);
+                hook->GetWorldRotation(&rotation);
                 {
                     Quaternion product;
                     rotation = *Quaternion::Multiply(&product, rotation, s_modelEyeRotation);
@@ -430,7 +431,7 @@ void LookAt::ResetToNeutral()
 void LookAt::GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp,
                                    AimInfo *aimInfo)
 {
-    __declspec(align(16)) Vector3 v;
+    Math::Vector4f v;
     if (GetModelEyePlacementThiscall(object->CCObject::GetCurrentModel(), outPos, outRot, outUp, aimInfo))
         return;
     if (outPos != 0)
@@ -515,14 +516,15 @@ void LookAt::Update(float dt)
         GetObjectEyePlacement(owner, &pos, &eyes.rotation, off, 0);
         SetEyePlacement(&pos, &eyes.rotation, off);
 
-        Math::Vector4f forward;
-        __declspec(align(16)) Vector3 tmp;
+        // RotateVector fills xyz in the first vector. The second holds the product until that call returns.
+        Math::Vector4f directions[2];
+        Math::Vector4f &tmp = directions[0];
+        const Math::Vector4f *forward;
         {
-            AxisVector3 axis = {0, 1, 0};
-            Vector3 *direction = Quaternion::RotateVector(
-                &tmp, Quaternion::Multiply(reinterpret_cast<Quaternion *>(&forward), eyes.rotation, eyes.offset),
-                (const Vector3 *)&axis);
-            forward.v = _mm_load_ps(&direction->x);
+            const Math::Vector4f axis(0.0f, 1.0f, 0.0f);
+            const Math::Vector4f *direction = Quaternion::RotateVector(
+                &tmp, Quaternion::Multiply(new (&directions[1]) Quaternion, eyes.rotation, eyes.offset), &axis);
+            forward = new (&directions[1]) Math::Vector4f(direction->v);
         }
 
         unsigned int controlled = -1;
@@ -579,8 +581,8 @@ void LookAt::Update(float dt)
                     if (Math::Vector4f::DistanceSquared(&pos, &eyes.target) < g_lookDistanceLimitsSquared[slot])
                     {
                         const Math::Vector4f diff(_mm_sub_ps(eyes.target.v, pos.v));
-                        Vector3::Normalized(&tmp, (const Vector3 *)&diff);
-                        if (Vector3::Dot3(&forward.x, &tmp.x) > 0.0f)
+                        Vector3::Normalized(&tmp, &diff);
+                        if (Vector3::Dot3(&forward->x, &tmp.x) > 0.0f)
                         {
                             found = true;
                             break;

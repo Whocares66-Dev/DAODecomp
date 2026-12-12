@@ -93,6 +93,7 @@ class FBEffectRequest;
 extern ECBase::ECDynArray<FBEffectRequest *> *s_pendingFBEffectRequests;
 extern WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_sharedTargets;
 extern Multithreading::SynchSafePointer<Graphics::Texture> g_areaColorCurveTexture, g_defaultColorCurveTexture;
+Multithreading::SynchSafePointer<Graphics::Texture> *__cdecl GetColorCurveTextureRef();
 void __cdecl LoadFBEffectFileByName(ECBase::ECString *fileName);
 void __cdecl CreateFullScreenQuad();
 } // namespace Renderer

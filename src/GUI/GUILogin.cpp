@@ -32,6 +32,7 @@
 #include "BuyDownloadMessage.h"
 #include "PopupData.h"
 #include "GameModeController.h"
+#include "Game/ScriptConstants.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
@@ -702,7 +703,7 @@ void GUI::GUILogin::Close()
                 }
             }
         }
-        if (!flag308)
+        if (!accountCreationFlow)
         {
             forwardingPurchaseId.Set(L"");
         }
@@ -715,7 +716,7 @@ bool GUI::GUILogin::HandleMessage(const DoLoginMessage &message)
     if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
     {
         char tag[16];
-        g_clientExoApp->guiSystem->ShowScene(0x31);
+        g_clientExoApp->guiSystem->ShowScene(ScriptConst::GUI_LOGIN_CONNECTING);
         tag[0] = 0;
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         ECBase::ECString tmp(*email.GetValueAddress());
@@ -774,21 +775,21 @@ bool GUI::GUILogin::HandleMessage(const HandleOptionChangesMessage &message)
 // FUNCTION: 0x0061B050
 bool GUI::GUILogin::HandleMessage(const DoCancelLoginMessage &message)
 {
-    if (!flag308)
+    if (!accountCreationFlow)
     {
         EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
     }
     else
     {
         EclipseGame::Get()->GetOnlineFeatures()->CancelLogin();
-        flag309 = false;
+        tosAcceptanceSent = false;
     }
     if (g_clientExoApp != 0)
     {
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            gs->CloseScene(0x31);
+            gs->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
         }
     }
     OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
@@ -822,8 +823,8 @@ bool GUI::GUILogin::HandleMessage(const AcceptTOSMessage &message)
     {
         tosAgree.Set(true);
         tosRead.Set(true);
-        gui->HideAndUnstack(0x35);
-        if (!flag308)
+        gui->HideAndUnstack(LoginViewTOS);
+        if (!accountCreationFlow)
         {
             EclipseGame::Get()->GetOnlineFeatures()->AcceptTermsOfService(true);
         }
@@ -936,10 +937,10 @@ bool GUI::GUILogin::HandleMessage(const DoCreateAccountMessage &message)
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         if (features->accountCreationAvailable != 0)
         {
-            if (!flag309)
+            if (!tosAcceptanceSent)
             {
                 EclipseGame::Get()->GetOnlineFeatures()->AcceptTermsOfService(tosAgree.Get());
-                flag309 = true;
+                tosAcceptanceSent = true;
             }
             else
             {
@@ -1101,8 +1102,8 @@ GUI::GUILogin::GUILogin(const GUILogin &other)
       tosLoaded(other.tosLoaded), customLanguageSelected(other.customLanguageSelected), loginReason(other.loginReason),
       countryList(other.countryList), languageList(other.languageList), forwardingPurchaseId(other.forwardingPurchaseId)
 {
-    flag308 = other.flag308;
-    flag309 = other.flag309;
+    accountCreationFlow = other.accountCreationFlow;
+    tosAcceptanceSent = other.tosAcceptanceSent;
     flag30a = other.flag30a;
 }
 
@@ -1126,30 +1127,30 @@ bool GUI::GUILogin::HandleLoginState(int status)
     }
     switch (status)
     {
-    case 1:
+    case LoginStateSuccess:
         if (!EclipseGame::Get()->GetOnlineFeatures()->prcRebootFlag)
         {
-            gui->CloseScene(0x31);
+            gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
         }
-        if (!flag308)
+        if (!accountCreationFlow)
         {
-            gui->HideAndUnstack(0x27);
+            gui->HideAndUnstack(ScriptConst::GUI_LOGIN);
             loginTitle.Set(*LocString(0x5b689).GetText());
             loginDescription.Set(*LocString(0x5faa1).GetText());
             loginReason.Set(0);
         }
         else
         {
-            gui->HideAndUnstack(0x33);
+            gui->HideAndUnstack(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);
             loginTitle.Set(*LocString(0x5b689).GetText());
             loginDescription.Set(*LocString(0x5b68c).GetText());
             loginReason.Set(0);
-            int scene = 0x27;
+            int scene = ScriptConst::GUI_LOGIN;
             OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-            features->vec11C.push_back(scene);
+            features->queuedSceneIds.push_back(scene);
         }
-        flag308 = false;
-        flag309 = false;
+        accountCreationFlow = false;
+        tosAcceptanceSent = false;
         tosAgree.Set(false);
         tosRead.Set(false);
         break;
@@ -1158,7 +1159,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
         {
             break;
         }
-        gui->CloseScene(0x31);
+        gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
         loginTitle.Set(*LocString(0x5b68d).GetText());
         loginDescription.Set(*LocString(0x5b68e).GetText());
         loginReason.Set(1);
@@ -1166,8 +1167,8 @@ bool GUI::GUILogin::HandleLoginState(int status)
         {
             GUIScene *scene;
             GameModeController *controller;
-            if (gui && (scene = gui->Scene(0x27)) && !scene->shown && g_clientExoApp &&
-                (controller = g_clientExoApp->gameModeController) && controller->currentMode == 8)
+            if (gui && (scene = gui->Scene(ScriptConst::GUI_LOGIN)) && !scene->shown && g_clientExoApp &&
+                (controller = g_clientExoApp->gameModeController) && controller->currentMode == ScriptConst::GM_PREGAME)
             {
                 OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
                 if (features->hasLoggedIn.Get())
@@ -1192,7 +1193,7 @@ bool GUI::GUILogin::HandleLoginState(int status)
         {
             break;
         }
-        gui->CloseScene(0x31);
+        gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
         loginTitle.Set(*LocString(0x5b68f).GetText());
         loginDescription.Set(*LocString(0x5b690).GetText());
         loginReason.Set(1);
@@ -1202,11 +1203,11 @@ bool GUI::GUILogin::HandleLoginState(int status)
             party->notifications.AddConnectionLostAlert();
         }
         break;
-    case 7: {
-        gui->CloseScene(0x31);
-        gui->HideAndUnstack(0x33);
-        flag308 = false;
-        flag309 = false;
+    case LoginStateConnectionUnavailable: {
+        gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
+        gui->HideAndUnstack(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);
+        accountCreationFlow = false;
+        tosAcceptanceSent = false;
         tosAgree.Set(false);
         tosRead.Set(false);
         ECBase::ECString text(*LocString(0x5b68e).GetText());
@@ -1229,13 +1230,13 @@ bool GUI::GUILogin::HandleMessage(const CancelAccountCreationMessage &message)
     int id;
     if (EclipseGame::Get() != 0 && gui != 0)
     {
-        gui->HideAndUnstack(0x33);
+        gui->HideAndUnstack(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);
         EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
-        id = 0x27;
+        id = ScriptConst::GUI_LOGIN;
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        features->vec11C.push_back(id);
-        flag308 = false;
-        flag309 = false;
+        features->queuedSceneIds.push_back(id);
+        accountCreationFlow = false;
+        tosAcceptanceSent = false;
         tosAgree.Set(false);
         tosRead.Set(false);
     }
@@ -1251,9 +1252,9 @@ bool GUI::GUILogin::HandleMessage(const ViewTOSMessage &message)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (EclipseGame::Get() != 0 && gui != 0)
     {
-        int id = 0x35;
+        int id = LoginViewTOS;
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        features->vec11C.push_back(id);
+        features->queuedSceneIds.push_back(id);
     }
     return true;
 }
@@ -1266,13 +1267,13 @@ bool GUI::GUILogin::HandleMessage(const CancelTOSMessage &message)
     {
         tosAgree.Set(false);
         tosRead.Set(false);
-        gui->HideAndUnstack(0x35);
-        if (!flag308)
+        gui->HideAndUnstack(LoginViewTOS);
+        if (!accountCreationFlow)
         {
             EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
-            int id = 0x27;
+            int id = ScriptConst::GUI_LOGIN;
             OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-            features->vec11C.push_back(id);
+            features->queuedSceneIds.push_back(id);
         }
         return true;
     }
@@ -1339,14 +1340,14 @@ void GUI::GUILogin::ShowErrorResult(int result, int count, const Fesl::FieldErro
     ECBase::ECString errorText;
     if (!EclipseGame::Get()->GetOnlineFeatures()->prcRebootFlag)
     {
-        gui->CloseScene(0x31);
+        gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
     }
     else
     {
         EclipseGame::Get()->GetOnlineFeatures()->SetPrcRebootFlag(0);
     }
     PopupData popup;
-    bool show = !gui->Scene(0x27)->shown;
+    bool show = !gui->Scene(ScriptConst::GUI_LOGIN)->shown;
     switch (result)
     {
     case -205:
@@ -1363,10 +1364,10 @@ void GUI::GUILogin::ShowErrorResult(int result, int count, const Fesl::FieldErro
     case 21:
         errorText = EclipseGame::Get()->GetOnlineFeatures()->GetErrorMessage(21, count, errors);
         popup.first.AssignText(errorText);
-        if (flag308)
+        if (accountCreationFlow)
         {
             EclipseGame::Get()->GetOnlineFeatures()->CancelLogin();
-            flag309 = false;
+            tosAcceptanceSent = false;
         }
         goto display;
     default:
@@ -1497,8 +1498,8 @@ GUI::GUILogin::GUILogin()
     MessageFactoryRegistry::Get()->RegisterText<SetForwardingIdMessage>(L"SetForwardingIdMessage");
 
     forwardingPurchaseId.Set(L"");
-    flag308 = false;
-    flag309 = false;
+    accountCreationFlow = false;
+    tosAcceptanceSent = false;
     flag30a = 0;
     loginDescription.Set(L"");
     countryIndex.Set(0);

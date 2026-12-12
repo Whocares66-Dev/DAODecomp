@@ -554,7 +554,8 @@ bool ECPrivate::Pool::FormatArena()
     bool result = false;
     memset(freeLists, 0, sizeof(freeLists));
     char *base = static_cast<char *>(arena);
-    char *start = Block::AlignAddress(base + sizeof(Block), Block::AlignmentMask(16)) - sizeof(Block);
+    const uintptr_t payload = Block::PayloadAddress(arena);
+    char *start = Block::AlignAddress(payload, Block::AlignmentMask(16)) - sizeof(Block);
     unsigned int offset = start - base;
     usableSize = 0;
     firstBlock = 0;

@@ -1,6 +1,7 @@
 #pragma once
 namespace Math { class Plane; }
 
+class Quaternion;
 struct Vector3f;
 
 namespace ECBase
@@ -45,7 +46,7 @@ class ICamera
     virtual float *GetUp(float *out) = 0;
     virtual float *GetRight(float *out) = 0;
     virtual float *GetPosition(float *out) = 0;
-    virtual float *GetOrientation(float *outQuat) = 0;
+    virtual Quaternion *GetOrientation(Quaternion *outQuat) = 0;
     virtual float GetFar() = 0;
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint, Math::Vector4f *farPoint) = 0;
     virtual void ProjectToScreenInt(const Math::Vector4f &world, int *x, int *y, char *inFront) = 0;

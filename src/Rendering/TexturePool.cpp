@@ -19,12 +19,8 @@ extern bool g_texturePoolEnabled;
 }
 
 // FUNCTION: 0x00AD3AC0 `dynamic initializer for 'ECBase::ECDynArray<TexManager::TexturePool::Spec>::s_default''
-template <>
-TexManager::TexturePool::Spec ECBase::ECDynArray<TexManager::TexturePool::Spec>::s_default =
-    TexManager::TexturePool::Spec();
 
 // FUNCTION: 0x00AD3AF0 `dynamic initializer for 'ECBase::ECDynArray<TexManager::PoolEntry>::s_default''
-template <> TexManager::PoolEntry ECBase::ECDynArray<TexManager::PoolEntry>::s_default = TexManager::PoolEntry();
 
 // FUNCTION: 0x008477B0
 void TexManager::TexturePool::AddTextureSize(Graphics::TextureInternal *texture)

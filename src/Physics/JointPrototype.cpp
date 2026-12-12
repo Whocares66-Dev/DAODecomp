@@ -171,18 +171,18 @@ static inline void CopyJointString(ECBase::ECString &dst, const ECBase::ECString
 // FUNCTION: 0x00832170
 JointPrototype::JointPrototype() : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true)
 {
-    localNormalA = localNormalB = JointVec3(1.0f, 0.0f, 0.0f);
-    localAxisA = localAxisB = JointVec3(0.0f, 0.0f, 1.0f);
-    localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
+    localNormalA = localNormalB = Vector3f(1.0f, 0.0f, 0.0f);
+    localAxisA = localAxisB = Vector3f(0.0f, 0.0f, 1.0f);
+    localAnchorA = localAnchorB = Vector3f(0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: 0x00832270
 JointPrototype::JointPrototype(const ECBase::ECString &n)
     : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true), name(n)
 {
-    localNormalA = localNormalB = JointVec3(1.0f, 0.0f, 0.0f);
-    localAxisA = localAxisB = JointVec3(0.0f, 0.0f, 1.0f);
-    localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
+    localNormalA = localNormalB = Vector3f(1.0f, 0.0f, 0.0f);
+    localAxisA = localAxisB = Vector3f(0.0f, 0.0f, 1.0f);
+    localAnchorA = localAnchorB = Vector3f(0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: 0x00832370
@@ -294,7 +294,7 @@ SphericalJointPrototype::SphericalJointPrototype(const ECBase::ECString &name)
     : JointPrototype(name), twist(1.0f), swingLimit(0.0f, 0.0f, 1.0f)
 {
     flags = 0;
-    swingAxis = JointVec3(0.0f, 0.0f, 1.0f);
+    swingAxis = Vector3f(0.0f, 0.0f, 1.0f);
     projectionMode = 0;
 }
 

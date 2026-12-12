@@ -915,12 +915,12 @@ void CCCreature::MarkPlacementDirty(bool applyAtOnce)
 }
 
 // FUNCTION: 0x0069EE80
-int CCCreature::QueueStartConversation(int targetId, void *name, int a, ECBase::ECString *b)
+int CCCreature::QueueStartConversation(int targetId, int where, int isStatic, const ECBase::ECString *conversation)
 {
     CDataArrays *arr = new CDataArrays();
     arr->SetObject(0, targetId);
-    arr->SetString(0, b);
-    QueueNewCommand(ScriptConst::COMMAND_TYPE_START_CONVERSATION, arr, (int)name, a, 0, -1, 1);
+    arr->SetString(0, conversation);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_START_CONVERSATION, arr, where, isStatic, 0, -1, 1);
     return 1;
 }
 
@@ -1220,14 +1220,7 @@ TintBlock &TintBlock::operator=(const TintBlock &source)
 
 // FUNCTION: 0x0069F780 std::pair<ECBase::ECString const,Resources>::~pair
 
-// FUNCTION: 0x0069F7E0
-CombatTreeSetRecord &CombatTreeSetRecord::operator=(const CombatTreeSetRecord &source)
-{
-    this->weaponSet = source.weaponSet;
-    name = source.name;
-    this->desc = source.desc;
-    return *this;
-}
+// FUNCTION: 0x0069F7E0 CombatTreeSetRecord::operator=
 
 // FUNCTION: 0x0069F810
 bool SyncAlign::IsRatePositive()
@@ -3651,9 +3644,7 @@ unsigned char CCItem::IsDroppableByte(CCItem *item)
 // FUNCTION: 0x006A4450
 CombatTreeSetRecord::CombatTreeSetRecord()
 {
-    weaponSet = CCCombatData::s_weaponSetNone.weaponSet;
-    name = CCCombatData::s_weaponSetNone.name;
-    desc = CCCombatData::s_weaponSetNone.desc;
+    *this = CCCombatData::s_weaponSetNone;
 }
 
 // FUNCTION: 0x006A44D0
@@ -10088,24 +10079,20 @@ ItemMove CCCreature::Unequip(CCItem *item)
 }
 
 // FUNCTION: 0x006B78D0
-void CCCreature::ApplyWieldModelTrees(void *item, int kind)
+void CCCreature::ApplyWieldModelTrees(const CCItem *weapon, int kind)
 {
     if (ForScript_IsHumanoid())
     {
-        CCItem *weapon = static_cast<CCItem *>(item);
         ECBase::ECString a;
-        unsigned short id = weapon->baseItemRow;
-        g_rules->GetString(6, id, 0x8bf8fc78, &a);
+        g_rules->GetString(6, weapon->GetBaseItem(), 0x8bf8fc78, &a);
         if (a.size() != 0)
         {
             ApplyAnimationTree(kind, &a, false);
         }
         ECBase::ECString b;
-        unsigned short id2 = weapon->baseItemRow;
-        g_rules->GetString(6, id2, 0x543cc507, &b);
+        g_rules->GetString(6, weapon->GetBaseItem(), 0x543cc507, &b);
         int flags = 0;
-        unsigned short id3 = weapon->baseItemRow;
-        g_rules->GetInt(6, id3, 0xd5b0ae22, &flags);
+        g_rules->GetInt(6, weapon->GetBaseItem(), 0xd5b0ae22, &flags);
         if ((flags & 0x10) > 0)
         {
             SetBodyOverlayWeightSlot0(s_wieldBodyOverlayWeight);
@@ -10387,7 +10374,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
 
     Math::Sphere sphere(position, range);
 
-    std::vector<CreatureTreeEntry> *results = area->SpatialQuerySphere(&room->masks, &sphere);
+    ECBase::ECDynArray<CreatureTreeEntry> *results = area->SpatialQuerySphere(&room->masks, &sphere);
     unsigned count = results->size();
     query.entries = results->size() ? &*results->begin() : 0;
     struct
@@ -10634,7 +10621,7 @@ void CCCreature::AddWeaponAnimationTrees(int kind)
 // FUNCTION: 0x006B9050
 bool CCCreature::HasParalyzeEffect()
 {
-    ECBase::ECDynArray<void *> matches(0);
+    ECBase::ECDynArray<CGameEffect *> matches(0);
     CollectMatchingEffects(&matches, 8, -1, 0, -1, 0);
     return matches.InlineSize() >= 1;
 }
@@ -10642,7 +10629,7 @@ bool CCCreature::HasParalyzeEffect()
 // FUNCTION: 0x006B90E0
 bool CCCreature::HasPoisonEffect()
 {
-    ECBase::ECDynArray<void *> matches(0);
+    ECBase::ECDynArray<CGameEffect *> matches(0);
     CollectMatchingEffects(&matches, 0x401, -1, 0, -1, 0);
     return matches.InlineSize() >= 1;
 }
@@ -11402,7 +11389,7 @@ bool CCCreature::HandleMessage(const UnequipItemMessage &msg)
 }
 
 // FUNCTION: 0x006BC290
-void CCCreature::RemoveItemStealthEffect(void *item)
+void CCCreature::RemoveItemStealthEffect(CCItem *item)
 {
     EffectMatcherVector matchers(0);
     EffectMatcher matcher;
@@ -11414,10 +11401,9 @@ void CCCreature::RemoveItemStealthEffect(void *item)
     matcher.arg = 0x186eb;
     matcher.flag = 0;
     matchers.push_back(matcher);
-    CCItem *c = static_cast<CCItem *>(item);
-    c->immediate = 1;
-    c->RemoveMatchingEffects(&matchers, true);
-    c->immediate = 0;
+    item->immediate = true;
+    item->RemoveMatchingEffects(&matchers, true);
+    item->immediate = false;
 }
 
 // FUNCTION: 0x006BC340

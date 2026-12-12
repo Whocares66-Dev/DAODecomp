@@ -38,7 +38,6 @@
 #include "Graphics/VertexStreamMask.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/VertexElementMasks.h"
 #include "Math/Point4f.h"
 #include "Multithreading/Mutex.h"
@@ -52,7 +51,7 @@
 #include <windows.h>
 
 // FUNCTION: 0x00AD3BB0 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default''
-template <> D3DDriver::ShaderMember ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default = D3DDriver::ShaderMember();
+template D3DDriver::ShaderMember ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default;
 
 typedef GraphicsStructures::Array<Math::Point4f> AttributeArray;
 
@@ -1861,10 +1860,4 @@ void CD3DEnumeration::SetFlags(bool software, bool hardware, bool pureHardware, 
 int GraphicsStructures::ObjectNode::GetAssignedRoomId()
 {
     return roomId;
-}
-
-// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
-int GraphicsStructures::ObjectNodeLight::Get()
-{
-    return affectDomain;
 }

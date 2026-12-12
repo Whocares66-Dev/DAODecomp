@@ -115,7 +115,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void ForScript_SetFollowPartyLeader(unsigned int id,
                                         bool value); // 0x00632A20
     void ForScript_SetFollowerApprovalDescription(
-        int id,
+        unsigned int id,
         const LocString &src); // 0x00631290: SETFOLLOWERAPPROVALDESCRIPTION 0x00661250 builds
                                // the LocString from the id at the call (LocString(unsigned)
                                // 0x004D1C70, then lea of the temporary, no /GS cookie: an
@@ -168,7 +168,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     bool IsSelected(unsigned int id);                                                     // 0x006316D0
     void Load();                                                                          // 0x00637D50
     void LoadFromSave(Gff4::BlockRef *savedParty);                                        // 0x0062F320
-    void ModifyFollowerApproval(int id, int delta);                                       // 0x006311A0
+    void ModifyFollowerApproval(unsigned int id, int delta);                              // 0x006311A0
     void OnSelectionChanged();                                                            // 0x00637220
     static void __stdcall RebuildSelectionIds(
         ECBase::ECDynArray<unsigned int> &ids,

@@ -270,9 +270,9 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *position, Quaternion 
     else
     {
         Quaternion partnerRotation(0.0f, 0.0f, 0.0f, 1.0f);
-        record->partnerNode->GetWorldRotation(&partnerRotation.x);
+        record->partnerNode->GetWorldRotation(&partnerRotation);
         Quaternion rootRotation(0.0f, 0.0f, 0.0f, 1.0f);
-        record->ownRootNode->GetWorldRotation(&rootRotation.x);
+        record->ownRootNode->GetWorldRotation(&rootRotation);
 
         float ownYaw = Quaternion::Yaw(&rootRotation);
         float delta = ownYaw - Quaternion::Yaw(rotation);

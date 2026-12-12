@@ -100,7 +100,7 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planes)
     Math::Vector4f &axis = vectors[1];
     Math::Vector4f &transformed = vectors[2];
 
-    cameraToWorld.ToQuaternion(&rotation.x, 1.0f);
+    cameraToWorld.ToQuaternion(&rotation, 1.0f);
 
     SetXYZ(projected, left, 0.0f, 0.0f);
     projected.w = 1.0f;

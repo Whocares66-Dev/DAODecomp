@@ -66,7 +66,7 @@ void Renderer::ScaleformRenderer::SetVertexShader(int index)
 namespace Renderer
 {
 // FUNCTION: 0x00A1FAD0
-void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels)
+void __cdecl MipDownsample2xA8(long *width, long *height, unsigned char *pixels)
 {
     int w = *width >> 1;
     int h = *height >> 1;
@@ -526,6 +526,8 @@ inline GRenderer::~GRenderer()
 {
 }
 
+// FUNCTION: 0x00A20650 GRenderer::`scalar deleting destructor'
+
 // From src/GUI/0x00A20680_Renderer_ScaleformRenderer_ApplyMatrix.cpp
 // FUNCTION: 0x00A20680
 void Renderer::ScaleformRenderer::ApplyMatrix(const GMatrix2D *mat)
@@ -602,7 +604,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
             stream.cachedVertexData = static_cast<D3DDriver::VertexStreamBinding *>(q->GetRendererData());
         }
     }
-    stream.SetVertexData(const_cast<void *>(vertices), count, format);
+    stream.SetVertexData(vertices, count, format);
 }
 
 // From src/GUI/0x00A208E0_Renderer_ScaleformRenderer_SetIndexData.cpp
@@ -624,7 +626,7 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
         if (q && q->GetRendererData())
             stream.cachedIndexStream = static_cast<Graphics::IndexRenderStream *>(q->GetRendererData());
     }
-    stream.SetIndexData(const_cast<void *>(indices), count);
+    stream.SetIndexData(indices, count);
 }
 
 // From src/GUI/0x00A209A0_Renderer_ScaleformRenderer_DrawBitmaps.cpp
@@ -1030,6 +1032,8 @@ Renderer::ScaleformRenderer::~ScaleformRenderer()
     while (textures.pNext != &textures)
         static_cast<GTextureD3D9Impl *>(textures.pNext)->RemoveFromRenderer();
 }
+
+// FUNCTION: 0x00A217D0 Renderer::ScaleformRenderer::`scalar deleting destructor'
 
 // FUNCTION: 0x00A217F0 Renderer::ScaleformRenderer::PixelShaderRecord::PixelShaderRecord
 

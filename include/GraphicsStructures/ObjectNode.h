@@ -91,9 +91,9 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual ~ObjectNode();
     virtual Math::Matrix4x4f *GetModelSpaceMatrix();
     virtual void GetWorldTranslation(float *);
-    virtual void GetWorldRotation(float *);
+    virtual void GetWorldRotation(Quaternion *);
     virtual void UpdateAndGetWorldTranslation(float *);
-    virtual void UpdateAndGetWorldRotation(float *);
+    virtual void UpdateAndGetWorldRotation(Quaternion *);
     virtual bool EnsureTransformsUpdated(); // 0x0055DB50
     virtual Quaternion *GetLocalRotation();
     virtual Vector3f *GetLocalTranslation();
@@ -119,7 +119,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void CopyLocalTransformFrom(const ObjectNode *);
     virtual Physics::ISimulatableNode *GetSimulatableNode();
     virtual void SetOwner(Object *);
-    virtual void GetWorldMatrix(void *);
+    virtual void GetWorldMatrix(Math::Matrix4x4f *outMatrix);
     virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual Physics::ISimulatable *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();

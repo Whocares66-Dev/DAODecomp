@@ -567,7 +567,7 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     if (desc.density == 0.0f)
         desc.density = Math::EPSILON;
     Math::Matrix4x4f matrix;
-    Math::Matrix4x4f::FromTranslation(&matrix, const_cast<float *>(position));
+    Math::Matrix4x4f::FromTranslation(&matrix, position);
     desc.globalPose = ToNxMat34(&matrix.m00);
     desc.group = static_cast<NxActorGroup>(group);
     actorGroup = group;
@@ -625,12 +625,12 @@ Physics::ISimulatable *Physics::PhysicsParticleActor::GetOwnerSimulatable()
     return 0;
 }
 
-void Physics::PhysicsParticleActor::SetUnk1C(void *)
+void Physics::PhysicsParticleActor::SetSimulatableNode(ISimulatableNode *)
 {
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void *Physics::PhysicsParticleActor::GetUnk1C()
+Physics::ISimulatableNode *Physics::PhysicsParticleActor::GetSimulatableNode()
 {
     return 0;
 }

@@ -122,8 +122,7 @@ void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x0073F870 SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName
 
-// FUNCTION: 0x0073F8F0 SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid
-template bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid();
+// FUNCTION: 0x0073F8F0 SmartData::PointerArrayMemberIteratorImpl<Backpack>::IsValid
 
 // FUNCTION: 0x0073F920 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 

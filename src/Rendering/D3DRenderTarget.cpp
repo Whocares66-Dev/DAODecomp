@@ -182,7 +182,7 @@ void D3DDriver::D3DRenderTarget::OnDeviceLost(IDirect3DDevice9 *device)
     }
     if (!isBackBuffer && texture != 0)
     {
-        static_cast<D3DTexture2D *>(texture)->OnDeviceLost(device);
+        texture->OnDeviceLost(device);
     }
 }
 
@@ -237,8 +237,8 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
             }
         }
     }
-    static_cast<D3DTexture2D *>(texture)->CreateDeviceTexture(dev, w, h);
-    IDirect3DTexture9 *tex = static_cast<D3DTexture2D *>(texture)->GetBaseTexture();
+    texture->CreateDeviceTexture(dev, w, h);
+    IDirect3DTexture9 *tex = texture->GetBaseTexture();
     IDirect3DSurface9 *out = 0;
     tex->GetSurfaceLevel(level, &out);
     width = w;
@@ -255,16 +255,16 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
 // FUNCTION: 0x00876D40
 void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9 *device)
 {
-    int w = texture->GetEdgeLength();
-    int h = texture->GetEdgeLength();
+    int w = cubeTexture->GetEdgeLength();
+    int h = cubeTexture->GetEdgeLength();
     bool hasDepth = (flags & 2) != 0;
     bool hasStencil = (flags & 1) != 0;
     if (hasDepth || hasStencil)
     {
         device->CreateDepthStencilSurface(w, h, depthFormat, D3DMULTISAMPLE_NONE, 0, TRUE, &depthSurface, 0);
     }
-    static_cast<D3DTextureCubeMap *>(texture)->CreateDeviceTexture(device, w, h);
-    IDirect3DCubeTexture9 *cube = static_cast<D3DTextureCubeMap *>(texture)->GetBaseTexture();
+    cubeTexture->CreateDeviceTexture(device, w, h);
+    IDirect3DCubeTexture9 *cube = cubeTexture->GetBaseTexture();
     IDirect3DSurface9 *surface = 0;
     cube->GetCubeMapSurface(face, level, &surface);
     colorSurface = surface;

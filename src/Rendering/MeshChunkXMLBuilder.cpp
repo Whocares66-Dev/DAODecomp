@@ -52,56 +52,13 @@ inline unsigned int FlatListRef::GetCount()
 {
     if (offset == -1)
         return 0;
-    const unsigned char *base;
-    FlatFile *f = file;
-    unsigned char *first = f->data.RawFirst();
-    if (first != 0)
-    {
-        unsigned char *last = f->data.RawLast();
-        if (last - first != 0)
-        {
-            if (first > last)
-                _invalid_parameter_noinfo();
-            if (first >= f->data.RawLast())
-                _invalid_parameter_noinfo();
-            base = first;
-        }
-        else
-        {
-            base = 0;
-        }
-    }
-    else
-    {
-        base = 0;
-    }
+    const unsigned char *base = file->data.GetData();
     unsigned int count;
     memcpy(&count, base + offset, sizeof(count));
     return count;
 }
 
 } // namespace Gff4
-
-namespace GraphicsStructures
-{
-inline unsigned int AllocStructList(Gff4::FlatFile *file, unsigned int templateIndex, unsigned int count)
-{
-    return file->AllocStructArray(templateIndex, count, 0);
-}
-
-// XML attribute readers check for an empty map before calling lower_bound (0x00A28B50).
-inline bool HasAttribute(Online::NameValueMap &map, const ECBase::ECString &key)
-{
-    if (map.empty())
-        return false;
-    Online::NameValueMap::iterator end = map.end();
-    Online::NameValueMap::iterator it = map.lower_bound(key);
-    if (it != end)
-        return true;
-    return false;
-}
-
-} // namespace GraphicsStructures
 
 inline void WriteDwordField(Gff4::FlatRef *fr, unsigned int id, const unsigned int *v)
 {
@@ -408,24 +365,16 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
         ViewCount
     };
     Gff4::TemplateView views[ViewCount];
-    struct
+    Gff4::FlatListRef list;
+    Gff4::FlatFile *file = flatRef.file;
+    const unsigned int offset = file->AllocStructArray(g_meshVertexDeclaratorTemplate, count, 0);
+    flatRef.file->GetOffsetFirstRefAt(&list, offset);
+    for (unsigned int i = 0; i < list.GetCount(); ++i)
     {
-        Gff4::FlatListRef list;
-        unsigned int offset;
-    } output;
-    output.offset = AllocStructList(flatRef.file, g_meshVertexDeclaratorTemplate, count);
-    flatRef.file->GetOffsetFirstRefAt(&output.list, output.offset);
-    for (unsigned int i = 0; i < output.list.GetCount(); ++i)
-    {
-        struct
-        {
-            unsigned int value;
-            Gff4::FlatRef ref;
-        } work;
-        output.list.GetElement(work.ref, i, views[ElementView]);
+        unsigned int value;
+        Gff4::FlatRef ref;
+        list.GetElement(ref, i, views[ElementView]);
         const VertexElement &element = declarators[i];
-        Gff4::FlatRef &ref = work.ref;
-        unsigned int &value = work.value;
         ref.SetDwordField(
             ref.GetTemplateView(&views[StreamView])->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorStream),
             &element.stream);
@@ -446,8 +395,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
             &element.method);
     }
     flatRef.SetOffsetField(
-        flatRef.GetTemplateView(&views[MethodView])->FindFieldById(Gff4::FieldId::MeshChunkVertexDeclarator),
-        output.offset);
+        flatRef.GetTemplateView(&views[MethodView])->FindFieldById(Gff4::FieldId::MeshChunkVertexDeclarator), offset);
 }
 
 // FUNCTION: 0x0057FE60
@@ -771,7 +719,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::ReadAttributes(Online::NameValueMa
 {
     Online::NameValueMap &map = *attributeMap;
     ECBase::ECString value;
-    bool assigned = HasAttribute(map, L"Name") && !(value = map[L"Name"]).empty();
+    bool assigned = map.HasKey(L"Name") && !(value = map[L"Name"]).empty();
     if (assigned)
         SetName(value);
 }

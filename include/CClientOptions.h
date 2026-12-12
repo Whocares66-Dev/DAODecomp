@@ -78,7 +78,7 @@ class CClientOptions : public SmartData::SmartObject
     SmartData::Attribute<ECBase::ECString> attr140;          // +0x140
     SmartData::Attribute<ECBase::ECString> attr168;          // +0x168
     SmartData::Attribute<float> attr190;                     // +0x190
-    SmartData::Attribute<ECBase::ECString> attr1A0;          // +0x1A0
+    SmartData::Attribute<ECBase::ECString> lastPlayedGame;   // +0x1A0
     SmartData::Attribute<int> attr1C8;                       // +0x1C8
     SmartData::Attribute<bool> attr1D8;                      // +0x1D8
     SmartData::Attribute<bool> attr1E8;                      // +0x1E8

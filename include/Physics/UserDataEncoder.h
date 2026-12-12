@@ -18,6 +18,23 @@
 #include "Physics/ActorUserRecord.h"
 #include "Physics/ShapeUserRecord.h"
 
+// The record arrays use the one-argument vector::resize (0x00826B30 and 0x00826BC0).
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
 namespace Physics
 {
 class PhysicsScene;

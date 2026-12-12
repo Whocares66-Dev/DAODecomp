@@ -75,29 +75,6 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSe
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
 
-// The record arrays use the one-argument vector::resize (0x00826B30 and 0x00826BC0).
-// FUNCTION: 0x00827B70
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
-
-// FUNCTION: 0x00827BD0 ECBase::ECDynArray<Physics::ActorUserRecord>::Resize
-
-// FUNCTION: 0x00827BE0
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
-
-// FUNCTION: 0x00827C40 ECBase::ECDynArray<Physics::ShapeUserRecord>::Resize
-
 extern CClientOptions *g_ClientOptions;
 
 namespace
@@ -687,7 +664,7 @@ void Physics::PhysicsScene::FetchResults()
             for (dynamicActors.Begin(it); it.second; dynamicActors.Next(it))
             {
                 PhysicsActor *const &actor = it.second ? *it.first : *dynamicActors.defaultValue;
-                ISimulatableNode *node = static_cast<ISimulatableNode *>(actor->GetUnk1C());
+                ISimulatableNode *node = actor->GetSimulatableNode();
                 if (node != 0)
                 {
                     node->MarkPhysicsMoved();
@@ -1055,6 +1032,11 @@ static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector
 
 // FUNCTION: 0x00827AF0 ECBase::ECDynArray<Physics::FilterOps>::ECDynArray
 
+// FUNCTION: 0x00827B70 ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int)
+// FUNCTION: 0x00827BD0 ECBase::ECDynArray<Physics::ActorUserRecord>::Resize
+// FUNCTION: 0x00827BE0 ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int)
+// FUNCTION: 0x00827C40 ECBase::ECDynArray<Physics::ShapeUserRecord>::Resize
+
 namespace Physics
 {
 // FUNCTION: 0x00827C50 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Grow
@@ -1234,7 +1216,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     }
                 }
 
-                record->f30 = bestAngle;
+                record->edgeAngleDegrees = bestAngle;
                 record->writtenFields |= 0x40;
                 break;
             }
@@ -1269,7 +1251,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     t = lo;
 
                 center = axis.ScaledDirection(t) + center;
-                record->f30 = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
+                record->edgeAngleDegrees = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
                 record->writtenFields |= 0x40;
                 break;
             }
@@ -1279,7 +1261,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 Vector3f center = ToNxVec3(sphere->getGlobalPosition());
                 Vector3f rayStart = ToNxVec3(ray.orig);
                 Vector3f rayEnd = ToNxVec3(maxDistance * ray.dir + ray.orig);
-                record->f30 = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
+                record->edgeAngleDegrees = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
                 record->writtenFields |= 0x40;
                 break;
             }

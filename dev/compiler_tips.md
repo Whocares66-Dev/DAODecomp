@@ -126,7 +126,7 @@ The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame point
 - 0x0080F650 / 0x00845600: copying a found value into the result through a reference (`const SynchSafePointer<T>& v = r.it->second; out = v;`) gives the exe's register choice (`this` in edi, the return slot in esi); `out = r.it->second;` directly swaps the two.
 - 0x00521AF0 / 0x00716540: a string literal passed to a `const ECString&` parameter. `F(L"name", h)` (converted at the call) gives the exe's code: the temporary's address recomputed (`lea eax,[esp+N]`) and no /GS cookie. An explicit temporary `F(ECString(L"name"), h)` pushes the constructor's eax instead; a named local `ECString name(L"name"); F(name, h);` adds a /GS buffer check (the string's inline buffer is a character array).
 - 0x005C3A80: a by-value result read straight out of the call's return slot into registers (`cmp byte ptr [eax+8],0; mov edi,[eax]; mov esi,[eax+4]`) is an assignment, not an initialisation: `FindResult r; r = map.Find(k);`. Initialising (`FindResult r = map.Find(k);`) keeps it on the stack and reads it from there.
-- 0x00559FF0 (`Math::Sphere::Sphere(const Vector4f &, const float &)`): five units had their own copies of this constructor, one `__forceinline` and two with `: center()`. Neither qualifier made a difference: with each removed, the old copies still matched in every caller (CCCreature::FindPerceptionNewcomers 0x006B8540 included), and `center()` value-initializes a Vector4f whose user default constructor is empty, so it emits nothing. One plain in-class body in `Math/Sphere.h` matches all six callers and every annotated function of its 81 includers. The exe's `fld [..]; fstp [esp+N]; lea; push` for the radius is a float rvalue bound to the `const float &` parameter (`Sphere(source->position, PerceptionRange(*source))`, `new Sphere(center, GetRadius(sphere))`), so `&static_cast<const float &>(f())` and address-returning helpers are not needed. ScriptCommand::GETCLUSTERCENTER 0x00671980 calls the same plain-inline body out of line while the others inline it, so whether a call is inlined is VC8's choice per caller and does not show that the units had different source. The out-of-line copy is ObjectNodeVFXMesh's, the first object in link order to emit it. When per-unit copies of one inline function differ only in `__forceinline` or a `member()` initializer, test each copy without them before you keep a difference.
+- 0x00559FF0 (`Math::Sphere::Sphere(const Vector4f &, const float &)`): five units had their own copies of this constructor, one `__forceinline` and two with `: center()`. Neither qualifier made a difference: with each removed, the old copies still matched in every caller (CCCreature::FindPerceptionNewcomers 0x006B8540 included), and `center()` value-initializes a Vector4f whose user default constructor is empty, so it emits nothing. One plain in-class body in `Math/Sphere.h` matches all six callers and every annotated function of its 81 includers. The exe's `fld [..]; fstp [esp+N]; lea; push` for the radius is a float rvalue bound to the `const float &` parameter (`Sphere(source->position, PerceptionRange(*source))`, `new Sphere(center, GetRadius(sphere))`), so `&static_cast<const float &>(f())` and address-returning helpers are not needed. CVirtualMachineCommands::GETCLUSTERCENTER 0x00671980 calls the same plain-inline body out of line while the others inline it, so whether a call is inlined is VC8's choice per caller and does not show that the units had different source. The out-of-line copy is ObjectNodeVFXMesh's, the first object in link order to emit it. When per-unit copies of one inline function differ only in `__forceinline` or a `member()` initializer, test each copy without them before you keep a difference.
 - 0x0050D090 (MaterialBuilderXML2::StartElement): VC8 runs out of inline budget in a large function and then calls even `vector::size` out of line by itself (0x0067D390); do not declare an out-of-line specialization for it, since that breaks the calls that stay inline elsewhere. Leave it to the compiler.
 - 0x0050D090: a `new T` whose constructor's body is in the same source file gets no cleanup state around it (the compiler sees that it cannot throw); declared only, it does. Restore the original source file instead of marking the constructor `throw()`.
 - 0x00509090 (MaterialPassTemp::ReadAttributes): `member = static_cast<const ECString&>(text)` converts at the assignment, like a `const ECString&` argument (the temporary's address is recomputed for operator=); `member = ECString(text)` reuses the constructor's eax and puts the temporary in another slot.
@@ -498,7 +498,7 @@ Sites (round tc11, base fd0fab7641):
   `out1c`/`radius` sharing by scope; one x87 order: `slopeSlideSpeed * e` loads the member first, the struct piece
   loads first, 9 bytes); `Pathfinder::CanWalkStraight` 0x00A4BB80 (a block-scoped `Math::Vector4f delta` and a later
   `int ring[8]` share the slot as the union does; the block moves the declarations of `g`, `half`, `step`, `n`
-  before `delta` and two loop loads (`row`/`col`) swap, 4 bytes); `ScriptCommand::GETDISTANCEBETWEENOBJECTS`
+  before `delta` and two loop loads (`row`/`col`) swap, 4 bytes); `CVirtualMachineCommands::GETDISTANCEBETWEENOBJECTS`
   0x00655A50 (not a slot question: the by-value `PositionCopy` arguments load `o1` before `o2`; every plain
   `_mm_sub_ps(o2, o1)` form loads `o2` first, 2 bytes).
 - Ghidra-shaped bodies rewritten without volatiles, measured 2026-12-08 (round tc13). (1) An attribute's array read
@@ -861,8 +861,7 @@ and then on the sites.
   offset 0 of the object a *local* pointer points to joins that pointer's group, so a following integer store is
   hoisted between its `fld` and `fstp`; the same setter reached through a pointer *loaded from a member* does not
   (UpdateSky's `atmosphere->fogColor.Set(...); atmosphere->dirty = 1;`). With a local pointer only a copy loop keeps
-  the integer store behind the floats at offset 0 (an unrolled loop is its own group): ScriptCommand::
-  SETATMOSPHERE_RGB 0x00664D60 copies the script's vector with `for (i < 3) (&target.r)[i] = (&color.x)[i];` in an
+  the integer store behind the floats at offset 0 (an unrolled loop is its own group): CVirtualMachineCommands::SETATMOSPHERE_RGB 0x00664D60 copies the script's vector with `for (i < 3) (&target.r)[i] = (&color.x)[i];` in an
   inline helper, and `atmo->dirty = 1` after the switch stays last in all three cases (member-wise: the fog case, 11
   bytes; eight other setter shapes, by value, nested, with a dirty setter, the same). SETATMOSPHERE 0x00664A10's
   single floats keep their `fld; mov [dirty],1; fstp`.
@@ -1497,7 +1496,7 @@ Each site below matched only through a `volatile` or `_ReadWriteBarrier`; the pl
   fallback (GUIWorldMap::PollTravelDone 0x0072EDC0); a float getter in its integer sibling's single-exit shape
   (ScriptVariableTable::ForScript_GetLocalFloat 0x00702EC0); `ids[i]` for a hand-checked element plus `_ReadBarrier`
   (GUIFloatyLayer::OnShow 0x00725200); a plain flag loop over `addIns0[i]` (OfferManager::BuildPresentationLists
-  0x0049E4C0); a sibling's two-return shape instead of mask arithmetic (ScriptCommand::PRINTOBJECT 0x0064E1A0);
+  0x0049E4C0); a sibling's two-return shape instead of mask arithmetic (CVirtualMachineCommands::PRINTOBJECT 0x0064E1A0);
   `e.Color = 0xFFFFFFFFu` (GColor's constructor keeps the colour store after the float stores; GFxTexture9Grid::
   Compute 0x009D5230).
 - Open, measured: a final virtual call that the exe makes with `call` + `ret` where VC8 emits a tail `jmp` (no
@@ -1742,7 +1741,7 @@ annotated function changed status, unit_vs_exe's differing bodies 57 -> 57.
 
 - **A constructor that one unit expands and another calls is a header inline.** AutoLevelUpMessage(int) 0x0064DC30
   sits before its class's GetType/InitType in both builds (ScriptCommand's object), its one call is from
-  ScriptCommand::STARTCHARGEN and GameModeExplore::AutoLevelUpParty expands it; an ordinary function of one unit
+  CVirtualMachineCommands::STARTCHARGEN and GameModeExplore::AutoLevelUpParty expands it; an ordinary function of one unit
   cannot be expanded in another, so the body goes in the class (`AutoLevelUpMessage(int id) : value(id) {}`).
   VC8 still calls it out of line in STARTCHARGEN and emits the copy there; the annotation names it.
 - **Same neighbours in both builds and a caller that "needed" a private copy: measure without it.**

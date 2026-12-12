@@ -68,13 +68,13 @@ class LockerManager
     LockerTransfer transfer; // +0x20
     ECFileAccess::FileAccess *transferFile;                  // +0x28F8
     char *uploadBuffer;                                       // +0x28FC
-    int maxBufferedUploads;                                  // +0x2900
+    unsigned int maxBufferedUploads;                          // +0x2900
     ECBase::ECDynArray<LockerUploadRequest> uploadQueue;     // +0x2904
     ECBase::ECDynArray<LockerDownloadRequest> downloadQueue; // +0x2914
     Fesl::TxnPacket *download2924;                           // +0x2924
     Fesl::TxnPacket *download2928;                           // +0x2928
-    int transferDelay;                                       // +0x292C
-    int transferDelayCounter;                                // +0x2930
+    unsigned int transferDelay;                              // +0x292C
+    unsigned int transferDelayCounter;                       // +0x2930
     int unk2934;                                             // +0x2934
     int unk2938;                                             // +0x2938
     int maxLockerFiles;                                      // +0x293C

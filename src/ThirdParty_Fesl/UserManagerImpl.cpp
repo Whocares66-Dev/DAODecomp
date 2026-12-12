@@ -115,15 +115,15 @@ void UserManagerImpl::SetCurrentUser(const char *source, unsigned __int64 id)
 }
 
 // FUNCTION: 0x00442710
-UserInfo *UserManagerImpl::FUN_00442710(__int64 id)
+UserInfoImpl *UserManagerImpl::FUN_00442710(__int64 id)
 {
-    UserInfo *result = 0;
+    UserInfoImpl *result = 0;
     if (id <= 0)
         return result;
     PoolNode *node = entries.head;
     while (node && !result)
     {
-        UserInfo *entry = &entries.GetNext(node)->user;
+        UserInfoImpl *entry = &entries.GetNext(node)->user;
         if (entry->GetUnk88() == static_cast<unsigned __int64>(id))
             result = entry;
     }
@@ -285,8 +285,7 @@ void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
                 if (entry == &found->user)
                 {
                     found->keys.erase(*value);
-                    listeners.Notify3(&UserManagerListener::vf08, static_cast<void *>(value),
-                                      static_cast<void *>(&entry), 1);
+                    listeners.Notify3(&UserManagerListener::vf08, value, &entry, 1);
                     if (found->keys.size() == 0)
                         list->Append(found, true);
                     return;
@@ -345,7 +344,7 @@ void UserManagerImpl::FUN_004435B0(UserKey *value, TempIdSet *users)
 
 // Finds or creates an entry and adds a value to its tree, notifying on insertion.
 // FUNCTION: 0x00443630
-UserInfo *UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, const char *name)
+UserInfoImpl *UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, const char *name)
 {
     if (!value || id < 0)
         return 0;
@@ -384,8 +383,8 @@ found:
         currentUser = &entry->user;
     if (inserted)
     {
-        UserRecordEntry *notified = entry;
-        listeners.Notify3(&UserManagerListener::vf04, static_cast<void *>(value), static_cast<void *>(&notified), 1);
+        UserInfo *notified = &entry->user;
+        listeners.Notify3(&UserManagerListener::vf04, value, &notified, 1);
     }
     return &entry->user;
 }
@@ -443,12 +442,12 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
             UserInfoRecord info;
             if (list.ReadAt(i, &info))
             {
-                UserInfo *user = FUN_00442710(info.userId);
+                UserInfoImpl *user = FUN_00442710(info.userId);
                 if (!user)
                 {
                     UserKey key(7, 0);
                     user = FUN_00443630(&key, info.userId, info.name);
-                    static_cast<UserInfoImpl *>(user)->SetSessionId(info.masterUserId);
+                    user->SetSessionId(info.masterUserId);
                 }
                 if (user)
                     users[used++] = user;
@@ -456,7 +455,7 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
         }
     }
     PoolNode *node = callbacks.head;
-    unsigned id = response->GetUnk24();
+    unsigned id = response->GetTransactionId();
     while (node)
     {
         UserCallbackEntry *entry = static_cast<UserCallbackEntry *>(node->GetValue());
@@ -522,7 +521,7 @@ void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const UserCallback 
     AccountService *service = FUN_0041E250()->GetService0();
     TransactorImpl *transactor = service->vf00();
     transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
-    out->id = request->GetUnk24();
+    out->id = request->GetTransactionId();
     out->callback = callback;
 }
 

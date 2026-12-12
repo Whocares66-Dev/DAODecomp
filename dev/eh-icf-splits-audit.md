@@ -96,13 +96,13 @@ These 12 groups are the exact mirror image: GOG had 2 distinct handlers because 
 |---:|---|---|---|---|
 | 01 | `0x00A7E510` | `0x00A7B580`, `0x00AA4D00` | `s0`: `0x00413E40` vs `0x004C0DB0` | `LocString::Resolve` vs `GdaStore::FindTable`, `CMusicThemeContent_FMOD::HasProjectFileChanged` |
 | 02 | `0x00A7FC30` | `0x00A73B70`, `0x00A7BA50` | `s0`: `0x00413E40` vs `0x004C0DB0` | `Core/TemplateInstantiations.cpp` (`0x00482350`) vs `ECResMan::NameList::NameList` |
-| 03 | `0x00A9F05B` | `0x00A9BECB`, `0x00A9BF2B` | `s1`: `0x004C0DB0` vs `0x00413E40` | `ScriptCommand::GETM2DASTRING` vs `ScriptCommand::GETM2DARESOURCE` |
-| 04 | `0x00A9F0F0` | `0x00A91AD0`, `0x00A9BFC0` | `s0`: `0x004C0DB0` vs `0x00413E40` | `AddInItem::CheckGameVersion` / `AddInRecord::CheckGameVersion` vs `ScriptCommand::GETTLKTABLESTRING` |
+| 03 | `0x00A9F05B` | `0x00A9BECB`, `0x00A9BF2B` | `s1`: `0x004C0DB0` vs `0x00413E40` | `CVirtualMachineCommands::GETM2DASTRING` vs `CVirtualMachineCommands::GETM2DARESOURCE` |
+| 04 | `0x00A9F0F0` | `0x00A91AD0`, `0x00A9BFC0` | `s0`: `0x004C0DB0` vs `0x00413E40` | `AddInItem::CheckGameVersion` / `AddInRecord::CheckGameVersion` vs `CVirtualMachineCommands::GETTLKTABLESTRING` |
 | 05 | `0x00A9F168` | `0x00A9B878`, `0x00A9C248` | `s0`: `0x004C0DB0` vs `0x00413E40` | `ScriptCommandCore.cpp` (`PRINTTOSCREEN`, etc.) vs `0x00A9C248` (`ResRef`) |
 | 06 | `0x00A9F318` | `0x00A9B918`, `0x00A9BD38` | `s0`: `0x004C0DB0` vs `0x00413E40` | `ScriptCommandCore.cpp` (`PRINTSTRING`, etc.) vs `0x00A9BD38` (`ResRef`) |
 | 07 | `0x00A9F680` | `0x00A8BC10`, `0x00A9C5B0` | `s0`: `0x004C0DB0` vs `0x00413E40` | `SoundEventInstance::PinProject` / `AddInRecord::GetLocalizedText` vs `0x00A9C5B0` |
-| 08 | `0x00A9FAC0` | `0x00A9C0E0`, `0x00A9C160` | `s1`: `0x004C0DB0` vs `0x00413E40` | `ScriptCommand::SETLOCALSTRING` vs `ScriptCommand::SETLOCALRESOURCE` |
-| 09 | `0x00A9FBC8` | `0x00A9C0A8`, `0x00A9C128` | `s1,s2`: `0x004C0DB0` vs `0x00413E40` | `ScriptCommand::GETLOCALSTRING` vs `ScriptCommand::GETLOCALRESOURCE` |
+| 08 | `0x00A9FAC0` | `0x00A9C0E0`, `0x00A9C160` | `s1`: `0x004C0DB0` vs `0x00413E40` | `CVirtualMachineCommands::SETLOCALSTRING` vs `CVirtualMachineCommands::SETLOCALRESOURCE` |
+| 09 | `0x00A9FBC8` | `0x00A9C0A8`, `0x00A9C128` | `s1,s2`: `0x004C0DB0` vs `0x00413E40` | `CVirtualMachineCommands::GETLOCALSTRING` vs `CVirtualMachineCommands::GETLOCALRESOURCE` |
 | 10 | `0x00AA5548` | `0x00A993C8`, `0x00AA0678` | `s0`: `0x0046C760` vs `0x006285E0` | `VfxManager::DispatchAnimationEvents` (wrapped in `EventBuffer`!) merged with `CCObject::RemoveInteractiveEffect` / `CCCreature::RemoveItemGhostEffect` |
 | 11 | `0x00AA7B80` | `0x00AA4DA0`, `0x00AA4DF0` | `s1`: `0x00413E40` vs `0x004C0DB0` | `ClientScriptCommand::GET2DARESOURCE` vs `ClientScriptCommand::GET2DASTRING` |
 | 12 | `0x00AAB509` | `0x00A749B9`, `0x00A819D9` | `s0`: `0x004C0DB0` vs `0x00413E40` | `Attribute<int/bool/short/uint>::GetText` merged with `ScriptVariableTable::ForScript_GetLocalResource` (see Split #04) |

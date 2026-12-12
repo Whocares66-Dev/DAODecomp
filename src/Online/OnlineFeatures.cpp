@@ -204,15 +204,8 @@ namespace
 {
 enum OnlineSceneId
 {
-    OnlineSceneTermsOfService = 0x35,
     OnlineSceneAchievementUnlocked = 0x37,
     OnlineSceneCommunityFeatures = 0x38,
-};
-
-enum LoginState
-{
-    LoginStateSuccess = 1,
-    LoginStateConnectionUnavailable = 7,
 };
 
 enum OnlineHttpRequestType
@@ -493,7 +486,7 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
                 GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
                 if (login != 0)
                 {
-                    login->HandleLoginState(LoginStateConnectionUnavailable);
+                    login->HandleLoginState(GUI::GUILogin::LoginStateConnectionUnavailable);
                     return;
                 }
             }
@@ -571,7 +564,7 @@ bool OnlineFeatures::CanShowOnlineScreen(int scene)
             case ScriptConst::GUI_LOGIN:
             case ScriptConst::GUI_LOGIN_CONNECTED:
             case ScriptConst::GUI_LOGIN_NEW_ACCOUNT:
-            case OnlineSceneTermsOfService:
+            case GUI::GUILogin::LoginViewTOS:
                 if (mode == ScriptConst::GM_COMBAT || mode == ScriptConst::GM_DEAD || mode == ScriptConst::GM_DIALOG ||
                     mode == ScriptConst::GM_CUTSCENE || mode == ScriptConst::GM_LOADING ||
                     mode == ScriptConst::GM_MOVIE)
@@ -1850,11 +1843,6 @@ void OnlineFeatures::ClearAchievementStatus(int index)
     }
 }
 
-static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, ECBase::ECString &to)
-{
-    s.ReplaceAll(&from, &to);
-}
-
 // FUNCTION: 0x0047A2B0
 void OnlineFeatures::ResetAchievements()
 {
@@ -2147,8 +2135,8 @@ ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int count, const Fesl
             }
             result.append("\n");
             ECBase::ECString fieldName(errors[i].GetName());
-            ReplaceAllStr(fieldName, L"email", *LocString(0x4f7f5).GetText());
-            ReplaceAllStr(fieldName, L"password", *LocString(0x4f7f6).GetText());
+            fieldName.ReplaceAll(L"email", *LocString(0x4f7f5).GetText());
+            fieldName.ReplaceAll(L"password", *LocString(0x4f7f6).GetText());
             result.append(fieldName);
             result.append("\n");
         }
@@ -2818,7 +2806,7 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
             } while (i < count);
         }
         gui->FillLanguageList();
-        gui->flag308 = true;
+        gui->accountCreationFlow = true;
     }
     Fesl::ConnectionManagerImpl *target = FUN_0041E260();
     target->vf16(str6C20.ToNarrow().c_str());
@@ -3714,7 +3702,7 @@ void OnlineFeatures::Shutdown()
     if (isShutDown == 0)
     {
         dadm.Shutdown();
-        ECBase::ECDynArray<int> *la = &vec11C;
+        ECBase::ECDynArray<int> *la = &queuedSceneIds;
         while (la->InlineSize() != 0)
         {
             la->RemoveAt(0);
@@ -3972,13 +3960,13 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
             if (login != 0)
             {
                 login->SetTOSText(text);
-                if (login->flag308)
+                if (login->accountCreationFlow)
                 {
-                    vec11C.push_back(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);
+                    queuedSceneIds.push_back(ScriptConst::GUI_LOGIN_NEW_ACCOUNT);
                     return;
                 }
                 gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
-                vec11C.push_back(OnlineSceneTermsOfService);
+                queuedSceneIds.push_back(GUI::GUILogin::LoginViewTOS);
             }
         }
     }
@@ -4004,7 +3992,7 @@ void OnlineFeatures::OnAuthFailed(int code, int count, const Fesl::FieldError *e
     {
         loginOnConnect = 0;
         int sceneId = ScriptConst::GUI_LOGIN;
-        vec11C.push_back(sceneId);
+        queuedSceneIds.push_back(sceneId);
     }
     if (str6C58.size() != 0)
     {
@@ -4214,14 +4202,14 @@ void OnlineFeatures::Update()
         if ((int)httpManager->records.size() > 0)
             ProcessHttpResponses();
     }
-    const ECBase::ECDynArray<int> &screens = vec11C;
-    if (vec11C.size() && CanShowOnlineScreen(screens[0]) && g_clientExoApp)
+    const ECBase::ECDynArray<int> &screens = queuedSceneIds;
+    if (queuedSceneIds.size() && CanShowOnlineScreen(screens[0]) && g_clientExoApp)
     {
         GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gui)
         {
-            gui->ShowAndPushScene(*vec11C.At(0));
-            vec11C.RemoveAt(0);
+            gui->ShowAndPushScene(*queuedSceneIds.At(0));
+            queuedSceneIds.RemoveAt(0);
         }
     }
     if (vec6B80.size() && CanShowOnlineScreen(OnlineSceneAchievementUnlocked) && g_clientExoApp &&
@@ -4563,7 +4551,7 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
         {
             GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
             if (login)
-                login->HandleLoginState(LoginStateConnectionUnavailable);
+                login->HandleLoginState(GUI::GUILogin::LoginStateConnectionUnavailable);
         }
         return false;
     }
@@ -4623,7 +4611,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
             if (login != 0)
             {
                 login->SetEmail(strA);
-                login->HandleLoginState(LoginStateSuccess);
+                login->HandleLoginState(GUI::GUILogin::LoginStateSuccess);
             }
         }
     }
@@ -5715,7 +5703,7 @@ OnlineFeatures::OnlineFeatures()
     : subscribeToNewsletter(0), addInChangesPending(0), isShutDown(0), loggedIn(false), loggingIn(false),
       connected(false), canCreateAccount(false), accountName(ECBase::ECString()), hasLoggedIn(false), isConnected(0),
       isLoggedIn(0), storeAvailable(0), loginOnConnect(0), accountCreationAvailable(0), connectAttempts(0),
-      serverClosed(0), prcRebootFlag(0), textTable(ECBase::ECString()), vec11C(0), vec12C(0), awardsReceived(0),
+      serverClosed(0), prcRebootFlag(0), textTable(ECBase::ECString()), queuedSceneIds(0), vec12C(0), awardsReceived(0),
       vec6B80(0), profileLoaded(0), vec6C90(0), vec6CE8(0), vec6CF8(0), httpManager(0), p6EE8(0),
       offlineAchievementsInitialized(0), vec6EF0(0), vec6F00(0)
 {

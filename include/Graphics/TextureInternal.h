@@ -1,6 +1,7 @@
 #pragma once
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
+struct tagRECT;
 namespace Graphics { class RenderTarget; }
 namespace Multithreading
 {
@@ -54,7 +55,7 @@ class TextureInternal : public General::Token, public IMemoryFootprint
                           int unused); // slot 13
     virtual bool WriteRect(int *rect, char *buffer, int level,
                            int unused); // slot 14
-    virtual bool CopyRectFrom(Texture2D *source, int *sourceRect, int *destinationRect, int level,
+    virtual bool CopyRectFrom(Texture2D *source, const tagRECT *sourceRect, const tagRECT *destinationRect, int level,
                               int unused); // slot 15, 0x00554500
     virtual bool LockTopLevel(int *width, int *height, int *pitch,
                               void **bits); // slot 16

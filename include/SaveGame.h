@@ -45,7 +45,7 @@ class SaveGame
     bool CreateSlotFolder(int slot, int kind);                   // 0x006460E0
     bool LoadFromSlot(ECBase::ECString *character, int slot,
                       int kind);                                 // 0x006461B0
-    bool Read(ECBase::ECString *path);                           // 0x00645650
+    bool Read(const ECBase::ECString &path);                     // 0x00645650
     bool LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns); // 0x00647280
     void CreateFile();                                           // 0x006489A0
     void CreateMetaFile();                                       // 0x00648050

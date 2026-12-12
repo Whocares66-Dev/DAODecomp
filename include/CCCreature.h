@@ -275,7 +275,7 @@ class CCCreature : public CCObject, public ItemPossessor
     static void ApplyHandItemStealth(CCItem *item);               // 0x006BC360
     void ApplySavedPortraitSettings();                          // 0x006ADA50
     bool ApplySpawnDead();                                      // 0x006BF710
-    void ApplyWieldModelTrees(void *item, int kind);            // 0x006B78D0
+    void ApplyWieldModelTrees(const CCItem *weapon, int kind);  // 0x006B78D0
     bool BuildAttackImpactSoundKey(AnimEvent *event, unsigned int *key);     // 0x006A04A0
     bool BuildEquipSoundKey(AnimEvent *event, unsigned int *key, bool right); // 0x0069E970
     bool BuildFootDownSoundKey(AnimEvent *event, unsigned int *key);         // 0x006AAAA0
@@ -492,9 +492,8 @@ class CCCreature : public CCObject, public ItemPossessor
     int QueueMoveToLocation(Math::Vector4f *pos, int run, float distance, int a, int b, int c, int d, int e, int g,
                             int h, int i);          // 0x0069EF30
     void QueuePerceivedOfGroup(unsigned int group); // 0x006B8470
-    int QueueStartConversation(int targetId, void *name, int a,
-                               ECBase::ECString *b);          // 0x0069EE80 (b goes to CDataArrays::SetString
-                                                              // 0x00A5BA10's string)
+    int QueueStartConversation(int targetId, int where, int isStatic,
+                               const ECBase::ECString *conversation); // 0x0069EE80
     int QueueTurnCommand(float angle);                        // 0x006A22D0
     void RaiseAbilityImpact(AnimationEvent *param_1);           // 0x006AF430
     void RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact);        // 0x006A6080
@@ -522,7 +521,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                                      // CCCreatureStats::RemoveAbility 0x0071EF00's tag)
     void RemoveFloaty();                             // 0x0069E4C0
     static void RemoveItemGhostEffect(CCItem *item);   // 0x006BBF10
-    static void RemoveItemStealthEffect(void *item); // 0x006BC290
+    static void RemoveItemStealthEffect(CCItem *item); // 0x006BC290
     void RemoveTemporaryAnimationTrees();            // 0x006B5D00
     unsigned char RenderPortrait();                  // 0x0069ED50
     void ReserveAreaSlot(Math::Vector4f *position,

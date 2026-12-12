@@ -51,7 +51,6 @@ void __cdecl ProcessFBEffectRequests();
 void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot);
 void __cdecl ReleaseRenderTargets(unsigned char release);
 void __cdecl BindMainRenderTarget(unsigned char flag);
-void *__cdecl GetColorCurveTextureRef(void);
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
@@ -84,24 +83,44 @@ Graphics::GraphicsDriver *Renderer::FrameBufferEffects::s_driver;
 // Dynamically initialized globals in exact GOG .text$yc order (0x00ACE510..0x00ACE660)
 namespace Renderer
 {
+// FUNCTION: 0x00ACE510 Renderer::`dynamic initializer for 's_boundTargets''
+// FUNCTION: 0x00AD5400 Renderer::`dynamic atexit destructor for 's_boundTargets''
 FixedArray<Graphics::RenderTarget *> s_boundTargets(0); // 0x00ACE510, .bss 0x00C1E8D0
 
 // FUNCTION: 0x00ACE530 Renderer::`dynamic initializer for 's_renderContext''
 // FUNCTION: 0x00AD5410 Renderer::`dynamic atexit destructor for 's_renderContext''
 RenderContext s_renderContext; // 0x00ACE530, .bss 0x00C1E930
 
+// FUNCTION: 0x00ACE550 Renderer::`dynamic initializer for 's_smartObject''
+// FUNCTION: 0x00AD53D0 Renderer::`dynamic atexit destructor for 's_smartObject''
 SmartData::SmartObject s_smartObject; // 0x00ACE550, .bss 0x00C1E8D8
 
+// FUNCTION: 0x00ACE570 Renderer::`dynamic initializer for 's_sharedTargets''
+// FUNCTION: 0x00AD5480 Renderer::`dynamic atexit destructor for 's_sharedTargets''
 WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> > s_sharedTargets(
     Multithreading::SynchSafePointer<Graphics::Texture>(0)); // 0x00ACE570, .bss 0x00C1EA80
 } // namespace Renderer
 
-Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);                               // 0x00ACE5A0, .bss 0x00C1EAB0
-Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);                               // 0x00ACE5C0, .bss 0x00C1EAC4
-ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources(0);           // 0x00ACE5E0, .bss 0x00C1EAD8
-Multithreading::Mutex g_renderTargetMutex(1, 0);                                          // 0x00ACE600, .bss 0x00C1EAE8
-ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);              // 0x00ACE620, .bss 0x00C1EB08
+// FUNCTION: 0x00ACE5A0 `dynamic initializer for 'g_loadedFrameBufferEffects''
+// FUNCTION: 0x00AD5460 `dynamic atexit destructor for 'g_loadedFrameBufferEffects''
+Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3); // 0x00ACE5A0, .bss 0x00C1EAB0
+// FUNCTION: 0x00ACE5C0 `dynamic initializer for 'g_screenFrameBufferEffects''
+// FUNCTION: 0x00AD5470 `dynamic atexit destructor for 'g_screenFrameBufferEffects''
+Renderer::FrameBufferEffects g_screenFrameBufferEffects(3); // 0x00ACE5C0, .bss 0x00C1EAC4
+// FUNCTION: 0x00ACE5E0 `dynamic initializer for 'g_autoClearResources''
+// FUNCTION: 0x00AD5420 `dynamic atexit destructor for 'g_autoClearResources''
+ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources(0); // 0x00ACE5E0, .bss 0x00C1EAD8
+// FUNCTION: 0x00ACE600 `dynamic initializer for 'g_renderTargetMutex''
+// FUNCTION: 0x00AD53E0 `dynamic atexit destructor for 'g_renderTargetMutex''
+Multithreading::Mutex g_renderTargetMutex(1, 0); // 0x00ACE600, .bss 0x00C1EAE8
+// FUNCTION: 0x00ACE620 Renderer::`dynamic initializer for 's_loadedFBEffectFileNames''
+// FUNCTION: 0x00AD5450 Renderer::`dynamic atexit destructor for 's_loadedFBEffectFileNames''
+ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0); // 0x00ACE620, .bss 0x00C1EB08
+// FUNCTION: 0x00ACE640 Renderer::`dynamic initializer for 'g_areaColorCurveTexture''
+// FUNCTION: 0x00AD5430 Renderer::`dynamic atexit destructor for 'g_areaColorCurveTexture''
 Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_areaColorCurveTexture(0); // 0x00ACE640, .bss 0x00C1EB18
+// FUNCTION: 0x00ACE660 Renderer::`dynamic initializer for 'g_defaultColorCurveTexture''
+// FUNCTION: 0x00AD5440 Renderer::`dynamic atexit destructor for 'g_defaultColorCurveTexture''
 Multithreading::SynchSafePointer<Graphics::Texture> Renderer::g_defaultColorCurveTexture(
     0); // 0x00ACE660, .bss 0x00C1EB20
 
@@ -443,9 +462,9 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(FrameBufferFilter *filter, G
 namespace Renderer
 {
 // FUNCTION: 0x004560D0
-void *GetColorCurveTextureRef(void)
+Multithreading::SynchSafePointer<Graphics::Texture> *GetColorCurveTextureRef()
 {
-    void *p = &g_defaultColorCurveTexture;
+    Multithreading::SynchSafePointer<Graphics::Texture> *p = &g_defaultColorCurveTexture;
     if (g_areaColorCurveTexture.target != 0)
     {
         p = &g_areaColorCurveTexture;
@@ -525,6 +544,7 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 }
 
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
+// FUNCTION: 0x00AD53F0 `Math::PointUA4f::GetOrigin'::`2'::`dynamic atexit destructor for 's_vector''
 
 // FUNCTION: 0x00456370 Gff4::StructReader::ReadStringPtr
 

@@ -1748,11 +1748,6 @@ MusicThemeWrapper::MusicThemeWrapper()
     }
 }
 
-static inline void StripSpaces(ECBase::ECString &value, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    value.ReplaceAll(&from, &to);
-}
-
 static inline bool Different(const ECBase::ECString &left, const ECBase::ECString &right)
 {
     return left != &right;
@@ -1765,7 +1760,7 @@ static __forceinline void ParseDuckParameters(SoundEventInstance &instance, Soun
     ECBase::ECString rest = name.Right(name.GetLength() - duckPrefix.GetLength());
     unsigned comma = rest.Find(L",", 0);
     duck.category = rest.Left(comma);
-    StripSpaces(duck.category, L" ", L"");
+    duck.category.ReplaceAll(L" ", L"");
     ECBase::ECString values = rest.Right(rest.GetLength() - comma - 1);
     duck.attack = values.WideToFloat() * 0.0010000000474974513;
     int next = values.Find(L",", 0);
@@ -1813,7 +1808,7 @@ bool SoundEventInstance::ParseEventParameters()
             if ((int)name.find(pausePrefix, 0) >= 0)
             {
                 ECBase::ECString pause = name.Right(name.GetLength() - pausePrefix.GetLength());
-                StripSpaces(pause, L" ", L"");
+                pause.ReplaceAll(L" ", L"");
                 int comma = pause.Find(L",", 0);
                 if (comma > 0)
                     pause = pause.Left(comma);
@@ -1825,7 +1820,7 @@ bool SoundEventInstance::ParseEventParameters()
             {
                 ECBase::ECString music = name.Right(name.GetLength() - musicPrefix.GetLength());
                 int comma = music.Find(L",", 0);
-                StripSpaces(music, L" ", L"");
+                music.ReplaceAll(L" ", L"");
                 musicTrack.name = music.Left(comma);
                 musicTrack.returnToMain = 0;
                 comma = music.Find(L",", 0);

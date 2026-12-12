@@ -17344,8 +17344,7 @@ CClientOptions	0x140	40	Stub	voice	1	1	src/Online/0x004B1E30_Online_HttpRequest_
 CClientOptions	0x168	16	AttrS	a168	2	1	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	own
 CClientOptions	0x190	16	AttrF	a190	2	1	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	own
 CClientOptions	0x190	16	?	unk190	1	1	src/Online/0x004896D0_OnlineFeatures_Update.cpp	used
-CClientOptions	0x1A0	16	AttrS	a1A0	2	1	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	own
-CClientOptions	0x1A0	4	LastPlayedSink	field_1A0	1	1	src/App/0x006CB8D0_CClientOptions_SetLastPlayedGame.cpp	own
+CClientOptions	0x1A0	40	SmartData::Attribute<ECBase::ECString>	lastPlayedGame	2	2	src/App/CClientOptions.cpp	own
 CClientOptions	0x1C8	16	AttrI	a1C8	2	1	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	own
 CClientOptions	0x1D8	16	AttrB	a1D8	2	1	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	own
 CClientOptions	0x1E8	16	AttrB	a1E8	2	1	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	own
@@ -35424,8 +35423,9 @@ GUI::GUILogin	0x298	16	SmartData::Attribute<int>	loginReason	1	1	src/GUI/GUILogi
 GUI::GUILogin	0x2A8	28	SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>	countryList	1	1	src/GUI/GUILogin.cpp	own
 GUI::GUILogin	0x2C4	28	SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>	languageList	1	1	src/GUI/GUILogin.cpp	own
 GUI::GUILogin	0x2E0	40	SmartData::Attribute<ECBase::ECString>	forwardingPurchaseId	1	1	src/GUI/GUILogin.cpp	own
-GUI::GUILogin	0x308	1	bool	flag308	1	1	src/GUI/GUILogin.cpp	own
-GUI::GUILogin	0x309	1	bool	flag309	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x308	1	bool	accountCreationFlow	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x308	1	bool	accountCreationFlow	1	1	src/Online/OnlineFeatures.cpp	used
+GUI::GUILogin	0x309	1	bool	tosAcceptanceSent	1	1	src/GUI/GUILogin.cpp	own
 GUI::GUILogin	0x30A	1	unsigned char	flag30a	1	1	src/GUI/GUILogin.cpp	own
 GUI::GUIMain	0xC0	4	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIMain_data	1	1	src/GUI/0x00733320_GUI_GUIMain_GUIMain.cpp	own
 GUI::GUIMain	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data	1	0	src/GUI/0x00733150_GUI_GUIMain_GUIMain.cpp	own
@@ -44108,24 +44108,14 @@ LockerManager	0x28F8	4	?	fileAccess28f8	1	1	src/Online/0x00493280_LockerManager_
 LockerManager	0x28F8	4	OnlineDownload*	download28f8	1	1	src/Online/0x00493850_LockerManager_FinishDownload.cpp	own
 LockerManager	0x28F8	4	int	unk28f8	1	1	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
 LockerManager	0x28FC	4	int	unk28fc	3	3	src/Online/0x00491960_LockerManager_ReadChunk.cpp	own
-LockerManager	0x2900	4	int	unk2900	2	2	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
-LockerManager	0x2904	16	std::vector<std::OnlineRec68>	list2904	2	1	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
-LockerManager	0x2904	16	ECBase::ECDynArray<OnlineRec68>	list2904	1	1	src/Online/0x00494230_LockerManager_ClearQueues.cpp	own
-LockerManager	0x2904	16	std::vector<LockerUploadRequest>	list2904	1	1	src/Online/0x00494400_LockerManager_QueueUpload.cpp	own
-LockerManager	0x2908	4	int	first2908	1	1	src/Online/0x00495AD0_LockerManager_Update.cpp	own
-LockerManager	0x290C	4	int	last290c	1	1	src/Online/0x00495AD0_LockerManager_Update.cpp	own
-LockerManager	0x2914	16	?	list2914	1	1	src/Online/0x00493280_LockerManager_StartDownload.cpp	own
-LockerManager	0x2914	4	ECBase::ECDynArray<OnlineRec48>	list2914	1	1	src/Online/0x00493850_LockerManager_FinishDownload.cpp	own
-LockerManager	0x2914	16	std::vector<std::OnlineRec48>	list2914	2	1	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
-LockerManager	0x2914	16	ECBase::ECDynArray<OnlineRec48>	list2914	1	1	src/Online/0x00494230_LockerManager_ClearQueues.cpp	own
-LockerManager	0x2918	4	int	first2918	1	1	src/Online/0x00495AD0_LockerManager_Update.cpp	own
-LockerManager	0x291C	4	int	last291c	1	1	src/Online/0x00495AD0_LockerManager_Update.cpp	own
-LockerManager	0x2924	4	OnlineDownload*	download2924	4	4	src/Online/0x004914C0_LockerManager_AcquireLockerUrl.cpp	own
-LockerManager	0x2928	4	OnlineDownload*	download2928	4	4	src/Online/0x004914C0_LockerManager_AcquireLockerUrl.cpp	own
-LockerManager	0x292C	4	?	unk292c	1	1	src/Online/0x00493280_LockerManager_StartDownload.cpp	own
-LockerManager	0x292C	4	int	unk292c	1	1	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
-LockerManager	0x2930	4	?	unk2930	1	1	src/Online/0x00493280_LockerManager_StartDownload.cpp	own
-LockerManager	0x2930	4	int	unk2930	1	1	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
+LockerManager	0x2900	4	unsigned int	maxBufferedUploads	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x2904	16	ECBase::ECDynArray<LockerUploadRequest>	uploadQueue	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x2914	16	ECBase::ECDynArray<LockerDownloadRequest>	downloadQueue	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x2924	4	Fesl::TxnPacket *	download2924	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x2928	4	Fesl::TxnPacket *	download2928	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x292C	4	unsigned int	transferDelay	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x292C	4	unsigned int	transferDelay	1	1	src/Online/OnlineFeatures.cpp	used
+LockerManager	0x2930	4	unsigned int	transferDelayCounter	1	1	src/Online/LockerManager.cpp	own
 LockerManager	0x2934	4	int	unk2934	1	1	src/Online/0x004917A0_LockerManager_UpdateDirectoryStats.cpp	own
 LockerManager	0x2934	4	?	unk2934	1	1	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
 LockerManager	0x2938	4	int	unk2938	1	1	src/Online/0x004917A0_LockerManager_UpdateDirectoryStats.cpp	own
@@ -44155,15 +44145,9 @@ LockerManager	0x2964	32	Multithreading::Mutex	mutex2964	4	3	src/Online/0x004940A
 LockerManager	0x2964	32	int[8]	mutex2964	1	1	src/Online/0x00495AD0_LockerManager_Update.cpp	own
 LockerManager	0x2984	32	Multithreading::Mutex	mutex2984	4	3	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
 LockerManager	0x2984	32	int[8]	mutex2984	2	2	src/Online/0x00492700_LockerManager_StartNextDelete.cpp	own
-LockerManager	0x29A4	16	ECBase::ECDynArray<unsigned int>	list29a4	3	3	src/Online/0x00492700_LockerManager_StartNextDelete.cpp	own
-LockerManager	0x29A4	16	std::vector<void*>	list29a4	2	1	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
-LockerManager	0x29A4	1	Core	list29a4	1	1	src/Online/0x004970A0_LockerManager_Connect.cpp	own
-LockerManager	0x29A8	4	int	first29a8	1	1	src/Online/0x00495AD0_LockerManager_Update.cpp	own
-LockerManager	0x29AC	4	int	last29ac	1	1	src/Online/0x00495AD0_LockerManager_Update.cpp	own
-LockerManager	0x29B4	1	bool	flag29b4	2	2	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
-LockerManager	0x29B4	4	bool	unk29b4	1	1	src/Online/0x00492700_LockerManager_StartNextDelete.cpp	own
-LockerManager	0x29B4	4	bool	flag29b4	1	1	src/Online/0x004954D0_LockerManager_QueueCleanup.cpp	own
-LockerManager	0x29B5	3	bool	flag29b5	2	2	src/Online/0x004940A0_LockerManager_LockerManager.cpp	own
+LockerManager	0x29A4	16	ECBase::ECDynArray<int>	deleteQueue	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x29B4	1	bool	directoryReceived	1	1	src/Online/LockerManager.cpp	own
+LockerManager	0x29B5	1	bool	cleanupQueued	1	1	src/Online/LockerManager.cpp	own
 LockerRef	0x0	4	?	api	1	1	src/Online/0x004954D0_LockerManager_QueueCleanup.cpp	used
 LockerUploadRequest	0x0	4	?	unk0	7	1	src/Core/0x00491DA0_ECBase_ECDynArray_At.cpp	used
 LockerUploadRequest	0x0	4	?	unk0	1	1	src/Online/LockerUploadRequest.cpp	own
@@ -49225,14 +49209,8 @@ OnlineFeatures	0xED	1	?	unkED	1	1	src/Online/0x004896D0_OnlineFeatures_Update.cp
 OnlineFeatures	0xF0	4	std::map<int, std::wstring>	resultText	1	1	src/Online/0x004877D0_OnlineFeatures_GetResultText.cpp	own
 OnlineFeatures	0xF0	44	Online::TextTable	textTable	1	1	src/Online/0x0048EC80_OnlineFeatures_OnlineFeatures_constOnlineFeatures.cpp	own
 OnlineFeatures	0xF0	44	std::_Tree<std::Elem>	tree	1	0	src/Online/0x0048CE60_OnlineFeatures_OnlineFeatures.cpp	own
-OnlineFeatures	0x11C	16	std::vector<unsigned int>	list11c	3	3	src/GUI/0x0061D540_GUI_GUILogin_HandleMessage_CancelAccountCreationMessage.cpp	used
-OnlineFeatures	0x11C	16	std::vector<unsigned int>	unk11C	2	2	src/Online/0x00486930_OnlineFeatures_OnTermsOfServiceReceived.cpp	own
-OnlineFeatures	0x11C	16	std::vector<unsigned>	scenes	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	used
-OnlineFeatures	0x11C	12	ECBase::ECDynArray<unsigned int>	list11c	1	1	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	own
-OnlineFeatures	0x11C	16	ECBase::ECDynArray<int>	unk11C	1	1	src/Online/0x004896D0_OnlineFeatures_Update.cpp	own
-OnlineFeatures	0x11C	16	std::vector<unsigned int>	vec11C	1	1	src/Online/0x0048EC80_OnlineFeatures_OnlineFeatures_constOnlineFeatures.cpp	own
-OnlineFeatures	0x11C	16	std::vector<unsigned int>	unk11C	1	1	src/Online/0x004B4480_PRCGUIShared_HandleMessage_BuyDownloadMessage.cpp	used
-OnlineFeatures	0x11C	16	std::vector<void*>	v11c	1	0	src/Online/0x0048CE60_OnlineFeatures_OnlineFeatures.cpp	own
+OnlineFeatures	0x11C	16	ECBase::ECDynArray<int>	queuedSceneIds	1	1	src/Online/OnlineFeatures.cpp	own
+OnlineFeatures	0x11C	16	ECBase::ECDynArray<int>	queuedSceneIds	2	2	src/GUI/GUILogin.cpp	used
 OnlineFeatures	0x12C	16	std::vector<unsigned int>	vec12C	1	1	src/Online/0x0048EC80_OnlineFeatures_OnlineFeatures_constOnlineFeatures.cpp	own
 OnlineFeatures	0x12C	16	std::vector<void*>	v12c	1	0	src/Online/0x0048CE60_OnlineFeatures_OnlineFeatures.cpp	own
 OnlineFeatures	0x138	1	unsigned char	unk138	1	1	src/Online/0x00480300_OnlineFeatures_OnAwardsRetrieved.cpp	own
@@ -51402,12 +51380,8 @@ Physics::D6JointPrototype	0x164	4	?	unk164	1	1	src/Physics/0x008326A0_Physics_D6
 Physics::D6JointPrototype	0x170	4	?	unk170	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
 Physics::D6JointPrototype	0x174	4	?	unk174	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
 Physics::D6JointPrototype	0x178	4	volatile float unk170, unk174,	unk178	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
-Physics::D6JointPrototype	0x190	4	?	unk190	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
-Physics::D6JointPrototype	0x194	4	?	unk194	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
-Physics::D6JointPrototype	0x198	4	volatile float unk190, unk194,	unk198	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
-Physics::D6JointPrototype	0x1A0	4	?	unk1A0	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
-Physics::D6JointPrototype	0x1A4	4	?	unk1A4	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
-Physics::D6JointPrototype	0x1A8	4	volatile float unk1A0, unk1A4,	unk1A8	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
+Physics::D6JointPrototype	0x190	16	Vector3f	driveLinearVelocity	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::D6JointPrototype	0x1A0	16	Vector3f	driveAngularVelocity	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
 Physics::D6JointPrototype	0x1B0	4	volatile int	unk1B0	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
 Physics::D6JointPrototype	0x1B4	4	?	unk1B4	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
 Physics::D6JointPrototype	0x1B8	4	?	unk1B8	2	2	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
@@ -51453,7 +51427,13 @@ Physics::Ints6	0x8	4	?	c	2	0	src/Physics/0x008324B0_Physics_D6JointPrototype_D6J
 Physics::Ints6	0xC	4	?	d	2	0	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	used
 Physics::Ints6	0x10	4	?	e	2	0	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	used
 Physics::Ints6	0x14	4	int a, b, c, d, e,	f	2	0	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	used
-Physics::JointPrototype	0x7C	24	std::wstring	name	2	0	src/Physics/0x005AF1F0_Physics_JointPrototype_JointPrototype.cpp	own
+Physics::JointPrototype	0x10	16	Vector3f	localNormalA	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::JointPrototype	0x20	16	Vector3f	localNormalB	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::JointPrototype	0x30	16	Vector3f	localAxisA	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::JointPrototype	0x40	16	Vector3f	localAxisB	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::JointPrototype	0x50	16	Vector3f	localAnchorA	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::JointPrototype	0x60	16	Vector3f	localAnchorB	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::JointPrototype	0x7C	28	ECBase::ECString	name	2	2	src/Physics/JointPrototype.cpp	own
 Physics::ListRef	0x0	4	?	a	1	1	src/Physics/0x00822B10_Physics_PhysicsScene_LoadEnvStatPhys.cpp	used
 Physics::ListRef	0x4	4	?	b	1	1	src/Physics/0x00822B10_Physics_PhysicsScene_LoadEnvStatPhys.cpp	used
 Physics::ListRef	0x8	4	?	c	1	1	src/Physics/0x00822B10_Physics_PhysicsScene_LoadEnvStatPhys.cpp	used
@@ -51634,14 +51614,14 @@ Physics::PhysicsScene::PhysicsEntityReport	0x10	4	int	unk10	1	0	src/Physics/0x00
 Physics::PhysicsScene::PhysicsEntityReport	0x14	4	int	unk14	1	1	src/Physics/0x00827690_Physics_PhysicsScene_PhysicsEntityReport_PhysicsEntityReport.cpp	own
 Physics::PhysicsSceneLink	0x4	4	PhysicsScene*	scene	1	1	src/Physics/0x0081E070_Physics_PhysicsActor_AddForce.cpp	used
 Physics::PhysicsTriggerReport	0x4	4	int	unk4	1	1	src/Physics/0x00838DC0_Physics_PhysicsTriggerReport_PhysicsTriggerReport.cpp	own
-Physics::PulleyJointPrototype	0xA0	12	V3	a	3	1	src/Physics/0x00832920_Physics_PulleyJointPrototype_PulleyJointPrototype.cpp	own
-Physics::PulleyJointPrototype	0xB0	12	V3	b	3	1	src/Physics/0x00832920_Physics_PulleyJointPrototype_PulleyJointPrototype.cpp	own
+Physics::PulleyJointPrototype	0xA0	16	Vector3f	pulleyA	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
+Physics::PulleyJointPrototype	0xB0	16	Vector3f	pulleyB	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
 Physics::PulleyJointPrototype	0xC0	4	?	c0	3	3	src/Physics/0x00832920_Physics_PulleyJointPrototype_PulleyJointPrototype.cpp	own
 Physics::PulleyJointPrototype	0xC4	4	?	c4	3	3	src/Physics/0x00832920_Physics_PulleyJointPrototype_PulleyJointPrototype.cpp	own
 Physics::PulleyJointPrototype	0xC8	4	float c0, c4,	c8	3	3	src/Physics/0x00832920_Physics_PulleyJointPrototype_PulleyJointPrototype.cpp	own
 Physics::PulleyJointPrototype	0xCC	4	unsigned int	flags	2	2	src/Physics/0x00830D40_Physics_PulleyJointPrototype_GetFlags.cpp	own
 Physics::PulleyJointPrototype	0xCC	4	int	cc	2	2	src/Physics/0x00832920_Physics_PulleyJointPrototype_PulleyJointPrototype.cpp	own
-Physics::PulleyJointPrototype	0xD0	12	V3	d	1	1	src/Physics/0x00833250_Physics_PulleyJointPrototype_Clone.cpp	own
+Physics::PulleyJointPrototype	0xD0	12	Physics::JointMotor	motor	2	1	src/Physics/JointPrototype.cpp	own
 Physics::Raw8	0x0	4	unsigned int	lo	1	0	src/Physics/0x0083A5D0_Physics_MemoryReadStream_readDouble.cpp	used
 Physics::Raw8	0x4	4	unsigned int	hi	1	0	src/Physics/0x0083A5D0_Physics_MemoryReadStream_readDouble.cpp	used
 Physics::RaycastReportAll	0x4	4	int	unk4	1	1	src/Physics/0x00822070_Physics_RaycastReportAll_RaycastReportAll.cpp	own
@@ -51724,10 +51704,7 @@ Physics::ShapeUserRecord	0x8	4	unsigned char	allow8	1	1	src/Physics/0x0081C830_P
 Physics::ShapeUserRecord	0x8	4	int	unk8	1	0	src/Physics/0x0081C7D0_Physics_SetShapeVolume.cpp	used
 Physics::ShapeUserRecord	0x8	4	bool	unk8	1	0	src/Physics/0x0081C880_Physics_SetShapeOwner.cpp	used
 Physics::SphereShapePrototype	0xE0	4	float	radius	1	1	src/Physics/PhysicsRigidBodyPrototype.cpp	own
-Physics::SphericalJointPrototype	0xA0	16	Vec4Z	vecA0	1	1	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	own
-Physics::SphericalJointPrototype	0xA0	16	__m128	unkA0	1	1	src/Physics/0x008334E0_Physics_SphericalJointPrototype_Clone.cpp	own
-Physics::SphericalJointPrototype	0xA0	12	V3Z	a0	1	0	src/Physics/0x00832A10_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	own
-Physics::SphericalJointPrototype	0xAC	4	int	unkAC	1	0	src/Physics/0x00832A10_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	own
+Physics::SphericalJointPrototype	0xA0	16	Vector3f	swingAxis	2	2	src/Physics/PHYToBlueprintBuilder.cpp	own
 Physics::SphericalJointPrototype	0xB0	4	float	unkB0	1	1	src/Physics/0x008334E0_Physics_SphericalJointPrototype_Clone.cpp	own
 Physics::SphericalJointPrototype	0xB0	28	MatB0	m	1	0	src/Physics/0x00832A10_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	own
 Physics::SphericalJointPrototype	0xB0	36	MatB0	matB0	1	0	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	own

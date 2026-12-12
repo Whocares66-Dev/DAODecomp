@@ -92,7 +92,7 @@ class FlatRef
     void SetFloat16Field(Field *field, float *matrix);
     void SetFloat4Field(Field *, const float *);
     FlatRef *GetFieldRef(FlatRef *out, Field *field);
-    void *GetDataPtr();
+    unsigned char *GetDataPtr();
     void SetGenericRef(Field *field, TypeWord type, unsigned int offset);
     void SetStructRefField(Field *field, FlatRef *target);
 };

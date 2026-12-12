@@ -31,6 +31,17 @@ namespace GUI
 class GUILogin : public GUI::GUIScene
 {
   public:
+    enum LoginState
+    {
+        LoginStateSuccess = 1,
+        LoginStateConnectionUnavailable = 7,
+    };
+
+    enum
+    {
+        LoginViewTOS = 0x35
+    };
+
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0061C980
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0061CE40
@@ -92,8 +103,8 @@ class GUILogin : public GUI::GUIScene
     SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>
         languageList;                                            // +0x2C4
     SmartData::Attribute<ECBase::ECString> forwardingPurchaseId; // +0x2E0
-    bool flag308;          // +0x308
-    bool flag309;          // +0x309
+    bool accountCreationFlow; // +0x308, inferred from OnCountryListReceived and the new-account scene
+    bool tosAcceptanceSent;   // +0x309, guards AcceptTermsOfService in DoCreateAccount
     unsigned char flag30a; // +0x30A
 
     // Overloads the handler templates are named by

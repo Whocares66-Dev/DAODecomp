@@ -232,10 +232,10 @@ void __cdecl SetScreenSpace(Graphics::IBaseObject *object, bool screenSpace)
 }
 
 // FUNCTION: 0x00555ED0
-void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value)
+void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString &name, const Math::VectorUA4f *value)
 {
     if (node->materialInstance != 0)
-        node->materialInstance->SetParameter(*name, *value, false);
+        node->materialInstance->SetParameter(name, *value, false);
     for (unsigned i = 0; i < node->children.size(); ++i)
     {
         SetNodeTreeParameter(node->children[i], name, value);
@@ -248,12 +248,6 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
     static_cast<ObjectNodeMeshBlueprint *>(node)->materialName = name;
     for (unsigned i = 0; i < node->children.size(); ++i)
         SetNodeTreeMaterialName(node->children[i], name);
-}
-
-static inline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object,
-                                     const Math::VectorUA4f *value)
-{
-    SetNodeTreeParameter(RootNodeOf(object), &name, value);
 }
 
 // From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
@@ -293,7 +287,7 @@ void __cdecl SetPrimitiveMaterialFlags(bool wireframe, bool isDynamic)
 // FUNCTION: 0x00556170
 void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *color)
 {
-    SetNamedParameter("color", object, color);
+    SetNodeTreeParameter(RootNodeOf(object), "color", color);
 }
 
 // FUNCTION: 0x00556250

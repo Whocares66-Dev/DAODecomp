@@ -93,6 +93,8 @@ extern const double DAT_00AE7118;
 
 Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 
+// FUNCTION: 0x00AD3370 `dynamic initializer for 'g_projectileCache''
+// FUNCTION: 0x00AD87F0 `dynamic atexit destructor for 'g_projectileCache''
 ProjectileCache g_projectileCache;
 
 static __forceinline ProjectileCache::ProjectileEntry *GetProjectileEntry(unsigned int row)
@@ -179,10 +181,10 @@ void ProjectileCache::ProjectileEntry::Load()
         t->GetFloatByRowId(key, 0xdb26d384, &minSpeed);
         t->GetFloatByRowId(key, 0xfd919690, &topSpeed);
         t->GetFloatByRowId(key, 0x796e13b, &impactTimeout);
-        t->GetBoolByRowId(key, 0x73e07c85, (unsigned char *)&staticCollisions);
-        t->GetBoolByRowId(key, 0x97ca5911, (unsigned char *)&dynamicCollisions);
-        t->GetBoolByRowId(key, 0xa2166177, (unsigned char *)&simulation);
-        t->GetBoolByRowId(key, 0x7217a33b, (unsigned char *)&alphaFade);
+        t->GetBoolByRowId(key, 0x73e07c85, &staticCollisions);
+        t->GetBoolByRowId(key, 0x97ca5911, &dynamicCollisions);
+        t->GetBoolByRowId(key, 0xa2166177, &simulation);
+        t->GetBoolByRowId(key, 0x7217a33b, &alphaFade);
     }
 }
 
@@ -691,7 +693,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         spawn->GetWorldTranslation(&spawnPos.x);
         impact->GetWorldTranslation(&impactPos.x);
         Quaternion inverse(0, 0, 0, 1);
-        target->UpdateAndGetWorldRotation(&inverse.x);
+        target->UpdateAndGetWorldRotation(&inverse);
         Quaternion orientation;
         b->GetOrientation(&orientation);
         inverse.x = -inverse.x;

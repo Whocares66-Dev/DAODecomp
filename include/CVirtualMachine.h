@@ -20,8 +20,7 @@ class ScriptVariableNames;
 class CVirtualMachine
 {
   public:
-    CVirtualMachine(ECBase::ECString *compiledExtension, ECBase::ECString *sourceExtension,
-                    ECBase::ECString *debugExtension);
+    CVirtualMachine(const ECBase::ECString &compiled, const ECBase::ECString &source, const ECBase::ECString &debug);
     ~CVirtualMachine();
 
     ScriptVariableNames *GetDword_0x0();               // 0x004621C0, the linker-folded `mov eax,[ecx]` getter (reads

@@ -76,12 +76,6 @@ template <> Array<Vector3>::~Array() throw();
 // FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
 float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
 
-// Original ECDynArray<T>::s_default = T() value-initializes POD structs dynamically (0x00ACE770);
-// selectany matches EclipseUmbraScene.cpp's COMDAT and emits the trailing .CRT$XCU zero slot (0x00ADB0B0).
-template <>
-__declspec(selectany) GraphicsStructures::TriangleIndices16
-    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
-
 // FUNCTION: 0x0053DCF0 std::vector<GraphicsStructures::TriangleIndices16>::size
 // FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
 // FUNCTION: 0x0053DD20 GraphicsStructures::Array<Vector3>::operator[]
@@ -914,7 +908,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     if (parent != 0)
     {
         parent->GetWorldTranslationXYZ(&inheritPosition.x);
-        parent->GetWorldRotation(&inheritRotation.x);
+        parent->GetWorldRotation(&inheritRotation);
     }
     else
     {
@@ -1387,7 +1381,7 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
                     else
                     {
                         node->GetWorldTranslationXYZ(&this->inheritPosition.x);
-                        node->GetWorldRotation(&this->inheritRotation.x);
+                        node->GetWorldRotation(&this->inheritRotation);
                     }
                     return;
                 }
@@ -1415,7 +1409,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         }
     }
     GetWorldTranslationXYZ(&worldPosition.x);
-    GetWorldRotation(&worldRotation.x);
+    GetWorldRotation(&worldRotation);
     switch (params.alignmentMode)
     {
     case 1:
@@ -1424,7 +1418,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         break;
     case 2:
         parent->GetWorldTranslationXYZ(&inheritPosition.x);
-        parent->GetWorldRotation(&inheritRotation.x);
+        parent->GetWorldRotation(&inheritRotation);
         break;
     case 3: {
         ObjectNode *p = parent;
@@ -1433,7 +1427,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
             p = p->parent;
         }
         p->GetWorldTranslationXYZ(&inheritPosition.x);
-        p->GetWorldRotation(&inheritRotation.x);
+        p->GetWorldRotation(&inheritRotation);
         break;
     }
     case 4:

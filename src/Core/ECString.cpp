@@ -111,7 +111,7 @@ bool ECBase::ECString::EqualsNoCase(const wchar_t *str) const
 }
 
 // FUNCTION: 0x004C0B00
-bool ECBase::ECString::PrefixEqualsNoCase(ECString *other, unsigned n)
+bool ECBase::ECString::PrefixEqualsNoCase(const ECString *other, unsigned n) const
 {
     unsigned len = size();
     if (len < n)
@@ -178,19 +178,19 @@ bool ECBase::ECString::operator!=(const wchar_t *text) const
 }
 
 // FUNCTION: 0x004C0EC0
-bool ECBase::ECString::EndsWith(const ECString *suffix, unsigned n)
+bool ECBase::ECString::EndsWith(const ECString &suffix, unsigned n) const
 {
     unsigned len = size();
     if (len < n)
     {
-        if (len == suffix->size())
+        if (len == suffix.size())
             n = len;
         else
             return false;
     }
-    else if (suffix->size() < n)
+    else if (suffix.size() < n)
         return false;
-    return BaseString::compare(len - n, n, *suffix, suffix->size() - n, n) == 0;
+    return BaseString::compare(len - n, n, suffix, suffix.size() - n, n) == 0;
 }
 
 // FUNCTION: 0x004C0F10
@@ -247,7 +247,7 @@ unsigned ECBase::ECString::rfind(const wchar_t *text) const
 }
 
 // FUNCTION: 0x004C1070
-unsigned ECBase::ECString::rfind(wchar_t ch)
+unsigned ECBase::ECString::rfind(wchar_t ch) const
 {
     return BaseString::rfind(ch);
 }
@@ -483,19 +483,19 @@ ECBase::PoolString &ECBase::ECString::replace(size_type offset, size_type count,
 }
 
 // FUNCTION: 0x004C2FC0
-int ECBase::ECString::ReplaceFirst(const ECString *from, const ECString *to, int start)
+int ECBase::ECString::ReplaceFirst(const ECString &from, const ECString &to, int start)
 {
-    size_type found = find(*from, start);
+    size_type found = find(from, start);
     if (found != npos)
     {
-        replace(found, from->size(), *to);
+        replace(found, from.size(), to);
         return static_cast<int>(found);
     }
     return -1;
 }
 
 // FUNCTION: 0x004C3000
-void ECBase::ECString::ReplaceAll(const ECString *from, const ECString *to)
+void ECBase::ECString::ReplaceAll(const ECString &from, const ECString &to)
 {
     int start = 0;
     int found;
@@ -503,7 +503,7 @@ void ECBase::ECString::ReplaceAll(const ECString *from, const ECString *to)
     {
         found = ReplaceFirst(from, to, start);
         if (found != -1)
-            start = to->size() + found;
+            start = to.size() + found;
     } while (found != -1);
 }
 

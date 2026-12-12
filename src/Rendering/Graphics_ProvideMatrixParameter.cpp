@@ -40,12 +40,6 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
 
 } // namespace SpeedTree
 
-namespace Renderer
-{
-void *__cdecl GetColorCurveTextureRef();
-
-} // namespace Renderer
-
 extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
 
 // FUNCTION: 0x004F85D0

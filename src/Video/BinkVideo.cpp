@@ -64,176 +64,147 @@ int s_noAlphaPsCbplane;
 
 // From src/Video/0x004D68D0_BinkVideo_DestroyPlaneTextures.cpp
 // FUNCTION: 0x004D68D0
-void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, Graphics::Texture2D **frameBuffers)
+void BinkVideo::DestroyPlaneTextures(Graphics::GraphicsDriver *driver, FrameBuffers *frameBuffers)
 {
-    Graphics::Texture2D **entries[2];
-    entries[0] = frameBuffers;
-    entries[1] = frameBuffers + 4;
+    FrameTextures *entries[2] = {&frameBuffers->textures[0], &frameBuffers->textures[1]};
     for (unsigned i = 0; i < 2; ++i)
     {
-        Graphics::Texture2D **p = entries[i];
-        if (p[0] != 0)
+        FrameTextures &textures = *entries[i];
+        if (textures.y != 0)
         {
-            driver->DestroyTexture(p[0]);
+            driver->DestroyTexture(textures.y);
         }
-        if (p[1] != 0)
+        if (textures.cr != 0)
         {
-            driver->DestroyTexture(p[1]);
+            driver->DestroyTexture(textures.cr);
         }
-        if (p[2] != 0)
+        if (textures.cb != 0)
         {
-            driver->DestroyTexture(p[2]);
+            driver->DestroyTexture(textures.cb);
         }
-        if (p[3] != 0)
+        if (textures.alpha != 0)
         {
-            driver->DestroyTexture(p[3]);
+            driver->DestroyTexture(textures.alpha);
         }
     }
 }
 
 // From src/Video/0x004D6960_BinkVideo_CreatePlaneTextures.cpp
 // FUNCTION: 0x004D6960
-int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, void *frameBuffers)
+int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, FrameBuffers *frameBuffers)
 {
-    FrameBuffers *base = static_cast<FrameBuffers *>(frameBuffers);
-    frameBuffers = (void *)0;
-    if (base->info.TotalFrames > 0)
+    BINKFRAMEBUFFERS &info = frameBuffers->info;
+    for (int i = 0; i < info.TotalFrames; ++i)
     {
-        Graphics::Texture2D **e = base->textures + 2;
-        BINKFRAMEPLANE *f = &base->info.Frames[0][1];
-        do
+        FrameTextures &textures = frameBuffers->textures[i];
+        textures.y = 0;
+        textures.cb = 0;
+        textures.cr = 0;
+        textures.alpha = 0;
+        if (info.Frames[i][0].Allocate != 0)
         {
-            e[-2] = 0;
-            e[0] = 0;
-            e[-1] = 0;
-            e[1] = 0;
-            if (f[-1].Allocate != 0)
-            {
-                e[-2] = device->CreateTexture2D(base->info.YABufferWidth, base->info.YABufferHeight, 1, 1, 0xc, 1);
-            }
-            if (f[0].Allocate != 0)
-            {
-                e[-1] = device->CreateTexture2D(base->info.cRcBBufferWidth, base->info.cRcBBufferHeight, 1, 1, 0xc, 1);
-            }
-            if (f[1].Allocate != 0)
-            {
-                e[0] = device->CreateTexture2D(base->info.cRcBBufferWidth, base->info.cRcBBufferHeight, 1, 1, 0xc, 1);
-            }
-            if (f[2].Allocate != 0)
-            {
-                e[1] = device->CreateTexture2D(base->info.YABufferWidth, base->info.YABufferHeight, 1, 1, 0xc, 1);
-            }
-            frameBuffers = (void *)((int)frameBuffers + 1);
-            e = e + 4;
-            f = f + 4;
-        } while ((int)frameBuffers < base->info.TotalFrames);
+            textures.y = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, 1, 0xc, 1);
+        }
+        if (info.Frames[i][1].Allocate != 0)
+        {
+            textures.cr = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, 1, 0xc, 1);
+        }
+        if (info.Frames[i][2].Allocate != 0)
+        {
+            textures.cb = device->CreateTexture2D(info.cRcBBufferWidth, info.cRcBBufferHeight, 1, 1, 0xc, 1);
+        }
+        if (info.Frames[i][3].Allocate != 0)
+        {
+            textures.alpha = device->CreateTexture2D(info.YABufferWidth, info.YABufferHeight, 1, 1, 0xc, 1);
+        }
     }
     return true;
 }
 
 // From src/Video/0x004D6A50_BinkVideo_LockPlaneTextures.cpp
 // FUNCTION: 0x004D6A50
-void BinkVideo::LockPlaneTextures(FrameBuffers *bink)
+void BinkVideo::LockPlaneTextures(FrameBuffers *frameBuffers)
 {
-    FrameBuffers *base = bink;
-    int cur = base->info.FrameNum;
+    const int currentFrame = frameBuffers->info.FrameNum;
     Graphics::LockedRect lr;
-    RECT rc;
-    rc.left = 0;
-    rc.top = 0;
-    rc.right = 0;
-    rc.bottom = 0;
-    int i = 0;
-    if (0 < base->info.TotalFrames)
+    RECT rc = {};
+    for (int i = 0; i < frameBuffers->info.TotalFrames; ++i)
     {
-        Graphics::Texture2D **e = bink->textures + 2;
-        BINKFRAMEPLANE *o = &base->info.Frames[0][0];
-        do
+        FrameTextures &textures = frameBuffers->textures[i];
+        BINKFRAMEPLANE *planes = frameBuffers->info.Frames[i];
+        const int flags = (i != currentFrame) ? 2 : 0;
+        rc.right = textures.y->GetWidth();
+        rc.bottom = textures.y->GetHeight();
+        textures.y->LockLevel(0, &rc, &lr, flags);
+        planes[0].Buffer = lr.pBits;
+        planes[0].BufferPitch = lr.Pitch;
+
+        rc.right = textures.cr->GetWidth();
+        rc.bottom = textures.cr->GetHeight();
+        textures.cr->LockLevel(0, &rc, &lr, flags);
+        planes[1].Buffer = lr.pBits;
+        planes[1].BufferPitch = lr.Pitch;
+
+        rc.right = textures.cb->GetWidth();
+        rc.bottom = textures.cb->GetHeight();
+        textures.cb->LockLevel(0, &rc, &lr, flags);
+        planes[2].Buffer = lr.pBits;
+        planes[2].BufferPitch = lr.Pitch;
+
+        if (textures.alpha != 0)
         {
-            int flags = (i != cur) ? 2 : 0;
-            rc.right = e[-2]->GetWidth();
-            rc.bottom = e[-2]->GetHeight();
-            e[-2]->LockLevel(0, &rc, &lr, flags);
-            o[0].Buffer = lr.pBits;
-            o[0].BufferPitch = lr.Pitch;
-
-            rc.right = e[-1]->GetWidth();
-            rc.bottom = e[-1]->GetHeight();
-            e[-1]->LockLevel(0, &rc, &lr, flags);
-            o[1].Buffer = lr.pBits;
-            o[1].BufferPitch = lr.Pitch;
-
-            rc.right = e[0]->GetWidth();
-            rc.bottom = e[0]->GetHeight();
-            e[0]->LockLevel(0, &rc, &lr, flags);
-            o[2].Buffer = lr.pBits;
-            o[2].BufferPitch = lr.Pitch;
-
-            if (e[1] != 0)
-            {
-                rc.right = e[1]->GetWidth();
-                rc.bottom = e[1]->GetHeight();
-                e[1]->LockLevel(0, &rc, &lr, flags);
-                o[3].Buffer = lr.pBits;
-                o[3].BufferPitch = lr.Pitch;
-            }
-            ++i;
-            e += 4;
-            o += 4;
-        } while (i < base->info.TotalFrames);
+            rc.right = textures.alpha->GetWidth();
+            rc.bottom = textures.alpha->GetHeight();
+            textures.alpha->LockLevel(0, &rc, &lr, flags);
+            planes[3].Buffer = lr.pBits;
+            planes[3].BufferPitch = lr.Pitch;
+        }
     }
 }
 
 // From src/Video/0x004D6BD0_BinkVideo_UnlockPlaneTextures.cpp
 // FUNCTION: 0x004D6BD0
-void BinkVideo::UnlockPlaneTextures(FrameBuffers *frameBuffers, void *bink)
+void BinkVideo::UnlockPlaneTextures(FrameBuffers *frameBuffers, BINK *bink)
 {
-    FrameBuffers *base = frameBuffers;
-    int i = 0;
-    if (base->info.TotalFrames > 0)
+    for (int i = 0; i < frameBuffers->info.TotalFrames; ++i)
     {
-        Graphics::Texture2D **p = frameBuffers->textures + 2;
-        BINKFRAMEPLANE *d = &base->info.Frames[0][0];
-        do
+        FrameTextures &textures = frameBuffers->textures[i];
+        BINKFRAMEPLANE *planes = frameBuffers->info.Frames[i];
+        textures.y->UnlockLevel(0);
+        planes[0].Buffer = 0;
+        textures.cr->UnlockLevel(0);
+        planes[1].Buffer = 0;
+        textures.cb->UnlockLevel(0);
+        planes[2].Buffer = 0;
+        if (textures.alpha != 0)
         {
-            p[-2]->UnlockLevel(0);
-            d[0].Buffer = 0;
-            p[-1]->UnlockLevel(0);
-            d[1].Buffer = 0;
-            p[0]->UnlockLevel(0);
-            d[2].Buffer = 0;
-            if (p[1] != 0)
-            {
-                p[1]->UnlockLevel(0);
-                d[3].Buffer = 0;
-            }
-            i = i + 1;
-            p = p + 4;
-            d = d + 4;
-        } while (i < base->info.TotalFrames);
+            textures.alpha->UnlockLevel(0);
+            planes[3].Buffer = 0;
+        }
     }
 }
 
 // From src/Video/0x004D6C50_BinkVideo_DrawFrame.cpp
 // FUNCTION: 0x004D6C50
-void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, int b, int c, float f1, float f2, float f3,
-                          float f4, float f5)
+void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, int width, int height, float x, float y,
+                          float scaleX, float scaleY, float alpha)
 {
-    Graphics::Texture2D **planes = frame->textures + (frame->info.FrameNum << 2);
+    FrameTextures &textures = frame->textures[frame->info.FrameNum];
 
     dev->SetRenderState(0, 0);
     dev->SetRenderState(3, 0);
     dev->SetRenderState(7, 0x17);
 
-    const bool hasAlpha = planes[3] != 0;
+    const bool hasAlpha = textures.alpha != 0;
     if (hasAlpha)
     {
         dev->SetPixelShader(g_binkAlphaPixelShader.Get()->GetDeviceShader());
-        dev->SetShaderParameterScalar(g_binkAlphaPixelShader.Get()->GetDeviceShader(), BinkVideo::s_alphaPsAlpha, &f5);
-        dev->vfunction72(planes[0], BinkVideo::s_alphaPsYplane);
-        dev->vfunction72(planes[1], BinkVideo::s_alphaPsCrplane);
-        dev->vfunction72(planes[2], BinkVideo::s_alphaPsCbplane);
-        dev->vfunction72(planes[3], BinkVideo::s_alphaPsAplane);
+        dev->SetShaderParameterScalar(g_binkAlphaPixelShader.Get()->GetDeviceShader(), BinkVideo::s_alphaPsAlpha,
+                                      &alpha);
+        dev->vfunction72(textures.y, BinkVideo::s_alphaPsYplane);
+        dev->vfunction72(textures.cr, BinkVideo::s_alphaPsCrplane);
+        dev->vfunction72(textures.cb, BinkVideo::s_alphaPsCbplane);
+        dev->vfunction72(textures.alpha, BinkVideo::s_alphaPsAplane);
         dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 3, 7);
         dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 4, 7);
         dev->SetSamplerStateUnchecked(BinkVideo::s_alphaPsYplane, 0, 2);
@@ -262,10 +233,10 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
     {
         dev->SetPixelShader(g_binkNoAlphaPixelShader.Get()->GetDeviceShader());
         dev->SetShaderParameterScalar(g_binkNoAlphaPixelShader.Get()->GetDeviceShader(), BinkVideo::s_noAlphaPsAlpha,
-                                      &f5);
-        dev->vfunction72(planes[0], BinkVideo::s_noAlphaPsYplane);
-        dev->vfunction72(planes[1], BinkVideo::s_noAlphaPsCrplane);
-        dev->vfunction72(planes[2], BinkVideo::s_noAlphaPsCbplane);
+                                      &alpha);
+        dev->vfunction72(textures.y, BinkVideo::s_noAlphaPsYplane);
+        dev->vfunction72(textures.cr, BinkVideo::s_noAlphaPsCrplane);
+        dev->vfunction72(textures.cb, BinkVideo::s_noAlphaPsCbplane);
         dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 3, 7);
         dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 4, 7);
         dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsYplane, 0, 2);
@@ -281,7 +252,7 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
         dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 0, 2);
         dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 1, 2);
         dev->SetSamplerStateUnchecked(BinkVideo::s_noAlphaPsCbplane, 2, 2);
-        if (0.9990000128746033 <= f5)
+        if (0.9990000128746033 <= alpha)
         {
             dev->SetRenderState(0xb, 0);
         }
@@ -293,18 +264,18 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
         }
     }
 
-    BinkVertex *p = (BinkVertex *)dev->LockBuffer(g_binkQuadVertexBuffer, 0, 0, 1);
-    p[0].x = f1;
-    p[0].y = f2;
+    BinkVertex *p = static_cast<BinkVertex *>(dev->LockBuffer(g_binkQuadVertexBuffer, 0, 0, 1));
+    p[0].x = x;
+    p[0].y = y;
     p[0].z = 0.0f;
     p[0].w = 1.0f;
     p[0].u = 0.0f;
     p[0].v = 0.0f;
     p[1] = p[0];
-    p[1].x = (float)b * f3 + f1;
+    p[1].x = static_cast<float>(width) * scaleX + x;
     p[1].u = 1.0f;
     p[2] = p[0];
-    p[2].y = (float)c * f4 + f2;
+    p[2].y = static_cast<float>(height) * scaleY + y;
     p[2].v = 1.0f;
     p[3] = p[1];
     p[3].y = p[2].y;
@@ -415,5 +386,3 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
 }
 
 // FUNCTION: 0x00ACED10 `dynamic initializer for 'ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default''
-template <>
-Renderer::VertexStreamEntry ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default = Renderer::VertexStreamEntry();

@@ -3,7 +3,8 @@
 
 #include "PCH/ScriptingPCH.h"
 #include "CClientVirtualMachineCommands.h"
-#include "MapWithDescriptor.h"
+#include "LocString.h"
+#include "Map.h"
 #include <string>
 #include <vector>
 #include "CVirtualMachine.h"
@@ -60,7 +61,6 @@
 #include "ScriptVariableTable.h"
 #include "ScriptVariableKey.h"
 #include "ItemIteratorHandle.h"
-#include "ItemIteratorImpl.h"
 #include "EffectsHolder.h"
 #include "SEffectsHolder.h"
 #include "CScriptLocation.h"
@@ -116,7 +116,6 @@
 #include "VfxManager.h"
 #include "CVirtualMachineCommands.h"
 #include "CVirtualMachineCmdImplementer.h"
-#include "LocString.h"
 
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 extern template std::list<Command *>::size_type std::list<Command *>::size() const;
@@ -307,8 +306,6 @@ extern const unsigned int CLIENT_COMMAND_GETHASACHIEVEMENTBYID = 171;
 extern const unsigned int CLIENT_COMMAND_COUNT = 172;
 
 extern CRules *g_rules;
-
-extern CClientExoApp *g_clientExoApp;
 
 CVirtualMachine *g_VirtualMachine;
 
@@ -2626,9 +2623,8 @@ int CClientVirtualMachineCommands::SETPRIMARYCONTROLLED(int commandId, int argum
         creature->ForScript_SetControllable(true);
         if (creature != 0 && creature->controllable)
         {
-            int click = creature->IsDead();
-            if (click == 0)
-                party->SetSelection((unsigned int)obj, (unsigned char)click, 1);
+            if (!creature->IsDead())
+                party->SetSelection(obj, 0, 1);
         }
     }
     return 0;
@@ -2931,9 +2927,9 @@ int CClientVirtualMachineCommands::PERFORMDIALOG(int commandId, int argumentCoun
         CCCreature *creature = GetControlledCreature();
         if (creature != 0)
         {
-            int v = (int)creature->CGameObject_data.Get();
-            Orders *o = gmc->orders;
-            o->Talk(v, (int)obj, &text);
+            int creatureId = creature->CGameObject_data.Get();
+            Orders *orders = gmc->orders;
+            orders->Talk(creatureId, obj, &text);
         }
     }
     return 0;
@@ -3734,10 +3730,8 @@ int CClientVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argume
                 if (mode > 0)
                 {
                     ItemIteratorHandle it(creature->equipment.Get());
-                    for (;;)
+                    while (it.handle ? it.handle->IsValid() : false)
                     {
-                        if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
-                            break;
                         if (IteratorCurrent(it))
                         {
                             if ((!filter || IteratorCurrent(it)->baseItemRow == filter) &&
@@ -3753,10 +3747,8 @@ int CClientVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argume
                 if (mode != 2)
                 {
                     ItemIteratorHandle it(creature->inventory.Get());
-                    for (;;)
+                    while (it.handle ? it.handle->IsValid() : false)
                     {
-                        if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
-                            break;
                         if (IteratorCurrent(it))
                         {
                             if ((!filter || IteratorCurrent(it)->baseItemRow == filter) &&
@@ -3777,10 +3769,8 @@ int CClientVirtualMachineCommands::GETITEMSININVENTORY(int commandId, int argume
             if (placeable && placeable->inventory.Get())
             {
                 ItemIteratorHandle it(placeable->inventory.Get());
-                for (;;)
+                while (it.handle ? it.handle->IsValid() : false)
                 {
-                    if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
-                        break;
                     if (IteratorCurrent(it))
                     {
                         unsigned int id = it.CurrentId();
@@ -4278,13 +4268,13 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
 static Console::TemplateFunctionRegistrar s_registerRunScript(Console::Command_RunScript, L"runscript");
 
 // FUNCTION: 0x00AD1640 `dynamic initializer for 'DAT_00c35868''
-MapWithDescriptor DAT_00c35868((LocString()));
+Map<int, LocString> DAT_00c35868((LocString()));
 // FUNCTION: 0x00AD1670 `dynamic initializer for 'DAT_00c358a0''
-MapWithDescriptor DAT_00c358a0((LocString()));
+Map<int, LocString> DAT_00c358a0((LocString()));
 // FUNCTION: 0x00AD16A0 `dynamic initializer for 'DAT_00c358d8''
-MapWithDescriptor DAT_00c358d8((LocString()));
+Map<int, LocString> DAT_00c358d8((LocString()));
 // FUNCTION: 0x00AD16D0 `dynamic initializer for 'DAT_00c35910''
-MapWithDescriptor DAT_00c35910((LocString()));
+Map<int, LocString> DAT_00c35910((LocString()));
 
 // FUNCTION: 0x00AD7240 `dynamic atexit destructor for 'DAT_00c35868''
 // FUNCTION: 0x00AD7250 `dynamic atexit destructor for 'DAT_00c358a0''

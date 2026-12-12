@@ -198,5 +198,5 @@ class ScaleformRenderer : public GRenderer
 // Free functions defined in ScaleformRenderer.cpp, declared here once for all users.
 namespace Renderer
 {
-void MipDownsample2xA8(int *, int *, unsigned char *);
+void MipDownsample2xA8(long *, long *, unsigned char *);
 } // namespace Renderer

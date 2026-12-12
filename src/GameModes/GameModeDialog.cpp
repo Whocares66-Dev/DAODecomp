@@ -100,7 +100,6 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "Diagnostics.h"
-#pragma intrinsic(_ReadBarrier)
 
 extern CRules *g_rules;
 extern LodManager g_lodManager;
@@ -1355,14 +1354,10 @@ void GameModeDialog::AddResponse(int reply_index)
 }
 
 // A list element's reference, built in place as the call's temporary.
-static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
-                                         int offset, unsigned int type)
+static inline void ReadListStruct(Gff4::StructReader *out, Gff4::FileHeader *image, unsigned int size,
+                                  unsigned int offset, unsigned int type)
 {
-    Gff4::GenericRef ref;
-    ref.image = image;
-    ref.imageSize = size;
-    ref.a = offset;
-    ref.typeIndex = type;
+    Gff4::GenericRef ref = {image, size, offset, type};
     ref.GetStructReader(out);
 }
 
@@ -1409,8 +1404,8 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
             }
             const Gff4::GenericListEntry &entry =
                 Gff4::StructReader::ListPointer::EntriesAt<Gff4::GenericListEntry>(listData, 0)[id];
-            const int offset = entry.offset;
-            _ReadBarrier();
+            unsigned int offset;
+            memcpy(&offset, &entry.offset, sizeof(offset));
             Gff4::StructReader sub;
             ReadListStruct(&sub, source.data, source.size, offset, entry.type);
             Gff4::TemplateView replyView;

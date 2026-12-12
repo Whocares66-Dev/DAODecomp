@@ -1191,8 +1191,6 @@ extern const bool DAT_00B59409;
 
 extern int g_timeBeforeDecay;
 
-int __stdcall GetCreatureProperty(float *value);
-
 static inline unsigned int ReadObjectId(const volatile int &id)
 {
     return id;
@@ -1258,12 +1256,6 @@ static __forceinline bool TryGetCreatureProperty(CCCreature *creature, int prope
 }
 
 extern ECBase::ECString g_partyPickerName;
-
-static inline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
-                                               const ECBase::ECString &replacement)
-{
-    resource.ReplaceFirst(&suffix, &replacement, 0);
-}
 
 static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
 {
@@ -4535,13 +4527,6 @@ int CVirtualMachineCommands::SETFACINGOBJECT(int, int argc)
     return 0;
 }
 
-struct AngleObjectVectors
-{
-    Math::Vector4f pa;
-    Math::Vector4f pb;
-    Math::Vector4f dir;
-};
-
 // From src/Scripting/0x00655910_ScriptCommand_GETANGLEBETWEENOBJECTS.cpp
 // FUNCTION: 0x00655910
 int CVirtualMachineCommands::GETANGLEBETWEENOBJECTS(int, int)
@@ -4558,20 +4543,11 @@ int CVirtualMachineCommands::GETANGLEBETWEENOBJECTS(int, int)
     angle = 0.0f;
     if (p1 != 0 && p2 != 0)
     {
-        AngleObjectVectors pair;
-
-        pair.pa.x = p1->position.x;
-        pair.pa.y = p1->position.y;
-        pair.pa.z = p1->position.z;
-        pair.pb.x = p2->position.x;
-        pair.pb.y = p2->position.y;
-        pair.pb.z = p2->position.z;
-        pair.pb.v = _mm_sub_ps(pair.pa.v, pair.pb.v);
-        pair.dir.x = p1->orientation.x;
-        pair.dir.y = p1->orientation.y;
-        pair.dir.z = p1->orientation.z;
-        Vector3::Normalized(&pair.pa, &pair.pb);
-        angle = Vector3::SignedAngleBetween(&pair.dir, &pair.pa) + 180.0;
+        Vector3f first(p1->position.x, p1->position.y, p1->position.z);
+        Vector3f second(p2->position.x, p2->position.y, p2->position.z);
+        Vector3f facing(p1->orientation.x, p1->orientation.y, p1->orientation.z);
+        Vector3f difference = Vector3::Normalized(first - second);
+        angle = Vector3::SignedAngleBetween(&facing, &difference) + 180.0;
     }
     return g_pVirtualMachine->StackPushFloat(angle) ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -10644,7 +10620,7 @@ int CVirtualMachineCommands::EFFECTAREAOFEFFECT(int, int argc)
     }
     effect = new CGameEffect(5);
     ECBase::ECString lower = res.ToLowerAscii();
-    ReplaceEffectResourceSuffix(lower, L".ncs", L"");
+    lower.ReplaceFirst(L".ncs", L"", 0);
     effect->SetInteger(0, id);
     effect->SetString(0, &lower);
     if (g_clientExoApp->GetGameObjectById(selfId) != 0)
@@ -16995,9 +16971,9 @@ int CVirtualMachineCommands::GETCLUSTERCENTER(int, int)
         int roomId = source->roomId;
         IRoomLayout *room = source->Area()->GetRoomById(roomId);
         RoomMask *roomMask = &room->masks;
-        std::vector<CreatureTreeEntry> *hits = source->Area()->SpatialQuerySphere(roomMask, &sphere);
+        ECBase::ECDynArray<CreatureTreeEntry> *hits = source->Area()->SpatialQuerySphere(roomMask, &sphere);
         unsigned int hitCount = hits->size();
-        const CreatureTreeEntry *hit = static_cast<ECBase::ECDynArray<CreatureTreeEntry> *>(hits)->DataOrNull();
+        const CreatureTreeEntry *hit = hits->DataOrNull();
         ECBase::ECDynArray<CCCreature *> creatures(0);
         for (unsigned int hitIndex = 0; hitIndex < hitCount; ++hitIndex)
         {

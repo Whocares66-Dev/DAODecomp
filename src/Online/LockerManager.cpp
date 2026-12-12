@@ -74,12 +74,6 @@ static inline void SetInfoEntry(ECFileAccess::ImageTextInfo &info, const ECBase:
     slot = *val.GetText();
 }
 
-static inline void ReplaceAllStrings(ECBase::ECString &s, const ECBase::ECString &from,
-                                            const ECBase::ECString &to)
-{
-    s.ReplaceAll(&from, &to);
-}
-
 static inline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString &rhs)
 {
     return lhs != &rhs;
@@ -383,20 +377,6 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 
 #pragma strict_gs_check(pop)
 
-static inline const int *FirstDeleteId(ECBase::ECDynArray<int> &requests)
-{
-    unsigned int count;
-    if (requests.RawFirst() != 0 && (count = requests.RawLast() - requests.RawFirst()) != 0)
-    {
-        if (!(0 < count))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return requests.RawFirst();
-    }
-    return &ECBase::ECDynArray<int>::s_default;
-}
-
 // FUNCTION: 0x00492700
 bool LockerManager::StartNextDelete()
 {
@@ -408,7 +388,7 @@ bool LockerManager::StartNextDelete()
             currentOperation = 0;
             return false;
         }
-        id = *FirstDeleteId(deleteQueue);
+        id = deleteQueue[0];
         deleteQueue.RemoveAt(0);
     }
     if (id != 0 && directoryReceived)
@@ -427,7 +407,7 @@ bool LockerManager::StartNextDelete()
 // FUNCTION: 0x00493280
 bool LockerManager::StartDownload()
 {
-    if ((unsigned int)++transferDelayCounter < (unsigned int)transferDelay)
+    if (++transferDelayCounter < transferDelay)
     {
         return false;
     }
@@ -573,7 +553,7 @@ bool LockerManager::QueueUpload(LockerUploadRequest req)
         count = uploadQueue.InlineSize();
     }
 
-    if (count >= (unsigned)maxBufferedUploads)
+    if (count >= maxBufferedUploads)
     {
         if (req.buffer != 0)
         {
@@ -594,7 +574,7 @@ bool LockerManager::QueueUpload(LockerUploadRequest req)
 // FUNCTION: 0x004945C0
 bool LockerManager::StartUpload()
 {
-    if ((unsigned int)++transferDelayCounter < (unsigned int)transferDelay)
+    if (++transferDelayCounter < transferDelay)
     {
         return false;
     }
@@ -659,13 +639,13 @@ bool LockerManager::StartUpload()
 
     DirectoryEntry entry;
     strncpy(entry.gameName, game.ToNarrow().c_str(), 0x40);
-    ReplaceAllStrings(fileName, L"/", L"\\");
+    fileName.ReplaceAll(L"/", L"\\");
 
     if (dirPath.size() == 0)
     {
         if (fileName.size() != 0)
         {
-            int pos = (int)fileName.find_last_of(L"\\");
+            int pos = fileName.find_last_of(L"\\");
             if (pos >= 0)
             {
                 dirPath = fileName.Left(pos);
@@ -675,7 +655,7 @@ bool LockerManager::StartUpload()
     }
     else if (fileName.size() == 0)
     {
-        int pos = (int)dirPath.find_last_of(L"\\");
+        int pos = dirPath.find_last_of(L"\\");
         if (pos >= 0)
         {
             fileName = dirPath.Right(dirPath.size() - pos - 1);
@@ -709,7 +689,7 @@ bool LockerManager::StartUpload()
 
     if (req.resourceType == -1)
     {
-        int dot = (int)fileName.find_last_of(L".", (unsigned int)-1);
+        int dot = fileName.find_last_of(L".");
         if (dot >= 0)
         {
             ext = fileName.Right(fileName.size() - dot - 1);
@@ -830,7 +810,7 @@ bool LockerManager::StartUpload()
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUICommunityFeatures *cf = (GUI::GUICommunityFeatures *)gui->Scene(0x38);
+        GUI::GUICommunityFeatures *cf = static_cast<GUI::GUICommunityFeatures *>(gui->Scene(0x38));
         if (cf != 0)
         {
             cf->pendingUploadFileName = req.fileName;
@@ -1029,7 +1009,7 @@ void LockerManager::FinishUpload(LockerTransfer *locker, int result)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0)
         {
-            GUI::GUICommunityFeatures *cf = (GUI::GUICommunityFeatures *)gui->Scene(0x38);
+            GUI::GUICommunityFeatures *cf = static_cast<GUI::GUICommunityFeatures *>(gui->Scene(0x38));
             if (cf != 0)
             {
                 cf->ReadPendingScreenshot();

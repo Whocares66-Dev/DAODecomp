@@ -379,7 +379,7 @@ rank	address	size	subsystem	name
 377	0x0090F390	179	ThirdParty:Scaleform	FUN_0090F390
 378	0x0099E1B0	149	ThirdParty:Scaleform	FUN_0099E1B0
 379	0x00973830	181	ThirdParty:Scaleform	FUN_00973830
-380	0x006704D0	273	Scripting	ScriptCommand::COMMANDDOEVENT
+380	0x006704D0	273	Scripting	CVirtualMachineCommands::COMMANDDOEVENT
 381	0x00811D10	275	Animation	Animation::ModelAnimationTree::Entry::FireEvents
 382	0x0070C5A0	426	GameModes	GameModeExplore::GameModeExplore(const GameModeExplore&)
 383	0x0087A0A0	187	Rendering	D3DDriver::ShaderConstantTable::FindParameterByName
@@ -409,7 +409,7 @@ rank	address	size	subsystem	name
 407	0x00A1DC20	227	ThirdParty:DirtySDK	DirtySDK::LockerApiStartUpload
 408	0x00A3AE10	217	Game	CombatAnimTable::ComputeColumnWidths
 409	0x0044E2D0	458	ThirdParty:DirtySDK	DirtySDK::ProtoSSLSendFinished
-410	0x0066F770	308	Scripting	ScriptCommand::COMMANDUSEOBJECT
+410	0x0066F770	308	Scripting	CVirtualMachineCommands::COMMANDUSEOBJECT
 411	0x0098BD20	109	ThirdParty:Scaleform	FUN_0098BD20
 412	0x009879C0	80	ThirdParty:Scaleform	FUN_009879C0
 413	0x009635E0	22	ThirdParty:Scaleform	FUN_009635E0
@@ -466,7 +466,7 @@ rank	address	size	subsystem	name
 464	0x00A67FC0	157	Animation	AnimModelLods::Reset
 465	0x004C7B00	322	Resources	ECResMan::ResMan::RegisterRim
 466	0x00962250	302	ThirdParty:Scaleform	FUN_00962250
-467	0x0066E710	323	Scripting	ScriptCommand::COMMANDATTACK
+467	0x0066E710	323	Scripting	CVirtualMachineCommands::COMMANDATTACK
 468	0x00473F60	234	Rendering	Renderer::SQProgramBuilderXML2::CharacterData
 469	0x00936910	125	ThirdParty:Scaleform	FUN_00936910
 470	0x007FFD70	106	GUI	GUI::CharGenMorphConfig::LookupKeyword
@@ -510,7 +510,7 @@ rank	address	size	subsystem	name
 508	0x0041AED0	308	ThirdParty:Scaleform	FUN_0041AED0
 509	0x00533DA0	449	Rendering	GraphicsStructures::SpeedTreeModel::Compute
 510	0x00720F50	389	GUI	GUI::GUIScreenshots::HandleMessage_DeleteScreenshotsMessage
-511	0x0066F5C0	422	Scripting	ScriptCommand::COMMANDFLY
+511	0x0066F5C0	422	Scripting	CVirtualMachineCommands::COMMANDFLY
 512	0x00635960	303	Game	CCParty::SetApprovalEnabled
 513	0x0074F650	333	Game	CCPlaceable::GetNearestPointInList
 514	0x004BB630	424	Core	ECPrivate::BlockPool::CreateSubPool
@@ -637,11 +637,11 @@ rank	address	size	subsystem	name
 635	0x009169A0	311	ThirdParty:Scaleform	FUN_009169A0
 636	0x0044DFC0	702	ThirdParty:DirtySDK	DirtySDK::ProtoSSLSendClientKeyExchange
 637	0x004501C0	222	ThirdParty:DirtySDK	DirtySDK::XmlAttribGetString
-638	0x006701B0	522	Scripting	ScriptCommand::COMMANDUSEABILITY
+638	0x006701B0	522	Scripting	CVirtualMachineCommands::COMMANDUSEABILITY
 639	0x009E6370	357	ThirdParty:Scaleform	FUN_009E6370
 640	0x005DEC10	508	App	CClientOptions::SendOptionTelemetry
 641	0x00618DC0	79	Rendering	LodManager::RebuildBands
-642	0x0066F430	399	Scripting	ScriptCommand::COMMANDMOVEAWAYFROMOBJECT
+642	0x0066F430	399	Scripting	CVirtualMachineCommands::COMMANDMOVEAWAYFROMOBJECT
 643	0x00605430	141	World	CCModule::Load
 644	0x009659F0	263	ThirdParty:Scaleform	GASMovieClipProto::loadVariables
 645	0x0099BE70	313	ThirdParty:Scaleform	FUN_0099BE70
@@ -758,7 +758,7 @@ rank	address	size	subsystem	name
 756	0x004A14B0	708	Online	OfferManager::RequestPurchase
 757	0x005732F0	8	Core	ECBase::ECDynArray<Math::Vector4f>::ECDynArray
 758	0x00899030	351	ThirdParty:LogitechLCD	FUN_00899030
-759	0x006640B0	662	Scripting	ScriptCommand::GETPLOTSUMMARY
+759	0x006640B0	662	Scripting	CVirtualMachineCommands::GETPLOTSUMMARY
 760	0x0068D4B0	862	GameModes	GameModeDialog::PlaceDialogueCamera
 761	0x005E6360	666	App	CClientOptions::ApplyIniVersionDefaults
 762	0x00467380	548	World	Renderer::EclipseUmbraScene::UpdateEmitters
@@ -803,7 +803,7 @@ rank	address	size	subsystem	name
 801	0x00684760	594	World	CCArea::DestroyContents
 802	0x007A3810	514	Game	CSSubActionHandler::HandleCreaturesInTheWay
 803	0x00A25C00	996	Rendering	Renderer::PerspectiveCamera::GetFrustumCorners
-804	0x00673FB0	548	Scripting	ScriptCommand::GETEFFECTSBYCREATOR
+804	0x00673FB0	548	Scripting	CVirtualMachineCommands::GETEFFECTSBYCREATOR
 805	0x00532120	959	Rendering	SpeedTree::GrowBoundsByInstance
 806	0x00A09630	539	ThirdParty:FaceFX	FUN_00A09630
 807	0x00548A70	461	Rendering	GraphicsStructures::Object::BindEmittersToFollowedActorShapes
@@ -834,7 +834,7 @@ rank	address	size	subsystem	name
 832	0x009346C0	127	ThirdParty:Scaleform	FUN_009346C0
 833	0x009A6C40	398	ThirdParty:Scaleform	GASRectangleProto::containsRectangle
 834	0x0080ECF0	541	Animation	Animation::AnimationManager::ListTreeClips
-835	0x0066F260	453	Scripting	ScriptCommand::COMMANDMOVETOOBJECT
+835	0x0066F260	453	Scripting	CVirtualMachineCommands::COMMANDMOVETOOBJECT
 836	0x00A349D0	524	Network	CNetLayer::QueueFragmentedMessage
 837	0x006B1ED0	846	Game	CCCreature::CreatePhysicsController
 838	0x007DC0D0	856	Conversation	EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine
@@ -892,7 +892,7 @@ rank	address	size	subsystem	name
 890	0x00895980	104	Input	Eclipse::GroupedInputMappings::SaveToConfig
 891	0x0082F600	1055	Physics	Physics::PhysicsScene::SweepCapsule
 892	0x00583960	787	Rendering	GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses
-893	0x0065CA20	369	Scripting	ScriptCommand::APPLYEFFECTONOBJECT
+893	0x0065CA20	369	Scripting	CVirtualMachineCommands::APPLYEFFECTONOBJECT
 894	0x0045A500	730	Rendering	Renderer::Renderer::SaveQueuedScreenshots
 895	0x0073F230	901	World	CCArea::CreaturesInTheWay
 896	0x0099E510	622	ThirdParty:Scaleform	FUN_0099E510
@@ -907,12 +907,12 @@ rank	address	size	subsystem	name
 905	0x007371C0	662	GUI	GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage
 906	0x00685430	860	World	CCArea::GroundHeight
 907	0x007315E0	832	GUI	GUI::GUIInventory::Close
-908	0x00672200	313	Scripting	ScriptCommand::APPLYEFFECTONPARTY
+908	0x00672200	313	Scripting	CVirtualMachineCommands::APPLYEFFECTONPARTY
 909	0x00645650	1014	Save	SaveGame::Read
 910	0x009B4590	504	ThirdParty:Scaleform	GASStringProto::lastIndexOf
 911	0x007E33C0	746	Conversation	EC::Cutscene::Actor::ApplyFollowerAniHack
 912	0x0052C0A0	852	Rendering	GraphicsStructures::SpeedTreeModel::BuildLeafVertexElements
-913	0x0065C830	483	Scripting	ScriptCommand::APPLYEFFECTATLOCATION
+913	0x0065C830	483	Scripting	CVirtualMachineCommands::APPLYEFFECTATLOCATION
 914	0x00A63F40	1028	AI	MovementController::AdvanceAlongPath
 915	0x00590740	1092	Rendering	GraphicsStructures::ReadSpawnVolume
 916	0x009747A0	772	ThirdParty:Scaleform	FUN_009747A0
@@ -1005,7 +1005,7 @@ rank	address	size	subsystem	name
 1003	0x00704240	1619	Scripting	ScriptVariableTable::ReadFromGff3
 1004	0x00A42B10	855	Network	CNetLayerWindow::ReceiveFrame
 1005	0x007E8C10	1180	Game	CProjectile::SweepCollision
-1006	0x00674E90	883	Scripting	ScriptCommand::READINIENTRY
+1006	0x00674E90	883	Scripting	CVirtualMachineCommands::READINIENTRY
 1007	0x006913E0	1283	GameModes	GameModeDialog::BeginConversation
 1008	0x009EA910	808	ThirdParty:Scaleform	FUN_009EA910
 1009	0x007075E0	1039	GUI	GUI::GUIAchievementUnlocked::GUIAchievementUnlocked
@@ -1197,7 +1197,7 @@ rank	address	size	subsystem	name
 1195	0x0075DB80	1905	Game	PlotManager::LoadPlotResources
 1196	0x00912110	698	ThirdParty:Scaleform	FUN_00912110
 1197	0x0098A5B0	591	ThirdParty:Scaleform	FUN_0098A5B0
-1198	0x00671980	662	Scripting	ScriptCommand::GETCLUSTERCENTER
+1198	0x00671980	662	Scripting	CVirtualMachineCommands::GETCLUSTERCENTER
 1199	0x00809F50	1037	GUI	GUI::GUIPaperdoll::LoadHeadPresetFile
 1200	0x00927730	591	ThirdParty:Scaleform	FUN_00927730
 1201	0x00954C20	461	ThirdParty:Scaleform	GFxMovieRoot::GetVariableArray

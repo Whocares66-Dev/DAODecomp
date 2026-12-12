@@ -12,8 +12,6 @@
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Online/NameValueMap.h"
 
-typedef Online::NameValueMap StreamAttrMap;
-
 namespace D3DDriver
 {
 unsigned int __cdecl VertexElementSizeOf(int type);
@@ -37,18 +35,6 @@ static inline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
 static inline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
 {
     return a.operator!=(b);
-}
-
-static inline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
-{
-    StreamAttrMap::iterator e = m.end();
-    StreamAttrMap::iterator i = m.lower_bound(k);
-    return i != e;
-}
-
-static inline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
-{
-    return !m.empty() && StreamAttrFound(m, k);
 }
 
 // From
@@ -594,7 +580,7 @@ void GraphicsStructures::StreamDataXMLBuilder::ReadAttributes(const wchar_t **at
 // FUNCTION: 0x00587630
 GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValueMap *attributeMap)
 {
-    StreamAttrMap &attrs = *attributeMap;
+    Online::NameValueMap &attrs = *attributeMap;
     isIndexData = 0;
     hasSemantic = 0;
     usage = DECLUSAGE_INVALID;
@@ -632,7 +618,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(Online::NameValue
     primitiveType = ParsePrimitiveType(attrs[L"PrimitiveType"].c_str());
     indexCount = attrs[L"IndexCount"].WideToLongSigned();
     indexType = ParseIndexFormat(attrs[L"IndexType"].c_str());
-    if (StreamAttrContains(attrs, L"Frequency") && !(frequency = attrs[L"Frequency"]).empty())
+    if (attrs.HasKey(L"Frequency") && !(frequency = attrs[L"Frequency"]).empty())
         this->frequency = frequency.WideToLongSigned();
 }
 

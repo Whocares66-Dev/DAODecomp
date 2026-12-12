@@ -82,7 +82,7 @@ unsigned char SoundOcclusionCache::Query(const Math::Vector4f *from, const Math:
             }
             else if (const bool useHitFactor = ((flags >> 12) & 1) != 0)
             {
-                factor = static_cast<float>(hit.f30 / 45.0);
+                factor = static_cast<float>(hit.edgeAngleDegrees / 45.0);
             }
             else if (const bool checkDistance = ((flags >> 5) & 1) != 0)
             {
@@ -103,7 +103,7 @@ unsigned char SoundOcclusionCache::Query(const Math::Vector4f *from, const Math:
                 distances.push_back(factor);
                 if (!duplicate)
                 {
-                    factor = static_cast<float>(hit.f30 / 45.0);
+                    factor = static_cast<float>(hit.edgeAngleDegrees / 45.0);
                     unsigned int surface = hit.soundMaterial;
                     C2DASource *table = g_rules->gdaStore->FindTable(0x9c);
                     float multiplier;

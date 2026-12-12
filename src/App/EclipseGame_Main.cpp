@@ -25,7 +25,7 @@
 #include "Math/VectorUA4f.h"
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
-#include "ECFileAccess/DirectoryEntry.h"
+#include "ECFileAccess/Directory.h"
 #include "Multithreading/Task.h"
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN
@@ -176,14 +176,6 @@ void __cdecl SetFlag_0xC1E8B7(unsigned char value);
 
 }
 
-namespace ECFileAccess
-{
-bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
-
-bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
-
-} // namespace ECFileAccess
-
 void FUN_0042EBD0();
 
 static inline const wchar_t &CharAtClamped(const ECBase::ECString &s, unsigned int idx)
@@ -324,8 +316,6 @@ extern CClientOptions *g_ClientOptions;
 #undef DeleteFile
 #undef CopyFile
 
-extern template std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
 namespace ECFileAccess
 {
 bool DeleteFile(const ECBase::ECString &path) throw();
@@ -333,13 +323,6 @@ bool DeleteFile(const ECBase::ECString &path) throw();
 bool RemoveDirectory(const ECBase::ECString *path);
 
 bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
-
-bool CreateDirectory(const ECBase::ECString &path, bool recursive);
-
-bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, ECBase::ECList<DirectoryEntry> &files,
-               bool sort);
-
-bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
 
 } // namespace ECFileAccess
 

@@ -61,11 +61,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern CTlkTable *g_tlkTable;
 
-static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    s.ReplaceAll(&from, &to);
-}
-
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
@@ -447,7 +442,7 @@ int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char 
         if (addIns0.GetOrDefault(i)->w54.ToLowerAscii() == module->ToLowerAscii())
         {
             ECBase::ECString name = addIns0.GetOrDefault(i)->w38.ToLowerAscii();
-            ReplaceAllStr(name, " ", "");
+            name.ReplaceAll(" ", "");
             if (mount != 0)
             {
                 if (!addIns0.GetOrDefault(i)->moduleMounted && addIns0.GetOrDefault(i)->isGameVersionCompatible)
@@ -568,7 +563,7 @@ bool OfferManager::RegisterAddInSources()
     for (int i = addIns0.InlineSize() - 1; i >= 0; --i)
     {
         ECBase::ECString name(addIns0.GetOrDefault(i)->w38);
-        ReplaceAllStr(name, " ", "");
+        name.ReplaceAll(" ", "");
         ECBase::ECString tlk = name + L"_c";
         if (!addIns0.GetOrDefault(i)->coreMounted && addIns0.GetOrDefault(i)->isGameVersionCompatible)
         {
@@ -1179,7 +1174,7 @@ void OfferManager::GetAddInUidsForModule(const ECBase::ECString *moduleName, boo
             ECBase::ECString uid = addIns0[i].w38.ToLowerAscii();
             if (stripSpaces)
             {
-                ReplaceAllStr(uid, " ", "");
+                uid.ReplaceAll(" ", "");
             }
             if (uid.GetLength() != 0)
                 outNames->push_back(uid);
@@ -1600,7 +1595,7 @@ void OfferManager::ReleaseAllOfferSources()
         {
             ReleaseOfferSource(addIns0.GetOrDefault(i)->w38);
             ECBase::ECString name = addIns0.GetOrDefault(i)->w38.ToLowerAscii();
-            ReplaceAllStr(name, " ", "");
+            name.ReplaceAll(" ", "");
             ECBase::ECString tlk = name + L"_c";
             if (addIns0.GetOrDefault(i)->offerType == 2 || addIns0.GetOrDefault(i)->offerType == 1)
             {

@@ -121,7 +121,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     __declspec(align(16)) Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
     bool r = targetNode->EnsureTransformsUpdated();
     targetNode->GetWorldTranslation(&pos.x);
-    targetNode->GetWorldRotation(&rot.x);
+    targetNode->GetWorldRotation(&rot);
     if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (float *)Math::Vector4f::UnitW()))
     {
         __declspec(align(16)) Math::Float4 out;

@@ -6,9 +6,8 @@
 #include "ECBase/ECString.h"
 #include "Clock.h"
 #include "EngineServices.h"
-#include "ECFileAccess/DirectoryEntry.h"
+#include "ECFileAccess/Directory.h"
 #include <new>
-#include "ECBase/ECList.h"
 #include <wchar.h>
 #undef RemoveDirectory
 #undef DeleteFile
@@ -16,7 +15,6 @@
 
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
     const ECFileAccess::DirectoryEntry &);
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 extern EngineServices *g_services;
 

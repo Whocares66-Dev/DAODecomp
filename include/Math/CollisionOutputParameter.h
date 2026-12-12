@@ -46,7 +46,7 @@ class CollisionOutputParameter
         ownerSimulatable = s->ownerSimulatable;
         objectId = s->objectId;
         i2C = s->i2C;
-        f30 = s->f30;
+        edgeAngleDegrees = s->edgeAngleDegrees;
         roomId = s->roomId;
         soundMaterial = s->soundMaterial;
         physicsActor = s->physicsActor;
@@ -61,7 +61,7 @@ class CollisionOutputParameter
         ownerSimulatable = src.ownerSimulatable;
         objectId = src.objectId;
         i2C = src.i2C;
-        f30 = src.f30;
+        edgeAngleDegrees = src.edgeAngleDegrees;
         roomId = src.roomId;
         soundMaterial = src.soundMaterial;
         physicsActor = src.physicsActor;
@@ -75,7 +75,7 @@ class CollisionOutputParameter
         ownerSimulatable = 0;
         objectId = -1;
         i2C = 0;
-        f30 = 0.0f;
+        edgeAngleDegrees = 0.0f;
         writtenFields = 0;
         roomId = -1;
         soundMaterial = -1;
@@ -116,7 +116,7 @@ class CollisionOutputParameter
     Physics::ISimulatable *ownerSimulatable;
     int objectId;
     int i2C;
-    float f30;
+    float edgeAngleDegrees; // +0x30, writtenFields 0x40 when the raycast computes the angle to the shape edge
     int roomId;
     int soundMaterial;
     Physics::IPhysicsActor *physicsActor;

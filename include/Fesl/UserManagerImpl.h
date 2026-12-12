@@ -35,7 +35,7 @@ class UserManagerImpl : public UserManager
     virtual void vf10(UserKey *value,
                       UserInfo *entry);                          // slot 4, 0x00443790
     virtual bool vf14(const UserKey *key, const UserInfo *user); // slot 5, 0x004437E0
-    virtual UserInfo *FUN_00442710(__int64 id);                  // slot 6, 0x00442710
+    virtual UserInfoImpl *FUN_00442710(__int64 id);              // slot 6, 0x00442710
     virtual UserInfo *FUN_00442770(const char *name);            // slot 7, 0x00442770
     virtual UserInfo *FUN_00442810(const unsigned *key);         // slot 8, 0x00442810
     virtual UserInfo *FUN_00442890(int value);                   // slot 9, 0x00442890
@@ -77,8 +77,8 @@ class UserManagerImpl : public UserManager
                         const char *name); // 0x004437C0
     void FUN_004432C0(UserKey *value,
                       UserInfo *entry); // 0x004432C0
-    UserInfo *FUN_00443630(UserKey *value, __int64 id,
-                           const char *name); // 0x00443630
+    UserInfoImpl *FUN_00443630(UserKey *value, __int64 id,
+                               const char *name); // 0x00443630
 
     void FUN_004438B0(TxnPacket *response, int unused);       // 0x004438B0
     void FUN_00443B80(TxnPacket *request, const UserCallback &callback); // 0x00443B80

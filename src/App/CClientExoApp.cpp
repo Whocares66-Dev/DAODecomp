@@ -144,11 +144,6 @@ static inline void StopPauseDucking(const ECBase::ECString &path)
     SoundManager::Get()->StopByPath(&path);
 }
 
-inline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    target.ReplaceAll(&from, &to);
-}
-
 // From src/Messaging/0x005D4110_SaveGameMessage_SaveGameMessage.cpp
 // FUNCTION: 0x005D4110
 SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), name()
@@ -512,7 +507,7 @@ int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
     }
     ModuleResourceManager *manager = this->moduleResourceManager;
     ECBase::ECString moduleName(manager->loadedModuleName);
-    ReplaceAllStr(moduleName, L" ", L"");
+    moduleName.ReplaceAll(L" ", L"");
     g_tlkTable->LoadTables(moduleName);
     ECResMan::Manager()->LoadRim(L"moduleglobal.rim", false, 0, 0, -1, -1, -1);
     ECResMan::Manager()->LoadRim(L"extradesignerscripts.rim", false, 0, 0, -1, -1, -1);
@@ -546,7 +541,7 @@ int CClientExoApp::UnloadModuleResources()
     ReleaseRimByName(L"extradesignerscripts.rim");
     ModuleResourceManager *mgr = moduleResourceManager;
     ECBase::ECString name(mgr->loadedModuleName);
-    ReplaceAllStr(name, L" ", L"");
+    name.ReplaceAll(L" ", L"");
     g_tlkTable->UnloadFile(name);
     return 1;
 }
@@ -1811,12 +1806,6 @@ static inline void RegisterTokenRoot(const ECBase::ECString &name, SmartData::IA
     tm->tokens.SetMemberName(&name, hash);
 }
 
-// CVirtualMachine's constructor takes its three extensions by address.
-static inline ECBase::ECString *Extension(const ECBase::ECString &extension)
-{
-    return const_cast<ECBase::ECString *>(&extension);
-}
-
 // FUNCTION: 0x005D8640 ECBase::ECDynArray<SaveGame::AddInNames>::~ECDynArray
 
 // FUNCTION: 0x005D8BB0 AddInRecord::operator=
@@ -2244,15 +2233,13 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *path, unsigned int a2, un
 }
 
 // FUNCTION: 0x005DA7B0
-bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
+bool CClientExoApp::LoadGameFromFile(const ECBase::ECString &path)
 {
-    ECBase::ECString &(ECBase::ECString::*copyString)(const ECBase::ECString &) = &ECBase::ECString::operator=;
-    ECBase::ECString *savedPath = path;
     ECBase::ECString localName;
     SaveGame *newSave = new SaveGame;
-    if (newSave->Read(savedPath) == 1)
+    if (newSave->Read(path) == 1)
     {
-        (localName.*copyString)(newSave->GetCampaignResource());
+        localName = newSave->GetCampaignResource();
     }
     if (localName.size() != 0)
     {
@@ -2263,7 +2250,7 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
             SaveGame *cur = saveGame;
             delete cur;
             saveGame = oldSave;
-            (((&str218))->*copyString)(*savedPath);
+            str218 = path;
             str234.Assign(L"");
             pendingLoadSlot = 0;
             pendingLoadSlotKind = 0;
@@ -2313,7 +2300,7 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
         if (str218.size() == 0)
             LoadSelectedSlot(str234, pendingLoadSlot, pendingLoadSlotKind);
         else
-            g_clientExoApp->LoadGameFromFile(&str218);
+            g_clientExoApp->LoadGameFromFile(str218);
         break;
     case 2: {
         ECBase::ECString title(LocString(0x62a52).GetText()->c_str());
@@ -2333,7 +2320,7 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
         if (str218.size() == 0)
             LoadSelectedSlot(str234, pendingLoadSlot, pendingLoadSlotKind);
         else
-            g_clientExoApp->LoadGameFromFile(&str218);
+            g_clientExoApp->LoadGameFromFile(str218);
         break;
     }
     if (gui != 0 && GetGameMode() == 8)
@@ -2439,7 +2426,7 @@ bool CClientExoApp::Initialize()
         SmartData::TokenManager::Get()->RegisterToken(L"Player", player);
     }
     RegisterTokenRoot(L"Objects", &s_objectsRoot);
-    g_VirtualMachine = new CVirtualMachine(Extension(L".ncc"), Extension(L".nsc"), Extension(L".ndc"));
+    g_VirtualMachine = new CVirtualMachine(L".ncc", L".nsc", L".ndc");
     clientVirtualMachineCommands = new CClientVirtualMachineCommands;
     g_VirtualMachine->SetCommandImplementer(clientVirtualMachineCommands);
     CTlkTable::CreateGlobal(this);
@@ -2463,7 +2450,7 @@ bool CClientExoApp::Initialize()
         EclipseGame::Get()->LoadAddInsXml(false);
     ProfileLoadTag(8);
     LogInitializeStep(0x2a1, L"Initialize - Scripting Engine");
-    g_pVirtualMachine = new CVirtualMachine(Extension(L".ncs"), Extension(L".nss"), Extension(L".ndb"));
+    g_pVirtualMachine = new CVirtualMachine(L".ncs", L".nss", L".ndb");
     scriptCommands = new CVirtualMachineCommands;
     g_pVirtualMachine->SetCommandImplementer(scriptCommands);
     ProfileLoadTag(8);

@@ -12,6 +12,7 @@ class Matrix4x4f;
 namespace Physics
 {
 class ISimulatable;
+class ISimulatableNode;
 class IPhysicsJoint;
 
 // No vftable of its own in the exe (RTTI: PhysicsActor : IPhysicsActor :
@@ -38,8 +39,8 @@ class IPhysicsActor : public Graphics::IMemoryFootprint
     virtual bool IsStatic() = 0;                                                                    // 16
     virtual bool Slot17() = 0;                                                                      // 17
     virtual ISimulatable *GetOwnerSimulatable() = 0;                                                // 18
-    virtual void SetUnk1C(void *value) = 0;                                                         // 19
-    virtual void *GetUnk1C() = 0;                                                                   // 20
+    virtual void SetSimulatableNode(ISimulatableNode *value) = 0;                                   // 19
+    virtual ISimulatableNode *GetSimulatableNode() = 0;                                             // 20
     virtual void GetJointsWithActor(IPhysicsActor *actor, std::vector<IPhysicsJoint *> &out) = 0;   // 21
     virtual void SetGroupsMaskBits(unsigned int mask, bool on) = 0;                                 // 22
     virtual bool HasGroupsMaskBits(unsigned int mask) = 0;                                          // 23

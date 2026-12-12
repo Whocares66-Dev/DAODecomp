@@ -180,7 +180,7 @@ section	kind	delta_pure_minus_gog	gog_addr	gog_bytes	pure_addr	pure_bytes	owner	
 .xdata$x	extra EH tree (GOG folded it with 00BA8EA4)	44			00BE69FC	44	AreaGridMap.cpp.obj	??1AreaGridMap@Pathfinding@@QAE@XZ	
 .xdata$x	extra EH tree (GOG folded it with 00B9DA74)	44			00BE74F8	44	CCTrigger.cpp.obj	?SetLocation@CCTrigger@@UAEXPAVCCArea@@PAXH@Z | ??0Matrix4x4fArray@Math@@QAE@I@Z	
 .xdata$x	extra EH tree (GOG folded it with 00BD9524)	84			00BE86A4	84	MovementAnimController.cpp.obj	?PlayTransition@MovementAnimController@@QAEXIM@Z	
-.xdata$x	missing EH tree	-76	00BBBB8C	76				00654150 ScriptCommand::GETM2DARESOURCE src/Scripting/ScriptCommand.cpp	
+.xdata$x	missing EH tree	-76	00BBBB8C	76				00654150 CVirtualMachineCommands::GETM2DARESOURCE src/Scripting/ScriptCommand.cpp	""
 .xdata$x	missing EH tree	-68	00BC3624	68				006D52F0 ClientScriptCommand::GET2DASTRING src/Scripting/ClientScriptCommand.cpp	
 .xdata$x	missing EH tree	-52	00BE2944	52				008D6B20 NXU::TiXmlAttribute::Print 	
 .xdata$x	missing EH tree	-52	00BE2CC4	52				008DF220 NXU::TiXmlElement::Parse 	

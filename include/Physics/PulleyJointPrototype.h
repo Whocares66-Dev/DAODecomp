@@ -13,14 +13,14 @@ class PulleyJointPrototype : public JointPrototype
     virtual ~PulleyJointPrototype()
     {
     } // 0x00832980 (scalar deleting destructor)
-    virtual void GetMemoryFootprint(int *size, int *other); // 0x008323E0 (folded)
+    virtual void GetMemoryFootprint(int *size, int *other);          // 0x008323E0 (folded)
     virtual Joint *CreateJoint(PhysicsActor *a, PhysicsActor *b);    // 0x00835D40
     virtual PulleyJointPrototype *Clone();                  // 0x00833250
     unsigned int GetFlags() const;                          // 0x00830D40
 
   public:
-    JointVec3 pulleyA;
-    JointVec3 pulleyB;
+    Vector3f pulleyA; // +0xA0
+    Vector3f pulleyB; // +0xB0
     float distance;
     float stiffness;
     float ratio;

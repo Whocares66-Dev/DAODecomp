@@ -328,12 +328,11 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                                            int state); // 0x0067C2E0
     void SetSceneActive(bool active);                  // 0x0067C3B0
     void SetSoundsAndMusicActive(bool active);         // 0x0067C160
-    int SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *result, RoomMask *roomMask,
+    int SpatialQueryNode(IKDNode *node, ECBase::ECDynArray<CreatureTreeEntry> *result, RoomMask *roomMask,
                          const Math::Vector4f *center,
                          float radius2); // 0x00685B50
-    std::vector<CreatureTreeEntry> *SpatialQuerySphere(RoomMask * unused,
-                                                       Math::Sphere *sphere); // 0x00686F70 (reads the radius at
-                                                                              // +0x20, passes the center at +0x10)
+    // 0x00686F70 reads the center at +0x10 and radius at +0x20.
+    ECBase::ECDynArray<CreatureTreeEntry> *SpatialQuerySphere(RoomMask *roomMask, Math::Sphere *sphere);
     void StopVfxByKey(int key);                                               // 0x0067D110
     void SuspendForCutscene(bool emit);                                       // 0x0067C980
     void UnloadRooms();                                                       // 0x0067B390

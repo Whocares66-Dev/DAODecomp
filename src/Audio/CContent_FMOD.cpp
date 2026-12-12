@@ -142,11 +142,6 @@ static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, co
 
 } // namespace EclipsePrivate
 
-inline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    path.ReplaceAll(&from, &to);
-}
-
 namespace EclipsePrivate
 {
 // FUNCTION: 0x005BE1C0
@@ -1845,7 +1840,7 @@ bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
 bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString &name, int delay)
 {
     ECBase::ECString copy(name);
-    Normalize(copy, L"\\", L"/");
+    copy.ReplaceAll(L"\\", L"/");
     if (pendingTheme == copy)
         return true;
     if (currentTheme == copy && playState != 1)

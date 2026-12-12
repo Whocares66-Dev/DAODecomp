@@ -357,7 +357,7 @@ void Math::CollisionOutputParameter::Reset()
     normal.Set(z, z, 1.0f);
     collisionMask = 0;
     ownerSimulatable = 0;
-    f30 = z;
+    edgeAngleDegrees = z;
     objectId = -1;
     i2C = 0;
     writtenFields = 0;

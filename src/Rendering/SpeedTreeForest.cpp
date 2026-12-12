@@ -1057,20 +1057,16 @@ inline bool FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInst
 
 // FUNCTION: 0x0052D5E0
 CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::VectorUA4f &p, float *q)
-    : unk4(0), owner(owner)
+    : physicsActor(0), owner(owner)
 {
     Vector3f v(p.x, p.y, p.z);
-    Math::Matrix4x4f::FromQuaternionTranslation(worldRows[0].m128_f32, q, &v.x);
+    Math::Matrix4x4f::FromQuaternionTranslation(worldMatrix.m, q, &v.x);
 }
 
 // FUNCTION: 0x0052D670
-void CInstancePhysicsNode::GetWorldMatrix(void *outMatrix)
+void CInstancePhysicsNode::GetWorldMatrix(Math::Matrix4x4f *outMatrix)
 {
-    __m128 *out = static_cast<__m128 *>(outMatrix);
-    out[0] = worldRows[0];
-    out[1] = worldRows[1];
-    out[2] = worldRows[2];
-    out[3] = worldRows[3];
+    *outMatrix = worldMatrix;
 }
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
@@ -1086,13 +1082,13 @@ void CInstancePhysicsNode::Update()
 // folded in the exe with the shared mov eax,[ecx+4] getter (0x00A222A0)
 Physics::PhysicsActor *CInstancePhysicsNode::GetPhysicsActor()
 {
-    return unk4;
+    return physicsActor;
 }
 
 // the exe folds this trivial body with GFxCharacterHandle::ReleaseCharacter (0x0097B350)
 void CInstancePhysicsNode::ClearPhysicsActor()
 {
-    unk4 = 0;
+    physicsActor = 0;
 }
 
 // the exe folds this trivial body with Stub::GetDword_0x50 (0x00875220)
@@ -4111,7 +4107,7 @@ void SpeedTreeForest::UpdateGroupLods(ModelGroup *batch)
 bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
 {
     float radius = bounds.radius;
-    if (!culler->TestSphere(&bounds.center.x, radius))
+    if (!culler->TestSphere(&bounds.center, radius))
     {
         return false;
     }
@@ -4135,7 +4131,7 @@ bool SpeedTreeForest::Cull(Renderer::ICuller *culler)
         {
             if (items[j]->IsActive())
             {
-                float *center = &items[j]->sphereCenter.x;
+                const Math::Vector4f *center = &items[j]->sphereCenter;
                 float r = items[j]->size;
                 if (culler->TestSphere(center, r))
                 {

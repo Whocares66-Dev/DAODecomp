@@ -40,6 +40,12 @@ GUI::GUIManager::~GUIManager()
 {
 }
 
+// FUNCTION: 0x00522A40 [thunk]:GUI::GUIManager::`vector deleting destructor'
+
+// FUNCTION: 0x00522A50 [thunk]:GUI::GUIManager::`vector deleting destructor'
+
+// FUNCTION: 0x00522A60 [thunk]:GUI::GUIManager::`vector deleting destructor'
+
 // FUNCTION: 0x00522A70 GUI::GUIManager::StaticClassInfo
 inline DAO_IMPLEMENT_CLASS_INFO(GUI::GUIManager, SmartData::SmartObject::StaticClassInfo());
 
@@ -54,6 +60,8 @@ SmartData::SmartObject *GUI::GUIManager::Clone()
 {
     return new GUI::GUIManager(*this);
 }
+
+// FUNCTION: 0x00522B50 GUI::GUIManager::`scalar deleting destructor'
 
 // FUNCTION: 0x00522B70
 bool GUI::GUIManager::Initialize()
@@ -107,11 +115,9 @@ static inline C2DASource *GetGUISoundTable(int row)
 static __forceinline void ReadGUISound(C2DASource *table, int row, const ECBase::ECString &column,
                                        ECBase::ECString &sound)
 {
-    // ECString::Trim (0x004C3310) reads the input and returns a substring. It is declared non-const.
-    ECBase::ECString &name = const_cast<ECBase::ECString &>(column);
-    table->GetStringByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
+    table->GetStringByRowId(row, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
     if (sound.size() == 0)
-        table->GetStringByRowId(0, name.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
+        table->GetStringByRowId(0, column.Trim(L" \t").ToLowerAscii().Crc32(), &sound);
 }
 
 // FUNCTION: 0x00522C30

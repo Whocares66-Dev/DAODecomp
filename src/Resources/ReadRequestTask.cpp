@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
-#include <limits>
 #include "IntLimits.h"
 #include "Multithreading/ThreadManager.h"
 #include "ECResMan/ReadRequestTask.h"
@@ -11,9 +10,6 @@
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECMemory/PoolScope.h"
-
-extern const float DAT_00c301f0 = std::numeric_limits<float>::infinity();
-extern const double DAT_00c301e8 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEE50 `dynamic initializer for 'ECResMan::ReadRequestTask::s_taskPool''
 // FUNCTION: 0x00AD58D0 `dynamic atexit destructor for 'ECResMan::ReadRequestTask::s_taskPool''
@@ -146,6 +142,3 @@ Multithreading::Task *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::E
     }
     return task;
 }
-
-// FUNCTION: 0x00ACEE30 `dynamic initializer for 'DAT_00c301f0''
-// FUNCTION: 0x00ACEE40 `dynamic initializer for 'DAT_00c301e8''

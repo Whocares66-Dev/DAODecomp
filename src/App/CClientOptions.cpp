@@ -1142,7 +1142,7 @@ CClientOptions::CClientOptions(const CClientOptions &other)
     : SmartData::SmartObject(other), attr58(other.attr58), attr68(other.attr68), attr78(other.attr78),
       attr88(other.attr88), attr98(other.attr98), attrA8(other.attrA8), attrB8(other.attrB8), attrC8(other.attrC8),
       attrD8(other.attrD8), attrE8(other.attrE8), attrF8(other.attrF8), attr108(other.attr108), attr118(other.attr118),
-      attr140(other.attr140), attr168(other.attr168), attr190(other.attr190), attr1A0(other.attr1A0),
+      attr140(other.attr140), attr168(other.attr168), attr190(other.attr190), lastPlayedGame(other.lastPlayedGame),
       attr1C8(other.attr1C8), attr1D8(other.attr1D8), attr1E8(other.attr1E8), attr1F8(other.attr1F8),
       attr208(other.attr208), attr230(other.attr230), attr240(other.attr240), attr250(other.attr250),
       attr260(other.attr260), attr270(other.attr270), autoDownloadOffers(other.autoDownloadOffers),
@@ -1240,7 +1240,7 @@ CClientOptions::CClientOptions()
     RegisterStringOption(this, 0, attr140, L"", "VOLanguage");
     RegisterStringOption(this, 0, attr168, L"single player", "LastCampaign");
     RegisterOption(this, 0, attr190, 5.0f, "AchievementDisplayTime");
-    RegisterStringOption(this, 0, attr1A0, L"", "LastPlayedGame");
+    RegisterStringOption(this, 0, lastPlayedGame, L"", "LastPlayedGame");
     RegisterOption(this, 0, attr1C8, 0, "CompletedTraining");
     RegisterOption(this, 0, attr1D8, true, "LootShimmer");
     RegisterOption(this, 0, attr1E8, false, "SkipWelcomeMessage");

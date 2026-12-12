@@ -68,14 +68,14 @@ void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *
         GRect<int> rect = rects[index].src;
         GPoint<int> point = rects[index].dest;
         GSize<int> size(rect.Width(), rect.Height());
-        GRect<int> dest(point.x, point.y, point.x + size.Width, point.y + size.Height);
+        RECT dest = {point.x, point.y, point.x + size.Width, point.y + size.Height};
         Graphics::LockedRect locked;
-        driver->vfunction91(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest.Left, &locked, 0);
+        driver->LockTexture(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest, &locked, 0);
         for (int row = 0; row < size.Height; ++row)
             memcpy(static_cast<UByte *>(locked.pBits) + locked.Pitch * row,
                    image->pData + ((rect.Top + row) * image->Pitch + image->GetBytesPerPixel() * rect.Left),
                    image->GetBytesPerPixel() * size.Width);
-        driver->UploadTextureLevel(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest.Left, &locked, 0);
+        driver->UploadTextureLevel(static_cast<Graphics::Texture2D *>(d3dTexture), level, &dest, &locked, 0);
     }
 }
 
@@ -268,7 +268,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
     }
 
     UInt level;
-    Graphics::Rect sourceRect = {0, 0, static_cast<int>(texWidth), static_cast<int>(texHeight)};
+    RECT sourceRect = {0, 0, static_cast<int>(texWidth), static_cast<int>(texHeight)};
     Graphics::LockedRect locked;
 
     for (level = 0; level < levelsNeeded; level++)
@@ -277,7 +277,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
 
         UInt pitch = sourceImage->GetPitch();
         const UByte *mipData = sourceImage->GetMipLevelData(0, 0, 0, 0);
-        UInt rows = sourceRect.height;
+        UInt rows = sourceRect.bottom;
         for (UInt y = 0; y < rows; y++)
         {
             memcpy(static_cast<UByte *>(locked.pBits) + y * locked.Pitch, mipData + y * pitch, pitch);
@@ -290,7 +290,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
                 resampleImage = new GImage(*image);
                 sourceImage = resampleImage.GetPtr();
             }
-            MipDownsample2xA8(&sourceRect.width, &sourceRect.height, sourceImage->pData);
+            MipDownsample2xA8(&sourceRect.right, &sourceRect.bottom, sourceImage->pData);
         }
         static_cast<Graphics::Texture2D *>(d3dTexture)->UnlockLevel(level);
     }
@@ -397,6 +397,8 @@ Renderer::GTextureD3D9Impl::~GTextureD3D9Impl()
 {
     ReleaseTexture();
 }
+
+// FUNCTION: 0x00A28420 Renderer::GTextureD3D9Impl::`scalar deleting destructor'
 
 GRenderer *Renderer::GTextureD3D9Impl::GetRenderer() const
 {

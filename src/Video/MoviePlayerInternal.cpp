@@ -103,7 +103,7 @@ void Renderer::MoviePlayerInternal::DestroyFrameBuffers()
         BinkVideo::FrameBuffers *h = frameBuffers;
         if (h != 0)
         {
-            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), h->textures);
+            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), h);
             delete frameBuffers;
             frameBuffers = 0;
         }
@@ -271,7 +271,7 @@ void Renderer::MoviePlayerInternal::OnDeviceReset()
     {
         if (frameBuffers != 0)
         {
-            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), frameBuffers->textures);
+            BinkVideo::DestroyPlaneTextures(Graphics::GetSubmitDriver(), frameBuffers);
         }
         BinkVideo::ReleaseDrawResources(Graphics::GetSubmitDriver());
         BinkVideo::CreateDrawResources(Graphics::GetDirectDriver(), field4->GetDisplaySettings().width,
@@ -368,9 +368,8 @@ bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutex, true);
     ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(*name);
-    BINK *bink;
-    BINK *handle = field4 != 0 ? (bink = OpenBink(path, 0x400)) : 0;
-    if (handle == 0)
+    BINK *bink = field4 != 0 ? OpenBink(path, 0x400) : 0;
+    if (bink == 0)
     {
         return false;
     }

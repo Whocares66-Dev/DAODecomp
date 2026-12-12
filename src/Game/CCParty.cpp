@@ -53,6 +53,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/File.h"
+#include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include <string.h>
 #include <wchar.h>
@@ -84,8 +85,6 @@ Messages::ClassInfo HideUberAlertMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 extern const unsigned int DAT_00B0577C = 0U;
-
-extern template unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
 
 template __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get()
     const throw();
@@ -312,7 +311,7 @@ LocString TlkString::ReadFromStruct(Gff4::Block *reader, unsigned int offset)
     if (constReader->FindChild(pos + 4, &child))
     {
         const char *childData = child->data;
-        const wchar_t *text = reinterpret_cast<const wchar_t *>(childData + sizeof(id));
+        const wchar_t *text = Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(childData, 0);
         result.SetText(text);
     }
     return result;
@@ -1109,22 +1108,15 @@ void CCParty::RegisterWithTokenManager()
     vf64();
 }
 
-// objectId is Attribute<unsigned int> in the header; these three read it as
-// Attribute<int> (same folded Get), whose body is visible here, as the bytes need.
-static inline SmartData::Attribute<int> &ApprovalId(PartyMemberApproval *m)
-{
-    return reinterpret_cast<SmartData::Attribute<int> &>(m->objectId);
-}
-
 // FUNCTION: 0x006311A0
-void CCParty::ModifyFollowerApproval(int id, int delta)
+void CCParty::ModifyFollowerApproval(unsigned int id, int delta)
 {
     ECBase::ECDynArray<PartyMemberApproval *> *arr = approval.GetValueAddress();
     const unsigned count = arr->size();
     for (unsigned i = 0; i < count; i++)
     {
         PartyMemberApproval *m = (*arr)[i];
-        if (m != 0 && ApprovalId(m).Get() == id)
+        if (m != 0 && m->objectId.Get() == id)
         {
             m->approval.Set(min(max(m->approval.Get() + delta, -100), 100));
             break;
@@ -1135,13 +1127,13 @@ void CCParty::ModifyFollowerApproval(int id, int delta)
 
 // From src/Game/0x00631290_CCParty_ForScript_SetFollowerApprovalDescription.cpp
 // FUNCTION: 0x00631290
-void CCParty::ForScript_SetFollowerApprovalDescription(int id, const LocString &src)
+void CCParty::ForScript_SetFollowerApprovalDescription(unsigned int id, const LocString &src)
 {
     ECBase::ECDynArray<PartyMemberApproval *> *arr = approval.GetValueAddress();
     const unsigned count = arr->size();
     for (unsigned i = 0; i < count; ++i)
     {
-        if ((*arr)[i] && ApprovalId((*arr)[i]).Get() == id)
+        if ((*arr)[i] && (*arr)[i]->objectId.Get() == id)
         {
             src.CopyTo((*arr)[i]->desc.GetValueAddress());
             break;
@@ -1888,25 +1880,14 @@ void CCParty::UpdateHostileIndicators(float dt)
 int CCParty::ForScript_GetFollowerApproval(unsigned int key)
 {
     ECBase::ECDynArray<PartyMemberApproval *> list(*approval.GetValueAddress());
-    PartyMemberApproval **first = static_cast<PartyMemberApproval **volatile &>(list.RawFirstRef());
-    unsigned int count = !first ? 0 : list.RawLast() - first;
-    unsigned int i = 0;
-    while (i < count)
+    unsigned int count = list.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        PartyMemberApproval *p = *(first && i < (unsigned int)(list.RawLast() - first)
-                                       ? first + (i < (unsigned int)(list.RawLast() - first) ? i : 0)
-                                       : &ECBase::ECDynArray<PartyMemberApproval *>::s_default);
-        if (!p)
+        PartyMemberApproval *p = list[i];
+        if (p && p->objectId.Get() == key)
         {
-            ++i;
-            continue;
+            return p->approval.Get();
         }
-        if (p->objectId.Get() == key)
-        {
-            int r = p->approval.Get();
-            return r;
-        }
-        ++i;
     }
     return 0;
 }
@@ -2311,7 +2292,7 @@ void CCParty::SetApprovalEnabled(unsigned int id, bool enabled)
     for (unsigned i = 0; i < count; ++i)
     {
         member = (*members)[i];
-        if (member && static_cast<unsigned int>(ApprovalId(member).Get()) == id)
+        if (member && member->objectId.Get() == id)
         {
             if (!enabled)
             {
@@ -2575,20 +2556,17 @@ void CCParty::SelectFirstControllable()
 bool CCParty::CycleSelection(int step)
 {
     CClientExoApp *app = g_clientExoApp;
-    CCParty *self = this;
     if (app == 0)
     {
         return false;
     }
-    ECBase::ECDynArray<unsigned int> *vec = self->members.GetValueAddress();
-    if (!self->members.GetValueAddress()->empty())
+    if (!members.GetValueAddress()->empty())
     {
-        volatile unsigned int local = app->GetControlledCreatureId();
-        unsigned int count = vec->InlineSize();
-        unsigned int index = vec->IndexOf(const_cast<const unsigned int &>(local));
+        const unsigned int controlledId = app->GetControlledCreatureId();
+        unsigned int count = members.GetValueAddress()->InlineSize();
+        unsigned int index = members.GetValueAddress()->IndexOf(controlledId);
         if (index != 0xffffffff)
         {
-            unsigned int *p;
             CCCreature *creature;
             do
             {
@@ -2597,18 +2575,14 @@ bool CCParty::CycleSelection(int step)
                     do
                     {
                         index = (index + count + step) % count;
-                        p = &(*vec)[index];
-                    } while (*p == 0xffffffff);
-                    p = &(*vec)[index];
-                    if (*p == local)
+                    } while ((*members.GetValueAddress())[index] == 0xffffffff);
+                    if ((*members.GetValueAddress())[index] == controlledId)
                         goto done;
-                    p = &(*vec)[index];
-                    creature = g_clientExoApp->GetCreatureById(*p);
+                    creature = g_clientExoApp->GetCreatureById((*members.GetValueAddress())[index]);
                 } while (!creature->controllable);
             } while (creature->IsDead() != 0);
         done:
-            unsigned int *q = vec->At(index);
-            self->SetSelection(*q, 1, 1);
+            SetSelection(*members.GetValueAddress()->At(index), 1, 1);
             return true;
         }
     }
@@ -2672,21 +2646,14 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
 {
     CCModule *mod = g_clientExoApp->GetModule();
     unsigned int moduleId = mod->CGameObject_data.Get();
-    ECBase::ECDynArray<PartyPickerEntry *> *list = this->partyPickerList.GetValueAddress();
-    unsigned int count = list->InlineSize();
-    unsigned int i = 0;
-    unsigned int id;
-    int want = 0;
-    FollowerInfo *f = 0;
-    int state = 0;
+    unsigned int count = partyPickerList.GetValueAddress()->InlineSize();
     CScriptEvent *ev = 0;
     AIMaster *am = 0;
-    for (; i < count; ++i)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        id = (*list)[i]->id.Get();
-        want = (*list)[i]->wantState.Get();
-        f = &LookupFollower(this->followerStates, id);
-        state = f->state;
+        unsigned int id = (*partyPickerList.GetValueAddress())[i]->id.Get();
+        int want = (*partyPickerList.GetValueAddress())[i]->wantState.Get();
+        int state = LookupFollower(followerStates, id).state;
         if (want != state && g_clientExoApp->GetCreatureById(id) != 0)
         {
             if (want == 1)
@@ -3143,7 +3110,8 @@ void CCParty::Load()
                         Gff4::BlockRef element;
                         approvalEntry = *list.GetStructListElement(&element, i);
                         LocString description;
-                        int follower = approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalID, noFollower);
+                        unsigned int follower =
+                            approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalID, noFollower);
                         int approvalValue =
                             approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalLevel, noApproval);
                         if (approvalEntry.HasField(Gff4::FieldId::SavegamePartyApprovalDesc) &&

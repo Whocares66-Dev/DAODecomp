@@ -1,4 +1,4 @@
-#include "PCH/GUIPCH.h"
+#include "PCH/ResourcesPCH.h"
 #include <istream>
 #include "Endian.h"
 #include "Math/Color4f.h"

@@ -45,7 +45,7 @@ float *GraphicsStructures::SceneCamera::GetPosition(float *out)
 // From
 // src/Rendering/0x005377B0_GraphicsStructures_SceneCamera_GetOrientation.cpp
 // FUNCTION: 0x005377B0
-float *GraphicsStructures::SceneCamera::GetOrientation(float *out)
+Quaternion *GraphicsStructures::SceneCamera::GetOrientation(Quaternion *out)
 {
     return this->innerCamera->GetOrientation(out);
 }

@@ -2587,7 +2587,7 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
         int zero = 0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, zero, 20000);
-        pendingRequestId = request.GetUnk24();
+        pendingRequestId = request.GetTransactionId();
         data = LoginCredentials(nuid, password, info, encrypted);
     }
 }
@@ -2690,7 +2690,7 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
-    recordTransaction = request.GetUnk24();
+    recordTransaction = request.GetTransactionId();
 }
 
 // From src/ThirdParty_Fesl/0x00435840_FUN_00435840.cpp
@@ -2711,7 +2711,7 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
         int zero = 0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, zero, 10000);
-        nameTransaction = request.GetUnk24();
+        nameTransaction = request.GetTransactionId();
     }
 }
 
@@ -2729,7 +2729,7 @@ void ConnectionState12::vf48(char *value)
         int zero = 0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
         account->vf00()->SendRequest(&request, this, method, zero, 10000);
-        valueTransaction = request.GetUnk24();
+        valueTransaction = request.GetTransactionId();
     }
 }
 
@@ -2949,7 +2949,7 @@ void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
         int zero = 0;
         AccountService *accountService = static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0]);
         accountService->vf00()->SendRequest(&request, this, method, zero, 20000);
-        pendingRequestId = request.GetUnk24();
+        pendingRequestId = request.GetTransactionId();
     }
 }
 
@@ -3193,6 +3193,6 @@ void ConnectionState13::OnActivate(const void *value)
     AccountService *account = GetConnectionStateMachine()->hub->GetService0();
     TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
-    pendingRequestId = request.GetUnk24();
+    pendingRequestId = request.GetTransactionId();
 }
 } // namespace Fesl

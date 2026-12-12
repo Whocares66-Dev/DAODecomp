@@ -27,8 +27,9 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern GUI::ScaleformManager *g_scaleformManager;
 
 ECBase::ECString g_floatyLayerMovieName(L"FloatyLayer");
-// Startup-constructed movie name immediately following g_floatyLayerMovieName (0x00C372B8; init 0x00AD2640, atexit
-// 0x00AD7B50).
+
+// FUNCTION: 0x00AD2640 `dynamic initializer for 's_floatyDataMovieName''
+// FUNCTION: 0x00AD7B50 `dynamic atexit destructor for 's_floatyDataMovieName''
 static ECBase::ECString s_floatyDataMovieName(L"FloatyData");
 
 ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs(0);
@@ -74,8 +75,6 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes(0);
 ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs(0);
 
 ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
-
-// FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
 
 // FUNCTION: 0x00764500
 bool Vector3::NotEquals3(const Vector3 *other) const

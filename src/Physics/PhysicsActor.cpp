@@ -179,14 +179,14 @@ bool Physics::PhysicsActor::Slot17()
     return false;
 }
 
-void *Physics::PhysicsActor::GetUnk1C()
+Physics::ISimulatableNode *Physics::PhysicsActor::GetSimulatableNode()
 {
     return node;
 }
 
-void Physics::PhysicsActor::SetUnk1C(void *value)
+void Physics::PhysicsActor::SetSimulatableNode(ISimulatableNode *value)
 {
-    node = static_cast<ISimulatableNode *>(value);
+    node = value;
 }
 
 int Physics::PhysicsActor::Slot32()
@@ -1181,7 +1181,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *
         if (node)
         {
             Math::Matrix4x4f pose;
-            node->GetWorldMatrix(&pose.m00);
+            node->GetWorldMatrix(&pose);
             desc.globalPose = ToNxMat34(&pose.m00);
         }
         desc.flags |= NX_AF_USER_ACTOR_PAIR_FILTERING;

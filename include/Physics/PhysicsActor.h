@@ -5,24 +5,17 @@
 // the library's (each slot's address names its member); slots 13, 17, 19, 20
 // and 26 are folded stubs (getters/setters of +0x40, false, +0x1C, +0x48),
 // named from their use. Evidence: dev/2026-11-24-cluster-PO.md. Fields from the
-// constructor 0x0081EFC0 and the small accessors; the rest (from +0x24) not
-// declared yet.
-#include "Graphics/IMemoryFootprint.h"
+// constructor 0x0081EFC0 and the small accessors.
 #include "Physics/IPhysicsActor.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include <vector>
 
-class NxActor;
 class NxShape;
 class NxShapeDesc;
 class NxConvexMesh;
 class NxTriangleMesh;
 class Quaternion;
-namespace Math
-{
-class Matrix4x4f;
-}
 namespace Physics
 {
 class RigidBodyPrototype;
@@ -30,7 +23,6 @@ class ShapePrototype;
 struct JointPrototype;
 class LinkedObjectPrototype;
 class Joint;
-class IPhysicsJoint;
 struct ShapeRef
 {
     NxShape *ptr;
@@ -46,8 +38,6 @@ struct ShapeRef
 };
 class PhysicsObject;
 class PhysicsScene;
-class ISimulatable;
-class ISimulatableNode;
 
 class PhysicsActor : public IPhysicsActor
 {
@@ -78,8 +68,8 @@ class PhysicsActor : public IPhysicsActor
     virtual bool IsStatic();                     // 16 0x0081F0E0
     virtual bool Slot17();                       // 17 folded `return false` (0x005C5E80)
     virtual ISimulatable *GetOwnerSimulatable(); // 18 0x0081CDB0
-    virtual void SetUnk1C(void *value);          // 19 folded setter of +0x1C (0x0081CDD0)
-    virtual void *GetUnk1C();                    // 20 folded getter of +0x1C (0x0086A210)
+    virtual void SetSimulatableNode(ISimulatableNode *value); // 19 folded setter of +0x1C (0x0081CDD0)
+    virtual ISimulatableNode *GetSimulatableNode();           // 20 folded getter of +0x1C (0x0086A210)
     virtual void GetJointsWithActor(IPhysicsActor *actor,
                                     std::vector<IPhysicsJoint *> &out); // 21 0x00820010
     virtual void SetGroupsMaskBits(unsigned int mask, bool on);      // 22 0x0081E420

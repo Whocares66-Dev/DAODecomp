@@ -1,5 +1,11 @@
-#include "PCH/CorePCH.h"
+#include "PCH/ResourcesPCH.h"
 #include "Endian.h"
+#include <limits>
+
+// FUNCTION: 0x00ACEE30 `dynamic initializer for 'DAT_00c301f0''
+// FUNCTION: 0x00ACEE40 `dynamic initializer for 'DAT_00c301e8''
+extern const float DAT_00c301f0 = std::numeric_limits<float>::infinity();
+extern const double DAT_00c301e8 = std::numeric_limits<double>::infinity();
 
 // From src/Core/0x004E9930_Endian_SwapUInt64.cpp
 // FUNCTION: 0x004E9930

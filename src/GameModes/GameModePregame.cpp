@@ -151,11 +151,7 @@ ECBase::ECString __cdecl GameModePregame::MakeCreditsFileName(const ECBase::ECSt
     }
 
     ECBase::ECString lower = name.ToLowerAscii();
-    {
-        ECBase::ECString empty(L"");
-        ECBase::ECString space(L" ");
-        lower.ReplaceAll(&space, &empty);
-    }
+    lower.ReplaceAll(L" ", L"");
     ECBase::ECString result = lower + L"_" + language + L".cre";
     return result;
 }

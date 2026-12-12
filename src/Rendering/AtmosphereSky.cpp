@@ -73,24 +73,14 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     EC::ChunkManager *owner;
     Math::Vector4f broadcast;
     Math::Vector4f angular;
-    struct
-    {
-        Math::Vector4f weighted, mie;
-    } weightedMie;
-    Math::Vector4f &weighted = weightedMie.weighted;
-    Math::Vector4f &mie = weightedMie.mie;
+    Math::Vector4f weighted, mie;
     struct
     {
         Math::Vector4f rotated, ray;
     } rotatedRay;
     Math::Vector4f &rotated = rotatedRay.rotated;
     Math::Vector4f &ray = rotatedRay.ray;
-    struct
-    {
-        Math::Vector4f cross, normal;
-    } crossNormal;
-    Math::Vector4f &cross = crossNormal.cross;
-    Math::Vector4f &normal = crossNormal.normal;
+    Math::Vector4f cross, normal;
     Math::Vector4f result;
     Math::Vector4f &scaled = weighted;
     if (dirty)
@@ -156,15 +146,10 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
         Vector3::Normalized(&side, &directionInput);
 
         Math::Vector4f &cross3 = cross;
-        cross3.x = side.z * dir.y - side.y * dir.z;
-        cross3.y = side.x * dir.z - dir.x * side.z;
-        cross3.z = dir.x * side.y - side.x * dir.y;
+        SetXYZ(cross3, side.z * dir.y - side.y * dir.z, side.x * dir.z - dir.x * side.z,
+               dir.x * side.y - side.x * dir.y);
         Vector3::Normalized(&up, &cross3);
-        struct
-        {
-            Math::Matrix4x4f rotation, product;
-        } matrices;
-        Math::Matrix4x4f &rotation = matrices.rotation;
+        Math::Matrix4x4f rotation;
         Math::Matrix4x4f::FromAxisAngle(&rotation, &dir.x, m7c);
         Quaternion &orientation = reinterpret_cast<Quaternion &>(result);
         orientation.FromAxisAngle(&dir.x, -m7c);
@@ -173,9 +158,9 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
         Math::Vector4f &perpendicular = rotated;
         Vector3::Normalized(&normalDir, &dir);
         Vector3::Normalized(&rotatedSide, Quaternion::RotateVector(&perpendicular, &orientation, &side));
-        perpendicular.x = rotatedSide.z * normalDir.y - rotatedSide.y * normalDir.z;
-        perpendicular.y = rotatedSide.x * normalDir.z - normalDir.x * rotatedSide.z;
-        perpendicular.z = normalDir.x * rotatedSide.y - rotatedSide.x * normalDir.y;
+        SetXYZ(perpendicular, rotatedSide.z * normalDir.y - rotatedSide.y * normalDir.z,
+               rotatedSide.x * normalDir.z - normalDir.x * rotatedSide.z,
+               normalDir.x * rotatedSide.y - rotatedSide.x * normalDir.y);
 
         const Math::Vector4f *sunUp = Vector3::Normalized(&normalDir, &perpendicular);
         const unsigned *xyz = sunUp->v.m128_u32;
@@ -189,7 +174,7 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
         ScaleAxis(broadcast, inverseScale, rotated);
         ScaleAxis(weighted, inverseScale, rotated);
         const float m[16] = {side.x, side.y, side.z, 0.5f, up.x, up.y, up.z, 0.5f, dir.x, dir.y, dir.z, 0, 0, 0, 0, 1};
-        Math::Matrix4x4f &matrix = matrices.product;
+        Math::Matrix4x4f matrix;
         Math::Matrix4x4f &base = (matrix = m);
         Math::Matrix4x4f &output = *reinterpret_cast<Math::Matrix4x4f *>(&v120);
         CopyRows(output, base);

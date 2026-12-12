@@ -1098,9 +1098,6 @@ Conversation::~Conversation()
     LeaveDialogueMode(false);
 }
 
-// The list starts with a count followed by pairs of type and data offset words.
-static const unsigned int kLineEntryWords = sizeof(Gff4::GenericListEntry) / sizeof(unsigned int);
-
 static inline Gff4::GenericRef MakeLineRef(Gff4::FileHeader *image, unsigned size, unsigned offset, unsigned type)
 {
     Gff4::GenericRef ref;
@@ -1142,8 +1139,8 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
 static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int index, Gff4::StructReader &out)
 {
     Gff4::ListPtr list = LineList(image);
-    const unsigned int *entry = list.list + 1 + index * kLineEntryWords;
-    Gff4::GenericRef ref = MakeLineRef(list.image, list.imageSize, entry[1], entry[0]);
+    const Gff4::GenericListEntry entry = list.Entries()[index];
+    Gff4::GenericRef ref = MakeLineRef(list.image, list.imageSize, entry.offset, entry.type);
     ref.GetStructReader(&out);
 }
 
@@ -1603,12 +1600,8 @@ bool Conversation::Start()
         {
             Gff4::StructReader root;
             image->GetRootStructReader(&root);
-            unsigned int count;
-            {
-                Gff4::ListPtr list;
-                const unsigned int *head = root.GetListPtrById(&list, Gff4::FieldId::ConversationLineList)->list;
-                count = head ? *head : 0;
-            }
+            Gff4::ListPtr list;
+            unsigned int count = root.GetListPtrById(&list, Gff4::FieldId::ConversationLineList)->Count();
             unsigned int i = 0;
             if (i < count)
             {

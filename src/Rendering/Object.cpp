@@ -2995,7 +2995,7 @@ void GraphicsStructures::Object::GetSnapToPointRotation(float *out, unsigned int
         local.y = 0.0f;
         local.z = 0.0f;
         local.w = 1.0f;
-        node->UpdateAndGetWorldRotation(&local.x);
+        node->UpdateAndGetWorldRotation(&local);
         out[0] = local.x;
         out[1] = local.y;
         out[2] = local.z;
@@ -4268,7 +4268,7 @@ static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh
     place.y = matrix->row1.w;
     place.z = matrix->row2.w;
     place.w = matrix->row3.w;
-    matrix->ToQuaternion(&orientation.x, owner->scale);
+    matrix->ToQuaternion(&orientation, owner->scale);
 }
 
 // FUNCTION: 0x0054CE30

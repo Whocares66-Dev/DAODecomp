@@ -209,14 +209,14 @@ ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character
 }
 
 // FUNCTION: 0x006CB8D0
-void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
+void SaveLoadProxy::SetLastPlayedGame(const ECBase::ECString &path)
 {
-    CClientOptions *self = g_ClientOptions;
-    if (self != 0)
+    CClientOptions *options = g_ClientOptions;
+    if (options != 0)
     {
-        self->attr1A0.Set(*path);
-        self->SaveToDragonAgeIni();
-        self->CopyToSaved(true);
+        options->lastPlayedGame.Set(path);
+        options->SaveToDragonAgeIni();
+        options->CopyToSaved(true);
     }
 }
 
@@ -247,7 +247,7 @@ bool SaveLoadProxy::HandleMessage(const LoadExternalSaveMessage &message)
     {
         if (mode.Get() != 1)
         {
-            g_clientExoApp->LoadGameFromFile(const_cast<ECBase::ECString *>(&message.name));
+            g_clientExoApp->LoadGameFromFile(message.name);
         }
     }
     return true;
@@ -456,7 +456,7 @@ bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
     bool found = false;
     if (g_ClientOptions)
     {
-        *outPath = *g_ClientOptions->attr1A0.GetValueAddress();
+        *outPath = *g_ClientOptions->lastPlayedGame.GetValueAddress();
         found = CanOpenForRead(outPath);
     }
     if (!found)
@@ -1189,7 +1189,7 @@ bool SaveLoadProxy::HandleMessage(const ResumeGameMessage &message)
                 ECBase::ECString path;
                 if (FindResumePath(&path))
                 {
-                    g_clientExoApp->LoadGameFromFile(&path);
+                    g_clientExoApp->LoadGameFromFile(path);
                 }
             }
         }

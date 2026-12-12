@@ -26,9 +26,9 @@ class IAnimatableNode
     }
     virtual Math::Matrix4x4f *GetModelSpaceMatrix() = 0;
     virtual void GetWorldTranslation(float *) = 0;
-    virtual void GetWorldRotation(float *) = 0;
+    virtual void GetWorldRotation(Quaternion *) = 0;
     virtual void UpdateAndGetWorldTranslation(float *) = 0;
-    virtual void UpdateAndGetWorldRotation(float *) = 0;
+    virtual void UpdateAndGetWorldRotation(Quaternion *) = 0;
     virtual bool EnsureTransformsUpdated() = 0;
     virtual Quaternion *GetLocalRotation() = 0;
     virtual Vector3f *GetLocalTranslation() = 0;

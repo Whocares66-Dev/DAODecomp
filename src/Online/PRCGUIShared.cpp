@@ -12,6 +12,7 @@
 #include "ContentManager.h"
 #include "DisplayInformationDialogMessage.h"
 #include "EclipseGame.h"
+#include "Game/ScriptConstants.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUILogin.h"
@@ -759,10 +760,11 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
             case 1:
                 if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
                 {
-                    sceneId = 0x27;
+                    sceneId = ScriptConst::GUI_LOGIN;
                     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-                    features->vec11C.push_back(sceneId);
-                    GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(0x27));
+                    features->queuedSceneIds.push_back(sceneId);
+                    GUI::GUILogin *login =
+                        static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
                     if (login != 0)
                     {
                         login->forwardingPurchaseId.Set(message.name);
@@ -796,7 +798,7 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
                 {
                     sceneId = 0x32;
                     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-                    features->vec11C.push_back(sceneId);
+                    features->queuedSceneIds.push_back(sceneId);
                     result = true;
                 }
                 break;

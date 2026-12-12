@@ -15873,7 +15873,7 @@ Physics::ConvexMeshCooker	4	1
 Physics::ConvexShapeData	4	1	
 Physics::CookingInterface	4	1	
 Physics::CylindricalJointPrototype	4	3	160(1)
-Physics::D6JointPrototype	452	3	1(1) 160(1) 464(1)
+Physics::D6JointPrototype	464	2	""
 Physics::Data	16	1	
 Physics::DebugLineBatch	60	5	1(2)
 Physics::DebugVis	8	1	
@@ -15895,7 +15895,7 @@ Physics::IScene	4	1
 Physics::ISimulatableNode	4	9	
 Physics::IStreamConsumer	4	1	
 Physics::Ints6	24	2	
-Physics::JointPrototype	4	30	160(21) 212(2) 1(1) 124(1)
+Physics::JointPrototype	160	2	""
 Physics::KinematicTarget	4	2	
 Physics::LinkedObjectPrototype	4	1	
 Physics::ListRef	16	1	
@@ -15938,7 +15938,7 @@ Physics::PhysicsTriggerReport	8	1
 Physics::PointInPlaneJointPrototype	4	2	160(1)
 Physics::PointOnLineJointPrototype	4	2	160(1)
 Physics::PrismaticJointPrototype	4	1	160(1)
-Physics::PulleyJointPrototype	208	3	160(1) 224(1)
+Physics::PulleyJointPrototype	224	2	""
 Physics::Raw8	8	1	
 Physics::RaycastReportAll	52	1	
 Physics::RaycastReportRay	12	1	
@@ -15960,7 +15960,7 @@ Physics::ShapeProto	216	1
 Physics::ShapePrototype	224	1	""
 Physics::ShapeUserRecord	12	4	4(1)
 Physics::SphereShapePrototype	240	1	""
-Physics::SphericalJointPrototype	272	2	256(1) 260(1) 1(1) 4(1)
+Physics::SphericalJointPrototype	272	2	""
 Physics::StaticPhysicsStorage::ActorUserRecord	16	1	
 Physics::TiXmlNode	4	1	
 Physics::TriangleMeshBackend	4	1	

@@ -60,7 +60,7 @@ void Renderer::GDynamicVertexStream::ResetSizes()
 }
 
 // FUNCTION: 0x00A265B0
-void Renderer::GDynamicVertexStream::SetVertexData(void *vertices, int count, int format)
+void Renderer::GDynamicVertexStream::SetVertexData(const void *vertices, int count, int format)
 {
     sourceVertices = vertices;
     vertexCount = count;
@@ -82,7 +82,7 @@ void Renderer::GDynamicVertexStream::SetVertexData(void *vertices, int count, in
 }
 
 // FUNCTION: 0x00A26600
-void Renderer::GDynamicVertexStream::SetIndexData(void *indices, int count)
+void Renderer::GDynamicVertexStream::SetIndexData(const void *indices, int count)
 {
     sourceIndices = static_cast<const unsigned short *>(indices);
     indexCount = count;

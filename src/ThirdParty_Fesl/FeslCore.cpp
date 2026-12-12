@@ -2654,7 +2654,7 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
         messageType = other.messageType;
         flags = other.GetFlags();
         status = other.status;
-        transactionId = other.GetUnk24();
+        transactionId = other.GetTransactionId();
         if (other.first)
         {
             data = other.data;
@@ -2671,7 +2671,7 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
         }
         chunkCount = other.chunkCount;
         ownsChunks = false;
-        packetMode = other.GetUnk28();
+        requiredState = other.GetRequiredState();
         encrypted = other.encrypted;
     }
     return *this;
@@ -2936,7 +2936,7 @@ void TxnPacket::Clear()
         *data = 0;
     length = 0;
     status = 0;
-    packetMode = 4;
+    requiredState = Ready;
 }
 
 } // namespace Fesl
@@ -5479,7 +5479,7 @@ TxnPacket::TxnPacket()
     status = 0;
     flags = 0;
     messageType = 0;
-    packetMode = 4;
+    requiredState = Ready;
     encrypted = false;
     last = 0;
     first = 0;
@@ -5499,7 +5499,7 @@ TxnPacket::TxnPacket(char *buffer, int size)
     messageType = 0;
     if (buffer)
         *buffer = 0;
-    packetMode = 4;
+    requiredState = Ready;
     encrypted = false;
     last = 0;
     first = 0;
@@ -5919,7 +5919,7 @@ void TransactorImpl::FUN_004250D0()
 // FUNCTION: 0x00425230
 void Fesl::FeslTransactionTransport::vf04(Fesl::TxnPacket *fields, int value)
 {
-    fields->SetUnk24(value);
+    fields->SetTransactionId(value);
 }
 
 // FUNCTION: 0x00425240
@@ -6003,7 +6003,7 @@ Fesl::TxnService *Fesl::FeslTransactionTransport::vf14(::ServiceHubImpl *hub, Fe
 // FUNCTION: 0x00425420
 unsigned Fesl::FeslTransactionTransport::vf18(const Fesl::TxnPacket *fields, char flagA, char flagB)
 {
-    unsigned int v = (fields->GetUnk24() & 0xffffff) | 0x80000000;
+    unsigned int v = (fields->GetTransactionId() & 0xffffff) | 0x80000000;
     if (flagB != 0)
     {
         v |= 0x30000000;
@@ -7679,7 +7679,7 @@ void Fesl::SystemService::Hello(Fesl::TxnPacket *fields, const char *clientStrin
     fields->SetString("SDKVersion", sdkVersion);
     fields->SetString("protocolVersion", "2.0");
     fields->SetNumber("fragmentSize", fragmentSize);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     if (clientType)
         fields->SetString("clientType", clientType);
 }
@@ -7768,7 +7768,7 @@ void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
         fields.SetMessageType(0x66737973);
         fields.SetString("TXN", "MemCheck");
         fields.SetString("result", check.text);
-        fields.SetUnk28((memCheckDone != 0) + 3);
+        fields.SetRequiredState(memCheckDone ? TxnPacket::Ready : TxnPacket::Connected);
         vf00()->SendResponse(&fields);
         if (helloDone && !memCheckDone)
             NotifyConnected(vf00());
@@ -8461,7 +8461,7 @@ void Fesl::TheaterService::FUN_00428BC0(TxnPacket *packet)
 {
     packet->Clear();
     packet->SetMessageType(0x524c5354);
-    packet->SetUnk28(3);
+    packet->SetRequiredState(TxnPacket::Connected);
 }
 
 // FUNCTION: 0x00428BE0
@@ -8469,7 +8469,7 @@ void Fesl::TheaterService::FUN_00428BE0(TxnPacket *fields, int, int)
 {
     fields->Clear();
     fields->SetMessageType(0x47444154);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetStatus(-0x70);
 }
 
@@ -8478,7 +8478,7 @@ void Fesl::TheaterService::FUN_00428C10(TxnPacket *fields)
 {
     fields->Clear();
     fields->SetMessageType(0x50494e47);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
 }
 
 // FUNCTION: 0x00428C30
@@ -8487,7 +8487,7 @@ void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *p
 {
     buf->Clear();
     buf->SetMessageType(0x434f4e4e);
-    buf->SetUnk28(3);
+    buf->SetRequiredState(TxnPacket::Connected);
     buf->SetString("PROT", PTR_DAT_00bf13ac);
     buf->SetString("PROD", prod);
     buf->SetString("VERS", vers);
@@ -8503,7 +8503,7 @@ void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const 
 {
     fields->Clear();
     fields->SetMessageType(0x55534552);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetString("CID", a);
     fields->SetString("MAC", b);
     fields->SetString("SKU", c);
@@ -8519,7 +8519,7 @@ void Fesl::TheaterService::FUN_00428D60(TxnPacket *out, char fav, char full, cha
 {
     out->Clear();
     out->SetMessageType(0x4c4c5354);
-    out->SetUnk28(3);
+    out->SetRequiredState(TxnPacket::Connected);
     out->SetNumber("FILTER-FAV-ONLY", fav != 0);
     out->SetNumber("FILTER-NOT-FULL", full != 0);
     out->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
@@ -8538,7 +8538,7 @@ void Fesl::TheaterService::FUN_00428E50(TxnPacket *self, int param2, int param3)
 {
     self->Clear();
     self->SetMessageType(0x47444154);
-    self->SetUnk28(3);
+    self->SetRequiredState(TxnPacket::Connected);
     self->SetNumber("LID", param2);
     self->SetNumber("GID", param3);
 }
@@ -8566,7 +8566,7 @@ void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int
 {
     target->Clear();
     target->SetMessageType(0x5547414d);
-    target->SetUnk28(3);
+    target->SetRequiredState(TxnPacket::Connected);
     target->SetNumber("LID", lid);
     target->SetNumber("GID", gid);
     FUN_00428E90(target, status);
@@ -8582,7 +8582,7 @@ void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigne
 {
     fields->Clear();
     fields->SetMessageType(0x5547414d);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetNumber("LID", lid);
     fields->SetNumber("GID", gid);
     fields->SetString("NAME", name);
@@ -8598,7 +8598,7 @@ void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid, Tag
 {
     fields->Clear();
     fields->SetMessageType(0x55474445);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetNumber("LID", lid);
     fields->SetNumber("GID", gid);
     attrs->vf58(fields, "D-", "");
@@ -8610,7 +8610,7 @@ void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int
 {
     fields->Clear();
     fields->SetMessageType(0x55504c41);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetNumber("LID", lid);
     fields->SetNumber("GID", gid);
     fields->SetNumber("PID", pid);
@@ -8623,7 +8623,7 @@ void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int para
 {
     message->Clear();
     message->SetMessageType(0x55425241);
-    message->SetUnk28(3);
+    message->SetRequiredState(TxnPacket::Connected);
     message->SetNumber("LID", param2);
     message->SetNumber("GID", param3);
     message->SetNumber("START", param4 != 0);
@@ -8644,7 +8644,7 @@ void Fesl::TheaterService::FUN_004291C0(TxnPacket *message, int param2, int para
 {
     message->Clear();
     message->SetMessageType(0x45434E4C);
-    message->SetUnk28(3);
+    message->SetRequiredState(TxnPacket::Connected);
     message->SetNumber("LID", param2);
     message->SetNumber("GID", param3);
 }
@@ -8655,7 +8655,7 @@ void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool a
     char buf[28];
     msg->Clear();
     msg->SetMessageType(0x45475253);
-    msg->SetUnk28(3);
+    msg->SetRequiredState(TxnPacket::Connected);
     msg->SetNumber("LID", lid);
     msg->SetNumber("GID", gid);
     msg->SetNumber("ALLOWED", allowed ? 1 : 0);
@@ -8670,7 +8670,7 @@ void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int
 {
     fields->Clear();
     fields->SetMessageType(0x50454e54);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetNumber("LID", lid);
     fields->SetNumber("GID", gid);
     fields->SetNumber("PID", pid);
@@ -8687,7 +8687,7 @@ void Fesl::TheaterService::FUN_00429350(TxnPacket *self, int a, int b, int c)
 {
     self->Clear();
     self->SetMessageType(0x504c5654);
-    self->SetUnk28(3);
+    self->SetRequiredState(TxnPacket::Connected);
     self->SetNumber("LID", a);
     self->SetNumber("GID", b);
     self->SetNumber("PID", c);
@@ -8698,7 +8698,7 @@ void Fesl::TheaterService::FUN_004293B0(TxnPacket *object, int lid, int gid)
 {
     object->Clear();
     object->SetMessageType(0x5247414d);
-    object->SetUnk28(3);
+    object->SetRequiredState(TxnPacket::Connected);
     object->SetNumber("LID", lid);
     object->SetNumber("GID", gid);
 }
@@ -8709,7 +8709,7 @@ void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigne
 {
     fields->Clear();
     fields->SetMessageType(0x41425553);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetNumber("LID", lid);
     fields->SetNumber("GID", gid);
     if (pid)
@@ -8752,7 +8752,7 @@ void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned g
     char buffer[256];
     obj->Clear();
     obj->SetMessageType(0x52455356);
-    obj->SetUnk28(3);
+    obj->SetRequiredState(TxnPacket::Connected);
     buffer[0] = 0;
     FUN_00420C20(values, count, buffer, 256, 59);
     obj->SetNumber("LID", lid);
@@ -8778,7 +8778,7 @@ void Fesl::TheaterService::FUN_004295B0(TxnPacket *packet, int value)
 {
     packet->Clear();
     packet->SetMessageType(0x50434e54);
-    packet->SetUnk28(3);
+    packet->SetRequiredState(TxnPacket::Connected);
     packet->SetNumber("LID", value);
 }
 
@@ -8788,7 +8788,7 @@ void Fesl::TheaterService::FUN_004295E0(TxnPacket *p, int lid, int gid, int pid,
     char buffer[16];
     p->Clear();
     p->SetMessageType(0x514b434b);
-    p->SetUnk28(3);
+    p->SetRequiredState(TxnPacket::Connected);
     p->SetNumber("LID", lid);
     p->SetNumber("GID", gid);
     p->SetNumber("PID", pid);
@@ -8801,7 +8801,7 @@ void Fesl::TheaterService::FUN_00429660(TxnPacket *self, int a, int b, int c)
 {
     self->Clear();
     self->SetMessageType(0x44514547);
-    self->SetUnk28(3);
+    self->SetRequiredState(TxnPacket::Connected);
     self->SetNumber("LID", a);
     self->SetNumber("GID", b);
     self->SetNumber("PID", c);
@@ -8814,7 +8814,7 @@ void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned g
     char queue[512];
     obj->Clear();
     obj->SetMessageType(0x55515545);
-    obj->SetUnk28(3);
+    obj->SetRequiredState(TxnPacket::Connected);
     obj->SetNumber("LID", lid);
     obj->SetNumber("GID", gid);
     queue[0] = 0;
@@ -10625,7 +10625,7 @@ void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bo
 {
     p->Clear();
     p->SetMessageType(0x474c5354);
-    p->SetUnk28(3);
+    p->SetRequiredState(TxnPacket::Connected);
     p->SetNumber("LID", lid);
     SetGameType(p, type);
     p->SetNumber("FILTER-FAV-ONLY", fav != 0);
@@ -10649,7 +10649,7 @@ void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int
 {
     object->Clear();
     object->SetMessageType(0x47444154);
-    object->SetUnk28(3);
+    object->SetRequiredState(TxnPacket::Connected);
     object->SetString("USER", user);
     SetGameType(object, type);
 }
@@ -10660,7 +10660,7 @@ void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
     char buf[32];
     msg->Clear();
     msg->SetMessageType(0x47444154);
-    msg->SetUnk28(3);
+    msg->SetRequiredState(TxnPacket::Connected);
     sprintf(buf, "%I64d", uid);
     msg->SetString("UID", buf);
     SetGameType(msg, type);
@@ -10678,7 +10678,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
 {
     out->Clear();
     out->SetMessageType(0x4347414d);
-    out->SetUnk28(3);
+    out->SetRequiredState(TxnPacket::Connected);
     out->SetNumber("LID", p->lid);
     out->SetNumber("RESERVE-HOST", p->reserveHost != 0);
     out->SetString("NAME", p->name);
@@ -10770,7 +10770,7 @@ void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned 
     char key[256];
     obj->Clear();
     obj->SetMessageType(0x4547414d);
-    obj->SetUnk28(3);
+    obj->SetRequiredState(TxnPacket::Connected);
     if (attrs)
         attrs->vf58(obj, "R-U-", "");
     obj->SetNumber("PORT", port);
@@ -10843,7 +10843,7 @@ void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
 {
     object->Clear();
     object->SetMessageType(0x5247414d);
-    object->SetUnk28(3);
+    object->SetRequiredState(TxnPacket::Connected);
     SetGameType(object, type);
 }
 
@@ -10852,7 +10852,7 @@ void Fesl::TheaterService::FUN_0042DF60(TxnPacket *fields, int lobbyId, int game
 {
     fields->Clear();
     fields->SetMessageType(0x484c5354);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetNumber("LID", lobbyId);
     fields->SetNumber("GID", gameId);
     fields->SetNumber("HPID", hostPlayerId);
@@ -10863,7 +10863,7 @@ void Fesl::TheaterService::FUN_0042DFC0(TxnPacket *fields, int lobbyId, int game
 {
     fields->Clear();
     fields->SetMessageType(0x4841434b);
-    fields->SetUnk28(3);
+    fields->SetRequiredState(TxnPacket::Connected);
     fields->SetNumber("LID", lobbyId);
     fields->SetNumber("GID", gameId);
 }
@@ -10873,7 +10873,7 @@ void Fesl::TheaterService::FUN_0042E000(TxnPacket *object, int lid, int gid, int
 {
     object->Clear();
     object->SetMessageType(0x48584652);
-    object->SetUnk28(3);
+    object->SetRequiredState(TxnPacket::Connected);
     object->SetNumber("LID", lid);
     object->SetNumber("GID", gid);
     object->SetNumber("PID", pid);
@@ -10886,7 +10886,7 @@ void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int
     char buf[64];
     object->Clear();
     object->SetMessageType(0x48545253);
-    object->SetUnk28(3);
+    object->SetRequiredState(TxnPacket::Connected);
     object->SetNumber("LID", lid);
     object->SetNumber("GID", gid);
     object->SetNumber("PORT", port);
@@ -11686,8 +11686,8 @@ void TransactorImpl::SendBlocking(TxnPacket *request, TxnPacket *response, unsig
         response->SetStatus(-103);
         return;
     }
-    int kind = request->GetUnk28();
-    if (kind != stateNotifier->GetValue())
+    TxnPacket::RequiredState requiredState = request->GetRequiredState();
+    if (requiredState != stateNotifier->GetValue())
     {
         response->SetStatus(-105);
         return;
@@ -11701,8 +11701,8 @@ void TransactorImpl::SendBlocking(TxnPacket *request, TxnPacket *response, unsig
     entry->response = response;
     FUN_004209F0(entry, timeout);
     transactionTransport->vf04(request, entry->id);
-    request->SetUnk24(entry->id);
-    response->SetUnk24(entry->id);
+    request->SetTransactionId(entry->id);
+    response->SetTransactionId(entry->id);
     entry->state = 1;
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     NullLogger *log = FUN_00425C00();
@@ -11748,8 +11748,8 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
         errors.AddNewErrorCase(-103, callback, context);
         return;
     }
-    int version = request->GetUnk28();
-    if (version != stateNotifier->GetValue())
+    TxnPacket::RequiredState requiredState = request->GetRequiredState();
+    if (requiredState != stateNotifier->GetValue())
     {
         errors.AddNewErrorCase(-105, callback, context);
         return;
@@ -11760,7 +11760,7 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
     transaction->context = context;
     transaction->state = 1;
     transactionTransport->vf04(request, transaction->id);
-    request->SetUnk24(transaction->id);
+    request->SetTransactionId(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     transaction->debugError = Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!transaction->debugError ? FUN_0042FB90(request, "->N") : (++submittedTransactionCount, 0))
@@ -11773,8 +11773,8 @@ int TransactorImpl::Send(TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;
-    int kind = request->GetUnk28();
-    if (kind != stateNotifier->GetValue())
+    TxnPacket::RequiredState requiredState = request->GetRequiredState();
+    if (requiredState != stateNotifier->GetValue())
         return -105;
     PendingTransaction *transaction = FUN_0042FC80();
     CriticalSection &clock = DAT_00BF1DD4;
@@ -11784,7 +11784,7 @@ int TransactorImpl::Send(TxnPacket *request)
         deadline = timeout;
     transaction->state = 1;
     transactionTransport->vf04(request, transaction->id);
-    request->SetUnk24(transaction->id);
+    request->SetTransactionId(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     int result = 0;
     NullLogger *log = NullLogger::GetInstance();
@@ -11822,8 +11822,8 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         return;
     }
 
-    int owner = request->GetUnk28();
-    if (owner != stateNotifier->GetValue())
+    TxnPacket::RequiredState requiredState = request->GetRequiredState();
+    if (requiredState != stateNotifier->GetValue())
     {
         errors.AddNewErrorCase(-0x69, *callback, payload, length);
     }
@@ -11837,7 +11837,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         transaction->state = 1;
 
         transactionTransport->vf04(request, transaction->id);
-        request->SetUnk24(transaction->id);
+        request->SetTransactionId(transaction->id);
         request->SetFlags(transactionTransport->vf18(request, 1, 0));
 
         transaction->debugError =
@@ -11862,11 +11862,11 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;
-    int id = request->GetUnk28();
+    TxnPacket::RequiredState requiredState = request->GetRequiredState();
     int actual = stateNotifier->GetValue();
-    if (id != actual)
+    if (requiredState != actual)
         return -105;
-    transactionTransport->vf04(request, request->GetUnk24());
+    transactionTransport->vf04(request, request->GetTransactionId());
     request->SetFlags(transactionTransport->vf18(request, 0, 0));
     int result = 0;
     Fesl::NullLogger *logger = Fesl::NullLogger::GetInstance();

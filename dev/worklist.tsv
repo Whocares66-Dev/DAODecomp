@@ -4789,7 +4789,7 @@ address	name	where	decompiled
 0x0053A8F0	Graphics::GraphicsDriver::SetShaderParameterMatrix	cpp	yes
 0x0053A910	Graphics::GraphicsDriver::SetShaderParameterBool	cpp	yes
 0x0053A930	Graphics::GraphicsDriver::SetShaderParameterData	cpp	yes
-0x0053A950	Graphics::GraphicsDriver::vfunction91	cpp	yes
+0x0053A950	Graphics::GraphicsDriver::LockTexture	cpp	yes
 0x0053A970	Graphics::GraphicsDriver::CreateFontGlyphBatch	cpp	yes
 0x0053AA00	Graphics::GraphicsDriver::LockBuffer	cpp	yes
 0x0053AA50	Graphics::GraphicsDriver::UnlockBuffer	cpp	yes

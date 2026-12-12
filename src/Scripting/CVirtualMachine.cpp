@@ -895,9 +895,9 @@ int CVirtualMachineStack::WriteArrayElement(int valueIndex, int arrayIndex, unsi
 }
 
 // FUNCTION: 0x00A2EFD0
-ScriptCache::ScriptCache(ECBase::ECString *path) : preloaded(0), extension()
+ScriptCache::ScriptCache(const ECBase::ECString &compiledExtension) : preloaded(0), extension()
 {
-    extension = *path;
+    extension = compiledExtension;
 }
 
 // FUNCTION: 0x00A2F040
@@ -1475,21 +1475,21 @@ CVirtualMachineScript::~CVirtualMachineScript()
 
 // From src/Scripting/0x00A2FF60_CVirtualMachine_CVirtualMachine.cpp
 // FUNCTION: 0x00A2FF60
-CVirtualMachine::CVirtualMachine(ECBase::ECString *scriptPath, ECBase::ECString *secondName,
-                                 ECBase::ECString *thirdName)
+CVirtualMachine::CVirtualMachine(const ECBase::ECString &compiled, const ECBase::ECString &source,
+                                 const ECBase::ECString &debug)
     : stringScratch(0)
 {
     variableNames = 0;
     nestingLevel = -1;
     implementer = 0;
-    compiledExtension = *scriptPath;
-    sourceExtension = *secondName;
-    debugExtension = *thirdName;
+    compiledExtension = compiled;
+    sourceExtension = source;
+    debugExtension = debug;
     stack.Reset();
     stack.owner = this;
     debuggerBreakRequested = 0;
     profiling = 0;
-    scriptCache = new ScriptCache(scriptPath);
+    scriptCache = new ScriptCache(compiled);
 }
 
 // From src/Scripting/0x00A300A0_CVirtualMachine_CVirtualMachine.cpp

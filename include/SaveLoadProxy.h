@@ -68,7 +68,7 @@ class SaveLoadProxy : public SmartData::SmartObject
     static bool CanSaveOrLoad();         // 0x006CB740
     // SaveGame::Read 0x00645650: ecx = g_clientExoApp->saveLoadProxy, ret 4;
     // the body reads g_ClientOptions, not this.
-    void SetLastPlayedGame(ECBase::ECString *path); // 0x006CB8D0
+    void SetLastPlayedGame(const ECBase::ECString &path);       // 0x006CB8D0
     bool CanOpenForRead(ECBase::ECString *path);                // 0x006CB910
     unsigned char KeyFrameTimer(float dt);          // 0x006CB330
     void PublishSavingEnabled();                    // 0x006CB6F0

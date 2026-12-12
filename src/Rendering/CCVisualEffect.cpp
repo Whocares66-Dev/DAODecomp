@@ -23,6 +23,8 @@
 
 extern CRules *g_rules;
 
+// FUNCTION: 0x00AD3400 `dynamic initializer for 'g_visualEffectCache''
+// FUNCTION: 0x00AD8800 `dynamic atexit destructor for 'g_visualEffectCache''
 VisualEffectCache g_visualEffectCache;
 
 namespace

@@ -316,7 +316,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char serverClosed;                        // +0x00EC
     unsigned char prcRebootFlag;                       // +0x00ED
     Online::TextTable textTable;                       // +0x00F0
-    ECBase::ECDynArray<int> vec11C;                    // +0x011C
+    ECBase::ECDynArray<int> queuedSceneIds;            // +0x011C
     ECBase::ECDynArray<int> vec12C;                    // +0x012C
     unsigned char awardsReceived;                      // +0x013C
     OnlineAchievementDefTable definitions;             // +0x0140..+0x6B80

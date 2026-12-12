@@ -936,7 +936,7 @@ void ReplaceDesignerTags(ECBase::ECString *param_1)
         {
             table->GetStringByIndices(i, 1, &a);
             table->GetStringByIndices(i, 2, &b);
-            s->ReplaceAll(&a, &b);
+            s->ReplaceAll(a, b);
         }
     }
     unsigned i = 0;

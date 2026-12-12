@@ -32,7 +32,7 @@ class SceneCamera : public Graphics::ICamera
     virtual float *GetUp(float *out);           // override slot 12, matched, 0x00537830
     virtual float *GetRight(float *out);        // override slot 13, matched, 0x00537840
     virtual float *GetPosition(float *out);     // override slot 14, matched, 0x005377A0
-    virtual float *GetOrientation(float *out);  // override slot 15, matched, 0x005377B0
+    virtual Quaternion *GetOrientation(Quaternion *out); // override slot 15, matched, 0x005377B0
     virtual float GetFar();                    // override slot 16, matched, 0x005377C0
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *outNear,
                                       Math::Vector4f *outFar); // override slot 17, matched, 0x00537870

@@ -175,7 +175,7 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, const ECBase::ECString
         if (resource && !resource->markedForRemoval &&
             (loaded == 0 || (loaded == 1 && resource->UpdateLoadState() == 2)))
         {
-            if (count == 0 || resource->name.EndsWith(&suffix, count) == true)
+            if (count == 0 || resource->name.EndsWith(suffix, count) == true)
             {
                 if (!names->Contains(*name))
                     found.push_back(*name);

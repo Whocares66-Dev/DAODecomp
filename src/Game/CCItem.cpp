@@ -49,14 +49,19 @@ Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
 
 extern CRules *g_rules;
 
-extern CClientExoApp *g_clientExoApp;
-
 extern const unsigned int DAT_00AF046C;
 
 extern const unsigned char DAT_00B593FD;
 
 namespace
 {
+inline bool HasStackRoom(CCItem *item)
+{
+    int size = item->stackSize.Get();
+    int maximum = item->GetMaxStackSize();
+    return size < maximum;
+}
+
 inline bool HasRunes(ScriptVariableTable *table)
 {
     if (!table)
@@ -1089,30 +1094,15 @@ bool CCItem::CanMergeWith(CCItem *other)
 }
 
 // FUNCTION: 0x00755CB0
-int CCItem::CanStack(CCItem *other)
+bool CCItem::CanStack(CCItem *other)
 {
-    if (other->IsStackable())
-    {
-        if (IsStackable())
-        {
-            int a = other->stackSize.Get();
-            int b = other->GetMaxStackSize();
-            if (a < b)
-            {
-                if (CanMergeWith(other))
-                {
-                    return 1;
-                }
-            }
-        }
-    }
-    return 0;
+    return other->IsStackable() && IsStackable() && HasStackRoom(other) && CanMergeWith(other);
 }
 
 // FUNCTION: 0x00755D10
 bool CCItem::MergeStack(CCItem *other)
 {
-    if ((unsigned char)other->CanStack(this) != 0)
+    if (other->CanStack(this))
     {
         if (infiniteStock.Get())
             return true;

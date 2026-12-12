@@ -60,7 +60,7 @@ ItemLocationKey ListItemLocation::FindLocationFor(CCItem *item)
             other = GetItemByIndex(index);
             if (item->IsStackable())
             {
-                if (static_cast<unsigned char>(item->CanStack(other)))
+                if (item->CanStack(other))
                 {
                     return FindItemLocationOrInvalid(other);
                 }
@@ -141,7 +141,7 @@ bool ListItemLocation::CanAdd(CCItem *item, const ItemLocationKey &location)
     if (item->IsStackable())
     {
         CCItem *other = GetItemAt(location);
-        if (other != 0 && (unsigned char)item->CanStack(other))
+        if (other != 0 && item->CanStack(other))
             return true;
     }
     return !full;

@@ -190,7 +190,7 @@ class CClientExoApp : public SmartData::SmartObject
     bool BeginSave(int slot, int kind, const ECBase::ECString &path, const ECBase::ECString &name); // 0x005D7FC0
     bool LoadGameFromSlot(ECBase::ECString *path, unsigned int a2,
                           unsigned int a3);                                                 // 0x005DA500
-    bool LoadGameFromFile(ECBase::ECString *path);                                          // 0x005DA7B0
+    bool LoadGameFromFile(const ECBase::ECString &path);                                    // 0x005DA7B0
     int LoadModule(ECBase::ECString name, unsigned int a8);                                 // 0x005D95C0
     void ReturnToStartMenu(int showCredits);                                                // 0x005DD310
     void PlayStartupMoviesOrReturnToStartMenu();                                            // 0x005DD5A0

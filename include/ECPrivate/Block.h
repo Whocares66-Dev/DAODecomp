@@ -57,27 +57,26 @@ struct Block
     {
         return static_cast<int>((1u << shift) - 1);
     }
-    // Explicit alignment uses the full mask. Reallocation uses the stored shift
-    // and narrows the mask to the address width before rounding.
-    template <class Mask> static char *AlignAddress(char *address, Mask mask)
+    static uintptr_t PayloadAddress(const void *block)
     {
-        const uintptr_t value = reinterpret_cast<uintptr_t>(address);
-        return reinterpret_cast<char *>((value + mask) & ~mask);
+        return reinterpret_cast<uintptr_t>(block) + sizeof(Block);
+    }
+    static char *AlignAddress(uintptr_t address, __int64 mask)
+    {
+        return reinterpret_cast<char *>((address + mask) & ~mask);
     }
     void *AlignedPayload(unsigned int shift)
     {
-        char *payload = Payload();
+        const uintptr_t payload = PayloadAddress(this);
         return AlignAddress(payload, AlignmentMask(shift));
     }
     void *AlignedPayload()
     {
-        const __int64 mask = AlignmentMask(shift);
-        const uintptr_t alignmentMask = static_cast<uintptr_t>(mask);
-        return AlignAddress(Payload(), alignmentMask);
+        return AlignedPayload(shift);
     }
     unsigned int AlignmentPadding(__int64 mask) const
     {
-        const uintptr_t payload = reinterpret_cast<uintptr_t>(this + 1);
+        const uintptr_t payload = PayloadAddress(this);
         return (mask + 1 - payload) & mask;
     }
 

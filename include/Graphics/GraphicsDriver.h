@@ -232,9 +232,9 @@ class GraphicsDriver
     virtual bool ResetDevice();                        // 0x160 (base: ReturnTrue)
     virtual Renderer::IUmbraRenderer *GetUmbraRenderer();                  // 0x164 (base: ReturnZero)
     virtual void DestroyUmbraRenderer(Renderer::IUmbraRenderer *renderer); // 0x168 (base: NoOp_4)
-    virtual void vfunction91(Texture2D *texture, int level, int *rect, LockedRect *locked,
+    virtual void LockTexture(Texture2D *texture, int level, const tagRECT *rect, LockedRect *locked,
                              int unused); // 0x16C (0x0053A950)
-    virtual void UploadTextureLevel(Texture2D *texture, int level, int *rect, LockedRect *source,
+    virtual void UploadTextureLevel(Texture2D *texture, int level, const tagRECT *rect, LockedRect *source,
                                     unsigned int flags); // 0x170 (0x0053AAB0)
     virtual void SetGammaRamp(const unsigned short *red, const unsigned short *green,
                               const unsigned short *blue); // 0x174 (base: NoOp_12)

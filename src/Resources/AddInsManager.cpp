@@ -67,11 +67,6 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 }
 
-static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    s.ReplaceAll(&from, &to);
-}
-
 static __forceinline void ReportInvalidPrereq()
 {
     ECBase::ECString message;
@@ -151,7 +146,7 @@ bool AddInsManager::SetModuleTalkTable(const ECBase::ECString *name, int priorit
 {
     bool result = false;
     ECBase::ECString lower = name->ToLowerAscii();
-    ReplaceAllStr(lower, " ", "");
+    lower.ReplaceAll(" ", "");
     if (mount)
     {
         bool ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"ADDINS:") + name->ToLowerAscii() + L"\\" +
@@ -425,7 +420,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
             (((*this)[i].b15e && At(i)->b15f) || !(*this)[i].b15e))
         {
             ECBase::ECString lower = (*this)[i].w1c.ToLowerAscii();
-            ReplaceAllStr(lower, " ", "");
+            lower.ReplaceAll(" ", "");
             if (mount)
             {
                 ++(*this)[i].i164;
@@ -478,7 +473,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
         priority -= 7;
     }
     ECBase::ECString scripts = moduleName + "_dscripts.rim";
-    ReplaceAllStr(scripts, " ", "");
+    scripts.ReplaceAll(" ", "");
     if (mount)
         ECResMan::Manager()->LoadRim(scripts, false, 0, 0, -1, -1, -1);
     else
@@ -930,7 +925,7 @@ void AddInsManager::CollectEnabledAddInNames(const ECBase::ECString &filter, uns
             ECBase::ECString uid = (*this)[i].w1c.ToLowerAscii();
             if (decorate)
             {
-                ReplaceAllStr(uid, " ", "");
+                uid.ReplaceAll(" ", "");
             }
             if (!uid.empty())
             {
@@ -1144,7 +1139,7 @@ bool AddInsManager::ApplyChanges()
             (*this)[i].b16c = 0;
 
             ECBase::ECString name((*this)[i].w1c);
-            ReplaceAllStr(name, " ", "");
+            name.ReplaceAll(" ", "");
             ECBase::ECString coreName = name + L"_c";
 
             if ((*this)[i].enabled && (*this)[i].b177 &&
@@ -1688,7 +1683,7 @@ void AddInsManager::ReleaseAllResources()
         if ((*this)[i].enabled && ((*this)[i].addInType == 2 || (*this)[i].addInType == 1))
         {
             ECBase::ECString tlkName = (*this)[i].w1c.ToLowerAscii();
-            ReplaceAllStr(tlkName, " ", "");
+            tlkName.ReplaceAll(" ", "");
             g_tlkTable->UnloadFile(tlkName);
 
             if ((*this)[i].b175)

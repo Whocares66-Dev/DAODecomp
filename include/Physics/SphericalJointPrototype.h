@@ -60,7 +60,7 @@ class SphericalJointPrototype : public JointPrototype
         Spring joint;
     };
 
-    JointVec3 swingAxis; // +0xA0
+    Vector3f swingAxis;  // +0xA0
     TwistSettings twist; // +0xB0
     Limit swingLimit;    // +0xCC
     Springs springs;     // +0xD8

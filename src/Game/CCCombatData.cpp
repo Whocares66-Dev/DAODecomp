@@ -69,10 +69,7 @@ unsigned char CCCombatData::WeaponsDrawn()
 // FUNCTION: 0x007C3500
 void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *attribute)
 {
-    CombatTreeSetRecord *r = outRecord;
-    r->weaponSet = s_weaponSetNone.weaponSet;
-    r->name = s_weaponSetNone.name;
-    r->desc = s_weaponSetNone.desc;
+    *outRecord = s_weaponSetNone;
     Equipment *a = attribute->Get();
     CCItem *item = a->slots.ItemIn(0);
     if (item != 0)
@@ -81,9 +78,7 @@ void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartDa
         {
             if (item->IsTwoHanded())
             {
-                r->weaponSet = s_weaponSetTW.weaponSet;
-                r->name = s_weaponSetTW.name;
-                r->desc = s_weaponSetTW.desc;
+                *outRecord = s_weaponSetTW;
                 return;
             }
             a = attribute->Get();
@@ -93,17 +88,17 @@ void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartDa
                 int t = item->GetBaseItemType();
                 if (t == 3)
                 {
-                    outRecord->operator=(s_weaponSetWS);
+                    *outRecord = s_weaponSetWS;
                     return;
                 }
                 if (t == 2)
                 {
-                    outRecord->operator=(s_weaponSetDW);
+                    *outRecord = s_weaponSetDW;
                     return;
                 }
                 return;
             }
-            outRecord->operator=(s_weaponSetOW);
+            *outRecord = s_weaponSetOW;
         }
     }
 }
@@ -111,9 +106,7 @@ void CCCombatData::ChooseWeaponSetRecord(CombatTreeSetRecord *outRecord, SmartDa
 // FUNCTION: 0x007C3600
 void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
 {
-    weaponSetRecord.weaponSet = record.weaponSet;
-    weaponSetRecord.name = record.name;
-    weaponSetRecord.desc = record.desc;
+    weaponSetRecord = record;
     int id = weaponSetRecord.weaponSet;
     if (id == s_weaponSetWS.weaponSet || id == s_weaponSetOW.weaponSet)
     {
@@ -125,8 +118,7 @@ void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
         weaponStyle = 2;
         return;
     }
-    // Byte-accuracy branchless form of (id == s_weaponSetTW.weaponSet ? 3 : 0).
-    weaponStyle = ((id != s_weaponSetTW.weaponSet) - 1) & 3;
+    weaponStyle = id == s_weaponSetTW.weaponSet ? 3 : 0;
 }
 
 // FUNCTION: 0x007C3680
@@ -217,15 +209,22 @@ CCCombatData::~CCCombatData()
     impactEffects.DeleteAllVirtual(0);
 }
 
-// The weapon styles' tree and overlay names (the exe builds each with WeaponSetRecord's constructor 0x007C3410).
+// FUNCTION: 0x00AD2F20 `dynamic initializer for 'CCCombatData::s_weaponSetNone''
+// FUNCTION: 0x00AD8710 `dynamic atexit destructor for 'CCCombatData::s_weaponSetNone''
 const CombatTreeSetRecord CCCombatData::s_weaponSetNone(-1, L"", L"");
 
+// FUNCTION: 0x00AD2FC0 `dynamic initializer for 'CCCombatData::s_weaponSetOW''
+// FUNCTION: 0x00AD8720 `dynamic atexit destructor for 'CCCombatData::s_weaponSetOW''
 const CombatTreeSetRecord CCCombatData::s_weaponSetOW(0, L"OW.anb", L"OWOverlay.anb");
 
+// FUNCTION: 0x00AD3060 `dynamic initializer for 'CCCombatData::s_weaponSetWS''
+// FUNCTION: 0x00AD8730 `dynamic atexit destructor for 'CCCombatData::s_weaponSetWS''
 const CombatTreeSetRecord CCCombatData::s_weaponSetWS(1, L"WS.anb", L"WSOverlay.anb");
 
+// FUNCTION: 0x00AD3100 `dynamic initializer for 'CCCombatData::s_weaponSetTW''
+// FUNCTION: 0x00AD8740 `dynamic atexit destructor for 'CCCombatData::s_weaponSetTW''
 const CombatTreeSetRecord CCCombatData::s_weaponSetTW(2, L"TW.anb", L"TWOverlay.anb");
 
+// FUNCTION: 0x00AD31A0 `dynamic initializer for 'CCCombatData::s_weaponSetDW''
+// FUNCTION: 0x00AD8750 `dynamic atexit destructor for 'CCCombatData::s_weaponSetDW''
 const CombatTreeSetRecord CCCombatData::s_weaponSetDW(3, L"DW.anb", L"DWOverlay.anb");
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

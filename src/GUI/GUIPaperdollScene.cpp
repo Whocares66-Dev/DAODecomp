@@ -496,6 +496,8 @@ using namespace GUI;
 
 // FUNCTION: 0x007B1650 GUI::GUIPaperdoll::Command::~Command
 
+// FUNCTION: 0x007B1660 GUI::GUIPaperdoll::Command::`scalar deleting destructor'
+
 // FUNCTION: 0x007B1680
 void GUI::GUIPaperdoll::CommandCreateCreature::Finish()
 {
@@ -667,6 +669,8 @@ GUI::GUIPaperdoll::CommandCreateCreature::~CommandCreateCreature()
     }
 }
 
+// FUNCTION: 0x007B2190 GUI::GUIPaperdoll::CommandCreateCreature::`scalar deleting destructor'
+
 // FUNCTION: 0x007B21B0
 void GUI::GUIPaperdoll::UnregisterToken()
 {
@@ -750,9 +754,11 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         g_clientExoApp->gameModeController->cameraRig->SetOrientation(&cameraTargetOrientation, 0.0f, false);
     }
     __declspec(align(16)) Quaternion orientationResult;
-    __declspec(align(16)) Quaternion orientation;
-    creatureOrientation = *Quaternion::Multiply(&orientation, creatureOrientation,
-                                                Quaternion::FromYawPitchRoll(-msg.yawDelta, 0.0f, 0.0f));
+    {
+        __declspec(align(16)) Quaternion orientation;
+        creatureOrientation = *Quaternion::Multiply(&orientation, creatureOrientation,
+                                                    Quaternion::FromYawPitchRoll(-msg.yawDelta, 0.0f, 0.0f));
+    }
     SetOrientation(&creatureOrientation.x);
     if (attr144.Get() == 1)
     {
@@ -769,16 +775,15 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         pitchDelta = (float)(pitchDelta * 0.017453279346227646);
         __declspec(align(16)) Quaternion pitchRotation;
         {
-            __declspec(align(16)) Vector3 normalizedAxis;
-            pitchRotation.FromAxisAngle(
-                &Vector3::Normalized(&normalizedAxis, cameraOrientation.GetXAxis((Vector3 *)&orientation))->x,
-                pitchDelta);
+            Math::Vector4f axis;
+            Math::Vector4f normalizedAxis;
+            pitchRotation.FromAxisAngle(&Vector3::Normalized(&normalizedAxis, cameraOrientation.GetXAxis(&axis))->x,
+                                        pitchDelta);
         }
         _mm_store_ps(&cameraPosition.x, _mm_sub_ps(_mm_load_ps(&cameraPosition.x), _mm_load_ps(&cameraPivot.x)));
         {
             Math::Vector4f rotatedPosition;
-            Math::Vector4f *rotated =
-                Quaternion::RotateVector(&rotatedPosition, &pitchRotation, (const Vector3 *)&cameraPosition);
+            Math::Vector4f *rotated = Quaternion::RotateVector(&rotatedPosition, &pitchRotation, &cameraPosition);
             _mm_store_ps(&cameraPosition.x, _mm_load_ps(&rotated->x));
         }
         _mm_store_ps(&cameraPosition.x, _mm_add_ps(_mm_load_ps(&cameraPivot.x), _mm_load_ps(&cameraPosition.x)));
@@ -794,7 +799,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         }
         if (sceneCamera != 0)
         {
-            orientation = cameraOrientation;
+            __declspec(align(16)) Quaternion orientation = cameraOrientation;
             orientation =
                 *Quaternion::Multiply(&orientationResult, orientation, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
             orientation = *orientation.Conjugate(&orientationResult);
@@ -880,6 +885,8 @@ static inline void *__cdecl operator new(size_t, Vector3 *p) throw()
 {
     return p;
 }
+
+// FUNCTION: 0x007B2AD0 GUI::GUIPaperdoll::CommandCreateMorph::`scalar deleting destructor'
 
 // FUNCTION: 0x007B2AF0
 void GUI::GUIPaperdoll::UpdateCharacterPortrait()
@@ -1421,6 +1428,8 @@ void GUI::GUIPaperdoll::Update(float dt)
 
 // FUNCTION: 0x007B5170 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x007B51F0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x007B5200 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::GetMemberName
 
 // FUNCTION: 0x007B5280 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -1429,7 +1438,11 @@ void GUI::GUIPaperdoll::Update(float dt)
 
 // FUNCTION: 0x007B52D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> >::GetValue
 
+// FUNCTION: 0x007B5310 SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
 // FUNCTION: 0x007B6690 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x007B6700 [thunk]:SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
 // FUNCTION: 0x007B6710 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetMemberName
 
@@ -1444,6 +1457,8 @@ void GUI::GUIPaperdoll::Update(float dt)
 // FUNCTION: 0x007B6950 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
 
 // FUNCTION: 0x007B6970 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
+
+// FUNCTION: 0x007B6990 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x007B6EC0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
 // FUNCTION: 0x007B6F20 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
@@ -1505,6 +1520,14 @@ GUI::GUIPaperdoll::CharData::CharData()
 }
 
 // From src/GUI/0x007B7FE0_GUI_GUIPaperdoll_CharData_CharData_constCharData.cpp
+// FUNCTION: 0x007B7F90 [thunk]:GUI::GUIPaperdoll::CharData::`vector deleting destructor'
+
+// FUNCTION: 0x007B7FA0 [thunk]:GUI::GUIPaperdoll::CharData::`vector deleting destructor'
+
+// FUNCTION: 0x007B7FB0 [thunk]:GUI::GUIPaperdoll::CharData::`vector deleting destructor'
+
+// FUNCTION: 0x007B7FC0 GUI::GUIPaperdoll::CharData::`scalar deleting destructor'
+
 // FUNCTION: 0x007B7FE0
 GUI::GUIPaperdoll::CharData::CharData(const CharData &other)
     : a58(other.a58), a68(other.a68), a78(other.a78), a88(other.a88), a98(other.a98), aC0(other.aC0), aDC(other.aDC),
@@ -2325,6 +2348,12 @@ GUI::GUIPaperdoll::~GUIPaperdoll()
     s_pendingHeadMorph = 0;
 }
 
+// FUNCTION: 0x007BCCE0 [thunk]:GUI::GUIPaperdoll::`vector deleting destructor'
+
+// FUNCTION: 0x007BCCF0 [thunk]:GUI::GUIPaperdoll::`vector deleting destructor'
+
+// FUNCTION: 0x007BCD00 [thunk]:GUI::GUIPaperdoll::`vector deleting destructor'
+
 // FUNCTION: 0x007BCD10
 Messages::ClassInfo *GUI::GUIPaperdoll::GetClassInfo()
 {
@@ -2363,6 +2392,8 @@ void GUI::GUIPaperdoll::RegisterTokens()
 // FUNCTION: 0x007BBE80 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,UpdatePaperDollFromSeededCharacterMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
 
 // FUNCTION: 0x007BC8E0 MessageRegistry::RegisterHandler<GUI::GUIPaperdoll,UpdatePortraitMessage,{GUI::GUIPaperdoll::HandleMessage,0}>
+
+// FUNCTION: 0x007BD620 GUI::GUIPaperdoll::`scalar deleting destructor'
 
 // FUNCTION: 0x007BD640
 void GUI::GUIPaperdoll::RegisterMessageHandlers()
@@ -2839,6 +2870,8 @@ ComposeMorphTask::~ComposeMorphTask()
 
 } // namespace GUI
 // From src/GUI/0x007C0BF0_GUI_GUIPaperdoll_CommandCreateCreature_Execute.cpp
+// FUNCTION: 0x007C0BD0 GUI::ComposeMorphTask::`scalar deleting destructor'
+
 // FUNCTION: 0x007C0BF0
 void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
 {

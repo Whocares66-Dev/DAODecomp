@@ -1,7 +1,6 @@
 #pragma once
 #include "Graphics/TextureInternal.h"
 
-struct tagRECT;
 namespace Graphics
 {
 class LockedRect;
