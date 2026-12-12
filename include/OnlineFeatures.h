@@ -311,7 +311,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char connectPending;                      // +0x00E4
     unsigned char createAccountOnConnect;              // +0x00E5
     unsigned char accountCreationAvailable;            // +0x00E6
-    unsigned int connectAttempts;                      // +0x00E8
+    int connectAttempts;                               // +0x00E8
     unsigned char serverClosed;                        // +0x00EC
     unsigned char prcRebootFlag;                       // +0x00ED
     Online::TextTable textTable;                       // +0x00F0

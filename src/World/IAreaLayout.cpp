@@ -108,13 +108,8 @@ void EC::ChunkManager::ResetAtmosphere()
 // FUNCTION: 0x005CFBE0 std::_Tree<std::_Tmap_traits<int, EC::RoomBounds>>::const_iterator::_Dec
 
 // RoomAt uses the same inlined lookup and default at 0x00BF9CB0.
-// FUNCTION: 0x005CFC70
-template <> Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int index)
-{
-    if (index < InlineSize())
-        return &CheckedAt(index);
-    return &s_default;
-}
+// FUNCTION: 0x005CFC70 ECBase::ECDynArray<Math::CollisionOutputParameter>::At
+template Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int);
 
 // FUNCTION: 0x005CFCB0
 EC::RoomBounds::RoomBounds(const float *min, const float *max, const wchar_t *n)

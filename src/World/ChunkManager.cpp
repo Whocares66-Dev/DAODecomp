@@ -31,16 +31,7 @@
 #include "LodManager.h"
 #include "Graphics/ICamera.h"
 #include <math.h>
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FBIDumpRenderTarget.h"
-#include "Renderer/FBEffectBuilderXML2.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Renderer/FBIRunSemantic.h"
 #include "Renderer/FrameBufferStage.h"
-#include "Renderer/SubmissionQueueProgram.h"
-#include <wchar.h>
-#include "Renderer/FrameBufferResource.h"
 #include "ECBase/ECDynArray.h"
 #include "CCameraFixedPolicy.h"
 #include "EC/IndoorStreamPolicy.h"
@@ -52,7 +43,6 @@
 #include "IRoomLayout.h"
 #include <vector>
 #include "Map.h"
-#include "WStringMap.h"
 #include <string>
 #include "WorldDatabase.h"
 #include "CCArea.h"
@@ -87,31 +77,14 @@ unsigned int EC::ChunkManager::s_globalFlags;
 
 const double EC::ChunkManager::s_viewerJumpDistanceSquared = 900.0;
 
-static inline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
-{
-    if (i >= rooms.count)
-        return FixedArray<IRoomLayout *>::s_default;
-    return static_cast<IRoomLayout **>(rooms.data)[i];
-}
-
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
-                                                          const ECBase::ECString &objectName)
+                                                   const ECBase::ECString &objectName)
 {
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
     return manager->CreateObjectFromArgs(&modelName, &objectName, -1, -1, 0, &g_emptyString, &g_emptyString);
 }
-
-extern int g_graphicsDetailLevel;
-
-extern Renderer::FBRenderTargetResource *g_pendingFBBind;
-
-typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
-
-typedef ResourceMap::_Mybase ResourceTree;
-
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
 // From src/World/0x005C89B0_EC_ChunkManager_LoadTrees.cpp
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
@@ -332,11 +305,11 @@ void EC::ChunkManager::Unload()
         }
         for (unsigned int i = 0; i < rooms.count; ++i)
         {
-            if (RoomRef(rooms, i) != 0)
+            if (rooms[i] != 0)
             {
                 // Reload the array bounds before invoking the room callback.
-                RoomRef(rooms, i)->Unload(this, false);
-                scene->RemoveLayoutObjects(RoomRef(rooms, i));
+                rooms[i]->Unload(this, false);
+                scene->RemoveLayoutObjects(rooms[i]);
             }
         }
         rooms.DeleteAll();
@@ -380,8 +353,7 @@ void EC::ChunkManager::LoadWind()
             world->SetWind(0);
             delete speedTreeWind;
         }
-        GraphicsStructures::CSpeedTreeWind *w =
-            GraphicsStructures::CSpeedTreeWind::Create(5);
+        GraphicsStructures::CSpeedTreeWind *w = GraphicsStructures::CSpeedTreeWind::Create(5);
         bool ok = w->LoadWnd(&s2c);
         if (ok)
         {
@@ -549,8 +521,7 @@ void EC::ChunkManager::LoadExteriorChunks()
     int iStack_4 = ia0;
     if (iVar2 > 0 && iStack_4 > 0)
     {
-        FixedArray<IRoomLayout *> *roomSlots = &this->rooms;
-        roomSlots->Resize(iStack_4 * iVar2);
+        rooms.Resize(iStack_4 * iVar2);
         if (iStack_4 > 0)
         {
             for (int y = 0; y < iStack_4; ++y)
@@ -569,16 +540,12 @@ void EC::ChunkManager::LoadExteriorChunks()
                         ch->LoadTiles(this);
                         if (ch->loadState != 3)
                         {
-                            IRoomLayout **slot = key >= roomSlots->count ? &FixedArray<IRoomLayout *>::s_default
-                                                                         : roomSlots->Data() + key;
-                            *slot = ch;
+                            rooms[key] = ch;
                         }
                         else
                         {
                             delete ch;
-                            IRoomLayout **slot = key >= roomSlots->count ? &FixedArray<IRoomLayout *>::s_default
-                                                                         : roomSlots->Data() + key;
-                            *slot = 0;
+                            rooms[key] = 0;
                         }
                     }
                 }
@@ -616,7 +583,7 @@ void EC::ChunkManager::LoadInteriorRooms()
                 room->LoadRml(filename, this);
                 if (room->loadState != 3)
                 {
-                    RoomRef(rooms, key) = room;
+                    rooms[key] = room;
                 }
                 else
                 {
@@ -647,28 +614,6 @@ template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBuffe
 {
     return Begin();
 }
-
-namespace Renderer
-{
-bool __cdecl FBParseDump(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-}
-
-// The executable labels this raw array accessor std::vector<?>::begin.
-
-namespace Renderer
-{
-bool __cdecl FBParseAssignment(wchar_t *name, FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
-
-} // namespace Renderer
-
-typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
 // FUNCTION: 0x005C92B0
 void EC::ChunkManager::RemovePendingRoom(IRoomLayout *room)
@@ -778,19 +723,13 @@ void EC::ChunkManager::UpdateRoomStates()
     }
 }
 
-static inline void AppendPendingRoom(ECBase::ECDynArray<unsigned int> &pendingRooms, unsigned int roomId)
-{
-    if (pendingRooms.IndexOf(roomId) == -1)
-    {
-        pendingRooms.push_back(roomId);
-    }
-}
-
 // FUNCTION: 0x005C9A50
 void EC::ChunkManager::AddPendingRoom(IRoomLayout *room)
 {
     mutex4B0.Lock(-1);
-    AppendPendingRoom(field4D0, room->roomId);
+    unsigned int roomId = room->roomId;
+    if (field4D0.IndexOf(roomId) == -1)
+        field4D0.push_back(roomId);
     mutex4B0.Unlock();
 }
 
@@ -811,7 +750,8 @@ IAreaLayout::IAreaLayout()
     : v50(0, 0, 0), v60(0, 0, 0), b74(1), i78(0), layoutType(0), arr80(0), i84(0), v90(0, 0, 0, 1), ia0(0), ia4(0),
       fa8(0), fac(0), fb0(0), sunlightColor(Math::PointUA4f::GetOrigin()),
       sunlightCharacterColor(Math::PointUA4f::GetOrigin()), sunlightDirection(0, 0, 1), bf0(0), v100(1, 1, 1),
-      v110(500, 0.1f, 0), liveAtmosphere(0), areaAtmosphere(0), rooms(0), roomBounds(EC::RoomBounds()), lightSubsets(0), lightSubsetCount(0)
+      v110(500, 0.1f, 0), liveAtmosphere(0), areaAtmosphere(0), rooms(0), roomBounds(EC::RoomBounds()), lightSubsets(0),
+      lightSubsetCount(0)
 {
 }
 

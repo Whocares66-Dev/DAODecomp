@@ -774,7 +774,7 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
                     GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(0x27));
                     if (login != 0)
                     {
-                        login->s2e0.Set(message.name);
+                        login->forwardingPurchaseId.Set(message.name);
                     }
                 }
                 break;

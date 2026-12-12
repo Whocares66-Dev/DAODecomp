@@ -7,14 +7,10 @@
 #include "gfx/GFxFilterDesc.h"
 #include "gfx/GFxCharacter.h"
 
-template __declspec(noinline) void GTL::garray_base<
-    GFxDisplayList::DisplayEntry,
-    GTL::garray<GFxDisplayList::DisplayEntry> >::insert(UPInt, const GFxDisplayList::DisplayEntry &);
-
 // FUNCTION: 0x009DABB0
 int GFxDisplayList::FindDisplayIndex(int depthArg)
 {
-    int total = (int)DisplayObjectArray.size();
+    int total = GetCharacterCount();
     if (total == 0)
         return 0;
 
@@ -51,7 +47,7 @@ int GFxDisplayList::FindDisplayIndex(int depthArg)
 int GFxDisplayList::GetDisplayIndex(int depthArg)
 {
     int pos = FindDisplayIndex(depthArg);
-    if (pos < (SInt)DisplayObjectArray.size() && GetDisplayObject(pos).GetDepth() == depthArg)
+    if (pos < GetCharacterCount() && GetDisplayObject(pos).GetDepth() == depthArg)
         return pos;
     return -1;
 }
@@ -61,7 +57,7 @@ GFxCharacter *GFxDisplayList::GetCharacterAtDepth(int depthArg)
 {
     GFxCharacter *found;
     int pos = GetDisplayIndex(depthArg);
-    if (pos == -1 || (found = DisplayObjectArray[pos].pCharacter.GetPtr())->GetDepth() != depthArg)
+    if (pos == -1 || (found = GetCharacter(pos))->GetDepth() != depthArg)
         return NULL;
     return found;
 }
@@ -82,12 +78,12 @@ GFxASCharacter *GFxDisplayList::GetCharacterByName(GASStringContext *psc, const 
         return NULL;
 
     GFxCharacter *match = NULL;
-    int total = (int)DisplayObjectArray.size();
+    int total = GetCharacterCount();
     if (psc->IsCaseSensitive())
     {
         for (int pos = 0; pos < total; pos++)
         {
-            GFxCharacter *candidate = DisplayObjectArray[pos].pCharacter.GetPtr();
+            GFxCharacter *candidate = GetCharacter(pos);
             if (candidate && candidate->GetName() == name)
             {
                 match = candidate;
@@ -101,7 +97,7 @@ GFxASCharacter *GFxDisplayList::GetCharacterByName(GASStringContext *psc, const 
         name.ResolveLowercase();
         for (int pos = 0; pos < total; pos++)
         {
-            GFxCharacter *candidate = DisplayObjectArray[pos].pCharacter.GetPtr();
+            GFxCharacter *candidate = GetCharacter(pos);
             if (candidate)
             {
                 const GASString &other = candidate->GetName();
@@ -121,11 +117,11 @@ void GFxDisplayList::MoveDisplayObject(const GFxCharPosInfo &osArg)
 {
     int wanted = osArg.Depth;
     UInt pos = FindDisplayIndex(wanted);
-    if (pos >= (UInt)DisplayObjectArray.size())
+    if (pos >= DisplayObjectArray.size())
         return;
 
     DisplayEntry &slot = DisplayObjectArray[pos];
-    GFxCharacter *target = slot.pCharacter.GetPtr();
+    GFxCharacter *target = slot.pCharacter;
     if (target->GetDepth() != wanted)
         return;
 
@@ -165,7 +161,7 @@ void GFxDisplayList::AdvanceFrame(bool nextFrameArg, Float framePosArg)
             break;
         DisplayEntry &cur = DisplayObjectArray[pos];
         if (cur.CanAdvanceChar())
-            cur.pCharacter.GetPtr()->AdvanceFrame(nextFrameArg, framePosArg);
+            cur.pCharacter->AdvanceFrame(nextFrameArg, framePosArg);
         else
             cur.ClearJustLoaded();
     }
@@ -177,9 +173,9 @@ void GFxDisplayList::Display(GFxDisplayContext &context)
     UInt maskCount = 0;
     int maskTopDepth = 0;
     GRenderer *renderer = context.GetRenderer();
-    for (UInt i = 0, count = (UInt)DisplayObjectArray.size(); i < count; i++)
+    for (UInt i = 0, count = DisplayObjectArray.size(); i < count; i++)
     {
-        GFxCharacter *ch = DisplayObjectArray[i].pCharacter;
+        GFxCharacter *ch = GetCharacter(i);
         if (!ch->GetVisible() || ch->IsUsedAsMask() || ch->IsTopmostLevelFlagSet())
             continue;
 
@@ -227,15 +223,15 @@ void GFxDisplayList::Display(GFxDisplayContext &context)
 // FUNCTION: 0x009DB020
 void GFxDisplayList::PropagateMouseEvent(const GFxEventId &idArg)
 {
-    SInt pos = (SInt)DisplayObjectArray.size() - 1;
+    SInt pos = GetCharacterCount() - 1;
     while (pos >= 0)
     {
-        GFxCharacter *cur = DisplayObjectArray[pos].pCharacter.GetPtr();
+        GFxCharacter *cur = GetCharacter(pos);
         if (cur->GetVisible())
         {
             cur->PropagateMouseEvent(idArg);
-            if (pos >= (SInt)DisplayObjectArray.size())
-                pos = (SInt)DisplayObjectArray.size();
+            if (pos >= GetCharacterCount())
+                pos = GetCharacterCount();
         }
         pos--;
     }
@@ -247,7 +243,7 @@ void GFxDisplayList::PropagateKeyEvent(const GFxEventId &idArg, int *keyMaskArg)
     UPInt total = DisplayObjectArray.size();
     for (UPInt pos = 0; pos < total; ++pos)
     {
-        GFxCharacter *cur = DisplayObjectArray[pos].pCharacter.GetPtr();
+        GFxCharacter *cur = GetCharacter(pos);
         if (!cur->GetVisible())
             continue;
         cur->PropagateKeyEvent(idArg, keyMaskArg);
@@ -263,7 +259,7 @@ void GFxDisplayList::VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, U
     GUNUSED(visitFlags);
     for (UPInt i = 0; i < DisplayObjectArray.size(); ++i)
     {
-        GFxCharacter *ch = DisplayObjectArray[i].pCharacter.GetPtr();
+        GFxCharacter *ch = GetCharacter(i);
         if (ch->IsASCharacter() && !ch->GetName().IsEmpty())
         {
             pvisitor->Visit(ch->GetName(), GASValue(ch->ToASCharacter()), 0);
@@ -276,6 +272,9 @@ void GFxDisplayList::VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, U
 // FUNCTION: 0x009DB1A0 std::garray_base<GFxDisplayList::DisplayEntry>::remove
 
 // FUNCTION: 0x009DB200 std::garray_base<GFxDisplayList::DisplayEntry>::insert
+template __declspec(noinline) void GTL::garray_base<
+    GFxDisplayList::DisplayEntry,
+    GTL::garray<GFxDisplayList::DisplayEntry> >::insert(UPInt, const GFxDisplayList::DisplayEntry &);
 
 // FUNCTION: 0x009DB280
 bool GFxDisplayList::SwapDepths(int depth1, int depth2)
@@ -288,7 +287,7 @@ bool GFxDisplayList::SwapDepths(int depth1, int depth2)
         return false;
 
     int index2 = FindDisplayIndex(depth2);
-    if (index2 < (int)DisplayObjectArray.size() && DisplayObjectArray[index2].GetDepth() == depth2)
+    if (index2 < GetCharacterCount() && DisplayObjectArray[index2].GetDepth() == depth2)
     {
         GTL::gswap(DisplayObjectArray[index1], DisplayObjectArray[index2]);
         if (DisplayObjectArray[index1].pCharacter)
@@ -339,7 +338,7 @@ void GFxDisplayList::AddDisplayObject(const GFxCharPosInfo &pos, GFxCharacter *c
 
     if (replaceIfDepthIsOccupied)
     {
-        if (index >= 0 && index < (int)DisplayObjectArray.size())
+        if (index >= 0 && index < GetCharacterCount())
         {
             if (DisplayObjectArray[index].GetDepth() == depth)
             {
@@ -401,7 +400,7 @@ void GFxDisplayList::ReplaceDisplayObject(const GFxCharPosInfo &pos, GFxCharacte
 // FUNCTION: 0x009DB6B0
 void GFxDisplayList::RemoveDisplayObject(SInt depthArg, GFxResourceId idArg)
 {
-    UInt total = (UInt)DisplayObjectArray.size();
+    UInt total = DisplayObjectArray.size();
     int pos = FindDisplayIndex(depthArg);
     if ((UInt)pos >= total || GetCharacter(pos)->GetDepth() != depthArg)
         return;

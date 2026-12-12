@@ -177,11 +177,6 @@ static inline void AssignVec3(Math::Vector4f &dst, const NxVec3 &src)
     dst.z = src.z;
 }
 
-static inline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &e)
-{
-    d = _mm_sub_ps(e, o);
-}
-
 static inline const Math::Vector4f &DivideCapsuleVec(const Math::Vector4f &v, float s, Math::Vector4f &out)
 {
     return *::Vector3::DivideScalar(&out, &v, s);
@@ -523,9 +518,7 @@ Physics::RaycastReportAll::RaycastReportAll(std::vector<Math::CollisionOutputPar
 float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Vector3f *start, const Vector3f *end,
                                                           const Vector3f *point, float distance)
 {
-    Math::Vector4f dir;
-    const __m128 &vs = start->simd;
-    _mm_store_ps(&dir.x, _mm_sub_ps(_mm_load_ps(&end->x), vs));
+    Math::Vector4f dir(_mm_sub_ps(end->simd, start->simd));
     double den = (double)dir.x * dir.x + (double)dir.y * dir.y + (double)dir.z * (double)dir.z;
     double num = (point->y - start->y) * dir.y + (point->x - start->x) * dir.x + (point->z - start->z) * dir.z;
     float t = (float)(num / den);
@@ -533,14 +526,13 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Vector3f *start,
     v.x = t * dir.x;
     v.y = t * dir.y;
     v.z = t * dir.z;
-    v.v = _mm_sub_ps(_mm_add_ps(vs, v.v), point->simd);
+    v.v = _mm_sub_ps(_mm_add_ps(start->simd, v.v), point->simd);
     Math::Vector4f n;
     Math::Vector4f *nn = Vector3::Normalized(&n, &v);
-    __m128 pv = _mm_load_ps(&point->x);
     v.x = nn->x * distance;
     v.y = nn->y * distance;
     v.z = nn->z * distance;
-    v.v = _mm_sub_ps(_mm_add_ps(pv, v.v), start->simd);
+    v.v = _mm_sub_ps(_mm_add_ps(point->simd, v.v), start->simd);
     Math::Vector4f *nd2 = Vector3::Normalized(&n, &dir);
     return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized(&dir, &v), nd2);
 }
@@ -2521,12 +2513,10 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
 void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputParameter> *hits, const float *origin,
                                               const float *end, unsigned mask, int p5, bool p6)
 {
-    const float *b = end;
-    const float *a = origin;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     Math::Vector4f d;
-    SubtractVec(d.v, *(const __m128 *)a, *(const __m128 *)b);
+    d.v = _mm_sub_ps(*(const __m128 *)end, _mm_load_ps(origin));
     float len2 = d.x * d.x + d.y * d.y + d.z * d.z;
     if (len2 <= Math::EPSILON)
         return;
@@ -2536,7 +2526,7 @@ void Physics::PhysicsScene::RaycastAllSegment(std::vector<Math::CollisionOutputP
             return;
         {
             Math::Vector4f scaled;
-            NxRay ray(ToNxVec3(a), ToNxVec3(&::Vector3::DivideScalar(&scaled, &d, len)->x));
+            NxRay ray(ToNxVec3(origin), ToNxVec3(&::Vector3::DivideScalar(&scaled, &d, len)->x));
             NxGroupsMask filter;
             filter.bits0 = mask;
             filter.bits1 = 0;

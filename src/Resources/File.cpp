@@ -193,6 +193,8 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 
 } // namespace Gff4
 
+// FUNCTION: 0x004D93C0 std::_Push_heap<Gff4::Field *,int,Gff4::Field,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
+
 // FUNCTION: 0x004D9450
 Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size, char *buffer)
 {
@@ -219,6 +221,10 @@ inline __declspec(noinline) int Gff4::TypeWord::IsGenericReference() const
     return 0;
 }
 
+// FUNCTION: 0x004D94E0 std::_Mismatch<Gff4::Field const *,Gff4::Field const *,std::forward_iterator_tag>
+// FUNCTION: 0x004D9520 std::_Med3<Gff4::Field *,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
+// FUNCTION: 0x004D95C0 std::_Adjust_heap<Gff4::Field *,int,Gff4::Field,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
+
 // FUNCTION: 0x004D9680
 bool __cdecl Gff4::Field::LabelLess(const Field &a, const Field &b)
 {
@@ -244,6 +250,9 @@ unsigned int Gff4::File::GetStructAlignment(TemplateView *v)
     }
     return 1;
 }
+
+// FUNCTION: 0x004D9700 std::_Median<Gff4::Field *,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
+// FUNCTION: 0x004D97B0 std::_Make_heap<Gff4::Field *,int,Gff4::Field,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
 
 // FUNCTION: 0x004D9820
 void Gff4::File::SetFileTypeAndVersion(int type, int version)
@@ -284,6 +293,11 @@ template <> inline __declspec(noinline) void Map<unsigned int, Gff4::Block *>::B
         first.valid = true;
     }
 }
+
+// FUNCTION: 0x004D9870 std::_Equal<Gff4::Field const *,std::_Vector_const_iterator<Gff4::Field,std::allocator<Gff4::Field> > >
+// FUNCTION: 0x004D98F0 std::_Unguarded_partition<Gff4::Field *,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
+// FUNCTION: 0x004D9BB0 std::_Insertion_sort<Gff4::Field *,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
+// FUNCTION: 0x004D9C50 std::_Sort_heap<Gff4::Field *,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
 
 // FUNCTION: 0x004D9CF0
 Gff4::TemplateView Gff4::Template::GetView()
@@ -678,6 +692,23 @@ inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord 
     return true;
 }
 
+static inline char *AllocateBlockBuffer(unsigned int size, int alignment)
+{
+    int poolId;
+    if (alignment)
+    {
+        int bits = 0;
+        while ((alignment >>= 1) > 0)
+            ++bits;
+        poolId = bits;
+    }
+    else
+    {
+        poolId = 0;
+    }
+    return static_cast<char *>(ECMemory::AllocateSwapped(poolId, size));
+}
+
 // FUNCTION: 0x004DA9B0
 Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int count, const void *data)
 {
@@ -687,18 +718,7 @@ Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int cou
     GetTypeLayout(ctx, typeWord, count, 0, &size, &padded, &align);
 
     unsigned int total = size + padded;
-    int poolId = 0;
-    if (align != 0)
-    {
-        align = static_cast<int>(align) >> 1;
-        while (static_cast<int>(align) > 0)
-        {
-            align = static_cast<int>(align) >> 1;
-            ++poolId;
-        }
-    }
-
-    char *buffer = static_cast<char *>(ECMemory::AllocateSwapped(poolId, total));
+    char *buffer = AllocateBlockBuffer(total, align);
     char *blockData = buffer + padded;
     memset(buffer, 0xff, total);
 
@@ -758,6 +778,8 @@ bool Gff4::File::FieldLess(const Field &a, const Field &b)
     bool less = a.label < b.label;
     return less;
 }
+
+// FUNCTION: 0x004DAB90 std::_Sort<Gff4::Field *,int,bool (__cdecl*)(Gff4::Field const &,Gff4::Field const &)>
 
 // FUNCTION: 0x004DACD0
 bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
@@ -970,6 +992,7 @@ unsigned int *Gff4::GenericBlockRef::ReadDword(unsigned int *out)
     return out;
 }
 
+// FUNCTION: 0x004DB380 std::_Find<Gff4::Template *,Gff4::Template>
 // FUNCTION: 0x004DB3D0 std::_Insertion_sort<Gff4::Field *,Gff4::File::FieldLess>
 // FUNCTION: 0x004DB470 std::_Med3<Gff4::Field *,Gff4::File::FieldLess>
 // FUNCTION: 0x004DB520 std::_Push_heap<Gff4::Field *,int,Gff4::Field,Gff4::File::FieldLess>
@@ -983,12 +1006,18 @@ bool Gff4::RootedFile::IsRootBlockValid()
 // FUNCTION: 0x004DB5C0 Map<unsigned int,Gff4::Block *>::EraseAndAdvance
 // FUNCTION: 0x004DB700 std::_Median<Gff4::Field *,Gff4::File::FieldLess>
 // FUNCTION: 0x004DB7B0 std::_Adjust_heap<Gff4::Field *,int,Gff4::Field,Gff4::File::FieldLess>
+// FUNCTION: 0x004DB870 std::vector<Gff4::Field,std::allocator<Gff4::Field> >::operator=
 // FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
 // FUNCTION: 0x004DBA00 ECBase::ECDynArray<Gff4::Field>::operator=
 // FUNCTION: 0x004DBA20 ECBase::ECDynArray<Gff4::Template>::IndexOf
 // FUNCTION: 0x004DBAB0 std::_Unguarded_partition<Gff4::Field *,Gff4::File::FieldLess>
 // FUNCTION: 0x004DBD70 std::_Make_heap<Gff4::Field *,int,Gff4::Field,Gff4::File::FieldLess>
 // FUNCTION: 0x004DBDE0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
+
+// FUNCTION: 0x004DBE40 ECBase::ECDynArray<unsigned char>::Resize
+// FUNCTION: 0x004DBE50 std::_Fill<Gff4::Template *,Gff4::Template>
+// FUNCTION: 0x004DBEA0 std::_Copy_opt<Gff4::Template *,Gff4::Template *,std::forward_iterator_tag>
+// FUNCTION: 0x004DBEF0 std::_Copy_backward_opt<Gff4::Template *,Gff4::Template *,std::forward_iterator_tag>
 
 // FUNCTION: 0x004DBF40
 bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
@@ -1005,6 +1034,7 @@ bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
 
 // FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>
 
+// FUNCTION: 0x004DC040 std::_Construct<Gff4::Template,Gff4::Template>
 // FUNCTION: 0x004DC0B0 std::_Sort_heap<Gff4::Field *,Gff4::File::FieldLess>
 // FUNCTION: 0x004DC150
 void Gff4::Template::AddField(unsigned int id, FieldType type, int offset)
@@ -1042,7 +1072,11 @@ bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
     return true;
 }
 
+// FUNCTION: 0x004DC2D0 std::vector<Gff4::Template,std::allocator<Gff4::Template> >::_Destroy
 // FUNCTION: 0x004DC300 std::vector<Gff4::Template>::_Tidy
+
+// FUNCTION: 0x004DC350 stdext::unchecked_copy<Gff4::Template *,Gff4::Template *>
+// FUNCTION: 0x004DC3A0 std::_Uninit_copy<Gff4::Template *,Gff4::Template *,std::allocator<Gff4::Template> >
 
 // FUNCTION: 0x004DC430
 void Gff4::Block::Clear()
@@ -1156,21 +1190,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
     char *oldBuffer = buffer;
     if (oldSize != newSize || oldData - oldBuffer != prefix || reinterpret_cast<size_t>(oldBuffer) % alignment != 0)
     {
-        int pool;
-        if (alignment)
-        {
-            int bits = 0;
-            int remaining = alignment;
-            while ((remaining >>= 1) > 0)
-                ++bits;
-            pool = bits;
-        }
-        else
-        {
-            pool = 0;
-        }
-
-        char *allocation = static_cast<char *>(ECMemory::AllocateSwapped(pool, newSize + prefix));
+        char *allocation = AllocateBlockBuffer(newSize + prefix, alignment);
         char *payload = allocation + prefix;
         memset(allocation, 0xff, newSize + prefix);
         memmove(payload, oldData, oldSize < newSize ? oldSize : newSize);
@@ -1319,17 +1339,7 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
         unsigned int size = 0, padded = 0, align = 0;
         GetTypeLayout(targetFile, target, count, 0, &size, &padded, &align);
         unsigned int total = size + padded;
-        int pool = 0;
-        if (align != 0)
-        {
-            align = static_cast<int>(align) >> 1;
-            while (static_cast<int>(align) > 0)
-            {
-                align = static_cast<int>(align) >> 1;
-                ++pool;
-            }
-        }
-        char *buffer = static_cast<char *>(ECMemory::AllocateSwapped(pool, total));
+        char *buffer = AllocateBlockBuffer(total, align);
         char *data = buffer + padded;
         memset(buffer, 0xff, total);
         Block *converted = new Block(this, target, data, size, buffer);
@@ -1588,22 +1598,7 @@ bool Gff4::File::ReadBlockFromImage(const char *source, unsigned int limit, unsi
         }
         if (copySize + pos <= limit)
         {
-            int poolId;
-            if (align != 0)
-            {
-                int bits = 0;
-                int a = align;
-                while ((a = a >> 1) > 0)
-                {
-                    ++bits;
-                }
-                poolId = bits;
-            }
-            else
-            {
-                poolId = 0;
-            }
-            char *base = static_cast<char *>(ECMemory::AllocateSwapped(poolId, total));
+            char *base = AllocateBlockBuffer(total, align);
             char *data = base + padding;
             memset(base, 0xff, total);
             memcpy(data, image + pos, copySize);
@@ -1819,6 +1814,7 @@ void Gff4::GenericBlockRef::NewStructBlock(unsigned int structType)
 }
 
 // FUNCTION: 0x004DD990 std::vector<Gff4::Template>::erase
+// FUNCTION: 0x004DDA00 stdext::_Unchecked_move_backward<Gff4::Template *,Gff4::Template *>
 // FUNCTION: 0x004DDA50 std::_Sort<Gff4::Field *,int,Gff4::File::FieldLess>
 // FUNCTION: 0x004DDB90 std::_Uninit_fill_n<Gff4::Template *,unsigned int,Gff4::Template,std::allocator<Gff4::Template>>
 // FUNCTION: 0x004DDC30 std::vector<Gff4::Template>::clear

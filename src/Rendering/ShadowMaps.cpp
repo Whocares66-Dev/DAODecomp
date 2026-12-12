@@ -305,6 +305,7 @@ template <class Out, class Left, class Right> Out *Vector3::Cross(Out *out, cons
 }
 
 template Vector3 *Vector3::Cross(Vector3 *, const Vector3 *, const Vector3 *);
+template Math::Vector4f *Vector3::Cross(Math::Vector4f *, const Vector3 *, const Math::Vector4f *);
 template Math::Vector4f *Vector3::Cross(Math::Vector4f *, const Math::Vector4f *, const Vector3f *);
 template Vector3f *Vector3::Cross(Vector3f *, const Math::Vector4f *, const Vector3f *);
 template Vector3f *Vector3::Cross(Vector3f *, const Vector3f *, const Vector3f *);

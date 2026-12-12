@@ -30,7 +30,7 @@ class D3DTextureCubeMap : public Graphics::TextureCubeMap, private D3DTextureMix
     virtual void UnlockFace(int face, unsigned level); // slot 22, 0x00876530
     virtual void GetMemoryFootprint(int *size,
                                     int *bytes);          // IMemoryFootprint slot 1, 0x00874FE0
-    virtual IDirect3DBaseTexture9 *GetBaseTexture();      // D3DTextureMixIn slot 0, deviceTexture (folded 0x0086A210)
+    virtual IDirect3DCubeTexture9 *GetBaseTexture();      // D3DTextureMixIn slot 0, deviceTexture (folded 0x0086A210)
     virtual void ReleaseForReset(IDirect3DDevice9 *device); // D3DResetable slot 1 (folded no-op 0x00455850;
                                                             // the base's calls OnDeviceLost)
     virtual void OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable slot 2 (folded no-op 0x00455850)
@@ -39,7 +39,7 @@ class D3DTextureCubeMap : public Graphics::TextureCubeMap, private D3DTextureMix
     void CreateDeviceTexture(IDirect3DDevice9 *device, int width,
                              int height); // 0x00874B90
 
-    unsigned edgeLength;                  // +0x3C
+    int edgeLength;                       // +0x3C
     IDirect3DCubeTexture9 *deviceTexture; // +0x40
     unsigned usage;                       // +0x44
     D3DFORMAT format;                     // +0x48, hides TextureInternal::format

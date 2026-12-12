@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
+#include <stdlib.h>
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "ECBase/ECDynArray.h"
 #include "FacialAnimation/IFaceAnimatable.h"
@@ -73,25 +74,12 @@ bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
 // FUNCTION: 0x0084E8B0
 float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
 {
-    OC3Ent::Face::FxActorInstance *h = actorInstance;
-    if (h == 0)
-    {
+    if (actorInstance == 0)
         return 0.0f;
-    }
-    OC3Ent::Face::FxAnim *c = h->anim;
-    if (c == 0)
-    {
+    const OC3Ent::Face::FxAnim *anim = actorInstance->anim;
+    if (anim == 0)
         return 0.0f;
-    }
-    float r;
-    if (c->GetEndTime() > c->GetDuration())
-        r = c->GetEndTime();
-    else
-    {
-        volatile float d = c->GetDuration();
-        r = d;
-    }
-    return r;
+    return __max(anim->GetEndTime(), anim->GetDuration());
 }
 
 // FaceFX's anim group list node (SDK header code): emitted by this object; FaceFX.lib's FxActor and

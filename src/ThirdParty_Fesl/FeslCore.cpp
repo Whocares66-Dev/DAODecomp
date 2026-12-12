@@ -786,6 +786,9 @@ AchievementRecordReader::AchievementRecordReader(TxnPacket *owner) : owner(owner
 
 } // namespace Fesl
 
+// The EndpointAddress deleting destructor shares this body in GOG and Steam.
+// FUNCTION: 0x00436EF0 Fesl::Serializable::`scalar deleting destructor'
+
 // The lookup options' two tag-selector slots: write and read the address (32 bits) and the port (16 bits) through
 // the archive, then report its stream's error.
 // FUNCTION: 0x0041CD10
@@ -2859,12 +2862,11 @@ const char *TxnPacket::Find(const char *key) const
     return 0;
 }
 
-inline int ReadNumber(TxnPacket *owner, const char *key, int def)
+inline int TxnPacket::GetNumber(const char *key, int fallback) const
 {
-    const char *value = owner->Find(key);
-    return value ? DirtySDK::TagFieldGetNumber(value, def) : def;
+    const char *value = Find(key);
+    return value ? DirtySDK::TagFieldGetNumber(value, fallback) : fallback;
 }
-
 } // namespace Fesl
 
 namespace Fesl
@@ -3413,10 +3415,7 @@ inline __declspec(noinline) void TransactorImpl::FUN_004209F0(Fesl::PendingTrans
 // FUNCTION: 0x00420A30
 int Fesl::TheaterTransactionTransport::vf08(Fesl::TxnPacket *fields)
 {
-    const char *value = fields->Find(DAT_00BF1490);
-    if (value)
-        return DirtySDK::TagFieldGetNumber(value, 0);
-    return 0;
+    return fields->GetNumber(DAT_00BF1490, 0);
 }
 
 // FUNCTION: 0x00420A60
@@ -3490,10 +3489,7 @@ class TheaterTransactionTransportV2 : public TheaterTransactionTransport
 // FUNCTION: 0x00420A90
 int Fesl::TheaterTransactionTransportV2::vf08(Fesl::TxnPacket *fields)
 {
-    const char *value = fields->Find(DAT_00BF1494);
-    if (value)
-        return DirtySDK::TagFieldGetNumber(value, 0);
-    return 0;
+    return fields->GetNumber(DAT_00BF1494, 0);
 }
 
 // FUNCTION: 0x00420AC0
@@ -4132,7 +4128,7 @@ namespace Fesl
 CountryListReader *CountryListReader::Init(TxnPacket *fields)
 {
     owner = fields;
-    count = ReadNumber(fields, "countryList.[]", 0);
+    count = fields->GetNumber("countryList.[]", 0);
     index = 0;
     return this;
 }
@@ -4145,7 +4141,7 @@ bool ErrorContainerReader::ReadNext(char *name, int *error, int size)
     if (owner->GetString(key, name, size))
     {
         sprintf(key, "errorContainer.%d.fieldError", index);
-        *error = ReadNumber(owner, key, -1);
+        *error = owner->GetNumber(key, -1);
         ++index;
         return true;
     }
@@ -4157,22 +4153,8 @@ bool ErrorContainerReader::ReadNext(char *name, int *error, int size)
 NameListReader *NameListReader::Init(TxnPacket *fields)
 {
     owner = fields;
-    const char *value = fields->Find("names.[]");
-    if (value)
-    {
-        count = DirtySDK::TagFieldGetNumber(value, 0);
-        index = 0;
-    }
-    else
-    {
-        const struct
-        {
-            int count, index;
-        } empty = {};
-        count = empty.count;
-        _ReadWriteBarrier();
-        index = empty.index;
-    }
+    count = fields->GetNumber("names.[]", 0);
+    index = 0;
     return this;
 }
 
@@ -4191,7 +4173,7 @@ bool NameListReader::ReadNext(char *out, int size)
 PersonaListReader *PersonaListReader::Init(TxnPacket *fields)
 {
     owner = fields;
-    count = ReadNumber(fields, "personas.[]", 0);
+    count = fields->GetNumber("personas.[]", 0);
     index = 0;
     return this;
 }
@@ -4219,11 +4201,11 @@ bool CountryRecord::ReadFromPacket(TxnPacket *owner, int index)
     sprintf(key, "countryList.%d.ISOCode", index);
     owner->GetString(key, iso, 4);
     sprintf(key, "countryList.%d.parentalControlAgeLimit", index);
-    age = ReadNumber(owner, key, 18);
+    age = owner->GetNumber(key, 18);
     sprintf(key, "countryList.%d.registrationAgeLimit", index);
-    registrationAge = ReadNumber(owner, key, 13);
+    registrationAge = owner->GetNumber(key, 13);
     sprintf(key, "countryList.%d.allowEmailsDefaultValue", index);
-    emails = ReadNumber(owner, key, 0) != 0;
+    emails = owner->GetNumber(key, 0) != 0;
     return true;
 }
 
@@ -4232,7 +4214,7 @@ UserInfoListReader *UserInfoListReader::Init(TxnPacket *fields)
 {
     count = 0;
     owner = fields;
-    count = ReadNumber(fields, "userInfo.[]", 0);
+    count = fields->GetNumber("userInfo.[]", 0);
     return this;
 }
 
@@ -4329,7 +4311,7 @@ bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
     sprintf(key, "achiDefs.%d.groupName", index);
     owner->GetString(key, out->group, sizeof(out->group));
     sprintf(key, "achiDefs.%d.pos", index);
-    out->id = ReadNumber(owner, key, -1);
+    out->id = owner->GetNumber(key, -1);
     sprintf(key, "achiDefs.%d.attribs.{", index);
     out->fields.Init(owner, key, "}");
     ++index;
@@ -4370,7 +4352,7 @@ Fesl::NextChunkReader::NextChunkReader(TxnPacket *fields)
 {
     owner = fields;
     index = 0;
-    nextChunk = ReadNumber(fields, "nextChunkFlag", 0) != 0;
+    nextChunk = fields->GetNumber("nextChunkFlag", 0) != 0;
 }
 
 // FUNCTION: 0x00422280
@@ -4392,7 +4374,7 @@ bool AchievementRecordReader::ReadNextChange(ChangeRecord *out)
     if (!owner->GetString(key, out->name, sizeof(out->name)))
         return false;
     sprintf(key, "changes.%d.typeId", index);
-    out->type = ReadNumber(owner, key, 0);
+    out->type = owner->GetNumber(key, 0);
     date[0] = 0;
     sprintf(key, "changes.%d.date", index);
     owner->GetString(key, date, sizeof(date));
@@ -4409,7 +4391,7 @@ bool ExceptionListReader::ReadNext(char *name, int size, int *error)
     if (owner->GetString(key, name, size))
     {
         sprintf(key, "exceptions.%d.errorCode", index);
-        *error = ReadNumber(owner, key, -1);
+        *error = owner->GetNumber(key, -1);
         ++index;
         return true;
     }
@@ -4448,7 +4430,7 @@ bool TagFieldReader::ReadBoolField(const char *key, char fallback, bool raw)
     const char *name = raw ? key : buffer;
     TxnPacket *fields = owner;
     int defaultValue = fallback != 0;
-    return ReadNumber(fields, name, defaultValue) != 0;
+    return fields->GetNumber(name, defaultValue) != 0;
 }
 
 } // namespace Fesl
@@ -4502,12 +4484,12 @@ inline void Fesl::SystemService::FUN_00422740()
 Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
 {
     owner = fields;
-    theaterPort = ReadNumber(owner, "theaterPort", 0);
-    messengerPort = ReadNumber(owner, "messengerPort", 0);
+    theaterPort = owner->GetNumber("theaterPort", 0);
+    messengerPort = owner->GetNumber("messengerPort", 0);
     owner->GetString("theaterIp", theaterIp, sizeof(theaterIp));
     owner->GetString("messengerIp", messengerIp, sizeof(messengerIp));
     owner->GetString("addressRemapping", addressRemapping, sizeof(addressRemapping));
-    timeout = ReadNumber(owner, "activityTimeoutSecs", 200);
+    timeout = owner->GetNumber("activityTimeoutSecs", 200);
     char time[32] = {0};
     owner->GetString("curTime", time, sizeof(time));
     currentTime.Parse(time);
@@ -4521,38 +4503,33 @@ Fesl::MemCheckRequest::MemCheckRequest(TxnPacket *owner)
 {
     this->owner = owner;
     this->text[0] = 0;
-    this->salt = ReadNumber(owner, "salt", 0);
-    int type = ReadNumber(this->owner, "type", 0);
+    this->salt = owner->GetNumber("salt", 0);
+    int type = this->owner->GetNumber("type", 0);
     int i = 0;
-    const char *p = this->owner->Find("memcheck.[]");
-    if (!p)
-        return;
+    int count = this->owner->GetNumber("memcheck.[]", 0);
+    if (count > 0)
     {
-        int count = DirtySDK::TagFieldGetNumber(p, 0);
-        if (count > 0)
+        MemcheckEntry entries[32];
+        char addrkey[32], lenkey[32], value[32];
+        for (; i < count; ++i)
         {
-            MemcheckEntry entries[32];
-            char addrkey[32], lenkey[32], value[32];
-            for (; i < count; ++i)
-            {
-                sprintf(addrkey, "memcheck.%d.addr", i);
-                sprintf(lenkey, "memcheck.%d.len", i);
-                if (this->owner->GetString(addrkey, value, sizeof(value)))
-                    sscanf(value, "0x%x", &entries[i].addr);
-                else
-                    entries[i].addr = 0;
-                entries[i].len = ReadNumber(this->owner, lenkey, 0);
-            }
-            if (!type)
-                this->text[0] = 0;
-            unsigned n = 0;
-            char buf[16] = {};
-            strncpy(buf, this->text, 8);
-            sscanf(buf, "%x", &n);
-            n ^= this->salt;
-            sprintf(buf, "%08x", n);
-            strncpy(this->text, buf, 8);
+            sprintf(addrkey, "memcheck.%d.addr", i);
+            sprintf(lenkey, "memcheck.%d.len", i);
+            if (this->owner->GetString(addrkey, value, sizeof(value)))
+                sscanf(value, "0x%x", &entries[i].addr);
+            else
+                entries[i].addr = 0;
+            entries[i].len = this->owner->GetNumber(lenkey, 0);
         }
+        if (!type)
+            this->text[0] = 0;
+        unsigned n = 0;
+        char buf[16] = {};
+        strncpy(buf, this->text, 8);
+        sscanf(buf, "%x", &n);
+        n ^= this->salt;
+        sprintf(buf, "%08x", n);
+        strncpy(this->text, buf, 8);
     }
 }
 
@@ -4760,7 +4737,7 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
     if (!static_cast<TxnPacket *volatile &>(owner)->GetString("gameId", buf, sizeof(buf)))
         strcpy(buf, "<InvalidGameId>");
     strncpy(gameId, buf, sizeof(gameId));
-    state = ReadNumber(owner, "state", -2);
+    state = owner->GetNumber("state", -2);
     if (owner->GetString("sessionId", buf, sizeof(buf)))
         strncpy(sessionId, buf, sizeof(sessionId));
 
@@ -4872,7 +4849,7 @@ StatsReader *StatsReader::Attach(TxnPacket *fields)
 {
     owner = fields;
     index = 0;
-    count = ReadNumber(fields, "stats.[]", 0);
+    count = fields->GetNumber("stats.[]", 0);
     return this;
 }
 
@@ -6063,10 +6040,7 @@ int Fesl::FeslTransactionTransport::vf08(Fesl::TxnPacket *fields)
 // FUNCTION: 0x00425250
 int Fesl::FeslTransactionTransport::vf0C(const Fesl::TxnPacket *fields)
 {
-    const char *value = fields->Find(Fesl::g_errorCodeKey);
-    if (value)
-        return DirtySDK::TagFieldGetNumber(value, 0);
-    return 0;
+    return fields->GetNumber(Fesl::g_errorCodeKey, 0);
 }
 
 // FUNCTION: 0x00425280
@@ -6159,10 +6133,7 @@ bool Fesl::FeslTransactionTransport::vf20(const Fesl::TxnPacket *packet)
 // FUNCTION: 0x00425460
 int Fesl::FeslTransactionTransport::vf24(Fesl::TxnPacket *packet)
 {
-    const char *value = packet->Find(DAT_00BF148C);
-    if (value != 0)
-        return DirtySDK::TagFieldGetNumber(value, 0);
-    return 0;
+    return packet->GetNumber(DAT_00BF148C, 0);
 }
 
 // FUNCTION: 0x00425490
@@ -7314,7 +7285,7 @@ int TagFieldReader::GetIntField(const char *key, int fallback)
 {
     char buffer[128];
     _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
-    return ReadNumber(owner, buffer, fallback);
+    return owner->GetNumber(buffer, fallback);
 }
 
 // FUNCTION: 0x00425E50
@@ -7428,7 +7399,7 @@ bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
     out->owner.id = id;
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
-    out->count = ReadNumber(owner, key, 0);
+    out->count = owner->GetNumber(key, 0);
     sprintf(key, "achievements.%d.name", index);
     owner->GetString(key, out->name, sizeof(out->name));
     sprintf(key, "achievements.%d.groupName", index);
@@ -7464,7 +7435,7 @@ bool AchievementRecordReader::ReadNextAchievement(AchievementRecord *out)
     out->owner.id = id;
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
-    out->count = ReadNumber(owner, key, 0);
+    out->count = owner->GetNumber(key, 0);
     sprintf(key, "achievements.%d.name", index);
     owner->GetString(key, out->name, sizeof(out->name));
     date[0] = 0;
@@ -7500,11 +7471,11 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     sprintf(key, "histories.%d.sourceId", index);
     h->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
-    h->owner.type = ReadNumber(owner, key, 0);
+    h->owner.type = owner->GetNumber(key, 0);
     sprintf(key, "histories.%d.ownerId", index);
     h->owner.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.typeId", index);
-    h->count = ReadNumber(owner, key, 0);
+    h->count = owner->GetNumber(key, 0);
     ++index;
     return true;
 }
@@ -7532,7 +7503,7 @@ bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
     sprintf(key, "histories.%d.sourceId", index);
     out->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
-    out->owner.type = ReadNumber(owner, key, 0);
+    out->owner.type = owner->GetNumber(key, 0);
     sprintf(key, "histories.%d.ownerId", index);
     out->owner.id = owner->GetNumber64(key, -1);
     ++index;
@@ -7839,8 +7810,7 @@ void Fesl::SystemService::HandleGoodbye(void *value)
 {
     TxnPacket *owner = static_cast<TxnPacket *>(value);
     char buffer[256];
-    const char *field = owner->Find("reason");
-    int reason = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    int reason = owner->GetNumber("reason", 0);
     int error = 0;
     if (reason == 4)
         error = -207;

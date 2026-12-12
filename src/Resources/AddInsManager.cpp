@@ -51,11 +51,6 @@ static inline int AreAllClassified(unsigned pending, unsigned failed)
     return !(failed + pending);
 }
 
-inline bool operator==(const AddInRecord &a, const AddInRecord &b)
-{
-    return const_cast<AddInRecord &>(a).UidEqualsNoCase(const_cast<AddInRecord *>(&b));
-}
-
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;
@@ -83,22 +78,12 @@ static __forceinline void ReportInvalidPrereq()
     ECBase::ECString::Format(&message, L"AddIns.xml : Invalid attribute data found in PrereqItem");
 }
 
-static inline AddInRecord &PickAddIn(AddInsManager &list, unsigned index)
-{
-    if (list.RawFirst() != 0 && index < list.InlineSize())
-    {
-        return list.CheckedAt(index);
-    }
-    return ECBase::ECDynArray<AddInRecord>::s_default;
-}
-
 using ECBase::ECString;
 
 // FUNCTION: 0x005ECA90
-bool AddInRecord::UidEqualsNoCase(AddInRecord *other)
+bool AddInRecord::operator==(const AddInRecord &other) const
 {
-    return w1c.ToLowerAscii() ==
-           other->w1c.ToLowerAscii();
+    return w1c.ToLowerAscii() == other.w1c.ToLowerAscii();
 }
 
 // FUNCTION: 0x005ECB30
@@ -234,11 +219,15 @@ void AddInsManager::Unlock()
         ReleaseMutex(addInsXmlMutex);
 }
 
-// FUNCTION: 0x005EDB60
-template <> std::vector<AddInXmlEntry>::size_type std::vector<AddInXmlEntry>::size() const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
-}
+// FUNCTION: 0x005EDB60 std::vector<AddInXmlEntry>::size
+
+// FUNCTION: 0x005EDC50 std::_Find<AddInRecord *,AddInRecord>
+
+// FUNCTION: 0x005EDC90 std::_Copy_opt<AddInsManager::AddInEntry *,AddInsManager::AddInEntry *,std::forward_iterator_tag>
+
+// FUNCTION: 0x005EDCF0 std::_Construct<AddInsManager::AddInEntry,AddInsManager::AddInEntry>
+
+// FUNCTION: 0x005EDD80 std::_Copy_backward_opt<AddInsManager::AddInEntry *,AddInsManager::AddInEntry *,std::forward_iterator_tag>
 
 // FUNCTION: 0x005EDDE0
 void AddInRecord::CheckGameVersion()
@@ -280,6 +269,10 @@ ECBase::ECString *AddInRecord::GetLocalizedText()
     return &this->w17c;
 }
 
+// FUNCTION: 0x005EE090 std::_Fill<AddInsManager::AddInEntry *,AddInsManager::AddInEntry>
+
+// FUNCTION: 0x005EE0F0 std::_Copy_backward_opt<AddInsManager::AddInEntry *,AddInsManager::AddInEntry *>
+
 // FUNCTION: 0x005EE150
 bool AddInsManager::IsComplete()
 {
@@ -287,6 +280,10 @@ bool AddInsManager::IsComplete()
         return true;
     return false;
 }
+
+// FUNCTION: 0x005EE180 stdext::unchecked_copy<AddInsManager::AddInEntry *,AddInsManager::AddInEntry *>
+
+// FUNCTION: 0x005EE1E0 std::_Uninit_copy<AddInsManager::AddInEntry *,AddInsManager::AddInEntry *,std::allocator<AddInsManager::AddInEntry> >
 
 // FUNCTION: 0x005EE270
 void AddInsManager::SetTextureQualitySources(int quality)
@@ -502,9 +499,7 @@ int AddInsManager::WriteToSave()
             unsigned count = 0;
             for (unsigned i = 0; i < GetCount(); ++i)
             {
-                if (PickAddIn(*this, i).enabled &&
-                    (!PickAddIn(*this, i).b15e ||
-                     (At(i)->b15e && At(i)->b15f)))
+                if (GetOrDefault(i)->enabled && (!GetOrDefault(i)->b15e || (At(i)->b15e && At(i)->b15f)))
                 {
                     ++count;
                 }
@@ -514,8 +509,8 @@ int AddInsManager::WriteToSave()
             unsigned out = 0;
             for (unsigned i = 0; i < GetCount(); ++i)
             {
-                if (PickAddIn(*this, i).enabled &&
-                    (!PickAddIn(*this, i).b15e || (PickAddIn(*this, i).b15e && PickAddIn(*this, i).b15f)))
+                if (GetOrDefault(i)->enabled &&
+                    (!GetOrDefault(i)->b15e || (GetOrDefault(i)->b15e && GetOrDefault(i)->b15f)))
                 {
                     const Gff4::BlockRef &src = *list.GetStructListElement(&temp, out++);
                     Gff4::Block *b = src.block;
@@ -524,17 +519,17 @@ int AddInsManager::WriteToSave()
                     element.block = b;
                     element.blockOffset = o;
                     element.offset = t;
-                    element.SetStringById(0x4024, &PickAddIn(*this, i).w1c);
-                    element.SetStringById(0x4025, &PickAddIn(*this, i).w17c);
-                    element.SetStringById(0x4026, &PickAddIn(*this, i).w198);
-                    element.SetStringById(0x4027, &PickAddIn(*this, i).w1b4);
-                    element.SetStringById(0x4028, &PickAddIn(*this, i).w1d0);
-                    element.SetStringById(0x4029, &PickAddIn(*this, i).w1ec);
-                    element.SetStringById(0x402a, &PickAddIn(*this, i).w208);
-                    element.SetStringById(0x402b, &PickAddIn(*this, i).w224);
-                    element.SetStringById(0x402c, &PickAddIn(*this, i).w240);
-                    element.SetStringById(0x402d, &PickAddIn(*this, i).w25c);
-                    element.SetStringById(0x402e, &PickAddIn(*this, i).w278);
+                    element.SetStringById(0x4024, &GetOrDefault(i)->w1c);
+                    element.SetStringById(0x4025, &GetOrDefault(i)->w17c);
+                    element.SetStringById(0x4026, &GetOrDefault(i)->w198);
+                    element.SetStringById(0x4027, &GetOrDefault(i)->w1b4);
+                    element.SetStringById(0x4028, &GetOrDefault(i)->w1d0);
+                    element.SetStringById(0x4029, &GetOrDefault(i)->w1ec);
+                    element.SetStringById(0x402a, &GetOrDefault(i)->w208);
+                    element.SetStringById(0x402b, &GetOrDefault(i)->w224);
+                    element.SetStringById(0x402c, &GetOrDefault(i)->w240);
+                    element.SetStringById(0x402d, &GetOrDefault(i)->w25c);
+                    element.SetStringById(0x402e, &GetOrDefault(i)->w278);
                 }
             }
         }
@@ -719,6 +714,10 @@ void AddInsManager::ResolveAddInImageName(int index)
     }
 }
 
+// FUNCTION: 0x005F1470 stdext::_Unchecked_move_backward<AddInsManager::AddInEntry *,AddInsManager::AddInEntry *>
+
+// FUNCTION: 0x005F14A0 std::_Uninit_fill_n<AddInsManager::AddInEntry *,unsigned int,AddInsManager::AddInEntry,std::allocator<AddInsManager::AddInEntry> >
+
 // FUNCTION: 0x005F1530
 ECBase::ECString AddInsManager::ReadLocalizedText(const TiXmlElement *node)
 {
@@ -788,14 +787,17 @@ int AddInsManager::IndexOfAddInRecord(const AddInRecord &record)
     return (it - begin());
 }
 
-// FUNCTION: 0x005F1A70
-template <> void ECBase::ECDynArray<PrereqItem>::RemoveAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
+// FUNCTION: 0x005F19B0 std::vector<AddInsManager::AddInEntry>::_Destroy
+
+// FUNCTION: 0x005F19E0 std::vector<AddInsManager::AddInEntry>::_Tidy
+
+// FUNCTION: 0x005F1A30 std::vector<AddInsManager::AddInEntry>::_Ufill
+
+// FUNCTION: 0x005F1A70 ECBase::ECDynArray<PrereqItem>::RemoveAt
+
+// FUNCTION: 0x005F1B20 std::vector<AddInsManager::AddInEntry>::erase
+
+// FUNCTION: 0x005F1B90 std::vector<AddInsManager::AddInEntry>::_Umove<AddInsManager::AddInEntry *>
 
 // FUNCTION: 0x005F1BC0
 void AddInsManager::ResetWorkingEntry()
@@ -832,12 +834,9 @@ void AddInsManager::ResetWorkingEntry()
     }
 }
 
-// FUNCTION: 0x005F1F10
-template <> void ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt(unsigned int index)
-{
-    if (this->_Myfirst != 0 && index < this->size())
-        this->erase(this->begin() + index, this->begin() + index + 1);
-}
+// FUNCTION: 0x005F1F00 ECBase::ECDynArray<AddInsManager::AddInEntry>::~ECDynArray
+
+// FUNCTION: 0x005F1F10 ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt
 
 // FUNCTION: 0x005F1FC0
 AddInXmlEntry::~AddInXmlEntry()
@@ -845,6 +844,12 @@ AddInXmlEntry::~AddInXmlEntry()
 }
 
 // FUNCTION: 0x005F2170 AddInRecordPriorityLess::operator()
+
+// FUNCTION: 0x005F21E0 std::vector<AddInsManager::AddInEntry>::_Insert_n
+
+// FUNCTION: 0x005F2510 std::vector<AddInsManager::AddInEntry>::resize
+
+// FUNCTION: 0x005F2630 std::vector<AddInsManager::AddInEntry>::insert
 
 // FUNCTION: 0x005F26E0
 AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)
@@ -891,6 +896,8 @@ AddInXmlEntry &AddInXmlEntry::operator=(const AddInXmlEntry &other)
 }
 
 // From src/Resources/0x005F2A90_AddInXmlEntry_AddInXmlEntry.cpp
+// FUNCTION: 0x005F29F0 std::vector<AddInsManager::AddInEntry>::push_back
+
 // FUNCTION: 0x005F2A90
 AddInXmlEntry::AddInXmlEntry(const AddInXmlEntry &other)
     : w0(other.w0), w1(other.w1), w2(other.w2), w3(other.w3), w4(other.w4), w5(other.w5), w6(other.w6), w7(other.w7),
@@ -1036,39 +1043,39 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
     {
         SetModuleTalkTable(name, out_record->sortKey, true);
         ECBase::ECString text;
-        if (static_cast<unsigned int>(entry30.titleStrref) > 0)
+        if (entry30.titleStrref > 0)
         {
-            text = *LocString(static_cast<unsigned int>(entry30.titleStrref)).GetText();
+            text = *LocString(entry30.titleStrref).GetText();
             if (!text.empty())
                 entry30.w2 = text;
         }
-        if (static_cast<unsigned int>(entry30.descriptionStrref) > 0)
+        if (entry30.descriptionStrref > 0)
         {
-            text = *LocString(static_cast<unsigned int>(entry30.descriptionStrref)).GetText();
+            text = *LocString(entry30.descriptionStrref).GetText();
             if (!text.empty())
                 entry30.w3 = text;
         }
-        if (static_cast<unsigned int>(entry30.ratingStrref) > 0)
+        if (entry30.ratingStrref > 0)
         {
-            text = *LocString(static_cast<unsigned int>(entry30.ratingStrref)).GetText();
+            text = *LocString(entry30.ratingStrref).GetText();
             if (!text.empty())
                 entry30.w5 = text;
         }
-        if (static_cast<unsigned int>(entry30.ratingDescriptionStrref) > 0)
+        if (entry30.ratingDescriptionStrref > 0)
         {
-            text = *LocString(static_cast<unsigned int>(entry30.ratingDescriptionStrref)).GetText();
+            text = *LocString(entry30.ratingDescriptionStrref).GetText();
             if (!text.empty())
                 entry30.w6 = text;
         }
-        if (static_cast<unsigned int>(entry30.urlStrref) > 0)
+        if (entry30.urlStrref > 0)
         {
-            text = *LocString(static_cast<unsigned int>(entry30.urlStrref)).GetText();
+            text = *LocString(entry30.urlStrref).GetText();
             if (!text.empty())
                 entry30.w7 = text;
         }
-        if (static_cast<unsigned int>(entry30.publisherStrref) > 0)
+        if (entry30.publisherStrref > 0)
         {
-            text = *LocString(static_cast<unsigned int>(entry30.publisherStrref)).GetText();
+            text = *LocString(entry30.publisherStrref).GetText();
             if (!text.empty())
                 entry30.w11 = text;
         }
@@ -1107,6 +1114,8 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
     if (!entry30.xmlFormat)
         SetModuleTalkTable(name, out_record->sortKey, false);
 }
+
+// FUNCTION: 0x005F40B0 ECBase::ECDynArray<AddInsManager::AddInEntry>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x005F4610
 bool AddInsManager::ApplyChanges()
@@ -1642,33 +1651,13 @@ AddInsManager::~AddInsManager()
 {
 }
 
-// FUNCTION: 0x005F8D50
-template <> void ECBase::ECDynArray<AddInRecord>::Clear(bool release)
-{
-    if (release)
-    {
-        clear();
-        std::vector<AddInRecord>().swap(*this);
-    }
-    else if (InlineSize() != 0)
-    {
-        resize(0);
-    }
-}
+// FUNCTION: 0x005F8CD0 ECBase::ECDynArray<AddInRecord>::ECDynArray(unsigned int)
 
-// FUNCTION: 0x005F8ED0
-template <> void ECBase::ECDynArray<AddInXmlEntry>::Clear(bool release)
-{
-    if (release)
-    {
-        clear();
-        std::vector<AddInXmlEntry>().swap(*this);
-    }
-    else if (InlineSize() != 0)
-    {
-        resize(0);
-    }
-}
+// FUNCTION: 0x005F8D50 ECBase::ECDynArray<AddInRecord>::Clear(bool)
+
+// FUNCTION: 0x005F8E50 ECBase::ECDynArray<AddInXmlEntry>::ECDynArray(unsigned int)
+
+// FUNCTION: 0x005F8ED0 ECBase::ECDynArray<AddInXmlEntry>::Clear(bool)
 
 // FUNCTION: 0x005F8FD0
 AddInsManager::AddInsManager() : ECBase::ECDynArray<AddInRecord>(0), records10(0), entries20(0)

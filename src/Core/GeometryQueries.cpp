@@ -155,8 +155,8 @@ int Geometry::SegmentIntersectsPolygon(const Vector3f *verts, int count, const M
     float startWeight;
     float endWeight;
     Math::Vector4f scale;
-    const float *origin = &verts->x;
-    const float *bEnd = &b->x;
+    const Vector3f &origin = *verts;
+    const Math::Vector4f &end = *b;
     Math::Vector4f normal(0.0f, 0.0f, 0.0f);
     edgeCross.x = 0.0f;
     edgeCross.y = 0.0f;
@@ -201,13 +201,13 @@ int Geometry::SegmentIntersectsPolygon(const Vector3f *verts, int count, const M
         scale.y = inverseLength;
         scale.z = inverseLength;
         normal.v = _mm_mul_ps(normal.v, scale.v);
-        double dotY = origin[1] * (normal.y);
-        double dotX = origin[0] * (normal.x);
-        float dot = dotX + dotY + (normal.z) * origin[2];
+        double dotY = origin.y * normal.y;
+        double dotX = origin.x * normal.x;
+        float dot = dotX + dotY + normal.z * origin.z;
         float planeOffset = -dot;
         float startDot = a->x * normal.x + a->y * normal.y + a->z * normal.z;
         startDistance = startDot + planeOffset;
-        float endDot = bEnd[0] * normal.x + bEnd[1] * normal.y + bEnd[2] * normal.z;
+        float endDot = end.x * normal.x + end.y * normal.y + end.z * normal.z;
         endDistance = endDot + planeOffset;
         float zero = 0.0f;
         if (!(startDistance < zero) && !(endDistance > zero) && startDistance != endDistance)

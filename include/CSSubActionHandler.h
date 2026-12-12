@@ -112,7 +112,7 @@ class CSSubActionHandler : public CSubActionController
                    int n); // 0x007A9130
 
     // helpers
-    static void __cdecl ApplyAnimationPlacement(CCCreature *creature, int ms,
+    static void __cdecl ApplyAnimationPlacement(CCObject *owner, int ms,
                                                 AnimationPlacement *placement); // 0x007A3370
     bool ApproachGoalMoved(CCCreature *creature, CDataArrays *subAction,
                            MovementController *controller);                                          // 0x007A50F0
@@ -133,7 +133,7 @@ class CSSubActionHandler : public CSubActionController
                                       float minimum); // 0x007A31C0
     int PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5, unsigned char p6,
                      unsigned char p7); // 0x007A5E80
-    static void __cdecl PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
+    static void __cdecl PlayClipTimed(CCObject *owner, SubAction *subAction, unsigned int value,
                                       AnimationPlacement *out); // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject *self, int value, bool flag,
                                               DeathblowParams *clipRequest); // 0x007A6C10

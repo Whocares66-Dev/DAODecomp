@@ -699,13 +699,13 @@ const ECBase::ECString *GraphicsStructures::Object::GetModelName()
 
 // From src/Rendering/0x00542FE0_GraphicsStructures_Object_SetRootNodeScale.cpp
 // FUNCTION: 0x00542FE0
-void GraphicsStructures::Object::SetRootNodeScale(const void *scale)
+void GraphicsStructures::Object::SetRootNodeScale(const Math::Vector4f *scale)
 {
     if (rootNode != 0)
     {
         placeChanged = true;
         transformsPending = true;
-        _mm_store_ps(&rootNode->localScale.x, *static_cast<const __m128 *>(scale));
+        rootNode->localScale.v = scale->v;
     }
 }
 
@@ -932,18 +932,19 @@ GraphicsStructures::TriggerSubObject::~TriggerSubObject() throw()
 }
 
 // FUNCTION: 0x00543910
-unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(Math::Vector4f *startPtr, Math::Vector4f *endPtr,
-                                                                       int *outVertexIndex, void *outHit)
+unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(const Math::Vector4f *startPtr,
+                                                                       const Math::Vector4f *endPtr,
+                                                                       int *outVertexIndex, Math::Vector4f *outHit)
 {
-    const Math::Vector4f *start = startPtr;
-    const Math::Vector4f *end = endPtr;
+    const Math::Vector4f &start = *startPtr;
+    const Math::Vector4f &end = *endPtr;
     *outVertexIndex = -1;
     float length;
-    Vector3f direction = TriggerSegmentDirection(TriggerSegmentDelta(*end, start->v), length);
+    Vector3f direction = TriggerSegmentDirection(TriggerSegmentDelta(end, start.v), length);
     unsigned int index = 0;
     TriggerSubObject *trigger = triggerSubObject;
     unsigned int count = trigger->points.size;
-    const Math::Vector4f *__restrict loopStart = start;
+    const Math::Vector4f *__restrict loopStart = &start;
     for (; index < count; ++index)
     {
         Array<Vector3f> *points = &trigger->points;
@@ -977,20 +978,20 @@ unsigned char GraphicsStructures::Object::FindTriggerVertexNearSegment(Math::Vec
 // From
 // src/Rendering/0x00543AD0_GraphicsStructures_Object_IntersectTriggerPolygonSegment.cpp
 // FUNCTION: 0x00543AD0
-int GraphicsStructures::Object::IntersectTriggerPolygonSegment(Math::Vector4f *start, void *endInOut, void *outHit,
-                                                               float unused, void *outNormal)
+int GraphicsStructures::Object::IntersectTriggerPolygonSegment(const Math::Vector4f *start, Math::Vector4f *endInOut,
+                                                               Math::Vector4f *outHit, float unused,
+                                                               Math::Vector4f *outNormal)
 {
     unsigned int index = 0;
     if (triggerSubObject->triangleCorners.size > 0)
     {
         do
         {
-            int hit = Geometry::SegmentIntersectsPolygon(
-                &triggerSubObject->triangleCorners[index], 3, start, static_cast<const Math::Vector4f *>(endInOut),
-                static_cast<Math::Vector4f *>(endInOut), static_cast<Math::Vector4f *>(outNormal));
+            int hit = Geometry::SegmentIntersectsPolygon(&triggerSubObject->triangleCorners[index], 3, start, endInOut,
+                                                         endInOut, outNormal);
             if (hit)
             {
-                static_cast<Math::Vector4f *>(outHit)->v = static_cast<Math::Vector4f *>(endInOut)->v;
+                outHit->v = endInOut->v;
                 return hit;
             }
             index += 3;
@@ -2070,16 +2071,12 @@ void GraphicsStructures::Object::CreateTriggerSubObject(const Vector3f *points, 
     triggerSubObject = new TriggerSubObject(points, triangleCorners, pointCount, cornerCount);
 }
 
-static inline bool ClipTriggerSegmentToAABB(const Math::Vector4f *start, const Math::Vector4f *end,
-                                            const Math::Vector4f *boxMin, const Math::Vector4f *boxMax);
-
 // From
 // src/Rendering/0x00546070_GraphicsStructures_Object_IntersectTriggerSegment.cpp
 // FUNCTION: 0x00546070
-bool GraphicsStructures::Object::IntersectTriggerSegment(Math::Vector4f *start, Math::Vector4f *end, int *index,
-                                                         void *hit, void *tolerance)
+bool GraphicsStructures::Object::IntersectTriggerSegment(const Math::Vector4f *start, Math::Vector4f *end, int *index,
+                                                         Math::Vector4f *hit, Math::Vector4f *outNormal)
 {
-
     Math::Vector4f tol;
     Math::AABB box;
 
@@ -2092,12 +2089,12 @@ bool GraphicsStructures::Object::IntersectTriggerSegment(Math::Vector4f *start, 
     tol.y = s_triggerSegmentTolerance;
     tol.z = s_triggerSegmentTolerance;
     box.max.v = _mm_add_ps(t->collision.max.v, tol.v);
-    if (!ClipTriggerSegmentToAABB(start, end, &box.min, &box.max))
+    if (!Geometry::ClipSegmentToAABB(start, end, &box.min, &box.max, 0, 0))
         return false;
     unsigned char result = FindTriggerVertexNearSegment(start, end, index, hit);
     if (result == 1)
         return result;
-    return IntersectTriggerPolygonSegment(start, end, hit, 1.0f, tolerance) != 0;
+    return IntersectTriggerPolygonSegment(start, end, hit, 1.0f, outNormal) != 0;
 }
 
 // From
@@ -5468,12 +5465,6 @@ static inline void RefreshBoundsBox(GraphicsStructures::Object *self, Graphics::
 static inline void ReadTrackedWorldTranslation(GraphicsStructures::ObjectNode *node, float *out)
 {
     node->GetWorldTranslationXYZ(out);
-}
-
-static inline bool ClipTriggerSegmentToAABB(const Math::Vector4f *start, const Math::Vector4f *end,
-                                            const Math::Vector4f *boxMin, const Math::Vector4f *boxMax)
-{
-    return Geometry::ClipSegmentToAABB(start, end, boxMin, boxMax, 0, 0);
 }
 
 static inline bool HasAttachedObjects(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects)

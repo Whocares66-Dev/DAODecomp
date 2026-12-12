@@ -12016,7 +12016,7 @@ GUI::ContentRefresher	4	4
 GUI::DebugWorldSpaceTextFloaty	1	1	
 GUI::DetachRuneFromItemMessage	1	1	
 GUI::DoCreateAccountMessage	1	1	
-GUI::DragData	1	9	552(2)
+GUI::DragData	552	1	1(9)
 GUI::DragonAgeGUISystem	4	87	1(43) 28(10) 292(9) 500(8) 8(6) 32(6) 632(4) 508(4) 24(3) 485(3) 504(2) 620(2) 484(2) 480(2) 488(2) 568(2) 344(1) 507(1) 408(1) 352(1) 532(1) 40(1) 2(1) 452(1) 440(1) 496(1) 48(1) 468(1) 36(1)
 GUI::DragonAgeGUISystemSecondBase	4	1	
 GUI::EmailSink	4	1	
@@ -12078,7 +12078,7 @@ GUI::GUILevelUp	1	6	36(2) 196(2) 4(1)
 GUI::GUILightLoading	192	2	""
 GUI::GUIListHolder	4	1	
 GUI::GUILoading	244	1	""
-GUI::GUILogin	1	21	780(9) 272(6) 684(3) 712(3) 4(3) 280(3) 740(2) 636(2) 8(2) 777(2) 276(1) 652(1) 500(1) 316(1) 356(1) 532(1) 778(1) 720(1) 752(1)
+GUI::GUILogin	780	1	1(21) 272(6) 684(3) 712(3) 4(3) 280(3) 740(2) 636(2) 8(2) 777(2) 276(1) 652(1) 500(1) 316(1) 356(1) 532(1) 778(1) 720(1) 752(1)
 GUI::GUILogin::GetClassInfo	1	12	
 GUI::GUIMain	196	2	1(2) 208(1)
 GUI::GUIMain::ClassNode	8	2	
@@ -12141,7 +12141,7 @@ GUI::HeadPreset::MaterialVector	1	2	4(1) 76(1)
 GUI::HeadPreset::MaterialVectorParam	76	1	
 GUI::HeadPreset::ModelWeight	12	6	1(2)
 GUI::HeadPreset::Texture	1	3	84(2)
-GUI::HighlightInfo	1	3	120(3)
+GUI::HighlightInfo	120	1	1(3)
 GUI::Holder	1436	1	
 GUI::IBase1	4	1	
 GUI::IBase2	4	1	
@@ -13489,7 +13489,7 @@ IFoo	4	2
 IForegroundTransfer	4	3516	
 IForegroundTransferVtbl	16	3	
 IGUISystem	1	32	4(30) 28(8) 88(6) 40(2) 32(2) 349(1)
-IGameRenderOperation	4	7	8(4)
+IGameRenderOperation	8	1	4(7)
 IGenericMeshFrustumCuller	656	3	
 IGlobalInterfaceTable	4	3516	
 IGlobalInterfaceTableVtbl	24	3	

@@ -262,7 +262,6 @@ class CCCreature : public CCObject, public ItemPossessor
     void AddPerceived(CCCreature *other, bool flag);    // 0x006B3240
     void AddWeaponAnimationTrees(int kind);             // 0x006B8E70
     void AdjustControllerInteractionCount(bool param);  // 0x006A0E30
-    int AnimationStepLength(unsigned int animId);       // 0x006957A0
     void ApplyAnimationTree(int kind, const ECBase::ECString *name,
                             bool flag);                  // 0x006B5B30
     void ApplyControllerInteraction(unsigned char flag); // 0x0069EB60 (a byte: SetControllerInteractionCount 0x0069EBB0
@@ -559,15 +558,11 @@ class CCCreature : public CCObject, public ItemPossessor
     void SetLookAtOffset(float yaw, float pitch);               // 0x0069EAC0
     void SetLookAtTarget(int id, int slot);                     // 0x0069EAA0
     void SetRacialType(int race);                               // 0x006A7D50
-    void SetRootMotionEndTime(int value);                       // 0x00695780
-    void SetRootMotionTargetPosition(__m128 *pos);              // 0x00695720
-    void SetRootMotionTargetYaw(float yaw);                     // 0x00695750
     void SetSelectionVfx(int param_1, bool param_2);            // 0x006A5F90
     void SetSoundMaterials(bool keepFootstepAndSize);           // 0x006A0910
     void SetStealthEnabled(int enabled);                        // 0x006A2400
     void SetupMovementPath();                                   // 0x006A2A40
     void SignalAttackPending(unsigned int targetId);            // 0x006A4000
-    int SkipToStateLoop(int from, int to);                      // 0x00696060
     void SnapToGround(Math::Vector4f *position);                        // 0x006A5DE0
     void SnapToGround(bool skipOverlapTest);                    // 0x006B1790
     void SnapshotAppearance();                                  // 0x0069F3A0

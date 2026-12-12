@@ -39,13 +39,9 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
-    size_type count);
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 extern CClientOptions *g_ClientOptions;
-
-extern CClientExoApp *g_clientExoApp;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -111,7 +107,7 @@ SetForwardingIdMessage::SetForwardingIdMessage(const SetForwardingIdMessage &oth
 // FUNCTION: 0x00619340
 void GUI::GUILogin::SetEmail(ECBase::ECString email)
 {
-    s110.Set(email);
+    this->email.Set(email);
 }
 
 // FUNCTION: 0x006193B0
@@ -124,15 +120,15 @@ bool GUI::GUILogin::HandleMessage(const BeginAccountCreationFlowMessage &message
 // FUNCTION: 0x006193D0
 bool GUI::GUILogin::HandleMessage(const UpdateLanguageSelectionMessage &message)
 {
-    i1f0.Set(message.languageIndex);
-    b288.Set(true);
+    languageIndex.Set(message.languageIndex);
+    customLanguageSelected.Set(true);
     return true;
 }
 
 // FUNCTION: 0x00619410
 bool GUI::GUILogin::HandleMessage(const SetForwardingIdMessage &message)
 {
-    s2e0.Set(message.name);
+    forwardingPurchaseId.Set(message.name);
     return true;
 }
 
@@ -140,18 +136,18 @@ bool GUI::GUILogin::HandleMessage(const SetForwardingIdMessage &message)
 void GUI::GUILogin::ResetTOSText()
 {
     LocString text(0x5ff2a);
-    s230.Set(*text.GetText());
-    b278.Set(false);
+    tosText.Set(*text.GetText());
+    tosLoaded.Set(false);
 }
 
 // FUNCTION: 0x006194E0
 void GUI::GUILogin::ResetAccountCreationChoices()
 {
-    i188.Set(0);
-    i198.Set(0);
-    i1a8.Set(0);
-    i1e0.Set(0);
-    i1f0.Set(0);
+    dobDay.Set(0);
+    dobMonth.Set(0);
+    dobYear.Set(0);
+    countryIndex.Set(0);
+    languageIndex.Set(0);
 }
 
 // From src/Messaging/0x00619550_DoLoginMessage_Create.cpp
@@ -690,7 +686,7 @@ void SetForwardingIdMessage::Read(Messages::DataStream *stream)
 void GUI::GUILogin::Close()
 {
     GUIScene::Close();
-    if (!s2e0.GetValueAddress()->empty())
+    if (!forwardingPurchaseId.GetValueAddress()->empty())
     {
         if (EclipseGame::Get() != 0)
         {
@@ -701,14 +697,14 @@ void GUI::GUILogin::Close()
                 if (target != 0)
                 {
                     BuyDownloadMessage message;
-                    message.name = *s2e0.Get();
+                    message.name = *forwardingPurchaseId.Get();
                     Messages::Send(&message, target);
                 }
             }
         }
         if (!flag308)
         {
-            s2e0.Set(L"");
+            forwardingPurchaseId.Set(L"");
         }
     }
 }
@@ -722,10 +718,10 @@ bool GUI::GUILogin::HandleMessage(const DoLoginMessage &message)
         g_clientExoApp->guiSystem->ShowScene(0x31);
         tag[0] = 0;
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        ECBase::ECString tmp(*s110.GetValueAddress());
+        ECBase::ECString tmp(*email.GetValueAddress());
         features->strA = tmp;
         features->accountName.Set(features->strA);
-        tmp = *s138.GetValueAddress();
+        tmp = *password.GetValueAddress();
         features->str6BB0 = tmp;
         features->Login();
     }
@@ -736,9 +732,9 @@ bool GUI::GUILogin::HandleMessage(const DoLoginMessage &message)
 bool GUI::GUILogin::HandleMessage(const DoLogoutMessage &message)
 {
     EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
-    s138.Set(L"");
-    s160.Set(L"");
-    sE8.Set(*LocString(0x5c60f).GetText());
+    password.Set(L"");
+    password2.Set(L"");
+    loginDescription.Set(*LocString(0x5c60f).GetText());
     if (EclipseGame::Get() != 0)
     {
         EclipseGame::Get()->GetOnlineFeatures()->RefreshEntitlements();
@@ -824,8 +820,8 @@ bool GUI::GUILogin::HandleMessage(const AcceptTOSMessage &message)
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0)
     {
-        b258.Set(true);
-        b268.Set(true);
+        tosAgree.Set(true);
+        tosRead.Set(true);
         gui->HideAndUnstack(0x35);
         if (!flag308)
         {
@@ -847,9 +843,9 @@ void GUI::GUILogin::OnShow()
     ECBase::ECString name;
     if (EclipseGame::Get() != 0)
     {
-        if (sE8.GetValueAddress()->empty() || EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn == 0)
+        if (loginDescription.GetValueAddress()->empty() || EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn == 0)
         {
-            sE8.Set(*LocString(0x5c60f).GetText());
+            loginDescription.Set(*LocString(0x5c60f).GetText());
         }
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         if (!features->strA.empty())
@@ -857,12 +853,12 @@ void GUI::GUILogin::OnShow()
             name = EclipseGame::Get()->GetOnlineFeatures()->strA;
             if (EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn != 0)
             {
-                s138.Set(L"********");
+                password.Set(L"********");
             }
             else
             {
-                s138.Set(L"");
-                s160.Set(L"");
+                password.Set(L"");
+                password2.Set(L"");
                 EclipseGame::Get()->GetOnlineFeatures()->ClearSavedLogin();
             }
         }
@@ -870,9 +866,9 @@ void GUI::GUILogin::OnShow()
         {
             name = EclipseGame::Get()->GetOnlineFeatures()->strA;
         }
-        b210.Set(true);
+        bwContact.Set(true);
     }
-    s110.Set(name);
+    email.Set(name);
     GUI::GUIScene::OnShow();
 }
 
@@ -880,14 +876,14 @@ void GUI::GUILogin::OnShow()
 bool GUI::GUILogin::HandleMessage(const UpdateCountrySelectionMessage &message)
 {
     int index = message.countryIndex;
-    if (i1e0.Get() != index)
+    if (countryIndex.Get() != index)
     {
-        i1e0.Set(index);
-        const ECBase::ECString &name = *(*d2a8.GetValueAddress())[i1e0.Get()]->name.GetValueAddress();
+        countryIndex.Set(index);
+        const ECBase::ECString &code = *(*countryList.GetValueAddress())[countryIndex.Get()]->isoCode.GetValueAddress();
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        features->str6C20 = name;
-        b258.Set(false);
-        b268.Set(false);
+        features->str6C20 = code;
+        tosAgree.Set(false);
+        tosRead.Set(false);
     }
     return true;
 }
@@ -897,15 +893,15 @@ bool GUI::GUILogin::StoreAccountCreationDetails()
 {
     if (EclipseGame::Get() != 0)
     {
-        int countryIndex = i1e0.Get();
-        GUIISOEntry *country = (*d2a8.GetValueAddress())[countryIndex];
-        int languageIndex = i1f0.Get();
-        GUIISOEntry *language = (*d2c4.GetValueAddress())[languageIndex];
-        bool flag = b210.Get();
+        int selectedCountry = countryIndex.Get();
+        GUIISOEntry *country = (*countryList.GetValueAddress())[selectedCountry];
+        int selectedLanguage = languageIndex.Get();
+        GUIISOEntry *languageEntry = (*languageList.GetValueAddress())[selectedLanguage];
+        bool flag = bwContact.Get();
         EclipseGame::Get()->GetOnlineFeatures()->subscribeToNewsletter = flag;
         EclipseGame::Get()->GetOnlineFeatures()->CreateAccount(
-            *s110.GetValueAddress(), *s138.GetValueAddress(), i198.Get(), i188.Get(), i1a8.Get(),
-            *country->name.GetValueAddress(), *language->name.GetValueAddress(), b220.Get(), 0);
+            *email.GetValueAddress(), *password.GetValueAddress(), dobMonth.Get(), dobDay.Get(), dobYear.Get(),
+            *country->isoCode.GetValueAddress(), *languageEntry->isoCode.GetValueAddress(), contact.Get(), 0);
         return true;
     }
     return false;
@@ -917,32 +913,32 @@ void GUI::GUILogin::SetTOSText(char *text)
     int len = GUTF8Util::GetLength(text, -1);
     ECBase::ECString s;
     s.resize(len);
-    GUTF8Util::DecodeString((wchar_t *)s.c_str(), text, -1);
-    s230.Set(s);
-    b278.Set(true);
+    GUTF8Util::DecodeString(&s[0], text, -1);
+    tosText.Set(s);
+    tosLoaded.Set(true);
 }
 
 // FUNCTION: 0x0061BD50
-GUIISOEntry::GUIISOEntry(const ECBase::ECString *isoCode, const ECBase::ECString *displayName)
-    : name(ECBase::ECString()), m80(ECBase::ECString())
+GUIISOEntry::GUIISOEntry(const ECBase::ECString *code, const ECBase::ECString *displayName)
+    : isoCode(ECBase::ECString()), name(ECBase::ECString())
 {
-    AddNamedMember(L"ISOCode", &name);
-    AddNamedMember(L"Name", &m80);
-    name.Set(*isoCode);
-    m80.Set(*displayName);
+    AddNamedMember(L"ISOCode", &isoCode);
+    AddNamedMember(L"Name", &name);
+    isoCode.Set(*code);
+    name.Set(*displayName);
 }
 
 // FUNCTION: 0x0061BF10
 bool GUI::GUILogin::HandleMessage(const DoCreateAccountMessage &message)
 {
-    if (b258.Get() && b268.Get())
+    if (tosAgree.Get() && tosRead.Get())
     {
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         if (features->accountCreationAvailable != 0)
         {
             if (!flag309)
             {
-                EclipseGame::Get()->GetOnlineFeatures()->AcceptTermsOfService(b258.Get());
+                EclipseGame::Get()->GetOnlineFeatures()->AcceptTermsOfService(tosAgree.Get());
                 flag309 = true;
             }
             else
@@ -978,16 +974,16 @@ bool GUI::GUILogin::HandleMessage(const DoCreateAccountMessage &message)
 // FUNCTION: 0x0061C2C0
 void GUI::GUILogin::SelectDefaultCountry()
 {
-    i200.Set(0);
-    ECBase::ECDynArray<GUIISOEntry *> languages(*d2c4.GetValueAddress());
+    localeLanguageIndex.Set(0);
+    ECBase::ECDynArray<GUIISOEntry *> languages(*languageList.GetValueAddress());
     ECBase::ECString setting(*g_ClientOptions->attr118.GetValueAddress());
     ECBase::ECString code = setting.ToUpperAscii().CheckedSubstring(0, 2);
     int count = languages.InlineSize();
     for (unsigned int i = 0; (int)i < count; ++i)
     {
-        if (languages[i]->name.GetValueAddress()->operator==(code))
+        if (languages[i]->isoCode.GetValueAddress()->operator==(code))
         {
-            i200.Set(i);
+            localeLanguageIndex.Set(i);
             break;
         }
     }
@@ -998,15 +994,15 @@ void GUI::GUILogin::SelectDefaultCountry()
 // FUNCTION: 0x0061C4C0
 void GUI::GUILogin::ClearCountryList()
 {
-    d2a8.GetValueAddress()->DestroyAll(0);
-    d2a8.NotifyObservers();
+    countryList.GetValueAddress()->DestroyAll(0);
+    countryList.NotifyObservers();
 }
 
 // FUNCTION: 0x0061C4F0
 void GUI::GUILogin::ClearLanguageList()
 {
-    d2c4.GetValueAddress()->DestroyAll(0);
-    d2c4.NotifyObservers();
+    languageList.GetValueAddress()->DestroyAll(0);
+    languageList.NotifyObservers();
 }
 
 // FUNCTION: 0x0061C520
@@ -1015,14 +1011,14 @@ void GUI::GUILogin::AddCountryEntry(const char *code, const char *name, bool sel
     ECBase::ECString wideName;
     ECBase::ECString wideCode(code);
     wideName.resize(GUTF8Util::GetLength(name, -1));
-    GUTF8Util::DecodeString((wchar_t *)wideName.c_str(), name, -1);
+    GUTF8Util::DecodeString(&wideName[0], name, -1);
     GUIISOEntry *entry = new GUIISOEntry(&wideCode, &wideName);
-    ECBase::ECDynArray<GUIISOEntry *> *list = d2a8.GetValueAddressForChange();
+    ECBase::ECDynArray<GUIISOEntry *> *list = countryList.GetValueAddressForChange();
     list->push_back(entry);
-    d2a8.NotifyObservers();
+    countryList.NotifyObservers();
     if (select == true)
     {
-        i1e0.Set(d2a8.GetValueAddress()->InlineSize() - 1);
+        countryIndex.Set(countryList.GetValueAddress()->InlineSize() - 1);
     }
 }
 
@@ -1031,9 +1027,9 @@ void GUI::GUILogin::AddLanguageEntry(const ECBase::ECString &isoCode, unsigned i
 {
     LocString text(stringRef);
     GUIISOEntry *entry = new GUIISOEntry(&isoCode, text.GetText());
-    ECBase::ECDynArray<GUIISOEntry *> *list = d2c4.GetValueAddress();
+    ECBase::ECDynArray<GUIISOEntry *> *list = languageList.GetValueAddress();
     list->push_back(entry);
-    d2c4.NotifyObservers();
+    languageList.NotifyObservers();
 }
 
 // FUNCTION: 0x0061C760
@@ -1082,10 +1078,13 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
 
 // FUNCTION: 0x0061CBE0
 GUI::GUILogin::GUILogin(const GUILogin &other)
-    : GUIScene(other), s0c0(other.s0c0), sE8(other.sE8), s110(other.s110), s138(other.s138), s160(other.s160),
-      i188(other.i188), i198(other.i198), i1a8(other.i1a8), s1b8(other.s1b8), i1e0(other.i1e0), i1f0(other.i1f0),
-      i200(other.i200), b210(other.b210), b220(other.b220), s230(other.s230), b258(other.b258), b268(other.b268),
-      b278(other.b278), b288(other.b288), i298(other.i298), d2a8(other.d2a8), d2c4(other.d2c4), s2e0(other.s2e0)
+    : GUIScene(other), loginTitle(other.loginTitle), loginDescription(other.loginDescription), email(other.email),
+      password(other.password), password2(other.password2), dobDay(other.dobDay), dobMonth(other.dobMonth),
+      dobYear(other.dobYear), language(other.language), countryIndex(other.countryIndex),
+      languageIndex(other.languageIndex), localeLanguageIndex(other.localeLanguageIndex), bwContact(other.bwContact),
+      contact(other.contact), tosText(other.tosText), tosAgree(other.tosAgree), tosRead(other.tosRead),
+      tosLoaded(other.tosLoaded), customLanguageSelected(other.customLanguageSelected), loginReason(other.loginReason),
+      countryList(other.countryList), languageList(other.languageList), forwardingPurchaseId(other.forwardingPurchaseId)
 {
     flag308 = other.flag308;
     flag309 = other.flag309;
@@ -1120,24 +1119,24 @@ bool GUI::GUILogin::HandleLoginState(int status)
         if (!flag308)
         {
             gui->HideAndUnstack(0x27);
-            s0c0.Set(*LocString(0x5b689).GetText());
-            sE8.Set(*LocString(0x5faa1).GetText());
-            i298.Set(0);
+            loginTitle.Set(*LocString(0x5b689).GetText());
+            loginDescription.Set(*LocString(0x5faa1).GetText());
+            loginReason.Set(0);
         }
         else
         {
             gui->HideAndUnstack(0x33);
-            s0c0.Set(*LocString(0x5b689).GetText());
-            sE8.Set(*LocString(0x5b68c).GetText());
-            i298.Set(0);
+            loginTitle.Set(*LocString(0x5b689).GetText());
+            loginDescription.Set(*LocString(0x5b68c).GetText());
+            loginReason.Set(0);
             int scene = 0x27;
             OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
             features->vec11C.push_back(scene);
         }
         flag308 = false;
         flag309 = false;
-        b258.Set(false);
-        b268.Set(false);
+        tosAgree.Set(false);
+        tosRead.Set(false);
         break;
     case 5:
         if (!EclipseGame::Get())
@@ -1145,9 +1144,9 @@ bool GUI::GUILogin::HandleLoginState(int status)
             break;
         }
         gui->CloseScene(0x31);
-        s0c0.Set(*LocString(0x5b68d).GetText());
-        sE8.Set(*LocString(0x5b68e).GetText());
-        i298.Set(1);
+        loginTitle.Set(*LocString(0x5b68d).GetText());
+        loginDescription.Set(*LocString(0x5b68e).GetText());
+        loginReason.Set(1);
         gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         {
             GUIScene *scene;
@@ -1179,9 +1178,9 @@ bool GUI::GUILogin::HandleLoginState(int status)
             break;
         }
         gui->CloseScene(0x31);
-        s0c0.Set(*LocString(0x5b68f).GetText());
-        sE8.Set(*LocString(0x5b690).GetText());
-        i298.Set(1);
+        loginTitle.Set(*LocString(0x5b68f).GetText());
+        loginDescription.Set(*LocString(0x5b690).GetText());
+        loginReason.Set(1);
         if (g_clientExoApp->GetParty())
         {
             CCParty *party = g_clientExoApp->GetParty();
@@ -1193,8 +1192,8 @@ bool GUI::GUILogin::HandleLoginState(int status)
         gui->HideAndUnstack(0x33);
         flag308 = false;
         flag309 = false;
-        b258.Set(false);
-        b268.Set(false);
+        tosAgree.Set(false);
+        tosRead.Set(false);
         ECBase::ECString text(*LocString(0x5b68e).GetText());
         PopupData popup;
         popup.first.AssignText(text);
@@ -1222,10 +1221,10 @@ bool GUI::GUILogin::HandleMessage(const CancelAccountCreationMessage &message)
         features->vec11C.push_back(id);
         flag308 = false;
         flag309 = false;
-        b258.Set(false);
-        b268.Set(false);
+        tosAgree.Set(false);
+        tosRead.Set(false);
     }
-    s138.Set(L"");
+    password.Set(L"");
     return true;
 }
 
@@ -1250,8 +1249,8 @@ bool GUI::GUILogin::HandleMessage(const CancelTOSMessage &message)
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (EclipseGame::Get() != 0 && gui != 0)
     {
-        b258.Set(false);
-        b268.Set(false);
+        tosAgree.Set(false);
+        tosRead.Set(false);
         gui->HideAndUnstack(0x35);
         if (!flag308)
         {
@@ -1436,34 +1435,34 @@ void GUI::GUILogin::RegisterClass()
 
 // FUNCTION: 0x0061E950
 GUI::GUILogin::GUILogin()
-    : GUIScene(L"Login", L"login", 6, 0, 0x20), d2a8(ECBase::ECDynArray<GUIISOEntry *>(0)),
-      d2c4(ECBase::ECDynArray<GUIISOEntry *>(0))
+    : GUIScene(L"Login", L"login", 6, 0, 0x20), countryList(ECBase::ECDynArray<GUIISOEntry *>(0)),
+      languageList(ECBase::ECDynArray<GUIISOEntry *>(0))
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUILogin", this);
 
-    AddNamedMember(L"LoginTitle", &s0c0);
-    AddNamedMember(L"LoginDescription", &sE8);
-    AddNamedMember(L"Email", &s110);
-    AddNamedMember(L"Password", &s138);
-    AddNamedMember(L"Password2", &s160);
-    AddNamedMember(L"DOBDay", &i188);
-    AddNamedMember(L"DOBMonth", &i198);
-    AddNamedMember(L"DOBYear", &i1a8);
-    AddNamedMember(L"Language", &s1b8);
-    AddNamedMember(L"CountryIndex", &i1e0);
-    AddNamedMember(L"LanguageIndex", &i1f0);
-    AddNamedMember(L"LocaleLanguageIndex", &i200);
-    AddNamedMember(L"BWContact", &b210);
-    AddNamedMember(L"Contact", &b220);
-    AddNamedMember(L"TOSText", &s230);
-    AddNamedMember(L"TOSAgree", &b258);
-    AddNamedMember(L"TOSRead", &b268);
-    AddNamedMember(L"TOSLoaded", &b278);
-    AddNamedMember(L"CustomLanguageSelected", &b288);
-    AddNamedMember(L"LoginReason", &i298);
-    AddNamedMember(L"CountryList", &d2a8);
-    AddNamedMember(L"LanguageList", &d2c4);
-    AddNamedMember(L"ForwardingPurchaseId", &s2e0);
+    AddNamedMember(L"LoginTitle", &loginTitle);
+    AddNamedMember(L"LoginDescription", &loginDescription);
+    AddNamedMember(L"Email", &email);
+    AddNamedMember(L"Password", &password);
+    AddNamedMember(L"Password2", &password2);
+    AddNamedMember(L"DOBDay", &dobDay);
+    AddNamedMember(L"DOBMonth", &dobMonth);
+    AddNamedMember(L"DOBYear", &dobYear);
+    AddNamedMember(L"Language", &language);
+    AddNamedMember(L"CountryIndex", &countryIndex);
+    AddNamedMember(L"LanguageIndex", &languageIndex);
+    AddNamedMember(L"LocaleLanguageIndex", &localeLanguageIndex);
+    AddNamedMember(L"BWContact", &bwContact);
+    AddNamedMember(L"Contact", &contact);
+    AddNamedMember(L"TOSText", &tosText);
+    AddNamedMember(L"TOSAgree", &tosAgree);
+    AddNamedMember(L"TOSRead", &tosRead);
+    AddNamedMember(L"TOSLoaded", &tosLoaded);
+    AddNamedMember(L"CustomLanguageSelected", &customLanguageSelected);
+    AddNamedMember(L"LoginReason", &loginReason);
+    AddNamedMember(L"CountryList", &countryList);
+    AddNamedMember(L"LanguageList", &languageList);
+    AddNamedMember(L"ForwardingPurchaseId", &forwardingPurchaseId);
 
     MessageFactoryRegistry::Get()->RegisterText<DoLoginMessage>(L"DoLoginMessage");
     MessageFactoryRegistry::Get()->RegisterText<DoLogoutMessage>(L"DoLogoutMessage");
@@ -1480,17 +1479,17 @@ GUI::GUILogin::GUILogin()
     MessageFactoryRegistry::Get()->RegisterText<HandleOptionChangesMessage>(L"HandleOptionChangesMessage");
     MessageFactoryRegistry::Get()->RegisterText<SetForwardingIdMessage>(L"SetForwardingIdMessage");
 
-    s2e0.Set(L"");
+    forwardingPurchaseId.Set(L"");
     flag308 = false;
     flag309 = false;
     flag30a = 0;
-    sE8.Set(L"");
-    i1e0.Set(0);
-    i1f0.Set(0);
-    i200.Set(0);
-    b278.Set(false);
-    b288.Set(false);
-    b210.Set(true);
+    loginDescription.Set(L"");
+    countryIndex.Set(0);
+    languageIndex.Set(0);
+    localeLanguageIndex.Set(0);
+    tosLoaded.Set(false);
+    customLanguageSelected.Set(false);
+    bwContact.Set(true);
 }
 
 // FUNCTION: 0x00AD68B0 `DoLoginMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

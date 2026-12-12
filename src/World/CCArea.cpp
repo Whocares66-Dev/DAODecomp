@@ -113,14 +113,7 @@
 #include <algorithm>
 #include "Game/ScriptConstants.h"
 #include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FBIDumpRenderTarget.h"
-#include "Renderer/FBEffectBuilderXML2.h"
 #include "Renderer/FBFloat32Resource.h"
-#include "Renderer/FBIRunSemantic.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Renderer/SubmissionQueueProgram.h"
-#include <wchar.h>
 #include "Renderer/FrameBufferResource.h"
 #include "Gff4/BlockRef.h"
 #include "CClientOptions.h"
@@ -243,6 +236,7 @@ template <> __forceinline void ECDynArrayResize(std::vector<CreatureTreeEntry> &
 
 } // namespace ECBase
 typedef Math::CollisionOutputParameter GroundHit;
+extern template Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int);
 
 template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
 
@@ -251,16 +245,6 @@ template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
 template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 {
 }
-
-extern int g_graphicsDetailLevel;
-
-extern Renderer::FBRenderTargetResource *g_pendingFBBind;
-
-typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
-
-typedef ResourceMap::_Mybase ResourceTree;
-
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
@@ -537,19 +521,6 @@ bool CCArea::ImportanceFilterMatches(int importance, int areaMinImportance, int 
     return false;
 }
 
-namespace Renderer
-{
-bool __cdecl FBParseDump(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseAssignment(wchar_t *name, FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
-
-bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
-
-} // namespace Renderer
 // FUNCTION: 0x0067A1D0
 void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBufferEffect *effect, const wchar_t *name,
                                                                float value)
@@ -560,8 +531,6 @@ void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBu
         static_cast<FBFloat32Resource *>(resource)->SetValue(value);
     }
 }
-
-typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
 // FUNCTION: 0x0067A260
 void CCArea::ResetCreatureTreePools()

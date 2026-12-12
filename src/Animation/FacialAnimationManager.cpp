@@ -666,10 +666,8 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(const ECBase
 // FUNCTION: 0x0084E3F0
 float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString *name)
 {
-    FacialAnimationManager *self = this;
     float result = -1.0f;
-    ECBase::ECString *nm = name;
-    Multithreading::ScopedLock lock(&self->mutexA8, false);
+    Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
     ECBase::ECString key;
     if (name->EndsWithNoCase(s_fxeExtension, s_fxeExtension.length()))
@@ -721,21 +719,12 @@ float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString 
     }
     if (found != -1)
     {
-        const OC3Ent::Face::FxAnimGroup *b = &set->GetAnimGroup();
-        const OC3Ent::Face::FxAnim &e = b->anims.data[found];
-        result = e.endTime - e.startTime;
-        float temp = set->GetAnimGroup().anims.data[found].endTime;
-        if (result > temp)
-        {
-            const OC3Ent::Face::FxAnim &c = set->GetAnimGroup().anims.data[found];
-            float duration = c.endTime - c.startTime;
-            _ReadWriteBarrier();
-            result = duration;
-        }
-        else
-        {
-            result = set->GetAnimGroup().anims.data[found].endTime;
-        }
+        const OC3Ent::Face::FxAnimGroup &group = set->GetAnimGroup();
+        const OC3Ent::Face::FxAnim &animation = group.anims.data[found];
+        const float duration = animation.GetDuration();
+        const float endTime = set->GetAnimGroup().anims.data[found].endTime;
+        result = duration > endTime ? (set->GetAnimGroup().anims.data[found].GetDuration())
+                                    : (set->GetAnimGroup().anims.data[found].endTime);
     }
     if (loaded)
     {

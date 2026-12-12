@@ -122,11 +122,6 @@ template __declspec(noinline) bool std::vector<float>::empty() const;
 
 namespace
 {
-static inline float GetClipLength(const ECBase::ECString &clip)
-{
-    return Animation::AnimationManager::Get()->GetAnimationLength(clip);
-}
-
 static inline float RoundFloat(volatile float x)
 {
     return x;
@@ -195,23 +190,12 @@ static inline const ECBase::ECString *StringArgument(const ECBase::ECString &val
 
 static inline unsigned char ReadByteById(Gff4::StructReader *r, unsigned id, unsigned char value)
 {
-    Gff4::TemplateView buf;
-    Gff4::Field *f = r->GetTemplateView(&buf)->FindFieldById(id);
-    return r->ReadByte(f, &value);
+    return r->ReadByte(FindField(*r, id), &value);
 }
 
 static inline unsigned int ReadDwordById(Gff4::StructReader *r, unsigned id, unsigned value)
 {
-    Gff4::TemplateView buf;
-    Gff4::Field *f = r->GetTemplateView(&buf)->FindFieldById(id);
-    return r->ReadDword(f, &value);
-}
-
-static inline float ReadFloatById(Gff4::StructReader *r, unsigned id, float value)
-{
-    Gff4::TemplateView buf;
-    Gff4::Field *f = r->GetTemplateView(&buf)->FindFieldById(id);
-    return r->ReadFloat(f, &value);
+    return r->ReadDword(FindField(*r, id), &value);
 }
 
 static inline void AddOffset(Math::Vector4f *dst, __m128 deltaVal)
@@ -230,22 +214,17 @@ namespace Gff4
 {
 static inline unsigned char ByteById(StructReader &reader, unsigned id, unsigned char &value)
 {
-    TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
-    return reader.ReadByte(field, &value);
+    return reader.ReadByte(FindField(reader, id), &value);
 }
 
 static inline float FloatById(StructReader &reader, unsigned id, float value)
 {
-    TemplateView view;
-    Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(id);
-    return reader.ReadFloat(field, &value);
+    return reader.ReadFloat(FindField(reader, id), &value);
 }
 
 static inline StructReader StructById(StructReader &reader, unsigned id)
 {
-    TemplateView view;
-    return reader.GetStructField(reader.GetTemplateView(&view)->FindFieldById(id));
+    return reader.GetStructField(FindField(reader, id));
 }
 
 } // namespace Gff4
@@ -357,9 +336,8 @@ static inline bool ReadFlag(StructReader *reader, unsigned id, unsigned char val
     return reader->ReadByte(FieldById(reader, id), &fallback) != 0;
 }
 
-static inline float ReadReal(StructReader *reader, unsigned id, const float &value)
+static inline float ReadReal(StructReader *reader, unsigned id, float fallback)
 {
-    float fallback = value;
     return reader->ReadFloat(FieldById(reader, id), &fallback);
 }
 
@@ -2689,18 +2667,6 @@ char Stage::GetPlacePose(ECBase::ECString *tag, Math::Vector4f *position, Quater
     return 0;
 }
 
-static inline float CameraFloat(Gff4::StructReader &camera, unsigned id, float fallback)
-{
-    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
-    return camera.ReadFloat(field, &fallback);
-}
-
-static inline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, unsigned char &fallback)
-{
-    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
-    return camera.ReadByte(field, &fallback);
-}
-
 // FUNCTION: 0x007D1E10
 ECBase::ECString Stage::GetPlaceDefaultCamera(const ECBase::ECString &placeTag)
 {
@@ -2746,9 +2712,9 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
             orientation.z = result->z;
             orientation.w = result->w;
         }
-        fov = CameraFloat(camera, 0x2afb, 0.0f);
+        fov = ReadReal(&camera, 0x2afb, 0.0f);
         unsigned char defaultType = 0;
-        lookType = CameraByte(camera, 0x2b01, defaultType);
+        lookType = camera.ReadByte(FieldById(&camera, 0x2b01), &defaultType);
         firstTag = camera.ReadWStringById(0x2afe, ECBase::ECString());
         secondTag = camera.ReadWStringById(0x2aff, ECBase::ECString());
         ECBase::ECString names = camera.ReadWStringById(0x2b00, ECBase::ECString());
@@ -3888,7 +3854,8 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             int index = tree.Get()->FindEntryIndex(transitionClip.c_str());
             if (index != -1)
             {
-                transitionLength = GetClipLength(tree.Get()->GetNodeClipName(index));
+                transitionLength =
+                    Animation::AnimationManager::Get()->GetAnimationLength(tree.Get()->GetNodeClipName(index));
             }
         }
         if (transitionLength == 0.0f)
@@ -4410,7 +4377,6 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     unsigned idx = 0;
     for (;;)
     {
-        Action **p = actions.RawFirst();
         if (idx >= actions.size())
         {
             UpdateBetweenCategories(curCat, 0x7fffffff, t);
@@ -5074,12 +5040,12 @@ EC::Cutscene::Actor::ActionShake::ActionShake(Gff4::StructReader *reader, EC::Cu
 {
     shakeType = ReadByteById(reader, 0x15e0, 0);
     noiseSeed = ReadDwordById(reader, 0x15e3, 0);
-    noiseFrequency = ReadFloatById(reader, 0x15e4, 0.0f);
+    noiseFrequency = Gff4::FloatById(*reader, 0x15e4, 0.0f);
     noiseType = ReadByteById(reader, 0x15e5, 0);
     noiseCorrelated = ReadByteById(reader, 0x15e6, 0) != 0;
-    noiseRoughness = ReadFloatById(reader, 0x15e7, 0.0f);
-    rampIn = ReadFloatById(reader, 0x15e8, 0.0f);
-    rampOut = ReadFloatById(reader, 0x15e9, 0.0f);
+    noiseRoughness = Gff4::FloatById(*reader, 0x15e7, 0.0f);
+    rampIn = Gff4::FloatById(*reader, 0x15e8, 0.0f);
+    rampOut = Gff4::FloatById(*reader, 0x15e9, 0.0f);
     noiseTables.resize(curves.size());
     unsigned int i = 0;
     for (;;)
@@ -5311,24 +5277,6 @@ inline EC::Cutscene::Actor::ActionChangeVisibility::~ActionChangeVisibility()
     this->Reset();
 }
 
-static inline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
-{
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        unsigned offset;
-        memcpy(&offset, fieldOffset + reader.dataPtr, sizeof(offset));
-        if (offset != ~0u)
-        {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
-            char *base = reader.image->Data();
-            return Gff4::ListReader(base + offset, reader.image, reader.imageSize, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
-}
-
 // FUNCTION: 0x007DBB60
 EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::StructReader *reader, Actor *owner)
     : Action(reader, owner), effect(0), addedToScreenList(0), keys(0), parameters(0)
@@ -5350,7 +5298,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
     if (effect)
     {
         WStringMap<ParameterValue> params((ParameterValue()));
-        Gff4::ListReader list = ReadParameters(*reader);
+        Gff4::ListReader list = ReadList<true>(reader, 0x1592);
         for (unsigned i = 0; i < Gff4::ListCount(list); ++i)
         {
             Gff4::TemplateView channelView, scalarCurveView, valueView, vectorCurveView, nameView;
@@ -6346,17 +6294,17 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
     byteDefault = 255;
     inventoryMask = Gff4::ByteById(*r, 0x1461, byteDefault);
     pose = ReadDwordById(r, 0x145b, (unsigned)-1);
-    poseSpeed = ReadFloatById(r, 0x145c, 1.0f);
+    poseSpeed = Gff4::FloatById(*r, 0x145c, 1.0f);
     byteDefault = 1;
     poseHumanoid = Gff4::ByteById(*r, 0x145d, byteDefault) != 0;
-    transitionDelay = ReadFloatById(r, 0x1462, 0.0f);
+    transitionDelay = Gff4::FloatById(*r, 0x1462, 0.0f);
     previousPose = ReadDwordById(r, 0x1463, (unsigned)-1);
     usesPose = pose != -1;
     ECBase::ECString::Format(&poseClip, L"pose_%d", pose);
     ambientAnimPattern = ReadDwordById(r, 0x1469, (unsigned)-1);
     crustTarget = ReadDwordById(r, 0x1608, (unsigned)-1);
     lod = ReadDwordById(r, 0x1468, 0);
-    modelScale = ReadFloatById(r, 0x146a, 1.0f);
+    modelScale = Gff4::FloatById(*r, 0x146a, 1.0f);
 
     {
         Gff4::ListPtr list;
@@ -6860,11 +6808,6 @@ CutscenePlayer::~CutscenePlayer()
     g_graphics->ClearCutsceneRunning();
 }
 
-static inline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
-{
-    return i <= s.size() ? s.c_str()[i] : s.c_str()[s.size()];
-}
-
 static inline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
                                            const ECBase::ECString &name, bool wildcard)
 {
@@ -6917,7 +6860,7 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
                                     ECBase::ECString cell;
                                     if (sub->GetStringByIndices(j, colName, &cell) && cell.size() != 0)
                                     {
-                                        if (FollowerCharAt(cell, cell.size() - 1) == L'*')
+                                        if (TagCharAt(cell, cell.size() - 1) == L'*')
                                         {
                                             AppendFollowerAnimation(
                                                 s_followerAniHackEntries, keyA,

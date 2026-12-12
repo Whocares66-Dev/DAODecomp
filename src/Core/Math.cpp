@@ -17,20 +17,16 @@ inline void Multiply(volatile float &out, const volatile float &a, float b)
 }
 
 // FUNCTION: 0x004EDE20 Vector3::UnitY
-extern __declspec(selectany) Vector3 *(*const g_vector3UnitYEntry)() = &Vector3::UnitY;
-
 // FUNCTION: 0x004EDE50
-Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
+template <class V> Math::Vector4f *__cdecl Vector3::NormalizedOrXAxis(Math::Vector4f *out, const V *v)
 {
-    const Vector3 *v = in;
-    Vector3 *o = out;
     float len2 = v->x * v->x + v->y * v->y + v->z * v->z;
     if (len2 <= 1e-06f)
     {
         const Vector3f *u = &Vector3f::UnitX();
-        o->x = u->x;
-        o->y = u->y;
-        o->z = u->z;
+        out->x = u->x;
+        out->y = u->y;
+        out->z = u->z;
     }
     else
     {
@@ -40,12 +36,14 @@ Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
         float fy = f * v->y;
         float fz;
         Multiply(fz, v->z, f);
-        o->x = f * v->x;
-        o->y = fy;
-        o->z = fz;
+        out->x = f * v->x;
+        out->y = fy;
+        out->z = fz;
     }
     return out;
 }
+template Math::Vector4f *Vector3::NormalizedOrXAxis(Math::Vector4f *, const Vector3 *);
+template Math::Vector4f *Vector3::NormalizedOrXAxis(Math::Vector4f *, const Math::Vector4f *);
 
 static const float s_sineEaseTable[1001] = {
     0.0f,
@@ -1074,8 +1072,8 @@ Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
     static Vector3f s_to;
     // The normalization writes xyz, and its callers copy the entire aligned register.
     Math::Vector4f normalized;
-    s_from.simd = _mm_load_ps(&Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&normalized), from)->x);
-    s_to.simd = _mm_load_ps(&Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&normalized), to)->x);
+    s_from.simd = Vector3::NormalizedOrXAxis(&normalized, from)->v;
+    s_to.simd = Vector3::NormalizedOrXAxis(&normalized, to)->v;
 
     const float fromX = s_from.x;
     const float toX = s_to.x;

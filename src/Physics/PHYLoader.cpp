@@ -490,7 +490,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteLimitLow, &Vector3f::UnitZ().x)->v;
         lim2.simd =
             (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointRevoluteLimitHigh, &Vector3f::UnitZ().x)->v;
-        part->SetRevoluteLimits(&lim1.x, &lim2.x);
+        part->SetRevoluteLimits(&lim1, &lim2);
         fltA = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionDistance, 1.0f);
         motorOrAngle = ReadFloatById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionAngle, 0.0872664f);
         unsigned int projMode = ReadUIntById(jointData, Gff4::FieldId::MMHJointRevoluteProjectionMode, 0);
@@ -521,7 +521,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         t2.simd = (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointSphericalTwistLimitHigh,
                                         &Vector3f::UnitZ().x)
                       ->v;
-        part->SetSphericalTwistLimits(&t1.x, &t2.x);
+        part->SetSphericalTwistLimits(&t1, &t2);
         part->SetSphericalSwingLimit(*(jointData.*readVec3)(
             &Math::Vector4f(), Gff4::FieldId::MMHJointSphericalSwingLimit, &Vector3f::UnitZ().x));
         part->SetSphericalTwistSpring(

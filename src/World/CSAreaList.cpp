@@ -219,7 +219,7 @@ int CSAreaList::LoadAreas()
 // From src/World/0x006FB3A0_CSAreaList_PrepareSaveStructs.cpp
 // A generic list element resolved to the struct it references, as
 // GenericBlockRef::ResolveStruct (0x00642D10) does; inline at its first use below.
-static __forceinline void ResolveListElement(Gff4::GenericBlockRef &element, Gff4::BlockRef &result)
+static inline void ResolveListElement(Gff4::GenericBlockRef &element, Gff4::BlockRef &result)
 {
     Gff4::Block *child = 0;
     unsigned int flags, value;
@@ -239,7 +239,7 @@ static __forceinline void ResolveListElement(Gff4::GenericBlockRef &element, Gff
 
 // The three words of a struct reference (a resolved Handle or a list element
 // written through its out pointer), copied into a BlockRef.
-static __forceinline void CopyRef(Gff4::BlockRef &to, const Gff4::BlockRef *from)
+static inline void CopyRef(Gff4::BlockRef &to, const Gff4::BlockRef *from)
 {
     const Gff4::BlockRef &source = *from;
     Gff4::Block *block = source.block;
@@ -250,7 +250,6 @@ static __forceinline void CopyRef(Gff4::BlockRef &to, const Gff4::BlockRef *from
     to.offset = offset;
 }
 
-#pragma inline_depth(255)
 // FUNCTION: 0x006FB3A0
 void CSAreaList::PrepareSaveStructs()
 {
@@ -296,7 +295,7 @@ void CSAreaList::PrepareSaveStructs()
                 {
                     Gff4::GenericBlockRef element = genericList.GetGenericListElement(j);
                     ResolveListElement(element, record);
-                    if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
+                    if (record.block && name == record.GetWideStringPointer(1, 0))
                     {
                         genericList.RemoveListElement(j);
                         --j;
@@ -310,7 +309,7 @@ void CSAreaList::PrepareSaveStructs()
             {
                 BlockRef record;
                 structList.GetStructListElement(&record, j);
-                if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
+                if (record.block && name == record.GetWideStringPointer(1, 0))
                 {
                     structList.RemoveListElement(j);
                     --j;
@@ -404,7 +403,6 @@ CSAreaList::CSAreaList(ResRef name)
 }
 
 // From src/World/0x006FBEE0_CSAreaList_CSAreaList.cpp
-#pragma inline_depth(255)
 // FUNCTION: 0x006FBEE0
 CSAreaList::~CSAreaList()
 {

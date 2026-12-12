@@ -52,7 +52,7 @@ class AnimationTreeBuilder : public XMLParser2::XMLBuilderBase
     AnimationTreeBuilder(XMLParser2::IXMLParser *parser); // 0x00817AA0
     bool FillGff(Gff4::FlatFile *flatFile);               // 0x00817EB0
     void ParseAttributes(const wchar_t **attrs);         // 0x00817120
-    bool WriteGff(void **outData, unsigned int *outSize,
+    bool WriteGff(void **outData, int *outSize,
                   unsigned int platform); // 0x008183A0
 
     ECBase::ECDynArray<Node> nodesA;              // +0x8

@@ -100,7 +100,7 @@ int GameModeFlyCam::UpdateMouseLook()
             speed = s_fastSpeedFactor;
         if (InputIsDown(0x23))
             speed = s_slowSpeedFactor;
-        __declspec(align(16)) Vector3 direction;
+        Math::Vector4f direction;
         direction.y = 0.0f;
         direction.z = 0.0f;
         direction.x = speed * -0.25 * yaw;
@@ -220,7 +220,7 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
             {
                 direction.v = Vector3::Normalized(&scale, &direction)->v;
             }
-            accumulated = Quaternion::RotateVector(&rotated, &orientation, (const Vector3 *)&direction)->v;
+            accumulated = Quaternion::RotateVector(&rotated, &orientation, &direction)->v;
             float speed = s_moveSpeed * dt;
 
             scale.x = speed;

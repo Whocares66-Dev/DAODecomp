@@ -581,10 +581,7 @@ void ConversationFile::GetLineCut(Gff4::StructReader *out, unsigned int line)
         Gff4::TemplateView *tv = sr.GetTemplateView(&tvBuf);
         if (tv->GetLabel() == 0x20545543)
         {
-            out->image = sr.image;
-            out->imageSize = sr.imageSize;
-            out->typeIndex = sr.typeIndex;
-            out->dataPtr = sr.dataPtr;
+            *out = sr;
             return;
         }
     }
@@ -693,12 +690,7 @@ int Conversation::GetLineCount()
     Gff4::StructReader root;
     Gff4::ListPtr tmp;
     dlgImage.GetRootStructReader(&root);
-    Gff4::ListPtr *p = root.GetListPtrById(&tmp, Gff4::FieldId::ConversationLineList);
-    if (p->list != 0)
-    {
-        return *p->list;
-    }
-    return 0;
+    return root.GetListPtrById(&tmp, Gff4::FieldId::ConversationLineList)->Count();
 }
 
 // FUNCTION: 0x007F0050

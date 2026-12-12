@@ -180,52 +180,35 @@ namespace Math
 // FUNCTION: 0x004D31C0
 bool AABB::IntersectSegment(const Vector4f *from, Vector4f *to, Vector4f *hit, void *params, void *p5)
 {
-    struct
+    Vector4f start, end;
+    bool ok;
     {
-        Vector4f b, a;
-        Vector4f q;
-        Vector4f c;
-    } v;
-    Vector4f p;
-    p.x = from->x;
-    p.y = from->y;
-    p.z = from->z;
-    p.w = 1.0f;
+        Vector4f point(from->x, from->y, from->z, 1.0f);
+        Matrix4x4f::MultiplyVector4(&start, matrices[1], point);
+        point.x = to->x;
+        point.y = to->y;
+        point.z = to->z;
+        point.w = 1.0f;
+        Matrix4x4f::MultiplyVector4(&end, matrices[1], point);
 
-    Matrix4x4f::MultiplyVector4(&v.a, matrices[1], p);
-    p.x = to->x;
-    p.y = to->y;
-    p.z = to->z;
-    p.w = 1.0f;
-
-    Matrix4x4f::MultiplyVector4(&v.b, matrices[1], p);
-    float invB = (v.b.w != 0.0f) ? 1.0f / v.b.w : 1.0f;
-
-    v.q.x = v.b.x * invB;
-    v.q.y = v.b.y * invB;
-    v.q.z = v.b.z * invB;
-    float invA = (v.a.w != 0.0f) ? 1.0f / v.a.w : 1.0f;
-    p.x = v.a.x * invA;
-    p.y = v.a.y * invA;
-    p.z = v.a.z * invA;
-    bool ok = Geometry::ClipSegmentToAABB(&p, &v.q, &min, &max, hit, 0);
+        float invEnd = end.w != 0.0f ? 1.0f / end.w : 1.0f;
+        Vector4f localEnd(end.x * invEnd, end.y * invEnd, end.z * invEnd);
+        float invStart = start.w != 0.0f ? 1.0f / start.w : 1.0f;
+        point.x = start.x * invStart;
+        point.y = start.y * invStart;
+        point.z = start.z * invStart;
+        ok = Geometry::ClipSegmentToAABB(&point, &localEnd, &min, &max, hit, 0);
+    }
     if (ok)
     {
-        v.q.x = hit->x;
-        v.q.y = hit->y;
-        v.q.z = hit->z;
-        v.q.w = 1.0f;
-
-        Math::Vector4f *result = Matrix4x4f::MultiplyVector4(&v.c, matrices[0], v.q);
-        p.x = result->x;
-        p.y = result->y;
-        p.z = result->z;
-        p.w = result->w;
-        p.NormalizeW();
-        hit->v = p.v;
+        Vector4f transformed;
+        Vector4f contact(hit->x, hit->y, hit->z, 1.0f);
+        Vector4f worldHit(*Matrix4x4f::MultiplyVector4(&transformed, matrices[0], contact));
+        worldHit.NormalizeW();
+        hit->v = worldHit.v;
         if (params == 0 || ((char *)params)[6] != 1)
         {
-            to->v = p.v;
+            to->v = worldHit.v;
         }
     }
     return ok;

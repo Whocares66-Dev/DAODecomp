@@ -35213,40 +35213,23 @@ GUI::ClassNode	0x0	4	int	id	5	4	src/GUI/0x00707A50_GUI_GUIAchievementUnlocked_Re
 GUI::ClassNode	0x0	4	?	unk0	7	0	src/GUI/0x00523CF0_GUI_GUISystem_RegisterHandler_Message.cpp	used
 GUI::ClassNode	0x4	4	void*	parent	35	18	src/GUI/0x00524690_GUI_GUISystem_GetClassInfo.cpp	used
 GUI::ClassNode	0x4	4	?	parent	7	4	src/GUI/0x00523CF0_GUI_GUISystem_RegisterHandler_Message.cpp	used
-GUI::DragData	0x58	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a058	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x58	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a058	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x80	16	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a080	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x80	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a080	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x90	16	SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a090	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x90	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a090	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0xA0	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a0A0	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0xA0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a0A0	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0xC8	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a0C8	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0xC8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a0C8	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0xF0	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a0F0	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0xF0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a0F0	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x118	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a118	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x118	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a118	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x140	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a140	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x140	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a140	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x168	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a168	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x168	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a168	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x190	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a190	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x190	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a190	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1B8	16	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a1B8	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1B8	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1B8	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1C8	16	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a1C8	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1C8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1C8	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1D8	16	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a1D8	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1D8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1D8	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1E8	16	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a1E8	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1E8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1E8	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1F8	16	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a1F8	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x1F8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1F8	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x208	16	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a208	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x208	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a208	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x218	16	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	a218	1	1	src/GUI/0x0060DD80_GUI_DragData_DragData.cpp	own
-GUI::DragData	0x218	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a218	1	0	src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp	own
+GUI::DragData	0x58	40	SmartData::Attribute<ECBase::ECString>	dragImage	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x80	16	SmartData::Attribute<unsigned int>	abilityID	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x90	16	SmartData::Attribute<unsigned int>	objectID	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0xA0	40	SmartData::Attribute<ECBase::ECString>	itemTag	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0xC8	40	SmartData::Attribute<ECBase::ECString>	refTemplate	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0xF0	40	SmartData::Attribute<ECBase::ECString>	dragSource	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x118	40	SmartData::Attribute<ECBase::ECString>	onPickupCallback	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x140	40	SmartData::Attribute<ECBase::ECString>	onValidDropCallback	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x168	40	SmartData::Attribute<ECBase::ECString>	onInvalidDropCallback	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x190	40	SmartData::Attribute<ECBase::ECString>	dragAbortAttribute	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x1B8	16	SmartData::Attribute<int>	stackSize	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x1C8	16	SmartData::Attribute<bool>	infiniteStock	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x1D8	16	SmartData::Attribute<bool>	ownedByStore	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x1E8	16	SmartData::Attribute<bool>	ownedByBook	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x1F8	16	SmartData::Attribute<bool>	ownedByInventory	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x208	16	SmartData::Attribute<bool>	ownedByQuickbar	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::DragData	0x218	16	SmartData::Attribute<bool>	indestructible	1	1	src/GUI/DragonAgeGUISystem.cpp	own
 GUI::DragonAgeGUISystem	0x120	4	ScaleformManager*	scaleformManager	9	9	src/GUI/0x006065C0_GUI_DragonAgeGUISystem_CacheInGameScenes.cpp	own
 GUI::DragonAgeGUISystem	0x120	4	ScaleformManager*	scaleform	1	1	src/GUI/0x00606C70_GUI_DragonAgeGUISystem_PrintMovieHierarchy.cpp	own
 GUI::DragonAgeGUISystem	0x120	4	?	scaleformManager	1	1	src/GUI/0x0060EBF0_GUI_DragonAgeGUISystem_InvokeOnScene.cpp	own
@@ -35489,104 +35472,32 @@ GUI::GUIJournal	0x238	16	SmartData::Attribute<int, SmartData::NoMemberLookup, Sm
 GUI::GUIJournal	0x248	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationOpenPRCTab	2	2	src/GUI/GUIJournal.cpp	own
 GUI::GUIJournal	0x258	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	notificationContentID	2	2	src/GUI/GUIJournal.cpp	own
 GUI::GUILoading	0xC0	52	SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	loadingText	1	1	src/GUI/GUILoading.cpp	own
-GUI::GUILogin	0xC0	16	AttrString	s0c0	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0xC0	4	SmartData::Attribute<LoginCompat::std::wstring*>	s0c0	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
-GUI::GUILogin	0xD0	24	int[0x18 / 4]	p0	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0xE8	4	TextPtrSink	sink0e8	1	1	src/GUI/0x0061AE50_GUI_GUILogin_HandleMessage_DoLogoutMessage.cpp	own
-GUI::GUILogin	0xE8	4	TextSink	sE8	1	1	src/GUI/0x0061B2B0_GUI_GUILogin_OnShow.cpp	own
-GUI::GUILogin	0xE8	16	AttrString	sE8	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0xE8	4	SmartData::Attribute<LoginCompat::std::wstring*>	sE8	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
-GUI::GUILogin	0xF8	24	int[0x18 / 4]	p1	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x110	4	EmailSink	sink	1	1	src/GUI/0x00619340_GUI_GUILogin_SetEmail.cpp	own
-GUI::GUILogin	0x110	4	TextSink	sink110	2	1	src/GUI/0x0061AD40_GUI_GUILogin_HandleMessage_DoLoginMessage.cpp	own
-GUI::GUILogin	0x110	4	TextSink	s110	1	1	src/GUI/0x0061B2B0_GUI_GUILogin_OnShow.cpp	own
-GUI::GUILogin	0x110	4	Stub	s110	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x110	16	AttrString	s110	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x120	24	int[0x18 / 4]	p2	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x138	4	TextSink	sink138	3	3	src/GUI/0x0061AD40_GUI_GUILogin_HandleMessage_DoLoginMessage.cpp	own
-GUI::GUILogin	0x138	4	TextSink	s138	1	1	src/GUI/0x0061B2B0_GUI_GUILogin_OnShow.cpp	own
-GUI::GUILogin	0x138	4	Stub	s138	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x138	16	AttrString	s138	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x148	24	int[0x18 / 4]	p3	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x160	4	TextSink	sink160	1	1	src/GUI/0x0061AE50_GUI_GUILogin_HandleMessage_DoLogoutMessage.cpp	own
-GUI::GUILogin	0x160	4	TextSink	s160	1	1	src/GUI/0x0061B2B0_GUI_GUILogin_OnShow.cpp	own
-GUI::GUILogin	0x160	16	AttrString	s160	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x170	24	int[0x18 / 4]	p4	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x188	4	AccountChoice	choice188	1	1	src/GUI/0x006194E0_GUI_GUILogin_ResetAccountCreationChoices.cpp	own
-GUI::GUILogin	0x188	4	SmartData::Attribute	i188	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x188	16	AttrInt	i188	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x198	4	AccountChoice	choice198	1	1	src/GUI/0x006194E0_GUI_GUILogin_ResetAccountCreationChoices.cpp	own
-GUI::GUILogin	0x198	4	SmartData::Attribute	i198	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x198	16	AttrInt	i198	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x1A8	4	AccountChoice	choice1a8	1	1	src/GUI/0x006194E0_GUI_GUILogin_ResetAccountCreationChoices.cpp	own
-GUI::GUILogin	0x1A8	4	SmartData::Attribute	i1a8	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x1A8	16	AttrInt	i1a8	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x1B8	16	AttrString	s1b8	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x1C8	24	int[0x18 / 4]	p5	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x1E0	4	AccountChoice	choice1e0	1	1	src/GUI/0x006194E0_GUI_GUILogin_ResetAccountCreationChoices.cpp	own
-GUI::GUILogin	0x1E0	4	SmartData::Attribute	choice1e0	1	1	src/GUI/0x0061B4E0_GUI_GUILogin_HandleMessage_UpdateCountrySelectionMessage.cpp	own
-GUI::GUILogin	0x1E0	4	SmartData::Attribute	i1e0	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x1E0	4	?	choice1e0	1	1	src/GUI/0x0061C520_GUI_GUILogin_AddCountryEntry.cpp	own
-GUI::GUILogin	0x1E0	16	AttrInt	i1e0	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x1F0	4	LanguageHandlerA	languageHandlerA	1	1	src/GUI/0x006193D0_GUI_GUILogin_HandleMessage_UpdateLanguageSelectionMessage.cpp	own
-GUI::GUILogin	0x1F0	4	AccountChoice	choice1f0	1	1	src/GUI/0x006194E0_GUI_GUILogin_ResetAccountCreationChoices.cpp	own
-GUI::GUILogin	0x1F0	4	SmartData::Attribute	i1f0	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x1F0	16	AttrInt	i1f0	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x200	4	AttrInt	i200	1	1	src/GUI/0x0061C2C0_GUI_GUILogin_SelectDefaultCountry.cpp	own
-GUI::GUILogin	0x200	16	AttrInt	i200	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x210	4	TextSink	s210	1	1	src/GUI/0x0061B2B0_GUI_GUILogin_OnShow.cpp	own
-GUI::GUILogin	0x210	4	Stub	b210	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x210	16	AttrBool	b210	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x220	4	Stub	b220	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x220	16	AttrBool	b220	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x230	4	TextSink	sink230	1	1	src/GUI/0x00619430_GUI_GUILogin_ResetTOSText.cpp	own
-GUI::GUILogin	0x230	4	GUIText	text230	1	1	src/GUI/0x0061B760_GUI_GUILogin_SetTOSText.cpp	own
-GUI::GUILogin	0x230	16	AttrString	s230	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x240	24	int[0x18 / 4]	p6	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x258	4	ActiveWidget	widget258	3	3	src/GUI/0x0061B170_GUI_GUILogin_HandleMessage_AcceptTOSMessage.cpp	own
-GUI::GUILogin	0x258	1	ActiveWidget	widget258	1	1	src/GUI/0x0061BF10_GUI_GUILogin_HandleMessage_DoCreateAccountMessage.cpp	own
-GUI::GUILogin	0x258	16	AttrBool	b258	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x258	4	SmartData::Attribute<int>	b258	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
-GUI::GUILogin	0x258	16	ActiveWidget	widget258	1	1	src/GUI/0x0061D6B0_GUI_GUILogin_HandleMessage_CancelTOSMessage.cpp	own
-GUI::GUILogin	0x268	4	ActiveWidget	widget268	3	3	src/GUI/0x0061B170_GUI_GUILogin_HandleMessage_AcceptTOSMessage.cpp	own
-GUI::GUILogin	0x268	1	ActiveWidget	widget268	1	1	src/GUI/0x0061BF10_GUI_GUILogin_HandleMessage_DoCreateAccountMessage.cpp	own
-GUI::GUILogin	0x268	16	AttrBool	b268	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x268	4	SmartData::Attribute<int>	b268	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
-GUI::GUILogin	0x268	16	ActiveWidget	widget268	1	1	src/GUI/0x0061D6B0_GUI_GUILogin_HandleMessage_CancelTOSMessage.cpp	own
-GUI::GUILogin	0x278	4	TextSink	sink278	1	1	src/GUI/0x00619430_GUI_GUILogin_ResetTOSText.cpp	own
-GUI::GUILogin	0x278	4	GUIToggle	toggle278	1	1	src/GUI/0x0061B760_GUI_GUILogin_SetTOSText.cpp	own
-GUI::GUILogin	0x278	16	AttrBool	b278	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x288	4	LanguageHandlerB	languageHandlerB	1	1	src/GUI/0x006193D0_GUI_GUILogin_HandleMessage_UpdateLanguageSelectionMessage.cpp	own
-GUI::GUILogin	0x288	16	AttrBool	b288	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x298	16	AttrInt	i298	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x298	4	SmartData::Attribute<int>	i298	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
-GUI::GUILogin	0x2A8	4	AttrDyn	d2a8	1	1	src/GUI/0x0061B4E0_GUI_GUILogin_HandleMessage_UpdateCountrySelectionMessage.cpp	own
-GUI::GUILogin	0x2A8	4	Stub	d2a8	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x2A8	4	CountryListHandle	countryList	1	1	src/GUI/0x0061C4C0_GUI_GUILogin_ClearCountryList.cpp	own
-GUI::GUILogin	0x2A8	4	?	countryList	1	1	src/GUI/0x0061C520_GUI_GUILogin_AddCountryEntry.cpp	own
-GUI::GUILogin	0x2A8	16	AttrDyn	d2a8	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x2B8	12	int[0x0c / 4]	p7	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x2C4	4	Stub	d2c4	1	1	src/GUI/0x0061B590_GUI_GUILogin_StoreAccountCreationDetails.cpp	own
-GUI::GUILogin	0x2C4	12	int[0x0c / 4]	d2c4	1	1	src/GUI/0x0061C2C0_GUI_GUILogin_SelectDefaultCountry.cpp	own
-GUI::GUILogin	0x2C4	4	ECBase::ECDynArray<unk_ptr>	languageList	1	1	src/GUI/0x0061C4F0_GUI_GUILogin_ClearLanguageList.cpp	own
-GUI::GUILogin	0x2C4	4	Stub	list2c4	1	1	src/GUI/0x0061C680_GUI_GUILogin_AddLanguageEntry.cpp	own
-GUI::GUILogin	0x2C4	16	AttrDyn	d2c4	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x2D4	12	int[0x0c / 4]	p8	2	0	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x2E0	4	ForwardingIdHandler	forwardingIdHandler	1	1	src/GUI/0x00619410_GUI_GUILogin_HandleMessage_SetForwardingIdMessage.cpp	own
-GUI::GUILogin	0x2E0	40	?	stub2e0	1	1	src/GUI/0x0061AC20_GUI_GUILogin_Close.cpp	own
-GUI::GUILogin	0x2E0	16	AttrString	s2e0	2	1	src/GUI/0x0061C760_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x2E0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	unk2E0	1	1	src/Online/0x004B4480_PRCGUIShared_HandleMessage_BuyDownloadMessage.cpp	used
-GUI::GUILogin	0x2F0	24	int[(0x308 - 0x2f0) / 4]	p9	1	0	src/GUI/0x0061CBE0_GUI_GUILogin_GUILogin.cpp	own
-GUI::GUILogin	0x308	4	bool	flag308	3	3	src/GUI/0x0061AC20_GUI_GUILogin_Close.cpp	own
-GUI::GUILogin	0x308	1	bool	flag308	3	3	src/GUI/0x0061B050_GUI_GUILogin_HandleMessage_DoCancelLoginMessage.cpp	own
-GUI::GUILogin	0x308	1	?	flag308	2	2	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
-GUI::GUILogin	0x308	1	bool	flag308	1	1	src/Online/0x0047E560_OnlineFeatures_OnCountryListReceived.cpp	used
-GUI::GUILogin	0x308	1	unsigned char	field308	1	1	src/Online/0x00486930_OnlineFeatures_OnTermsOfServiceReceived.cpp	used
-GUI::GUILogin	0x309	3	bool	flag309	2	2	src/GUI/0x0061B050_GUI_GUILogin_HandleMessage_DoCancelLoginMessage.cpp	own
-GUI::GUILogin	0x309	1	bool	flag309	2	2	src/GUI/0x0061BF10_GUI_GUILogin_HandleMessage_DoCreateAccountMessage.cpp	own
-GUI::GUILogin	0x309	3	bool flag308,	flag309	1	1	src/GUI/0x0061CEB0_GUI_GUILogin_HandleLoginState.cpp	own
-GUI::GUILogin	0x309	3	?	flag309	1	1	src/GUI/0x0061E590_GUI_GUILogin_ShowErrorResult.cpp	own
-GUI::GUILogin	0x30A	2	unsigned char	flag30a	1	1	src/GUI/0x0061CBE0_GUI_GUILogin_GUILogin.cpp	own
+GUI::GUILogin	0xC0	40	SmartData::Attribute<ECBase::ECString>	loginTitle	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0xE8	40	SmartData::Attribute<ECBase::ECString>	loginDescription	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x110	40	SmartData::Attribute<ECBase::ECString>	email	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x138	40	SmartData::Attribute<ECBase::ECString>	password	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x160	40	SmartData::Attribute<ECBase::ECString>	password2	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x188	16	SmartData::Attribute<int>	dobDay	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x198	16	SmartData::Attribute<int>	dobMonth	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x1A8	16	SmartData::Attribute<int>	dobYear	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x1B8	40	SmartData::Attribute<ECBase::ECString>	language	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x1E0	16	SmartData::Attribute<int>	countryIndex	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x1F0	16	SmartData::Attribute<int>	languageIndex	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x200	16	SmartData::Attribute<int>	localeLanguageIndex	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x210	16	SmartData::Attribute<bool>	bwContact	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x220	16	SmartData::Attribute<bool>	contact	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x230	40	SmartData::Attribute<ECBase::ECString>	tosText	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x258	16	SmartData::Attribute<bool>	tosAgree	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x268	16	SmartData::Attribute<bool>	tosRead	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x278	16	SmartData::Attribute<bool>	tosLoaded	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x288	16	SmartData::Attribute<bool>	customLanguageSelected	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x298	16	SmartData::Attribute<int>	loginReason	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x2A8	28	SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>	countryList	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x2C4	28	SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>	languageList	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x2E0	40	SmartData::Attribute<ECBase::ECString>	forwardingPurchaseId	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x308	1	bool	flag308	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x309	1	bool	flag309	1	1	src/GUI/GUILogin.cpp	own
+GUI::GUILogin	0x30A	1	unsigned char	flag30a	1	1	src/GUI/GUILogin.cpp	own
 GUI::GUIMain	0xC0	4	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIMain_data	1	1	src/GUI/0x00733320_GUI_GUIMain_GUIMain.cpp	own
 GUI::GUIMain	0xC0	4	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	data	1	0	src/GUI/0x00733150_GUI_GUIMain_GUIMain.cpp	own
 GUI::GUIMain	0xC0	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	GUIMain_data	1	0	src/GUI/0x00733270_GUI_GUIMain_Clone.cpp	own
@@ -36140,12 +36051,8 @@ GUI::HeadPreset::Texture	0x1C	28	ECBase::ECString	b	1	1	src/GUI/0x007FF680_GUI_G
 GUI::HeadPreset::Texture	0x1C	28	std::wstring	b	1	1	src/GUI/0x00802870_GUI_GUIPaperdoll_SetMorphTexture.cpp	used
 GUI::HeadPreset::Texture	0x38	28	std::wstring	c	1	1	src/GUI/0x00802870_GUI_GUIPaperdoll_SetMorphTexture.cpp	used
 GUI::HeadPreset::Texture	0x38	28	ECBase::ECString	c	1	0	src/GUI/0x007FF680_GUI_GUIPaperdoll_FindMorphTexture.cpp	used
-GUI::HighlightInfo	0x58	16	?	attrBool58	1	1	src/GUI/0x0060E840_GUI_HighlightInfo_HighlightInfo.cpp	own
-GUI::HighlightInfo	0x58	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrBool58	1	1	src/GUI/0x0060EA60_GUI_DragonAgeGUISystem_SetGuiHighlight.cpp	used
-GUI::HighlightInfo	0x58	16	?	unk58	1	0	src/GUI/0x0060E9C0_GUI_HighlightInfo_HighlightInfo.cpp	own
-GUI::HighlightInfo	0x68	16	?	attrInt68	1	1	src/GUI/0x0060E840_GUI_HighlightInfo_HighlightInfo.cpp	own
-GUI::HighlightInfo	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attrInt68	1	1	src/GUI/0x0060EA60_GUI_DragonAgeGUISystem_SetGuiHighlight.cpp	used
-GUI::HighlightInfo	0x68	16	?	unk68	1	0	src/GUI/0x0060E9C0_GUI_HighlightInfo_HighlightInfo.cpp	own
+GUI::HighlightInfo	0x58	16	SmartData::Attribute<bool>	highlight	1	1	src/GUI/DragonAgeGUISystem.cpp	own
+GUI::HighlightInfo	0x68	16	SmartData::Attribute<int>	highlightArg	1	1	src/GUI/DragonAgeGUISystem.cpp	own
 GUI::Holder	0x598	4	SmartData::Attribute	attr	1	1	src/GUI/0x007FE920_GUI_GUIPaperdoll_GetPortraitTurnLeftRight.cpp	used
 GUI::IncomingMessage	0x0	4	?	vf	1	0	src/GUI/0x007098C0_GUI_GUIPopupLayer_HandleMessage_ScriptDialogResultMessage.cpp	used
 GUI::IncomingMessage	0x4	4	int	unk4	1	1	src/GUI/0x007098C0_GUI_GUIPopupLayer_HandleMessage_ScriptDialogResultMessage.cpp	used
@@ -36328,12 +36235,8 @@ GUIDialogResultMessage	0x4	4	?	unk4	1	1	src/Messaging/GUIDialogResultMessage.cpp
 GUIDialogResultMessage	0x4	4	?	unk4	2	0	src/App/0x005DB540_CClientExoApp_RegisterHandler_GUIDialogResultMessage.cpp	used
 GUIDialogResultMessage	0x8	28	?	text	1	1	src/Messaging/GUIDialogResultMessage.cpp	own
 GUIDialogResultMessage	0x8	28	?	text	2	0	src/App/0x005DB540_CClientExoApp_RegisterHandler_GUIDialogResultMessage.cpp	used
-GUIISOEntry	0x58	4	AttrString	name	1	1	src/GUI/0x0061B4E0_GUI_GUILogin_HandleMessage_UpdateCountrySelectionMessage.cpp	used
-GUIISOEntry	0x58	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m58	1	1	src/GUI/0x0061BD50_GUIISOEntry_GUIISOEntry.cpp	own
-GUIISOEntry	0x58	40	?	attr58	1	0	src/GUI/0x0061B1F0_GUIISOEntry_GUIISOEntry.cpp	own
-GUIISOEntry	0x58	4	Stub	countryCode	1	0	src/GUI/0x0061C2C0_GUI_GUILogin_SelectDefaultCountry.cpp	used
-GUIISOEntry	0x80	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m80	1	1	src/GUI/0x0061BD50_GUIISOEntry_GUIISOEntry.cpp	own
-GUIISOEntry	0x80	40	?	attr80	1	0	src/GUI/0x0061B1F0_GUIISOEntry_GUIISOEntry.cpp	own
+GUIISOEntry	0x58	40	SmartData::Attribute<ECBase::ECString>	isoCode	1	1	src/GUI/GUILogin.cpp	own
+GUIISOEntry	0x80	40	SmartData::Attribute<ECBase::ECString>	name	1	1	src/GUI/GUILogin.cpp	own
 GUIMessage	0x0	4	int	unk0	1	0	src/GUI/0x0061B4E0_GUI_GUILogin_HandleMessage_UpdateCountrySelectionMessage.cpp	used
 GUIMessage	0x4	4	int	index	1	1	src/GUI/0x0061B4E0_GUI_GUILogin_HandleMessage_UpdateCountrySelectionMessage.cpp	used
 GUIMessageHandler	0x0	4	?	vptr	2	2	src/GameModes/0x006405D0_GameModeController_RegisterHandler_GUIMessage.cpp	used
@@ -46446,10 +46349,8 @@ MovementParameters	0x40	1	?	stamped	1	1	src/AI/MovementParameters.cpp	own
 MovementParameters	0x40	1	?	stamped	2	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
 MovementParameters	0x44	4	?	stampedRadius	34	1	src/AI/0x007605B0_PartyFollow_SlotLocation.cpp	used
 MovementParameters	0x44	4	?	stampedRadius	1	1	src/AI/MovementParameters.cpp	own
-MovementParameters	0x48	4	?	stampRecord	34	1	src/AI/0x007605B0_PartyFollow_SlotLocation.cpp	used
-MovementParameters	0x48	4	?	stampRecord	1	1	src/AI/MovementParameters.cpp	own
-MovementParameters	0x4C	1	?	stampRecordSize	34	1	src/AI/0x007605B0_PartyFollow_SlotLocation.cpp	used
-MovementParameters	0x4C	1	?	stampRecordSize	1	1	src/AI/MovementParameters.cpp	own
+MovementParameters	0x48	4	unsigned char *	stampRecord	1	1	src/AI/MovementPath.cpp	own
+MovementParameters	0x4C	1	unsigned char	stampRecordSize	1	1	src/AI/MovementPath.cpp	own
 MovementParameters	0x4D	1	int	ghost	3	3	src/Game/0x006A3BC0_CCCreature_PlaceObstacle.cpp	used
 MovementParameters	0x4D	1	?	ghost	31	1	src/AI/0x007605B0_PartyFollow_SlotLocation.cpp	used
 MovementParameters	0x4D	1	?	ghost	1	1	src/AI/MovementParameters.cpp	own
@@ -49401,7 +49302,7 @@ OnlineFeatures	0xE6	1	unsigned char	unkE6	7	4	src/Online/0x004746C0_OnlineFeatur
 OnlineFeatures	0xE6	1	bool	unkE6	2	2	src/Online/0x0047E560_OnlineFeatures_OnCountryListReceived.cpp	own
 OnlineFeatures	0xE6	1	unsigned char	acceptedE6	1	1	src/GUI/0x0061BF10_GUI_GUILogin_HandleMessage_DoCreateAccountMessage.cpp	used
 OnlineFeatures	0xE7	1	unsigned char	unkE7	4	0	src/Online/0x004746C0_OnlineFeatures_BeginConnect.cpp	own
-OnlineFeatures	0xE8	4	unsigned int	unkE8	9	9	src/Online/0x004746C0_OnlineFeatures_BeginConnect.cpp	own
+OnlineFeatures	0xE8	4	int	connectAttempts	9	9	src/Online/0x004746C0_OnlineFeatures_BeginConnect.cpp	own
 OnlineFeatures	0xEC	1	unsigned char	unkEC	4	1	src/Online/0x004746C0_OnlineFeatures_BeginConnect.cpp	own
 OnlineFeatures	0xEC	4	unsigned char	unkEC	1	1	src/Online/0x0048C5A0_OnlineFeatures_OnConnected.cpp	own
 OnlineFeatures	0xED	1	unsigned char	unkED	2	2	src/Online/0x00474870_OnlineFeatures_SetPrcRebootFlag.cpp	own

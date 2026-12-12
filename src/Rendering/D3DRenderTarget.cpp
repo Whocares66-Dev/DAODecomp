@@ -12,9 +12,11 @@
 #include "ECFileAccess/JPGFileAccess.h"
 #include "ECFileAccess/PNGFileAccess.h"
 #include "Renderer/FrameBufferEffects.h"
-#include "Renderer/IUmbraRenderer.h"
 #include <d3d9.h>
 #include <d3dx9tex.h>
+
+extern const unsigned int DAT_00AF0448;
+extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x00876630
 inline Graphics::RenderTarget::~RenderTarget()
@@ -28,12 +30,9 @@ extern const unsigned int s_renderTargetFormatElementSize[41] = {2, 4, 4, 4, 4, 
                                                                  2, 2, 4, 4, 8, 2, 4, 4, 8,  16, 16, 16, 16, 4,
                                                                  4, 4, 0, 2, 4, 8, 4, 8, 32, 2,  16, 8,  16};
 
-unsigned ToD3DXImageFileFormat(unsigned format);
-
-} // namespace D3DDriver
 // FUNCTION: 0x00876650 Graphics::RenderTarget::`scalar deleting destructor'
 // FUNCTION: 0x00876680
-unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)
+D3DXIMAGE_FILEFORMAT ToD3DXImageFileFormat(int format)
 {
     switch (format)
     {
@@ -51,6 +50,8 @@ unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)
         return D3DXIFF_BMP;
     }
 }
+
+} // namespace D3DDriver
 
 // FUNCTION: 0x008766C0
 D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3DSurface9 *depth, bool sharesDepth,
@@ -232,7 +233,7 @@ void D3DDriver::D3DRenderTarget::CreateTexture2DTarget(IDirect3DDevice9 *dev)
         }
     }
     static_cast<D3DTexture2D *>(texture)->CreateDeviceTexture(dev, w, h);
-    IDirect3DTexture9 *tex = static_cast<IDirect3DTexture9 *>(static_cast<D3DTexture2D *>(texture)->GetBaseTexture());
+    IDirect3DTexture9 *tex = static_cast<D3DTexture2D *>(texture)->GetBaseTexture();
     IDirect3DSurface9 *out = 0;
     tex->GetSurfaceLevel(level, &out);
     width = w;
@@ -258,8 +259,7 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9 *device)
         device->CreateDepthStencilSurface(w, h, depthFormat, D3DMULTISAMPLE_NONE, 0, TRUE, &depthSurface, 0);
     }
     static_cast<D3DTextureCubeMap *>(texture)->CreateDeviceTexture(device, w, h);
-    IDirect3DCubeTexture9 *cube =
-        static_cast<IDirect3DCubeTexture9 *>(static_cast<D3DTextureCubeMap *>(texture)->GetBaseTexture());
+    IDirect3DCubeTexture9 *cube = static_cast<D3DTextureCubeMap *>(texture)->GetBaseTexture();
     IDirect3DSurface9 *surface = 0;
     cube->GetCubeMapSurface(static_cast<D3DCUBEMAP_FACES>(face), level, &surface);
     colorSurface = surface;
@@ -368,10 +368,6 @@ bool D3DDriver::D3DRenderTarget::vf18()
 {
     return true;
 }
-
-extern const unsigned int DAT_00AF0448;
-
-extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x00877030
 void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Graphics::Rect rect,

@@ -1389,10 +1389,8 @@ int CCParty::IsNonPartyFollower(unsigned int id)
 
 // FUNCTION: 0x00631980 [thunk]:SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
-// FUNCTION: 0x00631990
-template <>
-inline ECBase::ECString *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
-    ECBase::ECDynArray<unsigned int> *, unsigned int index)
+// FUNCTION: 0x00631990 ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName
+template <class T> inline ECBase::ECString *ObjectIDArrayMemberLookup<T>::GetMemberName(T *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -2283,22 +2281,21 @@ void CCParty::WriteToSave()
 
 // FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
 
-// FUNCTION: 0x006353D0
-template <>
-ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
-    ECBase::ECDynArray<unsigned int> *exclude, ECBase::ECDynArray<unsigned int> *source)
+// FUNCTION: 0x006353D0 CCParty::VectorUniqueDifference<unsigned int>
+template <class T>
+ECBase::ECDynArray<T> CCParty::VectorUniqueDifference(ECBase::ECDynArray<T> *exclude, ECBase::ECDynArray<T> *source)
 {
-    ECBase::ECDynArray<unsigned int> o(0);
+    ECBase::ECDynArray<T> o(0);
     if (!source->empty())
     {
         unsigned int n = source->InlineSize();
         o.ReserveIfAboveSize(n);
         for (unsigned int i = 0; i < source->size(); i++)
         {
-            unsigned int &v = (*source)[i];
+            T &v = (*source)[i];
             if (!exclude->VectorContains(v))
             {
-                unsigned int &p = (*source)[i];
+                T &p = (*source)[i];
                 if (o.IndexOf(p) == -1)
                 {
                     o.push_back(p);
@@ -3285,11 +3282,9 @@ void CCParty::Load()
                     unsigned int key = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageItem, noKey);
                     unsigned int ownerId = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageOwner, noOwner);
                     unsigned int slot = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageSlot, noSlot);
-                    int weaponSet = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageWeaponset, noWeaponSet);
-                    PartyStoredItem item;
-                    item.ownerId = ownerId;
-                    item.slot = slot;
-                    item.weaponSet = weaponSet;
+                    unsigned int weaponSet =
+                        element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageWeaponset, noWeaponSet);
+                    PartyStoredItem item = {ownerId, slot, weaponSet};
                     storedItems.entries[key] = item;
                 } while (++i < count);
             }
@@ -3529,10 +3524,10 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
                 {
                     ItemLocationKey position = it.GetLocation();
                     unsigned int key = it.CurrentId();
-                    PartyStoredItem *__restrict item = &storedItems.entries[key];
-                    item->ownerId = follower->CGameObject_data.Get();
-                    item->slot = position.slot;
-                    item->weaponSet = position.set;
+                    PartyStoredItem &item = storedItems.entries[key];
+                    item.ownerId = follower->CGameObject_data.Get();
+                    item.slot = position.slot;
+                    item.weaponSet = position.set;
                 }
                 IteratorNext(it);
             }
@@ -3593,10 +3588,10 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
         {
             CCItem *current = list[u];
             unsigned int currentId = current->CGameObject_data.Get();
-            PartyStoredItem *item = &storedItems.entries[currentId];
+            const PartyStoredItem &item = storedItems.entries[currentId];
             ItemLocationKey position;
-            position.slot = item->slot;
-            position.set = item->weaponSet;
+            position.slot = item.slot;
+            position.set = item.weaponSet;
             ItemLocation::MoveItemTo(current, destination, &position);
         }
         storage->inventory.NotifyObservers();

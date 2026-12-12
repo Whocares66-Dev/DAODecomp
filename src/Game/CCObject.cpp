@@ -709,19 +709,18 @@ int CCObject::GetNextAnimation()
 }
 
 // FUNCTION: 0x00695720
-void CCCreature::SetRootMotionTargetPosition(__m128 *pos)
+void CCObject::SetRootMotionTargetPosition(const Math::Vector4f &pos)
 {
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        anim->rootMotion.targetPosition.v = *pos;
+        anim->rootMotion.targetPosition.v = pos.v;
         anim->rootMotion.hasTargetPosition = 1;
     }
 }
 
-// From src/Game/0x00695750_CCCreature_SetRootMotionTargetYaw.cpp
 // FUNCTION: 0x00695750
-void CCCreature::SetRootMotionTargetYaw(float yaw)
+void CCObject::SetRootMotionTargetYaw(float yaw)
 {
     AnimBase *anim = GetAnimation();
     if (anim != 0)
@@ -731,9 +730,8 @@ void CCCreature::SetRootMotionTargetYaw(float yaw)
     }
 }
 
-// From src/Game/0x00695780_CCCreature_SetRootMotionEndTime.cpp
 // FUNCTION: 0x00695780
-void CCCreature::SetRootMotionEndTime(int value)
+void CCObject::SetRootMotionEndTime(int value)
 {
     AnimBase *anim = GetAnimation();
     if (anim != 0)
@@ -743,7 +741,7 @@ void CCCreature::SetRootMotionEndTime(int value)
 }
 
 // FUNCTION: 0x006957A0
-int CCCreature::AnimationStepLength(unsigned int animId)
+int CCObject::AnimationStepLength(unsigned int animId)
 {
     int total = 0;
     if (animBase)
@@ -1116,9 +1114,8 @@ void CCObject::ApplyCameraShake(CGameEffect *effect)
     VfxManager::Get()->StartCameraShake(durationMs, a, b, c, d);
 }
 
-// From src/Game/0x00696060_CCCreature_SkipToStateLoop.cpp
 // FUNCTION: 0x00696060
-int CCCreature::SkipToStateLoop(int from, int to)
+int CCObject::SkipToStateLoop(int from, int to)
 {
     int s1 = GdaTables::GetAnimState(from);
     int s2 = GdaTables::GetAnimState(to);
@@ -3323,7 +3320,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
 {
     if (blend <= -2.0f)
     {
-        int stepLength = static_cast<CCCreature *>(this)->AnimationStepLength(animId);
+        int stepLength = AnimationStepLength(animId);
         int blendLength = BlendLength(stepLength, blend);
         blend = 1000.0 / blendLength;
     }

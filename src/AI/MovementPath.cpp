@@ -114,14 +114,13 @@ void MovementPath::SetRadius(float r, int areaId)
     int size = world->GetStampRecordSize(areaId, radius + 1.0f);
     if (size > parameters->stampRecordSize)
     {
-        void *p = parameters->stampRecord;
+        unsigned char *p = parameters->stampRecord;
         if (p != 0)
         {
             ::operator delete(p);
             parameters->stampRecord = 0;
         }
-        p = ::operator new(size);
-        parameters->stampRecord = p;
+        parameters->stampRecord = static_cast<unsigned char *>(::operator new(size));
         parameters->stampRecordSize = static_cast<unsigned char>(size);
         if (parameters->stamped)
         {

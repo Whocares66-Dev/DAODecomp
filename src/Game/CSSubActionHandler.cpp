@@ -893,16 +893,16 @@ Math::Vector4f *CSSubActionHandler::PlainApproachGoal(Math::Vector4f *out, CCAre
 }
 
 // FUNCTION: 0x007A3370
-void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, int ms, AnimationPlacement *pl)
+void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCObject *owner, int ms, AnimationPlacement *pl)
 {
     if (pl->hasTargetPosition)
     {
-        creature->SetRootMotionTargetPosition(&pl->pos.v);
+        owner->SetRootMotionTargetPosition(pl->pos);
     }
     if (pl->hasTargetYaw)
     {
-        creature->SetRootMotionTargetYaw(pl->targetYaw);
-        CCCreature *actor = creature->GetCreature();
+        owner->SetRootMotionTargetYaw(pl->targetYaw);
+        CCCreature *actor = owner->GetCreature();
         if (actor != 0)
         {
             Math::Vector4f facing(0.0f, 0.0f, 0.0f);
@@ -914,7 +914,7 @@ void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, i
     {
         t = 0x65;
     }
-    creature->SetRootMotionEndTime(t);
+    owner->SetRootMotionEndTime(t);
 }
 
 // FUNCTION: 0x007A3400
@@ -1397,7 +1397,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
     if (!started)
     {
         if (!transition)
-            length = static_cast<CCCreature *>(owner)->AnimationStepLength(anim);
+            length = owner->AnimationStepLength(anim);
         else
             length = owner->AnimationLength(anim);
         float speed = 1.0f;
@@ -1432,7 +1432,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
             placement.hasTargetYaw = data->GetFlag(2) == 1;
             placement.pos.v = data->GetVector(1)->v;
             placement.targetYaw = data->GetFloat(2);
-            ApplyAnimationPlacement(static_cast<CCCreature *>(owner), length, &placement);
+            ApplyAnimationPlacement(owner, length, &placement);
         }
         CCCreature *creature = owner->GetCreature();
         if (creature)
@@ -1470,7 +1470,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                 if (transition)
                 {
                     int target = GdaTables::GetAnimTransitionTo(anim);
-                    int length = static_cast<CCCreature *>(owner)->AnimationStepLength(target);
+                    int length = owner->AnimationStepLength(target);
                     action->durationMs = action->elapsedMs + length;
                     data->SetInteger(3, 2);
                     data->SetInteger(0, target);
@@ -1655,11 +1655,11 @@ int __cdecl CSSubActionHandler::GetInteractionAnimation(unsigned int param1, cha
 }
 
 // FUNCTION: 0x007A4D50
-void __cdecl CSSubActionHandler::PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
+void __cdecl CSSubActionHandler::PlayClipTimed(CCObject *owner, SubAction *subAction, unsigned int value,
                                                AnimationPlacement *out)
 {
-    int ms = creature->AnimationStepLength(value);
-    ApplyAnimationPlacement(creature, ms, out);
+    int ms = owner->AnimationStepLength(value);
+    ApplyAnimationPlacement(owner, ms, out);
     float f;
     if (out->rootMotionDurationFraction < 0.01)
     {
@@ -1669,7 +1669,7 @@ void __cdecl CSSubActionHandler::PlayClipTimed(CCCreature *creature, SubAction *
     {
         f = 3.0f;
     }
-    creature->Play(value, 1.0f, f, out->resetSyncRate);
+    owner->Play(value, 1.0f, f, out->resetSyncRate);
     if (subAction != 0)
     {
         subAction->durationMs = subAction->elapsedMs + ms;
@@ -2146,7 +2146,7 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
             AnimationPlacement placement;
             CSSubActionHandler::ComputeClipPlacement(creature, &req, &placement);
             placement.resetSyncRate = p7;
-            CSSubActionHandler::PlayClipTimed(static_cast<CCCreature *>(creature), subAction, value, &placement);
+            CSSubActionHandler::PlayClipTimed(creature, subAction, value, &placement);
         }
         if (sa->durationMs - sa->elapsedMs <= 0)
         {
@@ -2497,7 +2497,7 @@ void CSSubActionHandler::PlayClipWithPlacement(CCObject *self, int value, bool f
     {
         AnimationPlacement cp;
         ComputeClipPlacement(self, clipRequest, &cp);
-        PlayClipTimed(static_cast<CCCreature *>(self), 0, value, &cp);
+        PlayClipTimed(self, 0, value, &cp);
         return;
     }
     self->Play(value, 1.0f, -2.0f, 1);
@@ -2657,7 +2657,7 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
             {
                 int length;
                 if (!owner->IsAnimationLooping(anim))
-                    length = static_cast<CCCreature *>(owner)->AnimationStepLength(anim);
+                    length = owner->AnimationStepLength(anim);
                 else
                     length = owner->AnimationLength(anim) * creature->interaction.loopCount;
                 subAction->durationMs = subAction->elapsedMs + length;
@@ -2704,7 +2704,7 @@ void __cdecl CSSubActionHandler::PlayEffectOneShotPlaced(CCObject *self, SubActi
 {
     AnimationPlacement buf;
     SyncEffectPlacement(self, effect, &buf);
-    PlayClipTimed(static_cast<CCCreature *>(self), subAction, effect->GetAnimation(), &buf);
+    PlayClipTimed(self, subAction, effect->GetAnimation(), &buf);
 }
 
 // FUNCTION: 0x007A7300
@@ -4004,7 +4004,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
             CDataArrays *initialParams = &effect->engineParams;
             int anim = effect->GetAnimation();
             if (!initialParams->GetFlag(0))
-                anim = static_cast<CCCreature *>(owner)->SkipToStateLoop(owner->GetNextAnimation(), anim);
+                anim = owner->SkipToStateLoop(owner->GetNextAnimation(), anim);
             bool first = data->GetFlag(0) == 1;
             bool sync = data->GetFlag(3) == 1;
             int next = owner->GetNextAnimation();
@@ -4117,7 +4117,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                                 PlayEffectOneShotPlaced(owner, action, effect);
                             else
                             {
-                                int length = static_cast<CCCreature *>(owner)->AnimationStepLength(anim);
+                                int length = owner->AnimationStepLength(anim);
                                 int duration = action->elapsedMs + length;
                                 action->durationMs = duration;
                                 if (actor)
@@ -4138,7 +4138,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                         else
                         {
                             effect->engineParams.SetFlag(0, 0);
-                            int length = static_cast<CCCreature *>(owner)->AnimationStepLength(anim);
+                            int length = owner->AnimationStepLength(anim);
                             int duration = action->elapsedMs + length;
                             action->durationMs = duration;
                         }
@@ -4237,8 +4237,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     anim = owner->GetAnimation()->currentAnimId;
                 else
                 {
-                    if (data->GetFlag(3) == 1 && creature &&
-                        static_cast<unsigned char>(creature->syncAlign.AreBothRatesStopped()))
+                    if (data->GetFlag(3) == 1 && creature && creature->syncAlign.AreBothRatesStopped())
                     {
                         anim = 0x107;
                         data->SetFlag(3, 0);
@@ -4255,7 +4254,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                 }
             }
             else if (data->GetInteger(4) > 0 && data->GetFlag(3) == 1 && creature &&
-                     static_cast<unsigned char>(creature->syncAlign.AreBothRatesStopped()))
+                     creature->syncAlign.AreBothRatesStopped())
             {
                 anim = 0x107;
                 data->SetFlag(3, 0);

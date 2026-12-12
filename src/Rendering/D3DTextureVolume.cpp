@@ -471,7 +471,7 @@ int D3DDriver::D3DTextureCubeMap::GetPool()
 }
 
 // folded in the exe with Stub::GetDword_0x1C (0x0086A210), through the D3DTextureMixIn subobject
-IDirect3DBaseTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
+IDirect3DCubeTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
 {
     return deviceTexture;
 }
@@ -529,7 +529,7 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned face, unsigned level, const
 {
     if (pool == D3DPOOL_DEFAULT)
     {
-        unsigned size = static_cast<int>(edgeLength) >> level;
+        unsigned size = edgeLength >> level;
         if (size <= 0)
         {
             size = 1;
@@ -582,7 +582,7 @@ void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
 {
     if (pool == D3DPOOL_DEFAULT)
     {
-        unsigned size = static_cast<int>(edgeLength) >> level;
+        unsigned size = edgeLength >> level;
         if (size <= 0)
         {
             size = 1;
@@ -665,7 +665,7 @@ int D3DDriver::D3DTextureVolume::GetDepth()
 }
 
 // folded in the exe with Stub::GetDword_0x20 (0x009601A0), through the D3DTextureMixIn subobject
-IDirect3DBaseTexture9 *D3DDriver::D3DTexture2D::GetBaseTexture()
+IDirect3DTexture9 *D3DDriver::D3DTexture2D::GetBaseTexture()
 {
     return deviceTexture;
 }

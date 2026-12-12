@@ -225,7 +225,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
 {
     bool result = false;
     void *converted = 0;
-    unsigned int convertedSize = 0;
+    int convertedSize = 0;
     Gff4::ImageView image;
     Gff4::StructReader root;
     Gff4::ImageView imageWords;
@@ -485,7 +485,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
             {
                 builder.LinkParents();
                 void *outData = 0;
-                unsigned int outSize = 0;
+                int outSize = 0;
                 builder.WriteGff(&outData, &outSize, 0x20204350);
                 Gff4::ImageView view(outData, outSize);
                 if (view.IsValid())
@@ -518,7 +518,7 @@ Multithreading::SynchSafePointer<Animation::AnimationTree> Animation::AnimationM
     {
         builder.LinkParents();
         void *data = 0;
-        unsigned int length = 0;
+        int length = 0;
         builder.WriteGff(&data, &length, 0x20204350);
         Gff4::ImageView view(data, length);
         if (view.IsValid())

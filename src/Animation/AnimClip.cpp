@@ -10,12 +10,12 @@ namespace
 {
 typedef Gff4::StructReader::ListPointer ListPointer;
 
-__forceinline Math::Vector4f ScaleKeyVector(const Math::Vector4f &vector, float scale)
+inline Math::Vector4f ScaleKeyVector(const Math::Vector4f &vector, float scale)
 {
     return Math::Vector4f(vector.x * scale, vector.y * scale, vector.z * scale);
 }
 
-__forceinline Math::Vector4f AddKeyVectors(const Math::Vector4f &left, const Math::Vector4f &right)
+inline Math::Vector4f AddKeyVectors(const Math::Vector4f &left, const Math::Vector4f &right)
 {
     return Math::Vector4f(_mm_add_ps(left.v, right.v));
 }

@@ -174,7 +174,8 @@ template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, co
                                                   float);
 template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Math::Vector4f *, const Vector3f *,
                                                   float);
-// SpriteParticle passes three Vector3 pointers.
+template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Vector3 *, const Vector3f *, float);
+template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Vector3 *, const Vector3 *, float);
 template Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict, const Vector3 *, const Vector3 *, float);
 
 // FUNCTION: 0x0053E280

@@ -31,7 +31,7 @@ class D3DTexture2D : public Graphics::Texture2D, private D3DTextureMixIn, privat
     virtual void UnlockLevel(int level);    // slot 22, 0x00876450
     virtual void GetMemoryFootprint(int *size,
                                     int *bytes);          // IMemoryFootprint slot 1, 0x00874F00
-    virtual IDirect3DBaseTexture9 *GetBaseTexture();      // D3DTextureMixIn slot 0, deviceTexture (folded 0x009601A0)
+    virtual IDirect3DTexture9 *GetBaseTexture();          // D3DTextureMixIn slot 0, deviceTexture (folded 0x009601A0)
     virtual void ReleaseForReset(IDirect3DDevice9 *device); // D3DResetable slot 1, 0x00874B30
     virtual void OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable slot 2 (folded no-op 0x00455850)
     virtual void OnDeviceLost(IDirect3DDevice9 *device);  // D3DResetable slot 3, 0x00874B10

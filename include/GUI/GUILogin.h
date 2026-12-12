@@ -1,19 +1,11 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUILogin. Drafted by tools/gen_headers.py from the matched files;
-// offsets checked below.
 #include "SmartData/Attribute.h"
 #include "GUI/GUIScene.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "ECBase/ECDynArray.h"
-#include <string>
-#include <stddef.h>
 #include "GUIISOEntry.h"
-class GUIISOEntry;
-namespace Messages
-{
-class ClassInfo;
-}
+
 namespace Fesl
 {
 struct FieldError;
@@ -35,6 +27,7 @@ class ViewTOSMessage;
 
 namespace GUI
 {
+// Clone allocates 0x30C bytes at 0x0061CE64.
 class GUILogin : public GUI::GUIScene
 {
   public:
@@ -43,7 +36,7 @@ class GUILogin : public GUI::GUIScene
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0061CE40
     virtual void RegisterClass();                // override slot 2, 0x0061E900
     virtual void RegisterMessageHandlers();      // override slot 3, 0x0061E850
-    virtual ~GUILogin();                         // override slot 4, 0x0061E570
+    virtual ~GUILogin();                         // 0x0061C760, slot 4 points to the deleting destructor at 0x0061E570
     virtual void OnShow();                       // override slot 5, 0x0061B2B0
     virtual void Close();                        // override slot 6, 0x0061AC20
     void AddCountryEntry(const char *code, const char *name,
@@ -61,7 +54,7 @@ class GUILogin : public GUI::GUIScene
     void ResetTOSText();                           // 0x00619430
     void SelectDefaultCountry();                   // 0x0061C2C0
     void SetEmail(ECBase::ECString email);         // 0x00619340 (ret 0x1C: one by-value ECString; the email goes
-                                                   // to s110's Set (Attribute<ECString> slot 21, const
+                                                   // to email's Set (Attribute<ECString> slot 21, const
                                                    // ECString&), then ~ECString 0x004C0DB0 on the by-value copy)
     void SetTOSText(char *text);                   // 0x0061B760
     void ShowErrorResult(int result, int count, const Fesl::FieldError *errors); // 0x0061E590
@@ -71,78 +64,34 @@ class GUILogin : public GUI::GUIScene
     // offset: ~Attribute<ECString> 0x00403310, ~Attribute<int> 0x004039F0,
     // ~Attribute<bool> 0x004781D0,
     // ~Attribute<ECDynArray<GUIISOEntry*>,IndexedPointer> 0x0061C110
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        s0c0; // +0xC0
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        sE8; // +0xE8
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        s110; // +0x110
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        s138; // +0x138
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        s160; // +0x160
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        i188; // +0x188
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        i198; // +0x198
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        i1a8; // +0x1A8
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        s1b8; // +0x1B8
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        i1e0; // +0x1E0
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        i1f0; // +0x1F0
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        i200; // +0x200
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        b210; // +0x210
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        b220; // +0x220
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        s230; // +0x230: SetTOSText 0x0061B760 calls slot 21 (Set, [vftable+0x54])
-              // on it with the decoded string; ResetTOSText 0x00619430 reads its
-              // vftable
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        b258; // +0x258
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        b268; // +0x268
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        b278; // +0x278: SetTOSText 0x0061B760 calls slot 21 (Set) on it with 1
-              // (push 1)
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        b288; // +0x288
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        i298; // +0x298
-    SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup,
-                         SmartData::InternalStorage, SmartData::ObserverNotification>
-        d2a8; // +0x2A8
-    SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup,
-                         SmartData::InternalStorage, SmartData::ObserverNotification>
-        d2c4; // +0x2C4
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        s2e0;              // +0x2E0
+    SmartData::Attribute<ECBase::ECString> loginTitle;       // +0xC0
+    SmartData::Attribute<ECBase::ECString> loginDescription; // +0xE8
+    SmartData::Attribute<ECBase::ECString> email;            // +0x110
+    SmartData::Attribute<ECBase::ECString> password;         // +0x138
+    SmartData::Attribute<ECBase::ECString> password2;        // +0x160
+    SmartData::Attribute<int> dobDay;                        // +0x188
+    SmartData::Attribute<int> dobMonth;                      // +0x198
+    SmartData::Attribute<int> dobYear;                       // +0x1A8
+    SmartData::Attribute<ECBase::ECString> language;         // +0x1B8
+    SmartData::Attribute<int> countryIndex;                  // +0x1E0
+    SmartData::Attribute<int> languageIndex;                 // +0x1F0
+    SmartData::Attribute<int> localeLanguageIndex;           // +0x200
+    SmartData::Attribute<bool> bwContact;                    // +0x210
+    SmartData::Attribute<bool> contact;                      // +0x220
+    SmartData::Attribute<ECBase::ECString> tosText; // +0x230: SetTOSText 0x0061B760 calls slot 21 (Set, [vftable+0x54])
+                                                    // on it with the decoded string; ResetTOSText 0x00619430 reads its
+                                                    // vftable
+    SmartData::Attribute<bool> tosAgree;            // +0x258
+    SmartData::Attribute<bool> tosRead;             // +0x268
+    SmartData::Attribute<bool> tosLoaded;           // +0x278: SetTOSText 0x0061B760 calls slot 21 (Set) on it with 1
+                                                    // (push 1)
+    SmartData::Attribute<bool> customLanguageSelected; // +0x288
+    SmartData::Attribute<int> loginReason;             // +0x298
+    SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>
+        countryList; // +0x2A8
+    SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>, SmartData::IndexedPointerMemberLookup>
+        languageList;                                            // +0x2C4
+    SmartData::Attribute<ECBase::ECString> forwardingPurchaseId; // +0x2E0
     bool flag308;          // +0x308
     bool flag309;          // +0x309
     unsigned char flag30a; // +0x30A

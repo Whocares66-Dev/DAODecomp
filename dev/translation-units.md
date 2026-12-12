@@ -163,8 +163,9 @@ Findings since (the services, the connection states, the achievement classes):
   its scalar deleting destructor; the award's grant (0x0043F2E0) expands `TransactorImpl::FUN_00438470` and the
   definition record's destructor at its last exit but calls 0x00439BC0 on its early returns. Units that only expand a
   destructor give it a local `__forceinline` definition; `/Ob2` units a plain `inline` one.
-- The core units (below 0x00431000) expand `TxnPacket`'s constructors and destructor inline; the connection, achievement
-  and user units call 0x00424420/0x00424460/0x004244C0. `Fesl/TxnPacketInline.h` holds the inline definitions.
+- `FeslCore.cpp` defines both `TxnPacket` constructors, its destructor and `HasChunks`. VC8 inlines the constructors
+  and destructor in the core code below 0x00431000. The connection, achievement and user units call the out-of-line
+  bodies at 0x00424420, 0x00424460 and 0x004244C0.
 - Virtual slots the exe folds into one body (empty slots, getters of one member, the list collections' Count/At/Find)
   are defined on each class: inline in the header when the body is trivial, or once per class in a unit with the
   annotation on one of them (`Collection.cpp`). An implementation class that sits between an interface and the

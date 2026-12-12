@@ -109,7 +109,7 @@ inline void D3DDriver::D3DVertexDeclaration::OnDeviceLost(IDirect3DDevice9 *)
 D3DDriver::D3DVertexDeclaration::~D3DVertexDeclaration()
 {
     d3dDeclaration->Release();
-    ::operator delete(elements);
+    delete[] elements;
 }
 
 // FUNCTION: 0x0087A060 D3DDriver::D3DVertexDeclaration::`scalar deleting destructor'

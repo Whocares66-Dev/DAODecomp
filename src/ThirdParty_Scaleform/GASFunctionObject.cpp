@@ -194,17 +194,7 @@ GASValue GASEnvironment::CallTop(int offArg) const
         return GASValue(CallStack.Top(offArg)->GetPtr());
 }
 
-// From src/ThirdParty_Scaleform/0x00981020_FUN_00981020.cpp
-// FUNCTION: 0x00981020
-void GASSuperObject::ResetAltProto()
-{
-    if (SavedProto)
-    {
-        SuperProto = SavedProto;
-        SavedProto = NULL;
-        pProto = SuperProto;
-    }
-}
+// FUNCTION: 0x00981020 GASSuperObject::ResetAltProto
 
 void GASFunctionRefBase::operator()(const GASFnCall &fn) const
 {
@@ -621,22 +611,8 @@ inline void GASAsFunctionObject::Invoke(const GASFnCall &fn, GASLocalFrame *loca
 
     pActionBuffer->Execute(penv, StartPc, Length, fn.Result, WithStack, (GASActionBuffer::ExecuteType)ExecType);
 
-    struct SuperLayout : public GASObject
-    {
-        GPtr<GASObject> SuperProto;
-        GPtr<GASObject> SavedProto;
-        __forceinline void Reset()
-        {
-            SuperProto = SavedProto;
-            SavedProto = NULL;
-            pProto = SuperProto;
-        }
-    };
-    if (origThis && origThis->IsSuper() &&
-        static_cast<SuperLayout *>(static_cast<GASObject *>(static_cast<GASSuperObject *>(origThis)))->SavedProto)
-    {
-        static_cast<SuperLayout *>(static_cast<GASObject *>(static_cast<GASSuperObject *>(origThis)))->Reset();
-    }
+    if (origThis && origThis->IsSuper())
+        static_cast<GASSuperObject *>(origThis)->ResetAltProto();
 
     if (ExecType != GASActionBuffer::Exec_Function2 || !(Function2Flags & 2))
         penv->SetLocal(penv->GetBuiltin(GASBuiltin_this), GASValue());

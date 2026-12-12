@@ -72,10 +72,9 @@ class CContent
                                                             EclipsePrivate::CContent_FMOD::SetOcclusion */
     virtual void GetPanLevel(float *panLevel);           // new slot 23, matched, 0x005BDE80
     virtual void Set3DPanLevel(float panLevel);          // new slot 24, matched, 0x005BDE90
-    virtual void Set3DPosition(const float *pos);        // new slot 25, matched, 0x005BDEC0
-    virtual void Set3DOrientation(const float *forward); /* new slot 26, not yet matched, named after
-                                                            EclipsePrivate::CContent_FMOD::Set3DOrientation */
-    virtual void Set3DVelocity(const float *v);          // new slot 27, matched, 0x005BDEA0
+    virtual void Set3DPosition(const Math::Vector4f *pos);        // new slot 25, matched, 0x005BDEC0
+    virtual void Set3DOrientation(const Math::Vector4f *forward); // slot 26, folded at 0x005CE3A0
+    virtual void Set3DVelocity(const Math::Vector4f *v);          // new slot 27, matched, 0x005BDEA0
     virtual bool SetCustomRolloffMaxDistance(
         float maxDistance); /* new slot 28, not yet matched, named after
                                EclipsePrivate::CContent_FMOD::SetCustomRolloffMaxDistance

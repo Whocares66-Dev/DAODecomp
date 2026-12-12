@@ -45,7 +45,7 @@ class SyncAlign
                              Math::Vector4f *, Quaternion *);
     void ReverseIfPositive();
     void RefreshWithPartner();
-    int AreBothRatesStopped();
+    bool AreBothRatesStopped();
     void AttachRecord(unsigned char flag);
     void AdjustRootMotion(float, Math::Vector4f *, Quaternion *, Math::Vector4f *, Quaternion *);
     void StopPartnerRate();

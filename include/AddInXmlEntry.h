@@ -42,12 +42,12 @@ struct AddInXmlEntry
     ECBase::ECString w21;
     ECBase::ECString w22;
     ECBase::ECDynArray<PrereqItem> prereqs;
-    int titleStrref;
-    int descriptionStrref;
-    int ratingStrref;
-    int ratingDescriptionStrref;
-    int urlStrref;
-    int publisherStrref;
+    unsigned int titleStrref;
+    unsigned int descriptionStrref;
+    unsigned int ratingStrref;
+    unsigned int ratingDescriptionStrref;
+    unsigned int urlStrref;
+    unsigned int publisherStrref;
     AddInXmlEntry();                                      // 0x005F3240
     AddInXmlEntry(const AddInXmlEntry &other);            // 0x005F2A90
     ~AddInXmlEntry();                                     // 0x005F1FC0

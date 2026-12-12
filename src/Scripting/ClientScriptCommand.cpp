@@ -117,9 +117,13 @@
 #include "VfxManager.h"
 #include "CVirtualMachineCommands.h"
 #include "CVirtualMachineCmdImplementer.h"
-#include "CResGFF.h"
-#include <string.h>
 #include "LocString.h"
+
+extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+extern template std::list<Command *>::size_type std::list<Command *>::size() const;
+
+// ScriptCommand.cpp owns the command pool allocation (0x00674A90).
+extern template Command *ChunkPool<Command>::AcquireAndInit();
 
 // GETTIME calls the import thunk directly.
 extern "C" unsigned long __stdcall GetTickCount();
@@ -317,47 +321,15 @@ extern const unsigned char DAT_00B59400;
 
 extern const float g_lineOfSightEyeHeight;
 
-static __forceinline CreatureProperty *const *PropPtrAt(CreatureProperties &props, unsigned int id)
-{
-    static CreatureProperty *const nullProp = 0;
-    if (id < props.InlineSize())
-        return &props.CheckedAt(id);
-    return &nullProp;
-}
-
-static __forceinline float LookupCreaturePropCurrent(CreatureProperties &props, unsigned int id)
-{
-    if (*PropPtrAt(props, id) != 0)
-        return (*props.GetProperty(id))->GetCurrent();
-    return 0.0f;
-}
-
-static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, unsigned int id)
-{
-    if (*PropPtrAt(props, id) != 0)
-        return (*props.GetProperty(id))->GetTotal();
-    return 0.0f;
-}
-
-#pragma inline_depth(0)
-
 extern CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
-static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
     table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
 }
-
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
-
-extern template std::list<Command *>::size_type std::list<Command *>::size() const;
-
-// ScriptCommand.cpp owns the command pool allocation (0x00674A90).
-extern template Command *ChunkPool<Command>::AcquireAndInit();
 
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp
@@ -757,8 +729,6 @@ void ClientAIMaster::AppendCommaText(const ECBase::ECString &text)
     scriptNames = (scriptNames + text) + L",";
 }
 
-#pragma inline_depth()
-
 // From
 // src/Scripting/0x006D3A00_CClientVirtualMachineCommands_CClientVirtualMachineCommands.cpp
 // FUNCTION: 0x006D3A00
@@ -966,7 +936,6 @@ ECBase::ECString CClientVirtualMachineCommands::GetGameDefinedStructureDisplayNa
     return ret;
 }
 
-#pragma inline_depth(0)
 // FUNCTION: 0x006D3C30
 int ClientScriptCommand::SHUTDOWN(int id, int nArgs)
 {
@@ -980,8 +949,6 @@ int ClientScriptCommand::SHUTDOWN(int id, int nArgs)
     }
     return 0;
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x006D3C70
 int ClientScriptCommand::PERFORMWALKTO(int id, int nArgs)
@@ -3477,8 +3444,12 @@ int ClientScriptCommand::GETCURRENTHEALTH(int commandId, int argumentCount)
         CCCreature *cr = obj->GetCreature();
         if (cr->stats.Get() != 0)
         {
-            value =
-                (int)LookupCreaturePropCurrent(cr->stats.Get()->properties, ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
+            CreatureProperties &properties = cr->stats.Get()->properties;
+            const unsigned int propertyId = ScriptConst::PROPERTY_DEPLETABLE_HEALTH;
+            const float amount = propertyId < properties.InlineSize() && properties[propertyId] != 0
+                                     ? (*properties.GetProperty(propertyId))->GetCurrent()
+                                     : 0.0f;
+            value = static_cast<int>(amount);
         }
     }
     return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : VMError::StackOverflow;
@@ -3497,8 +3468,12 @@ int ClientScriptCommand::GETARMOUR(int commandId, int argumentCount)
         CCCreature *creature = obj->GetCreature();
         if (creature->GetStats() != 0)
         {
-            value =
-                (int)LookupCreaturePropTotal(creature->stats.Get()->properties, ScriptConst::PROPERTY_ATTRIBUTE_ARMOR);
+            CreatureProperties &properties = creature->stats.Get()->properties;
+            const unsigned int propertyId = ScriptConst::PROPERTY_ATTRIBUTE_ARMOR;
+            const float amount = propertyId < properties.InlineSize() && properties[propertyId] != 0
+                                     ? (*properties.GetProperty(propertyId))->GetTotal()
+                                     : 0.0f;
+            value = static_cast<int>(amount);
         }
     }
     return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : VMError::StackOverflow;

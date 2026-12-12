@@ -116,7 +116,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void SetFlagBits(unsigned int bits) = 0;      // slot 39, 0x00549640
     virtual void ClearFlagBits(unsigned int bits) = 0;    // slot 40, 0x00549660
     virtual unsigned int GetFlags() = 0;                  // slot 41, 0x0054F850
-    virtual void SetRootNodeScale(const void *scale) = 0; // slot 42, 0x00542FE0
+    virtual void SetRootNodeScale(const Math::Vector4f *scale) = 0; // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale) = 0;        // slot 43, 0x00545330
     // slot 44, 0x0054F930 (adjustor{4} to the IRenderable slot 0x00543010, ret
     // 0x20; CCPlaceable::OnAnimationEvent 0x0074C360 passes eight corners)

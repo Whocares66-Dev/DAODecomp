@@ -1881,7 +1881,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
     loggedIn.Set(false);
     loggingIn.Set(false);
     connected.Set(false);
-    if ((int)connectAttempts > 0 && (int)connectAttempts < 0x14)
+    if (connectAttempts > 0 && connectAttempts < 0x14)
     {
         connectPending = 1;
         BeginReconnect();

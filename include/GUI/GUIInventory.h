@@ -36,6 +36,7 @@ class GUIInventory : public GUI::GUIScene
     virtual void Close();                        // override slot 6, 0x007315E0
     GUIInventory(const GUIInventory &other);     // 0x007327C0
     GUIInventory();                              // 0x007329E0
+    void UpdatePaperdoll(float dt);
     // Close and the equipment update test g_onlineFeatures.isLoggedIn (0x00C23A75 is that byte of the object)
     // (HandleMessage_SelectedGUICharacterChangedMessage
     // 0x00731A5E)

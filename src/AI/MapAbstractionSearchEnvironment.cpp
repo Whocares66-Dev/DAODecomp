@@ -207,11 +207,11 @@ float Pathfinding::World::GetCellSize(int areaId)
 // From src/AI/0x00A469C0_Pathfinding_World_StampCreature.cpp
 // FUNCTION: 0x00A469C0
 void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float radius, unsigned char ghost,
-                                       unsigned char soft, void *record)
+                                       unsigned char soft, unsigned char *record)
 {
     float radiusPadding = soft ? 0.5f : 1.0f;
     const Math::Vector4f &position = stamp.position;
-    unsigned char *bits = static_cast<unsigned char *>(record);
+    unsigned char *bits = record;
     AreaGridEntry *slot = areaGrids->Find(stamp.areaId);
     if (slot == 0)
     {

@@ -6,38 +6,9 @@
 #include "gfx/Text/GFxTextDocView.h"
 #include "gfx/GFxPlayerImpl.h"
 
-// FUNCTION: 0x009A2710
-void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
-{
-    TextFormat = textFmt;
-    GASValue nullValue(GASValue::NULLTYPE);
-
-    SetConstMemberRaw(psc, "bold", textFmt.IsBoldSet() ? GASValue(textFmt.IsBold()) : nullValue);
-    SetConstMemberRaw(psc, "italic", textFmt.IsItalicSet() ? GASValue(textFmt.IsItalic()) : nullValue);
-    SetConstMemberRaw(psc, "underline", textFmt.IsUnderlineSet() ? GASValue(textFmt.IsUnderline()) : nullValue);
-    SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
-    SetConstMemberRaw(psc, "font",
-                      textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
-    SetConstMemberRaw(psc, "color",
-                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
-    SetConstMemberRaw(psc, "letterSpacing",
-                      textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
-    SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
-    SetConstMemberRaw(psc, "url", textFmt.IsUrlSet() ? GASValue(psc->CreateString(textFmt.GetUrl())) : nullValue);
-    if (psc->pContext->CheckExtensions())
-    {
-        SetConstMemberRaw(psc, "alpha",
-                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
-    }
-}
-
 // FUNCTION: 0x009A1440 GASStringContext::CreateString
 
 // FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
-template bool GASPrototype<GASTextFormatObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
-
-// Emits GASTextFormatObject::GetObjectType (returns Object_TextFormat = 0x1E,
-// GASObjectInterface slot 2).
 
 // FUNCTION: 0x009A14F0
 bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
@@ -262,7 +233,6 @@ void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTex
 
 // Computes text field dimensions and font ascent and descent for the supplied
 // text format.
-// From src/ThirdParty_Scaleform/0x009A20C0_FUN_009A20C0.cpp
 // FUNCTION: 0x009A20C0
 void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
 {
@@ -353,6 +323,31 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
     target->Release();
 }
 
+// FUNCTION: 0x009A2710
+void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
+{
+    TextFormat = textFmt;
+    GASValue nullValue(GASValue::NULLTYPE);
+
+    SetConstMemberRaw(psc, "bold", textFmt.IsBoldSet() ? GASValue(textFmt.IsBold()) : nullValue);
+    SetConstMemberRaw(psc, "italic", textFmt.IsItalicSet() ? GASValue(textFmt.IsItalic()) : nullValue);
+    SetConstMemberRaw(psc, "underline", textFmt.IsUnderlineSet() ? GASValue(textFmt.IsUnderline()) : nullValue);
+    SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
+    SetConstMemberRaw(psc, "font",
+                      textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
+    SetConstMemberRaw(psc, "color",
+                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
+    SetConstMemberRaw(psc, "letterSpacing",
+                      textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
+    SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
+    SetConstMemberRaw(psc, "url", textFmt.IsUrlSet() ? GASValue(psc->CreateString(textFmt.GetUrl())) : nullValue);
+    if (psc->pContext->CheckExtensions())
+    {
+        SetConstMemberRaw(psc, "alpha",
+                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
+    }
+}
+
 // FUNCTION: 0x009A2B70
 GASTextFormatObject::GASTextFormatObject(GASStringContext *psc, GASObject *pprototype)
 {
@@ -360,6 +355,8 @@ GASTextFormatObject::GASTextFormatObject(GASStringContext *psc, GASObject *pprot
 }
 
 // FUNCTION: 0x009A2C30 GASTextFormatObject::GetObjectType
+
+// FUNCTION: 0x009A2C40 [thunk]:GASTextFormatObject::`vector deleting destructor'
 
 // FUNCTION: 0x009A2C50 GASTextFormatObject::~GASTextFormatObject
 
@@ -468,8 +465,6 @@ void GASTextFormatCtorFunction::GlobalCtor(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009A39E0 GASPrototype<GASTextFormatObject,GASEnvironment>::GASPrototype
-template GASPrototype<GASTextFormatObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                         const GASFunctionRef &);
 
 // FUNCTION: 0x009A3AC0 GASPrototype<GASTextFormatObject,GASEnvironment>::GetMemberRaw
 
@@ -481,7 +476,8 @@ const GASNameFunction GASTextFormatProto::FunctionTable[] = {{"getTextExtent", &
 // FUNCTION: 0x009A3D60 GASPrototype<GASTextFormatObject,GASEnvironment>::AddInterface
 
 // FUNCTION: 0x009A3E80 GASPrototype<GASTextFormatObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009A3EE0 GASTextFormatObject::`scalar deleting destructor'
 
 // FUNCTION: 0x009A3F00
 GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
@@ -489,6 +485,8 @@ GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprotot
 {
     InitFunctionMembers(psc, FunctionTable, pprototype);
 }
+
+// FUNCTION: 0x009A3F40 [thunk]:GASPrototype<GASTextFormatObject,GASEnvironment>::`vector deleting destructor'
 
 // FUNCTION: 0x009A3F50
 GASTextFormatCtorFunction::GASTextFormatCtorFunction(GASStringContext *) : GASCFunctionObject(GlobalCtor)
@@ -511,3 +509,5 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009A4100 GASPrototype<GASTextFormatObject,GASEnvironment>::`scalar deleting destructor'

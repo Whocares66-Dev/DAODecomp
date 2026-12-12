@@ -389,7 +389,7 @@ void SoundManager::SetListenerOrientation(const Math::Vector4f *forward, const M
 // FUNCTION: 0x005B64C0
 void SoundManager::SetListenerOrientationFromQuat(const Quaternion *quat)
 {
-    __declspec(align(16)) Vector3 v;
+    Math::Vector4f v;
     Math::Vector4f fwd;
     Math::Vector4f up;
 
@@ -569,7 +569,7 @@ bool SoundEventInstance::GetGroupName(ECBase::ECString *out)
 void SoundEventInstance::Set3DVelocity(const Math::Vector4f *velocity)
 {
     if (content)
-        content->Set3DVelocity(&velocity->x);
+        content->Set3DVelocity(velocity);
 }
 
 // From src/Audio/0x005B67A0_SoundEventInstance_GetPosition.cpp
@@ -595,14 +595,14 @@ Math::Vector4f *SoundEventInstance::GetPosition(Math::Vector4f *out)
 void SoundEventInstance::Set3DPosition(const Math::Vector4f *position)
 {
     if (content)
-        content->Set3DPosition(&position->x);
+        content->Set3DPosition(position);
 }
 
 // FUNCTION: 0x005B67F0
 void SoundEventInstance::Set3DOrientation(const Math::Vector4f *forward)
 {
     if (content)
-        content->Set3DOrientation(&forward->x);
+        content->Set3DOrientation(forward);
 }
 
 // From src/Audio/0x005B6810_SoundEventInstance_SetOrientationFromQuat.cpp
@@ -611,13 +611,13 @@ void SoundEventInstance::SetOrientationFromQuat(const Quaternion *quat)
 {
     if (content)
     {
-        __declspec(align(16)) Vector3 out;
-        __declspec(align(16)) Vector3 v;
+        Math::Vector4f out;
+        Math::Vector4f v;
         v.x = 0.0f;
         v.y = 1.0f;
         v.z = 0.0f;
         Quaternion::RotateVector(&out, quat, &v);
-        content->Set3DOrientation(&out.x);
+        content->Set3DOrientation(&out);
     }
 }
 

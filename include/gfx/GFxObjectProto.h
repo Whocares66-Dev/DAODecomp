@@ -261,7 +261,15 @@ class GASSuperObject : public GASObject
         SuperProto = altProtoArg;
         pProto = SuperProto;
     }
-    void ResetAltProto();
+    void ResetAltProto()
+    {
+        if (SavedProto)
+        {
+            SuperProto = SavedProto;
+            SavedProto = NULL;
+            pProto = SuperProto;
+        }
+    }
     GASObject *GetSuperProto()
     {
         return SuperProto;

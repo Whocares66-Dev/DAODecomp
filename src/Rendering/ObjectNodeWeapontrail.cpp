@@ -148,12 +148,6 @@ namespace
 using GraphicsStructures::TrailSegment;
 using Math::Vector4f;
 
-// The math routines use the first three components of the aligned vectors.
-inline const Vector3 *NormalizeDirection(Vector4f &out, const Vector4f &v)
-{
-    return Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&v));
-}
-
 inline void ScaleTrailOffset(Vector4f &offset, const Vector3f &direction, float bend)
 {
     const float &x = direction.x, &y = direction.y, &z = direction.z;
@@ -307,8 +301,8 @@ void GraphicsStructures::ObjectNodeWeapontrail::UpdateTrail()
                 axisBefore.v = _mm_sub_ps(history[0].end.simd, previousBase.v);
                 Vector4f unitBefore;
                 Vector4f unitNow;
-                const Vector3 *currentDirection = NormalizeDirection(unitNow, axisNow);
-                const Vector3 *previousDirection = NormalizeDirection(unitBefore, axisBefore);
+                const Vector4f *currentDirection = Vector3::NormalizedOrXAxis(&unitNow, &axisNow);
+                const Vector4f *previousDirection = Vector3::NormalizedOrXAxis(&unitBefore, &axisBefore);
                 alignment =
                     fabsf(previousDirection->y * currentDirection->y + previousDirection->x * currentDirection->x +
                           previousDirection->z * currentDirection->z);

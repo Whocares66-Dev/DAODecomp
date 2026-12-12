@@ -46,16 +46,24 @@ static inline const wchar_t &characterOrTerminator(const ECString &text, ECStrin
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
+// FUNCTION: 0x00AD0730 `dynamic initializer for 'g_guiAbilityRecords''
+// FUNCTION: 0x00AD6AF0 `dynamic atexit destructor for 'g_guiAbilityRecords''
 DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 
 typedef DeletingMap<unsigned int, Ability *>::Tree::_Mybase AbilityMapTree;
 
 template __declspec(noinline) void AbilityMapTree::_Erase(_Nodeptr);
 
+// FUNCTION: 0x00AD0780 `dynamic initializer for 'AbilityChains::s_skillRoot''
+// FUNCTION: 0x00AD6AE0 `dynamic atexit destructor for 'AbilityChains::s_skillRoot''
 AbilityTreeNode AbilityChains::s_skillRoot;
 
+// FUNCTION: 0x00AD07B0 `dynamic initializer for 'AbilityChains::s_spellRoot''
+// FUNCTION: 0x00AD6AC0 `dynamic atexit destructor for 'AbilityChains::s_spellRoot''
 AbilityTreeNode AbilityChains::s_spellRoot;
 
+// FUNCTION: 0x00AD07E0 `dynamic initializer for 'AbilityChains::s_talentRoot''
+// FUNCTION: 0x00AD6AD0 `dynamic atexit destructor for 'AbilityChains::s_talentRoot''
 AbilityTreeNode AbilityChains::s_talentRoot;
 
 template __declspec(noinline) std::pair<std::list<Ability *>::iterator, bool>::pair();
@@ -1062,10 +1070,6 @@ AbilityInstance *CreatureAbilities::CreateAbilityInstance(unsigned int abilityId
     return result;
 }
 
-inline AbilityChains::AbilityChains(Ability *const &ability) : AbilityTreeNode(ability)
-{
-}
-
 // FUNCTION: 0x0062DA80
 void AbilityChains::Clear()
 {
@@ -1076,8 +1080,7 @@ void AbilityChains::Clear()
     s_built = 0;
 }
 
-static inline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list,
-                                              const ECBase::ECList<Ability *>::Cursor *__restrict cursor)
+static inline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list, const ECBase::ECList<Ability *>::Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -1087,59 +1090,18 @@ static inline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list,
 }
 
 // FUNCTION: 0x0062DAB0
-AbilityChains *AbilityChains::CreateNode(Ability *ability)
+AbilityTreeNode *AbilityTreeNode::CreateNode(Ability *ability)
 {
-    AbilityChains *result = new AbilityChains(ability);
-    AbilityTreeNode *node = result;
+    AbilityTreeNode *result = new AbilityTreeNode(ability);
     if (result != 0)
     {
-        children.push_back(node);
+        children.push_back(result);
     }
     return result;
 }
 
-static __forceinline bool CanWalkAbility(Ability *ability, CCCreatureStats *stats, C2DASource *table, unsigned int mask)
-{
-    if ((mask & ability->showInCharGen.Get()) == 0)
-    {
-        return false;
-    }
-    if (ability->type.Get() == 12 && !stats->HasAbility(ability->abilityId.Get(), 0))
-    {
-        return false;
-    }
-    int value = 0;
-    if (table != 0)
-    {
-        if (table->GetIntByRowId(ability->type.Get(), 0xd97c90c5, &value) && (value & 1) &&
-            !stats->creature->ForScript_IsHumanoid())
-        {
-            return false;
-        }
-    }
-    int prerequisite = 0;
-    if (table != 0)
-    {
-        if (table->GetIntByRowId(ability->type.Get(), 0x9bedd4a7, &prerequisite) && prerequisite != 0 &&
-            !stats->HasAbility(prerequisite, 0))
-        {
-            return false;
-        }
-    }
-    unsigned char required = 0;
-    if (table != 0)
-    {
-        if (table->GetBoolByRowId(ability->type.Get(), 0x6ccfcddc, &required) && required != 0 &&
-            !stats->HasAbility(ability->abilityId.Get(), 0))
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
 // FUNCTION: 0x0062DB40
-void AbilityChains::AddNodeRecursive(ECBase::ECList<Ability *> *list, int depth)
+void AbilityTreeNode::AddNodeRecursive(ECBase::ECList<Ability *> *list, int depth)
 {
     if (list != 0)
     {
@@ -1177,13 +1139,13 @@ void AbilityChains::AddNodeRecursive(ECBase::ECList<Ability *> *list, int depth)
         int count = children.InlineSize();
         for (int index = 0; index < count; ++index)
         {
-            static_cast<AbilityChains *>(children[index])->AddNodeRecursive(list, depth);
+            children[index]->AddNodeRecursive(list, depth);
         }
     }
 }
 
 // FUNCTION: 0x0062DCD0
-void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *out, int depth, unsigned int mask)
+void AbilityTreeNode::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *out, int depth, unsigned int mask)
 {
     static bool s_justClosed;
     bool hasGui = data != 0 && data->type.Get() != 12;
@@ -1218,8 +1180,41 @@ void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *o
     for (unsigned int i = 0; i < count; ++i)
     {
         Ability *ability = children[i]->data;
-        if (!CanWalkAbility(ability, stats, table, mask))
+        if ((mask & ability->showInCharGen.Get()) == 0)
+        {
             continue;
+        }
+        if (ability->type.Get() == 12 && !stats->HasAbility(ability->abilityId.Get(), 0))
+        {
+            continue;
+        }
+        int value = 0;
+        if (table != 0)
+        {
+            if (table->GetIntByRowId(ability->type.Get(), 0xd97c90c5, &value) && (value & 1) &&
+                !stats->creature->ForScript_IsHumanoid())
+            {
+                continue;
+            }
+        }
+        int prerequisite = 0;
+        if (table != 0)
+        {
+            if (table->GetIntByRowId(ability->type.Get(), 0x9bedd4a7, &prerequisite) && prerequisite != 0 &&
+                !stats->HasAbility(prerequisite, 0))
+            {
+                continue;
+            }
+        }
+        unsigned char required = 0;
+        if (table != 0)
+        {
+            if (table->GetBoolByRowId(ability->type.Get(), 0x6ccfcddc, &required) && required != 0 &&
+                !stats->HasAbility(ability->abilityId.Get(), 0))
+            {
+                continue;
+            }
+        }
         int nextDepth = depth;
         if (hasGui)
         {
@@ -1230,7 +1225,7 @@ void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *o
             *out += 1;
             s_justClosed = false;
         }
-        static_cast<AbilityChains *>(children[i])->Walk(stats, chain, out, nextDepth, mask);
+        children[i]->Walk(stats, chain, out, nextDepth, mask);
         s_justClosed = true;
     }
 }
@@ -1283,9 +1278,9 @@ void AbilityChains::Build()
                 ++row;
             } while (row < rows);
         }
-        static_cast<AbilityChains *>(&s_talentRoot)->AddNodeRecursive(&talents, 1);
-        static_cast<AbilityChains *>(&s_skillRoot)->AddNodeRecursive(&skills, 1);
-        static_cast<AbilityChains *>(&s_spellRoot)->AddNodeRecursive(&spells, 1);
+        s_talentRoot.AddNodeRecursive(&talents, 1);
+        s_skillRoot.AddNodeRecursive(&skills, 1);
+        s_spellRoot.AddNodeRecursive(&spells, 1);
         s_built = 1;
     }
 }
@@ -1432,7 +1427,7 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
     }
     chain->GetValueAddress()->DestroyAll(0);
     int index = 0;
-    static_cast<AbilityChains *>(root)->Walk(stats, chain, &index, 0, mask);
+    root->Walk(stats, chain, &index, 0, mask);
     chain->NotifyObservers();
 }
 

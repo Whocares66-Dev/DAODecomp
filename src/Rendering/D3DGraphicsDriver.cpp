@@ -46,7 +46,6 @@
 #include <d3d9.h>
 #include <dao_x87.h>
 #include <math.h>
-#include <new>
 #include <string.h>
 #include <windows.h>
 
@@ -274,14 +273,7 @@ DisplaySettings D3DDriver::D3DGraphicsDriver::GetDisplaySettings()
 // FUNCTION: 0x00868490
 void D3DDriver::D3DGraphicsDriver::SetClearColor(float r, float g, float b, float a)
 {
-    unsigned int ur = (unsigned int)(r * 255.0);
-    unsigned int ua = (unsigned int)(a * 255.0);
-    unsigned int ug = (unsigned int)(g * 255.0);
-    unsigned int ub = (unsigned int)(b * 255.0);
-    unsigned int v = (ur & 0xff) | ((ua & 0xff) << 8);
-    v = (v << 8) | (ug & 0xff);
-    v = (v << 8) | (ub & 0xff);
-    clearColor = v;
+    clearColor = D3DCOLOR_COLORVALUE(r, g, b, a);
 }
 
 // FUNCTION: 0x00868550
@@ -872,7 +864,7 @@ Graphics::RenderTarget *D3DDriver::D3DGraphicsDriver::CreateTextureRenderTarget(
         return 0;
     if (tex->GetKind() != 1)
         return 0;
-    IDirect3DTexture9 *native = static_cast<IDirect3DTexture9 *>(tex->GetBaseTexture());
+    IDirect3DTexture9 *native = tex->GetBaseTexture();
     IDirect3DSurface9 *surface = 0;
     if (native->GetSurfaceLevel(0, &surface) < 0)
         return 0;
@@ -1261,16 +1253,15 @@ D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buf
     locked = false;
     indexBuffer = buffer;
     usage = usageFlags;
-    char *dst = static_cast<char *>(::operator new(size));
-    shadowCopy = dst;
+    shadowCopy = new char[size];
     if (initial != 0)
     {
-        memcpy(dst, initial, size);
+        memcpy(shadowCopy, initial, size);
         lockState.shadowCopyStale = false;
     }
     else
     {
-        memset(dst, 0, size);
+        memset(shadowCopy, 0, size);
     }
     streamFlags = 10;
     shadow40 = 0;
@@ -1285,7 +1276,7 @@ inline D3DDriver::D3DIndexStreamDriver::~D3DIndexStreamDriver()
 {
     IDirect3DIndexBuffer9 *buffer = indexBuffer;
     buffer->Release();
-    operator delete(shadowCopy);
+    delete[] shadowCopy;
 }
 
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)

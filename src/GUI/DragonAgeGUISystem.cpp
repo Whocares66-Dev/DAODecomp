@@ -57,75 +57,37 @@
 #include "GUI/GUISystem.h"
 #include "GUI/GUIScene.h"
 #include "GUI/ScaleformManager.h"
-#include "GUI/GUIAchievementUnlocked.h"
-#include "GUI/GUIBookback.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/GUICrafting.h"
-#include "GUI/GUIInventory.h"
-#include "GUI/GUIJournal.h"
-#include "GUI/GUIPopupLayer.h"
-#include "GUI/HighlightInfo.h"
-#include "GUI/DragData.h"
-#include "GuiMovie.h"
-#include "GuiCommands.h"
-#include "GFxMovieView.h"
-#include "gfx/GFxEvent.h"
-#include "IGUISystem.h"
-#include "GameModeGUI.h"
-#include "GameModeCharGen.h"
-#include "GameModeController.h"
-#include "GameModeData.h"
-#include "GameMode.h"
-#include "SaveGame.h"
-#include "ScreenFade.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "CClientExoApp.h"
+
+#include "AIMaster.h"
+#include "Ability.h"
 #include "CCArea.h"
-#include "CCModule.h"
-#include "TutorialControl.h"
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
+#include "CCModule.h"
+#include "CCObject.h"
 #include "CCParty.h"
+#include "CClientExoApp.h"
 #include "CScriptEvent.h"
-#include "AIMaster.h"
-#include "Input.h"
-#include "FloatyLayer.h"
-#include "WorldMap.h"
-#include "LocString.h"
-#include "SmartData/TokenManager.h"
-#include "ECBase/ECDynArray.h"
-#include "Math/Vector4f.h"
-#include "MessageRegistry.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Private/MessageHandler.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "CycleFullScreenGUIRightMessage.h"
 #include "DisplayContextMenuMessage.h"
 #include "DisplayLastFullScreenGUIMessage.h"
-#include "HideContextMenuMessage.h"
-#include "HideGUIScreenMessage.h"
-#include "PushGUIScreenMessage.h"
-#include "SelectNextCharacterMessage.h"
-#include "SelectPreviousCharacterMessage.h"
-#include "ToggleMainInterfaceMessage.h"
+#include "ECBase/ECDynArray.h"
+#include "EclipseGame.h"
+#include "FloatyLayer.h"
+#include "GFxMovieView.h"
+#include "GUI/DragData.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
-#include "GUI/InvokeCallbackMessage.h"
-#include <math.h>
-#include <string.h>
-#include <xmmintrin.h>
-#include <vector>
-#include "Game/ScriptConstants.h"
-#include "Messages/MessageFactoryRegistry.h"
+#include "GUI/GUIAchievementUnlocked.h"
 #include "GUI/GUIArmyControl.h"
+#include "GUI/GUIBookback.h"
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "GUI/GUIChanters.h"
+#include "GUI/GUICharGen.h"
 #include "GUI/GUICharacterRecord.h"
 #include "GUI/GUICommunityFeatures.h"
 #include "GUI/GUIContentManager.h"
 #include "GUI/GUIConversation.h"
+#include "GUI/GUICrafting.h"
 #include "GUI/GUICredits.h"
 #include "GUI/GUICustomLoading.h"
 #include "GUI/GUICutscene.h"
@@ -134,8 +96,10 @@
 #include "GUI/GUIFadeToBlackLoading.h"
 #include "GUI/GUIFloatyLayer.h"
 #include "GUI/GUIGeneralScoreboard.h"
+#include "GUI/GUIInventory.h"
 #include "GUI/GUIItemExamine.h"
 #include "GUI/GUIItemUpgrade.h"
+#include "GUI/GUIJournal.h"
 #include "GUI/GUILevelUp.h"
 #include "GUI/GUILightLoading.h"
 #include "GUI/GUILoading.h"
@@ -145,6 +109,7 @@
 #include "GUI/GUIMap.h"
 #include "GUI/GUIOptions.h"
 #include "GUI/GUIPartyPicker.h"
+#include "GUI/GUIPopupLayer.h"
 #include "GUI/GUIPurchaseConfirm.h"
 #include "GUI/GUISaveLoad.h"
 #include "GUI/GUIScreenshots.h"
@@ -156,15 +121,51 @@
 #include "GUI/GUITooltips.h"
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/GUIWorldMap.h"
-#include "PopupData.h"
+#include "GUI/HighlightInfo.h"
+#include "GUI/InvokeCallbackMessage.h"
+#include "Game/ScriptConstants.h"
+#include "GameMode.h"
+#include "GameModeCharGen.h"
+#include "GameModeController.h"
+#include "GameModeData.h"
 #include "GameModeExplore.h"
-#include "dao_vc8_intrin.h"
+#include "GameModeGUI.h"
+#include "GuiCommands.h"
+#include "GuiMovie.h"
+#include "HideContextMenuMessage.h"
+#include "HideGUIScreenMessage.h"
+#include "IGUISystem.h"
+#include "Input.h"
+#include "LocString.h"
+#include "Math/Vector4f.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
 #include "Messages/PostedMessage.h"
-#include <windows.h>
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/Private/MessageHandler.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
+#include "PushGUIScreenMessage.h"
+#include "SaveGame.h"
+#include "ScreenFade.h"
+#include "SelectNextCharacterMessage.h"
+#include "SelectPreviousCharacterMessage.h"
 #include "SmartData/Attribute.h"
-#include "Ability.h"
-#include "CCObject.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+#include "SmartData/TokenManager.h"
+#include "ToggleMainInterfaceMessage.h"
+#include "TutorialControl.h"
+#include "WorldMap.h"
+#include "dao_vc8_intrin.h"
+#include "gfx/GFxEvent.h"
+#include <math.h>
+#include <string.h>
+#include <vector>
+#include <windows.h>
+#include <xmmintrin.h>
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
 
@@ -3080,37 +3081,34 @@ __declspec(noinline) Math::Vector4f *DragonAgeGUISystem::WorldToMapPosition(Math
 // From src/GUI/0x0060DD80_GUI_DragData_DragData.cpp
 // FUNCTION: 0x0060DD80
 GUI::DragData::DragData()
-    : a058(ECBase::ECString()), a080(0U), a090(0U), a0A0(ECBase::ECString()), a0C8(ECBase::ECString()),
-      a0F0(ECBase::ECString()), a118(ECBase::ECString()), a140(ECBase::ECString()), a168(ECBase::ECString()),
-      a190(ECBase::ECString()), a1B8(0), a1C8(false), a1D8(false), a1E8(false), a1F8(false), a208(false), a218(false)
 {
-    AddNamedMember(L"DragImage", &a058);
-    AddNamedMember(L"AbilityID", &a080);
-    AddNamedMember(L"ObjectID", &a090);
-    AddNamedMember(L"ItemTag", &a0A0);
-    AddNamedMember(L"RefTemplate", &a0C8);
-    AddNamedMember(L"DragSource", &a0F0);
-    AddNamedMember(L"OnPickupCallback", &a118);
-    AddNamedMember(L"OnValidDropCallback", &a140);
-    AddNamedMember(L"OnInvalidDropCallback", &a168);
-    AddNamedMember(L"DragAbortAttribute", &a190);
-    AddNamedMember(L"StackSize", &a1B8);
-    AddNamedMember(L"InfiniteStock", &a1C8);
-    AddNamedMember(L"OwnedByStore", &a1D8);
-    AddNamedMember(L"OwnedByBook", &a1E8);
-    AddNamedMember(L"OwnedByInventory", &a1F8);
-    AddNamedMember(L"OwnedByQuickbar", &a208);
-    AddNamedMember(L"Indestructible", &a218);
+    AddNamedMember(L"DragImage", &dragImage);
+    AddNamedMember(L"AbilityID", &abilityID);
+    AddNamedMember(L"ObjectID", &objectID);
+    AddNamedMember(L"ItemTag", &itemTag);
+    AddNamedMember(L"RefTemplate", &refTemplate);
+    AddNamedMember(L"DragSource", &dragSource);
+    AddNamedMember(L"OnPickupCallback", &onPickupCallback);
+    AddNamedMember(L"OnValidDropCallback", &onValidDropCallback);
+    AddNamedMember(L"OnInvalidDropCallback", &onInvalidDropCallback);
+    AddNamedMember(L"DragAbortAttribute", &dragAbortAttribute);
+    AddNamedMember(L"StackSize", &stackSize);
+    AddNamedMember(L"InfiniteStock", &infiniteStock);
+    AddNamedMember(L"OwnedByStore", &ownedByStore);
+    AddNamedMember(L"OwnedByBook", &ownedByBook);
+    AddNamedMember(L"OwnedByInventory", &ownedByInventory);
+    AddNamedMember(L"OwnedByQuickbar", &ownedByQuickbar);
+    AddNamedMember(L"Indestructible", &indestructible);
 }
 
 // From src/GUI/0x0060E6C0_GUI_DragData_DragData.cpp
 // FUNCTION: 0x0060E6C0 GUI::DragData::~DragData
 
 // FUNCTION: 0x0060E840
-GUI::HighlightInfo::HighlightInfo() : attrBool58(false), attrInt68(0)
+GUI::HighlightInfo::HighlightInfo()
 {
-    RegisterNamedMember(this, L"Highlight", &attrBool58);
-    RegisterNamedMember(this, L"HighlightArg", &attrInt68);
+    AddNamedMember(L"Highlight", &highlight);
+    AddNamedMember(L"HighlightArg", &highlightArg);
 }
 
 // FUNCTION: 0x0060E9C0
@@ -3123,10 +3121,10 @@ GUI::HighlightInfo::~HighlightInfo()
 void GUI::DragonAgeGUISystem::SetGuiHighlight(unsigned index, bool highlight, int arg)
 {
     ECBase::ECDynArray<HighlightInfo *> *view = attr1b4.GetValueAddress();
-    if (index < view->InlineSize())
+    if (index < view->size())
     {
-        (*view)[index]->attrBool58.Set(highlight);
-        (*view)[index]->attrInt68.Set(arg);
+        (*view)[index]->highlight.Set(highlight);
+        (*view)[index]->highlightArg.Set(arg);
         attr1b4.NotifyObservers();
     }
 }
@@ -3136,7 +3134,7 @@ void GUI::DragonAgeGUISystem::SetGuiHighlight(unsigned index, bool highlight, in
 void GUI::DragonAgeGUISystem::SetAllGuiHighlights(bool on)
 {
     ECBase::ECDynArray<HighlightInfo *> *arr = attr1b4.GetValueAddress();
-    unsigned int count = arr->InlineSize();
+    unsigned int count = arr->size();
     unsigned int index = 0;
     if (count > 0)
     {
@@ -3269,7 +3267,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
 
 static inline void PopBackInline(ECBase::ECDynArray<int> &arr)
 {
-    if (arr.InlineSize() != 0)
+    if (arr.size() != 0)
     {
         int *last = arr.RawLast();
         arr.RawLastRef() = last - 1;
@@ -3321,7 +3319,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::ToggleFullScreenGUIMessage &
     int id = SceneIdByName(message.name);
     if (id != InvalidSceneId)
     {
-        if (fullScreens.InlineSize() != 0)
+        if (fullScreens.size() != 0)
         {
             if (fullScreens.Back() == id)
             {
@@ -4062,14 +4060,6 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
       mainInterfaceOn(true), popupPending(false), dialogBoxUp(false), str1fc(L"standard"), tooltipMovie(0),
       attr238(false), attr248(0), attr258(0), attr268(false)
 {
-    // Reconstruction workaround, not recovered source: never runs and emits no code. The original must have
-    // had dead code here holding two string temporaries (likely a compiled-out assert/log-style macro; none is
-    // known); without it VC8 shares the later registration names' stack slots (frame 0xA4 instead of 0xDC).
-    // Same shape as src/Game/FreeFunctions.cpp:315; probes in scratch/0x00613B40/notes.md.
-    if (false)
-    {
-        ECBase::ECString(L"unused");
-    }
     MessageFactoryRegistry::Get()->RegisterText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
     Messages::GetBindingTextRegistry()->RegisterBindingText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");
     MessageRegistry::Get()->AssignClassId(&GUI::InvokeCallbackMessage::StaticClassInfo()->id);
@@ -4131,7 +4121,7 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     highlights->Resize(0x20, 0);
     for (unsigned int i = 0; i < 0x20; ++i)
     {
-        *highlights->GetOrDefault(i) = new HighlightInfo();
+        (*highlights)[i] = new HighlightInfo();
     }
 
     AddScene(0, new GUICharacterRecord());

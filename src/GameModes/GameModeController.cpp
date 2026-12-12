@@ -963,11 +963,6 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 
 extern const ECBase::ECString g_screenshotJpgExtension(L".jpg");
 
-static inline ECBase::ECString &AsECString(const ECBase::ECString &s)
-{
-    return const_cast<ECBase::ECString &>(s);
-}
-
 static inline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
                                        const ECBase::ECString &key)
 {
@@ -986,11 +981,9 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
 {
     unsigned event = 0;
     ECBase::ECString path(FindAlias(L"SCREENSHOTS_USER"));
-    if (AsECString(msg.screenshotType) == *LocString(0x615f3).GetText() ||
-        AsECString(msg.screenshotType) == *LocString(0x61bbc).GetText())
+    if (msg.screenshotType == *LocString(0x615f3).GetText() || msg.screenshotType == *LocString(0x61bbc).GetText())
         path = FindAlias(L"SCREENSHOTS_STORY");
-    else if (AsECString(msg.screenshotType) == *LocString(0x615f2).GetText() ||
-             AsECString(msg.screenshotType) == *LocString(0x61bbb).GetText())
+    else if (msg.screenshotType == *LocString(0x615f2).GetText() || msg.screenshotType == *LocString(0x61bbb).GetText())
         path = FindAlias(L"SCREENSHOTS_ACHIEVEMENT");
     ECFileAccess::CreateDirectory(path, true);
     ECBase::ECString prefix(s_screenshotPrefix), hero("---"), heroClass(L""), folder;
@@ -1005,12 +998,12 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
         }
         SaveGame *saveGame = g_clientExoApp->saveGame;
         folder = saveGame->characterFolderName;
-        if (AsECString(msg.storyEventIdText).size())
+        if (msg.storyEventIdText.size())
         {
-            const int id = AsECString(msg.storyEventIdText).WideToLong();
+            const int id = msg.storyEventIdText.WideToLong();
             if (id != 0)
             {
-                event = AsECString(msg.storyEventIdText).WideToLong();
+                event = msg.storyEventIdText.WideToLong();
                 if (event > 0 && folder.size())
                     prefix = folder;
             }
@@ -1030,8 +1023,7 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
     __time64_t time;
     _time64(&time);
     DateTimeLocalization::FormatDate(time, &date);
-    ECBase::ECString type(AsECString(msg.screenshotType).empty() ? *LocString(0x615f4).GetText()
-                                                                 : AsECString(msg.screenshotType));
+    ECBase::ECString type(msg.screenshotType.empty() ? *LocString(0x615f4).GetText() : msg.screenshotType);
     float aspect = 0;
     if (g_graphics)
     {
@@ -1048,16 +1040,16 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
     info->map[L"Date"] = date;
     info->map[L"Type"] = type;
     SetLocalized(info, LocString(0x5d925), L"Status");
-    info->map[L"Description"] = AsECString(msg.description);
-    info->map[L"Title"] = AsECString(msg.title);
+    info->map[L"Description"] = msg.description;
+    info->map[L"Title"] = msg.title;
     info->map[L"HeroClassID"] = heroClass;
     SetText(info, ECBase::ECString(aspect, (const wchar_t *)0), L"Aspect");
     Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), info,
-                                    AsECString(msg.screenshotType).size() != 0, -1);
+                                    msg.screenshotType.size() != 0, -1);
     g_graphics->RequestScreenshot(&param, msg.hideInterface, msg.hideInterface);
     SaveGame *save;
     if (event > 0 && g_clientExoApp && (save = g_clientExoApp->saveGame))
-        save->ForScript_LogStoryEvent(AsECString(msg.storyEventIdText).WideToLong(), &filename);
+        save->ForScript_LogStoryEvent(msg.storyEventIdText.WideToLong(), &filename);
     return true;
 }
 

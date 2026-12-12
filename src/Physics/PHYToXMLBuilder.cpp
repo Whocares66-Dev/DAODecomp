@@ -497,11 +497,11 @@ void GraphicsStructures::PHYToXMLBuilder::SetDistanceSpring(const Math::Vector4f
 }
 
 // FUNCTION: 0x005AE430
-void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(float *a, float *b)
+void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(const Vector3f *low, const Vector3f *high)
 {
     static const wchar_t *s_Limit = L"Limit";
     ECBase::ECString *str = &buffer;
-    ECBase::ECString::Format(str, L"%f %f %f %f %f %f", a[0], a[1], a[2], b[0], b[1], b[2]);
+    ECBase::ECString::Format(str, L"%f %f %f %f %f %f", low->x, low->y, low->z, high->x, high->y, high->z);
     const wchar_t *s = str->c_str();
     SetAttribute(*nodes.rbegin(), s_Limit, s);
 }
@@ -538,10 +538,10 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingAxis(const Math::Vect
 }
 
 // FUNCTION: 0x005AE6E0
-void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(float *a, float *b)
+void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(const Vector3f *low, const Vector3f *high)
 {
     static const wchar_t *s_TwistLimit = L"TwistLimit";
-    ECBase::ECString::Format(&buffer, L"%f %f %f %f %f %f", a[0], a[1], a[2], b[0], b[1], b[2]);
+    ECBase::ECString::Format(&buffer, L"%f %f %f %f %f %f", low->x, low->y, low->z, high->x, high->y, high->z);
     const wchar_t *value = buffer.c_str();
     SetAttribute(*nodes.rbegin(), s_TwistLimit, value);
 }

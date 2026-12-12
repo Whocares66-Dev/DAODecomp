@@ -161,8 +161,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void SetPulleyFlags(unsigned int flags); /* override slot 64, not yet matched, named after
                                                         GraphicsStructures::PHYToBlueprintBuilder::SetPulleyFlags
                                                       */
-    virtual void SetRevoluteLimits(float *a,
-                                   float *b); // override slot 65, matched, 0x005AE430
+    virtual void SetRevoluteLimits(const Vector3f *low, const Vector3f *high); // override slot 65, matched, 0x005AE430
     virtual void SetRevoluteProjection(int mode, float a,
                                        float b);                 /* override slot 66, not yet matched, named after
                                                                     GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteProjection
@@ -176,8 +175,8 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
         float value, int mode); /* override slot 71, not yet matched, named after
                                    GraphicsStructures::PHYToBlueprintBuilder::SetSphericalProjectionMode
                                  */
-    virtual void SetSphericalTwistLimits(float *a,
-                                         float *b);                    // override slot 72, matched, 0x005AE6E0
+    virtual void SetSphericalTwistLimits(const Vector3f *low,
+                                         const Vector3f *high);        // override slot 72, matched, 0x005AE6E0
     virtual void SetSphericalSwingLimit(const Math::Vector4f &param);  // override slot 73, matched, 0x005AE790
     virtual void SetSphericalTwistSpring(const Math::Vector4f &param); // override slot 74, matched, 0x005AE7F0
     virtual void SetSphericalSwingSpring(const Math::Vector4f &param); // override slot 75, matched, 0x005AE850

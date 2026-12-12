@@ -16,7 +16,6 @@
 #include "gfx/GFxMovieStates.h"
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxSprite.h"
-#include "gfx/GFxText.h"
 #include "gfx/GFxColor.h"
 #include "gfx/GFxTransform.h"
 #include "gfx/GFxMatrix.h"

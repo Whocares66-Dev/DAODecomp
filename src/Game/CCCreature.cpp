@@ -263,9 +263,9 @@ static __forceinline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAn
 
 unsigned int g_inventoryFlags;
 
-static __forceinline unsigned int InventoryOwnerId(CCCreature *owner)
+static __forceinline unsigned int GameObjectIdOf(CGameObject *object)
 {
-    return owner->CGameObject_data.Get();
+    return object->CGameObject_data.Get();
 }
 
 namespace Audio
@@ -392,11 +392,6 @@ static __forceinline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &
 template bool SoundSetMap::Contains(const ECBase::ECString &key);
 
 extern int g_timeBeforeDecay;
-
-static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
-{
-    return it.handle && it.handle->IsValidBool();
-}
 
 namespace Physics
 {
@@ -2697,7 +2692,7 @@ bool CCCreature::IsInConversation()
 void CCCreature::CreateBackpack()
 {
     Inventory *inv = 0;
-    inv = new Inventory(InventoryOwnerId(this), 9, 12);
+    inv = new Inventory(GameObjectIdOf(this), 9, 12);
     inventory.Set(inv);
 }
 
@@ -5846,6 +5841,8 @@ PortraitProperties::PortraitProperties() : portraitTint(0.0f)
     expressionTime = 0.0f;
 }
 
+// FUNCTION: 0x006AA050 PortraitProperties::~PortraitProperties
+
 // FUNCTION: 0x006AA360 std::_Uninit_fill_n<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,unsigned int,SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 // FUNCTION: 0x006AA440
@@ -8947,7 +8944,7 @@ void CCCreature::InitMembers()
         } while (i < CreatureProperties::s_defaultPropertyCount);
     }
     equipment.Set(new Equipment(this));
-    inventory.Set(new Inventory(InventoryOwnerId(this), 9, 12));
+    inventory.Set(new Inventory(GameObjectIdOf(this), 9, 12));
     combatData = new CCCombatData;
     treasureCategory = 0;
     combatantType = 0;
@@ -10791,7 +10788,7 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
 
     {
         ItemIteratorHandle it1(inventory.Get());
-        while (IteratorValid(it1))
+        while (it1.IsValid())
         {
             if (IteratorCurrent(it1) && IteratorCurrent(it1)->droppable)
             {
@@ -10804,7 +10801,7 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
     }
     {
         ItemIteratorHandle it2(equipment.Get());
-        while (IteratorValid(it2))
+        while (it2.IsValid())
         {
             if (IteratorCurrent(it2) && IteratorCurrent(it2)->droppable)
             {
@@ -10850,11 +10847,6 @@ void CCCreature::DecayCorpse(bool atEnd)
             }
         }
     }
-}
-
-static __forceinline unsigned int GameObjectIdOf(CGameObject *object)
-{
-    return object->CGameObject_data.Get();
 }
 
 // FUNCTION: 0x006B9970

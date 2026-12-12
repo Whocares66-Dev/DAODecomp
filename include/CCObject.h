@@ -219,7 +219,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char IsAnimationLooping(int animId);         // 0x00695390
     void SetNextAnimation(int animId);                    // 0x006956D0
     int GetNextAnimation();                               // 0x00695700
+    void SetRootMotionTargetPosition(const Math::Vector4f &pos); // 0x00695720
+    void SetRootMotionTargetYaw(float yaw);                      // 0x00695750
+    void SetRootMotionEndTime(int value);                        // 0x00695780
+    int AnimationStepLength(unsigned int animId);                // 0x006957A0
     void UpdateRoom();                                    // 0x00695D70
+    int SkipToStateLoop(int from, int to);                // 0x00696060
     void ReplayEffectAnimation(unsigned char flag);       // 0x006964D0
     void SetObjectInteractive(bool value);                // 0x0069BA70
     void AddInteractiveEffect();                          // 0x0069B900

@@ -1,41 +1,19 @@
 #pragma once
 #include "QueuedAbility.h"
-
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECList.h"
 #include "AbilityTreeNode.h"
-#include "SmartData/Attribute.h"
-#include <stddef.h>
-#include "AbilityGUIInfo.h"
 
-class Ability;
-class AbilityGUIInfo;
-class AbilityInstance;
-class CCCreatureStats;
-class ResRef;
-
-typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>, SmartData::IndexedPointerMemberLookup>
-    AbilityChainList;
-
-// A node of the ability chains: an AbilityTreeNode (its children are nodes of the same kind; their array's
-// default element is ECDynArray<AbilityTreeNode*>'s, 0x00C34130) with the chain operations.
-class AbilityChains : public AbilityTreeNode
+// Owns the three roots and builds the skill, spell and talent chains.
+class AbilityChains
 {
   public:
     static ECBase::ECDynArray<QueuedAbility> CollectEntriesNotIn(
         ECBase::ECDynArray<QueuedAbility> *list,
-        ECBase::ECDynArray<QueuedAbility> *previous); // 0x0062E2C0
-    AbilityChains *CreateNode(Ability *ability);            // 0x0062DAB0
-    void AddNodeRecursive(ECBase::ECList<Ability *> *list,
-                          int depth);                                                                   // 0x0062DB40
-    void Walk(CCCreatureStats *stats, AbilityChainList *chain, int *out, int depth, unsigned int mask); // 0x0062DCD0
-    static void Clear();                                                                                // 0x0062DA80
-    static void Build();                                                                                // 0x0062E050
-    static void Find(CCCreatureStats *stats, int kind, int mask);                                       // 0x0062E9C0
+        ECBase::ECDynArray<QueuedAbility> *previous);             // 0x0062E2C0
+    static void Clear();                                          // 0x0062DA80
+    static void Build();                                          // 0x0062E050
+    static void Find(CCCreatureStats *stats, int kind, int mask); // 0x0062E9C0
 
   private:
-    __forceinline explicit AbilityChains(Ability *const &ability);
-
     static AbilityTreeNode s_skillRoot;
     static AbilityTreeNode s_spellRoot;
     static AbilityTreeNode s_talentRoot;

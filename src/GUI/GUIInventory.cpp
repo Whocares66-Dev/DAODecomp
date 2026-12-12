@@ -445,6 +445,15 @@ void GUI::GUIInventory::Close()
     ClearTokenObject(L"Container");
 }
 
+// The linker folds this body with GUICharacterRecord::UpdatePaperdoll (0x0073BF60).
+void GUI::GUIInventory::UpdatePaperdoll(float dt)
+{
+    if (paperdoll != 0)
+    {
+        paperdoll->Update(dt);
+    }
+}
+
 // FUNCTION: 0x00731920
 bool GUI::GUIInventory::HandleMessage(const ForceInventoryRefreshMessage &)
 {

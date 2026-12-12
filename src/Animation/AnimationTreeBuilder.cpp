@@ -4,6 +4,7 @@
 #include "PCH/AnimationPCH.h"
 #include "Gff4/FieldIds.h"
 #include "Animation/AnimationTreeBuilder.h"
+#include "Gff4/FlatListRef.h"
 #include "Gff4/FlatRef.h"
 #include "dao_vc8_intrin.h"
 
@@ -186,22 +187,13 @@ static inline void SetStringField(Gff4::FlatRef &ref, unsigned int id, const ECB
     WriteString(ref, field, text.c_str());
 }
 
-static inline Gff4::FlatRef GetStructListRef(Gff4::FlatFile *file, unsigned int offset)
+static inline Gff4::FlatListRef GetStructListRef(Gff4::FlatFile *file, unsigned int offset)
 {
-    Gff4::FlatRef list;
+    Gff4::FlatListRef list;
     list.file = file;
     list.offset = offset;
-    list.dataOffset = static_cast<unsigned short>(*file->refs.Find(offset));
+    list.index = static_cast<unsigned short>(*file->refs.Find(offset));
     return list;
-}
-
-static inline Gff4::FlatRef GetStructListElement(const Gff4::FlatRef &list, unsigned int i)
-{
-    Gff4::TemplateView view;
-    unsigned int size = list.file->GetTemplateView(&view, list.dataOffset)->GetStructSize();
-    Gff4::FlatRef element;
-    element.Set(list.file, list.dataOffset, size * i + 4 + list.offset);
-    return element;
 }
 
 // FUNCTION: 0x00817EB0
@@ -225,11 +217,13 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
     Gff4::FlatRef root;
     flatFile->GetRootRef(&root);
     unsigned int arrayOffset = flatFile->AllocStructArray(type, nodesA.size(), 0);
-    Gff4::FlatRef array = GetStructListRef(flatFile, arrayOffset);
+    Gff4::FlatListRef array = GetStructListRef(flatFile, arrayOffset);
     for (unsigned i = 0; i < nodesA.size(); ++i)
     {
         Node &n = nodesA[i];
-        Gff4::FlatRef ref = GetStructListElement(array, i);
+        Gff4::FlatRef ref;
+        Gff4::TemplateView view;
+        array.GetElement(ref, i, view);
         SetStringField(ref, Gff4::FieldId::AnimationTreeNodeName, n.name);
         SetStringField(ref, Gff4::FieldId::AnimationTreeNodeFile, n.text);
         ref.SetDwordField(ref.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTreeNodeFlags), &n.playbackFlags);
@@ -246,15 +240,15 @@ bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
 }
 
 // FUNCTION: 0x008183A0
-bool AnimationTreeBuilder::WriteGff(void **outData, unsigned int *outSize, unsigned int platform)
+bool AnimationTreeBuilder::WriteGff(void **outData, int *outSize, unsigned int platform)
 {
     Gff4::FlatFile file(0x54424e41, 0x302e3156);
-    unsigned char *local_c0;
+    unsigned char *image;
     FillGff(&file);
-    file.BuildImage(platform, &local_c0, (int *)outSize);
+    file.BuildImage(platform, &image, outSize);
     void *dst = ::operator new(*outSize);
     *outData = dst;
-    memcpy(dst, local_c0, *outSize);
+    memcpy(dst, image, *outSize);
     return true;
 }
 

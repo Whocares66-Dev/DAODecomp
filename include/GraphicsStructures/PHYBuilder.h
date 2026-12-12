@@ -90,14 +90,14 @@ class PHYBuilder
     virtual void SetPulleyRatio(float ratio) = 0;
     virtual void SetPulleyMotor(float velocityTarget, float maxForce, bool freeSpin) = 0;
     virtual void SetPulleyFlags(unsigned int flags) = 0;
-    virtual void SetRevoluteLimits(float *a, float *b) = 0;
+    virtual void SetRevoluteLimits(const Vector3f *low, const Vector3f *high) = 0;
     virtual void SetRevoluteProjection(int mode, float a, float b) = 0;
     virtual void SetRevoluteSpring(const Math::Vector4f &param) = 0;
     virtual void SetRevoluteMotor(float velocityTarget, float maxForce, bool freeSpin) = 0;
     virtual void SetRevoluteFlags(unsigned flags) = 0;
     virtual void SetSphericalSwingAxis(const Math::Vector4f &param) = 0;
     virtual void SetSphericalProjectionMode(float value, int mode) = 0;
-    virtual void SetSphericalTwistLimits(float *a, float *b) = 0;
+    virtual void SetSphericalTwistLimits(const Vector3f *low, const Vector3f *high) = 0;
     virtual void SetSphericalSwingLimit(const Math::Vector4f &param) = 0;
     virtual void SetSphericalTwistSpring(const Math::Vector4f &param) = 0;
     virtual void SetSphericalSwingSpring(const Math::Vector4f &param) = 0;

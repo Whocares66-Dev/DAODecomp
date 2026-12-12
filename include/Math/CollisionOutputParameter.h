@@ -123,6 +123,5 @@ class CollisionOutputParameter
 };
 } // namespace Math
 
-// IAreaLayout.cpp (0x005D1DA0, 0x005CFC70).
+// IAreaLayout.cpp (0x005D1DA0).
 template <> ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int count);
-template <> Math::CollisionOutputParameter *ECBase::ECDynArray<Math::CollisionOutputParameter>::At(unsigned int index);

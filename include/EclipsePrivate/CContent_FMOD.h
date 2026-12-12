@@ -44,9 +44,9 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual void SetOcclusion(float directOcclusion,
                               float reverbOcclusion);                // override slot 22, matched, 0x005C08D0
     virtual void Set3DPanLevel(float level);                         // override slot 24, matched, 0x005C0910
-    virtual void Set3DPosition(const float *pos);                    // override slot 25, matched, 0x005C0880
-    virtual void Set3DOrientation(const float *forward);             // override slot 26, matched, 0x005BF660
-    virtual void Set3DVelocity(const float *v);                      // override slot 27, matched, 0x005BF740
+    virtual void Set3DPosition(const Math::Vector4f *pos);           // override slot 25, matched, 0x005C0880
+    virtual void Set3DOrientation(const Math::Vector4f *forward);    // override slot 26, matched, 0x005BF660
+    virtual void Set3DVelocity(const Math::Vector4f *v);             // override slot 27, matched, 0x005BF740
     virtual bool SetCustomRolloffMaxDistance(float maxDistance);     // override slot 28, matched, 0x005C0790
     virtual bool GetParameterInfoByIndex(int index, ParamInfo *out); // override slot 29, matched, 0x005BF7A0
     virtual bool SetParameterByIndex(int index, const ParamInfo *param); // override slot 30, matched, 0x005BF820

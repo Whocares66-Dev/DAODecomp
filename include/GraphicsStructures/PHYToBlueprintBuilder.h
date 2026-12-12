@@ -104,8 +104,7 @@ class PHYToBlueprintBuilder : public PHYBuilder
     virtual void SetPulleyMotor(float velocityTarget, float maxForce,
                                 bool freeSpin);      // override slot 63, matched, 0x005AF0D0
     virtual void SetPulleyFlags(unsigned int flags); // override slot 64, matched, 0x005AF100
-    virtual void SetRevoluteLimits(float *a,
-                                   float *b); // override slot 65, matched, 0x005AFF50
+    virtual void SetRevoluteLimits(const Vector3f *low, const Vector3f *high); // override slot 65, matched, 0x005AFF50
     virtual void SetRevoluteProjection(int mode, float a,
                                        float b);                // override slot 66, matched, 0x005AF120
     virtual void SetRevoluteSpring(const Math::Vector4f &desc); // override slot 67, matched, 0x005AFF90
@@ -115,8 +114,8 @@ class PHYToBlueprintBuilder : public PHYBuilder
     virtual void SetSphericalSwingAxis(const Math::Vector4f &axis); // override slot 70, matched, 0x005AFE20
     virtual void SetSphericalProjectionMode(float value,
                                             int mode); // override slot 71, matched, 0x005AF1A0
-    virtual void SetSphericalTwistLimits(float *a,
-                                         float *b);                   // override slot 72, matched, 0x005AFFB0
+    virtual void SetSphericalTwistLimits(const Vector3f *low,
+                                         const Vector3f *high);       // override slot 72, matched, 0x005AFFB0
     virtual void SetSphericalSwingLimit(const Math::Vector4f &desc);  // override slot 73, matched, 0x005AFFF0
     virtual void SetSphericalTwistSpring(const Math::Vector4f &desc); // override slot 74, matched, 0x005B0010
     virtual void SetSphericalSwingSpring(const Math::Vector4f &desc); // override slot 75, matched, 0x005B0030

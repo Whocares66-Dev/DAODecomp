@@ -5,6 +5,7 @@
 namespace Fesl
 {
 class AccountInfo;
+class ConnectionStateMachine;
 class NameRequest;
 class TxnPacket;
 
@@ -19,6 +20,7 @@ class ConnectionStateHandler : public StateHandler
     explicit __forceinline ConnectionStateHandler(StateMachine *owner) : StateHandler(owner), stateFlags(0)
     {
     }
+    ConnectionStateMachine *GetConnectionStateMachine() const;
     virtual void vf0C()
     {
     }

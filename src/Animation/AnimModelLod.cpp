@@ -15,11 +15,6 @@ template __declspec(noinline) bool std::vector<Resources>::empty() const;
 
 extern ECBase::ECString g_emptyString;
 
-void _invalid_parameter_noinfo();
-
-typedef AnimModelLod::Entry Entry;
-
-// From src/Animation/0x00A6CB00_AnimModelLod_Entry_PollResources.cpp
 // FUNCTION: 0x00A6CB00
 bool AnimModelLod::Entry::PollResources()
 {
@@ -37,7 +32,6 @@ bool AnimModelLod::Entry::PollResources()
     return resourcesReady;
 }
 
-// From src/Animation/0x00A6CB70_AnimModelLod_Poll.cpp
 // FUNCTION: 0x00A6CB70
 bool AnimModelLod::Poll(Graphics::IBaseObject **outResult)
 {
@@ -68,25 +62,18 @@ bool AnimModelLod::Poll(Graphics::IBaseObject **outResult)
     return taskFinished;
 }
 
-// From src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp
 // FUNCTION: 0x00A6CC60
 AnimModelLod::Entry::~Entry()
 {
 }
 
-// From src/Animation/0x00A6CE20_AnimModelLod_DestroyEntries.cpp
 // FUNCTION: 0x00A6CE20
 void AnimModelLod::DestroyEntries(bool eraseAll)
 {
     unsigned int count = size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        Entry *e = (Entry *)std::vector<void *>::operator[](i);
-        if (e != 0)
-        {
-            e->~Entry();
-            operator delete(e);
-        }
+        delete static_cast<Entry *>(ElementAt(i));
     }
     if (eraseAll)
     {
@@ -99,9 +86,6 @@ void AnimModelLod::DestroyEntries(bool eraseAll)
     }
 }
 
-#pragma inline_depth(0)
-
-// From src/Animation/0x00A6CF40_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6CF40
 AnimModelLod::~AnimModelLod()
 {
@@ -115,12 +99,10 @@ AnimModelLod::~AnimModelLod()
                 delete constructTask->constructedObject;
         }
     }
-    if (constructTask != 0)
-        delete constructTask;
+    delete constructTask;
     constructTask = 0;
     DestroyEntries(false);
 }
-#pragma inline_depth()
 
 // FUNCTION: 0x00A6D5A0
 void AnimModelLod::Entry::RequestResources()
@@ -144,9 +126,9 @@ void AnimModelLod::Entry::RequestResources()
                 const wchar_t *s = Gff4::ReadStringPtrAt(found.data, found.offset + 4 + i * 4);
                 s_fileName.Assign(s);
                 unsigned int dot = s_fileName.find(L'.', 0);
-                if (dot != (unsigned int)-1)
+                if (dot != ECBase::ECString::npos)
                 {
-                    s_extension = s_fileName.CheckedSubstring(dot + 1, (unsigned int)-1);
+                    s_extension = s_fileName.CheckedSubstring(dot + 1, ECBase::ECString::npos);
                     if (s_extension == s_maoExtension)
                     {
                         Graphics::MaterialObjectManager::Handle h =
@@ -179,7 +161,6 @@ void AnimModelLod::Entry::RequestResources()
     resourcesReady = resources.empty();
 }
 
-// From src/Animation/0x00A6D960_AnimModelLod_Entry_Entry.cpp
 // FUNCTION: 0x00A6D960
 AnimModelLod::Entry::Entry(const ECBase::ECString &name) : name(name), resources(0), ptrs(0), ptrA(0), ptrB(0)
 {
@@ -188,12 +169,6 @@ AnimModelLod::Entry::Entry(const ECBase::ECString &name) : name(name), resources
     RequestResources();
 }
 
-#define first _Myfirst
-#define last _Mylast
-
-#pragma inline_depth(255)
-
-// From src/Animation/0x00A6DA00_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6DA00
 AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, const ECBase::ECString *d)
     : ECBase::ECDynArray<void *>(1), taskFinishedEvent(1, 1)
@@ -202,24 +177,12 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, co
     taskQueued = false;
     taskFinished = false;
     Entry *entry = new Entry(name);
-    void **slot;
-    if (first == 0 || last - first == 0)
-    {
-        slot = &s_defaultEntry;
-    }
-    else
-    {
-        unsigned int count = last - first;
-        if (!(0u < count))
-            _invalid_parameter_noinfo();
-        slot = first;
-    }
-    *slot = entry;
+    void *&slot = size() ? ElementAt(0) : s_defaultEntry;
+    slot = entry;
     constructTask = new GraphicsStructures::ConstructObjectTask(&taskFinishedEvent, &name, d, GetMaxInt(), PoolIdTop(),
                                                                 a, b, c, &g_emptyString, &g_emptyString);
 }
 
-// From src/Animation/0x00A6DB20_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6DB20
 AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
                            Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph, bool p4, int p5, int p6,
@@ -242,7 +205,7 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
     else
     {
         constructTask = new GraphicsStructures::ConstructMorphMergeObjectTask(
-            &taskFinishedEvent, models, morph, (unsigned char)p4, *p8, GetMaxInt(), PoolIdTop(), p5, p6, p7);
+            &taskFinishedEvent, models, morph, p4, *p8, GetMaxInt(), PoolIdTop(), p5, p6, p7);
     }
 }
 

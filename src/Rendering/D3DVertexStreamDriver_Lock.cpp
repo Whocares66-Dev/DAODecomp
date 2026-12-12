@@ -172,7 +172,7 @@ D3DDriver::D3DVertexStreamDriver::~D3DVertexStreamDriver()
 {
     IDirect3DVertexBuffer9 *buffer = vertexBuffer;
     buffer->Release();
-    operator delete(shadowCopy);
+    delete[] shadowCopy;
 }
 
 // FUNCTION: 0x00870300
@@ -204,16 +204,15 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
         frequencyMode = 2;
     else if (indexedData == true)
         frequencyMode = 1;
-    char *dst = static_cast<char *>(::operator new(size));
-    shadowCopy = dst;
+    shadowCopy = new char[size];
     if (initial != 0)
     {
-        memcpy(dst, initial, size);
+        memcpy(shadowCopy, initial, size);
         lockState.shadowCopyStale = false;
     }
     else
     {
-        memset(dst, 0, size);
+        memset(shadowCopy, 0, size);
     }
     pad3C = 0;
     pad40 = 0;

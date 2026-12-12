@@ -58,8 +58,7 @@ struct Vector3
     static void __cdecl NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB); // 0x0057BDF0
     static Vector3 __cdecl Normalized(const Vector3 &v); // 0x00451A30 (return-by-value ABI)
     template <class V> static bool Equals(const V *a, const V *b); // 0x004D4EB0, xyz only
-    static Vector3 *NormalizedOrXAxis(Vector3 *out,
-                                      const Vector3 *in);  // 0x004EDE50
+    template <class V> static Math::Vector4f *NormalizedOrXAxis(Math::Vector4f *out, const V *in); // 0x004EDE50
     template <class V> static float ToAngle(const V &v);   // 0x004EE570
     template <class V> static float Elevation(const V *v); // 0x004EE5A0
     // The same on the x, y, z of a 16-aligned Math::Vector4f in place

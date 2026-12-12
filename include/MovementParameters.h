@@ -14,7 +14,7 @@ class MovementParameters
     Pathfinding::PathEnd stamp;    // +0x10 position, direction and area passed to World::StampCreature
     unsigned char stamped;         // +0x40
     float stampedRadius;           // +0x44
-    void *stampRecord;             // +0x48
+    unsigned char *stampRecord;    // +0x48
     unsigned char stampRecordSize; // +0x4C
     unsigned char ghost;           // +0x4D
     unsigned char soft;            // +0x4E

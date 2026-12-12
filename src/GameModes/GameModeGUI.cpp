@@ -15,6 +15,8 @@
 #include "CCModule.h"
 #include "GUI/GUICharacterRecord.h"
 #include "GUI/GUICharGen.h"
+#include "GUI/GUIInventory.h"
+#include "Game/ScriptConstants.h"
 #include "HideFullScreenGUIMessage.h"
 #include "InputModes.h"
 #include "LodManager.h"
@@ -148,20 +150,21 @@ void GameModeGUI::Update(float dt)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUICharacterRecord *characterRecord = static_cast<GUI::GUICharacterRecord *>(gui->Scene(8));
-        if (characterRecord != 0 && characterRecord->shown)
+        GUI::GUIInventory *inventory = static_cast<GUI::GUIInventory *>(gui->Scene(ScriptConst::GUI_INVENTORY));
+        if (inventory != 0 && inventory->shown)
         {
-            characterRecord->UpdatePaperdoll(dt);
+            inventory->UpdatePaperdoll(dt);
         }
-        GUI::GUICharGen *characterGeneration = static_cast<GUI::GUICharGen *>(gui->Scene(1));
+        GUI::GUICharGen *characterGeneration = static_cast<GUI::GUICharGen *>(gui->Scene(ScriptConst::GUI_CHAR_GEN));
         if (characterGeneration != 0 && characterGeneration->shown)
         {
             characterGeneration->UpdatePaperdoll(dt);
         }
-        GUI::GUICharacterRecord *partyRecord = static_cast<GUI::GUICharacterRecord *>(gui->Scene(0));
-        if (partyRecord != 0 && partyRecord->shown)
+        GUI::GUICharacterRecord *characterRecord =
+            static_cast<GUI::GUICharacterRecord *>(gui->Scene(ScriptConst::GUI_CHARACTER_RECORD));
+        if (characterRecord != 0 && characterRecord->shown)
         {
-            partyRecord->UpdatePaperdoll(dt);
+            characterRecord->UpdatePaperdoll(dt);
         }
     }
     if (g_clientExoApp->GetParty() != 0)

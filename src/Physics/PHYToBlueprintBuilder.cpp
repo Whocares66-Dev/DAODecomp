@@ -951,12 +951,12 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceSpring(const Math::Ve
 // From
 // src/Physics/0x005AFF50_GraphicsStructures_PHYToBlueprintBuilder_SetRevoluteLimits.cpp
 // FUNCTION: 0x005AFF50
-void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteLimits(float *a, float *b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteLimits(const Vector3f *low, const Vector3f *high)
 {
     if (joint)
     {
-        CopyJointSpringDesc(&static_cast<Physics::RevoluteJointPrototype *>(joint)->lowLimit.value, a);
-        CopyJointSpringDesc(&static_cast<Physics::RevoluteJointPrototype *>(joint)->highLimit.value, b);
+        CopyJointSpringDesc(&static_cast<Physics::RevoluteJointPrototype *>(joint)->lowLimit.value, &low->x);
+        CopyJointSpringDesc(&static_cast<Physics::RevoluteJointPrototype *>(joint)->highLimit.value, &high->x);
     }
 }
 
@@ -972,12 +972,12 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetRevoluteSpring(const Math::Ve
 // From
 // src/Physics/0x005AFFB0_GraphicsStructures_PHYToBlueprintBuilder_SetSphericalTwistLimits.cpp
 // FUNCTION: 0x005AFFB0
-void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistLimits(float *a, float *b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalTwistLimits(const Vector3f *low, const Vector3f *high)
 {
     if (joint != 0)
     {
-        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->twist.low.value, a);
-        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->twist.high.value, b);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->twist.low.value, &low->x);
+        CopyJointSpringDesc(&static_cast<Physics::SphericalJointPrototype *>(joint)->twist.high.value, &high->x);
     }
 }
 

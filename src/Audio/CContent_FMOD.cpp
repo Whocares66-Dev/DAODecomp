@@ -776,9 +776,9 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
             SetCallback(false);
         }
         ApplyVolumeAndPitch();
-        Set3DPosition(&position.x);
-        Set3DOrientation(&orientation.x);
-        Set3DVelocity(&velocity.x);
+        Set3DPosition(&position);
+        Set3DOrientation(&orientation);
+        Set3DVelocity(&velocity);
         if (startPaused)
         {
             event->setPaused(true);
@@ -1000,49 +1000,37 @@ bool EclipsePrivate::CContent_FMOD::FreeEvent()
 
 // From src/Audio/0x005BF660_EclipsePrivate_CContent_FMOD_Set3DOrientation.cpp
 // FUNCTION: 0x005BF660
-void EclipsePrivate::CContent_FMOD::Set3DOrientation(const float *forward)
+void EclipsePrivate::CContent_FMOD::Set3DOrientation(const Math::Vector4f *forward)
 {
-    float len = sqrtf((forward[0] * forward[0] + forward[1] * forward[1]) + forward[2] * forward[2]);
-    struct
-    {
-        FMOD_VECTOR pos;
-        struct
-        {
-            float x, y, z, w;
-        } orient;
-    } locals;
-    __m128 o;
+    float len = sqrtf((forward->x * forward->x + forward->y * forward->y) + forward->z * forward->z);
+    Math::Vector4f orient;
     if (!(len > 1.001 || len < 0.9999))
     {
-        o = *(__m128 *)Vector3::Normalized((Vector3 *)&locals.orient, (const Vector3 *)forward);
+        orient.v = Vector3::Normalized(&orient, forward)->v;
     }
     else
     {
-        locals.orient.x = 0.0f;
-        locals.orient.y = -1.0f;
-        locals.orient.z = 0.0f;
-        o = *(__m128 *)&locals.orient;
+        orient.v = Math::Vector4f(0.0f, -1.0f, 0.0f).v;
     }
-    *(__m128 *)&locals.orient = o;
-    orientation.v = o;
+    orientation.v = orient.v;
     if (HasEvent(true))
     {
-
-        locals.pos.x = locals.orient.x;
-        locals.pos.y = locals.orient.y;
-        locals.pos.z = locals.orient.z;
-        event->set3DAttributes(0, 0, &locals.pos);
+        FMOD_VECTOR pos;
+        pos.x = orient.x;
+        pos.y = orient.y;
+        pos.z = orient.z;
+        event->set3DAttributes(0, 0, &pos);
     }
 }
 
 // From src/Audio/0x005BF740_EclipsePrivate_CContent_FMOD_Set3DVelocity.cpp
 // FUNCTION: 0x005BF740
-void EclipsePrivate::CContent_FMOD::Set3DVelocity(const float *v)
+void EclipsePrivate::CContent_FMOD::Set3DVelocity(const Math::Vector4f *v)
 {
-    velocity.v = _mm_load_ps(v);
+    velocity.v = v->v;
     if (HasEvent(true))
     {
-        FMOD_VECTOR local = {v[0], v[1], v[2]};
+        FMOD_VECTOR local = {v->x, v->y, v->z};
         event->set3DAttributes(0, &local, 0);
     }
 }
@@ -1723,15 +1711,15 @@ bool EclipsePrivate::CContent_FMOD::Resume()
 
 // From src/Audio/0x005C0880_EclipsePrivate_CContent_FMOD_Set3DPosition.cpp
 // FUNCTION: 0x005C0880
-void EclipsePrivate::CContent_FMOD::Set3DPosition(const float *pos)
+void EclipsePrivate::CContent_FMOD::Set3DPosition(const Math::Vector4f *pos)
 {
     CContent::Set3DPosition(pos);
     if (HasEvent(true))
     {
         FMOD_VECTOR v;
-        v.x = pos[0];
-        v.y = pos[1];
-        v.z = pos[2];
+        v.x = pos->x;
+        v.y = pos->y;
+        v.z = pos->z;
         event->set3DAttributes(&v, 0, 0);
     }
 }

@@ -215,7 +215,7 @@ void SyncAlign::RefreshWithPartner()
 
 // From src/Animation/0x007C1AA0_SyncAlign_AreBothRatesStopped.cpp
 // FUNCTION: 0x007C1AA0
-int SyncAlign::AreBothRatesStopped()
+bool SyncAlign::AreBothRatesStopped()
 {
     bool recordStopped = true;
     if (record != 0)

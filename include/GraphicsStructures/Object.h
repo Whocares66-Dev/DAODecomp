@@ -206,8 +206,8 @@ class Object : public Graphics::IAnimatable,
     virtual const ECBase::ECString *GetHeadBaseNodeName();                  // slot 59, 0x00543DE0
     virtual const ECBase::ECString *GetNeckNodeName();                      // slot 60, 0x00543E00
     virtual const ECBase::ECString *GetMouthBaseNodeName();                 // slot 61, 0x00543DF0
-    virtual bool IntersectTriggerSegment(Math::Vector4f *start, Math::Vector4f *end, int *index, void *hit,
-                                         void *tolerance); // slot 62, 0x00546070
+    virtual bool IntersectTriggerSegment(const Math::Vector4f *start, Math::Vector4f *end, int *index,
+                                         Math::Vector4f *hit, Math::Vector4f *outNormal); // slot 62, 0x00546070
     virtual Graphics::MaterialObjectInstance *FindMaterialInstanceByNodeName(
         ObjectNode *node,
         const ECBase::ECString &nodeName); // slot 63, 0x005469C0
@@ -256,7 +256,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetDynamic();                  // slot 36, 0x005428D0
     virtual void SetRoom(IRoomLayout *newRoom); // slot 37, 0x00548D50
     virtual void SetRoomId(int roomId);         // slot 38, 0x00548DD0
-    virtual void SetRootNodeScale(const void *scale); // slot 42, 0x00542FE0
+    virtual void SetRootNodeScale(const Math::Vector4f *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);        // slot 43, 0x00545330
     virtual void GetWorldBoundingBoxCorners(Math::Vector4f *c0, Math::Vector4f *c1, Math::Vector4f *c2,
                                             Math::Vector4f *c3, Math::Vector4f *c4, Math::Vector4f *c5,
@@ -410,12 +410,13 @@ class Object : public Graphics::IAnimatable,
     void *GetRemoteMaterialField(int channel, bool *unused);  // 0x00542A50
     bool GetSoundMaterial(int *outMaterial);                  // 0x005429C0
     unsigned char FindTriggerVertexNearSegment(
-        Math::Vector4f *start, Math::Vector4f *end, int *outVertexIndex,
-        void *outHit);        // 0x00543910 (ret 0x10; IntersectTriggerSegment 0x005461AD)
+        const Math::Vector4f *start, const Math::Vector4f *end, int *outVertexIndex,
+        Math::Vector4f *outHit); // 0x00543910 (ret 0x10; IntersectTriggerSegment 0x005461AD)
     bool HasAnimationTrees(); // 0x00547910
     bool HasPhysicsNodes();   // 0x0054CD90
-    int IntersectTriggerPolygonSegment(Math::Vector4f *start, void *endInOut, void *outHit, float unused,
-                                       void *outNormal); // 0x00543AD0 (ret 0x14; reads triggerSubObject +0x248;
+    int IntersectTriggerPolygonSegment(
+        const Math::Vector4f *start, Math::Vector4f *endInOut, Math::Vector4f *outHit, float unused,
+        Math::Vector4f *outNormal);                      // 0x00543AD0 (ret 0x14; reads triggerSubObject +0x248;
                                                          // IntersectTriggerSegment passes fld1/fstp as the fourth)
     void InvalidateDependencies();                       // 0x00548E50
     void RegisterBoneNode(int index, ObjectNode *node);  // 0x00546D10

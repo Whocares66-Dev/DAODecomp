@@ -22,7 +22,7 @@ extern const unsigned char g_keySizeByTarget[12] = {0x00, 0x12, 0x06, 0x08, 0x0A
                                                     0x0E, 0x12, 0x06, 0x06, 0x12, 0x00};
 } // namespace Animation
 
-static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
+static inline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
@@ -93,7 +93,7 @@ struct EventOutSlot
 
 } // namespace
 
-static __forceinline void *__cdecl operator new(size_t, EventOutSlot slot) throw()
+static inline void *operator new(size_t, EventOutSlot slot) throw()
 {
     return slot.ptr;
 }
@@ -105,7 +105,7 @@ struct EventLookup
 {
     Gff4::StructReader reader;
     Gff4::TemplateView view;
-    __forceinline Gff4::StructReader &GetElement(Gff4::ListReader &list, unsigned index)
+    Gff4::StructReader &GetElement(Gff4::ListReader &list, unsigned index)
     {
         EventOutSlot slot = {&reader};
         return *::new (slot) Gff4::StructReader(list.GetStructElement(index));
@@ -326,26 +326,26 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
     return list;
 }
 
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float def)
+static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float def)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadFloat(field, &def);
 }
 
-static __forceinline unsigned char ReadByteField(Gff4::StructReader &reader, unsigned int id, unsigned char def)
+static inline unsigned char ReadByteField(Gff4::StructReader &reader, unsigned int id, unsigned char def)
 {
     unsigned char value = def;
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadByte(field, &value);
 }
 
-static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id, unsigned int def)
+static inline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id, unsigned int def)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadDword(field, &def);
 }
 
-static __forceinline const wchar_t *ReadStringField(Gff4::StructReader &reader, unsigned int id, const wchar_t *def)
+static inline const wchar_t *ReadStringField(Gff4::StructReader &reader, unsigned int id, const wchar_t *def)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
     return reader.ReadStringPtr(field, &def);

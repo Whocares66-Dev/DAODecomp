@@ -58,8 +58,6 @@
 
 extern const unsigned char DAT_00B593FE;
 
-#pragma intrinsic(_WriteBarrier)
-
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
 
@@ -686,24 +684,15 @@ int CCTriggerAudioVolume::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::Bloc
         if (p != 0)
         {
             boundingRadius = 0.0f;
-            int i = 0;
-            if (pointCount > 0)
+            for (int i = 0; i < pointCount; ++i, ++p)
             {
-                do
-                {
-                    __m128 a = position.v;
-                    Math::Vector4f diff;
-                    diff.v = _mm_sub_ps(a, p->simd);
-                    Math::Vector4f copy;
-                    _mm_store_ps(&copy.x, diff.v);
-                    double cur = boundingRadius;
-                    float len = LengthXYZ(diff);
-                    float res = (cur > (double)len) ? boundingRadius : LengthXYZ(copy.v);
-                    i = i + 1;
-                    p = p + 1;
-                    boundingRadius = res;
-                    _WriteBarrier();
-                } while (i < pointCount);
+                Math::Vector4f diff;
+                diff.v = _mm_sub_ps(position.v, p->simd);
+                Math::Vector4f copy;
+                _mm_store_ps(&copy.x, diff.v);
+                double cur = boundingRadius;
+                float len = LengthXYZ(diff);
+                boundingRadius = (cur > len) ? boundingRadius : LengthXYZ(copy.v);
             }
         }
     }

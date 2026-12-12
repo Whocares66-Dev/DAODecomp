@@ -49,6 +49,7 @@ class TxnPacket
     const char *Find(const char *key) const;                   // 0x0041FC40
     unsigned char Delete(const char *key);                     // 0x0041FC90
     void AppendData(const void *source, unsigned size);        // 0x0041FCF0
+    int GetNumber(const char *key, int fallback) const;
     bool GetString(const char *key, char *out, int size);      // 0x0041FDE0
     void Clear();                                              // 0x0041FE20
     bool GetBinaryField(const char *key, char *out, int size); // 0x004202F0

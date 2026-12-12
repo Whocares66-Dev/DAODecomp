@@ -24,8 +24,7 @@ extern const unsigned int DAT_00AF0458;
 
 namespace D3DDriver
 {
-int NextPowerOfTwo(int n);
-unsigned ToD3DXImageFileFormat(unsigned format);
+D3DXIMAGE_FILEFORMAT ToD3DXImageFileFormat(int format);
 } // namespace D3DDriver
 
 // From src/Rendering/0x00879150_D3DDriver_D3DSaveSurfaceTask_Initialize.cpp
@@ -150,15 +149,19 @@ void D3DDriver::D3DSwapChain::OnDeviceLost(IDirect3DDevice9 *)
     }
 }
 
-// FUNCTION: 0x00879430
-int D3DDriver::NextPowerOfTwo(int n)
+namespace D3DDriver
 {
-    float a = (float)log((double)n);
-    a = a / (float)log(2.0);
-    float c = (float)ceil((double)a);
-    float r = (float)pow(2.0, (double)c);
-    return (int)r;
+// FUNCTION: 0x00879430
+int NextPowerOfTwo(int n)
+{
+    const float logN = log(static_cast<double>(n));
+    const float logTwo = log(2.0);
+    const float exponent = logN / logTwo;
+    const float rounded = ceil(static_cast<double>(exponent));
+    const float power = pow(2.0, static_cast<double>(rounded));
+    return static_cast<int>(power);
 }
+} // namespace D3DDriver
 
 // FUNCTION: 0x008794A0
 D3DDriver::D3DSaveSurfaceTask::D3DSaveSurfaceTask()
@@ -291,8 +294,7 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
         default:
             if (region.width <= 0 || region.height <= 0)
             {
-                w = (int)(pp.BackBufferWidth *
-                          D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetAspectCorrection());
+                w = pp.BackBufferWidth * D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetAspectCorrection();
                 h = pp.BackBufferHeight;
             }
             else
@@ -355,20 +357,20 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
         }
         else if (mode)
         {
-            float ratio = (float)w / (float)h;
-            float aspect = (float)pp.BackBufferWidth / (float)pp.BackBufferHeight;
+            float ratio = static_cast<float>(w) / h;
+            float aspect = static_cast<float>(pp.BackBufferWidth) / pp.BackBufferHeight;
             if (ratio > aspect)
             {
-                int crop = (int)(pp.BackBufferWidth / ratio);
+                int crop = pp.BackBufferWidth / ratio;
                 rect.left = 0;
-                rect.top = (unsigned)((int)pp.BackBufferHeight - crop) >> 1;
+                rect.top = (pp.BackBufferHeight - crop) / 2;
                 rect.bottom = pp.BackBufferHeight - rect.top;
                 rect.right = pp.BackBufferWidth;
             }
             else
             {
-                int crop = (int)(pp.BackBufferHeight * ratio);
-                rect.left = (unsigned)((int)pp.BackBufferWidth - crop) >> 1;
+                int crop = pp.BackBufferHeight * ratio;
+                rect.left = (pp.BackBufferWidth - crop) / 2;
                 rect.right = pp.BackBufferWidth - rect.left;
                 rect.top = 0;
                 rect.bottom = pp.BackBufferHeight;
@@ -403,7 +405,7 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
         d3dSwapChain->GetPresentParameters(&pp);
         IDirect3DSurface9 *src;
         driver2->device->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &src);
-        D3DXIMAGE_FILEFORMAT fileFormat = static_cast<D3DXIMAGE_FILEFORMAT>(ToD3DXImageFileFormat(format));
+        D3DXIMAGE_FILEFORMAT fileFormat = ToD3DXImageFileFormat(format);
         if (region.width > 0 && region.height > 0)
         {
             const int top = region.y;
@@ -421,7 +423,7 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
             rect.left = 0;
             rect.top = 0;
             rect.right =
-                (int)(pp.BackBufferWidth * D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetAspectCorrection());
+                pp.BackBufferWidth * D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetAspectCorrection();
             rect.bottom = pp.BackBufferHeight;
             D3DXSaveSurfaceToFileW(path, fileFormat, src, 0, &rect);
         }

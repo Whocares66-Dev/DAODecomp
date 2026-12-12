@@ -109,23 +109,23 @@ void EclipsePrivate::CContent::Set3DPanLevel(float panLevel)
 
 // From src/Audio/0x005BDEA0_EclipsePrivate_CContent_Set3DVelocity.cpp
 // FUNCTION: 0x005BDEA0
-void EclipsePrivate::CContent::Set3DVelocity(const float *v)
+void EclipsePrivate::CContent::Set3DVelocity(const Math::Vector4f *v)
 {
-    velocity.v = _mm_load_ps(v);
+    velocity.v = v->v;
 }
 
 // From src/Audio/0x005BDEC0_EclipsePrivate_CContent_Set3DPosition.cpp
 // FUNCTION: 0x005BDEC0
-void EclipsePrivate::CContent::Set3DPosition(const float *pos)
+void EclipsePrivate::CContent::Set3DPosition(const Math::Vector4f *pos)
 {
-    position.v = *(const __m128 *)pos;
+    position.v = pos->v;
 }
 
 // Folded with IRoomLayout::SetFogColor, 0x005CE3A0 (a 16-byte copy into the member at +0x50); the
 // annotation is on that one.
-void EclipsePrivate::CContent::Set3DOrientation(const float *forward)
+void EclipsePrivate::CContent::Set3DOrientation(const Math::Vector4f *forward)
 {
-    orientation.v = *(const __m128 *)forward;
+    orientation.v = forward->v;
 }
 
 // From src/Audio/0x005BDEE0_EclipsePrivate_CContent_CContent.cpp
