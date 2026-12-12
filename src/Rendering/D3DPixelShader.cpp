@@ -114,7 +114,7 @@ static __forceinline unsigned int PtrToUInt(const void *p)
 
 // From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0
-void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)
+void D3DDriver::D3DPixelShader::OnDeviceLost(IDirect3DDevice9 *)
 {
     IDirect3DPixelShader9 *s = d3dResource;
     lost = true;
@@ -302,16 +302,14 @@ template ECBase::ECDynArray<unsigned char> &ECBase::ECDynArray<unsigned char>::o
 template ECBase::ECDynArray<D3DDriver::ShaderMember> &ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=(
     const ECBase::ECDynArray<D3DDriver::ShaderMember> &);
 
-// From src/Rendering/0x00872820_Graphics_Shader_GetMemoryFootprint.cpp
 // FUNCTION: 0x00872820
-void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally *tally)
+void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)
 {
-    D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
-    if (self->compiledCode != 0 && self->d3dResource != 0)
+    if (compiledCode != 0 && d3dResource != 0)
     {
         unsigned int local = 0;
-        self->d3dResource->GetFunction(0, &local);
-        tally->Add(PtrToUInt(self->d3dResource), local);
+        d3dResource->GetFunction(0, &local);
+        tally->Add(PtrToUInt(d3dResource), local);
     }
 }
 
@@ -463,17 +461,6 @@ bool D3DDriver::D3DPixelShader::IsValid() const
         return false;
     }
     return d3dResource != 0 ? true : false;
-}
-
-// folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)
-void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)
-{
-    if (compiledCode != 0 && d3dResource != 0)
-    {
-        unsigned int local = 0;
-        d3dResource->GetFunction(0, &local);
-        tally->Add(PtrToUInt(d3dResource), local);
-    }
 }
 
 // FUNCTION: 0x00AD3BB0 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default''

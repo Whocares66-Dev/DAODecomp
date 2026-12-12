@@ -20,8 +20,6 @@
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-void __cdecl operator delete(void *) throw();
-
 namespace Physics
 {
 RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
@@ -345,18 +343,7 @@ Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
     return result;
 }
 
-namespace Physics
-{
-// FUNCTION: 0x0081BDE0
-MeshShapePrototype *MeshShapePrototype::ScalarDelete(unsigned char flags)
-{
-    this->MeshShapePrototype::~MeshShapePrototype();
-    if (flags & 1)
-        operator delete(this);
-    return this;
-}
-
-} // namespace Physics
+// FUNCTION: 0x0081BDE0 Physics::MeshShapePrototype::`scalar deleting destructor'
 
 // From src/Physics/0x0081BE20_Physics_RigidBodyPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081BE20
@@ -395,8 +382,8 @@ void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
 // From src/Physics/0x0081BFA0_Physics_RigidBodyPrototype_RigidBodyPrototype.cpp
 // FUNCTION: 0x0081BFA0
 Physics::RigidBodyPrototype::RigidBodyPrototype()
-    : position(Vector3f::Zero()), bodyType(-1), collisionResponseEnabled(true),
-      density(10.0f), volume(0.0f), collisionGroup(0)
+    : position(Vector3f::Zero()), bodyType(-1), collisionResponseEnabled(true), density(10.0f), volume(0.0f),
+      collisionGroup(0)
 {
 }
 

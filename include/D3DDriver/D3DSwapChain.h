@@ -26,7 +26,7 @@ class D3DSwapChain : public Graphics::SwapChain, private D3DResetable
     virtual void SaveToFile(const wchar_t *path, int format, int mode, Graphics::Rect rect,
                             ECFileAccess::ImageTextInfo *info, bool asynchronous, int deviceFormat); // 0x00879750
     virtual void OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable, 0x00879260
-    virtual void OnDeviceLost(int unused);                // D3DResetable, 0x008793F0
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);  // D3DResetable, 0x008793F0
 
     IDirect3DSwapChain9 *d3dSwapChain; // +0x10
     HWND hwnd;                         // +0x14 (0 for the default chain)

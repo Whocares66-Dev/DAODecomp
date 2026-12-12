@@ -2858,12 +2858,7 @@ void GFxMovieRoot::AddTopmostLevelCharacter(GFxCharacter *pch)
     TopmostLevelCharacters.push_back(pch);
 }
 
-typedef GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor> InvokeAliasNode;
-
-// FUNCTION: 0x00955B90 std::ghash<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::get
-template GFxMovieRoot::InvokeAliasInfo *GTL::ghash<
-    GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor, InvokeAliasNode,
-    GTL::ghashset_entry<InvokeAliasNode, InvokeAliasNode::node_hashf> >::get(const GASString &);
+// FUNCTION: 0x00955B90 std::ghash<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghashset_entry<GASString,GASStringHashFunctor> >::get
 
 // FUNCTION: 0x00955BD0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::clear
 

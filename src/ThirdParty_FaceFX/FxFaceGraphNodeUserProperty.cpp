@@ -85,17 +85,8 @@ void FxFaceGraphNodeUserProperty::SetStringProperty(const FxString &value)
     }
 }
 
-// FUNCTION: 0x00A133A0
-template <> void FxArray<FxString>::DestroyRange(FxString *first, FxString *last)
-{
-    for (; first != last; first++)
-    {
-        if (first != 0)
-        {
-            first->FxString::~FxString();
-        }
-    }
-}
+// FUNCTION: 0x00A133A0 OC3Ent::Face::FxArray<OC3Ent::Face::FxString>::DestroyRange
+template void FxArray<FxString>::DestroyRange(FxString *, FxString *);
 
 // FUNCTION: 0x00A133E0
 template <> FxArray<FxString>::FxArray(const FxArray &other) : FxArrayStorage<FxString>(&other)

@@ -16,15 +16,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-class FxName;
-class FxRefString;
 class FxArchiveStore;
-
-// A legacy version word serialized from a zeroed dword (the array and key serializers).
-union VersionSlot {
-    unsigned int raw;
-    unsigned short value;
-};
 
 class FxArchive
 {
@@ -41,16 +33,15 @@ class FxArchive
     unsigned int AddObject(FxObject *object, unsigned int index);      // 0x00A0E590
     unsigned short SerializeClassVersion(const char *className, bool update,
                                          unsigned short value); // 0x00A0F520
-    FxArchive &operator<<(unsigned int &value);                 // 0x00A0E350
     // Finds a name's string in the name directory, appending it when absent;
     // returns its index (-1 for none).
     int AddName(FxString *name); // 0x00A0F010
 
-    __forceinline bool IsLoading() const
+    bool IsLoading() const
     {
         return mode == 0 || mode == 1;
     }
-    __forceinline bool IsSaving() const
+    bool IsSaving() const
     {
         if (mode == 4)
             return true;
@@ -67,13 +58,14 @@ class FxArchive
     void ByteSwap32Array(void *buffer, unsigned int count);   // 0x00A0C790
     FxArchive &operator<<(unsigned char &value);              // 0x00A0E270
     FxArchive &operator<<(unsigned short &value);             // 0x00A0E2E0
+    FxArchive &operator<<(unsigned int &value);               // 0x00A0E350
     FxArchive &operator<<(float &value);                      // 0x00A0E3C0
 
     class HeaderString
     {
       public:
         explicit HeaderString(const char *text); // 0x00A0DEA0
-        __forceinline ~HeaderString()
+        ~HeaderString()
         {
             if (data)
             {
@@ -83,7 +75,7 @@ class FxArchive
             }
         }
 
-        __forceinline char *Release()
+        char *Release()
         {
             char *buffer = data;
             data = 0;
@@ -123,7 +115,7 @@ class FxArchive
         ClassVersion() : name()
         {
         }
-        __forceinline ClassVersion(const FxString &text, const unsigned short &classVersion)
+        ClassVersion(const FxString &text, const unsigned short &classVersion)
             : name(text, FxString::CopyBuffer()), version(classVersion)
         {
         }
@@ -170,8 +162,8 @@ class FxArchive
 
     struct Directory
     {
-        Directory();
-        ~Directory(); // 0x00A0F850  // 0x00A0F7F0
+        Directory();  // 0x00A0F7F0
+        ~Directory(); // 0x00A0F850
         struct ObjectReference
         {
             virtual void vf00();
@@ -197,27 +189,14 @@ FxArchive &__cdecl operator<<(FxArchive &arc, FxName &name); // 0x00A09630
 // An object serializes itself through its virtual Serialize
 // (FxAnimSet::Serialize 0x00A0B640 calls slot 3 of its anim group with the
 // archive the name's operator<< returned).
-__forceinline FxArchive &operator<<(FxArchive &arc, FxObject &object)
+inline FxArchive &operator<<(FxArchive &arc, FxObject &object)
 {
     object.Serialize(arc);
     return arc;
 }
-} // namespace Face
-} // namespace OC3Ent
 
-// Free functions defined in FxArchive.cpp, declared here once for all users.
-namespace OC3Ent
-{
-namespace Face
-{
 void FUN_00A0E830();
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
 void FUN_00A0FE40();
+
 } // namespace Face
 } // namespace OC3Ent

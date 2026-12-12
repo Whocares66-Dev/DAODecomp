@@ -107,7 +107,7 @@ void D3DDriver::D3DTextureVolume::Unlock(int level)
 
 // From src/Rendering/0x00874B10_D3DDriver_D3DTexture2D_OnDeviceLost.cpp
 // FUNCTION: 0x00874B10
-void D3DDriver::D3DTexture2D::OnDeviceLost(int unused)
+void D3DDriver::D3DTexture2D::OnDeviceLost(IDirect3DDevice9 *)
 {
     if (deviceTexture != 0)
     {
@@ -118,11 +118,11 @@ void D3DDriver::D3DTexture2D::OnDeviceLost(int unused)
 
 // From src/Rendering/0x00874B30_D3DDriver_D3DTexture2D_ReleaseForReset.cpp
 // FUNCTION: 0x00874B30
-void D3DDriver::D3DTexture2D::ReleaseForReset(int unused)
+void D3DDriver::D3DTexture2D::ReleaseForReset(IDirect3DDevice9 *device)
 {
     if (pool != 1)
     {
-        OnDeviceLost(unused);
+        OnDeviceLost(device);
     }
 }
 
@@ -180,7 +180,7 @@ D3DDriver::D3DTextureCubeMap::~D3DTextureCubeMap()
 
 // From src/Rendering/0x00874D40_D3DDriver_D3DTextureCubeMap_OnDeviceLost.cpp
 // FUNCTION: 0x00874D40
-void D3DDriver::D3DTextureCubeMap::OnDeviceLost(int unused)
+void D3DDriver::D3DTextureCubeMap::OnDeviceLost(IDirect3DDevice9 *)
 {
     if (deviceTexture)
     {
@@ -365,7 +365,7 @@ D3DDriver::D3DTextureVolume::~D3DTextureVolume()
 
 // From src/Rendering/0x008752E0_D3DDriver_D3DTextureVolume_OnDeviceLost.cpp
 // FUNCTION: 0x008752E0
-void D3DDriver::D3DTextureVolume::OnDeviceLost(int unused)
+void D3DDriver::D3DTextureVolume::OnDeviceLost(IDirect3DDevice9 *)
 {
     if (d3dTexture)
     {
@@ -481,7 +481,7 @@ void D3DDriver::D3DTextureCubeMap::OnDeviceReset(IDirect3DDevice9 *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void D3DDriver::D3DTextureCubeMap::ReleaseForReset(int)
+void D3DDriver::D3DTextureCubeMap::ReleaseForReset(IDirect3DDevice9 *)
 {
 }
 
@@ -678,7 +678,7 @@ void D3DDriver::D3DTextureVolume::OnDeviceReset(IDirect3DDevice9 *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void D3DDriver::D3DTextureVolume::ReleaseForReset(int)
+void D3DDriver::D3DTextureVolume::ReleaseForReset(IDirect3DDevice9 *)
 {
 }
 

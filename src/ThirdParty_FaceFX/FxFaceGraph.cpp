@@ -83,14 +83,7 @@ bool FxFaceGraphNodeGroup::AddNode(FxFaceGraphNode *node)
     return added;
 }
 
-// FUNCTION: 0x00A157E0
-template <> FxArray<char>::~FxArray()
-{
-    FxFree(data, capacity);
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
+// FUNCTION: 0x00A157E0 OC3Ent::Face::FxString::~FxString
 
 // FUNCTION: 0x00A15800
 void FUN_00A15800(FxFaceGraphNodeGroup *destination, const FxFaceGraphNodeGroup *source)
@@ -240,16 +233,6 @@ template <> void FxArray<FxFaceGraphNodeGroup>::PushBack(const FxFaceGraphNodeGr
 template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &entry)
 {
     PushBackHashEntry(*this, entry);
-}
-
-// Folded with the ClassVersion entry destruction loop at 0x00A1AB10.
-template <>
-void FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(FxUnknown_00A09060::Entry *first,
-                                                        FxUnknown_00A09060::Entry *end)
-{
-    for (; first != end; ++first)
-        if (first)
-            first->FxUnknown_00A09060::Entry::~Entry();
 }
 
 // FUNCTION: 0x00A15EE0
@@ -444,11 +427,8 @@ template bool FxFaceGraphNodeHash::Find(const char *, FxFaceGraphNode *&);
 // Folded with FxArray<FxArchive::ClassVersion>::~FxArray at 0x00A09450.
 template <> FxArray<FxFaceGraphNodeHashEntry>::~FxArray()
 {
-    DestroyRange16(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    DestroyRange(data, data + count);
+    ReleaseStorage();
 }
 
 // Folded with the compiled graph hash destructor at 0x00A1B900.

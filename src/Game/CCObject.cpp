@@ -119,12 +119,6 @@ template <class T> inline void DeleteAndClear(T *&ptr)
     }
 }
 
-static inline void AssignXYZ(Math::Vector4f &dst, float x, float y, float z)
-{
-    Math::Vector4f v(x, y, z);
-    _mm_store_ps(&dst.x, v.v);
-}
-
 // FUNCTION: 0x00694C40
 int AnimationEvent::GetAnimationId()
 {
@@ -301,13 +295,13 @@ unsigned char CCObject::HasAnimationModel()
 // FUNCTION: 0x00694FE0
 int CCObject::BlendLength(int lengthMs, float x)
 {
-    int v = 0x14;
-    if ((-2.0 > x + 9.999999974752427e-07 || !(x - 9.999999974752427e-07 <= -2.0)) &&
-        !(x + 9.999999974752427e-07 < -3.0) && (x - 9.999999974752427e-07 <= -3.0))
+    int percent = 20;
+    if ((-2.0 > x + Math::EPSILON || !(x - Math::EPSILON <= -2.0)) && !(x + Math::EPSILON < -3.0) &&
+        (x - Math::EPSILON <= -3.0))
     {
-        v = 5;
+        percent = 5;
     }
-    return (v * lengthMs) / 100;
+    return (percent * lengthMs) / 100;
 }
 
 // From src/Game/0x00695060_CCObject_SetFade.cpp
@@ -595,17 +589,12 @@ void CCObject::RefreshGroundCache()
 {
     if (!groundCacheValid)
     {
-        Math::Vector4f v;
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 1.0f;
-        _mm_store_ps(&groundVector.x, v.v);
+        _mm_store_ps(&groundVector.x, Math::Vector4f(0.0f, 0.0f, 1.0f).v);
         groundHeight = position.z;
         CCArea *area = GetArea();
         if (area != 0)
         {
-            float h = area->GroundHeight(&position, 0, &groundVector);
-            groundHeight = h;
+            groundHeight = area->GroundHeight(&position, 0, &groundVector);
             groundCacheValid = 1;
         }
     }
@@ -626,14 +615,10 @@ static inline Vector3 *AsVector3(Math::Vector4f *v)
 // FUNCTION: 0x00695540
 void CCObject::SetPosition(const Math::Vector4f *pos, bool force)
 {
-    if (!force)
-    {
-        if (!Vector3::NotEquals(AsVector3(pos), AsVector3(&position)))
-            return;
-    }
+    if (!force && !Vector3::NotEquals(AsVector3(pos), AsVector3(&position)))
+        return;
     Math::Vector4f old(position.x, position.y, position.z);
-    __m128 v = pos->v;
-    _mm_store_ps(&position.x, v);
+    _mm_store_ps(&position.x, pos->v);
     groundCacheValid = 0;
     OnPositionChanged(&old, 0);
 }
@@ -892,12 +877,8 @@ void CCObject::ApplyRootMotion(float dt)
     }
     RootMotion *rm = &anim->rootMotion;
     Math::Vector4f pos;
-    __m128 p = position.v;
-    Math::Vector4f orient;
-    orient.x = orientation.x;
-    orient.y = orientation.y;
-    pos.v = p;
-    orient.z = orientation.z;
+    Math::Vector4f orient(orientation.x, orientation.y, orientation.z);
+    pos.v = position.v;
     if (!rm->Update(&pos, &orient, static_cast<int>(dt * 1000.0)))
     {
         return;
@@ -912,8 +893,7 @@ void CCObject::ApplyRootMotion(float dt)
     }
     orient.z = 0.0f;
     Math::Vector4f out;
-    Math::Vector4f *r = Vector3::Normalized(&out, &orient);
-    orient.v = r->v;
+    orient.v = Vector3::Normalized(&out, &orient)->v;
     SetOrientation(&orient);
 }
 
@@ -1069,8 +1049,6 @@ void CCObject::SetRoom(CRoom *r)
         AnimBase *a = animBase;
         if (a != 0)
         {
-            // AnimBase.h declares the slot's argument unsigned int; here it is the
-            // room
             a->ForwardModel37(r);
         }
         room = r;
@@ -1193,7 +1171,7 @@ int CCCreature::SkipToStateLoop(int from, int to)
 
 namespace
 {
-__forceinline bool HasActiveCamera()
+inline bool HasActiveCamera()
 {
     if (!g_clientExoApp)
         return false;
@@ -1252,8 +1230,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
     // GetFrustumCorners writes eight aligned vectors. Their default constructors
     // initialize xyz before the camera fills them.
     Vector3f corners[8];
-    Math::Vector4f *frustumCorners = reinterpret_cast<Math::Vector4f *>(corners);
-    camera->GetFrustumCorners(frustumCorners);
+    camera->GetFrustumCorners(reinterpret_cast<Math::Vector4f *>(corners));
     SetFrustumPlane(planes[0], corners[3], corners[1], corners[7]);
     SetFrustumPlane(planes[1], corners[0], corners[2], corners[4]);
     SetFrustumPlane(planes[2], corners[0], corners[1], corners[4]);
@@ -1276,7 +1253,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
             }
         }
     }
-    if (nearestDistance < static_cast<double>(FLT_MAX))
+    if (nearestDistance < FLT_MAX)
     {
         Math::Vector4f edge;
         edge.x = nearestPoint.x;
@@ -1800,8 +1777,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
         CCObject *object = static_cast<CCObject *>(pointer);
         Math::Vector4f objectPosition;
         objectPosition.v = object->position.v;
-        SEffectsHolder *holder = object;
-        bool active = holder->IsActive() || includeInactive;
+        bool active = object->IsActive() || includeInactive;
         if (active == true && ObjectIsInArea(object, area) && object->tagText == tag->ToIdentifier())
         {
             if (haveBest)
@@ -2922,7 +2898,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     visibilityState = 0;
     visibilityTarget = 0;
     reserved1A0 = 0;
-    AssignXYZ(groundVector, 0.0f, 0.0f, 1.0f);
+    _mm_store_ps(&groundVector.x, Math::Vector4f(0.0f, 0.0f, 1.0f).v);
     groundHeight = 0.0f;
     groundCacheValid = 0;
     reserved188 = 0;
@@ -2992,9 +2968,13 @@ CCObject::CCObject(unsigned char objectType, int objectId)
 
 // FUNCTION: 0x0069A010 CCObject::EndManualPlacement
 
-// From src/Game/0x0069A020_CCObject_GetObjectInteractive.cpp
 // FUNCTION: 0x0069A020
-unsigned char CCObject::GetObjectInteractive()
+bool CCObject::IsPickable()
+{
+    return interactive;
+}
+
+bool CCObject::IsUsableNow()
 {
     return interactive;
 }

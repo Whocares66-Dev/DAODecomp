@@ -20,6 +20,7 @@ void Yield();
 unsigned int GetCurrentThreadId();
 } // namespace Multithreading
 extern const int DAT_00AF0464;
+extern const unsigned int DAT_00AF046C;
 class CClientExoApp; // the real class: CClientExoApp.h, included where its
                      // members are used
 extern unsigned int g_graphicsThreadId;

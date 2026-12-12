@@ -3,7 +3,6 @@
 
 // CCObject command queue methods (0x0073C5E0..0x0073D4D0) plus CCCreature::ForScript_IsConjuring (0x0073C7B0).
 #include "PCH/GamePCH.h"
-#include <windows.h>
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"
@@ -13,7 +12,6 @@
 #include "CurrentActionQueue.h"
 #include "Command.h"
 #include "SubAction.h"
-#include "SubActionPool.h"
 #include "CDataArrays.h"
 #include "CRules.h"
 #include "GdaStore.h"
@@ -23,42 +21,30 @@
 #include "Game/ScriptConstants.h"
 #include "Math/Vector4f.h"
 #include "ObjectTimer.h"
-#include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArray.h"
 #include "CCCombatData.h"
 #include "CCCreatureStats.h"
 #include "CScriptEvent.h"
+
+extern CRules *g_rules;
 
 static inline int MaxInt(int a, int b)
 {
     return a < b ? b : a;
 }
 
-extern CClientExoApp *g_clientExoApp;
+typedef Core::ListQueue<Command *>::Cursor CommandCursor;
+typedef Core::ListQueue<SubAction *>::Cursor SubActionCursor;
 
-extern CRules *g_rules;
-
-typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
+// The queues construct their cursors and insert commands and subactions out of line.
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
-
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
-
-namespace std
-{
-template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
-
-template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
-
-} // namespace std
-
-template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
-
-// The command queue's push_front (0x0073CCD0) and push_back (0x00698C30) are
-// out of line in the exe.
 template __declspec(noinline) void std::list<Command *>::push_front(Command *const &);
-
 template __declspec(noinline) void std::list<Command *>::push_back(Command *const &);
+template __declspec(noinline) void std::list<SubAction *>::push_front(SubAction *const &);
+template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
+
+// ChunkPool<SubAction>::Grow calls resize(count) at 0x0063D330.
+template __declspec(noinline) void std::vector<SubAction *>::resize(size_type);
 
 // From src/Game/0x0073C5E0_CCObject_GetPreviousCommand.cpp
 // FUNCTION: 0x0073C5E0
@@ -177,17 +163,16 @@ void CCObject::StartNextCommand()
     }
 }
 
-// From src/Game/0x0073C810_SubActionPool_Release.cpp
 // FUNCTION: 0x0073C810 ChunkPool<SubAction>::Release
 
 // From src/Game/0x0073C930_CCObject_ForScript_ClearAllCommands.cpp
 // FUNCTION: 0x0073C930
-void CCObject::ForScript_ClearAllCommands(bool a, bool b)
+void CCObject::ForScript_ClearAllCommands(bool hard, bool andStatic)
 {
     CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
     CommandCursor it;
     Command *item = *commandQueue.GetFirst(&it);
-    while (it.second == 1)
+    while (it.second == true)
     {
         Command *cur = item;
         Command *next = *commandQueue.GetNext_0xC(&it);
@@ -198,7 +183,7 @@ void CCObject::ForScript_ClearAllCommands(bool a, bool b)
         }
         item = next;
     }
-    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, a, b);
+    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, hard, andStatic);
 }
 
 // From src/Game/0x0073C9E0_CCObject_ForScript_RemoveCommand.cpp
@@ -207,14 +192,15 @@ void CCObject::ForScript_RemoveCommand(short commandId)
 {
     CommandCursor it;
     Command *cur = GetCurrentCommand();
-    if (cur != 0 && cur->sequence == (unsigned short)commandId)
+    const unsigned short sequence = commandId;
+    if (cur != 0 && cur->sequence == sequence)
     {
         ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, 1, 0);
         return;
     }
     for (Command *cmd = *commandQueue.GetFirst(&it); cmd != 0; cmd = *commandQueue.GetNext_0xC(&it))
     {
-        if (cmd->sequence == (unsigned short)commandId)
+        if (cmd->sequence == sequence)
         {
             commandQueue.erase(&it);
             g_clientExoApp->aiMaster->commandHandler->pool.Release(&cmd);
@@ -225,7 +211,7 @@ void CCObject::ForScript_RemoveCommand(short commandId)
 
 // From src/Game/0x0073CA90_CCObject_ForScript_RemoveCommandByIndex.cpp
 // FUNCTION: 0x0073CA90
-void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
+void CCObject::ForScript_RemoveCommandByIndex(unsigned short index)
 {
     CommandCursor it;
     Command *item = *commandQueue.GetFirst(&it);
@@ -234,7 +220,7 @@ void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
     {
         do
         {
-            if (idx == param_1)
+            if (idx == index)
             {
                 commandQueue.erase(&it);
                 g_clientExoApp->aiMaster->commandHandler->pool.Release(&item);
@@ -251,11 +237,7 @@ void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
 void CCObject::SetPreviousCommand(Command *command)
 {
     if (previousCommand != 0)
-    {
         g_clientExoApp->aiMaster->commandHandler->pool.Release(&previousCommand);
-        previousCommand = command;
-        return;
-    }
     previousCommand = command;
 }
 
@@ -265,70 +247,70 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
 {
     AIMaster *ai = g_clientExoApp->aiMaster;
     CSSubActionHandler *handler = ai->subActionHandler;
-    int ret = 1;
-    unsigned int elapsed = 0;
-    ECBase::ECList<SubAction *>::Cursor pr;
-    ECBase::ECList<SubAction *> *list = &currentActionQueue->subActions;
-    SubAction **p = list->GetFirst(&pr);
-    SubAction *sa = *p;
-    if (pr.second != (unsigned char)ret)
-        return ret;
+    int result = ScriptConst::COMMAND_SUCCESSFUL;
+    int elapsed = 0;
+    SubActionCursor cursor;
+    Core::ListQueue<SubAction *> *list = &currentActionQueue->subActions;
+    SubAction **entry = list->GetFirst(&cursor);
+    SubAction *action = *entry;
+    if (cursor.second != true)
+        return result;
     do
     {
-        if (sa)
+        if (action)
         {
-            unsigned int delay = sa->startDelayMs;
-            if ((int)delay > 0 && sa->durationMs > 0)
+            int delay = action->startDelayMs;
+            if (delay > 0 && action->durationMs > 0)
             {
-                unsigned int t = delay;
-                if ((int)delay <= (int)elapsed)
-                    t = elapsed;
-                elapsed = t;
-                int d = delay - dt;
-                sa->SetStartDelayMs(MaxInt(d, 0));
+                int start = delay;
+                if (delay <= elapsed)
+                    start = elapsed;
+                elapsed = start;
+                int remaining = delay - dt;
+                action->SetStartDelayMs(MaxInt(remaining, 0));
             }
-            if (elapsed < dt && sa->startDelayMs == 0)
+            if (elapsed < dt && action->startDelayMs == 0)
             {
-                int dur = sa->durationMs;
-                if (dur > 0 && sa->elapsedMs < dur)
+                int duration = action->durationMs;
+                if (duration > 0 && action->elapsedMs < duration)
                 {
-                    unsigned int el = sa->elapsedMs;
-                    unsigned int end = dur - el + elapsed;
-                    if (end >= dt)
-                        end = dt;
-                    sa->elapsedMs -= elapsed;
-                    sa->elapsedMs += end;
-                    elapsed = end;
+                    unsigned int actionElapsed = action->elapsedMs;
+                    unsigned int endTime = duration - actionElapsed + elapsed;
+                    if (endTime >= dt)
+                        endTime = dt;
+                    action->elapsedMs -= elapsed;
+                    action->elapsedMs += endTime;
+                    elapsed = endTime;
                 }
-                currentActionQueue->running = sa;
-                ret = ai->subActionHandler->Execute(this, sa);
+                currentActionQueue->running = action;
+                result = ai->subActionHandler->Execute(this, action);
                 currentActionQueue->running = 0;
                 if (currentActionQueue->clearedWhileRunning)
                 {
-                    ret = ScriptConst::COMMAND_FAILED_COMMAND_CLEARED;
+                    result = ScriptConst::COMMAND_FAILED_COMMAND_CLEARED;
                     currentActionQueue->clearedWhileRunning = 0;
                 }
-                else if (ret == 0)
+                else if (result == 0)
                 {
                     elapsed = dt;
                     goto next;
                 }
-                currentActionQueue->RemoveSubAction(sa);
-                SubAction *tmp = sa;
-                handler->pool.Release(&tmp);
-                if (ret != 1)
-                    return ret;
+                currentActionQueue->RemoveSubAction(action);
+                SubAction *completed = action;
+                handler->pool.Release(&completed);
+                if (result != ScriptConst::COMMAND_SUCCESSFUL)
+                    return result;
                 list = &currentActionQueue->subActions;
-                p = list->GetFirst(&pr);
-                sa = *p;
+                entry = list->GetFirst(&cursor);
+                action = *entry;
                 continue;
             }
         }
     next:
-        p = currentActionQueue->subActions.GetNext_0xC(&pr);
-        sa = *p;
-    } while (pr.second == 1);
-    return ret;
+        entry = currentActionQueue->subActions.GetNext_0xC(&cursor);
+        action = *entry;
+    } while (cursor.second == true);
+    return result;
 }
 
 // FUNCTION: 0x0073CD10
@@ -338,50 +320,49 @@ int CCObject::AddCommand(Command *command, int where, int mode)
     {
         return 0;
     }
-    Command *cmd = command;
-    int playerIssued = cmd->playerIssued;
+    int playerIssued = command->playerIssued;
     if (playerIssued != 0)
     {
         CScriptEvent *ev = new CScriptEvent();
-        ev->type = 0x5e;
+        ev->type = ScriptConst::EVENT_TYPE_PLAYER_COMMAND_ADDED;
         ev->creator = CGameObject_data.Get();
         ev->SetObject(0, CGameObject_data.Get());
-        ev->SetInteger(0, cmd->type);
+        ev->SetInteger(0, command->type);
         RunEventScript(ev);
     }
     unsigned int columnHash = 0xed36668a;
-    unsigned int cur = GetCurrentCommandType();
-    if (cur == cmd->type)
+    int cur = GetCurrentCommandType();
+    if (cur == command->type)
     {
         columnHash = 0x7569547a;
     }
     if (mode == -1)
     {
-        mode = 0;
+        mode = ScriptConst::COMMAND_ADDBEHAVIOR_DONTCLEAR;
         C2DASource *t = g_rules->gdaStore->FindTable(0x5e);
         if (t != 0)
         {
-            t->GetIntByRowId(cmd->type, columnHash, &mode);
+            t->GetIntByRowId(command->type, columnHash, &mode);
         }
     }
-    bool shapechange = false;
+    bool targetChanged = false;
     CCCreature *creature = GetCreature();
     if (creature != 0 && mode == 3)
     {
-        int obj = cmd->data->GetObject(0);
+        int obj = command->data->GetObject(0);
         CCCreature *self = GetCreature();
-        shapechange = obj != self->combatData->attackTargetId;
+        targetChanged = obj != self->combatData->attackTargetId;
     }
     switch (mode)
     {
-    case 1:
+    case ScriptConst::COMMAND_ADDBEHAVIOR_SOFTCLEAR:
         ForScript_ClearAllCommands(false, false);
         break;
-    case 2:
+    case ScriptConst::COMMAND_ADDBEHAVIOR_HARDCLEAR:
         ForScript_ClearAllCommands(true, false);
         break;
     case 3:
-        ForScript_ClearAllCommands(shapechange, false);
+        ForScript_ClearAllCommands(targetChanged, false);
         break;
     }
     if (where == 1)
@@ -393,11 +374,11 @@ int CCObject::AddCommand(Command *command, int where, int mode)
         commandQueue.push_back(command);
     }
     creature = GetCreature();
-    if (creature != 0 && cmd->type == 0x19)
+    if (creature != 0 && command->type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
     {
-        int v = cmd->data->GetInteger(0);
+        int ability = command->data->GetInteger(0);
         creature = GetCreature();
-        creature->stats.Get()->CheckModalAbilities(0, v, 0);
+        creature->stats.Get()->CheckModalAbilities(0, ability, 0);
     }
     return 1;
 }
@@ -414,59 +395,57 @@ void CCObject::LinkSubAction(SubAction *subAction, int front)
     currentActionQueue->subActions.push_back(subAction);
 }
 
-// From src/Game/0x0073CF50_SubActionPool_Grow.cpp
 // FUNCTION: 0x0073CF50 ChunkPool<SubAction>::Grow
 
 // From src/Game/0x0073D000_CCObject_QueueNewCommand.cpp
 // FUNCTION: 0x0073D000
-int CCObject::QueueNewCommand(int type, CDataArrays * a2, int a3, int a4, int a5, int a6, unsigned char a7)
+int CCObject::QueueNewCommand(int type, CDataArrays *data, int where, int isStatic, int playerIssued, int mode,
+                              unsigned char signalComplete)
 {
     Command *cmd = g_clientExoApp->aiMaster->commandHandler->NewCommand();
     cmd->SetType(type);
-    cmd->data = a2;
-    cmd->isStatic = a4;
-    cmd->signalComplete = a7;
-    cmd->playerIssued = a5;
-    AddCommand(cmd, a3, a6);
+    cmd->data = data;
+    cmd->isStatic = isStatic;
+    cmd->signalComplete = signalComplete;
+    cmd->playerIssued = playerIssued;
+    AddCommand(cmd, where, mode);
     return 1;
 }
 
 // From src/Game/0x0073D060_CCObject_QueuePlayerCommand.cpp
 // FUNCTION: 0x0073D060
-void CCObject::QueuePlayerCommand(int a, CDataArrays * b, int c)
+void CCObject::QueuePlayerCommand(int type, CDataArrays *data, int where)
 {
-    QueueNewCommand(a, b, c, 0, 1, -1, 1);
+    QueueNewCommand(type, data, where, 0, 1, -1, 1);
 }
 
 // From src/Game/0x0073D080_CCObject_QueueJumpToLocation.cpp
 // FUNCTION: 0x0073D080
-int CCObject::QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int a4, int a5)
+int CCObject::QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int where, int isStatic)
 {
-    CDataArrays *p = new CDataArrays();
-    p->SetVector(0, position);
-    p->SetVector(1, &orientation);
-    p->SetFlag(0, flag);
-    p->SetObject(0, area);
-    QueueNewCommand(ScriptConst::COMMAND_TYPE_JUMP_TO_LOCATION, p, a4, a5, 0, -1, 1);
+    CDataArrays *data = new CDataArrays();
+    data->SetVector(0, position);
+    data->SetVector(1, &orientation);
+    data->SetFlag(0, flag);
+    data->SetObject(0, area);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_JUMP_TO_LOCATION, data, where, isStatic, 0, -1, 1);
     return 1;
 }
 
 // From src/Game/0x0073D150_CCObject_QueuePlayAnimation.cpp
 // FUNCTION: 0x0073D150
-int CCObject::QueuePlayAnimation(CommandParameterBlock *block, int a2, int a3, int a4)
+int CCObject::QueuePlayAnimation(CommandParameterBlock *block, int where, int isStatic, int mode)
 {
-    CDataArrays *p = new CDataArrays();
-    CommandParameterBlock *params = block;
-    p->SetInteger(0, params->animationId);
-    p->SetInteger(7, params->playFlag);
-    p->SetInteger(1, params->animationType);
-    p->SetFloat(3, params->speed);
-    p->SetString(0, &params->name);
-    QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, p, a2, a3, 0, a4, 1);
+    CDataArrays *data = new CDataArrays();
+    data->SetInteger(0, block->animationId);
+    data->SetInteger(7, block->playFlag);
+    data->SetInteger(1, block->animationType);
+    data->SetFloat(3, block->speed);
+    data->SetString(0, &block->name);
+    QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, data, where, isStatic, 0, mode, 1);
     return 1;
 }
 
-// From src/Game/0x0073D230_SubActionPool_AllocateSubAction.cpp
 // FUNCTION: 0x0073D230 ChunkPool<SubAction>::Acquire
 
 // From src/Game/0x0073D320_CCObject_StepCommands.cpp
@@ -484,38 +463,28 @@ void CCObject::StepCommands(int p1, int p2)
         StartNextCommand();
     }
     int dt = objectTimer->deltaMilliseconds;
-    int r = RunCurrentCommand(p1, p2, dt);
-    if (r != 1 && r != 0)
+    int result = RunCurrentCommand(p1, p2, dt);
+    if (result != ScriptConst::COMMAND_SUCCESSFUL && result != 0)
     {
         WideStringStream ss;
-        int t = GetCurrentCommandType();
-        ss << "Action Failed, Clearing Current Command: " << (unsigned long)t;
+        unsigned long type = GetCurrentCommandType();
+        ss << "Action Failed, Clearing Current Command: " << type;
         DebugTraceByTag(0x20, tagText, ss.str());
-        ClearCurrentCommand(r, 1, 1, 0);
+        ClearCurrentCommand(result, 1, 1, 0);
     }
 }
 
-// From src/Game/0x0073D470_SubActionPool_New.cpp
-// FUNCTION: 0x0073D470
-SubAction *SubActionPool::New()
-{
-    SubAction *sub = Acquire();
-    if (sub != 0)
-    {
-        new (sub) SubAction();
-    }
-    return sub;
-}
+// FUNCTION: 0x0073D470 ChunkPool<SubAction>::AcquireAndInit
 
 // From src/Game/0x0073D4D0_CCObject_AddSubAction.cpp
 // FUNCTION: 0x0073D4D0
-void CCObject::AddSubAction(int a, CDataArrays *b, int front, unsigned char c, int d)
+void CCObject::AddSubAction(int type, CDataArrays *data, int front, unsigned char uninterruptible, int durationMs)
 {
-    CSSubActionHandler *h = g_clientExoApp->aiMaster->subActionHandler;
-    SubAction *subAction = static_cast<SubActionPool *>(&h->pool)->New();
-    subAction->type = a;
-    subAction->data = b;
-    subAction->uninterruptible = c;
-    subAction->durationMs = d;
+    CSSubActionHandler *handler = g_clientExoApp->aiMaster->subActionHandler;
+    SubAction *subAction = handler->pool.AcquireAndInit();
+    subAction->type = type;
+    subAction->data = data;
+    subAction->uninterruptible = uninterruptible;
+    subAction->durationMs = durationMs;
     LinkSubAction(subAction, front);
 }

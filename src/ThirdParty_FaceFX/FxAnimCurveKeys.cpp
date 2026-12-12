@@ -48,10 +48,9 @@ FxAnimCurve::Key &FxAnimCurve::Key::operator=(const Key &other)
 // FUNCTION: 0x00A1C620
 FxArchive &FUN_00A1C620(FxArchive &arc, float *values)
 {
-    VersionSlot version;
-    version.raw = 0;
-    arc.operator<<(version.value);
-    arc.operator<<(values[0]).operator<<(values[1]).operator<<(values[2]).operator<<(values[3]);
+    unsigned short version = 0;
+    arc << version;
+    arc << values[0] << values[1] << values[2] << values[3];
     return arc;
 }
 

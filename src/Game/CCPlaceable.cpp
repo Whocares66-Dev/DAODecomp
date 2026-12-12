@@ -129,7 +129,6 @@
 #include "CGameObjectArray.h"
 #include "EventListener.h"
 #include "CCCreatureStats.h"
-#include "SubActionPool.h"
 #include "CClientOptions.h"
 #include "AnimationPlacement.h"
 #include "GameModeController.h"
@@ -2227,16 +2226,6 @@ void CCPlaceable::RemoveFromArea()
     CCObject::RemoveFromArea();
 }
 
-bool CCObject::IsPickable()
-{
-    return interactive;
-}
-
-bool CCObject::IsUsableNow()
-{
-    return interactive;
-}
-
 bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
 {
     return true;
@@ -2430,12 +2419,6 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::Ext
 }
 
 // FUNCTION: 0x00751110 SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-// Note: 0x00751140 CCPlaceable::RegisterClass stays standalone in
-// src/Game/0x00751140_CCPlaceable_RegisterClass.cpp because
-// SmartObject::RegisterClass is declared `virtual int` across the repo
-// (preventing the void tail-call to RegisterMessageHandlers) and
-// StaticClassInfo in this TU omits `mov ecx, esi`.
 
 // FUNCTION: 0x00751140
 inline void CCPlaceable::RegisterClass()

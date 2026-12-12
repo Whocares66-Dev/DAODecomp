@@ -1,23 +1,19 @@
 #pragma once
+
+#include "AnimBase.h"
+#include "AnimEvent.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "InclineController.h"
-#include "CRules.h"
-#include "dao_vc8_intrin.h"
-#include <math.h>
+#include "LeanController.h"
 #include <xmmintrin.h>
 
-#include <string>
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "RootMotion.h"
-#include "AnimBase.h"
-#include "LeanController.h"
 struct MovementInput
 {
     __m128 vecs[5];
     float remainingDistance, speed, targetSpeed;
 };
-#include "AnimEvent.h"
-namespace Math { class Vector4f; }
+
 class MovementAnimController
 {
   public:
@@ -199,30 +195,4 @@ class MovementAnimController
     void Update(int dt);
     void EndTransition();
     bool OnAnimEvent(AnimEvent *event);
-};
-
-// Preserve the inline character buffer's /GS classification at event-handler
-// call sites. The shared string declaration otherwise uses opaque words for its
-// small buffer.
-template <class T> class LocalStringStorage
-{
-    wchar_t storage[sizeof(T) / sizeof(wchar_t)];
-
-  public:
-    __forceinline LocalStringStorage(const wchar_t *text)
-    {
-        ((ECBase::ECString *)storage)->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~LocalStringStorage()
-    {
-        ((ECBase::ECString *)storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline operator const ECBase::ECString &() const
-    {
-        return *(const ECBase::ECString *)storage;
-    }
-    __forceinline T *operator->()
-    {
-        return (T *)storage;
-    }
 };

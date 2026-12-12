@@ -15,9 +15,6 @@ template __declspec(noinline) void GTL::garray_base<
 #define GFX_LINE_ALLOC_DELTA 100
 #define GFX_TEXT_JUSTIFY_CORRECTION 30
 #define GFX_MIN_LINE_HEIGHT_FOR_AUTOSIZE PixelsToTwips(6)
-#ifdef GFC_BUILD_DEBUG
-
-#endif
 
 GFxTextDocView::GFxTextDocView(GFxFontManager *fontMgrArg, GFxLog *logArg)
     : pFontManager(fontMgrArg), pHighlight(NULL), pLog(logArg)
@@ -39,35 +36,6 @@ GFxTextDocView::GFxTextDocView(GFxFontManager *fontMgrArg, GFxLog *logArg)
     SetDefaultShadow();
     TextWidth = TextHeight = 0;
 }
-
-struct GFxParagraphFormatterFontView
-{
-    GFxTextDocView *pDocView;
-    char pad04[0xc0];
-    const GFxTextFormat *pCurrentFormat;
-    char padC8[4];
-    GFxFontHandle *pCurrentFont;
-};
-
-struct GFxTextDocViewScrollAccessor : public GFxTextDocView
-{
-    UInt GetTextWidthField() const
-    {
-        return TextWidth;
-    }
-};
-
-struct GFxTextDocViewVScrollAccessor : public GFxTextDocView
-{
-    UInt GetFirstVisibleLine() const
-    {
-        return LineBuffer.GetFirstVisibleLineIndex();
-    }
-    void SetFirstVisibleLine(UInt vscroll)
-    {
-        LineBuffer.SetFirstVisibleLine(vscroll);
-    }
-};
 
 // FUNCTION: 0x00990800 GFxFontManager::CreateFontHandle
 
@@ -285,6 +253,7 @@ UPInt GFxTextDocView::InsertText(const wchar_t *strArg, UPInt startPosArg, UPInt
     return pDocument->InsertString(strArg, startPosArg, strLenArg);
 }
 
+// FUNCTION: 0x00991330
 Float GFxParagraphFormatter::GetActualFontSize()
 {
     Float fontSizeVar = FindFontInfo.pCurrentFormat->GetFontSize();
@@ -494,18 +463,6 @@ void GFxLineCursor::TrackFontParams(GFxFontResource *fontArg, Float scaleArg)
     MaxFontLeading = GTL::gmax(MaxFontLeading, fontArg->GetLeading() * scaleArg);
 }
 
-// From src/ThirdParty_Scaleform/0x00991330_FUN_00991330.cpp
-// FUNCTION: 0x00991330
-float __fastcall FUN_00991330(GFxParagraphFormatterFontView *p)
-{
-    Float result = p->pCurrentFormat->GetFontSize();
-    if (p->pCurrentFont->FontScaleFactor != 1.0f)
-        result *= p->pCurrentFont->FontScaleFactor;
-    if (p->pDocView->HasFontScaleFactor())
-        result *= p->pDocView->GetFontScaleFactor();
-    return result;
-}
-
 // FUNCTION: 0x009913B0
 void GFxTextDocView::PreDisplay(GFxDisplayContext &contextArg, const Matrix &matArg, const Cxform &cxArg,
                                 bool focusedArg)
@@ -525,27 +482,6 @@ bool GFxTextDocView::ContainsNonLeftAlignment() const
             return true;
     }
     return false;
-}
-
-// From src/ThirdParty_Scaleform/0x009917C0_FUN_009917C0.cpp
-// FUNCTION: 0x009917C0
-unsigned __fastcall FUN_009917C0(GFxTextDocView *self)
-{
-    if (self->IsWordWrap())
-        return 0;
-    int adjustment;
-    if (!self->IsReadOnly())
-        adjustment = PixelsToTwips(60);
-    else
-        adjustment = 0;
-    float zero = 0.0f;
-    UInt tw = static_cast<GFxTextDocViewScrollAccessor *>(self)->GetTextWidthField();
-    float base = tw > 0 ? (float)tw : zero;
-    float delta = self->GetTextRect().Right - self->GetTextRect().Left;
-    float value = base - delta + adjustment;
-    float result = value < zero ? zero : value;
-    value = result;
-    return (unsigned)value;
 }
 
 // FUNCTION: 0x00991B80
@@ -580,24 +516,6 @@ bool GFxTextDocView::SetHScrollOffset(UInt hscroll)
         changed = true;
     }
     return changed;
-}
-
-// From src/ThirdParty_Scaleform/0x00991C50_FUN_00991C50.cpp
-// FUNCTION: 0x00991C50
-bool __fastcall FUN_00991C50(GFxTextDocViewVScrollAccessor *self, void *, UInt vscroll)
-{
-    bool rv = false;
-    UInt maxVScroll = self->GetMaxVScroll();
-    if (vscroll > maxVScroll)
-        vscroll = maxVScroll;
-    if (self->GetFirstVisibleLine() != vscroll)
-    {
-        self->SetFirstVisibleLine(vscroll);
-        if (self->GetDocumentListener())
-            self->GetDocumentListener()->View_OnVScroll(*self, vscroll);
-        rv = true;
-    }
-    return rv;
 }
 
 // FUNCTION: 0x00991E80
@@ -1641,6 +1559,7 @@ GFxParagraphFormatter::~GFxParagraphFormatter()
         pDocView->LineBuffer.LineAllocator.FreeLine(pDynLine);
 }
 
+// FUNCTION: 0x00991C50
 bool GFxTextDocView::SetVScrollOffset(UInt vscrollArg)
 {
     bool rvVar = false;
@@ -1659,6 +1578,7 @@ bool GFxTextDocView::SetVScrollOffset(UInt vscrollArg)
     return rvVar;
 }
 
+// FUNCTION: 0x009917C0
 UInt GFxTextDocView::GetMaxHScrollValue() const
 {
     if (IsWordWrap())

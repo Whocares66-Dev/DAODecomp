@@ -486,7 +486,7 @@ Physics::BoxShapePrototype::BoxShapePrototype()
 // FUNCTION: 0x005AF440
 Physics::CapsuleShapePrototype::CapsuleShapePrototype()
     : ShapePrototype(3, Vec4f(0.0f, 0.0f, 1.5f, 1.0f),
-                     *Quaternion().FromAxisAngle(PaddedVec3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation))
+                     *Quaternion().FromAxisAngle(Vector3f(1.0f, 0.0f, 0.0f).simd.m128_f32, s_capsuleAxisRotation))
 {
     radius = 1.0f;
     height = 1.0f;

@@ -3,10 +3,6 @@
 
 namespace Physics
 {
-}
-
-namespace Physics
-{
 class PointOnLineJoint : public Physics::Joint
 {
   public:
@@ -16,6 +12,5 @@ class PointOnLineJoint : public Physics::Joint
     virtual ~PointOnLineJoint()
     {
     }
-    PointOnLineJoint *ScalarDelete(unsigned char flags);
 };
 } // namespace Physics

@@ -22,15 +22,6 @@ void ConstructAtFxBone(FxBone *bone)
     new (bone) FxBone;
 }
 
-// Folded with the other hash entry destruction loops at 0x00A1AB10.
-template <>
-void FxArray<FxFaceGraphNodeHashEntry>::DestroyRange16(FxFaceGraphNodeHashEntry *first, FxFaceGraphNodeHashEntry *end)
-{
-    for (; first != end; ++first)
-        if (first)
-            first->~FxFaceGraphNodeHashEntry();
-}
-
 // Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
 void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
 {

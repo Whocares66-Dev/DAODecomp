@@ -82,7 +82,6 @@ FxBone::FxBone(const FxBone &other)
 {
 }
 
-
 // FUNCTION: 0x00A14C00
 template <> FxArray<FxBone>::~FxArray()
 {
@@ -98,9 +97,8 @@ template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        VersionSlot version;
-        version.raw = 0;
-        arc.operator<<(version.value);
+        unsigned short version = 0;
+        arc << version;
     }
     unsigned int length = count;
     arc.operator<<(length);

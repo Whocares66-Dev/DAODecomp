@@ -235,8 +235,8 @@ int Graphics::VertexShader::vf04()
     return unk4;
 }
 
-// folded in the exe with D3DResetable::OnDeviceLost (0x0086FF60)
-void D3DDriver::D3DVertexShader::OnDeviceLost(int)
+// folded in the exe with D3DVertexStreamDriver::OnDeviceLost (0x0086FF60)
+void D3DDriver::D3DVertexShader::OnDeviceLost(IDirect3DDevice9 *)
 {
     IDirect3DVertexShader9 *s = shader;
     lost = true;
@@ -259,7 +259,7 @@ D3DDriver::ShaderParameter *D3DDriver::D3DVertexShader::GetParameterByName(const
     return params.FindParameterByName(name);
 }
 
-// folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)
+// folded in the exe with D3DPixelShader::GetMemoryFootprint (0x00872820)
 void D3DDriver::D3DVertexShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)
 {
     if (compiledBytecode != 0 && shader != 0)

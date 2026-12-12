@@ -346,7 +346,7 @@ def local_type_kinds(texts, original=None):
         for short in sorted({k.split("::")[-1] for k in keys}):
             cast = re.compile(
                 r"\(\s*(?:const\s+)?(?:struct\s+|class\s+)?(?:\w+::)*%s\s*\*+\s*\)"
-                r"|reinterpret_cast\s*<\s*(?:const\s+)?(?:\w+::)*%s\s*\*" % (short, short)
+                r"|\breinterpret_cast\s*<\s*(?:const\s+)?(?:\w+::)*%s\s*\*" % (short, short)
             )
             if cast.search(code) and (rel, short, "local overlay type") not in original:
                 out["local overlay type"][rel].append(short)

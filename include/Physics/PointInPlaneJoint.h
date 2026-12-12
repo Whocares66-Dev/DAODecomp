@@ -13,6 +13,5 @@ class PointInPlaneJoint : public Physics::Joint
     virtual ~PointInPlaneJoint()
     {
     }
-    PointInPlaneJoint *ScalarDelete(unsigned char flags);
 };
 } // namespace Physics

@@ -11,8 +11,6 @@ template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::
 
 template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned int);
 
-// FUNCTION: 0x006285F0 ECBase::ECDynArray<unsigned int>::Back
-
 namespace Animation
 {
 

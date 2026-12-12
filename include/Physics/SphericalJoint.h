@@ -13,6 +13,5 @@ class SphericalJoint : public Physics::Joint
     virtual ~SphericalJoint()
     {
     }
-    SphericalJoint *ScalarDelete(unsigned char flags);
 };
 } // namespace Physics

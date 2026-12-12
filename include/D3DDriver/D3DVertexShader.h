@@ -64,7 +64,7 @@ class D3DVertexShader : public Graphics::VertexShader, private D3DResetable
     virtual void GetMemoryFootprint(Graphics::MemoryFootprintTally *);
     virtual ECBase::ECDynArray<ShaderConstant> *GetConstants();
     virtual void OnDeviceReset(IDirect3DDevice9 *);
-    virtual void OnDeviceLost(int);
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);
     void SetFloatConstant(ShaderParameter *, const void *, unsigned int);
     void SetIntConstant(ShaderParameter *, const void *, unsigned int);
     void SetBoolConstant(ShaderParameter *, const void *, unsigned int);

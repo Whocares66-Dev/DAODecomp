@@ -21,7 +21,8 @@ class PortraitProperties : public SmartData::SmartObject
     // 0x006AA040 (not declared: secondary table) virtual ~PortraitProperties();
     // // override slot 0 of the table at +32, 0x006AA020 (not declared: secondary
     // table)
-    PortraitProperties(); // 0x006A9F10
+    PortraitProperties();                      // 0x006A9F10
+    void CopyFrom(PortraitProperties *source); // 0x007B2730
 
     float f58;                                // +0x58
     float f5c;                                // +0x5C

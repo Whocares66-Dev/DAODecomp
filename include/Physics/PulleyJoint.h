@@ -3,10 +3,6 @@
 
 namespace Physics
 {
-}
-
-namespace Physics
-{
 class PulleyJoint : public Physics::Joint
 {
   public:
@@ -16,6 +12,5 @@ class PulleyJoint : public Physics::Joint
     virtual ~PulleyJoint()
     {
     }
-    PulleyJoint *ScalarDelete(unsigned char flags);
 };
 } // namespace Physics

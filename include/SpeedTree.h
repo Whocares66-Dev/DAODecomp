@@ -32,8 +32,7 @@ void SetCameraAndLodFactor(Graphics::ICamera *camera);     // 0x0052E8F0
 void UpdateCameraAngles();                                 // 0x0052D810
 void __stdcall EnsureSptExtension(ECBase::ECString &path); // 0x0052BFA0
 
-void __stdcall ScaleExtent(float *colors, float scale); // 0x0052C040
-void SetLightDirection(const float *direction);         // 0x0052D6D0
+void SetLightDirection(const float *direction); // 0x0052D6D0
 void __cdecl SetShaderMatrices(void *matrixA, void *matrixB,
                                void *matrixC); // 0x0052D780
 Quaternion *QuaternionFromAngles(Quaternion *out, float x, float y,

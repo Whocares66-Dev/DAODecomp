@@ -89,12 +89,3 @@ namespace Renderer
 class IAffinityDirective;
 IAffinityDirective *CreateAffinityDirective(int a, void *b);
 }
-
-extern const unsigned int DAT_00AF046C;
-
-
-namespace XMLParser2
-{
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-void __cdecl DestroyXMLParser(IXMLParser *parser);
-} // namespace XMLParser2

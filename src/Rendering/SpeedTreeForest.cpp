@@ -10,7 +10,6 @@
 
 #include "GraphicsStructures/SpeedTreeForest.h"
 
-#include "SpeedTree.h"
 #include "CClientExoApp.h"
 #include "CInstancePhysicsNode.h"
 #include "CSpeedTreeRT.h"
@@ -67,6 +66,7 @@
 #include "Renderer/SOSMResetInvisibles.h"
 #include "Renderer/VertexStreamList.h"
 #include "Resources.h"
+#include "SpeedTree.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "SpeedTree/FartherFromPoint.h"
 #include "String/String.h"
@@ -150,6 +150,7 @@ extern float g_treeLodFactor;
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x0052C040
 void SpeedTreeModel::ScaleExtent(float *colors, float scale)
 {
     if (colors)
@@ -262,17 +263,6 @@ void GraphicsStructures::SpeedTreeModel::EnsureSptExtension(ECBase::ECString *pa
     ECBase::ECString lower = path->ToLowerAscii();
     if (lower.Find(L".spt", 0) == -1)
         path->append(L".spt");
-}
-
-// FUNCTION: 0x0052C040
-void __stdcall SpeedTree::ScaleExtent(float *colors, float scale)
-{
-    if (colors)
-    {
-        colors[3] = scale * colors[3];
-        colors[4] = scale * colors[4];
-        colors[5] = scale * colors[5];
-    }
 }
 
 namespace GraphicsStructures
@@ -1009,16 +999,7 @@ template __declspec(noinline) Graphics::Batch **FixedArray<Graphics::Batch *>::A
 
 // FUNCTION: 0x0052D120 Physics::ISimulatable::~ISimulatable
 
-// FUNCTION: 0x0052D130
-Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char flags)
-{
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
-}
+// FUNCTION: 0x0052D130 Physics::ISimulatable::`scalar deleting destructor'
 
 // FUNCTION: 0x0052D150 Physics::ISimulatableNode::~ISimulatableNode
 
@@ -1046,7 +1027,7 @@ Physics::BoxShapePrototype::BoxShapePrototype(const Vector3f &src)
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
     : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
-                     *Quaternion().FromAxisAngle(Physics::PaddedVec3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation))
+                     *Quaternion().FromAxisAngle(Vector3f(1.0f, 0.0f, 0.0f).simd.m128_f32, s_capsuleAxisRotation))
 {
     this->radius = radius;
     this->height = height;
@@ -1066,14 +1047,7 @@ void Physics::BoxShapePrototype::GetMemoryFootprint(int *size, int *extra)
     *extra = 0;
 }
 
-// FUNCTION: 0x0052D4B0
-Physics::SphereShapePrototype *Physics::SphereShapePrototype::ScalarDelete(unsigned int flags)
-{
-    this->SphereShapePrototype::~SphereShapePrototype();
-    if (flags & 1)
-        ::operator delete(this);
-    return this;
-}
+// FUNCTION: 0x0052D4B0 Physics::SphereShapePrototype::`scalar deleting destructor'
 
 // FUNCTION: 0x0052D500 Graphics::IWindWorld::~IWindWorld
 

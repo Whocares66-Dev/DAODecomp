@@ -14,29 +14,21 @@ template <class T> __forceinline void ConstructInline(T *destination, const T &s
 // Temporary storage owns the entries copied so far, then the old bucket after the swap.
 template <class T> struct FxHashBucketStorage : FxArrayFields<T>
 {
-    explicit __forceinline FxHashBucketStorage(unsigned length)
+    explicit FxHashBucketStorage(unsigned length)
     {
-        if (length == 0)
-            data = 0;
-        else
-            data = static_cast<T *>(FxAlloc(length * sizeof(*data)));
-        capacity = length;
-        count = 0;
+        Initialize(length);
     }
 
-    __forceinline ~FxHashBucketStorage()
+    ~FxHashBucketStorage()
     {
-        FxArray<T>::DestroyRange16(data, data + count);
-        FxFree(data, capacity * sizeof(*data));
-        data = 0;
-        count = 0;
-        capacity = 0;
+        FxArray<T>::DestroyRange(data, data + count);
+        ReleaseStorage();
     }
 };
 
 // The append copy uses the out-of-line string buffer copy (0x00A09100).
 // Copies of existing entries during growth use the inline string copy instead.
-template <class T> inline __declspec(noinline) void ConstructInternedNameEntry(T *storage, const T *source)
+template <class T> void ConstructInternedNameEntry(T *storage, const T *source)
 {
     new (storage) T(*source);
 }
@@ -54,9 +46,7 @@ template <class T> __forceinline void PushBackHashEntry(FxArrayFields<T> &array,
         }
         ConstructInternedNameEntry(replacement.data + replacement.count, &entry);
         ++replacement.count;
-        FxSwap(array.data, replacement.data);
-        FxSwap(array.capacity, replacement.capacity);
-        FxSwap(array.count, replacement.count);
+        array.Swap(replacement);
     }
     else
     {

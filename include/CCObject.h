@@ -222,7 +222,6 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void UpdateRoom();                                    // 0x00695D70
     void ReplayEffectAnimation(unsigned char flag);       // 0x006964D0
     void SetObjectInteractive(bool value);                // 0x0069BA70
-    unsigned char GetObjectInteractive();                 // 0x0069A020: mov al,[ecx+0x42C] (interactive)
     void AddInteractiveEffect();                          // 0x0069B900
     void ApplyShownInRoomFlag();                          // 0x0069A7A0
     // save-template builders: each adds its fields to a Gff4::Template (the

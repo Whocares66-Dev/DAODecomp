@@ -96,18 +96,7 @@ static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 
 // FUNCTION: 0x0092A950 GFxTextDocView::SetVAlignment
 
-// FUNCTION: 0x0092A970
-// Tests for a NaN using the binary64 exponent and fraction.
-int FUN_0092A970(double number)
-{
-    union {
-        double value;
-        unsigned __int64 bits;
-    } representation;
-    representation.value = number;
-    return (representation.bits & 0x7ff0000000000000ui64) == 0x7ff0000000000000ui64 &&
-           (representation.bits & 0x000fffffffffffffui64) != 0;
-}
+// FUNCTION: 0x0092A970 GASNumberUtil::IsNaN
 
 // FUNCTION: 0x0092A9B0 GFxMovieRoot::GetMouseState
 

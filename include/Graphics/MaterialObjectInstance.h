@@ -1,8 +1,4 @@
 #pragma once
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
 // Graphics::MaterialObjectInstance, from the exe: 0xE0 bytes (0x004F7A45 push
 // 0xE0 before the constructor 0x004F5080), vftable 0x00AF2800 (slots: scalar
 // deleting destructor 0x004F5700, GetMemoryFootprint 0x004F2D80, Render
@@ -13,12 +9,8 @@ class MemoryFootprintTally;
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
-namespace Graphics { class Texture; }
-// Out of line in the exe (0x004F4D90, ret 4: the default taken by value).
-template <> Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> >::Map(
-    Multithreading::SynchSafePointer<Graphics::Texture>);
-#include <string>
-namespace Graphics { class MaterialTechnique; }
+#include <utility>
+
 namespace ECBase
 {
 class ECString;
@@ -27,7 +19,7 @@ namespace Math
 {
 class VectorUA4f;
 class Matrix4x4f;
-}
+} // namespace Math
 namespace Renderer
 {
 class RenderContext;
@@ -35,6 +27,8 @@ class RenderContext;
 namespace Graphics
 {
 class MaterialObject;
+class MaterialTechnique;
+class MemoryFootprintTally;
 class Material;
 class Batch;
 class Texture;

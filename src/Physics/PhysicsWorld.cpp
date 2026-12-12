@@ -17,13 +17,14 @@
 #include "EC/ITimer.h"
 #include "ECBase/ECDynArray.h"
 #include <limits>
-namespace ECBase { class ECString; }
+namespace ECBase
+{
+class ECString;
+}
 class NxPhysicsSDK;
 
-void operator delete(void *) throw();
-
 inline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
-                            Physics::PhysicsScene *scene)
+                     Physics::PhysicsScene *scene)
 {
     sdk->userData = scene;
     v.push_back(value);
@@ -31,16 +32,7 @@ inline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, Nx
 
 // FUNCTION: 0x00837090 Physics::IPhysicsWorld::~IPhysicsWorld
 
-// FUNCTION: 0x008370A0
-Physics::IPhysicsWorld *Physics::IPhysicsWorld::DeletingDestructor(unsigned char flags)
-{
-    this->IPhysicsWorld::~IPhysicsWorld();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
-}
+// FUNCTION: 0x008370A0 Physics::IPhysicsWorld::`scalar deleting destructor'
 
 // FUNCTION: 0x008370C0
 void Physics::PhysicsWorld::BeginUpdate()

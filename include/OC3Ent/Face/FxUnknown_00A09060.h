@@ -58,13 +58,10 @@ class FxUnknown_00A09060
 
 // The bucket arrays' members: ~FxArray<Entry> is emitted by FxName's object (0x00A09450, the __ehvec_dtor
 // argument of ~FxUnknown_00A09060), the append by FxFaceGraph's (0x00A15D40).
-template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
+template <> inline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
 {
-    FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    FxArray<FxUnknown_00A09060::Entry>::DestroyRange(data, data + count);
+    ReleaseStorage();
 }
 
 void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);

@@ -51,25 +51,6 @@ namespace GUI
 class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
 {
   public:
-    // Element of the slider definition vector AddAppearanceSlider reads (80
-    // bytes; the exe copies it at 0x00734560, assigns it at 0x007345D0). +0x2C is
-    // not copied by either and +0x4C is the tail; both stay unproven.
-    class SliderEntry
-    {
-      public:
-        SliderEntry(const SliderEntry &src);            // 0x00734560
-        SliderEntry &operator=(const SliderEntry &src); // 0x007345D0
-        int sliderId;                                   // +0x00
-        LocString label;                                // +0x04
-        char pad_002C[0x4];                             // +0x2C
-        GUIPaperdoll::SliderEntry::Setter setter;       // +0x30
-        GUIPaperdoll::SliderEntry::Getter getter;       // +0x38
-        bool isInteger;                                 // +0x40
-        char pad_0041[0x3];                             // +0x41
-        float rangeMin;                                 // +0x44
-        float rangeMax;                                 // +0x48
-        char pad_004C[0x4];                             // +0x4C
-    };
     DAO_DECLARE_CLASS_INFO(GUICharGenBase::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo() // override slot 0, 0x00739890
     {

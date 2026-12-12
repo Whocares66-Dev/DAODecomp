@@ -5,7 +5,8 @@
 // and 43 indexed by command type (commandSteps); each handler is a member
 // taking the sub-action and the owner object.
 #include "CSubActionController.h"
-#include "SubActionPool.h"
+#include "ChunkPool.h"
+#include "SubAction.h"
 #include "CombatAnimPicker.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
@@ -21,7 +22,6 @@ class CDataArrays;
 class CGameEffect;
 class MovementController;
 class SubActionProgress;
-class SubAction;
 namespace Math
 {
 class Vector4f;

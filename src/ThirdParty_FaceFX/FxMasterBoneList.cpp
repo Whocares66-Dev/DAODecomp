@@ -112,9 +112,8 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
     FxArchive *ar = &archive;
     if (ar->GetArchiveVersion() < 1700 && ar->IsLoading())
     {
-        VersionSlot version;
-        version.raw = 0;
-        ar->operator<<(version.value);
+        unsigned short version = 0;
+        archive << version;
     }
 
     unsigned length = count;
@@ -449,7 +448,7 @@ template <> FxArchive &FxArray<FxMasterBoneListEntry>::Serialize(FxArchive &arch
     if (archive.GetArchiveVersion() < 0x6a4 && archive.IsLoading())
     {
         unsigned short version = 0;
-        archive.operator<<(version);
+        archive << version;
     }
     unsigned int length = count;
     archive.operator<<(length);

@@ -296,77 +296,6 @@ void GFxScale9GridInfo::ComputeImgAdjustRects(const GCompoundShape &cs, const GF
 
 // === FROM GFxTexture9Grid.cpp ===
 
-namespace
-{
-struct Scale9ClipRect
-{
-    Float x, y, z, w;
-    Scale9ClipRect()
-    {
-    }
-    void SetRect(Float a, Float b, Float width, Float height)
-    {
-        x = a;
-        y = b;
-        z = a + width;
-        w = b + height;
-    }
-    Scale9ClipRect(Float a, Float b, Float c, Float d) : x(a), y(b), z(c), w(d)
-    {
-    }
-    Scale9ClipRect(const Scale9ClipRect &r) : x(r.x), y(r.y), z(r.z), w(r.w)
-    {
-    }
-};
-
-} // namespace
-static inline void apply(GMatrix2D *m, Float *x, Float *y)
-{
-    Float a = *x, b = *y;
-    *x = b * m->M_[0][1] + a * m->M_[0][0] + m->M_[0][2];
-    *y = b * m->M_[1][1] + m->M_[1][0] * a + m->M_[1][2];
-}
-
-static inline Float minimum(const Float &a, const Float &b)
-{
-    return a < b ? a : b;
-}
-
-static inline Float maximum(const Float &a, const Float &b)
-{
-    return a > b ? a : b;
-}
-
-static inline bool Intersects(const Scale9ClipRect &q, const Scale9ClipRect &c)
-{
-    return q.w >= c.y && c.w >= q.y && c.z >= q.x && q.z >= c.x;
-}
-
-static inline Float minimum2(const Float &a, const Float &b)
-{
-    return a > b ? b : a;
-}
-
-static __forceinline bool Clip(Scale9ClipRect &q, Scale9ClipRect c)
-{
-    if (!Intersects(q, c))
-    {
-        q.SetRect(0, 0, 0, 0);
-        return false;
-    }
-    q.x = maximum(q.x, c.x);
-    q.z = minimum(c.z, q.z);
-    q.y = maximum(q.y, c.y);
-    q.w = minimum2(q.w, c.w);
-    return true;
-}
-
-static inline void Scale(Float *x, Float *y, Float f)
-{
-    *x *= f;
-    *y *= f;
-}
-
 // Builds transformed and clipped rectangles.
 // From src/ThirdParty_Scaleform/0x009D5230_FUN_009D5230.cpp
 // FUNCTION: 0x009D5230
@@ -375,16 +304,16 @@ void GFxTexture9Grid::Compute(const GFxScale9GridInfo &sg, const GRectF &clipRec
 {
     FillStyleIdx = fillStyleIdx;
     ScaleMultiplierInv = 1.0f / scaleMultiplier;
-    Scale9ClipRect r[9] = {
-        Scale9ClipRect(sg.Bounds.Left, sg.Bounds.Top, sg.ResultingGrid.Left, sg.ResultingGrid.Top),
-        Scale9ClipRect(sg.ResultingGrid.Left, sg.Bounds.Top, sg.ResultingGrid.Right, sg.ResultingGrid.Top),
-        Scale9ClipRect(sg.ResultingGrid.Right, sg.Bounds.Top, sg.Bounds.Right, sg.ResultingGrid.Top),
-        Scale9ClipRect(sg.Bounds.Left, sg.ResultingGrid.Top, sg.ResultingGrid.Left, sg.ResultingGrid.Bottom),
-        Scale9ClipRect(sg.ResultingGrid.Left, sg.ResultingGrid.Top, sg.ResultingGrid.Right, sg.ResultingGrid.Bottom),
-        Scale9ClipRect(sg.ResultingGrid.Right, sg.ResultingGrid.Top, sg.Bounds.Right, sg.ResultingGrid.Bottom),
-        Scale9ClipRect(sg.Bounds.Left, sg.ResultingGrid.Bottom, sg.ResultingGrid.Left, sg.Bounds.Bottom),
-        Scale9ClipRect(sg.ResultingGrid.Left, sg.ResultingGrid.Bottom, sg.ResultingGrid.Right, sg.Bounds.Bottom),
-        Scale9ClipRect(sg.ResultingGrid.Right, sg.ResultingGrid.Bottom, sg.Bounds.Right, sg.Bounds.Bottom)};
+    GRectF r[9];
+    r[0].SetRect(sg.Bounds.Left, sg.Bounds.Top, sg.ResultingGrid.Left, sg.ResultingGrid.Top);
+    r[1].SetRect(sg.ResultingGrid.Left, sg.Bounds.Top, sg.ResultingGrid.Right, sg.ResultingGrid.Top);
+    r[2].SetRect(sg.ResultingGrid.Right, sg.Bounds.Top, sg.Bounds.Right, sg.ResultingGrid.Top);
+    r[3].SetRect(sg.Bounds.Left, sg.ResultingGrid.Top, sg.ResultingGrid.Left, sg.ResultingGrid.Bottom);
+    r[4].SetRect(sg.ResultingGrid.Left, sg.ResultingGrid.Top, sg.ResultingGrid.Right, sg.ResultingGrid.Bottom);
+    r[5].SetRect(sg.ResultingGrid.Right, sg.ResultingGrid.Top, sg.Bounds.Right, sg.ResultingGrid.Bottom);
+    r[6].SetRect(sg.Bounds.Left, sg.ResultingGrid.Bottom, sg.ResultingGrid.Left, sg.Bounds.Bottom);
+    r[7].SetRect(sg.ResultingGrid.Left, sg.ResultingGrid.Bottom, sg.ResultingGrid.Right, sg.Bounds.Bottom);
+    r[8].SetRect(sg.ResultingGrid.Right, sg.ResultingGrid.Bottom, sg.Bounds.Right, sg.Bounds.Bottom);
     NumBitmaps = 0;
     Float x = clipRect.Left;
     Float y = clipRect.Top;
@@ -394,25 +323,27 @@ void GFxTexture9Grid::Compute(const GFxScale9GridInfo &sg, const GRectF &clipRec
     m.SetInverse(sg.ShapeMatrix);
     for (int i = 0; i < 9; i++)
     {
-        Scale9ClipRect &q = r[i];
-        apply(&m, &q.x, &q.y);
-        apply(&m, &q.z, &q.w);
-        Clip(q, Scale9ClipRect(*reinterpret_cast<const Scale9ClipRect *>(&clipRect)));
-        if (!(q.x >= q.z) && !(q.y >= q.w))
+        GRectF &q = r[i];
+        m.Transform(&q.Left, &q.Top);
+        m.Transform(&q.Right, &q.Bottom);
+        q.Intersect(clipRect);
+        if (!q.IsEmpty())
         {
             GRenderer::BitmapDesc &e = Bitmaps[NumBitmaps];
-            e.Coords.Left = q.x;
-            e.Coords.Top = q.y;
-            e.Coords.Right = q.z;
-            e.Coords.Bottom = q.w;
+            e.Coords.Left = q.Left;
+            e.Coords.Top = q.Top;
+            e.Coords.Right = q.Right;
+            e.Coords.Bottom = q.Bottom;
             sg.Transform(&e.Coords.Left, &e.Coords.Top);
             sg.Transform(&e.Coords.Right, &e.Coords.Bottom);
-            Scale(&e.Coords.Left, &e.Coords.Top, scaleMultiplier);
-            Scale(&e.Coords.Right, &e.Coords.Bottom, scaleMultiplier);
-            e.TextureCoords.Left = sx * (q.x - x);
-            e.TextureCoords.Top = sy * (q.y - y);
-            e.TextureCoords.Right = (q.z - x) * sx;
-            e.TextureCoords.Bottom = (q.w - y) * sy;
+            e.Coords.Left *= scaleMultiplier;
+            e.Coords.Top *= scaleMultiplier;
+            e.Coords.Right *= scaleMultiplier;
+            e.Coords.Bottom *= scaleMultiplier;
+            e.TextureCoords.Left = sx * (q.Left - x);
+            e.TextureCoords.Top = sy * (q.Top - y);
+            e.TextureCoords.Right = (q.Right - x) * sx;
+            e.TextureCoords.Bottom = (q.Bottom - y) * sy;
             e.Color = 0xFFFFFFFFu;
             NumBitmaps++;
         }

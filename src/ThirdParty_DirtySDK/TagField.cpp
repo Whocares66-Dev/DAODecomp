@@ -274,7 +274,7 @@ const char *TagFieldFind(const char *record, const char *nameArg)
 }
 
 // FUNCTION: 0x004442A0
-int TagFieldGetDelim(unsigned char *value, unsigned char *destination, int maxLen, unsigned char *defaultValue)
+int TagFieldGetDelim(const char *value, char *destination, int maxLen, const char *defaultValue)
 {
     if (!value)
     {
@@ -474,9 +474,9 @@ int TagFieldSetBinary(char *record, int size, const char *name, const unsigned c
 }
 
 // FUNCTION: 0x004446E0
-unsigned char *TagFieldSplit(unsigned char *input, unsigned char *output, int size)
+const char *TagFieldSplit(const char *input, char *output, int size)
 {
-    unsigned char *p = input;
+    const char *p = input;
     if (!p || !*p)
         return 0;
     if (*p == '"')
@@ -489,10 +489,10 @@ unsigned char *TagFieldSplit(unsigned char *input, unsigned char *output, int si
         ++p;
     if (!*p)
         return 0;
-    unsigned char *end = p;
-    while (p != input && *p > ' ')
+    const char *end = p;
+    while (p != input && Byte(*p) > ' ')
         --p;
-    if (*p <= ' ')
+    if (Byte(*p) <= ' ')
         ++p;
     if (size > 0 && output)
     {

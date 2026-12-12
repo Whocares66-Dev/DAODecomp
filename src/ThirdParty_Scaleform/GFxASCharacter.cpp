@@ -269,38 +269,6 @@ void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
         Set__proto__(psc, prototype.ToObject(NULL));
 }
 
-extern "C" void _ReadWriteBarrier(void);
-
-struct GFxKeyMapEntry
-{
-    UInt Next;
-    UInt Flags;
-    UInt Value;
-    SInt16 Extra;
-    SInt16 Pad;
-    int Pad2[4];
-};
-
-struct GFxKeyMapHeader
-{
-    int Count;
-    UInt Mask;
-    GFxKeyMapEntry Entries[1];
-};
-
-struct GFxKeyMapKey
-{
-    UInt Flags;
-    UInt Reserved;
-    UInt Extra;
-};
-
-struct GFxKeyMapTable
-{
-    GFxKeyMapHeader *Header;
-    UInt Find(GFxKeyMapKey **key, UInt index);
-};
-
 // FUNCTION: 0x0097B640
 bool GFxASCharacter::IsFocusRectEnabled() const
 {
@@ -456,7 +424,7 @@ GFxASCharacter::GeomDataType &GFxASCharacter::GetGeomData(GeomDataType &geomData
     return geomData;
 }
 
-// FUNCTION: 0x0097BB90 GFxASCharacter::GeomDataType::operator=
+// FUNCTION: 0x0097BB90 GFxASCharacter::GeomDataType::GeomDataType(const GFxASCharacter::GeomDataType &)
 
 // FUNCTION: 0x0097BBE0
 void GFxASCharacter::VisitMembers(GASStringContext *psc, MemberVisitor *visitor, UInt flags) const
@@ -594,8 +562,6 @@ template void EventHandlerIterator::operator++();
 // FUNCTION: 0x0097C0A0 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString>
 
 // FUNCTION: 0x0097C110 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0097C1B0
 GFxLog *GFxCharacter::GetLog() const
@@ -1054,40 +1020,7 @@ bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, boo
     }
 }
 
-// Looks up a key in a bucket chain, comparing its tagged value and optional short payload.
-// From src/ThirdParty_Scaleform/0x0097D960_FUN_0097D960.cpp
-// FUNCTION: 0x0097D960
-UInt GFxKeyMapTable::Find(GFxKeyMapKey **key, UInt index)
-{
-    UInt result = index;
-    GFxKeyMapHeader *data = Header;
-    GFxKeyMapEntry *entry = data->Entries + index;
-    if (entry->Next != 0xfffffffe)
-    {
-        UInt mask = data->Mask;
-        UInt value = entry->Value;
-        if ((entry->Flags & 0x20000) != 0)
-            value ^= (int)entry->Extra;
-        if ((value & mask) == index)
-        {
-            for (;;)
-            {
-                value = entry->Value;
-                if ((entry->Flags & 0x20000) != 0)
-                    value ^= (int)entry->Extra;
-                _ReadWriteBarrier();
-                if ((value & mask) == index && entry->Flags == (*key)->Flags &&
-                    ((entry->Flags & 0x20000) == 0 || entry->Extra == (SInt16)(*key)->Extra))
-                    return result;
-                result = entry->Next;
-                if (result == 0xffffffff)
-                    break;
-                entry = data->Entries + result;
-            }
-        }
-    }
-    return (UInt)-1;
-}
+// FUNCTION: 0x0097D960 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::find_index_core<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_ref>
 
 // FUNCTION: 0x0097DB20 GFxMovieRoot::GetDragState
 

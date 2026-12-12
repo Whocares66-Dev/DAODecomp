@@ -1,6 +1,13 @@
 #pragma once
-namespace ECBase { class ECString; }
-namespace Physics { class PhysicsObject; class ISimulatable; }
+namespace ECBase
+{
+class ECString;
+}
+namespace Physics
+{
+class PhysicsObject;
+class ISimulatable;
+} // namespace Physics
 
 namespace Physics
 {
@@ -22,6 +29,5 @@ class IPhysicsWorld
     virtual void UpdateDebugLines(IPhysicsScene *scene) = 0;
     virtual void AddImpulseToAllActors(unsigned int index, float *a, float *b) = 0;
     virtual void AddRadialImpulse(unsigned int index, const float *position, float magnitude, float radius) = 0;
-    IPhysicsWorld *DeletingDestructor(unsigned char flags);
 };
 } // namespace Physics

@@ -332,17 +332,6 @@ EC::ModelPlacement *EC::ModelPlacementArray::GetAt(int index)
     return base + index;
 }
 
-#pragma inline_depth(0)
-
-// FUNCTION: 0x00538140 Math::CollisionOutputParameter::operator=
-Math::CollisionOutputParameter &dao_emit_CollisionOutputParameter_assign(Math::CollisionOutputParameter *dst,
-                                                                         const Math::CollisionOutputParameter *src)
-{
-    return *dst = *src;
-}
-
-#pragma inline_depth()
-
 // Taking the returned positions by reference keeps both virtual GetPlace results in registers.
 static inline bool HasLowerZ(const Math::Vector4f &first, const Math::Vector4f &second)
 {
@@ -482,29 +471,6 @@ void Graphics::ISceneInstance::UpdatePhysics()
         physicsWorld->BeginUpdate();
         physicsWorld->UpdateScene(physicsScene);
     }
-}
-
-// From
-// src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
-// FUNCTION: 0x00538820
-Math::CollisionOutputParameter::CollisionOutputParameter(Math::CollisionOutputParameter *src)
-{
-    Math::CollisionOutputParameter *s = src;
-    writtenFields = s->writtenFields;
-    pointX = s->pointX;
-    pointY = s->pointY;
-    pointZ = s->pointZ;
-    normalX = s->normalX;
-    normalY = s->normalY;
-    normalZ = s->normalZ;
-    collisionMask = s->collisionMask;
-    ownerSimulatable = s->ownerSimulatable;
-    objectId = s->objectId;
-    i2C = s->i2C;
-    f30 = s->f30;
-    roomId = s->roomId;
-    soundMaterial = s->soundMaterial;
-    physicsActor = s->physicsActor;
 }
 
 // From src/Rendering/0x005389B0_Graphics_SetFogOverride.cpp

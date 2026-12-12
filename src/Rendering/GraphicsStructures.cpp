@@ -1,8 +1,3 @@
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/LoadMorph.h"
@@ -12,6 +7,11 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/PrimitiveMesh.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectManager.h"
 #include "Math/MathPi.h"
 #include "Physics/MemoryStream.h"
 #include "Physics/MeshShapePrototype.h"
@@ -91,12 +91,12 @@ Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString 
     return LoadMorph(name, device);
 }
 
-
 // FUNCTION: 0x00555860
 const wchar_t *GetPrimitiveMaterial(bool wireframe, bool noDepth, bool text)
 {
-    static wchar_t s_materialNames[8][64] = {L"Primitive_D",     L"Primitive",       L"Primitive_WD", L"Primitive_W",
-                                      L"PrimitiveText_D", L"PrimitiveText",   L"PrimitiveText_D", L"PrimitiveText"};
+    static wchar_t s_materialNames[8][64] = {L"Primitive_D",     L"Primitive",       L"Primitive_WD",
+                                             L"Primitive_W",     L"PrimitiveText_D", L"PrimitiveText",
+                                             L"PrimitiveText_D", L"PrimitiveText"};
     unsigned index = text != false;
     index = (wireframe != false) + index * 2;
     index = (noDepth != false) + index * 2;
@@ -113,19 +113,13 @@ void SetPrimitiveColor(const Math::VectorUA4f *colour)
 void __cdecl BuildCircleVertices(const float *centre, float radius, int count, float *out)
 {
     float step = 2.0f * Math::PI / count;
-    int i = 0;
-    if (i < count)
+    for (int i = 0; i < count; ++i)
     {
-        float *p = out + 2;
-        do
-        {
-            float angle = i * step;
-            float s = sinf(angle);
-            p[-2] = s * radius + centre[0];
-            p[-1] = cosf(angle) * radius + centre[1];
-            p[0] = centre[2];
-            p += 3;
-        } while (++i < count);
+        float angle = i * step;
+        float s = sinf(angle);
+        out[3 * i] = s * radius + centre[0];
+        out[3 * i + 1] = cosf(angle) * radius + centre[1];
+        out[3 * i + 2] = centre[2];
     }
 }
 
@@ -171,25 +165,22 @@ __declspec(noalias) void __cdecl BuildSphereMesh(const Math::Vector4f *centre, f
     p[5] = cf[2] - radius;
     for (int i = 0; i < slices; ++i)
     {
-        unsigned short current = static_cast<unsigned short>(i);
+        unsigned short current = i;
         (*outIndices)[i * 3] = current;
         int next = (i + 1) % slices;
         (*outIndices)[i * 3 + 1] = next;
         (*outIndices)[i * 3 + 2] = slices * rings;
         for (int j = 0; j < rings - 1; ++j)
         {
-            (*outIndices)[slices * 3 + j * slices * 6 + i * 6] = next + (static_cast<unsigned short>(j) + 1) * slices;
-            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 1] = current + static_cast<unsigned short>(j) * slices;
-            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 2] =
-                current + (static_cast<unsigned short>(j) + 1) * slices;
-            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 3] =
-                next + (static_cast<unsigned short>(j) + 1) * slices;
-            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 4] = next + static_cast<unsigned short>(j) * slices;
-            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 5] = current + static_cast<unsigned short>(j) * slices;
+            (*outIndices)[slices * 3 + j * slices * 6 + i * 6] = next + (j + 1) * slices;
+            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 1] = current + j * slices;
+            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 2] = current + (j + 1) * slices;
+            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 3] = next + (j + 1) * slices;
+            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 4] = next + j * slices;
+            (*outIndices)[slices * 3 + j * slices * 6 + i * 6 + 5] = current + j * slices;
         }
         (*outIndices)[(rings * 2 - 1) * slices * 3 + i * 3] = next + (rings - 1) * slices;
-        (*outIndices)[static_cast<unsigned int>((rings * 2 - 1) * slices * 3 + i * 3) + 1] =
-            current + (rings - 1) * slices;
+        (*outIndices)[(rings * 2 - 1) * slices * 3 + i * 3 + 1u] = current + (rings - 1) * slices;
         (*outIndices)[(rings * 2 - 1) * slices * 3 + i * 3 + 2] = slices * rings + 1;
     }
 }
@@ -197,24 +188,23 @@ __declspec(noalias) void __cdecl BuildSphereMesh(const Math::Vector4f *centre, f
 // FUNCTION: 0x00555C40
 unsigned int __fastcall PackColorARGB(const Math::Vector4f *color)
 {
-    unsigned int a = (unsigned int)(color->w * 255.0);
-    unsigned int r = (unsigned int)(color->x * 255.0);
-    unsigned int g = (unsigned int)(color->y * 255.0);
-    unsigned int b = (unsigned int)(color->z * 255.0);
+    unsigned int a = color->w * 255.0;
+    unsigned int r = color->x * 255.0;
+    unsigned int g = color->y * 255.0;
+    unsigned int b = color->z * 255.0;
     return (((((a << 8) | r) << 8) | g) << 8) | b;
 }
 
 // FUNCTION: 0x00555D30
 void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString &name, float value)
 {
-    ObjectNode *n = node;
-    if (n->materialInstance != 0)
+    if (node->materialInstance != 0)
     {
-        n->materialInstance->SetFloatParameter(&name, &value, false);
+        node->materialInstance->SetFloatParameter(&name, &value, false);
     }
-    for (unsigned i = 0; i < n->children.size(); ++i)
+    for (unsigned i = 0; i < node->children.size(); ++i)
     {
-        SetNodeTreeFloatParameter(n->children[i], name, value);
+        SetNodeTreeFloatParameter(node->children[i], name, value);
     }
 }
 
@@ -241,12 +231,11 @@ void __cdecl SetScreenSpace(Graphics::IBaseObject *object, bool screenSpace)
 // FUNCTION: 0x00555ED0
 void __cdecl SetNodeTreeParameter(ObjectNode *node, const ECBase::ECString *name, const Math::VectorUA4f *value)
 {
-    ObjectNode *n = node;
-    if (n->materialInstance != 0)
-        n->materialInstance->SetParameter(*name, *value, false);
-    for (unsigned i = 0; i < n->children.size(); ++i)
+    if (node->materialInstance != 0)
+        node->materialInstance->SetParameter(*name, *value, false);
+    for (unsigned i = 0; i < node->children.size(); ++i)
     {
-        SetNodeTreeParameter(n->children[i], name, value);
+        SetNodeTreeParameter(node->children[i], name, value);
     }
 }
 
@@ -258,7 +247,8 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
         SetNodeTreeMaterialName(node->children[i], name);
 }
 
-static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object, const Math::VectorUA4f *value)
+static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object,
+                                            const Math::VectorUA4f *value)
 {
     Object *owner = static_cast<Object *>(object);
     SetNodeTreeParameter(owner->rootNode, &name, value);
@@ -305,21 +295,18 @@ void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *col
 }
 
 // FUNCTION: 0x00556250
-void __cdecl SetNodeTreeMaterial(void *node, const ECBase::ECString *materialName)
+void __cdecl SetNodeTreeMaterial(ObjectNode *node, const ECBase::ECString *materialName)
 {
-    ObjectNode *n = static_cast<ObjectNode *>(node);
-    Graphics::MaterialObjectInstance *mat = n->materialInstance;
+    Graphics::MaterialObjectInstance *mat = node->materialInstance;
     if (mat != 0)
     {
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
         Graphics::MaterialObjectManager::Handle local = mgr->GetObject(materialName);
-        n->materialInstance->SetMaterialObject(&local);
+        node->materialInstance->SetMaterialObject(&local);
     }
-    unsigned int i = 0;
-    for (; i < n->children.size(); ++i)
+    for (unsigned int i = 0; i < node->children.size(); ++i)
     {
-        ObjectNode *&child = n->children[i];
-        SetNodeTreeMaterial(child, materialName);
+        SetNodeTreeMaterial(node->children[i], materialName);
     }
 }
 
@@ -352,103 +339,76 @@ Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, fl
     int icount = 0;
     BuildSphereMesh(centre, radius, segments, &verts, &vcount, &indices, &icount);
     VertexElement *elems = new VertexElement[2];
-    int vbCount = vcount;
-    float *vbData = verts;
     elems[1].stream = -1;
     elems[0].stream = 0;
-    elems[0].usage = 0;
-    elems[0].type = 2;
-    elems[0].method = 0;
+    elems[0].usage = D3DDECLUSAGE_POSITION;
+    elems[0].type = D3DDECLTYPE_FLOAT3;
+    elems[0].method = D3DDECLMETHOD_DEFAULT;
     elems[0].offset = 0;
     elems[0].usageIndex = 0;
-    Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(vbData, vbCount * 12, 2, 1, 0, 0);
+    Graphics::RenderStream *vb =
+        g_primitiveGraphicsDriver->CreateVertexStream(verts, vcount * sizeof(Vector3), 2, 1, 0, 0);
     g_primitiveSphereVertexBuffer = vb;
     Renderer::VertexStreamEntry ref;
     ref.byteOffset = 0;
     ref.number = 0;
-    ref.stride = 12;
+    ref.stride = sizeof(Vector3);
     ref.stream = vb;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> vbs(0);
     vbs.push_back(ref);
     g_primitiveSphereIndexBuffer = g_primitiveGraphicsDriver->CreateIndexStream(indices, icount * 2, 2, 0);
     Graphics::Batch *mesh = g_primitiveGraphicsDriver->CreateIndexedBatch(g_primitiveSphereIndexBuffer, &vbs, icount, 0,
-                                                                          0, 0, 0, elems, vbCount, 0, 0);
-    delete[] vbData;
+                                                                          0, 0, 0, elems, vcount, 0, 0);
+    delete[] verts;
     delete[] indices;
     return mesh;
 }
-
 
 // FUNCTION: 0x00556A40
 Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1)
 {
     static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                        2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
-    static float s_corners[24];
-    static int s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        float *a = corner0;
-        float *b = corner1;
-        s_corners[0] = a[0];
-        s_guard |= 1;
-        s_corners[1] = a[1];
-        s_corners[2] = a[2];
-        s_corners[3] = b[0];
-        s_corners[4] = a[1];
-        s_corners[5] = a[2];
-        s_corners[6] = a[0];
-        s_corners[7] = b[1];
-        s_corners[8] = a[2];
-        s_corners[9] = a[0];
-        s_corners[10] = a[1];
-        s_corners[11] = b[2];
-        s_corners[12] = b[0];
-        s_corners[13] = b[1];
-        s_corners[14] = a[2];
-        s_corners[15] = a[0];
-        s_corners[16] = b[1];
-        s_corners[17] = b[2];
-        s_corners[18] = b[0];
-        s_corners[19] = a[1];
-        s_corners[20] = b[2];
-        s_corners[21] = b[0];
-        s_corners[22] = b[1];
-        s_corners[23] = b[2];
-    }
+                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+    static float s_corners[8][3] = {
+        {corner0[0], corner0[1], corner0[2]}, {corner1[0], corner0[1], corner0[2]},
+        {corner0[0], corner1[1], corner0[2]}, {corner0[0], corner0[1], corner1[2]},
+        {corner1[0], corner1[1], corner0[2]}, {corner0[0], corner1[1], corner1[2]},
+        {corner1[0], corner0[1], corner1[2]}, {corner1[0], corner1[1], corner1[2]},
+    };
     VertexElement *decl = new VertexElement[2];
     decl[0].stream = 0;
-    decl[0].usage = 0;
-    decl[0].type = 2;
-    decl[0].method = 0;
+    decl[0].usage = D3DDECLUSAGE_POSITION;
+    decl[0].type = D3DDECLTYPE_FLOAT3;
+    decl[0].method = D3DDECLMETHOD_DEFAULT;
     decl[0].offset = 0;
     decl[0].usageIndex = 0;
     decl[1].stream = -1;
-    Graphics::RenderStream *vb = g_primitiveGraphicsDriver->CreateVertexStream(s_corners, 0x60, 2, 1, 0, 0);
+    Graphics::RenderStream *vb =
+        g_primitiveGraphicsDriver->CreateVertexStream(s_corners, sizeof(s_corners), 2, 1, 0, 0);
     g_primitiveBoxVertexBuffer = vb;
     Renderer::VertexStreamEntry src;
     src.byteOffset = 0;
     src.number = 0;
-    src.stride = 0xc;
+    src.stride = sizeof(Vector3);
     src.stream = vb;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(src);
-    Graphics::RenderStream *ib = g_primitiveGraphicsDriver->CreateIndexStream(s_boxIndices, 0x48, 2, 0);
+    Graphics::RenderStream *ib = g_primitiveGraphicsDriver->CreateIndexStream(s_boxIndices, sizeof(s_boxIndices), 2, 0);
     g_primitiveBoxIndexBuffer = ib;
     Graphics::Batch *result =
-        g_primitiveGraphicsDriver->CreateIndexedBatch(ib, &streams, 0x24, 0, 0, 0, 0, decl, 8, 0, 0);
+        g_primitiveGraphicsDriver->CreateIndexedBatch(ib, &streams, 36, 0, 0, 0, 0, decl, 8, 0, 0);
     return result;
 }
 
 // FUNCTION: 0x00556C50
 void __cdecl ShutdownPrimitives()
 {
-    g_primitiveBoxMesh = static_cast<ObjectBlueprint *>(0);
-    g_primitiveConeMesh = static_cast<ObjectBlueprint *>(0);
-    g_primitiveCylinderMesh = static_cast<ObjectBlueprint *>(0);
-    g_primitiveCylinderMesh = static_cast<ObjectBlueprint *>(0);
-    g_primitiveCapsuleMesh = static_cast<ObjectBlueprint *>(0);
-    g_primitiveSphereMesh = static_cast<ObjectBlueprint *>(0);
+    g_primitiveBoxMesh = 0;
+    g_primitiveConeMesh = 0;
+    g_primitiveCylinderMesh = 0;
+    g_primitiveCylinderMesh = 0;
+    g_primitiveCapsuleMesh = 0;
+    g_primitiveSphereMesh = 0;
     Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
     if (g_primitiveSphereVertexBuffer != 0)
     {
@@ -478,16 +438,16 @@ static __forceinline void SetPrimitiveVertexElements(MeshChunk *chunk)
     chunk->vertexElements = new VertexElement[3];
     chunk->vertexElements[0].stream = 0;
     chunk->vertexElements[0].offset = 0;
-    chunk->vertexElements[0].type = 2;
-    chunk->vertexElements[0].usage = 0;
+    chunk->vertexElements[0].type = D3DDECLTYPE_FLOAT3;
+    chunk->vertexElements[0].usage = D3DDECLUSAGE_POSITION;
     chunk->vertexElements[0].usageIndex = 0;
-    chunk->vertexElements[0].method = 0;
+    chunk->vertexElements[0].method = D3DDECLMETHOD_DEFAULT;
     chunk->vertexElements[1].stream = 0;
-    chunk->vertexElements[1].offset = 12;
-    chunk->vertexElements[1].type = 4;
-    chunk->vertexElements[1].usage = 10;
+    chunk->vertexElements[1].offset = sizeof(Vector3);
+    chunk->vertexElements[1].type = D3DDECLTYPE_D3DCOLOR;
+    chunk->vertexElements[1].usage = D3DDECLUSAGE_COLOR;
     chunk->vertexElements[1].usageIndex = 0;
-    chunk->vertexElements[1].method = 0;
+    chunk->vertexElements[1].method = D3DDECLMETHOD_DEFAULT;
     chunk->vertexElements[2].stream = -1;
 }
 
@@ -501,7 +461,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
         Vector3 pos;
         unsigned int color;
     };
-    unsigned int triCount = static_cast<unsigned int>(triVertCount) / 3;
+    unsigned int triCount = triVertCount / 3u;
     unsigned int vbSize = (lineVertCount + triVertCount) * sizeof(Vertex);
     Vertex *verts = static_cast<Vertex *>(_alloca(vbSize));
     if (verts == 0)
@@ -521,7 +481,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
         verts[triVertCount + i].color = PackColorARGB(lineColor);
     }
 
-    unsigned int ibSize = (triCount * 3 + lineVertCount + 1) * 4;
+    unsigned int ibSize = (triCount * 3 + lineVertCount + 1) * sizeof(unsigned int);
     unsigned int *indices = static_cast<unsigned int *>(_alloca(ibSize));
     if (indices == 0)
     {
@@ -549,7 +509,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
 
     MeshChunk *fillChunk = new MeshChunk;
     fillChunk->name = mesh.Get()->name + L"Fill";
-    fillChunk->vertexSize = 16;
+    fillChunk->vertexSize = sizeof(Vertex);
     fillChunk->storedVertexCount = triCount;
     fillChunk->indexCount = triCount * 3;
     fillChunk->primitiveType = 0;
@@ -563,7 +523,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
 
     MeshChunk *lineChunk = new MeshChunk;
     lineChunk->name = mesh.Get()->name + L"Line";
-    lineChunk->vertexSize = 16;
+    lineChunk->vertexSize = sizeof(Vertex);
     lineChunk->storedVertexCount = lineVertCount;
     lineChunk->indexCount = lineVertCount;
     lineChunk->primitiveType = 4;
@@ -650,7 +610,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
                             vertices + (rings * g_primitiveSegments + g_primitiveSegments + 2) * 3);
         for (int j = 0; j < g_primitiveSegments; ++j)
         {
-            unsigned short current = static_cast<unsigned short>(j);
+            unsigned short current = j;
             indices[j * 3] = current;
             int next = j + 1;
             indices[j * 3 + 1] = next % g_primitiveSegments;
@@ -762,10 +722,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     bottom->vertexCount = vertexCount;
     bottom->materialName = ECBase::ECString(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
     {
-        Math::Vector4f translation;
-        translation.x = 0.0f;
-        translation.y = 0.0f;
-        translation.z = 1.0f;
+        Math::Vector4f translation(0.0f, 0.0f, 1.0f);
         bottom->translation.v = translation.v;
     }
     ObjectNodeMeshBlueprint *top = new ObjectNodeMeshBlueprint;
@@ -901,15 +858,13 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
     return result;
 }
 
-
-
 // FUNCTION: 0x00558AF0
 Multithreading::SynchSafePointer<ObjectBlueprint> CreateBoxMesh()
 {
     static float s_boxVertices[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                                1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+                                      1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                        2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
     return CreatePrimitiveMesh(0, s_boxVertices, 8, s_boxIndices, 36);
 }
 
@@ -921,10 +876,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh()
     float *vertices = new float[vertexCount * 3];
     unsigned short *indices = new unsigned short[indexCount * 3];
     indexCount *= 3;
-    Math::Vector4f centre;
-    centre.x = 0.0f;
-    centre.y = 0.0f;
-    centre.z = 0.0f;
+    Math::Vector4f centre(0.0f, 0.0f, 0.0f);
     BuildCircleVertices(&centre.x, 1.0f, g_primitiveSegments, vertices);
     vertices[g_primitiveSegments * 3] = 0.0f;
     vertices[g_primitiveSegments * 3 + 1] = 0.0f;
@@ -939,12 +891,12 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateConeMesh()
         {
             int next = i + 1;
             unsigned short *p = indices + i * 3;
-            p[0] = static_cast<unsigned short>(next % g_primitiveSegments);
+            p[0] = next % g_primitiveSegments;
             p[1] = i;
-            p[2] = static_cast<unsigned short>(g_primitiveSegments);
+            p[2] = g_primitiveSegments;
             indices[(g_primitiveSegments + i) * 3] = i;
-            indices[(g_primitiveSegments + i) * 3 + 1] = static_cast<unsigned short>((i + 1) % g_primitiveSegments);
-            indices[(g_primitiveSegments + i) * 3 + 2] = static_cast<unsigned short>(g_primitiveSegments + 1);
+            indices[(g_primitiveSegments + i) * 3 + 1] = (i + 1) % g_primitiveSegments;
+            indices[(g_primitiveSegments + i) * 3 + 2] = g_primitiveSegments + 1;
             ++i;
 
         } while (i < g_primitiveSegments);
@@ -962,10 +914,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh()
     float *vertices = new float[vertexCount * 3];
     unsigned short *indices = new unsigned short[indexCount * 3];
     indexCount *= 3;
-    Math::Vector4f centre;
-    centre.x = 0.0f;
-    centre.y = 0.0f;
-    centre.z = 0.0f;
+    Math::Vector4f centre(0.0f, 0.0f, 0.0f);
     BuildCircleVertices(&centre.x, 1.0f, g_primitiveSegments, vertices);
     centre.x = 0.0f;
     centre.y = 0.0f;
@@ -984,20 +933,17 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh()
         do
         {
             indices[i * 3] = i;
-            indices[i * 3 + 1] = static_cast<unsigned short>(g_primitiveSegments * 2);
-            indices[i * 3 + 2] = static_cast<unsigned short>((i + 1) % g_primitiveSegments);
-            indices[(i + g_primitiveSegments) * 3] =
-                static_cast<unsigned short>((i + 1) % g_primitiveSegments + g_primitiveSegments);
-            indices[(i + g_primitiveSegments) * 3 + 1] = static_cast<unsigned short>(g_primitiveSegments * 2 + 1);
-            indices[(i + g_primitiveSegments) * 3 + 2] = static_cast<unsigned short>(i + g_primitiveSegments);
-            indices[(i + g_primitiveSegments) * 6] =
-                static_cast<unsigned short>((i + 1) % g_primitiveSegments + g_primitiveSegments);
-            indices[(i + g_primitiveSegments) * 6 + 1] = static_cast<unsigned short>(g_primitiveSegments + i);
+            indices[i * 3 + 1] = g_primitiveSegments * 2;
+            indices[i * 3 + 2] = (i + 1) % g_primitiveSegments;
+            indices[(i + g_primitiveSegments) * 3] = (i + 1) % g_primitiveSegments + g_primitiveSegments;
+            indices[(i + g_primitiveSegments) * 3 + 1] = g_primitiveSegments * 2 + 1;
+            indices[(i + g_primitiveSegments) * 3 + 2] = i + g_primitiveSegments;
+            indices[(i + g_primitiveSegments) * 6] = (i + 1) % g_primitiveSegments + g_primitiveSegments;
+            indices[(i + g_primitiveSegments) * 6 + 1] = g_primitiveSegments + i;
             indices[(i + g_primitiveSegments) * 6 + 2] = i;
-            indices[(i + g_primitiveSegments) * 6 + 3] =
-                static_cast<unsigned short>((i + 1) % g_primitiveSegments + g_primitiveSegments);
+            indices[(i + g_primitiveSegments) * 6 + 3] = (i + 1) % g_primitiveSegments + g_primitiveSegments;
             indices[(i + g_primitiveSegments) * 6 + 4] = i;
-            indices[(i + g_primitiveSegments) * 6 + 5] = static_cast<unsigned short>((i + 1) % g_primitiveSegments);
+            indices[(i + g_primitiveSegments) * 6 + 5] = (i + 1) % g_primitiveSegments;
             ++i;
         } while (i < g_primitiveSegments);
     }
@@ -1011,10 +957,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCylinderMesh()
 // FUNCTION: 0x00558FE0
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh()
 {
-    Math::Vector4f centre;
-    centre.x = 0.0f;
-    centre.y = 0.0f;
-    centre.z = 0.0f;
+    Math::Vector4f centre(0.0f, 0.0f, 0.0f);
     float *vertices = 0;
     unsigned short *indices = 0;
     int vertexCount = 0;
@@ -1037,11 +980,7 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *a, int
     g_primitiveCapsuleMesh = CreateCapsuleMesh();
     g_primitiveSphereMesh = CreateSphereMesh();
 
-    Math::Vector4f color;
-    color.x = 0.0f;
-    color.y = 0.0f;
-    color.z = 0.0f;
-    color.w = 1.0f;
+    Math::Vector4f color(0.0f, 0.0f, 0.0f, 1.0f);
     g_primitiveColor = Math::VectorUA4f(&color);
     g_primitiveMaterialText = 0;
     g_primitiveMaterialNoD = 1;
@@ -1064,11 +1003,7 @@ static __forceinline Vector3f HalfOf(__m128 v)
     float a = v.m128_f32[0] * 0.5;
     float b = v.m128_f32[1] * 0.5;
     float c = v.m128_f32[2] * 0.5;
-    Vector3f r;
-    r.x = a;
-    r.y = b;
-    r.z = c;
-    return r;
+    return Vector3f(a, b, c);
 }
 
 static __forceinline void __fastcall SetShapeCollisionMask(Physics::ShapePrototype *shape, int collisionMask)
@@ -1080,7 +1015,7 @@ static __forceinline void __fastcall SetShapeCollisionMask(Physics::ShapePrototy
 // (the exe's code)
 static __forceinline float *PrimitiveData(std::vector<float> *v)
 {
-    if (v->size() > 0)
+    if (!v->empty())
         return &*v->begin();
     return 0;
 }
@@ -1093,11 +1028,9 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
                                                   bool isDynamic, float density)
 {
     Object *obj;
-    const Math::Vector4f *__restrict lc = corner;
-    const Math::Vector4f *__restrict ls = size;
     if (physics)
     {
-        __m128 diff = _mm_sub_ps(_mm_load_ps(&ls->x), lc->v);
+        __m128 diff = _mm_sub_ps(size->v, corner->v);
         Physics::RigidBodyPrototype *rb =
             Physics::MakeBoxBodyPrototype(&HalfOf(diff), &HalfOf(diff), &Quaternion(true));
         rb->density = density;
@@ -1121,14 +1054,13 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
         obj = g_primitiveBoxMesh.Get()->Instantiate(
             L"Box", -1, -1, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
     }
-    __m128 extents = _mm_sub_ps(_mm_load_ps(&ls->x), _mm_load_ps(&lc->x));
+    __m128 extents = _mm_sub_ps(size->v, corner->v);
     obj->rootNode->localScale.v = extents;
     obj->rootNode->restTranslation.v = corner->v;
-    Graphics::IBaseObject *iface = obj;
-    SetColor(iface, &g_primitiveColor);
-    SetScreenSpace(iface, g_primitiveMaterialText);
-    SetPrimitiveMaterial(iface, g_primitiveMaterialW, g_primitiveMaterialNoD);
-    return iface;
+    SetColor(obj, &g_primitiveColor);
+    SetScreenSpace(obj, g_primitiveMaterialText);
+    SetPrimitiveMaterial(obj, g_primitiveMaterialW, g_primitiveMaterialNoD);
+    return obj;
 }
 
 static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
@@ -1138,10 +1070,9 @@ static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
 }
 
 // FUNCTION: 0x00559620
-Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *pointVector,
+Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
                                                            ECBase::ECDynArray<unsigned> *colours, bool physics)
 {
-    std::vector<float> *points = pointVector;
     unsigned count = points->size() / 3;
     unsigned indexCount = 0;
     unsigned short *indices = 0;
@@ -1186,7 +1117,7 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         mesh->indexSizeBytes = 2;
         mesh->vertexCount = count;
         mesh->triangleCount = indexCount / 3;
-        mesh->vertexStrideBytes = 12;
+        mesh->vertexStrideBytes = sizeof(Vector3);
         mesh->vertices = PrimitiveData(points);
         mesh->triangleIndices = indices;
         mesh->SetMesh(new Physics::MemoryStream);
@@ -1230,8 +1161,7 @@ Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, uns
     blueprint = BuildTriangleMeshBlueprint(lines, lineCount, triangles, triangleCount, triangleColor, lineColor);
     Object *object = blueprint.Get()->Instantiate(
         "Primitive", -1, -1, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
-    Graphics::IBaseObject *base = object;
-    SetColor(base, &Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    SetColor(object, &Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
     SetPrimitiveMaterial(object, g_primitiveMaterialW, g_primitiveMaterialNoD);
     return object;
 }
@@ -1245,7 +1175,7 @@ void AdvanceFrameStamp()
         s_frameStamp = 1;
         return;
     }
-    s_frameStamp = static_cast<unsigned short>(v);
+    s_frameStamp = v;
 }
 
 } // namespace GraphicsStructures

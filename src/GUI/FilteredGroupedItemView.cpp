@@ -47,6 +47,8 @@ inline ItemFilterCrafting::ItemFilterCrafting()
 {
 }
 
+// FUNCTION: 0x007F8370 std::vector<FilteredGroupedItemView::Entry>::size
+
 // FUNCTION: 0x007F8410
 bool FilteredGroupedItemView::EntryOrder::operator()(Entry &a, Entry &b) const
 {
@@ -376,5 +378,3 @@ void FilteredGroupedItemView::SetCreatureId(unsigned int creatureId)
     this->creatureId = creatureId;
     Refresh(itemSource);
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

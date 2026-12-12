@@ -22,7 +22,5 @@ class Shader : public General::Token
     virtual void SetParameterVector2(D3DDriver::ShaderParameter *parameter, const float *data) = 0;
     virtual void SetParameterScalar(D3DDriver::ShaderParameter *parameter, const float *data) = 0;
     virtual bool IsValid() const = 0;
-
-    void GetMemoryFootprint(MemoryFootprintTally *tally); // 0x00872820
 };
 } // namespace Graphics

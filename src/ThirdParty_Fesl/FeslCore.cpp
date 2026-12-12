@@ -294,25 +294,9 @@ using namespace Fesl;
 
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub); // 0x0042B8B0
 
- // 0x00443550
-
 void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 
- // 0x0042F070: logs a packet
-
-namespace Fesl
-{
-class RankingService;
-
-}
-
 Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub);
-
-namespace Fesl
-{
-class AchievementManagerImpl;
-
-}
 
 extern const char s_feslTagFieldTypeChars[8] = {'g', 's', 'm', 'x', 'r', 't', 'l', 'f'};
 
@@ -347,7 +331,7 @@ extern char DAT_00bf1482;
 
 int FUN_0041E160(unsigned value);
 
-void FUN_00420510(int count, const char *input, char *output); // 0x00420510, src/ThirdParty_Fesl/Base64.cpp
+void FUN_00420510(int count, const char *input, char *output); // 0x00420510
 
 extern const char DAT_00AE3BB0[];
 
@@ -672,6 +656,8 @@ typedef TransactorImpl::Transactions::base_type TransactionVector;
 typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;
 
+template <> void TransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
+
 static inline void ClearPendingTransaction(Fesl::PendingTransaction *p)
 {
     p->state = 0;
@@ -684,10 +670,6 @@ static inline void ClearPendingTransaction(Fesl::PendingTransaction *p)
     p->callback.Clear();
     p->statusCallback.Clear();
     p->debugError = 0;
-}
-
-namespace DirtySDK
-{
 }
 
 namespace Fesl
@@ -760,14 +742,6 @@ extern const char *g_gsumFinishTimeKey;
 extern LegacyCommand *g_gsumCommandTable[];
 
 }
-
-typedef eastl::fixed_vector<Fesl::PendingTransaction, 128>::base_type FeslTransactionVector;
-
-template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
-
-typedef eastl::VectorBase<Fesl::PendingTransaction, eastl::fixed_vector_allocator<sizeof(Fesl::PendingTransaction), 128,
-                                                                                  4, 0, true, eastl::allocator> >
-    FeslTransactionVectorBase;
 
 void FUN_00422CF0(Fesl::DomainPartition *, Fesl::TxnPacket *);
 
@@ -1040,7 +1014,7 @@ int Fesl::TagFieldReader::vf04(void *output)
         printf("no FESL allocator defined\n");
     allocator = DAT_00C1D9E0;
     char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
-    unsigned char *it = GetPrefix();
+    const char *it = GetPrefix();
     while (ReadNextField(&it, key, FUN_0041D1C0()))
     {
         archive->WriteString(key);
@@ -1121,7 +1095,7 @@ int TagFieldReader::FUN_0041D1F0(int)
 // FUNCTION: 0x0041D200
 void TagFieldReader::Init(TxnPacket *fields, const char *start, const char *finish)
 {
-    unsigned char *current;
+    const char *current;
     char buffer[128];
     owner = fields;
     char *dest = prefix;
@@ -1141,18 +1115,18 @@ void TagFieldReader::Init(TxnPacket *fields, const char *start, const char *fini
 }
 
 // FUNCTION: 0x0041D2B0
-unsigned char *TagFieldReader::GetPrefix() const
+const char *TagFieldReader::GetPrefix() const
 {
-    return reinterpret_cast<unsigned char *>(owner->GetData());
+    return owner->GetData();
 }
 
 // FUNCTION: 0x0041D2C0
-bool TagFieldReader::ReadNextField(unsigned char **input, char *volatile output, unsigned size)
+bool TagFieldReader::ReadNextField(const char **input, char *volatile output, unsigned size)
 {
     char buffer[256];
     bool result = false;
     unsigned len = strlen(prefix);
-    *input = DirtySDK::TagFieldSplit(*input, reinterpret_cast<unsigned char *>(buffer), 256);
+    *input = DirtySDK::TagFieldSplit(*input, buffer, sizeof(buffer));
 
     while (*input)
     {
@@ -1187,7 +1161,7 @@ bool TagFieldReader::ReadNextField(unsigned char **input, char *volatile output,
             }
         }
     next:
-        *input = DirtySDK::TagFieldSplit(*input, reinterpret_cast<unsigned char *>(buffer), 256);
+        *input = DirtySDK::TagFieldSplit(*input, buffer, sizeof(buffer));
     }
     return result;
 }
@@ -1461,7 +1435,7 @@ void Fesl::FeslDate::SetToNow()
 int Fesl::FeslDate::ToString(char *buffer, unsigned int size)
 {
     int m = month;
-    return _snprintf(buffer, size, "%3s-%d-%d", FUN_0041D730(&m), (int)day, (int)year);
+    return _snprintf(buffer, size, "%3s-%d-%d", FUN_0041D730(&m), day, year);
 }
 
 namespace Fesl
@@ -1566,8 +1540,8 @@ __int64 Fesl::FeslDateTime::ToTime64()
 int Fesl::FeslDateTime::ToString(char *buffer, unsigned int size)
 {
     int m = month;
-    return _snprintf(buffer, size, "%3s-%02d-%4d %02d:%02d:%02d UTC", FUN_0041D730(&m), (int)day, (int)year, (int)hour,
-                     (int)minute, (int)second);
+    return _snprintf(buffer, size, "%3s-%02d-%4d %02d:%02d:%02d UTC", FUN_0041D730(&m), day, year, hour, minute,
+                     second);
 }
 
 // FUNCTION: 0x0041DC30
@@ -3250,17 +3224,20 @@ void TxnPacket::Clear()
 
 } // namespace Fesl
 
+// The tag-field comparisons and table lookups operate on unsigned text bytes.
+typedef unsigned char Byte;
+
 // FUNCTION: 0x0041FEB0
-int __cdecl FUN_0041FEB0(unsigned char *buffer, int size, unsigned char *text)
+int __cdecl FUN_0041FEB0(char *buffer, int size, const char *text)
 {
     if (!buffer)
         return -1;
-    unsigned char first;
-    if (!text || (first = *text) <= 32)
+    Byte first;
+    if (!text || (first = *text) <= ' ')
         return -1;
-    unsigned char *p = buffer;
-    unsigned char *end;
-    unsigned char *output;
+    char *p = buffer;
+    char *end;
+    char *output;
     if (first == '~')
     {
         if (!*p)
@@ -3269,7 +3246,7 @@ int __cdecl FUN_0041FEB0(unsigned char *buffer, int size, unsigned char *text)
         {
             ++p;
         } while (*p);
-        if (p == buffer || p[-1] < 32 || p[-1] == DAT_00bf1482 || p >= buffer + size - 1)
+        if (p == buffer || Byte(p[-1]) < ' ' || Byte(p[-1]) == DAT_00bf1482 || p >= buffer + size - 1)
             goto ready;
         *p++ = DAT_00bf1482;
         *p = 0;
@@ -3282,30 +3259,30 @@ int __cdecl FUN_0041FEB0(unsigned char *buffer, int size, unsigned char *text)
         goto ready;
     do
     {
-        if (*p <= 32)
+        if (Byte(*p) <= ' ')
         {
             ++p;
             continue;
         }
-        if (DAT_00ae1108[*p] == 1)
+        if (DAT_00ae1108[Byte(*p)] == 1)
             goto ready;
         _ReadBarrier();
-        unsigned char a = DAT_00ae1108[*p];
-        unsigned char b = DAT_00ae1108[first];
+        Byte a = DAT_00ae1108[Byte(*p)];
+        Byte b = DAT_00ae1108[first];
         if (a == b)
         {
-            unsigned char *q = text;
+            const char *q = text;
             int offset = p - q;
             do
             {
                 if (a < 2)
                     break;
-                a = DAT_00ae1108[q[offset + 1]];
-                b = DAT_00ae1108[q[1]];
+                a = DAT_00ae1108[Byte(q[offset + 1])];
+                b = DAT_00ae1108[Byte(q[1])];
                 ++q;
             } while (a == b);
         }
-        if ((unsigned)b + (unsigned)a == 2)
+        if (b + a == 2)
         {
             matched = true;
             break;
@@ -3313,11 +3290,11 @@ int __cdecl FUN_0041FEB0(unsigned char *buffer, int size, unsigned char *text)
         do
         {
             ++p;
-        } while (*p >= 32);
+        } while (Byte(*p) >= ' ');
     } while (*p);
     if (!matched)
     {
-        if (p != buffer && p[-1] >= 32 && (unsigned)p[-1] != (int)DAT_00bf1482 && p < buffer + size - 1)
+        if (p != buffer && Byte(p[-1]) >= ' ' && Byte(p[-1]) != DAT_00bf1482 && p < buffer + size - 1)
         {
             *p++ = DAT_00bf1482;
             *p = 0;
@@ -3329,13 +3306,13 @@ int __cdecl FUN_0041FEB0(unsigned char *buffer, int size, unsigned char *text)
     }
     end = p;
     output = p;
-    while (*end >= 32)
+    while (Byte(*end) >= ' ')
         ++end;
-    if (*end > 0)
+    if (Byte(*end) > 0)
         ++end;
 found:
     int count = 0;
-    while (text[count] >= 32)
+    while (Byte(text[count]) >= ' ')
         ++count;
     ++count;
     int delta = count - (end - p);
@@ -3389,7 +3366,7 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
             *p++ = *k;
         *p++ = '=';
     }
-    unsigned int rem = (unsigned int)((tmp - p) + 4);
+    unsigned int rem = (tmp - p) + 4;
     const char *s = val;
     while (*s && *s != ' ')
         s++;
@@ -3401,14 +3378,14 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
     while (*val && rem > 0)
     {
         _ReadBarrier();
-        unsigned char c = (unsigned char)*val;
+        Byte c = *val;
         if (c < 0x20 || c == 0x7f || c == '=' || c == '"' || c == ':' || c == '%' || c == '^')
         {
             if (rem >= 3)
             {
                 *p++ = '%';
-                *p++ = s_hexHi[(unsigned char)*val];
-                *p++ = s_hexLo[(unsigned char)*val];
+                *p++ = s_hexHi[Byte(*val)];
+                *p++ = s_hexLo[Byte(*val)];
             }
             rem -= 3;
         }
@@ -3424,7 +3401,7 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
     if (*s == ' ')
         *p++ = '"';
     *p = '\0';
-    int res = FUN_0041FEB0(reinterpret_cast<unsigned char *>(dst), dstSize, reinterpret_cast<unsigned char *>(tmp));
+    int res = FUN_0041FEB0(dst, dstSize, tmp);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(tmp, 2);
@@ -3460,7 +3437,7 @@ bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
 }
 
 // FUNCTION: 0x00420400
-static int Base64Decode(int len, const char *str, unsigned char *out)
+static int Base64Decode(int len, const char *str, char *out)
 {
     if ((len % 4) != 0 || len < 4)
         return 0;
@@ -3485,14 +3462,14 @@ static int Base64Decode(int len, const char *str, unsigned char *out)
                 }
                 if (c2 == '=' && c3 == '=')
                 {
-                    out[0] = (unsigned char)((v0 << 2) | ((v1 >> 4) & 3));
+                    out[0] = (v0 << 2) | ((v1 >> 4) & 3);
                     out[1] = 0;
                     return 1;
                 }
                 if (v2 >= 0 && c3 == '=')
                 {
-                    out[0] = (unsigned char)((v0 << 2) | ((v1 >> 4) & 3));
-                    out[1] = (unsigned char)((v1 << 4) | ((v2 >> 2) & 0x3f));
+                    out[0] = (v0 << 2) | ((v1 >> 4) & 3);
+                    out[1] = (v1 << 4) | ((v2 >> 2) & 0x3f);
                     return 1;
                 }
             }
@@ -3514,12 +3491,12 @@ void FUN_00420510(int count, const char *input, char *output)
     // access (output home dead there, so temp/i get the exe's slots); tail merging removes the branch.
     const char *in = output ? *ps : *ps;
     input = in; // HACK(0x00420510): named intermediate; its symbol number sets the operand order at the branch-1 `|`
-    int len = (int)strlen(output);
+    int len = strlen(output);
     char temp[2];
     temp[0] = 0;
     temp[1] = 0;
     int i = 0;
-    if (Fesl::Base64Decode(len, output, (unsigned char *)temp))
+    if (Fesl::Base64Decode(len, output, temp))
     {
         if (!temp[1])
         {
@@ -3635,8 +3612,8 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
             printf("no FESL allocator defined\n");
         unsigned size = length + 1;
         out->payload = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 2));
-        source->GetTxnName(const_cast<char *>(out->payload), length);
-        const_cast<char *>(out->payload)[length] = 0;
+        source->GetTxnName(out->payload, length);
+        out->payload[length] = 0;
         out->size = size;
         allocated = 1;
     }
@@ -4059,7 +4036,7 @@ FeslTreeNode *FUN_004210E0(FeslTreeNode *node)
 // FUNCTION: 0x00421120
 eastl::rbtree_node_base *eastl::RBTreeDecrement(const eastl::rbtree_node_base *pNode)
 {
-    FeslTreeNode *node = const_cast<FeslTreeNode *>(pNode);
+    const FeslTreeNode *node = pNode;
     FeslTreeNode *parent = node->mpNodeParent;
     if (parent->mpNodeParent == node && node->mColor == 0)
         return node->mpNodeRight;
@@ -6291,7 +6268,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
         b->expectedSize = transactionTransport->vf24(msg);
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        b->data = DAT_00C1D9E0->vf07_Allocate(b->expectedSize + 4, 1);
+        b->data = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(b->expectedSize + 4, 1));
     }
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -6304,7 +6281,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     else
         *text = 0;
     unsigned len = strlen(text);
-    DirtySDK::Base64Decode(len, text, static_cast<char *>(b->data) + b->size);
+    DirtySDK::Base64Decode(len, text, b->data + b->size);
     b->size += (len >> 2) * 3;
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -6312,7 +6289,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     if (b->size < static_cast<unsigned>(b->expectedSize))
         return false;
     Fesl::FeslAriesPacket result(msg->messageType, msg->flags & 0xdfffffff);
-    result.payload = static_cast<const char *>(b->data);
+    result.payload = b->data;
     result.size = b->expectedSize;
     result.fields.address = msg->value.address;
     result.fields.port = msg->value.port;
@@ -6332,9 +6309,10 @@ void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(v
 int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 {
     unsigned length = strlen(other.GetData()) + 1;
-    Fesl::TxnPacket *copy = static_cast<Fesl::TxnPacket *>(list.Append(length + sizeof(Fesl::TxnPacket)));
+    void *memory = list.Append(length + sizeof(Fesl::TxnPacket));
+    Fesl::TxnPacket *copy = static_cast<Fesl::TxnPacket *>(memory);
     *copy = other;
-    char *text = reinterpret_cast<char *>(copy + 1);
+    char *text = static_cast<char *>(memory) + sizeof(Fesl::TxnPacket);
     copy->Reset();
     copy->data = text;
     copy->chunkCount = 1;
@@ -6391,16 +6369,7 @@ void TransactorImpl::FUN_00425060(Fesl::PendingTransaction *transaction)
         activeTransaction = 0;
     if (transaction->block)
         delete transaction->block;
-    transaction->state = 0;
-    transaction->id = 0;
-    transaction->response = 0;
-    transaction->context = 0;
-    transaction->timeout = 0;
-    transaction->block = 0;
-    transaction->payloadSize = 0;
-    transaction->callback.Clear();
-    transaction->statusCallback.Clear();
-    transaction->debugError = 0;
+    ClearPendingTransaction(transaction);
 }
 
 // Processes debug error overrides for pending transactions.
@@ -8124,7 +8093,8 @@ int Fesl::AriesConnection::Update(unsigned now)
         }
         else if (connected)
         {
-            packet.payload = payload;
+            // The borrowed receive buffer is consumed before ProtoAriesRecv releases it.
+            packet.payload = const_cast<char *>(payload);
             packet.size = size;
             listener->OnPacket(&packet);
         }
@@ -8254,16 +8224,7 @@ Fesl::PendingTransaction::~PendingTransaction()
 {
     if (block)
         delete block;
-    state = 0;
-    id = 0;
-    response = 0;
-    context = 0;
-    timeout = 0;
-    block = 0;
-    payloadSize = 0;
-    callback.Clear();
-    statusCallback.Clear();
-    debugError = 0;
+    ClearPendingTransaction(this);
 }
 
 // FUNCTION: 0x00426FE0
@@ -8534,8 +8495,6 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
     }
     object->SetString(name, buffer);
 }
-
-extern char DAT_00bf1482;
 
 // FUNCTION: 0x004278D0
 Fesl::LegacyCommand *Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
@@ -8898,7 +8857,7 @@ Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub)
     return memory ? new (memory) Fesl::HostResolverImpl(hub) : 0;
 }
 
-template void FeslTransactionVectorBase::DoFree(Fesl::PendingTransaction *, FeslTransactionVectorBase::size_type);
+template void TransactionVectorBase::DoFree(Fesl::PendingTransaction *, TransactionVectorBase::size_type);
 
 // FUNCTION: 0x00428460
 TransactorImpl *Fesl::AccountService::vf00()
@@ -11881,7 +11840,7 @@ Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const InsertValue &value
 // FUNCTION: 0x0042E6E0 eastl::basic_string<char,eastl::fixed_vector_allocator<1,256,1,0,1,eastl::allocator> >::append(const char *,const char *)
 
 // FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::DoDestroyValues
-template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
+template <> void TransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
 {
     for (; first < last; ++first)
     {
@@ -11891,16 +11850,7 @@ template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction
             b->~TransactionPayload();
             Fesl::TransactionPayload::operator delete(b);
         }
-        first->state = 0;
-        first->id = 0;
-        first->response = 0;
-        first->context = 0;
-        first->timeout = 0;
-        first->block = 0;
-        first->payloadSize = 0;
-        first->callback.Clear();
-        first->statusCallback.Clear();
-        first->debugError = 0;
+        ClearPendingTransaction(first);
     }
 }
 
@@ -12095,7 +12045,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         return;
     eastl::fixed_string<char, 256> line;
     char text[256];
-    unsigned char value[128];
+    char value[128];
     if (prefix)
     {
         sprintf(text, "%s ", prefix);
@@ -12108,16 +12058,18 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         else
             line += "res ";
     }
-    char a = (char)((int)packet->type >> 24), c = (char)((int)packet->type >> 16), d = (char)((int)packet->type >> 8),
-         e = (char)packet->type;
-    if (isprint(a) && isprint(c) && isprint(d) && isprint(e))
+    char a = static_cast<int>(packet->type) >> 24;
+    char b = static_cast<int>(packet->type) >> 16;
+    char c = static_cast<int>(packet->type) >> 8;
+    char d = packet->type;
+    if (isprint(a) && isprint(b) && isprint(c) && isprint(d))
     {
-        sprintf(text, "%c%c%c%c ", a, c, d, e);
+        sprintf(text, "%c%c%c%c ", a, b, c, d);
         line += text;
     }
     else
     {
-        sprintf(text, "0x%02x%02x%02x%02x ", a, c, d, e);
+        sprintf(text, "0x%02x%02x%02x%02x ", a, b, c, d);
         line.append(text, strlen(text));
     }
     if (packet->subtype)
@@ -12126,9 +12078,9 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         line.append(text, strlen(text));
     }
     line.append("{", 1);
-    unsigned char *p = (unsigned char *)packet->payload;
+    const char *p = packet->payload;
     bool first = true;
-    int n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
+    int n = DirtySDK::TagFieldGetDelim(p, value, sizeof(value), "");
     while (n)
     {
         sprintf(text, "%s%.127s", first ? "" : ", ", value);
@@ -12146,7 +12098,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         }
         else
             first = true;
-        n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
+        n = DirtySDK::TagFieldGetDelim(p, value, sizeof(value), "");
     }
     line.append("}\n", 2);
     DAT_00C1D9E8->Write(line.c_str());
@@ -12164,7 +12116,7 @@ int FUN_0042F420(Fesl::TxnPacket *request, const char *direction, Fesl::AriesCon
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(const_cast<char *>(packet.payload), 2);
+        DAT_00C1D9E0->vf08_Free(packet.payload, 2);
     }
     return result;
 }
@@ -12355,7 +12307,7 @@ int TransactorImpl::FUN_0042FB90(Fesl::TxnPacket *obj, const char *arg)
         {
             if (!DAT_00C1D9E0)
                 printf("no FESL allocator defined\n");
-            DAT_00C1D9E0->vf08_Free(const_cast<char *>(data.payload), 2);
+            DAT_00C1D9E0->vf08_Free(data.payload, 2);
         }
         return FUN_00429C00(obj);
     }
@@ -12806,10 +12758,10 @@ void ServiceHubImpl::RemoveRegistrations(int value)
 // FUNCTION: 0x00430D70
 void TransactorImpl::OnPacket(FeslAriesPacket *packet)
 {
-    const char *payload = packet->payload;
+    char *payload = packet->payload;
     TxnPacket data;
     data.Reset();
-    data.data = const_cast<char *>(payload);
+    data.data = payload;
     data.chunkCount = 1;
     data.capacity = packet->size;
     data.flags = packet->subtype;
@@ -12842,7 +12794,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
             TxnPacket *block = entry->response;
             if (!block->chunkCount)
                 block->AppendData(packet->payload, packet->size);
-            else if (block->capacity < (unsigned)packet->size)
+            else if (block->capacity < static_cast<unsigned>(packet->size))
             {
                 if (block->first)
                     block->AppendData(packet->payload, packet->size);

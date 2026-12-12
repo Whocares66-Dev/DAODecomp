@@ -188,6 +188,8 @@ extern "C" unsigned long __stdcall GetTickCount();
 
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
+// ChunkPool<ChunkRecord8>::Grow calls the one-argument overload at 0x0063D330.
+template __declspec(noinline) void std::vector<ChunkRecord8 *>::resize(size_type);
 
 // CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
 // CreatePhysicsController's s_minHeight/s_minRadius, 0x00B0F2A4 is Math::EPSILON). External linkage keeps
@@ -904,8 +906,8 @@ Messages::ClassInfo *HideAbilityHeaderMessage::GetType() const
     return StaticClassInfo();
 }
 
-// Compiler-emitted COMDAT destructor instantiated by CreatePhysicsController.
-// FUNCTION: 0x0069EDB0 Physics::SCtrlDesc::~SCtrlDesc
+// CreatePhysicsController unwinds its local capsule descriptor through this destructor.
+// FUNCTION: 0x0069EDB0 Physics::SCtrlCapsuleDesc::~SCtrlCapsuleDesc
 
 // FUNCTION: 0x0069EDC0
 void CCCreature::DestroyPhysicsController()
@@ -1138,13 +1140,13 @@ void CCCreature::SetIsStatue(bool on)
     if (on)
     {
         ForScript_ClearAllCommands(1, 1);
-        static_cast<SEffectsHolder *>(this)->SetAnimationPaused(true);
+        SetAnimationPaused(true);
         Play(GetNextAnimation(), 1.0f, -2.0f, 1);
-        static_cast<SEffectsHolder *>(this)->SetMovementSpeedMultiplier(0.0f);
+        SetMovementSpeedMultiplier(0.0f);
         return;
     }
-    static_cast<SEffectsHolder *>(this)->SetAnimationPaused(false);
-    static_cast<SEffectsHolder *>(this)->SetMovementSpeedMultiplier(1.0f);
+    SetAnimationPaused(false);
+    SetMovementSpeedMultiplier(1.0f);
 }
 
 // FUNCTION: 0x0069F530
@@ -1482,7 +1484,7 @@ void CCCreature::SetEquippedItemsEffectsActive(bool active)
                 CCItem *item = equipment.Get()->GetItemByIndex(i);
                 if (item != 0)
                 {
-                    static_cast<SEffectsHolder *>(item)->ApplyAllEffects(0);
+                    item->ApplyAllEffects(0);
                 }
                 i = i + 1;
             } while (i < count);
@@ -1496,7 +1498,7 @@ void CCCreature::SetEquippedItemsEffectsActive(bool active)
             CCItem *item = equipment.Get()->GetItemByIndex(i);
             if (item != 0)
             {
-                static_cast<SEffectsHolder *>(item)->RemoveAllEffects();
+                item->RemoveAllEffects();
             }
             i = i + 1;
         } while (i < count);
@@ -1844,7 +1846,7 @@ void CCCreature::ReserveAreaSlot(Math::Vector4f *a, const Math::Vector4f &b)
     {
         // CGameObject slot 2: the object as an area (CCArea's 0x0079AF30 returns
         // this)
-        CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
+        CCArea *area = GetArea()->AsArea();
         if (area != 0)
         {
             unsigned int v = area->PlacePooledVfx(CGameObject_data.Get(), a, &b);
@@ -1862,7 +1864,7 @@ void CCCreature::ReleaseAreaSlot()
         {
             // CGameObject slot 2: the object as an area (CCArea's 0x0079AF30 returns
             // this)
-            CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
+            CCArea *area = GetArea()->AsArea();
             if (area != 0)
             {
                 int key = CGameObject_data.Get();
@@ -2809,7 +2811,7 @@ int CCCreature::CanPerceive(unsigned int id, CCArea *area, CRoom *r, const float
             {
                 if (this->IsDead() != 1)
                 {
-                    if (static_cast<unsigned char>(other->IsActive()))
+                    if (other->IsActive())
                     {
                         if (other->IsDead() != 1)
                         {
@@ -3349,13 +3351,14 @@ bool CCCreature::CanCorpseDecay()
 // FUNCTION: 0x006A3B90
 void CCCreature::FillCastRecordFromEffect(CDataArrays *effect)
 {
-    if (static_cast<CGameEffect *>(effect)->abilityId != 0)
+    CGameEffect *gameEffect = static_cast<CGameEffect *>(effect);
+    if (gameEffect->abilityId != 0)
     {
         CastRecord *record = GetCastRecord();
         if (record != 0)
         {
-            record->ability = static_cast<CGameEffect *>(effect)->abilityId;
-            record->targetId = (unsigned int)effect->GetObject(1);
+            record->ability = gameEffect->abilityId;
+            record->targetId = gameEffect->GetObject(1);
         }
     }
 }
@@ -3799,8 +3802,6 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, const Math::Vect
     out->x = position.x;
     out->y = position.y;
     out->z = position.z;
-    // the slot's second argument is a pointer (InStrikingReach 0x006A3DC0 passes
-    // a position); CCObject.h has it as int
     r = meleeRings.NearestUsableRing(from);
     if (r)
     {
@@ -3922,9 +3923,9 @@ void CCCreature::UpdateInteractionMarker(bool force, bool highlightHeld)
     bool create = false;
     if (cursorTargeted != 0 || highlighted != 0 || force)
     {
-        bool active = (unsigned char)static_cast<SEffectsHolder *>(this)->IsActive() ? true : false;
+        bool active = IsActive();
         active = active && deactivationPending == 0;
-        bool ok = (!IsDead() && static_cast<unsigned char>(IsPickable()) && CanGlow()) ? true : false;
+        bool ok = !IsDead() && IsPickable() && CanGlow();
         if (active && ok && visible != 0 && IsWithinCameraRange() && IsObjectNearCameraFocus(this))
             create = true;
     }
@@ -5177,7 +5178,7 @@ bool CCCreature::IsWithinCombatApproachRange(unsigned int *outId, const Math::Ve
         CCObject *target = g_clientExoApp->GetObjectById(id);
         if (target != 0)
         {
-            if (static_cast<unsigned char>(target->IsActive()))
+            if (target->IsActive())
             {
                 Math::Vector4f tp;
                 Math::Vector4f diff;
@@ -5943,10 +5944,9 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
         int mode = gm->GetGameMode();
         if (mode == 4 || mode == 5)
         {
-            if (static_cast<SEffectsHolder *>(this)->GetAnimation() != 0)
+            if (GetAnimation() != 0)
             {
-                local.v = *(__m128 *)((AnimBaseWield *)static_cast<SEffectsHolder *>(this)->GetAnimation())
-                                         ->GetPosition(&buf);
+                local.v = GetAnimation()->GetPosition(&buf)->v;
                 CCArea *area = GetArea();
                 if (area != 0)
                 {
@@ -5969,7 +5969,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     local2.x = local.x;
     local2.y = local.y;
     local2.z = local.z;
-    AnimBaseWield *wield = (AnimBaseWield *)static_cast<SEffectsHolder *>(this)->GetAnimation();
+    AnimBaseWield *wield = static_cast<AnimBaseWield *>(GetAnimation());
     if (wield != 0 && (wield->flags & 2) != 0)
     {
         Graphics::IBaseObject *w = wield->GetWeapon(3);
@@ -7777,7 +7777,7 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECB
 {
     CCreatureAttribute **p = view->GetOrDefault(index);
     if (*p != 0)
-        return static_cast<SmartData::IAttribute *>(*p);
+        return *p;
     return 0;
 }
 
@@ -7801,7 +7801,7 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECB
 {
     ClassRank **p = view->GetOrDefault(index);
     if (*p != 0)
-        return static_cast<SmartData::IAttribute *>(*p);
+        return *p;
     return 0;
 }
 
@@ -7827,7 +7827,7 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECB
 {
     EffectGUIInfo **p = view->GetOrDefault(index);
     if (*p != 0)
-        return static_cast<SmartData::IAttribute *>(*p);
+        return *p;
     return 0;
 }
 
@@ -8476,7 +8476,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     bool simulated = HasSimulateDeath(false);
     if (GetLocalIntByMode(sv, 11) != 0 || dead || simulated)
         return;
-    if (!GetArea() || !static_cast<CGameObject *>(GetArea())->AsArea())
+    if (!GetArea() || !GetArea()->AsArea())
         return;
     DestroyPhysicsController();
     if (ghost != 0)
@@ -8512,7 +8512,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     desc.radius = Math::EPSILON;
     desc.height = Math::EPSILON;
     desc.position.z += controllerCenterY;
-    CCArea *area = static_cast<CGameObject *>(GetArea())->AsArea();
+    CCArea *area = GetArea()->AsArea();
     Graphics::ISceneInstance *instance = area->scene;
     Physics::IPhysicsScene *scene = instance->GetPhysicsScene(0);
     physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
@@ -8833,7 +8833,7 @@ int CCCreature::RefreshTriggerMembership(const Math::Vector4f *oldPos, const Mat
     int result = 0;
     int oldCount = 0u < triggerSet.InlineSize();
     int gotAreas = 0;
-    if (static_cast<unsigned char>(IsActive()) && !IsDead())
+    if (IsActive() && !IsDead())
     {
         gotAreas = area->GetAreasOfEffectAffecting(*newPos, ids);
     }
@@ -8855,7 +8855,7 @@ int CCCreature::ReattachAreasOfEffect(const Math::Vector4f *position, unsigned i
     ECBase::ECDynArray<unsigned int> local(0);
     int result = 0;
     int hasTriggers = 0 < triggerSet.size();
-    if (area == 0 || !static_cast<unsigned char>(IsActive()) || IsDead())
+    if (area == 0 || !IsActive() || IsDead())
     {
         areaId = 0;
     }
@@ -8886,7 +8886,7 @@ int CCCreature::ReattachAreasOfEffect(const Math::Vector4f *position, unsigned i
         MovementPath *path = movementController.path;
         if (path != 0)
         {
-            if (static_cast<unsigned char>(IsActive()))
+            if (IsActive())
                 PlaceObstacle();
             else
                 path->LiftObstacle();
@@ -9041,25 +9041,6 @@ template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool>
 // FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x006B3FC0 ChunkPool<ChunkRecord8>::Grow
-// LockedQueue grows its record array with the one-argument Resize (0x006B3FC0).
-template <> inline __declspec(noinline) bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
-{
-    unsigned int n = count > 1 ? count : 1;
-    ChunkRecord8 *chunk = static_cast<ChunkRecord8 *>(::operator new(n * sizeof(ChunkRecord8)));
-    if (chunk == 0)
-    {
-        return false;
-    }
-    chunks.push_back(chunk);
-    unsigned int used = records.size();
-    records.Resize(used + n);
-    for (unsigned int i = 0; i < n; ++i)
-    {
-        records[used + i] = chunk + i;
-    }
-    return true;
-}
-
 // LockedQueue's constructor (0x006B9CB0) inlines the pool constructor.
 template <>
 __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
@@ -9715,16 +9696,6 @@ bool CCCreature::PlayAnimationEventSound(AnimEvent *event)
 // FUNCTION: 0x006B6880
 void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
 {
-    struct Vec4Pod
-    {
-        union {
-            __m128 v;
-            struct
-            {
-                float x, y, z, w;
-            };
-        };
-    };
     struct Work
     {
         int reserved;
@@ -9740,7 +9711,7 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         Math::Vector4f diff, gv;
         union {
             double zd;
-            Vec4Pod nb;
+            __m128 normal;
         };
         Math::Vector4f tmpO;
     } work;
@@ -9772,9 +9743,9 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
                 if (slopeSlideSpeed > 0.01f)
                 {
                     work.gv.z = 0.0f;
-                    Vector3 *nr = Vector3::Normalized((Vector3 *)&work.nb, (Vector3 *)&work.gv);
+                    Vector3 *nr = Vector3::Normalized((Vector3 *)&work.normal, (Vector3 *)&work.gv);
                     _mm_store_ps(&work.gv.x, _mm_load_ps(&nr->x));
-                    void *s2 = Vector3::Scale3(&work.gv, (const float *)Vector3::Scale3(&work.nb, &work.gv.x, dt),
+                    void *s2 = Vector3::Scale3(&work.gv, (const float *)Vector3::Scale3(&work.normal, &work.gv.x, dt),
                                                slopeSlideSpeed);
                     work.diff.v = _mm_add_ps(_mm_load_ps((float *)s2), work.diff.v);
                 }
@@ -9974,7 +9945,7 @@ void CCCreature::OnAnimEventProjectileLoad()
     if (state.commandData.cmd == 0)
         return;
     flags.type = state.commandData.cmd->type;
-    if (flags.type != 1 && flags.type != 0x19)
+    if (flags.type != ScriptConst::COMMAND_TYPE_ATTACK && flags.type != ScriptConst::COMMAND_TYPE_USE_ABILITY)
         return;
     state.range = 0.0f;
     state.projectileRow = 0;
@@ -9982,7 +9953,7 @@ void CCCreature::OnAnimEventProjectileLoad()
     state.value.baseItem = 0;
     state.casterHook = 0;
     flags.usesAmmunition = 0;
-    if (flags.type == 1)
+    if (flags.type == ScriptConst::COMMAND_TYPE_ATTACK)
     {
         eq = equipment.Get();
         slot0 = eq->slots.ItemIn(0);
@@ -9991,7 +9962,7 @@ void CCCreature::OnAnimEventProjectileLoad()
     }
     else
     {
-        if (flags.type != 0x19)
+        if (flags.type != ScriptConst::COMMAND_TYPE_USE_ABILITY)
             return;
         row = state.commandData.cmd->data->GetInteger(0);
         state.gate = 0;
@@ -10036,7 +10007,7 @@ loadProjectile:
         _ReadWriteBarrier();
         int projectileLocal = state.attachedVfxRow;
         proj->holdOffset = state.range;
-        proj->fromAbility = (flags.type == 0x19);
+        proj->fromAbility = (flags.type == ScriptConst::COMMAND_TYPE_USE_ABILITY);
         _ReadWriteBarrier();
         int projectileRow = state.projectileRow;
         unsigned int projectileBase = state.value.baseItem;
@@ -10045,7 +10016,7 @@ loadProjectile:
         proj->attachedVfxRow = projectileLocal;
         Command *command = state.commandData.cmd;
         _ReadWriteBarrier();
-        proj->ammoBaseItem = (int)projectileBase;
+        proj->ammoBaseItem = projectileBase;
         proj->usesAmmunition = projectileFlag;
         _ReadWriteBarrier();
 
@@ -10057,8 +10028,7 @@ loadProjectile:
         pos.m128_f32[0] = v->x;
         pos.m128_f32[1] = v->y;
         pos.m128_f32[2] = v->z;
-        if (state.value.target != 0 &&
-            !static_cast<unsigned char>(static_cast<SEffectsHolder *>(state.value.target)->IsActive()))
+        if (state.value.target != 0 && !state.value.target->IsActive())
         {
             pos = _mm_load_ps(&state.value.target->position.x);
             objId = 0xffffffff;
@@ -10066,7 +10036,7 @@ loadProjectile:
         proj->targetId = objId;
         proj->destination.v = pos;
 
-        if (flags.type == 1)
+        if (flags.type == ScriptConst::COMMAND_TYPE_ATTACK)
         {
             ar = proj->records.Get(0);
             mh = GetMainHandAttackRecord();
@@ -10082,7 +10052,7 @@ loadProjectile:
             if (state.commandData.item != 0)
                 state.commandData.item->BuildOnHitEvents(&proj->onHitEvents, ar, CGameObject_data.Get());
         }
-        else if (flags.type == 0x19)
+        else if (flags.type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
         {
             cr = proj->records.GetCastRecord();
             cr->operator=(*GetCastRecord());
@@ -10101,7 +10071,7 @@ loadProjectile:
         area = GetArea();
         pm->AddProjectile(proj, area);
     }
-    else if (flags.type == 0x19)
+    else if (flags.type == ScriptConst::COMMAND_TYPE_USE_ABILITY)
         RaiseAbilityImpact(0);
 }
 
@@ -10218,7 +10188,7 @@ bool CCCreature::HandleMessage(const HideAbilityHeaderMessage &m)
 {
     if (m.abilityType == 3)
     {
-        SmartData::Attribute<short> attr(*(&m.abilityHeaderId));
+        SmartData::Attribute<short> attr(m.abilityHeaderId);
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedSkillHeaders.GetValueAddress();
         if (static_cast<MinimizedAbilityHeaderList *>(static_cast<std::vector<AbilityHeader> *>(list))
                 ->IndexOf(&attr) == -1)
@@ -10226,7 +10196,7 @@ bool CCCreature::HandleMessage(const HideAbilityHeaderMessage &m)
     }
     else
     {
-        SmartData::Attribute<short> attr(*(&m.abilityHeaderId));
+        SmartData::Attribute<short> attr(m.abilityHeaderId);
         ECBase::ECDynArray<SmartData::Attribute<short> > *list = minimizedTalentHeaders.GetValueAddress();
         if (static_cast<MinimizedAbilityHeaderList *>(static_cast<std::vector<AbilityHeader> *>(list))
                 ->IndexOf(&attr) == -1)
@@ -10303,18 +10273,19 @@ void CCCreature::ApplyWieldModelTrees(void *item, int kind)
 {
     if (ForScript_IsHumanoid())
     {
+        CCItem *weapon = static_cast<CCItem *>(item);
         ECBase::ECString a;
-        unsigned short id = static_cast<CCItem *>(item)->baseItemRow;
+        unsigned short id = weapon->baseItemRow;
         g_rules->GetString(6, id, 0x8bf8fc78, &a);
         if (a.size() != 0)
         {
             ApplyAnimationTree(kind, &a, false);
         }
         ECBase::ECString b;
-        unsigned short id2 = static_cast<CCItem *>(item)->baseItemRow;
+        unsigned short id2 = weapon->baseItemRow;
         g_rules->GetString(6, id2, 0x543cc507, &b);
         int flags = 0;
-        unsigned short id3 = static_cast<CCItem *>(item)->baseItemRow;
+        unsigned short id3 = weapon->baseItemRow;
         g_rules->GetInt(6, id3, 0xd5b0ae22, &flags);
         if ((flags & 0x10) > 0)
         {
@@ -13553,7 +13524,7 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
     SetAppearance(current, false, hand, false);
     RefreshWieldedWeapons(slot);
     if (!hand)
-        static_cast<SEffectsHolder *>(item)->ApplyAllEffects(false);
+        item->ApplyAllEffects(false);
     else
     {
         if (isInParty.Get() && stealthMode)
@@ -13598,7 +13569,7 @@ void CCCreature::OnItemUnequipped(CCItem *item, int slot)
         equipment.NotifyObservers();
         item->RemoveCreatedEffects(this, 0xffffffff);
         stats.Get()->ApplyItemStats(item, -1.0f);
-        static_cast<SEffectsHolder *>(item)->RemoveAllEffects();
+        item->RemoveAllEffects();
         if (!HasLootableBodyBag())
         {
             appearance->ClearInventorySlot(slot, item);

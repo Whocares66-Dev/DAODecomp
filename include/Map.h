@@ -3,8 +3,7 @@
 // +0, a key at +0xC and the default value after it (0x14 bytes for 4-byte keys
 // and values: GraphicsStructures::CrustHookMap's hooks). The same shape as
 // WStringMap (WStringMap.h), keyed by any K. From the exe:
-// - TryFind (0x004F2F00 <unsigned int,?>, and Find 0x004FF0E0 <unsigned
-// int,RefHandle>, one body), returned by value
+// - TryFind (0x004F2F00) and Find (0x004FF0E0, texture map) return an iterator by value
 //   (ret 8: the hidden result and the key): `Iterator result; Tree::iterator
 //   found = entries.find(key); if (found != entries.end()) { result.valid =
 //   true; result.it = found; } return result;` (find out of line);

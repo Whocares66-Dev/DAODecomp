@@ -1139,7 +1139,7 @@ template <> ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(unsi
 
 // FUNCTION: 0x0076B450 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear
 
-// FUNCTION: 0x0076B540 ECBase::ECDynArray<?>::FindOrAppend
+// FUNCTION: 0x0076B540 ECBase::ECDynArray<CCWayPoint *>::FindOrAppend
 
 // FUNCTION: 0x0076B590 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 

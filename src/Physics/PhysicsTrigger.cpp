@@ -22,7 +22,10 @@
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/TriggerEventObj.h"
 #include "Physics/NxConversions.h"
-namespace Graphics { class IMemoryFootprint; }
+namespace Graphics
+{
+class IMemoryFootprint;
+}
 
 // From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838CC0 Physics::IPhysicsTrigger::~IPhysicsTrigger
@@ -102,14 +105,7 @@ void *Physics::TriggerEventObjImp::GetActorUserData()
     return 0;
 }
 
-// FUNCTION: 0x00838E90
-Physics::PhysicsTrigger *Physics::PhysicsTrigger::ScalarDelete(unsigned char flags)
-{
-    this->PhysicsTrigger::~PhysicsTrigger();
-    if (flags & 1)
-        operator delete(this);
-    return this;
-}
+// FUNCTION: 0x00838E90 Physics::PhysicsTrigger::`scalar deleting destructor'
 
 // FUNCTION: 0x00838EB0
 void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags)

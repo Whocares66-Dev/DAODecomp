@@ -82,8 +82,8 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
     virtual void FlushLines();
 
     void CreatePositionVertexDeclaration();
-    void ReleaseResources(int a1);
-    void RecreateQueries(int unused);
+    void ReleaseResources(IDirect3DDevice9 *device);
+    void RecreateQueries(IDirect3DDevice9 *device);
 
     IDirect3DDevice9 *device;                       // +0x04
     IDirect3DVertexDeclaration9 *vertexDeclaration; // +0x08

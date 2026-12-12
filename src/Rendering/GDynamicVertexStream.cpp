@@ -1,9 +1,9 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/GDynamicVertexStream.h"
+#include "gfx/GRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
-#include <string.h>
 #include "Math/Vector3.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -11,13 +11,17 @@
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
+#include <d3d9.h>
+#include <string.h>
+#include <vector>
+
+// Instantiated by BinkVideo.cpp (0x004D7340).
+extern template void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 
 inline int Limit(int count, int limit)
 {
     return count < limit ? count : limit;
 }
-
-template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 
 extern bool g_scaleformVertexCacheEnabled;
 
@@ -67,14 +71,14 @@ void Renderer::GDynamicVertexStream::SetVertexData(void *vertices, int count, in
     vertexStride = 4;
     switch (format)
     {
-    case 0:
+    case GRenderer::Vertex_None:
         vertexStride = 0;
         break;
-    case 3:
-        vertexStride = 8;
+    case GRenderer::Vertex_XY16iC32:
+        vertexStride = sizeof(GRenderer::VertexXY16iC32);
         break;
-    case 4:
-        vertexStride = 0xc;
+    case GRenderer::Vertex_XY16iCF32:
+        vertexStride = sizeof(GRenderer::VertexXY16iCF32);
         break;
     }
 }
@@ -141,8 +145,8 @@ void Renderer::GDynamicVertexStream::UnlockVertices()
 // FUNCTION: 0x00A26720
 void *Renderer::GDynamicVertexStream::LockIndices(int count)
 {
-    int n = count + count;
-    if ((unsigned)n <= (unsigned)indexBufferSize && indexStream != 0)
+    unsigned n = count * sizeof(*sourceIndices);
+    if (n <= indexBufferSize && indexStream != 0)
     {
         indexBytesUsed += n;
         if (indexBytesUsed < 0x30000)
@@ -150,7 +154,7 @@ void *Renderer::GDynamicVertexStream::LockIndices(int count)
             int off;
             int flag;
             indicesUploaded = 0;
-            if ((unsigned)(indexBufferSize - indexWriteOffset) > (unsigned)n)
+            if (indexBufferSize - indexWriteOffset > n)
             {
                 off = indexWriteOffset;
                 indexWriteOffset = off + n;
@@ -162,8 +166,7 @@ void *Renderer::GDynamicVertexStream::LockIndices(int count)
                 indexWriteOffset = n;
                 flag = 1;
             }
-            void *r = Graphics::GetCurrentDriver()
-                          ->LockBuffer(indexStream, off, n, flag);
+            void *r = Graphics::GetCurrentDriver()->LockBuffer(indexStream, off, n, flag);
             indexLockOffset = off;
             return r;
         }
@@ -197,84 +200,82 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
 {
     const unsigned short *idx = sourceIndices + firstIndex;
     const char *base = static_cast<const char *>(sourceVertices) + baseVertex * stride;
-    char *out = (char *)dest;
+    const unsigned *src = reinterpret_cast<const unsigned *>(base);
+    unsigned *words = static_cast<unsigned *>(dest);
+    char *out = static_cast<char *>(dest);
+    // The fixed formats are packed in one, two, or three 32-bit words.
     switch (stride)
     {
-    case 4:
-        if (0 < triangleCount)
+    case sizeof(GRenderer::VertexXY16i):
+        if (triangleCount > 0)
         {
-            const int *src = reinterpret_cast<const int *>(base);
-            int *d = static_cast<int *>(dest) + 2;
             do
             {
-                d[-2] = src[*idx];
-                d[-1] = src[idx[1]];
-                d[0] = src[idx[2]];
-                idx = idx + 3;
-                d = d + 3;
-                triangleCount = triangleCount - 1;
+                words[0] = src[*idx];
+                words[1] = src[idx[1]];
+                words[2] = src[idx[2]];
+                idx += 3;
+                words += 3;
+                --triangleCount;
             } while (triangleCount != 0);
         }
         break;
-    case 8:
-        if (0 < triangleCount)
+    case sizeof(GRenderer::VertexXY16iC32):
+        if (triangleCount > 0)
         {
-            const int *src = reinterpret_cast<const int *>(base);
-            int *d = static_cast<int *>(dest) + 2;
             do
             {
-                d[-2] = src[static_cast<unsigned>(*idx) * 2];
-                d[-1] = src[static_cast<unsigned>(*idx) * 2 + 1];
-                idx = idx + 1;
-                d[0] = src[static_cast<unsigned>(*idx) * 2];
-                d[1] = src[static_cast<unsigned>(*idx) * 2 + 1];
-                idx = idx + 1;
-                d[2] = src[static_cast<unsigned>(*idx) * 2];
-                d[3] = src[static_cast<unsigned>(*idx) * 2 + 1];
-                idx = idx + 1;
-                d = d + 6;
-                triangleCount = triangleCount - 1;
+                words[0] = src[*idx * 2];
+                words[1] = src[*idx * 2 + 1];
+                ++idx;
+                words[2] = src[*idx * 2];
+                words[3] = src[*idx * 2 + 1];
+                ++idx;
+                words[4] = src[*idx * 2];
+                words[5] = src[*idx * 2 + 1];
+                ++idx;
+                words += 6;
+                --triangleCount;
             } while (triangleCount != 0);
         }
         break;
-    case 0xc:
-        if (0 < triangleCount)
+    case sizeof(GRenderer::VertexXY16iCF32):
+        if (triangleCount > 0)
         {
-            const int *src = reinterpret_cast<const int *>(base);
-            int *d = static_cast<int *>(dest) + 2;
             do
             {
-                d[-2] = src[static_cast<unsigned>(*idx) * 3];
-                d[-1] = src[static_cast<unsigned>(*idx) * 3 + 1];
-                d[0] = src[static_cast<unsigned>(*idx) * 3 + 2];
-                idx = idx + 1;
-                d[1] = src[static_cast<unsigned>(*idx) * 3];
-                d[2] = src[static_cast<unsigned>(*idx) * 3 + 1];
-                d[3] = src[static_cast<unsigned>(*idx) * 3 + 2];
-                idx = idx + 1;
-                d[4] = src[static_cast<unsigned>(*idx) * 3];
-                d[5] = src[static_cast<unsigned>(*idx) * 3 + 1];
-                d[6] = src[static_cast<unsigned>(*idx) * 3 + 2];
-                idx = idx + 1;
-                d = d + 9;
-                triangleCount = triangleCount - 1;
+                words[0] = src[*idx * 3];
+                words[1] = src[*idx * 3 + 1];
+                words[2] = src[*idx * 3 + 2];
+                ++idx;
+                words[3] = src[*idx * 3];
+                words[4] = src[*idx * 3 + 1];
+                words[5] = src[*idx * 3 + 2];
+                ++idx;
+                words[6] = src[*idx * 3];
+                words[7] = src[*idx * 3 + 1];
+                words[8] = src[*idx * 3 + 2];
+                ++idx;
+                words += 9;
+                --triangleCount;
             } while (triangleCount != 0);
         }
         break;
+    // The generic path writes all three vertices to the same address.
     default:
-        if (0 < triangleCount)
+        if (triangleCount > 0)
         {
             int count = triangleCount;
             do
             {
-                memcpy(out, (unsigned)*idx * stride + base, stride);
-                idx = idx + 1;
-                memcpy(out, (unsigned)*idx * stride + base, stride);
-                idx = idx + 1;
-                memcpy(out, (unsigned)*idx * stride + base, stride);
-                idx = idx + 1;
+                memcpy(out, base + *idx * stride, stride);
+                ++idx;
+                memcpy(out, base + *idx * stride, stride);
+                ++idx;
+                memcpy(out, base + *idx * stride, stride);
+                ++idx;
                 out = out + stride * 3;
-                count = count - 1;
+                --count;
             } while (count != 0);
         }
         break;
@@ -297,9 +298,8 @@ Renderer::GDynamicVertexStream::~GDynamicVertexStream()
 }
 
 // FUNCTION: 0x00A26A70
-bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
+bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *params)
 {
-    const int *params = drawParams;
     drawBaseVertex = params[0];
     drawMinIndex = params[1];
     drawNumVertices = params[2];
@@ -309,27 +309,28 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
     {
         return true;
     }
-    unsigned count = (unsigned)vertexCount;
+    unsigned count = vertexCount;
     if (count < 0x20)
     {
         drawMode = 3;
-        trianglesPerBatch = (int)((unsigned)vertexBufferSize / (unsigned)(vertexStride * 3));
+        trianglesPerBatch = static_cast<unsigned>(vertexBufferSize) / (vertexStride * 3);
         return true;
     }
     if (verticesUploaded == 0)
     {
         int stride = vertexStride;
-        unsigned capacity = (unsigned)vertexBufferSize;
+        unsigned capacity = vertexBufferSize;
         if ((stride * count) > capacity)
         {
             drawMode = 3;
-            trianglesPerBatch = (int)(capacity / (unsigned)(stride * 3));
+            trianglesPerBatch = capacity / (stride * 3);
             return true;
         }
         void *p = LockVertices(vertexCount, stride);
         if (p)
         {
-            memcpy(p, sourceVertices, *(volatile int *)&vertexCount * vertexStride);
+            const int *__restrict count = &vertexCount;
+            memcpy(p, sourceVertices, *count * vertexStride);
             UnlockVertices();
             verticesUploaded = 1;
         }
@@ -341,9 +342,9 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
     }
     if (indicesUploaded == 0)
     {
-        if ((unsigned)(indexCount * 2) > (unsigned)indexBufferSize)
+        if (indexCount * sizeof(*sourceIndices) > indexBufferSize)
         {
-            trianglesPerBatch = (int)((unsigned)indexBufferSize / 6u);
+            trianglesPerBatch = indexBufferSize / (3 * sizeof(*sourceIndices));
             drawMode = 2;
             return true;
         }
@@ -352,7 +353,7 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
         {
             goto fail;
         }
-        memcpy(p, sourceIndices, indexCount * 2);
+        memcpy(p, sourceIndices, indexCount * sizeof(*sourceIndices));
         UnlockIndices();
         indicesUploaded = 1;
     }
@@ -361,11 +362,6 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(int *drawParams)
 fail:
     drawMode = 0;
     return false;
-}
-
-static inline int LimitBitmapVertices(int limit, int count)
-{
-    return count < limit ? count : limit;
 }
 
 // FUNCTION: 0x00A26BE0
@@ -383,7 +379,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
             batch->SetFirstVertex(drawBaseVertex);
             batch->SetMinVertexIndex(drawMinIndex);
             batch->SetVertexCount(drawNumVertices);
-            batch->SetStartIndex(((unsigned)indexLockOffset >> 1) + drawStartIndex);
+            batch->SetStartIndex((indexLockOffset / sizeof(*sourceIndices)) + drawStartIndex);
             batch->SetElementCount(drawTriangleCount * 3);
         }
         else if (mode == 3)
@@ -426,12 +422,12 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
                     {
                         return;
                     }
-                    memcpy(p, (char *)sourceIndices + (drawStartIndex + done * 3) * 2, n * 6);
+                    memcpy(p, sourceIndices + drawStartIndex + done * 3, n * 3 * sizeof(*sourceIndices));
                     UnlockIndices();
                     batch->SetFirstVertex(drawBaseVertex);
                     batch->SetMinVertexIndex(drawMinIndex);
                     batch->SetVertexCount(drawNumVertices);
-                    batch->SetStartIndex((unsigned)indexLockOffset >> 1);
+                    batch->SetStartIndex(indexLockOffset / sizeof(*sourceIndices));
                     batch->SetElementCount(n * 3);
                     total = drawTriangleCount;
                     done += n;
@@ -463,110 +459,138 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     }
 }
 
+// A bitmap descriptor packs two rectangles followed by the color. The cursor
+// advances from Coords.Top to Coords.Top in consecutive descriptors.
+static inline unsigned ReadBitmapColor(const float *top)
+{
+    unsigned color;
+    memcpy(&color, &top[7], sizeof(color));
+    return color;
+}
+
 // FUNCTION: 0x00A26EC0
 void Renderer::GDynamicVertexStream::DrawBitmaps(void *bitmapDescs, int start, int count)
 {
-    int n = 0;
-    int k = 0;
-    int i = 0;
+    // Layout 1 in Initialize binds two FLOAT2 elements and one UBYTE4N color.
+    struct BitmapVertex
+    {
+        float x, y, u, v;
+        volatile unsigned color;
+    };
+    enum
+    {
+        Left = -1,
+        Top = 0,
+        Right,
+        Bottom,
+        U1,
+        V1,
+        U2,
+        V2
+    };
+    int batchSize = 0;
+    int written = 0;
+    int bitmapIndex = 0;
     if (0 < count)
     {
         do
         {
-            n = LimitBitmapVertices(0x480, (count - i) * 6);
-            void *verts = LockVertices(n, 0x14);
+            batchSize = Limit((count - bitmapIndex) * 6, 0x480);
+            void *verts = LockVertices(batchSize, sizeof(BitmapVertex));
             if (verts == 0)
             {
                 return;
             }
-            k = 0;
-            if (0 < n)
+            written = 0;
+            if (0 < batchSize)
             {
-                float *s = (float *)bitmapDescs + (start + i) * 9 + 1;
-                float *o = (float *)verts + 7;
+                const GRenderer::BitmapDesc *bitmaps = static_cast<const GRenderer::BitmapDesc *>(bitmapDescs);
+                const float *top = &bitmaps[start + bitmapIndex].Coords.Top;
+                BitmapVertex *out = static_cast<BitmapVertex *>(verts);
                 do
                 {
-                    if (i >= count)
+                    if (bitmapIndex >= count)
                     {
                         break;
                     }
+                    BitmapVertex &topRight = out[1];
                     Vector3 temp;
-                    temp.x = s[0];
-                    int t = *(int *)&s[7];
-                    temp.y = s[3];
-                    temp.z = s[4];
-                    o[-7] = s[-1];
-                    o[-6] = temp.x;
-                    o[-5] = temp.y;
-                    o[-4] = temp.z;
-                    *(volatile int *)&o[-3] = t;
+                    temp.x = top[Top];
+                    unsigned color = ReadBitmapColor(top);
+                    temp.y = top[U1];
+                    temp.z = top[V1];
+                    out[0].x = top[Left];
+                    out[0].y = temp.x;
+                    out[0].u = temp.y;
+                    out[0].v = temp.z;
+                    out[0].color = color;
 
-                    temp.z = s[0];
-                    t = *(int *)&s[7];
-                    temp.y = s[5];
-                    temp.x = s[4];
-                    float a4 = s[1];
-                    o[-2] = a4;
-                    o[-1] = temp.z;
-                    o[0] = temp.y;
-                    o[1] = temp.x;
-                    *(volatile int *)&o[2] = t;
+                    temp.z = top[Top];
+                    color = ReadBitmapColor(top);
+                    temp.y = top[U2];
+                    temp.x = top[V1];
+                    float right = top[Right];
+                    topRight.x = right;
+                    topRight.y = temp.z;
+                    topRight.u = temp.y;
+                    topRight.v = temp.x;
+                    topRight.color = color;
 
-                    temp.z = s[2];
-                    t = *(int *)&s[7];
-                    temp.y = s[3];
-                    temp.x = s[6];
-                    o[3] = s[-1];
-                    o[4] = temp.z;
-                    o[5] = temp.y;
-                    o[6] = temp.x;
-                    *(volatile int *)&o[7] = t;
+                    temp.z = top[Bottom];
+                    color = ReadBitmapColor(top);
+                    temp.y = top[U1];
+                    temp.x = top[V2];
+                    out[2].x = top[Left];
+                    out[2].y = temp.z;
+                    out[2].u = temp.y;
+                    out[2].v = temp.x;
+                    out[2].color = color;
 
-                    temp.z = s[2];
-                    t = *(int *)&s[7];
-                    temp.y = s[3];
-                    temp.x = s[6];
-                    o[8] = s[-1];
-                    o[9] = temp.z;
-                    o[10] = temp.y;
-                    o[11] = temp.x;
-                    *(volatile int *)&o[12] = t;
+                    temp.z = top[Bottom];
+                    color = ReadBitmapColor(top);
+                    temp.y = top[U1];
+                    temp.x = top[V2];
+                    out[3].x = top[Left];
+                    out[3].y = temp.z;
+                    out[3].u = temp.y;
+                    out[3].v = temp.x;
+                    out[3].color = color;
 
-                    temp.z = s[0];
-                    t = *(int *)&s[7];
-                    temp.y = s[5];
-                    temp.x = s[4];
-                    o[13] = s[1];
-                    o[14] = temp.z;
-                    o[15] = temp.y;
-                    o[16] = temp.x;
-                    *(volatile int *)&o[17] = t;
+                    temp.z = top[Top];
+                    color = ReadBitmapColor(top);
+                    temp.y = top[U2];
+                    temp.x = top[V1];
+                    out[4].x = top[Right];
+                    out[4].y = temp.z;
+                    out[4].u = temp.y;
+                    out[4].v = temp.x;
+                    out[4].color = color;
 
-                    t = *(int *)&s[7];
-                    temp.z = s[2];
-                    k = k + 6;
-                    i = i + 1;
-                    temp.y = s[5];
-                    temp.x = s[6];
-                    o[18] = s[1];
-                    o[19] = temp.z;
-                    o[20] = temp.y;
-                    o[21] = temp.x;
-                    *(volatile int *)&o[22] = t;
-                    s = s + 9;
-                    o = o + 30;
-                } while (k < n);
+                    color = ReadBitmapColor(top);
+                    temp.z = top[Bottom];
+                    written += 6;
+                    ++bitmapIndex;
+                    temp.y = top[U2];
+                    temp.x = top[V2];
+                    out[5].x = top[Right];
+                    out[5].y = temp.z;
+                    out[5].u = temp.y;
+                    out[5].v = temp.x;
+                    out[5].color = color;
+                    top += sizeof(GRenderer::BitmapDesc) / sizeof(float);
+                    out += 6;
+                } while (written < batchSize);
             }
             UnlockVertices();
-            if (k != 0)
+            if (written != 0)
             {
                 Graphics::Batch *buf = primitiveBatches[1];
                 buf->SetFirstVertex(0);
-                buf->SetElementCount(k);
+                buf->SetElementCount(written);
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->DrawBatch(buf, 1, vertexLockOffset, 0, 0);
             }
-        } while (i < count);
+        } while (bitmapIndex < count);
     }
 }
 
@@ -589,8 +613,8 @@ bool Renderer::GDynamicVertexStream::Initialize()
 
     elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].type = 6;
-    elems[0].usage = 0;
+    elems[0].type = D3DDECLTYPE_SHORT2;
+    elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
     elems[1].stream = -1;
     streams[0].stride = 4;
@@ -603,18 +627,18 @@ bool Renderer::GDynamicVertexStream::Initialize()
 
     elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].type = 1;
-    elems[0].usage = 0;
+    elems[0].type = D3DDECLTYPE_FLOAT2;
+    elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
     elems[1].offset = 8;
     elems[1].stream = 0;
-    elems[1].type = 1;
-    elems[1].usage = 5;
+    elems[1].type = D3DDECLTYPE_FLOAT2;
+    elems[1].usage = D3DDECLUSAGE_TEXCOORD;
     elems[1].usageIndex = 0;
     elems[2].offset = 16;
     elems[2].stream = 0;
-    elems[2].type = 8;
-    elems[2].usage = 10;
+    elems[2].type = D3DDECLTYPE_UBYTE4N;
+    elems[2].usage = D3DDECLUSAGE_COLOR;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
     streams[0].stride = 20;
@@ -625,13 +649,13 @@ bool Renderer::GDynamicVertexStream::Initialize()
 
     elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].type = 6;
-    elems[0].usage = 0;
+    elems[0].type = D3DDECLTYPE_SHORT2;
+    elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
     elems[1].offset = 4;
     elems[1].stream = 0;
-    elems[1].type = 8;
-    elems[1].usage = 10;
+    elems[1].type = D3DDECLTYPE_UBYTE4N;
+    elems[1].usage = D3DDECLUSAGE_COLOR;
     elems[1].usageIndex = 0;
     elems[2].stream = -1;
     streams[0].stride = 8;
@@ -642,18 +666,18 @@ bool Renderer::GDynamicVertexStream::Initialize()
 
     elems[0].offset = 0;
     elems[0].stream = 0;
-    elems[0].type = 6;
-    elems[0].usage = 0;
+    elems[0].type = D3DDECLTYPE_SHORT2;
+    elems[0].usage = D3DDECLUSAGE_POSITION;
     elems[0].usageIndex = 0;
     elems[1].offset = 4;
     elems[1].stream = 0;
-    elems[1].type = 8;
-    elems[1].usage = 10;
+    elems[1].type = D3DDECLTYPE_UBYTE4N;
+    elems[1].usage = D3DDECLUSAGE_COLOR;
     elems[1].usageIndex = 0;
     elems[2].offset = 8;
     elems[2].stream = 0;
-    elems[2].type = 8;
-    elems[2].usage = 5;
+    elems[2].type = D3DDECLTYPE_UBYTE4N;
+    elems[2].usage = D3DDECLUSAGE_TEXCOORD;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
     streams[0].stride = 12;

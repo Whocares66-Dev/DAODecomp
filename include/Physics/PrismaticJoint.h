@@ -3,10 +3,6 @@
 
 namespace Physics
 {
-}
-
-namespace Physics
-{
 class PrismaticJoint : public Physics::Joint
 {
   public:
@@ -16,6 +12,5 @@ class PrismaticJoint : public Physics::Joint
     virtual ~PrismaticJoint()
     {
     }
-    PrismaticJoint *ScalarDelete(unsigned char flags);
 };
 } // namespace Physics

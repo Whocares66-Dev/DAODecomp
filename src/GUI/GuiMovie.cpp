@@ -13,18 +13,13 @@
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECStringHashParams.h"
 
-typedef ECBase::ECHashMap<ECBase::ECString, void *>::Base::_Mybase VoidPtrStringHash;
-template ECBase::ECHashMap<ECBase::ECString, void *>::Base::iterator ECBase::ECHashMap<
-    ECBase::ECString, void *>::Base::_Mybase::lower_bound(const ECBase::ECString &);
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 template __declspec(noinline) void std::vector<int>::resize(size_type);
 
 template __declspec(noinline) void std::vector<GFxValue>::resize(unsigned int);
 
-static inline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
-                                            GFxValue &fallback)
+static inline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index, GFxValue &fallback)
 {
     if (index < values.InlineSize())
     {
@@ -34,7 +29,6 @@ static inline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const
 }
 
 extern Multithreading::Mutex g_observerMutex;
-extern Eclipse::IGraphicsInternal *g_graphics;
 
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo GUI::GUIMessage::s_classInfo = {-1, 0};
@@ -366,7 +360,7 @@ GuiMovie::~GuiMovie()
     renderTarget = 0;
 }
 
-// FUNCTION: 0x00519FD0 stdext::_Hash<>::erase
+// FUNCTION: 0x00519FD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,void *,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,void *> >,0> >::erase(const ECBase::ECString &)
 
 static inline int ScreenWidth(const GUI::ScreenRect &rect)
 {
@@ -390,8 +384,7 @@ GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, i
     {
         int width = ScreenWidth(GUI::GUIManager::Get()->GetScreenRect());
         int height = ScreenHeight(GUI::GUIManager::Get()->GetScreenRect());
-        renderTarget =
-            TexManager::TextureManager::Get()->CreateRenderTarget(&name, width, height, 1, 3, 1, 0, 0);
+        renderTarget = TexManager::TextureManager::Get()->CreateRenderTarget(&name, width, height, 1, 3, 1, 0, 0);
     }
     movieView->SetUserData(this);
     movieView->Restart();
@@ -465,8 +458,8 @@ unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString 
 }
 
 // FUNCTION: 0x0051A5D0
-Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetImage(const ECBase::ECString &imageName, int width,
-                                                                      int height)
+Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetImage(const ECBase::ECString &imageName,
+                                                                                    int width, int height)
 {
     static int s_nameCounter;
     Multithreading::SynchSafePointer<Graphics::Texture> handle(0);
@@ -483,8 +476,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> GuiMovie::BindRenderTargetIm
         }
         ECBase::ECString label;
         ECBase::ECString::Format(&label, L"%s%d", imageName.ToNarrow().c_str(), s_nameCounter++);
-        handle =
-            TexManager::TextureManager::Get()->CreateRenderTarget(&label, width, height, 1, 3, 1, 0, 1);
+        handle = TexManager::TextureManager::Get()->CreateRenderTarget(&label, width, height, 1, 3, 1, 0, 1);
         GPtr<Renderer::GTextureD3D9Impl> texture =
             *(Renderer::GTextureD3D9Impl *)g_graphics->GetScaleformRenderer()->CreateTexture();
         texture->InitTextureFromResource(&handle, image->GetWidth(), image->GetHeight());
@@ -613,25 +605,3 @@ void GuiMovie::Step(float dt, float dt2, bool gated)
 }
 
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
-
-template <>
-inline void *&stdext::hash_map<ECBase::ECString, void *, ECBase::ECHashParams<ECBase::ECString> >::operator[](
-    const ECBase::ECString &_Keyval)
-{
-    iterator _Where = this->lower_bound(_Keyval);
-    if (_Where == this->end())
-        _Where = this->insert(value_type(_Keyval, mapped_type())).first;
-    return (*_Where).second;
-}
-
-namespace OC3Ent
-{
-namespace Face
-{
-class FxAnimSet;
-} // namespace Face
-} // namespace OC3Ent
-
-typedef ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *>::Base AnimSetKeyMap;
-
-template AnimSetKeyMap::size_type AnimSetKeyMap::_Mybase::erase(const ECBase::ECString &);

@@ -9,13 +9,6 @@
 #include "ECPrivate/Block.h"
 #include "Multithreading/ScopedLock.h"
 
-namespace ECPrivate
-{
-void __cdecl LogPrintf(const wchar_t *fmt, ...);
-unsigned int __cdecl AlignedBlockSize(unsigned int size, unsigned int alignShift);
-} // namespace ECPrivate
-
-// From src/Core/0x004BACA0_ECPrivate_StringPool_StringPool.cpp
 // FUNCTION: 0x004BACA0
 ECPrivate::StringPool::~StringPool()
 {
@@ -26,30 +19,8 @@ ECPrivate::StringPool::StringPool() : ECPrivate::Pool()
 {
     smallStringMaxBytes = 0x60;
     largeStringMaxBytes = 0x600;
-    int n = 0;
-    int v = 0x78;
-    do
-    {
-        v >>= 1;
-        n = n + 1;
-    } while (v > 0);
-    if (n >= 0x14)
-    {
-        n = 0x13;
-    }
-    smallStringFreeListIndex = n;
-    int m = 0;
-    int w = 0x618;
-    do
-    {
-        w >>= 1;
-        m = m + 1;
-    } while (w > 0);
-    if (m >= 0x14)
-    {
-        m = 0x13;
-    }
-    largeStringFreeListIndex = m;
+    smallStringFreeListIndex = FreeListIndex(smallStringMaxBytes + sizeof(Block) + sizeof(Block::Footer));
+    largeStringFreeListIndex = FreeListIndex(largeStringMaxBytes + sizeof(Block) + sizeof(Block::Footer));
 }
 
 // FUNCTION: 0x004BAD50
@@ -59,7 +30,7 @@ bool ECPrivate::StringPool::FormatArena()
     {
         unkFC = 0;
         void *p = Pool::Allocate(smallStringMaxBytes, 0x7fffffff, 0x7fffffff, alignShift);
-        Block *hdr = static_cast<Block *>(p) - 1;
+        Block *hdr = Block::FromPayload(p);
         unsigned int n = (arenaSize * 8 / 10) / hdr->size;
         do
         {
@@ -80,11 +51,11 @@ bool ECPrivate::StringPool::FormatArena()
         {
             if (b->flags != 0)
             {
-                this->AddFreeBlock(b);
+                AddFreeBlock(b);
             }
             else
             {
-                this->RemoveFreeBlock(b);
+                RemoveFreeBlock(b);
             }
         }
         unkF0 = 0;
@@ -106,17 +77,12 @@ void *ECPrivate::StringPool::Allocate(unsigned int size, unsigned int, unsigned 
     {
         return 0;
     }
-    this->RemoveFreeBlock(block);
-    block->flags = 1;
+    RemoveFreeBlock(block);
+    block->flags = Block::InUse;
     GetFooter(block)->tag = size;
-    int alignment = 1 << this->alignShift;
-    int m32 = alignment;
-    m32 = m32 - 1;
-    __int64 mask = m32;
-    return (void *)((unsigned int)(mask + (int)block + 0x10) & ~(unsigned int)mask);
+    return block->AlignedPayload(alignShift);
 }
 
-// From src/Core/0x004BAF80_ECPrivate_StringPool_Reallocate.cpp
 // FUNCTION: 0x004BAF80
 void *ECPrivate::StringPool::Reallocate(void *ptr, unsigned int newSize)
 {
@@ -126,18 +92,18 @@ void *ECPrivate::StringPool::Reallocate(void *ptr, unsigned int newSize)
     {
         Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        Block *blk = static_cast<Block *>(ptr) - 1;
+        Block *blk = Block::FromPayload(ptr);
         footer = GetFooter(blk);
         if (blk->size < newSize)
         {
             int align = blk->shift;
             unsigned int tagA = blk->tagA;
             unsigned int tagB = blk->tagB;
-            dst = this->Allocate(newSize, tagB, tagA, align);
+            dst = Allocate(newSize, tagB, tagA, align);
             if (dst != 0)
             {
                 memcpy(dst, ptr, footer->tag);
-                this->Free(ptr);
+                Free(ptr);
             }
         }
         else
@@ -150,44 +116,31 @@ void *ECPrivate::StringPool::Reallocate(void *ptr, unsigned int newSize)
     return 0;
 }
 
-// From src/Core/0x004BB070_ECPrivate_StringPool_Free.cpp
 // FUNCTION: 0x004BB070
 void ECPrivate::StringPool::Free(void *ptr)
 {
     if (ptr)
     {
-        Multithreading::ScopedLock lock(&this->mutex, false);
+        Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        Block *block = static_cast<Block *>(ptr) - 1;
+        Block *block = Block::FromPayload(ptr);
         if (block->flags != 0)
         {
-            this->AddFreeBlock(block);
+            AddFreeBlock(block);
         }
     }
 }
 
 static inline wchar_t *BlockContents(ECPrivate::Block *block)
 {
-    __int64 mask = (1 << block->shift) - 1;
-    return reinterpret_cast<wchar_t *>(
-        ((((reinterpret_cast<unsigned int>(block)) + 16 + mask) & ~mask)));
-}
-
-static inline unsigned int GetBlockFlags(const ECPrivate::Block *block)
-{
-    return block->flags;
-}
-
-static inline void SetBlockFlags(ECPrivate::Block *block, unsigned int flags)
-{
-    block->flags = (flags);
+    return static_cast<wchar_t *>(block->AlignedPayload(block->shift));
 }
 
 static inline bool ShowBlock(ECPrivate::Block *block, unsigned int command, int &freeCount)
 {
     if (block->flags)
     {
-        if ((command == 8 || command == 10) && (block->flags & 2))
+        if ((command == 8 || command == 10) && (block->flags & ECPrivate::Block::Marked))
         {
             return false;
         }
@@ -212,7 +165,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
     case 8:
     case 10: {
         LogPrintf(L"\nString Pool: %ls\n", name);
-        unsigned int limit = (largeStringMaxBytes) + 0x18;
+        unsigned int limit = largeStringMaxBytes + sizeof(Block) + sizeof(Block::Footer);
         int count = 0, freeCount = 0;
         Block *block = GetNextBlock(0);
         while (block)
@@ -224,7 +177,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
                     if (command != 4)
                     {
                         wchar_t *contents = BlockContents(block);
-                        _snwprintf(buffer, 0x7ff, L"%p (S) : %ls, %ls\n", contents, contents, 0);
+                        _snwprintf(buffer, _countof(buffer) - 1, L"%p (S) : %ls, %ls\n", contents, contents, 0);
                         LogPrintf(buffer);
                     }
                     ++count;
@@ -245,7 +198,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
                     if (command != 4)
                     {
                         wchar_t *contents = BlockContents(block);
-                        _snwprintf(buffer, 0x7ff, L"%p (L) : %ls, %ls\n", contents, contents, 0);
+                        _snwprintf(buffer, _countof(buffer) - 1, L"%p (L) : %ls, %ls\n", contents, contents, 0);
                         LogPrintf(buffer);
                     }
                     ++count;
@@ -255,8 +208,7 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         }
         LogPrintf(L"\n Total %d large strings allocated, %d are free. \n\n", count, freeCount);
         unsigned int used = GetUsedBytes();
-        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize,
-                  ((float)used / (float)arenaSize * 100.0));
+        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize, static_cast<float>(used) / arenaSize * 100.0);
         break;
     }
     case 9: {
@@ -265,44 +217,42 @@ void ECPrivate::StringPool::DebugReport(unsigned int command, unsigned int arg1,
         Block *block;
         for (block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
-            if (block->flags & 2)
+            if (block->flags & ECPrivate::Block::Marked)
             {
-                SetBlockFlags(block, GetBlockFlags(block) & ~2);
+                block->SetFlags(block->flags & ~Block::Marked);
             }
         }
         for (block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
-            if (block->flags && !(block->flags & 2))
+            if (block->flags && !(block->flags & ECPrivate::Block::Marked))
             {
-                SetBlockFlags(block, GetBlockFlags(block) | 2);
+                block->SetFlags(block->flags | Block::Marked);
                 int count = 1;
                 wchar_t *contents = BlockContents(block);
                 unsigned int stringLength = wcslen(contents);
                 ++total;
                 length += stringLength;
-                for (Block *other = GetNextBlock(block); other;
-                     other = GetNextBlock(other))
+                for (Block *other = GetNextBlock(block); other; other = GetNextBlock(other))
                 {
-                    if (other->flags && !(other->flags & 2))
+                    if (other->flags && !(other->flags & ECPrivate::Block::Marked))
                     {
                         wchar_t *otherContents = BlockContents(other);
                         if (otherContents && wcscmp(contents, otherContents) == 0)
                         {
                             ++count;
-                            SetBlockFlags(other, GetBlockFlags(block) | 2);
+                            other->SetFlags(block->flags | Block::Marked);
                             length += wcslen(contents);
                             ++total;
                         }
                     }
                 }
-                _snwprintf(buffer, 0x7ff, L"%d, %d, %ls\r\n", count, block->size * count, contents);
+                _snwprintf(buffer, _countof(buffer) - 1, L"%d, %d, %ls\r\n", count, block->size * count, contents);
                 LogPrintf(buffer);
             }
         }
         LogPrintf(L"\n Total %d strings allocated.\r\n\r\n", total);
         unsigned int used = GetUsedBytes();
-        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n", used, arenaSize,
-                  ((float)used / (float)arenaSize * 100.0));
+        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n", used, arenaSize, static_cast<float>(used) / arenaSize * 100.0);
         LogPrintf(L"Average string length: %d\n\n", length / total);
         break;
     }

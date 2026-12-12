@@ -52,3 +52,7 @@ template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress()
 {
     return &this->value;
 }
+
+// FUNCTION: 0x00735950 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::Attribute
+template SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Attribute(
+    const float &) throw();

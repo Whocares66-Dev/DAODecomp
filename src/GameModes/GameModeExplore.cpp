@@ -620,8 +620,7 @@ static inline bool SelectionRingKeyDown()
     return Input::Get()->IsDown(&key);
 }
 
-// From src/GameModes/0x0070B4F0_World_RaycastHit_operator.cpp
-// FUNCTION: 0x0070B4F0
+// Folded with the copy constructor at 0x0070B4F0.
 World::RaycastHit &World::RaycastHit::operator=(const RaycastHit &src)
 {
     position.x = src.position.x;
@@ -637,7 +636,7 @@ World::RaycastHit &World::RaycastHit::operator=(const RaycastHit &src)
     return *this;
 }
 
-// folded in the exe with World::RaycastHit::operator= (0x0070B4F0)
+// FUNCTION: 0x0070B4F0
 World::RaycastHit::RaycastHit(const RaycastHit &src)
 {
     position.x = src.position.x;
@@ -2555,10 +2554,6 @@ void GameModeExplore::UpdateCursorShape(float dt)
         }
     }
 }
-
-// Note: 0x00710120 GameModeExplore::UpdateInputContext remains standalone in
-// src/GameModes/0x00710120_GameModeExplore_UpdateInputContext.cpp (not yet
-// matched).
 
 // FUNCTION: 0x00710120
 void GameModeExplore::UpdateInputContext()

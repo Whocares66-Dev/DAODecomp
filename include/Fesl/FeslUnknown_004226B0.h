@@ -42,7 +42,7 @@ class TransactionPayload
 
     int expectedSize;
     unsigned size;
-    void *data;
+    char *data;
 };
 
 } // namespace Fesl

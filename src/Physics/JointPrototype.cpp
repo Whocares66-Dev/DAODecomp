@@ -48,15 +48,12 @@
 #include "Physics/NxConversions.h"
 class NxQuat;
 
-void __cdecl operator delete(void *) throw();
-
 inline Physics::PrismaticJointPrototype::PrismaticJointPrototype(const ECBase::ECString &name) : JointPrototype(name)
 {
 }
 
 namespace Physics
 {
-
 
 NxJointLimitDesc ToNxJointLimitDesc(const float *value);
 
@@ -157,66 +154,19 @@ unsigned int PulleyJointPrototype::GetFlags() const
 static inline void WriteJointFootprint(int *size, int *other, int bytes);
 static inline void CopyJointString(ECBase::ECString &dst, const ECBase::ECString &src);
 
-template <class T> inline T *DeleteJointObject(T *self, unsigned char flags)
-{
-    self->T::~T();
-    if (flags & 1)
-        operator delete(self);
-    return self;
-}
-
 // PhysX's inline Nx*JointDesc virtuals, emitted with the descriptors' vftables by
 // the CreateJoint methods below.
 // FUNCTION: 0x00830ED0 NxPointInPlaneJointDesc::isValid
 // FUNCTION: 0x008316D0 NxJointDesc::setToDefault
 
-// FUNCTION: 0x00831FC0
-D6Joint *D6Joint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
-
-// FUNCTION: 0x00831FF0
-DistanceJoint *DistanceJoint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
-
-// FUNCTION: 0x00832020
-FixedJoint *FixedJoint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
-
-// FUNCTION: 0x00832050
-PointInPlaneJoint *PointInPlaneJoint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
-
-// FUNCTION: 0x00832080
-PointOnLineJoint *PointOnLineJoint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
-
-// FUNCTION: 0x008320B0
-PrismaticJoint *PrismaticJoint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
-
-// FUNCTION: 0x008320E0
-PulleyJoint *PulleyJoint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
-
-// FUNCTION: 0x00832140
-SphericalJoint *SphericalJoint::ScalarDelete(unsigned char flags)
-{
-    return DeleteJointObject(this, flags);
-}
+// FUNCTION: 0x00831FC0 Physics::D6Joint::`scalar deleting destructor'
+// FUNCTION: 0x00831FF0 Physics::DistanceJoint::`scalar deleting destructor'
+// FUNCTION: 0x00832020 Physics::FixedJoint::`scalar deleting destructor'
+// FUNCTION: 0x00832050 Physics::PointInPlaneJoint::`scalar deleting destructor'
+// FUNCTION: 0x00832080 Physics::PointOnLineJoint::`scalar deleting destructor'
+// FUNCTION: 0x008320B0 Physics::PrismaticJoint::`scalar deleting destructor'
+// FUNCTION: 0x008320E0 Physics::PulleyJoint::`scalar deleting destructor'
+// FUNCTION: 0x00832140 Physics::SphericalJoint::`scalar deleting destructor'
 
 // FUNCTION: 0x00832170
 JointPrototype::JointPrototype() : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true)

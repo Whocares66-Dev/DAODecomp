@@ -17,13 +17,6 @@ typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::Inte
                              SmartData::ObserverNotification>
     SelectedCharAttribute;
 
-// FUNCTION: 0x00735950
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                     SmartData::ObserverNotification>::Attribute(const float &) throw()
-{
-}
-
 // FUNCTION: 0x0073BF30
 void GUI::GUICharacterRecord::Close()
 {

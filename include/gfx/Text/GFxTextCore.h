@@ -7,6 +7,7 @@
 #include "../GTLTypes.h"
 #include "../GRange.h"
 #include "GFxTextLineBuffer.h"
+#include "GFxTextHTMLImageTagDesc.h"
 
 #define MAX_FONT_NAME_LEN 50
 #define GFX_ACTIVE_SEL_BKCOLOR 0xFF000000u
@@ -39,8 +40,6 @@ template <class T> void _dump(GRangeDataArray<T> &ranges)
     printf("-----\n");
 }
 #endif
-
-#include "GFxTextHTMLImageTagDesc.h"
 
 class GFxTextFormat : public GRefCountBase<GFxTextFormat>
 {

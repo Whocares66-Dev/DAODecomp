@@ -15,7 +15,6 @@ class MeshShapePrototype : public ShapePrototype
     void SetMesh(MemoryStream *mesh);
     void SetMesh(const void *mesh);
     MemoryStream *GetMesh();
-    MeshShapePrototype *ScalarDelete(unsigned char flags);
     int vertexCount, triangleCount, vertexStrideBytes, indexSizeBytes, meshFlags;
     void *vertices;
     void *triangleIndices;

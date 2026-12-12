@@ -47,7 +47,7 @@ class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
     virtual void GetMemoryFootprint(int *a,
                                     int *b);              // IMemoryFootprint, 0x00876E90
     virtual void OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable, 0x00876F30
-    virtual void OnDeviceLost(int unused);                // D3DResetable, 0x00876B00
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);  // D3DResetable, 0x00876B00
 
     void CreateCubeFaceTarget(IDirect3DDevice9 *device); // 0x00876D40
     void CreateTexture2DTarget(IDirect3DDevice9 *dev);   // 0x00876B50

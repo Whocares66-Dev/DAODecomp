@@ -1,20 +1,17 @@
 #pragma once
-// Drafted by tools/gen_headers.py for CameraRig: verify and fix; every line is
-// from what matched files prove. sizeof 0x120 (structs.csv / matched files), 0
-// virtual slots own, 0 overrides.
 #include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ChunkPool.h"
 #include "CameraRigBehaviour.h"
 #include "Map.h"
 #include "Quaternion.h"
-#include <stddef.h>
+
 typedef unsigned int ObjectId;
-class CameraRigBehaviour;
 class CameraRigShake;
 class CCObject;
 class CutscenePlayer;
 
+// sizeof 0x120
 class CameraRig
 {
   public:
@@ -54,10 +51,10 @@ class CameraRig
     bool SetLookAt(const __m128 *position, const __m128 *target); // 0x006C3130
     void SetNearFadeTarget(float target, unsigned int objectId);  // 0x006C3C80
     void SetObjectFade(float alpha, unsigned int objectId);       // 0x006C2520
-    bool SetOrbit(const Math::Vector4f *a, float b, float c, float d,
-                  const Math::Vector4f *e); // 0x006C30D0
+    bool SetOrbit(const Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
+                  const Math::Vector4f *focus); // 0x006C30D0
     void SetOrientation(Quaternion *q, float seconds,
-                        bool easeKind); // 0x006C4EC0
+                        bool amountIsDuration); // 0x006C4EC0
     void SetPitch(float pitch);         // 0x006C2BC0
     void SetPosition(const Math::Vector4f *p, float seconds,
                      int easeKind);                 // 0x006C45F0
@@ -66,7 +63,7 @@ class CameraRig
     void SetZoom(float value);                      // 0x006C2BF0
     void StartLookAt(unsigned int objectId, __m128 *offset,
                      __m128 *focus); // 0x006C4A00
-    void StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, float farRadius, float closePitch,
+    void StartOrbit(unsigned id, Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
                     Math::Vector4f *focus); // 0x006C4790
     bool StartShake(float frequencyX, float frequencyY, float amplitudeX, float amplitudeY,
                     float seconds);                              // 0x006C2390
@@ -86,7 +83,6 @@ class CameraRig
     static const float s_defaultLimits[4]; // 0x00B107EC
 
     unsigned char trailing;             // +0x0 structs.csv
-    char pad_0001[0x3];                 // +0x1 nothing proves a field here
     float trailCountdown;               // +0x4 structs.csv
     float pitchMax;                     // +0x8
     float pitchMin;                     // +0xC
@@ -98,19 +94,16 @@ class CameraRig
     float zoom;                         // +0x24
     float measuredRadius;               // +0x28
     unsigned char unk2C;                // +0x2C
-    char pad_002D[0x3];                 // +0x2D nothing proves a field here
     int collisionMode;                  // +0x30
     float pullIn;                       // +0x34
     float pullInReleaseSpeed;           // +0x38
     unsigned char pullInReleaseAllowed; // +0x3C structs.csv
     unsigned char snapZoom;             // +0x3D structs.csv
-    char pad_003E[0x2];                 // +0x3E nothing proves a field here
     int orbitBlendMode;                 // +0x40
     float yawRate;                      // +0x44
     float pitchRate;                    // +0x48
     float orbitFarRadius;               // +0x4C
     float pitchKept;                    // +0x50
-    char pad_0054[0xC];                 // +0x54 nothing proves a field here
     Math::Vector4f unk60;               // +0x60
     Math::Vector4f finalPosition;       // +0x70
     Math::Vector4f rawPosition;         // +0x80
@@ -134,5 +127,4 @@ class CameraRig
     ECBase::ECDynArray<CameraRigBehaviour *> behaviours; // +0x100 structs.csv
     CutscenePlayer *cutscenePlayer;                      // +0x110
     CameraRigShake *shake;                               // +0x114
-    char pad_0118[0x8];                                  // +0x118 to the end, nothing proves a field
 };

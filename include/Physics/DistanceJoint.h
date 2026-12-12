@@ -3,10 +3,6 @@
 
 namespace Physics
 {
-}
-
-namespace Physics
-{
 class DistanceJoint : public Physics::Joint
 {
   public:
@@ -16,6 +12,5 @@ class DistanceJoint : public Physics::Joint
     virtual ~DistanceJoint()
     {
     }
-    DistanceJoint *ScalarDelete(unsigned char flags);
 };
 } // namespace Physics

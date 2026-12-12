@@ -115,7 +115,7 @@ int GdaTables::GetAnimState(int animId)
 
 // From src/Resources/0x005CA740_GdaTables_GetDeathAnimation.cpp
 // FUNCTION: 0x005CA740
-int __cdecl GdaTables::GetDeathAnimation(unsigned int row, int unsync, int castColumn)
+int __cdecl GdaTables::GetDeathAnimation(unsigned int row, bool unsync, bool castColumn)
 {
     int result = 0;
     if (g_rules == 0)
@@ -123,11 +123,11 @@ int __cdecl GdaTables::GetDeathAnimation(unsigned int row, int unsync, int castC
         return 0;
     }
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *t = store->FindTable(((char)unsync != 0) + 0x66);
+    C2DASource *t = store->FindTable(unsync ? 0x67 : 0x66);
     if (t != 0)
     {
-        unsigned int mask = ((unsigned char)castColumn != 0) ? 0xffffffffu : 0u;
-        t->GetIntByRowId(row, (mask & 0xd0fe5e09) + 0x2855abec, &result);
+        unsigned int column = castColumn ? 0xf95409f5 : 0x2855abec;
+        t->GetIntByRowId(row, column, &result);
     }
     if (result == 0)
     {

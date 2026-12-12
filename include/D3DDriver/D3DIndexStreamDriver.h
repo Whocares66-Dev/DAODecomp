@@ -56,7 +56,7 @@ class D3DIndexStreamDriver : public D3DIndexStream, private D3DResetable
     virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer(); // slot 8, 0x00A53690
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
-    virtual void OnDeviceLost(int);
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);
     bool locked;
     char pad1[3];
     IDirect3DIndexBuffer9 *indexBuffer;

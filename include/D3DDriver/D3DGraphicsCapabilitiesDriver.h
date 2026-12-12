@@ -17,7 +17,7 @@ class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDrive
     virtual unsigned int GetMaxSimultaneousTextures();
     virtual unsigned int GetMaxAnisotropy();
     virtual void OnDeviceReset(IDirect3DDevice9 *target);
-    virtual void OnDeviceLost(int unused);
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);
     union {
         D3DCAPS9 caps;
         struct

@@ -1,6 +1,12 @@
 #pragma once
-namespace Physics { class IPhysicsScene; }
-namespace ECBase { template <class T> class ECDynArray; }
+namespace Physics
+{
+class IPhysicsScene;
+}
+namespace ECBase
+{
+template <class T> class ECDynArray;
+}
 
 #ifndef DAO_GRAPHICS_HAS_NESTED_IANIMATABLE
 namespace Graphics
@@ -35,6 +41,5 @@ class ISimulatable
     virtual unsigned int GetColumnCount() = 0;
     virtual void SetGroupsMask(unsigned int mask) = 0;
     virtual unsigned int GetPhysicsDescriptionNames(ECBase::ECDynArray<ECBase::ECString> *outNames) = 0;
-    ISimulatable *DeletingDestructor(unsigned char flags);
 };
 } // namespace Physics

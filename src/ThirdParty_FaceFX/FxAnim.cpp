@@ -255,9 +255,8 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive
 {
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
-        VersionSlot version;
-        version.raw = 0;
-        archive << version.value;
+        unsigned short version = 0;
+        archive << version;
     }
     unsigned int length = count;
     archive << length;
@@ -508,9 +507,8 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        VersionSlot version;
-        version.raw = 0;
-        arc << version.value;
+        unsigned short version = 0;
+        arc << version;
     }
     unsigned int length = count;
     arc << length;

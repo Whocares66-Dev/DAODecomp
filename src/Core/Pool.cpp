@@ -11,47 +11,6 @@
 #include "ECMemory/PoolScope.h"
 #include "ECMemory/Pools.h"
 
-namespace ECPrivate
-{
-void __cdecl LogPrintf(const wchar_t *fmt, ...);
-} // namespace ECPrivate
-
-static inline void *PoolAlignAddress(void *p, unsigned int shift)
-{
-    __int64 mask = (1 << shift) - 1;
-    unsigned int address = reinterpret_cast<unsigned int>(p);
-    unsigned int alignmentMask = static_cast<unsigned int>(mask);
-    return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
-}
-
-static inline void *AlignedPayload(ECPrivate::Block *block, unsigned int shift)
-{
-    __int64 mask = (1 << shift) - 1;
-    unsigned int address = reinterpret_cast<unsigned int>(block + 1);
-    return reinterpret_cast<void *>((address + mask) & ~mask);
-}
-
-static inline int FreeListIndex(int size)
-{
-    int index = 0;
-    if (size > 0)
-    {
-        do
-        {
-            size >>= 1;
-            ++index;
-        } while (size > 0);
-        if (index >= 20)
-            index = 19;
-    }
-    return index;
-}
-
-static inline void SetBlockFlags(ECPrivate::Block &block, unsigned int flags)
-{
-    block.flags = static_cast<unsigned char>(flags);
-}
-
 // FUNCTION: 0x004B93D0
 ECPrivate::Pool::~Pool()
 {
@@ -68,11 +27,11 @@ bool ECPrivate::Pool::Initialize(int id, const wchar_t *name, void *memory, unsi
     mutex.SetLockLevel(1);
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    wcsncpy(this->name, name, 63);
+    wcsncpy(this->name, name, _countof(this->name) - 1);
     arena = memory;
     alignShift = alignmentShift;
     allocationFallbackPolicy = fallbackPolicy;
-    this->name[63] = L'\0';
+    this->name[_countof(this->name) - 1] = L'\0';
     this->id = id;
     arenaSize = size;
     FormatArena();
@@ -101,17 +60,11 @@ void ECPrivate::Pool::Reset()
 unsigned int ECPrivate::Pool::GetLargestFreeBlock()
 {
     unsigned int largest = 0;
-    int i = 19;
+    int i = kFreeListCount - 1;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    Block **p = &freeLists[19];
-    do
-    {
-        if (*p != 0)
-            break;
+    while (i > 0 && !freeLists[i])
         --i;
-        --p;
-    } while (i > 0);
     for (Block *n = freeLists[i]; n != 0; n = n->next)
     {
         if (n->size > largest)
@@ -129,8 +82,7 @@ float ECPrivate::Pool::GetFragmentation()
     lock.Lock(-1);
     unsigned int largest = GetLargestFreeBlock();
     unsigned int freeBytes = GetFreeBytes();
-    float result = (float)((1.0 - (float)largest / (float)freeBytes) * 100.0);
-    return result;
+    return (1.0f - static_cast<float>(largest) / freeBytes) * 100.0f;
 }
 
 // FUNCTION: 0x004B96B0
@@ -139,7 +91,7 @@ unsigned int ECPrivate::Pool::GetFreeBytes()
     unsigned int total = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    for (int i = 0; i < 20; ++i)
+    for (int i = 0; i < kFreeListCount; ++i)
     {
         Block *block = freeLists[i];
         while (block != 0)
@@ -165,13 +117,12 @@ bool ECPrivate::Pool::ContainsAddress(void *ptr)
 ECPrivate::Block *ECPrivate::Pool::FindFit(Block *block, unsigned int size, unsigned int align)
 {
     Block *p = block;
-    __int64 mask = (1 << align) - 1;
+    const __int64 mask = Block::AlignmentMask(align);
     Block *best = 0;
     while (p != 0)
     {
         unsigned int avail = p->size;
-        unsigned int address = reinterpret_cast<unsigned int>(p);
-        unsigned int pad = (mask - address - (sizeof(Block) - 1)) & mask;
+        unsigned int pad = p->AlignmentPadding(mask);
         pad += sizeof(Block) + sizeof(Block::Footer);
         if (avail >= pad + size)
         {
@@ -209,13 +160,13 @@ int ECPrivate::Pool::CreateSubPool(unsigned int size, unsigned int tagB, unsigne
 // FUNCTION: 0x004B9820
 void *ECPrivate::Pool::AlignedBlockSize(Block *block, unsigned int shift)
 {
-    return AlignedPayload(block, shift);
+    return block->AlignedPayload(shift);
 }
 
 // FUNCTION: 0x004B9850
 ECPrivate::Pool::Pool() : mutex(true, 0)
 {
-    Pool::Reset();
+    Reset();
 }
 
 // FUNCTION: 0x004B9880
@@ -236,7 +187,7 @@ unsigned int ECPrivate::Pool::GetBlockSize(void *ptr)
     {
         Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        Block *block = static_cast<Block *>(ptr) - 1;
+        Block *block = Block::FromPayload(ptr);
         if (block != 0)
         {
             return block->size;
@@ -250,21 +201,14 @@ ECPrivate::Block *ECPrivate::Pool::FindFreeBlock(int size, unsigned int align)
 {
     Block *result = 0;
     int i = FreeListIndex(size);
-    Block **p = &freeLists[i];
-    while (i < 20)
+    while (!result && i < kFreeListCount)
     {
-        Block *head = *p;
+        Block *head = freeLists[i];
         if (head != 0)
         {
             result = FindFit(head, size, align);
         }
         i++;
-        p++;
-        if (result == 0)
-        {
-            continue;
-        }
-        break;
     }
     return result;
 }
@@ -274,10 +218,10 @@ ECPrivate::Block *ECPrivate::Pool::TakeFreeBlock(int size)
 {
     Block *block = 0;
     int idx = FreeListIndex(size);
-    // The original checks the list before the bound, including at index 20.
-    while (!freeLists[idx] && idx < 20)
+    // The original reads the list before checking the upper bound.
+    while (!freeLists[idx] && idx < kFreeListCount)
         ++idx;
-    if (idx < 20)
+    if (idx < kFreeListCount)
     {
         block = freeLists[idx];
         if (block != 0)
@@ -416,14 +360,20 @@ void ECPrivate::Pool::AccumulateUsedByTag(unsigned int *totals)
     }
 }
 
+// A printable run can start at any byte offset in the block.
+static inline wchar_t ReadWideChar(const char *src)
+{
+    return *reinterpret_cast<const wchar_t UNALIGNED *>(src);
+}
+
 // FUNCTION: 0x004B9C80
 bool ECPrivate::Pool::ExtractPrintableText(Block *block, wchar_t *out, int maxChars)
 {
     int remain = GetFooterTag(block);
     int room = maxChars - 1;
-    const wchar_t *src = reinterpret_cast<const wchar_t *>(block + 1);
+    const char *src = static_cast<const char *>(block->Payload());
     wchar_t *dst = out;
-    const wchar_t *start = src;
+    const char *start = src;
     bool first = true;
     bool wrote = false;
 
@@ -432,16 +382,16 @@ bool ECPrivate::Pool::ExtractPrintableText(Block *block, wchar_t *out, int maxCh
     {
         if (room <= 0)
             break;
-        if (*src >= L'!')
+        if (ReadWideChar(src) >= L'!')
         {
             do
             {
-                if (*src > L'~' || remain <= 0)
+                if (ReadWideChar(src) > L'~' || remain <= 0)
                     break;
-                src++;
+                src += sizeof(wchar_t);
                 n++;
                 remain -= sizeof(wchar_t);
-            } while (*src >= L'!');
+            } while (ReadWideChar(src) >= L'!');
             if (n >= 3)
             {
                 if (!first)
@@ -462,14 +412,14 @@ bool ECPrivate::Pool::ExtractPrintableText(Block *block, wchar_t *out, int maxCh
             }
         }
         n = 0;
-        while ((*src < L'!' || *src > L'~') && remain > 0 && room > 0)
+        while ((ReadWideChar(src) < L'!' || ReadWideChar(src) > L'~') && remain > 0 && room > 0)
         {
-            src = reinterpret_cast<const wchar_t *>(reinterpret_cast<const char *>(src) + 1);
+            ++src;
             remain--;
         }
         start = src;
     }
-    *dst = 0;
+    *dst = L'\0';
     return wrote;
 }
 
@@ -480,7 +430,7 @@ void ECPrivate::Pool::Free(void *ptr)
     {
         Multithreading::ScopedLock lock(&mutex, false);
         lock.Lock(-1);
-        Block *block = static_cast<Block *>(ptr) - 1;
+        Block *block = Block::FromPayload(ptr);
         if (block->flags != 0)
         {
             block->flags = 0;
@@ -509,7 +459,7 @@ unsigned int ECPrivate::Pool::GetRequestedSize(void *ptr)
     lock.Lock(-1);
     if (ptr != 0)
     {
-        return GetFooterTag(static_cast<Block *>(ptr) - 1);
+        return GetFooterTag(Block::FromPayload(ptr));
     }
     return 0;
 }
@@ -577,7 +527,7 @@ void ECPrivate::Pool::InitBlock(Block *block, unsigned int size, unsigned char a
 void ECPrivate::Pool::PrintBlock(Block *block, const wchar_t *label)
 {
     wchar_t text[256];
-    bool hasText = ExtractPrintableText(block, text, 0xfe);
+    bool hasText = ExtractPrintableText(block, text, _countof(text) - 2);
     if (block->flags == 0)
     {
         LogPrintf(L"%ls, %p, size %d, FREE\n", label, block, GetBlockSize(block));
@@ -601,7 +551,7 @@ bool ECPrivate::Pool::FormatArena()
     bool result = false;
     memset(freeLists, 0, sizeof(freeLists));
     Block *base = static_cast<Block *>(arena);
-    Block *block = static_cast<Block *>(PoolAlignAddress(base + 1, 16)) - 1;
+    Block *block = Block::FromPayload(base->AlignedPayload(16));
     unsigned int offset = base->OffsetTo(block);
     usableSize = 0;
     firstBlock = 0;
@@ -623,6 +573,16 @@ bool ECPrivate::Pool::FormatArena()
         }
     }
     return result;
+}
+
+static __forceinline void PrintUnmarkedBlocks(ECPrivate::Pool &pool)
+{
+    for (ECPrivate::Block *block = pool.GetNextBlock(0); block; block = pool.GetNextBlock(block))
+    {
+        unsigned int flags = block->flags;
+        if (flags && !(flags & ECPrivate::Block::Marked))
+            pool.PrintBlock(block, L"BLOCK");
+    }
 }
 
 // FUNCTION: 0x004BA270
@@ -653,7 +613,7 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
         break;
     case 4: {
         unsigned int used = GetUsedBytes();
-        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize, (float)used / (float)arenaSize * 100.0);
+        LogPrintf(L"Memory Used: %d / %d (%.1f%%)\n\n", used, arenaSize, static_cast<float>(used) / arenaSize * 100.0);
         break;
     }
     case 3:
@@ -680,7 +640,7 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
             {
                 do
                 {
-                    int c;
+                    wchar_t c;
                     if (hasUsed && hasFree)
                     {
                         c = L'-';
@@ -693,7 +653,7 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
                     {
                         c = L'*';
                     }
-                    line[n++] = (wchar_t)c;
+                    line[n++] = c;
                     if (n == 81)
                     {
                         n = 0;
@@ -725,7 +685,7 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
         break;
     }
     case 13: {
-        int used[20], freeCount[20];
+        int used[kFreeListCount], freeCount[kFreeListCount];
         memset(used, 0, sizeof(used));
         memset(freeCount, 0, sizeof(freeCount));
         for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
@@ -742,14 +702,14 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
         }
         LogPrintf(L"Free Blocks:\n");
         int total = 0;
-        for (int i = 0; i < 20; ++i)
+        for (int i = 0; i < kFreeListCount; ++i)
         {
             LogPrintf(L"%d : %d\n", 1 << i, freeCount[i]);
             total += freeCount[i];
         }
         LogPrintf(L"\n\n%d free blocks. \n\nAllocated Blocks:\n", total);
         total = 0;
-        for (int j = 0; j < 20; ++j)
+        for (int j = 0; j < kFreeListCount; ++j)
         {
             LogPrintf(L"%d : %d\n", 1 << j, used[j]);
             total += used[j];
@@ -762,38 +722,24 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
         {
             if (block->flags)
             {
-                SetBlockFlags(*block, block->flags | 2);
+                block->SetFlags(block->flags | Block::Marked);
             }
         }
         break;
     case 7:
         for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
         {
-            if (block->flags & 2)
+            if (block->flags & Block::Marked)
             {
-                SetBlockFlags(*block, block->flags & ~2);
+                block->SetFlags(block->flags & ~Block::Marked);
             }
         }
         break;
     case 8:
-        for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
-        {
-            unsigned int flags = block->flags;
-            if (flags && !(flags & 2))
-            {
-                PrintBlock(block, L"BLOCK");
-            }
-        }
+        PrintUnmarkedBlocks(*this);
         break;
     case 10:
-        for (Block *block = GetNextBlock(0); block; block = GetNextBlock(block))
-        {
-            unsigned int flags = block->flags;
-            if (flags && !(flags & 2))
-            {
-                PrintBlock(block, L"BLOCK");
-            }
-        }
+        PrintUnmarkedBlocks(*this);
         break;
     }
 }
@@ -802,11 +748,11 @@ void ECPrivate::Pool::DebugReport(unsigned int command, unsigned int arg1, unsig
 ECPrivate::Block *ECPrivate::Pool::AlignBlock(Block *block, unsigned int shift)
 {
     Block::Footer *footer = GetFooter(block);
-    Block *dst = static_cast<Block *>(AlignedPayload(block, shift)) - 1;
+    Block *dst = Block::FromPayload(block->AlignedPayload(shift));
     __int64 delta = static_cast<int>(block->OffsetTo(dst));
     if (delta != 0)
     {
-        Block *prev = this->GetPreviousBlock(block);
+        Block *prev = GetPreviousBlock(block);
         memmove(dst, block, sizeof(Block));
         dst->size -= delta;
         SetFooter(dst, dst->size, footer->tag);
@@ -849,7 +795,7 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
         RemoveFreeBlock(block);
 
         unsigned int minSize = granule;
-        void *payload = PoolAlignAddress(block + 1, alignShift);
+        void *payload = block->AlignedPayload(alignShift);
         unsigned int need = block->OffsetTo(payload) + rounded + sizeof(Block::Footer);
         if (minSize > need)
         {
@@ -860,12 +806,12 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
             Block *rest = SplitBlock(block, need);
             AddFreeBlock(rest);
         }
-        block->shift = alignShift;
-        block->flags = 1;
+        block->shift = static_cast<unsigned char>(alignShift);
+        block->flags = Block::InUse;
         Block *aligned = AlignBlock(block, alignShift);
         Block::Footer *footer = GetFooter(aligned);
         footer->tag = size;
-        return PoolAlignAddress(aligned + 1, alignShift);
+        return aligned->AlignedPayload(alignShift);
     }
     return 0;
 }
@@ -880,7 +826,7 @@ enum
 
 inline void *AlignedDataAddress(ECPrivate::Block *block)
 {
-    return PoolAlignAddress(block + 1, block->shift);
+    return block->AlignedPayload();
 }
 
 inline unsigned int AvailableSize(ECPrivate::Block *block)
@@ -935,7 +881,7 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
 
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    Block *block = static_cast<Block *>(ptr) - 1;
+    Block *block = Block::FromPayload(ptr);
     unsigned int blockSize = block->size;
     unsigned int available = AvailableSize(block);
 

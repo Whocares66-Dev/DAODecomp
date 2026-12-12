@@ -137,7 +137,7 @@ void D3DDriver::D3DSwapChain::OnDeviceReset(IDirect3DDevice9 *target)
 }
 
 // FUNCTION: 0x008793F0
-void D3DDriver::D3DSwapChain::OnDeviceLost(int unused)
+void D3DDriver::D3DSwapChain::OnDeviceLost(IDirect3DDevice9 *)
 {
     d3dSwapChain->Release();
     d3dSwapChain = 0;

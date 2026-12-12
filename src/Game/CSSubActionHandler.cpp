@@ -51,8 +51,12 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
+typedef ECBase::ECDynArray<CCCreature *> CreatureList;
+
+template __declspec(noinline) CCCreature *&CreatureList::operator[](
     unsigned int); // out of line in the exe (0x0062F560)
+// ChunkPool<SubAction>::Grow (0x0073CF50) calls the one-argument resize out of line.
+template __declspec(noinline) void std::vector<SubAction *>::resize(size_type);
 
 extern CRules *g_rules;
 extern AppearanceCache g_appearanceCache;
@@ -62,21 +66,6 @@ extern const float DAT_00B596AC;
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
 float CSSubActionHandler::s_flyMaxDistance = 30.0f;
 int CSSubActionHandler::s_standingLimitMs = 1000;
-
-struct JumpVectors
-{
-    Math::Vector4f facing, pos, outPos, d;
-    Math::Vector4f scaleDefault, normalPlaceable, scaleCreature, nearest;
-    Math::Vector4f normalCreature, normalDefault;
-};
-
-struct __declspec(align(16)) BandState
-{
-    float outerRange;
-    float innerRange;
-    CCCreature *creature;
-    CSSubActionHandler *volatile self;
-};
 
 static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
 {
@@ -90,33 +79,6 @@ static inline Math::Vector4f NormalizeSwingVec4(const Math::Vector4f &v)
     Math::Vector4f r;
     Vector3::Normalized(&r, &v);
     return r;
-}
-
-static inline Math::Vector4f SubtractPoint(const Math::Vector4f &from, const Math::Vector4f &point)
-{
-    __m128 rhs = point.v;
-    __m128 lhs = _mm_load_ps(&from.x);
-    Math::Vector4f r;
-    r.v = _mm_sub_ps(lhs, rhs);
-    return r;
-}
-
-static inline Math::Vector4f StrikeOffset(const Math::Vector4f &from, const Math::Vector4f &spot)
-{
-    __m128 lhs = _mm_load_ps(&from.x);
-    Math::Vector4f r;
-    r.v = _mm_sub_ps(lhs, _mm_load_ps(&spot.x));
-    return r;
-}
-
-static inline float MagnitudeSwingVec4(const Math::Vector4f &v)
-{
-    return Vector3::Magnitude(*(const Vector3 *)&v);
-}
-
-static inline float AngleBetweenSwingVec4(const Vector3 *a, const Math::Vector4f &b)
-{
-    return Vector3::AngleBetween(a, (const Vector3 *)&b);
 }
 
 // Same original TU (0x007A1AE0):
@@ -943,14 +905,11 @@ void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, i
     if (pl->hasTargetYaw)
     {
         creature->SetRootMotionTargetYaw(pl->targetYaw);
-        CCCreature *iVar = creature->GetCreature();
-        if (iVar != 0)
+        CCCreature *actor = creature->GetCreature();
+        if (actor != 0)
         {
-            Math::Vector4f v;
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = 0.0f;
-            iVar->movementController.SetDesiredFacing(&v.x);
+            Math::Vector4f facing(0.0f, 0.0f, 0.0f);
+            actor->movementController.SetDesiredFacing(&facing.x);
         }
     }
     int t = (int)(pl->rootMotionDurationFraction * (float)ms);
@@ -1068,8 +1027,6 @@ int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
     return -1;
 }
 
-typedef ECBase::ECDynArray<CCCreature *> CreatureList;
-
 static inline int BlockingPriority(CCCreature *creature)
 {
     const unsigned appearanceType = creature->appearance->appearanceType;
@@ -1138,7 +1095,7 @@ int __cdecl CSSubActionHandler::HandleCreaturesInTheWay(CDataArrays *data, CCCre
         Vector3::Normalized(&unit, direction);
 
         float step;
-        goal.x = unit.x * (step = (s_blockerProbeStepMax < length ? s_blockerProbeStepMax : length));
+        goal.x = unit.x * (step = min(s_blockerProbeStepMax, length));
         goal.y = unit.y * step;
         goal.z = step * unit.z;
         goal.v = _mm_add_ps(creature->position.v, goal.v);
@@ -1147,7 +1104,7 @@ int __cdecl CSSubActionHandler::HandleCreaturesInTheWay(CDataArrays *data, CCCre
 }
 
 // FUNCTION: 0x007A3A20
-void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, ECBase::ECDynArray<CCCreature *> *list)
+void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, CreatureList *list)
 {
     static int s_reactBaseChance = 50;
     static int s_reactChancePerCreature = 20;
@@ -1156,7 +1113,7 @@ void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, E
     {
         if (list->RawFirst() != 0)
         {
-            int count = list->RawLast() - list->RawFirst();
+            int count = list->size();
             if (count >= 1)
             {
                 CCCreature *other = (*list)[0];
@@ -1244,6 +1201,12 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
     if (creature != 0 && creature->IsDead() != 1 && target != 0 &&
         target->CGameObject_data.Get() != creature->CGameObject_data.Get())
     {
+        struct JumpVectors
+        {
+            Math::Vector4f facing, pos, outPos, delta;
+            Math::Vector4f scaleDefault, normalPlaceable, scaleCreature, nearest;
+            Math::Vector4f normalCreature, normalDefault;
+        };
         JumpVectors v;
         __m128 lhs, rhs, fv, posValue;
         Math::Vector4f *normalOut;
@@ -1262,8 +1225,8 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             _ReadWriteBarrier();
             posValue = _mm_add_ps(lhs, rhs);
             v.pos.v = posValue;
-            v.d.v = _mm_sub_ps(target->position.v, posValue);
-            fv = Vector3::Normalized(normalOut, &v.d)->v;
+            v.delta.v = _mm_sub_ps(target->position.v, posValue);
+            fv = Vector3::Normalized(normalOut, &v.delta)->v;
             goto StoreLocation;
         case 13:
             v.pos.v = target->position.v;
@@ -1272,8 +1235,8 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         case 10: {
             CCPlaceable *pl = target->AsPlaceable();
             v.pos.v = pl->GetNearestPointInList(&v.nearest, &pl->position)->v;
-            v.d.v = _mm_sub_ps(pl->position.v, v.pos.v);
-            fv = Vector3::Normalized(&v.normalPlaceable, &v.d)->v;
+            v.delta.v = _mm_sub_ps(pl->position.v, v.pos.v);
+            fv = Vector3::Normalized(&v.normalPlaceable, &v.delta)->v;
         }
             goto StoreLocation;
         case 6: {
@@ -1285,11 +1248,11 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 goto StoreLocation;
             }
             float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
-            Vector3::RotateAboutAxis((Vector3 *)&v.d, ((Vector3 *)&Vector3f::UnitX()), (Vector3 *)&Vector3f::UnitZ(),
-                                     angle);
+            Vector3::RotateAboutAxis((Vector3 *)&v.delta, ((Vector3 *)&Vector3f::UnitX()),
+                                     (Vector3 *)&Vector3f::UnitZ(), angle);
             float ts = target->PersonalSpace();
             float s = creature->PersonalSpace() + ts;
-            lhs = static_cast<Math::Vector4f *>(Vector3::Scale3(&v.scaleCreature, &v.d.x, s))->v;
+            lhs = static_cast<Math::Vector4f *>(Vector3::Scale3(&v.scaleCreature, &v.delta.x, s))->v;
             rhs = target->position.v;
             normalOut = &v.normalCreature;
         }
@@ -1297,8 +1260,8 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         _ReadWriteBarrier();
         posValue = _mm_add_ps(lhs, rhs);
         v.pos.v = posValue;
-        v.d.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
-        fv = Vector3::Normalized(normalOut, &v.d)->v;
+        v.delta.v = _mm_sub_ps(_mm_load_ps(&target->position.x), posValue);
+        fv = Vector3::Normalized(normalOut, &v.delta)->v;
     StoreLocation:
         v.facing.v = fv;
         CCArea *area = target->Area();
@@ -1426,7 +1389,6 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A4390
 int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
 {
-    CSSubActionHandler *self = this;
     CDataArrays *data = action->data;
     if (!owner || !data)
         return -3;
@@ -1489,7 +1451,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
         }
         data->SetFlag(0, 1);
     }
-    int remaining = self->RemainingMs(action);
+    int remaining = RemainingMs(action);
     int limit = data->GetInteger(6);
     if (adjust && remaining - limit <= 0)
     {
@@ -1607,6 +1569,13 @@ int CSSubActionHandler::StayNearObject(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007A49E0
 int CSSubActionHandler::StayNearObjectBand(SubAction *volatile subAction, CCObject *__restrict owner)
 {
+    struct __declspec(align(16)) BandState
+    {
+        float outerRange;
+        float innerRange;
+        CCCreature *creature;
+        CSSubActionHandler *volatile self;
+    };
     SubAction *sa = subAction;
     BandState s;
     s.self = this;
@@ -1623,9 +1592,8 @@ int CSSubActionHandler::StayNearObjectBand(SubAction *volatile subAction, CCObje
         {
             return -1;
         }
-        const Math::Vector4f *a = &((CCCreature *volatile &)s.creature)->position;
-        const Math::Vector4f *b = &target->position;
-        if (!SubActions::WithinBand(a, b, s.outerRange, s.innerRange))
+        if (!SubActions::WithinBand(&((CCCreature *volatile &)s.creature)->position, &target->position, s.outerRange,
+                                    s.innerRange))
         {
             s.self->AddApproachRangedSubAction(owner, id, flag, s.outerRange, s.innerRange, 0, 1);
             return 0;
@@ -1922,8 +1890,6 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
 }
 
 // A min macro: the step's clamp below calls PersonalSpace() once per use.
-#define AWAY_MIN(a, b) ((a) < (b) ? (a) : (b))
-
 // FUNCTION: 0x007A5450
 bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math::Vector4f *place, float distance,
                                         Math::Vector4f *out)
@@ -1962,9 +1928,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     double circumference = distance * 1.2599999904632568;
     bool result = false;
     bool found = false;
-    int step = 10 > AWAY_MIN(90, (int)(creature->PersonalSpace() * 360.0 / circumference))
-                   ? 10
-                   : AWAY_MIN(90, (int)(creature->PersonalSpace() * 360.0 / circumference));
+    int step = max(10, min(90, static_cast<int>(creature->PersonalSpace() * 360.0 / circumference)));
 
     s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
     bool relaxed = false;
@@ -2042,8 +2006,6 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     creature->PlaceObstacle();
     return result;
 }
-
-#undef AWAY_MIN
 
 // FUNCTION: 0x007A59C0
 bool CSSubActionHandler::ApproachTargetValid(CCObject *target, CCCreature *creature, float distance, int allowDead)
@@ -2339,10 +2301,7 @@ int CSSubActionHandler::ShotPending(SubAction *subAction, CCObject *owner)
     if (ready)
     {
         CCObject *queueTarget = mode ? target : (CCObject *volatile &)target;
-        Math::Vector4f aim;
-        aim.x = 0.0f;
-        aim.y = 0.0f;
-        aim.z = 0.0f;
+        Math::Vector4f aim(0.0f, 0.0f, 0.0f);
         QueueAimFireIfSeen(creature, queueTarget, &aim);
         return 1;
     }
@@ -3140,19 +3099,18 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                 if (tc != 0 && (tc->combatData == 0 || c->CGameObject_data.Get() != tc->combatData->attackTargetId ||
                                 !tc->IsRootMotionLunging()))
                 {
-                    Math::Vector4f spot;
-                    spot.x = 0.0f;
-                    spot.y = 0.0f;
-                    spot.z = 0.0f;
+                    Math::Vector4f spot(0.0f, 0.0f, 0.0f);
                     int id = c->CGameObject_data.Get();
                     if (t->MeleeRingSpot(id, &spot, 0.0f, true, 0))
                     {
-                        if (MagnitudeSwingVec4(SubtractPoint(c->position, spot)) > 0.25f)
+                        const Math::Vector4f delta = c->position - spot;
+                        if (Vector3::Magnitude(reinterpret_cast<const Vector3 &>(delta)) > 0.25f)
                         {
                             Math::Vector4f strike;
                             Math::Vector4f *p = t->GetStrikePoint(&strike, &c->position);
-                            if (AngleBetweenSwingVec4((const Vector3 *)&c->orientation,
-                                                      NormalizeSwingVec4(StrikeOffset(*p, spot))) < 30.0)
+                            const Math::Vector4f direction = NormalizeSwingVec4(*p - spot);
+                            if (Vector3::AngleBetween(reinterpret_cast<const Vector3 *>(&c->orientation),
+                                                      reinterpret_cast<const Vector3 *>(&direction)) < 30.0)
                                 cc->StartRootMotionLunge(&spot.v);
                         }
                     }
@@ -3275,7 +3233,7 @@ int CSSubActionHandler::Drive(SubAction *subAction, CCObject *owner)
                             mc->ClearMoveTarget();
                         }
                     }
-                    ECBase::ECDynArray<CCCreature *> list(0);
+                    CreatureList list(0);
                     Math::Vector4f dir;
                     HandleCreaturesInTheWay(
                         arrays, c, reinterpret_cast<Math::Vector4f *>(Vector3::FromAngle(&dir.x, angle)), &list);
@@ -3313,7 +3271,7 @@ void __cdecl CSSubActionHandler::CreaturesInTheWayInCombat(CCCreature *creature,
         _mm_store_ps(&pos.x, _mm_add_ps(creature->position.v, n.v));
     }
     {
-        ECBase::ECDynArray<CCCreature *> blockers(0);
+        CreatureList blockers(0);
         CCArea *area = creature->Area();
         if (area != 0)
         {
@@ -3489,7 +3447,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
         }
         else
         {
-            ECBase::ECDynArray<CCCreature *> list(0);
+            CreatureList list(0);
             int r = HandleCreaturesInTheWay(data, creature, &vectors.delta, &list);
             if (r == 1)
                 ReactToCreatureInTheWay(creature, &list);

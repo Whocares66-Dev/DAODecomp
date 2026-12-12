@@ -5,7 +5,6 @@
 #include "gfx/GFxASString.h"
 #include "gfx/ASLoggerHelper.h"
 #include "gfx/GASGlobalObject.h"
-#include "gfx/GASLazyClassFactory.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFunctions.h"
 #include "gfx/GFxFunction.h"

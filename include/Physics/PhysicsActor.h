@@ -20,7 +20,10 @@ class NxConvexMesh;
 class NxTriangleMesh;
 class Quaternion;
 struct Vector3f;
-namespace Math { class Matrix4x4f; }
+namespace Math
+{
+class Matrix4x4f;
+}
 namespace Physics
 {
 class RigidBodyPrototype;
@@ -49,10 +52,10 @@ class ISimulatableNode;
 class PhysicsActor : public IPhysicsActor
 {
   public:
-    virtual ~PhysicsActor();                                // 0  0x0081F100 (deleting 0x008202E0)
-    virtual void GetMemoryFootprint(int *size, int *extra); // 1  0x0081E3F0
-    virtual Math::Matrix4x4f *GetGlobalPose(Math::Matrix4x4f *out);                 // 2  0x0081DD10
-    virtual void SetGlobalPose(const float *pose);          // 3  0x0081E860
+    virtual ~PhysicsActor();                                        // 0  0x0081F100 (deleting 0x008202E0)
+    virtual void GetMemoryFootprint(int *size, int *extra);         // 1  0x0081E3F0
+    virtual Math::Matrix4x4f *GetGlobalPose(Math::Matrix4x4f *out); // 2  0x0081DD10
+    virtual void SetGlobalPose(const float *pose);                  // 3  0x0081E860
     virtual void AddForceAtPos(const float *force, const float *pos,
                                int mode); // 4  0x0081DD70
     virtual void AddForceAtLocalPos(const float *force, const float *pos,
@@ -73,36 +76,36 @@ class PhysicsActor : public IPhysicsActor
     virtual bool IsDynamic();                    // 14 0x0081CE50
     virtual bool IsKinematic();                  // 15 0x0081F0D0
     virtual bool IsStatic();                     // 16 0x0081F0E0
-    virtual bool Slot17();                 // 17 folded `return false` (0x005C5E80)
+    virtual bool Slot17();                       // 17 folded `return false` (0x005C5E80)
     virtual ISimulatable *GetOwnerSimulatable(); // 18 0x0081CDB0
     virtual void SetUnk1C(void *value);          // 19 folded setter of +0x1C (0x0081CDD0)
     virtual void *GetUnk1C();                    // 20 folded getter of +0x1C (0x0086A210)
     virtual void GetJointsWithActor(IPhysicsActor *actor,
-                                    std::vector<unsigned int> &out);                 // 21 0x00820010
-    virtual void SetGroupsMaskBits(unsigned int mask, bool on); // 22 0x0081E420
-    virtual bool HasGroupsMaskBits(unsigned int mask);          // 23 0x0081E520
-    virtual void SetGroupsMask(unsigned int mask);              // 24 0x0081E5F0
-    virtual unsigned int GetGroupsMask();                       // 25 0x0081E6C0
-    virtual int GetUnk48();                                     // 26 folded getter of +0x48 (0x0081F0F0)
-    virtual float *GetRandomPointInside(float *out);            // 27 0x0081E970
-    virtual NxActor *GetNxActor(unsigned int index);            // 28 0x0081E920
-    virtual void ReleaseOwner();                                // 29 0x0081CD70
-    virtual void RemoveFromScene();                             // 30 0x0081CD90
-    virtual void SetRoomId(int roomId);                         // 31 0x0081EA30
-    virtual int Slot32();                                       // 32 0x00424040, unnamed
-    virtual ECBase::ECString *GetName();                        // 33 0x00A11390, unnamed
+                                    std::vector<unsigned int> &out); // 21 0x00820010
+    virtual void SetGroupsMaskBits(unsigned int mask, bool on);      // 22 0x0081E420
+    virtual bool HasGroupsMaskBits(unsigned int mask);               // 23 0x0081E520
+    virtual void SetGroupsMask(unsigned int mask);                   // 24 0x0081E5F0
+    virtual unsigned int GetGroupsMask();                            // 25 0x0081E6C0
+    virtual int GetUnk48();                                          // 26 folded getter of +0x48 (0x0081F0F0)
+    virtual float *GetRandomPointInside(float *out);                 // 27 0x0081E970
+    virtual NxActor *GetNxActor(unsigned int index);                 // 28 0x0081E920
+    virtual void ReleaseOwner();                                     // 29 0x0081CD70
+    virtual void RemoveFromScene();                                  // 30 0x0081CD90
+    virtual void SetRoomId(int roomId);                              // 31 0x0081EA30
+    virtual int Slot32();                                            // 32 0x00424040, unnamed
+    virtual ECBase::ECString *GetName();                             // 33 0x00A11390, unnamed
 
     PhysicsActor(PhysicsObject *object, PhysicsScene *scene); // 0x0081EFC0
     bool Create(RigidBodyPrototype *prototype, ISimulatableNode *owner, int group,
-                bool makeStatic);             // 0x00820470
-    void CreateJoints();                       // 0x0081FDF0
-    void CreateTriggerShapes(float margin);    // 0x00820120
-    ShapeRef FindShapeByName(ECBase::ECString *name);      // 0x0081EBB0
-    void CreateLinkedObjects();                // 0x0081FF00
-    void SetGlobalPosition(float *pos);        // 0x0081E780
-    void SetGlobalOrientation(Quaternion *q);  // 0x0081E7F0
-    void ReleaseNxActorAt(unsigned int index); // 0x0081EAA0
-    void ReleaseNxActor(NxActor *actor);       // 0x0081ED60
+                bool makeStatic);                     // 0x00820470
+    void CreateJoints();                              // 0x0081FDF0
+    void CreateTriggerShapes(float margin);           // 0x00820120
+    ShapeRef FindShapeByName(ECBase::ECString *name); // 0x0081EBB0
+    void CreateLinkedObjects();                       // 0x0081FF00
+    void SetGlobalPosition(float *pos);               // 0x0081E780
+    void SetGlobalOrientation(Quaternion *q);         // 0x0081E7F0
+    void ReleaseNxActorAt(unsigned int index);        // 0x0081EAA0
+    void ReleaseNxActor(NxActor *actor);              // 0x0081ED60
     bool MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,
                           ShapePrototype *prototype); // 0x0081F320
     bool MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,
@@ -117,9 +120,8 @@ class PhysicsActor : public IPhysicsActor
     // 0x00820300: the Make*ShapeDesc for the prototype's kind, then its material
     // index, collision mask and group set on the last description
     bool CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,
-                         ShapePrototype *prototype);          // 0x00820300
-    PhysicsActor *DeletingDestructor(unsigned char flags);    // 0x008202E0, the scalar deleting destructor
-    float *GetRandomPointInShape(float *out, NxShape *shape); // 0x0081CE60
+                         ShapePrototype *prototype);                                              // 0x00820300
+    float *GetRandomPointInShape(float *out, NxShape *shape);                                     // 0x0081CE60
     void GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal); // 0x0081D190
 
     // the constructor's first argument; RemoveFromScene 0x0081CD90 hands it this
@@ -132,13 +134,13 @@ class PhysicsActor : public IPhysicsActor
     // slots 19/20; ReleaseOwner 0x0081CD70 calls its ClearPhysicsActor and clears
     // it, GetOwnerSimulatable 0x0081CDB0 returns its GetOwnerSimulatable
     ISimulatableNode *node; // +0x1C
-    bool forceStatic;             // +0x20: GetOwnerSimulatable answers 0 while set
+    bool forceStatic;       // +0x20: GetOwnerSimulatable answers 0 while set
     // the constructor builds it with the string constructor 0x004C0D90;
     // GetMemoryFootprint 0x0081E3F0 adds twice its length (+0x38) to 0xCC
     ECBase::ECString name; // +0x24
-    int bodyType;             // +0x40: -1 after the constructor; slot 13; IsDynamic: == 0
+    int bodyType;          // +0x40: -1 after the constructor; slot 13; IsDynamic: == 0
     int unk44;             // +0x44: -1 after the constructor
-    int actorGroup;             // +0x48: slot 26; the constructor leaves it
+    int actorGroup;        // +0x48: slot 26; the constructor leaves it
     // The arrays: the constructor builds each with ECDynArray's count constructor
     // (0). +0x4C: AddShapesOf 0x0081FD90 appends an NxActor's getShapes();
     // CreateTriggerShapes 0x00820120 builds a trigger shape from each and appends

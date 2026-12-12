@@ -24,9 +24,9 @@ bool __cdecl GetSyncPlacement(int table, int row, float *percentage, float *angl
                               float *distance); // 0x005CA7B0
 bool ComputeSyncPlacement(int table, int row, float *partnerPos, float *partnerOrient, float *outPos,
                           float *outFacing); // 0x005CA860
-int __cdecl GetDeathAnimation(unsigned int row, int unsync,
-                              int castColumn); // 0x005CA740
-unsigned char HasAnimName(int animId);         // 0x005CAAF0
-unsigned char LoadAnimNames();                 // 0x005CB4F0
-void ClearAnimNames(void);                     // 0x005CB690
+int __cdecl GetDeathAnimation(unsigned int row, bool unsync,
+                              bool castColumn); // 0x005CA740
+unsigned char HasAnimName(int animId);          // 0x005CAAF0
+unsigned char LoadAnimNames();                  // 0x005CB4F0
+void ClearAnimNames(void);                      // 0x005CB690
 } // namespace GdaTables

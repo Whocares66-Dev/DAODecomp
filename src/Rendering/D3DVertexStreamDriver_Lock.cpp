@@ -43,21 +43,18 @@ void D3DDriver::D3DVertexStreamDriver::OnDeviceReset(IDirect3DDevice9 *device)
     }
 }
 
-// From src/Rendering/0x0086FF60_D3DDriver_D3DResetable_OnDeviceLost.cpp
+// Folded with D3DIndexStreamDriver and D3DVertexShader. Each resource is at
+// +0x10 relative to the D3DResetable subobject.
 // FUNCTION: 0x0086FF60
-void D3DDriver::D3DResetable::OnDeviceLost(int unused)
+void D3DDriver::D3DVertexStreamDriver::OnDeviceLost(IDirect3DDevice9 *)
 {
-    // 0x0086FF60 is shared by the index/vertex stream and vertex shader tables.
-    // Their resource handle lies at +0x10 from the reset subobject, beyond the
-    // 12-byte base. Keep this folded implementation without enlarging the base.
-    IDirect3DResource9 *&d3dResource = reinterpret_cast<IDirect3DResource9 **>(this)[4];
-    IDirect3DResource9 *resource = d3dResource;
+    IDirect3DVertexBuffer9 *vb = vertexBuffer;
     lost = true;
-    if (resource != 0)
+    if (vb != 0)
     {
-        resource->Release();
+        vb->Release();
     }
-    d3dResource = 0;
+    vertexBuffer = 0;
 }
 
 // From
@@ -320,16 +317,4 @@ IDirect3DVertexBuffer9 *D3DDriver::D3DVertexStreamDriver::GetVertexBuffer()
 void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
     tally->Add((unsigned int)indexBuffer, length);
-}
-
-// folded in the exe with D3DResetable::OnDeviceLost (0x0086FF60)
-void D3DDriver::D3DVertexStreamDriver::OnDeviceLost(int)
-{
-    IDirect3DVertexBuffer9 *vb = vertexBuffer;
-    lost = true;
-    if (vb != 0)
-    {
-        vb->Release();
-    }
-    vertexBuffer = 0;
 }

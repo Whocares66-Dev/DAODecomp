@@ -1,15 +1,54 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "GMemory.h"
-#include <stddef.h>
-#include <string.h>
-
-#ifndef INC_GTESSELLATOR_H
-#define INC_GTESSELLATOR_H
 #include "gfx/GTessellator.h"
-#ifdef GDEBUGDRAW
-#include "AggDraw.h"
-extern AggDraw *DrawPtr;
-#endif
+
+template <class ElementsArray> struct GTessBaseLineIterator
+{
+    typedef typename ElementsArray::ValueType ScanChainType;
+
+    template <class BaseLineType>
+    GTessBaseLineIterator(ElementsArray &e, BaseLineType *bl, ScanChainType *scanLeft)
+        : Elements(e), Index(bl->firstChain), Num(bl->numChains), VertexRightmost(bl->vertexRight), Chain(scanLeft),
+          VertexLeft(bl->vertexLeft), VertexRight(e[bl->firstChain].vertex), Style(bl->styleLeft), FlagFirst(true)
+    {
+    }
+
+    template <class StyleFunction> bool Next(StyleFunction style)
+    {
+        FlagFirst = false;
+        if (Num)
+        {
+            --Num;
+            VertexLeft = VertexRight;
+            Chain = &Elements[Index++];
+            VertexRight = Num ? Elements[Index].vertex : VertexRightmost;
+            Style = style(Chain);
+            return true;
+        }
+        return false;
+    }
+
+    bool IsFirst() const
+    {
+        return FlagFirst;
+    }
+    bool IsLast() const
+    {
+        return Num == 0;
+    }
+
+    ElementsArray &Elements;
+    unsigned Index;
+    unsigned Num;
+    unsigned VertexRightmost;
+    ScanChainType *Chain;
+    unsigned VertexLeft;
+    unsigned VertexRight;
+    unsigned Style;
+    bool FlagFirst;
+
+  private:
+    void operator=(const GTessBaseLineIterator<ElementsArray> &);
+};
 
 inline bool GTessellator::forwardMax(int idxArg, int endArg) const
 {
@@ -42,14 +81,6 @@ inline void GTessellator::addStyles(const MonoChainType *mcArg)
         StyleCounts[rsVar] ^= 1;
     }
 }
-
-struct GFxByteBufferCopy
-{
-    unsigned int count;
-    unsigned int size;
-    void *data;
-    GFxByteBufferCopy &operator=(const GFxByteBufferCopy &other);
-};
 
 // FUNCTION: 0x009E37A0 GTessellator::pendingMonotoneStyle
 
@@ -434,20 +465,9 @@ void GTessellator::findMaxDiameter(unsigned *pArg, unsigned *qArg) const
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009E48F0_FUN_009E48F0.cpp
-// FUNCTION: 0x009E48F0
-GFxByteBufferCopy &GFxByteBufferCopy::operator=(const GFxByteBufferCopy &other)
-{
-    count = other.count;
-    size = other.size;
-    data = size ? GMemory::Alloc(size) : 0;
-    if (count != 0)
-        memcpy(data, other.data, count);
-    return *this;
-}
+// FUNCTION: 0x009E48F0 GPodVector<bool>::GPodVector(const GPodVector<bool> &)
 
-// FUNCTION: 0x009E4930 GPodVector<bool>::capacity
-template void GPodVector<bool>::capacity(unsigned, unsigned);
+// FUNCTION: 0x009E4930 GPodVector<bool>::capacity(unsigned int, unsigned int)
 
 // FUNCTION: 0x009E4980 GPodVector<GTessellator::MonoChainType *>::operator=
 
@@ -501,55 +521,6 @@ inline void GTessellator::growMonotone(MonotoneType *mArg, unsigned leftArg, uns
         growMonotone(mArg, rightArg & ~LeftMask);
 }
 
-template <class ElementsArray> struct GTessBaseLineIterator
-{
-    typedef typename ElementsArray::ValueType ScanChainType;
-
-    template <class BaseLineType>
-    GTessBaseLineIterator(ElementsArray &e, BaseLineType *bl, ScanChainType *scanLeft)
-        : Elements(e), Index(bl->firstChain), Num(bl->numChains), VertexRightmost(bl->vertexRight), Chain(scanLeft),
-          VertexLeft(bl->vertexLeft), VertexRight(e[bl->firstChain].vertex), Style(bl->styleLeft), FlagFirst(true)
-    {
-    }
-
-    template <class StyleFunction> bool Next(StyleFunction style)
-    {
-        FlagFirst = false;
-        if (Num)
-        {
-            --Num;
-            VertexLeft = VertexRight;
-            Chain = &Elements[Index++];
-            VertexRight = Num ? Elements[Index].vertex : VertexRightmost;
-            Style = style(Chain);
-            return true;
-        }
-        return false;
-    }
-
-    bool IsFirst() const
-    {
-        return FlagFirst;
-    }
-    bool IsLast() const
-    {
-        return Num == 0;
-    }
-
-    ElementsArray &Elements;
-    unsigned Index;
-    unsigned Num;
-    unsigned VertexRightmost;
-    ScanChainType *Chain;
-    unsigned VertexLeft;
-    unsigned VertexRight;
-    unsigned Style;
-    bool FlagFirst;
-
-  private:
-    void operator=(const GTessBaseLineIterator<ElementsArray> &);
-};
-
 // FUNCTION: 0x009E4AF0 GPodBVector<GTessellator::BaseLineType,4>::allocateBlock
 
 // FUNCTION: 0x009E4B60 GPodBVector<GTessellator::MonotoneType,6>::allocateBlock
@@ -568,24 +539,21 @@ template <class ElementsArray> struct GTessBaseLineIterator
 
 // FUNCTION: 0x009E53E0 GAlg::QuickSort<GPodBVector<GTessellator::MonotoneType,6>,bool (__cdecl*)(GTessellator::MonotoneType const &,GTessellator::MonotoneType const &)>
 
-// Sets an indexed byte, filling gaps with ones and clearing byte zero on first
-// growth past it.
-// From src/ThirdParty_Scaleform/0x009E59A0_FUN_009E59A0.cpp
+// Gaps default to visible. Style zero starts hidden when the first style is nonzero.
 // FUNCTION: 0x009E59A0
 void GTessellator::SetStyleVisibility(unsigned style, bool visible)
 {
-    unsigned oldSize = VisibleStyles.size();
+    const unsigned oldSize = VisibleStyles.size();
     if (style >= VisibleStyles.size())
     {
         if (style >= VisibleStyles.capacity())
         {
-            GPodVector<bool> t(VisibleStyles);
+            GPodVector<bool> previous(VisibleStyles);
             VisibleStyles.capacity(style + 1, 32);
-            unsigned i;
-            for (i = 0; i < t.size(); i++)
-                VisibleStyles.add(t[i]);
+            for (unsigned i = 0; i < previous.size(); ++i)
+                VisibleStyles.add(previous[i]);
         }
-        for (unsigned i = VisibleStyles.size(); i <= style; i++)
+        for (unsigned i = VisibleStyles.size(); i <= style; ++i)
             VisibleStyles.add(true);
     }
     VisibleStyles[style] = visible;
@@ -2569,5 +2537,3 @@ void GTessellator::Monotonize(const GCompoundShape &shapeArg, int addStyleArg)
     AddShape(shapeArg, addStyleArg);
     Monotonize();
 }
-
-#endif

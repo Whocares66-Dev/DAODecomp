@@ -13,6 +13,14 @@
 #include <errno.h>
 #endif
 
+#if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2)
+#include <wchar.h>
+#endif
+
+#if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2) && !defined(GFC_CC_SNC)
+#include <wctype.h>
+#endif
+
 #if defined(GFC_OS_WIN32)
 inline char *gfc_itoa(int valArg, char *destArg, size_t destsizeArg, int radixArg)
 {
@@ -124,14 +132,6 @@ inline size_t gfc_vsprintf(char *destArg, size_t destsizeArg, const char *format
 #endif
     return retVar;
 }
-
-#if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2)
-#include <wchar.h>
-#endif
-
-#if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2) && !defined(GFC_CC_SNC)
-#include <wctype.h>
-#endif
 
 wchar_t *gfc_wcscpy(wchar_t *dest, size_t destsize, const wchar_t *src);
 wchar_t *gfc_wcscat(wchar_t *dest, size_t destsize, const wchar_t *src);

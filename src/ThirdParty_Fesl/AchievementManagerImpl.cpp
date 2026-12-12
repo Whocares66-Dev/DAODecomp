@@ -3398,7 +3398,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
             }
             char value[32];
             TagFieldReader *fields = &result.fields;
-            unsigned char *cursor = fields->GetPrefix();
+            const char *cursor = fields->GetPrefix();
             while (fields->ReadNextField(&cursor, field, sizeof(field)))
             {
                 fields->GetStringField(field, value, sizeof(value));
@@ -3493,7 +3493,7 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
             Fesl::GroupMap::mapped_type *lookup = &groups[eastl::string(info.name)];
             strncpy(lookup->name, info.name, 32);
             TagFieldReader *reader = &info.fields;
-            unsigned char *cursor = reader->GetPrefix();
+            const char *cursor = reader->GetPrefix();
             while (reader->ReadNextField(&cursor, value, 32))
                 lookup->SetAttribute(value, attribute);
             lookup->GetAttribute(DAT_00BF1E14, attribute, 32);

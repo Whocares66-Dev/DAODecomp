@@ -1065,16 +1065,7 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
         } while (i < count2);
 }
 
-// FUNCTION: 0x008202E0
-Physics::PhysicsActor *Physics::PhysicsActor::DeletingDestructor(unsigned char flags)
-{
-    this->PhysicsActor::~PhysicsActor();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
-}
+// FUNCTION: 0x008202E0 Physics::PhysicsActor::`scalar deleting destructor'
 
 // FUNCTION: 0x00820300
 bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out, ShapePrototype *proto)

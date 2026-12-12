@@ -27,11 +27,13 @@
 #include "Graphics/MaterialTextureDeclaration.h"
 #include "Graphics/MaterialPassStateArray.h"
 #include "ECBase/ECDynArray.h"
-#include "RefHandle.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Renderer/SubmissionQueueProgram.h"
-namespace Graphics { class GraphicsDriver; }
+namespace Graphics
+{
+class GraphicsDriver;
+}
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
@@ -44,13 +46,6 @@ extern const unsigned int DAT_00AF046C;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
 
-
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
 // folded with CLCDBase's 0x004FE8F0
 const ECBase::ECString &Graphics::MaterialObject::GetName()
 {
@@ -90,9 +85,7 @@ operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &other)
     return *this;
 }
 
-// Find's body is visible here, as the original unit's template gave it (one
-// folded out-of-line body for 4-byte keys and values, 0x004FF140): the caller
-// keeps the found node in a register across the call only so.
+// With Find defined in this unit, VC8 keeps the found node in a register across the call.
 template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K &key)
 {
     Iterator result;
@@ -123,7 +116,7 @@ inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap:
 
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
-Graphics::GraphicsDriver * Graphics::MaterialObject::GetResourceContext()
+Graphics::GraphicsDriver *Graphics::MaterialObject::GetResourceContext()
 {
     return materialId;
 }
@@ -192,19 +185,7 @@ void Graphics::MaterialObject::CollectResourceFootprint(Graphics::MemoryFootprin
     }
 }
 
-// FUNCTION: 0x004FF0E0
-template <> Map<unsigned int, RefHandle>::Iterator Map<unsigned int, RefHandle>::Find(const unsigned int &key)
-{
-    Iterator result;
-    Tree::iterator found = entries.find(key);
-    if (found != entries.end())
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
-
+// FUNCTION: 0x004FF0E0 Map<unsigned int,Multithreading::SynchSafePointer<Graphics::Texture>>::Find
 // FUNCTION: 0x004FF140 Map<unsigned int,Math::Float4>::Find
 
 // FUNCTION: 0x004FF220
@@ -339,7 +320,8 @@ extern ECBase::ECString g_defaultMissingTextureName;
 // From
 // src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
 // FUNCTION: 0x004FF730
-ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4ArrayParameter(const ECBase::ECString *param_1)
+ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4ArrayParameter(
+    const ECBase::ECString *param_1)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->FindId(param_1);
@@ -490,8 +472,7 @@ template <> __declspec(noinline) Map<unsigned int, Math::Float4>::Map(Math::Floa
 void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
 {
     MaterialManager *manager = MaterialManager::Get();
-    handle =
-        manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
+    handle = manager->GetMaterial(const_cast<ECBase::ECString *>(&name), materialId);
     Material *material = handle.Get();
     semantic = material->GetDefaultSemantic();
 }
@@ -590,7 +571,8 @@ Graphics::MaterialObject::~MaterialObject()
 // From
 // src/Rendering/0x00502770_Graphics_MaterialObject_SetVector4ArrayParameter.cpp
 // FUNCTION: 0x00502770
-void Graphics::MaterialObject::SetVector4ArrayParameter(const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array)
+void Graphics::MaterialObject::SetVector4ArrayParameter(const ECBase::ECString *name,
+                                                        ECBase::ECDynArray<Math::VectorUA4f> *array)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
@@ -652,8 +634,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             {
                 if (param->IsDefault())
                 {
-                    const float *value =
-                        static_cast<MaterialArtFloat *>(param)->GetValuePointer();
+                    const float *value = static_cast<MaterialArtFloat *>(param)->GetValuePointer();
                     SetFloatParameter(name, *value);
                 }
                 else

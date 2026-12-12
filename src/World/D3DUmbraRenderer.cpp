@@ -110,7 +110,7 @@ void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *qu
 
 // From src/World/0x00877C30_D3DDriver_D3DUmbraRenderer_ReleaseResources.cpp
 // FUNCTION: 0x00877C30
-void D3DDriver::D3DUmbraRenderer::ReleaseResources(int a1)
+void D3DDriver::D3DUmbraRenderer::ReleaseResources(IDirect3DDevice9 *)
 {
     for (QueryMap::Cursor position = queries.First(); position.second; queries.Next(position))
     {
@@ -124,7 +124,7 @@ void D3DDriver::D3DUmbraRenderer::ReleaseResources(int a1)
 // FUNCTION: 0x008782B0
 D3DDriver::D3DUmbraRenderer::~D3DUmbraRenderer()
 {
-    ReleaseResources((int)device);
+    ReleaseResources(device);
 }
 
 // From src/World/0x008784E0_D3DDriver_D3DUmbraRenderer_FlushLines.cpp
@@ -213,7 +213,7 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f 
 
 // From src/World/0x008787F0_D3DDriver_D3DUmbraRenderer_RecreateQueries.cpp
 // FUNCTION: 0x008787F0
-void D3DDriver::D3DUmbraRenderer::RecreateQueries(int unused)
+void D3DDriver::D3DUmbraRenderer::RecreateQueries(IDirect3DDevice9 *)
 {
     ECBase::ECDynArray<int> keys;
     QueryMap::Cursor position = queries.First();

@@ -1,11 +1,5 @@
 #pragma once
-class CRoom;
-namespace Graphics
-{
-class MemoryFootprintTally;
-}
-// GraphicsStructures::ObjectNode. Its math and support types come from their
-// own headers; classes it only points at are declared.
+
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
@@ -28,17 +22,26 @@ class MemoryFootprintTally;
 #include "Graphics/Batch.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "Graphics/MaterialObjectInstance.h"
-
 #include "Math/Matrix4x4f.h"
+#include "Graphics/GraphicsDriver.h"
+#include "FacialAnimation/IFaceAnimatableNode.h"
+#include "GraphicsStructures/Object.h"
 
+class CRoom;
+namespace Graphics
+{
+class MemoryFootprintTally;
+}
 namespace Physics
 {
 class PhysicsObject;
 class PhysicsActor;
 } // namespace Physics
 
-#include "Graphics/GraphicsDriver.h"
-namespace Renderer { struct UmbraBinding; }
+namespace Renderer
+{
+struct UmbraBinding;
+}
 namespace Umbra
 {
 class Model;
@@ -71,35 +74,13 @@ class Object : public ReferenceCount
 };
 } // namespace Umbra
 
-namespace ObjectNodeStorage
-{
-typedef std::wstring WideString;
-struct Name
-{
-    unsigned storage[7];
-    WideString &value()
-    {
-        return *reinterpret_cast<WideString *>(this);
-    }
-};
-} // namespace ObjectNodeStorage
-
-#include "FacialAnimation/IFaceAnimatableNode.h"
-#include "GraphicsStructures/Object.h"
 class IRoomLayout;
 
-// The Object view below stays until the ObjectNode cluster moves its
-// Object-method units onto Object.h.
 namespace GraphicsStructures
 {
 class Object;
 class Morph;
 class ObjectNodeBlueprint;
-// No headers yet: kept as on master (Mat16 with the matrix question).
-struct __declspec(align(16)) Mat16
-{
-    float m[16];
-};
 class ObjectNode : public Graphics::IAnimatableNode,
                    public Physics::ISimulatableNode,
                    public FacialAnimation::IFaceAnimatableNode,

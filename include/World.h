@@ -1,8 +1,12 @@
 #pragma once
 #include <stddef.h>
 #include "Math/Vector4f.h"
-namespace ECBase { template <class T> class ECDynArray; }
 #include <vector>
+
+namespace ECBase
+{
+template <class T> class ECDynArray;
+}
 
 class CCObject;
 namespace EC
@@ -33,8 +37,8 @@ class World
     {
       public:
         RaycastHit();                                 // 0x00648B10
-        RaycastHit(const RaycastHit &src);            // folded with operator=
-        RaycastHit &operator=(const RaycastHit &src); // 0x0070B4F0, ret 4: returns this
+        RaycastHit(const RaycastHit &src);            // 0x0070B4F0
+        RaycastHit &operator=(const RaycastHit &src); // folded with the copy constructor
 
         Math::Vector4f position;                 // +0x00 (constructor: x, y, z zeroed as floats; copied as 3 floats)
         int type;                                // +0x10 (constructor: 0)
@@ -61,7 +65,8 @@ class World
                     float radius); // 0x00648DA0
     void RaycastObjectIds(ECBase::ECDynArray<unsigned int> *ids, const float *from, const float *to,
                           unsigned int mask); // 0x00648FC0
-    bool SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const float *to, float radius, unsigned int mask,
+    bool SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, const float *to, float radius,
+                             unsigned int mask,
                              int mode); // 0x00649280
     bool OverlapSphereNearest(RaycastHit *out, const Math::Vector4f *center, float radius,
                               unsigned int mask); // 0x006493E0

@@ -446,13 +446,8 @@ void FUN_00A1AAB0(FxCompiledFaceGraphLink *storage)
     new (storage) FxCompiledFaceGraphLink;
 }
 
-// FUNCTION: 0x00A1AB10
-void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end)
-{
-    for (; first != end; ++first)
-        if (first)
-            first->FxArchive::ClassVersion::~ClassVersion();
-}
+// FUNCTION: 0x00A1AB10 OC3Ent::Face::FxArray<OC3Ent::Face::FxArchive::ClassVersion>::DestroyRange
+template void FxArray<FxArchive::ClassVersion>::DestroyRange(FxArchive::ClassVersion *, FxArchive::ClassVersion *);
 
 // FUNCTION: 0x00A1AB50
 int FxCompiledFaceGraph::FindNodeIndex(FxName &name)
@@ -994,22 +989,11 @@ FxCompiledFaceGraph::~FxCompiledFaceGraph()
     FxSwap(old.count, nodes.count);
 }
 
-// The linker folds the destruction loops of the 16-byte entries.
-template <> void FxArray<FxCompiledHashEntry>::DestroyRange16(FxCompiledHashEntry *first, FxCompiledHashEntry *end)
-{
-    for (; first != end; ++first)
-        if (first)
-            first->~FxCompiledHashEntry();
-}
-
 // Folded with FxArray<FxArchive::ClassVersion>::~FxArray at 0x00A09450.
 FxCompiledHashBucket::~FxCompiledHashBucket()
 {
-    FxArray<FxCompiledHashEntry>::DestroyRange16(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    FxArray<FxCompiledHashEntry>::DestroyRange(data, data + count);
+    ReleaseStorage();
 }
 
 } // namespace Face

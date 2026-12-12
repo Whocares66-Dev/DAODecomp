@@ -1,11 +1,11 @@
 #include "PCH/WorldPCH.h"
-#include "TreeInstanceArray.h"
-#include "TreeInstance.h"
 #include "IRoomLayout.h"
-#include "IAreaLayout.h"
 #include "CRoom.h"
+#include "IAreaLayout.h"
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
+#include "TreeInstanceArray.h"
+#include "TreeInstance.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "EC/ModelPlacement.h"
@@ -72,7 +72,7 @@ inline TreeInstance::TreeInstance() : orientation(0.0f, 0.0f, 0.0f, 1.0f)
 {
 }
 
-// The exe's empty destructor is the shared bare ret 0x005BDCF0 (annotated in GFxAction_unit.cpp).
+// The exe's empty destructor is the shared bare ret 0x005BDCF0 (annotated in GFxAction.cpp).
 TreeInstance::~TreeInstance()
 {
 }
@@ -338,7 +338,7 @@ inline void IRoomLayout::SetSeen(int state, int immediate)
 // The element at p, checked against the array's end as the exe has it inline: 0
 // when the array is empty.
 static __forceinline Graphics::IBaseObject **SceneObjectOrNull(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
-                                                                   Graphics::IBaseObject **p)
+                                                               Graphics::IBaseObject **p)
 {
     if ((p == 0 ? 0 : (unsigned int)(objects.RawLast() - p)) != 0)
     {
@@ -472,8 +472,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
             elem.ReadFloatVector4(vec, elem.GetTemplateView(&viewb)->FindFieldById(0xcfc), dflt);
             Math::VectorUA4f v0(vec);
             Gff4::Field *fieldB = elem.GetTemplateView(&views.c)->FindFieldById(0xca3);
-            __declspec(align(4)) ECBase::ECString nameB(
-                elem.ReadStringPtr(fieldB, &defaults.path));
+            __declspec(align(4)) ECBase::ECString nameB(elem.ReadStringPtr(fieldB, &defaults.path));
             __declspec(align(8)) LightmapAtlas atlas(nameA, &v0, nameB);
             objectParams.meshes.push_back(atlas);
         } while (++i < count);

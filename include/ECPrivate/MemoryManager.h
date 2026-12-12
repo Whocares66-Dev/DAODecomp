@@ -4,6 +4,8 @@
 
 namespace ECPrivate
 {
+void __cdecl LogPrintf(const wchar_t *fmt, ...);
+
 class Pool
 {
   public:
@@ -27,9 +29,32 @@ class Pool
     virtual void vf40(int);
     virtual void AccumulateUsedByTag(unsigned int *totals);
     virtual bool SetSubPoolGranule(unsigned int size);
-    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, const wchar_t *name); // 0x004B9810
+    virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA,
+                              const wchar_t *name); // 0x004B9810
     virtual void DestroySubPool(unsigned int id);
-    Block *freeLists[20];
+    enum
+    {
+        kFreeListCount = 20
+    };
+
+    static int FreeListIndex(int bytes)
+    {
+        int index = 0;
+        int size = bytes;
+        if (size > 0)
+        {
+            do
+            {
+                size >>= 1;
+                ++index;
+            } while (size > 0);
+            if (index >= kFreeListCount)
+                index = kFreeListCount - 1;
+        }
+        return index;
+    }
+
+    Block *freeLists[kFreeListCount];
     wchar_t name[64];
     int id;
     void *arena;

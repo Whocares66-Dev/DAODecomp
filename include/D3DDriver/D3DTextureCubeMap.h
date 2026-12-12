@@ -31,10 +31,10 @@ class D3DTextureCubeMap : public Graphics::TextureCubeMap, private D3DTextureMix
     virtual void GetMemoryFootprint(int *size,
                                     int *bytes);          // IMemoryFootprint slot 1, 0x00874FE0
     virtual IDirect3DBaseTexture9 *GetBaseTexture();      // D3DTextureMixIn slot 0, deviceTexture (folded 0x0086A210)
-    virtual void ReleaseForReset(int unused);             // D3DResetable slot 1 (folded no-op 0x00455850;
-                                                          // the base's calls OnDeviceLost)
+    virtual void ReleaseForReset(IDirect3DDevice9 *device); // D3DResetable slot 1 (folded no-op 0x00455850;
+                                                            // the base's calls OnDeviceLost)
     virtual void OnDeviceReset(IDirect3DDevice9 *device); // D3DResetable slot 2 (folded no-op 0x00455850)
-    virtual void OnDeviceLost(int unused);                // D3DResetable slot 3, 0x00874D40
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);  // D3DResetable slot 3, 0x00874D40
 
     void CreateDeviceTexture(IDirect3DDevice9 *device, int width,
                              int height); // 0x00874B90

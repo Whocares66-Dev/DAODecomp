@@ -113,17 +113,12 @@ UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
     pos += decoder.ReadUInt15(pos, &count);
     if (count)
     {
-        struct BlockAccess
-        {
-            UInt size, numBlocks, maxBlocks;
-            UByte **blocks;
-        };
-        UByte **pages = reinterpret_cast<const BlockAccess *>(decoder.Data)->blocks;
+        const UByte *const *pages = decoder.Data->GetBlocks();
         do
         {
             --count;
-            pos += GFx_SkipSInt15(pages[pos >> 12][pos & 0xfff]);
-            pos += GFx_SkipSInt15(pages[pos >> 12][pos & 0xfff]);
+            pos += GFx_SkipSInt15(pages[pos >> ContainerType::BlockShift][pos & ContainerType::BlockMask]);
+            pos += GFx_SkipSInt15(pages[pos >> ContainerType::BlockShift][pos & ContainerType::BlockMask]);
             pos += decoder.ReadUInt30(pos, &value);
             if (!(value & 1))
             {

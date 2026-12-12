@@ -1,7 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/OrthogonalCamera.h"
 #include "D3DDriver/D3DViewport.h"
-namespace Math { class Plane; }
 
 // From src/Rendering/0x00A25240_Renderer_OrthogonalCamera_OrthogonalCamera.cpp
 // FUNCTION: 0x00A25240
@@ -46,47 +45,30 @@ void Renderer::OrthogonalCamera::SetBounds(float left, float right, float bottom
 // FUNCTION: 0x00A25350
 void Renderer::OrthogonalCamera::UnprojectScreenPoint(int x, int y, Math::Vector4f *nearOut, Math::Vector4f *farOut)
 {
-    float *nearPoint = &nearOut->x;
-    float *farPoint = &farOut->x;
-    float fxn = (float)x;
-    float f = fxn / (float)viewport->GetWidth();
-    float nx = (1.0f - f) * left + right * f;
-    float fyn = (float)y;
-    f = fyn / (float)viewport->GetHeight();
-    float ny = (1.0f - f) * top + bottom * f;
-    *nearPoint = nx;
-    *farPoint = nx;
-    nearPoint[1] = ny;
-    farPoint[1] = ny;
-    nearPoint[2] = nearDistance;
-    farPoint[2] = farDistance;
+    float fraction = static_cast<float>(x) / viewport->GetWidth();
+    float nx = (1.0f - fraction) * left + right * fraction;
+    fraction = static_cast<float>(y) / viewport->GetHeight();
+    float ny = (1.0f - fraction) * top + bottom * fraction;
+    nearOut->x = nx;
+    farOut->x = nx;
+    nearOut->y = ny;
+    farOut->y = ny;
+    nearOut->z = nearDistance;
+    farOut->z = farDistance;
 
-    Math::Vector4f in;
-    Math::Vector4f big;
-    Math::Vector4f out;
-    in.x = nearPoint[0];
-    in.y = nearPoint[1];
-    in.z = nearPoint[2];
-    in.w = 1.0f;
-    Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&big, cameraToWorld, in);
-    out.x = r->x;
-    out.y = r->y;
-    out.z = r->z;
-    out.w = r->w;
-    out.NormalizeW();
-    nearOut->v = out.v;
-
-    in.x = farPoint[0];
-    in.y = farPoint[1];
-    in.z = farPoint[2];
-    in.w = 1.0f;
-    r = Math::Matrix4x4f::MultiplyVector4(&big, cameraToWorld, in);
-    out.x = r->x;
-    out.y = r->y;
-    out.z = r->z;
-    out.w = r->w;
-    out.NormalizeW();
-    farOut->v = out.v;
+    Math::Vector4f result;
+    {
+        Math::Vector4f point(nearOut->x, nearOut->y, nearOut->z, 1.0f);
+        Math::Vector4f world = *Math::Matrix4x4f::MultiplyVector4(&result, cameraToWorld, point);
+        world.NormalizeW();
+        nearOut->v = world.v;
+    }
+    {
+        Math::Vector4f point(farOut->x, farOut->y, farOut->z, 1.0f);
+        Math::Vector4f world = *Math::Matrix4x4f::MultiplyVector4(&result, cameraToWorld, point);
+        world.NormalizeW();
+        farOut->v = world.v;
+    }
 }
 
 // From src/Rendering/0x00A254D0_Renderer_OrthogonalCamera_GetFrustumPlanes.cpp

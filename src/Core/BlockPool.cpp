@@ -9,11 +9,6 @@
 #include <new>
 #include <wchar.h>
 
-namespace ECPrivate
-{
-void __cdecl LogPrintf(const wchar_t *fmt, ...);
-} // namespace ECPrivate
-
 // FUNCTION: 0x004BB5E0
 ECPrivate::BlockPool::BlockPool()
 {

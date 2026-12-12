@@ -43,8 +43,8 @@ class TagFieldReader : public Serializable
     virtual int FUN_0041D1E0(int first, int second, int third);  // 0x0041D1E0
     virtual float FUN_00425E50(const char *key, float fallback); // 0x00425E50
     virtual int vf44(int first, int second, int third);
-    virtual unsigned char *GetPrefix() const; // 0x0041D2B0
-    virtual bool ReadNextField(unsigned char **input, char *output,
+    virtual const char *GetPrefix() const; // 0x0041D2B0
+    virtual bool ReadNextField(const char **input, char *output,
                                unsigned size); // 0x0041D2C0
     virtual int FUN_0041D1F0(int value);       // 0x0041D1F0
     virtual void vf54(int first, int second, int third, int fourth);

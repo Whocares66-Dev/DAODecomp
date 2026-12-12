@@ -22,8 +22,6 @@ extern CRules *g_rules;
 
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
 
-// Defined out of line in src/Core/ECDynArray.cpp (0x006285F0, 89B).
-
 // Match 0x0068F840 (269B) despite the noinline std::vector<Alert *>::resize(size_type) above.
 template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::DestroyAll(char freeStorage)
 {
@@ -98,6 +96,8 @@ int Notifications::FindByType(int type)
     }
     return -1;
 }
+
+// FUNCTION: 0x006285F0 ECBase::ECDynArray<unsigned int>::Back
 
 // From src/GUI/0x00628650_AlertPool_Release.cpp
 // FUNCTION: 0x00628650

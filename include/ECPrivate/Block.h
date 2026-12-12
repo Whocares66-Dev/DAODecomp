@@ -1,4 +1,5 @@
 #pragma once
+#include <stddef.h>
 
 namespace ECPrivate
 {
@@ -20,18 +21,69 @@ struct Block
     Block *next;         // +0x8: free list link
     Block *prev;         // +0xC: free list link
 
+    enum
+    {
+        InUse = 1,
+        Marked = 2
+    };
+
+    void SetFlags(unsigned int value)
+    {
+        flags = static_cast<unsigned char>(value);
+    }
+
+    static Block *FromPayload(void *payload)
+    {
+        return static_cast<Block *>(payload) - 1;
+    }
+    void *Payload()
+    {
+        return this + 1;
+    }
+    static __int64 AlignmentMask(unsigned int shift)
+    {
+        return static_cast<int>((1u << shift) - 1);
+    }
+    // Explicit alignment uses the full mask. Reallocation uses the stored shift
+    // and narrows the mask to the address width before rounding.
+    template <class Mask> static void *AlignAddress(void *address, Mask mask)
+    {
+        const uintptr_t value = reinterpret_cast<uintptr_t>(address);
+        return reinterpret_cast<void *>((value + mask) & ~mask);
+    }
+    void *AlignedPayload(unsigned int shift)
+    {
+        void *payload = Payload();
+        return AlignAddress(payload, AlignmentMask(shift));
+    }
+    void *AlignedPayload()
+    {
+        const __int64 mask = AlignmentMask(shift);
+        const uintptr_t alignmentMask = static_cast<uintptr_t>(mask);
+        return AlignAddress(Payload(), alignmentMask);
+    }
+    unsigned int AlignmentPadding(__int64 mask) const
+    {
+        const uintptr_t address = reinterpret_cast<uintptr_t>(this);
+        return (mask - address - (sizeof(Block) - 1)) & mask;
+    }
+
     // Byte addressing inside the arena
+    char *Bytes()
+    {
+        return reinterpret_cast<char *>(this);
+    }
     Block *Plus(unsigned int bytes)
     {
-        return (Block *)((char *)this + bytes);
+        return reinterpret_cast<Block *>(Bytes() + bytes);
     }
     Block *Minus(unsigned int bytes)
     {
-        return (Block *)((char *)this - bytes);
+        return reinterpret_cast<Block *>(Bytes() - bytes);
     }
     Footer *PrecedingFooter()
     {
-        return (Footer *)this - 1;
+        return reinterpret_cast<Footer *>(this) - 1;
     }
     Footer *EndFooter()
     {
@@ -39,7 +91,7 @@ struct Block
     }
     unsigned int OffsetTo(const void *p)
     {
-        return (const char *)p - (const char *)this;
+        return static_cast<const char *>(p) - Bytes();
     }
 };
 } // namespace ECPrivate

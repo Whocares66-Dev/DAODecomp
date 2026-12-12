@@ -167,7 +167,7 @@ D3DDriver::D3DRenderTarget::~D3DRenderTarget()
 
 // From src/Rendering/0x00876B00_D3DDriver_D3DRenderTarget_OnDeviceLost.cpp
 // FUNCTION: 0x00876B00
-void D3DDriver::D3DRenderTarget::OnDeviceLost(int unused)
+void D3DDriver::D3DRenderTarget::OnDeviceLost(IDirect3DDevice9 *device)
 {
     lost = true;
     if (colorSurface != 0)
@@ -182,7 +182,7 @@ void D3DDriver::D3DRenderTarget::OnDeviceLost(int unused)
     }
     if (!isBackBuffer && texture != 0)
     {
-        static_cast<D3DTexture2D *>(texture)->OnDeviceLost(unused);
+        static_cast<D3DTexture2D *>(texture)->OnDeviceLost(device);
     }
 }
 

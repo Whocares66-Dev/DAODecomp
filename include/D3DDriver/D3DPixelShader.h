@@ -5,11 +5,11 @@
 #include <string.h>
 #include <string>
 #include <d3d9.h>
-void operator delete(void *) throw();
 #include "D3DStateCache.h"
 #include "D3DDriver/ShaderArrayOperations.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include "ECBase/ECString.h"
+#include "Graphics/Shader.h"
 
 struct ID3DXBuffer;
 namespace D3DDriver
@@ -20,7 +20,6 @@ class D3DStateCache;
 
 } // namespace D3DDriver
 
-#include "Graphics/Shader.h"
 namespace Graphics
 {
 class PixelShader : public Shader
@@ -63,7 +62,7 @@ class D3DPixelShader : public Graphics::PixelShader, private D3DResetable
     virtual int GetParameterRegister(const D3DPixelShader *);
     virtual IDirect3DPixelShader9 *GetD3DPixelShader(); // slot 14, 0x0096BDF0
     virtual void OnDeviceReset(IDirect3DDevice9 *);
-    virtual void OnDeviceLost(int);
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);
     void SetBoolConstant(ShaderParameter *, const void *, unsigned);
     void SetFloatConstant(ShaderParameter *, const void *, unsigned);
     void SetIntConstant(ShaderParameter *, const void *, unsigned);

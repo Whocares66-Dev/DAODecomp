@@ -10,11 +10,11 @@
 //   GeodesicSphere and others.
 // - Members built (0, 0, 0) inline are not evidence of this type: Vector4f(0,
 // 0, 0) gives the same bytes.
-// - Whether the plain Vector3 is this type, or a 12-byte one whose constructor
-// folded here, is open.
+// - The plain Vector3 is a separate 12-byte type (Math/Vector3Decl.h).
 
 #include <xmmintrin.h>
 #include "Math/Vector3.h"
+#include <math.h>
 
 struct __declspec(align(16)) Vector3f
 {
@@ -57,8 +57,8 @@ struct __declspec(align(16)) Vector3f
     }
     __forceinline Vector3f ScaledDirection(const float &distance) const
     {
-        float dx = x;
-        float scale = distance;
+        const float dx = x;
+        const float scale = distance;
         return Vector3f(dx * scale, y * scale, z * scale);
     }
     __forceinline Vector3f operator-() const
@@ -111,18 +111,16 @@ struct __declspec(align(16)) Vector3f
     void *FromVector4Homogeneous(void *v); // 0x004D45A0
 };
 
-#include <math.h>
 inline Vector3f Vector3::Normalized(const Vector3f &v)
 {
-    float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
+    const float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
     if (lenSq <= 0.000001f)
     {
-        const Vector3f *u = &Vector3f::UnitX();
-        return Vector3f(u->x, u->y, u->z);
+        const Vector3f &axis = Vector3f::UnitX();
+        return Vector3f(axis.x, axis.y, axis.z);
     }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    return Vector3f(v.x * r, v.y * r, v.z * r);
+    const float inverseLength = 1.0f / sqrtf(lenSq);
+    return Vector3f(v.x * inverseLength, v.y * inverseLength, v.z * inverseLength);
 }
 
 // Out of line at 0x00451990 (ShadowMaps' object in this build, among PhysicsScene's in the EA build).

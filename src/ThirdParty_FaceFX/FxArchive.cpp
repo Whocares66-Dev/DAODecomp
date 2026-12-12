@@ -60,21 +60,13 @@ template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
 
 template <> inline FxArray<FxObject *>::~FxArray()
 {
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ReleaseStorage();
 }
 
 template <> inline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
 {
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ReleaseStorage();
 }
-
-void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
 
 template <> inline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
 {
@@ -86,11 +78,8 @@ template <> inline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int 
 // Folds into FxArray<FxUnknown_00A09060::Entry>::~FxArray (0x00A09450, FxName's object).
 template <> inline FxArray<FxArchive::ClassVersion>::~FxArray()
 {
-    FUN_00A1AB10(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    DestroyRange(data, data + count);
+    ReleaseStorage();
 }
 
 // FUNCTION: 0x00A0DE30
@@ -365,9 +354,7 @@ void FxArchive::DiscardObjects(bool destroy)
     }
     FxArray<Directory::ObjectReference *> &references = directory->references;
     FxArray<Directory::ObjectReference *> empty;
-    FxSwap(references.data, empty.data);
-    FxSwap(references.capacity, empty.capacity);
-    FxSwap(references.count, empty.count);
+    references.Swap(empty);
 }
 
 // FUNCTION: 0x00A0E920
@@ -382,12 +369,12 @@ void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive
     new (destination) FxArchive::ClassVersion(*source);
 }
 
-static inline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
+static inline void ReadNameVersion(FxArchive &archive)
 {
     if (archive.version < 1700 && archive.IsLoading())
     {
-        slot.raw = 0;
-        archive << slot.value;
+        unsigned short version = 0;
+        archive << version;
     }
 }
 
@@ -437,10 +424,7 @@ template <> void FxArray<FxArchive::NameEntry>::Clear()
     for (FxArchive::NameEntry *entry = data; entry != end; ++entry)
         if (entry)
             entry->~NameEntry();
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ReleaseStorage();
 }
 
 template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
@@ -450,12 +434,7 @@ template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
 
 template <> inline FxArray<FxArchive::NameEntry>::FxArray(unsigned int length)
 {
-    if (length == 0)
-        data = 0;
-    else
-        data = static_cast<FxArchive::NameEntry *>(FxAlloc(length * sizeof(FxArchive::NameEntry)));
-    capacity = length;
-    count = 0;
+    Initialize(length);
 }
 
 // FUNCTION: 0x00A0EB00
@@ -477,9 +456,7 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
         }
         ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
         ++tmp.count;
-        FxSwap(data, tmp.data);
-        FxSwap(capacity, tmp.capacity);
-        FxSwap(count, tmp.count);
+        Swap(tmp);
     }
     else
     {
@@ -491,54 +468,43 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
 // FUNCTION: 0x00A0ECA0
 template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream)
 {
-    VersionSlot index;
     unsigned version = stream.version;
     if (version < 1700 && stream.IsLoading())
     {
-        index.raw = 0;
-        stream << index.value;
+        unsigned short legacy = 0;
+        stream << legacy;
     }
 
-    unsigned length;
-    unsigned offset = 0;
-    length = count;
+    unsigned length = count;
     stream << length;
-    VersionSlot newCapacity;
     if (stream.IsSaving())
     {
-        for (index.raw = 0; index.raw < length; ++index.raw)
+        for (unsigned index = 0; index < length; ++index)
         {
-            FxArchive::NameEntry *element = data + offset;
-            ReadNameVersion(stream, newCapacity);
-            element->text.Serialize(&stream);
-            ++offset;
+            FxArchive::NameEntry &element = data[index];
+            ReadNameVersion(stream);
+            element.text.Serialize(&stream);
         }
         return stream;
     }
 
-    FxArray temp(length, newCapacity.raw, offset);
-    unsigned savedCapacity = temp.capacity;
+    FxArray temp(length);
     if (length > 0)
     {
-        unsigned itemIndex = offset;
+        unsigned itemIndex = 0;
         FxArchive::NameEntry *p = temp.data;
         do
         {
             FUN_00A0E6C0(p);
-            VersionSlot version;
-            ReadNameVersion(stream, version);
+            ReadNameVersion(stream);
             p->text.Serialize(&stream);
             ++itemIndex;
             ++p;
         } while (itemIndex < length);
-        savedCapacity = newCapacity.raw;
     }
 
-    temp.capacity = savedCapacity;
     temp.count = length;
-    FxSwap(data, temp.data);
-    FxSwap(capacity, temp.capacity);
-    FxSwap(count, temp.count);
+    Swap(temp);
     return stream;
 }
 
@@ -560,10 +526,8 @@ template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::Cla
             new (destination) FxArchive::ClassVersion(&source);
         }
         ConstructClassVersion(replacement.data + replacement.count, &entry);
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
         ++replacement.count;
-        FxSwap(count, replacement.count);
+        Swap(replacement);
     }
     else
     {
@@ -697,7 +661,7 @@ void FxArchive::NameDirectory::CacheClassVersion(const char *name)
 // FUNCTION: 0x00A0F520
 unsigned short FxArchive::SerializeClassVersion(const char *name, bool update, unsigned short value)
 {
-    unsigned short local = 0;
+    unsigned short classVersion = 0;
     if (version >= 1700)
     {
         if (IsSaving())
@@ -712,14 +676,13 @@ unsigned short FxArchive::SerializeClassVersion(const char *name, bool update, u
                 directory->names.CacheClassVersion(name);
             }
         }
-        VersionSlot result;
-        result.raw = 0;
-        directory->names.versions.Find(name, result.value);
-        result.raw = result.value;
-        return result.raw;
+        unsigned short cached = 0;
+        directory->names.versions.Find(name, cached);
+        classVersion = cached;
     }
-    *this << local;
-    return local;
+    else
+        *this << classVersion;
+    return classVersion;
 }
 
 // FUNCTION: 0x00A0F5C0
@@ -732,9 +695,7 @@ void FxArchive::ClassVersions::Clear()
         old.data = 0;
         old.capacity = 0;
         old.count = 0;
-        FxSwap(bucket.data, old.data);
-        FxSwap(bucket.capacity, old.capacity);
-        FxSwap(bucket.count, old.count);
+        bucket.Swap(old);
         ClassVersion *end = old.data + old.count;
         for (ClassVersion *item = old.data; item != end; ++item)
             if (item)
@@ -966,9 +927,7 @@ void FUN_00A0FDB0(bool destroy)
             }
         }
         FxArray<FxArchive *> old;
-        FxSwap(a->data, old.data);
-        FxSwap(a->capacity, old.capacity);
-        FxSwap(a->count, old.count);
+        a->Swap(old);
     }
 }
 

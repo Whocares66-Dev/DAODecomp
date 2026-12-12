@@ -8,8 +8,6 @@
 #include <new>
 #endif
 
-class GMemory;
-
 #ifdef GFC_BUILD_DEFINE_NEW
 
 #ifndef GFC_DEFINE_NEW
@@ -19,6 +17,26 @@ class GMemory;
 
 #if defined(GFC_BUILD_DEFINE_NEW) && defined(GFC_DEFINE_NEW)
 #undef new
+#endif
+
+#ifndef __PLACEMENT_NEW_INLINE
+#define __PLACEMENT_NEW_INLINE
+
+#if !defined(GFC_CC_MSVC) && !defined(GFC_OS_SYMBIAN)
+#include <new>
+#else
+GINLINE void *operator new(size_t n, void *ptr)
+{
+    return ptr;
+    GUNUSED(n);
+}
+GINLINE void operator delete(void *ptr, void *ptr2)
+{
+    return;
+    GUNUSED2(ptr, ptr2);
+}
+#endif
+
 #endif
 
 #define GKERNEL_EXPORT
@@ -184,26 +202,6 @@ GINLINE void operator delete[](void *ptr, int blocktype, const char *pfilename, 
 {
     GMemory::DebugFree(ptr, blocktype, pfilename, line);
 }
-
-#endif
-
-#ifndef __PLACEMENT_NEW_INLINE
-#define __PLACEMENT_NEW_INLINE
-
-#if defined(GFC_CC_MSVC) || defined(GFC_OS_SYMBIAN)
-GINLINE void *operator new(size_t n, void *ptr)
-{
-    return ptr;
-    GUNUSED(n);
-}
-GINLINE void operator delete(void *ptr, void *ptr2)
-{
-    return;
-    GUNUSED2(ptr, ptr2);
-}
-#else
-#include <new>
-#endif
 
 #endif
 

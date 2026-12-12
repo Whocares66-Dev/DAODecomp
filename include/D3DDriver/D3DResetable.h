@@ -11,9 +11,9 @@ class D3DResetable
   public:
     D3DResetable(D3DGraphicsDriver *driver);
     virtual ~D3DResetable() = 0;
-    virtual void ReleaseForReset(int unused);
+    virtual void ReleaseForReset(IDirect3DDevice9 *device);
     virtual void OnDeviceReset(IDirect3DDevice9 *) = 0;
-    virtual void OnDeviceLost(int unused) = 0;
+    virtual void OnDeviceLost(IDirect3DDevice9 *device) = 0;
     virtual bool IsLost();
     D3DGraphicsDriver *driver;
     bool lost;

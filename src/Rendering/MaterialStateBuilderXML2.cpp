@@ -2,26 +2,20 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Graphics/MaterialShader.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-// From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
-
 #include "Graphics/MaterialStateBuilderXML2.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/MaterialShader.h"
 #include "Graphics/MaterialState.h"
-#include "String/String.h"
 #include "IniFile.h"
-namespace XMLParser2 { class IXMLParser; }
+#include "String/String.h"
+#include "XMLParser2/ExpatApi.h"
+#include "XMLParser2/XMLBuilderBase.h"
+#include <wchar.h>
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) ECBase::PoolString &ECBase::PoolString::assign(const wchar_t *,
-                                                                             ECBase::PoolString::size_type);
-
-// ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
-// wchar_t*) (0x004C2630).
-template __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                                ECMemory::StringAllocator<wchar_t> >::basic_string(const wchar_t *);
-
- // 0x004E13D0, returns -1
+// ECString.cpp provides the out-of-line PoolString assignment and constructor.
+extern template ECBase::PoolString &ECBase::PoolString::assign(const wchar_t *, ECBase::PoolString::size_type);
+extern template std::basic_string<wchar_t, std::char_traits<wchar_t>,
+                                  ECMemory::StringAllocator<wchar_t> >::basic_string(const wchar_t *);
 
 namespace Graphics
 {
@@ -29,8 +23,7 @@ namespace Graphics
 MaterialShader::MaterialShader(const ECBase::ECString *n, int kind) : name(*n)
 {
     valid = 1;
-    serial = s_nextSerial;
-    s_nextSerial = s_nextSerial + 1;
+    serial = s_nextSerial++;
     driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
 }
 
@@ -39,88 +32,83 @@ MaterialShader::MaterialShader(const ECBase::ECString *n, int kind) : name(*n)
 // FUNCTION: 0x00ACF2A0 `dynamic initializer for 'ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::s_default''
 // FUNCTION: 0x00AD5B40 `dynamic atexit destructor for 'ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::s_default''
 // FUNCTION: 0x0050D9B0 ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::Back
-template ECBase::PoolString &ECBase::ECDynArray<ECBase::PoolString>::Back();
 
-static __forceinline bool EqualsPoolStr(const ECBase::PoolString *a, const wchar_t *s)
+static inline bool EqualsPoolStr(const ECBase::PoolString *element, const ECBase::PoolString &name)
 {
-    return String::EqualsNoCase(a, &ECBase::PoolString(s)) == 0;
+    return String::EqualsNoCase(element, &name) == 0;
 }
 
-// From
-// src/Rendering/0x0050DDE0_Graphics_MaterialStateBuilderXML2_ReadAttributes.cpp
+// The two attribute checks below destroy the temporary inline, before applying the value.
+static __forceinline bool EqualsPoolStr(const ECBase::PoolString *element, const wchar_t *name)
+{
+    return EqualsPoolStr(element, ECBase::PoolString(name));
+}
+
 // FUNCTION: 0x0050DDE0
 void Graphics::MaterialStateBuilderXML2::ReadAttributes(const wchar_t **attrs)
 {
-    if (synch.target != 0)
+    if (!synch.target)
+        return;
+
+    const ECBase::PoolString &element = lists.Back();
+    for (int i = 0; attrs[i]; i += 2)
     {
-        ECBase::PoolString *a = &lists.Back();
-        int i = 0;
-        if (attrs[0] != 0)
-            do
+        if (_wcsicmp(attrs[i], L"Name") == 0 || _wcsicmp(attrs[i], L"ID") == 0)
+        {
+            if (EqualsPoolStr(&element, ECBase::PoolString(L"MaterialState", 13)))
             {
-                if (_wcsicmp(attrs[i], L"Name") == 0 ||
-                    _wcsicmp(attrs[i], L"ID") == 0)
-                {
-                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"MaterialState", 13)) == 0)
-                    {
-                        synch.Get()->SetName(ECBase::ECString(attrs[i + 1]));
-                    }
-                }
-                else if (_wcsicmp(attrs[i], L"State") == 0)
-                {
-                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"DeviceState", 11)) == 0)
-                    {
-                        s24 = ECBase::ECString(attrs[i + 1]);
-                    }
-                    else if (String::EqualsNoCase(a, &ECBase::PoolString(L"SamplerState", 12)) == 0)
-                    {
-                        s5c = ECBase::ECString(attrs[i + 1]);
-                    }
-                }
-                else if (_wcsicmp(attrs[i], L"Value") == 0)
-                {
-                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"DeviceState", 11)) == 0)
-                    {
-                        s40 = ECBase::ECString(attrs[i + 1]);
-                    }
-                    else if (EqualsPoolStr(a, L"SamplerState"))
-                    {
-                        s78 = ECBase::ECString(attrs[i + 1]);
-                    }
-                }
-                else if (_wcsicmp(attrs[i], L"Stage") == 0)
-                {
-                    if (EqualsPoolStr(a, L"SamplerState"))
-                    {
-                        unkB0 = _wtoi(attrs[i + 1]);
-                    }
-                }
-                else if (_wcsicmp(attrs[i], L"SamplerName") == 0)
-                {
-                    if (String::EqualsNoCase(a, &ECBase::PoolString(L"SamplerState")) == 0)
-                    {
-                        s94 = ECBase::ECString(attrs[i + 1]);
-                    }
-                }
-                i += 2;
-            } while (attrs[i] != 0);
+                synch.Get()->SetName(ECBase::ECString(attrs[i + 1]));
+            }
+        }
+        else if (_wcsicmp(attrs[i], L"State") == 0)
+        {
+            if (EqualsPoolStr(&element, ECBase::PoolString(L"DeviceState", 11)))
+            {
+                s24 = ECBase::ECString(attrs[i + 1]);
+            }
+            else if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState", 12)))
+            {
+                s5c = ECBase::ECString(attrs[i + 1]);
+            }
+        }
+        else if (_wcsicmp(attrs[i], L"Value") == 0)
+        {
+            if (EqualsPoolStr(&element, ECBase::PoolString(L"DeviceState", 11)))
+            {
+                s40 = ECBase::ECString(attrs[i + 1]);
+            }
+            else if (EqualsPoolStr(&element, L"SamplerState"))
+            {
+                s78 = ECBase::ECString(attrs[i + 1]);
+            }
+        }
+        else if (_wcsicmp(attrs[i], L"Stage") == 0)
+        {
+            if (EqualsPoolStr(&element, L"SamplerState"))
+            {
+                unkB0 = _wtoi(attrs[i + 1]);
+            }
+        }
+        else if (_wcsicmp(attrs[i], L"SamplerName") == 0)
+        {
+            if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState")))
+            {
+                s94 = ECBase::ECString(attrs[i + 1]);
+            }
+        }
     }
 }
 
-// FUNCTION: 0x0050E350 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::_Tidy
+// FUNCTION: 0x0050E350 ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::~ECDynArray
 // FUNCTION: 0x0050E390 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t>>>::pop_back
 
-// From
-// src/Rendering/0x0050E440_Graphics_MaterialStateBuilderXML2_MaterialStateBuilderXML2.cpp
 // FUNCTION: 0x0050E440
 Graphics::MaterialStateBuilderXML2::~MaterialStateBuilderXML2()
 {
 }
 
-// From
-// src/Rendering/0x0050E4F0_Graphics_MaterialStateBuilderXML2_EndElement.cpp
 // FUNCTION: 0x0050E4F0
-inline void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
+void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
 {
     if (_wcsicmp(name, L"Meta") == 0)
     {
@@ -132,22 +120,22 @@ inline void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
     }
     else
     {
-        ECBase::PoolString *top = &lists.Back();
-        bool bDev = String::EqualsNoCase(top, &ECBase::PoolString(L"DeviceState")) == 0;
-        if (bDev)
+        const ECBase::PoolString &element = lists.Back();
+        if (EqualsPoolStr(&element, ECBase::PoolString(L"DeviceState")))
         {
             synch.Get()->AddDeviceState(s24, s40);
         }
-        bool bSam = String::EqualsNoCase(top, &ECBase::PoolString(L"SamplerState")) == 0;
-        if (bSam)
+        if (EqualsPoolStr(&element, ECBase::PoolString(L"SamplerState")))
         {
             synch.Get()->AddSamplerState(unkB0, s5c, s78, s94);
             unkB0 = FUN_004E13D0();
             s94.Assign(L"");
         }
         lists.pop_back();
-        __pragma(inline_depth(0)) bool isEmpty = lists.empty();
-        __pragma(inline_depth()) if (isEmpty == 1)
+        // EndElement calls empty() at 0x0050E652. VC8 inlines the same test in pop_back.
+#pragma inline_depth(0)
+        if (lists.empty() == true)
+#pragma inline_depth()
         {
             synch.Get()->Finalize();
             flag1C = 1;
@@ -157,25 +145,17 @@ inline void Graphics::MaterialStateBuilderXML2::EndElement(const wchar_t *name)
 
 // FUNCTION: 0x0050EC00 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::push_back
 
-// From
-// src/Rendering/0x0050ED30_Graphics_MaterialStateBuilderXML2_MaterialStateBuilderXML2.cpp
 // FUNCTION: 0x0050ED30
 Graphics::MaterialStateBuilderXML2::MaterialStateBuilderXML2(XMLParser2::IXMLParser *parser, GraphicsDriver *device)
-    : synch(0), lists(0), deviceHandle(device), s24(), s40(), s5c(), s78(), s94()
+    : deviceHandle(device), unkB0(-1), xmlParser(parser->GetExpatParser()), unkB8(0)
 {
-    unkB0 = -1;
-    XMLParser2::IXMLParser *src = parser;
-    xmlParser = src->GetExpatParser();
-    unkB8 = 0;
     XML_ParserReset(xmlParser, 0);
     XML_SetUserData(xmlParser, this);
-    XML_SetElementHandler(xmlParser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,
-                          (void *)XMLParser2::XMLBuilderBase::EndElementCallback);
-    XML_SetCharacterDataHandler(xmlParser, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
+    XML_SetElementHandler(xmlParser, XMLParser2::XMLBuilderBase::StartElementCallback,
+                          XMLParser2::XMLBuilderBase::EndElementCallback);
+    XML_SetCharacterDataHandler(xmlParser, XMLParser2::XMLBuilderBase::CharacterDataCallback);
 }
 
-// From
-// src/Rendering/0x0050EE50_Graphics_MaterialStateBuilderXML2_StartElement.cpp
 // FUNCTION: 0x0050EE50
 void Graphics::MaterialStateBuilderXML2::StartElement(const wchar_t *name, const wchar_t **attrs)
 {
@@ -184,7 +164,6 @@ void Graphics::MaterialStateBuilderXML2::StartElement(const wchar_t *name, const
         unkB8 = 1;
         return;
     }
-    Graphics::MaterialState *object = 0;
     lists.push_back(ECBase::PoolString(name, ECBase::PoolString::allocator_type()));
     if (_wcsicmp(name, L"MaterialState") == 0)
     {
@@ -192,27 +171,24 @@ void Graphics::MaterialStateBuilderXML2::StartElement(const wchar_t *name, const
         {
             return;
         }
-        object = new Graphics::MaterialState(deviceHandle);
+        MaterialState *object = new MaterialState(deviceHandle);
         synch = Multithreading::SynchSafePointer<MaterialState>(object);
         object->self.MakeWeak();
     }
     ReadAttributes(attrs);
 }
 
-// From
-// src/Rendering/0x0050EFB0_Graphics_MaterialStateBuilderXML2_TakeResult.cpp
 // FUNCTION: 0x0050EFB0
-inline Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateBuilderXML2::TakeResult()
+Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateBuilderXML2::TakeResult()
 {
     if (flag1C == 0)
         return Multithreading::SynchSafePointer<MaterialState>(0);
     if (synch.target != 0)
     {
-        Graphics::MaterialState *s = synch.Get();
-        s->IsValid();
+        synch.Get()->IsValid();
     }
-    Multithreading::SynchSafePointer<MaterialState> local(synch);
-    synch = (MaterialState *)0;
+    Multithreading::SynchSafePointer<MaterialState> result(synch);
+    synch = 0;
     flag1C = 0;
-    return local;
+    return result;
 }

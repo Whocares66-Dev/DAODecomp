@@ -52,7 +52,7 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     virtual IDirect3DVertexBuffer9 *GetVertexBuffer(); // slot 7, folded at 0x004431A0 (+0x30)
     virtual void GetMemoryFootprint(int *, int *);
     virtual void OnDeviceReset(IDirect3DDevice9 *);
-    virtual void OnDeviceLost(int);
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);
     bool BindStream(D3DStateCache *, unsigned int, int, int, unsigned int, bool);
     void ResetFrequency(D3DStateCache *, int);
     bool locked;

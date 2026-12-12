@@ -3,11 +3,7 @@
 
 #include <string.h>
 
-template <class T> struct GPodAllocator;
-template <class T> class GPodVector;
-
 #ifndef GCONTAINERS_STANDALONE
-
 #include "GTLTypes.h"
 #include "GMemory.h"
 
@@ -146,6 +142,11 @@ template <class T, unsigned S = 6> class GPodBVector
     unsigned size() const
     {
         return Size;
+    }
+
+    const T *const *GetBlocks() const
+    {
+        return Blocks;
     }
 
     const T &operator[](unsigned i) const

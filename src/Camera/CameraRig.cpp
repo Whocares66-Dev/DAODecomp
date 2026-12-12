@@ -27,7 +27,7 @@ template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(siz
 extern const float kCameraRigSubstepSeconds = 0.015f; // 0x00B107E8
 const float CameraRig::s_defaultLimits[4] = {3.1241369247436523f, 0.017453279346227646f, 10.0f, 5.0f};
 
-// FUNCTION: 0x00616C40 ECBase::ECDynArray<CameraRigBehaviour*>::operator[]
+// FUNCTION: 0x00616C40 ECBase::ECDynArray<CameraRigBehaviour *>::At
 
 // From src/Camera/0x006C21C0_CameraRig_GetYawDegrees.cpp
 // FUNCTION: 0x006C21C0
@@ -42,14 +42,14 @@ float CameraRig::GetYawDegrees()
 // FUNCTION: 0x006C2220
 bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
 {
-    if ((unsigned)b->easeOrObject <= 3)
+    if ((unsigned)b->easeKind <= 3)
     {
-        b->progress = dt / b->duration + b->progress;
+        b->blendProgress = dt / b->blendDuration + b->blendProgress;
     }
-    if (b->duration != 0.0f && !(b->progress >= 1.0f))
+    if (b->blendDuration != 0.0f && !(b->blendProgress >= 1.0f))
     {
-        float f = b->progress;
-        switch (b->easeOrObject)
+        float f = b->blendProgress;
+        switch (b->easeKind)
         {
         case 1:
             f = Math::SineEaseLookup(f);
@@ -66,10 +66,10 @@ bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
             break;
         }
         }
-        fieldOfViewDegrees = (b->toValue - b->fromValue) * f + b->fromValue;
+        fieldOfViewDegrees = (b->scalarTo - b->scalarFrom) * f + b->scalarFrom;
         return false;
     }
-    fieldOfViewDegrees = b->toValue;
+    fieldOfViewDegrees = b->scalarTo;
     return true;
 }
 
@@ -97,7 +97,7 @@ void CameraRig::ClearPullIn()
 // FUNCTION: 0x006C2360
 float CameraRig::GetOrbitRadius(CameraRigBehaviour *orbitRecord)
 {
-    return orbitRecord->closeRadius * zoom + (1.0f - zoom) * orbitRecord->farRadius;
+    return orbitRecord->closeSpherical.x * zoom + (1.0f - zoom) * orbitRecord->farSpherical.x;
 }
 
 // From src/Camera/0x006C2390_CameraRig_StartShake.cpp
@@ -128,30 +128,10 @@ Math::Vector4f *CameraRig::GetShakeOffset()
 // From src/Camera/0x006C23F0_CameraRigBehaviour_CameraRigBehaviour.cpp
 // FUNCTION: 0x006C23F0
 inline CameraRigBehaviour::CameraRigBehaviour()
+    : targetOrOffset(0.0f, 0.0f, 0.0f), startOrFocus(0.0f, 0.0f, 0.0f), farSpherical(0.0f, 0.0f, 0.0f),
+      closeSpherical(0.0f, 0.0f, 0.0f), focus(0.0f, 0.0f, 0.0f), targetOrientation(0.0f, 0.0f, 0.0f, 1.0f),
+      startOrientation(0.0f, 0.0f, 0.0f, 1.0f)
 {
-    targetOrOffset.x = 0.0f;
-    targetOrOffset.y = 0.0f;
-    targetOrOffset.z = 0.0f;
-    startOrFocus.x = 0.0f;
-    startOrFocus.y = 0.0f;
-    startOrFocus.z = 0.0f;
-    farRadius = 0.0f;
-    yaw = 0.0f;
-    pitch = 0.0f;
-    closeRadius = 0.0f;
-    unk44 = 0.0f;
-    closePitch = 0.0f;
-    focus.x = 0.0f;
-    focus.y = 0.0f;
-    focus.z = 0.0f;
-    targetOrientation.x = 0.0f;
-    targetOrientation.y = 0.0f;
-    targetOrientation.z = 0.0f;
-    targetOrientation.w = 1.0f;
-    startOrientation.w = 1.0f;
-    startOrientation.x = 0.0f;
-    startOrientation.y = 0.0f;
-    startOrientation.z = 0.0f;
 }
 
 // From src/Camera/0x006C2440_CameraRigShake_Update.cpp
@@ -211,17 +191,17 @@ float CameraRig::GetObjectFade(unsigned int objectId)
 // FUNCTION: 0x006C2580
 bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
 {
-    unsigned mode = b->easeOrObject;
+    unsigned mode = b->easeKind;
     if (mode <= 3)
     {
-        b->progress = dt / b->duration + b->progress;
+        b->blendProgress = dt / b->blendDuration + b->blendProgress;
     }
-    if (b->progress >= 1.0f)
+    if (b->blendProgress >= 1.0f)
     {
         rawPosition.v = b->targetOrOffset.v;
         return true;
     }
-    float local = b->progress;
+    float local = b->blendProgress;
     switch (mode)
     {
     case 1:
@@ -247,7 +227,7 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
 // FUNCTION: 0x006C2680
 bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
 {
-    bool reverse = src->easeOrObject != 0;
+    bool amountIsDuration = src->amountIsDuration != 0;
     Quaternion from;
     from.x = src->targetOrientation.x;
     from.y = src->targetOrientation.y;
@@ -258,8 +238,8 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
     to.y = src->startOrientation.y;
     to.z = src->startOrientation.z;
     to.w = src->startOrientation.w;
-    float t = src->progress;
-    float prev = src->fromValue;
+    float t = src->rotationAmount;
+    float prev = src->rotationProgress;
     if (t == 0.0f)
     {
         orientation.x = from.x;
@@ -268,15 +248,15 @@ bool CameraRig::UpdateRotationBlend(float dt, CameraRigBehaviour *src)
         orientation.w = from.w;
         return true;
     }
-    if (reverse == true)
+    if (amountIsDuration == true)
     {
         prev += dt / t;
     }
     else
     {
-        prev += t * dt / src->duration;
+        prev += t * dt / src->rotationAngle;
     }
-    src->fromValue = prev;
+    src->rotationProgress = prev;
     if (prev >= 1.0f)
     {
         orientation.x = from.x;
@@ -377,7 +357,7 @@ Math::Vector4f *CameraRig::GetBehaviourCentre(Math::Vector4f *out, CameraRigBeha
     out->x = 0.0f;
     out->y = 0.0f;
     out->z = 0.0f;
-    CCObject *object = FindObject(r->easeOrObject);
+    CCObject *object = FindObject(r->objectId);
     if (object != 0)
     {
         out->v = object->position.v;
@@ -395,9 +375,9 @@ Math::Vector4f *CameraRig::GetBehaviourCentre(Math::Vector4f *out, CameraRigBeha
 Vector3 CameraRig::OrbitCloseOffset(const CameraRigBehaviour *src)
 {
     Vector3 r;
-    r.x = src->closeRadius;
+    r.x = src->closeSpherical.x;
     r.y = measuredYaw;
-    r.z = src->closePitch;
+    r.z = src->closeSpherical.z;
     return r;
 }
 
@@ -455,7 +435,7 @@ void CameraRig::SetYaw(float value)
     CameraRigBehaviour *b = FindBehaviour(2, 0);
     if (b != 0)
     {
-        b->yaw = value;
+        b->farSpherical.y = value;
     }
     measuredYaw = value;
     yaw = value;
@@ -468,7 +448,7 @@ void CameraRig::SetPitch(float pitch)
     CameraRigBehaviour *b = FindBehaviour(2, 0);
     if (b != 0)
     {
-        b->pitch = pitch;
+        b->farSpherical.z = pitch;
     }
     measuredPitch = pitch;
     pitchKept = pitch;
@@ -481,7 +461,7 @@ void CameraRig::SetZoom(float value)
     CameraRigBehaviour *behaviour = FindBehaviour(2, 0);
     if (behaviour != 0)
     {
-        behaviour->fromValue = value;
+        behaviour->zoomTarget = value;
         return;
     }
     zoom = value;
@@ -496,16 +476,16 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     Math::Vector4f position;
     Math::Vector4f delta;
     Math::Vector4f farOffset;
-    targetSpherical.x = record->farRadius;
-    targetSpherical.z = record->pitch;
+    targetSpherical.x = record->farSpherical.x;
+    targetSpherical.z = record->farSpherical.z;
     position.x = rawPosition.x;
     position.y = rawPosition.y;
     position.z = rawPosition.z;
     Math::Vector4f centre;
     GetBehaviourCentre(&centre, record);
     delta.v = _mm_sub_ps(position.v, centre.v);
-    float yawVelocity = record->progress;
-    float pitchVelocity = record->duration;
+    float yawVelocity = record->yawVelocity;
+    float pitchVelocity = record->pitchVelocity;
     yawVelocity = (float)(yawRate * 60.0 - yawVelocity * 20.0) * dt + yawVelocity;
     pitchVelocity = (float)(pitchRate * 60.0 - pitchVelocity * 20.0) * dt + pitchVelocity;
     float newMeasuredYaw;
@@ -514,8 +494,8 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     spherical.y += yawVelocity * dt;
     targetSpherical.z += pitchVelocity * dt;
     targetSpherical.z = min(max(targetSpherical.z, pitchMin), pitchMax);
-    record->progress = yawVelocity;
-    record->duration = pitchVelocity;
+    record->yawVelocity = yawVelocity;
+    record->pitchVelocity = pitchVelocity;
     newMeasuredYaw = spherical.y;
     float newYaw = yaw + yawVelocity * dt;
     newMeasuredPitch = spherical.z;
@@ -524,13 +504,13 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
         Vector3::FromSpherical(&delta, spherical.x, spherical.y, spherical.z);
     __m128 origin = _mm_load_ps(&centre.x);
     __m128 oldPosition = _mm_add_ps(_mm_load_ps(&offset->x), origin);
-    float target = record->fromValue;
+    float target = record->zoomTarget;
     float difference = fabs(zoom - target);
     if (!(difference < Math::EPSILON) && !snapZoom)
     {
         float accel = s_zoomEaseAcceleration * difference * dt;
-        float speed = min(record->toValue + accel, s_zoomEaseMaxSpeed);
-        record->toValue = speed;
+        float speed = min(record->zoomSpeed + accel, s_zoomEaseMaxSpeed);
+        record->zoomSpeed = speed;
         float step = min(speed * dt, difference);
         if (target < zoom)
             step = step * -1.0;
@@ -540,7 +520,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     {
         snapZoom = false;
         zoom = target;
-        record->toValue = 0.0f;
+        record->zoomSpeed = 0.0f;
     }
     switch (orbitBlendMode)
     {
@@ -582,7 +562,7 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     measuredYaw = newMeasuredYaw;
     yaw = newYaw;
     measuredPitch = newMeasuredPitch;
-    record->pitch = targetSpherical.z;
+    record->farSpherical.z = targetSpherical.z;
     return false;
 }
 
@@ -592,7 +572,7 @@ bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
 {
     __m128 base;
     {
-        unsigned int id = record->easeOrObject;
+        unsigned int id = record->objectId;
         CCObject *obj = FindObject(id);
         if (obj != 0)
             base = obj->position.v;
@@ -611,23 +591,24 @@ bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
 
 // From src/Camera/0x006C30D0_CameraRig_SetOrbit.cpp
 // FUNCTION: 0x006C30D0
-bool CameraRig::SetOrbit(const Math::Vector4f *a, float b, float c, float d, const Math::Vector4f *e)
+bool CameraRig::SetOrbit(const Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
+                         const Math::Vector4f *focus)
 {
     bool ok = false;
     CameraRigBehaviour *beh = FindBehaviour(2, 0);
     if (beh != 0)
     {
-        _mm_store_ps(&beh->targetOrOffset.x, a->v);
-        beh->farRadius = c;
-        beh->closeRadius = b;
-        beh->closePitch = d;
-        if (e)
+        _mm_store_ps(&beh->targetOrOffset.x, offset->v);
+        beh->farSpherical.x = farRadius;
+        beh->closeSpherical.x = closeRadius;
+        beh->closeSpherical.z = closePitch;
+        if (focus)
         {
-            _mm_store_ps(&beh->focus.x, e->v);
+            _mm_store_ps(&beh->focus.x, focus->v);
         }
         ok = true;
     }
-    orbitFarRadius = c;
+    orbitFarRadius = farRadius;
     return ok;
 }
 
@@ -1095,15 +1076,15 @@ void CameraRig::SetPosition(const Math::Vector4f *p, float seconds, int easeKind
         return;
     }
     unsigned i = AddBehaviour(0, 0);
-    behaviours[i]->progress = 0.0f;
-    behaviours[i]->duration = seconds;
+    behaviours[i]->blendProgress = 0.0f;
+    behaviours[i]->blendDuration = seconds;
     behaviours[i]->targetOrOffset.v = p->v;
     behaviours[i]->startOrFocus.v = finalPosition.v;
-    behaviours[i]->easeOrObject = easeKind;
+    behaviours[i]->easeKind = easeKind;
 }
 
 // FUNCTION: 0x006C4790
-void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, float farRadius, float closePitch,
+void CameraRig::StartOrbit(unsigned id, Math::Vector4f *offset, float closeRadius, float farRadius, float closePitch,
                            Math::Vector4f *focus)
 {
     orbitObjectId = id;
@@ -1113,17 +1094,17 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *p, float closeRadius, fl
         return;
     }
     unsigned idx = AddBehaviour(2, 0);
-    behaviours[idx]->easeOrObject = id;
+    behaviours[idx]->objectId = id;
     Math::Vector4f farOffset(farRadius, measuredYaw, measuredPitch);
-    behaviours[idx]->targetOrOffset.v = p->v;
+    behaviours[idx]->targetOrOffset.v = offset->v;
     behaviours[idx]->startOrFocus.v = Math::Vector4f(0.0f, 0.0f, 0.0f).v;
-    *(__m128 *)&behaviours[idx]->farRadius = farOffset.v;
-    behaviours[idx]->progress = 0.0f;
-    behaviours[idx]->duration = 0.0f;
-    behaviours[idx]->fromValue = zoom;
-    behaviours[idx]->toValue = 0.0f;
+    behaviours[idx]->farSpherical.v = farOffset.v;
+    behaviours[idx]->yawVelocity = 0.0f;
+    behaviours[idx]->pitchVelocity = 0.0f;
+    behaviours[idx]->zoomTarget = zoom;
+    behaviours[idx]->zoomSpeed = 0.0f;
     Math::Vector4f closeOffset(closeRadius, 0.0f, closePitch);
-    *(__m128 *)&behaviours[idx]->closeRadius = closeOffset.v;
+    behaviours[idx]->closeSpherical.v = closeOffset.v;
     if (focus != 0)
     {
         behaviours[idx]->focus.v = focus->v;
@@ -1142,7 +1123,7 @@ void CameraRig::StartLookAt(unsigned int objectId, __m128 *offset, __m128 *focus
         return;
     }
     unsigned int idx = AddBehaviour(3, 1);
-    behaviours[idx]->easeOrObject = objectId;
+    behaviours[idx]->objectId = objectId;
     behaviours[idx]->targetOrOffset.v = *offset;
     if (focus != 0)
     {
@@ -1169,11 +1150,11 @@ void CameraRig::SetFOV(float fov, float seconds, int easeKind)
         return;
     }
     unsigned i = AddBehaviour(5, 3);
-    behaviours[i]->easeOrObject = easeKind;
-    behaviours[i]->progress = 0.0f;
-    behaviours[i]->duration = seconds;
-    behaviours[i]->fromValue = fieldOfViewDegrees;
-    behaviours[i]->toValue = fov;
+    behaviours[i]->easeKind = easeKind;
+    behaviours[i]->blendProgress = 0.0f;
+    behaviours[i]->blendDuration = seconds;
+    behaviours[i]->scalarFrom = fieldOfViewDegrees;
+    behaviours[i]->scalarTo = fov;
 }
 
 static __forceinline void UpdateBehaviour(CameraRig *rig, float stepSeconds, unsigned &index, bool &completed)
@@ -1265,25 +1246,25 @@ void CameraRig::Update(float dtSeconds)
 }
 
 // FUNCTION: 0x006C4EC0
-void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
+void CameraRig::SetOrientation(Quaternion *q, float seconds, bool amountIsDuration)
 {
     unsigned int i = AddBehaviour(1, 0);
     behaviours[i]->targetOrientation = *q;
-    behaviours[i]->progress = seconds;
-    behaviours[i]->easeOrObject = easeKind;
+    behaviours[i]->rotationAmount = seconds;
+    behaviours[i]->amountIsDuration = amountIsDuration;
     behaviours[i]->startOrientation = orientation;
     if (seconds == 0.0f)
     {
         Update(0.0f);
         return;
     }
-    behaviours[i]->fromValue = 0.0f;
+    behaviours[i]->rotationProgress = 0.0f;
     float duration = 0.0f;
-    if (!easeKind)
+    if (!amountIsDuration)
     {
         float c =
             Math::VectorUA4f::Dot4(&orientation.x, &q->x) < 1.0f ? Math::VectorUA4f::Dot4(&orientation.x, &q->x) : 1.0f;
         duration = (float)((float)acos((double)c) * 57.29582595825195);
     }
-    behaviours[i]->duration = duration;
+    behaviours[i]->rotationAngle = duration;
 }

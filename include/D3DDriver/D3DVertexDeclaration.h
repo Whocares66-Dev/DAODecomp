@@ -22,7 +22,7 @@ class D3DVertexDeclaration : private D3DResetable, public Graphics::IMemoryFootp
     D3DVertexDeclaration(const GraphicsStructures::VertexElement *, IDirect3DDevice9 *, D3DGraphicsDriver *);
     virtual ~D3DVertexDeclaration();
     virtual void OnDeviceReset(IDirect3DDevice9 *);
-    virtual void OnDeviceLost(int);
+    virtual void OnDeviceLost(IDirect3DDevice9 *device);
     virtual void CreateDeviceDeclaration(const GraphicsStructures::VertexElement *, IDirect3DDevice9 *);
     virtual void Bind(D3DStateCache *);
     virtual void GetMemoryFootprint(int *, int *);

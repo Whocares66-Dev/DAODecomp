@@ -28,6 +28,11 @@
 #include <DeathblowParams.h>
 #include "CSSubActionHandler.h"
 
+// ScriptCommand.cpp owns ChunkPool<Command>::Grow (0x006744E0).
+extern template bool ChunkPool<Command>::Grow(unsigned int);
+// CCObjectCommandQueue.cpp owns the subaction pool allocation.
+extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
+
 extern CRules *g_rules;
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
@@ -1693,8 +1698,6 @@ void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
     timeScaleHolds.push_back(creatureId);
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
 static inline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
 {
     g_rules->GetString(2, row, 0xdc9c928d, out);
@@ -1840,7 +1843,7 @@ applyDeathblow:
 
     int anim = 0x6b;
     if (row)
-        anim = GdaTables::GetDeathAnimation(row, 0, 1);
+        anim = GdaTables::GetDeathAnimation(row, false, true);
     DeathblowParams *params = 0;
     if (paramsTarget)
     {
@@ -2261,7 +2264,7 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
             list.GetStructListElement(&element, index);
             if (element.block != 0)
             {
-                SubAction *action = static_cast<SubActionPool *>(&subHandler->pool)->New();
+                SubAction *action = subHandler->pool.AcquireAndInit();
                 if (action->Read(&element))
                 {
                     subActions.push_back(action);

@@ -111,8 +111,6 @@ Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMessageFactoryMap;
 
-// Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
-
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier(void);
@@ -1136,11 +1134,7 @@ bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
     return true;
 }
 
-// FUNCTION: 0x006EEB10
-void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, const ECBase::ECString *value)
-{
-    self->erase(std::remove(self->begin(), self->end(), *value), self->end());
-}
+// FUNCTION: 0x006EEB10 ECBase::ECDynArray<ECBase::ECString>::Vector_RemoveValue
 
 // FUNCTION: 0x006EEB80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EEC00 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<JournalEntry *> >::GetMemberName

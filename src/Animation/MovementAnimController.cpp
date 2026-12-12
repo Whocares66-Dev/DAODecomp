@@ -1,16 +1,14 @@
 #include "PCH/AnimationPCH.h"
 #include <limits>
+#include <math.h>
+#include "dao_vc8_intrin.h"
 #include "MovementAnimController.h"
 #include "GdaTables.h"
 #include "Math/Matrix4x4fArray.h"
-namespace Math { class Vector4f; }
 
-namespace std
-{
 // out of line in the exe (0x004C3F90)
-template <> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
-
-} // namespace std
+template <>
+void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
                                             const ECBase::ECString &name, const ECBase::ECString &treeName)
@@ -19,10 +17,9 @@ static __forceinline void SetBlankAnimation(MovementAnimController *self, int an
 }
 
 static inline void SetBlankAnimation(MovementAnimController *self, int animId, const ECBase::ECString &name,
-                                            const ECBase::ECString &treeName)
+                                     const ECBase::ECString &treeName)
 {
-    self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, &name, &treeName,
-                                             true);
+    self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, &name, &treeName, true);
 }
 
 inline bool TestFlag(unsigned flags, unsigned bit)
@@ -31,14 +28,6 @@ inline bool TestFlag(unsigned flags, unsigned bit)
 }
 
 extern CRules *g_rules;
-
-class WideLocalString : public ECBase::ECString
-{
-  public:
-    inline WideLocalString(const wchar_t *text) : ECBase::ECString(text)
-    {
-    }
-};
 
 extern const float DAT_00B59A70;
 
@@ -300,15 +289,14 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
     static const float s_directBackwardMinDegrees = 179.0f;
     Vector3 *b = &(*(Vector3 *)&data.input[3]);
     unsigned int flags = 0;
-    double yy = (double)(*(Vector3 *)&data.input[3]).y * (*(Vector3 *)&data.input[2]).y;
+    double yy = (double)data.input[3].y * data.input[2].y;
     double xx = b->x;
     _ReadBarrier();
-    float dot = yy + xx * (*(Vector3 *)&data.input[2]).x + b->z * (*(Vector3 *)&data.input[2]).z;
+    float dot = yy + xx * data.input[2].x + b->z * data.input[2].z;
     if (dot < 1.0f)
     {
         flags = 4;
-        float cross =
-            (*(Vector3 *)&data.input[2]).y * (*(Vector3 *)&data.input[3]).x - b->y * (*(Vector3 *)&data.input[2]).x;
+        float cross = data.input[2].y * data.input[3].x - b->y * data.input[2].x;
         if (!(cross > 0.0f))
         {
             flags = 8;
@@ -352,11 +340,10 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
         }
         else
         {
-            double yy2 = (double)(*(Vector3 *)&data.input[1]).y * (*(Vector3 *)&data.input[2]).y;
-            double xx2 = (*(Vector3 *)&data.input[2]).x;
+            double yy2 = (double)data.input[1].y * data.input[2].y;
+            double xx2 = data.input[2].x;
             _ReadBarrier();
-            float dot2 = yy2 + xx2 * (*(Vector3 *)&data.input[1]).x +
-                         (*(Vector3 *)&data.input[1]).z * (*(Vector3 *)&data.input[2]).z;
+            float dot2 = yy2 + xx2 * data.input[1].x + data.input[1].z * data.input[2].z;
             if (dot2 > 0.0f)
             {
                 flags |= 1;
@@ -365,7 +352,7 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
             {
                 flags |= 2;
             }
-            float d = (((float *)&data.previousInput[0])[2]) - (((float *)&data.input[0])[2]);
+            float d = data.previousInput[0].z - data.input[0].z;
             if (fabsf(d) > Math::EPSILON)
             {
                 flags |= 0x40;
@@ -1402,8 +1389,8 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     }
     case 25: {
         MovementAnimId id;
-        scratch.key = id = static_cast<MovementAnimId>(GdaTables::GetAnimId(
-            static_cast<const ECBase::ECString &>(LocalStringStorage<WideLocalString>(source.event->name))));
+        const wchar_t *eventName = source.event->name;
+        scratch.key = id = static_cast<MovementAnimId>(GdaTables::GetAnimId(eventName));
         if (s_runAnimIds.VectorContains(scratch.key))
         {
             if (data.mode != 2)
@@ -1440,13 +1427,13 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             if (scratch.weight < data.animBase->GetWeight(&s_paramWalkForward, 0))
                 break;
         }
-        LocalStringStorage<ECBase::ECString> nextName(source.text = source.event->value);
-        data.nextStopClip = GdaTables::GetAnimId(static_cast<const ECBase::ECString &>(nextName));
+        ECBase::ECString nextName(source.text = source.event->value);
+        data.nextStopClip = GdaTables::GetAnimId(nextName);
         break;
     }
     case 26: {
-        LocalStringStorage<WideLocalString> value(source.event->value);
-        scratch.frame = value->WideToLongSigned();
+        ECBase::ECString value(source.text = source.event->value);
+        scratch.frame = value.WideToLongSigned();
         data.leafStartOffset = static_cast<float>(scratch.frame / 30.0);
         break;
     }

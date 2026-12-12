@@ -7,10 +7,15 @@
 #include "gfx/GFxValue.h"
 #include "gfx/GFxObject.h"
 #include "gfx/GFxFunction.h"
+#include "gfx/GASLazyClassFactory.h"
 #include "gfx/GASUnknown_00934B50.h"
 
 #if !defined(GFC_OS_SYMBIAN) && !defined(GFC_CC_RENESAS) && !defined(GFC_OS_PS2)
 #include <wchar.h>
+#endif
+
+#ifdef GFC_OS_SYMBIAN
+#include <stdarg.h>
 #endif
 
 class GASLocalFrame;
@@ -654,8 +659,6 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
     void Reset();
 };
 
-#include "GASLazyClassFactory.h"
-
 class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStringBuiltinManager
 {
     GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> > Prototypes;
@@ -839,8 +842,6 @@ inline bool GAS_Invoke0(const GASValue &methodArg, GASValue *resultArg, GASObjec
 #endif
 
 #ifdef GFC_OS_SYMBIAN
-#include <stdarg.h>
-
 static inline int snprintf(char *out, int n, const char *fmt, ...)
 {
     va_list args;

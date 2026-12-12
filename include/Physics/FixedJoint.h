@@ -3,10 +3,6 @@
 
 namespace Physics
 {
-}
-
-namespace Physics
-{
 class FixedJoint : public Physics::Joint
 {
   public:
@@ -16,6 +12,5 @@ class FixedJoint : public Physics::Joint
     virtual ~FixedJoint()
     {
     }
-    FixedJoint *ScalarDelete(unsigned char flags);
 };
 } // namespace Physics

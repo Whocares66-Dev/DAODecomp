@@ -16,6 +16,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "GUI/GUICharGen.h"
+#include "Game/ScriptConstants.h"
 #include "GameModeController.h"
 #include "CCParty.h"
 #include "SaveGame.h"
@@ -52,20 +53,22 @@ Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
 extern CRules *g_rules;
 
 // Keep the separate GetValueAddress calls in HandleMessage(CharGenSelectNameMessage).
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
-template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
-template <> SmartData::Attribute<TlkString>::~Attribute();
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Attribute(const float &) throw();
-template <> SmartData::Attribute<float>::Attribute(const float &);
-template <> SmartData::Attribute<float>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
-template <> SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
+extern template SmartData::Attribute<TlkString>::Attribute(const LocString &);
+extern template SmartData::Attribute<TlkString>::~Attribute();
+// Keep the constructor in Data/Attribute.cpp. If VC8 sees that it ignores the value,
+// AppearanceSlider reuses the value parameter's slot for this at 0x00737460.
+extern template SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Attribute(
+    const float &) throw();
+extern template SmartData::Attribute<float>::Attribute(const float &) throw();
+extern template SmartData::Attribute<float>::~Attribute();
+extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
+extern template SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
-static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
+static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
@@ -160,25 +163,8 @@ void CharGenUpdateBeardMessage::Read(Messages::DataStream *stream)
     stream->ReadFloat(&beardValue);
 }
 
-// FUNCTION: 0x00734560
-GUI::GUICharGen::SliderEntry::SliderEntry(const SliderEntry &src)
-    : sliderId(src.sliderId), label(src.label), setter(src.setter), getter(src.getter), isInteger(src.isInteger),
-      rangeMin(src.rangeMin), rangeMax(src.rangeMax)
-{
-}
-
-// FUNCTION: 0x007345D0
-GUI::GUICharGen::SliderEntry &GUI::GUICharGen::SliderEntry::operator=(const SliderEntry &src)
-{
-    sliderId = src.sliderId;
-    src.label.CopyTo(&label);
-    setter = src.setter;
-    getter = src.getter;
-    isInteger = src.isInteger;
-    rangeMin = src.rangeMin;
-    rangeMax = src.rangeMax;
-    return *this;
-}
+// FUNCTION: 0x00734560 GUI::GUIPaperdoll::SliderEntry::SliderEntry(const GUI::GUIPaperdoll::SliderEntry &)
+// FUNCTION: 0x007345D0 GUI::GUIPaperdoll::SliderEntry::operator=
 
 // FUNCTION: 0x007346E0
 Messages::ClassInfo *CharGenResetCreatureMessage::GetType() const
@@ -757,12 +743,12 @@ void GUI::GUICharGen::OnShow()
     paperdoll110->lister2d0 = this;
     GUIScene::OnShow();
     paperdoll110->SetMode(1);
-    CCCreature *c = g_clientExoApp->GetCreatureById(field0xC0);
-    if (c != 0)
+    CCCreature *creature = g_clientExoApp->GetCreatureById(field0xC0);
+    if (creature != 0)
     {
-        c->ReleasePortrait();
-        c->modelBuildAllowed = false;
-        paperdoll110->SetCreature(c, true, true, 0);
+        creature->ReleasePortrait();
+        creature->modelBuildAllowed = false;
+        paperdoll110->SetCreature(creature, true, true, 0);
     }
 }
 
@@ -791,10 +777,10 @@ void GUI::GUICharGen::Close()
         paperdoll110 = 0;
     }
     ClearTokenObject(L"CharGenCreature");
-    CCCreature *c = g_clientExoApp->GetCreatureById(field0xC0);
-    if (c != 0)
+    CCCreature *creature = g_clientExoApp->GetCreatureById(field0xC0);
+    if (creature != 0)
     {
-        c->UpdatePortrait();
+        creature->UpdatePortrait();
     }
 }
 
@@ -1099,6 +1085,18 @@ void CharGenResetCreatureMessage::vf20(int, int, int, int)
 {
 }
 
+// The handlers test for a module and then look it up again for the event creator.
+static inline ObjectId GetModuleObjectId()
+{
+    ObjectId id = 0xffffffffu;
+    if (g_clientExoApp->GetModule() != 0)
+    {
+        CCModule *module = g_clientExoApp->GetModule();
+        id = module->CGameObject_data.Get();
+    }
+    return id;
+}
+
 // FUNCTION: 0x00736680
 bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
 {
@@ -1106,36 +1104,26 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
     {
         paperdoll110->RefreshSourceCreature();
     }
-    unsigned int attr = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *m = g_clientExoApp->GetModule();
-        attr = m->CGameObject_data.Get();
-    }
+    ObjectId creator = GetModuleObjectId();
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = attr;
+    ev->creator = creator;
     ev->SetObject(0, message.creatureId);
-    ev->type = 0x2c;
+    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_START;
     ev->SetInteger(0, message.isLevelUp);
-    g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     return true;
 }
 
 // FUNCTION: 0x00736760
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectGenderMessage &message)
 {
-    unsigned int value = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *m = g_clientExoApp->GetModule();
-        value = m->CGameObject_data.Get();
-    }
+    ObjectId creator = GetModuleObjectId();
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = value;
+    ev->creator = creator;
     ev->SetObject(0, message.creatureId);
-    ev->type = 0x36;
+    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_GENDER;
     ev->SetInteger(0, message.genderId);
-    g_clientExoApp->aiMaster->DeliverNow(value, value, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     if (message.rebuildPaperdoll != 0)
     {
         RebuildPaperCreature(0);
@@ -1150,18 +1138,13 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectGenderMessage &message)
 // FUNCTION: 0x00736860
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectRaceMessage &message)
 {
-    unsigned int creator = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *module = g_clientExoApp->GetModule();
-        creator = module->CGameObject_data.Get();
-    }
+    ObjectId creator = GetModuleObjectId();
     if (message.previousRaceId != 0)
     {
         CScriptEvent *ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
-        ev->type = 0x2e;
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_RACE;
         ev->SetInteger(0, message.previousRaceId);
         ev->SetInteger(1, 0);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
@@ -1171,7 +1154,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectRaceMessage &message)
         CScriptEvent *ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
-        ev->type = 0x2e;
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_RACE;
         ev->SetInteger(0, message.raceId);
         ev->SetInteger(1, 1);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
@@ -1190,32 +1173,26 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectRaceMessage &message)
 // FUNCTION: 0x007369F0
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectClassMessage &message)
 {
-    unsigned int creator = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *m = g_clientExoApp->GetModule();
-        creator = m->CGameObject_data.Get();
-    }
-    CScriptEvent *ev = 0;
+    ObjectId creator = GetModuleObjectId();
     if (message.previousClassId != 0)
     {
-        ev = new CScriptEvent();
+        CScriptEvent *ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
-        ev->type = 0x2f;
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_CLASS;
         ev->SetInteger(0, message.previousClassId);
         ev->SetInteger(1, 0);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     }
     if (message.classId != 0)
     {
-        CScriptEvent *ev2 = new CScriptEvent();
-        ev2->creator = creator;
-        ev2->SetObject(0, message.creatureId);
-        ev2->type = 0x2f;
-        ev2->SetInteger(0, message.classId);
-        ev2->SetInteger(1, 1);
-        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev2);
+        CScriptEvent *ev = new CScriptEvent();
+        ev->creator = creator;
+        ev->SetObject(0, message.creatureId);
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_CLASS;
+        ev->SetInteger(0, message.classId);
+        ev->SetInteger(1, 1);
+        g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     }
     if (message.rebuildPaperdoll != 0)
     {
@@ -1231,19 +1208,13 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectClassMessage &message)
 // FUNCTION: 0x00736B80
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectSpecializationMessage &message)
 {
-    unsigned int creator = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *m = g_clientExoApp->GetModule();
-        creator = m->CGameObject_data.Get();
-    }
-    CScriptEvent *ev = 0;
+    ObjectId creator = GetModuleObjectId();
     if (message.specializationId != 0)
     {
-        ev = new CScriptEvent();
+        CScriptEvent *ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
-        ev->type = 0x34;
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_LEVELUP_CLASS;
         ev->SetInteger(0, message.specializationId);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     }
@@ -1261,29 +1232,23 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectSpecializationMessage &
 // FUNCTION: 0x00736C80
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectBackgroundMessage &message)
 {
-    unsigned int creator = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *m = g_clientExoApp->GetModule();
-        creator = m->CGameObject_data.Get();
-    }
-    CScriptEvent *ev = 0;
+    ObjectId creator = GetModuleObjectId();
     if (message.previousBackgroundId != 0)
     {
-        ev = new CScriptEvent();
+        CScriptEvent *ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
-        ev->type = 0x37;
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_BACKGROUND;
         ev->SetInteger(0, message.previousBackgroundId);
         ev->SetInteger(1, 0);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     }
     if (message.backgroundId != 0)
     {
-        ev = new CScriptEvent();
+        CScriptEvent *ev = new CScriptEvent();
         ev->creator = creator;
         ev->SetObject(0, message.creatureId);
-        ev->type = 0x37;
+        ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_BACKGROUND;
         ev->SetInteger(0, message.backgroundId);
         ev->SetInteger(1, 1);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
@@ -1302,18 +1267,13 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectBackgroundMessage &mess
 // FUNCTION: 0x00736E10
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMessage &message)
 {
-    unsigned int attr = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *m = g_clientExoApp->GetModule();
-        attr = m->CGameObject_data.Get();
-    }
+    ObjectId creator = GetModuleObjectId();
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = attr;
+    ev->creator = creator;
     ev->SetObject(0, message.creatureId);
-    ev->type = 0x30;
+    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_SOUNDSET;
     ev->SetString(0, &message.name);
-    g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     if (paperdoll110 != 0)
     {
         paperdoll110->SavePortraitSettingsToPlayerChar();
@@ -1325,12 +1285,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMe
 // FUNCTION: 0x00736F00
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
 {
-    unsigned int pvVar4 = (unsigned int)-1;
-    if (g_clientExoApp->GetModule() != 0)
-    {
-        CCModule *m = g_clientExoApp->GetModule();
-        pvVar4 = m->CGameObject_data.Get();
-    }
+    ObjectId creator = GetModuleObjectId();
     ECBase::ECString *playerName = attrE8.GetValueAddress();
     if (playerName->empty())
     {
@@ -1338,11 +1293,11 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
         attrE8.NotifyObservers();
     }
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = pvVar4;
+    ev->creator = creator;
     ev->SetObject(0, message.creatureId);
-    ev->type = 0x31;
+    ev->type = ScriptConst::EVENT_TYPE_CHARGEN_SELECT_NAME;
     ev->SetString(0, attrE8.GetValueAddress());
-    g_clientExoApp->aiMaster->DeliverNow(pvVar4, pvVar4, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, ev);
     CClientExoApp *app = g_clientExoApp;
     CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
     app->GetParty()->SetHero(creature);
@@ -1352,39 +1307,33 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
 // FUNCTION: 0x00737050
 bool GUI::GUICharGen::HandleMessage(const ::CharGenUpdateBeardMessage &message)
 {
-    int idx = beardSliderIndex;
-    if (idx >= 0)
+    int index = beardSliderIndex;
+    if (index >= 0)
     {
-        ECBase::ECDynArray<AppearanceSlider<float> *> *h = attr134.GetValueAddress();
-        AppearanceSlider<float> **p = &(*h)[idx];
-        float v = (*p)->attr9c.Get();
-        if (v > Math::EPSILON)
+        ECBase::ECDynArray<AppearanceSlider<float> *> *sliders = attr134.GetValueAddress();
+        float value = (*sliders)[index]->attr9c.Get();
+        if (value > Math::EPSILON)
         {
-            ECBase::ECDynArray<AppearanceSliderGroup *> *h2 = attr118.GetValueAddress();
-            GUI::AppearanceSliderGroup **g;
-            g = &(*h2)[5];
-            SetSliderGroupEnabled(*g, false);
-            g = &(*h2)[6];
-            SetSliderGroupEnabled(*g, false);
+            ECBase::ECDynArray<AppearanceSliderGroup *> *groups = attr118.GetValueAddress();
+            SetSliderGroupEnabled((*groups)[5], false);
+            SetSliderGroupEnabled((*groups)[6], false);
             return true;
         }
     }
-    ECBase::ECDynArray<AppearanceSliderGroup *> *h3 = attr118.GetValueAddress();
-    GUI::AppearanceSliderGroup **g3;
-    g3 = &(*h3)[5];
-    SetSliderGroupEnabled(*g3, true);
-    g3 = &(*h3)[6];
-    SetSliderGroupEnabled(*g3, true);
+    ECBase::ECDynArray<AppearanceSliderGroup *> *groups = attr118.GetValueAddress();
+    SetSliderGroupEnabled((*groups)[5], true);
+    SetSliderGroupEnabled((*groups)[6], true);
     return true;
 }
 
 // FUNCTION: 0x007371C0
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSaveInfoMessage &message)
 {
-    GameModeCharGen *charGen = (GameModeCharGen *)g_clientExoApp->GetGameModeController()->modes[11];
+    GameModeCharGen *charGen =
+        static_cast<GameModeCharGen *>(g_clientExoApp->GetGameModeController()->modes[ScriptConst::GM_CHARGEN]);
     if (charGen)
     {
-        g_clientExoApp->GetGUISystem()->ShowScene(0x24);
+        g_clientExoApp->GetGUISystem()->ShowScene(ScriptConst::GUI_SAVING);
         SaveGame *save = g_clientExoApp->saveGame;
         if (save && save->CreateCharacterFolder())
         {
@@ -1395,7 +1344,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSaveInfoMessage &message)
             hero ? *hero->nameAttribute.GetValueAddress()->GetText() : ECBase::ECString(L"Hero");
         ECBase::ECString folder = FindAlias(L"PLAYERS").c_str() + save->characterFolderName;
         paperdoll110->WriteCharFile(folder + "\\" + heroName + L".chr");
-        g_clientExoApp->GetGUISystem()->CloseScene(0x24);
+        g_clientExoApp->GetGUISystem()->CloseScene(ScriptConst::GUI_SAVING);
     }
     return true;
 }
@@ -1451,7 +1400,6 @@ GUI::AppearanceSliderGroup::~AppearanceSliderGroup()
 bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message)
 {
     ClearTokenObject(L"CharGenCreature");
-    SmartData::SmartObject *object = 0;
     CCPlayer *player = g_clientExoApp->player;
     if (player != 0)
     {
@@ -1463,11 +1411,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message
     CCCreature *hero = app->GetCreatureById(id);
     field0xC0 = hero->CGameObject_data.Get();
     paperdoll110->Refresh(hero, true, true);
-    if (hero != 0)
-    {
-        object = hero;
-    }
-    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", object);
+    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", hero);
     return true;
 }
 
@@ -1480,36 +1424,23 @@ bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message
     {
         return false;
     }
-    CClientExoApp *app = g_clientExoApp;
-    CCParty *party = g_clientExoApp->GetParty();
-    CCCreature *hero = app->GetCreatureById(party->GetHero());
+    CCCreature *hero = GetHeroCreature(g_clientExoApp);
     paperdoll110->Refresh(hero, false, true);
-    SmartData::SmartObject *object = 0;
-    if (hero != 0)
-    {
-        object = hero;
-    }
-    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", object);
+    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", hero);
     return true;
 }
 
 // FUNCTION: 0x007386B0
 bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
 {
-    {
-        ECBase::ECString key(L"CharGenCreature");
-        SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-        manager->ClearObject(manager->tokens.GetMemberId(&key));
-    }
+    ClearTokenObject(L"CharGenCreature");
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     if (!proxy->ImportHeroFromSave(message.heroIndex, message.saveIndex, false, true))
     {
         return false;
     }
 
-    CClientExoApp *app = g_clientExoApp;
-    CCParty *party = g_clientExoApp->GetParty();
-    CCCreature *hero = app->GetCreatureById(party->GetHero());
+    CCCreature *hero = GetHeroCreature(g_clientExoApp);
     if (!hero)
     {
         return false;
@@ -1518,25 +1449,17 @@ bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
     {
         paperdoll110->Refresh(hero, false, true);
     }
-    {
-        ECBase::ECString key(L"CharGenCreature");
-        SmartData::TokenManager::Get()->RegisterToken(key, hero);
-    }
+    SmartData::TokenManager::Get()->RegisterToken(L"CharGenCreature", hero);
     if (EclipseGame::Get())
     {
         ECBase::ECString name(*hero->nameAttribute.GetValueAddress()->GetText());
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PIMP', &name, 0);
     }
-    if (g_clientExoApp->gameModeController->GetGameMode() == 11)
+    if (g_clientExoApp->gameModeController->GetGameMode() == ScriptConst::GM_CHARGEN)
     {
         hero->modelBuildAllowed = true;
     }
     return true;
-}
-
-inline void RefreshSliderAttr(SmartData::IAttribute *a)
-{
-    a->NotifyObservers();
 }
 
 // FUNCTION: 0x00738860 GUI::GUICharGen::_purecall
@@ -1544,7 +1467,8 @@ void GUI::GUICharGen::_purecall()
 {
     for (unsigned i = 0; i < attr134.GetValueAddress()->size(); ++i)
     {
-        RefreshSliderAttr(&(*attr134.GetValueAddress())[i]->attr9c);
+        SmartData::IAttribute *value = &(*attr134.GetValueAddress())[i]->attr9c;
+        value->NotifyObservers();
     }
 }
 
@@ -1607,16 +1531,16 @@ typedef ECBase::ECDynArray<GUI::AppearanceSlider<float> *> AppearanceSliders;
 
 // ECBase::ECDynArray::GetOrDefault with the slider list's default element under the name the address library gives
 // it (0x00C36BB8; GetOrDefault itself references ECDynArray<SliderEntry>::s_default, the same address).
-static __forceinline AppearanceSliderEntry *SliderEntryAt(ECBase::ECDynArray<AppearanceSliderEntry> *defs, unsigned i)
+static inline AppearanceSliderEntry *SliderEntryAt(ECBase::ECDynArray<AppearanceSliderEntry> *defs, unsigned i)
 {
     if (defs->RawFirst() != 0 && i < defs->size())
         return &defs->ElementAt(i);
     return &GUI::AddAppearanceSlider::s_defaultSliderEntry;
 }
 
-static __forceinline void BindSliderAccessors(GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper,
-                                              GUI::GUIPaperdoll::SliderEntry::Setter setter,
-                                              const GUI::GUIPaperdoll::SliderEntry::Getter &getter)
+static inline void BindSliderAccessors(GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper,
+                                       AppearanceSliderEntry::Setter setter,
+                                       const AppearanceSliderEntry::Getter &getter)
 {
     slider->attr9c.getter =
         SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, getter);
@@ -1625,8 +1549,7 @@ static __forceinline void BindSliderAccessors(GUI::AppearanceSlider<float> *slid
 }
 
 // FUNCTION: 0x00739B10
-void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group,
-                                       ECBase::ECDynArray<AppearanceSliderEntry> *defs)
+void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, ECBase::ECDynArray<AppearanceSliderEntry> *defs)
 {
     AppearanceSliderEntry *selected = 0;
     for (unsigned i = 0; i < defs->size(); ++i)
@@ -1647,8 +1570,7 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group,
         arr->push_back(slider);
         if (sliderId == 0x2a)
         {
-            int count = arr->InlineSize();
-            beardSliderIndex = count - 1;
+            beardSliderIndex = arr->InlineSize() - 1;
         }
     }
 }
@@ -1658,10 +1580,8 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
 {
     attr134.GetValueAddress()->DestroyAll(0);
     ECBase::ECDynArray<AppearanceSliderGroup *> *groups = attr118.GetValueAddress();
-    AppearanceSliderGroup **slot = &(*groups)[5];
-    (*slot)->sub.Set(true);
-    slot = &(*groups)[6];
-    (*slot)->sub.Set(true);
+    (*groups)[5]->sub.Set(true);
+    (*groups)[6]->sub.Set(true);
 
     GUIPaperdoll *pd = paperdoll110;
     beardSliderIndex = -1;
@@ -1670,8 +1590,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
         if (pd->sourceCreature != 0)
         {
             pd->sourceCreature->modelBuildAllowed = 0;
-            Graphics::IBaseObject *model =
-                paperdoll110->sourceCreature->CCObject::GetCurrentModel();
+            Graphics::IBaseObject *model = paperdoll110->sourceCreature->CCObject::GetCurrentModel();
             model->ClearMorph();
             CCCreature *creature = paperdoll110->sourceCreature;
             creature->appearance->ResetHead();
@@ -1695,27 +1614,27 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
                             break;
                         }
                     }
-                    float f58 = 0, f64 = 0, f5c = 0, f54 = 0, f68 = 0;
-                    int iv70 = 0;
-                    float f6c = 0;
-                    table->GetFloatByRowIndex(row, 0x5b84aec7, &f58);
-                    table->GetFloatByRowIndex(row, 0x97a92b07, &f64);
-                    table->GetFloatByRowIndex(row, 0xefbefd6c, &f5c);
-                    table->GetFloatByRowIndex(row, 0xdb253899, &f54);
-                    table->GetFloatByRowIndex(row, 0x3a4bfc34, &f68);
-                    table->GetIntByRowIndex(row, 0xc9210008, &iv70);
-                    table->GetFloatByRowIndex(row, 0x39950924, &f6c);
+                    float pitch = 0, yaw = 0, distance = 0, verticalOffset = 0, horizontalOffset = 0;
+                    int tint = 0;
+                    float expressionTime = 0;
+                    table->GetFloatByRowIndex(row, 0x5b84aec7, &pitch);
+                    table->GetFloatByRowIndex(row, 0x97a92b07, &yaw);
+                    table->GetFloatByRowIndex(row, 0xefbefd6c, &distance);
+                    table->GetFloatByRowIndex(row, 0xdb253899, &verticalOffset);
+                    table->GetFloatByRowIndex(row, 0x3a4bfc34, &horizontalOffset);
+                    table->GetIntByRowIndex(row, 0xc9210008, &tint);
+                    table->GetFloatByRowIndex(row, 0x39950924, &expressionTime);
                     CCCreature *obj = paperdoll110->paperCreature.Get();
                     if (obj)
                     {
                         PortraitProperties **data = obj->portraitProperties.GetValueAddress();
-                        (*data)->f58 = f58;
-                        (*data)->f5c = f64;
-                        (*data)->f60 = f5c;
-                        (*data)->f64 = f68;
-                        (*data)->f68 = f54;
-                        (*data)->portraitTint.Set((float)iv70);
-                        (*data)->expressionTime = f6c;
+                        (*data)->f58 = pitch;
+                        (*data)->f5c = yaw;
+                        (*data)->f60 = distance;
+                        (*data)->f64 = horizontalOffset;
+                        (*data)->f68 = verticalOffset;
+                        (*data)->portraitTint.Set(static_cast<float>(tint));
+                        (*data)->expressionTime = expressionTime;
                     }
                 }
             }
@@ -1842,7 +1761,7 @@ void ConvertBoolFromString(const ECBase::ECString *text, unsigned char *out)
 void __cdecl ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString)
 {
     std::wstringstream ss;
-    ss << (long)*value;
+    ss << static_cast<long>(*value);
     outString->Assign(ss.str().c_str());
 }
 } // namespace SmartData
@@ -1883,8 +1802,7 @@ void GUI::GUICharGen::RegisterMessageHandlers()
     GUICharGenBase::RegisterMessageHandlers();
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGen, CharGenResetCreatureMessage, &GUI::GUICharGen::HandleMessage>();
-    MessageRegistry::Get()
-        ->RegisterHandler<GUI::GUICharGen, CharGenStartMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUICharGen, CharGenStartMessage, &GUI::GUICharGen::HandleMessage>();
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGen, CharGenSelectGenderMessage, &GUI::GUICharGen::HandleMessage>();
     MessageRegistry::Get()
@@ -1898,19 +1816,18 @@ void GUI::GUICharGen::RegisterMessageHandlers()
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage, &GUI::GUICharGen::HandleMessage>();
     MessageRegistry::Get()
-        ->RegisterHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage, &GUI::GUICharGen::HandleMessage>();
+        ->RegisterHandler<GUI::GUICharGen, CharGenSelectAppearanceAndSoundSetMessage,
+                          &GUI::GUICharGen::HandleMessage>();
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGen, CharGenSelectNameMessage, &GUI::GUICharGen::HandleMessage>();
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGen, UpdateHeroAppearanceMessage, &GUI::GUICharGen::HandleMessage>();
-    MessageRegistry::Get()
-        ->RegisterHandler<GUI::GUICharGen, ImportHeroMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUICharGen, ImportHeroMessage, &GUI::GUICharGen::HandleMessage>();
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGen, CharGenUpdateBeardMessage, &GUI::GUICharGen::HandleMessage>();
     MessageRegistry::Get()
         ->RegisterHandler<GUI::GUICharGen, CharGenUploadInfoMessage, &GUI::GUICharGen::HandleMessage>();
-    MessageRegistry::Get()
-        ->RegisterHandler<GUI::GUICharGen, CharGenSaveInfoMessage, &GUI::GUICharGen::HandleMessage>();
+    MessageRegistry::Get()->RegisterHandler<GUI::GUICharGen, CharGenSaveInfoMessage, &GUI::GUICharGen::HandleMessage>();
 }
 
 // FUNCTION: 0x0073B200 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText

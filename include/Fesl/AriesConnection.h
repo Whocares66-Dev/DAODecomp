@@ -42,7 +42,7 @@ struct FeslAriesPacket
 
     unsigned type;
     unsigned subtype;
-    const char *payload;
+    char *payload;
     int size;
     char encrypted;
     EndpointAddress fields;

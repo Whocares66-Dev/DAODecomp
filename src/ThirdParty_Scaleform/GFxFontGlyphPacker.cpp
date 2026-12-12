@@ -48,7 +48,7 @@ Float GSTDCALL GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource
 
 // FUNCTION: 0x00979560 std::garray_base<GFxFontGlyphPacker::GlyphInfo,std::garray<GFxFontGlyphPacker::GlyphInfo> >::reserve
 
-// FUNCTION: 0x00979600 GFxFontGlyphPacker::GlyphInfo::GlyphInfo
+// FUNCTION: 0x00979600 GFxFontGlyphPacker::GlyphInfo::operator=
 
 // FUNCTION: 0x00979670 GPodBVector<GRectPacker::RectType,8>::allocateBlock
 

@@ -115,8 +115,7 @@ bool GraphicsStructures::ObjectBlueprint::ExpandObjectBounds(Object *object, cha
     return result;
 }
 
-static inline GraphicsStructures::ExportValue &GetExportValueAt(GraphicsStructures::Object *object,
-                                                                       unsigned int idx)
+static inline GraphicsStructures::ExportValue &GetExportValueAt(GraphicsStructures::Object *object, unsigned int idx)
 {
     if (idx < object->exportValues.InlineSize())
         return object->exportValues.RawFirst()[idx];
@@ -333,12 +332,7 @@ typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportValue *, int,
                                               std::less<GraphicsStructures::ExportValue>);
 
-// FUNCTION: 0x005683F0
-template <> void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Clear()
-{
-    this->erase(this->begin(), this->end());
-}
-
+// FUNCTION: 0x005683F0 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::clear
 // FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::operator=
 // FUNCTION: 0x00568570 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Assign
 

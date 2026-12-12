@@ -3,6 +3,13 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/SceneCamera.h"
+#include "Renderer/Renderer.h"
+#include "TexManager/TextureManager.h"
+
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CameraRig.h"
@@ -27,10 +34,6 @@
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FlatRef.h"
 #include "Gff4/TemplateView.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/SceneCamera.h"
 #include "GUI/CharGenMorphConfig.h"
 #include "GUI/ComposeMorphTask.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -49,8 +52,7 @@
 #include "OnlineFeatures.h"
 #include "PopupData.h"
 #include "PortraitRenderer.h"
-#include "PortraitSettings.h"
-#include "Renderer/Renderer.h"
+#include "PortraitProperties.h"
 #include "RotatePaperdollCameraMessage.h"
 #include "RotatePaperdollLeftMessage.h"
 #include "RotatePaperdollRightMessage.h"
@@ -60,7 +62,6 @@
 #include "SharedCharacterStage.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include "SmartData/TokenManager.h"
-#include "TexManager/TextureManager.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "UpdatePortraitMessage.h"
 #include "VfxManager.h"
@@ -114,8 +115,6 @@ Map<CCCreature *, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > 
 Messages::ClassInfo EquipmentChangedMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetCameraPresetMessage::s_classInfo = {-1, 0};
-
-extern const unsigned int DAT_00AF046C;
 
 typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
@@ -187,13 +186,13 @@ static inline CAppearance *GetCreatureAppearance(CCCreature *c)
     return c->appearance;
 }
 
-static inline void SetAppearanceMorph(CAppearance *a, const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &m)
+static inline void SetAppearanceMorph(CAppearance *a,
+                                      const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &m)
 {
     a->morphRef = m;
 }
 
-static inline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
-    CCCreature *c)
+static inline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(CCCreature *c)
 {
     return &c->stats;
 }
@@ -228,12 +227,6 @@ static inline void AddSeededSource(const ECBase::ECString &name)
 
 extern CClientOptions *g_ClientOptions;
 
-static inline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
-{
-    return static_cast<GraphicsStructures::Object *>(
-        effect->CCObject::GetCurrentModel());
-}
-
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigned int);
 
 static inline CCCreature *GetHeroCreature(CClientExoApp *app)
@@ -265,7 +258,7 @@ static inline float GetPropCurrent(CreatureProperties *props, unsigned int id)
 }
 
 static inline bool MatchesStoredId(unsigned int index, const unsigned int &id, unsigned int count,
-                                          ECBase::ECDynArray<unsigned int> &ids)
+                                   ECBase::ECDynArray<unsigned int> &ids)
 {
     const unsigned int &stored = index < count ? ids.ElementAt(index) : ECBase::ECDynArray<unsigned int>::s_default;
     return id == stored;
@@ -692,7 +685,7 @@ void SetCameraPresetMessage::Read(Messages::DataStream *stream)
 // src/GUI/0x007B2070_GUI_GUIPaperdoll_CommandCreateCreature_CommandCreateCreature.cpp
 // FUNCTION: 0x007B2070
 GUI::GUIPaperdoll::CommandCreateCreature::CommandCreateCreature(int req, CCCreature *src, void *pd, bool a, bool b)
-    : request(req), pendingCreature(0), source(src), paperdoll((GUIPaperdoll *)pd), flagA(a), flagB(b)
+    : request(req), pendingCreature(0), source(src), paperdoll(static_cast<GUIPaperdoll *>(pd)), flagA(a), flagB(b)
 {
     appearance.CopyFrom(src->appearance);
 }
@@ -850,16 +843,14 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
     return true;
 }
 
-// From src/GUI/0x007B2730_PortraitSettings_CopyFrom.cpp
 // FUNCTION: 0x007B2730
-void PortraitSettings::CopyFrom(PortraitSettings *source)
+void PortraitProperties::CopyFrom(PortraitProperties *src)
 {
-    PortraitSettings *src = source;
-    lookUpDown = src->lookUpDown;
-    turnLeftRight = src->turnLeftRight;
-    cameraDistance = src->cameraDistance;
-    moveLeftRight = src->moveLeftRight;
-    moveUpDown = src->moveUpDown;
+    f58 = src->f58;
+    f5c = src->f5c;
+    f60 = src->f60;
+    f64 = src->f64;
+    f68 = src->f68;
     portraitTint.Set(src->portraitTint.Get());
     expressionTime = src->expressionTime;
 }
@@ -907,14 +898,13 @@ static inline bool HasCreatureTag(ECBase::ECString &tag, const wchar_t *name)
     return tag == name;
 }
 
-static inline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to,
-                                        Math::Vector4f &difference, Vector3 &xyz)
+static inline float BoundsExtent(const Math::Vector4f &from, const Math::Vector4f &to, Math::Vector4f &difference,
+                                 Vector3 &xyz)
 {
     return Vector3::Magnitude(*xyz.FromHomogeneous(Math::Vector4f::SubHomogeneous(&difference, &from, &to)));
 }
 
-static inline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis,
-                                          const float scale)
+static inline void ScaleCameraAxis(Math::Vector4f *__restrict out, const Vector3 *__restrict axis, const float scale)
 {
     out->x = scale * axis->x;
     out->y = scale * axis->y;
@@ -986,7 +976,7 @@ void GUI::GUIPaperdoll::UpdateCharacterPortrait()
 void GUI::GUIPaperdoll::SetModelParts3And4Flag(bool flag)
 {
     CCCreature *o = *paperCreature.GetValueAddress();
-    AnimBaseWield *w = (AnimBaseWield *)o->GetAnimation();
+    AnimBaseWield *w = static_cast<AnimBaseWield *>(o->GetAnimation());
     if (w != 0 && (w->flags & 2) != 0)
     {
         for (int i = 3; i < 5; ++i)
@@ -1657,8 +1647,8 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
     if (paperCreature.Get()->HasAnimationModel())
         paperCreature.Get()->ResetVisualState();
 
-    GraphicsStructures::Object *previous = static_cast<GraphicsStructures::Object *>(
-        paperCreature.Get()->CCObject::GetCurrentModel());
+    GraphicsStructures::Object *previous =
+        static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel());
     if (previous)
         previous->ClearMorph();
 
@@ -1666,8 +1656,8 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
     paperCreature.Get()->SetModelLodLevel(0);
     paperCreature.Get()->LoadAppearance(appearance, false, false, true);
 
-    GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(
-        paperCreature.Get()->CCObject::GetCurrentModel());
+    GraphicsStructures::Object *model =
+        static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel());
     if (p84)
         model->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
     {
@@ -1692,9 +1682,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
         CCCreature *sceneCreature = paperCreature.Get();
         sceneCreature->AddToScene(p84);
     }
-    static_cast<GraphicsStructures::Object *>(
-        paperCreature.Get()->CCObject::GetCurrentModel())
-        ->SetFlagBits(0x2000);
+    static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel())->SetFlagBits(0x2000);
     BuildTattooList(&tattoos);
 }
 
@@ -1710,7 +1698,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const EquipmentChangedMessage &msg)
     typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                                  SmartData::ObserverNotification>
         SelAttr;
-    DragonAgeGUISystem *gui = (DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+    DragonAgeGUISystem *gui = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     unsigned int id = (gui != 0 ? &gui->selectedChar : &SelAttr(0xffffffffu))->Get();
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
@@ -1777,17 +1765,16 @@ void GUI::CopyEquipmentToPaperCreature(GraphicsStructures::Object *src, Graphics
                         if (effects[i]->CCObject::GetCurrentModel())
                         {
                             CCVisualEffect **p = &effects[i];
-                            Graphics::IBaseObject *model =
-                                (*p)->CCObject::GetCurrentModel();
+                            Graphics::IBaseObject *model = (*p)->CCObject::GetCurrentModel();
                             model->SetFlagBits(0x3020);
                             for (unsigned j = 0;; ++j)
                             {
                                 p = i < effects.size() ? &effects.ElementAt(i)
                                                        : &ECBase::ECDynArray<CCVisualEffect *>::s_default;
-                                if (j >= GetEffectObject(*p)->emitters.size())
+                                if (j >= PaperdollModel(*p)->emitters.size())
                                     break;
                                 p = &effects[i];
-                                GraphicsStructures::ObjectNodeEmitter *emitter = GetEffectObject(*p)->emitters[j];
+                                GraphicsStructures::ObjectNodeEmitter *emitter = PaperdollModel(*p)->emitters[j];
                                 if (emitter->emitType == 1)
                                 {
                                     if (emitter->vf2C())
@@ -1945,10 +1932,9 @@ void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
             if (element.dataPtr)
             {
                 unsigned int id = 0;
-                int point = 0;
+                unsigned int pointDefault = 0;
                 id = ReadDwordById(element, Gff4::FieldId::CharAttributeID, id);
-                point =
-                    ReadDwordById(element, Gff4::FieldId::CharAttributePoints, reinterpret_cast<unsigned int &>(point));
+                int point = ReadDwordById(element, Gff4::FieldId::CharAttributePoints, pointDefault);
                 ids->push_back(id);
                 points->push_back(point);
             }
@@ -1975,7 +1961,6 @@ unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
     refs.insert(RefMap::value_type(r, 0x80000005));
     return r;
 }
-
 
 static inline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
@@ -2006,7 +1991,7 @@ static inline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
 }
 
 static inline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
-                                      Gff4::FlatRef &out)
+                               Gff4::FlatRef &out)
 {
     Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
     Gff4::TemplateView view;
@@ -2040,8 +2025,8 @@ static inline AbilityMap::Iterator BeginAttributes(AbilityMap &map)
 }
 
 static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
-                                                 const std::map<unsigned, unsigned> &entries, unsigned index,
-                                                 Gff4::FlatRef &element)
+                                          const std::map<unsigned, unsigned> &entries, unsigned index,
+                                          Gff4::FlatRef &element)
 {
     if (index >= entries.size())
         return false;
@@ -2106,8 +2091,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
                 ECBase::ECString name(L"SEEDEDCHARACTERS:");
                 ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
             }
-            GUIPaperdoll::ReadCharFile(
-                (*seeded->At(msg.characterIndex))->a130.GetValueAddress(), &charData);
+            GUIPaperdoll::ReadCharFile((*seeded->At(msg.characterIndex))->a130.GetValueAddress(), &charData);
             CharGenSelectGenderMessage gender;
             gender.genderId = charData.a58.Get();
             GUIPaperdoll *p = cg->paperdoll110;
@@ -2145,47 +2129,21 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePaperDollFromSeededCharacterMe
             cg->HandleMessage(bg);
 
             GUIPaperdoll *pd = cg->paperdoll110;
-            pd->LoadHeadFromCharFile(
-                (*seeded->At(msg.characterIndex))->a130.GetValueAddress());
+            pd->LoadHeadFromCharFile((*seeded->At(msg.characterIndex))->a130.GetValueAddress());
 
             ECBase::ECDynArray<SmartData::Attribute<float> > *attrs = charData.a114.GetValueAddress();
             if (attrs->RawFirst() != 0 && attrs->size() >= 7)
             {
-                this->SetPortraitLookUpDown(
-                    ((*seeded->At(msg.characterIndex))
-                         ->a114.GetValueAddress()
-                         ->At(0))
-                        ->Get());
+                this->SetPortraitLookUpDown(((*seeded->At(msg.characterIndex))->a114.GetValueAddress()->At(0))->Get());
                 this->SetPortraitTurnLeftRight(
-                    ((*seeded->At(msg.characterIndex))
-                         ->a114.GetValueAddress()
-                         ->At(1))
-                        ->Get());
+                    ((*seeded->At(msg.characterIndex))->a114.GetValueAddress()->At(1))->Get());
                 this->SetPortraitCameraDistance(
-                    ((*seeded->At(msg.characterIndex))
-                         ->a114.GetValueAddress()
-                         ->At(2))
-                        ->Get());
+                    ((*seeded->At(msg.characterIndex))->a114.GetValueAddress()->At(2))->Get());
                 this->SetPortraitMoveLeftRight(
-                    ((*seeded->At(msg.characterIndex))
-                         ->a114.GetValueAddress()
-                         ->At(3))
-                        ->Get());
-                this->SetPortraitMoveUpDown(
-                    ((*seeded->At(msg.characterIndex))
-                         ->a114.GetValueAddress()
-                         ->At(4))
-                        ->Get());
-                this->SetPortraitBackground(
-                    ((*seeded->At(msg.characterIndex))
-                         ->a114.GetValueAddress()
-                         ->At(5))
-                        ->Get());
-                this->SetPortraitExpression(
-                    ((*seeded->At(msg.characterIndex))
-                         ->a114.GetValueAddress()
-                         ->At(6))
-                        ->Get());
+                    ((*seeded->At(msg.characterIndex))->a114.GetValueAddress()->At(3))->Get());
+                this->SetPortraitMoveUpDown(((*seeded->At(msg.characterIndex))->a114.GetValueAddress()->At(4))->Get());
+                this->SetPortraitBackground(((*seeded->At(msg.characterIndex))->a114.GetValueAddress()->At(5))->Get());
+                this->SetPortraitExpression(((*seeded->At(msg.characterIndex))->a114.GetValueAddress()->At(6))->Get());
                 this->SavePortraitSettingsToPlayerChar();
             }
             {
@@ -2417,7 +2375,7 @@ void GUI::GUIPaperdoll::Shutdown()
     IGUISystem *gs = g_clientExoApp->guiSystem;
     if (gs != 0)
     {
-        GUICharGen *p = (GUICharGen *)gs->Scene(1);
+        GUICharGen *p = static_cast<GUICharGen *>(gs->Scene(1));
         if (p != 0 && p->paperdoll110 != 0)
         {
             p->paperdoll110->RemovePaperCreature();
@@ -2638,12 +2596,10 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
         FlatRef fields, listStorage;
         file.GetRootRef(&fields)->GetFieldRefById(&morphRef, Gff4::FieldId::CharMOP);
         morphRef.SetStringField(Gff4::FieldId::MorphName, &ECString(L"Head_Morph"));
-        morphRef.SetOffsetFieldById(
-            Gff4::FieldId::MorphParts,
-            file.CreateStringList(morphRecipe->names.size(), morphRecipe->names.At(0)));
+        morphRef.SetOffsetFieldById(Gff4::FieldId::MorphParts,
+                                    file.CreateStringList(morphRecipe->names.size(), morphRecipe->names.At(0)));
         morphRef.SetOffsetFieldById(Gff4::FieldId::MorphTintFileNames,
-                                    file.CreateStringList(morphRecipe->names2.size(),
-                                                          morphRecipe->names2.At(0)));
+                                    file.CreateStringList(morphRecipe->names2.size(), morphRecipe->names2.At(0)));
 
         ECDynArray<HeadPreset::ModelWeight> &weights = morphRecipe->weights;
         if (weights.size() > 0)
@@ -2656,11 +2612,9 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
                 static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
                     ->GetStructListElement(&element, i);
                 HeadPreset::ModelWeight *weight = morphRecipe->weights.At(i);
-                GraphicsStructures::ObjectBlueprint *blueprint =
-                    weight->handle.Get();
+                GraphicsStructures::ObjectBlueprint *blueprint = weight->handle.Get();
                 SetString(element, Gff4::FieldId::MorphModelName, blueprint->name);
-                SetFloat(element, Gff4::FieldId::MorphModelValue,
-                         morphRecipe->weights.At(i)->weight);
+                SetFloat(element, Gff4::FieldId::MorphModelValue, morphRecipe->weights.At(i)->weight);
             }
         }
         if (morphRecipe->values.size())
@@ -2815,9 +2769,8 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
                 s_screenshotIndex = value + 1;
                 ss.stream.clear();
                 ss.stream << value;
-                sync310 =
-                    TexManager::TextureManager::Get()->CreateRenderTarget(AsECStringPtr(ss.str()), 0x100, 0x200, 1, 3,
-                                                                          0, 1, 0);
+                sync310 = TexManager::TextureManager::Get()->CreateRenderTarget(AsECStringPtr(ss.str()), 0x100, 0x200,
+                                                                                1, 3, 0, 1, 0);
             }
             if (sync310.target == 0)
             {
@@ -2932,7 +2885,8 @@ void ForScript_PreloadCharGen()
                 {
                     Graphics::IBaseObject *m = creature->CCObject::GetCurrentModel();
                     GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(m);
-                    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morph = model->GetMorphSafePointer();
+                    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> *morph =
+                        model->GetMorphSafePointer();
                     Multithreading::SynchSafePointer<GraphicsStructures::Morph> &slot =
                         morphs[GUI::GUIPaperdoll::GetRaceGenderIndex(creature)];
                     slot = *morph;
@@ -3013,8 +2967,8 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
             GUIPaperdoll *portraitPaperdoll = paperdoll;
             if (portraitPaperdoll->paperCreature.Get()->portraitRenderer)
             {
-                PortraitSettings *src = (PortraitSettings *)portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
-                ((PortraitSettings *)pendingCreature->portraitProperties.Get())->CopyFrom(src);
+                PortraitProperties *src = portraitPaperdoll->paperCreature.Get()->portraitProperties.Get();
+                pendingCreature->portraitProperties.Get()->CopyFrom(src);
                 pendingCreature->UpdatePortrait();
             }
             paperdoll->RemovePaperCreature();

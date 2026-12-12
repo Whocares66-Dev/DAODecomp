@@ -963,7 +963,6 @@ address	name	former_file
 0x0050E240	std::vector<std::wstring>::_Ufill	src/ThirdParty_STL/0x0050E240_std_vector__Ufill.cpp
 0x0050E280	std::vector<std::wstring>::erase	src/ThirdParty_STL/0x0050E280_std_vector_erase.cpp
 0x0050E2F0	std::_Move_backward<std::wstring*,std::wstring*>	src/ThirdParty_STL/0x0050E2F0_std__Move_backward.cpp
-0x0050E350	std::vector<std::wstring>::_Tidy	src/ThirdParty_STL/0x0050E350_std_vector__Tidy.cpp
 0x0050E390	std::vector<std::wstring>::pop_back	src/ThirdParty_STL/0x0050E390_std_vector_pop_back.cpp
 0x0050E3E0	std::vector<std::wstring>::_Umove	src/ThirdParty_STL/0x0050E3E0_std_vector__Umove.cpp
 0x0050E690	std::vector<std::wstring>::_Insert_n	src/ThirdParty_STL/0x0050E690_std_vector__Insert_n.cpp
@@ -1380,7 +1379,6 @@ address	name	former_file
 0x00597F00	std::_Tree_nod<std::map<std::wstring,?>>::_Node::_Node	src/ThirdParty_STL/0x00597F00_std__Tree_nod__Node__Node.cpp
 0x00599B60	std::_Tree<std::map<std::wstring,?>>::_Buyheadnode	src/ThirdParty_STL/0x00599B60_std__Tree__Buyheadnode.cpp
 0x00599BA0	std::_Tree<std::map<std::wstring,?>>::_Buynode	src/ThirdParty_STL/0x00599BA0_std__Tree__Buynode.cpp
-0x00599C40	std::vector<std::wstring>::data	src/ThirdParty_STL/0x00599C40_std_vector_data.cpp
 0x00599C90	std::map<std::wstring,?>::lower_bound	src/ThirdParty_STL/0x00599C90_std_map_lower_bound.cpp
 0x00599D50	std::vector<?>::end	src/ThirdParty_STL/0x00599D50_std_vector_end.cpp
 0x00599DB0	std::vector<?>::back	src/ThirdParty_STL/0x00599DB0_std_vector_back.cpp
@@ -3585,7 +3583,6 @@ address	name	former_file
 0x005198D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005198D0_FUN_005198D0.cpp
 0x00519DC0	stdext::_Hash<...>::clear	src/ThirdParty_STL/0x00519DC0_stdext__Hash_clear.cpp
 0x00519E00	stdext::_Hash<...>::erase(const_iterator, const_iterator)	src/ThirdParty_STL/0x00519E00_stdext__Hash_erase_const_iterator_const_iterator.cpp
-0x00519FD0	stdext::hash_map<...>::erase(const key&)	src/ThirdParty_STL/0x00519FD0_stdext_hash_map_erase_constkey.cpp
 0x00523690	stdext::hash_map<std::wstring,GUI::AtlasEntry>::hash_map	src/ThirdParty_STL/0x00523690_stdext_hash_map_hash_map.cpp
 0x00526830	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00526830_FUN_00526830.cpp
 0x005290E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005290E0_FUN_005290E0.cpp
