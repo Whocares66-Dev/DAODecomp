@@ -1148,7 +1148,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         {
             if (rand() % 100 > s_testPercent)
                 return;
-            occlusionCache.Query(&b.x, &a.x, &occ, &dist);
+            occlusionCache.Query(&b, &a, &occ, &dist);
         }
         else
         {

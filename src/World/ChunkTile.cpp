@@ -6,9 +6,6 @@
 #include "EC/RoomModelUse.h"
 #define NOMINMAX
 
-// Keep this expression at x87 precision until the result is passed to SetLod.
-#define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
-#define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
 #include "dao_vc8_intrin.h"
 #include "IntLimits.h"
 #include <windows.h>
@@ -89,11 +86,6 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Math/Math.h"
 
-namespace ECMemory
-{
-
-}
-
 namespace EC
 {
 __forceinline void ReleaseModel(Graphics::IBaseObject *p)
@@ -120,50 +112,16 @@ template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
 
 template __declspec(noinline) void std::vector<int>::resize(unsigned int);
 
-namespace Multithreading
-{
-
-}
-
 extern float g_cutoffFade;
 
 extern unsigned char g_captureMovie;
 
-// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
-
-namespace Math
-{
-
-}
-
-// The exe calls these out of line (empty 0x0086BEE0, folded across pointer
-// element types).
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
-
-extern Math::Vector4f g_speedTreeCameraPosition;
-
-extern Renderer::ICameraInternal *g_speedTreeCamera;
-
-extern bool g_inUmbraDepthPass;
-
-extern unsigned char g_depthPassColorWrite;
-
 bool g_shadowPartitionActive;
-
-namespace Math
-{
-
-}
 
 static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 {
-    return Crc32Wide(s.c_str(), (int)s.size());
+    return Crc32Wide(s.c_str(), static_cast<int>(s.size()));
 }
-
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
 
 // ChunkTile constant in .rdata (0x00AFFE88; 0x00AFFE84 s_fadeSeconds and 0x00AFFE8C PI are already emitted).
 // External linkage keeps the non-COMDAT .rdata constant intact as in DAOrigins.exe.
@@ -218,9 +176,9 @@ void EC::CExteriorChunk::AddDetailRef(int detail)
 // FUNCTION: 0x005CBC90
 float Math::SineEase::operator()(const float &from, const float &to, float t)
 {
-    float x = (float)(t * 3.1415927410125732 - 1.5707963705062866);
+    float x = static_cast<float>(t * 3.1415927410125732 - 1.5707963705062866);
     float s = sin(x);
-    float h = (float)((s + 1.0) * 0.5);
+    float h = static_cast<float>((s + 1.0) * 0.5);
     return (to - from) * h + from;
 }
 
@@ -235,8 +193,7 @@ namespace EC
 // FUNCTION: 0x005CBD00
 void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
 {
-    __m128 s = sphere->v;
-    _mm_store_ps((float *)&boundsSphere, s);
+    _mm_store_ps(&boundsSphere.x, sphere->v);
     boundsRadius = radius;
     radiusSq = radius * radius;
     double mid = radius / 0.7770000100135803;
@@ -244,8 +201,8 @@ void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
     {
         mid = 80.0;
     }
-    detailSwitchDistance = (float)mid;
-    float t = (float)(radius / 0.5770000219345093);
+    detailSwitchDistance = static_cast<float>(mid);
+    float t = static_cast<float>(radius / 0.5770000219345093);
     float v = (t > 15.0) ? 15.0f : t;
     blockingDetailDistanceSq = v * v;
     double w = radius * 0.10000000149011612;
@@ -253,10 +210,10 @@ void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
     {
         w = 10.0;
     }
-    detailSwitchHysteresis = (float)w;
+    detailSwitchHysteresis = static_cast<float>(w);
     double farDist = radius / 0.05240999907255173;
     double farD = (farDist < 160.0) ? 160.0 : farDist;
-    unk2B4 = (float)farD;
+    unk2B4 = static_cast<float>(farD);
 }
 
 } // namespace EC
@@ -290,7 +247,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
             placed.y = 0.0f;
             placed.z = 0.0f;
             Quaternion orient(0.0f, 0.0f, 0.0f, 1.0f);
-            srand((unsigned)time(0));
+            srand(static_cast<unsigned>(time(0)));
             if (count > 0)
             {
                 for (unsigned i = 0; i < count; ++i)
@@ -299,11 +256,10 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                     GraphicsStructures::SpeedTreeModel *modelPtr = tree->GetModel(rec->id);
                     if (modelPtr != 0)
                     {
-                        GraphicsStructures::SpeedTreeInstance *inst =
-                            modelPtr->CreateInstance();
+                        GraphicsStructures::SpeedTreeInstance *inst = modelPtr->CreateInstance();
                         Math::Vector4f rotated;
-                        Vector3 *rv = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &rotation,
-                                                               reinterpret_cast<const Vector3 *>(&rec->position));
+                        Math::Vector4f *rv = Quaternion::RotateVector(
+                            &rotated, &rotation, reinterpret_cast<const Vector3 *>(&rec->position));
                         placed.v = _mm_add_ps(_mm_load_ps(&position.x), _mm_load_ps(&rv->x));
                         Quaternion product;
                         orient = *Quaternion::Multiply(&product, rec->orientation, rotation);
@@ -431,7 +387,6 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
 namespace Math
 {
 
-
 } // namespace Math
 
 // FUNCTION: 0x005CC4D0
@@ -535,12 +490,6 @@ void ChunkTile::RemoveOtherDetailModels(ChunkManager *layout)
 template __declspec(noinline) std::vector<Graphics::IRenderableNode *>::size_type std::vector<
     Graphics::IRenderableNode *>::size() const;
 
-static __forceinline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes,
-                                                        unsigned i)
-{
-    return &(*nodes)[i];
-}
-
 namespace EC
 {
 // FUNCTION: 0x005CC7D0
@@ -557,19 +506,16 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         bias = -9.999999747378752e-06f;
     else
         bias = 0.0f;
-    float difference = (float)(opacity - 1.0);
+    float difference = static_cast<float>(opacity - 1.0);
     float distance = fabsf(difference);
     if (!(distance < 0.001f))
     {
-        // The model argument is dead; reuse its slot for the counter spilled across
-        // material calls.
-        unsigned &index = *(unsigned *)&model;
-        index = 0;
+        unsigned index = 0;
         if (nodes->size() > 0)
         {
             do
             {
-                Graphics::IRenderableNode *node = *NodeAt(nodes, index);
+                Graphics::IRenderableNode *node = (*nodes)[index];
                 Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
@@ -583,7 +529,9 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
                         }
                         mso->Reset(5);
                         mso->AddState(0xb, 1);
-                        mso->AddState(0x2e, *(int *)&bias);
+                        int biasBits;
+                        memcpy(&biasBits, &bias, sizeof(biasBits));
+                        mso->AddState(0x2e, biasBits);
                         mso->AddState(5, 0xc);
                         mso->AddState(6, 0xd);
                         mso->AddState(0, 1);
@@ -593,9 +541,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
                     node->SetRenderFlag(0x20, true);
                 }
             next:
-                // Reload the spilled counter after the calls, allowing ESI to hold the
-                // override.
-                index = *(volatile unsigned *)&model + 1;
+                index = static_cast<volatile unsigned &>(index) + 1;
                 if (index >= nodes->size())
                 {
                     return;
@@ -610,7 +556,7 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         {
             do
             {
-                Graphics::IRenderableNode *node = *NodeAt(nodes, i);
+                Graphics::IRenderableNode *node = (*nodes)[i];
                 Graphics::MaterialObjectInstance *mi = node->GetMaterialInstance();
                 if (mi != 0 && node->GetKind() == 1)
                 {
@@ -650,12 +596,12 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, ChunkManager *layout, b
         if (model->GetFlags() & 0x400)
         {
             float d = layout->fb0;
-            float b = (float)(d + 70.0);
+            float b = static_cast<float>(d + 70.0);
             double a = d * 1.100000023841858;
-            detailSwitchDistance = (float)(a < b ? b : a);
-            volatile float rounded = d;
-            float r = *(float *)&rounded;
-            blockingDetailDistanceSq = r * r;
+            detailSwitchDistance = static_cast<float>(a < b ? b : a);
+            float rounded;
+            static_cast<volatile float &>(rounded) = d;
+            blockingDetailDistanceSq = rounded * rounded;
         }
     }
     else
@@ -695,7 +641,7 @@ void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
     {
         return;
     }
-    if (((int *)&records[d].objectParams)[5] != 0 && d != 1)
+    if (!records[d].objectParams.name.empty() && d != 1)
     {
         if (!ownerChunk->LoadDetailRim(d, block))
         {
@@ -706,15 +652,14 @@ void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
     currentDetail = d;
     int old = previousDetail;
     Graphics::IBaseObject *oldModel = detail[old];
-    (void)0;
-    if (((int *)&records[d].objectParams)[5] == 0)
+    if (records[d].objectParams.name.empty())
     {
         detail[d] = 0;
         if (previousDetail != -1)
         {
             float one = 1.0f;
             float zero = 0.0f;
-            ((FloatRamp *)&sine)->Begin(&zero, &one, fade.Begin());
+            sine.Begin(&zero, &one, fade.Begin());
         }
         else
         {
@@ -722,8 +667,7 @@ void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
         }
         return;
     }
-    if (old != -1 && oldModel != 0 &&
-        records[d].objectParams.name.operator==(records[old].objectParams.name))
+    if (old != -1 && oldModel != 0 && records[d].objectParams.name == records[old].objectParams.name)
     {
         ownerChunk->AddDetailRef(currentDetail);
         ownerChunk->ReleaseDetailRef(previousDetail);
@@ -737,8 +681,7 @@ void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
         task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
             &waitEvent, &records[d].objectParams, oldModel, GetMaxInt(), ECMemory::GetCurrentPoolId());
         if (!(Multithreading::ThreadManager::Get())->IsShuttingDown())
-            (Multithreading::ThreadManager::Get())
-                ->QueueTask(task, 0);
+            (Multithreading::ThreadManager::Get())->QueueTask(task, 0);
         return;
     }
     else
@@ -750,8 +693,8 @@ void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
             PlaceModel(m, layout, 0);
             return;
         }
-        task = new GraphicsStructures::ConstructObjectTask(
-            &waitEvent, &records[d].objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
+        task = new GraphicsStructures::ConstructObjectTask(&waitEvent, &records[d].objectParams, GetMaxInt(),
+                                                           ECMemory::GetCurrentPoolId());
     }
     if ((Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
@@ -849,7 +792,7 @@ void ChunkTile::ChooseDetail(const Math::Vector4f *pos, ChunkManager *layout)
     {
         flag = false;
     }
-    SetDetail((int)detailIndex, layout, flag);
+    SetDetail(static_cast<int>(detailIndex), layout, flag);
 }
 
 // FUNCTION: 0x005CD180
@@ -857,7 +800,7 @@ void ChunkTile::Update(float dt, const Math::Vector4f *pos, ChunkManager *layout
 {
     if (fade.active)
     {
-        ((&sine))->Advance(dt);
+        sine.Advance(dt);
         float f = sine.fraction;
         if (f >= 1.0f)
         {
@@ -966,12 +909,7 @@ void ChunkTile::CollectModels(ECBase::ECDynArray<Graphics::IBaseObject *> *out)
 // FUNCTION: 0x005CD970
 void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager *parent)
 {
-    struct
-    {
-        int reserved[2];
-        int minusOne;
-        Gff4::TemplateView view;
-    } scratch;
+    __declspec(align(16)) Gff4::TemplateView view;
     Math::Vector4f pos;
     Math::Vector4f defA;
     defA.x = 0.0f;
@@ -999,14 +937,16 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             parent->GetRoomBoundsMax(&defA, roomId);
             SetBounds(&pos, &defA);
             tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
-            Math::Vector4f *d = Vector3::DivideScalar((Math::Vector4f *)&scratch.view, &tmp, 2.0f);
+            // The division result and the following field lookup share the aligned slot at esp + 0x50.
+            Math::Vector4f *d = Vector3::DivideScalar(new (&view) Math::Vector4f, &tmp, 2.0f);
             layoutBoundsCenter.simd = d->v;
+            new (&view) Gff4::TemplateView;
         }
         unsigned char def = 1;
-        Gff4::Field *fld0 = reader->GetTemplateView(&scratch.view)->FindFieldById(0xbef);
+        Gff4::Field *fld0 = reader->GetTemplateView(&view)->FindFieldById(0xbef);
         unsigned char flag = reader->ReadByte(fld0, &def);
-        dynShadowEnabled = (signed char)flag > 0;
-        void *f = reader->GetTemplateView(&scratch.view)->FindFieldById(0xc23);
+        dynShadowEnabled = static_cast<signed char>(flag) > 0;
+        Gff4::Field *f = reader->GetTemplateView(&view)->FindFieldById(0xc23);
         if (f != 0)
         {
             const Math::Vector4f *unitZW = Math::Vector4f::UnitZW();
@@ -1014,17 +954,17 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             defA.y = -unitZW->y;
             defA.z = -unitZW->z;
             defA.w = unitZW->w;
-            reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch.view)->FindFieldById(0xc23), &defA.x);
+            reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&view)->FindFieldById(0xc23), &defA.x);
             dynShadowDirection = tmp;
         }
         else
         {
-            reader->GetTemplateView(&scratch.view)->FindFieldById(0xbee);
-            const Vector3 *unitZ = (Vector3 *)&Vector3f::UnitZ();
+            reader->GetTemplateView(&view)->FindFieldById(0xbee);
+            const Vector3f *unitZ = &Vector3f::UnitZ();
             defA.x = -unitZ->x;
             defA.y = -unitZ->y;
             defA.z = -unitZ->z;
-            reader->ReadFloatVector3(&pos, reader->GetTemplateView(&scratch.view)->FindFieldById(0xbee), &defA.x);
+            reader->ReadFloatVector3(&pos, reader->GetTemplateView(&view)->FindFieldById(0xbee), &defA.x);
             tmp.x = pos.x;
             tmp.y = pos.y;
             tmp.z = pos.z;
@@ -1033,8 +973,8 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
         }
         ReadTreeInstances(reader);
         lightVisList.resize(0);
-        scratch.minusOne = -1;
-        lightVisList.push_back(scratch.minusOne);
+        int minusOne = -1;
+        lightVisList.push_back(minusOne);
     }
 }
 
@@ -1259,9 +1199,9 @@ EC::ModelPlacement::ModelPlacement() : orientation(0.0f, 0.0f, 0.0f, 1.0f), scal
 // From src/World/0x005CE950_EC_ChunkTile_ChunkTile.cpp
 // FUNCTION: 0x005CE950
 EC::ChunkTile::ChunkTile(EC::CExteriorChunk *owner)
-    : ownerChunk(owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f),
-      blockingDetailDistanceSq(0.0f), detailSwitchHysteresis(0.0f), unk2B4(0.0f), previousDetail(-1), currentDetail(-1),
-      unk2E8(false), pendingModelJob(0), waitEvent(0, 0)
+    : ownerChunk(owner), boundsRadius(1.0f), radiusSq(1.0f), detailSwitchDistance(0.0f), blockingDetailDistanceSq(0.0f),
+      detailSwitchHysteresis(0.0f), unk2B4(0.0f), previousDetail(-1), currentDetail(-1), unk2E8(false),
+      pendingModelJob(0), waitEvent(0, 0)
 {
     fineDetailModel = 0;
     coarseDetailModel = 0;
@@ -1279,8 +1219,7 @@ static __forceinline int ReadScatterOffset(unsigned int offset, char *data)
 // LoadTileLevel uses the same based-pointer read for the model list offset.
 static __forceinline int ReadModelOffset(unsigned int offset, char *data)
 {
-    void *base = reinterpret_cast<void *>(offset);
-    int __based(base) *value = (int __based(base) *)(unsigned int)data;
+    int __based(data) *value = reinterpret_cast<int __based(data) *>(offset);
     return *value;
 }
 
@@ -1299,8 +1238,8 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
     else
     {
         unsigned int type = field->typeWord & 0xffff;
-        unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataOffset + offset;
+        char *image = reinterpret_cast<char *>(root.image);
+        list.base = image + root.image->dataOffset + offset;
         list.image = root.image;
         list.imageSize = root.imageSize;
         list.elementType = type;
@@ -1430,39 +1369,10 @@ void EC::ModelPlacementArray::SetCapacity(unsigned int newCount)
     }
 }
 
-static __forceinline int ReadListOffset(unsigned int offset, char *data)
-{
-    void *base = reinterpret_cast<void *>(offset);
-    int __based(base) *value = (int __based(base) *)(unsigned int)data;
-    return *value;
-}
-
-static __forceinline void ReadTileList(Gff4::ListReader &list, Gff4::StructReader &root, unsigned int id)
-{
-    Gff4::Field *field = root.GetTemplateView().FindFieldById(id);
-    int offset;
-    if (field == 0 || (offset = ReadListOffset(field->offset, root.dataPtr)) == -1)
-    {
-        list.listAddress = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-    else
-    {
-        unsigned int type = field->typeWord & 0xffff;
-        unsigned int image = reinterpret_cast<unsigned int>(root.image);
-        list.listAddress = image + root.image->dataOffset + offset;
-        list.image = root.image;
-        list.imageSize = root.imageSize;
-        list.elementType = type;
-    }
-}
-
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, const float &fallback)
+static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float fallback)
 {
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
-    return reader.ReadFloat(field, const_cast<float *>(&fallback));
+    return reader.ReadFloat(field, &fallback);
 }
 
 // FUNCTION: 0x005CF030
@@ -1483,9 +1393,9 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkM
         ReadRmlHeader(&root, layout);
 
     Gff4::ListReader scatter;
-    ReadTileList(scatter, root, 0xd25);
+    ReadList(scatter, root, 0xd25, ReadModelOffset);
     Gff4::ListReader models;
-    ReadTileList(models, root, 0xbea);
+    ReadList(models, root, 0xbea, ReadModelOffset);
     unsigned int scatterCount = 0;
     if (scatter.first)
         scatterCount = *scatter.first;
@@ -1576,14 +1486,14 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                 placement.operator=(tile->records[1]);
                 if (placement.objectParams.name.empty())
                 {
-                    Graphics::IBaseObject *object = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams);
+                    Graphics::IBaseObject *object =
+                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams);
                     if (object != 0)
                     {
                         {
                             RoomModelUse key;
                             key.name = placement.objectParams.name;
-                            key.renderableNodes =
-                                object->GetRenderableNodeCount();
+                            key.renderableNodes = object->GetRenderableNodeCount();
                             key.primitives = object->SumNodeBatchPrimitiveCounts();
                             RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
                             int &previousCount = modelCounts[key];

@@ -33,7 +33,6 @@
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/VertexStreamList.h"
 #include "TexManager/TextureManager.h"
-#include "ResourceHandle.h"
 #include <new>
 namespace Math { class Sphere; }
 

@@ -25,7 +25,6 @@
 #include "Map.h"
 #include "ECFileAccess/Aliases.h"
 #include "Resource.h"
-#include "ResourceHandle.h"
 #include "Gff4/Field.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/ImageView.h"

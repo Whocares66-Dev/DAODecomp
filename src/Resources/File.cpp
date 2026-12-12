@@ -202,13 +202,13 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 } // namespace Gff4
 
 // FUNCTION: 0x004D9450
-Gff4::Block::Block(File *file, unsigned int typeWord, char *data, unsigned int size, unsigned int count)
+Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size, void *buffer)
 {
     this->file = file;
-    this->typeWord = typeWord;
+    this->typeWord = typeWord.value;
     this->data = data;
     this->size = size;
-    this->buffer = (void *)count;
+    this->buffer = buffer;
     this->children = 0;
 }
 
@@ -301,17 +301,23 @@ inline __declspec(noinline) void BlockChildMap::BeginInto(Iterator &first) const
 
 // From src/Resources/0x004D9CF0_Gff4_Template_GetView.cpp
 // FUNCTION: 0x004D9CF0
-Gff4::View Gff4::Template::GetView() const
+Gff4::TemplateView Gff4::Template::GetView()
 {
-    const std::vector<FieldEntry> &v = reinterpret_cast<const std::vector<FieldEntry> &>(fields);
-    return View(this, v.size() != 0 ? &*v.begin() : 0);
+    std::vector<Field> &v = fields;
+    Field *start = v.size() != 0 ? &*v.begin() : 0;
+    TemplateView view;
+    view.record = this;
+    view.fields = start;
+    view.imageBase = 0;
+    view.imageSize = 0;
+    return view;
 }
 
 // FUNCTION: 0x004D9D50
 Gff4::TemplateView *Gff4::File::GetTemplateView(TemplateView *out, unsigned int index)
 {
-    View result = templates[index].GetView();
-    memcpy(out, &result, sizeof(result));
+    TemplateView result = templates[index].GetView();
+    *out = result;
     return out;
 }
 
@@ -525,9 +531,9 @@ Gff4::GenericBlockRef Gff4::BlockRef::GetGenericListElement(unsigned int index)
 static inline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
 {
     Gff4::TemplateView view;
-    const std::vector<Gff4::Field> &v = entry.fields;
-    view.record = reinterpret_cast<Gff4::TemplateRecord *>(&entry);
-    view.fields = const_cast<Gff4::Field *>(v.size() != 0 ? &*v.begin() : 0);
+    std::vector<Gff4::Field> &v = entry.fields;
+    view.record = &entry;
+    view.fields = v.size() != 0 ? &*v.begin() : 0;
     view.imageBase = 0;
     view.imageSize = 0;
     return view;
@@ -674,18 +680,6 @@ bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dst
     return ok;
 }
 
-// NewBlock sees these bodies in the same translation unit (0x004D9450 and
-// 0x004DA8E0).
-Gff4::Block::Block(File *file, TypeWord typeWord, char *data, unsigned int size, unsigned int count)
-{
-    this->file = file;
-    this->typeWord = typeWord.value;
-    this->data = data;
-    this->size = size;
-    this->buffer = (void *)count;
-    this->children = 0;
-}
-
 // FUNCTION: 0x004DA8E0
 inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord typeWord, unsigned int count,
                                                            unsigned int offset, unsigned int *outSize,
@@ -745,13 +739,13 @@ Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int cou
     }
 
     void *buffer = ECMemory::AllocateSwapped(poolId, total);
-    char *blockData = (char *)buffer + padded;
+    char *blockData = static_cast<char *>(buffer) + padded;
     memset(buffer, 0xff, total);
 
-    Block *block = new Block(this, typeWord, blockData, size, (unsigned int)buffer);
+    Block *block = new Block(this, typeWord, blockData, size, buffer);
     if (((unsigned char)(typeWord.value >> 31) & 1) || typeWord.value == 0xe)
     {
-        *(unsigned int *)blockData = count;
+        memcpy(blockData, &count, sizeof(count));
         blockData += 4;
         size -= 4;
     }
@@ -1444,7 +1438,7 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
         void *buffer = ECMemory::AllocateSwapped(pool, total);
         char *data = static_cast<char *>(buffer) + padded;
         memset(buffer, 0xff, total);
-        Block *converted = new Block(this, target, data, size, reinterpret_cast<unsigned int>(buffer));
+        Block *converted = new Block(this, target, data, size, buffer);
         if (isList)
         {
             converted->WriteUint32(0, &count);
@@ -1744,7 +1738,7 @@ bool Gff4::File::ReadBlockFromImage(const unsigned char *source, unsigned int li
             char *data = static_cast<char *>(base) + padding;
             memset(base, 0xff, total);
             memcpy(data, image + pos, copySize);
-            block = new Block(this, tw, data, copySize, reinterpret_cast<unsigned int>(base));
+            block = new Block(this, tw, data, copySize, base);
             if (static_cast<unsigned char>(tw.value >> 31) & 1)
             {
                 unsigned elemType = tw.value & 0x7fffffff;
@@ -2002,8 +1996,8 @@ Gff4::BlockRef *Gff4::BlockRef::AppendStructListElement(BlockRef *outRef)
 void Gff4::GenericBlockRef::NewStructBlock(unsigned int structType)
 {
     unsigned int typeWord = structType | 0x40000000;
-    void *pvVar1 = block->file->NewBlockFwd(TypeWord(typeWord), 0, 0);
-    block->SetChild(offset + 4, pvVar1);
+    Block *child = block->file->NewBlockFwd(TypeWord(typeWord), 0, 0);
+    block->SetChild(offset + 4, child);
     structType = typeWord;
     block->WriteUint32(offset, &structType);
 }
@@ -2022,10 +2016,10 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
         do
         {
             Field &field = value.fields[i];
-            unsigned int alignment = GetTypeAlignment(*(TypeWord *)&field.typeWord);
+            unsigned int alignment = GetTypeAlignment(ElementType(field.typeWord));
             total += (alignment - total % alignment) % alignment;
             field.offset = total;
-            total += GetTypeSize(*(TypeWord *)&field.typeWord);
+            total += GetTypeSize(ElementType(field.typeWord));
             ++i;
         } while (i < value.fieldCount);
     }
@@ -2033,7 +2027,7 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
     if (value.fieldCount)
     {
         Field &firstField = value.fields[0];
-        unsigned int alignment = GetTypeAlignment(*(TypeWord *)&firstField.typeWord);
+        unsigned int alignment = GetTypeAlignment(ElementType(firstField.typeWord));
         total += (alignment - total % alignment) % alignment;
     }
 
@@ -2041,7 +2035,7 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
     TemplateView view;
     view.imageBase = 0;
     view.imageSize = 0;
-    view.record = (TemplateRecord *)&value;
+    view.record = &value;
     view.fields = data;
 
     Template result;
@@ -2057,6 +2051,11 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
         result.fieldCount = result.fields.size();
     }
     return result;
+}
+
+static inline Gff4::FieldType FieldTypeFromWord(const unsigned int &bits)
+{
+    return Gff4::FieldType(bits);
 }
 
 // FUNCTION: 0x004DE0D0
@@ -2083,7 +2082,7 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
                     do
                     {
                         Field *field = view.GetFieldByIndex(k);
-                        local.AddField(field->label, reinterpret_cast<const FieldType &>(field->typeWord));
+                        local.AddField(field->label, FieldTypeFromWord(field->typeWord));
                         ++k;
                     } while (k < fieldCount);
                     templates[i] = MakeSortedStruct(BuildTemplate(local));
@@ -2141,7 +2140,7 @@ template <> void std::vector<Gff4::Template>::reserve(size_type _Count)
 // FUNCTION: 0x004DE780
 int Gff4::File::SetRootTemplate(void *templateByValue)
 {
-    templates[0] = MakeSortedStruct(*(const Template *)templateByValue);
+    templates[0] = MakeSortedStruct(*static_cast<const Template *>(templateByValue));
     ExpandStructTemplates(0);
     return 0;
 }
@@ -2157,8 +2156,8 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Gff4::Template>:
 // FUNCTION: 0x004DEA20
 int Gff4::File::DefineRootTemplate(void *templateByValue)
 {
-    return SetRootTemplate(
-        const_cast<Template *>(&static_cast<const Template &>(BuildTemplate(*(const Template *)templateByValue))));
+    return SetRootTemplate(const_cast<Template *>(
+        &static_cast<const Template &>(BuildTemplate(*static_cast<const Template *>(templateByValue)))));
 }
 
 // From src/Resources/RootedFile.cpp
@@ -2315,7 +2314,8 @@ int Gff4::File::AddTemplate(void *templateByValue)
 {
     // the built template is the call's temporary: its address is the returned
     // pointer
-    return AddBuiltTemplate(&static_cast<const Template &>(BuildTemplate(*(const Template *)templateByValue)));
+    return AddBuiltTemplate(
+        &static_cast<const Template &>(BuildTemplate(*static_cast<const Template *>(templateByValue))));
 }
 
 // From src/Resources/0x004DF2D0_Gff4_RootedFile_RootedFile.cpp

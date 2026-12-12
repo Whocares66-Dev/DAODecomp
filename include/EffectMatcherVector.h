@@ -40,6 +40,15 @@ class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
     __forceinline EffectMatcherVector(unsigned int count) : ECBase::ECDynArray<EffectMatcher>(count)
     {
     }
+    __forceinline EffectMatcherVector(EffectMatcher &matcher, EffectMatcher::Predicate predicate, int value,
+                                      bool inverted)
+        : ECBase::ECDynArray<EffectMatcher>(0)
+    {
+        matcher.fn = predicate;
+        matcher.arg = value;
+        matcher.flag = inverted;
+        push_back(matcher);
+    }
     EffectMatcherVector(EffectMatcher::Predicate, int, bool);       // 0x006741E0
     void PushBackMatcher(EffectMatcher::Predicate testFunction, int value, bool flag); // 0x00672E70
     void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)
@@ -48,18 +57,6 @@ class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
 inline EffectMatcher::EffectMatcher(int id) : fn(&EffectMatcherVector::IdIs), arg(id), flag(false)
 {
 }
-
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    __forceinline MatcherPattern(EffectMatcher &m, EffectMatcher::Predicate f, int a, bool b) : EffectMatcherVector(0)
-    {
-        m.fn = f;
-        m.arg = a;
-        m.flag = b;
-        push_back(m);
-    }
-};
 
 struct IdMatchers : public EffectMatcherVector
 {

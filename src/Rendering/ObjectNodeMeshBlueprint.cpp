@@ -606,9 +606,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
     const ModelWeights &modelWeights = *static_cast<const ModelWeights *>(weights);
     for (unsigned weightIndex = 0; weightIndex < modelWeights.size(); ++weightIndex)
     {
-        // SynchSafePointer::Get only reads the target, but its declaration is non-const.
-        Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint =
-            const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(modelWeights[weightIndex].handle);
+        const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint = modelWeights[weightIndex].handle;
         if (!blueprint.IsValid())
             continue;
         // The executable checks the array index again for the node lookup.

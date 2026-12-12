@@ -53,7 +53,6 @@
 #include <ostream>
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "ClampedUnitFloat.h"
 #include "Rect.h"
 #include "GraphicsStructures.h"
 #include "Math/Math.h"

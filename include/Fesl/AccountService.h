@@ -4,15 +4,13 @@
 // secondary base at +4 with vftable + int unk8 at +8; scalar deleting
 // destructor 0x0042B840 at slot 2).
 #include "Fesl/HubService.h"
-#include <stddef.h>
-
-class ServiceHubImpl;
 
 namespace Fesl
 {
 
-class TxnPacket;
 class FeslDate;
+struct UserIdLookup;
+struct UserNameLookup;
 
 class AccountService : public TxnService, public HubService
 {
@@ -36,7 +34,7 @@ class AccountService : public TxnService, public HubService
                       const char *countryCode); // slot 7, 0x0042A7C0
     virtual void vf20(TxnPacket *fields, int expires, char **attributes,
                       unsigned count); // slot 8, 0x0042A810
-    virtual void vf24(TxnPacket *fields, unsigned *ids, unsigned count, const char **names,
+    virtual void vf24(TxnPacket *fields, const UserIdLookup *ids, unsigned count, const UserNameLookup *names,
                       unsigned nameCount); // slot 9, 0x0042B560
     virtual void vf28(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names, unsigned nnames,
                       __int64 *xuids,

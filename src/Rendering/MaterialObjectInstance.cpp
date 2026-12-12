@@ -31,7 +31,6 @@
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "Multithreading/SynchSafePointer.h"
 
-#include "ResourceHandle.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
@@ -896,12 +895,6 @@ template Multithreading::SynchSafePointer<Graphics::MaterialState> &Multithreadi
 template Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &Multithreading::
     SynchSafePointer<GraphicsStructures::ObjectBlueprint>::operator=(
         const Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);
-
-// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-void *ResourceHandle::GetDword_0x0()
-{
-    return target;
-}
 
 // From
 // src/Rendering/0x004F4760_Graphics_MaterialObjectInstance_SetLightmapOffsetAndScale.cpp

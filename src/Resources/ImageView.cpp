@@ -6,21 +6,16 @@
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
-#include "dao_vc8_intrin.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/Template.h"
 #include "Gff4/File.h"
 #include "Gff4/GenericRef.h"
 
-namespace Gff4
-{
-} // namespace Gff4
-
 // FUNCTION: 0x004D50E0
 Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
     : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
 {
-    if (dataPtr > reinterpret_cast<char *>(image) + size || dataPtr <= reinterpret_cast<char *>(image))
+    if (dataPtr > static_cast<char *>(base) + size || dataPtr <= static_cast<char *>(base))
     {
         image = 0;
         imageSize = 0;
@@ -58,7 +53,7 @@ bool Gff4::operator==(const Field &a, const Field &b)
 int Gff4::TemplateView::GetLabel()
 {
     if (record != 0)
-        return record->label;
+        return record->templateId;
     return -1;
 }
 
@@ -93,7 +88,7 @@ Gff4::Field *Gff4::TemplateView::GetFieldByIndex(int index)
         if (fields != 0)
         {
             int count = GetFieldCount();
-            if ((unsigned)index < (unsigned)count)
+            if (static_cast<unsigned>(index) < static_cast<unsigned>(count))
             {
                 return fields + index;
             }
@@ -114,13 +109,15 @@ Gff4::Field *Gff4::TemplateView::FindFieldById(unsigned int fieldId)
     while (lo <= hi)
     {
         int mid = (hi + lo) / 2;
-        unsigned int *p = (unsigned int *)((char *)fields + mid * 12);
+        Field *p = fields + mid;
+        unsigned int address = reinterpret_cast<unsigned int>(p);
         if (imageBase != 0 && imageSize != 0 &&
-            (p > (unsigned int *)((char *)imageBase + imageSize) || p <= (unsigned int *)imageBase))
+            (address > static_cast<unsigned int>(imageBase) + imageSize ||
+             address <= static_cast<unsigned int>(imageBase)))
             break;
-        if (fieldId == *p)
-            return reinterpret_cast<Field *>(p);
-        if (fieldId < *p)
+        if (fieldId == p->label)
+            return p;
+        if (fieldId < p->label)
             hi = mid - 1;
         else
             lo = mid + 1;
@@ -134,7 +131,7 @@ unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *fie
 {
     if ((field->typeWord & 0xffff) == 0xffff)
     {
-        *out = *(unsigned int *)(dataPtr + field->offset);
+        memcpy(out, dataPtr + field->offset, sizeof(*out));
     }
     else
     {
@@ -147,12 +144,15 @@ unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *fie
 // FUNCTION: 0x004D52E0
 unsigned int Gff4::StructReader::GetFieldRawDword(Field *field)
 {
+    unsigned int value;
     unsigned int idx = field->typeWord & 0xffff;
     if (idx == 0xffff)
     {
-        return *(unsigned int *)(dataPtr + field->offset + 4);
+        memcpy(&value, dataPtr + field->offset + 4, sizeof(value));
+        return value;
     }
-    return *(unsigned int *)(dataPtr + field->offset);
+    memcpy(&value, dataPtr + field->offset, sizeof(value));
+    return value;
 }
 
 // From src/Resources/0x004D5310_Gff4_StructReader_GetStructField.cpp
@@ -184,14 +184,15 @@ Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
 // FUNCTION: 0x004D5360
 Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
 {
-    unsigned int base = reinterpret_cast<unsigned int>(data);
+    FileHeader *header = data;
+    char *base = reinterpret_cast<char *>(header);
     unsigned int len = size;
-    unsigned int end = data->dataOffset + base;
+    char *end = base + header->dataOffset;
     StructReader *o = out;
     o->imageSize = len;
-    o->image = (FileHeader *)base;
+    o->image = header;
     o->typeIndex = 0;
-    o->dataPtr = (char *)end;
+    o->dataPtr = end;
     if (end <= base + len)
     {
         if (end > base)
@@ -210,7 +211,7 @@ Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
 Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned int index)
 {
     unsigned int base = reinterpret_cast<unsigned int>(data);
-    unsigned int p = base + (index << 4) + 0x1c;
+    unsigned int p = base + index * sizeof(TemplateRecord) + sizeof(FileHeader);
     unsigned int e = 0;
     if (p != 0)
     {
@@ -226,16 +227,16 @@ Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
     int size = a;
     if (size != -1)
     {
-        const FileHeader *header = image;
-        unsigned int lo = imageSize;
+        FileHeader *header = image;
+        char *base = reinterpret_cast<char *>(header);
+        unsigned int length = imageSize;
         out->typeIndex = typeIndex;
-        unsigned int end = (header->dataOffset + size);
-        out->imageSize = lo;
-        end += (unsigned int)header;
-        out->image = (FileHeader *)header;
-        out->dataPtr = (char *)end;
-        lo += (unsigned int)header;
-        if ((end > lo) || (end <= (unsigned int)header))
+        unsigned int offset = header->dataOffset + size;
+        out->imageSize = length;
+        char *end = base + offset;
+        out->image = header;
+        out->dataPtr = end;
+        if (end > base + length || end <= base)
         {
             StructReader *v = out;
             v->dataPtr = 0;

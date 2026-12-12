@@ -3,13 +3,14 @@
 namespace Gff4
 {
 class Field;
-struct TemplateRecord
+struct TemplateHeader
 {
-    int label;
-    int fieldCount;
+    unsigned int templateId;
+    unsigned int fieldCount;
     int fieldOffset;
-    int structSize;
+    unsigned int structSize;
 };
+typedef TemplateHeader TemplateRecord;
 class TemplateView
 {
   public:

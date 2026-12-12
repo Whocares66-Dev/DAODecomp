@@ -10,6 +10,7 @@ namespace Fesl
 
 class UserInfo;
 class UserKey;
+struct UserCallback;
 
 // Depth-1 inlining keeps ~UserManager inline while leaving ~ManagerBase (0x0041E4A0) out of line
 // in UserManager's scalar deleting destructor (0x00442550) and UserManagerImpl::~UserManagerImpl (0x00443210).
@@ -34,13 +35,15 @@ class UserManager : public ManagerBase
     virtual void *GetCurrentUser() = 0;                                                  // slot 10
     virtual char *FUN_004431F0() = 0;                                                    // slot 11
     virtual __int64 vf30() = 0;                                                          // slot 12
-    virtual void vf34(__int64 *pairs, unsigned count, int *keys, const int *values) = 0; // slot 13
-    virtual void vf38(__int64 *pairs, unsigned count, const int *values) = 0;            // slot 14
-    virtual void vf3C(const char **a, unsigned count, int *b, const int *values) = 0;    // slot 15
-    virtual void vf40(const char **a, unsigned count, const int *values) = 0;            // slot 16
-    virtual void vf44(__int64 *a, unsigned count, const int *values) = 0;                // slot 17
+    virtual void vf34(__int64 *ids, unsigned count, const char **namespaces,
+                      const UserCallback &callback) = 0;                               // slot 13
+    virtual void vf38(__int64 *ids, unsigned count, const UserCallback &callback) = 0; // slot 14
+    virtual void vf3C(const char **names, unsigned count, const char **namespaces,
+                      const UserCallback &callback) = 0;                                     // slot 15
+    virtual void vf40(const char **names, unsigned count, const UserCallback &callback) = 0; // slot 16
+    virtual void vf44(__int64 *xuids, unsigned count, const UserCallback &callback) = 0;     // slot 17
     virtual void vf48(int a, int b, int c) = 0;                                          // slot 18
-    virtual void FUN_00443350(const unsigned char **packets, unsigned count) = 0;        // slot 19
+    virtual void FUN_00443350(UserInfo **users, unsigned count) = 0;                     // slot 19
 };
 #pragma inline_depth()
 

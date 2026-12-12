@@ -74,22 +74,22 @@ void MapLocation::SaveToStruct(Gff4::BlockRef *saveStruct)
     if (block->block)
     {
         CGameObject::SaveToStruct(block);
-        if (block->HasField(0x419e))
-            block->SetTlkString(0x419e, name.GetValueAddress());
-        block->SetStringById(0x4193, tag.GetValueAddress());
+        if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinName))
+            block->SetTlkString(Gff4::FieldId::SavegameWorldmapMapPinName, name.GetValueAddress());
+        block->SetStringById(Gff4::FieldId::SavegameWorldmapMapPinTag, tag.GetValueAddress());
         char value = static_cast<char>(state.Get());
-        block->SetInt8(0x4194, value);
-        if (block->HasField(0x4199))
+        block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinState, value);
+        if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinLastState))
         {
             value = static_cast<char>(lastState.Get());
-            block->SetInt8(0x4199, value);
+            block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, value);
         }
         value = static_cast<char>(recentlyActivated.Get());
-        block->SetInt8(0x4195, value);
-        if (block->HasField(0x4198))
+        block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, value);
+        if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously))
         {
             value = static_cast<char>(activatedOnce);
-            block->SetInt8(0x4198, value);
+            block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, value);
         }
     }
 }
@@ -107,50 +107,40 @@ bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *outCo
     return result;
 }
 
-// StructReader declares the result buffer explicitly. In VC8 it is the first
-// hidden argument of an ECString value return, so the temporary gets normal C++
-// lifetime.
-typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
-
 // FUNCTION: 0x007F6CE0
 void MapLocation::LoadFromResource(Gff4::StructReader *resourceStruct)
 {
     Gff4::StructReader *reader = resourceStruct;
 
     unsigned char byte = 0;
-    Gff4::Field *field = reader->GetTemplateView().FindFieldById(0x5dc3);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinState);
     unsigned char initialState = reader->ReadByte(field, &byte);
     state.Set(initialState);
 
-    SmartData::Attribute<int> *current = &state;
-    const SmartData::InternalStorage<int> *storage = current;
-    lastState.value = storage->value;
-    const SmartData::ObserverNotification *notification = current;
-    lastState.observers = notification->observers;
+    lastState = state;
 
     unsigned int value = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dc4);
+    field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosX);
     value = reader->ReadDword(field, &value);
     x.Set(static_cast<float>(static_cast<int>(value)));
     value = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dc5);
+    field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosY);
     value = reader->ReadDword(field, &value);
     y.Set(static_cast<float>(static_cast<int>(value)));
 
-    name.Set(reader->GetLocalisedString(0x5dc6, LocString()));
-    tooltip.Set(reader->GetLocalisedString(0x5dd4, LocString()));
+    name.Set(reader->GetLocalisedString(Gff4::FieldId::MapPinName, LocString()));
+    tooltip.Set(reader->GetLocalisedString(Gff4::FieldId::MapPinTooltip, LocString()));
 
-    const ReadStringValue readString = (&Gff4::StructReader::ReadWStringById);
-    tag.Set((reader->*readString)(0x5dc7, ECBase::ECString()));
-    areaTag.Set((reader->*readString)(0x5dc8, ECBase::ECString()));
-    waypointOverride.Set((reader->*readString)(0x5dcd, ECBase::ECString()));
+    tag.Set(reader->ReadWStringById(Gff4::FieldId::MapPinTag, ECBase::ECString()));
+    areaTag.Set(reader->ReadWStringById(Gff4::FieldId::MapPinAreatag, ECBase::ECString()));
+    waypointOverride.Set(reader->ReadWStringById(Gff4::FieldId::MapPinWaypointOverride, ECBase::ECString()));
 
     unsigned char *defaultByte = reinterpret_cast<unsigned char *>(&value);
     *defaultByte = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dc9);
+    field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinTerraintype);
     terrain = reader->ReadByte(field, defaultByte);
     *defaultByte = 0;
-    field = reader->GetTemplateView().FindFieldById(0x5dca);
+    field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinType);
     unsigned char locationType = reader->ReadByte(field, defaultByte);
     type.Set(locationType);
 }
@@ -162,32 +152,36 @@ void MapLocation::LoadFromSave(Gff4::BlockRef *saveStruct)
     unsigned int value;
     if (block->block)
     {
-        if (block->HasField(0x17))
+        if (block->HasField(Gff4::FieldId::ObjectID))
         {
             value = 0;
-            CGameObject_data.Set(block->GetRawDword(0x17, value));
+            CGameObject_data.Set(block->GetRawDword(Gff4::FieldId::ObjectID, value));
         }
-        if (block->HasField(0x419e))
+        if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinName))
         {
             value = 0;
-            LocString loc = block->GetTlkString(0x419e, *reinterpret_cast<const LocString *>(&value));
+            // GOG passes one zero word as the fallback. The HasField guard keeps GetTlkString on its field path.
+            LocString loc = block->GetTlkString(Gff4::FieldId::SavegameWorldmapMapPinName,
+                                                *reinterpret_cast<const LocString *>(&value));
             if (!loc.GetText()->empty())
                 name.Set(loc);
         }
-        if (block->HasField(0x4199))
+        const unsigned char &defaultByte = reinterpret_cast<const unsigned char &>(value);
+        if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinLastState))
         {
             value = 0;
             lastState.Set(
-                static_cast<signed char>(block->GetUInt8(0x4199, reinterpret_cast<const unsigned char &>(value))));
+                static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, defaultByte)));
         }
         value = 0;
-        state.Set(static_cast<signed char>(block->GetUInt8(0x4194, reinterpret_cast<const unsigned char &>(value))));
+        state.Set(static_cast<signed char>(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinState, defaultByte)));
         value = 0;
-        recentlyActivated.Set(block->GetUInt8(0x4195, reinterpret_cast<const unsigned char &>(value)) == 1);
-        if (block->HasField(0x4198))
+        recentlyActivated.Set(block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, defaultByte) ==
+                              1);
+        if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously))
         {
             value = 0;
-            activatedOnce = block->GetUInt8(0x4198, reinterpret_cast<const unsigned char &>(value)) != 0;
+            activatedOnce = block->GetUInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, defaultByte) != 0;
         }
     }
 }

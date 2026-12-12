@@ -157,12 +157,11 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     return -1.0;
 }
 
-// WStringMap exposes const handles. SynchSafePointer::Get reads its target through a non-const member.
 template <class T>
 static __forceinline void AddMemoryFootprint(const Multithreading::SynchSafePointer<T> &handle, int *a, int *b)
 {
     if (handle.IsValid())
-        const_cast<Multithreading::SynchSafePointer<T> &>(handle).Get()->GetMemoryFootprint(a, b);
+        handle.Get()->GetMemoryFootprint(a, b);
 }
 
 // FUNCTION: 0x0080E6E0

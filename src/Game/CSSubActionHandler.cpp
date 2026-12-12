@@ -21,7 +21,6 @@
 #include "CClientExoApp.h"
 #include "CSAreaList.h"
 #include "CScriptEvent.h"
-#include "ClampedUnitFloat.h"
 #include "Combat.h"
 #include "Command.h"
 #include "DeathblowParams.h"
@@ -55,15 +54,6 @@
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
     unsigned int); // out of line in the exe (0x0062F560)
 
-template __declspec(noinline) void std::vector<CSSubActionHandler::ProgressType>::push_back(
-    const CSSubActionHandler::ProgressType &value);
-
-typedef Map<unsigned int, std::pair<unsigned int, unsigned int> >::Tree CombatPickMap;
-
-// out of line in the exe: the tree's erase(first, last) 0x007A7EC0
-template __declspec(noinline) CombatPickMap::_Mybase::iterator CombatPickMap::_Mybase::erase(
-    CombatPickMap::_Mybase::iterator first, CombatPickMap::_Mybase::iterator last);
-
 extern CRules *g_rules;
 extern AppearanceCache g_appearanceCache;
 extern const float DAT_00B21168;
@@ -87,24 +77,6 @@ struct __declspec(align(16)) BandState
     CCCreature *creature;
     CSSubActionHandler *self;
 };
-
-static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, CSSubActionHandler::ProgressType value)
-{
-    int idx = self->progressTypes.IndexOf(value);
-    if (idx == -1)
-    {
-        self->progressTypes.push_back(value);
-    }
-
-    ECBase::ECDynArray<int> thirdColumns(0);
-    ECBase::ECDynArray<int> firstColumns(0);
-    ECBase::ECDynArray<int> secondColumns(0);
-    int col = 0xe4d64bce;
-    secondColumns.push_back(col);
-    col = 0x1de44006;
-    firstColumns.push_back(col);
-    self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
-}
 
 static inline Math::Vector4f operator-(const Math::Vector4f &a, const Math::Vector4f &b)
 {
@@ -889,15 +861,15 @@ void CSSubActionHandler::StoreProgress(SubActionProgress *progress, SubAction *s
     {
         if (result == 0)
         {
-            ((ClampedUnitFloat *)progress)->SetValue(subAction->GetProgress());
+            progress->SetValue(subAction->GetProgress());
             return;
         }
         if (result == 1)
         {
-            ((ClampedUnitFloat *)progress)->SetValue(1.0f);
+            progress->SetValue(1.0f);
             return;
         }
-        ((ClampedUnitFloat *)progress)->SetValue(0.0f);
+        progress->SetValue(0.0f);
     }
 }
 
@@ -934,9 +906,7 @@ Math::Vector4f *CSSubActionHandler::PlainApproachGoal(Math::Vector4f *out, CCAre
     d.x = vectors.n.x * distance;
     d.y = vectors.n.y * distance;
     d.z = vectors.n.z * distance;
-    __m128 scaled = d.v;
-    _ReadWriteBarrier();
-    d.v = _mm_add_ps(scaled, base);
+    d.v = _mm_add_ps(d.v, base);
     out->x = d.x;
     out->y = d.y;
     out->z = d.z;
@@ -1113,12 +1083,13 @@ static __forceinline int ResolveBlockers(CCCreature *creature, CreatureList *blo
                                          CDataArrays *data, CCArea *area, bool &blocked)
 {
     area->CreaturesInTheWay(creature, &goal, false, blockers);
-    unsigned int count = blockers->size();
+    const CreatureList &list = *blockers;
+    unsigned int count = list.size();
     bool inParty = creature->InPartyByte();
     int priority = BlockingPriority(creature);
     for (unsigned int i = 0; i < count; ++i)
     {
-        CCCreature *other = static_cast<const CreatureList &>(*blockers)[i];
+        CCCreature *other = list[i];
         if (other != 0 && other->ghost == 0)
         {
             bool otherInParty = other->InPartyByte();
@@ -2825,14 +2796,14 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
         int id = subAction->type;
         if (handlers[id] != 0)
         {
-            SubActionProgress *st = (owner)->GetOrCreateSubActionProgress();
+            SubActionProgress *st = owner->GetOrCreateSubActionProgress();
             if (st != 0 && subAction->elapsedMs == 0)
             {
                 if (st->subActionType == 0 || st->progress.Get() == 0.0f || st->progress.Get() == 1.0f ||
                     progressTypes.VectorContains(static_cast<ProgressType>(id)))
                 {
                     st->subActionType = id;
-                    ((ClampedUnitFloat *)st)->SetValue(0.0f);
+                    st->SetValue(0.0f);
                 }
                 else
                 {
@@ -3117,7 +3088,7 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
         if (progress != 0)
         {
             progress->subActionType = 0;
-            ((ClampedUnitFloat *)progress)->SetValue(0.0f);
+            progress->SetValue(0.0f);
             progress->interrupted = 0;
         }
         if (flags & 1)
@@ -4433,7 +4404,7 @@ void CSSubActionHandler::Initialize()
     handlers[2] = &CSSubActionHandler::ShotPending;
     handlers[3] = &CSSubActionHandler::WaitForAnimationLength;
     handlers[6] = &CSSubActionHandler::AimWait;
-    handlers[7] = &CSSubActionHandler::Conjure;
+    handlers[ProgressType_Conjure] = &CSSubActionHandler::Conjure;
     handlers[8] = &CSSubActionHandler::UseAbility;
     handlers[0xc] = &CSSubActionHandler::Talk;
     handlers[4] = &CSSubActionHandler::ApproachMelee;
@@ -4474,7 +4445,20 @@ void CSSubActionHandler::Initialize()
     commandSteps[1] = &CSSubActionHandler::AttackPrepare;
     commandSteps[0x19] = &CSSubActionHandler::UseAbilityPending;
 
-    InitializeCombatProgress(this, static_cast<ProgressType>(7u));
+    ProgressType conjure = ProgressType_Conjure;
+    if (progressTypes.IndexOf(conjure) == -1)
+    {
+        progressTypes.push_back(conjure);
+    }
+
+    ECBase::ECDynArray<int> thirdColumns(0);
+    ECBase::ECDynArray<int> firstColumns(0);
+    ECBase::ECDynArray<int> secondColumns(0);
+    int col = 0xe4d64bce;
+    secondColumns.push_back(col);
+    col = 0x1de44006;
+    firstColumns.push_back(col);
+    combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
 }
 
 int CSSubActionHandler::HandleAction1D(SubAction *, CCObject *)

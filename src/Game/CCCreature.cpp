@@ -204,7 +204,6 @@
 #include "AnimBase/TreeClipCache.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include <cmath>
-#include "ClampedUnitFloat.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
 #include "SoundPlayParams.h"
@@ -1333,7 +1332,7 @@ CreaturePool::CreaturePool(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x0069F8D0
-void ClampedUnitFloat::SetValue(float value)
+void SubActionProgress::SetValue(float value)
 {
     if (value != 0.0f && value != 1.0f)
     {
@@ -3036,45 +3035,23 @@ void CCCreature::UpdateMeleeRingCentre(int ringIndex)
 
 namespace
 {
-struct ApplyRootMotionModel
+struct RootMotionModelPose
 {
     Quaternion rotation;
     Math::Vector4f position;
-    __declspec(align(16)) Quaternion scratch;
-    ApplyRootMotionModel()
-    {
-    }
-    ~ApplyRootMotionModel()
-    {
-    }
 };
 
 struct ApplyRootMotionState
 {
     Quaternion rotation;
     volatile float absRate;
-    struct
-    {
-        float x, y, z, w;
-    } adjusted, source;
-    ApplyRootMotionState()
-    {
-    }
-    ~ApplyRootMotionState()
-    {
-    }
+    Math::VectorUA4f adjusted, source;
 };
 
-struct ApplyRootMotionGoal
+struct RootMotionGoalPose
 {
     Math::Vector4f pos;
     Quaternion rot;
-    ApplyRootMotionGoal()
-    {
-    }
-    ~ApplyRootMotionGoal()
-    {
-    }
 };
 } // namespace
 
@@ -3086,53 +3063,53 @@ void CCCreature::ApplyRootMotion(float dt)
     {
         return;
     }
-    ApplyRootMotionModel model;
+    RootMotionModelPose model;
     Math::Vector4f &modelPosition = model.position;
     Quaternion &modelRotation = model.rotation;
-    Quaternion &angles = model.scratch;
-    Graphics::IBaseObject *mo = CCObject::GetCurrentModel();
-    modelPosition.Math::Vector4f::Vector4f(mo->GetPlace());
-    mo = CCObject::GetCurrentModel();
-    modelRotation.Quaternion::Quaternion(mo->GetOrientation());
-    RootMotion *rm = &anim->rootMotion;
+    __declspec(align(16)) Quaternion angles;
+    Graphics::IBaseObject *currentModel = CCObject::GetCurrentModel();
+    modelPosition.Math::Vector4f::Vector4f(currentModel->GetPlace());
+    currentModel = CCObject::GetCurrentModel();
+    modelRotation.Quaternion::Quaternion(currentModel->GetOrientation());
+    RootMotion *rootMotion = &anim->rootMotion;
     ApplyRootMotionState motion;
-    Math::Vector4f &rot = *(Math::Vector4f *)&motion.adjusted;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = 0.0f;
-    rot.w = 1.0f;
+    Math::Vector4f &adjustedPosition = reinterpret_cast<Math::Vector4f &>(motion.adjusted);
+    adjustedPosition.x = 0.0f;
+    adjustedPosition.y = 0.0f;
+    adjustedPosition.z = 0.0f;
+    adjustedPosition.w = 1.0f;
     Quaternion &adjustedRotation = motion.rotation;
     adjustedRotation.w = 1.0f;
     adjustedRotation.x = 0.0f;
     adjustedRotation.y = 0.0f;
     adjustedRotation.z = 0.0f;
-    Math::Vector4f &pos = *(Math::Vector4f *)&motion.source;
-    pos.x = position.x;
-    pos.y = position.y;
-    pos.z = position.z;
-    Math::Vector4f outRot;
-    outRot.x = pos.x;
-    outRot.y = pos.y;
-    outRot.z = pos.z;
-    Math::Vector4f vel;
-    vel.x = orientation.x;
-    vel.y = orientation.y;
-    vel.z = orientation.z;
-    Math::Vector4f velCopy;
-    velCopy.x = pos.x;
-    velCopy.y = pos.y;
-    velCopy.z = pos.z;
-    Math::Vector4f orient;
-    orient.x = orientation.x;
-    orient.y = orientation.y;
-    orient.z = orientation.z;
-    unsigned char moved = rm->Update(&velCopy, &orient, (int)(dt * 1000.0));
+    Math::Vector4f &sourcePosition = reinterpret_cast<Math::Vector4f &>(motion.source);
+    sourcePosition.x = position.x;
+    sourcePosition.y = position.y;
+    sourcePosition.z = position.z;
+    Math::Vector4f destination;
+    destination.x = sourcePosition.x;
+    destination.y = sourcePosition.y;
+    destination.z = sourcePosition.z;
+    Math::Vector4f direction;
+    direction.x = orientation.x;
+    direction.y = orientation.y;
+    direction.z = orientation.z;
+    Math::Vector4f motionPosition;
+    motionPosition.x = sourcePosition.x;
+    motionPosition.y = sourcePosition.y;
+    motionPosition.z = sourcePosition.z;
+    Math::Vector4f motionOrientation;
+    motionOrientation.x = orientation.x;
+    motionOrientation.y = orientation.y;
+    motionOrientation.z = orientation.z;
+    bool moved = rootMotion->Update(&motionPosition, &motionOrientation, (int)(dt * 1000.0));
     if (moved)
-        pos.v = *(__m128 *)rm;
-    SyncAlign *sa = &syncAlign;
-    SyncRecord *rec = sa->record;
+        sourcePosition.v = rootMotion->position.v;
+    SyncAlign *alignment = &syncAlign;
+    SyncRecord *record = alignment->record;
     bool updateModel;
-    if (rec == 0 || !((motion.absRate = (float)fabs((double)rec->rate)) > 1e-06f))
+    if (record == 0 || !((motion.absRate = (float)fabs((double)record->rate)) > 1e-06f))
     {
         updateModel = false;
         if (!moved)
@@ -3140,14 +3117,14 @@ void CCCreature::ApplyRootMotion(float dt)
     }
     else
         updateModel = true;
-    rec = sa->record;
-    unsigned char uVar6 = 0;
-    Math::Vector4f stepPos;
-    if (rec == 0 || !(rec->rate > 1e-06f))
+    record = alignment->record;
+    unsigned char reachedGoal = 0;
+    Math::Vector4f stepPosition;
+    if (record == 0 || !(record->rate > 1e-06f))
     {
-        if (sa->IsRateNegative())
+        if (alignment->IsRateNegative())
         {
-            ApplyRootMotionGoal goal;
+            RootMotionGoalPose goal;
             Quaternion &goalRot = goal.rot;
             Math::Vector4f &goalPos = goal.pos;
             goalRot.x = 0.0f;
@@ -3158,64 +3135,64 @@ void CCCreature::ApplyRootMotion(float dt)
             goalPos.x = 0.0f;
             goalPos.y = 0.0f;
             goalPos.z = 0.0f;
-            stepPos.x = velCopy.x;
-            stepPos.y = velCopy.y;
-            stepPos.z = velCopy.z;
-            stepPos.w = 1.0f;
-            sa->StepToGoal(dt, &modelPosition, &modelRotation, &stepPos,
-                           &angles.Quaternion::Quaternion(
-                               Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&orient), 0.0f, 0.0f)),
-                           -1.0f, &goalPos, &goalRot);
+            stepPosition.x = motionPosition.x;
+            stepPosition.y = motionPosition.y;
+            stepPosition.z = motionPosition.z;
+            stepPosition.w = 1.0f;
+            alignment->StepToGoal(dt, &modelPosition, &modelRotation, &stepPosition,
+                                  &angles.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(
+                                      Vector3::ToAngle(*(Vector3 *)&motionOrientation), 0.0f, 0.0f)),
+                                  -1.0f, &goalPos, &goalRot);
             float *fp = Vector3::FromAngle(&angles.x, Quaternion::Yaw(&goalRot));
-            vel.v = *(__m128 *)fp;
-            outRot.NormalizedW(&goalPos.x);
+            direction.v = *(__m128 *)fp;
+            destination.NormalizedW(&goalPos.x);
         }
         else
         {
-            outRot.v = velCopy.v;
-            vel.v = orient.v;
+            destination.v = motionPosition.v;
+            direction.v = motionOrientation.v;
         }
     }
     else
     {
-        sa->AdjustRootMotion(dt, &modelPosition, &modelRotation, &rot, &adjustedRotation);
-        float *fp = Vector3::FromAngle(&stepPos.x, Quaternion::Yaw(&adjustedRotation));
-        vel.v = *(__m128 *)fp;
-        outRot.NormalizedW(&rot.x);
+        alignment->AdjustRootMotion(dt, &modelPosition, &modelRotation, &adjustedPosition, &adjustedRotation);
+        float *fp = Vector3::FromAngle(&stepPosition.x, Quaternion::Yaw(&adjustedRotation));
+        direction.v = *(__m128 *)fp;
+        destination.NormalizedW(&adjustedPosition.x);
     }
     RefreshGroundCache();
-    outRot.z = groundHeight;
+    destination.z = groundHeight;
     if (manualPlacement == 0)
-        MoveTo(dt, &outRot, (RootMotion *)&pos);
+        MoveTo(dt, &destination, &sourcePosition);
     else
-        SetPosition(&outRot, false);
-    vel.z = 0.0f;
-    Vector3 *nv = Vector3::Normalized((Vector3 *)&angles, (const Vector3 *)&vel);
-    vel.v = *(__m128 *)nv;
-    SetOrientation(&vel);
-    rec = sa->record;
-    if (rec != 0 && rec->rate < -1e-06f)
+        SetPosition(&destination, false);
+    direction.z = 0.0f;
+    Vector3 *nv = Vector3::Normalized((Vector3 *)&angles, (const Vector3 *)&direction);
+    direction.v = *(__m128 *)nv;
+    SetOrientation(&direction);
+    record = alignment->record;
+    if (record != 0 && record->rate < -1e-06f)
     {
         RefreshGroundCache();
-        velCopy.z = groundHeight;
-        stepPos.x = velCopy.x;
-        stepPos.y = velCopy.y;
-        stepPos.z = velCopy.z;
-        stepPos.w = 1.0f;
-        uVar6 = sa->StepToGoal(dt, &modelPosition, &modelRotation, &stepPos,
-                               &angles.Quaternion::Quaternion(
-                                   Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&orient), 0.0f, 0.0f)),
-                               -1.0f, &rot, &adjustedRotation);
+        motionPosition.z = groundHeight;
+        stepPosition.x = motionPosition.x;
+        stepPosition.y = motionPosition.y;
+        stepPosition.z = motionPosition.z;
+        stepPosition.w = 1.0f;
+        reachedGoal = alignment->StepToGoal(dt, &modelPosition, &modelRotation, &stepPosition,
+                                            &angles.Quaternion::Quaternion(Quaternion::FromYawPitchRoll(
+                                                Vector3::ToAngle(*(Vector3 *)&motionOrientation), 0.0f, 0.0f)),
+                                            -1.0f, &adjustedPosition, &adjustedRotation);
     }
     if (updateModel)
     {
-        mo = CCObject::GetCurrentModel();
-        mo->SetPlace(&rot);
-        mo = CCObject::GetCurrentModel();
-        mo->SetOrientation(&adjustedRotation);
-        if (uVar6)
+        currentModel = CCObject::GetCurrentModel();
+        currentModel->SetPlace(&adjustedPosition);
+        currentModel = CCObject::GetCurrentModel();
+        currentModel->SetOrientation(&adjustedRotation);
+        if (reachedGoal)
         {
-            sa->SetRate(0.0f);
+            alignment->SetRate(0.0f);
             return;
         }
     }
@@ -5924,7 +5901,7 @@ SubActionProgress::SubActionProgress() : progress(0.0f)
 {
     interrupted = 0;
     subActionType = 0;
-    ((ClampedUnitFloat *)this)->SetValue(0.0f);
+    SetValue(0.0f);
     interrupted = 0;
 }
 
@@ -9112,6 +9089,33 @@ template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool>
 // FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x006B3FC0 ChunkPool<ChunkRecord8>::Grow
+// LockedQueue grows its record array with the one-argument Resize (0x006B3FC0).
+template <> inline __declspec(noinline) bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
+{
+    unsigned int n = count > 1 ? count : 1;
+    ChunkRecord8 *chunk = static_cast<ChunkRecord8 *>(::operator new(n * sizeof(ChunkRecord8)));
+    if (chunk == 0)
+    {
+        return false;
+    }
+    chunks.push_back(chunk);
+    unsigned int used = records.size();
+    records.Resize(used + n);
+    for (unsigned int i = 0; i < n; ++i)
+    {
+        records[used + i] = chunk + i;
+    }
+    return true;
+}
+
+// LockedQueue's constructor (0x006B9CB0) inlines the pool constructor.
+template <>
+__forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
+    : chunks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (count > 0)
+        Grow(count);
+}
 
 // FUNCTION: 0x006B4070
 void CCCreature::InitMembers()
@@ -11503,7 +11507,7 @@ void CCCreature::UpdateMovement(float dt)
 }
 
 // FUNCTION: 0x006BBB70
-void CCCreature::MoveTo(float dt, Math::Vector4f *requested, RootMotion *rootMotion)
+void CCCreature::MoveTo(float dt, Math::Vector4f *requested, const Math::Vector4f *rootPosition)
 {
     Math::Vector4f current(position.x, position.y, position.z);
     if (!Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&current), reinterpret_cast<const Vector3 *>(requested)))
@@ -11514,8 +11518,8 @@ void CCCreature::MoveTo(float dt, Math::Vector4f *requested, RootMotion *rootMot
     {
         Math::Vector4f direction;
         Math::Vector4f currentDelta;
-        direction.v = _mm_sub_ps(rootMotion->position.v, requested->v);
-        currentDelta.v = _mm_sub_ps(rootMotion->position.v, current.v);
+        direction.v = _mm_sub_ps(rootPosition->v, requested->v);
+        currentDelta.v = _mm_sub_ps(rootPosition->v, current.v);
         float advance = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(direction)) -
                         Vector3::Magnitude(reinterpret_cast<const Vector3 &>(currentDelta));
 
@@ -12933,36 +12937,6 @@ bool CCCreature::ApplySpawnDead()
 struct KillerDeathMatcher : EffectMatcher
 {
     int padding;
-    ~KillerDeathMatcher()
-    {
-        _ReadWriteBarrier();
-    }
-};
-
-struct KillerDeathMatchers
-{
-    int storage[sizeof(EffectMatcherVector) / sizeof(int)];
-    EffectMatcherVector *get()
-    {
-        return (EffectMatcherVector *)storage;
-    }
-    __forceinline KillerDeathMatchers(unsigned int n)
-    {
-        get()->EffectMatcherVector::EffectMatcherVector(n);
-    }
-    __forceinline KillerDeathMatchers(EffectMatcher::Predicate fn, int type, bool flag)
-    {
-        this->KillerDeathMatchers::KillerDeathMatchers(0);
-        KillerDeathMatcher m;
-        m.fn = fn;
-        m.arg = type;
-        m.flag = flag;
-        get()->push_back(m);
-    }
-    ~KillerDeathMatchers()
-    {
-        get()->EffectMatcherVector::~EffectMatcherVector();
-    }
 };
 
 // FUNCTION: 0x006BF8A0
@@ -12971,8 +12945,9 @@ int CCCreature::GetKillerDeathAnimation()
     int result = 0;
     ECBase::ECDynArray<CGameEffect *> list(0);
     {
-        KillerDeathMatchers matchers(&EffectMatcherVector::TypeIs, 7, false);
-        CollectEffects(&list, matchers.get(), true);
+        KillerDeathMatcher m;
+        EffectMatcherVector filter(m, &EffectMatcherVector::TypeIs, 7, false);
+        CollectEffects(&list, &filter, true);
     }
     if (list.RawFirst() != 0)
     {

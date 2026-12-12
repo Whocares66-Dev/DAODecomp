@@ -21,7 +21,7 @@
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 
-template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
+template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get() const;
 
 extern CRules *g_rules;
 

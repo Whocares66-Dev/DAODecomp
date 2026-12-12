@@ -597,7 +597,7 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
     TemplateView view;
     view.imageBase = 0;
     view.imageSize = 0;
-    view.record = (TemplateRecord *)&value;
+    view.record = &value;
     view.fields = const_cast<Field *>(data);
 
     Template result;

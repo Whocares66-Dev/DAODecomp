@@ -31,10 +31,8 @@ class File;
 class Block
 {
   public:
-    Block(File *file, unsigned int typeWord, char *data, unsigned int size,
-          unsigned int count); // 0x004D9450
     Block(File *file, TypeWord typeWord, char *data, unsigned int size,
-          unsigned int count);                                      // 0x004D9450
+          void *buffer);                                            // 0x004D9450
     void Clear();                                                   // 0x004DC430
     bool RemoveChild(unsigned int offset, Block **child);           // 0x004DC210
     bool FindChild(unsigned int offset, Block **child);             // 0x004D9DB0

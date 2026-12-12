@@ -8,6 +8,8 @@
 #include "Math/VectorUA4f.h"
 #include "CInstancePhysicsNode.h"
 #include "Quaternion.h"
+#include "Graphics/IRenderableNode.h"
+
 class CInstance;
 struct Position : Math::Vector4f
 {
@@ -42,26 +44,18 @@ struct Alpha4
         return v;
     }
 };
-#include "CSpeedTreeRT.h"
 namespace Physics
 {
 class RigidBodyPrototype;
-}
-namespace Physics
-{
 class PhysicsObject;
 class PhysicsActor;
+class IPhysicsScene;
 } // namespace Physics
-#include "GraphicsStructures/SpeedTreeModel.h"
-namespace Physics { class IPhysicsScene; }
 class CSpeedWind;
 namespace ECBase { template <class T> class ECDynArray; }
 namespace GraphicsStructures
 {
-typedef Physics::ISimulatableNode SimulatableNode;
-}
-namespace GraphicsStructures
-{
+class SpeedTreeModel;
 class SpeedTreeInstance : public Physics::ISimulatable
 {
   public:
@@ -144,7 +138,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     // actor
     Physics::PhysicsObject *physicsObject;
     Physics::PhysicsActor *physicsActor; // +0xE4
-    SimulatableNode *simulatableNode;    // +0xE8
+    Physics::ISimulatableNode *simulatableNode; // +0xE8
     Alpha4 kindAlpha;                    // +0xEC
     char pad_00FC[0x4];                  // +0xFC unproven
     Position sphereCenter;               // +0x100
@@ -154,7 +148,7 @@ class SpeedTreeInstance : public Physics::ISimulatable
     char pad_0117[0x1];                  // +0x117 unproven
     float nearDistanceSquared;           // +0x118
     float farDistanceSquared;            // +0x11C
-    int field120[2];                     // +0x120
+    Graphics::IRenderableNode::Head partition; // +0x120
     int slotIndex;                       // +0x128
     char pad_012C[0x4];                  // +0x12C to the end, unproven
 };

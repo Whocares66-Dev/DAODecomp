@@ -30,11 +30,11 @@ template <class T> class ValuePoolNode : public PoolNode
     unsigned char storage[sizeof(T)];
 };
 
-struct UserCallbackEntry
+struct UserCallback
 {
-    typedef void(__cdecl *Dispatch)(UserCallbackEntry *, int, UserInfo **, unsigned);
+    typedef void(__cdecl *Dispatch)(UserCallback *, int, UserInfo **, unsigned);
     typedef void(__cdecl *Plain)(int, UserInfo **, unsigned);
-    UserCallbackEntry()
+    UserCallback()
     {
         dispatch = 0;
         receiver = 0;
@@ -50,7 +50,12 @@ struct UserCallbackEntry
         void(__thiscall *method)(void *, int, UserInfo **, unsigned);
     };
     unsigned word3, word4, word5;
-    unsigned id;
+};
+
+struct UserCallbackEntry
+{
+    UserCallback callback; // +0x00
+    unsigned id;           // +0x18
 };
 
 // Node allocated by the FESL free-list pool. The constructor installs

@@ -143,7 +143,6 @@
 #include "Gff4/StructReader.h"
 #include "Math/CollisionOutputParameter.h"
 #include "Physics/IPhysicsScene.h"
-#include "ClampedUnitFloat.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "CRoom.h"
 

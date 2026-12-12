@@ -598,7 +598,7 @@ template <class T> static bool CallVectorEmpty(const std::vector<T> *v)
 bool EffectsHolder::HasSimulateDeath(bool param_1)
 {
     EffectMatcher t;
-    MatcherPattern matchers(t, &EffectMatcherVector::TypeIs, 0x415, false);
+    EffectMatcherVector matchers(t, &EffectMatcherVector::TypeIs, 0x415, false);
     if (param_1)
     {
         t.fn = &EffectMatcherVector::EngineFlagIs;

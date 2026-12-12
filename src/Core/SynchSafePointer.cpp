@@ -284,7 +284,7 @@ template <> SynchSafePointer<GraphicsStructures::Morph>::~SynchSafePointer()
 // Explicit instantiations for concrete +0x04 vbptr targets (MakeWeak/MakeStrong/operator=(const&)).
 // (Ctor(void*)/CopyFrom/operator=(T*)/Release/~dtor are specialized above to call Bucket B const AddHolder/Remove;
 // Morph::CopyFrom/Release are in TemplateInstantiations.cpp;
-// Texture/Mesh/Morph/MaterialState/ObjectBlueprint::operator=(const&) are in ResourceHandle.cpp.)
+// Texture/Mesh/Morph/MaterialState/ObjectBlueprint::operator=(const&) are in MaterialObjectInstance.cpp.)
 template void SynchSafePointer<Animation::AnimationTree>::MakeWeak();
 template void SynchSafePointer<Animation::AnimationTree>::MakeStrong();
 template SynchSafePointer<Animation::AnimationTree> &SynchSafePointer<Animation::AnimationTree>::operator=(

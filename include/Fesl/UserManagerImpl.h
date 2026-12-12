@@ -42,13 +42,13 @@ class UserManagerImpl : public UserManager
     {
         return unk30;
     }
-    virtual void vf38(__int64 *pairs, unsigned count, const int *values) // slot 14, 0x004431B0
+    virtual void vf38(__int64 *ids, unsigned count, const UserCallback &callback) // slot 14, 0x004431B0
     {
-        vf34(pairs, count, 0, values);
+        vf34(ids, count, 0, callback);
     }
-    virtual void vf40(const char **a, unsigned count, const int *values) // slot 16, 0x004431D0
+    virtual void vf40(const char **names, unsigned count, const UserCallback &callback) // slot 16, 0x004431D0
     {
-        vf3C(a, count, 0, values);
+        vf3C(names, count, 0, callback);
     }
     virtual char *FUN_004431F0() // slot 11, 0x004431F0
     {
@@ -58,14 +58,15 @@ class UserManagerImpl : public UserManager
     {
         return unkB8;
     }
-    virtual void vf34(__int64 *pairs, unsigned count, int *keys,
-                      const int *values);                                         // slot 13, 0x00443D00
-    virtual void vf3C(const char **a, unsigned count, int *b, const int *values); // slot 15, 0x00443E60
-    virtual void vf44(__int64 *a, unsigned count, const int *values);             // slot 17, 0x00443C70
+    virtual void vf34(__int64 *ids, unsigned count, const char **namespaces,
+                      const UserCallback &callback); // slot 13, 0x00443D00
+    virtual void vf3C(const char **names, unsigned count, const char **namespaces,
+                      const UserCallback &callback);                                 // slot 15, 0x00443E60
+    virtual void vf44(__int64 *xuids, unsigned count, const UserCallback &callback); // slot 17, 0x00443C70
     virtual void vf48(int a, int b, int c)                                        // slot 18, 0x0048D0A0
     {
     }
-    virtual void FUN_00443350(const unsigned char **packets,
+    virtual void FUN_00443350(UserInfo **users,
                               unsigned count); // slot 19, 0x00443350
     virtual void FUN_004435B0(UserKey *key,
                               void *out); // slot 20, 0x004435B0
@@ -79,7 +80,7 @@ class UserManagerImpl : public UserManager
                            const char *name); // 0x00443630
 
     void FUN_004438B0(TxnPacket *response, int unused);       // 0x004438B0
-    void FUN_00443B80(TxnPacket *request, const int *values); // 0x00443B80
+    void FUN_00443B80(TxnPacket *request, const UserCallback &callback); // 0x00443B80
 
     static void operator delete(void *p, unsigned int size)
     {
@@ -95,12 +96,5 @@ class UserManagerImpl : public UserManager
 };
 
 } // namespace Fesl
-
-// Free functions defined in UserManagerImpl.cpp, declared here once for all users.
-namespace Fesl
-{
-class UserManagerImpl;
-} // namespace Fesl
-class ServiceHubImpl;
 
 ::Fesl::UserManagerImpl * FUN_00443550(::ServiceHubImpl *);

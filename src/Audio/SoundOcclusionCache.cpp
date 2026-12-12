@@ -5,86 +5,38 @@
 #include "CRules.h"
 #include "World.h"
 
+extern CRules *g_rules;
+
+// IAreaLayout emits the count constructor (0x005D1DA0), World emits Clear (0x006496C0).
+extern template ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int);
+extern template void ECBase::ECDynArray<Math::CollisionOutputParameter>::Clear(bool);
+
 // FUNCTION: 0x00A2C560
 void SoundOcclusionCache::Invalidate()
 {
-    entries[0].occlusion = -1.0f;
-    entries[1].occlusion = -1.0f;
-    entries[2].occlusion = -1.0f;
-    entries[3].occlusion = -1.0f;
-    entries[4].occlusion = -1.0f;
-    entries[5].occlusion = -1.0f;
-    entries[6].occlusion = -1.0f;
-    entries[7].occlusion = -1.0f;
+    for (unsigned i = 0; i < 8; ++i)
+        entries[i].occlusion = -1.0f;
 }
-
-template <> ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00A2C5A0
 SoundOcclusionCache::SoundOcclusionCache() : hits(0)
 {
-    entries[0].from.x = 0.0f;
-    entries[0].from.y = 0.0f;
-    entries[0].from.z = 0.0f;
-    entries[0].to.x = 0.0f;
-    entries[0].to.y = 0.0f;
-    entries[0].to.z = 0.0f;
-    entries[1].from.x = 0.0f;
-    entries[1].from.y = 0.0f;
-    entries[1].from.z = 0.0f;
-    entries[1].to.x = 0.0f;
-    entries[1].to.y = 0.0f;
-    entries[1].to.z = 0.0f;
-    entries[2].from.x = 0.0f;
-    entries[2].from.y = 0.0f;
-    entries[2].from.z = 0.0f;
-    entries[2].to.x = 0.0f;
-    entries[2].to.y = 0.0f;
-    entries[2].to.z = 0.0f;
-    entries[3].from.x = 0.0f;
-    entries[3].from.y = 0.0f;
-    entries[3].from.z = 0.0f;
-    entries[3].to.x = 0.0f;
-    entries[3].to.y = 0.0f;
-    entries[3].to.z = 0.0f;
-    entries[4].from.x = 0.0f;
-    entries[4].from.y = 0.0f;
-    entries[4].from.z = 0.0f;
-    entries[4].to.x = 0.0f;
-    entries[4].to.y = 0.0f;
-    entries[4].to.z = 0.0f;
-    entries[5].from.x = 0.0f;
-    entries[5].from.y = 0.0f;
-    entries[5].from.z = 0.0f;
-    entries[5].to.x = 0.0f;
-    entries[5].to.y = 0.0f;
-    entries[5].to.z = 0.0f;
-    entries[6].from.x = 0.0f;
-    entries[6].from.y = 0.0f;
-    entries[6].from.z = 0.0f;
-    entries[6].to.x = 0.0f;
-    entries[6].to.y = 0.0f;
-    entries[6].to.z = 0.0f;
-    entries[7].from.x = 0.0f;
-    entries[7].from.y = 0.0f;
-    entries[7].from.z = 0.0f;
-    entries[7].to.x = 0.0f;
-    entries[7].to.y = 0.0f;
-    entries[7].to.z = 0.0f;
     unk0 = 0.0f;
-    hits.Reserve(0x30);
+    hits.Reserve(48);
 }
 
-// Out of line (0x0046C760, folded): known not to throw, so each exit path
-// calls it without an unwind-state store.
-
-extern CRules *g_rules;
+// Vector3::Equals compares only the xyz components of the aligned endpoints.
+static inline bool SamePosition(const Math::Vector4f &a, const Math::Vector4f &b)
+{
+    return Vector3::Equals(reinterpret_cast<const Vector3 *>(&a), reinterpret_cast<const Vector3 *>(&b));
+}
 
 // FUNCTION: 0x00A2C700
-unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue, float *outFlag)
+unsigned char SoundOcclusionCache::Query(const Math::Vector4f *from, const Math::Vector4f *to, float *outOcclusion,
+                                         float *outReverb)
 {
-    *outFlag = 0.0f;
-    *outValue = 0.0f;
+    *outReverb = 0.0f;
+    *outOcclusion = 0.0f;
     unsigned char result = 0;
     CClientExoApp *app = g_clientExoApp;
     if (!app)
@@ -97,9 +49,7 @@ unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue
     float value = -1.0f;
     for (unsigned i = 0; i < 8; ++i)
     {
-        if (entries[i].occlusion >= 0.0f &&
-            Vector3::Equals(&entries[i].from, reinterpret_cast<const Vector3 *>(from)) &&
-            Vector3::Equals(&entries[i].to, reinterpret_cast<const Vector3 *>(to)))
+        if (entries[i].occlusion >= 0.0f && SamePosition(entries[i].from, *from) && SamePosition(entries[i].to, *to))
         {
             value = entries[i].occlusion;
             break;
@@ -112,14 +62,14 @@ unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue
         {
             if (entries[i].occlusion < 0.0f)
             {
-                *reinterpret_cast<__m128 *>(&entries[i].from) = *reinterpret_cast<const __m128 *>(from);
-                *reinterpret_cast<__m128 *>(&entries[i].to) = *reinterpret_cast<const __m128 *>(to);
+                entries[i].from.v = from->v;
+                entries[i].to.v = to->v;
                 slot = i;
                 break;
             }
         }
 
-        world->CollectRayHits(&hits, from, to, 0x1024, true);
+        world->CollectRayHits(&hits, &from->x, &to->x, 0x1024, true);
         result = 1;
         unsigned count = hits.InlineSize();
         float total = 0.0f;
@@ -143,9 +93,9 @@ unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue
             else if (static_cast<bool>((flags >> 5) & 1))
             {
                 Math::Vector4f position;
-                float xyz[] = {hit.point.x, hit.point.y, hit.point.z};
+                Vector3 point(hit.point.x, hit.point.y, hit.point.z);
                 bool duplicate = false;
-                position.CopyXYZ(xyz);
+                position.CopyXYZ(&point);
                 factor = position.x * position.x + position.y * position.y + position.z * position.z;
                 factor = sqrtf(factor);
                 for (unsigned j = 0; j < distances.size(); ++j)
@@ -176,13 +126,13 @@ unsigned char SoundOcclusionCache::Query(float *from, float *to, float *outValue
                 break;
         }
         float output = total < 1.0f ? total : 1.0f;
-        *outValue = output;
+        *outOcclusion = output;
         if (slot >= 0)
             entries[slot].occlusion = output;
     }
     else
     {
-        *outValue = value;
+        *outOcclusion = value;
     }
     return result;
 }

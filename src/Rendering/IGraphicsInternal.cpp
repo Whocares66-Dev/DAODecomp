@@ -38,7 +38,6 @@
 #include "Renderer/VertexStreamList.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include "ResourceHandle.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
 #include "Graphics/DisplaySettings.h"
@@ -1008,14 +1007,9 @@ void Eclipse::IGraphicsInternal::ForwardToRenderers(Graphics::MemoryFootprintTal
 }
 
 // FUNCTION: 0x00528090
-void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
+void Eclipse::IGraphicsInternal::DrawMixGui(const Multithreading::SynchSafePointer<Graphics::Texture> &texture)
 {
-    renderThreadDriver->SetTexture(static_cast<Graphics::TextureInternal *>(
-                                       static_cast<SmartData::Attribute<void *> *>(
-                                           static_cast<ResourceHandle *>(const_cast<void *>(arg))->GetDword_0x0())
-                                           ->Get()),
-                                   0);
-
+    renderThreadDriver->SetTexture(texture.Get()->GetNativeTexture(), 0);
     objD->Render(objE, Renderer::GetViewState(), 1);
     renderThreadDriver->SetTexture(0, 0);
 }
@@ -1162,9 +1156,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
             if (entry.safePtr.IsValid() && entry.first->GetVisible() &&
                 (entry.first->GetDirtyFlag(true) || entry.dirty))
             {
-                Multithreading::SynchSafePointer<Graphics::Texture> &ptr =
-                    const_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(entry.safePtr);
-                Graphics::RenderTarget *target = ptr.Get()->GetNativeTexture()->GetNativeTexture();
+                Graphics::RenderTarget *target = entry.safePtr.Get()->GetNativeTexture()->GetNativeTexture();
                 Renderer::SetRenderTarget(target, 0);
                 renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
                 renderThreadDriver->SetClearStencil(0);
@@ -1194,7 +1186,7 @@ inline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
     if (entry.first->GetVisible())
     {
         if (entry.safePtr.IsValid())
-            DrawMixGui(&entry.safePtr);
+            DrawMixGui(entry.safePtr);
         else
             entry.first->Display();
     }

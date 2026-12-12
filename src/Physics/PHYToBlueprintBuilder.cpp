@@ -40,7 +40,7 @@ template <> void std::vector<Physics::RigidBodyPrototype *>::push_back(Physics::
 template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
 
 template <>
-GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
+GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get() const;
 
 namespace Physics
 {

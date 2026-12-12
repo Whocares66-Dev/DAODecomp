@@ -62,7 +62,7 @@ typedef ResourceMap::_Mybase ResourceTree;
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 // Externally defined specializations (owned by GUIMap.cpp / ScreenFade.cpp).
-template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();
+template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get() const;
 template <> void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
 template <> ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
 

@@ -1,5 +1,4 @@
 #pragma once
-namespace Graphics { class Texture; }
 // Eclipse::IGraphicsInternal: the engine's graphics object (g_graphics; vftable
 // 0x00AF6D2C, RTTI base Eclipse::IGraphics, size 0x188, built by CreateGraphics
 // 0x0052BD90 through the constructor 0x0052AC20). One declaration for the whole
@@ -12,6 +11,12 @@ namespace Graphics { class Texture; }
 #include "Multithreading/Event.h"
 #include "DefaultSet.h"
 #include "GuiMovieEntry.h"
+#include <vector>
+
+namespace Graphics
+{
+class Texture;
+}
 namespace ECFileAccess { class ImageTextInfo; }
 namespace Graphics { class IMoviePlayer; }
 namespace Renderer { class ShaderParameter; }
@@ -25,7 +30,6 @@ namespace Renderer
 {
 class ThreadedGraphicsDriver;
 }
-#include <vector>
 struct HWND__;
 
 namespace Graphics
@@ -129,7 +133,7 @@ class IGraphicsInternal : public IGraphics
     void WaitForRenderThread();                                   // 0x00527840
     void RenderScene(Graphics::ISceneInstance *scene);            // 0x00527E10
     __forceinline void DrawGuiMovie(const GuiMovieEntry &entry);
-    void DrawMixGui(const void *arg);                                                                 // 0x00528090
+    void DrawMixGui(const Multithreading::SynchSafePointer<Graphics::Texture> &texture);              // 0x00528090
     void DisplayMovies();                                                                             // 0x00528640
     bool DrawGuiMovies();                                                                             // 0x005287B0
     void RemoveOffscreenScene(Graphics::ISceneInstance *scene);                                       // 0x00528FB0

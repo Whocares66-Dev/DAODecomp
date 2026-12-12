@@ -18,7 +18,6 @@
 #include "Graphics/Texture2D.h"
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
-#include "ResourceHandle.h"
 #include <d3d9.h>
 #include <string.h>
 #include <windows.h>

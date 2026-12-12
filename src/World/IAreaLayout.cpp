@@ -47,7 +47,6 @@
 #include <xmmintrin.h>
 #include "Quaternion.h"
 #include "Resources.h"
-#include "ResourceHandle.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include "SpeedTree.h"

@@ -19,7 +19,7 @@ template <class T> class SynchSafePointer
     void MakeWeak();                              // 0x004FA0E0 (sets the weak byte and releases the strong count)
     void MakeStrong();                            // 0x004FD450 (the +0x30 family), 0x00572810 (the +4 family): a
                                                   // weak pointer becomes strong and acquires the strong count
-    T *Get();                                     // 0x004621C0 (folded: mov eax,[ecx])
+    T *Get() const;                               // 0x004621C0 (folded: mov eax,[ecx])
     bool operator==(const SynchSafePointer &other) const; // 0x00569130
     __forceinline bool IsValid() const
     {
@@ -29,8 +29,7 @@ template <class T> class SynchSafePointer
     {
         CopyFrom(other);
     }
-    SynchSafePointer &operator=(const SynchSafePointer &other); // 0x004F4710 (the address library:
-                                                                // ResourceHandle::operator=)
+    SynchSafePointer &operator=(const SynchSafePointer &other); // 0x004F4710 (folded)
     // 0x00458420 (the address library: General::SafePointer::Assign): unregisters
     // from the old target, registers a strong holder with the new one
     // (Object::ClearMorph 0x0054ECA0 clears morphRef through it)
@@ -45,7 +44,7 @@ template <> bool SynchSafePointer<Graphics::Texture>::operator==(const SynchSafe
 // Get's body is visible to its callers (defined outside the class, so /Ob1
 // keeps the call to 0x004621C0): with it, Object::AddMorphTargets 0x0054EE40
 // allocates its registers as the exe does; declared only, it does not.
-template <class T> T *Multithreading::SynchSafePointer<T>::Get()
+template <class T> T *Multithreading::SynchSafePointer<T>::Get() const
 {
     return target;
 }

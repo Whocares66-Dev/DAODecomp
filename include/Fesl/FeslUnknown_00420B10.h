@@ -20,9 +20,9 @@ class UserInfoImpl : public UserInfo
     virtual unsigned char GetSessionId(unsigned *out); // 0x00420B40
     virtual unsigned char FUN_00420B70(unsigned *out); // 0x00420B70
 
-    void SetSessionId(int first, int second); // 0x00420B10
+    void SetSessionId(__int64 id); // 0x00420B10
 
-    void SetNameAndId(const char *source, int first, int second); // 0x004255D0
+    void SetNameAndId(const char *source, __int64 id); // 0x004255D0
 
   private:
     struct Data
@@ -32,8 +32,7 @@ class UserInfoImpl : public UserInfo
 
     char name[0x80];
     unsigned __int64 userId;
-    int sessionIdLow;
-    int sessionIdHigh;
+    __int64 sessionId;
     int sequenceId;
     unsigned char flags[12];
     bool flagA8;

@@ -1,14 +1,12 @@
 #include "Math/MathEpsilon.h"
 #include "Quaternion.h"
 #include "Math/MathPi.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/MemoryStream.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/Font.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "D3DDriver/D3DBatch.h"
@@ -21,9 +19,7 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/LoadMorph.h"
-#include "Gff4/FlatFile.h"
 #include "GraphicsStructures.h"
-namespace ECFileAccess { class ImageTextInfo; }
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -867,19 +863,19 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 }
 
 // FUNCTION: 0x00557590
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
+Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, const float *positions,
                                                                                   float *values, int count,
                                                                                   unsigned short *indices,
                                                                                   int indexCount)
 {
     int primitiveCount = 0;
-    Math::VectorUA4f *vertices = reinterpret_cast<Math::VectorUA4f *>(new float[count * 4]);
+    float *vertices = new float[count * 4];
     for (int i = 0; i < count; ++i)
     {
-        vertices[i].x = positions[i].x;
-        vertices[i].y = positions[i].y;
-        vertices[i].z = positions[i].z;
-        vertices[i].w = values[i];
+        vertices[i * 4] = positions[i * 3];
+        vertices[i * 4 + 1] = positions[i * 3 + 1];
+        vertices[i * 4 + 2] = positions[i * 3 + 2];
+        vertices[i * 4 + 3] = values[i];
     }
     switch (type)
     {
@@ -902,14 +898,13 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = 0;
-    mesh.Get()->deviceBuffer0 =
-        (Graphics::RenderStream *)(g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * 16, 2, 1, 0, 0));
+    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * 16, 2, 1, 0, 0);
     if (indices && indexCount > 0)
-        mesh.Get()->deviceBuffer1 = (Graphics::RenderStream *)(g_primitiveGraphicsDriver->CreateIndexStream(
-            indices, indexCount * 2, 2, mesh.Get()->indexFormat));
+        mesh.Get()->deviceBuffer1 =
+            g_primitiveGraphicsDriver->CreateIndexStream(indices, indexCount * 2, 2, mesh.Get()->indexFormat);
     else
         mesh.Get()->deviceBuffer1 = 0;
-    delete[] &vertices->x;
+    delete[] vertices;
     mesh.Get()->name.Assign(L"Primitive");
     mesh.Get()->version = 1;
     mesh.Get()->driver = g_primitiveGraphicsDriver;
@@ -977,8 +972,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
     for (int i = 0; i < vertexCount; ++i)
         colors[i] = PackColorComponents(255.0f, 255.0f, 255.0f, 255.0f);
     Multithreading::SynchSafePointer<ObjectBlueprint> result =
-        BuildPrimitiveBlueprint(type, reinterpret_cast<Vector3 *>(positions), reinterpret_cast<float *>(colors),
-                                vertexCount, indices, indexCount);
+        BuildPrimitiveBlueprint(type, positions, reinterpret_cast<float *>(colors), vertexCount, indices, indexCount);
     delete[] colors;
     return result;
 }
@@ -1229,7 +1223,7 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
     }
     obj->rootNode->localScale.v = _mm_sub_ps(_mm_load_ps(&ls->x), _mm_load_ps(&lc->x));
     obj->rootNode->restTranslation.v = corner->v;
-    Graphics::IBaseObject *iface = static_cast<Graphics::IBaseObject *>(obj);
+    Graphics::IBaseObject *iface = obj;
     SetColor(iface, &g_primitiveColor);
     SetScreenSpace(iface, g_primitiveMaterialText);
     SetPrimitiveMaterial(iface, g_primitiveMaterialW, g_primitiveMaterialNoD);
@@ -1283,8 +1277,8 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint(0);
     unsigned *colorData = PrimitiveData(values);
     float *pointData = PrimitiveData(points);
-    blueprint = BuildPrimitiveBlueprint(topology, reinterpret_cast<Vector3 *>(pointData),
-                                        reinterpret_cast<float *>(colorData), count, indices, indexCount);
+    blueprint =
+        BuildPrimitiveBlueprint(topology, pointData, reinterpret_cast<float *>(colorData), count, indices, indexCount);
     if (physics)
     {
         Physics::MeshShapePrototype *mesh = new Physics::MeshShapePrototype;
@@ -1319,11 +1313,11 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         delete values;
     Object *instance = blueprint.Get()->Instantiate(
         "Primitive", -1, -1, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
-    SetColor(static_cast<Graphics::IBaseObject *>(instance), &g_primitiveColor);
-    SetScreenSpace(static_cast<Graphics::IBaseObject *>(instance), g_primitiveMaterialText);
-    SetPointSize(static_cast<Graphics::IBaseObject *>(instance), s_primitivePointSize);
-    SetPrimitiveMaterial(static_cast<Graphics::IBaseObject *>(instance), g_primitiveMaterialW, g_primitiveMaterialNoD);
-    return static_cast<Graphics::IBaseObject *>(instance);
+    SetColor(instance, &g_primitiveColor);
+    SetScreenSpace(instance, g_primitiveMaterialText);
+    SetPointSize(instance, s_primitivePointSize);
+    SetPrimitiveMaterial(instance, g_primitiveMaterialW, g_primitiveMaterialNoD);
+    return instance;
 }
 
 // FUNCTION: 0x00559BE0
@@ -1336,10 +1330,10 @@ Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, uns
     blueprint = BuildTriangleMeshBlueprint(lines, lineCount, triangles, triangleCount, triangleColor, lineColor);
     Object *object = blueprint.Get()->Instantiate(
         "Primitive", -1, -1, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
-    Graphics::IBaseObject *base = static_cast<Graphics::IBaseObject *>(object);
+    Graphics::IBaseObject *base = object;
     SetColor(base, &Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    SetPrimitiveMaterial(static_cast<Graphics::IBaseObject *>(object), g_primitiveMaterialW, g_primitiveMaterialNoD);
-    return static_cast<Graphics::IBaseObject *>(object);
+    SetPrimitiveMaterial(object, g_primitiveMaterialW, g_primitiveMaterialNoD);
+    return object;
 }
 
 // FUNCTION: 0x00559D40

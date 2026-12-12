@@ -1267,22 +1267,22 @@ void SpeedTree::SetLightDirection(const float *direction)
 // FUNCTION: 0x0052D780
 void __cdecl SpeedTree::SetShaderMatrices(void *matrixA, void *matrixB, void *matrixC)
 {
-    const __m128 *a = static_cast<const __m128 *>(matrixA);
-    const __m128 *b = static_cast<const __m128 *>(matrixB);
-    const __m128 *c = static_cast<const __m128 *>(matrixC);
+    const Math::Matrix4x4f *a = static_cast<const Math::Matrix4x4f *>(matrixA);
+    const Math::Matrix4x4f *b = static_cast<const Math::Matrix4x4f *>(matrixB);
+    const Math::Matrix4x4f *c = static_cast<const Math::Matrix4x4f *>(matrixC);
     __m128 *dst = reinterpret_cast<__m128 *>(s_lightProbeIrradiance);
-    dst[0] = a[0];
-    dst[1] = a[1];
-    dst[2] = a[2];
-    dst[3] = a[3];
-    dst[4] = b[0];
-    dst[5] = b[1];
-    dst[6] = b[2];
-    dst[7] = b[3];
-    dst[8] = c[0];
-    dst[9] = c[1];
-    dst[10] = c[2];
-    dst[11] = c[3];
+    dst[0] = a->row[0];
+    dst[1] = a->row[1];
+    dst[2] = a->row[2];
+    dst[3] = a->row[3];
+    dst[4] = b->row[0];
+    dst[5] = b->row[1];
+    dst[6] = b->row[2];
+    dst[7] = b->row[3];
+    dst[8] = c->row[0];
+    dst[9] = c->row[1];
+    dst[10] = c->row[2];
+    dst[11] = c->row[3];
 }
 
 namespace SpeedTree
@@ -1713,7 +1713,7 @@ void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
     if (Vector3::NotEquals(static_cast<const Vector3 *>(pos), reinterpret_cast<const Vector3 *>(position)))
     {
         wind = world->GetWindByFraction(pos, fraction);
-        *reinterpret_cast<__m128 *>(position) = *static_cast<const __m128 *>(pos);
+        _mm_store_ps(position, *static_cast<const __m128 *>(pos));
     }
 }
 
@@ -1953,7 +1953,7 @@ bool SpeedTreeModel::SetupMaterials()
     if (map.shadow)
     {
         ECBase::ECString path;
-        path = static_cast<const ECBase::ECString &>(map.shadow);
+        path = map.shadow;
         String::StripPathAndExtension(&path);
         if (!path.size())
             path.Assign(L"SPT_Default_Shadow");
@@ -2515,7 +2515,7 @@ void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
         {
             active = static_cast<Renderer::ICameraInternal *>(camera);
             float *view = active->GetViewMatrix(scratch.Floats());
-            matrix.row[2] = reinterpret_cast<const Math::Matrix4x4f *>(view)->row[2];
+            matrix.row[2] = _mm_load_ps(view + 8);
             g_speedTreeCamera = active;
         }
         else
@@ -2579,7 +2579,7 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
     if (physicsActor != 0)
     {
         physicsObject->ReleaseActor(physicsActor);
-        SimulatableNode *node = simulatableNode;
+        Physics::ISimulatableNode *node = simulatableNode;
         if (node != 0)
         {
             delete node;
@@ -2662,7 +2662,6 @@ GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance(SpeedTreeModel *m, int 
       billboardFade(1), lod(0), branchLod(0), frondLod(0), physicsObject(0), physicsActor(0), simulatableNode(0),
       billboardId(0xffff)
 {
-    reinterpret_cast<Graphics::IRenderableNode::Head *>(field120)->Graphics::IRenderableNode::Head::Head();
     unsigned int counter = s_windCounter;
     slotIndex = counter % 5;
     Tint &color = tint;
@@ -2733,13 +2732,12 @@ Graphics::MaterialObjectInstance *SpeedTreeForest::GetMaterialInstance()
 void SpeedTreeForest::UpdateLightProbe()
 {
     Renderer::LightManagerDefault *__restrict mgr =
-        (Renderer::LightManagerDefault *)g_graphics->GetCurrentScene()->GetManager(1);
-    if (mgr != 0 && stamp350 != (unsigned int)mgr->lightsStamp)
+        static_cast<Renderer::LightManagerDefault *>(g_graphics->GetCurrentScene()->GetManager(1));
+    if (mgr != 0 && stamp350 != static_cast<unsigned int>(mgr->lightsStamp))
     {
         mgr->ChooseForPoint(&bounds.center.x, bounds.radius, &lightState, 8);
         Renderer::LightGroup *group = &lightState.probeGroup;
-        int begin = (int)group->slots.RawFirst();
-        int count = begin == 0 ? 0 : ((int)group->slots.RawLast() - begin) >> 2;
+        unsigned int count = group->slots.InlineSize();
         if (count != 0)
         {
             Renderer::ObjectNodeLightReference *ref = group->SlotAt(0)->light.Get();

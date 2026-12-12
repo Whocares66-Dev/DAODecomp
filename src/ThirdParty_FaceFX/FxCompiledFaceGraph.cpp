@@ -1,8 +1,8 @@
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include "OC3Ent/Face/FxClass.h"
-#include "dao_vc8_intrin.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArray.h"
+#include <float.h>
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxString.h"
@@ -102,16 +102,11 @@ bool FxCompiledFaceGraphHash::Insert(const char *text, const unsigned int &value
 int FxCompiledFaceGraphNode::GetCompiledNodeType(FxFaceGraphNode *node)
 {
     const FxName &name = node->vf00()->GetName();
-    int index = 0;
-    ptrdiff_t cursor = reinterpret_cast<ptrdiff_t>(g_fxCompiledNodeTypes) + offsetof(FxCompiledNodeType, name);
-    const ptrdiff_t end = cursor + sizeof(g_fxCompiledNodeTypes);
-    do
+    for (int i = 0; i < static_cast<int>(sizeof(g_fxCompiledNodeTypes) / sizeof(g_fxCompiledNodeTypes[0])); ++i)
     {
-        if (name == *reinterpret_cast<const char *const *>(cursor))
-            return g_fxCompiledNodeTypes[index].type;
-        cursor += sizeof(FxCompiledNodeType);
-        ++index;
-    } while (cursor < end);
+        if (name == g_fxCompiledNodeTypes[i].name)
+            return g_fxCompiledNodeTypes[i].type;
+    }
     return -1;
 }
 
@@ -128,15 +123,10 @@ unsigned int FxCompiledFaceGraphHash::CountNonEmpty() const
 // The compiled graph's operation identities (read by the node evaluation 0x00A19B60).
 extern const float g_fxUnitRange[2] = {0.0f, 1.0f};
 
-static inline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
-{
-    return bank->data[index];
-}
-
 static __forceinline bool nearZero(float x)
 {
     float d = (float)(x - 0.0);
-    return d < 1.1920928955078125e-07f && d > -1.1920928955078125e-07f;
+    return d < FLT_EPSILON && d > -FLT_EPSILON;
 }
 
 static __forceinline float applyLinkFn(FxCompiledFaceGraphLink *link, float x)
@@ -246,58 +236,55 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
     unsigned int total = nodes.count;
     for (unsigned int i = 0; i < total; ++i)
     {
-        unsigned int idx = i;
+        const unsigned int idx = i;
         FxCompiledFaceGraphNode &node = nodes.data[i];
-        if (stateAt(states, idx).mode != 3)
+        if ((*states)[idx].mode != 3)
         {
-            if (!stateAt(states, idx).started)
+            if (!(*states)[idx].started)
             {
-                stateAt(states, idx).startTime = time;
-                stateAt(states, idx).started = true;
+                (*states)[idx].startTime = time;
+                (*states)[idx].started = true;
             }
             float t;
-            if (nearZero(stateAt(states, idx).rate))
+            if (nearZero((*states)[idx].rate))
             {
-                stateAt(states, idx).currentValue = stateAt(states, idx).toValue;
-                if (time - stateAt(states, idx).startTime > 0 && stateAt(states, idx).nextMode != -1)
+                (*states)[idx].currentValue = (*states)[idx].toValue;
+                if (time - (*states)[idx].startTime > 0 && (*states)[idx].nextMode != -1)
                 {
-                    stateAt(states, idx).startTime = time;
-                    stateAt(states, idx).started = true;
-                    stateAt(states, idx).fromValue =
-                        (stateAt(states, idx).nextMode == 3 || stateAt(states, idx).nextMode == 4 ||
-                         stateAt(states, idx).nextMode == 5)
-                            ? stateAt(states, idx).startValue
-                            : stateAt(states, idx).toValue;
-                    stateAt(states, idx).toValue = stateAt(states, idx).nextValue;
-                    stateAt(states, idx).rate = stateAt(states, idx).nextRate;
-                    stateAt(states, idx).nextValue = 0;
-                    stateAt(states, idx).mode = FUN_00A0B7E0(stateAt(states, idx).nextMode);
+                    (*states)[idx].startTime = time;
+                    (*states)[idx].started = true;
+                    (*states)[idx].fromValue =
+                        ((*states)[idx].nextMode == 3 || (*states)[idx].nextMode == 4 || (*states)[idx].nextMode == 5)
+                            ? (*states)[idx].startValue
+                            : (*states)[idx].toValue;
+                    (*states)[idx].toValue = (*states)[idx].nextValue;
+                    (*states)[idx].rate = (*states)[idx].nextRate;
+                    (*states)[idx].nextValue = 0;
+                    (*states)[idx].mode = FUN_00A0B7E0((*states)[idx].nextMode);
                 }
             }
             else
             {
-                t = (time - stateAt(states, idx).startTime) * stateAt(states, idx).rate;
-                if (stateAt(states, idx).nextMode != -1 && t >= 1.0)
+                t = (time - (*states)[idx].startTime) * (*states)[idx].rate;
+                if ((*states)[idx].nextMode != -1 && t >= 1.0)
                 {
-                    stateAt(states, idx).startTime = time;
-                    stateAt(states, idx).started = true;
-                    stateAt(states, idx).fromValue =
-                        (stateAt(states, idx).nextMode == 3 || stateAt(states, idx).nextMode == 4 ||
-                         stateAt(states, idx).nextMode == 5)
-                            ? stateAt(states, idx).startValue
-                            : stateAt(states, idx).toValue;
-                    stateAt(states, idx).toValue = stateAt(states, idx).nextValue;
-                    stateAt(states, idx).rate = stateAt(states, idx).nextRate;
-                    stateAt(states, idx).nextValue = 0;
-                    stateAt(states, idx).mode = FUN_00A0B7E0(stateAt(states, idx).nextMode);
+                    (*states)[idx].startTime = time;
+                    (*states)[idx].started = true;
+                    (*states)[idx].fromValue =
+                        ((*states)[idx].nextMode == 3 || (*states)[idx].nextMode == 4 || (*states)[idx].nextMode == 5)
+                            ? (*states)[idx].startValue
+                            : (*states)[idx].toValue;
+                    (*states)[idx].toValue = (*states)[idx].nextValue;
+                    (*states)[idx].rate = (*states)[idx].nextRate;
+                    (*states)[idx].nextValue = 0;
+                    (*states)[idx].mode = FUN_00A0B7E0((*states)[idx].nextMode);
                     t = 0;
                 }
-                stateAt(states, idx).currentValue =
-                    smoothHermite(stateAt(states, idx).fromValue, stateAt(states, idx).toValue, t);
+                (*states)[idx].currentValue = smoothHermite((*states)[idx].fromValue, (*states)[idx].toValue, t);
             }
         }
-        node.inputOp = stateAt(states, idx).mode;
-        node.inputValue = stateAt(states, idx).currentValue;
+        node.inputOp = (*states)[idx].mode;
+        node.inputValue = (*states)[idx].currentValue;
         int mode = node.inputOp;
         switch (node.nodeType)
         {
@@ -307,8 +294,8 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
             {
                 float value = applyLinkFn(&node.links.data[0], nodes.data[node.links.data[0].nodeIndex].finalValue);
                 if (*updated)
-                    node.finalValue = value - stateAt(states, idx).outputValue;
-                stateAt(states, idx).outputValue = value;
+                    node.finalValue = value - (*states)[idx].outputValue;
+                (*states)[idx].outputValue = value;
             }
             break;
         }
@@ -386,27 +373,13 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
             float upper = value <= node.nodeMax ? value : node.nodeMax;
             float clamped = upper >= node.nodeMin ? upper : node.nodeMin;
             node.finalValue = clamped;
-            stateAt(states, idx).startValue = clamped;
+            (*states)[idx].startValue = clamped;
             break;
         }
         }
-        stateAt(states, idx).startValue = node.finalValue;
+        (*states)[idx].startValue = node.finalValue;
     }
     *updated = true;
-}
-
-static inline void SwapUserPropPtr(FxFaceGraphNodeUserProperty *&a, FxFaceGraphNodeUserProperty *&b)
-{
-    FxFaceGraphNodeUserProperty *tmp = a;
-    a = b;
-    b = tmp;
-}
-
-static inline void SwapCompiledUint(unsigned int &a, unsigned int &b)
-{
-    unsigned int tmp = a;
-    a = b;
-    b = tmp;
 }
 
 // FUNCTION: 0x00A1A6E0
@@ -422,9 +395,9 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
             new (destination) FxFaceGraphNodeUserProperty(*source);
             ++pending.count;
         }
-        SwapUserPropPtr(data, pending.data);
-        SwapCompiledUint(capacity, pending.capacity);
-        SwapCompiledUint(count, pending.count);
+        FxSwap(data, pending.data);
+        FxSwap(capacity, pending.capacity);
+        FxSwap(count, pending.count);
     }
 }
 
@@ -445,10 +418,10 @@ FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)
 // FUNCTION: 0x00A1A880
 FxArchive &FUN_00A1A880(FxArchive &archive, FxCompiledFaceGraphLink &link)
 {
-    unsigned int count = link.linkFnType;
-    FxLinkFnParameters::Serialize(archive.operator<<(link.nodeIndex).operator<<(count), link.params);
-    link.linkFnType = count;
-    if (count == 0)
+    unsigned int type = link.linkFnType;
+    FxLinkFnParameters::Serialize(archive << link.nodeIndex << type, link.params);
+    link.linkFnType = type;
+    if (type == 0)
     {
         FxArray<float> &params = link.params;
         FxArray<float> empty;
@@ -628,7 +601,7 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
     }
     unsigned int length = count;
     archive.operator<<(length);
-    bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
+    bool saving = archive.IsSaving();
     if (saving)
     {
         for (unsigned i = 0; i < length; ++i)
@@ -656,12 +629,12 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
 {
     FxArchive *ar = &archive;
     unsigned int count = 0;
-    if (ar->mode == 4 || ar->mode == 2 || ar->mode == 3)
+    if (ar->IsSaving())
         count = CountNonEmpty();
     ar->operator<<(count);
 
     unsigned int i;
-    bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
+    bool saving = ar->IsSaving();
     if (saving)
     {
         for (i = 0; i < 2048; ++i)
@@ -679,7 +652,7 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
             }
         }
     }
-    if (!saving && (ar->mode == 0 || ar->mode == 1))
+    if (!saving && ar->IsLoading())
     {
         for (i = 0; i < count; ++i)
         {
@@ -697,7 +670,7 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
             }
         }
     }
-    if (ar->mode == 0 || ar->mode == 1)
+    if (ar->IsLoading())
     {
         this->count = 0;
         removed = 0;
@@ -738,7 +711,7 @@ template <> inline FxArray<FxCompiledFaceGraphLink>::FxArray(DefaultConstruct)
 }
 
 // FUNCTION: 0x00A1B290
-FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, void *owner)
+FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, FxCompiledFaceGraph *owner)
 {
     nodeType = GetCompiledNodeType(src);
     name = src->name;
@@ -765,7 +738,7 @@ FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, void *own
         FxName n(s.nameA.GetCString());
         unsigned v = s.linkFnType;
         unsigned index = ~0u;
-        static_cast<FxCompiledFaceGraph *>(owner)->hash.Find(n.GetCString(), index);
+        owner->hash.Find(n.GetCString(), index);
         links.PushBack(FxCompiledFaceGraphLink(index, v, s.list));
     }
 }
@@ -776,32 +749,27 @@ FxCompiledFaceGraphNode::~FxCompiledFaceGraphNode()
 }
 
 // FUNCTION: 0x00A1B540
-void FxCompiledFaceGraph::VisitNode(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *array,
-                                    FxCompiledFaceGraphHash *hash)
+void FxCompiledFaceGraph::VisitNode(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *ordered,
+                                    FxCompiledFaceGraphHash *seen)
 {
     FxFaceGraphNode *current = node;
-    FxName *name = &current->name;
-    if (!hash->Contains(name->GetAsString().c_str()))
+    FxName &name = current->name;
+    if (!seen->Contains(name.GetAsString().c_str()))
     {
         unsigned count = current->links.count;
         if (count > 0)
         {
-            __assume(count > 0);
             for (unsigned i = 0; i < count; ++i)
             {
-                VisitNode(current->links.data[i].node, array, hash);
+                VisitNode(current->links[i].node, ordered, seen);
             }
-            array->PushBack(node);
-            unsigned &index = reinterpret_cast<unsigned &>(node);
-            index = array->count - 1;
-            hash->Insert(name->GetAsString().c_str(), index);
+            ordered->PushBack(node);
+            seen->Insert(name.GetAsString().c_str(), ordered->count - 1);
         }
         else
         {
-            array->PushBack(node);
-            unsigned &index = reinterpret_cast<unsigned &>(node);
-            index = array->count - 1;
-            hash->Insert(name->GetAsString().c_str(), index);
+            ordered->PushBack(node);
+            seen->Insert(name.GetAsString().c_str(), ordered->count - 1);
         }
     }
 }
@@ -810,28 +778,24 @@ void FxCompiledFaceGraph::VisitNode(FxFaceGraphNode *node, FxArray<FxFaceGraphNo
 void FxHashTable::Clear()
 {
     FxCompiledFaceGraphHash *self = static_cast<FxCompiledFaceGraphHash *>(this);
-    FxCompiledHashBucket *current = self->buckets;
-    unsigned int *bucketCount = &current->count;
-    int remaining = 0x800;
-    do
+    for (unsigned int i = 0; i < 2048; ++i)
     {
-        FxCompiledHashBucket *bucket = reinterpret_cast<FxCompiledHashBucket *>(bucketCount - 2);
+        FxCompiledHashBucket &bucket = self->buckets[i];
         FxArrayStorage<FxCompiledHashEntry> old;
         old.data = 0;
         old.capacity = 0;
         old.count = 0;
-        FxSwap(bucket->data, old.data);
-        FxSwap(bucket->capacity, old.capacity);
-        FxSwap(bucket->count, old.count);
+        FxSwap(bucket.data, old.data);
+        FxSwap(bucket.capacity, old.capacity);
+        FxSwap(bucket.count, old.count);
         FxCompiledHashEntry *end = old.data + old.count;
         for (FxCompiledHashEntry *entry = old.data; entry != end; ++entry)
         {
             if (entry)
-                entry->key.~FxString();
+                entry->~FxCompiledHashEntry();
         }
         FxFree(old.data, old.capacity * sizeof(FxCompiledHashEntry));
-        bucketCount += 3;
-    } while (--remaining);
+    }
     self->count = 0;
     self->removed = 0;
     self->collisions = 0;
@@ -965,7 +929,7 @@ template <> void FxArray<FxCompiledFaceGraphNode>::PushBack(const FxCompiledFace
 // FUNCTION: 0x00A1BCA0
 template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar)
 {
-    if (ar.GetArchiveVersion() < 1700 && (ar.mode == 0 || ar.mode == 1))
+    if (ar.GetArchiveVersion() < 1700 && ar.IsLoading())
     {
         VersionSlot version;
         version.raw = 0;
@@ -973,7 +937,7 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar
     }
     unsigned length = count;
     ar.operator<<(length);
-    bool saving = ar.mode == 4 || ar.mode == 2 || ar.mode == 3;
+    bool saving = ar.IsSaving();
     if (saving)
     {
         for (unsigned i = 0; i < length; ++i)
@@ -1086,9 +1050,7 @@ void FxCompiledFaceGraph::Compile(FxFaceGraph *graph)
             if (roots.data[i]->links.count == 0)
             {
                 nodes.PushBack(FxCompiledFaceGraphNode(roots.data[i], this));
-                unsigned index;
-                const unsigned found = ~0u;
-                index = nodes.Length() + found;
+                unsigned index = nodes.Length() - 1;
                 FxFaceGraphNode *entry = roots.data[i];
                 hash.Insert(entry->name.GetAsString().c_str(), index);
             }
@@ -1105,11 +1067,10 @@ void FxCompiledFaceGraph::Compile(FxFaceGraph *graph)
                 FxName &name = ordered[j]->name;
                 unsigned index = ~0u;
                 hash.Find(name.GetCString(), index);
-                const unsigned found = index;
-                if (found == static_cast<unsigned int>(-1))
+                if (index == ~0u)
                 {
                     nodes.PushBack(FxCompiledFaceGraphNode(ordered.data[j], this));
-                    index = nodes.Length() + found;
+                    index = nodes.Length() - 1;
                     hash.Insert(NodeGetNameAsString(ordered[j]).c_str(), index);
                 }
             }
@@ -1133,22 +1094,24 @@ FxCompiledFaceGraph::~FxCompiledFaceGraph()
 {
     g_fxCompiledFaceGraphCallback(this);
     hash.Clear();
-    FxCompiledFaceGraphNode *storage = nodes.data;
-    static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data) = 0;
-    unsigned capacity = static_cast<volatile unsigned &>(nodes.capacity);
-    static_cast<volatile unsigned &>(nodes.capacity) = 0;
-    unsigned count = static_cast<volatile unsigned &>(nodes.count);
-    FxArray<FxCompiledFaceGraphNode> pending(storage, capacity, count);
-    nodes.count = 0;
+    FxArray<FxCompiledFaceGraphNode> old;
+    FxSwap(old.data, nodes.data);
+    FxSwap(old.capacity, nodes.capacity);
+    FxSwap(old.count, nodes.count);
 }
 
-void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
+// The linker folds the destruction loops of the 16-byte entries.
+template <> void FxArray<FxCompiledHashEntry>::DestroyRange16(FxCompiledHashEntry *first, FxCompiledHashEntry *end)
+{
+    for (; first != end; ++first)
+        if (first)
+            first->~FxCompiledHashEntry();
+}
 
 // Folded with FxArray<FxArchive::ClassVersion>::~FxArray at 0x00A09450.
 FxCompiledHashBucket::~FxCompiledHashBucket()
 {
-    FUN_00A1AB10(reinterpret_cast<FxArchive::ClassVersion *>(data),
-                 reinterpret_cast<FxArchive::ClassVersion *>(data + count));
+    FxArray<FxCompiledHashEntry>::DestroyRange16(data, data + count);
     FxFree(data, capacity * sizeof(*data));
     data = 0;
     count = 0;

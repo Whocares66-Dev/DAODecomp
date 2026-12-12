@@ -24,7 +24,6 @@ class DeathblowParams;
 class CommandParameterBlock;
 namespace Gff4 { class StructReader; }
 class AnimBase;
-class RootMotion;
 class AnimationRequest;
 class EffectList;
 class CRoom;
@@ -143,12 +142,9 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);
-    virtual void MoveTo(float dt, Math::Vector4f *position,
-                        RootMotion *rootMotion); // slot 71: ret 0xC (CCObject's Stub::NoOp_12);
-                                                 // CCObject::ApplyRootMotion 0x00695A01 passes dt
-                                                 // (fld), its position and &anim->rootMotion;
-                                                 // CCCreature's 0x006BBB70 compares the position
-                                                 // with Vector3::NotEquals
+    // Slot 71. ApplyRootMotion passes the root position at +0 of the animation state
+    // (0x00695A0C) or a local copy (0x006A34AA). MoveTo reads one vector at 0x006BBBEF.
+    virtual void MoveTo(float dt, Math::Vector4f *position, const Math::Vector4f *rootPosition);
     virtual int GetHealth()
     {
         return -1;

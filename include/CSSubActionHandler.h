@@ -35,7 +35,8 @@ class CSSubActionHandler : public CSubActionController
     typedef int (CSSubActionHandler::*ActionHandler)(SubAction *, CCObject *);
     enum ProgressType
     {
-        ProgressType_None = 0
+        ProgressType_None = 0,
+        ProgressType_Conjure = 7
     };
 
     CSSubActionHandler();                                   // 0x007AB830

@@ -1,15 +1,9 @@
 #pragma once
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
+#include "Gff4/TemplateView.h"
 namespace Gff4
 {
-struct Z
-{
-    int v;
-    Z() : v(0)
-    {
-    }
-};
 struct FieldType
 {
     union {
@@ -33,37 +27,6 @@ struct FieldType
     {
         return ((value >> 0x1d) & 1) != 0;
     }
-};
-struct FieldEntry
-{
-    int a;
-    int b;
-    int c;
-};
-} // namespace Gff4
-namespace Gff4
-{
-class Template;
-struct View
-{
-    int z0;
-    int z1;
-    const Template *owner;
-    const FieldEntry *field;
-    View(const Template *o, const FieldEntry *f) : owner(o), field(f)
-    {
-        z0 = 0;
-        z1 = 0;
-    }
-};
-// the template's fixed words, value-initialised (zeroed) by Template's
-// constructor
-struct TemplateHeader
-{
-    unsigned int templateId;
-    unsigned int fieldCount;
-    int fieldOffset;
-    unsigned int structSize;
 };
 // 0x004D5150: the four header words compared
 bool operator==(const TemplateHeader &a, const TemplateHeader &b);
@@ -92,7 +55,7 @@ class Template : public TemplateHeader
             fieldCount = fields.size();
         }
     }
-    View GetView() const;
+    TemplateView GetView();
     void AddField(unsigned int id, FieldType type, int offset); // 0x004DC150
     // the template's fields, each {label, type word, offset} (Template::AddField
     // 0x004860F0 pushes {id, type, 0}, 0x004DC150 {id, type, offset}; the count

@@ -372,7 +372,7 @@ CGameEffect *EffectList::GetTopAnimationEffect()
 void EffectsHolder::GetAbilityEffects(void *pattern)
 {
     EffectMatcher r;
-    MatcherPattern matchers(r, &EffectMatcherVector::AbilityIs, 0, true);
+    EffectMatcherVector matchers(r, &EffectMatcherVector::AbilityIs, 0, true);
     r.fn = &EffectMatcherVector::DurationTypeIs;
     r.arg = 1;
     r.flag = true;

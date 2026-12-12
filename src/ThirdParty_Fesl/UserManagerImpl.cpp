@@ -18,27 +18,17 @@
 #include "Fesl/FeslUnknown_00442DD0.h"
 #include "Fesl/FeslUnknown_00443450.h"
 #include "Fesl/ListenerList.h"
-#include "Fesl/ListenerSlot.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/UserInfoListReader.h"
 #include "Fesl/UserInfoRecord.h"
 #include "Fesl/UserManagerListener.h"
 #include <string.h>
-#include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/AchievementManagerImpl.h"
-#include "Fesl/FeslUnknown_00437050.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/AccountService.h"
-#include "Fesl/AchievementService.h"
-#include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_0043C330.h"
+#include "Fesl/UserLookup.h"
 #include "TransactorImpl.h"
-#include <EASTL/list.h>
-#include <EASTL/string.h>
-#include <EASTL/vector_map.h>
 #include "Fesl/TreeNode.h"
 #include "FeslCore.h"
-
 
 typedef Fesl::UserKeySet::base_type UserKeyTree;
 typedef Fesl::TempIdSet::base_type UserInfoTree;
@@ -65,29 +55,6 @@ template <> inline UserKeyTree::iterator UserKeyTree::erase(UserKeyTree::iterato
     mAllocator.deallocate(iErase.mpNode, sizeof(node_type));
     return position;
 }
-
-template <> inline UserKeyTree::node_type *UserKeyTree::DoAllocateNode()
-{
-    return (node_type *)mAllocator.allocate(sizeof(node_type));
-}
-
-template <> inline UserInfoTree::node_type *UserInfoTree::DoAllocateNode()
-{
-    return (node_type *)mAllocator.allocate(sizeof(node_type));
-}
-
-
-struct UserNamePair
-{
-    int a;
-    const char *b;
-};
-
-struct FeslU04Entry
-{
-    int key, unk;
-    __int64 pair;
-};
 
 namespace Fesl
 {
@@ -320,7 +287,7 @@ void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
             do
             {
                 UserRecordEntry *found = static_cast<UserRecordEntry *>(entries.GetNext(node));
-                if (static_cast<void *>(entry) == found)
+                if (entry == &found->user)
                 {
                     found->keys.erase(*value);
                     listeners.Notify3(&UserManagerListener::vf08, static_cast<void *>(value),
@@ -335,14 +302,14 @@ void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
 }
 
 // FUNCTION: 0x00443350
-void UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned count)
+void UserManagerImpl::FUN_00443350(UserInfo **users, unsigned count)
 {
-    if (packets)
+    if (users)
     {
         for (unsigned i = 0; i < count; ++i)
         {
             UserKey local(7, 0);
-            FUN_004432C0(&local, reinterpret_cast<UserInfo *>(const_cast<unsigned char *>(packets[i])));
+            FUN_004432C0(&local, users[i]);
         }
     }
 }
@@ -405,7 +372,7 @@ UserInfo *UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, const char *
     }
     entry = static_cast<UserRecordEntry *>(entries.Add());
 found:
-    entry->user.SetNameAndId(name, static_cast<int>(id), static_cast<int>(static_cast<unsigned __int64>(id) >> 32));
+    entry->user.SetNameAndId(name, id);
     {
         bool absent;
         {
@@ -486,9 +453,7 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
                 {
                     UserKey key(7, 0);
                     user = FUN_00443630(&key, info.userId, info.name);
-                    static_cast<UserInfoImpl *>(user)->SetSessionId(
-                        static_cast<int>(info.masterUserId),
-                        static_cast<int>(static_cast<unsigned __int64>(info.masterUserId) >> 32));
+                    static_cast<UserInfoImpl *>(user)->SetSessionId(info.masterUserId);
                 }
                 if (user)
                     users[used++] = user;
@@ -499,22 +464,22 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
     unsigned id = response->GetUnk24();
     while (node)
     {
-        typedef UserCallbackEntry Callback;
-        Callback *callback = static_cast<Callback *>(node->GetValue());
-        if (callback->id == id)
+        UserCallbackEntry *entry = static_cast<UserCallbackEntry *>(node->GetValue());
+        if (entry->id == id)
         {
-            callback = static_cast<Callback *>(node->GetValue());
-            if (callback)
+            entry = static_cast<UserCallbackEntry *>(node->GetValue());
+            if (entry)
             {
-                if (callback->dispatch || callback->plain)
+                UserCallback &callback = entry->callback;
+                if (callback.dispatch || callback.plain)
                 {
                     int status = response->GetStatus();
-                    if (callback->dispatch)
-                        callback->dispatch(callback, status, users, used);
-                    else if (callback->plain)
-                        callback->plain(status, users, used);
+                    if (callback.dispatch)
+                        callback.dispatch(&callback, status, users, used);
+                    else if (callback.plain)
+                        callback.plain(status, users, used);
                 }
-                callbacks.Append(callback, true);
+                callbacks.Append(entry, true);
             }
             break;
         }
@@ -555,21 +520,15 @@ UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, fl
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
 // FUNCTION: 0x00443B80
-void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
+void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const UserCallback &callback)
 {
-    int *out = static_cast<int *>(callbacks.Add());
+    UserCallbackEntry *out = static_cast<UserCallbackEntry *>(callbacks.Add());
     void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
     AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
     TransactorImpl *transactor = service->vf00();
     transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
-    out[6] = request->GetUnk24();
-    const int *p = values;
-    out[0] = p[0];
-    out[1] = p[1];
-    out[2] = p[2];
-    out[3] = p[3];
-    out[4] = p[4];
-    out[5] = p[5];
+    out->id = request->GetUnk24();
+    out->callback = callback;
 }
 
 namespace Fesl
@@ -578,93 +537,85 @@ namespace Fesl
 // FUNCTION: 0x00443C30 Fesl::ValuePoolNode<Fesl::UserRecordEntry>::SetValue
 
 // FUNCTION: 0x00443C70
-void UserManagerImpl::vf44(__int64 *a, unsigned count, const int *values)
+void UserManagerImpl::vf44(__int64 *xuids, unsigned count, const UserCallback &callback)
 {
     int size = (count + 8) * 32;
     char *p = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
     TxnPacket src(p, size);
-    static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(&src, 0, 0, 0, 0, a, count);
-    FUN_00443B80(&src, values);
+    static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(&src, 0, 0, 0, 0, xuids, count);
+    FUN_00443B80(&src, callback);
     Fesl::Allocator::GetInstance()->vf08_Free(p, 2);
 }
 
-// Submits a list of pairs, optionally with keys, using temporary allocated
-// storage.
+// Looks up user IDs, optionally qualified by namespace.
 // FUNCTION: 0x00443D00
-void UserManagerImpl::vf34(__int64 *pairs, unsigned count, int *keys, const int *values)
+void UserManagerImpl::vf34(__int64 *ids, unsigned count, const char **namespaces, const UserCallback &callback)
 {
-    int fieldsStorage[sizeof(TxnPacket) / sizeof(int)];
-    TxnPacket *fields = reinterpret_cast<TxnPacket *>(fieldsStorage);
-    if (!keys)
+    if (!namespaces)
     {
         unsigned size = (count + 8) * 32;
         char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
-        new (fields) TxnPacket(buffer, size);
-        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, pairs, count, 0, 0, 0, 0);
-        FUN_00443B80(fields, values);
+        TxnPacket fields(buffer, size);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(&fields, ids, count, 0, 0, 0, 0);
+        FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
     }
     else
     {
         unsigned size = (count + 9) * 32;
         char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
-        new (fields) TxnPacket(buffer, size);
-        FeslU04Entry *entries =
-            static_cast<FeslU04Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * 16, 2));
+        TxnPacket fields(buffer, size);
+        UserIdLookup *entries =
+            static_cast<UserIdLookup *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * sizeof(*entries), 2));
         unsigned i = 0;
         if (i < count)
         {
-            FeslU04Entry *entry = entries;
+            UserIdLookup *entry = entries;
             do
             {
-                entry->key = keys[i];
-                entry->pair = pairs[i];
+                entry->nameSpace = namespaces[i];
+                entry->userId = ids[i];
                 ++i;
                 ++entry;
             } while (i < count);
         }
-        static_cast<AccountService *>(FUN_0041E250()->GetService0())
-            ->vf24(fields, reinterpret_cast<unsigned *>(entries), count, 0, 0);
-        FUN_00443B80(fields, values);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf24(&fields, entries, count, 0, 0);
+        FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(entries, 2);
         Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
     }
-    fields->~TxnPacket();
 }
 
-// Builds a request from one or two arrays and submits it.
+// Looks up user names, optionally qualified by namespace.
 // FUNCTION: 0x00443E60
-void UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const int *values)
+void UserManagerImpl::vf3C(const char **names, unsigned count, const char **namespaces, const UserCallback &callback)
 {
-    int fieldsStorage[sizeof(TxnPacket) / sizeof(int)];
-    TxnPacket *fields = reinterpret_cast<TxnPacket *>(fieldsStorage);
-    char *mem;
-    if (!b)
+    if (!namespaces)
     {
         unsigned size = count * 0x50 + 0x100;
-        mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
-        new (fields) TxnPacket(mem, size);
-        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, 0, 0, a, count, 0, 0);
-        FUN_00443B80(fields, values);
+        char *mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        TxnPacket fields(mem, size);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(&fields, 0, 0, names, count, 0, 0);
+        FUN_00443B80(&fields, callback);
+        Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
     }
     else
     {
         unsigned size = count * 0x70 + 0x100;
-        mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
-        new (fields) TxnPacket(mem, size);
-        UserNamePair *pairs = static_cast<UserNamePair *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2));
+        char *mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
+        TxnPacket fields(mem, size);
+        UserNameLookup *pairs =
+            static_cast<UserNameLookup *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * sizeof(*pairs), 2));
         for (unsigned i = 0; i < count; i++)
         {
-            pairs[i].a = b[i];
-            pairs[i].b = a[i];
+            pairs[i].nameSpace = namespaces[i];
+            pairs[i].userName = names[i];
         }
-        static_cast<AccountService *>(FUN_0041E250()->GetService0())
-            ->vf24(fields, 0, 0, reinterpret_cast<const char **>(pairs), count);
-        FUN_00443B80(fields, values);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf24(&fields, 0, 0, pairs, count);
+        FUN_00443B80(&fields, callback);
         Fesl::Allocator::GetInstance()->vf08_Free(pairs, 2);
+        Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
     }
-    Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
-    fields->~TxnPacket();
 }
 
 } // namespace Fesl

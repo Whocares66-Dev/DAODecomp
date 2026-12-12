@@ -900,7 +900,7 @@ address	name	where	decompiled
 0x0042A0F0	FUN_0042A0F0	cpp	stand-ins
 0x0042A150	FUN_0042A150	cpp	yes
 0x0042A1B0	FUN_0042A1B0	cpp	yes
-0x0042A210	FUN_0042A210	cpp	yes
+0x0042A210	eastl::lower_bound<unsigned int const *,unsigned int>	cpp	yes
 0x0042A250	FUN_0042A250	cpp	yes
 0x0042A2D0	FUN_0042A2D0	cpp	yes
 0x0042A320	FUN_0042A320	cpp	yes
@@ -995,7 +995,7 @@ address	name	where	decompiled
 0x0042E340	FUN_0042E340	cpp	yes
 0x0042E390	FUN_0042E390	cpp	yes
 0x0042E400	FUN_0042E400	cpp	yes
-0x0042E5A0	FUN_0042E5A0	cpp	yes
+0x0042E5A0	eastl::rbtree<int,eastl::pair<int const,ServiceHubImpl::Registration>,eastl::less<int>,eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<int const,ServiceHubImpl::Registration> >,1,1>::DoNukeSubtree	cpp	yes
 0x0042E620	FUN_0042E620	cpp	yes
 0x0042E6E0	FUN_0042E6E0	cpp	yes
 0x0042E7F0	FUN_0042E7F0	cpp	yes
@@ -9535,7 +9535,7 @@ address	name	where	decompiled
 0x0069F810	SyncAlign::IsRatePositive	cpp	yes
 0x0069F840	SyncAlign::IsRateNegative	cpp	yes
 0x0069F870	CreaturePool::CreaturePool(const std::wstring&)	cpp	yes
-0x0069F8D0	ClampedUnitFloat::SetValue	cpp	yes
+0x0069F8D0	SubActionProgress::SetValue	cpp	yes
 0x0069F930	CCCreature::StaticClassInfo	cpp	yes
 0x0069F990	StringHandlePair::StringHandlePair(const std::wstring&,const void*)	cpp	yes
 0x0069F9F0	Gff4::BlockRef::SetReferenceNull	cpp	yes
@@ -18063,7 +18063,7 @@ address	name	where	decompiled
 0x0095DD50	FUN_0095DD50	cpp	yes
 0x0095DD70	GFxTextureGlyphData::GetTextureGlyphScale	cpp	yes
 0x0095DD90	FUN_0095DD90	cpp	yes
-0x0095DDA0	FUN_0095DDA0	cpp	yes
+0x0095DDA0	std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::operator=(const node_ref&)	cpp	yes
 0x0095DDF0	FUN_0095DDF0	cpp	yes
 0x0095DE70	FUN_0095DE70	cpp	yes
 0x0095E000	FUN_0095E000	cpp	yes
@@ -18072,7 +18072,7 @@ address	name	where	decompiled
 0x0095E1D0	FUN_0095E1D0	cpp	yes
 0x0095E230	FUN_0095E230	cpp	yes
 0x0095E2B0	FUN_0095E2B0	cpp	yes
-0x0095E300	FUN_0095E300	cpp	stand-ins
+0x0095E300	std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::operator=(const ghash_node&)	cpp	yes
 0x0095E350	GFxFont::GetCharRanges	cpp	yes
 0x0095E3A0	FUN_0095E3A0	cpp	yes
 0x0095E3D0	GFxFontData::GetAdvance	cpp	yes

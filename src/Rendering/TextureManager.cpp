@@ -35,7 +35,6 @@
 #include "Renderer/ScaleformRenderer.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECFileAccess/FileAccess.h"
-#include "ResourceHandle.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Resources.h"
 #include "CClientExoApp.h"
@@ -792,7 +791,7 @@ void TexManager::TextureManager::GetMemoryFootprint(int *total, int *video)
         const TexturePtr &texture = textures.Value(entry);
         if (texture.target)
         {
-            if (const_cast<TexturePtr &>(texture).Get()->GetNativeTexture() == missingNative)
+            if (texture.Get()->GetNativeTexture() == missingNative)
             {
                 if (countedMissing == 1)
                 {
@@ -800,7 +799,7 @@ void TexManager::TextureManager::GetMemoryFootprint(int *total, int *video)
                 }
                 countedMissing = 1;
             }
-            const_cast<TexturePtr &>(texture).Get()->GetMemoryFootprint(&textureTotal, &textureVideo);
+            texture.Get()->GetMemoryFootprint(&textureTotal, &textureVideo);
             *total += textureTotal;
             *video += textureVideo;
         }
@@ -811,7 +810,7 @@ void TexManager::TextureManager::GetMemoryFootprint(int *total, int *video)
         const TexturePtr &texture = names.Value(entry);
         if (texture.target)
         {
-            if (const_cast<TexturePtr &>(texture).Get()->GetNativeTexture() == missingNative)
+            if (texture.Get()->GetNativeTexture() == missingNative)
             {
                 if (countedMissing == 1)
                 {
@@ -820,7 +819,7 @@ void TexManager::TextureManager::GetMemoryFootprint(int *total, int *video)
                 }
                 countedMissing = 1;
             }
-            const_cast<TexturePtr &>(texture).Get()->GetMemoryFootprint(&textureTotal, &textureVideo);
+            texture.Get()->GetMemoryFootprint(&textureTotal, &textureVideo);
             *total += textureTotal;
             *video += textureVideo;
         }

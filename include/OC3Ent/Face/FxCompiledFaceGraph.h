@@ -18,6 +18,7 @@ namespace Face
 class FxArchive;
 class FxFaceGraph;
 class FxFaceGraphNode;
+class FxCompiledFaceGraph;
 
 struct FxCompiledFaceGraphLink
 {
@@ -98,10 +99,10 @@ struct FxCompiledFaceGraphNode
     FxArray<FxCompiledFaceGraphLink> links;          // +0x30
     FxArray<FxFaceGraphNodeUserProperty> properties; // +0x3C
 
-    FxCompiledFaceGraphNode();                                     // 0x00A1B7E0
-    FxCompiledFaceGraphNode(const FxCompiledFaceGraphNode &other); // 0x00A1B720
-    FxCompiledFaceGraphNode(FxFaceGraphNode *node, void *owner);   // 0x00A1B290
-    ~FxCompiledFaceGraphNode();                                    // 0x00A1B4A0
+    FxCompiledFaceGraphNode();                                                  // 0x00A1B7E0
+    FxCompiledFaceGraphNode(const FxCompiledFaceGraphNode &other);              // 0x00A1B720
+    FxCompiledFaceGraphNode(FxFaceGraphNode *node, FxCompiledFaceGraph *owner); // 0x00A1B290
+    ~FxCompiledFaceGraphNode();                                                 // 0x00A1B4A0
 };
 
 struct FxChannelNodeState

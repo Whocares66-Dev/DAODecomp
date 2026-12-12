@@ -1,14 +1,12 @@
 #pragma once
 #include "Multithreading/SynchSafePointer.h"
 
-struct Vector3;
-
 namespace GraphicsStructures
 {
 class ObjectBlueprint;
 
 // Builds an object blueprint from vertex positions and packed color words.
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
+Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, const float *positions,
                                                                                   float *values, int vertexCount,
                                                                                   unsigned short *indices,
                                                                                   int indexCount); // 0x00557590

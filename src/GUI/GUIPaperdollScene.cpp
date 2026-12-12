@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "GUIPaperdollScene.h"
+
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CCItem.h"
@@ -26,7 +28,6 @@
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUICharGen.h"
 #include "GUI/GUIPaperdoll.h"
-#include "GUIPaperdollScene.h"
 #include "GameModeController.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FlatListRef.h"
@@ -160,44 +161,6 @@ static inline const wchar_t *FindAliasCStr(const ECBase::ECString &key)
     return ECFileAccess::Aliases::Get()->Find(key).c_str();
 }
 
-static inline GUI::GUIPaperdoll::Command *&CommandAt0(ECBase::ECDynArray<GUI::GUIPaperdoll::Command *> &cmds)
-{
-    if (cmds.RawFirst() == 0 || cmds.InlineSize() == 0)
-        return ECBase::ECDynArray<GUI::GUIPaperdoll::Command *>::s_default;
-    if (!(cmds.InlineSize() > 0))
-        _invalid_parameter_noinfo();
-    return *cmds.RawFirst();
-}
-
-// The token object of that name is cleared: the name is the caller's temporary.
-static inline void CopyQuat(Quaternion *d, const Quaternion *s)
-{
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-    d->w = s->w;
-}
-
-static inline Vector3 *QuaternionGetXAxis(Quaternion &q, Vector3 *out)
-{
-    return q.GetXAxis(out);
-}
-
-static inline int RandMod(int n)
-{
-    return rand() % n;
-}
-
-static inline unsigned int RandModU(unsigned int n)
-{
-    return (unsigned int)rand() % n;
-}
-
-static inline const ECBase::ECString *CameraNamePtr(const ECBase::ECString &name)
-{
-    return &name;
-}
-
 static inline void SetRendererFlag7C(Renderer::Renderer *r, bool enabled)
 {
     r->flag7C = enabled;
@@ -245,47 +208,11 @@ static inline CCCreature *&PaperdollCreatureAt(unsigned int i)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
-// Explicit construction keeps the temporary's address independent of the
-// constructor return value.
-class ScopedPathString
-{
-    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-
-  public:
-    inline ScopedPathString(const wchar_t *path)
-    {
-        get().ECString::ECString(path);
-    }
-    inline ~ScopedPathString()
-    {
-        get().~ECString();
-    }
-    inline ECBase::ECString &get()
-    {
-        return *reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::GetNext(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
+template __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::GetNext(DirectoryList::Cursor *cursor);
 
 template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
     ECFileAccess::DirectoryEntry>::size() const;
@@ -298,13 +225,6 @@ bool FindFiles(const ECBase::ECString &directory, const ECBase::ECString &patter
 static inline void AddSeededSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
-}
-
-typedef GUI::GUIPaperdoll::CharData SeededCharacter;
-
-static inline void AppendCharacter(ECBase::ECDynArray<SeededCharacter *> &characters, SeededCharacter *character)
-{
-    characters.push_back(character);
 }
 
 extern CClientOptions *g_ClientOptions;
@@ -617,10 +537,6 @@ template <> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArr
 using namespace GUI;
 
 // FUNCTION: 0x007B1650 GUI::GUIPaperdoll::Command::~Command
-void ForceCommandDestructor(GUI::GUIPaperdoll::Command *c)
-{
-    c->GUI::GUIPaperdoll::Command::~Command();
-}
 
 // FUNCTION: 0x007B1680
 void GUI::GUIPaperdoll::CommandCreateCreature::Finish()
@@ -883,7 +799,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
     __declspec(align(16)) Quaternion local50;
     Quaternion *r =
         Quaternion::Multiply(&local50, creatureOrientation, Quaternion::FromYawPitchRoll(-msg.yawDelta, 0.0f, 0.0f));
-    CopyQuat(&creatureOrientation, r);
+    creatureOrientation = *r;
     SetOrientation(&creatureOrientation.x);
     if (attr144.Get() == 1)
     {
@@ -914,7 +830,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         {
             __declspec(align(16)) Quaternion tmp3;
             Quaternion *mq = Quaternion::Multiply(&tmp3, local40, cameraOrientation);
-            CopyQuat(&cameraOrientation, mq);
+            cameraOrientation = *mq;
         }
         if (paperdollMode == 1)
         {
@@ -924,11 +840,11 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         }
         if (sceneCamera != 0)
         {
-            CopyQuat(&local50, &cameraOrientation);
+            local50 = cameraOrientation;
             Quaternion *p = Quaternion::Multiply(&tail2, local50, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
-            CopyQuat(&local50, p);
+            local50 = *p;
             Quaternion *c = local50.Conjugate(&tail2);
-            CopyQuat(&local50, c);
+            local50 = *c;
             sceneCamera->SetPositionOrientation(&cameraPosition.x, &local50.x);
         }
     }
@@ -1214,7 +1130,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
             _mm_store_ps(&cameraTargetPosition.x,
                          _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), _mm_load_ps(&rotated->x)));
         }
-        Vector3 *axis = QuaternionGetXAxis(cameraTargetOrientation, &work.headAxis);
+        Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.headAxis);
         {
             Math::Vector4f side;
             ScaleCameraAxis(&side, axis, view.offset);
@@ -1315,7 +1231,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
                 Quaternion::RotateVector(&work.bodyRotated, &cameraTargetOrientation, &work.bodyDir);
             cameraTargetPosition.v = _mm_sub_ps(_mm_load_ps(&cameraTargetPosition.x), rotated->v);
         }
-        Vector3 *axis = QuaternionGetXAxis(cameraTargetOrientation, &work.bodyAxis);
+        Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.bodyAxis);
         {
             Math::Vector4f side;
             ScaleCameraAxis(&side, axis, shift);
@@ -1466,7 +1382,7 @@ static __forceinline void ReadUniqueInts(
     {
         const char *data = list.data;
         unsigned int offset = list.offset;
-        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
+        unsigned int count = data && offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(data, offset) : 0;
         ECBase::ECDynArray<SmartData::Attribute<int> > *values = attr.GetValueAddress();
         for (unsigned i = 0; i < count; ++i)
         {
@@ -1490,7 +1406,7 @@ static __forceinline void ReadUniqueFloats(
     {
         const char *data = list.data;
         unsigned int offset = list.offset;
-        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
+        unsigned int count = data && offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(data, offset) : 0;
         ECBase::ECDynArray<SmartData::Attribute<float> > *values = attr.GetValueAddress();
         for (unsigned i = 0; i < count; ++i)
         {
@@ -1513,12 +1429,12 @@ void GUI::GUIPaperdoll::Update(float dt)
     }
     if (idleAnimationTimer <= 0.0f)
     {
-        int r = RandMod(5) + 0x280;
+        int r = rand() % 5 + 0x280;
         if (paperCreature.Get() != 0)
         {
             paperCreature.Get()->Play(r, 1.0f, -2.0f, 1);
         }
-        unsigned int u = RandModU(0x28);
+        unsigned int u = static_cast<unsigned>(rand()) % 40;
         idleAnimationTimer = (float)((float)u + 10.0 + idleAnimationTimer);
     }
     if (paperCreature.Get() != 0)
@@ -1579,12 +1495,12 @@ void GUI::GUIPaperdoll::Update(float dt)
     g_lodManager.Update(dt);
     if (commands.InlineSize() != 0)
     {
-        CommandAt0(commands)->Execute();
-        if (!CommandAt0(commands)->busy)
+        commands[0]->Execute();
+        if (!commands[0]->busy)
         {
-            if (lastMorph == CommandAt0(commands))
+            if (lastMorph == commands[0])
                 lastMorph = 0;
-            Command *c = CommandAt0(commands);
+            Command *c = commands[0];
             if (c)
                 delete c;
             commands.RemoveAt(0);
@@ -1618,33 +1534,8 @@ void GUI::GUIPaperdoll::Update(float dt)
 
 // FUNCTION: 0x007B6970 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
 
-// FUNCTION: 0x007B6EC0
-template <>
-ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                        SmartData::ObserverNotification> >::
-    ECDynArray(
-        const ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification> > &other)
-{
-    static_cast<std::vector<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                 SmartData::ObserverNotification> > &>(*this)
-        .operator=(other);
-}
-
-// FUNCTION: 0x007B6F20
-template <>
-ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                        SmartData::ObserverNotification> > &
-ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                        SmartData::ObserverNotification> >::
-operator=(const ECBase::ECDynArray<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                        SmartData::ObserverNotification> > &other)
-{
-    static_cast<std::vector<SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                 SmartData::ObserverNotification> > &>(*this)
-        .operator=(other);
-    return *this;
-}
+// FUNCTION: 0x007B6EC0 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
+// FUNCTION: 0x007B6F20 ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
 
 // CharData declares no destructor: the compiler-generated one (no vftable
 // stores, as in the exe) is emitted here.
@@ -2137,14 +2028,14 @@ static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math:
 
 typedef Map<unsigned, unsigned> AbilityMap;
 
-static inline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
+static inline AbilityMap::Iterator BeginAttributes(AbilityMap &map)
 {
     AbilityMap::Iterator first((AbilityMap::Iterator::UninitTag()));
     if (map.entries.size() == 0)
         first.valid = false;
     else
     {
-        first.it = const_cast<AbilityMap::Tree &>(map.entries).begin();
+        first.it = map.entries.begin();
         first.valid = true;
     }
     return first;
@@ -2192,7 +2083,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const LoadSeededCharactersMessage &message
             CharData character;
             ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : files.defaultValue;
             ReadCharFile(&entry.name, &character);
-            AppendCharacter(*characters, new CharData(character));
+            characters->push_back(new CharData(character));
             files.GetNext(&cursor);
         }
         ECResMan::Manager()->ReleaseSource(static_cast<const ECBase::ECString &>(L"SEEDEDCHARACTERS:"));
@@ -2349,7 +2240,7 @@ void GUI::GUIPaperdoll::Setup()
     p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 1.0f));
     SetRendererFlag7C(p80, false);
     p84 = g_graphics->CreateScene();
-    sceneCamera = new GraphicsStructures::SceneCamera(CameraNamePtr(L"SceneCamera"), false, 0);
+    sceneCamera = new GraphicsStructures::SceneCamera(AsECStringPtr(L"SceneCamera"), false, 0);
     SetSceneRenderer(p84, p80);
     p84->SetCamera(sceneCamera, true, true);
     obj70 = g_graphics->CreateModelNode(L"el_lr_new_day2", L"paperdoll_lightrig", 0, 0, 0);
@@ -2460,12 +2351,9 @@ void GUI::GUIPaperdoll::SetCreature(CCCreature *const source, bool loadHeadPrese
             movement->SetAppearanceType((unsigned short)arg, src->GetGender());
             unsigned int kind = sourceCreature->appearance->GetModelKind(0);
             paperCreature.Get()->CreateAnimBase(kind);
-            struct
-            {
-                int a;
-                int b;
-            } key = {0, 11};
-            paperCreature.Get()->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)&key, 1, 1, true);
+            ScriptVariableKey key;
+            key.mode = 11;
+            paperCreature.Get()->scriptVariables.ForScript_SetLocalInt(&key, 1, 1, true);
             RefreshPaperCreature(0);
         }
     finish:
@@ -2510,10 +2398,10 @@ bool GUI::GUIPaperdoll::HandleMessage(const UpdatePortraitMessage &msg)
         {
             CCObject *obj = paperCreature.Get();
             Graphics::IBaseObject *m = obj->CCObject::GetCurrentModel();
-            GraphicsStructures::Object *edi = static_cast<GraphicsStructures::Object *>(m);
+            GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(m);
             CCCreature *c = paperCreature.Get();
             CAppearance *ebx = c->appearance;
-            ebx->morphRef.operator=(*edi->GetMorphSafePointer());
+            ebx->morphRef.operator=(*model->GetMorphSafePointer());
             CCCreature *u = paperCreature.Get();
             u->UpdatePortrait();
             Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp(0);
@@ -2643,7 +2531,7 @@ template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(
     const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &other)
 {
-    static_cast<std::vector<GUI::HeadPreset::ModelWeight> &>(*this).operator=(other);
+    ECDynArrayCopyAssign(*this, other);
 }
 
 // FUNCTION: 0x007BDEE0
@@ -2897,9 +2785,9 @@ GUI::HeadPreset::HeadPreset()
 // FUNCTION: 0x007BFE10
 GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
     : sourceCreature(0), paperCreature((CCCreature *)0), flag6C(0), obj70(0), obj74(0), renderTargetHandle(0), p80(0),
-      p84(0), sceneCamera(0), tokenObserver(&ScopedPathString(L"GUI.SelectedChar.Equipment").get(),
-                                            new EquipmentChangedMessage(), this),
-      flagD9(1), vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
+      p84(0), sceneCamera(0),
+      tokenObserver(AsECStringPtr(L"GUI.SelectedChar.Equipment"), new EquipmentChangedMessage(), this), flagD9(1),
+      vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
       creatureOrientation(Quaternion::FromYawPitchRoll(30.0f, 0.0f, 0.0f)), creaturePosition(0.0f, 0.0f, 0.0f),
       paperdollMode(0), attr144(0), attr154(false), cameraPitch(GUI::GUIPaperdoll::s_initialCameraPitch),
       cameraPosition(0.0f, 0.0f, 0.0f), cameraTargetPosition(0.0f, 0.0f, 0.0f), cameraPivot(0.0f, 0.0f, 0.0f),
@@ -3181,8 +3069,9 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         pendingCreature->movementController.SetAppearanceType(appearance.appearanceType, appearance.gender);
         pendingCreature->CreateAnimBase(appearance.GetModelKind(0));
         pendingCreature->SetTag(&g_paperCreatureTag);
-        int key[2] = {0, 11};
-        pendingCreature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)key, 1, 1, true);
+        ScriptVariableKey key;
+        key.mode = 11;
+        pendingCreature->scriptVariables.ForScript_SetLocalInt(&key, 1, 1, true);
         pendingCreature->SetUnavailableLevels(14);
         pendingCreature->SetModelLodLevel(0);
         if (flagA)

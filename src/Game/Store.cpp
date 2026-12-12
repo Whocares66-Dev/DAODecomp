@@ -111,28 +111,6 @@ __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned 
 
 } // namespace
 
-inline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
-{
-    unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();
-    unsigned int cap = vec.RawFirst() == 0 ? 0 : vec.capacity();
-    if (size < cap)
-    {
-        CCItem **last = vec.RawLast();
-        *last = value;
-        vec.RawLastRef() = last + 1;
-    }
-    else
-    {
-        CCItem **where = vec.RawLast();
-        if (vec.RawFirst() > where)
-            _invalid_parameter_noinfo();
-        std::vector<CCItem *>::iterator it;
-        it._Mycont = &vec;
-        it._Myptr = where;
-        vec.insert(it, value);
-    }
-}
-
 #undef RegisterClass
 
 // Keep the original register result for these side-effect-only overrides.
@@ -650,7 +628,7 @@ bool Store::HandleMessage(const CloseStoreMessage &)
         if (IteratorCurrent(it)->storeFlag.Get() == 1)
         {
             CCItem *item = IteratorCurrent(it);
-            AppendItem(bought, item);
+            bought.push_back(item);
         }
         IteratorCurrent(it)->storeFlag.Set(0);
     }
@@ -861,11 +839,7 @@ Store::Store()
     AddNamedMember(L"MarkUp", &markUp);
     AddNamedMember(L"MarkDown", &markDown);
 
-    if (StaticClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-        RegisterMessageHandlers();
-    }
+    Store::RegisterClass();
 
     MessageFactoryRegistry::Get()->RegisterText<BuyItemMessage>(L"BuyItemMessage");
     MessageFactoryRegistry::Get()->RegisterText<SellItemMessage>(L"SellItemMessage");

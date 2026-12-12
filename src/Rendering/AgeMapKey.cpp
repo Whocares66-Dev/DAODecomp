@@ -46,7 +46,6 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/SpawnVolume.h"
-#include <vector>
 #include "GraphicsStructures/TriangleIndices16.h"
 #include "Graphics/GraphicsDriver.h"
 #include "ECBase/ECDynArray.h"
@@ -70,10 +69,8 @@
 
 namespace GraphicsStructures
 {
-// Called out of line here; the bodies live in the units that emit them.
+// The out-of-line definitions are in Array.cpp and ECDynArray_GraphicsArray.cpp.
 template <> Array<Vector3>::~Array() throw();
-template <> void Array<Vector3f>::SetCapacity(unsigned int n);
-template <> void Array<Vector3f>::SetSize(unsigned int n);
 template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
 } // namespace GraphicsStructures
 
@@ -86,12 +83,8 @@ template <>
 __declspec(selectany) GraphicsStructures::TriangleIndices16
     ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
 // FUNCTION: 0x0053DD20 GraphicsStructures::Array<Vector3>::operator[]
-
-} // namespace GraphicsStructures
 
 namespace Physics
 {
@@ -100,15 +93,6 @@ unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
 float __cdecl GetShapeVolume(NxShape *shape);
 
 } // namespace Physics
-
-namespace Math
-{
-
-}
-
-float __cdecl RandomUnitFloat();
-
-float __cdecl RandomSignedUnitFloat();
 
 static unsigned int g_randomState;
 
@@ -125,28 +109,11 @@ inline bool IsExpired(const Splat &splat)
 
 } // namespace GraphicsStructures
 
-namespace Math
-{
-
-}
-
-extern const double g_randomScale15;
-
-extern const float DAT_00AFA650;
-
-namespace GraphicsStructures
-{
-extern unsigned int ParticleRandomSeedSpread;
-
-}
-
 namespace D3DDriver
 {
 unsigned int VertexElementSizeOf(int);
 
 }
-
-typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 
 // FUNCTION: 0x0053DEC0 Math::PointUA4f::Scaled
 
@@ -165,10 +132,10 @@ float __cdecl RandomSignedUnitFloat(void)
 }
 
 // FUNCTION: 0x0053DF70
-unsigned int RandomBelow(unsigned int param_1)
+unsigned int RandomBelow(unsigned int limit)
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return ((g_randomState >> 0x10) & 0x7fff) % param_1;
+    return ((g_randomState >> 0x10) & 0x7fff) % limit;
 }
 
 // FUNCTION: 0x0053DFA0
@@ -458,13 +425,14 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
 }
 
 // FUNCTION: 0x0053EBC0
-void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *v0,
-                                                               const float *v1, const float *v2, const float *v3)
+void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *position,
+                                                               const float *forward, const float *cameraUp,
+                                                               const float *cameraRight)
 {
-    ctx->vectors[1].v = *reinterpret_cast<const __m128 *>(v1);
-    ctx->vectors[3].v = *reinterpret_cast<const __m128 *>(v3);
-    ctx->vectors[2].v = *reinterpret_cast<const __m128 *>(v2);
-    ctx->vectors[0].v = *reinterpret_cast<const __m128 *>(v0);
+    ctx->vectors[1].v = *reinterpret_cast<const __m128 *>(forward);
+    ctx->vectors[3].v = *reinterpret_cast<const __m128 *>(cameraRight);
+    ctx->vectors[2].v = *reinterpret_cast<const __m128 *>(cameraUp);
+    ctx->vectors[0].v = *reinterpret_cast<const __m128 *>(position);
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
@@ -756,6 +724,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
 {
     Math::Vector4f pos;
     Math::Vector4f vel;
+    Vector3 *velocity = reinterpret_cast<Vector3 *>(&vel);
     struct
     {
         Math::Vector4f mat, tmp;
@@ -770,7 +739,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     vel.z = 0.0;
     if ((this->emitterBlueprint->flags130 & 0x40) != 0)
     {
-        this->emitterBlueprint->SampleSpawnVolume(reinterpret_cast<Vector3 *>(&pos), reinterpret_cast<Vector3 *>(&vel));
+        this->emitterBlueprint->SampleSpawnVolume(reinterpret_cast<Vector3 *>(&pos), velocity);
 
         scratch.x = pos.x;
         scratch.y = pos.y;
@@ -783,7 +752,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         work.tmp.w = r[3];
         work.tmp.NormalizeW();
         pos.v = work.tmp.v;
-        vel.v = Quaternion::RotateVector(&work.mat, &worldRotation, reinterpret_cast<const Vector3 *>(&vel))->v;
+        vel.v = Quaternion::RotateVector(&work.mat, &worldRotation, velocity)->v;
     }
     else
     {
@@ -804,15 +773,17 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
         vel.v = Vector3::Normalized(&work.mat, &scratch)->v;
     }
+    // RotateAboutAxis works on xyz. Keep each result in its aligned vector for the SIMD copy.
+    Vector3 *rotated = reinterpret_cast<Vector3 *>(&scratch);
+    Vector3 *rotationAxis = reinterpret_cast<Vector3 *>(&work.mat);
     if (this->params.spawnSpreadX != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
         const Vector3 *axis = reinterpret_cast<const Vector3 *>(&Vector3f::UnitX());
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
-        Vector3 *result = Vector3::RotateAboutAxis(
-            reinterpret_cast<Vector3 *>(&scratch), reinterpret_cast<const Vector3 *>(&vel),
-            Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.mat), &worldRotation, axis), scale);
+        Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
+                                                   Quaternion::RotateVector(rotationAxis, &worldRotation, axis), scale);
         vel.v = AlignedVector(result).simd;
     }
     if (this->params.spawnSpreadY != 0.0)
@@ -821,9 +792,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         int r = (g_randomState >> 0x10) & 0x7fff;
         const Vector3 *axis = Vector3::UnitY();
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
-        Vector3 *result = Vector3::RotateAboutAxis(
-            reinterpret_cast<Vector3 *>(&scratch), reinterpret_cast<const Vector3 *>(&vel),
-            Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.mat), &worldRotation, axis), scale);
+        Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
+                                                   Quaternion::RotateVector(rotationAxis, &worldRotation, axis), scale);
         vel.v = AlignedVector(result).simd;
     }
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
@@ -1293,18 +1263,9 @@ inline Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObj
     return owner;
 }
 
-namespace ECBase
-{
 // FUNCTION: 0x00541980 ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator=
 // FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray<GraphicsStructures::AgeMapKey>
 // FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
-
-template <> inline void ECDynArrayResizeDefault(std::vector<AttachmentShape> &v, unsigned int n)
-{
-    v.resize(n);
-}
-} // namespace ECBase
-
 // FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ResizeZeroFilled
 
 // FUNCTION: 0x00541AE0

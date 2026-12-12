@@ -1,9 +1,4 @@
 #pragma once
-namespace FMOD
-{
-class Event;
-}
-class ResRef;
 #include <stddef.h>
 #include "CCObject.h"
 #include "SyncAlign.h"
@@ -11,37 +6,6 @@ class ResRef;
 #include "MeleeRings.h"
 #include "ChunkPool.h"
 #include "dao_vc8_intrin.h"
-// Kept from the previous form: the generic ChunkPool<T>::Grow calls resize(n) with the default value argument
-// for this element type (an extra push 0), while the exe calls the one-argument resize. Declared before the
-// constructor below, which uses it.
-template <> inline __declspec(noinline) bool ChunkPool<ChunkRecord8>::Grow(unsigned int count)
-{
-    unsigned int n = count > 1 ? count : 1;
-    char *chunk = (char *)::operator new(n * sizeof(ChunkRecord8));
-    if (chunk == 0)
-    {
-        return false;
-    }
-    chunks.push_back((void *)chunk);
-    unsigned int used = records.size();
-    records.Resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(ChunkRecord8))
-    {
-        records[used + i] = (ChunkRecord8 *)chunk;
-    }
-    return true;
-}
-
-// The 8-byte pool constructor is inlined into LockedQueue's constructor (0x006B9CB0); the generic
-// constructor in ChunkPool.h stays out of line, as in every other unit.
-template <>
-__forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
-    : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (count > 0)
-        Grow(count);
-}
-
 #include "Resources.h"
 #include "ECBase/ECHashParams.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
@@ -61,6 +25,11 @@ __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
 #include "PartyTactics.h"
 #include "PortraitProperties.h"
 
+namespace FMOD
+{
+class Event;
+}
+class ResRef;
 class MovementPath;
 struct MovementUpdate;
 namespace Physics
@@ -212,12 +181,9 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void UpdateMovement(float dt);
     virtual void OnAnimationPlayed();
     virtual void ApplyRootMotion(float dt);
-    virtual void MoveTo(float dt, Math::Vector4f *position,
-                        RootMotion *rootMotion); // slot 71: ret 0xC (CCObject's Stub::NoOp_12);
-                                                 // CCObject::ApplyRootMotion 0x00695A01 passes dt
-                                                 // (fld), its position and &anim->rootMotion;
-                                                 // CCCreature's 0x006BBB70 compares the position
-                                                 // with Vector3::NotEquals
+    // Slot 71. ApplyRootMotion passes the root position at +0 of the animation state
+    // (0x00695A0C) or a local copy (0x006A34AA). MoveTo reads one vector at 0x006BBBEF.
+    virtual void MoveTo(float dt, Math::Vector4f *position, const Math::Vector4f *rootPosition);
     virtual int GetHealth();
     virtual void SetCurrentHealth(int value, int flag);
     virtual int GetMaxHealth();

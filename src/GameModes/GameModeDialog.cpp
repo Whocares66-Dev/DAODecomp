@@ -105,7 +105,6 @@
 #include "AmbientDialogEntry.h"
 #include "CAmbientDialogManager.h"
 #include "Gff4/ImageView.h"
-#include "ResourceHandle.h"
 #include "CClientOptions.h"
 #include <new>
 #include "NameSlot.h"
