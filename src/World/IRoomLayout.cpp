@@ -1,59 +1,41 @@
 #include "PCH/WorldPCH.h"
+#include "IRoomLayout.h"
 #include "TreeInstanceArray.h"
 #include "TreeInstance.h"
-#include "IRoomLayout.h"
-#include "FreeLODMemoryTask.h"
-#include "IAreaLayout.h"
-#include "Multithreading/ThreadManager.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "ECMemory/Pools.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ListReader.h"
-#include "Math/Vector3f.h"
-#include "Quaternion.h"
-#include "CResRef.h"
-#include <math.h>
-#include <string.h>
-#include <xmmintrin.h>
-#include "dao_vc8_intrin.h"
-#include "IntLimits.h"
-#include "CRoom.h"
-#include "EC/ModelPlacementArray.h"
-#include "ECResMan/ResMan.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "RoomLoadingTask.h"
-#include "ECBase/ECString.h"
-#include "Math/SineFade.h"
-#include "ECBase/ECDynArray.h"
-#include "EC/ChunkManager.h"
-#include "RoomMask.h"
-#include "EC/ModelPlacement.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/ConstructObjectTask.h"
-#include <hash_map>
-#include "Gff4/ImageView.h"
-#include "Gff4/FieldIds.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/Field.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "Math/SineFade.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
-#include "Resources.h"
-#include "ECBase/ECDynArrayOps.h"
-#include <stdlib.h>
-#include <windows.h>
-#include <new>
-#include "ECMemory/ECMemory.h"
-#include "ECPrivate/MemoryManager.h"
-#include "Multithreading/ScopedLock.h"
-#include "World.h"
-#include "CCArea.h"
-#include "CCModule.h"
-#include "CCObject.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Physics/IPhysicsScene.h"
+#include "CResRef.h"
+#include "CRoom.h"
+#include "EC/ChunkManager.h"
+#include "EC/ModelPlacement.h"
+#include "EC/ModelPlacementArray.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "ECMemory/Pools.h"
+#include "ECResMan/ResMan.h"
+#include "FreeLODMemoryTask.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
+#include "IAreaLayout.h"
+#include "IntLimits.h"
+#include "Multithreading/ThreadManager.h"
+#include "Quaternion.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "RoomLoadingTask.h"
+#include "RoomMask.h"
+#include <math.h>
+#include <string.h>
+#include <xmmintrin.h>
 
 float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 {
@@ -200,44 +182,24 @@ TreeInstanceArray::~TreeInstanceArray()
     Clear();
 }
 
-template <class T> __forceinline void CopyRotation(T &d, const TreeInstance &s)
-{
-    d.x = s.orientation.x;
-    d.y = s.orientation.y;
-    d.z = s.orientation.z;
-    d.w = s.orientation.w;
-}
-
 // FUNCTION: 0x00A289C0
 void TreeInstanceArray::Resize(unsigned int n)
 {
-    unsigned int zero = 0;
-    TreeInstance *nd = (TreeInstance *)zero;
-    if (n > zero)
+    if (n > 0)
     {
-        nd = new TreeInstance[n];
-        unsigned int m = count;
-        if (n < (unsigned int)count)
+        TreeInstance *instances = new TreeInstance[n];
+        const unsigned int oldCount = count;
+        const unsigned int copyCount = n < oldCount ? n : oldCount;
+        for (unsigned int i = 0; i < copyCount; ++i)
         {
-            m = n;
-        }
-        for (unsigned int i = 0; i < m; ++i)
-        {
-            TreeInstance *s = &data[i];
-            TreeInstance *d = &nd[i];
-            d->id = s->id;
-            d->position = s->position;
-            CopyRotation(d->orientation, *s);
-            d->scale = s->scale;
-            d->tint = s->tint;
-            d->drawDistance = s->drawDistance;
+            instances[i] = data[i];
         }
         if (data)
         {
             delete[] data;
         }
         count = n;
-        data = nd;
+        data = instances;
     }
     else
     {

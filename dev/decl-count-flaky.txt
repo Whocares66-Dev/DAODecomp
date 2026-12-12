@@ -72,3 +72,6 @@
 # 0x007C0480 shifted by 4 bytes during that change. Grouping and sorting the includes in
 # GUIPaperdollScene.cpp restores all 1595 bytes without adding declarations for the count.
 # Still differs: 0x004678F0 (6 bytes).
+# 2026-12-11, gpt/astra-6-3. Grouping the graphics, math and Umbra includes in EclipseUmbraScene.cpp
+# restores both loads in 0x004678F0 AddNode (1777 bytes). Retired the NONMATCHING row.
+# IRoomLayout.h first after the PCH also keeps 0x00A289C0 Resize exact with TreeInstance assignment.

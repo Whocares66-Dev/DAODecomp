@@ -20,10 +20,6 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &);
-
 extern ECBase::ECString g_emptyString;
 
 inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
@@ -816,19 +812,6 @@ ECBase::ECDynArray<Math::VectorUA4f> *GraphicsStructures::ObjectNode::GetOrCreat
             &name, reinterpret_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&values), false);
     }
     return materialInstance->GetVector4ArrayParameter(&name);
-}
-
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &v)
-{
-    if (_Mylast != _Myend)
-        *_Mylast++ = v;
-    else
-    {
-        GraphicsStructures::ObjectNode *copy = v;
-        _Insert_n(end(), 1, copy);
-    }
 }
 
 // FUNCTION: 0x0055F140

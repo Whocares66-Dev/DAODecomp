@@ -5568,7 +5568,7 @@ address	name	where	decompiled
 0x005691C0	Gff4::FlatRef::SetFloatField	cpp	yes
 0x005691E0	Gff4::FlatRef::SetOffsetFieldById	cpp	yes
 0x00569220	Gff4::FlatRef::GetStructListElement	cpp	yes
-0x00569410	Vec16_AtOrDefault	cpp	yes
+0x00569410	ECBase::ECDynArray<Math::VectorUA4f>::GetAt	cpp	yes
 0x00569450	Gff4::FlatRef::SetVector4FieldById	cpp	yes
 0x005694B0	GraphicsStructures::Morph::NodeInfo::NodeInfo(const GraphicsStructures::Morph::NodeInfo&)	cpp	yes
 0x00569500	GraphicsStructures::Morph::NodeInfo::Release	cpp	yes
@@ -15731,7 +15731,7 @@ address	name	where	decompiled
 0x0084E890	FacialAnimation::FacialAnimationPlayer::IsPlaying	cpp	yes
 0x0084E8B0	FacialAnimation::FacialAnimationPlayer::GetAnimDuration	cpp	yes
 0x0084E900	OC3Ent::Face::FxAnimGroupNode::Construct	cpp	yes
-0x0084E960	FacialAnimation::FacialAnimationPlayer::BoneArray::At	cpp	yes
+0x0084E960	ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::At	cpp	yes
 0x0084E9A0	FacialAnimation::FacialAnimationPlayer::PoseEntry::operator=	cpp	yes
 0x0084EA30	FacialAnimation::FacialAnimationPlayer::BindBone	cpp	yes
 0x0084EB70	FacialAnimation::FacialAnimationPlayer::UnbindBones	cpp	yes
@@ -15739,9 +15739,9 @@ address	name	where	decompiled
 0x0084EE40	FacialAnimation::FacialAnimationPlayer::GetMemoryFootprint	cpp	yes
 0x0084EEF0	FacialAnimation::FacialAnimationPlayer::PlayAnimation	cpp	yes
 0x0084F550	FacialAnimation::FacialAnimationPlayer::ApplyPose	cpp	yes
-0x008507C0	FacialAnimation::FacialAnimationPlayer::PoseVector::PoseVector	cpp	yes
-0x00850850	FacialAnimation::FacialAnimationPlayer::PoseVector::Resize	cpp	yes
-0x00850890	FacialAnimation::FacialAnimationPlayer::PoseVector::Clear	cpp	yes
+0x008507C0	ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::ECDynArray(unsigned int)	cpp	yes
+0x00850850	ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::Resize	cpp	yes
+0x00850890	ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::Clear	cpp	yes
 0x008509A0	FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer	cpp	yes
 0x00850AE0	FacialAnimation::FacialAnimationPlayer::GetString_BC	header	yes
 0x00850AF0	FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer	cpp	yes

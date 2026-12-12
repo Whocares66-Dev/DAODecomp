@@ -6,6 +6,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Float4.h"
+#include "Quaternion.h"
 
 namespace OC3Ent
 {
@@ -33,20 +34,14 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     {
       public:
         IFaceAnimatableNode *node;
-        float fadeRotationX;
-        float fadeRotationY;
-        float fadeRotationZ;
-        float fadeRotationW;
+        Quaternion fadeRotation; // +0x04
         float fadePositionX;
         float fadePositionY;
         float fadePositionZ;
         float fadeScaleX;
         float fadeScaleY;
         float fadeScaleZ;
-        float rotationX;
-        float rotationY;
-        float rotationZ;
-        float rotationW;
+        Quaternion rotation; // +0x2C
         float positionX;
         float positionY;
         float positionZ;
@@ -54,70 +49,13 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
         float scaleY;
         float scaleZ;
         int level;
-        PoseEntry()
+        PoseEntry() : fadeRotation(0.0f, 0.0f, 0.0f, 1.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f)
         {
-            fadeRotationX = 0.0f;
-            fadeRotationY = 0.0f;
-            fadeRotationZ = 0.0f;
-            fadeRotationW = 1.0f;
-            rotationW = 1.0f;
-            rotationX = 0.0f;
-            rotationY = 0.0f;
-            rotationZ = 0.0f;
         }
         PoseEntry(const PoseEntry &other)
         {
             *this = other;
         }
-        PoseEntry &operator=(const PoseEntry &other)
-        {
-            node = other.node;
-            fadeRotationX = other.fadeRotationX;
-            fadeRotationY = other.fadeRotationY;
-            fadeRotationZ = other.fadeRotationZ;
-            fadeRotationW = other.fadeRotationW;
-            fadePositionX = other.fadePositionX;
-            fadePositionY = other.fadePositionY;
-            fadePositionZ = other.fadePositionZ;
-            fadeScaleX = other.fadeScaleX;
-            fadeScaleY = other.fadeScaleY;
-            fadeScaleZ = other.fadeScaleZ;
-            rotationX = other.rotationX;
-            rotationY = other.rotationY;
-            rotationZ = other.rotationZ;
-            rotationW = other.rotationW;
-            positionX = other.positionX;
-            positionY = other.positionY;
-            positionZ = other.positionZ;
-            scaleX = other.scaleX;
-            scaleY = other.scaleY;
-            scaleZ = other.scaleZ;
-            level = other.level;
-            return *this;
-        }
-        ~PoseEntry()
-        {
-        }
-    };
-    // The element array at +0x14 of the player (0x58-byte PoseEntry elements,
-    // std::vector layout: first at +4, last at +8; BindBone 0x0084EA30 /
-    // UnbindBones 0x0084EB70 / StopAnimation 0x0084EC40 pass lea ecx,[esi+0x14]).
-    // The library names its At BoneArray::At 0x0084E960 (out of range returns the
-    // 0x58-byte zeroed s_default 0x00C13888) and the same object's
-    // constructor/Resize/Clear PoseVector::*, so PoseVector derives from it (the
-    // constructor 0x008509A0 calls PoseVector 0x008507C0 on +0x14).
-    class BoneArray : public ECBase::ECDynArray<PoseEntry>
-    {
-      public:
-        PoseEntry *At(unsigned int index); // 0x0084E960
-        static PoseEntry s_default;        // 0x00C13888
-    };
-    class PoseVector : public BoneArray
-    {
-      public:
-        PoseVector(unsigned int count);
-        void Resize(unsigned int count);
-        void Clear(bool release);
     };
     static FacialAnimationPlayer *Create(FacialAnimationBlueprint *blueprint);
     FacialAnimationPlayer();
@@ -141,7 +79,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     FacialAnimationBlueprint *blueprint;
     IFaceAnimatable *animatable;
     SoundEventInstance *soundInstance;
-    PoseVector poses;
+    ECBase::ECDynArray<PoseEntry> poses; // +0x14, 0x58-byte entries (0x0084E98B, 0x008509CC)
     IFaceAnimatableNode *poseStore;
     Math::VectorUA4f fadeWeights0, fadeWeights1;       // +0x28
     Math::VectorUA4f currentWeights0, currentWeights1; // +0x48

@@ -22,5 +22,4 @@ class __declspec(align(16)) TreeInstance
     float scale;                // +0x30 (copied by TreeInstanceArray::Resize 0x00A289C0)
     Math::Color4f tint;         // +0x34
     unsigned char drawDistance; // +0x44 (copied by TreeInstanceArray::Resize 0x00A289C0)
-    char pad_0045[0xB];         // +0x45 to the end, nothing proves a field
 };

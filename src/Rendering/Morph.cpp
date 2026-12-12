@@ -5,7 +5,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
-#include "Math/VectorUA4f.h"
+#include "Graphics/VectorParameterArray.h"
 #include "GraphicsStructures/Morph.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECMemory/ECMemory.h"
@@ -77,7 +77,6 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECStringHashParams.h"
 
-typedef ECBase::ECDynArray<Math::VectorUA4f> VectorParameterArray;
 
 // These container operations are called out of line in the morph writer.
 template __declspec(noinline) std::vector<const float *>::~vector();
@@ -447,15 +446,9 @@ Gff4::FlatRef *Gff4::FlatRef::GetStructListElement(FlatRef *out, unsigned int in
 }
 
 // FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
-template <>
-inline __declspec(noinline) Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
+template <> Math::VectorUA4f *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
-}
-
-void *EmitVectorUA4fGetAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned int index)
-{
-    return arr->GetAt(index);
 }
 
 // From src/Resources/0x00569450_Gff4_FlatRef_SetVector4FieldById.cpp
@@ -530,16 +523,15 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         }
     }
     {
-        Map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> > &m = material->vector4ArrayDefaults;
-        Map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
+        Map<unsigned, VectorParameterArray> &m = material->vector4ArrayDefaults;
+        Map<unsigned, VectorParameterArray>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
             ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4ArrayParameter(name);
             else
-                instance->SetVector4ArrayParameter(
-                    name, const_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&m.Value(it)), false);
+                instance->SetVector4ArrayParameter(name, const_cast<VectorParameterArray *>(&m.Value(it)), false);
         }
     }
     {

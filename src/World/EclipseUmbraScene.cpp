@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x004662A0..0x00468250 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/EclipseUmbraCommander.h"
@@ -8,28 +5,28 @@
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "Renderer/OrthogonalCamera.h"
 #include "Renderer/ShadowMaps.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterGroup.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "Math/AABB.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/Sphere.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Umbra/Camera.h"
 #include "Umbra/Cell.h"
 #include "Umbra/Matrix4x4.h"
 #include "Umbra/OBBModel.h"
 #include "Umbra/ReferenceCount.h"
 #include "Umbra/SphereModel.h"
-#include "Math/AABB.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/Sphere.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterGroup.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
 #include "ECBase/ECList.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "dao_vc8_intrin.h"
-#include "Graphics/ISceneInstance.h"
 #include "SpeedTree.h"
+#include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
@@ -78,11 +75,6 @@ inline Math::AABB &Math::AABB::operator=(const AABB &source)
     center.v = s->center.v;
     return *this;
 }
-
-namespace SpeedTree
-{
-
-} // namespace SpeedTree
 
 namespace Renderer
 {
@@ -881,7 +873,6 @@ static inline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNode *nod
     proxy->setUserPointer(user);
 }
 
-// NONMATCHING: 6 bytes differ; declaration-count tie: the independent load mov esi,[ebp+8] after Umbra::Object::set is scheduled one instruction earlier
 // FUNCTION: 0x004678F0
 void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 {

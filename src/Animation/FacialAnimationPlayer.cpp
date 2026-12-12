@@ -3,16 +3,14 @@
 
 #include "PCH/AnimationPCH.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
+#include "ECBase/ECDynArrayOps.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "OC3Ent/Face/FxActor.h"
 #include "SoundEventInstance.h"
 #include "FacialAnimation/IFaceAnimatableNode.h"
+#include "Graphics/VectorParameterArray.h"
 #include "Quaternion.h"
-namespace ECBase
-{
-class ECString;
-}
 
 namespace
 {
@@ -29,18 +27,8 @@ inline void Copy3(float *d, const float *s)
     d[2] = s[2];
 }
 
-inline void Copy4(float *d, const float *s)
-{
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-}
-
 } // namespace
 
-// From
-// src/Animation/0x0084E750_FacialAnimation_FacialAnimationPlayer_SetAnimatable.cpp
 // FUNCTION: 0x0084E750
 bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(IFaceAnimatable *animatable, bool bind)
 {
@@ -56,8 +44,6 @@ bool FacialAnimation::FacialAnimationPlayer::SetAnimatable(IFaceAnimatable *anim
     return true;
 }
 
-// From
-// src/Animation/0x0084E780_FacialAnimation_FacialAnimationPlayer_SetPoseStore.cpp
 // FUNCTION: 0x0084E780
 bool FacialAnimation::FacialAnimationPlayer::SetPoseStore(IFaceAnimatableNode *store)
 {
@@ -65,16 +51,12 @@ bool FacialAnimation::FacialAnimationPlayer::SetPoseStore(IFaceAnimatableNode *s
     return true;
 }
 
-// From
-// src/Animation/0x0084E790_FacialAnimation_FacialAnimationPlayer_CancelFadeOut.cpp
 // FUNCTION: 0x0084E790
 bool FacialAnimation::FacialAnimationPlayer::CancelFadeOut()
 {
     this->fadeOutStartTime = -1.0;
     return true;
 }
-
-// From src/Animation/0x0084E7A0_FacialAnimation_CreateFxActorInstance.cpp
 
 namespace FacialAnimation
 {
@@ -88,16 +70,16 @@ OC3Ent::Face::FxActorInstance *__cdecl FacialAnimation::CreateFxActorInstance(OC
     return new OC3Ent::Face::FxActorInstance(actor);
 }
 
-// FUNCTION: 0x00AD3B60 `dynamic initializer for 'FacialAnimation::FacialAnimationPlayer::BoneArray::s_default''
-// FUNCTION: 0x00AD8BF0 `dynamic atexit destructor for 'FacialAnimation::FacialAnimationPlayer::BoneArray::s_default''
-FacialAnimation::FacialAnimationPlayer::PoseEntry FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
+typedef FacialAnimation::FacialAnimationPlayer::PoseEntry PoseEntry;
+typedef std::vector<PoseEntry> PoseEntries;
+
+// FUNCTION: 0x00AD3B60 `dynamic initializer for 'ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::s_default''
+// FUNCTION: 0x00AD8BF0 `dynamic atexit destructor for 'ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::s_default''
+template PoseEntry ECBase::ECDynArray<PoseEntry>::s_default;
 
 // FUNCTION: 0x0084E810 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size
-template std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size_type std::vector<
-    FacialAnimation::FacialAnimationPlayer::PoseEntry>::size() const;
+template PoseEntries::size_type PoseEntries::size() const;
 
-// From
-// src/Animation/0x0084E890_FacialAnimation_FacialAnimationPlayer_IsPlaying.cpp
 // FUNCTION: 0x0084E890
 bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
 {
@@ -109,8 +91,6 @@ bool FacialAnimation::FacialAnimationPlayer::IsPlaying()
     return s->state != 2;
 }
 
-// From
-// src/Animation/0x0084E8B0_FacialAnimation_FacialAnimationPlayer_GetAnimDuration.cpp
 // FUNCTION: 0x0084E8B0
 float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
 {
@@ -143,16 +123,8 @@ void __cdecl OC3Ent::Face::FxAnimGroupNode::Construct(void *node)
     new (node) FxAnimGroupNode();
 }
 
-// FUNCTION: 0x0084E960
-inline FacialAnimation::FacialAnimationPlayer::PoseEntry *FacialAnimation::FacialAnimationPlayer::BoneArray::At(
-    unsigned int i)
-{
-    if (i < size())
-        return &std::vector<PoseEntry>::operator[](i);
-    return &s_default;
-}
-
-typedef std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> PoseEntries;
+// FUNCTION: 0x0084E960 ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::At
+template inline PoseEntry *ECBase::ECDynArray<PoseEntry>::At(unsigned int);
 
 // The range erase at 0x0084F140 uses the element assignment operator.
 // FUNCTION: 0x0084E9A0 FacialAnimation::FacialAnimationPlayer::PoseEntry::operator=
@@ -199,7 +171,7 @@ bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopS
     for (unsigned int i = 0; i < poses.size(); ++i)
     {
         Copy3(&poses.At(i)->fadePositionX, &poses.At(i)->positionX);
-        Copy4(&poses.At(i)->fadeRotationX, &poses.At(i)->rotationX);
+        poses.At(i)->fadeRotation = poses.At(i)->rotation;
         Copy3(&poses.At(i)->fadeScaleX, &poses.At(i)->scaleX);
     }
     if (soundInstance && stopSound)
@@ -245,8 +217,6 @@ bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(ECBase::ECString *inp
 }
 
 using namespace OC3Ent::Face;
-
-typedef ECBase::ECDynArray<Math::VectorUA4f> PoseWeights;
 
 static inline float FxSqr(float x)
 {
@@ -360,7 +330,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
     {
         if (poseStore != 0)
         {
-            PoseWeights *weights = poseStore->GetOrCreateVector4ArrayParameter(poseStoreKey);
+            VectorParameterArray *weights = poseStore->GetOrCreateVector4ArrayParameter(poseStoreKey);
             if (weights != 0)
             {
                 if (weights->size() < 2)
@@ -491,8 +461,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     Quaternion mulOut;
                     Quaternion *q = Quaternion::Multiply(
                         &mulOut, rotation,
-                        *Quaternion::Slerp(&slerpOut, Quaternion::UnitW(),
-                                           reinterpret_cast<const Quaternion *>(&poses.At(i)->fadeRotationX), weight));
+                        *Quaternion::Slerp(&slerpOut, Quaternion::UnitW(), &poses.At(i)->fadeRotation, weight));
                     rotation = *q;
 
                     Math::Vector4f fadeScale;
@@ -510,10 +479,10 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 pPos.positionZ = position.z;
 
                 PoseEntry &pRot = *poses.At(i);
-                pRot.rotationX = rotation.x;
-                pRot.rotationY = rotation.y;
-                pRot.rotationZ = rotation.z;
-                pRot.rotationW = rotation.w;
+                pRot.rotation.x = rotation.x;
+                pRot.rotation.y = rotation.y;
+                pRot.rotation.z = rotation.z;
+                pRot.rotation.w = rotation.w;
 
                 PoseEntry &pScale = *poses.At(i);
                 pScale.scaleX = scaling.x;
@@ -528,10 +497,10 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     sPos.fadePositionZ = position.z;
 
                     PoseEntry &sRot = *poses.At(i);
-                    sRot.fadeRotationX = rotation.x;
-                    sRot.fadeRotationY = rotation.y;
-                    sRot.fadeRotationZ = rotation.z;
-                    sRot.fadeRotationW = rotation.w;
+                    sRot.fadeRotation.x = rotation.x;
+                    sRot.fadeRotation.y = rotation.y;
+                    sRot.fadeRotation.z = rotation.z;
+                    sRot.fadeRotation.w = rotation.w;
 
                     PoseEntry &sScale = *poses.At(i);
                     sScale.fadeScaleX = scaling.x;
@@ -551,41 +520,14 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
     }
 }
 
-template <> inline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::ECDynArray(unsigned int)
-{
-}
+// FUNCTION: 0x008507C0 ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::ECDynArray
+template ECBase::ECDynArray<PoseEntry>::ECDynArray(unsigned int);
 
-static inline void ResizePoseEntries(std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> &poses,
-                                     unsigned int count);
+// FUNCTION: 0x00850850 ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::Resize
+template void ECBase::ECDynArray<PoseEntry>::Resize(unsigned int);
 
-// FUNCTION: 0x008507C0
-FacialAnimation::FacialAnimationPlayer::PoseVector::PoseVector(unsigned int count)
-{
-    if (count > 0)
-    {
-        ResizePoseEntries(*this, count);
-    }
-}
-
-// FUNCTION: 0x00850850
-void FacialAnimation::FacialAnimationPlayer::PoseVector::Resize(unsigned int count)
-{
-    ResizePoseEntries(*this, count);
-}
-
-// FUNCTION: 0x00850890
-void FacialAnimation::FacialAnimationPlayer::PoseVector::Clear(bool release)
-{
-    if (release)
-    {
-        clear();
-        std::vector<PoseEntry>().swap(*this);
-    }
-    else if (size() != 0)
-    {
-        resize(0, PoseEntry());
-    }
-}
+// FUNCTION: 0x00850890 ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::Clear
+template void ECBase::ECDynArray<PoseEntry>::Clear(bool);
 
 // FUNCTION: 0x008509A0
 FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
@@ -605,14 +547,12 @@ inline ECBase::ECString *FacialAnimation::FacialAnimationPlayer::GetString_BC()
     return &poseRootName;
 }
 
-#pragma inline_depth(1)
 // FUNCTION: 0x00850AF0
 FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer()
 {
     delete actorInstance;
     poses.Clear(false);
 }
-#pragma inline_depth()
 
 static inline bool EqualNames(FxName &name, const FxName &other)
 {
@@ -893,9 +833,3 @@ FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *b
 }
 
 } // namespace FacialAnimation
-
-static inline void ResizePoseEntries(std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry> &poses,
-                                     unsigned int count)
-{
-    poses.resize(count, FacialAnimation::FacialAnimationPlayer::PoseEntry());
-}
