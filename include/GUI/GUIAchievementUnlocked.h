@@ -1,30 +1,10 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// Drafted by tools/gen_headers.py for GUI::GUIAchievementUnlocked: verify and
-// fix; every line is from what matched files prove. sizeof 0x150 (structs.csv /
-// matched files), 0 virtual slots own, 5 overrides.
+// sizeof 0x150
 #include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
 #include "Resources.h"
-#include <stddef.h>
-#ifdef GetClassInfo
-#undef GetClassInfo // windows.h macros: they would rename the
-                    // GetClassInfo/RegisterClass overrides (to ...A) and add
-                    // two slots
-#endif
-#ifdef RegisterClass
-#undef RegisterClass
-#endif
-class AttrStr;
-class GUIAchievementUnlocked;
-namespace Messages
-{
-class ClassInfo;
-}
 
 namespace GUI
 {
@@ -49,43 +29,21 @@ class GUIAchievementUnlocked : public GUI::GUIScene
             }
         }
     }
-    // No user-declared destructor: the original's is implicit. Its body at
-    // 0x00707B80 stores none of GUIAchievementUnlocked's vftables (vftable
-    // 0x00B15A60, _at_8 0x00B15A50, _at_1c 0x00B159F4, _at_20 0x00B159E0; stored
-    // only by the constructors 0x007075E0, 0x00707A90), as only VC8's
-    // compiler-generated destructor compiles; a user-declared one, even empty,
-    // re-stores all four. (implicit) virtual ~GUIAchievementUnlocked();  //
-    // override slot 4, scalar deleting destructor 0x00707C90
+    // Both special members are implicit. Only the constructors (0x007075E0 and
+    // 0x00707A90) install the four derived vftables. The destructor at
+    // 0x00707B80 leaves them untouched, unlike an empty user-defined one.
     virtual void Close(); // override slot 6, 0x00707460
-    // virtual ~GUIAchievementUnlocked();  // override slot 2 of the table at +8,
-    // 0x007079F0 (not declared: secondary table) virtual
-    // ~GUIAchievementUnlocked();  // override slot 1 of the table at +28,
-    // 0x00707A00 (not declared: secondary table) virtual
-    // ~GUIAchievementUnlocked();  // override slot 0 of the table at +32,
-    // 0x00707A10 (not declared: secondary table)
     GUIAchievementUnlocked(const ECBase::ECString &title, const ECBase::ECString &text, const ECBase::ECString &icon,
-                           float displayTime);                   // 0x007075E0
-    GUIAchievementUnlocked(const GUIAchievementUnlocked &other); // 0x00707A90
-    bool IsIconLoaded();                                         // 0x00707480
-    // name and description go to Attribute<ECString>::Set (slot 21) of
-    // attr0C0/attr0E8, icon through ToLowerAscii 0x004C3970
-    void SetAchievement(const ECBase::ECString &name, const ECBase::ECString &description, const ECBase::ECString &icon,
-                        float d); // 0x007074A0
+                           float displayTime); // 0x007075E0
+    bool IsIconLoaded();                       // 0x00707480
+    void SetAchievement(const ECBase::ECString &name, const ECBase::ECString &text, const ECBase::ECString &icon,
+                        float displayTime); // 0x007074A0
 
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr0C0; // +0xC0
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr0E8; // +0xE8
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr110; // +0x110
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr138;        // +0x138
-    Resources iconRes;  // +0x148
-    bool loaded;        // +0x14C
-    char pad_014D[0x3]; // +0x14D to the end, nothing proves a field
+    SmartData::Attribute<ECBase::ECString> title; // +0xC0
+    SmartData::Attribute<ECBase::ECString> text;  // +0xE8
+    SmartData::Attribute<ECBase::ECString> icon;  // +0x110
+    SmartData::Attribute<float> displayTime;      // +0x138
+    Resources iconRes;                            // +0x148
+    bool loaded;                                  // +0x14C
 };
 } // namespace GUI

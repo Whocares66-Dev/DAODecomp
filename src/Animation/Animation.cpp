@@ -172,6 +172,15 @@ namespace Animation
 // The low bits identify the omitted quaternion component. Its reconstructed value is at index zero.
 extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {1, 2, 3, 0}};
 
+static __forceinline void FinishRotation(Quaternion &out, float (&component)[4], unsigned index, float remaining)
+{
+    component[0] = remaining <= 0.0f ? 0.0f : remaining * InverseRoot(remaining);
+    out.x = component[g_rotationOrder[index][0]];
+    out.y = component[g_rotationOrder[index][1]];
+    out.z = component[g_rotationOrder[index][2]];
+    out.w = component[g_rotationOrder[index][3]];
+}
+
 // FUNCTION: 0x00811370
 void __cdecl DecodeRotation32(unsigned int packed, Quaternion &out)
 {
@@ -206,12 +215,7 @@ void __cdecl DecodeRotation32(unsigned int packed, Quaternion &out)
     component[2] = (((packed >> 12) & 0x3ff) - s_center) * s_scale;
     component[3] = (((packed >> 2) & 0x3ff) - s_center) * s_scale;
     float v = 1.0f - (component[2] * component[2] + component[1] * component[1] + component[3] * component[3]);
-    component[0] = v <= 0.0f ? 0.0f : v * InverseRoot(v);
-
-    out.x = component[g_rotationOrder[index][0]];
-    out.y = component[g_rotationOrder[index][1]];
-    out.z = component[g_rotationOrder[index][2]];
-    out.w = component[g_rotationOrder[index][3]];
+    FinishRotation(out, component, index, v);
 }
 
 // FUNCTION: 0x00811500
@@ -245,12 +249,7 @@ void DecodeRotation48(const unsigned short *packed, Quaternion &out)
     component[3] = packed[2];
     component[3] = (component[3] - s_center) * s_scale;
     float x = 1.0f - ((component[1] * component[1] + component[2] * component[2]) + component[3] * component[3]);
-    component[0] = x <= 0.0f ? 0.0f : x * InverseRoot(x);
-
-    out.x = component[g_rotationOrder[index][0]];
-    out.y = component[g_rotationOrder[index][1]];
-    out.z = component[g_rotationOrder[index][2]];
-    out.w = component[g_rotationOrder[index][3]];
+    FinishRotation(out, component, index, x);
 }
 
 // FUNCTION: 0x00811660
@@ -301,12 +300,7 @@ void DecodeRotation64(unsigned __int64 packed, Quaternion &out)
     component[2] = static_cast<float>((static_cast<double>((packed >> 22) & 0x1fffff) - s_center21) * s_scale21);
     component[3] = static_cast<float>((static_cast<double>((packed >> 2) & 0xfffff) - s_center20) * s_scale20);
     float t = 1.0f - (component[1] * component[1] + component[2] * component[2] + component[3] * component[3]);
-    component[0] = t <= 0.0f ? 0.0f : t * InverseRoot(t);
-
-    out.x = component[g_rotationOrder[index][0]];
-    out.y = component[g_rotationOrder[index][1]];
-    out.z = component[g_rotationOrder[index][2]];
-    out.w = component[g_rotationOrder[index][3]];
+    FinishRotation(out, component, index, t);
 }
 
 } // namespace Animation

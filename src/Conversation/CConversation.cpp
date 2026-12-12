@@ -348,13 +348,7 @@ unsigned int ConversationFile::LineChildCount(unsigned int line)
     Gff4::StructReader *reader = GetLine(&lineReader, line);
     Gff4::Field *fd = FindField(*reader, Gff4::FieldId::ConversationLineChildrenList);
     reader->MakeListReader(&list, fd);
-    unsigned int offset = list.offset;
-    const char *data = list.data;
-    if (data != 0 && offset != 0xffffffff)
-    {
-        return *Gff4::StructReader::ListPointer::HeaderAt(data, offset);
-    }
-    return 0;
+    return list.Count();
 }
 
 // FUNCTION: 0x007EF610

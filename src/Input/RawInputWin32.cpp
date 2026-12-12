@@ -9,7 +9,6 @@
 #include "CClientOptions.h"
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 
 extern CClientOptions *g_ClientOptions;
 
@@ -55,17 +54,12 @@ void ECInput::RawInputWin32::RefreshDeviceStates()
     }
 }
 
-// FUNCTION: 0x0087DE40
-ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticName()
-{
-    return &wsB;
-}
-
 const ECBase::ECDynArray<ECInput::TypedCharacter> &ECInput::RawInputWin32::GetTypedCharacters() const
 {
     return typedCharacters;
 }
 
+// FUNCTION: 0x0087DE40
 const ECBase::ECDynArray<ECInput::WindowKeyEvent> &ECInput::RawInputWin32::GetWindowKeyEvents() const
 {
     return windowKeyEvents;

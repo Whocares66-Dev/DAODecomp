@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <string>
 #include <vector>
-#include <hash_map>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashParams.h"
@@ -83,8 +82,6 @@ extern template ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase:
 
 Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMessageFactoryMap;
-
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;
@@ -92,13 +89,6 @@ extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
-
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<CodexEntry *> *SmartData::Attribute<
-    ECBase::ECDynArray<CodexEntry *> >::GetValueAddress()
-{
-    return &this->value;
-}
 
 typedef Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > PlotDestinations;
 
@@ -955,6 +945,9 @@ int Journal::GetCodexGroup(ECBase::ECString *entry)
     return result;
 }
 
+// FUNCTION: 0x006EE640 std::_Insertion_sort<CodexEntry**,CodexEntryNameLess>
+// FUNCTION: 0x006EE860 std::_Med3<CodexEntry**,CodexEntryNameLess>
+// FUNCTION: 0x006EE950 std::_Push_heap<CodexEntry**,int,CodexEntry*,CodexEntryNameLess>
 // FUNCTION: 0x006EEA50
 bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
 {
@@ -985,9 +978,6 @@ bool Journal::HandleMessage(const MarkCodexAsReadMessage &message)
 // FUNCTION: 0x006EEC80 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EECA0 SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EECD0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<JournalEntry *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<JournalEntry *> >::IsValid();
 
 // FUNCTION: 0x006EED10 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EED80 [thunk]:SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
@@ -995,8 +985,6 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Journ
 // FUNCTION: 0x006EEE10 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EEE30 SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EEE60 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotGroup *> >::IsValid();
 
 // FUNCTION: 0x006EEEA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EEF10 [thunk]:SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
@@ -1004,9 +992,6 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotG
 // FUNCTION: 0x006EEFA0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EEFC0 SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EEFF0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<CodexGroup *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexGroup *> >::IsValid();
 
 // FUNCTION: 0x006EF030 ECBase::ECDynArray<ConversationRecord *>::GetLast
 // FUNCTION: 0x006EF090 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -1015,10 +1000,9 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Codex
 // FUNCTION: 0x006EF1A0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EF1C0 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF1F0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<ConversationRecord *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationRecord *> >::IsValid();
 
+// FUNCTION: 0x006EF420 std::_Median<CodexEntry**,CodexEntryNameLess>
+// FUNCTION: 0x006EF4D0 std::_Adjust_heap<CodexEntry**,int,CodexEntry*,CodexEntryNameLess>
 // FUNCTION: 0x006EF5E0
 unsigned char Journal::RemovePlot(const ECBase::ECString &plotResRef)
 {
@@ -1046,9 +1030,6 @@ unsigned char Journal::RemovePlot(const ECBase::ECString &plotResRef)
 // FUNCTION: 0x006EF7F0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EF810 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF840 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<ChanterEntry *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ChanterEntry *> >::IsValid();
 
 // FUNCTION: 0x006EF880 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EF8F0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
@@ -1056,9 +1037,6 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Chant
 // FUNCTION: 0x006EF980 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EF9A0 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EF9D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<CodexEntry *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CodexEntry *> >::IsValid();
 
 // FUNCTION: 0x006EFA10 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EFA80 [thunk]:SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
@@ -1066,9 +1044,6 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Codex
 // FUNCTION: 0x006EFB10 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EFB30 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFB60 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
-    ECBase::ECDynArray<ConversationLine *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ConversationLine *> >::IsValid();
 
 // FUNCTION: 0x006EFBA0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EFC10 [thunk]:SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
@@ -1076,8 +1051,6 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Conve
 // FUNCTION: 0x006EFCA0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EFCC0 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFCF0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> >::IsValid();
 
 // FUNCTION: 0x006EFD30 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006EFDA0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
@@ -1085,14 +1058,14 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObj
 // FUNCTION: 0x006EFE30 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x006EFE50 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x006EFE80 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::GetValue
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::GetValue();
-template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotTip *> >::IsValid();
 
 // FUNCTION: 0x006EFEC0 SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 // FUNCTION: 0x006EFEE0 SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 // FUNCTION: 0x006EFF00 SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 // FUNCTION: 0x006EFF20 SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 // FUNCTION: 0x006EFF40 SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+// FUNCTION: 0x006F0070 std::_Unguarded_partition<CodexEntry**,CodexEntryNameLess>
+// FUNCTION: 0x006F0640 std::_Make_heap<CodexEntry**,int,CodexEntry*,CodexEntryNameLess>
 // FUNCTION: 0x006F0680 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::TryFind
 
 // FUNCTION: 0x006F0740 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::~ECDynArray
@@ -1115,6 +1088,7 @@ template bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PlotT
 // FUNCTION: 0x006F11F0 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray
 // FUNCTION: 0x006F1250 ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
 
+// FUNCTION: 0x006F1270 std::_Sort_heap<CodexEntry**,CodexEntryNameLess>
 // FUNCTION: 0x006F12C0 std::vector<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::resize
 
 // FUNCTION: 0x006F13B0
@@ -1153,6 +1127,7 @@ template <> ECBase::ECDynArray<SmartData::Attribute<TlkString> >::ECDynArray(uns
 // FUNCTION: 0x006F1B10 SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006F1B90 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
+// FUNCTION: 0x006F1C00 std::_Sort<CodexEntry**,int,CodexEntryNameLess>
 // FUNCTION: 0x006F1CF0
 void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                        const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
@@ -1969,19 +1944,13 @@ void Journal::CompletePlot(const ECBase::ECString &resref, bool fireEvent)
 
 struct CodexEntryNameLess
 {
-    char unused;
-    CodexEntryNameLess() : unused(0)
+    bool operator()(CodexEntry *const &a, CodexEntry *const &b) const
     {
+        const ECBase::ECString &y = *b->resRef.GetValueAddress();
+        const ECBase::ECString &x = *a->resRef.GetValueAddress();
+        return x < y;
     }
-    bool operator()(CodexEntry *const &a, CodexEntry *const &b) const;
 };
-
-inline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
-{
-    const ECBase::ECString &y = *b->resRef.GetValueAddress();
-    const ECBase::ECString &x = *a->resRef.GetValueAddress();
-    return x < y;
-}
 
 // FUNCTION: 0x006F5750
 void Journal::SortCodexEntries()
@@ -2000,18 +1969,7 @@ void Journal::SortCodexEntries()
         }
         else
         {
-            CodexEntry **last = ents->RawLast();
-            CodexEntryNameLess pred;
-            if (ents->RawFirst() > last)
-            {
-                _invalid_parameter_noinfo();
-            }
-            CodexEntry **first = ents->RawFirst();
-            if (first > ents->RawLast())
-            {
-                _invalid_parameter_noinfo();
-            }
-            std::_Sort(first, last, (last - first), pred);
+            std::sort(ents->begin(), ents->end(), CodexEntryNameLess());
             for (unsigned int i = 0; i < ents->size(); ++i)
             {
                 CodexEntry **ep = &(*ents)[i];
@@ -2053,15 +2011,7 @@ void Journal::RemovePlotDestination(ECBase::ECString *tag, ECBase::ECString *plo
 // FUNCTION: 0x006F5C20 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 // FUNCTION: 0x006F5C60 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
-// FUNCTION: 0x006F5C90
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString text;
-    unsigned short value = Get();
-    Convert::Uint16ToString(&value, &text);
-    return text;
-}
+// FUNCTION: 0x006F5C90 SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
 // FUNCTION: 0x006F5DA0
 void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEvent)
@@ -2101,11 +2051,7 @@ void Journal::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>();
 }
 
-// FUNCTION: 0x006F6090
-template <> bool PlotDestinations::Insert(const ECBase::ECString &tag, const ECBase::ECDynArray<ECBase::ECString> &plots)
-{
-    return entries.insert(Tree::value_type(tag, plots)).second;
-}
+// FUNCTION: 0x006F6090 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::Insert
 
 // FUNCTION: 0x006F6110
 void Journal::RegisterClass()
@@ -2141,12 +2087,6 @@ void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGu
 }
 
 // FUNCTION: 0x006F6210 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::Map
-template <>
-__declspec(noinline) Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >::Map(
-    ECBase::ECDynArray<ECBase::ECString> v0) : defaultValue(0)
-{
-    defaultValue = v0;
-}
 
 // FUNCTION: 0x006F62C0 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::~Map
 
@@ -2517,14 +2457,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
     }
 }
 
-// From
-// src/Game/0x006F82B0_PlotDestinationMap_PlotDestinationMap_constPlotDestinationMap.cpp
-// FUNCTION: 0x006F82B0
-template <>
-__declspec(noinline) Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >::Map(const PlotDestinations &source)
-    : entries(source.entries), key(source.key), defaultValue(source.defaultValue)
-{
-}
+// FUNCTION: 0x006F82B0 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::Map
 
 // FUNCTION: 0x006F8320
 Journal::Journal(const Journal &source)

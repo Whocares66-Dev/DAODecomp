@@ -16,11 +16,6 @@ static inline float LenSq2D(const __m128 &v)
     return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
 }
 
-static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
-{
-    return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
-}
-
 // ClipSegmentToAABB relies on VC8 seeing which registers ComputeOutcode
 // preserves.
 // FUNCTION: 0x004EAE80

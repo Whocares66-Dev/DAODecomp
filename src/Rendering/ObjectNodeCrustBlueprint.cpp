@@ -48,16 +48,13 @@ void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int *size,
     *piVar2 += baseExtra;
 }
 
-// From
-// src/Rendering/0x005B3020_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
 // FUNCTION: 0x005B3020
-void *__cdecl GraphicsStructures::ObjectNodeCrust::Create(void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeCrust *GraphicsStructures::ObjectNodeCrust::Create(void *memory, Object *owner,
+                                                                                 ObjectNodeBlueprint *blueprint)
 {
-    return new (memory) GraphicsStructures::ObjectNodeCrust(owner, blueprint);
+    return new (memory) ObjectNodeCrust(owner, blueprint);
 }
 
-// From
-// src/Rendering/0x005B3080_GraphicsStructures_ObjectNodeCrustBlueprint_Instantiate.cpp
 // FUNCTION: 0x005B3080
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::Instantiate(
     char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *objectBlueprint, Graphics::GraphicsDriver *readerWord)
@@ -70,7 +67,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
         if (map != 0)
         {
             count = map->GetNodeCount(hookId);
-            node = static_cast<ObjectNodeCrust *>(ObjectNodeCrust::Create(*cursor, owner, this));
+            node = ObjectNodeCrust::Create(*cursor, owner, this);
             *cursor += sizeof(ObjectNodeCrust);
             InitNode(owner, auxiliary, node, readerWord);
             node->hookId = -1;
@@ -89,15 +86,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
     return InstantiateHook(cursor, auxiliary, owner, target, objectBlueprint, readerWord);
 }
 
-// From
-// src/Rendering/0x005B3180_GraphicsStructures_ObjectNodeCrustBlueprint_InstantiateHook.cpp
 // FUNCTION: 0x005B3180
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::InstantiateHook(char **cursor, void *a2,
                                                                                               Object *owner,
                                                                                               Object *target, ObjectBlueprint *a5,
                                                                                               Graphics::GraphicsDriver *a6)
 {
-    ObjectNodeCrust *node = static_cast<ObjectNodeCrust *>(ObjectNodeCrust::Create(*cursor, owner, this));
+    ObjectNodeCrust *node = ObjectNodeCrust::Create(*cursor, owner, this);
     *cursor += sizeof(ObjectNodeCrust);
     node->hookId = hookId;
     InitNode(owner, a2, node, a6);

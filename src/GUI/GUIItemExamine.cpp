@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00720010..0x00720750 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GUIPCH.h"
 #include "GUI/GUIItemExamine.h"
 #include "CClientExoApp.h"
@@ -16,21 +13,10 @@ Messages::ClassInfo ShowItemExamineMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
-template <>
-SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
+extern template SmartData::Attribute<ECBase::ECString>::~Attribute();
+extern template SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
+extern template SmartData::Attribute<bool>::~Attribute();
+extern template SmartData::Attribute<bool>::Attribute(const SmartData::Attribute<bool> &);
 
 // FUNCTION: 0x0071FD60
 ShowItemExamineMessage::ShowItemExamineMessage()
@@ -91,9 +77,9 @@ namespace GUI
 // FUNCTION: 0x00720010
 bool GUIItemExamine::HandleMessage(const ShowItemExamineMessage &message)
 {
-    attr0xC0.Set(message.name);
-    attr0xE8.Set(message.flag20);
-    attr0xF8.Set(message.flag21);
+    itemToken.Set(message.name);
+    rightSide.Set(message.flag20);
+    checkRequirements.Set(message.flag21);
     DragonAgeGUISystem *guiSystem = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (guiSystem)
     {
@@ -102,15 +88,14 @@ bool GUIItemExamine::HandleMessage(const ShowItemExamineMessage &message)
     return true;
 }
 
-} // namespace GUI
-
-namespace GUI
-{
-
 // FUNCTION: 0x00720080
 GUIItemExamine::~GUIItemExamine()
 {
 }
+
+// FUNCTION: 0x00720120 [thunk]:GUI::GUIItemExamine::`vector deleting destructor'
+// FUNCTION: 0x00720130 [thunk]:GUI::GUIItemExamine::`vector deleting destructor'
+// FUNCTION: 0x00720140 [thunk]:GUI::GUIItemExamine::`vector deleting destructor'
 
 // FUNCTION: 0x00720150
 Messages::ClassInfo *GUIItemExamine::GetClassInfo()
@@ -118,11 +103,7 @@ Messages::ClassInfo *GUIItemExamine::GetClassInfo()
     return StaticClassInfo();
 }
 
-// FUNCTION: 0x00720180
-GUIItemExamine::GUIItemExamine(const GUIItemExamine &other)
-    : GUIScene(other), attr0xC0(other.attr0xC0), attr0xE8(other.attr0xE8), attr0xF8(other.attr0xF8)
-{
-}
+// FUNCTION: 0x00720180 GUI::GUIItemExamine::GUIItemExamine
 
 // FUNCTION: 0x007202B0
 SmartData::SmartObject *GUIItemExamine::Clone()
@@ -132,14 +113,14 @@ SmartData::SmartObject *GUIItemExamine::Clone()
 
 // FUNCTION: 0x00720230 MessageRegistry::RegisterHandler<GUIItemExamine,ShowItemExamineMessage,{GUI::GUIItemExamine::HandleMessage,0}>
 
+// FUNCTION: 0x00720320 GUI::GUIItemExamine::`scalar deleting destructor'
+
 // FUNCTION: 0x00720340
 void GUIItemExamine::RegisterMessageHandlers()
 {
     MessageRegistry::Get()
         ->RegisterHandler<GUIItemExamine, ShowItemExamineMessage, &GUI::GUIItemExamine::HandleMessage>();
 }
-
-// RegisterClass leaves the return register unspecified.
 
 // FUNCTION: 0x00720350
 void GUIItemExamine::RegisterClass()
@@ -158,12 +139,12 @@ void GUIItemExamine::RegisterClass()
 
 // FUNCTION: 0x00720460
 GUIItemExamine::GUIItemExamine()
-    : GUIScene(L"ItemExamine", L"ItemExamine", 4, 0, 0x20), attr0xC0(L""), attr0xE8(false), attr0xF8(false)
+    : GUIScene(L"ItemExamine", L"ItemExamine", 4, 0, 0x20), itemToken(L""), rightSide(false), checkRequirements(false)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIItemExamine", this);
-    AddNamedMember(L"ItemToken", &attr0xC0);
-    AddNamedMember(L"RightSide", &attr0xE8);
-    AddNamedMember(L"CheckRequirements", &attr0xF8);
+    AddNamedMember(L"ItemToken", &itemToken);
+    AddNamedMember(L"RightSide", &rightSide);
+    AddNamedMember(L"CheckRequirements", &checkRequirements);
     MessageFactoryRegistry::Get()->RegisterText<ShowItemExamineMessage>(L"ShowItemExamineMessage");
 }
 } // namespace GUI

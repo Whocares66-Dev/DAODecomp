@@ -91,8 +91,6 @@
 
 extern template eastl::string &eastl::string::assign(const char *, const char *);
 
-template __forceinline eastl::vector<eastl::string *>::vector();
-
 Fesl::StateHandler::~StateHandler()
 {
 }
@@ -2798,31 +2796,16 @@ void Fesl::CountryStore::Reserve(int count)
 }
 
 // FUNCTION: 0x004359F0
-void __fastcall FUN_004359F0(Fesl::CountryStore *self, const Fesl::CountryRecord *, const Fesl::CountryRecord *source)
+void Fesl::CountryStore::Append(const CountryRecord *source)
 {
-    if (!self->entries)
-    {
-        self->Clear();
-        if (!self->entries)
-        {
-            Fesl::CountryStore::Entries *p =
-                static_cast<Fesl::CountryStore::Entries *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
-            self->entries = p;
-            if (p)
-            {
-                p->mpBegin = 0;
-                p->mpEnd = 0;
-                p->mpCapacity = 0;
-                p->mAllocator.eastl::allocator::allocator("EASTL vector");
-            }
-        }
-    }
+    if (!entries)
+        Reserve(0);
     Fesl::CountryTableInterface::Entry *p =
-        static_cast<Fesl::CountryTableInterface::Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0));
+        static_cast<Fesl::CountryTableInterface::Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(*p), 0));
     if (p)
-        memset(p, 0, 0x90);
+        memset(p, 0, sizeof(*p));
     memcpy(p, source, sizeof(*p));
-    self->entries->push_back(p);
+    entries->push_back(p);
 }
 
 namespace Fesl
@@ -2897,11 +2880,11 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
         }
         if (entries)
         {
-            Entry *p = static_cast<Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0));
+            Entry *p = static_cast<Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Entry), 0));
             if (p)
-                memset(p, 0, 0x90);
+                memset(p, 0, sizeof(*p));
             *p = record;
-            entries->insert(entries->mpBegin + destination, p);
+            entries->insert(entries->begin() + destination, p);
         }
     }
 }
@@ -2958,11 +2941,10 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
         while (list.ReadNext(&item))
             ++count;
         CountryTable *record = static_cast<ConnectionStateMachine *>(dispatcher)->session->countries;
-        __assume(record != 0);
         record->Reserve(count);
         list.Reset();
         while (list.ReadNext(&item))
-            FUN_004359F0(record, &item, &item);
+            record->Append(&item);
         static_cast<ConnectionStateMachine *>(dispatcher)
             ->GetListeners()
             ->Notify1(&ConnectionListener::OnCountryListReceived, record);
@@ -3183,16 +3165,7 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
         NameListReader context;
         context.Init(input);
         TextList *owner = static_cast<ConnectionStateMachine *>(dispatcher)->session->list04;
-        owner->Clear();
-        if (!owner->strings)
-        {
-            TextStore::Strings *p = static_cast<TextStore::Strings *>(
-                Allocator::GetInstance()->vf07_Allocate(sizeof(TextStore::Strings), 0));
-            owner->strings = p;
-            if (p)
-                new (p) TextStore::Strings();
-        }
-        owner->strings->reserve(4);
+        owner->Reserve(4);
         char buffer[256];
         while (context.ReadNext(buffer, 256))
         {

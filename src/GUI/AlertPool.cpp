@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "AlertPool.h"
 #include "Alert.h"
 #include "Notifications.h"
 #include "Ability.h"
@@ -12,11 +11,11 @@
 #include "GuiAbilityRecords.h"
 #include "Journal.h"
 #include "LocString.h"
-#include "Multithreading/ScopedLock.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
 extern CRules *g_rules;
 
+template __declspec(noinline) void std::vector<Alert *>::resize(size_type); // 0x0063D330
 extern template bool std::vector<unsigned int>::empty() const;
 
 // FUNCTION: 0x00627D50
@@ -65,37 +64,9 @@ int Notifications::FindByType(int type)
 
 // FUNCTION: 0x006285F0 ECBase::ECDynArray<unsigned int>::Back
 
-// FUNCTION: 0x00628650
-void AlertPool::Release(Alert **alert)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    int idx = freeList.IndexOf(*alert);
-    if (idx == -1)
-        return;
-    if (idx >= count)
-        return;
-    (*alert)->~Alert();
-    --count;
-    *freeList.GetOrDefault(idx) = *freeList.GetOrDefault(count);
-    *freeList.GetOrDefault(count) = *alert;
-    *alert = 0;
-}
+// FUNCTION: 0x00628650 ChunkPool<Alert>::Release
 
-// FUNCTION: 0x00628770
-void AlertPool::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (count > 0)
-    {
-        do
-        {
-            Release(&freeList[i]);
-            ++i;
-        } while (i < count);
-    }
-    count = 0;
-}
+// FUNCTION: 0x00628770 ChunkPool<Alert>::ReleaseAll
 
 // FUNCTION: 0x006287C0 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -119,65 +90,13 @@ void Notifications::RemoveByType(int type)
     }
 }
 
-// FUNCTION: 0x006289E0
-AlertPool::~AlertPool()
-{
-    ReleaseAll();
-    for (unsigned int i = 0; i < items.size(); ++i)
-    {
-        ::operator delete(items[i]);
-    }
-}
+// FUNCTION: 0x006289E0 ChunkPool<Alert>::~ChunkPool
 
 // FUNCTION: 0x00628A90 SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x00628B10
-bool AlertPool::Grow(unsigned int n)
-{
-    if (n <= 1)
-        n = 1;
-    Alert *block = static_cast<Alert *>(::operator new(n * sizeof(Alert)));
-    if (block == 0)
-        return false;
-    items.push_back(block);
-    unsigned int first = freeList.InlineSize();
-    freeList.Resize(first + n);
-    for (unsigned int i = 0; i < n; ++i)
-        *freeList.GetOrDefault(first + i) = &block[i];
-    return true;
-}
+// FUNCTION: 0x00628B10 ChunkPool<Alert>::Grow
 
-// FUNCTION: 0x00628BC0
-Alert *AlertPool::Acquire()
-{
-    Alert *result = 0;
-    Multithreading::ScopedLock lock(&mutex, false);
-    if (lock.Lock(-1))
-    {
-        unsigned int cap = freeList.size();
-        unsigned int idx = count;
-        if (idx < cap)
-        {
-            count = idx + 1;
-            result = *freeList.GetOrDefault(idx);
-        }
-        else
-        {
-            if (cap <= 1)
-            {
-                cap = 1;
-            }
-            if (Grow(cap))
-            {
-                idx = count;
-                count = idx + 1;
-                result = *freeList.At(idx);
-            }
-        }
-        lock.Unlock();
-    }
-    return result;
-}
+// FUNCTION: 0x00628BC0 ChunkPool<Alert>::Acquire
 
 // FUNCTION: 0x00628CB0
 Notifications::~Notifications()
@@ -278,25 +197,9 @@ void Notifications::ForScript_ShowAreaUnlockedNotification(ECBase::ECString *tit
     uberAlerts.NotifyObservers();
 }
 
-// FUNCTION: 0x00629430
-AlertPool::AlertPool(unsigned int initialCount) : items(0), freeList(0), count(0), mutex(false, 0)
-{
-    if (initialCount > 0)
-    {
-        Grow(initialCount);
-    }
-}
+// FUNCTION: 0x00629430 ChunkPool<Alert>::ChunkPool
 
-// FUNCTION: 0x006294C0
-Alert *AlertPool::NewAlert()
-{
-    Alert *p = Acquire();
-    if (p)
-    {
-        new (p) Alert();
-    }
-    return p;
-}
+// FUNCTION: 0x006294C0 ChunkPool<Alert>::AcquireAndInit
 
 // FUNCTION: 0x00629520
 Notifications::Notifications()
@@ -312,7 +215,7 @@ void Notifications::AddItemsReceived()
     if (FindByType(3) != -1)
         return;
     {
-        Alert *a = pool.NewAlert();
+        Alert *a = pool.AcquireAndInit();
         a->type.Set(3);
         alerts.GetValueAddress()->push_back(a);
     }
@@ -328,7 +231,7 @@ void Notifications::AddMoney(int amount)
     int idx = FindByType(5);
     if (idx == -1)
     {
-        a = pool.NewAlert();
+        a = pool.AcquireAndInit();
         a->type.Set(5);
         alerts.GetValueAddress()->push_back(a);
         alerts.NotifyObservers();
@@ -356,7 +259,7 @@ void Notifications::SetLevelUp(unsigned int id, bool on)
         }
         if (FindByType(4) == -1)
         {
-            Alert *a = pool.NewAlert();
+            Alert *a = pool.AcquireAndInit();
             a->type.Set(4);
             unsigned int v = levelUpIds.Back();
             a->objectId.Set(v);
@@ -389,7 +292,7 @@ void Notifications::AddTacticsSlotAlert(int follower, int numTactics)
 {
     if (FindByType(6) == -1)
     {
-        Alert *alert = pool.NewAlert();
+        Alert *alert = pool.AcquireAndInit();
         alert->type.Set(6);
         alert->integerArg.Set(numTactics);
         alert->objectId.Set(follower);
@@ -417,7 +320,7 @@ void Notifications::AddApprovalChange(int follower, int amount)
     }
     if (index == -1)
     {
-        Alert *alert = pool.NewAlert();
+        Alert *alert = pool.AcquireAndInit();
         alert->type.Set(8);
         alert->integerArg.Set(amount);
         alert->objectId.Set(follower);
@@ -462,7 +365,7 @@ void Notifications::AddOfferAlert()
     if (FindByType(9) != -1)
         return;
     {
-        Alert *a = pool.NewAlert();
+        Alert *a = pool.AcquireAndInit();
         a->type.Set(9);
         alerts.GetValueAddress()->push_back(a);
     }
@@ -477,7 +380,7 @@ void Notifications::AddConnectionLostAlert()
     if (FindByType(12) != -1)
         return;
     {
-        Alert *a = pool.NewAlert();
+        Alert *a = pool.AcquireAndInit();
         a->type.Set(12);
         alerts.GetValueAddress()->push_back(a);
     }
@@ -491,7 +394,7 @@ Alert *Notifications::GetOrCreateByType(int type)
     Alert *result;
     if (idx < 0)
     {
-        result = pool.NewAlert();
+        result = pool.AcquireAndInit();
         if (result != 0)
         {
             result->type.Set(type);

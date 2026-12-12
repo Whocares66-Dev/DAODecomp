@@ -20,8 +20,6 @@
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 // FUNCTION: 0x005B0A90
 unsigned GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetNodeSize()
 {
@@ -42,20 +40,18 @@ void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(in
     other += baseOther;
 }
 
-// From
-// src/Rendering/0x005B0AE0_GraphicsStructures_ObjectNodeEmitterTarget_ObjectNodeEmitterTarget.cpp
 // FUNCTION: 0x005B0AE0
-void *__cdecl GraphicsStructures::ObjectNodeEmitterTarget::Create(void *mem, void *owner, void *blueprint)
+GraphicsStructures::ObjectNodeEmitterTarget *GraphicsStructures::ObjectNodeEmitterTarget::Create(
+    void *mem, Object *owner, ObjectNodeBlueprint *blueprint)
 {
-    return new (mem) GraphicsStructures::ObjectNodeEmitterTarget(owner, blueprint);
+    return new (mem) ObjectNodeEmitterTarget(owner, blueprint);
 }
 
 // FUNCTION: 0x005B0B80
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
     char **cursor, void *auxiliary, Object *owner, Object *target, ObjectBlueprint *blueprint, Graphics::GraphicsDriver *readerWord)
 {
-    ObjectNodeEmitterTarget *node =
-        static_cast<ObjectNodeEmitterTarget *>(ObjectNodeEmitterTarget::Create(*cursor, owner, this));
+    ObjectNodeEmitterTarget *node = ObjectNodeEmitterTarget::Create(*cursor, owner, this);
     *cursor += sizeof(*node);
     InitNode(owner, auxiliary, node, readerWord);
     node->instantiated = true;

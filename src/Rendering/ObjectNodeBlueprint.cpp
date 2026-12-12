@@ -30,6 +30,12 @@
 #include <new>
 #include <vector>
 
+// The two-argument overloads are emitted by Object.cpp and ObjectBlueprint.cpp.
+extern template void std::vector<GraphicsStructures::Object::ExportCopy>::resize(
+    unsigned int, GraphicsStructures::Object::ExportCopy);
+extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int,
+                                                                          GraphicsStructures::ModelExport);
+
 template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
 template __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Reserve(unsigned int);
 

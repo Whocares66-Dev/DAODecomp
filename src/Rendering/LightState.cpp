@@ -19,8 +19,10 @@
 #include "Renderer/LightGroup.h"
 #include "Renderer/LightList.h"
 #include <vector>
-#include "General/SafePointerList.h"
-#include "General/SafePointer.h"
+#include "General/SafePointerBodies.h"
+
+// LightManagerDefault emits the copy constructor and Reset. Instantiate MakeWeak below.
+extern template class General::SafePointer<Renderer::ObjectNodeLightReference>;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -161,15 +163,7 @@ template <> int General::SafePointerList<Renderer::ObjectNodeLightReference>::Re
 }
 
 // FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
-template <> void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak()
-{
-    if (weak == 0)
-    {
-        weak = 1;
-        if (target != 0)
-            target->ReleaseStrongReference();
-    }
-}
+template void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak();
 
 namespace Renderer
 {

@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "FixedArray.h"
 #include "Math/Vector3f.h"
 #include <fvec.h>
 #include <math.h>
@@ -19,16 +18,6 @@ static inline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector
 static inline Math::Vector4f LineDifference(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return Math::Vector4f(_mm_sub_ps(a.v, b.v));
-}
-
-static inline float LineDot(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return a.y * b.y + a.x * b.x + a.z * b.z;
-}
-
-static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
-{
-    return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
 static inline float Square(float v)
@@ -68,7 +57,8 @@ Math::Vector4f Geometry::ProjectOnLine(const Math::Vector4f *a, const Math::Vect
     float len2 = LengthSquared(s_lineDir);
     if (len2 != 0.0f)
     {
-        len2 = LineDot(LineDifference(*p, *a), s_lineDir) / len2;
+        const Math::Vector4f offset = LineDifference(*p, *a);
+        len2 = Dot3(offset, s_lineDir.v, offset.z) / len2;
     }
     return LineSum(*a, Math::Vector4f(len2 * s_lineDir.x, len2 * s_lineDir.y, len2 * s_lineDir.z));
 }

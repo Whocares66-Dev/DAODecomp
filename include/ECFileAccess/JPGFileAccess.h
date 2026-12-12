@@ -6,6 +6,7 @@
 
 namespace ECFileAccess
 {
+#pragma pack(push, 1)
 // One 12-byte entry of an EXIF (TIFF) image file directory, after the directory's 16-bit entry count:
 // ReadExifIfd (0x004E3590) reads the tag, and the count and value/offset words of the Software (0x131),
 // Exif IFD pointer (0x8769) and MakerNote (0x927C) entries.
@@ -16,6 +17,7 @@ struct ExifIfdEntry
     unsigned int count;  // +0x4
     unsigned int value;  // +0x8: the value, or its offset from the TIFF header
 };
+#pragma pack(pop)
 
 class JPGFileAccess : public FileAccess
 {
@@ -38,6 +40,13 @@ class JPGFileAccess : public FileAccess
     void PostScreenshotToOnlineFeatures(ImageTextInfo *info); // 0x004E3030
 
 #pragma pack(push, 1)
+    struct TiffHeader
+    {
+        unsigned short byteOrder;
+        unsigned short tiffMagic;
+        unsigned int ifd0Offset;
+    };
+
     // The Exif APP1 block of a screenshot: the template the writer patches (0x4C bytes at 0x00BF4A80).
     struct ExifTemplate
     {
@@ -45,25 +54,14 @@ class JPGFileAccess : public FileAccess
         unsigned char app1[2];
         unsigned char segmentLength[2]; // big-endian, patched
         char exifId[6];
-        char byteOrder[2];
-        unsigned short tiffMagic;
-        unsigned int ifd0Offset;
+        TiffHeader tiff;
         unsigned short ifd0Count;
-        unsigned short softwareTag;
-        unsigned short softwareType;
-        unsigned int softwareCount; // patched
-        unsigned int softwareOffset;
-        unsigned short exifIfdTag;
-        unsigned short exifIfdType;
-        unsigned int exifIfdCount;
-        unsigned int exifIfdOffset; // patched
+        ExifIfdEntry software;
+        ExifIfdEntry exifIfd;
         unsigned int nextIfd;
         // from +0x32: copied to the block's +0x46
         unsigned short exifEntryCount;
-        unsigned short makerNoteTag;
-        unsigned short makerNoteType;
-        unsigned int makerNoteCount;  // patched
-        unsigned int makerNoteOffset; // patched
+        ExifIfdEntry makerNote;
         unsigned int nextExifIfd;
         char userCommentCharset[8];
     };

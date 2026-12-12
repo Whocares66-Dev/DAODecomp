@@ -920,7 +920,7 @@ void Renderer::FrameBufferInstruction::Refresh()
 bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
 {
     ECBase::ECString s(name);
-    if (static_cast<unsigned char>(FBEclipseResource::IsRegistered(&s)))
+    if (FBEclipseResource::IsRegistered(&s))
     {
         Multithreading::SynchSafePointer<Graphics::Texture> *shared =
             GetSharedTarget(&s);
@@ -1719,7 +1719,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
             return BindTargetToFilter(filter, static_cast<FBRenderTargetResource *>(resource), lhs);
         case 1: {
             int index = static_cast<FBBackbufferResource *>(resource)->sizeClass;
-            return BindTargetToFilter(filter, static_cast<FBRenderTargetResource *>(GetPreallocatedResource(index)), lhs);
+            return BindTargetToFilter(filter, GetPreallocatedResource(index), lhs);
         }
         default:
             return false;
@@ -1762,7 +1762,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         break;
     case 1: {
         int index = static_cast<FBBackbufferResource *>(resource)->sizeClass;
-        target = static_cast<FBRenderTargetResource *>(GetPreallocatedResource(index));
+        target = GetPreallocatedResource(index);
         break;
     }
     }
@@ -1981,7 +1981,7 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
     {
         if (resource->kind == 1)
         {
-            FBRenderTargetResource *target = static_cast<FBRenderTargetResource *>(GetPreallocatedResource(slot));
+            FBRenderTargetResource *target = GetPreallocatedResource(slot);
             instruction = new FBIBindTarget(target, slot, viewport);
             g_pendingFBBind = target;
         }
@@ -2353,7 +2353,7 @@ bool Renderer::FBRenderTargetResource::Create()
     {
         if (configurationFlags & 0x10)
         {
-            if ((unsigned char)::Renderer::FBEclipseResource::IsRegistered(&GetName()))
+            if (::Renderer::FBEclipseResource::IsRegistered(&GetName()))
             {
                 AdoptShared(::Renderer::GetSharedTarget(&GetName()));
                 return dirty;

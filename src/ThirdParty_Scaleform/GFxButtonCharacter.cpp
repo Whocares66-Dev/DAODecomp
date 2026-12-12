@@ -697,8 +697,8 @@ inline bool GFxButtonCharacter::SetStandardMember(StandardMember member, const G
                 GFxScale9Grid grid;
                 grid.x = PixelsToTwips(Float(r.Left));
                 grid.y = PixelsToTwips(Float(r.Top));
-                grid.w = PixelsToTwips(Float(r.Right - r.Left));
-                grid.h = PixelsToTwips(Float(r.Bottom - r.Top));
+                grid.w = PixelsToTwips(Float(r.Width()));
+                grid.h = PixelsToTwips(Float(r.Height()));
                 SetScale9Grid(&grid);
             }
             else

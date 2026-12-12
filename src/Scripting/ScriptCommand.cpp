@@ -14,7 +14,6 @@
 #include "MapWithDescriptor.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#include <new>
 #include "OpenStoreMessage.h"
 #include "CVirtualMachineCommands.h"
 #include "ScriptCommand.h"
@@ -31,7 +30,9 @@
 #include "EclipseGame.h"
 #include "CSCommandHandler.h"
 #include "CTlkTable.h"
+#include "AI.h"
 #include "AIMaster.h"
+#include "AreaObjectsIterator.h"
 #include "CGameObject.h"
 #include "CCObject.h"
 #include "VMCommandHandler.h"
@@ -105,6 +106,7 @@
 #include "MessageRegistry.h"
 #include "GUI/GUIInventory.h"
 #include "GUI/GUIPaperdoll.h"
+#include "GUIPaperdollScene.h"
 #include "IGUISystem.h"
 #include "SetFullScreenGUIMessage.h"
 #include "PopupData.h"
@@ -255,6 +257,7 @@
 #include "WStringMap.h"
 #include "CCTrigger.h"
 #include "IAreaLayout.h"
+#include "ECResMan.h"
 #include "ECResMan/ResMan.h"
 #include <utility>
 #include "EffectsManager.h"
@@ -1172,8 +1175,6 @@ enum ServerCommandId
 
 } // namespace
 
-void ForScript_PreloadCharGen();
-
 extern CRules *g_rules;
 
 extern const bool DAT_00AF1111;
@@ -1205,10 +1206,6 @@ extern const int g_invalidTeamId;
 extern const bool DAT_00B59409;
 
 extern int g_timeBeforeDecay;
-
-bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
-
-unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 int __stdcall GetCreatureProperty(float *value);
 
@@ -1291,50 +1288,22 @@ static __forceinline const ECBase::ECString &NamedCreatureTag(const ECBase::ECSt
 
 static __forceinline float ReadManaOrStaminaCurrent(CreatureProperties &properties)
 {
-    if (properties.InlineSize() > 8)
+    if (properties.InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
     {
-        CreatureProperty **slot;
-        if (8 < properties.size())
-        {
-            if (properties.size() <= 8)
-                _invalid_parameter_noinfo();
-            slot = properties.RawFirst() + 8;
-        }
-        else
-        {
-            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
-        }
-        if (*slot != 0)
-            return (*properties.GetProperty(8))->GetCurrent();
+        if (properties[ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA] != 0)
+            return (*properties.GetProperty(ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA))->GetCurrent();
     }
     return 0.0f;
 }
 
 static __forceinline float ReadManaOrStaminaTotal(CreatureProperties &properties)
 {
-    if (properties.InlineSize() > 8)
+    if (properties.InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
     {
-        CreatureProperty **slot;
-        if (8 < properties.size())
-        {
-            if (properties.size() <= 8)
-                _invalid_parameter_noinfo();
-            slot = properties.RawFirst() + 8;
-        }
-        else
-        {
-            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
-        }
-        if (*slot != 0)
-            return (*properties.GetProperty(8))->GetTotal();
+        if (properties[ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA] != 0)
+            return (*properties.GetProperty(ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA))->GetTotal();
     }
     return 0.0f;
-}
-
-namespace ECResMan
-{
-bool IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
-
 }
 
 namespace Items
@@ -1352,12 +1321,6 @@ template <class T> static __forceinline void **StructureOut(T **out)
 static __forceinline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(&s);
-}
-
-namespace Lod
-{
-unsigned char __cdecl IsModelLevelAtMost2(CCObject *object);
-
 }
 
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
@@ -3270,14 +3233,6 @@ GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie,
 {
 }
 
-// The original destructor omits the derived vftable store.
-
-namespace GUI
-{
-class __declspec(novtable) InvokeCallbackMessage;
-
-}
-
 // FUNCTION: 0x00652600
 void MapLocation::SetLocName(LocString *update)
 {
@@ -4506,10 +4461,10 @@ int ScriptCommand::SETPOSITION(int, int)
         out.x = 0.0f;
         out.y = 0.0f;
         out.z = 0.0f;
-        int r = area->GetSafeLocation((&pos), 5.0f, c->Movement(), 1, (&out), true, 1, 0.0f);
+        int r = area->GetSafeLocation(&pos, 5.0f, c->Movement(), 1, &out, true, 1, 0.0f);
         if (r == 1)
         {
-            static_cast<SEffectsHolder *>(c)->RemoveSyncEffects();
+            c->RemoveSyncEffects();
             c->syncAlign.SetRate(0.0f);
             c->syncAlign.StopPartnerRate();
             AnimBase *anim = c->GetAnimation();
@@ -6742,9 +6697,9 @@ int ScriptCommand::GETHEALTH(int, int)
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
     int health = -1;
-    CGameObject *obj = g_clientExoApp->GetObjectById(id);
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
-        health = static_cast<CCObject *>(obj)->GetHealth();
+        health = obj->GetHealth();
     return g_pVirtualMachine->StackPushInteger(health) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
@@ -7115,16 +7070,6 @@ int ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN(int, int)
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
 
-static __forceinline Math::Vector4f LocPos(const CScriptLocation *l)
-{
-    return Math::Vector4f(l->position.x, l->position.y, l->position.z);
-}
-
-static __forceinline Math::Vector4f LocOri(const CScriptLocation *l)
-{
-    return Math::Vector4f(l->orientation.x, l->orientation.y, l->orientation.z);
-}
-
 // From src/Scripting/0x0065ABC0_ScriptCommand_STORESETMARKDOWN.cpp
 // FUNCTION: 0x0065ABC0
 int ScriptCommand::STORESETMARKDOWN(int, int)
@@ -7198,10 +7143,10 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
         if (g_clientExoApp->GetAreaById(areaId) == 0)
             result = 0;
         Math::Vector4f a;
-        a.v = LocPos(local).v;
+        a.v = Math::Vector4f(local->position.x, local->position.y, local->position.z).v;
         {
             Math::Vector4f b;
-            b.v = LocOri(local).v;
+            b.v = Math::Vector4f(local->orientation.x, local->orientation.y, local->orientation.z).v;
             float zero = 0.0f;
             if ((a.x == zero && a.y == zero && a.z == zero) && Vector3::Magnitude(b) == 0.0f)
                 result = 0;
@@ -7216,56 +7161,6 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
     return 0;
 }
 
-// The two stack locations in ISLOCATIONSAFE and GETSAFELOCATION carry no
-// security cookie. Their cleanup calls the class destructors at 0x00A62590
-// and 0x00A62880.
-struct MovementStorage
-{
-};
-
-__forceinline void *__cdecl operator new(size_t, void *p, MovementStorage) throw()
-{
-    return p;
-}
-
-class LocalMovementParameters
-{
-    void *storage[sizeof(MovementParameters) / sizeof(void *)];
-
-  public:
-    __forceinline MovementParameters *get()
-    {
-        return reinterpret_cast<MovementParameters *>(storage);
-    }
-    __forceinline LocalMovementParameters()
-    {
-        new (storage, MovementStorage()) MovementParameters;
-    }
-    __forceinline ~LocalMovementParameters()
-    {
-        get()->MovementParameters::~MovementParameters();
-    }
-};
-
-class LocalMovementPath
-{
-    void *storage[sizeof(MovementPath) / sizeof(void *)];
-
-  public:
-    __forceinline MovementPath *get()
-    {
-        return reinterpret_cast<MovementPath *>(storage);
-    }
-    __forceinline LocalMovementPath(Pathfinding::World *world, MovementParameters *params)
-    {
-        new (storage, MovementStorage()) MovementPath(world, params);
-    }
-    __forceinline ~LocalMovementPath()
-    {
-        get()->~MovementPath();
-    }
-};
-
 // From src/Scripting/0x0065AF40_ScriptCommand_ISLOCATIONSAFE.cpp
 // FUNCTION: 0x0065AF40
 int ScriptCommand::ISLOCATIONSAFE(int, int)
@@ -7279,14 +7174,14 @@ int ScriptCommand::ISLOCATIONSAFE(int, int)
     if (area != 0)
     {
         Math::Vector4f pos;
-        LocalMovementParameters params;
+        MovementParameters params;
         Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
-        LocalMovementPath path(world, params.get());
-        path.get()->SetRadius(0.5f, -1);
+        MovementPath path(world, &params);
+        path.SetRadius(0.5f, -1);
         pos.x = p->position.x;
         pos.y = p->position.y;
         pos.z = p->position.z;
-        value = area->IsLocationSafe(&pos, path.get(), false);
+        value = area->IsLocationSafe(&pos, &path, false);
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return Scripting::VMError::StackOverflow;
@@ -7313,14 +7208,14 @@ int ScriptCommand::GETSAFELOCATION(int, int)
     CCArea *area = app->GetAreaById(areaId);
     if (area != 0)
     {
-        LocalMovementParameters params;
+        MovementParameters params;
         Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
-        LocalMovementPath path(world, params.get());
-        path.get()->SetRadius(0.5f, -1);
+        MovementPath path(world, &params);
+        path.SetRadius(0.5f, -1);
         pos.x = obj->position.x;
         pos.y = obj->position.y;
         pos.z = obj->position.z;
-        if (area->GetSafeLocation(&pos, 20.0f, path.get(), 1, &out, true, 0, 0.0f) == 0)
+        if (area->GetSafeLocation(&pos, 20.0f, &path, 1, &out, true, 0, 0.0f) == 0)
             obj->position.simd = out.v;
     }
     if (g_pVirtualMachine->StackPushEngineStructure(1, obj) == 0)
@@ -15178,8 +15073,6 @@ int ScriptCommand::GETTHREATTABLESIZE(int, int)
 // FUNCTION: 0x0066CC30
 int ScriptCommand::GetCreatureManaOrStamina(int, int)
 {
-    CCCreatureStats *d;
-    CreatureProperties *p;
     int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -15189,7 +15082,7 @@ int ScriptCommand::GetCreatureManaOrStamina(int, int)
     {
         if (c->stats.Get() != 0)
         {
-            d = c->stats.Get();
+            CCCreatureStats *d = c->stats.Get();
             float f = ReadManaOrStaminaCurrent(d->properties);
             result = (int)f;
         }
@@ -15216,22 +15109,11 @@ int ScriptCommand::SetCreatureManaOrStamina(int, int)
     float f = (float)amount;
     CCCreatureStats *r = c->stats.Get();
     CreatureProperties *p = &r->properties;
-    if (p->InlineSize() > 8)
+    if (p->InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
     {
-        CreatureProperty **slot;
-        if (8 < p->InlineSize())
+        if ((*p)[ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA] != 0)
         {
-            if (p->InlineSize() <= 8)
-                _invalid_parameter_noinfo();
-            slot = p->RawFirst() + 8;
-        }
-        else
-        {
-            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
-        }
-        if (*slot != 0)
-        {
-            CreatureProperty **q = p->GetProperty(8);
+            CreatureProperty **q = p->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
             (*q)->SetCurrent(f);
         }
     }
@@ -15243,8 +15125,6 @@ int ScriptCommand::SetCreatureManaOrStamina(int, int)
 // FUNCTION: 0x0066CDC0
 int ScriptCommand::GetCreatureMaxManaOrStamina(int, int)
 {
-    CCCreatureStats *d;
-    CreatureProperties *p;
     int id;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -15254,7 +15134,7 @@ int ScriptCommand::GetCreatureMaxManaOrStamina(int, int)
     {
         if (c->stats.Get() != 0)
         {
-            d = c->stats.Get();
+            CCCreatureStats *d = c->stats.Get();
             float f = ReadManaOrStaminaTotal(d->properties);
             result = (int)f;
         }
@@ -15281,22 +15161,11 @@ int ScriptCommand::SetCreatureMaxManaOrStamina(int, int)
     float f = (float)amount;
     CCCreatureStats *r = c->stats.Get();
     CreatureProperties *p = &r->properties;
-    if (p->InlineSize() > 8)
+    if (p->InlineSize() > ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA)
     {
-        CreatureProperty **slot;
-        if (8 < p->InlineSize())
+        if ((*p)[ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA] != 0)
         {
-            if (p->InlineSize() <= 8)
-                _invalid_parameter_noinfo();
-            slot = p->RawFirst() + 8;
-        }
-        else
-        {
-            slot = &ECBase::ECDynArray<CreatureProperty *>::s_default;
-        }
-        if (*slot != 0)
-        {
-            CreatureProperty **q = p->GetProperty(8);
+            CreatureProperty **q = p->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA);
             (*q)->SetBase(f);
             return 0;
         }
@@ -18240,11 +18109,6 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     return 0;
 }
 
-static __forceinline unsigned short GetOriginalType(const CAppearance *a)
-{
-    return a->originalAppearanceType;
-}
-
 static __forceinline CAppearance *GetCreatureAppearance(const CCCreature *c)
 {
     return c->appearance;
@@ -18347,7 +18211,7 @@ int ScriptCommand::SETAPPEARANCETYPE(int, int argc)
         newApp->CopyFrom(app);
         if (type == none)
         {
-            newApp->SizeFromAprBase(GetOriginalType(app));
+            newApp->SizeFromAprBase(app->GetOriginalAppearanceType());
         }
         else
         {

@@ -11,9 +11,8 @@
 #include <string.h>
 #include <wchar.h>
 
-template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &);
-
-// FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get
+// WideStringStream.cpp owns get(wchar_t &) at 0x004D29A0.
+extern template std::wistream &std::wistream::get(wchar_t &);
 
 // From
 // src/Rendering/0x0055D280_GraphicsStructures_FontBuilderXML2_ReadAttributes.cpp

@@ -494,7 +494,7 @@ void MovementAnimController::ComputeMotionClass()
         data.motionClass = 3;
         return;
     }
-    if (*(unsigned char *)&data.moveFlags & 1)
+    if (TestFlag(data.moveFlags, 0))
     {
         float blend = ComputeRunBlend(data.speed);
         if (blend > 0.5f)

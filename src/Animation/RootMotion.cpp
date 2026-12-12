@@ -25,7 +25,7 @@ RootMotion::RootMotion()
 
 // From src/Animation/0x00A65BD0_RootMotion_Start.cpp
 // FUNCTION: 0x00A65BD0
-void RootMotion::Start(AnimClip *clip, Math::Vector4f *pos, void *orientation, float rate)
+void RootMotion::Start(AnimClip *clip, Math::Vector4f *pos, Quaternion *orientation, float rate)
 {
     clipTimeMs = 0;
     if (clip != 0 && clip->HasGobAnim())
@@ -37,8 +37,7 @@ void RootMotion::Start(AnimClip *clip, Math::Vector4f *pos, void *orientation, f
         this->clip = 0;
     }
     position.v = pos->v;
-    baseOrientation =
-        Quaternion::FromYawPitchRoll(Quaternion::Yaw((Quaternion *)orientation), 0.0f, 0.0f);
+    baseOrientation = Quaternion::FromYawPitchRoll(Quaternion::Yaw(orientation), 0.0f, 0.0f);
     currentOrientation = baseOrientation;
     playRate = rate;
     translationScale = 1.0f;
@@ -80,11 +79,7 @@ void RootMotion::SetYawScale(float scale)
     {
         if (clip != 0)
         {
-            Quaternion local;
-            local.x = 0.0f;
-            local.y = 0.0f;
-            local.z = 0.0f;
-            local.w = 1.0f;
+            Quaternion local(0.0f, 0.0f, 0.0f, 1.0f);
             clip->GetGobRotation(clip->GetLengthMs(), &local);
             float yawT = (float)((yawScale - 1.0) * Quaternion::Yaw(&local));
             float pitchT = (float)((yawScale - 1.0) * Quaternion::Pitch(&local));
@@ -105,18 +100,8 @@ void RootMotion::SetYawScale(float scale)
 void RootMotion::AddRotation(const Quaternion *rot)
 {
     Quaternion tmp;
-    Quaternion *dst = &baseOrientation;
-    Quaternion *p = Quaternion::Multiply(&tmp, *rot, *dst);
-    dst->x = p->x;
-    dst->y = p->y;
-    dst->z = p->z;
-    dst->w = p->w;
-    dst = &currentOrientation;
-    p = Quaternion::Multiply(&tmp, *rot, *dst);
-    dst->x = p->x;
-    dst->y = p->y;
-    dst->z = p->z;
-    dst->w = p->w;
+    baseOrientation = *Quaternion::Multiply(&tmp, *rot, baseOrientation);
+    currentOrientation = *Quaternion::Multiply(&tmp, *rot, currentOrientation);
 }
 
 // From src/Animation/0x00A65ED0_RootMotion_Update.cpp

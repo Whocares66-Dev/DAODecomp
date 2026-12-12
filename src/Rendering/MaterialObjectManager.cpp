@@ -10,7 +10,11 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 #include "Renderer/SubmissionQueueProgram.h"
+
+extern template class Multithreading::SynchSafePointer<Graphics::MaterialObject>;
+extern template class Multithreading::SynchSafePointer<Graphics::MaterialState>;
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 
@@ -74,20 +78,8 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int *first, int *second
 // FUNCTION: 0x004F7140 WStringMap<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::GetOrDefault
 
 // FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
-template <>
-void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
-    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &other)
-{
-    if (this != &other)
-    {
-        target = other.target;
-        weak = other.weak;
-        if (target != 0)
-        {
-            static_cast<const GraphicsStructures::Morph *>(target)->AddHolder(this, weak);
-        }
-    }
-}
+template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
+    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);
 
 // From src/Rendering/0x004F7230_Graphics_MaterialObjectManager_Find.cpp
 // FUNCTION: 0x004F7230

@@ -23630,8 +23630,6 @@ EC::Cutscene::Actor	0x548	16	?	extendedList	6	0	src/Conversation/0x007D4500_EC_C
 EC::Cutscene::Actor	0x548	16	std::vector<void*>	extendedList	1	0	src/Conversation/0x007E04E0_EC_Cutscene_Actor_Actor.cpp	own
 EC::Cutscene::Actor::ActionFrameBufferEffect	0x28	4	Renderer::FrameBufferEffect*	effect	1	1	src/Conversation/0x007D4800_EC_Cutscene_Actor_ActionFrameBufferEffect_Reset.cpp	own
 EC::Cutscene::Actor::ActionFrameBufferEffect	0x30	4	unsigned char	addedToScreenList	1	1	src/Conversation/0x007D4800_EC_Cutscene_Actor_ActionFrameBufferEffect_Reset.cpp	own
-EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterSet	0xC	28	?	name	2	0	src/Conversation/0x007D99B0_EC_Cutscene_Actor_ActionFrameBufferEffect_ParameterSet_ParameterSet.cpp	own
-EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterSet	0x28	24	ParameterValue	value	1	1	src/Conversation/0x007D99B0_EC_Cutscene_Actor_ActionFrameBufferEffect_ParameterSet_ParameterSet.cpp	own
 EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	0x0	4	int	unk0	1	1	src/Conversation/0x007D99B0_EC_Cutscene_Actor_ActionFrameBufferEffect_ParameterSet_ParameterSet.cpp	used
 EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	0x4	4	?	unk4	1	1	src/Conversation/0x007D99B0_EC_Cutscene_Actor_ActionFrameBufferEffect_ParameterSet_ParameterSet.cpp	used
 EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	0x8	4	?	unk8	1	1	src/Conversation/0x007D99B0_EC_Cutscene_Actor_ActionFrameBufferEffect_ParameterSet_ParameterSet.cpp	used
@@ -35393,17 +35391,12 @@ GUI::GFxVal	0x0	4	int	type	1	1	src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFun
 GUI::GFxVal	0x4	4	int	unk4	1	0	src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFunctionOnMovie.cpp	used
 GUI::GFxVal	0x8	4	int	data	1	1	src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFunctionOnMovie.cpp	used
 GUI::GFxVal	0xC	4	int	unkC	1	0	src/GUI/0x0060C990_GUI_DragonAgeGUISystem_CallFunctionOnMovie.cpp	used
-GUI::GUIAchievementUnlocked	0xC0	40	AttrStr	attr0C0	1	1	src/GUI/0x007074A0_GUI_GUIAchievementUnlocked_SetAchievement.cpp	own
-GUI::GUIAchievementUnlocked	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr0C0	1	1	src/GUI/0x00707A90_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp	own
-GUI::GUIAchievementUnlocked	0xC0	40	?	attr0C0	1	0	src/GUI/0x00707B80_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp	own
-GUI::GUIAchievementUnlocked	0xE8	40	AttrStr	attr0E8	1	1	src/GUI/0x007074A0_GUI_GUIAchievementUnlocked_SetAchievement.cpp	own
-GUI::GUIAchievementUnlocked	0xE8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr0E8	2	1	src/GUI/0x00707A90_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp	own
-GUI::GUIAchievementUnlocked	0x110	40	AttrName	attr110	1	1	src/GUI/0x007074A0_GUI_GUIAchievementUnlocked_SetAchievement.cpp	own
-GUI::GUIAchievementUnlocked	0x110	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr110	2	1	src/GUI/0x00707A90_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp	own
-GUI::GUIAchievementUnlocked	0x138	16	AttrFloat	attr138	1	1	src/GUI/0x007074A0_GUI_GUIAchievementUnlocked_SetAchievement.cpp	own
-GUI::GUIAchievementUnlocked	0x138	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr138	2	1	src/GUI/0x00707A90_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp	own
-GUI::GUIAchievementUnlocked	0x148	4	Resources	iconRes	6	4	src/GUI/0x00707460_GUI_GUIAchievementUnlocked_Close.cpp	own
-GUI::GUIAchievementUnlocked	0x14C	4	bool	loaded	4	3	src/GUI/0x00707460_GUI_GUIAchievementUnlocked_Close.cpp	own
+GUI::GUIAchievementUnlocked	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	title	1	1	src/GUI/GUIAchievementUnlocked.cpp	own
+GUI::GUIAchievementUnlocked	0xE8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	text	2	1	src/GUI/GUIAchievementUnlocked.cpp	own
+GUI::GUIAchievementUnlocked	0x110	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	icon	2	1	src/GUI/GUIAchievementUnlocked.cpp	own
+GUI::GUIAchievementUnlocked	0x138	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	displayTime	2	1	src/GUI/GUIAchievementUnlocked.cpp	own
+GUI::GUIAchievementUnlocked	0x148	4	Resources	iconRes	6	4	src/GUI/GUIAchievementUnlocked.cpp	own
+GUI::GUIAchievementUnlocked	0x14C	1	bool	loaded	4	3	src/GUI/GUIAchievementUnlocked.cpp	own
 GUI::GUIArmyControl::ClassNode	0x0	4	int	unk0	1	0	src/GUI/0x0072B2E0_GUI_GUIArmyControl_GetClassInfo.cpp	used
 GUI::GUIArmyControl::ClassNode	0x4	4	void*	parent	1	1	src/GUI/0x0072B2E0_GUI_GUIArmyControl_GetClassInfo.cpp	used
 GUI::GUIBookback	0xC0	16	SmartData::Attribute<bool>	showContents	1	1	src/GUI/GUIBookback.cpp	own
@@ -35580,15 +35573,9 @@ GUI::GUIInventory::ClassNode	0x0	4	int	unk0	3	1	src/GUI/0x00731250_GUI_GUIInvent
 GUI::GUIInventory::ClassNode	0x0	4	?	unk0	2	0	src/GUI/0x00731EB0_GUI_GUIInventory_RegisterHandler_ContainerChangedMessage.cpp	used
 GUI::GUIInventory::ClassNode	0x4	4	void*	parent	3	3	src/GUI/0x00731250_GUI_GUIInventory_GetClassInfo.cpp	used
 GUI::GUIInventory::ClassNode	0x4	4	?	parent	2	1	src/GUI/0x00731EB0_GUI_GUIInventory_RegisterHandler_ContainerChangedMessage.cpp	used
-GUI::GUIItemExamine	0xC0	4	SubObject	sub0xC0	2	1	src/GUI/0x00720010_GUI_GUIItemExamine_HandleMessage_ShowItemExamineMessage.cpp	own
-GUI::GUIItemExamine	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr0xC0	2	1	src/GUI/0x00720080_GUI_GUIItemExamine_GUIItemExamine.cpp	own
-GUI::GUIItemExamine	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	raw0xC0	1	1	src/GUI/0x00720460_GUI_GUIItemExamine_GUIItemExamine.cpp	own
-GUI::GUIItemExamine	0xE8	4	SubObject	sub0xE8	2	1	src/GUI/0x00720010_GUI_GUIItemExamine_HandleMessage_ShowItemExamineMessage.cpp	own
-GUI::GUIItemExamine	0xE8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr0xE8	2	1	src/GUI/0x00720080_GUI_GUIItemExamine_GUIItemExamine.cpp	own
-GUI::GUIItemExamine	0xE8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	raw0xE8	1	1	src/GUI/0x00720460_GUI_GUIItemExamine_GUIItemExamine.cpp	own
-GUI::GUIItemExamine	0xF8	4	SubObject	sub0xF8	2	1	src/GUI/0x00720010_GUI_GUIItemExamine_HandleMessage_ShowItemExamineMessage.cpp	own
-GUI::GUIItemExamine	0xF8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr0xF8	2	1	src/GUI/0x00720080_GUI_GUIItemExamine_GUIItemExamine.cpp	own
-GUI::GUIItemExamine	0xF8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	raw0xF8	1	1	src/GUI/0x00720460_GUI_GUIItemExamine_GUIItemExamine.cpp	own
+GUI::GUIItemExamine	0xC0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	itemToken	2	1	src/GUI/GUIItemExamine.cpp	own
+GUI::GUIItemExamine	0xE8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	rightSide	2	1	src/GUI/GUIItemExamine.cpp	own
+GUI::GUIItemExamine	0xF8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	checkRequirements	2	1	src/GUI/GUIItemExamine.cpp	own
 GUI::GUIItemUpgrade	0xC0	28	?	attrC0	3	2	src/GUI/0x007301A0_GUI_GUIItemUpgrade_GUIItemUpgrade.cpp	own
 GUI::GUIItemUpgrade	0xC0	4	UpgradeData	GUIItemUpgrade_data	1	1	src/GUI/0x00730440_GUI_GUIItemUpgrade_Close.cpp	own
 GUI::GUIItemUpgrade	0xDC	28	ObjectIDArrayAttribute	attrDC	1	1	src/GUI/0x00730280_GUI_GUIItemUpgrade_OnShow.cpp	own
@@ -38154,7 +38141,7 @@ Graphics::MaterialParam	0x16	2	?	s16	1	1	src/Rendering/0x005043B0_Graphics_Mater
 Graphics::MaterialParam	0x18	2	?	s18	1	0	src/Rendering/0x005043B0_Graphics_MaterialPass_AssignParameterRegisters.cpp	used
 Graphics::MaterialParam	0x1A	2	unsigned short s16, s18,	s1A	1	1	src/Rendering/0x005043B0_Graphics_MaterialPass_AssignParameterRegisters.cpp	used
 Graphics::MaterialParam	0x1C	1	?	flag1C	1	0	src/Rendering/0x005043B0_Graphics_MaterialPass_AssignParameterRegisters.cpp	used
-Graphics::MaterialParam	0x1D	3	unsigned char flag1C,	flag	1	0	src/Rendering/0x005043B0_Graphics_MaterialPass_AssignParameterRegisters.cpp	used
+Graphics::MaterialParam	0x1D	1	bool	shaderControlsAsFloat	3	3	src/Rendering/MaterialPass.cpp	used
 Graphics::MaterialParam	0x20	4	int	usage	1	0	src/Rendering/0x005043B0_Graphics_MaterialPass_AssignParameterRegisters.cpp	used
 Graphics::MaterialParameterBlock	0x0	16	?	ranges	2	2	src/Rendering/0x00504470_Graphics_MaterialParameterBlock_UploadConstantRanges.cpp	own
 Graphics::MaterialParameterBlock	0x0	16	?	modes	1	1	src/Rendering/0x00504E10_Graphics_MaterialParameterBlock_Reset.cpp	own
@@ -46582,11 +46569,9 @@ MovementParameters	0xC	4	?	modelLodLevel	1	1	src/AI/MovementParameters.cpp	own
 MovementParameters	0xC	4	?	modelLodLevel	2	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
 MovementParameters	0x10	16	?	stampPosition	32	1	src/AI/0x007605B0_PartyFollow_SlotLocation.cpp	used
 MovementParameters	0x10	12	?	stampPosition	2	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
-MovementParameters	0x10	12	?	stampPosition	1	0	src/AI/MovementParameters.cpp	own
+MovementParameters	0x10	48	Pathfinding::PathEnd	stamp	1	1	src/AI/MovementPath.cpp	own
 MovementParameters	0x20	12	?	unk20	2	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
-MovementParameters	0x20	12	?	unk20	1	0	src/AI/MovementParameters.cpp	own
 MovementParameters	0x30	4	?	stampAreaId	34	1	src/AI/0x007605B0_PartyFollow_SlotLocation.cpp	used
-MovementParameters	0x30	4	?	stampAreaId	1	1	src/AI/MovementParameters.cpp	own
 MovementParameters	0x40	4	?	stamped	32	2	src/AI/0x007605B0_PartyFollow_SlotLocation.cpp	used
 MovementParameters	0x40	1	?	stamped	1	1	src/AI/MovementParameters.cpp	own
 MovementParameters	0x40	1	?	stamped	2	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
@@ -57916,9 +57901,6 @@ Stamp	0x0	8	?	time	2	2	src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp	used
 Stamp	0x8	4	?	flag	1	1	src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp	used
 Stamp	0x8	8	?	flag	1	1	src/ThirdParty_Fesl/0x0043B620_FUN_0043B620.cpp	used
 Stamp	0xC	4	?	extra	1	0	src/ThirdParty_Fesl/0x0043B390_FUN_0043B390.cpp	used
-StampVec3	0x0	4	?	x	3	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
-StampVec3	0x4	4	?	y	3	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
-StampVec3	0x8	4	?	z	3	0	src/AI/0x00A63020_MovementController_MovementController.cpp	used
 StampVec4	0x0	4	float	x	1	1	src/AI/MovementPath.cpp	used
 StampVec4	0x0	4	?	x	1	1	src/AI/World.cpp	used
 StampVec4	0x4	4	float	y	1	1	src/AI/MovementPath.cpp	used
@@ -61881,6 +61863,8 @@ WStringLayout	0x18	4	unsigned int	cap18	1	1	src/Messaging/0x00786960_MessageFact
 WStringLiteral	0x0	28	unsigned[sizeof(std::wstring) / sizeof(unsigned)]	storage	1	0	src/GameModes/0x006401A0_GameModeController_HandleMessage_OpenConsoleMessage.cpp	used
 WStringMap::Iterator	0x0	8	typename std::map<std::wstring, T>::iterator	pos	1	1	src/Animation/0x00A62300_AnimBase_AnimBase.cpp	used
 WStringMap::Iterator	0x8	4	bool	valid	1	1	src/Animation/0x00A62300_AnimBase_AnimBase.cpp	used
+WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>	0xC	28	ECBase::ECString	name	2	0	src/Conversation/Cutscene.cpp	own
+WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>	0x28	24	EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	defaultValue	1	1	src/Conversation/Cutscene.cpp	own
 WStringPair	0x0	4	int	unk0	1	0	src/Core/0x004F26B0_WStringPair_WStringPair.cpp	own
 WStringPair	0x4	28	std::wstring	first	1	0	src/Core/0x004F26B0_WStringPair_WStringPair.cpp	own
 WStringPair	0x20	28	std::wstring	second	1	0	src/Core/0x004F26B0_WStringPair_WStringPair.cpp	own

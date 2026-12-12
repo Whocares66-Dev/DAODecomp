@@ -205,13 +205,13 @@ float Pathfinding::World::GetCellSize(int areaId)
 
 // From src/AI/0x00A469C0_Pathfinding_World_StampCreature.cpp
 // FUNCTION: 0x00A469C0
-void Pathfinding::World::StampCreature(bool lift, float *position, float radius, unsigned char ghost, unsigned char soft,
-                                       void *record)
+void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float radius, unsigned char ghost,
+                                       unsigned char soft, void *record)
 {
     float radiusPadding = soft ? 0.5f : 1.0f;
-    float *pos = position;
+    const float *pos = &stamp.position.x;
     unsigned char *bits = static_cast<unsigned char *>(record);
-    AreaGridEntry *slot = areaGrids->Find(((::Location *)pos)->areaId);
+    AreaGridEntry *slot = areaGrids->Find(stamp.areaId);
     if (slot == 0)
     {
         return;
@@ -225,11 +225,11 @@ void Pathfinding::World::StampCreature(bool lift, float *position, float radius,
     double dr = radiusPadding + (double)radius;
     Math::Vector4f lo;
     Math::Vector4f hi;
-    lo.x = (float)(pos[0] - dr);
-    lo.y = (float)(pos[1] - dr);
+    lo.x = (float)(stamp.position.x - dr);
+    lo.y = (float)(stamp.position.y - dr);
     lo.z = 0.0f;
-    hi.x = (float)(pos[0] + dr);
-    hi.y = (float)(pos[1] + dr);
+    hi.x = (float)(stamp.position.x + dr);
+    hi.y = (float)(stamp.position.y + dr);
     hi.z = 0.0f;
     int minCol = grid->ColumnOfPoint(&lo.x);
     int minRow = grid->RowOfPoint(&lo.x);
@@ -257,7 +257,7 @@ void Pathfinding::World::StampCreature(bool lift, float *position, float radius,
             {
                 Math::Vector4f c;
                 grid->CellCentreXY(&c.x, row, col);
-                __m128 dv = _mm_sub_ps(c.v, _mm_load_ps(pos));
+                __m128 dv = _mm_sub_ps(c.v, stamp.position.v);
                 Math::Vector4f d;
                 d.v = dv;
                 float distanceSquared = d.x * d.x + d.y * d.y + zero * zero;

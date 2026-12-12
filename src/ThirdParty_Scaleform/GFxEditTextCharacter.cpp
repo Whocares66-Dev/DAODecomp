@@ -446,7 +446,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
     case M_width: {
         Float width = Float(PixelsToTwips(val.ToNumber(GetASEnvironment())));
         GRectF viewRect = pDocument->GetViewRect();
-        viewRect.Right = viewRect.Left + width;
+        viewRect.SetWidth(width);
         pDocument->SetViewRect(viewRect);
         Flags |= Flags_NeedUpdateGeomData;
         return true;
@@ -454,7 +454,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
     case M_height: {
         Float height = Float(PixelsToTwips(val.ToNumber(GetASEnvironment())));
         GRectF viewRect = pDocument->GetViewRect();
-        viewRect.Bottom = viewRect.Top + height;
+        viewRect.SetHeight(height);
         pDocument->SetViewRect(viewRect);
         Flags |= Flags_NeedUpdateGeomData;
         return true;

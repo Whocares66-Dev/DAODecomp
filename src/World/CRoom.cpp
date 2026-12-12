@@ -86,11 +86,6 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     return available;
 }
 
-static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
-{
-    return list.data && list.offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset) : 0;
-}
-
 static __forceinline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
@@ -778,7 +773,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
             root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomVisibilityList));
             list = tmp;
         }
-        unsigned int count = ListPointerCount(list);
+        unsigned int count = list.Count();
         visibilityList.resize(count);
         if (count > 0)
         {
@@ -793,7 +788,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
             root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomConnectivityList));
             list = tmp;
         }
-        unsigned int count = ListPointerCount(list);
+        unsigned int count = list.Count();
         connectivityList.resize(count);
         if (count > 0)
         {
@@ -808,7 +803,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
             root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomLightVisList));
             list = tmp;
         }
-        unsigned int count = ListPointerCount(list);
+        unsigned int count = list.Count();
         lightVisList.resize(count);
         if (count > 0)
         {

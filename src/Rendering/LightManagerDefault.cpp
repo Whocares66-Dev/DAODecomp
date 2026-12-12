@@ -417,8 +417,6 @@ void Renderer::LightManagerDefault::BeginUpdate(Graphics::ISceneInstance *unused
     levelStatic.RefreshBrightness();
 }
 
-template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
-
 // FUNCTION: 0x00462840 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> *>::Back
 
 // FUNCTION: 0x004628A0
@@ -497,6 +495,9 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(
 // FUNCTION: 0x00462EE0 std::_Uninit_copy<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference> * >
 
 // FUNCTION: 0x00462F80 std::_Pop_heap<General::SafePointer<Renderer::ObjectNodeLightReference> *,int,General::SafePointer<Renderer::ObjectNodeLightReference>,Renderer::LightList::LightBefore>
+
+// The list destructor calls the folded vector::empty at 0x0086BEE0 twice.
+template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
 
 // FUNCTION: 0x00463010
 template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafePointerList()

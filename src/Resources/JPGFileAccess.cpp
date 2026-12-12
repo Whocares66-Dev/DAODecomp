@@ -26,24 +26,13 @@ ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTem
     {0xFF, 0xE1},
     {0, 0},
     {'E', 'x', 'i', 'f', 0, 0},
-    {'I', 'I'},
-    0x2A,
-    8,
+    {0x4949, 0x2A, 8},
     2,
-    0x131,
-    2,
-    0,
-    0x26,
-    0x8769,
-    4,
-    1,
-    0,
+    {0x131, 2, 0, 0x26},
+    {0x8769, 4, 1, 0},
     0,
     1,
-    0x927C,
-    7,
-    0,
-    0,
+    {0x927C, 7, 0, 0},
     0,
     {'U', 'N', 'I', 'C', 'O', 'D', 'E', 0}};
 
@@ -53,10 +42,10 @@ void ECFileAccess::JPGFileAccess::PatchExifTemplate(int arg)
     unsigned int v = arg + 0x60;
     s_exifTemplate.segmentLength[0] = (unsigned char)(v >> 8);
     s_exifTemplate.segmentLength[1] = (unsigned char)v;
-    s_exifTemplate.softwareCount = 0x14;
-    s_exifTemplate.exifIfdOffset = 0x3a;
-    s_exifTemplate.makerNoteCount = arg + 8;
-    s_exifTemplate.makerNoteOffset = 0x4c;
+    s_exifTemplate.software.count = 0x14;
+    s_exifTemplate.exifIfd.value = 0x3a;
+    s_exifTemplate.makerNote.count = arg + sizeof(s_exifTemplate.userCommentCharset);
+    s_exifTemplate.makerNote.value = 0x4c;
 }
 
 // FUNCTION: 0x004E2A10
@@ -232,14 +221,14 @@ void ECFileAccess::JPGFileAccess::ParseScreenshotInfo(ECBase::ECString *text)
 // FUNCTION: 0x004E34C0
 bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(char *p, unsigned int a, unsigned int b)
 {
-    char *src = p + a;
+    const char *src = p + a;
     if (strcmp(src, "UNICODE") != 0)
         return false;
     unsigned int offset = a + b;
     unsigned short saved;
     memcpy(&saved, p + offset, sizeof(saved));
     memset(p + offset, 0, sizeof(saved));
-    ECBase::ECString s((wchar_t *)(src + 8));
+    ECBase::ECString s(reinterpret_cast<const wchar_t *>(src + sizeof(s_exifTemplate.userCommentCharset)));
     memcpy(p + offset, &saved, sizeof(saved));
     ParseScreenshotInfo(&s);
     return true;
@@ -248,11 +237,10 @@ bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(char *p, unsigned int a, uns
 // FUNCTION: 0x004E3590
 bool ECFileAccess::JPGFileAccess::ReadExifIfd(char *p, int offset)
 {
-    char *base = p;
     bool ok = true;
     unsigned short raw;
-    memcpy(&raw, base + offset, sizeof(raw));
-    const ExifIfdEntry *entry = (const ExifIfdEntry *)(base + offset + 2);
+    memcpy(&raw, p + offset, sizeof(raw));
+    const ExifIfdEntry *entry = reinterpret_cast<const ExifIfdEntry *>(p + offset + sizeof(raw));
     if (raw > 0)
     {
         unsigned int count = raw;
@@ -286,14 +274,14 @@ bool ECFileAccess::JPGFileAccess::ReadExifIfd(char *p, int offset)
 bool ECFileAccess::JPGFileAccess::ReadExifBlock(unsigned int size)
 {
     bool result = false;
-    char *p = static_cast<char *>(::operator new(size));
+    void *p = ::operator new(size);
     if (p != 0)
     {
         Read(p, size, 1);
         result = false;
-        if (*(short *)p == 0x4949)
+        if (static_cast<const TiffHeader *>(p)->byteOrder == 0x4949)
         {
-            result = ReadExifIfd(p, 8);
+            result = ReadExifIfd(static_cast<char *>(p), sizeof(TiffHeader));
         }
         ::operator delete(p);
     }

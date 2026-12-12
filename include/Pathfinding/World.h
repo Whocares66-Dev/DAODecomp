@@ -37,7 +37,8 @@ class World
     __declspec(noalias) bool GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut);
     int GetStampRecordSize(int areaId, float radius);
     float GetCellSize(int areaId);
-    void StampCreature(bool lift, float *position, float radius, unsigned char ghost, unsigned char soft, void *record);
+    void StampCreature(bool lift, const PathEnd &stamp, float radius, unsigned char ghost, unsigned char soft,
+                       void *record);
     void StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing, Grid *extra, int mode);
     void StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation, Grid *patch, int mode);
     bool CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB);

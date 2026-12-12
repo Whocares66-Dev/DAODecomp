@@ -9,33 +9,30 @@
 // FUNCTION: 0x00A38A40
 Math::Vector4f PartyFollow::FormationRow::SlotOffsetLocation(const Math::Vector4f &leaderPos, const Math::Vector4f &leaderDir)
 {
-    const float *offset = &x;
     Math::Vector4f result;
-    Math::Vector4f *out = &result;
-    out->x = leaderPos.x;
-    out->y = leaderPos.y;
-    out->z = leaderPos.z;
+    result.x = leaderPos.x;
+    result.y = leaderPos.y;
+    result.z = leaderPos.z;
     Math::Vector4f rot;
     Math::Vector4f nrm;
-    Vector3 *__restrict n;
+    Math::Vector4f *__restrict n;
     {
-        Math::Vector4f tmp(offset[0], offset[1], offset[2]);
-        n = Vector3::Normalized((Vector3 *)&nrm, reinterpret_cast<const Vector3 *>(&tmp));
+        Math::Vector4f tmp(x, y, z);
+        n = Vector3::Normalized(&nrm, &tmp);
     }
-    Quaternion::RotateVector((Vector3 *)&rot, &Quaternion::FromYawPitchRoll(Vector3::ToAngle(leaderDir), 0.0f, 0.0f),
-                             n);
+    Quaternion::RotateVector(&rot, &Quaternion::FromYawPitchRoll(Vector3::ToAngle(leaderDir), 0.0f, 0.0f), n);
     {
         Math::Vector4f buf;
-        buf.x = offset[0];
-        buf.y = offset[1];
-        buf.z = offset[2];
+        buf.x = x;
+        buf.y = y;
+        buf.z = z;
         float sum = buf.x * buf.x + buf.y * buf.y + buf.z * buf.z;
         float len = sqrt(sum);
-        __m128 o = out->v;
+        __m128 o = result.v;
         buf.x = rot.x * len;
         buf.y = rot.y * len;
         buf.z = rot.z * len;
-        out->v = _mm_add_ps(o, buf.v);
+        result.v = _mm_add_ps(o, buf.v);
     }
     return result;
 }

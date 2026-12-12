@@ -1477,8 +1477,7 @@ void CCPlaceable::SetCurrentHealth(int value, bool playEffects)
         this->health = value;
         return;
     }
-    ItemLocation *loc = inventory.Get();
-    if (loc->ItemLocation::GetItemCount() == 0)
+    if (IsInventoryEmpty())
         SetObjectInteractive(0);
     if (IsRemovedWhenDead())
     {
@@ -1494,8 +1493,7 @@ bool CCPlaceable::ShouldShowInteractiveEffect()
     bool result = false;
     if (interactive)
     {
-        ItemLocation *loc = inventory.Get();
-        if (loc->ItemLocation::GetItemCount() != 0)
+        if (!IsInventoryEmpty())
         {
             int act = static_cast<unsigned short>(GetAction(0));
             result = act == ScriptConst::PLACEABLE_ACTION_OPEN_INVENTORY || act == ScriptConst::PLACEABLE_ACTION_UNLOCK;

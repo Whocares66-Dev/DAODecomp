@@ -34,12 +34,10 @@
 
 extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void std::vector<GraphicsStructures::ObjectNodeBlueprint *>::resize(size_type);
 
-template <> ECBase::ECDynArray<unsigned int>::~ECDynArray() throw();
-
-template <>
-GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get() const;
+extern template GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<
+    GraphicsStructures::ObjectBlueprint>::Get() const;
 
 // From
 // src/Physics/0x005AED20_GraphicsStructures_PHYToBlueprintBuilder_GetXml.cpp
@@ -1037,7 +1035,6 @@ static __forceinline void SetNodeRigidBodyName(GraphicsStructures::ObjectNodeBlu
 // FUNCTION: 0x005B00D0
 void GraphicsStructures::PHYToBlueprintBuilder::EndCollisionObject()
 {
-    std::vector<ObjectNodeBlueprint *> &list = *(std::vector<ObjectNodeBlueprint *> *)&this->list;
     ObjectNodeBlueprint *node = *list.rbegin();
     node->physicsDescription = rigidBody;
     SetNodeRigidBodyName(node, data.Get()->name, ECBase::ECString(L"."));
@@ -1049,7 +1046,6 @@ void GraphicsStructures::PHYToBlueprintBuilder::EndCollisionObject()
 // FUNCTION: 0x005B01F0
 void GraphicsStructures::PHYToBlueprintBuilder::BeginNode(const ECBase::ECString &name)
 {
-    std::vector<ObjectNodeBlueprint *> &list = *(std::vector<ObjectNodeBlueprint *> *)&this->list;
     ObjectNodeBlueprint *parent = *list.rbegin();
     if (parent)
     {
@@ -1101,7 +1097,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetBlueprint(Multithreading::Syn
     data = bp;
     if (data.Get()->rootNodeBlueprint != 0)
     {
-        list.push_back(reinterpret_cast<const unsigned int &>(data.Get()->rootNodeBlueprint));
+        list.push_back(data.Get()->rootNodeBlueprint);
     }
 }
 
@@ -1113,7 +1109,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::BeginRoot(const wchar_t *wideNam
     if (data.target != 0)
     {
         if (data.Get()->name != wideName)
-            data = (ObjectBlueprint *)0;
+            data = 0;
         if (data.target != 0)
             return;
     }

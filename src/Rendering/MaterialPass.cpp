@@ -791,7 +791,8 @@ void Graphics::MaterialPass::ResolveParameters()
                             param->vertexRegisterCount = static_cast<unsigned short>(registerCount);
                             const bool cm = rec->colMajor;
                             param->flag1C = static_cast<unsigned char>(cm);
-                            param->flag = paramType == 7 && rec->kind == 0;
+                            const bool asFloat = paramType == 7 && rec->kind == 0;
+                            param->shaderControlsAsFloat = asFloat;
                         }
                     }
                     if (psHandle != 0)
@@ -805,7 +806,8 @@ void Graphics::MaterialPass::ResolveParameters()
                             param->pixelRegisterCount = static_cast<unsigned short>(registerCount);
                             const bool cm = rec->colMajor;
                             param->flag1C = static_cast<unsigned char>(cm);
-                            param->flag = paramType == 7 && rec->kind == 0;
+                            const bool asFloat = paramType == 7 && rec->kind == 0;
+                            param->shaderControlsAsFloat = asFloat;
                         }
                     }
                 }
@@ -903,7 +905,7 @@ void Graphics::MaterialPass::ResolveParameters()
                 break;
             case 1: {
                 int sizeClass = static_cast<Renderer::FBBackbufferResource *>(res)->sizeClass;
-                target = static_cast<Renderer::FBRenderTargetResource *>(Renderer::GetPreallocatedResource(sizeClass));
+                target = Renderer::GetPreallocatedResource(sizeClass);
                 break;
             }
             }

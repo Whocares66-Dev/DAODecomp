@@ -667,10 +667,10 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
     CCCreature *creature = owner->GetCreature();
     if (creature)
     {
-        Math::Vector4f goal;
-        Math::Vector4f facing;
-        Math::Vector4f work;
-        Math::Vector4f *v = subAction->data->GetVector(0);
+        Math::Vector4f destination[2];
+        Math::Vector4f &goal = destination[0];
+        Math::Vector4f &facing = destination[1];
+        const Math::Vector4f *v = subAction->data->GetVector(0);
         goal.x = v->x;
         goal.y = v->y;
         goal.z = v->z;
@@ -679,24 +679,19 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         facing.y = v->y;
         facing.z = v->z;
         float angle = Vector3::ToAngle(facing);
-        _mm_store_ps(&work.x, _mm_sub_ps(_mm_load_ps(&creature->position.x), _mm_load_ps(&goal.x)));
+        Math::Vector4f work = creature->position - goal;
         float zero = 0;
         float distance = (float)sqrt((work.x * work.x + work.y * work.y) + zero * zero);
-        // VC8 shares one stack slot between the DAO_SinCos cosine pointer and AnimationLength result,
-        // and reuses `turnAngle` for the initial cosine output before storing SignedAngleBetween.
-        union {
-            float *cosOut;
-            int length;
-        } calculation;
-        float sine;
-        float turnAngle;
-        float radians = (float)(-angle * 0.017453279346227646);
-        calculation.cosOut = &turnAngle;
-        DAO_SinCos(radians, &sine, calculation.cosOut);
-        work.x = sine;
-        work.y = turnAngle;
-        work.z = 0;
-        turnAngle = Vector3::SignedAngleBetween(&work, &creature->orientation);
+        {
+            float sine;
+            float cosine;
+            float radians = (float)(-angle * 0.017453279346227646);
+            DAO_SinCos(radians, &sine, &cosine);
+            work.x = sine;
+            work.y = cosine;
+            work.z = 0.0f;
+        }
+        float turnAngle = Vector3::SignedAngleBetween(&work, &creature->orientation);
         if (distance < Math::EPSILON && fabs(turnAngle) < Math::EPSILON)
             return 1;
         if (distance > s_flyMaxDistance)
@@ -779,10 +774,10 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         float fraction = s_flyDefaultEventFraction;
         if (entry)
         {
-            int event = entry->GetEventTimeMs(0x24);
-            calculation.length = creature->AnimationLength(anim);
-            if (event != -1 && calculation.length > 0)
-                fraction = (float)event / (float)calculation.length;
+            int eventMs = entry->GetEventTimeMs(0x24);
+            int lengthMs = creature->AnimationLength(anim);
+            if (eventMs != -1 && lengthMs > 0)
+                fraction = static_cast<float>(eventMs) / lengthMs;
         }
         CDataArrays *data = new CDataArrays;
         data->SetInteger(0, anim);

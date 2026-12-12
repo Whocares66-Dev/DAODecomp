@@ -1,5 +1,3 @@
-#undef GetClassInfo
-#undef RegisterClass
 #include "GUI/GUITactics.h"
 
 Messages::ClassInfo GUI::GUITactics::s_classInfo = {-1, 0};
@@ -28,14 +26,18 @@ void GUI::GUITactics::Close()
     GUIScene::Close();
 }
 
+// FUNCTION: 0x0072DB10 [thunk]:GUI::GUITactics::`vector deleting destructor'
+// FUNCTION: 0x0072DB20 [thunk]:GUI::GUITactics::`vector deleting destructor'
+// FUNCTION: 0x0072DB30 [thunk]:GUI::GUITactics::`vector deleting destructor'
+
 // FUNCTION: 0x0072DB40
 Messages::ClassInfo *GUI::GUITactics::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
-// The inherited return type is int. This override leaves EAX unspecified when
-// already registered.
+// FUNCTION: 0x0072DB70 GUI::GUITactics::`scalar deleting destructor'
+
 // FUNCTION: 0x0072DB90
 void GUI::GUITactics::RegisterClass()
 {

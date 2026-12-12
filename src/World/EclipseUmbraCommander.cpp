@@ -478,7 +478,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         Graphics::GraphicsDriver *driver = Graphics::GetCurrentDriver();
         if (g_depthPassColorWrite)
         {
-            FBRenderTargetResource *resource = (FBRenderTargetResource *)GetPreallocatedResource(1);
+            FBRenderTargetResource *resource = GetPreallocatedResource(1);
             driver->CopyBackBufferToSurface(resource->renderTarget, 0);
         }
         driver->SetRenderState(0x20, 0xf);

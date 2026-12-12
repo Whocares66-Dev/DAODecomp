@@ -10,7 +10,6 @@
 #include "World.h"
 #include <vector>
 #include <TargetIterator.h>
-#include <ECBase/ECDynArray.h>
 #include <algorithm>
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
@@ -38,11 +37,6 @@ template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 // Out of line in the exe (one folded body each).
 template __declspec(noinline) bool std::vector<CCObject *>::empty() const;
-
-static inline int Size(ECBase::ECDynArray<CCObject *> &a)
-{
-    return a.RawFirst() == 0 ? 0 : (a.RawLast() - a.RawFirst());
-}
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -84,6 +78,8 @@ unsigned char AreaObjectsIterator::IsCandidate(CCObject *object)
 {
     return static_cast<unsigned char>(filter(object));
 }
+
+// FUNCTION: 0x007C4CA0 std::_Push_heap<CCObject * *,int,CCObject *,bool (__cdecl*)(CCObject *,CCObject *)>
 
 // FUNCTION: 0x007C4D20
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY)
@@ -159,19 +155,17 @@ bool __cdecl AreaObjectsIterator::LessByScreenX(CCObject *a, CCObject *b)
     return left < right;
 }
 
+// FUNCTION: 0x007C4F80 std::_Median<CCObject * *,bool (__cdecl*)(CCObject *,CCObject *)>
+// FUNCTION: 0x007C5030 std::_Unguarded_partition<CCObject * *,bool (__cdecl*)(CCObject *,CCObject *)>
+// FUNCTION: 0x007C51D0 std::_Sort<CCObject * *,int,bool (__cdecl*)(CCObject *,CCObject *)>
+
 // From src/Game/0x007C52C0_TargetIterator_StepSortedTarget.cpp
 // FUNCTION: 0x007C52C0
 int TargetIterator::StepSortedTarget(int step)
 {
     ECBase::ECDynArray<CCObject *> cands(0);
     CollectCandidates(&cands);
-    CCObject **last = cands.RawLast();
-    if (cands.RawFirst() > last)
-        _invalid_parameter_noinfo();
-    CCObject **first = cands.RawFirst();
-    if (first > cands.RawLast())
-        _invalid_parameter_noinfo();
-    std::_Sort(first, last, last - first, AreaObjectsIterator::LessByScreenX);
+    std::sort(cands.begin(), cands.end(), AreaObjectsIterator::LessByScreenX);
     if (!cands.empty())
     {
         CCObject *sel;
@@ -181,22 +175,11 @@ int TargetIterator::StepSortedTarget(int step)
             sel = 0;
         int idx = cands.IndexOf(sel);
         int r;
-        if (((idx + step) > 0 ? (idx + step) : 0) < Size(cands) - 1)
+        if (((idx + step) > 0 ? (idx + step) : 0) < static_cast<int>(cands.InlineSize()) - 1)
             r = ((idx + step) > 0 ? (idx + step) : 0);
         else
-            r = Size(cands) - 1;
-        int size = Size(cands);
-        CCObject **p;
-        if (cands.RawFirst() == 0 || (unsigned int)r >= (unsigned int)size)
-            p = &ECBase::ECDynArray<CCObject *>::s_default;
-        else
-        {
-            // The checked vector access repeats the size calculation.
-            if (!((unsigned int)r < (unsigned int)Size(cands)))
-                _invalid_parameter_noinfo();
-            p = cands.RawFirst() + r;
-        }
-        targetId = (*p)->CGameObject_data.Get();
+            r = cands.InlineSize() - 1;
+        targetId = cands[r]->CGameObject_data.Get();
     }
     else
     {
@@ -204,8 +187,6 @@ int TargetIterator::StepSortedTarget(int step)
     }
     return targetId;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // From src/World/0x007C5430_AreaObjectsIterator_CollectCandidates.cpp
 // FUNCTION: 0x007C5430

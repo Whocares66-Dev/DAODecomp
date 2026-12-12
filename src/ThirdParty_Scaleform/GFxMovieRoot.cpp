@@ -1254,10 +1254,9 @@ void GFxMovieRoot::UpdateViewport()
                 float nh = rw * height / aw;
                 VisibleFrameRect.Left = 0.0f;
                 VisibleFrameRect.Top = rh * 0.5 - nh * 0.5;
-                VisibleFrameRect.Right = static_cast<volatile float &>(VisibleFrameRect.Left) + rw;
-                VisibleFrameRect.Bottom = nh + static_cast<volatile float &>(VisibleFrameRect.Top);
+                VisibleFrameRect.SetSize(rw, nh);
                 ViewOffsetX = 0.0f;
-                ViewOffsetY = TwipsToPixels<float>(static_cast<volatile float &>(VisibleFrameRect.Top));
+                ViewOffsetY = TwipsToPixels<float>(VisibleFrameRect.Top);
                 ViewScaleX = width != 0.0f ? rw / width : 0.0f;
                 ViewScaleY = ViewScaleX / Viewport.AspectRatio;
             }
@@ -1266,9 +1265,8 @@ void GFxMovieRoot::UpdateViewport()
                 float nw = aw * rh / height;
                 VisibleFrameRect.Left = rw * 0.5 - nw * 0.5;
                 VisibleFrameRect.Top = 0.0f;
-                VisibleFrameRect.Right = static_cast<volatile float &>(VisibleFrameRect.Left) + nw;
-                VisibleFrameRect.Bottom = rh + static_cast<volatile float &>(VisibleFrameRect.Top);
-                ViewOffsetX = TwipsToPixels<float>(static_cast<volatile float &>(VisibleFrameRect.Left));
+                VisibleFrameRect.SetSize(nw, rh);
+                ViewOffsetX = TwipsToPixels<float>(VisibleFrameRect.Left);
                 ViewOffsetY = 0.0f;
                 ViewScaleY = height != 0.0f ? rh / height : 0.0f;
                 ViewScaleX = ViewScaleY * Viewport.AspectRatio;
@@ -1278,18 +1276,11 @@ void GFxMovieRoot::UpdateViewport()
         case SM_ExactFit:
             VisibleFrameRect.Top = 0.0f;
             VisibleFrameRect.Left = 0.0f;
-            VisibleFrameRect.Right = static_cast<volatile float &>(VisibleFrameRect.Left) + rw;
-            VisibleFrameRect.Bottom = static_cast<volatile float &>(VisibleFrameRect.Top) + rh;
+            VisibleFrameRect.SetSize(rw, rh);
             ViewOffsetY = 0.0f;
             ViewOffsetX = 0.0f;
-            ViewScaleX = width != 0.0f ? (float)(static_cast<volatile float &>(VisibleFrameRect.Right) -
-                                                 static_cast<volatile float &>(VisibleFrameRect.Left)) /
-                                             width
-                                       : 0.0f;
-            ViewScaleY = height != 0.0f ? (float)(static_cast<volatile float &>(VisibleFrameRect.Bottom) -
-                                                  static_cast<volatile float &>(VisibleFrameRect.Top)) /
-                                              height
-                                        : 0.0f;
+            ViewScaleX = width != 0.0f ? VisibleFrameRect.Width() / width : 0.0f;
+            ViewScaleY = height != 0.0f ? VisibleFrameRect.Height() / height : 0.0f;
             break;
         }
         float isx = 1.0f / ViewScaleX, isy = 1.0f / ViewScaleY;
@@ -1572,7 +1563,7 @@ void GFxMovieRoot::SetModalClip(GFxSprite *pmovie)
         ModalClip = pmovie->GetCharacterHandle();
 }
 
-static GINLINE Float ClampFocusCoordinate(Float value)
+static inline Float ClampFocusCoordinate(Float value)
 {
     return value > GFC_MAX_SINT16 ? Float(GFC_MAX_SINT16) : value < GFC_MIN_SINT16 ? Float(GFC_MIN_SINT16) : value;
 }

@@ -16,12 +16,11 @@ class RootMotion
   public:
     RootMotion();
     ~RootMotion();
-    void Start(AnimClip *, Math::Vector4f *, void *, float);
+    void Start(AnimClip *clip, Math::Vector4f *pos, Quaternion *orientation, float rate); // 0x00A65BD0
     void Init(const Math::Vector4f *src, const Math::Vector4f *orientation); // 0x00A65C80
     void Reset();
     void SetYawScale(float);
     void AddRotation(const Quaternion *); // 0x00A65E60
-                                              // Quaternion::FromYawPitchRoll result)
     bool Update(Math::Vector4f *, Math::Vector4f *, int);
     void Rebase(Math::Vector4f *, Math::Vector4f *);
     Math::Vector4f position;           // +0x00 x, y, z zeroed by the constructor

@@ -23,7 +23,11 @@ typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
     GraphicsStructures::ObjectNodeBlueprint *const &value);
 
-// Object.cpp instantiates this overload at 0x0054C920.
+// ObjectNodeEmitterGroup.cpp emits the emitter-array clear operation.
+extern template void ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::Clear(bool);
+
+// Object.cpp instantiates erase (0x0057A680) and resize (0x0054C920).
+extern template std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator, iterator);
 extern template void std::vector<GraphicsStructures::ExportValue>::resize(size_type);
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24

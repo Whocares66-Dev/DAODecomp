@@ -40,7 +40,7 @@ inline void StoreVector(Math::Vector4f &out, const float &x, const float &y, con
     out.v = v.v;
 }
 
-// FontBuilderXML2.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
+// WideStringStream.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
 extern template std::wistream &std::wistream::get(wchar_t &ch);
 
 // The end iterator names the VC8 list that owns the attribute nodes.
@@ -423,11 +423,6 @@ static inline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructR
     reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
 }
 
-static __forceinline unsigned int ListCountAt(const char *data, unsigned int offset)
-{
-    return data && offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(data, offset) : 0;
-}
-
 static inline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
 {
     Math::Vector4f read;
@@ -504,13 +499,13 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
                 Gff4::StructReader::ListPointer data;
                 ReadNodeListPointer(&vectors.GetStructElement(i), &data, Gff4::FieldId::Vector4fList);
                 char *base = data.data;
-                if (ListCountAt(base, data.offset) > 0)
+                if (data.Count() > 0)
                 {
                     ECBase::ECDynArray<Math::VectorUA4f> values(0);
                     unsigned byteOffset = data.offset;
                     unsigned j = 0;
                     byteOffset += sizeof(unsigned);
-                    for (; j < ListCountAt(base, data.offset); ++j, byteOffset += sizeof(Math::Vector4f))
+                    for (; j < data.Count(); ++j, byteOffset += sizeof(Math::Vector4f))
                     {
                         Math::Vector4f vector;
                         Gff4::CopyFloatVector4At(&vector, base, byteOffset);
@@ -518,7 +513,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
                         values.push_back(value);
                     }
 
-                    if (ListCountAt(base, data.offset) > 1)
+                    if (data.Count() > 1)
                         nodeInfo.material->SetVector4ArrayParameter(&key, &values);
                     else
                         nodeInfo.material->SetVector4Parameter(&key, values[0]);
@@ -650,15 +645,6 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
 
 namespace GraphicsStructures
 {
-static inline unsigned StringListCount(const Gff4::StructReader::ListPointer &list, const char *base)
-{
-    if (!base || list.offset == ~0u)
-        return 0;
-    unsigned result;
-    memcpy(&result, base + list.offset, sizeof(result));
-    return result;
-}
-
 static inline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
@@ -738,7 +724,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         char *base = names.data;
         unsigned int offset = names.offset;
         unsigned int elementOffset = offset + sizeof(unsigned int);
-        for (; count < StringListCount(names, base); ++count, elementOffset += sizeof(unsigned int))
+        for (; count < names.Count(); ++count, elementOffset += sizeof(unsigned int))
         {
             const wchar_t *partName = Gff4::ReadStringPtrAt(base, elementOffset);
             AppendMorphName(morph, ECBase::ECString(partName), false);
@@ -750,7 +736,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
         offset = names.offset;
         count = 0;
         elementOffset = offset + sizeof(unsigned int);
-        for (; count < StringListCount(names, base); ++count, elementOffset += sizeof(unsigned int))
+        for (; count < names.Count(); ++count, elementOffset += sizeof(unsigned int))
         {
             const wchar_t *tintName = Gff4::ReadStringPtrAt(base, elementOffset);
             AppendMorphName(morph, ECBase::ECString(tintName), true);

@@ -4,10 +4,10 @@
 #include "ECBase/ECDynArray.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Graphics/IRenderableNode.h"
-namespace Renderer { class FrameBufferResource; }
 
 namespace Renderer
 {
+class FBRenderTargetResource;
 class EclipseUmbraScene;
 extern bool g_umbraSkippedForMultiGpu;
 
@@ -28,7 +28,7 @@ class EclipseUmbraCommander : public Umbra::Commander
     ECBase::ECDynArray<Graphics::IRenderableNode *> v3; // +0x30
 };
 
-FrameBufferResource *__cdecl GetPreallocatedResource(int);
+FBRenderTargetResource *__cdecl GetPreallocatedResource(int);
 unsigned __cdecl GetMinOfLimits();
 } // namespace Renderer
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;

@@ -46,7 +46,7 @@ template <> inline UserKeyTree::iterator UserKeyTree::erase(UserKeyTree::iterato
 {
     const iterator iErase(position);
     --mnSize;
-    position.mpNode = static_cast<node_type *>(eastl::RBTreeIncrement(position.mpNode));
+    ++position;
     eastl::RBTreeErase(iErase.mpNode, &mAnchor);
     iErase.mpNode->mValue.Fesl::UserKey::~UserKey();
     mAllocator.deallocate(iErase.mpNode, sizeof(node_type));

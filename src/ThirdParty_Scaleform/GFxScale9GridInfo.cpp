@@ -316,8 +316,8 @@ void GFxTexture9Grid::Compute(const GFxScale9GridInfo &sg, const GRectF &clipRec
     NumBitmaps = 0;
     Float x = clipRect.Left;
     Float y = clipRect.Top;
-    Float sx = 1.0f / Float(clipRect.Right - clipRect.Left);
-    Float sy = 1.0f / Float(clipRect.Bottom - clipRect.Top);
+    Float sx = 1.0f / clipRect.Width();
+    Float sy = 1.0f / clipRect.Height();
     GMatrix2D m;
     m.SetInverse(sg.ShapeMatrix);
     for (int i = 0; i < 9; i++)
@@ -329,10 +329,7 @@ void GFxTexture9Grid::Compute(const GFxScale9GridInfo &sg, const GRectF &clipRec
         if (!q.IsEmpty())
         {
             GRenderer::BitmapDesc &e = Bitmaps[NumBitmaps];
-            e.Coords.Left = q.Left;
-            e.Coords.Top = q.Top;
-            e.Coords.Right = q.Right;
-            e.Coords.Bottom = q.Bottom;
+            e.Coords = q;
             sg.Transform(&e.Coords.Left, &e.Coords.Top);
             sg.Transform(&e.Coords.Right, &e.Coords.Bottom);
             e.Coords.Left *= scaleMultiplier;

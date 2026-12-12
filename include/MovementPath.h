@@ -42,7 +42,6 @@ class MovementPath
     int inTheWayState;              // +0x0
     int inTheWayTimerMs;            // +0x4
     bool startsAwayFromMover;       // +0x8
-    char pad_0009[0x3];             // +0x9 unproven
     Pathfinding::World *world;      // +0xC
     MovementParameters *parameters; // +0x10
     Pathfinding::Path *path;        // +0x14
@@ -56,5 +55,4 @@ class MovementPath
     int unk98;                      // +0x98
     bool failed;                    // +0x9C
     bool found;                     // +0x9D
-    char pad_009E[0x2];             // +0x9E to the end, unproven
 };

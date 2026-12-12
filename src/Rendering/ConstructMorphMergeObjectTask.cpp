@@ -7,6 +7,7 @@
 
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include "GraphicsStructures/DependencyList.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 #include "Multithreading/Event.h"
 #include "ECMemory/Pools.h"
 #include "ECMemory/PoolScope.h"
@@ -51,7 +52,6 @@
 #include <vector>
 #include "GraphicsStructures/LoadMorph.h"
 #include <xmmintrin.h>
-#include "Multithreading/SynchSafePointer.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -63,6 +63,10 @@
 #include "Geometry.h"
 #include <limits>
 #include "WideStringStream.h"
+
+extern template class Multithreading::SynchSafePointer<GraphicsStructures::Mesh>;
+extern template class Multithreading::SynchSafePointer<GraphicsStructures::Morph>;
+extern template class Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>;
 
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
@@ -107,18 +111,7 @@ extern unsigned char g_vfxModelLoadInProgress;
 template __declspec(noinline) void std::vector<Renderer::LightStateOwner *>::resize(size_type);
 
 // FUNCTION: 0x00572810 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong
-template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong()
-{
-    if (weak == true)
-    {
-        GraphicsStructures::Morph *t = target;
-        weak = false;
-        if (t != 0)
-        {
-            t->AcquireStrong();
-        }
-    }
-}
+template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeStrong();
 
 namespace GraphicsStructures
 {

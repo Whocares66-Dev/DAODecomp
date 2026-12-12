@@ -138,11 +138,7 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
     shape.GetListReaderById(&list, Gff4::FieldId::MMHShapeCookedDataStream);
     const char *base = list.data;
     const unsigned offset = list.offset;
-    unsigned count;
-    if (base != 0 && offset != 0xffffffff)
-        count = *Gff4::StructReader::ListPointer::HeaderAt(base, offset);
-    else
-        count = 0;
+    const unsigned count = list.Count();
     stream->storeBuffer(Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(base, offset), count);
     loader->part->SetShapeCookedData(stream);
 }

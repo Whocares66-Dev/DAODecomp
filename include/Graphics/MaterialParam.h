@@ -45,7 +45,7 @@ class MaterialParam : public Graphics::IMemoryFootprint
     unsigned short pixelRegister;       // +0x18
     unsigned short pixelRegisterCount;  // +0x1A
     unsigned char flag1C;               // +0x1C
-    unsigned char flag;                 // +0x1D
+    bool shaderControlsAsFloat;         // +0x1D
     char pad_001E[0x2];                 // +0x1E unproven
     int usage;                          // +0x20
 };

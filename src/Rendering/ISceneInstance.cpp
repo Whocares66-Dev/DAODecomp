@@ -44,10 +44,13 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "Animation/AnimationTree.h"
+
+extern template class Multithreading::SynchSafePointer<Animation::AnimationTree>;
 
 // The executable calls resize, push_back (0x0054B3E0) and clear out of line.
 extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
@@ -560,15 +563,7 @@ void Graphics::ISceneInstance::UpdateObjects()
 // FUNCTION: 0x00538ED0 ECBase::ECList<GraphicsStructures::Object *>::Contains
 
 // FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer
-template <> Multithreading::SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer()
-{
-    Animation::AnimationTree *t = target;
-    if (t != 0)
-    {
-        t->Remove(this, weak);
-    }
-    target = 0;
-}
+template Multithreading::SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer();
 
 // FUNCTION: 0x00538FA0
 void Graphics::ISceneInstance::UpdateSky()

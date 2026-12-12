@@ -2,7 +2,6 @@
 #include "NoWinClassMacros.h"
 // sizeof 0xC0 (structs.csv / matched files), 0 virtual slots own, 5 overrides.
 #include "GUI/GUIScene.h"
-#include <stddef.h>
 
 namespace GUI
 {
@@ -16,11 +15,6 @@ class GUIConversation : public GUI::GUIScene
     virtual ~GUIConversation();                  // override slot 4, 0x007337A0 (deleting
                                                  // destructor 0x00733820)
     virtual void OnShow();                       // override slot 5, 0x00733840
-    // virtual ~GUIConversation();  // override slot 2 of the table at +8,
-    // 0x007337C0 (not declared: secondary table) virtual ~GUIConversation();  //
-    // override slot 1 of the table at +28, 0x007337D0 (not declared: secondary
-    // table) virtual ~GUIConversation();  // override slot 0 of the table at +32,
-    // 0x007337E0 (not declared: secondary table)
-    GUIConversation(); // 0x007336E0
+    GUIConversation();                           // 0x007336E0
 };
 } // namespace GUI

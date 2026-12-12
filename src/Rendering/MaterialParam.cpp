@@ -191,7 +191,7 @@ Graphics::MaterialParam::MaterialParam(int kind)
     vertexRegisterCount = 0;
     pixelRegisterCount = 0;
     flag1C = 0;
-    flag = 0;
+    shaderControlsAsFloat = false;
     s16 = invalidRegister;
     pixelRegister = invalidRegister;
     usage = kind;

@@ -35,11 +35,6 @@ extern CTlkTable *g_tlkTable;
 
 extern const unsigned int DAT_00AF046C;
 
-static inline unsigned ImageListCount(const Gff4::StructReader::ListPointer &list)
-{
-    return list.data && list.offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset) : 0;
-}
-
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(&from, &to);
@@ -368,7 +363,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                         ECBase::ECString patchTexturesFolder;
                         BuildTextureFolders(quality, texturesFolder, patchTexturesFolder);
                         const Gff4::StructReader::ListPointer packages = list;
-                        for (unsigned i = 0; i < ImageListCount(list); i++)
+                        for (unsigned i = 0; i < list.Count(); i++)
                         {
                             ECBase::ECString pkg(
                                 Gff4::ReadStringPtrAt(list.data, packages.offset + (i + 1) * sizeof(unsigned int)));

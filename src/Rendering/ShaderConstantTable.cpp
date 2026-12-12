@@ -2,8 +2,6 @@
 #include "PCH/GraphicsPCH.h"
 #include <d3dx9shader.h>
 #include <algorithm>
-#include <functional>
-#include <new>
 #include "ECBase/ECString.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
@@ -32,18 +30,18 @@ D3DDriver::ShaderParameter *D3DDriver::ShaderConstantTable::FindParameterByName(
 }
 
 // FUNCTION: 0x0087A160 std::swap<D3DDriver::ShaderConstant>
-// FUNCTION: 0x0087A270 std::_Push_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A270 std::_Push_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,D3DDriver::ShaderConstantByRegister>
 // FUNCTION: 0x0087A370 std::_Rotate<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant>
-// FUNCTION: 0x0087A560 std::_Med3<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
-// FUNCTION: 0x0087A5D0 std::_Adjust_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
-// FUNCTION: 0x0087A750 std::_Pop_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
-// FUNCTION: 0x0087A850 std::_Median<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
-// FUNCTION: 0x0087A910 std::_Make_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A560 std::_Med3<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstantByRegister>
+// FUNCTION: 0x0087A5D0 std::_Adjust_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,D3DDriver::ShaderConstantByRegister>
+// FUNCTION: 0x0087A750 std::_Pop_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,D3DDriver::ShaderConstantByRegister>
+// FUNCTION: 0x0087A850 std::_Median<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstantByRegister>
+// FUNCTION: 0x0087A910 std::_Make_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,D3DDriver::ShaderConstantByRegister>
 // FUNCTION: 0x0087A9B0 std::vector<D3DDriver::ShaderMember>::insert
-// FUNCTION: 0x0087AA70 std::_Unguarded_partition<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
-// FUNCTION: 0x0087AC70 std::_Insertion_sort<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087AA70 std::_Unguarded_partition<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstantByRegister>
+// FUNCTION: 0x0087AC70 std::_Insertion_sort<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstantByRegister>
 // FUNCTION: 0x0087AD00 std::vector<D3DDriver::ShaderMember>::push_back
-// FUNCTION: 0x0087ADB0 std::_Sort_heap<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087ADB0 std::_Sort_heap<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstantByRegister>
 
 // FUNCTION: 0x0087AE70
 bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, D3DXHANDLE handle,
@@ -107,56 +105,37 @@ bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, D3DX
     return true;
 }
 
-namespace
+namespace D3DDriver
 {
-// Preserves the original ReadConstants stack cleanup without the STL destructor
-// reset stores, while keeping D3DDriver::ShaderConstant::~ShaderConstant()
-// (38B) ODR-consistent with D3DPixelShader.cpp and D3DVertexShader.cpp.
-struct ScopedShaderConstant
+struct ShaderConstantByRegister
 {
-    unsigned char storage[sizeof(D3DDriver::ShaderConstant)];
-    inline D3DDriver::ShaderConstant &value()
+    bool operator()(const ShaderConstant &left, const ShaderConstant &right) const
     {
-        return *reinterpret_cast<D3DDriver::ShaderConstant *>(storage);
-    }
-    inline ScopedShaderConstant()
-    {
-        new (storage) D3DDriver::ShaderConstant();
-    }
-    inline ~ScopedShaderConstant()
-    {
-        ECBase::PoolCharString &name = value().name;
-        if (name.capacity() >= 16)
-            name.get_allocator().deallocate(&name[0], name.capacity() + 1);
+        return left < right;
     }
 };
-} // namespace
+} // namespace D3DDriver
 
 static const unsigned int s_registerSetKind[3] = {2, 1, 0};
 
 // FUNCTION: 0x0087AFE0 std::vector<D3DDriver::ShaderConstant>::insert
-// FUNCTION: 0x0087B090 std::_Sort<D3DDriver::ShaderConstant *,int,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087B090 std::_Sort<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstantByRegister>
 // FUNCTION: 0x0087B1E0 std::vector<D3DDriver::ShaderConstant>::push_back
 
 // FUNCTION: 0x0087B280
 void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, ECBase::ECDynArray<ShaderConstant> *out)
 {
-    union {
-        UINT count;
-        std::less<ShaderConstant> predicate;
-    } work;
     D3DXCONSTANTTABLE_DESC tableDesc;
     D3DXCONSTANT_DESC desc;
     table->GetDesc(&tableDesc);
     for (unsigned int i = 0; i < tableDesc.Constants; ++i)
     {
         D3DXHANDLE handle = table->GetConstant(0, i);
-        work.count = 1;
-        table->GetConstantDesc(handle, &desc, &work.count);
+        UINT count = 1;
+        table->GetConstantDesc(handle, &desc, &count);
         if (desc.RegisterSet != D3DXRS_SAMPLER)
         {
-            ScopedShaderConstant holder;
-            ShaderConstant &constant = holder.value();
+            ShaderConstant constant;
             constant.registerIndex = desc.RegisterIndex;
             constant.registerCount = desc.RegisterCount;
             constant.name.assign(desc.Name, strlen(desc.Name));
@@ -166,9 +145,7 @@ void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, EC
         }
     }
 
-    // Reuse the descriptor count's stack slot for the empty VC8 sort predicate.
-    new (&work.predicate) std::less<ShaderConstant>();
-    std::sort(out->begin(), out->end(), work.predicate);
+    std::sort(out->begin(), out->end(), ShaderConstantByRegister());
 }
 
 // FUNCTION: 0x0087B420 std::vector<D3DDriver::ShaderParameter>::resize(unsigned int)

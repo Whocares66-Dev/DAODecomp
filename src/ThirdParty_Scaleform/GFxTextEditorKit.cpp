@@ -776,7 +776,7 @@ void GFxTextEditorKit::Display(GFxDisplayContext &contextArg, const Matrix &matA
 
         if (textRectVar.Contains(actualCursorRectVar))
         {
-            actualCursorRectVar.Right = actualCursorRectVar.Left + 20.0f;
+            actualCursorRectVar.SetWidth(20.0f);
 
             Matrix mVar(matArg);
             GRectF newRectVar;

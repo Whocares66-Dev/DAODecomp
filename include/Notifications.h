@@ -3,7 +3,7 @@
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include "AlertPool.h"
+#include "ChunkPool.h"
 #include "Alert.h"
 
 class Notifications : public SmartData::SmartObject
@@ -40,5 +40,5 @@ class Notifications : public SmartData::SmartObject
     ECBase::ECDynArray<unsigned int> levelUpIds; // +0x58 (built by ECDynArray<unsigned>::ECDynArray 0x00519A40)
     SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup> alerts;     // +0x68
     SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup> uberAlerts; // +0x84
-    AlertPool pool;                                                                                      // +0xA0
+    ChunkPool<Alert> pool;                                                                               // +0xA0
 };

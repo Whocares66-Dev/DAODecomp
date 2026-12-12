@@ -18,12 +18,8 @@ class GUIFadeToBlackLoading : public GUIScene
     virtual ~GUIFadeToBlackLoading();            // override slot 4, 0x00728440
     virtual void OnShow();                       // override slot 5, 0x007281C0
     GUIFadeToBlackLoading();                     // 0x00728ED0
-    GUIFadeToBlackLoading(const GUIFadeToBlackLoading &other) : GUIScene(other)
-    {
-        fadeComplete = other.fadeComplete;
-    }
 
-    bool fadeComplete;  // +0xC0
+    bool fadeComplete; // +0xC0
 
     bool HandleMessage(const ::FadeCompleteMessage &message);
 };

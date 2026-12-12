@@ -13,7 +13,6 @@
 // removes +0x28 from the screen effect list and deletes it.
 #include "EC/Cutscene/Actor/Action.h"
 #include <vector>
-#include <map>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
@@ -59,21 +58,6 @@ class Actor::ActionFrameBufferEffect : public Actor::Action
         Renderer::FBVector4fResource *target; // +0x00
         float v[4];                           // +0x04
         signed char curve[4];                 // +0x14
-    };
-
-    // The parameters by name plus one name and value (constructor 0x007D99B0,
-    // destructor 0x007D9A80, size 0x40: std::map head at +4 made by _Buynode
-    // 0x007CFF10, the name's constructor 0x004C0D90 at +0x0C, six dwords stored
-    // at +0x28..+0x3C from the by-value ParameterValue argument at
-    // esp+0x44..0x58).
-    class ParameterSet
-    {
-      public:
-        ParameterSet(ParameterValue value);                    // 0x007D99B0
-        ~ParameterSet();                                       // 0x007D9A80
-        std::map<ECBase::ECString, ParameterValue> parameters; // +0x00 (0xC bytes in VC8)
-        ECBase::ECString name;                                 // +0x0C (0x1C bytes)
-        ParameterValue value;                                  // +0x28
     };
 
     Renderer::FrameBufferEffect *effect;           // +0x28: zeroed in the constructor; deleted by the destructor

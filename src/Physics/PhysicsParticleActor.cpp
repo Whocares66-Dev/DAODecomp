@@ -29,6 +29,8 @@
 #include <vector>
 #include "Physics/NxConversions.h"
 
+template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type);
+
 float RandomUnitFloat();
 
 namespace Physics
@@ -467,8 +469,6 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     *out = p;
     return true;
 }
-
-template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type);
 
 // FUNCTION: 0x0081AC40
 void Physics::PhysicsParticleActor::GetJointsWithActor(IPhysicsActor *otherActor,

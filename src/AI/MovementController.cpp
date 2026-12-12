@@ -625,7 +625,7 @@ float MovementController::DistanceToEnd(MoveUpdateFrame *frame)
     if ((first == 0 ? 0 : (w->RawLast() - first)) > 0)
     {
         Math::Vector4f wp;
-        p->GetWaypoint(&wp, (int)p->path->waypoints.size() - 1);
+        p->GetWaypoint(&wp, p->path->waypoints.size() - 1);
         result = Distance2DInline(f->position, wp);
     }
     return result;
@@ -701,8 +701,8 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         {
             if (distance > 0.0f)
             {
-                Vec *displacement =
-                    (Vec *)Vector3::Scale3(&delta.x, &Vector3::Normalized(&result, &delta)->x, travelDistance);
+                Vec *displacement = static_cast<Vec *>(
+                    Vector3::Scale3(&delta, &Vector3::Normalized(&result, &delta)->x, travelDistance));
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
                 if (distance < 0.5f && path->NextWaypoint() < count - 1)
                 {

@@ -126,7 +126,7 @@ class PHYToBlueprintBuilder : public PHYBuilder
     PHYToBlueprintBuilder();
     void SetBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> bp);
     Multithreading::SynchSafePointer<ObjectBlueprint> data; // +4, 8 bytes
-    ECBase::ECDynArray<unsigned int> list;                  // +C, 16 bytes
+    ECBase::ECDynArray<ObjectNodeBlueprint *> list;         // +C, 16 bytes
     Physics::RigidBodyPrototype *rigidBody;
     Physics::ShapePrototype *shape;
     int shapeType;

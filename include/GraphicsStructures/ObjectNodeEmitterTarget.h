@@ -11,9 +11,7 @@ class Dependency;
 class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
 {
   public:
-    virtual /*?*/ int GetKind(
-        /* signature not read: see the disassembly */); /* override slot 13, not
-                                                           yet matched */
+    virtual int GetKind(); // override slot 13, folded with 0x009C89F0
     virtual void UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
                                       Math::Matrix4x4f *c); // override slot 17, matched, 0x00568F70
     virtual void ClearAttachDependency();                   // override slot 26, matched, 0x00568F30
@@ -30,12 +28,11 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
                 Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, worldMatrix.InverseScaled(inv, *sc)));
         }
     }
-    ObjectNodeEmitterTarget(void *owner, void *blueprint)
-        : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint))
+    ObjectNodeEmitterTarget(Object *owner, ObjectNodeBlueprint *blueprint) : ObjectNode(owner, blueprint)
     {
         followDependency = 0;
     }
-    static void *__cdecl Create(void *mem, void *owner, void *blueprint);
+    static ObjectNodeEmitterTarget *Create(void *mem, Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B0AE0
     // The destructor is the implicit one
     Dependency *followDependency; // +0x180
 };

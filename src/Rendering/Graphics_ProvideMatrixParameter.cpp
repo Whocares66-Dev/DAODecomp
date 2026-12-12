@@ -333,7 +333,7 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
         texture = renderContext->GetCurrentShaderParam();
         break;
     case 0x31:
-        texture = &static_cast<Renderer::FBRenderTargetResource *>(Renderer::GetPreallocatedResource(1))->textureHandle;
+        texture = &Renderer::GetPreallocatedResource(1)->textureHandle;
         break;
     case 0x32:
         texture = Renderer::GetColorCurveTextureRef();
@@ -446,53 +446,45 @@ bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::Render
 bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Renderer::RenderContext *renderContext,
                                               Graphics::MaterialParameterBlock *passBlock)
 {
-    void *outData;
-    // The byte flag dies before the callee writes the output size.
-    union {
-        unsigned int size;
-        bool flag;
-    } resourceSize;
-    Graphics::MaterialParam *parameter = param;
-    int usage = parameter->usage;
+    int usage = param->usage;
     if (usage != 0)
     {
-        int type = parameter->GetType();
-        void *data = parameter->GetValueReference();
+        int type = param->GetType();
+        void *data = param->GetValueReference();
         renderContext->SetCurrentShaderParam(data);
         switch (type)
         {
         case 5:
-            return Graphics::ProvideMatrixParameter(usage, renderContext, parameter,
-                                                    passBlock);
+            return Graphics::ProvideMatrixParameter(usage, renderContext, param, passBlock);
         case 1:
-            return Graphics::ProvideFloatParameter(usage, renderContext, parameter, passBlock);
+            return Graphics::ProvideFloatParameter(usage, renderContext, param, passBlock);
         case 4:
-            return Graphics::ProvideColorParameter(usage, renderContext, parameter, passBlock);
+            return Graphics::ProvideColorParameter(usage, renderContext, param, passBlock);
         case 2:
-            return Graphics::ProvideVector4Parameter(usage, renderContext, parameter,
-                                                     passBlock);
+            return Graphics::ProvideVector4Parameter(usage, renderContext, param, passBlock);
         case 7: {
-            resourceSize.flag = reinterpret_cast<const bool &>(parameter->flag); // read as the bool it holds
-            if (Graphics::ProvideBufferParameter(usage, resourceSize.flag, renderContext, &outData,
-                                                 &resourceSize.size))
+            void *outData;
+            unsigned int size;
+            const bool asFloat = param->shaderControlsAsFloat;
+            if (Graphics::ProvideBufferParameter(usage, asFloat, renderContext, &outData, &size))
             {
-                parameter->SetValue(outData, resourceSize.size, passBlock);
+                param->SetValue(outData, size, passBlock);
                 return true;
             }
             return false;
         }
         case 0: {
-            if (Graphics::ProvideTextureParameter(usage, renderContext, &outData,
-                                                  &resourceSize.size))
+            void *outData;
+            unsigned int size;
+            if (Graphics::ProvideTextureParameter(usage, renderContext, &outData, &size))
             {
-                parameter->SetValue(outData, resourceSize.size, passBlock);
+                param->SetValue(outData, size, passBlock);
                 return true;
             }
             return false;
         }
         case 3:
-            return Graphics::ProvideRemoteMaterialParams(usage, renderContext, parameter,
-                                                         passBlock);
+            return Graphics::ProvideRemoteMaterialParams(usage, renderContext, param, passBlock);
         default:
             return false;
         }

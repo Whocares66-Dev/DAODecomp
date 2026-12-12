@@ -148,9 +148,6 @@ void __cdecl DestroyShapeUserRecord(NxShape *shape);
 
 void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
 
-void __fastcall EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
-                                             const unsigned int *unused, const unsigned int &key);
-
 NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 
 } // namespace Physics
@@ -727,17 +724,15 @@ void Physics::PhysicsScene::FetchResults()
 // FUNCTION: 0x00823190 DefaultSet<Physics::PhysicsActor *>::Find
 
 // FUNCTION: 0x008232A0
-// The prototype under the key, if any, erased from the table and deleted.
-void __fastcall Physics::EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
-                                                      const unsigned int *unused, const unsigned int &key)
+template <> void ECBase::ECHashMap<unsigned int, Physics::MaterialPrototype *>::EraseAndDelete(const unsigned int &key)
 {
-    if (!table->empty())
+    if (!empty())
     {
-        ECBase::ECHashMap<unsigned int, MaterialPrototype *>::iterator it = table->lower_bound(key);
-        if (it != table->end())
+        iterator it = lower_bound(key);
+        if (it != end())
         {
-            MaterialPrototype *prototype = it->second;
-            table->erase(it);
+            Physics::MaterialPrototype *prototype = it->second;
+            erase(it);
             delete prototype;
         }
     }
@@ -933,6 +928,8 @@ void Physics::PhysicsScene::PopFilterOps()
 
 // FUNCTION: 0x00824B30 DefaultSet<Physics::PhysicsActor *>::Erase
 
+// FUNCTION: 0x00824D50 std::vector<NxGroupsMask>::_Insert_n
+
 // FUNCTION: 0x00825CA0
 void Physics::PhysicsScene::RemoveDynamicActor(PhysicsActor *actor)
 {
@@ -944,6 +941,10 @@ void Physics::PhysicsScene::RemoveDynamicActor(PhysicsActor *actor)
 
 // FUNCTION: 0x00825E90 ECBase::ECDynArray<Physics::Contact>::ReserveContactVector
 // Grows the contact vector's storage to n when n is above its size.
+
+// FUNCTION: 0x00825FD0 std::vector<NxGroupsMask>::resize
+
+// FUNCTION: 0x00826080 std::vector<NxGroupsMask>::insert
 
 // FUNCTION: 0x00826740
 Physics::UserDataEncoder::~UserDataEncoder()
@@ -964,6 +965,8 @@ Physics::UserDataEncoder::~UserDataEncoder()
 // FUNCTION: 0x008268C0 ECBase::ECDynArray<Physics::Contact>::ECDynArray
 
 // FUNCTION: 0x00826920 ECBase::ECDynArray<Physics::Contact>::operator=
+
+// FUNCTION: 0x00826AA0 std::vector<NxGroupsMask>::push_back
 
 // FUNCTION: 0x00826CB0
 void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
@@ -1037,14 +1040,6 @@ void Physics::PhysicsScene::GetFilteredContacts(ECBase::ECDynArray<Contact> *out
 
 // FUNCTION: 0x00827A10 Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::PhysicsEntityReport
 
-static inline void SetHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
-{
-    out.normal.x = v.x;
-    out.normal.y = v.y;
-    out.normal.z = v.z;
-    out.writtenFields |= 2;
-}
-
 static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
 {
     out.writtenFields |= 1;
@@ -1054,6 +1049,10 @@ static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector
 }
 
 // FUNCTION: 0x00827A30 DefaultSet<Physics::PhysicsActor *>::~DefaultSet
+
+// FUNCTION: 0x00827A70 ECBase::ECDynArray<NxGroupsMask>::ECDynArray
+
+// FUNCTION: 0x00827AF0 ECBase::ECDynArray<Physics::FilterOps>::ECDynArray
 
 namespace Physics
 {
@@ -1125,7 +1124,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
         }
 
         SetHitPoint(*record, ToNxVec3(hit.worldImpact));
-        SetHitNormal(*record, ToNxVec3(hit.worldNormal));
+        SetHitNormal(record, ToNxVec3(hit.worldNormal));
 
         record->collisionMask = hit.shape->getGroupsMask().bits0;
         record->writtenFields |= 4;
@@ -1293,22 +1292,6 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
     return true;
 }
 
-static inline void SetRayHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
-{
-    out.point.x = v.x;
-    out.point.y = v.y;
-    out.point.z = v.z;
-    out.writtenFields |= 1;
-}
-
-static inline void SetRayHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
-{
-    out.normal.x = v.x;
-    out.normal.y = v.y;
-    out.normal.z = v.z;
-    out.writtenFields |= 2;
-}
-
 // FUNCTION: 0x00829900
 bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
 {
@@ -1336,8 +1319,8 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
             record->ownerSimulatable = value;
             record->writtenFields |= 8;
         }
-        SetRayHitPoint(*record, ToNxVec3(hit.worldImpact));
-        SetRayHitNormal(*record, ToNxVec3(hit.worldNormal));
+        SetHitPoint(record, ToNxVec3(hit.worldImpact));
+        SetHitNormal(record, ToNxVec3(hit.worldNormal));
         unsigned mask = hit.shape->getGroupsMask().bits0;
         record->collisionMask = mask;
         record->writtenFields |= 4;
@@ -1356,18 +1339,16 @@ void Physics::PhysicsScene::ReleaseMaterialAndPrototype(ECBase::ECString *name)
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     std::map<ECBase::ECString, unsigned int> &names = materialNames.map;
-    ECBase::ECString *key = name;
-    unsigned int handle = names[*key];
-    NxScene *__restrict scene = nxScene;
-    NxMaterial *material = scene->getMaterialFromIndex((NxMaterialIndex)handle);
+    unsigned int handle = names[*name];
+    NxMaterial *material = nxScene->getMaterialFromIndex((NxMaterialIndex)handle);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     nxScene->releaseMaterial(*material);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
-    names.erase(*key);
+    names.erase(*name);
     materials.RemoveValue(material);
-    EraseAndDeleteMaterialRecord(&prototypesByIndex, &handle, handle);
+    prototypesByIndex.EraseAndDelete(handle);
 }
 
 // FUNCTION: 0x00829C30
@@ -1862,7 +1843,7 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
 }
 
 // The material table's operator[], out of line (CreateMaterial).
-// FUNCTION: 0x0082BC80 stdext::hash_map::operator[]
+// FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
 
 // FUNCTION: 0x0082BD10 stdext::_Hash::clear
 
@@ -2318,15 +2299,14 @@ void Physics::PhysicsScene::ReleaseMaterial(ECBase::ECString *name)
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     std::map<ECBase::ECString, unsigned int> &m = materialNames.map;
-    ECBase::ECString *key = name;
-    unsigned int handle = m[*key];
+    unsigned int handle = m[*name];
     NxMaterial *material = nxScene->getMaterialFromIndex((NxMaterialIndex)handle);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     nxScene->releaseMaterial(*material);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
-    m.erase(*key);
+    m.erase(*name);
     materials.RemoveValue(material);
     prototypesByIndex.erase(handle);
 }

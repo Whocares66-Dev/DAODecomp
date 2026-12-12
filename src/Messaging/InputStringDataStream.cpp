@@ -1,16 +1,11 @@
-#include <xlocale>
-#include "ECBase/ECString.h"
 #include "Messages/InputStringDataStream.h"
+#include "ECBase/ECString.h"
 #include "WideStringStream.h"
-
-extern template class std::basic_istream<wchar_t>;
 
 namespace Messages
 {
 std::wistream *StreamReadInt2(std::wistream *stream, int *value);
-
 std::wistream *StreamReadInt4(std::wistream *stream, int *values);
-
 std::wistream *StreamReadFloat4(std::wistream *stream, float *value);
 
 // Messages::DataStream's virtual destructor is the header's inline empty body;
@@ -18,47 +13,35 @@ std::wistream *StreamReadFloat4(std::wistream *stream, float *value);
 // constructor below needs.
 // FUNCTION: 0x004EA390 Messages::DataStream::~DataStream
 
-// From
-// src/Messaging/0x004EA3C0_Messages_InputStringDataStream_InputStringDataStream.cpp
-
 // FUNCTION: 0x004EA3C0
 InputStringDataStream::~InputStringDataStream()
 {
 }
 
-// From src/Messaging/0x004EA430_Messages_InputStringDataStream_ReadUInt8.cpp
 // FUNCTION: 0x004EA430
 void InputStringDataStream::ReadUInt8(unsigned char *out)
 {
     InputStringDataStream_data >> *out;
 }
 
-// From src/Messaging/0x004EA450_Messages_InputStringDataStream_ReadInt2.cpp
 // FUNCTION: 0x004EA450
 void InputStringDataStream::ReadInt2(int *out)
 {
     StreamReadInt2(&InputStringDataStream_data, out);
 }
 
-// From src/Messaging/0x004EA470_Messages_InputStringDataStream_ReadInt4.cpp
 // FUNCTION: 0x004EA470
 void InputStringDataStream::ReadInt4(int *out)
 {
     StreamReadInt4(&InputStringDataStream_data, out);
 }
 
-// From src/Messaging/0x004EA490_Messages_InputStringDataStream_ReadFloat4.cpp
 // FUNCTION: 0x004EA490
 void InputStringDataStream::ReadFloat4(float *out)
 {
     StreamReadFloat4(&InputStringDataStream_data, out);
 }
-} // namespace Messages
 
-// From src/Messaging/0x004EA4D0_Messages_InputStringDataStream_SetText.cpp
-
-namespace Messages
-{
 // FUNCTION: 0x004EA4D0
 void InputStringDataStream::SetText(const ECBase::ECString &text)
 {
@@ -67,23 +50,27 @@ void InputStringDataStream::SetText(const ECBase::ECString &text)
 
 // FUNCTION: 0x004EA5A0 std::operator>><wchar_t,std::char_traits<wchar_t> >
 
-// From src/Messaging/0x004EA9E0_Messages_InputStringDataStream_ReadWChar.cpp
+// FUNCTION: 0x004EA6E0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::getline
+
+// FUNCTION: 0x004EA8A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::unget
+
 // FUNCTION: 0x004EA9E0
 void InputStringDataStream::ReadWChar(wchar_t *out)
 {
-    std::operator>>(InputStringDataStream_data, *out);
+    InputStringDataStream_data >> *out;
 }
 
-// From src/Messaging/0x004EAB70_Messages_InputStringDataStream_ReadString.cpp
+// FUNCTION: 0x004EAA00 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::operator>>(unsigned short &)
+
 // FUNCTION: 0x004EAB70
 void InputStringDataStream::ReadString(ECBase::ECString *out)
 {
     wchar_t c = 0;
-    std::operator>>(InputStringDataStream_data, c);
-    if (c == 0x22)
+    InputStringDataStream_data >> c;
+    if (c == L'"')
     {
         wchar_t buf[256];
-        InputStringDataStream_data.getline(buf, 0x100, 0x22);
+        InputStringDataStream_data.getline(buf, _countof(buf), L'"');
         out->Assign(buf);
     }
     else
@@ -93,72 +80,60 @@ void InputStringDataStream::ReadString(ECBase::ECString *out)
     }
 }
 
-// From src/Messaging/0x004EAC00_Messages_InputStringDataStream_ReadBool.cpp
 // FUNCTION: 0x004EAC00
 void InputStringDataStream::ReadBool(bool *out)
 {
-    InputStringDataStream_data.operator>>(*out);
+    InputStringDataStream_data >> *out;
 }
-} // namespace Messages
 
-// From src/Messaging/0x004EAC10_Messages_InputStringDataStream_ReadInt16.cpp
 // FUNCTION: 0x004EAC10
-void Messages::InputStringDataStream::ReadInt16(short *out)
+void InputStringDataStream::ReadInt16(short *out)
 {
     InputStringDataStream_data >> *out;
 }
 
-// From src/Messaging/0x004EAC20_Messages_InputStringDataStream_ReadUInt16.cpp
 // FUNCTION: 0x004EAC20
-void Messages::InputStringDataStream::ReadUInt16(unsigned short *out)
+void InputStringDataStream::ReadUInt16(unsigned short *out)
 {
     InputStringDataStream_data >> *out;
 }
 
-namespace Messages
-{
-// From src/Messaging/0x004EAC30_Messages_InputStringDataStream_ReadInt32.cpp
 // FUNCTION: 0x004EAC30
 void InputStringDataStream::ReadInt32(int *out)
 {
-    InputStringDataStream_data.operator>>(*out);
+    InputStringDataStream_data >> *out;
 }
 
-// From src/Messaging/0x004EAC40_Messages_InputStringDataStream_ReadUInt32.cpp
 // FUNCTION: 0x004EAC40
 void InputStringDataStream::ReadUInt32(unsigned int *out)
 {
-    InputStringDataStream_data.operator>>(*out);
+    InputStringDataStream_data >> *out;
 }
 
-// From src/Messaging/0x004EAC50_Messages_InputStringDataStream_ReadFloat.cpp
 // FUNCTION: 0x004EAC50
 void InputStringDataStream::ReadFloat(float *out)
 {
-    InputStringDataStream_data.operator>>(*out);
+    InputStringDataStream_data >> *out;
 }
 
-// From
-// src/Messaging/0x004EAC60_Messages_InputStringDataStream_InputStringDataStream.cpp
 // FUNCTION: 0x004EAC60
-InputStringDataStream::InputStringDataStream() : InputStringDataStream_data(3)
+InputStringDataStream::InputStringDataStream()
 {
 }
 
-// From src/Messaging/0x004EACC0_Messages_InputStringDataStream_ReadLine.cpp
 // FUNCTION: 0x004EACC0
 void InputStringDataStream::ReadLine(ECBase::ECString *out)
 {
     wchar_t buf[256];
-    ECBase::ECString *dst = out;
-    std::basic_istream<wchar_t, std::char_traits<wchar_t> > *s = &InputStringDataStream_data;
-    s->getline(buf, 0x100, s->widen(10));
-    dst->Assign(buf);
+    std::wistream &input = InputStringDataStream_data;
+    input.getline(buf, _countof(buf), input.widen('\n'));
+    out->Assign(buf);
 }
-} // namespace Messages
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool Messages::InputStringDataStream::vf04()
+bool InputStringDataStream::vf04()
 {
     return true;
 }
+
+} // namespace Messages

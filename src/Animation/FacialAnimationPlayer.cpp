@@ -19,14 +19,6 @@ template <class T> inline T ReadInput(const volatile T &input)
     return input;
 }
 
-// The pose entry's vector groups are assigned as units: one At for each side.
-inline void Copy3(float *d, const float *s)
-{
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-}
-
 } // namespace
 
 // FUNCTION: 0x0084E750
@@ -71,7 +63,6 @@ typedef FacialAnimation::FacialAnimationPlayer::PoseEntry PoseEntry;
 
 // FUNCTION: 0x00AD3B60 `dynamic initializer for 'ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::s_default''
 // FUNCTION: 0x00AD8BF0 `dynamic atexit destructor for 'ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::s_default''
-template PoseEntry ECBase::ECDynArray<PoseEntry>::s_default;
 
 // FUNCTION: 0x0084E810 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size
 
@@ -165,13 +156,24 @@ bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopS
         return false;
     actorInstance->StopAnim();
     fadeOutStartTime = currentTime;
-    CopyWeights(fadeWeights0, currentWeights0);
-    CopyWeights(fadeWeights1, currentWeights1);
+    fadeWeights0 = currentWeights0;
+    fadeWeights1 = currentWeights1;
     for (unsigned int i = 0; i < poses.size(); ++i)
     {
-        Copy3(&poses.At(i)->fadePositionX, &poses.At(i)->positionX);
+        // Each group reads and writes the entry through At once.
+        const PoseEntry &sourcePosition = *poses.At(i);
+        PoseEntry &destinationPosition = *poses.At(i);
+        destinationPosition.fadePositionX = sourcePosition.positionX;
+        destinationPosition.fadePositionY = sourcePosition.positionY;
+        destinationPosition.fadePositionZ = sourcePosition.positionZ;
+
         poses.At(i)->fadeRotation = poses.At(i)->rotation;
-        Copy3(&poses.At(i)->fadeScaleX, &poses.At(i)->scaleX);
+
+        const PoseEntry &sourceScale = *poses.At(i);
+        PoseEntry &destinationScale = *poses.At(i);
+        destinationScale.fadeScaleX = sourceScale.scaleX;
+        destinationScale.fadeScaleY = sourceScale.scaleY;
+        destinationScale.fadeScaleZ = sourceScale.scaleZ;
     }
     if (soundInstance && stopSound)
         soundInstance->Stop(0);
@@ -553,14 +555,6 @@ FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer()
     poses.Clear(false);
 }
 
-static inline bool EqualNames(FxName &name, const FxName &other)
-{
-    if (name.entry)
-        return *name.entry == *other.entry;
-    name.entry = FxName::NullName.entry;
-    return *name.entry == *other.entry;
-}
-
 static __forceinline FxAnimGroup *GetGroup(FxActor *actor, unsigned index)
 {
     unsigned count = actor->animGroups.count;
@@ -576,14 +570,8 @@ static __forceinline FxAnimGroup *GetGroup(FxActor *actor, unsigned index)
     else
     {
         index -= count + 1;
-        if (!actor->animGroupList.head)
-        {
-            actor->animGroupList.head = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
-            FxAnimGroupNode::Construct(actor->animGroupList.head);
-            actor->animGroupList.head->next = actor->animGroupList.head;
-            actor->animGroupList.head->prev = actor->animGroupList.head;
-        }
-        FxAnimGroupNode *node = actor->animGroupList.head->next;
+        FxAnimGroupNode *node = actor->animGroupList.GetHead();
+        node = node->next;
         for (unsigned i = index; i; --i)
             node = node->next;
         group = &node->group;
@@ -595,39 +583,14 @@ static __forceinline FxAnim *FindAnim(FxActor *actor, const FxName &animation, c
 {
     const unsigned arrayCount = actor->animGroups.count;
     unsigned count = arrayCount;
-    if (!actor->animGroupList.head)
-    {
-        actor->animGroupList.head = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
-        FxAnimGroupNode::Construct(actor->animGroupList.head);
-        actor->animGroupList.head->next = actor->animGroupList.head;
-        actor->animGroupList.head->prev = actor->animGroupList.head;
-    }
-    FxAnimGroupNode *node = actor->animGroupList.head->next;
-    if (!actor->animGroupList.head)
-    {
-        actor->animGroupList.head = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(FxAnimGroupNode)));
-        FxAnimGroupNode::Construct(actor->animGroupList.head);
-        actor->animGroupList.head->next = actor->animGroupList.head;
-        actor->animGroupList.head->prev = actor->animGroupList.head;
-    }
-    FxAnimGroupNode *end = actor->animGroupList.head;
+    FxAnimGroupNode *node = actor->animGroupList.GetHead()->next;
+    FxAnimGroupNode *end = actor->animGroupList.GetHead();
     unsigned index = 0;
     if (node != end)
     {
         do
         {
-            FxName &candidate = node->group.name;
-            bool same;
-            if (candidate.entry)
-            {
-                same = *candidate.entry == *group.entry;
-            }
-            else
-            {
-                candidate.entry = FxName::NullName.entry;
-                same = *candidate.entry == *group.entry;
-            }
-            if (same)
+            if (node->group.name == group)
             {
                 count = index + arrayCount + 1;
                 goto found;
@@ -645,7 +608,7 @@ static __forceinline FxAnim *FindAnim(FxActor *actor, const FxName &animation, c
             goto found;
         }
     }
-    if (EqualNames(actor->defaultGroup.name, group))
+    if (actor->defaultGroup.name == group)
     {
         count = 0;
         goto found;
@@ -690,7 +653,7 @@ bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(ECBase::ECString *ani
         return false;
     FxName animName(anim.ToNarrow().c_str());
     FxName groupName(group.ToNarrow().c_str());
-    float position = (time);
+    float position = time;
     if (actorInstance->actor)
     {
         FxAnim *track = FindAnim(actorInstance->actor, groupName, animName);
@@ -718,10 +681,10 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
     float weight = 0;
     if (fadeOutStartTime >= 0.0)
     {
-        float delta = (float)(now - fadeOutStartTime);
+        float delta = now - fadeOutStartTime;
         if (delta > 0 && delta < 2.0f)
         {
-            weight = (float)(1.0 - delta * 0.5);
+            weight = 1.0 - delta * 0.5;
         }
     }
     if (fadingOut)
@@ -733,21 +696,21 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
         fadingOut = false;
         return true;
     }
-    bool bVar5 = false;
+    bool restartLoop = false;
     if (actorInstance == 0)
     {
         return false;
     }
-    bool bVar12 = actorInstance->state != 2;
-    if (bVar12 || actorInstance->forceTick)
+    const bool playing = actorInstance->state != 2;
+    if (playing || actorInstance->forceTick)
     {
         float delta = -1.0f;
-        if (!flag && soundInstance != 0 && bVar12)
+        if (!flag && soundInstance != 0 && playing)
         {
             unsigned long long position;
             if (soundInstance->GetPlaybackPositionMs(&position))
             {
-                delta = (float)(position * 0.0010000000474974513);
+                delta = position * 0.001f;
             }
         }
         int r = actorInstance->Tick(now, delta);
@@ -755,17 +718,17 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
         {
             if (looping)
             {
-                bVar5 = true;
+                restartLoop = true;
             }
         }
-        else if (r == 0 && soundInstance != 0 && bVar12)
+        else if (r == 0 && soundInstance != 0 && playing)
         {
             soundInstance->Start(0, false);
         }
         actorInstance->vf10();
         ApplyPose(now, weight, false, r == 2);
         actorInstance->vf14();
-        if (bVar5)
+        if (restartLoop)
         {
             if (soundInstance != 0)
             {

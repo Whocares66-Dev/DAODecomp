@@ -18,28 +18,23 @@
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include <string.h>
 
-extern const unsigned int DAT_00AF046C;
-
 namespace
 {
 using namespace Gff4;
 
-inline unsigned ListOffset(const StructReader &reader, const Field &field)
-{
-    // The list offset is stored as a four-byte field in the packed struct.
-    unsigned offset;
-    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
-    return offset;
-}
-
 inline ListReader ReadMeshList(const StructReader &reader, const Field *field, unsigned int invalidType)
 {
-    unsigned offset;
-    if (field && (offset = ListOffset(reader, *field)) != ~0u)
+    if (field)
     {
-        unsigned int type = field->typeWord & 0xffff;
-        char *address = reader.image->Data() + offset;
-        return ListReader(address, reader.image, reader.imageSize, type);
+        unsigned offset;
+        // Packed list offsets can be unaligned.
+        memcpy(&offset, reader.dataPtr + field->offset, sizeof(offset));
+        if (offset != ~0u)
+        {
+            unsigned int type = field->typeWord & 0xffff;
+            char *address = reader.image->Data() + offset;
+            return ListReader(address, reader.image, reader.imageSize, type);
+        }
     }
     return ListReader(0, 0, 0, invalidType);
 }
@@ -79,8 +74,7 @@ inline Math::Vector4f ReadVector(StructReader &r, FieldId::Enum id)
 // FUNCTION: 0x0057E6A0
 Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 {
-    Gff4::TemplateView buf;
-    return GetStructField(GetTemplateView(&buf)->FindFieldById(id));
+    return GetStructField(FindField(*this, id));
 }
 
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
@@ -106,8 +100,7 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
 // FUNCTION: 0x0057E750
 Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPointer *out, unsigned int id)
 {
-    Gff4::TemplateView buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(id);
+    Field *f = FindField(*this, id);
     MakeListReader(out, f);
     return out;
 }
@@ -116,8 +109,7 @@ Gff4::StructReader::ListPointer *Gff4::StructReader::GetListReaderById(ListPoint
 Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(Math::Vector4f *out, unsigned int id,
                                                          const float *defaultValue)
 {
-    Gff4::TemplateView buf;
-    ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
+    ReadFloatVector4(out, FindField(*this, id), defaultValue);
     return out;
 }
 
@@ -174,17 +166,6 @@ bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader
     return true;
 }
 
-namespace GraphicsStructures
-{
-static inline unsigned int ByteCount(const Gff4::StructReader::ListPointer &list)
-{
-    if (list.data && list.offset != ~0u)
-        return *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset);
-    return 0;
-}
-
-} // namespace GraphicsStructures
-
 // FUNCTION: 0x0057EEB0
 GraphicsStructures::MeshBuilderGFF::~MeshBuilderGFF()
 {
@@ -192,19 +173,17 @@ GraphicsStructures::MeshBuilderGFF::~MeshBuilderGFF()
 
 namespace GraphicsStructures
 {
-// Load leaves reader.dataPtr in EDX after copying the reader to the stack.
-// ReadMesh uses the stack copy and does not read the incoming EDX.
 // FUNCTION: 0x0057EEE0
-bool __fastcall ReadMesh(MeshBuilderGFF *builder, char *, Gff4::StructReader structReader, Resources *)
+bool MeshBuilderGFF::ReadMesh(Gff4::StructReader structReader, Resources *)
 {
     bool result = true;
     Gff4::Field *field;
     const wchar_t *name = ReadName(structReader, Gff4::FieldId::Name);
-    builder->mesh.Get()->name.Assign(name);
+    mesh.Get()->name.Assign(name);
     {
         unsigned int defaultDword = 0;
         field = structReader.GetTemplateView().FindFieldById(Gff4::FieldId::MeshIndexFormat);
-        builder->mesh.Get()->indexFormat = structReader.ReadDword(field, &defaultDword);
+        mesh.Get()->indexFormat = structReader.ReadDword(field, &defaultDword);
     }
 
     Gff4::StructReader::ListPointer indexList, vertexList;
@@ -214,7 +193,7 @@ bool __fastcall ReadMesh(MeshBuilderGFF *builder, char *, Gff4::StructReader str
         structReader.MakeListReader(&tmp, field);
         indexList = tmp;
     }
-    builder->mesh.Get()->indexByteSize = ByteCount(indexList);
+    mesh.Get()->indexByteSize = indexList.Count();
 
     {
         Gff4::StructReader::ListPointer tmp;
@@ -226,7 +205,7 @@ bool __fastcall ReadMesh(MeshBuilderGFF *builder, char *, Gff4::StructReader str
     unsigned char defaultByte = 0;
     field = structReader.GetTemplateView().FindFieldById(Gff4::FieldId::MeshInstancedStream);
     bool vertexStreamFlag = structReader.ReadByte(field, &defaultByte) != 0;
-    builder->mesh.Get()->vertexByteSize = ByteCount(vertexList);
+    mesh.Get()->vertexByteSize = vertexList.Count();
 
     field = structReader.GetTemplateView().FindFieldById(Gff4::FieldId::MeshChunks);
     Gff4::ListReader chunkList = ReadMeshList(structReader, field, 0);
@@ -235,25 +214,25 @@ bool __fastcall ReadMesh(MeshBuilderGFF *builder, char *, Gff4::StructReader str
         Gff4::StructReader chunkReader;
         chunkList.GetGenericRef(i).GetStructReader(&chunkReader);
         MeshChunk *chunk = new MeshChunk;
-        builder->mesh.Get()->chunks.push_back(chunk);
-        if (!builder->ReadMeshChunk(chunkReader, chunk))
+        mesh.Get()->chunks.push_back(chunk);
+        if (!ReadMeshChunk(chunkReader, chunk))
             result = false;
     }
 
-    Mesh *mesh = builder->mesh.Get();
-    if (mesh->indexByteSize > 0)
+    Mesh *current = mesh.Get();
+    if (current->indexByteSize > 0)
     {
-        builder->mesh.Get()->deviceBuffer1 = builder->graphicsDriver->CreateIndexStream(
+        mesh.Get()->deviceBuffer1 = graphicsDriver->CreateIndexStream(
             Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(indexList.data, indexList.offset),
-            mesh->indexByteSize, 2, mesh->indexFormat);
+            current->indexByteSize, 2, current->indexFormat);
     }
 
-    mesh = builder->mesh.Get();
-    if (mesh->vertexByteSize > 0)
+    current = mesh.Get();
+    if (current->vertexByteSize > 0)
     {
-        builder->mesh.Get()->deviceBuffer0 = builder->graphicsDriver->CreateVertexStream(
+        mesh.Get()->deviceBuffer0 = graphicsDriver->CreateVertexStream(
             Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(vertexList.data, vertexList.offset),
-            mesh->vertexByteSize, 2, 1, vertexStreamFlag, false);
+            current->vertexByteSize, 2, 1, vertexStreamFlag, false);
     }
 
     return result;
@@ -281,7 +260,7 @@ bool GraphicsStructures::MeshBuilderGFF::Load(const ECBase::ECString *resourceNa
             mesh = Multithreading::SynchSafePointer<Mesh>(new Mesh(graphicsDriver));
             Gff4::StructReader reader;
             imageRange.GetRootStructReader(&reader);
-            result = ReadMesh(this, reader.dataPtr, reader, &res);
+            result = ReadMesh(reader, &res);
         }
     }
     return result;

@@ -404,32 +404,6 @@ struct CompareByY
     }
 };
 
-template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
-{
-    std::_Sort(first, last, last - first, pred);
-}
-
-static __forceinline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
-{
-    IKDNode **p = v.RawFirst();
-    if (p > v.RawLast())
-        _invalid_parameter_noinfo();
-    return p;
-}
-
-static __forceinline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
-{
-    IKDNode **p = v.RawLast();
-    if (v.RawFirst() > p)
-        _invalid_parameter_noinfo();
-    return p;
-}
-
-template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
-{
-    SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
-}
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
@@ -4541,8 +4515,8 @@ void CCArea::RebuildCreatureTree()
             treeLeavesByX.push_back(n);
         }
     }
-    SortCreatureNodes(treeLeavesByX, CompareByX());
-    SortCreatureNodes(treeLeavesByY, CompareByY());
+    std::sort(std::_Checked_base(treeLeavesByX.begin()), std::_Checked_base(treeLeavesByX.end()), CompareByX());
+    std::sort(std::_Checked_base(treeLeavesByY.begin()), std::_Checked_base(treeLeavesByY.end()), CompareByY());
     if (treeLeavesByY.InlineSize())
     {
         IKDNode **px = InlineData(treeLeavesByX);

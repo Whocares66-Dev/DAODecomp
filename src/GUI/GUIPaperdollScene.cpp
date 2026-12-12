@@ -1325,13 +1325,13 @@ static __forceinline void ReadUniqueValues(
     reader.MakeListReader(&list, FindField(reader, id));
     if (reader.dataPtr != 0)
     {
-        const char *data = list.data;
-        unsigned int offset = list.offset;
-        unsigned int count = data && offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(data, offset) : 0;
+        char *data = list.data;
+        const unsigned int offset = list.offset;
+        const unsigned int count = list.Count();
         ECBase::ECDynArray<SmartData::Attribute<T> > *values = attr.GetValueAddress();
         for (unsigned i = 0; i < count; ++i)
         {
-            SmartData::Attribute<T> value(static_cast<T>(read(list.data, offset + (i + 1) * sizeof(T))));
+            SmartData::Attribute<T> value(static_cast<T>(read(data, offset + (i + 1) * sizeof(T))));
             if (values->IndexOf(value) != -1)
                 continue;
             values->push_back(value);

@@ -167,6 +167,10 @@ Messages::Message *GUIPRCDialogResultMessage::Create()
     return new GUIPRCDialogResultMessage();
 }
 
+// FUNCTION: 0x00722DD0 [thunk]:GUI::GUIContentManager::`vector deleting destructor'
+// FUNCTION: 0x00722DE0 [thunk]:GUI::GUIContentManager::`vector deleting destructor'
+// FUNCTION: 0x00722DF0 [thunk]:GUI::GUIContentManager::`vector deleting destructor'
+
 // FUNCTION: 0x00722E00
 Messages::ClassInfo *GoToRedeemCodeMessage::GetType() const
 {
@@ -340,6 +344,8 @@ Messages::ClassInfo *GUI::GUIContentManager::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x00723570 GUI::GUIContentManager::`scalar deleting destructor'
 
 // FUNCTION: 0x00723590
 void GUI::GUIContentManager::RefreshData()

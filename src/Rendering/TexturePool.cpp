@@ -10,45 +10,18 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture2D.h"
 #include "Multithreading/ScopedLock.h"
-#include <string.h>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-typedef ECBase::ECDynArray<TexManager::PoolEntry> PoolEntries;
-
-typedef Map<TexManager::TextureShape, PoolEntries> ShapeTable;
 
 namespace TexManager
 {
 extern bool g_texturePoolEnabled;
 }
 
-namespace ECBase
-{
-// the default element is all zero words
-template <> inline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
-{
-    TexManager::TexturePool::Spec zero;
-    memset(&zero, 0, sizeof zero);
-    v.resize(n, zero);
-}
-} // namespace ECBase
-
-static inline TexManager::TexturePool::Spec DefaultTexturePoolSpec()
-{
-    TexManager::TexturePool::Spec s;
-    s.a = 0;
-    s.b = 0;
-    s.c = 0;
-    s.d = 0;
-    s.e = 0;
-    s.count = 0;
-    return s;
-}
-
 // FUNCTION: 0x00AD3AC0 `dynamic initializer for 'ECBase::ECDynArray<TexManager::TexturePool::Spec>::s_default''
 template <>
-TexManager::TexturePool::Spec ECBase::ECDynArray<TexManager::TexturePool::Spec>::s_default = DefaultTexturePoolSpec();
+TexManager::TexturePool::Spec ECBase::ECDynArray<TexManager::TexturePool::Spec>::s_default =
+    TexManager::TexturePool::Spec();
 
 // FUNCTION: 0x00AD3AF0 `dynamic initializer for 'ECBase::ECDynArray<TexManager::PoolEntry>::s_default''
 template <> TexManager::PoolEntry ECBase::ECDynArray<TexManager::PoolEntry>::s_default = TexManager::PoolEntry();
@@ -77,7 +50,8 @@ void TexManager::TexturePool::SubtractTextureSize(Graphics::TextureInternal *tex
 Graphics::TextureInternal *TexManager::TexturePool::CreatePooledDeviceTexture(const TextureShape *shape,
                                                                               Graphics::GraphicsDriver *renderer)
 {
-    Graphics::Texture2D *texture = renderer->CreateTexture2D(shape->a, shape->b, shape->c, 0, shape->d, shape->e);
+    Graphics::Texture2D *texture =
+        renderer->CreateTexture2D(shape->width, shape->height, shape->levels, 0, shape->format, shape->pool);
     if (texture == 0)
     {
         return 0;
@@ -89,9 +63,11 @@ Graphics::TextureInternal *TexManager::TexturePool::CreatePooledDeviceTexture(co
 // FUNCTION: 0x00847870
 bool TexManager::TextureShape::operator<(const TextureShape &other) const
 {
-    return (a < other.a) || (a == other.a && b < other.b) || (a == other.a && b == other.b && c < other.c) ||
-           (a == other.a && b == other.b && c == other.c && d < other.d) ||
-           (a == other.a && b == other.b && c == other.c && d == other.d && e < other.e);
+    return (width < other.width) || (width == other.width && height < other.height) ||
+           (width == other.width && height == other.height && levels < other.levels) ||
+           (width == other.width && height == other.height && levels == other.levels && format < other.format) ||
+           (width == other.width && height == other.height && levels == other.levels && format == other.format &&
+            pool < other.pool);
 }
 
 // FUNCTION: 0x008478F0
@@ -126,7 +102,7 @@ void TexManager::TexturePool::RecreateTextures()
             PoolEntries &entries = it.valid ? *shapes.ValuePtr(it) : shapes.defaultValue;
             for (unsigned i = 0; i < entries.size(); ++i)
             {
-                if (entries[i].inUse)
+                if (entries[i].available)
                 {
                     entries[i].texture->flag1C = false;
                     Graphics::GetSubmitDriver()->DestroyTexture(entries[i].texture);
@@ -162,7 +138,7 @@ void TexManager::TexturePool::DestroyFreeTextures(int limit)
         PoolEntries &entries = cursor.valid ? *shapes.ValuePtr(cursor) : shapes.defaultValue;
         for (unsigned index = 0; index < entries.size(); ++index)
         {
-            if (entries[index].inUse == true)
+            if (entries[index].available == true)
             {
                 SubtractTextureSize(entries[index].texture);
                 entries[index].texture->flag1C = false;
@@ -201,11 +177,11 @@ void TexManager::TexturePool::ReleaseTexture(Graphics::TextureInternal *ptr)
     }
 
     TextureShape shape;
-    shape.a = texture->GetWidth();
-    shape.b = texture->GetHeight();
-    shape.c = texture->GetLevels();
-    shape.d = texture->GetFormat();
-    shape.e = texture->GetPool();
+    shape.width = texture->GetWidth();
+    shape.height = texture->GetHeight();
+    shape.levels = texture->GetLevels();
+    shape.format = texture->GetFormat();
+    shape.pool = texture->GetPool();
 
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -220,7 +196,7 @@ void TexManager::TexturePool::ReleaseTexture(Graphics::TextureInternal *ptr)
             {
                 if (entries[i].texture && entries[i].texture->HasDeviceTexture())
                 {
-                    entries[i].inUse = true;
+                    entries[i].available = true;
                     ++freeCount;
                 }
                 else
@@ -311,10 +287,10 @@ void TexManager::TexturePool::PreallocateTextures()
                 do
                 {
                     PoolEntry entry;
-                    entry.texture = CreatePooledDeviceTexture(spec, renderer);
-                    entry.inUse = true;
+                    entry.texture = CreatePooledDeviceTexture(&spec->shape, renderer);
+                    entry.available = true;
                     AddTextureSize(entry.texture);
-                    std::vector<PoolEntry> &entries = shapes.entries[*spec];
+                    std::vector<PoolEntry> &entries = shapes.entries[spec->shape];
                     entries.push_back(entry);
                     ++freeCount;
                     ++k;
@@ -339,14 +315,14 @@ bool TexManager::TexturePool::Initialize(const ECBase::ECString &)
 
 // FUNCTION: 0x00849980
 Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format,
-                                                                   int flags)
+                                                                   int pool)
 {
     TextureShape shape;
-    shape.a = width;
-    shape.b = height;
-    shape.c = mips;
-    shape.d = format;
-    shape.e = flags;
+    shape.width = width;
+    shape.height = height;
+    shape.levels = mips;
+    shape.format = format;
+    shape.pool = pool;
 
     Graphics::GraphicsDriver *renderer = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     Multithreading::ScopedLock lock(&mutex, false);
@@ -364,9 +340,9 @@ Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, in
         PoolEntries &entries = *shapes.ValuePtr(r);
         for (unsigned int i = 0; i < entries.size(); ++i)
         {
-            if (entries[i].inUse)
+            if (entries[i].available)
             {
-                entries[i].inUse = false;
+                entries[i].available = false;
                 --freeCount;
                 return entries[i].texture;
             }
@@ -380,7 +356,7 @@ Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, in
         entry.texture = tex;
         if (tex != 0)
         {
-            entry.inUse = false;
+            entry.available = false;
             AddTextureSize(tex);
             std::vector<PoolEntry> &vec = shapes.entries[shape];
             vec.push_back(entry);

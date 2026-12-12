@@ -6,6 +6,7 @@
 
 namespace Fesl
 {
+struct CountryRecord;
 
 // The entry store behind the country list (its +4 base). The vector and each entry come from the FESL allocator.
 class CountryStore
@@ -20,6 +21,8 @@ class CountryStore
     void Clear(); // 0x00433800: frees every entry and the vector
     // 0x00435990: frees the entries, creates the vector when missing and reserves count.
     void Reserve(int count);
+
+    void Append(const CountryRecord *source); // 0x004359F0
 
     Entries *entries;
 };

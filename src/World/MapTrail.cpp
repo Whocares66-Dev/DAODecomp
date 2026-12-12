@@ -15,6 +15,12 @@ MapTrailPoint::~MapTrailPoint()
 
 // FUNCTION: 0x0080D430 ECBase::ECDynArray<MapTrailPoint>::At
 
+// FUNCTION: 0x0080D470 std::_Copy_backward_opt<MapTrailPoint*,MapTrailPoint*>
+
+// FUNCTION: 0x0080D4D0 std::fill<MapTrailPoint*,MapTrailPoint>
+
+// FUNCTION: 0x0080D500 std::_Uninit_fill_n<MapTrailPoint*,unsigned int,MapTrailPoint>
+
 // FUNCTION: 0x0080D540
 void MapTrailPoint::LoadFromResource(Gff4::StructReader *reader)
 {
@@ -41,10 +47,30 @@ bool MapTrail::GetPoint(unsigned int index, MapTrailPoint *outPoint)
     return ok;
 }
 
+// FUNCTION: 0x0080D630 stdext::_Unchecked_move_backward<MapTrailPoint*,MapTrailPoint*>
+
+// FUNCTION: 0x0080D660 std::vector<MapTrailPoint>::_Tidy
+
+// FUNCTION: 0x0080D6B0 std::vector<MapTrailPoint>::_Ufill
+
+// FUNCTION: 0x0080D6F0 ECBase::ECDynArray<MapTrailPoint>::~ECDynArray
+
 // FUNCTION: 0x0080D700
 MapTrail::~MapTrail()
 {
 }
+
+// FUNCTION: 0x0080D770 MapTrail::`scalar deleting destructor'
+
+// FUNCTION: 0x0080D790 std::vector<MapTrailPoint>::_Insert_n
+
+// FUNCTION: 0x0080DA90 std::vector<MapTrailPoint>::resize
+
+// FUNCTION: 0x0080DBA0 std::vector<MapTrailPoint>::insert
+
+// FUNCTION: 0x0080DC50 ECBase::ECDynArray<MapTrailPoint>::ECDynArray(const ECBase::ECDynArray<MapTrailPoint>&)
+
+// FUNCTION: 0x0080DCB0 std::vector<MapTrailPoint>::push_back
 
 // FUNCTION: 0x0080DD50
 MapTrail::MapTrail(const MapTrail &other)
@@ -52,8 +78,10 @@ MapTrail::MapTrail(const MapTrail &other)
 {
 }
 
+// FUNCTION: 0x0080DDD0 ECBase::ECDynArray<MapTrailPoint>::ECDynArray(unsigned int)
+
 // FUNCTION: 0x0080DE40
-MapTrail::MapTrail() : primaryPinTag(), secondPinTag(), points(0)
+MapTrail::MapTrail()
 {
 }
 

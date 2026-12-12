@@ -9901,7 +9901,6 @@ EC::ChunkViewer	36	2	48(1)
 EC::Cutscene::ActionJumpToCamera	104	1	
 EC::Cutscene::Actor	484	14	1368(12) 1(10) 340(6) 452(4) 344(3) 1292(2) 1272(2) 1260(1) 1265(1) 1012(1) 12(1) 1264(1) 992(1) 104(1) 1312(1) 448(1) 32(1) 28(1) 360(1) 1296(1) 1256(1) 1340(1) 1353(1) 368(1) 996(1) 1320(1) 1376(1) 40(1) 1336(1)
 EC::Cutscene::Actor::ActionFrameBufferEffect	52	1	
-EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterSet	64	1	40(1)
 EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue	24	1	
 EC::Cutscene::Actor::ActionJumpToCamera	1	1	
 EC::Cutscene::Actor::ActionPlayAnimation	176	3	1(2) 208(1)
@@ -12048,7 +12047,7 @@ GUI::GUICommunityFeatures	1	14	376(4) 460(4) 456(3) 24(3) 8(3) 28(2) 32(1) 196(1
 GUI::GUICommunityFeatures::GUIAchievementInfo	424	6	""
 GUI::GUICommunityFeatures::GetClassInfo	1	5	
 GUI::GUICommunityFeatures::tagFilterData	132	2	92(1)
-GUI::GUIContentManager	1	7	32(5) 28(5) 137(1) 36(1) 192(1) 196(1)
+GUI::GUIContentManager	192	1	1(7) 32(5) 28(5) 137(1) 36(1) 196(1)
 GUI::GUIContentManager::ClassNode	8	1	
 GUI::GUIContentManager::GetClassInfo	1	6	
 GUI::GUIConversation	192	2	1(2) 36(1) 188(1)
@@ -17478,7 +17477,6 @@ Stage	8	12	1(1)
 StageEntry	12	1	40(1) 20(1)
 StageRange	12	1	
 Stamp	16	2	
-StampVec3	12	5	
 StampVec4	16	2	
 StampedCells	16	1	
 Stand::Prim	8	1	
@@ -18403,6 +18401,7 @@ WStringLayout	28	1
 WStringLiteral	28	1	
 WStringMap	1	2	
 WStringMap::Iterator	12	1	
+WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>	64	1	40(1)
 WStringMapVoid	1	1	
 WStringPair	60	1	64(1)
 WStringTemporary	28	1	

@@ -4,6 +4,7 @@
 #include "PCH/WorldPCH.h"
 #include "IAreaLayout.h"
 #include "EC/ChunkManager.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
@@ -287,7 +288,7 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
     Gff4::ListReader list;
     {
         Gff4::TemplateView view;
-        reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(0xed8));
+        reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::LvlLightSubsetList));
     }
     if (!list.first || !*list.first)
         return;
@@ -297,7 +298,7 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
     {
         unsigned int fallback = 0;
         Gff4::TemplateView view;
-        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xeda);
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::LvlLightSubsetTotalEntries);
         indexCount = reader->ReadDword(field, &fallback);
     }
     // The subset table and all its light indices share one allocation.
@@ -310,10 +311,11 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
         Gff4::StructReader element = list.GetStructElement(i);
         Gff4::TemplateView view;
         ListPointer listRef;
-        element.MakeListReader(&listRef, element.GetTemplateView(&view)->FindFieldById(0xed9));
-        const char *base = listRef.data;
+        element.MakeListReader(&listRef,
+                               element.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::LvlLightSubsetEntry));
+        char *base = listRef.data;
         const unsigned int offset = listRef.offset;
-        const unsigned int count = base && offset != 0xffffffffu ? *ListPointer::HeaderAt(base, offset) : 0;
+        const unsigned int count = listRef.Count();
         Subset &subset = subsets[i];
         subset.count = count;
         if (count == 0)
@@ -325,7 +327,7 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
         // The values follow the list's own count word.
         for (unsigned int j = 0; j < count; ++j)
         {
-            *nextIndex++ = Gff4::ReadDwordAt(listRef.data, offset + sizeof(unsigned int) + j * sizeof(unsigned int));
+            *nextIndex++ = Gff4::ReadDwordAt(base, offset + sizeof(unsigned int) + j * sizeof(unsigned int));
         }
     }
     lightSubsets = subsets;

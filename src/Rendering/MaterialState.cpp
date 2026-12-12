@@ -12,12 +12,16 @@
 #include "Graphics/MaterialStateEntry.h"
 #include "Graphics/MaterialStateManager.h"
 #include "GraphicsStructures/Morph.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 #include <cstring>
 #include <vector>
+
+extern template class Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>;
+extern template class Multithreading::SynchSafePointer<Graphics::MaterialState>;
 
 // The accessors below survive ICF in other objects' ranges (0x00423DF0, 0x00844A80, 0x00424060).
 // FUNCTION: 0x00423DF0
@@ -489,17 +493,7 @@ unsigned int Graphics::MaterialState::ParseSamplerStateValue(const ECBase::ECStr
 template std::vector<Graphics::MaterialStateEntry>::size_type std::vector<Graphics::MaterialStateEntry>::size() const;
 
 // FUNCTION: 0x004FA0E0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak
-template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak()
-{
-    if (!weak)
-    {
-        weak = true;
-        if (target != 0)
-        {
-            target->ReleaseStrong();
-        }
-    }
-}
+template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak();
 
 // From src/Rendering/0x004FA100_Graphics_MaterialState_GetMemoryFootprint.cpp
 // FUNCTION: 0x004FA100

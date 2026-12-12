@@ -21,7 +21,7 @@ class PartyFollow
                     int slot); // 0x00760980
     static void __cdecl SlotLocation(unsigned int objectId, const Math::Vector4f &leaderPos,
                                      const Math::Vector4f &leaderDir, int slot, CCCreature *follower, CCArea *area,
-                                     Math::Vector4f *out, char arrival); // 0x007605B0
+                                     Math::Vector4f *out, bool arrival); // 0x007605B0
     // One row of a formation table (4 floats; the offset is x, y, z). 0x00A38A40 takes the row as `this`.
     struct FormationRow
     {
@@ -30,7 +30,7 @@ class PartyFollow
                                           const Math::Vector4f &leaderDir); // 0x00A38A40
     };
     Math::Vector4f WouldBeLocation(CCCreature *follower, CCCreature *leader, unsigned int slot,
-                                   int arrival); // 0x00760810
+                                   bool arrival); // 0x00760810
     void Update(CCParty *party);                 // 0x00760DC0
 
     float slotLength[11]; // +0x0

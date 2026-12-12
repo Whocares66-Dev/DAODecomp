@@ -633,7 +633,7 @@ template <class T> void ECDynArray<T>::DestroyAll(char freeStorage)
         std::vector<T>().swap(*this);
         return;
     }
-    this->resize(0);
+    this->resize(0, T());
 }
 
 template <class T> void ECDynArray<T>::SwapRemoveAt(unsigned int index)

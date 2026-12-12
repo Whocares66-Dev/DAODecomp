@@ -9,106 +9,34 @@
 #include "CreaturePropertyDepletable.h"
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
-#include <stddef.h>
 #include "Math/Math.h"
-#include <new>
 #include "CreatureProperties.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Template.h"
-#include <string>
-#include <vector>
-
-extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
 // VC8 emits these save template IDs in reverse order in .bss.
 int CreaturePropertyDepletable::s_saveTemplate;
 int CreaturePropertyAttribute::s_saveTemplate;
 int CreaturePropertySimple::s_saveTemplate;
 
-// Storage stays with the caller if construction throws. VC8 otherwise emits
-// an unwind handler for the standard placement delete.
-
-namespace
-{
-enum InPlace
-{
-    inPlace
-};
-
-} // namespace
-
-inline void *operator new(size_t, void *storage, InPlace) throw()
-{
-    return storage;
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-// the element or the static default, the range test then the checked access
-// (the ECDynArray<T*> lookup as the exe expands it here) the exe treats the
-// default element of this array type as the constant 0 here (the null test
-// folds away)
+// Out-of-range property IDs have no value.
 static CreatureProperty *const s_none = 0;
 
-__forceinline float value(CreatureProperties *cp, unsigned int id, volatile float &v)
+template <typename T> __forceinline void LookupValue(CreatureProperties &props, unsigned int id, T &out)
 {
-    CreatureProperty *const *e = &s_none;
-    if (id < cp->size())
-    {
-        if (!(id < cp->size()))
-            _invalid_parameter_noinfo();
-        e = cp->RawFirst() + id;
-    }
-    if (*e != 0)
-        v = (*cp->GetProperty(id))->GetTotal();
-    else
-        v = 0.0f;
-    return v;
-}
-
-__forceinline float value2(CreatureProperties *cp, volatile float &v)
-{
-    return value(cp, 2, v);
-}
-
-__forceinline float value5(CreatureProperties *cp, volatile float &v)
-{
-    return value(cp, 5, v);
-}
-
-__forceinline float value4(CreatureProperties *cp, volatile float &v)
-{
-    return value(cp, 4, v);
-}
-
-__forceinline float value6(CreatureProperties *cp, volatile float &v)
-{
-    return value(cp, 6, v);
-}
-
-__forceinline float value3(CreatureProperties *cp, volatile float &v)
-{
-    return value(cp, 3, v);
-}
-
-inline void LookupValue(CreatureProperties &props, unsigned int id, float &out)
-{
-    CreatureProperty *const *e = &s_none;
+    CreatureProperty *const *entry = &s_none;
     if (id < props.size())
-    {
-        if (!(id < props.size()))
-            _invalid_parameter_noinfo();
-        e = props.RawFirst() + id;
-    }
-    if (*e != 0)
+        entry = &props.CheckedAt(id);
+    if (*entry != 0)
         out = (*props.GetProperty(id))->GetTotal();
     else
         out = 0.0f;
 }
 
-namespace Math
+__forceinline float PropertyValue(CreatureProperties *properties, unsigned int id, volatile float &result)
 {
-
+    LookupValue(*properties, id, result);
+    return result;
 }
 
 // From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
@@ -134,11 +62,10 @@ void CreatureProperty::SetLimits(float maximum, float minimum)
 // FUNCTION: 0x0079C390
 void CreatureProperty::SetLimitsFromRow(C2DASource *table, unsigned int row)
 {
-    C2DASource *t = table;
     float maximum;
     float minimum;
-    t->GetFloatByRowIndex(row, 0x61d4debf, &maximum);
-    t->GetFloatByRowIndex(row, 0xb8f84387, &minimum);
+    table->GetFloatByRowIndex(row, 0x61d4debf, &maximum);
+    table->GetFloatByRowIndex(row, 0xb8f84387, &minimum);
     SetLimits(maximum, minimum);
 }
 
@@ -283,13 +210,12 @@ float DerivedFunctionality::Evaluate()
                                                   &DerivedFunctionality::Formula_ResistancePhysical,
                                                   0,
                                                   0};
-    CreatureProperties *pCVar1 = owner;
-    if (pCVar1 != 0 && engineLink < 12 && s_engineLinkFunctions[engineLink] != 0 && !evaluating)
+    if (owner != 0 && engineLink < 12 && s_engineLinkFunctions[engineLink] != 0 && !evaluating)
     {
         evaluating = true;
-        float r = s_engineLinkFunctions[engineLink](pCVar1);
+        float result = s_engineLinkFunctions[engineLink](owner);
         evaluating = false;
-        return r;
+        return result;
     }
     return 0.0f;
 }
@@ -302,12 +228,10 @@ int CreaturePropertySimple::GetSaveStructType()
 
 // FUNCTION: 0x0079C610
 CreaturePropertySimple::CreaturePropertySimple(CreaturePropertySimple *source, CreatureProperties *stats)
-    : CreatureProperty(source),
-      DerivedFunctionality(static_cast<DerivedFunctionality *>(source), stats)
+    : CreatureProperty(source), DerivedFunctionality(source, stats)
 {
-    const CreaturePropertySimple *sourceObj = source;
-    base = sourceObj->base;
-    baseAsCleared = sourceObj->baseAsCleared;
+    base = source->base;
+    baseAsCleared = source->baseAsCleared;
 }
 
 // FUNCTION: 0x0079C660
@@ -320,10 +244,9 @@ CreaturePropertySimple::CreaturePropertySimple(CreatureProperties *stats, int li
 void CreaturePropertySimple::SetBase(float value)
 {
     base = value;
-    CreatureProperties *t = owner;
-    if (t != 0)
+    if (owner != 0)
     {
-        t->dirty = true;
+        owner->dirty = true;
     }
 }
 
@@ -383,12 +306,7 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(CreaturePropertyAttribute
 // FUNCTION: 0x0079C830
 CreatureProperty *CreaturePropertyDepletable::Clone(CreatureProperties *stats)
 {
-    void *mem = ::operator new(0x7c);
-    if (mem != 0)
-    {
-        return ::new (mem, inPlace) CreaturePropertyDepletable(this, stats);
-    }
-    return 0;
+    return new CreaturePropertyDepletable(this, stats);
 }
 
 // From src/Game/0x0079C860_CreaturePropertyDepletable_SetBase.cpp
@@ -445,12 +363,7 @@ float CreaturePropertyDerived::GetTotal()
 // FUNCTION: 0x0079C9B0
 CreatureProperty *CreaturePropertySimple::Clone(CreatureProperties *stats)
 {
-    void *storage = ::operator new(sizeof(CreaturePropertySimple));
-    if (storage != 0)
-    {
-        return ::new (storage, inPlace) CreaturePropertySimple(this, stats);
-    }
-    return 0;
+    return new CreaturePropertySimple(this, stats);
 }
 
 // FUNCTION: 0x0079C9E0
@@ -497,12 +410,12 @@ void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *structReaderOrWrite
 
 // From src/Game/0x0079CAD0_CreaturePropertyDepletable_Regenerate.cpp
 // FUNCTION: 0x0079CAD0
-void CreaturePropertyDepletable::Regenerate(int param_1)
+void CreaturePropertyDepletable::Regenerate(int mode)
 {
     CreatureProperties *props = owner;
     if (props != 0 && !noRegeneration)
     {
-        if (param_1 == 0)
+        if (mode == 0)
         {
             int n = regenerationPropertyNonCombat;
             if (n > 0)
@@ -511,7 +424,7 @@ void CreaturePropertyDepletable::Regenerate(int param_1)
                 return;
             }
         }
-        else if (param_1 == 1)
+        else if (mode == 1)
         {
             int n = regenerationPropertyCombat;
             if (n > 0)
@@ -527,11 +440,11 @@ void CreaturePropertyDepletable::Regenerate(int param_1)
 float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properties)
 {
     float v;
-    double a = (value(properties, 1, v) - 10.0) * 0.5 > 0.0
-                   ? (value((CreatureProperties *&)properties, 1, v) - 10.0) * 0.5
+    double a = (PropertyValue(properties, 1, v) - 10.0) * 0.5 > 0.0
+                   ? (PropertyValue((CreatureProperties *&)properties, 1, v) - 10.0) * 0.5
                    : 0.0;
-    double b = (value((CreatureProperties *&)properties, 2, v) - 10.0) * 0.5 > 0.0
-                   ? (value((CreatureProperties *&)properties, 2, v) - 10.0) * 0.5
+    double b = (PropertyValue((CreatureProperties *&)properties, 2, v) - 10.0) * 0.5 > 0.0
+                   ? (PropertyValue((CreatureProperties *&)properties, 2, v) - 10.0) * 0.5
                    : 0.0;
     v = (float)(a + b);
     return v;
@@ -542,7 +455,8 @@ float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properti
 float DerivedFunctionality::Formula_Defense(CreatureProperties *volatile properties)
 {
     float v;
-    v = (value2(properties, v) - 10.0) > 0.0 ? (value2((CreatureProperties *&)properties, v) - 10.0) : 0.0;
+    v = (PropertyValue(properties, 2, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 2, v) - 10.0)
+                                                       : 0.0;
     return v;
 }
 
@@ -551,7 +465,8 @@ float DerivedFunctionality::Formula_Defense(CreatureProperties *volatile propert
 float DerivedFunctionality::Formula_ApBonus(CreatureProperties *volatile properties)
 {
     volatile float v;
-    v = (value5(properties, v) - 10.0) > 0.0 ? (value5((CreatureProperties *&)properties, v) - 10.0) : 0.0;
+    v = (PropertyValue(properties, 5, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 5, v) - 10.0)
+                                                       : 0.0;
     v = (float)(v / 7.0);
     return v;
 }
@@ -561,7 +476,8 @@ float DerivedFunctionality::Formula_ApBonus(CreatureProperties *volatile propert
 float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *volatile properties)
 {
     float v;
-    v = (value4(properties, v) - 10.0) > 0.0 ? (value4((CreatureProperties *&)properties, v) - 10.0) : 0.0;
+    v = (PropertyValue(properties, 4, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 4, v) - 10.0)
+                                                       : 0.0;
     return v;
 }
 
@@ -570,7 +486,8 @@ float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *volat
 float DerivedFunctionality::Formula_Health(CreatureProperties *volatile properties)
 {
     volatile float v;
-    v = (value6(properties, v) - 10.0) > 0.0 ? (value6((CreatureProperties *&)properties, v) - 10.0) : 0.0;
+    v = (PropertyValue(properties, 6, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 6, v) - 10.0)
+                                                       : 0.0;
     v = (float)(v * 5.0);
     return v;
 }
@@ -580,7 +497,8 @@ float DerivedFunctionality::Formula_Health(CreatureProperties *volatile properti
 float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile properties)
 {
     volatile float v;
-    v = (value3(properties, v) - 10.0) > 0.0 ? (value3((CreatureProperties *&)properties, v) - 10.0) : 0.0;
+    v = (PropertyValue(properties, 3, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 3, v) - 10.0)
+                                                       : 0.0;
     v = (float)(v * 5.0);
     return v;
 }

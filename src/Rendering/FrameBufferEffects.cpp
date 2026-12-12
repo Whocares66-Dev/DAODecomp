@@ -27,11 +27,15 @@
 #include "Renderer/Renderer.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/Morph.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "dao_vc8_intrin.h"
 #include <wchar.h>
 
 #undef FindResource
+
+extern template class Multithreading::SynchSafePointer<Graphics::MaterialState>;
+extern template class Multithreading::SynchSafePointer<Graphics::Texture>;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECString g_emptyString;
@@ -199,9 +203,9 @@ int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
 } // namespace Renderer
 
 // FUNCTION: 0x00455AC0
-Renderer::FrameBufferResource *__cdecl Renderer::GetPreallocatedResource(int index)
+Renderer::FBRenderTargetResource *__cdecl Renderer::GetPreallocatedResource(int index)
 {
-    FrameBufferResource *r = 0;
+    FBRenderTargetResource *r = 0;
     if (index > 0 && (unsigned)index <= 1)
         r = ::Renderer::FrameBufferEffects::s_preallocatedResources[index - 1];
     return r;
@@ -453,11 +457,12 @@ void *GetColorCurveTextureRef(void)
 // FUNCTION: 0x00456140
 const wchar_t *Gff4::ReadStringPtrAt(void *base, int offset)
 {
-    int v;
-    memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
-    if (v != -1)
+    const char *data = static_cast<const char *>(base);
+    unsigned int textOffset;
+    memcpy(&textOffset, data + offset, sizeof(textOffset));
+    if (textOffset != ~0u)
     {
-        return (const wchar_t *)(static_cast<char *>(base) + v + 4);
+        return StructReader::ListPointer::EntriesAt<wchar_t>(data, textOffset);
     }
     return L"";
 }
@@ -859,7 +864,7 @@ struct FrameBufferEffectLayerLess
 // FUNCTION: 0x00457060 std::_Sort<Renderer::FrameBufferEffect * *,int>
 
 // FUNCTION: 0x00457150
-int __cdecl Renderer::FBEclipseResource::IsRegistered(ECBase::ECString *key)
+bool __cdecl Renderer::FBEclipseResource::IsRegistered(ECBase::ECString *key)
 {
     return s_sharedTargets.map.find(*key) != s_sharedTargets.map.end();
 }
@@ -1301,25 +1306,8 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
 }
 
 // FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
-template <>
-Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::SynchSafePointer<
-    GraphicsStructures::Morph>::operator=(GraphicsStructures::Morph *object)
-{
-    if (target != object)
-    {
-        if (target != 0)
-        {
-            target->Remove(this, weak);
-        }
-        target = object;
-        weak = false;
-        if (object != 0)
-        {
-            static_cast<const GraphicsStructures::Morph *>(object)->AddHolder(this, false);
-        }
-    }
-    return *this;
-}
+template Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::SynchSafePointer<
+    GraphicsStructures::Morph>::operator=(GraphicsStructures::Morph *);
 
 // FUNCTION: 0x00458470
 void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)

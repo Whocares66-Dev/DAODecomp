@@ -37,18 +37,15 @@ extern const unsigned int DAT_00B58E1C;
 extern const unsigned int DAT_00B58E20;
 
 typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;
-template __declspec(noinline) __declspec(nothrow) std::pair<std::list<unsigned short>::iterator, bool>::pair();
+template __declspec(noinline) __declspec(nothrow) ReceiveCursor::pair();
+// FUNCTION: 0x00A42A10 std::list<unsigned short>::push_back
+template __declspec(noinline) void std::list<unsigned short>::push_back(const unsigned short &);
 
 void __cdecl Free(void *p);
 
 extern "C" int __cdecl deflateEnd(void *strm);
 
 extern "C" int __cdecl inflateEnd(void *strm);
-
-template <> inline __declspec(noinline) void std::list<unsigned short>::push_back(const unsigned short &val)
-{
-    _Insert(end(), val);
-}
 
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()
@@ -320,11 +317,11 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
     void *payload;
     unsigned int size = 0;
     unsigned int aux;
-    unsigned char t = type;
-    unsigned int kind = t;
+    unsigned int kind = type;
     if (kind == DAT_00B58E18)
     {
-        layer->bufferPool->GetData(frameBufferId, &payload, &size, &aux, (unsigned short *)&type, true);
+        unsigned short nextId;
+        layer->bufferPool->GetData(frameBufferId, &payload, &size, &aux, &nextId, true);
     }
     else
     {
@@ -338,16 +335,15 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
     }
     if (payload != 0 && size > 0)
     {
-
         static_cast<FrameHeader *>(payload)->moreQueued = !primaryQueue.ids.empty();
-        static_cast<FrameHeader *>(payload)->type = t;
-        unsigned char *bytes = (unsigned char *)payload;
-        bytes[3] = (unsigned char)(sequence >> 8);
-        bytes[4] = (unsigned char)sequence;
-        unsigned short dec = (unsigned short)(expectedRecvSeq - 1);
-        bytes = (unsigned char *)payload;
-        bytes[5] = (unsigned char)(dec >> 8);
-        bytes[6] = (unsigned char)dec;
+        static_cast<FrameHeader *>(payload)->type = type;
+        FrameHeader *header = static_cast<FrameHeader *>(payload);
+        header->sequence[0] = static_cast<unsigned char>(sequence >> 8);
+        header->sequence[1] = static_cast<unsigned char>(sequence);
+        unsigned short dec = static_cast<unsigned short>(expectedRecvSeq - 1);
+        header = static_cast<FrameHeader *>(payload);
+        header->acknowledgement[0] = static_cast<unsigned char>(dec >> 8);
+        header->acknowledgement[1] = static_cast<unsigned char>(dec);
         layer->StampFrameChecksum(payload, size);
         static_cast<FrameHeader *>(payload)->marker = 0x52;
         if (kind == DAT_00B58E20)
@@ -519,7 +515,7 @@ int CNetLayerWindow::Service(unsigned int code)
 {
     unsigned int i = 0;
     unsigned int minDeadline = 0;
-    unsigned int seq = 0;
+    unsigned short seq = 0;
     unsigned int chosenId = 0;
     unsigned int now = GetTickCount();
     unsigned int state = 0;
@@ -535,12 +531,13 @@ int CNetLayerWindow::Service(unsigned int code)
                 minDeadline = *pd;
                 unsigned int id = *pa;
                 chosenId = id;
-                unsigned char *data;
+                void *data;
                 unsigned int sz;
                 unsigned int aux;
                 unsigned short nextId;
-                layer->bufferPool->GetData(id, (void **)&data, &sz, &aux, &nextId, true);
-                seq = (unsigned short)((unsigned short)data[3] * 0x100 + data[4]);
+                layer->bufferPool->GetData(id, &data, &sz, &aux, &nextId, true);
+                const FrameHeader *header = static_cast<const FrameHeader *>(data);
+                seq = static_cast<unsigned short>(header->sequence[0] * 0x100 + header->sequence[1]);
             }
             ++i;
             ++pd;
@@ -554,7 +551,7 @@ int CNetLayerWindow::Service(unsigned int code)
             {
                 shrinkPending = 1;
             }
-            SendFrame((unsigned char)DAT_00B58E18, (unsigned short)seq, (unsigned short)chosenId);
+            SendFrame(static_cast<unsigned char>(DAT_00B58E18), seq, static_cast<unsigned short>(chosenId));
         }
     }
     if (CanSendNow(now) == 1)
@@ -598,7 +595,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
     unsigned int dataSize;
     unsigned short index;
     unsigned short count;
-    unsigned int id;
+    unsigned short id;
     unsigned short nextId;
     unsigned int length;
     void *block;
@@ -612,7 +609,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         else
             return 0;
     }
-    if (static_cast<unsigned short>(id) == DAT_00B58EA8)
+    if (id == DAT_00B58EA8)
         return 0;
 
     data = 0;
@@ -681,8 +678,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         }
         else
         {
-            // Pool IDs occupy the low word of the GetData argument.
-            memcpy(&id, &DAT_00B58EA8, sizeof(DAT_00B58EA8));
+            id = DAT_00B58EA8;
             if (channel == 1)
             {
                 if (unk184.ids.size() != 0)

@@ -2619,7 +2619,6 @@ address	name	former_file
 0x00824BA0	std::vector<?>::reserve	src/ThirdParty_STL/0x00824BA0_std_vector_reserve.cpp
 0x00824CB0	std::vector<?>::~vector	src/ThirdParty_STL/0x00824CB0_std_vector_vector.cpp
 0x00824CC0	std::vector<?>::insert	src/ThirdParty_STL/0x00824CC0_std_vector_insert.cpp
-0x00824D50	std::vector<?>::_Insert_n	src/ThirdParty_STL/0x00824D50_std_vector__Insert_n.cpp
 0x008252B0	std::vector<?>::_Insert_n	src/ThirdParty_STL/0x008252B0_std_vector__Insert_n.cpp
 0x00825550	std::vector<?>::_Insert_n	src/ThirdParty_STL/0x00825550_std_vector__Insert_n.cpp
 0x00825840	std::_Fill<std::_Vb_iterator,bool>	src/ThirdParty_STL/0x00825840_std__Fill.cpp
@@ -2630,8 +2629,6 @@ address	name	former_file
 0x00825EC0	std::vector<NxVec3>::~vector	src/ThirdParty_STL/0x00825EC0_std_vector_vector.cpp
 0x00825ED0	std::fill<std::_Vb_iterator,bool>	src/ThirdParty_STL/0x00825ED0_std_fill.cpp
 0x00825F40	std::vector<?>::push_back	src/ThirdParty_STL/0x00825F40_std_vector_push_back.cpp
-0x00825FD0	std::vector<NxGroupsMask>::resize	src/ThirdParty_STL/0x00825FD0_std_vector_resize.cpp
-0x00826080	std::vector<NxGroupsMask>::insert	src/ThirdParty_STL/0x00826080_std_vector_insert.cpp
 0x00826110	std::vector<Elem12A>::resize	src/ThirdParty_STL/0x00826110_std_vector_resize.cpp
 0x008261F0	std::vector<NxMat34>::resize	src/ThirdParty_STL/0x008261F0_std_vector_resize.cpp
 0x008262D0	std::vector<NxQuat>::resize	src/ThirdParty_STL/0x008262D0_std_vector_resize.cpp
@@ -2643,13 +2640,11 @@ address	name	former_file
 0x00826920	std::vector<?>::operator=	src/ThirdParty_STL/0x00826920_std_vector_operator.cpp
 0x00826940	std::copy<std::_Vb_iterator,std::_Vb_iterator>	src/ThirdParty_STL/0x00826940_std_copy.cpp
 0x008269F0	std::copy_backward<std::_Vb_iterator,std::_Vb_iterator>	src/ThirdParty_STL/0x008269F0_std_copy_backward.cpp
-0x00826AA0	std::vector<NxGroupsMask>::push_back	src/ThirdParty_STL/0x00826AA0_std_vector_push_back.cpp
 0x00826B30	std::vector<Physics::ActorUserRecord>::resize	src/ThirdParty_STL/0x00826B30_std_vector_resize.cpp
 0x00826BC0	std::vector<Physics::ShapeUserRecord>::resize	src/ThirdParty_STL/0x00826BC0_std_vector_resize.cpp
 0x00826C40	std::vector<NxSweepQueryHit>::vector	src/ThirdParty_STL/0x00826C40_std_vector_vector.cpp
 0x00827050	std::vector<bool>::erase	src/ThirdParty_STL/0x00827050_std_vector_erase.cpp
 0x00827A30	std::list<T>::~list	src/ThirdParty_STL/0x00827A30_std_list_list.cpp
-0x00827AF0	std::vector<?>::vector	src/ThirdParty_STL/0x00827AF0_std_vector_vector.cpp
 0x00827B70	std::vector<Physics::ActorUserRecord>::vector	src/ThirdParty_STL/0x00827B70_std_vector_vector.cpp
 0x00827BE0	std::vector<Physics::ShapeUserRecord>::vector	src/ThirdParty_STL/0x00827BE0_std_vector_vector.cpp
 0x0082BC20	std::vector<bool>::pop_back	src/ThirdParty_STL/0x0082BC20_std_vector_pop_back.cpp
@@ -2947,7 +2942,6 @@ address	name	former_file
 0x00A41EF0	std::list<unsigned short>::_Buynode	src/ThirdParty_STL/0x00A41EF0_std_list__Buynode.cpp
 0x00A41F80	std::list<unsigned short>::erase	src/ThirdParty_STL/0x00A41F80_std_list_erase.cpp
 0x00A42970	std::list<?>::_Incsize	src/ThirdParty_STL/0x00A42970_std_list__Incsize.cpp
-0x00A42A10	std::list<unsigned short>::push_back	src/ThirdParty_STL/0x00A42A10_std_list_push_back.cpp
 0x00A47560	std::_Copy_opt<?*,?*>	src/ThirdParty_STL/0x00A47560_std__Copy_opt.cpp
 0x00A475C0	std::_Copy_backward_opt<?*,?*>	src/ThirdParty_STL/0x00A475C0_std__Copy_backward_opt.cpp
 0x00A476F0	std::_Fill<?*,?>	src/ThirdParty_STL/0x00A476F0_std__Fill.cpp
@@ -3683,7 +3677,6 @@ address	name	former_file
 0x00822DC0	stdext::_Unchecked_move_backward<NxSweepQueryHit*,NxSweepQueryHit*>	src/ThirdParty_STL/0x00822DC0_stdext__Unchecked_move_backward.cpp
 0x00822DF0	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x00822DF0_std__Copy_backward.cpp
 0x00824B30	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00824B30_FUN_00824B30.cpp
-0x0082BC80	stdext::hash_map<unsigned int,?>::operator[]	src/ThirdParty_STL/0x0082BC80_stdext_hash_map_operator.cpp
 0x0082BD10	stdext::hash_map<?,?>::clear	src/ThirdParty_STL/0x0082BD10_stdext_hash_map_clear.cpp
 0x0082CBB0	stdext::hash_map<?,?>::erase	src/ThirdParty_STL/0x0082CBB0_stdext_hash_map_erase.cpp
 0x00842A10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00842A10_FUN_00842A10.cpp

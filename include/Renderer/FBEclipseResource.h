@@ -12,7 +12,7 @@ class FBEclipseResource : public FrameBufferResource
         return dirty;
     }
     virtual void OnEvent(int event);
-    static int IsRegistered(ECBase::ECString *key);
+    static bool IsRegistered(ECBase::ECString *key);
     int engineValue;
     float value;
     int range[2];

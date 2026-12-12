@@ -13,11 +13,17 @@ GUI::GUIConversation::~GUIConversation()
 {
 }
 
+// FUNCTION: 0x007337C0 [thunk]:GUI::GUIConversation::`vector deleting destructor'
+// FUNCTION: 0x007337D0 [thunk]:GUI::GUIConversation::`vector deleting destructor'
+// FUNCTION: 0x007337E0 [thunk]:GUI::GUIConversation::`vector deleting destructor'
+
 // FUNCTION: 0x007337F0
 Messages::ClassInfo *GUI::GUIConversation::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x00733820 GUI::GUIConversation::`scalar deleting destructor'
 
 // FUNCTION: 0x00733840
 void GUI::GUIConversation::OnShow()
@@ -27,8 +33,6 @@ void GUI::GUIConversation::OnShow()
     GUIScene::OnShow();
 }
 
-// The inherited return type is int. This override leaves EAX unspecified when
-// already registered.
 // FUNCTION: 0x00733870
 void GUI::GUIConversation::RegisterClass()
 {

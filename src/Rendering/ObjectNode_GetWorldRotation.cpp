@@ -20,6 +20,9 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 
+// Object.cpp supplies the clear operation for ObjectNode pointers.
+extern template void ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::Clear(bool);
+
 extern ECBase::ECString g_emptyString;
 
 namespace GraphicsStructures

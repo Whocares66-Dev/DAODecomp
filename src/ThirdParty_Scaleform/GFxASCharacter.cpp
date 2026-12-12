@@ -862,12 +862,12 @@ bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, boo
     }
     case M_width: {
         GRectF bounds = GetBounds(Matrix_1);
-        val->SetNumber(TwipsToPixels(floor(Double(Float(bounds.Right - bounds.Left)))));
+        val->SetNumber(TwipsToPixels(floor(Double(bounds.Width()))));
         return true;
     }
     case M_height: {
         GRectF bounds = GetBounds(Matrix_1);
-        val->SetNumber(TwipsToPixels(floor(Double(Float(bounds.Bottom - bounds.Top)))));
+        val->SetNumber(TwipsToPixels(floor(Double(bounds.Height()))));
         return true;
     }
     case M_rotation: {

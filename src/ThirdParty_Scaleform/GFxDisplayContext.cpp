@@ -3,6 +3,7 @@
 #include "gfx/GFxCharacter.h"
 #include "GFxFontCacheManager.h"
 #include "gfx/GMatrix2D.h"
+#include "gfx/GMath.h"
 #include "gfx/GMemory.h"
 #include "gfx/GFxFilterDesc.h"
 #include "gfx/GFxStream.h"
@@ -13,8 +14,6 @@
 GFxDisplayContext::~GFxDisplayContext()
 {
 }
-
-extern "C" void _ReadWriteBarrier(void);
 
 static const GFxState::StateType g_gfxDisplayStateTypes[5] = {
     GFxState::State_RenderConfig, GFxState::State_GradientParams,
@@ -41,7 +40,7 @@ void GFxDisplayContextInit::Init(const GFxSharedState *pstate, GFxResourceWeakLi
     pFontCacheManager = *static_cast<GFxFontCacheManager *>(states[3]);
     pLog = *static_cast<GFxLog *>(states[4]);
     pWeakLib = plib;
-    (Float &)PixelScale = pixelScale;
+    PixelScale = pixelScale;
     pRenderStats = 0;
     MaskRenderCount = 0;
     MaskStackIndex = 0;
@@ -49,8 +48,6 @@ void GFxDisplayContextInit::Init(const GFxSharedState *pstate, GFxResourceWeakLi
     pResourceBinding = pbinding;
     ViewportMatrix = viewportMatrix;
 }
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x009D69C0
 void GFxDisplayContext::PushAndDrawMask(GFxCharacter *pmask)
@@ -89,27 +86,17 @@ GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWe
 
 // FUNCTION: 0x009D6AB0 GFxFilterDesc::operator=
 
-static __forceinline UInt8 GFx_ReadFixed16As44(GFxStream *pin)
+// Both SWF fixed-point formats use four fractional bits in the filter descriptor.
+template <unsigned FractionBits, class T> static inline UInt8 FixedTo44(T value)
 {
-    UInt32 v = pin->ReadU32();
-    UInt32 hi = v >> 16;
+    UInt32 hi = value >> FractionBits;
     if (hi > 15)
         hi = 15;
-    return UInt8(((v >> 12) & 0xf) | (hi << 4));
+    return UInt8(((value >> (FractionBits - 4)) & 0xf) | (hi << 4));
 }
 
-static __forceinline UInt8 GFx_ReadFixed8As44(GFxStream *pin)
+static inline UInt8 DecodeFilterFlags(UInt8 b)
 {
-    UInt16 v = pin->ReadU16();
-    UInt32 hi = v >> 8;
-    if (hi > 15)
-        hi = 15;
-    return UInt8(((v >> 4) & 0xf) | (hi << 4));
-}
-
-static __forceinline UInt8 GFx_ReadFilterFlags(GFxStream *pin)
-{
-    UInt8 b = pin->ReadU8();
     UInt8 f = 0;
     if (b & 0x40)
         f |= GFxFilterDesc::KnockOut;
@@ -120,9 +107,9 @@ static __forceinline UInt8 GFx_ReadFilterFlags(GFxStream *pin)
     return f;
 }
 
-static __forceinline Float GFx_ReadFixed(GFxStream *pin)
+static inline Float Fixed16ToFloat(SInt32 value)
 {
-    return Float(SInt32(pin->ReadU32()) * (1.0 / 65536.0));
+    return Float(value * (1.0 / 65536.0));
 }
 
 // FUNCTION: 0x009D6AF0
@@ -147,16 +134,16 @@ UInt GFx_LoadFilters(GFxStream *pin, GFxFilterDesc *pfilters)
             {
             case GFxFilterDesc::Filter_DropShadow:
                 pin->ReadRgba(&filter.Color);
-                filter.BlurX = GFx_ReadFixed16As44(pin);
-                filter.BlurY = GFx_ReadFixed16As44(pin);
+                filter.BlurX = FixedTo44<16>(pin->ReadU32());
+                filter.BlurY = FixedTo44<16>(pin->ReadU32());
                 {
-                    Float angle = Float(Double(GFx_ReadFixed(pin)) * 1800.0 / 3.1415927410125732);
+                    Float angle = Float(Double(Fixed16ToFloat(pin->ReadS32())) * 1800.0 / Float(GFC_MATH_PI));
                     filter.Angle = SInt16(fmod(Double(angle), 3600.0));
-                    Float dist = GFx_ReadFixed(pin);
+                    Float dist = Fixed16ToFloat(pin->ReadS32());
                     filter.Distance = SInt16(Double(dist) * 20.0);
                 }
-                filter.Strength = GFx_ReadFixed8As44(pin);
-                filter.Flags |= GFx_ReadFilterFlags(pin);
+                filter.Strength = FixedTo44<8>(pin->ReadU16());
+                filter.Flags |= DecodeFilterFlags(pin->ReadU8());
                 if (pfilters && count < GFxFilterDesc::MaxFilters)
                 {
                     count++;
@@ -164,8 +151,8 @@ UInt GFx_LoadFilters(GFxStream *pin, GFxFilterDesc *pfilters)
                 }
                 break;
             case GFxFilterDesc::Filter_Blur:
-                filter.BlurX = GFx_ReadFixed16As44(pin);
-                filter.BlurY = GFx_ReadFixed16As44(pin);
+                filter.BlurX = FixedTo44<16>(pin->ReadU32());
+                filter.BlurY = FixedTo44<16>(pin->ReadU32());
                 {
                     UInt8 b = pin->ReadU8();
                     filter.Flags |= ((b & 0xf8) > 8) ? GFxFilterDesc::FineBlur : 0;
@@ -178,10 +165,10 @@ UInt GFx_LoadFilters(GFxStream *pin, GFxFilterDesc *pfilters)
                 break;
             case GFxFilterDesc::Filter_Glow:
                 pin->ReadRgba(&filter.Color);
-                filter.BlurX = GFx_ReadFixed16As44(pin);
-                filter.BlurY = GFx_ReadFixed16As44(pin);
-                filter.Strength = GFx_ReadFixed8As44(pin);
-                filter.Flags |= GFx_ReadFilterFlags(pin);
+                filter.BlurX = FixedTo44<16>(pin->ReadU32());
+                filter.BlurY = FixedTo44<16>(pin->ReadU32());
+                filter.Strength = FixedTo44<8>(pin->ReadU16());
+                filter.Flags |= DecodeFilterFlags(pin->ReadU8());
                 if (pfilters && count < GFxFilterDesc::MaxFilters)
                 {
                     count++;

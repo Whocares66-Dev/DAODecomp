@@ -106,7 +106,7 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
                 if (curve.data && curve.offset != ~0u && *ListPointer::HeaderAt(curve.data, curve.offset) == 8)
                 {
                     const BlendKey key = {from, to};
-                    float *data = const_cast<float *>(ListPointer::EntriesAt<float>(curve.data, curve.offset));
+                    float *data = ListPointer::EntriesAt<float>(curve.data, curve.offset);
                     blendCurves.entries.insert(BlendCurves::Tree::value_type(key, data));
                 }
             } while (++i < count);

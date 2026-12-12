@@ -1,7 +1,7 @@
 #pragma once
 // Alert: RTTI base SmartData::SmartObject (+0); vftables 0x00B05460, _at_8
-// 0x00B05450, _at_1c 0x00B053F4, _at_20 0x00B053DC. sizeof 0x180: AlertPool
-// hands out 0x180-byte records (include/AlertPool.h); the members are the ones
+// 0x00B05450, _at_1c 0x00B053F4, _at_20 0x00B053DC. sizeof 0x180: ChunkPool<Alert>
+// hands out 0x180-byte records; the members are the ones
 // ~Alert 0x00628400 destroys, in reverse order, which fill 0x58..0x180 without
 // a gap.
 #include "SmartData/Attribute.h"

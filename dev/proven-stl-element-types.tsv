@@ -342,7 +342,7 @@ address	template	element	size	kind
 0x004E5570	std::vector<CTlkTable::TlkEntry>::push_back	CTlkTable::TlkEntry	12	struct trivial
 0x00807C70	std::vector<GUI::HeadPreset::ModelWeight>::push_back	GUI::HeadPreset::ModelWeight	12	struct trivial
 0x00891840	std::vector<Input::Binding>::push_back	Input::Binding	12	struct trivial
-0x0080DCB0	std::vector<MapTrailPoint>::push_back	MapTrailPoint	12	struct trivial
+0x0080DCB0	std::vector<MapTrailPoint>::push_back	MapTrailPoint	12	struct virtual function (vptr)+~dtor
 0x0052BA90	std::vector<?>::push_back	?	20	struct trivial
 0x006042E0	std::vector<CCModule::AreaListEntry>::push_back	CCModule::AreaListEntry	44	struct trivial
 0x007038C0	std::vector<ScriptVariable>::push_back	ScriptVariable	20	struct trivial
@@ -362,7 +362,7 @@ address	template	element	size	kind
 0x005C6BD0	std::vector<SmartData::TokenPath>::push_back	SmartData::TokenPath	140	struct trivial
 0x00807BC0	std::vector<GUI::HeadPreset::ModelWeight>::insert	GUI::HeadPreset::ModelWeight	12	struct trivial
 0x00749E70	std::vector<TintBlock>::push_back	TintBlock	188	struct trivial
-0x0080DBA0	std::vector<MapTrailPoint>::insert	MapTrailPoint	12	struct trivial
+0x0080DBA0	std::vector<MapTrailPoint>::insert	MapTrailPoint	12	struct virtual function (vptr)+~dtor
 0x00891750	std::vector<Input::Binding>::insert	Input::Binding	12	struct trivial
 0x00603DC0	std::vector<CCModule::AreaListEntry>::insert	CCModule::AreaListEntry	44	struct trivial
 0x005F2630	std::vector<AddInsManager::AddInEntry>::insert	AddInsManager::AddInEntry	44	struct trivial
@@ -421,7 +421,7 @@ address	template	element	size	kind
 0x007698B0	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
 0x00739190	std::vector<GUICharGen::SliderEntry>::~vector	GUICharGen::SliderEntry	76	struct virtual function (vptr)+~dtor
 0x007F9430	std::vector<FilteredGroupedItemView::Entry>::~vector	FilteredGroupedItemView::Entry	136	struct virtual function (vptr)+~dtor
-0x0080D6F0	std::vector<MapTrailPoint>::~vector	MapTrailPoint	12	struct virtual function (vptr)+~dtor
+0x0080D6F0	ECBase::ECDynArray<MapTrailPoint>::~ECDynArray	MapTrailPoint	12	struct virtual function (vptr)+~dtor
 0x00824CB0	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
 0x00825EC0	std::vector<NxVec3>::~vector	NxVec3	12	struct virtual function (vptr)+~dtor
 0x00480D10	std::vector<OnlineRec40A>::_Destroy	OnlineRec40A	16	struct std::vector<int> member+~dtor
@@ -501,7 +501,7 @@ address	template	element	size	kind
 0x00480D50	std::vector<OnlineFeatures::Achievement>::erase	OnlineFeatures::Achievement	292	struct std::wstring member+~dtor out of line
 0x0049BAB0	std::vector<Offer>::erase	Offer	372	struct std::wstring member+~dtor out of line
 0x005DC440	std::vector<AddInRecord>::erase	AddInRecord	676	struct std::wstring member+~dtor out of line
-0x0082BC80	stdext::hash_map<unsigned int,?>::operator[]	?	4	scalar int
+0x0082BC80	stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]	Physics::MaterialPrototype *	4	pointer
 0x00564D10	std::vector<?>::insert	?	8	scalar __int64
 0x00501D80	std::map<unsigned int,Multithreading::SynchSafePointer>::_Copy	Multithreading::SynchSafePointer	8	struct trivial
 0x0087B1E0	std::vector<D3DDriver::ShaderConstant>::push_back	D3DDriver::ShaderConstant	44	struct trivial
@@ -665,4 +665,4 @@ address	template	element	size	kind
 0x004FAC10	std::vector<Graphics::MaterialStateEntry>::_Ucopy	Graphics::MaterialStateEntry	68	struct trivial
 0x0087E690	std::vector<?>::reserve	?	2	struct trivial
 0x007FA250	std::vector<?>::_Buy	?	136	struct trivial
-0x00824D50	std::vector<?>::_Insert_n	?	16	struct ~dtor
+0x00824D50	std::vector<NxGroupsMask>::_Insert_n	NxGroupsMask	16	struct trivial

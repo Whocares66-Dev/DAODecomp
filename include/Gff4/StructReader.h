@@ -52,11 +52,7 @@ class StructReader
     StructReader()
     {
     }
-    StructReader(int base, int size, int data) : image((FileHeader *)base), imageSize(size), dataPtr((char *)data)
-    {
-    }
-    StructReader(int base, int size, int type, int data)
-        : image((FileHeader *)base), imageSize(size), typeIndex(type), dataPtr((char *)data)
+    StructReader(FileHeader *base, unsigned int size, char *data) : image(base), imageSize(size), dataPtr(data)
     {
     }
     StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
@@ -140,9 +136,17 @@ class StructReader
         {
             return reinterpret_cast<const unsigned int *>(data + offset);
         }
+        unsigned int Count() const
+        {
+            return data && offset != ~0u ? *HeaderAt(data, offset) : 0;
+        }
+        template <class T> static T *EntriesAt(char *data, unsigned int offset)
+        {
+            return reinterpret_cast<T *>(data + offset + sizeof(unsigned int));
+        }
         template <class T> static const T *EntriesAt(const char *data, unsigned int offset)
         {
-            return (const T *)(HeaderAt(data, offset) + 1);
+            return reinterpret_cast<const T *>(data + offset + sizeof(unsigned int));
         }
     };
     __declspec(noalias) ListPointer *MakeListReader(ListPointer *out, Field *field);

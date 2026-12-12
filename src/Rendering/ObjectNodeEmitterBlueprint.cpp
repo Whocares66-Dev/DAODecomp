@@ -60,6 +60,12 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMaterialNam
     return &materialName;
 }
 
+// Folded with ECInput::RawInputWin32::GetWindowKeyEvents at 0x0087DE40.
+ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticName()
+{
+    return &wsB;
+}
+
 // FUNCTION: 0x00560070
 int CCObject::IsImmortal()
 {

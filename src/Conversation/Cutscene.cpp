@@ -27,6 +27,7 @@
 #include "CCPlaceable.h"
 #include "Animation/AnimationManager.h"
 #include "Renderer/FrameBufferEffects.h"
+#include "WStringMap.h"
 #include "GameModeController.h"
 #include "GameModeMovie.h"
 #include "EC/Cutscene/Actor/ActionAnimateFace.h"
@@ -4547,21 +4548,14 @@ EC::Cutscene::Actor::ActionShake::~ActionShake()
     noiseTables.DeleteAll(false);
 }
 
-// The number of words in a GFF list: its count word, or 0 for a missing list
-static inline unsigned int ListLength(const Gff4::StructReader::ListPointer &list)
-{
-    return (list.data == 0 || list.offset == -1) ? 0
-                                                 : *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset);
-}
-
 // FUNCTION: 0x007D92E0
 void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float weight)
 {
-    unsigned int positionWords = ListLength(gadPosition);
+    unsigned int positionWords = gadPosition.Count();
     Math::Vector4f vec = AnimClip::SampleVectorKeys(
         Gff4::StructReader::ListPointer::EntriesAt<AnimClip::VectorKey>(gadPosition.data, gadPosition.offset),
         positionWords / 4, tLocal);
-    unsigned int rotationWords = ListLength(gadRotation);
+    unsigned int rotationWords = gadRotation.Count();
     Quaternion rot = AnimClip::SampleRotationKeys(
         Gff4::StructReader::ListPointer::EntriesAt<AnimClip::RotationKey>(gadRotation.data, gadRotation.offset),
         rotationWords / 5, tLocal);
@@ -4678,7 +4672,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
 // FUNCTION: 0x007D9450
 void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
 {
-    int positionStart = ListLength(gadPosition) - 3;
+    int positionStart = gadPosition.Count() - 3;
     float z = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 2) * 4);
     float y = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 1) * 4);
     Math::Vector4f position;
@@ -4686,7 +4680,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
     position.y = y;
     position.z = z;
 
-    int rotationStart = ListLength(gadRotation) - 4;
+    int rotationStart = gadRotation.Count() - 4;
     Quaternion rotation;
     rotation.x = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + rotationStart * 4);
     rotation.y = Gff4::ReadFloat(gadRotation.data, gadRotation.offset + 4 + (rotationStart + 1) * 4);
@@ -4817,16 +4811,11 @@ EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
     pendingStart = 0;
 }
 
-// FUNCTION: 0x007D99B0
-EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterSet::ParameterSet(ParameterValue parameter)
-{
-    value = parameter;
-}
+// FUNCTION: 0x007D99B0 WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::WStringMap
+template WStringMap<ParameterValue>::WStringMap(ParameterValue);
 
-// FUNCTION: 0x007D9A80
-EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterSet::~ParameterSet()
-{
-}
+// FUNCTION: 0x007D9A80 WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::~WStringMap
+template WStringMap<ParameterValue>::~WStringMap();
 
 // FUNCTION: 0x007D9FF0 Core::ListQueue<EC::Cutscene::Actor *>::operator=
 
@@ -5199,7 +5188,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
     loaded.DeleteAll(false);
     if (effect)
     {
-        ParameterSet params((ParameterValue()));
+        WStringMap<ParameterValue> params((ParameterValue()));
         Gff4::ListReader list = ReadParameters(*reader);
         for (unsigned i = 0; i < Gff4::ListCount(list); ++i)
         {
@@ -5234,7 +5223,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
                 signed char channel = item.ReadByte(field, &zero);
                 if (channel >= 0 && channel <= 3)
                 {
-                    ParameterValue *__restrict p = &params.parameters[resourceName];
+                    ParameterValue *__restrict p = &params.map[resourceName];
                     p->target = dynamic_cast<Renderer::FBVector4fResource *>(resource);
                     p->v[channel] = value;
                     zero = 0;
@@ -5256,20 +5245,11 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
             }
         }
         WStringMap<ParameterValue>::Iterator it;
-        if (params.parameters.size() != 0)
+        params.Begin(it);
+        while (it.valid)
         {
-            it.it = params.parameters.begin();
-            it.valid = true;
-            do
-            {
-                parameters.push_back(it.valid ? it.it->second : params.value);
-                if (it.valid)
-                {
-                    ++it.it;
-                    if (it.it == params.parameters.end())
-                        it.valid = false;
-                }
-            } while (it.valid);
+            parameters.push_back(params.Value(it));
+            params.Next(it);
         }
         {
             ECBase::ECString timeName(L"Time");

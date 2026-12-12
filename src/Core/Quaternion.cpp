@@ -212,13 +212,6 @@ float __cdecl FastAtan2(float a, float b)
 
 } // namespace Math
 
-static inline float RotationDot(const Quaternion &a, const Quaternion &b)
-{
-    const double ax = a.x;
-    const double bw = b.w;
-    return ax * b.x + a.y * b.y + a.z * b.z + a.w * bw;
-}
-
 static inline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
                                   float toWeight)
 {
@@ -238,7 +231,9 @@ static inline void BlendRotations(Quaternion *out, const Quaternion *a, const Qu
 // FUNCTION: 0x004CBAA0
 static void SlerpImpl(Quaternion *out, const Quaternion *a, const Quaternion *b, float t)
 {
-    float dot = RotationDot(*a, *b);
+    const double ax = a->x;
+    const double bw = b->w;
+    float dot = ax * b->x + a->y * b->y + a->z * b->z + a->w * bw;
     float absDot = fabs(dot);
 
     float fromWeight;

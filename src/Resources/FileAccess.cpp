@@ -26,11 +26,6 @@ unsigned __int64 g_FileWriteMicroseconds;
 
 using ECFileAccess::FileAccess;
 
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
-    const ECFileAccess::DirectoryEntry &);
-
 static inline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
 {
     unsigned int length = path.size();
@@ -241,7 +236,7 @@ void ECFileAccess::FileAccess::EndDirectoryWatch()
         }
         CancelIo(handle);
     }
-    void **p = events;
+    HANDLE *p = events;
     for (int i = 2; i != 0; --i)
     {
         if (*p != INVALID_HANDLE_VALUE)
@@ -293,6 +288,8 @@ bool ECFileAccess::DirectoryEntry::operator<(const DirectoryEntry &other) const
     }
     return lastWriteTime < other.lastWriteTime;
 }
+
+// FUNCTION: 0x004C8EC0 std::list<ECFileAccess::DirectoryEntry>::_Buynode
 
 namespace ECFileAccess
 {
@@ -457,9 +454,17 @@ unsigned int ECFileAccess::FileAccess::WriteWString(const ECBase::ECString &s, u
     return result;
 }
 
+// FUNCTION: 0x004C9390 std::list<ECFileAccess::DirectoryEntry>::_Splice
+
 // FUNCTION: 0x004C93E0 std::list<ECFileAccess::DirectoryEntry>::push_back
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
+    const ECFileAccess::DirectoryEntry &);
+
+// FUNCTION: 0x004C9420 std::list<ECFileAccess::DirectoryEntry>::merge
 
 // FUNCTION: 0x004C9550 std::list<ECFileAccess::DirectoryEntry>::sort
+
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace ECFileAccess
 {
@@ -473,7 +478,7 @@ bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, EC
     DirectoryEntry entry;
     if (LastPathCharacter(search) != L'\\')
     {
-        search.ECBase::PoolString::append(1, L'\\');
+        search.append(1, L'\\');
     }
     search.append(pattern);
 

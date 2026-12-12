@@ -3,6 +3,7 @@
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "ThreatEntry.h"
+#include <algorithm>
 
 extern const double DAT_00ADE210;
 
@@ -30,6 +31,9 @@ ThreatEntry *ThreatTable::GetEntry(unsigned int index)
 {
     return GetThreatEntryInline(entries, index);
 }
+
+// FUNCTION: 0x00740B30 std::_Med3<ThreatEntry *,ThreatTable::EntryLess>
+// FUNCTION: 0x00740C20 std::_Push_heap<ThreatEntry *,int,ThreatEntry,ThreatTable::EntryLess>
 
 // FUNCTION: 0x00740CC0
 unsigned int ThreatTable::ForScript_GetThreatEnemy(unsigned int index)
@@ -69,6 +73,9 @@ int ThreatTable::FindEntryIndex(unsigned int objectId)
     return result;
 }
 
+// FUNCTION: 0x00740E10 std::_Median<ThreatEntry *,ThreatTable::EntryLess>
+// FUNCTION: 0x00740ED0 std::_Adjust_heap<ThreatEntry *,int,ThreatEntry,ThreatTable::EntryLess>
+
 // FUNCTION: 0x00740FA0
 float ThreatTable::ForScript_GetThreatValueByObjectID(unsigned int objectId)
 {
@@ -82,6 +89,10 @@ float ThreatTable::ForScript_GetThreatValueByObjectID(unsigned int objectId)
     return result;
 }
 
+// FUNCTION: 0x00741020 std::_Unguarded_partition<ThreatEntry *,ThreatTable::EntryLess>
+// FUNCTION: 0x00741610 std::_Insertion_sort<ThreatEntry *,ThreatTable::EntryLess>
+// FUNCTION: 0x007416C0 std::_Make_heap<ThreatEntry *,int,ThreatEntry,ThreatTable::EntryLess>
+
 // FUNCTION: 0x00741730
 ThreatEntry *ThreatTable::GetLastEntry()
 {
@@ -89,6 +100,8 @@ ThreatEntry *ThreatTable::GetLastEntry()
         return &entries.back();
     return &s_outOfRangeEntry;
 }
+
+// FUNCTION: 0x007417A0 std::_Sort_heap<ThreatEntry *,ThreatTable::EntryLess>
 
 // FUNCTION: 0x00741840
 void ThreatTable::RemoveAt(unsigned int index)
@@ -109,18 +122,12 @@ void ThreatTable::ForScript_ClearEnemyThreat(unsigned int objectId)
     }
 }
 
-static inline void SortChecked(ThreatEntry *first, ThreatEntry *last, ThreatTable::EntryLess pred)
-{
-    std::_Sort(first, last, last - first, pred);
-}
+// FUNCTION: 0x00741920 std::_Sort<ThreatEntry *,int,ThreatTable::EntryLess>
 
 // FUNCTION: 0x00741A60
 void ThreatTable::Sort(const EntryLess &comparer)
 {
-    ThreatEntry *first;
-    ThreatEntry *last = std::_Checked_base(entries.end());
-    first = std::_Checked_base(entries.begin());
-    SortChecked(first, last, comparer);
+    std::sort(entries.begin(), entries.end(), comparer);
 }
 
 static inline float PlanarDistance(__m128 difference, double z)

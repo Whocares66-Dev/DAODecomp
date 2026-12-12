@@ -2892,14 +2892,6 @@ static inline void ReadChildList(Gff4::StructReader *reader, Gff4::TemplateView 
     out->imageSize = 0;
 }
 
-static inline unsigned StringCount(const Gff4::StructReader::ListPointer &list)
-{
-    const char *data = list.data;
-    if (data && list.offset != ~0u)
-        return ReadUInt32At(data, list.offset);
-    return 0;
-}
-
 // FUNCTION: 0x00595E90
 GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::ReadObjectBlueprint(
     Gff4::StructReader *reader)
@@ -2924,7 +2916,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     {
         Gff4::StructReader::ListPointer list;
         reader->MakeListReader(&list, FindField(*reader, Gff4::FieldId::MMHModelMeshNameList));
-        for (unsigned i = 0; i < StringCount(list); ++i)
+        for (unsigned i = 0; i < list.Count(); ++i)
         {
             object->meshNames.push_back(list.GetElement(i));
             names.push_back(list.GetElement(i));

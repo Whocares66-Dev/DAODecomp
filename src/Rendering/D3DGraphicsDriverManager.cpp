@@ -34,9 +34,95 @@ template __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() con
 
 namespace D3DDriver
 {
-int GetFormatColorBits(int format);
-int GetFormatDepthBits(int format);
-unsigned GetFormatStencilBits(unsigned format);
+// FUNCTION: 0x00865230
+inline int GetFormatColorBits(D3DFORMAT format)
+{
+    switch (format)
+    {
+    case D3DFMT_R8G8B8:
+        return 8;
+    case D3DFMT_A8R8G8B8:
+        return 8;
+    case D3DFMT_X8R8G8B8:
+        return 8;
+    case D3DFMT_R5G6B5:
+        return 5;
+    case D3DFMT_X1R5G5B5:
+        return 5;
+    case D3DFMT_A1R5G5B5:
+        return 5;
+    case D3DFMT_A4R4G4B4:
+        return 4;
+    case D3DFMT_R3G3B2:
+        return 2;
+    case D3DFMT_A8:
+        return 0;
+    case D3DFMT_A8R3G3B2:
+        return 2;
+    case D3DFMT_X4R4G4B4:
+        return 4;
+    case D3DFMT_A2B10G10R10:
+        return 10;
+    case D3DFMT_A8B8G8R8:
+        return 8;
+    case D3DFMT_X8B8G8R8:
+        return 0;
+    case D3DFMT_G16R16:
+        return 0;
+    case D3DFMT_A2R10G10B10:
+        return 10;
+    case D3DFMT_A16B16G16R16:
+        return 0x10;
+    default:
+        return 0;
+    }
+}
+
+// FUNCTION: 0x008652B0
+inline int GetFormatDepthBits(D3DFORMAT format)
+{
+    switch (format)
+    {
+    case D3DFMT_D32:
+    case D3DFMT_D32F_LOCKABLE:
+        return 32;
+    case D3DFMT_D24S8:
+    case D3DFMT_D24X8:
+    case D3DFMT_D24X4S4:
+    case D3DFMT_D24FS8:
+        return 24;
+    case D3DFMT_D16_LOCKABLE:
+    case D3DFMT_D16:
+        return 16;
+    case D3DFMT_D15S1:
+        return 15;
+    default:
+        return 0;
+    }
+}
+
+// FUNCTION: 0x00865310
+inline unsigned GetFormatStencilBits(D3DFORMAT format)
+{
+    switch (format)
+    {
+    case D3DFMT_D16_LOCKABLE:
+    case D3DFMT_D32:
+    case D3DFMT_D24X8:
+    case D3DFMT_D16:
+    case D3DFMT_D32F_LOCKABLE:
+        return 0;
+    case D3DFMT_D15S1:
+        return 1;
+    case D3DFMT_D24X4S4:
+        return 4;
+    case D3DFMT_D24S8:
+    case D3DFMT_D24FS8:
+        return 8;
+    default:
+        return 0;
+    }
+}
 
 // FUNCTION: 0x00865370
 void D3DGraphicsDriverManager::Shutdown()
@@ -198,8 +284,8 @@ bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(CreationParameters
     if (p3[10] == 0 && p3[11] == 0)
     {
         p1->pp.EnableAutoDepthStencil = 1;
-        p1->pp.AutoDepthStencilFormat =
-            static_cast<D3DFORMAT>(((unsigned int)GetFormatColorBits(p1->pp.BackBufferFormat) < 8 ? 5 : 0) + 0x4b);
+        unsigned colorBits = GetFormatColorBits(p1->pp.BackBufferFormat);
+        p1->pp.AutoDepthStencilFormat = colorBits < 8 ? D3DFMT_D16 : D3DFMT_D24S8;
     }
     else
     {
@@ -372,14 +458,19 @@ D3DGraphicsDriver *D3DGraphicsDriverManager::AcquireGraphicsDriver(HWND hwnd, un
     cp.pp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
     if (depth)
     {
-        cp.pp.EnableAutoDepthStencil = 1;
         if (stencil)
-            *(volatile D3DFORMAT *)&cp.pp.AutoDepthStencilFormat = D3DFMT_D24S8;
+        {
+            cp.pp.EnableAutoDepthStencil = TRUE;
+            cp.pp.AutoDepthStencilFormat = D3DFMT_D24S8;
+        }
         else
+        {
+            cp.pp.EnableAutoDepthStencil = TRUE;
             cp.pp.AutoDepthStencilFormat = D3DFMT_D32;
+        }
     }
     else
-        cp.pp.EnableAutoDepthStencil = 0;
+        cp.pp.EnableAutoDepthStencil = FALSE;
     cp.pp.BackBufferFormat = D3DFMT_A8R8G8B8;
     if (!FindBestCreationParameters(&cp, &cp, options, hwnd, 0, false))
         return 0;
@@ -644,30 +735,31 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
     {
         score = score + 10.0;
     }
-    int back = a->AdapterFormat;
-    if (back == b->adapterFormat)
+    D3DFORMAT adapterFormat = a->AdapterFormat;
+    if (adapterFormat == b->adapterFormat)
     {
         score = score + 1.0;
     }
     else
     {
-        double f = 0.8999999761581421 -
-                   (float)abs(GetFormatColorBits(back) - GetFormatColorBits(b->adapterFormat)) * 0.20000000298023224;
+        double f =
+            0.8999999761581421 -
+            (float)abs(GetFormatColorBits(adapterFormat) - GetFormatColorBits(b->adapterFormat)) * 0.20000000298023224;
         float r = f > 0.0 ? f : 0.0;
         score = r + score;
     }
     if (win == 0)
     {
-        int fmt = c->Format;
+        D3DFORMAT fmt = c->Format;
         unsigned bits = GetFormatColorBits(fmt);
         bool ok;
         if (bits >= 8)
         {
-            ok = back == fmt;
+            ok = adapterFormat == fmt;
         }
         else
         {
-            ok = back == 0x15;
+            ok = adapterFormat == D3DFMT_A8R8G8B8;
         }
         if (ok)
         {
@@ -701,20 +793,20 @@ float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, const
             score = score + 1.0;
         }
     }
-    int depth = a->BackBufferFormat;
-    if (depth == b->pp.BackBufferFormat)
+    D3DFORMAT backBufferFormat = a->BackBufferFormat;
+    if (backBufferFormat == b->pp.BackBufferFormat)
     {
         score = score + 1.0;
     }
     else
     {
-        double f =
-            0.8999999761581421 -
-            (float)abs(GetFormatColorBits(depth) - GetFormatColorBits(b->pp.BackBufferFormat)) * 0.20000000298023224;
+        double f = 0.8999999761581421 -
+                   (float)abs(GetFormatColorBits(backBufferFormat) - GetFormatColorBits(b->pp.BackBufferFormat)) *
+                       0.20000000298023224;
         float r = f > 0.0 ? f : 0.0;
         score = r + score;
     }
-    if (depth == a->AdapterFormat)
+    if (backBufferFormat == a->AdapterFormat)
     {
         score = score + 0.10000000149011612;
     }
@@ -890,51 +982,6 @@ D3DGraphicsDriverManager::~D3DGraphicsDriverManager()
     Shutdown();
 }
 
-// FitCreationParametersToMode uses these format switches inline when ranking supported formats.
-static inline int DepthBits(int format)
-{
-    switch (format)
-    {
-    case D3DFMT_D32:
-    case D3DFMT_D32F_LOCKABLE:
-        return 32;
-    case D3DFMT_D24S8:
-    case D3DFMT_D24X8:
-    case D3DFMT_D24X4S4:
-    case D3DFMT_D24FS8:
-        return 24;
-    case D3DFMT_D16_LOCKABLE:
-    case D3DFMT_D16:
-        return 16;
-    case D3DFMT_D15S1:
-        return 15;
-    default:
-        return 0;
-    }
-}
-
-static inline unsigned StencilBits(unsigned format)
-{
-    switch (format)
-    {
-    case D3DFMT_D16_LOCKABLE:
-    case D3DFMT_D32:
-    case D3DFMT_D24X8:
-    case D3DFMT_D16:
-    case D3DFMT_D32F_LOCKABLE:
-        return 0;
-    case D3DFMT_D15S1:
-        return 1;
-    case D3DFMT_D24X4S4:
-        return 4;
-    case D3DFMT_D24S8:
-    case D3DFMT_D24FS8:
-        return 8;
-    default:
-        return 0;
-    }
-}
-
 // FUNCTION: 0x00866E00
 bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *output, D3DDeviceCombo *combo,
                                                            const CreationParameters *request, int *options, HWND hwnd)
@@ -1064,10 +1111,10 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     std::vector<int> scores;
     scores.reserve(combo->depthStencilFormatList.size());
     int colorBits = GetFormatColorBits(combo->BackBufferFormat);
-    // Once the formats have been ranked, this slot holds the selected D3DFORMAT.
-    int depth = 0;
+    D3DFORMAT selectedFormat;
+    int requestedDepth = 0;
     if (request)
-        depth = GetFormatDepthBits(request->pp.AutoDepthStencilFormat);
+        requestedDepth = GetFormatDepthBits(request->pp.AutoDepthStencilFormat);
     BOOL enabled;
     if (request->pp.EnableAutoDepthStencil == 1)
     {
@@ -1075,23 +1122,23 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
         unsigned formatCount = formats.size();
         for (unsigned i = 0; i < formatCount; ++i)
         {
-            int bits = DepthBits(formats[i]);
+            int bits = GetFormatDepthBits(formats[i]);
             int score;
             if (options[10] == 1)
-                score = (bits - depth != 0) ? 10000 : 0;
+                score = (bits - requestedDepth != 0) ? 10000 : 0;
             else if (options[10] == 0)
                 score = abs(bits - colorBits * 4);
             else
-                score = abs(bits - depth);
+                score = abs(bits - requestedDepth);
             scores.push_back(score);
         }
-        int stencil = StencilBits(request->pp.AutoDepthStencilFormat);
+        int stencil = GetFormatStencilBits(request->pp.AutoDepthStencilFormat);
         unsigned stencilCount = formats.size();
         for (unsigned i = 0; i < stencilCount; ++i)
         {
-            int depthFormat = formats[i];
+            D3DFORMAT depthFormat = formats[i];
             int score = scores[i];
-            int bits = StencilBits(depthFormat);
+            int bits = GetFormatStencilBits(depthFormat);
             if (options[11] == 1)
             {
                 if (bits != stencil)
@@ -1114,19 +1161,19 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
         }
         if (best >= 0)
         {
-            depth = formats[best];
+            selectedFormat = formats[best];
             enabled = 1;
         }
         else
         {
-            depth = D3DFMT_UNKNOWN;
+            selectedFormat = D3DFMT_UNKNOWN;
             enabled = 0;
         }
     }
     else
     {
         enabled = 0;
-        depth = D3DFMT_UNKNOWN;
+        selectedFormat = D3DFMT_UNKNOWN;
     }
 
     int present;
@@ -1190,7 +1237,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
     output->pp.hDeviceWindow = hwnd;
     output->pp.Windowed = combo->Windowed;
     output->pp.EnableAutoDepthStencil = enabled;
-    output->pp.AutoDepthStencilFormat = static_cast<D3DFORMAT>(depth);
+    output->pp.AutoDepthStencilFormat = selectedFormat;
     output->pp.Flags = present;
     output->pp.FullScreen_RefreshRateInHz = selectedMode.RefreshRate;
     return true;

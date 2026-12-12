@@ -139,7 +139,11 @@ class CCPlaceable : public CCObject, public ItemPossessor
     static void OnModelReadyCallback(unsigned int objectId,
                                      int failed);              // 0x007520E0
     int BlocksSight();                                         // 0x0067A670
-    bool IsInventoryEmpty();                                   // 0x006A4500
+    bool IsInventoryEmpty()                                    // 0x006A4500
+    {
+        ItemLocation *loc = inventory.Get();
+        return loc->ItemLocation::GetItemCount() == 0;
+    }
     int InitFromTemplate(const ResRef *resref, unsigned int flags, ECBase::ECString *tag); // 0x0074BB30
     void ReleaseAnimationState();                              // 0x0074BB90
     bool DoorBlocks();                                         // 0x0074BCC0

@@ -32,7 +32,7 @@ template <class T> static inline bool ListData(const ListPointer &list, T *&data
     if (!list.data || list.offset == ~0u)
         return false;
     // The grid borrows these mutable arrays from the image.
-    data = const_cast<T *>(ListPointer::EntriesAt<T>(list.data, list.offset));
+    data = ListPointer::EntriesAt<T>(list.data, list.offset);
     if (count)
         *count = *ListPointer::HeaderAt(list.data, list.offset);
     return true;

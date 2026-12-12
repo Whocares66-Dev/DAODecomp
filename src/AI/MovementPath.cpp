@@ -1,30 +1,11 @@
 #include "PCH/AIPCH.h"
 #include "MovementPath.h"
-#include "GameModes.h"
-namespace Math
-{
-class Vector4f;
-}
-
-namespace GameModes
-{
-}
-
-namespace ECMemory
-{
-}
-
-void *__cdecl memset(void *dst, int value, unsigned int count);
+#include <string.h>
 
 inline float GetR(MovementParameters *p)
 {
     __declspec(align(16)) float r = p->radius;
     return r;
-}
-
-inline float Half(float v)
-{
-    return v * 0.5;
 }
 
 // From src/AI/0x00A62590_MovementParameters_MovementParameters.cpp
@@ -129,9 +110,9 @@ bool MovementPath::Direct(int a, int b)
 void MovementPath::SetRadius(float r, int areaId)
 {
     parameters->radius = r;
-    float t = parameters->radius;
-    unsigned int size = world->GetStampRecordSize(areaId, (float)(t + 1.0));
-    if ((int)size > (int)(unsigned int)parameters->stampRecordSize)
+    float radius = parameters->GetRadius();
+    int size = world->GetStampRecordSize(areaId, radius + 1.0f);
+    if (size > parameters->stampRecordSize)
     {
         void *p = parameters->stampRecord;
         if (p != 0)
@@ -141,11 +122,11 @@ void MovementPath::SetRadius(float r, int areaId)
         }
         p = ::operator new(size);
         parameters->stampRecord = p;
-        parameters->stampRecordSize = (unsigned char)size;
+        parameters->stampRecordSize = static_cast<unsigned char>(size);
         if (parameters->stamped)
         {
             MovementParameters *mp = parameters;
-            memset(mp->stampRecord, 0xffff, (unsigned int)mp->stampRecordSize);
+            memset(mp->stampRecord, 0xffff, mp->stampRecordSize);
         }
     }
 }
@@ -161,7 +142,7 @@ void MovementPath::LiftObstacle()
         {
             p->stamped = false;
             p = parameters;
-            world->StampCreature(true, &p->stampPosition.x, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
+            world->StampCreature(true, p->stamp, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
         }
     }
 }
@@ -183,7 +164,7 @@ void MovementPath::SetFailed(bool value, int unused)
 // From src/AI/0x00A62830_MovementParameters_MovementParameters.cpp
 // FUNCTION: 0x00A62830
 MovementParameters::MovementParameters()
-    : moverId(-1), radius(0.0f), height(0.5f), modelLodLevel(-1), stampAreaId(-1), stampedRadius(0.0f)
+    : moverId(-1), radius(0.0f), height(0.5f), modelLodLevel(-1), stampedRadius(0.0f)
 {
     stamped = false;
     stampRecord = 0;
@@ -254,8 +235,8 @@ bool MovementPath::SetGoal(int areaId, const Vector4f *position, const Vector4f 
 void MovementPath::SetObstacle(const Vector4f *position, int areaId, unsigned char flagA, unsigned char flagB)
 {
     LiftObstacle();
-    parameters->stampAreaId = areaId;
-    *(__m128 *)&parameters->stampPosition = position->v;
+    parameters->stamp.areaId = areaId;
+    parameters->stamp.position = *position;
     parameters->stampedRadius = parameters->radius;
     parameters->ghost = flagA;
     parameters->soft = flagB;
@@ -264,7 +245,7 @@ void MovementPath::SetObstacle(const Vector4f *position, int areaId, unsigned ch
         memset(parameters->stampRecord, 0, parameters->stampRecordSize);
         parameters->stamped = 1;
         MovementParameters *p = parameters;
-        world->StampCreature(false, &p->stampPosition.x, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
+        world->StampCreature(false, p->stamp, p->stampedRadius, p->ghost, p->soft, p->stampRecord);
     }
 }
 
@@ -276,7 +257,7 @@ bool MovementPath::IsFree(const Vector4f *position, int areaId, bool flagA, bool
     if (world != 0)
     {
         float tmp = GetR(parameters);
-        result = world->CircleClear(areaId, position, Half(tmp), flagA, flagB);
+        result = world->CircleClear(areaId, position, tmp * 0.5f, flagA, flagB);
     }
     return result;
 }
@@ -318,7 +299,7 @@ void MovementPath::AddWaypoint(const Vector4f &point)
 void MovementPath::HoldAtWaypoint()
 {
     Pathfinding::Path *p = path;
-    if (p->waypoints.RawFirst() != 0 && (p->waypoints.RawLast() - p->waypoints.RawFirst()) > 0)
+    if (static_cast<int>(p->waypoints.InlineSize()) > 0)
     {
         int index = p->nextIndex;
         Vector3 *src = p->GetWaypoint(index);
@@ -338,12 +319,7 @@ void MovementPath::FinishDirectPath()
     if (holdState == 1)
     {
         Pathfinding::Path *p = path;
-        ::Vector3 *f = p->waypoints.RawFirst();
-        int count = (int)f;
-        if (f != 0)
-        {
-            count = ((int)p->waypoints.RawLast() - (int)f) / 12;
-        }
+        int count = p->waypoints.InlineSize();
         p->RemoveWaypoints(0, count);
         AddWaypoint(heldWaypoint);
         AddWaypoint(heldWaypoint);
@@ -402,13 +378,7 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
 // FUNCTION: 0x00A62E00
 bool MovementPath::IsLongPath(float limit)
 {
-    ECBase::ECDynArray<Pathfinding::Waypoint> *wp = &path->waypoints;
-    Vector3 *first = wp->RawFirst();
-    if (first == 0)
-    {
-        return false;
-    }
-    int count = wp->RawLast() - first;
+    int count = path->waypoints.InlineSize();
     if (count >= 5)
     {
         return true;

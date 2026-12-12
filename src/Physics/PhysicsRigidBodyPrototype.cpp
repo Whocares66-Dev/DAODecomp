@@ -17,17 +17,7 @@
 #include "ECBase/ECDynArray.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECString.h"
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
-namespace Physics
-{
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Quaternion *rotation);
-
-RigidBodyPrototype *MakeCapsuleBody(float radius, float height, const Vector3f &pos, const Quaternion &orientation);
-
-} // namespace Physics
+#include <string.h>
 
 template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
@@ -410,9 +400,11 @@ void Physics::RigidBodyPrototype::AddShape(ShapePrototype *shape)
     shapes.push_back(shape);
 }
 
+namespace Physics
+{
 // FUNCTION: 0x0081C130
-Physics::RigidBodyPrototype *__cdecl Physics::MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                                   const Quaternion *rotation)
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Quaternion *rotation)
 {
     RigidBodyPrototype *body = 0;
     BoxShapePrototype *shape = new BoxShapePrototype(*shapeArg);
@@ -428,8 +420,7 @@ Physics::RigidBodyPrototype *__cdecl Physics::MakeBoxBodyPrototype(const Vector3
 }
 
 // FUNCTION: 0x0081C210
-Physics::RigidBodyPrototype *Physics::MakeCapsuleBody(float radius, float height, const Vector3f &pos,
-                                                      const Quaternion &orientation)
+RigidBodyPrototype *MakeCapsuleBody(float radius, float height, const Vector3f &pos, const Quaternion &orientation)
 {
     CapsuleShapePrototype *shape = new CapsuleShapePrototype(radius, height);
     Math::Vector4f pose;
@@ -442,6 +433,7 @@ Physics::RigidBodyPrototype *Physics::MakeCapsuleBody(float radius, float height
     body->AddShape(shape);
     return body;
 }
+} // namespace Physics
 
 // From src/Physics/0x0081C300_Physics_RigidBodyPrototype_SplitByShape.cpp
 // FUNCTION: 0x0081C300
@@ -469,5 +461,4 @@ bool Physics::RigidBodyPrototype::SplitByShape(std::vector<RigidBodyPrototype *>
     return true;
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 // FUNCTION: 0x0081C450 Physics::RigidBodyPrototype::`scalar deleting destructor'
