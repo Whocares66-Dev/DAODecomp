@@ -317,6 +317,10 @@ failure:
 // From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
 // FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
 
+// FUNCTION: 0x00915030 GFxLoaderTask::`scalar deleting destructor'
+
+// FUNCTION: 0x00915050 GFxLoaderImpl::`scalar deleting destructor'
+
 // FUNCTION: 0x00915070
 GFxMovieDef *GFxLoaderImpl::CreateMovie(const char *filename, UInt loadConstants)
 {

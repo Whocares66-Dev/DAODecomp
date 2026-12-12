@@ -41,6 +41,8 @@ int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
 
 // FUNCTION: 0x0087C840 ECBase::ECDynArray<InputMapper::Entry>::ECDynArray
 
+// FUNCTION: 0x0087C8C0 ECBase::ECDynArray<ECInput::Event>::ECDynArray
+
 static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
                                          const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
 {
@@ -69,6 +71,8 @@ void InputMapper::CollectMessages(ECBase::ECList<unsigned int> *entries, std::ve
         entries->GetNext_0xC(&it);
     }
 }
+
+// FUNCTION: 0x0087CFB0 Map<InputMapper::KeyWord, Core::ListQueue<unsigned int> >::Map
 
 // FUNCTION: 0x0087D280
 InputMapper::InputMapper()

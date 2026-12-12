@@ -32,7 +32,8 @@ class Matrix4x4f
     float *ToQuaternion(float *out,
                         float scale); // returns out (ICameraInternal::GetOrientation
                                       // tail-returns eax)
-    static float *__cdecl OrthoOffCenterLH(float *out, float l, float r, float b, float t, float zn, float zf);
+    static Matrix4x4f *__cdecl OrthoOffCenterLH(Matrix4x4f *out, float l, float r, float b, float t, float zn,
+                                                float zf);
     void SetRow(unsigned int row, const Vector4f &v);
     static Vector4f *__cdecl MultiplyVector4(Vector4f *out, const Matrix4x4f &matrix,
                                              const Vector4f &input); // 0x004D3730
@@ -41,19 +42,19 @@ class Matrix4x4f
     Matrix4x4f *InverseRigid(Matrix4x4f *out);
 
     static void __cdecl FromQuaternion(float *out, const float *quaternion);
-    static float *__cdecl PerspectiveFovRH(float *out, float fovY, float aspect, float zn, float zf);
+    static Matrix4x4f *__cdecl PerspectiveFovRH(Matrix4x4f *out, float fovY, float aspect, float zn, float zf);
 
     static Matrix4x4f *__cdecl FromScale(Matrix4x4f *out, float *scale);
 
     static Matrix4x4f *__cdecl FromTranslation(Matrix4x4f *out, float *translation);
 
     static Matrix4x4f TranslationFromVector4(const Vector4f &v);
-    static float *__cdecl FromAxisAngle(float *out, float *axis, float angle);
+    static Matrix4x4f *__cdecl FromAxisAngle(Matrix4x4f *out, const float *axis, float angle);
     static void __cdecl FromQuaternionTranslation(float *out, float *q, float *t);
     static Matrix4x4f *__cdecl FromQuaternionTranslationScale(Matrix4x4f *out, const float *q, const float *translation,
                                                               const float *scale);
 
-    Matrix4x4f *InverseScaled(Matrix4x4f *out, float *scale);
+    Matrix4x4f *InverseScaled(Matrix4x4f *out, const Vector4f &scale);
     void GetTranslationDivW(float *out);
     // 16-aligned, with a trivial default constructor:
     // ObjectNodeCloth::UpdateWorldTransform 0x005637B0 keeps three in an aligned

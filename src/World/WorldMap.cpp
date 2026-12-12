@@ -68,21 +68,12 @@ template __declspec(noinline) bool std::vector<MapObject *>::empty() const;
 // calls lets the cursor's address escape
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
-template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor);
+extern template __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor);
 
-template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
+extern template __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
 
-template <>
-inline __declspec(noinline) MapObject **SmartData::Attribute<MapObject *,
-                                                             SmartData::PointerMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
-static inline MapObject *&MapRef(SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup> &a)
-{
-    return *a.GetValueAddress();
-}
+template __declspec(noinline) MapObject **SmartData::Attribute<MapObject *,
+                                                               SmartData::PointerMemberLookup>::GetValueAddress();
 
 Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 
@@ -463,7 +454,7 @@ void WorldMap::StartTravelling(const ECBase::ECString &area, const ECBase::ECStr
     encounterArea = area;
     encounterWaypoint = waypoint;
     bool buildPath = encounterArea.size() != 0 && encounterWaypoint.size() != 0;
-    MapRef(primaryMap)->BuildTravelPath(lastClickedPinIndex.Get(), buildPath, startPin);
+    (*primaryMap.GetValueAddress())->BuildTravelPath(lastClickedPinIndex.Get(), buildPath, startPin);
     primaryMap.NotifyObservers();
     if (buildPath)
     {
@@ -502,12 +493,12 @@ void WorldMap::RefreshPlayerPins()
         const ECBase::ECString &tag = area->tag;
         if (primaryMap.Get())
         {
-            MapRef(primaryMap)->SetPlayerLocationByArea(tag);
+            (*primaryMap.GetValueAddress())->SetPlayerLocationByArea(tag);
             primaryMap.NotifyObservers();
         }
         if (secondaryMap.Get())
         {
-            MapRef(secondaryMap)->SetPlayerLocationByArea(tag);
+            (*secondaryMap.GetValueAddress())->SetPlayerLocationByArea(tag);
             secondaryMap.NotifyObservers();
         }
     }
@@ -660,17 +651,17 @@ void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
         MapObject *primary = primaryMap.Get();
         secondary = secondaryMap.Get();
         if (primary)
-            save->SetStringById(0x418d, primary->tag.GetValueAddress());
+            save->SetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, primary->tag.GetValueAddress());
         else
-            save->SetStringById(0x418d, &g_emptyString);
+            save->SetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, &g_emptyString);
         if (secondary)
-            save->SetStringById(0x418e, secondary->tag.GetValueAddress());
+            save->SetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, secondary->tag.GetValueAddress());
         else
-            save->SetStringById(0x418e, &g_emptyString);
+            save->SetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, &g_emptyString);
 
         Gff4::BlockRef list;
         Gff4::BlockRef elem;
-        save->GetStructListField(&list, 0x418f);
+        save->GetStructListField(&list, Gff4::FieldId::SavegameWorldmapMapList);
         if (list.block != 0)
         {
             unsigned count = maps.size();
@@ -687,9 +678,9 @@ void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
             }
         }
         unsigned int value = guiStatus.Get();
-        save->SetUInt32(0x4196, value);
+        save->SetUInt32(Gff4::FieldId::SavegameWorldmapGUIStatus, value);
         value = lastClickedPinIndex.Get();
-        save->SetUInt32(0x4197, value);
+        save->SetUInt32(Gff4::FieldId::SavegameWorldmapLastPinClicked, value);
     }
 }
 
@@ -724,7 +715,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
     if (saveStruct->block != 0)
     {
         Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, 0x418f);
+        saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameWorldmapMapList);
         if (list.block != 0)
         {
             Gff4::BlockRef elem;
@@ -746,7 +737,8 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                     else
                     {
                         vals[2] = 0;
-                        ECBase::ECString name = elem.GetStringById(0x4190, AsStringArg(vals[2]));
+                        ECBase::ECString name =
+                            elem.GetStringById(Gff4::FieldId::SavegameWorldmapMapTag, AsStringArg(vals[2]));
                         MapObject *m = FindMapByName(name);
                         if (m == 0)
                             goto next;
@@ -757,15 +749,17 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                 } while (index < vals[0]);
         }
         vals[0] = 0;
-        ECBase::ECString primaryName = saveStruct->GetStringById(0x418d, AsStringArg(vals[0]));
+        ECBase::ECString primaryName =
+            saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, AsStringArg(vals[0]));
         primaryMap.Set(FindMapByName(primaryName));
         vals[2] = 0;
-        ECBase::ECString secondaryName = saveStruct->GetStringById(0x418e, AsStringArg(vals[2]));
+        ECBase::ECString secondaryName =
+            saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, AsStringArg(vals[2]));
         secondaryMap.Set(FindMapByName(secondaryName));
         vals[1] = 0;
-        guiStatus.Set(saveStruct->GetRawDword(0x4196, vals[1]));
+        guiStatus.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapGUIStatus, vals[1]));
         vals[1] = 0;
-        lastClickedPinIndex.Set(saveStruct->GetRawDword(0x4197, vals[1]));
+        lastClickedPinIndex.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapLastPinClicked, vals[1]));
     }
 }
 

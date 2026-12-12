@@ -1,35 +1,27 @@
 #include "PCH/GamePCH.h"
 #include "ItemRepository.h"
-#include "ItemLocation.h"
-#include "ListItemLocation.h"
-#include "DirtyFlaggable.h"
-#include "ECBase/ECDynArray.h"
-#include "ItemIteratorHandle.h"
-#include "ItemIteratorImpl.h"
-#include <vector>
 #include "DirtyFlaggableInline.h"
 
-
-// From src/Game/0x0080D2A0_ItemRepository_ItemRepository.cpp
 // FUNCTION: 0x0080D2A0
 ItemRepository::~ItemRepository()
 {
 }
 
-// From src/Game/0x0080D310_ItemRepository_ItemRepository.cpp
+// FUNCTION: 0x0080D2E0 [thunk]:ItemRepository::`vector deleting destructor'
+
+// FUNCTION: 0x0080D2F0 ItemRepository::`scalar deleting destructor'
 
 // FUNCTION: 0x0080D310
 ItemRepository::ItemRepository(unsigned int owner) : ListItemLocation(owner)
 {
 }
 
-// the exe shares this body with the other items-changed hooks (0x0080D1A0): it marks the list dirty
+// Both hooks share 0x0080D1A0 with Backpack and PlotItems.
 void ItemRepository::OnItemAdded(ItemMove *)
 {
     dirty = true;
 }
 
-// the exe shares this body with the other items-changed hooks (0x0080D1A0): it marks the list dirty
 void ItemRepository::OnItemRemoved(ItemMove *)
 {
     dirty = true;

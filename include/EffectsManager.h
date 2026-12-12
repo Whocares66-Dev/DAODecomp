@@ -62,6 +62,8 @@ class __single_inheritance EffectsManager
     void ApplyAllEffects(SEffectsHolder * holder);                    // 0x007A1650
     int AddEffect(SEffectsHolder * holder, CGameEffect * *effectRef); // 0x007A1920
 
+    int ApplyEffectType1(SEffectsHolder * holder, CGameEffect * effect);
+    int RemoveEffectType1(SEffectsHolder * holder, CGameEffect * effect);
     int ApplyInteractiveMarker(SEffectsHolder * holder, CGameEffect * effect);
     int RemoveInteractiveMarker(SEffectsHolder * holder, CGameEffect * effect);
     int ApplyVisualEffect(SEffectsHolder * holder, CGameEffect * effect);
@@ -69,6 +71,7 @@ class __single_inheritance EffectsManager
     int ApplyAreaOfEffect(SEffectsHolder * holder, CGameEffect * effect);
     int RemoveAreaOfEffect(SEffectsHolder * holder, CGameEffect * effect);
     int ApplyCameraShake(SEffectsHolder * holder, CGameEffect * effect);
+    int RemoveCameraShake(SEffectsHolder * holder, CGameEffect * effect);
     int ApplyDeathEffectHandler(SEffectsHolder * holder, CGameEffect * effect);
     int RemoveDeathEffectHandler(SEffectsHolder * holder, CGameEffect * effect);
     int ApplyParalyze(SEffectsHolder * holder, CGameEffect * effect);

@@ -37,7 +37,7 @@
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
-#include "GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/VertexElementMasks.h"
 #include "Math/Point4f.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
@@ -60,11 +60,6 @@ unsigned int GetVertexElementTypeSize(int type);
 unsigned int VertexElementSizeOf(int type);
 void ClearScratchTextureCache();
 } // namespace D3DDriver
-
-namespace GraphicsStructures
-{
-bool GetVertexElementMasks(void *elements, unsigned int *usage, unsigned int *texcoords, unsigned char *colors);
-} // namespace GraphicsStructures
 
 static inline unsigned int ToUsage(unsigned int flags)
 {
@@ -471,7 +466,7 @@ Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromByte
 {
     if (device != 0)
     {
-        return new D3DVertexShader(static_cast<const unsigned long *>(bytecode), device, this);
+        return new D3DVertexShader(static_cast<const DWORD *>(bytecode), device, this);
     }
     return 0;
 }
@@ -520,9 +515,8 @@ void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsFloat(int startRegist
 }
 
 // FUNCTION: 0x00868D80
-void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsInt(int startRegister, int *data_, int count)
+void D3DDriver::D3DGraphicsDriver::SetVertexShaderConstantsInt(int startRegister, int *data, int count)
 {
-    const int *data = data_;
     device->SetVertexShaderConstantI(startRegister, data, count);
 }
 

@@ -1,5 +1,6 @@
 #include "PCH/GamePCH.h"
 #include "Backpack.h"
+#include "Gff4/FieldIds.h"
 #include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"
 #include "ItemLocation.h"
@@ -11,27 +12,27 @@
 // FUNCTION: 0x0080D120
 void __cdecl Backpack::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file)
 {
-    ListItemLocation::AddSaveFieldsToSchema(schema, file, 0x3f52);
+    ListItemLocation::AddSaveFieldsToSchema(schema, file, Gff4::FieldId::SavegameBackpack);
 }
 
 // From src/Game/0x0080D140_Backpack_Save.cpp
 // FUNCTION: 0x0080D140
 void Backpack::Save(Gff4::BlockRef *saveStruct)
 {
-    ListItemLocation::SaveItemList(saveStruct, 0x3f52);
+    ListItemLocation::SaveItemList(saveStruct, Gff4::FieldId::SavegameBackpack);
 }
 
 // FUNCTION: 0x0080D160
 void Backpack::Load(Gff4::BlockRef *saveStruct)
 {
-    ListItemLocation::LoadItemList(saveStruct, 0x3f52);
+    ListItemLocation::LoadItemList(saveStruct, Gff4::FieldId::SavegameBackpack);
 }
 
 // From src/Game/0x0080D180_Backpack_SaveEmpty.cpp
 // FUNCTION: 0x0080D180
 void Backpack::SaveEmpty(Gff4::BlockRef *saveStruct)
 {
-    ItemLocation::SaveEmptyItemList(saveStruct, 0x3f52);
+    ItemLocation::SaveEmptyItemList(saveStruct, Gff4::FieldId::SavegameBackpack);
 }
 
 // FUNCTION: 0x0080D1A0

@@ -205,3 +205,5 @@ inline ECResMan::ResourceSource::~ResourceSource()
     }
     map.clear();
 }
+
+// FUNCTION: 0x004E6E30 ECResMan::ResourceSource::`scalar deleting destructor'

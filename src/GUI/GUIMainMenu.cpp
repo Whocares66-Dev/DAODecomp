@@ -23,11 +23,19 @@ GUIMainMenu::~GUIMainMenu()
 {
 }
 
+// FUNCTION: 0x0072E0B0 [thunk]:GUI::GUIMainMenu::`vector deleting destructor'
+
+// FUNCTION: 0x0072E0C0 [thunk]:GUI::GUIMainMenu::`vector deleting destructor'
+
+// FUNCTION: 0x0072E0D0 [thunk]:GUI::GUIMainMenu::`vector deleting destructor'
+
 // FUNCTION: 0x0072E0E0
 Messages::ClassInfo *GUIMainMenu::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x0072E110 GUI::GUIMainMenu::`scalar deleting destructor'
 
 // FUNCTION: 0x0072E130
 void GUIMainMenu::OnShow()

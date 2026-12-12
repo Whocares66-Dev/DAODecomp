@@ -176,11 +176,6 @@ inline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from
     target.ReplaceAll(&from, &to);
 }
 
-static inline void LoadModuleRim(const ECBase::ECString &name, int fallback)
-{
-    ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), false, 0, 0, fallback, fallback, fallback);
-}
-
 // From src/Messaging/0x005D4110_SaveGameMessage_SaveGameMessage.cpp
 // FUNCTION: 0x005D4110
 SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), name()
@@ -546,8 +541,8 @@ int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
     ECBase::ECString moduleName(manager->loadedModuleName);
     ReplaceAllStr(moduleName, L" ", L"");
     g_tlkTable->LoadTables(moduleName);
-    LoadModuleRim(L"moduleglobal.rim", -1);
-    LoadModuleRim(L"extradesignerscripts.rim", -1);
+    ECResMan::Manager()->LoadRim(L"moduleglobal.rim", false, 0, 0, -1, -1, -1);
+    ECResMan::Manager()->LoadRim(L"extradesignerscripts.rim", false, 0, 0, -1, -1, -1);
     return 1;
 }
 

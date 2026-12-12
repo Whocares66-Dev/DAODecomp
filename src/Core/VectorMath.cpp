@@ -248,12 +248,10 @@ float Vector3::AngleBetweenUnitDegrees(void *a, void *b)
 }
 
 // FUNCTION: 0x004D4C20
-float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
+float __cdecl Vector3::AngleBetweenRadians(const Vector3 *a, const Vector3 *b)
 {
-    const Vector3 *pa = static_cast<const Vector3 *>(a);
-    const Vector3 *pb = static_cast<const Vector3 *>(b);
-    __declspec(align(16)) Vector3 va(pa->x, pa->y, 0.0f);
-    __declspec(align(16)) Vector3 vb(pb->x, pb->y, 0.0f);
+    __declspec(align(16)) Vector3 va(a->x, a->y, 0.0f);
+    __declspec(align(16)) Vector3 vb(b->x, b->y, 0.0f);
     __declspec(align(16)) Vector3 normalizedB;
     // The second normalization reuses vb after its components have been read.
     Vector3 *unitB = Normalized(&normalizedB, &vb);

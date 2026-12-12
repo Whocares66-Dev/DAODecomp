@@ -47,17 +47,6 @@
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-template __declspec(noinline) void std::vector<Conversation::Participant>::resize(unsigned int);
-
-namespace ECBase
-{
-template <>
-__forceinline void ECDynArrayResizeDefault(std::vector<Conversation::Participant> &participants, unsigned int count)
-{
-    participants.resize(count);
-}
-} // namespace ECBase
-
 extern const unsigned int DAT_00AF046C;
 
 // The engine takes mutable pointers to temporary strings. Keep each implicit
@@ -293,7 +282,7 @@ int ConversationFile::EndScriptParameter()
 
 // From src/Conversation/0x007EF310_Conversation_Open.cpp
 // FUNCTION: 0x007EF310
-unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, ECBase::ECString *dlgName)
+unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, const ECBase::ECString *dlgName)
 {
     if (dlgName->empty())
         return false;
@@ -1269,6 +1258,8 @@ void Conversation::RemoveParticipant(unsigned int creatureId)
     }
 }
 
+// FUNCTION: 0x007F13F0 std::vector<Conversation::Participant>::resize
+
 // From src/Conversation/0x007F14D0_Conversation_FirstAvailableStart.cpp
 // FUNCTION: 0x007F14D0
 int Conversation::FirstAvailableStart()
@@ -1305,6 +1296,7 @@ void Conversation::MarkLineUsedThisConversation(unsigned int line)
 }
 
 // FUNCTION: 0x007F16B0 std::vector<Conversation::Participant>::resize
+template __declspec(noinline) void std::vector<Conversation::Participant>::resize(unsigned int);
 
 // From src/Conversation/0x007F1700_Conversation_MarkLineSeenInGame.cpp
 // FUNCTION: 0x007F1700
@@ -1326,10 +1318,16 @@ void Conversation::MarkLineSeenInGame(int line)
 }
 
 // FUNCTION: 0x007F17F0 ECBase::ECDynArray<Conversation::Participant>::ECDynArray
+template <> inline __declspec(noinline) ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count);
+}
+
 // From src/Conversation/0x007F1850_Conversation_Conversation.cpp
 // FUNCTION: 0x007F1850
 Conversation::Conversation()
-    : dlgImage(0, 0), ownerId(0xffffffff), otherId(0xffffffff), playerId(0xffffffff), dialogueModeEntered(0),
+    : dlgImage(0, 0), ownerId(0xffffffff), otherId(0xffffffff), playerId(0xffffffff), dialogueModeEntered(false),
       ambient(0), currentLine(-1), startLine(-1), startStrref(-1), usedLines(0), participants(0),
       cameraTurnOffset(0.0f, 0.0f, 0.0f), ending(false)
 {
@@ -1575,9 +1573,7 @@ bool Conversation::PlayLine(int line)
                 RemoveParticipant(playerId);
                 playerId = -1;
                 ambient = true;
-                // The conversation stores this boolean as a single byte.
-                bool entered;
-                std::memcpy(&entered, &dialogueModeEntered, sizeof(entered));
+                bool entered = dialogueModeEntered;
                 if (!LeaveDialogueMode(true))
                     return false;
                 CAmbientDialogManager::Get()->StartAmbient(ownerId, this, entered);

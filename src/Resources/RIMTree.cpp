@@ -100,7 +100,7 @@ bool RIMTree::AreAllRimsLoaded()
     for (unsigned i = 0; i < count; ++i)
     {
         ECBase::ECString out = MakeRimFileName(rimNames[i]);
-        if (ECResMan::Manager()->GetRimLoadState(&out) != 2)
+        if (ECResMan::Manager()->GetRimLoadState(out) != 2)
         {
             result = false;
             break;
@@ -121,12 +121,12 @@ bool RIMTree::Load()
         do
         {
             ECBase::ECString name = MakeRimFileName(rimNames[i]);
-            int st = ECResMan::Manager()->GetRimLoadState(&name);
+            int st = ECResMan::Manager()->GetRimLoadState(name);
             if (st != 2 && st != 1)
             {
                 ECBase::ECString path = GetRimPath(rimNames[i]);
                 ECResMan::Manager()->AddSource(&path, true, 0x186a7, 0, 0, 0, 0);
-                result = ECResMan::Manager()->LoadRim(&name, false, 0, 0, -1, -1, -1);
+                result = ECResMan::Manager()->LoadRim(name, false, 0, 0, -1, -1, -1);
                 if (!result)
                     break;
                 manager->SendRimLoaded(&rimNames[i]);
@@ -150,7 +150,7 @@ bool RIMTree::UpdateUnload()
             ECBase::ECString name = MakeRimFileName(rimNames[i]);
             if (ECResMan::Manager()->IsRimRegistered(&name) == true)
             {
-                int state = ECResMan::Manager()->GetRimLoadState(&name);
+                int state = ECResMan::Manager()->GetRimLoadState(name);
                 if (state == 2 || state == 1)
                 {
                     manager->SendRimUnloaded(rimNames[i]);
@@ -323,7 +323,7 @@ bool RIMTreeManager::Update(float seconds)
             ECBase::ECDynArray<ECBase::ECString> *names = loadingTrees[i]->GetAddress_0x48();
             for (unsigned j = 0; j < names->size(); ++j)
             {
-                if (ECResMan::Manager()->GetRimLoadState(&RIMTree::MakeRimFileName((*names)[j])) != 2)
+                if (ECResMan::Manager()->GetRimLoadState(RIMTree::MakeRimFileName((*names)[j])) != 2)
                     SendRimLoaded(&(*names)[j]);
             }
             loadingTrees.RemoveValue(loadingTrees[i]);

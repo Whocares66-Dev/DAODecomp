@@ -12,7 +12,6 @@
 #include "GraphicsStructures/ExportValue.h"
 #include "MovementAnimController.h"
 #include "Renderer/SubmissionQueueProgram.h"
-#include "MapWithDescriptor.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
@@ -21,8 +20,7 @@ namespace Animation
 {
 extern const unsigned char g_keySizeByTarget[12] = {0x00, 0x12, 0x06, 0x08, 0x0A, 0x00,
                                                     0x0E, 0x12, 0x06, 0x06, 0x12, 0x00};
-
-}
+} // namespace Animation
 
 static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
 {
@@ -31,21 +29,6 @@ static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, 
     return reader->ReadDouble(field, &def);
 }
 
-static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
-{
-    unsigned *p = *(unsigned *volatile *)&reader->first;
-    return p ? *p : 0;
-}
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
-
-extern const unsigned int DAT_00AF046C;
-
-
 // FUNCTION: 0x00815800
 Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
 {
@@ -53,7 +36,7 @@ Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
     if (arg != 0)
     {
         unsigned tmp;
-        unsigned typeWord = *(unsigned short *)GetFieldTypeWord(&tmp, arg);
+        unsigned typeWord = static_cast<unsigned short>(*GetFieldTypeWord(&tmp, arg));
         unsigned raw = GetFieldRawDword(arg);
         ref->image = image;
         ref->typeIndex = typeWord;
@@ -68,26 +51,12 @@ Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
     return out;
 }
 
-// Points list at the list a struct field names, or empties it.
-
-// From
-// src/Animation/0x00815860_Animation_ModelAnimationNode_ModelAnimationNode.cpp
 // FUNCTION: 0x00815860
 Animation::ModelAnimationNode::ModelAnimationNode()
 {
 }
 
 // FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint
-
-// Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
-// is not proven. reads them yet.
-extern MapWithDescriptor DAT_00c38f74;
-
-extern MapWithDescriptor DAT_00c38fac;
-
-extern MapWithDescriptor DAT_00c38fe4;
-
-extern MapWithDescriptor DAT_00c3901c;
 
 // FUNCTION: 0x00815880 Animation::ModelAnimationNode::`vector deleting destructor'
 
@@ -117,10 +86,10 @@ unsigned int Clip::EventKey::GetTarget()
 
 namespace
 {
-static __forceinline unsigned SweepEventCount(Gff4::ListReader *reader)
+static __forceinline unsigned EventCount(const volatile Gff4::ListReader &list)
 {
-    unsigned *p = static_cast<volatile Gff4::ListReader *>(reader)->first;
-    return p ? *p : 0;
+    const unsigned *count = list.first;
+    return count ? *count : 0;
 }
 
 struct EventOutSlot
@@ -170,7 +139,7 @@ struct SampledEvent
     __forceinline void Emit(unsigned owner, const wchar_t *nodeName)
     {
         AnimEvent *event = new AnimEvent(owner, nodeName, time, key.GetString(), key.GetId());
-        Animation::AnimationManager::Get()->AddEvent(event, (key.GetTarget()));
+        Animation::AnimationManager::Get()->AddEvent(event, key.GetTarget());
     }
 };
 
@@ -185,11 +154,11 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
     int index = initialIndex + direction;
     int lastIndex = initialIndex;
     double distance = direction > 0 ? currentTime - previousTime : previousTime - currentTime;
-    if (dt > 0.0 && eventList.first != 0 && (SweepEventCount(&eventList)) > 0.0f)
+    if (dt > 0.0 && eventList.first != 0 && EventCount(eventList) > 0.0f)
     {
         double elapsed = 0.0;
         double lastTime = previousTime;
-        int count = SweepEventCount(&eventList);
+        int count = EventCount(eventList);
         SampledEvent sample;
         sample.key.image = 0;
         sample.key.imageSize = 0;
@@ -300,16 +269,16 @@ int Animation::ModelAnimation::FindEventIndex(double t)
     int result = -1;
     if (lr->first != 0)
     {
-        count = GetListCount(lr);
+        count = EventCount(*lr);
     }
     for (; !found && t > 0.0 && i < count; ++i)
     {
         Gff4::StructReader rd;
-        rd = (const Gff4::StructReader &)lr->GetStructElement(i);
+        rd = lr->GetStructElement(i);
         double dv = ReadDoubleAt(&rd, 0, 0.0);
         if (t > dv)
         {
-            result = (int)i;
+            result = static_cast<int>(i);
         }
         else
         {
@@ -544,5 +513,7 @@ inline Animation::ModelAnimation::~ModelAnimation()
 {
     delete[] tracks.data;
 }
+
+// FUNCTION: 0x00816930 Multithreading::SynchSafePointerList<Animation::ModelAnimation>::`scalar deleting destructor'
 
 // FUNCTION: 0x00816960 Animation::ModelAnimation::`scalar deleting destructor'

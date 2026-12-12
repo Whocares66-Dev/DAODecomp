@@ -52,7 +52,6 @@ class Inventory : public ItemLocation
     CCItem *CraftRecipe(int recipe);                             // 0x0073FE00
     void LearnRecipe(int recipe);                                // 0x007408B0
     static void SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file);  // 0x00740750
-    static void __cdecl DeclarePlotItemsField(Gff4::Template *schema, Gff4::RootedFile *file); // 0x0080CFB0
 
     SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>
         backpack; // +0x8: the Backpack (allocated 0x50)

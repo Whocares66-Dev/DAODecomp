@@ -968,7 +968,7 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
                 ref.ResizeList(list->InlineSize());
                 for (unsigned int i = 0; i < list->size(); ++i)
                 {
-                    ref.SetListElementDword(i, (int *)&(*list)[i]);
+                    ref.SetListElementDword(i, (*list)[i]);
                 }
             }
         }
@@ -983,7 +983,7 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
             ref.ResizeList(count);
             for (unsigned int i = 0; i < count; ++i)
             {
-                ref.SetListElementDword(i, (&activeModalAbilities[i]));
+                ref.SetListElementDword(i, activeModalAbilities[i]);
             }
         }
     }

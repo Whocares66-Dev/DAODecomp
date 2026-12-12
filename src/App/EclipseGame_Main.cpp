@@ -680,16 +680,6 @@ bool EclipseGame::ShutdownGame()
     return true;
 }
 
-static inline void LoadCoreRimByRef(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), true, 0, 0, 0x186a4, -1, -1);
-}
-
-static inline int GetCoreRimLoadStateByRef(const ECBase::ECString &name)
-{
-    return ECResMan::Manager()->GetRimLoadState(const_cast<ECBase::ECString *>(&name));
-}
-
 // FUNCTION: 0x00402100
 void EclipseGame::LoadCoreRimFiles()
 {
@@ -699,7 +689,7 @@ void EclipseGame::LoadCoreRimFiles()
         do
         {
             ProfileLoadTag(Resources::s_coreRimTags[i]);
-            LoadCoreRimByRef(Resources::s_coreRimNames[i]);
+            ECResMan::Manager()->LoadRim(Resources::s_coreRimNames[i], true, 0, 0, 0x186a4, -1, -1);
             ProfileLoadTag(Resources::s_coreRimTags[i]);
             i++;
         } while (i < Resources::s_coreRimCount);
@@ -716,7 +706,7 @@ bool EclipseGame::AreCoreRimFilesLoaded()
     for (i = 0; i < Resources::s_coreRimCount; i++)
     {
         const wchar_t *nm = Resources::s_coreRimNames[i];
-        state = GetCoreRimLoadStateByRef(nm);
+        state = ECResMan::Manager()->GetRimLoadState(nm);
         if (state == 1)
         {
             result = false;

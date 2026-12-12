@@ -1662,7 +1662,7 @@ address	name	former_file
 0x005FFDE0	std::_Tree<?>::_Copy	src/ThirdParty_STL/0x005FFDE0_std__Tree__Copy.cpp
 0x005FFE60	std::uninitialized_copy<CCModule::TagIndexEntry*,CCModule::TagIndexEntry*>	src/ThirdParty_STL/0x005FFE60_std_uninitialized_copy.cpp
 0x005FFFB0	std::set<?>::erase	src/ThirdParty_STL/0x005FFFB0_std_set_erase.cpp
-0x00600440	std::map<?,?>::erase	src/ThirdParty_STL/0x00600440_std_map_erase.cpp
+0x00600440	std::set<int>::erase(iterator,iterator)	src/ThirdParty_STL/0x00600440_std_map_erase.cpp
 0x00600510	std::vector<CCModule::TagIndexEntry>::_Insert_n	src/ThirdParty_STL/0x00600510_std_vector__Insert_n.cpp
 0x006007E0	std::vector<Gff4::StructReader>::_Insert_n	src/ThirdParty_STL/0x006007E0_std_vector__Insert_n.cpp
 0x00601130	std::map<std::wstring,?>::insert	src/ThirdParty_STL/0x00601130_std_map_insert.cpp
@@ -1674,7 +1674,7 @@ address	name	former_file
 0x00601690	std::vector<CCModule::TagIndexEntry>::push_back	src/ThirdParty_STL/0x00601690_std_vector_push_back.cpp
 0x00601740	std::vector<Gff4::StructReader>::push_back	src/ThirdParty_STL/0x00601740_std_vector_push_back.cpp
 0x006017D0	std::map<int,std::wstring>::map	src/ThirdParty_STL/0x006017D0_std_map_map.cpp
-0x00601A70	std::map<int,std::wstring>::~map	src/ThirdParty_STL/0x00601A70_std_map_map.cpp
+0x00601A70	std::set<int>::~set	src/ThirdParty_STL/0x00601A70_std_map_map.cpp
 0x00601BA0	std::vector<Gff4::StructReader>::vector	src/ThirdParty_STL/0x00601BA0_std_vector_vector.cpp
 0x00601C20	std::_Copy_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C20_std__Copy_opt.cpp
 0x00601C90	std::_Copy_backward_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C90_std__Copy_backward_opt.cpp
@@ -1874,7 +1874,6 @@ address	name	former_file
 0x00689D10	std::vector<?>::_Buy	src/ThirdParty_STL/0x00689D10_std_vector__Buy.cpp
 0x00689D60	std::list<?>::_Insert	src/ThirdParty_STL/0x00689D60_std_list__Insert.cpp
 0x00689FD0	std::vector<CCArea::StageEntry>::operator=	src/ThirdParty_STL/0x00689FD0_std_vector_operator.cpp
-0x0068A160	std::set<unsigned int>::set	src/ThirdParty_STL/0x0068A160_std_set_set.cpp
 0x0068A3C0	std::vector<unk_20byte>::vector	src/ThirdParty_STL/0x0068A3C0_std_vector_vector.cpp
 0x0068A420	std::vector<unk_8byte>::vector	src/ThirdParty_STL/0x0068A420_std_vector_vector.cpp
 0x0068A480	std::vector<CCArea::StageEntry>::vector(const std::vector<CCArea::StageEntry>&)	src/ThirdParty_STL/0x0068A480_std_vector_vector_conststd_vector.cpp
@@ -1959,10 +1958,9 @@ address	name	former_file
 0x006CB9E0	std::fill<?,?>	src/ThirdParty_STL/0x006CB9E0_std_fill.cpp
 0x006CBA30	std::copy_backward<?,?>	src/ThirdParty_STL/0x006CBA30_std_copy_backward.cpp
 0x006CBE70	std::_Uninit_copy<SaveLoadProxy::SaveEntry*,SaveLoadProxy::SaveEntry*,std::allocator<SaveLoadProxy::SaveEntry>>	src/ThirdParty_STL/0x006CBE70_std__Uninit_copy.cpp
-0x006CD5B0	std::set<int>::find	src/ThirdParty_STL/0x006CD5B0_std_set_find.cpp
+0x006CD5B0	std::multiset<int>::find	src/ThirdParty_STL/0x006CD5B0_std_set_find.cpp
 0x006CD650	std::_Uninit_fill_n<SaveLoadProxy::SaveEntry*,unsigned int,SaveLoadProxy::SaveEntry,std::allocator<SaveLoadProxy::SaveEntry>>	src/ThirdParty_STL/0x006CD650_std__Uninit_fill_n.cpp
 0x006CD6F0	std::_Destroy_range<SaveLoadProxy::SaveEntry,std::allocator<SaveLoadProxy::SaveEntry>>	src/ThirdParty_STL/0x006CD6F0_std__Destroy_range.cpp
-0x006CD760	std::set<int>::count	src/ThirdParty_STL/0x006CD760_std_set_count.cpp
 0x006CD9A0	std::vector<SaveLoadProxy::SaveEntry>::_Ufill	src/ThirdParty_STL/0x006CD9A0_std__Uninit_fill_n.cpp
 0x006CD9E0	std::_Destroy_range<?*>	src/ThirdParty_STL/0x006CD9E0_std__Destroy_range.cpp
 0x006CDDB0	std::vector<SaveLoadProxy::SaveEntry>::erase	src/ThirdParty_STL/0x006CDDB0_std_vector_erase.cpp
@@ -1971,11 +1969,8 @@ address	name	former_file
 0x006CE2D0	std::vector<SaveLoadProxy::SaveEntry>::_Insert_n	src/ThirdParty_STL/0x006CE2D0_std_vector__Insert_n.cpp
 0x006CE5D0	std::vector<SaveLoadProxy::SaveEntry>::resize	src/ThirdParty_STL/0x006CE5D0_std_vector_resize.cpp
 0x006CE6F0	std::vector<SaveLoadProxy::SaveEntry>::insert	src/ThirdParty_STL/0x006CE6F0_std_vector_insert.cpp
-0x006CE7A0	std::set<int>::insert	src/ThirdParty_STL/0x006CE7A0_std_set_insert.cpp
 0x006CE7C0	std::vector<?>::push_back	src/ThirdParty_STL/0x006CE7C0_std_vector_push_back.cpp
 0x006CE960	std::vector<?>::vector	src/ThirdParty_STL/0x006CE960_std_vector_vector.cpp
-0x006CF410	std::set<int>::set	src/ThirdParty_STL/0x006CF410_std_set_set.cpp
-0x006CF4A0	std::set<int>::~set	src/ThirdParty_STL/0x006CF4A0_std_set_set.cpp
 0x006EACA0	std::_Tree::_Max	src/ThirdParty_STL/0x006EACA0_std__Tree__Max.cpp
 0x006EACC0	std::_Tree::_Min	src/ThirdParty_STL/0x006EACC0_std__Tree__Min.cpp
 0x006EAF90	std::_Tree::_Lrotate	src/ThirdParty_STL/0x006EAF90_std__Tree__Lrotate.cpp
@@ -2883,13 +2878,10 @@ address	name	former_file
 0x0087C490	std::vector<InputMapper::Entry>::push_back	src/ThirdParty_STL/0x0087C490_std_vector_push_back.cpp
 0x0087C800	std::map<InputMapper::KeyWord,std::list<InputMapper::Entry*>>::_Erase	src/ThirdParty_STL/0x0087C800_std_map__Erase.cpp
 0x0087C840	std::vector<InputMapper::Entry>::vector	src/ThirdParty_STL/0x0087C840_std_vector_vector.cpp
-0x0087C8C0	std::vector<ECInput::Event>::vector	src/ThirdParty_STL/0x0087C8C0_std_vector_vector.cpp
 0x0087CC80	std::map<?,?>::_Insert	src/ThirdParty_STL/0x0087CC80_std_map__Insert.cpp
-0x0087CFB0	std::map<InputMapper::KeyWord,std::list<InputMapper::Entry*>>::map	src/ThirdParty_STL/0x0087CFB0_std_map_map.cpp
 0x0087D050	std::map<InputMapper::KeyWord,std::list<InputMapper::Entry*>>::~map	src/ThirdParty_STL/0x0087D050_std_map_map.cpp
 0x0087D3A0	std::map<InputMapper::KeyWord,std::list<InputMapper::Entry*>>::operator[]	src/ThirdParty_STL/0x0087D3A0_std_map_operator.cpp
 0x0087D9C0	std::list<Elem16>::_Buyheadnode	src/ThirdParty_STL/0x0087D9C0_std_list__Buyheadnode.cpp
-0x0087DBD0	std::vector<ECInput::IRawInput*>::insert	src/ThirdParty_STL/0x0087DBD0_std_vector_insert.cpp
 0x0087E300	std::_Fill<wchar_t*,wchar_t>	src/ThirdParty_STL/0x0087E300_std__Fill.cpp
 0x0087E320	std::_Uninit_fill_n<wchar_t*,unsigned int,wchar_t,std::allocator<wchar_t>>	src/ThirdParty_STL/0x0087E320_std__Uninit_fill_n.cpp
 0x0087E390	std::_Copy_backward_opt<wchar_t*,wchar_t*,std::_Scalar_ptr_iterator_tag>	src/ThirdParty_STL/0x0087E390_std__Copy_backward_opt.cpp
@@ -2956,7 +2948,6 @@ address	name	former_file
 0x00891960	std::list<std::pair<const int,Input::BindingList>>::~list	src/ThirdParty_STL/0x00891960_std_list_list.cpp
 0x00891980	std::_Construct<std::pair<const int,Input::BindingList>,std::pair<const int,Input::BindingList>>	src/ThirdParty_STL/0x00891980_std__Construct.cpp
 0x00891AA0	std::list<std::pair<const int,Input::BindingList>>::_Buynode	src/ThirdParty_STL/0x00891AA0_std_list__Buynode.cpp
-0x008940D0	std::vector<Eclipse::GroupedInputMappings::GroupedInputs::Mapping>::vector	src/ThirdParty_STL/0x008940D0_std_vector_vector.cpp
 0x00895E40	std::map<int,std::wstring>::find	src/ThirdParty_STL/0x00895E40_std_map_find.cpp
 0x00899280	std::vector<?>::insert	src/ThirdParty_STL/0x00899280_std_vector_insert.cpp
 0x008993F0	std::vector<?>::push_back	src/ThirdParty_STL/0x008993F0_std_vector_push_back.cpp
@@ -3663,9 +3654,9 @@ address	name	former_file
 0x005F7280	stdext::_Unchecked_move_backward<AddInRecord*,AddInRecord*>	src/ThirdParty_STL/0x005F7280_stdext__Unchecked_move_backward.cpp
 0x005F72B0	stdext::_Unchecked_move_backward<AddInXmlEntry*,AddInXmlEntry*>	src/ThirdParty_STL/0x005F72B0_stdext__Unchecked_move_backward.cpp
 0x005FF820	stdext::_Unchecked_move_backward<CCModule::TagIndexEntry*,CCModule::TagIndexEntry*>	src/ThirdParty_STL/0x005FF820_stdext__Unchecked_move_backward.cpp
-0x00600E40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00600E40_FUN_00600E40.cpp
-0x00600F00	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00600F00_FUN_00600F00.cpp
-0x006010C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006010C0_FUN_006010C0.cpp
+0x00600E40	std::set<int>::insert	src/ThirdParty_STL/0x00600E40_FUN_00600E40.cpp
+0x00600F00	std::set<int>::insert(iterator,const int&)	src/ThirdParty_STL/0x00600F00_FUN_00600F00.cpp
+0x006010C0	std::set<int>::erase(const int&)	src/ThirdParty_STL/0x006010C0_FUN_006010C0.cpp
 0x006036C0	stdext::_Unchecked_move_backward<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x006036C0_stdext__Unchecked_move_backward.cpp
 0x00610070	stdext::_Hash<GUI::SharedMapHashTraits>::_Hash	src/ThirdParty_STL/0x00610070_stdext__Hash__Hash.cpp
 0x00610180	stdext::hash_map<?,?>::insert	src/ThirdParty_STL/0x00610180_stdext_hash_map_insert.cpp
@@ -3690,7 +3681,7 @@ address	name	former_file
 0x006B36D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006B36D0_FUN_006B36D0.cpp
 0x006CD620	stdext::_Unchecked_move_backward<SaveLoadProxy::SaveEntry*,SaveLoadProxy::SaveEntry*>	src/ThirdParty_STL/0x006CD620_stdext__Unchecked_move_backward.cpp
 0x006CDBB0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006CDBB0_FUN_006CDBB0.cpp
-0x006CE260	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006CE260_FUN_006CE260.cpp
+0x006CE260	std::multiset<int>::insert	src/ThirdParty_STL/0x006CE260_FUN_006CE260.cpp
 0x006F0000	stdext::_Unchecked_move_backward<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*,SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>*>	src/ThirdParty_STL/0x006F0000_std_copy_backward.cpp
 0x006FAB80	stdext::_Unchecked_move_backward<CSAreaList::Entry*,CSAreaList::Entry*>	src/ThirdParty_STL/0x006FAB80_stdext__Unchecked_move_backward.cpp
 0x006FE370	stdext::hash_map<unsigned int,?>::lower_bound	src/ThirdParty_STL/0x006FE370_stdext_hash_map_lower_bound.cpp

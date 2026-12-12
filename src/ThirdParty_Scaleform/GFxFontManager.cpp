@@ -3,21 +3,14 @@
 #include "GFxFontManagerStates.h"
 #include "gfx/GFxMovieDef.h"
 
-extern const char *g_gfxFontStyleNone;
-
-extern const char *g_gfxFontStyleBold;
-
-extern const char *g_gfxFontStyleItalic;
-
-extern const char *g_gfxFontStyleBoldItalic;
-
-extern const char *g_gfxFontStyleDevice;
-
-extern const char *g_gfxFontStyleBoldDevice;
-
-extern const char *g_gfxFontStyleItalicDevice;
-
-extern const char *g_gfxFontStyleBoldItalicDevice;
+const char *g_gfxFontStyleNone = "";
+const char *g_gfxFontStyleBold = "[Bold]";
+const char *g_gfxFontStyleItalic = "[Italic]";
+const char *g_gfxFontStyleBoldItalic = "[Bold,Italic]";
+const char *g_gfxFontStyleDevice = "[Device]";
+const char *g_gfxFontStyleBoldDevice = "[Bold,Device]";
+const char *g_gfxFontStyleItalicDevice = "[Italic,Device]";
+const char *g_gfxFontStyleBoldItalicDevice = "[Bold,Italic,Device]";
 
 // FUNCTION: 0x0099DE20
 static const char *GetFontFlagsStr(UInt flags)
@@ -50,7 +43,6 @@ static const char *GetFontFlagsStr(UInt flags)
 // case-insensitive name.
 // FUNCTION: 0x0099DEE0 GFxFontManager::NodePtr::operator==
 
-// Returns a cached state, or delegates to the underlying state provider.
 // The secondary vftable's slot 0 (0x0041F060, shared with the other functions that return the pointer at +0x14).
 GFxSharedState *GFxFontManagerStates::GetSharedImpl() const
 {
@@ -61,35 +53,32 @@ GFxSharedState *GFxFontManagerStates::GetSharedImpl() const
 
 // FUNCTION: 0x0099E000 GFxFontManager::NodePtrHashOp::operator()
 
+// Returns a cached state, or delegates to the underlying state provider.
 // FUNCTION: 0x0099E070 GFxFontManagerStates::GetStateAddRef
 GFxState *GFxFontManagerStates::GetStateAddRef(GFxState::StateType type) const
 {
-    if (type == 0x12)
+    if (type == GFxState::State_FontLib)
     {
-        GFxState *p = pFontLib;
-        if (p)
-            p->pRefCountImpl->pAddRef(p);
+        if (pFontLib)
+            pFontLib->AddRef();
         return pFontLib;
     }
-    if (type == 0x14)
+    if (type == GFxState::State_FontMap)
     {
-        GFxState *p = pFontMap;
-        if (p)
-            p->pRefCountImpl->pAddRef(p);
+        if (pFontMap)
+            pFontMap->AddRef();
         return pFontMap;
     }
-    if (type == 0x13)
+    if (type == GFxState::State_FontProvider)
     {
-        GFxState *p = pFontProvider;
-        if (p)
-            p->pRefCountImpl->pAddRef(p);
+        if (pFontProvider)
+            pFontProvider->AddRef();
         return pFontProvider;
     }
-    if (type == 3)
+    if (type == GFxState::State_Translator)
     {
-        GFxState *p = pTranslator;
-        if (p)
-            p->pRefCountImpl->pAddRef(p);
+        if (pTranslator)
+            pTranslator->AddRef();
         return pTranslator;
     }
     return pDelegate->GetStateAddRef(type);
@@ -147,22 +136,6 @@ static void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, con
     if (pinfo)
         Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3));
 }
-
-const char *g_gfxFontStyleNone = "";
-
-const char *g_gfxFontStyleBold = "[Bold]";
-
-const char *g_gfxFontStyleItalic = "[Italic]";
-
-const char *g_gfxFontStyleBoldItalic = "[Bold,Italic]";
-
-const char *g_gfxFontStyleDevice = "[Device]";
-
-const char *g_gfxFontStyleBoldDevice = "[Bold,Device]";
-
-const char *g_gfxFontStyleItalicDevice = "[Italic,Device]";
-
-const char *g_gfxFontStyleBoldItalicDevice = "[Bold,Italic,Device]";
 
 // FUNCTION: 0x0099E380
 static void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3, UInt flags,
@@ -241,20 +214,20 @@ static void TraceMovieDefSearch(GFxFontManager::FontSearchPathInfo *pinfo, const
         return;
 
     char buf[1024];
-    if (resSearchInfo.Status == 1)
+    if (resSearchInfo.Status == GFxMovieDefImpl::SearchInfo::FoundInResources)
     {
         gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s found.", pfontName, GetFontFlagsStr(matchFontFlags));
         Trace(pinfo, buf);
         return;
     }
-    if (resSearchInfo.Status == 3)
+    if (resSearchInfo.Status == GFxMovieDefImpl::SearchInfo::FoundInResourcesNoGlyphs)
     {
         gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s found, requires faux", pfontName,
                     GetFontFlagsStr(matchFontFlags));
         Trace(pinfo, buf);
         return;
     }
-    if (resSearchInfo.Status == 2)
+    if (resSearchInfo.Status == GFxMovieDefImpl::SearchInfo::FoundInResourcesNeedFaux)
     {
         gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s ref found, requires FontLib/Map/Provider.", pfontName,
                     GetFontFlagsStr(matchFontFlags));
@@ -264,9 +237,10 @@ static void TraceMovieDefSearch(GFxFontManager::FontSearchPathInfo *pinfo, const
     gfc_sprintf(buf, sizeof(buf), "Movie resource: \"%s\" %s not found.", pfontName, GetFontFlagsStr(matchFontFlags));
     Trace(pinfo, buf);
 
-    if (resSearchInfo.Status != 4 && (resSearchInfo.Status != 5 || hasFontLib))
+    if (resSearchInfo.Status != GFxMovieDefImpl::SearchInfo::FoundInImports &&
+        (resSearchInfo.Status != GFxMovieDefImpl::SearchInfo::FoundInImportsFontLib || hasFontLib))
     {
-        if (resSearchInfo.Status == 5)
+        if (resSearchInfo.Status == GFxMovieDefImpl::SearchInfo::FoundInImportsFontLib)
         {
             gfc_sprintf(buf, sizeof(buf), "Imports       : \"%s\" %s import delegates to font library.", pfontName,
                         GetFontFlagsStr(matchFontFlags));
@@ -293,7 +267,7 @@ static void TraceMovieDefSearch(GFxFontManager::FontSearchPathInfo *pinfo, const
             Trace(pinfo, buf);
         }
 
-        if (resSearchInfo.Status == 6)
+        if (resSearchInfo.Status == GFxMovieDefImpl::SearchInfo::FoundInExports)
         {
             gfc_sprintf(buf, sizeof(buf), "Exported      : \"%s\" %s found.", pfontName,
                         GetFontFlagsStr(matchFontFlags));
@@ -317,6 +291,11 @@ static void TraceMovieDefSearch(GFxFontManager::FontSearchPathInfo *pinfo, const
 // FUNCTION: 0x0099F3F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
 
 // FUNCTION: 0x0099F4F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
+
+static GINLINE bool IsFontResolved(const GFxFontResource *font)
+{
+    return (font->GetFontFlags() & GFxFont::FF_NotResolved) == 0;
+}
 
 // FUNCTION: 0x0099F520
 GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt matchFontFlags,
@@ -361,7 +340,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         GFxFontResource *pfont = pDefImpl ? pDefImpl->GetFontResource(pfontName, matchFontFlags, presSearchInfo) : 0;
         TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags, pFontStates->pFontLib.GetPtr() != 0, resSearchInfo);
 
-        if (pfont && (UByte(~(pfont->GetFont()->GetFontFlags() >> 6)) & 1))
+        if (pfont && IsFontResolved(pfont))
         {
             if ((matchFontFlags & GFxFont::FF_BoldItalic) && !pfont->GetFont()->HasVectorOrRasterGlyphs())
             {
@@ -441,7 +420,8 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
             }
         }
 
-        if (!secondLoop && psearchInfo && !pfontHandle && !pfontLib && resSearchInfo.Status == 2)
+        if (!secondLoop && psearchInfo && !pfontHandle && !pfontLib &&
+            resSearchInfo.Status == GFxMovieDefImpl::SearchInfo::FoundInResourcesNeedFaux)
         {
             TraceCString(psearchInfo, "GFxFontLib not installed.");
         }
@@ -477,7 +457,8 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
             }
         }
 
-        if (!secondLoop && psearchInfo && !pfontHandle && !pfontProvider && resSearchInfo.Status == 2)
+        if (!secondLoop && psearchInfo && !pfontHandle && !pfontProvider &&
+            resSearchInfo.Status == GFxMovieDefImpl::SearchInfo::FoundInResourcesNeedFaux)
         {
             TraceCString(psearchInfo, "GFxFontProvider not installed.");
         }

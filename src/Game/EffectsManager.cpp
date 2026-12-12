@@ -12,7 +12,6 @@
 #include "CScriptEvent.h"
 #include "ObjectTimer.h"
 #include "GdaTables.h"
-#include "CSCommandHandler.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "AnimBase.h"
@@ -78,12 +77,12 @@ EffectsManager::~EffectsManager()
 {
     if (applyHandlers != 0)
     {
-        ::operator delete(applyHandlers);
+        delete[] applyHandlers;
         applyHandlers = 0;
     }
     if (removeHandlers != 0)
     {
-        ::operator delete(removeHandlers);
+        delete[] removeHandlers;
         removeHandlers = 0;
     }
 }
@@ -1422,23 +1421,35 @@ void SEffectsHolder::UpdateEffects()
     }
 }
 
-// From src/Game/0x007A1820_EffectsManager_InitHandlerTables.cpp
-// Slots 1 and 6 hold the folded stubs Stub::ReturnZero_8 (0x00A21F90) and
-// Stub::ReturnTrue_8 (0x007421D0), reached through CSCommandHandler's folded
-// handlers of the same bodies (two names for 0x007421D0: the original's two
-// stores are both immediates).
+// Folded at 0x00A21F90.
+int EffectsManager::ApplyEffectType1(SEffectsHolder *, CGameEffect *)
+{
+    return 0;
+}
+
+// Both removal handlers fold to 0x007421D0.
+int EffectsManager::RemoveEffectType1(SEffectsHolder *, CGameEffect *)
+{
+    return 1;
+}
+
+int EffectsManager::RemoveCameraShake(SEffectsHolder *, CGameEffect *)
+{
+    return 1;
+}
+
 // FUNCTION: 0x007A1820
 void EffectsManager::InitHandlerTables()
 {
-    applyHandlers = static_cast<Handler *>(::operator new(sizeof(Handler) * EffectHandlerCount));
-    removeHandlers = static_cast<Handler *>(::operator new(sizeof(Handler) * EffectHandlerCount));
+    applyHandlers = new Handler[EffectHandlerCount];
+    removeHandlers = new Handler[EffectHandlerCount];
     for (int i = 0; i < EffectHandlerCount; ++i)
     {
         applyHandlers[i] = 0;
         removeHandlers[i] = 0;
     }
-    applyHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::AppearStart);
-    removeHandlers[1] = reinterpret_cast<Handler>(&CSCommandHandler::FUN_007421D0);
+    applyHandlers[1] = &EffectsManager::ApplyEffectType1;
+    removeHandlers[1] = &EffectsManager::RemoveEffectType1;
     applyHandlers[EffectTypeInteractiveMarker] = &EffectsManager::ApplyInteractiveMarker;
     removeHandlers[EffectTypeInteractiveMarker] = &EffectsManager::RemoveInteractiveMarker;
     applyHandlers[EffectTypeVisual] = &EffectsManager::ApplyVisualEffect;
@@ -1446,7 +1457,7 @@ void EffectsManager::InitHandlerTables()
     applyHandlers[EffectTypeAreaOfEffect] = &EffectsManager::ApplyAreaOfEffect;
     removeHandlers[EffectTypeAreaOfEffect] = &EffectsManager::RemoveAreaOfEffect;
     applyHandlers[EffectTypeCameraShake] = &EffectsManager::ApplyCameraShake;
-    removeHandlers[EffectTypeCameraShake] = reinterpret_cast<Handler>(&CSCommandHandler::EquipItemStart);
+    removeHandlers[EffectTypeCameraShake] = &EffectsManager::RemoveCameraShake;
     applyHandlers[EffectTypeDeath] = &EffectsManager::ApplyDeathEffectHandler;
     removeHandlers[EffectTypeDeath] = &EffectsManager::RemoveDeathEffectHandler;
     applyHandlers[EffectTypeParalyze] = &EffectsManager::ApplyParalyze;

@@ -50,8 +50,6 @@ static inline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int
     return ECBase::ECDynArray<IntAttr>::s_default;
 }
 
-extern CClientExoApp *g_clientExoApp;
-
 extern CRules *g_rules;
 
 static inline PartyTacticEntry **ElementAt(ECBase::ECDynArray<PartyTacticEntry *> *list, unsigned int idx)
@@ -839,16 +837,16 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
         Gff4::BlockRef local_30 = gffStruct->GetStructField(0x41b6);
         if (local_30.block)
         {
-            *(unsigned char *)&gffStruct = enabled.Get();
-            local_30.SetUInt8(0x41b7, *(unsigned char *)&gffStruct);
+            unsigned char byteValue = enabled.Get();
+            local_30.SetUInt8(0x41b7, byteValue);
             if (local_30.HasField(0x41c0))
             {
-                *(unsigned char *)&gffStruct = dirty.Get();
-                local_30.SetUInt8(0x41c0, *(unsigned char *)&gffStruct);
-                *(unsigned char *)&gffStruct = presetType.Get();
-                local_30.SetUInt8(0x41c1, *(unsigned char *)&gffStruct);
-                *(unsigned char *)&gffStruct = presetIndex.Get();
-                local_30.SetUInt8(0x41c2, *(unsigned char *)&gffStruct);
+                byteValue = dirty.Get();
+                local_30.SetUInt8(0x41c0, byteValue);
+                byteValue = presetType.Get();
+                local_30.SetUInt8(0x41c1, byteValue);
+                byteValue = presetIndex.Get();
+                local_30.SetUInt8(0x41c2, byteValue);
                 unsigned count, j;
                 Gff4::BlockRef local_24;
                 local_30.GetStructFieldRef(&local_24, 0x41c3);
@@ -865,8 +863,8 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
                     {
                         do
                         {
-                            *(unsigned char *)&gffStruct = (unsigned char)(*pv)[j].Get();
-                            local_24.SetListUInt8(j, *(unsigned char *)&gffStruct);
+                            byteValue = static_cast<unsigned char>((*pv)[j].Get());
+                            local_24.SetListUInt8(j, byteValue);
                             ++j;
                         } while (j < count);
                     }
@@ -1315,12 +1313,10 @@ bool PartyTactics::ListBaseConditions(int target, std::vector<unsigned int> *out
     C2DASource *b = g_rules->gdaStore->FindTable(0x8c);
     if (a != 0 && b != 0)
     {
-        unsigned int baseMask;
+        int baseMask;
         baseMask = 0;
-        if (b->GetIntByRowId(target, 0x12a02374, (int *)&baseMask) && baseMask != 0)
+        if (b->GetIntByRowId(target, 0x12a02374, &baseMask) && baseMask != 0)
         {
-            // Slot 0x14 returns the row count; the verified header leaves its return
-            // type void.
             int count = a->vf14();
             for (int i = 0; i < count; ++i)
             {
@@ -1328,9 +1324,9 @@ bool PartyTactics::ListBaseConditions(int target, std::vector<unsigned int> *out
                 rowId = 0;
                 a->GetIntByRowIndex(i, 0x66fbc936, (int *)&rowId);
                 int c;
-                unsigned int m;
+                int m;
                 bool ok1 = a->GetIntByRowId(rowId, 0x2a1af533, &c);
-                bool ok2 = a->GetIntByRowId(rowId, 0x77485db5, (int *)&m);
+                bool ok2 = a->GetIntByRowId(rowId, 0x77485db5, &m);
                 if ((ok1 & ok2) && c != 0 && (baseMask & m) != 0 && PartyTactics::ListConditions(rowId, target, 0, 0))
                 {
                     result = true;
@@ -1508,9 +1504,9 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
     C2DASource *b = g_rules->gdaStore->FindTable(0x8c);
     if (a != 0 && b != 0)
     {
-        unsigned int targetBaseTypeMask;
+        int targetBaseTypeMask;
         targetBaseTypeMask = 0;
-        if (b->GetIntByRowId(target, 0x12a02374, (int *)&targetBaseTypeMask) && targetBaseTypeMask != 0)
+        if (b->GetIntByRowId(target, 0x12a02374, &targetBaseTypeMask) && targetBaseTypeMask != 0)
         {
             int count = a->vf14();
             for (int i = 0; i < count; ++i)
@@ -1519,11 +1515,11 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
                 rowId = 0;
                 a->GetIntByRowIndex(i, 0x66fbc936, (int *)&rowId);
                 int c1;
-                unsigned int validForTarget;
+                int validForTarget;
                 int useType;
                 int useItem;
                 bool okAll = a->GetIntByRowId(rowId, 0x2a1af533, &c1);
-                okAll = okAll & a->GetIntByRowId(rowId, 0x77485db5, (int *)&validForTarget);
+                okAll = okAll & a->GetIntByRowId(rowId, 0x77485db5, &validForTarget);
                 okAll = okAll & a->GetIntByRowId(rowId, 0xacefc4c2, &useType);
                 bool ok4 = a->GetIntByRowId(rowId, 0x58d1de43, &useItem);
                 if ((okAll & ok4) && c1 != 0 && (targetBaseTypeMask & validForTarget) != 0)

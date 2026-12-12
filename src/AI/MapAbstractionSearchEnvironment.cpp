@@ -4,6 +4,7 @@
 #include <limits>
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/World.h"
+#include "Pathfinding/PathEnd.h"
 #include "Location.h"
 #include "Geometry.h"
 struct Vector3;
@@ -106,21 +107,22 @@ bool Pathfinding::World::CanWalkStraightInArea(int areaId, float *from, float *t
 
 // From src/AI/0x00A467A0_Pathfinding_World_StepPath.cpp
 // FUNCTION: 0x00A467A0
-int Pathfinding::World::StepPath(float *start, float *goal, unsigned int params, Path **pathPtr, float timeLimit)
+int Pathfinding::World::StepPath(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr,
+                                 float timeLimit)
 {
     Path **pp = pathPtr;
     int result = 8;
     Pathfinder *pf = &pathfinder;
     pathfinder.BeginStep(timer, timeLimit);
     pathfinder.moverSize = (*pp)->waypointExtra->moverRadius;
-    AreaGridEntry *e = areaGrids->Find(*(int *)((int)start + 0x20));
+    AreaGridEntry *e = areaGrids->Find(start.areaId);
     if (e != 0)
     {
         pathfinder.areaGrid = e;
         Grid *g = e->grid;
         if (g != 0 && 0 < g->columns && 0 < g->rows)
         {
-            result = pf->Step(start, goal, pp);
+            result = pf->Step(start.position, goal.position, pp);
         }
     }
     return result;
@@ -627,22 +629,22 @@ float World::GetCellHeight(int areaId, const float *position)
 
 // From src/AI/0x00A473F0_Pathfinding_World_Step.cpp
 // FUNCTION: 0x00A473F0
-int Pathfinding::World::Step(float *start, float *goal, unsigned int params, Path **pathPtr, float timeLimit)
+int Pathfinding::World::Step(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr,
+                             float timeLimit)
 {
-    int iVar3 = 8;
+    int result = 8;
     if (*pathPtr != 0 && (*pathPtr)->waypointExtra != 0)
     {
-        PathFollower *d = (*pathPtr)->waypointExtra;
-        if ((int)(*pathPtr)->waypoints.RawFirst() == 0 ||
-            ((int)(*pathPtr)->waypoints.RawLast() - (int)(*pathPtr)->waypoints.RawFirst()) / 12 == 0)
+        PathFollower *follower = (*pathPtr)->waypointExtra;
+        if ((*pathPtr)->waypoints.InlineSize() == 0)
         {
-            d->fineExpansions = 0;
+            follower->fineExpansions = 0;
             (*pathPtr)->waypointExtra->elapsedTime = 0.0f;
             (*pathPtr)->waypointExtra->list14.Clear(false);
             (*pathPtr)->waypointExtra->list24.Clear(false);
-            d->currentNode = 0;
+            follower->currentNode = 0;
         }
-        iVar3 = StepPath(start, goal, params, pathPtr, timeLimit);
+        result = StepPath(start, goal, params, pathPtr, timeLimit);
     }
-    return iVar3;
+    return result;
 }

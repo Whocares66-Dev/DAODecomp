@@ -31,7 +31,7 @@ class AABB : public CollisionObject
     void Merge(const Vector4f *min3, const Vector4f *max3);
     void GetCenter(Vector4f *out);
     static float s_infinity;
-    void SetFromPoints(void *points, unsigned int stride, unsigned int count);
+    void SetFromPoints(const void *points, unsigned int stride, unsigned int count);
 };
 } // namespace Math
 

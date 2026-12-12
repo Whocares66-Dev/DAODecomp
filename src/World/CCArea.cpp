@@ -364,7 +364,7 @@ template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr
 
 static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
 {
-    SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
+    SpellRimSlots::WaitForTemplateRim(&name);
 }
 
 static __forceinline void PushBackInline(ECBase::ECDynArray<unsigned int> *arr, unsigned int *v)
@@ -1378,13 +1378,23 @@ ECBase::ECString *OnMinimapScaleChangedMessage::GetName()
 
 // From src/Resources/0x0067BAD0_Gff4_BlockRef_SetListElementDword.cpp
 // FUNCTION: 0x0067BAD0
-void Gff4::BlockRef::SetListElementDword(int index, int *value)
+void Gff4::BlockRef::SetListElementDword(unsigned int index, const unsigned int &value)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
-        child->WriteUint32(size * index + 4, (unsigned int *)value);
+        child->WriteUint32(size * index + 4, &value);
+    }
+}
+
+void Gff4::BlockRef::SetListElementDword(unsigned int index, const int &value)
+{
+    Gff4::Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
+        child->WriteInt32(size * index + 4, &value);
     }
 }
 
@@ -2480,7 +2490,7 @@ bool CCArea::LoadLayout(unsigned int *are_gff)
     if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->hasCampaignCif)
     {
         ECBase::ECString rim = layoutName + L".rim";
-        ECResMan::Manager()->LoadRim(&rim, false, 0, 0, -1, -1, -1);
+        ECResMan::Manager()->LoadRim(rim, false, 0, 0, -1, -1, -1);
     }
     EC::ChunkManager *layout = chunkManager_658;
     if (layout != 0)
@@ -3531,8 +3541,8 @@ void CCArea::WriteToSave()
                 item.ResizeList(size);
                 for (unsigned i = 0; i < size; ++i)
                 {
-                    int roomId = static_cast<int>(roomsViewed[i]);
-                    item.SetListElementDword(i, &roomId);
+                    unsigned int roomId = roomsViewed[i];
+                    item.SetListElementDword(i, roomId);
                 }
             }
         }

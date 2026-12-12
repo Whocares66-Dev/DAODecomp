@@ -18,8 +18,6 @@
 #include "ECBase/ECString.h"
 #include "CCObject.h"
 
-void operator delete(void *p) throw();
-
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
 
@@ -38,8 +36,6 @@ inline void *operator new(size_t, void *storage, InPlace) throw()
 }
 
 template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
-
-typedef void(__thiscall *VF)(void *);
 
 // From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
 // FUNCTION: 0x0064B570
@@ -86,12 +82,10 @@ int HostilityRow::FindGroupIndex(unsigned int group)
 // FUNCTION: 0x0064B690
 void HostilityRow::Save(Gff4::BlockRef *block)
 {
-    void *saveStruct;
     if (block->block)
     {
         Gff4::BlockRef local;
-        saveStruct = (void *)groupId;
-        block->SetUInt32(0x4043, *(unsigned int *)&saveStruct);
+        block->SetUInt32(0x4043, groupId);
         block->GetStructFieldRef(&local, 0x4044);
         if (local.block)
         {
@@ -99,8 +93,8 @@ void HostilityRow::Save(Gff4::BlockRef *block)
             local.ResizeList(count);
             for (unsigned int i = 0; i < count; ++i)
             {
-                saveStruct = (void *)(*groups)[i];
-                local.SetListElementDword(i, (int *)&saveStruct);
+                unsigned int value = (*groups)[i];
+                local.SetListElementDword(i, value);
             }
         }
     }
@@ -166,11 +160,6 @@ void GroupHostility::RefreshPerceptionForGroupChange(unsigned int groupA, unsign
             }
         }
     }
-}
-
-namespace World_Update
-{
-
 }
 
 // From src/AI/0x0064B810_HostilityRow_IsHostileTo.cpp

@@ -44,15 +44,8 @@ extern const float kAreaPathingWalkMargin = 0.5f; // 0x00B1B7B8
 extern const float kAreaPathingZero = 0.0f;       // 0x00B1B7BC
 
 unsigned int g_randomSymmetricSeed;
-extern "C" void _ReadWriteBarrier();
-#pragma intrinsic(_ReadWriteBarrier)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
-
-static inline int Minimum(int a, int b)
-{
-    return a < b ? (_ReadWriteBarrier(), a) : (_ReadWriteBarrier(), b);
-}
 
 static inline int RandomRange(int low, int high)
 {
@@ -373,8 +366,7 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
     const double degreesToRadians = 0.017453279346227646;
     for (;;)
     {
-        int rawStep = (int)(stepNumerator / (radius * 8.0));
-        int angularStep = 5 > Minimum(120, rawStep) ? 5 : Minimum(120, rawStep);
+        int angularStep = __max(5, __min(120, (int)(stepNumerator / (radius * 8.0))));
         int jitter = RandomRange(-45, 14);
         int angle = 0;
         do
@@ -858,17 +850,14 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                 {
                     if (count > 0)
                         continue;
-                    struct
-                    {
-                        Math::Vector4f leftEnd, rightEnd, leftStart, rightStart;
-                    } edges;
-                    if (Geometry::SegmentSphereIntersections(
-                            center, otherRadius, SetEndpoint(edges.leftStart, Add(creature->position, side)),
-                            SetEndpoint(edges.leftEnd, Add(side, end)), &a, &b, 0) > 0)
+                    Math::Vector4f ends[2], starts[2];
+                    if (Geometry::SegmentSphereIntersections(center, otherRadius,
+                                                             SetEndpoint(starts[0], Add(creature->position, side)),
+                                                             SetEndpoint(ends[0], Add(side, end)), &a, &b, 0) > 0)
                         continue;
-                    count = Geometry::SegmentSphereIntersections(
-                        center, otherRadius, SetEndpoint(edges.rightStart, Sub(creature->position, side)),
-                        SetEndpoint(edges.rightEnd, Sub(end, side)), &a, &b, 0);
+                    count = Geometry::SegmentSphereIntersections(center, otherRadius,
+                                                                 SetEndpoint(starts[1], Sub(creature->position, side)),
+                                                                 SetEndpoint(ends[1], Sub(end, side)), &a, &b, 0);
                 }
                 if (count > 0)
                     continue;

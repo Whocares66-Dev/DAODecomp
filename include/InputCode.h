@@ -4,6 +4,6 @@
 // 0x00880670).
 namespace InputCode
 {
-int IsMouseButton(unsigned int code);   // 0x00880630
-int IsGamepadButton(unsigned int code); // 0x00880670
+bool IsMouseButton(unsigned int code);   // 0x00880630
+bool IsGamepadButton(unsigned int code); // 0x00880670
 } // namespace InputCode

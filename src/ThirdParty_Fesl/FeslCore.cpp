@@ -159,31 +159,13 @@
 
 extern unsigned char DAT_00BF1DE8;
 
-extern Fesl::Debug *DAT_00C1D9E8;
-
-void __cdecl FUN_0041DF70(int context, const char *text);
-
 static void __cdecl NoOp()
 {
 }
 
 extern const char *DAT_00BF1084;
 
-void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
-
-void __cdecl FUN_0041CDE0(void *, int);
-
-extern bool DAT_00C1D9FC;
-
-extern bool DAT_00C1D9FD;
-
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-
 extern const char DAT_00AE4158[] = "\n%s\n";
-
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
-
-const char *FUN_0041E700();
 
 static inline void Dispatch(Fesl::MemberCallback *callback, Fesl::TxnPacket *response, void *context)
 {
@@ -278,10 +260,6 @@ extern const char *DAT_00BF1494;
 
 extern const char *PTR_s_localizedMessage_00bf1488;
 
-extern ServiceHubImpl *DAT_00C1D9E4;
-
-extern int DAT_00C1DA0C;
-
 extern const char *DAT_00BF148C;
 
 extern DirtySDK::NetCrit g_plasmaGlobalCrit;
@@ -291,12 +269,6 @@ extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 extern unsigned short DAT_00BF1480;
 
 using namespace Fesl;
-
-Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub); // 0x0042B8B0
-
-void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
-
-Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub);
 
 extern const char s_feslTagFieldTypeChars[8] = {'g', 's', 'm', 'x', 'r', 't', 'l', 'f'};
 
@@ -328,14 +300,6 @@ extern const unsigned char DAT_00ae1108[256] = {
 };
 
 extern char DAT_00bf1482;
-
-int FUN_0041E160(unsigned value);
-
-void FUN_00420510(int count, const char *input, char *output); // 0x00420510
-
-extern const char DAT_00AE3BB0[];
-
-extern const char DAT_00AE3BB8[];
 
 namespace Fesl
 {
@@ -706,10 +670,6 @@ extern LegacyCommand *g_gsumCommandTable[];
 
 }
 
-void FUN_00422CF0(Fesl::DomainPartition *, Fesl::TxnPacket *);
-
-void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask);
-
 inline const char *Environment(int mode)
 {
     switch (mode)
@@ -725,8 +685,6 @@ inline const char *Environment(int mode)
     }
 }
 
-void FUN_00420C20(const __int64 *, unsigned, char *, unsigned, char);
-
 extern Fesl::LegacyCommand *PTR_PTR_00bf13b0[];
 
 extern const char *PTR_DAT_00bf13ac;
@@ -736,8 +694,6 @@ namespace Fesl
 extern char g_achiCommandsInitialized;
 
 } // namespace Fesl
-
-extern Fesl::FeslHandlerNode *DAT_00BF149C[2];
 
 extern const unsigned int DAT_00AE12A0[257] = {
     2u,          3u,          5u,          7u,          11u,         13u,         17u,         19u,         23u,
@@ -770,18 +726,6 @@ extern const unsigned int DAT_00AE12A0[257] = {
     1725587117u, 1866894511u, 2019773507u, 2185171673u, 2364114217u, 2557710269u, 2767159799u, 2993761039u, 3238918481u,
     3504151727u, 3791104843u, 4101556399u, 4294967291u, 4294967291u,
 };
-
-extern ServiceHubImpl *DAT_00C1D9E4;
-
-extern bool DAT_00C1D9FE;
-
-void FUN_0042E130();
-
-extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
-
-Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub);
-
-Fesl::AriesConnection *FUN_00426D60(int size);
 
 namespace Fesl
 {
@@ -4073,7 +4017,7 @@ void Fesl::HandlerMap::FUN_00421420(FeslHandlerNode **table, unsigned count)
         while (node)
         {
             FeslHandlerNode *current = node;
-            node = node->next;
+            node = node->mpNext;
             if (!DAT_00C1D9E0)
                 printf("no FESL allocator defined\n");
             if (DAT_00C1D9E0)
@@ -4606,6 +4550,8 @@ inline void Fesl::PendingTransaction::InvokeStatusCallback(TxnPacket *value)
 {
     DispatchStatus(&statusCallback, value, payload, payloadSize);
 }
+
+// FUNCTION: 0x004226B0 Fesl::TransactionPayload::`scalar deleting destructor'
 
 // The "fsys" command table (Hello, Ping, Goodbye, Suicide, MemCheck, GetPingSites), filled once.
 // FUNCTION: 0x00422740
@@ -5561,8 +5507,6 @@ void Fesl::FrameworkParametersImpl::SetNpIdLookupLimits(int maxLookups, int thre
     maxActiveNpIdLookups = maxLookups;
     npIdLookupThreadPriority = threadPriority;
 }
-
-extern const char *DAT_00BF1088;
 
 namespace Fesl
 {
@@ -7404,7 +7348,7 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
 // FUNCTION: 0x00425940 eastl::basic_string<char,eastl::allocator>::DeallocateSelf
 
 // FUNCTION: 0x00425990
-Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const InsertValue &value)
+Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const HandlerEntry &value)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -7412,10 +7356,9 @@ Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const InsertValue &value)
         DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(FeslHandlerNode), 0) : malloc(sizeof(FeslHandlerNode)));
     if (node)
     {
-        node->key = value.key;
-        node->value = value.handler;
+        new (&node->mValue) HandlerEntry(value);
     }
-    node->next = 0;
+    node->mpNext = 0;
     return node;
 }
 
@@ -7427,9 +7370,9 @@ void Fesl::HandlerMap::FUN_004259F0(unsigned size)
     {
         while (FeslHandlerNode *node = buckets[i])
         {
-            unsigned index = node->key % size;
-            buckets[i] = node->next;
-            node->next = newBuckets[index];
+            unsigned index = node->mValue.first % size;
+            buckets[i] = node->mpNext;
+            node->mpNext = newBuckets[index];
             newBuckets[index] = node;
         }
     }
@@ -9632,9 +9575,9 @@ Fesl::HandlerMap::Iterator Fesl::HandlerMap::Find(const unsigned &key)
     FeslHandlerNode *entry = *slot;
     while (entry)
     {
-        if (k == entry->key)
+        if (k == entry->mValue.first)
             break;
-        entry = entry->next;
+        entry = entry->mpNext;
     }
     return entry ? Iterator(entry, slot) : Iterator(array[count], &array[count]);
 }
@@ -10727,8 +10670,7 @@ void Fesl::StateMachine::EnterState(unsigned key, const void *arg)
     unsigned saved = key;
     HandlerMap *map = &table;
     HandlerMap::Iterator result = map->Find(saved);
-    ConnectionStateHandler *handler =
-        result.entry == map->buckets[map->bucketCount] ? 0 : static_cast<ConnectionStateHandler *>(result.entry->value);
+    ConnectionStateHandler *handler = result == map->end() ? 0 : static_cast<ConnectionStateHandler *>(result->second);
     activeHandler = handler;
     if (handler)
         handler->OnActivate(arg);
@@ -11639,17 +11581,17 @@ void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsign
 // FUNCTION: 0x0042E5A0 eastl::rbtree<int,eastl::pair<int const,ServiceHubImpl::Registration>,eastl::less<int>,eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<int const,ServiceHubImpl::Registration> >,1,1>::DoNukeSubtree
 
 // FUNCTION: 0x0042E620
-Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const InsertValue &value, InsertHint insertHint)
+Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const HandlerEntry &value, eastl::true_type)
 {
-    unsigned key = value.key;
+    unsigned key = value.first;
     unsigned bucket = key % bucketCount;
     FeslHandlerNode **slot = &buckets[bucket];
     FeslHandlerNode *node = *slot;
     while (node)
     {
-        if (key == node->key)
+        if (key == node->mValue.first)
             return InsertResult(node, slot, false);
-        node = node->next;
+        node = node->mpNext;
     }
     GrowthPolicy::Result resize;
     growth.CalculateBucketCount(&resize, bucketCount, count, 1);
@@ -11659,7 +11601,7 @@ Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const InsertValue &value
         bucket = key % resize.count;
         FUN_004259F0(resize.count);
     }
-    node->next = buckets[bucket];
+    node->mpNext = buckets[bucket];
     buckets[bucket] = node;
     ++count;
     return InsertResult(node, &buckets[bucket], true);
@@ -11705,10 +11647,6 @@ TransactorImpl *Fesl::SystemService::vf00()
 {
     return GetHub()->feslTransactor;
 }
-
-void __cdecl FUN_0042C2B0(void *value, void *userData);
-
-void __cdecl FUN_0042C2C0(void *value, void *userData);
 
 // The platform name Hello reports for the hub's title.
 static inline const char *ClientPlatform(::ServiceHubImpl *hub)
@@ -11842,12 +11780,8 @@ Fesl::StateMachine::StateMachine()
 // FUNCTION: 0x0042EFB0
 void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
 {
-    HandlerMap::InsertValue value;
-    value.key = key;
-    value.handler = handler;
-    HandlerMap::InsertHint hint;
-    hint.enabled = false;
-    table.Insert(value, hint);
+    HandlerEntry value(key, handler);
+    table.Insert(value, eastl::true_type());
     handler->key = key;
 }
 
@@ -12009,8 +11943,6 @@ Fesl::TitleParametersImpl *ServiceHubImpl::GetTitleParameters()
     return DAT_00C1DA08;
 }
 
-typedef ServiceHubImpl::Registrations::fixed_allocator_type RegistrationPool;
-
 // FUNCTION: 0x0042F930
 Fesl::AccountService *ServiceHubImpl::GetService0()
 {
@@ -12076,8 +12008,6 @@ void *ServiceHubImpl::GetManager8()
 {
     return managers[8];
 }
-
-extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;
 
 // FUNCTION: 0x0042FA20
 void *ServiceHubImpl::GetManager6()
@@ -12651,12 +12581,6 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
         FUN_00424B90(&data);
     }
 }
-
-extern bool DAT_00C1D9FC, DAT_00C1D9FD;
-
-void FUN_00427E20();
-
-ServiceHubImpl *FUN_00430B10();
 
 // Initializes Fesl services and checks the supplied object's configuration.
 // FUNCTION: 0x004310B0

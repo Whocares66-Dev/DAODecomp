@@ -769,13 +769,13 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(Gff4::BlockRef *blockRef)
 
 // From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
 // FUNCTION: 0x0079A770
-Math::Vector4f *Gff4::BlockRef::GetListElementVector3(Math::Vector4f *out, unsigned int index)
+Vector3f *Gff4::BlockRef::GetListElementVector3(Vector3f *out, unsigned int index)
 {
     Gff4::Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->ReadVector3Checked(out, size * index + 4, TypeWord(offset));
+        child->ReadVector3Checked(&out->x, size * index + 4, TypeWord(offset));
         return out;
     }
     out->x = 0.0f;
@@ -815,9 +815,9 @@ int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
             this->outlineIndices = new unsigned int[this->pointCount];
             for (int i = 0; i < this->pointCount; ++i)
             {
-                Math::Vector4f out;
+                Vector3f out(Vector3f::Uninitialized);
                 local.GetListElementVector3(&out, i);
-                (*(Vector3f *volatile *)&this->points)[i].simd = _mm_add_ps(out.v, tmp.v);
+                (*(Vector3f *volatile *)&this->points)[i].simd = _mm_add_ps(out.simd, tmp.v);
                 this->outlineIndices[i] = i;
             }
         }

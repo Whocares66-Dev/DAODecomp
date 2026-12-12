@@ -37,45 +37,42 @@ class FacialAnimationManager : public IFacialAnimationManager
     virtual bool Initialize();                     // slot 2, 0x0084C720
     virtual bool Shutdown();                       // slot 3, 0x0084DDB0
     virtual FacialAnimationBlueprint *GetBlueprint(ECBase::ECString *name, bool create); // slot 4, 0x0084D870
-    virtual bool UnloadBlueprintsOf(FacialAnimationBlueprint *blueprint);                                    // slot 5, 0x0084CC50
-    virtual bool UnloadBlueprint(const ECBase::ECString *name); // slot 6, 0x0084D1A0
+    virtual bool UnloadBlueprintsOf(FacialAnimationBlueprint *blueprint);                // slot 5, 0x0084CC50
+    virtual bool UnloadBlueprint(const ECBase::ECString *name);                          // slot 6, 0x0084D1A0
     virtual bool LoadAnimSetFromHandle(ECBase::ECString *name,
-                                       Resources *resource); // slot 7, 0x0084E070
-    virtual bool LoadAnimSet(const ECBase::ECString *name);  // slot 8, 0x0084E1E0
-    virtual bool UnloadAnimSet(const ECBase::ECString *name); // slot 9, 0x0084E6C0
-    virtual float GetAnimDuration(ECBase::ECString *name);   // slot 10, 0x0084E3F0
-    virtual FacialAnimationPlayer *CreatePlayer(FacialAnimationBlueprint *blueprint);             // slot 11, 0x0084D3A0
-    virtual bool DestroyPlayer(FacialAnimationPlayer *player);                // slot 12, 0x0084D060
-    virtual bool Update(double dt);                          // slot 13, 0x0084CB60
+                                       Resources *resource);                          // slot 7, 0x0084E070
+    virtual bool LoadAnimSet(const ECBase::ECString *name);                           // slot 8, 0x0084E1E0
+    virtual bool UnloadAnimSet(const ECBase::ECString *name);                         // slot 9, 0x0084E6C0
+    virtual float GetAnimDuration(ECBase::ECString *name);                            // slot 10, 0x0084E3F0
+    virtual FacialAnimationPlayer *CreatePlayer(FacialAnimationBlueprint *blueprint); // slot 11, 0x0084D3A0
+    virtual bool DestroyPlayer(FacialAnimationPlayer *player);                        // slot 12, 0x0084D060
+    virtual bool Update(double dt);                                                   // slot 13, 0x0084CB60
     virtual void vf38();                                     // slot 14, 0x005BDCF0 (a shared stub)
     virtual void SetIgnoreVoicePosition(unsigned char flag); // slot 15, 0x0084D370
 
-    static FacialAnimationManager *Get();                  // 0x0084DCB0
-    static void *__cdecl Allocate(unsigned int size);      // 0x0084C600
+    static FacialAnimationManager *Get();                                      // 0x0084DCB0
+    static void *__cdecl Allocate(unsigned int size);                          // 0x0084C600
     static void *__cdecl AllocateDebug(unsigned int size, const char *system); // 0x0084C620
-    static void __cdecl Free(void *p, unsigned int size);  // 0x0084C630
-    static void __fastcall DeleteAllBlueprints(
-        ECBase::ECHashMap<ECBase::ECString, FacialAnimationBlueprint *>::Base &blueprints); // 0x0084DD20
-    bool UpdatePlayers(double dt);                                                 // 0x0084CAF0
-    void EraseBlueprint(const ECBase::ECString &name);                             // 0x0084D120
-    bool LoadAnimSetFromResource(ECBase::ECString *name, Resources *res);                      // 0x0084DBA0
-    bool LoadAnimSetInternal(const ECBase::ECString *name);                                    // 0x0084DEA0
-    bool UnloadAnimSetInternal(const ECBase::ECString *name);                                  // 0x0084E270
+    static void __cdecl Free(void *p, unsigned int size);                      // 0x0084C630
+    bool UpdatePlayers(double dt);                                             // 0x0084CAF0
+    bool LoadAnimSetFromResource(ECBase::ECString *name, Resources *res);      // 0x0084DBA0
+    bool LoadAnimSetInternal(const ECBase::ECString *name);                    // 0x0084DEA0
+    bool UnloadAnimSetInternal(const ECBase::ECString *name);                  // 0x0084E270
 
     static unsigned int s_allocatedBytes;
     static ECBase::ECString s_fxaExtension;
     static ECBase::ECString s_fxeExtension; // 0x00C39F0C
 
-    unsigned char hasShutDown;                                       // +0x4
-    unsigned char sdkInitialized;                                    // +0x5
+    unsigned char hasShutDown;                                               // +0x4
+    unsigned char sdkInitialized;                                            // +0x5
     ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *> animSets; // +0x8: loaded animation sets (0x48 bytes)
     ECBase::ECDynArray<FacialAnimationPlayer *> players; // +0x50 (0x10 bytes, constructor 0x0040D610; element type
                                                          // INFERRED, as the library notes for
                                                          // ECDynArray<FacialAnimationPlayer*>::s_default 0x00C39F28)
     ECBase::ECHashMap<ECBase::ECString, FacialAnimationBlueprint *>
-        blueprints;                                                     // +0x60: blueprints by name (0x48 bytes)
-    Multithreading::Mutex mutexA8;                                      // +0xA8 (0x20 bytes, constructor 0x004CB280)
-    unsigned char ignoreVoicePosition;                                  // +0xC8
-    char pad_00C9[0x3];                                                 // +0xC9 to the end, nothing proves a field
+        blueprints;                    // +0x60: blueprints by name (0x48 bytes)
+    Multithreading::Mutex mutexA8;     // +0xA8 (0x20 bytes, constructor 0x004CB280)
+    unsigned char ignoreVoicePosition; // +0xC8
+    char pad_00C9[0x3];                // +0xC9 to the end, nothing proves a field
 };
 } // namespace FacialAnimation

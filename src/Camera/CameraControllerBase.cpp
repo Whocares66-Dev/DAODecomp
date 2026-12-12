@@ -571,7 +571,7 @@ void CameraControllerBase::Update(float dt)
     {
         CameraRig *r = self->rig;
         const Math::Vector4f *p = GetCameraPlace(&place);
-        r->SetPositionTarget(&p->v);
+        r->SetPositionTarget(p);
     }
     ClearWheelAccumulator();
 }

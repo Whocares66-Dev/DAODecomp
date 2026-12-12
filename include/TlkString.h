@@ -176,10 +176,10 @@ template <template <class> class L, template <class> class S, class N> double At
     return 0.0;
 }
 
-template <template <class> class L, template <class> class S, class N> int *Attribute<TlkString, L, S, N>::GetTypeTag()
+template <template <class> class L, template <class> class S, class N>
+const int *Attribute<TlkString, L, S, N>::GetTypeTag()
 {
-    static int s_typeTag = 0;
-    return &s_typeTag;
+    return Detail::AttributeTag<Attribute>::Get(this);
 }
 
 template <template <class> class L, template <class> class S, class N>

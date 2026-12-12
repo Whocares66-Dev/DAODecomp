@@ -43,8 +43,6 @@
 #include <stdarg.h>
 #include <xstring>
 #include "GUI/ScaleformManager.h"
-#include "GUI/HighlightInfo.h"
-#include "GUI/TournamentScoreboardEntry.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
@@ -257,15 +255,7 @@ int SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Recipe *> >::G
 
 // FUNCTION: 0x00726B00 SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-namespace GUI
-{
-// FUNCTION: 0x00726B80
-void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo *> *array)
-{
-    *array = ECBase::ECDynArray<HighlightInfo *>(0);
-}
-
-} // namespace GUI
+// FUNCTION: 0x00726B80 SmartData::ArrayFromText<ECBase::ECDynArray<GUI::Ingredient *> >
 
 // FUNCTION: 0x00726BE0
 GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name, const ECBase::ECString *product)

@@ -102,7 +102,8 @@ void GraphicsStructures::ObjectNodeCrust::GetMemoryFootprint(int *a, int *b)
 // From
 // src/Rendering/0x0057BA30_GraphicsStructures_ObjectNodeCrust_UpdateWorldTransform.cpp
 // FUNCTION: 0x0057BA30
-void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
+void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
+                                                               Math::Matrix4x4f *c)
 {
     if (attachDependency != 0)
     {
@@ -119,9 +120,7 @@ void GraphicsStructures::ObjectNodeCrust::UpdateWorldTransform(Math::Matrix4x4f 
             Math::Matrix4x4f tmp;
             children[i]->UpdateWorldTransform(
                 &worldMatrix, &objectWorldMatrix,
-                Math::Matrix4x4f::Multiply(
-                    &tmp, &modelSpaceMatrix,
-                    worldMatrix.InverseScaled(&inv, &scale.x)));
+                Math::Matrix4x4f::Multiply(&tmp, &modelSpaceMatrix, worldMatrix.InverseScaled(&inv, scale)));
         }
     }
     else

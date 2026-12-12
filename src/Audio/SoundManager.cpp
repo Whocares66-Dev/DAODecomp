@@ -518,10 +518,10 @@ bool SoundEventInstance::Resume()
 }
 
 // FUNCTION: 0x005B66B0
-bool SoundEventInstance::SetParameter(ECBase::ECString *name, float value, bool arg)
+bool SoundEventInstance::SetParameter(const ECBase::ECString &name, float value, bool arg)
 {
     if (content != 0)
-        return content->SetParameter(name, value, arg);
+        return content->SetParameter(&name, value, arg);
     return false;
 }
 
@@ -1705,7 +1705,7 @@ void SoundEmitter::StopAllInstances()
 
 // From src/Audio/0x005B9620_SoundProjectMap_LoadProject.cpp
 // FUNCTION: 0x005B9620
-unsigned char SoundProjectMap::LoadProject(ECBase::ECString *name, unsigned char precache)
+unsigned char SoundProjectMap::LoadProject(const ECBase::ECString *name, unsigned char precache)
 {
     if (name->size() == 0)
     {
@@ -1885,7 +1885,7 @@ void SoundManager::StopByPath(const ECBase::ECString *path)
 
 // From src/Audio/SoundManager_2.cpp
 // FUNCTION: 0x005BA220
-unsigned char SoundManager::LoadProject(ECBase::ECString *name, unsigned char precache)
+unsigned char SoundManager::LoadProject(const ECBase::ECString *name, unsigned char precache)
 {
     SoundProjectMap *p = projects;
     unsigned char result = false;
@@ -2227,7 +2227,7 @@ bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
                         }
                         {
                             ECBase::ECString p(L"cutscene");
-                            SetParameter(&p, 1.0f, 0);
+                            SetParameter(p, 1.0f, 0);
                         }
                     }
                 }
@@ -2846,7 +2846,7 @@ bool SoundManager::PlayOneShot(const ECBase::ECString *path, Math::Vector4f *pos
                 }
                 if (params->flags & 0x10)
                 {
-                    inst->SetParameter(&params->text, params->paramValue, 0);
+                    inst->SetParameter(params->text, params->paramValue, 0);
                 }
             }
             if (inst->Start(0, cutscene))
@@ -2896,7 +2896,7 @@ bool SoundManager::PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, 
             }
             if (p->flags & 0x10)
             {
-                inst->SetParameter(&p->text, p->paramValue, 0);
+                inst->SetParameter(p->text, p->paramValue, 0);
             }
         }
         if (inst->Start(0, cutsceneScale))
@@ -3201,7 +3201,7 @@ void SoundManager::Update(int mode, float dt)
             {
                 inst->distanceScale = 1.0f;
                 inst->ApplyMaxDistanceScale();
-                inst->SetParameter(StringArgument(L"cutscene"), 0.0f, 0);
+                inst->SetParameter(L"cutscene", 0.0f, 0);
             }
 
             if (!inst->IsPlaying(1))

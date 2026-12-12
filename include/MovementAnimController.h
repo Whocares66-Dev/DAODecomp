@@ -12,6 +12,7 @@ struct MovementInput
 {
     __m128 vecs[5];
     float remainingDistance, speed, targetSpeed;
+    int state; // +0x5C, zeroed by MovementController::PushAnimInput
 };
 
 class MovementAnimController

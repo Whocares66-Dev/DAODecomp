@@ -179,7 +179,7 @@ class AnimBase
     virtual ~AnimBase();
     virtual void AddToScene(Graphics::ISceneInstance *scene);
     virtual void RemoveFromScene();
-    virtual bool SetHeraldryMap(unsigned char index, ECBase::ECString *texture);
+    virtual bool SetHeraldryMap(unsigned char index, const ECBase::ECString &texture);
     virtual bool SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture);
     virtual bool ApplyMaterialOverrides(ECBase::ECDynArray<TintBlock> &overrides);
     virtual bool AddModelByName(ECBase::ECString *name, TintBlock *tintBlock);

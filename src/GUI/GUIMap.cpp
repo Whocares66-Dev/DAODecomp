@@ -25,6 +25,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Renderer/VertexStreamList.h"
 #include <stdlib.h>
+#include <string.h>
 
 Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
 
@@ -34,15 +35,6 @@ void __cdecl SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot); /
 
 void __cdecl BindMainRenderTarget(unsigned char flag); // 0x00456000
 } // namespace Renderer
-
-namespace
-{
-// a render-target texture keeps its Graphics::RenderTarget as the native texture
-inline Graphics::RenderTarget *MaskRenderTarget(Graphics::TextureInternal *texture)
-{
-    return texture->GetNativeTexture();
-}
-} // namespace
 
 // FUNCTION: 0x0072F030
 void GUI::GUIMap::SetBrushScale(float scale)
@@ -60,7 +52,9 @@ void GUI::GUIMap::StampBrush(float *pos)
         scale.y = brushScale;
         scale.z = 0.0f;
         float seed = pos[0] * 10.0 + pos[1];
-        srand(*(unsigned int *)&seed);
+        unsigned int bits;
+        memcpy(&bits, &seed, sizeof(bits));
+        srand(bits);
         Quaternion q = Quaternion::FromYawPitchRoll((float)(rand() % 0x168), 0.0f, 0.0f);
         Math::Matrix4x4f::FromQuaternionTranslationScale(&brushRenderContext->partMatrix, &q.x, pos, &scale.x);
         visibilityBrushMaterial->Render(brushBatch, brushRenderContext, 1);
@@ -73,7 +67,7 @@ void GUI::GUIMap::BeginMaskRender(bool clear)
     if (!maskActive)
     {
         maskActive = true;
-        Graphics::RenderTarget *view = MaskRenderTarget(holder.Get()->GetNativeTexture());
+        Graphics::RenderTarget *view = holder.Get()->GetNativeTexture()->GetNativeTexture();
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
         Renderer::SetRenderTarget(view, 0);
         if (clear)
@@ -92,7 +86,7 @@ void GUI::GUIMap::EndMaskRender()
     {
         maskActive = false;
         Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        MaskRenderTarget(holder.Get()->GetNativeTexture())->MarkUnbound();
+        holder.Get()->GetNativeTexture()->GetNativeTexture()->MarkUnbound();
         Renderer::BindMainRenderTarget(1);
         driver->SetRenderState(0x21, 0x2e);
     }

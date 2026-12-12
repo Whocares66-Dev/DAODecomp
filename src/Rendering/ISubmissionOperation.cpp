@@ -36,30 +36,9 @@ class EffectName : public ECBase::ECString
     }
 };
 
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Renderer
-{
-class RenderContext;
-
-} // namespace Renderer
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-}
-
-} // namespace Renderer
-
 #pragma intrinsic(_ReadWriteBarrier)
 
-// Externally defined specializations (owned by CCObject.cpp / IGraphicsInternal.cpp).
-template <> bool std::vector<void *>::empty() const;
-template <>
-void *SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                           SmartData::ObserverNotification>::Get() const;
+template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
 
 template <class T> static inline T *CheckedData(ECBase::ECDynArray<T> &items)
 {
@@ -207,18 +186,16 @@ void Renderer::SOSemanticOverride::ExecuteOnObject(Graphics::IRenderableNode *ob
 Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(const wchar_t *materialObject,
                                                                              const wchar_t *unused,
                                                                              const wchar_t *semantic)
-    : ISubmissionOperation(1)
+    : ISubmissionOperation(1), instanceOverride(0)
 {
-    int zero = 0;
-    this->instanceOverride = (Graphics::MaterialObjectInstance *)zero;
     ECBase::ECString s1(materialObject);
     ECBase::ECString s2(unused);
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(&s1);
     this->instanceOverride = inst;
-    if (inst == (Graphics::MaterialObjectInstance *)zero)
+    if (inst == 0)
     {
-        this->enabled = zero != 0;
+        this->enabled = false;
     }
     else
     {
@@ -269,9 +246,8 @@ void Renderer::SOFBEffectEventTrigger::Execute(void *objects)
 
 // From src/Rendering/0x0046F450_Renderer_SODistanceSort_SODistanceSort.cpp
 // FUNCTION: 0x0046F450
-Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0)
+Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0), farthest(farthest)
 {
-    this->farthest = farthest;
 }
 
 // From
@@ -279,8 +255,7 @@ Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0)
 // FUNCTION: 0x0046F470
 float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(Graphics::IRenderableNode *object)
 {
-    Graphics::IRenderableNode *r = object;
-    float *t = r->GetWorldMatrix()->m;
+    const float *t = object->GetWorldMatrix()->m;
     __declspec(align(16)) Vector3 pos;
     pos.x = t[3];
     pos.y = t[7];
@@ -452,25 +427,9 @@ Graphics::MaterialTechnique *Graphics::MaterialObjectInstance::ResolveShader()
 // FUNCTION: 0x0046F700
 bool Renderer::SubmissionStage::GetFirstObjectMaterial(Graphics::MaterialSemantic **out)
 {
-    // The exe's vector<void *> code (the pointer vectors' member functions are one folded body).
-    ECBase::ECDynArray<void *> *v = reinterpret_cast<ECBase::ECDynArray<void *> *>(&items10);
-    if (!v->empty())
+    if (!items10.empty())
     {
-        void **p;
-        int n = 0;
-        if (v->RawFirst() == 0 || (n = ((int)v->RawLast() - (int)v->RawFirst()) >> 2) == 0)
-        {
-            p = (void **)&ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
-        }
-        else
-        {
-            if (!((unsigned int)n > 0u))
-            {
-                _invalid_parameter_noinfo();
-            }
-            p = v->RawFirst();
-        }
-        Graphics::IRenderableNode *o = (Graphics::IRenderableNode *)*p;
+        Graphics::IRenderableNode *o = items10[0];
         Graphics::MaterialObjectInstance *m = o->GetMaterialInstance();
         if (m != 0)
         {
@@ -492,50 +451,23 @@ int Renderer::SSShadowsEnabled::vf08()
 // FUNCTION: 0x0046F760
 bool Renderer::SOMaterialSort::Less::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b) const
 {
-    Graphics::MaterialObjectInstance *x = (a)->GetMaterialInstance();
-    Graphics::MaterialObjectInstance *y = (b)->GetMaterialInstance();
-    Graphics::MaterialTechnique *pvVar1;
-    Graphics::MaterialTechnique *pvVar2;
-    Graphics::MaterialSemantic *s;
-    if (x->inst44 != 0)
+    Graphics::MaterialObjectInstance *x = a->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *y = b->GetMaterialInstance();
+    Graphics::MaterialTechnique *first = GetTechnique(x);
+    Graphics::MaterialTechnique *second = GetTechnique(y);
+    int techniqueOrder = (int)first - (int)second;
+    if (techniqueOrder == 0)
     {
-        pvVar1 = x->inst44->ResolveShader();
-    }
-    else
-    {
-        s = x->semanticOverride.first;
-        if (s == 0)
-        {
-            s = x->semantic;
-        }
-        pvVar1 = s->GetTechnique();
-    }
-    if (y->inst44 != 0)
-    {
-        pvVar2 = y->inst44->ResolveShader();
-    }
-    else
-    {
-        s = y->semanticOverride.first;
-        if (s == 0)
-        {
-            s = y->semantic;
-        }
-        pvVar2 = s->GetTechnique();
-    }
-    int d = (int)pvVar1 - (int)pvVar2;
-    if (d == 0)
-    {
-        int iVar3 = (int)x->GetMaterialObjectHandle()->Get();
-        int iVar4 = (int)y->GetMaterialObjectHandle()->Get();
-        int d2 = iVar3 - iVar4;
-        if (d2 == 0)
+        int firstHandle = (int)x->GetMaterialObjectHandle()->Get();
+        int secondHandle = (int)y->GetMaterialObjectHandle()->Get();
+        int materialOrder = firstHandle - secondHandle;
+        if (materialOrder == 0)
         {
             return (int)a < (int)b;
         }
-        return d2 < 0;
+        return materialOrder < 0;
     }
-    return d < 0;
+    return techniqueOrder < 0;
 }
 
 // FUNCTION: 0x00470920
@@ -1007,46 +939,15 @@ void Renderer::SubmissionStage::Submit(RenderContext *ctx)
     }
 }
 
+// FUNCTION: 0x00471D40 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::CameraDistanceLess>
+
 // FUNCTION: 0x00471E30 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::CameraDistanceGreater>
 
 // FUNCTION: 0x00471F20 std::_Sort<Graphics::IRenderableNode * *,int,Renderer::SOMaterialSort::Less>
 
-// From src/Rendering/0x00472010_Renderer_SQObjectVector_SortNearestFirst.cpp
-// FUNCTION: 0x00472010
-void Renderer::SQObjectVector::SortNearestFirst(const ::Renderer::CameraDistanceLess &pred)
-{
-    Graphics::IRenderableNode **last = end;
-    if (begin > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    Graphics::IRenderableNode **first = begin;
-    if (first > end)
-    {
-        _invalid_parameter_noinfo();
-    }
-    ::Renderer::CameraDistanceLess p = pred;
-    std::_Sort<Graphics::IRenderableNode **, int, ::Renderer::CameraDistanceLess>(first, last,
-                                                                                  ((int)last - (int)first) >> 2, p);
-}
+// FUNCTION: 0x00472010 ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<Renderer::CameraDistanceLess>
 
-// From src/Rendering/0x00472060_Renderer_SODistanceSort_SortFarthestFirst.cpp
-// FUNCTION: 0x00472060
-void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater &pred)
-{
-    Graphics::IRenderableNode **last = (Graphics::IRenderableNode **)stagePhase;
-    if ((Graphics::IRenderableNode **)ownerStage > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    Graphics::IRenderableNode **first = (Graphics::IRenderableNode **)ownerStage;
-    if (first > (Graphics::IRenderableNode **)stagePhase)
-    {
-        _invalid_parameter_noinfo();
-    }
-    CameraDistanceGreater tmp = pred;
-    std::_Sort(first, last, ((char *)last - (char *)first) >> 2, tmp);
-}
+// FUNCTION: 0x00472060 ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<Renderer::CameraDistanceGreater>
 
 // FUNCTION: 0x004720B0
 void Renderer::SubmissionStage::ClearQueue()
@@ -1077,22 +978,18 @@ void Renderer::SubmissionStage::MergeAffinityDirective(IAffinityDirective *direc
 // FUNCTION: 0x004721C0
 void Renderer::SODistanceSort::Execute(void *nodes)
 {
-    Graphics::ICamera *t = (g_graphics->GetCurrentScene()->GetCamera());
+    Graphics::ICamera *t = g_graphics->GetCurrentScene()->GetCamera();
     t->GetPosition(&s_eyePosition.x);
-    switch (this->farthest)
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *list =
+        static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(nodes);
+    switch (farthest)
     {
-    case 0: {
-        CameraDistanceLess pred;
-        pred.dummy = 0;
-        ((SQObjectVector *)nodes)->SortNearestFirst(pred);
+    case 0:
+        list->Sort(CameraDistanceLess());
         break;
-    }
-    case 1: {
-        CameraDistanceGreater pred;
-        pred.dummy = 0;
-        ((SODistanceSort *)nodes)->SortFarthestFirst(pred);
+    case 1:
+        list->Sort(CameraDistanceGreater());
         break;
-    }
     }
 }
 
@@ -1100,8 +997,9 @@ void Renderer::SODistanceSort::Execute(void *nodes)
 // FUNCTION: 0x00472230
 void Renderer::SOMaterialSort::Execute(void *nodes)
 {
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *list = static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(nodes);
-    std::sort(list->begin(), list->end(), Less());
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *list =
+        static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(nodes);
+    list->Sort(Less());
 }
 
 // FUNCTION: 0x00472280

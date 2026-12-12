@@ -204,6 +204,8 @@ inline int DirectorySource::GetSortRank()
     return includeSubfolders != 0;
 }
 
+// FUNCTION: 0x004CF500 ECResMan::DirectorySource::`scalar deleting destructor'
+
 // FUNCTION: 0x004CF690
 bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
 {

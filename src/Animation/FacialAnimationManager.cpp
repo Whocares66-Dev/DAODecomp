@@ -24,12 +24,6 @@ unsigned char __cdecl FxLoadFromMemory(FxObject *object, void *data, int size, v
 } // namespace Face
 } // namespace OC3Ent
 
-namespace FacialAnimation
-{
-OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet();
-OC3Ent::Face::FxActor *__cdecl CreateFxActor();
-} // namespace FacialAnimation
-
 typedef ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *> FacialAnimSetMap;
 
 typedef ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlueprint *> FacialBlueprintMap;
@@ -84,24 +78,19 @@ wchar_t *__cdecl OC3Ent::Face::FxWString::WidenChars(wchar_t *dst, const char *s
         goto done;
     do
     {
-        dst[i] = (wchar_t)btowc((int)src[i]);
+        dst[i] = btowc(src[i]);
         ++i;
     } while (i < n);
 done:
     return dst;
 }
 
-namespace FacialAnimation
-{
-OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
-
-} // namespace FacialAnimation
 // FUNCTION: 0x0084C6A0
 OC3Ent::Face::FxWString::FxWString(const char *ansi)
 {
     unsigned int n = strlen(ansi);
     unk4 = (n + 1) * 2;
-    data = (wchar_t *)FxAlloc(unk4);
+    data = static_cast<wchar_t *>(FxAlloc(unk4));
     WidenChars(data, ansi, n);
     data[n] = 0;
 }
@@ -137,40 +126,17 @@ bool FacialAnimation::FacialAnimationManager::Initialize()
 namespace FacialAnimation
 {
 // FUNCTION: 0x0084C7F0
-OC3Ent::Face::FxActor *__cdecl CreateFxActor(void)
+OC3Ent::Face::FxActor *__cdecl CreateFxActor()
 {
     return new OC3Ent::Face::FxActor();
 }
 
-} // namespace FacialAnimation
-// From src/Animation/0x0084C860_FacialAnimation_CreateFxAnimSet.cpp
-// best attempt, score 4 (0 = match), Claude Haiku 5.5: Function body matches: 0
-// bytes differ in 0x0084C860 itself (score 4 only from one reference problem).
-// Shape: `return new OC3Ent::Face::FxAnimSet();` where FxAnimSet has an inline
-// `static void* operator new(unsigned) { return FxAlloc(0x20); }` (cdecl
-// FxAlloc in namespace OC3Ent::Face) and a `static void operator
-// delete(void*)`; the new-expression gives the EH frame, the null check and the
-// ctor call. Remaining diff: the compiler-generated
-// __ehhandler$?CreateFxAnimSet@FacialAnimation@1@SAPAXXZ at 0xAC93D4 differs
-// (10 bytes, likely the mov/jmp to ehfuncinfo/__CxxFrameHandler3). Tried global
-// class FacialAnimation (mangled
-// @FacialAnimation@@SA...) and nested namespace
-// FacialAnimation::FacialAnimation (mangled @FacialAnimation@1@SA..., matches
-// the original name): both leave the same 10-byte handler diff, so the name is
-// not the cause; suspect the handler/funcinfo layout or a second EH-related
-// detail. Checks used: 6. Candidate for 0x0084C860
-// FacialAnimation::CreateFxAnimSet.
-
-namespace FacialAnimation
-{
-OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet(void);
-
-} // namespace FacialAnimation
 // FUNCTION: 0x0084C860
-OC3Ent::Face::FxAnimSet *__cdecl FacialAnimation::CreateFxAnimSet(void)
+OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet()
 {
     return new OC3Ent::Face::FxAnimSet();
 }
+} // namespace FacialAnimation
 
 // FUNCTION: 0x0084C8D0
 OC3Ent::Face::FxString::FxString(unsigned reserve) : buf(reserve == 0 ? 0 : reserve + 1)
@@ -322,22 +288,17 @@ bool FacialAnimation::FacialAnimationManager::DestroyPlayer(FacialAnimationPlaye
     return true;
 }
 
-// From
-// src/Animation/0x0084D120_FacialAnimation_FacialAnimationManager_EraseBlueprint.cpp
 // FUNCTION: 0x0084D120
-// The exe calls this with the blueprint map (+0x60) in ecx (UnloadBlueprint
-// 0x0084D1A0), so the body works on the map.
-void FacialAnimation::FacialAnimationManager::EraseBlueprint(const ECBase::ECString &name)
+template <> void FacialBlueprintMap::EraseAndDelete(const ECBase::ECString &name)
 {
-    FacialAnimationBlueprintMap &blueprints = *(FacialAnimationBlueprintMap *)(this);
-    if (!blueprints.empty())
+    if (!empty())
     {
-        FacialAnimationBlueprintMap::iterator it;
-        it = blueprints.find(name);
-        if (it != blueprints.end())
+        iterator it;
+        it = find(name);
+        if (it != end())
         {
-            FacialAnimationBlueprint *bp = it->second;
-            blueprints.erase(it);
+            FacialAnimation::FacialAnimationBlueprint *bp = it->second;
+            erase(it);
             delete bp;
         }
     }
@@ -362,7 +323,7 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprint(const ECBase::ECSt
     if (!blueprint)
         return false;
     OC3Ent::Face::FxActor *actor = blueprint->actor;
-    ((FacialAnimationManager *)(&blueprints))->EraseBlueprint(key);
+    blueprints.EraseAndDelete(key);
     bool removed = OC3Ent::Face::FxActor::RemoveActor(actor);
     if (removed == false)
         return false;
@@ -413,9 +374,7 @@ FacialAnimation::FacialAnimationBlueprint::FacialAnimationBlueprint(OC3Ent::Face
     unsigned pos = defaultName.size();
     for (unsigned i = 0; i < param->bones.bones.count; ++i)
     {
-        unsigned offset = i * sizeof(OC3Ent::Face::FxMasterBoneListEntry);
-        offset += (unsigned)param->bones.bones.data;
-        OC3Ent::Face::FxString &text = ((OC3Ent::Face::FxMasterBoneListEntry *)offset)->bone.name.GetAsString();
+        OC3Ent::Face::FxString &text = param->bones.bones[i].bone.name.GetAsString();
         ECBase::ECString key(text.Substring(pos, 0xffffffff).ToWide().GetData());
         boneIndices.Insert(key, i);
     }
@@ -446,7 +405,7 @@ inline int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(ECBase::ECStr
     {
         return -1;
     }
-    return (int)r.first->second;
+    return static_cast<int>(r.first->second);
 }
 
 // From
@@ -591,6 +550,17 @@ FacialAnimation::FacialAnimationManager *FacialAnimation::FacialAnimationManager
     return &s_instance;
 }
 
+// FUNCTION: 0x0084DD20
+template <> void FacialBlueprintMap::ClearAndDeleteValues()
+{
+    iterator it;
+    for (it = begin(); it != end(); ++it)
+    {
+        delete (*it).second;
+    }
+    clear();
+}
+
 // FUNCTION: 0x0084DDB0
 bool FacialAnimation::FacialAnimationManager::Shutdown()
 {
@@ -607,24 +577,12 @@ bool FacialAnimation::FacialAnimationManager::Shutdown()
             UnloadAnimSet(&key);
             animSets.Begin(it);
         }
-        DeleteAllBlueprints(blueprints);
+        blueprints.ClearAndDeleteValues();
         players.DeleteAll(false);
         OC3Ent::Face::FxSDKShutdown();
         hasShutDown = 1;
     }
     return true;
-}
-
-// FUNCTION: 0x0084DD20
-void __fastcall FacialAnimation::FacialAnimationManager::DeleteAllBlueprints(
-    ECBase::ECHashMap<ECBase::ECString, FacialAnimationBlueprint *>::Base &blueprints)
-{
-    ECBase::ECHashMap<ECBase::ECString, FacialAnimationBlueprint *>::Base::iterator it;
-    for (it = blueprints.begin(); it != blueprints.end(); ++it)
-    {
-        delete (*it).second;
-    }
-    blueprints.clear();
 }
 
 // FUNCTION: 0x0084DEA0
@@ -747,7 +705,7 @@ float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString 
     }
     OC3Ent::Face::FxName fx(key.ToNarrow().c_str());
     const OC3Ent::Face::FxAnimGroup &a = set->GetAnimGroup();
-    unsigned found = (unsigned)-1;
+    unsigned found = ~0u;
     unsigned num = a.anims.count;
     for (unsigned i = 0; i < num; ++i)
     {

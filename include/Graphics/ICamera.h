@@ -28,7 +28,7 @@ class ICamera
     virtual ~ICamera()
     {
     }
-    virtual void SetPositionOrientation(float *position, float *rotation) = 0;
+    virtual void SetPositionOrientation(const float *position, const float *rotation) = 0;
     virtual void SetViewport(int x, int y, int width, int height) = 0;
     virtual void SetFieldOfView(float fov) = 0;
     virtual void SetVec120(float *value) = 0;

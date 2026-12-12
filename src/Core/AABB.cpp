@@ -2,65 +2,31 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "Math/MathEpsilon.h"
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3.h"
-#include "Gff4/FlatFile.h"
 #include <limits>
 #include "Geometry.h"
-
-namespace Math
-{
-class Vector4f;
-}
-
-namespace Geometry
-{
-
-}
-
-// From src/Core/0x004522E0_Math_CollisionObject_operator.cpp
 
 namespace Math
 {
 // FUNCTION: 0x004D2A60
 void CollisionObject::SetMatrixA(const Matrix4x4f *src)
 {
-    Matrix4x4f *d = &matrices[0];
-    Matrix4x4f &inv = matrices[1];
-    d->row[0] = src->row[0];
-    d->row[1] = src->row[1];
-    d->row[2] = src->row[2];
-    d->row[3] = src->row[3];
-    Matrix4x4f buf;
-    Matrix4x4f *p = d->InverseRigid(&buf);
-    inv.row[0] = p->row[0];
-    inv.row[1] = p->row[1];
-    inv.row[2] = p->row[2];
-    inv.row[3] = p->row[3];
+    matrices[0] = *src;
+    Matrix4x4f inverse;
+    matrices[1] = *matrices[0].InverseRigid(&inverse);
 }
 
 // FUNCTION: 0x004D2AD0
 void CollisionObject::SetMatrixB(const Matrix4x4f *src)
 {
-    Matrix4x4f *d = &matrices[2];
-    Matrix4x4f &invB = matrices[3];
-    d->row[0] = src->row[0];
-    d->row[1] = src->row[1];
-    d->row[2] = src->row[2];
-    d->row[3] = src->row[3];
-    Matrix4x4f buf;
-    Matrix4x4f *p = d->InverseRigid(&buf);
-    invB.row[0] = p->row[0];
-    invB.row[1] = p->row[1];
-    invB.row[2] = p->row[2];
-    invB.row[3] = p->row[3];
+    matrices[2] = *src;
+    Matrix4x4f inverse;
+    matrices[3] = *matrices[2].InverseRigid(&inverse);
 }
 
 } // namespace Math
-
-#pragma inline_depth()
 
 // From src/Core/0x004D2B40_Math_AABB_UpdateCenter.cpp
 // FUNCTION: 0x004D2B40
@@ -76,27 +42,20 @@ void Math::AABB::UpdateCenter()
 Math::AABB::AABB(const ::Vector3f *points, unsigned int count) throw()
     : min(0.0f, 0.0f, 0.0f), max(0.0f, 0.0f, 0.0f), center(0.0f, 0.0f, 0.0f)
 {
-    min.x = 9.999999944957273e+32f;
-    min.y = 9.999999944957273e+32f;
-    min.z = 9.999999944957273e+32f;
-    max.x = -9.999999944957273e+32f;
-    max.y = -9.999999944957273e+32f;
-    max.z = -9.999999944957273e+32f;
-    if (count > 0)
+    min.x = 1.0e33f;
+    min.y = 1.0e33f;
+    min.z = 1.0e33f;
+    max.x = -1.0e33f;
+    max.y = -1.0e33f;
+    max.z = -1.0e33f;
+    for (unsigned int i = 0; i < count; ++i)
     {
-        const float *p = &points->x + 2;
-        unsigned int n = count;
-        do
-        {
-            min.x = (min.x < p[-2]) ? min.x : p[-2];
-            min.y = (min.y < p[-1]) ? min.y : p[-1];
-            min.z = (min.z < p[0]) ? min.z : p[0];
-            max.x = (max.x > p[-2]) ? max.x : p[-2];
-            max.y = (max.y > p[-1]) ? max.y : p[-1];
-            max.z = (max.z > p[0]) ? max.z : p[0];
-            p += 4;
-            n = n - 1;
-        } while (n != 0);
+        min.x = min.x < points[i].x ? min.x : points[i].x;
+        min.y = min.y < points[i].y ? min.y : points[i].y;
+        min.z = min.z < points[i].z ? min.z : points[i].z;
+        max.x = max.x > points[i].x ? max.x : points[i].x;
+        max.y = max.y > points[i].y ? max.y : points[i].y;
+        max.z = max.z > points[i].z ? max.z : points[i].z;
     }
     UpdateCenter();
 }
@@ -162,61 +121,12 @@ float Math::AABB::DistanceSquared(const Vector4f *p)
 // FUNCTION: 0x004D2EB0
 void Math::AABB::Merge(const Vector4f *min3, const Vector4f *max3)
 {
-    float fVar1;
-    if (min.x < min3->x)
-    {
-        fVar1 = min.x;
-    }
-    else
-    {
-        fVar1 = min3->x;
-    }
-    min.x = fVar1;
-    if (min.y < min3->y)
-    {
-        fVar1 = min.y;
-    }
-    else
-    {
-        fVar1 = min3->y;
-    }
-    min.y = fVar1;
-    if (min.z < min3->z)
-    {
-        fVar1 = min.z;
-    }
-    else
-    {
-        fVar1 = min3->z;
-    }
-    min.z = fVar1;
-    if (max.x > max3->x)
-    {
-        fVar1 = max.x;
-    }
-    else
-    {
-        fVar1 = max3->x;
-    }
-    max.x = fVar1;
-    if (max.y > max3->y)
-    {
-        fVar1 = max.y;
-    }
-    else
-    {
-        fVar1 = max3->y;
-    }
-    max.y = fVar1;
-    if (max.z > max3->z)
-    {
-        fVar1 = max.z;
-    }
-    else
-    {
-        fVar1 = max3->z;
-    }
-    max.z = fVar1;
+    min.x = min.x < min3->x ? min.x : min3->x;
+    min.y = min.y < min3->y ? min.y : min3->y;
+    min.z = min.z < min3->z ? min.z : min3->z;
+    max.x = max.x > max3->x ? max.x : max3->x;
+    max.y = max.y > max3->y ? max.y : max3->y;
+    max.z = max.z > max3->z ? max.z : max3->z;
     UpdateCenter();
 }
 
@@ -229,7 +139,7 @@ void Math::AABB::GetCenter(Vector4f *out)
 
 // From src/Core/0x004D3000_Math_AABB_SetFromPoints.cpp
 // FUNCTION: 0x004D3000
-void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int count)
+void Math::AABB::SetFromPoints(const void *points, unsigned int stride, unsigned int count)
 {
     Vector4f mn;
     mn.x = s_infinity;
@@ -255,37 +165,12 @@ void Math::AABB::SetFromPoints(void *points, unsigned int stride, unsigned int c
     for (unsigned int i = 0; i < count; ++i)
     {
         const ::Vector3 *p = reinterpret_cast<const ::Vector3 *>(static_cast<const char *>(points) + i * stride);
-        float f;
-        if (p->x < min.x)
-            f = p->x;
-        else
-            f = min.x;
-        min.x = f;
-        if (p->y < min.y)
-            f = p->y;
-        else
-            f = min.y;
-        min.y = f;
-        if (p->z < min.z)
-            f = p->z;
-        else
-            f = min.z;
-        min.z = f;
-        if (p->x > max.x)
-            f = p->x;
-        else
-            f = max.x;
-        max.x = f;
-        if (p->y > max.y)
-            f = p->y;
-        else
-            f = max.y;
-        max.y = f;
-        if (p->z > max.z)
-            f = p->z;
-        else
-            f = max.z;
-        max.z = f;
+        min.x = p->x < min.x ? p->x : min.x;
+        min.y = p->y < min.y ? p->y : min.y;
+        min.z = p->z < min.z ? p->z : min.z;
+        max.x = p->x > max.x ? p->x : max.x;
+        max.y = p->y > max.y ? p->y : max.y;
+        max.z = p->z > max.z ? p->z : max.z;
     }
     UpdateCenter();
 }

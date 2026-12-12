@@ -101,9 +101,7 @@ static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &model
                                                           const ECBase::ECString &objectName)
 {
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
-    return manager->CreateObjectFromArgs(
-        const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
-        &g_emptyString, &g_emptyString);
+    return manager->CreateObjectFromArgs(&modelName, &objectName, -1, -1, 0, &g_emptyString, &g_emptyString);
 }
 
 extern int g_graphicsDetailLevel;
@@ -171,10 +169,10 @@ void EC::ChunkManager::LoadLayoutChunk()
     if (p != 0)
     {
         ECBase::ECString s = *name + L".rim";
-        int st = ECResMan::Manager()->GetRimLoadState(&s);
+        int st = ECResMan::Manager()->GetRimLoadState(s);
         int c, d;
         if (st == 2 ? true
-                    : (d = p->poolIds[2], c = p->poolIds[0], ECResMan::Manager()->LoadRim(&s, true, 0, 0, -1, c, d)))
+                    : (d = p->poolIds[2], c = p->poolIds[0], ECResMan::Manager()->LoadRim(s, true, 0, 0, -1, c, d)))
         {
             p->LoadRml(this);
             p->BuildTreeForests(this);

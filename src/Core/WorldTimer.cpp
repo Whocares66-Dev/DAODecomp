@@ -3,11 +3,7 @@
 #include "EC/WorldTimer.h"
 #include "Gff4/RootedFile.h"
 #include "Clock.h"
-namespace Clock
-{
-}
-
-typedef __int64 i64;
+#include "Gff4/FieldIds.h"
 
 __forceinline float Wrap(float seconds, float perDay)
 {
@@ -16,11 +12,6 @@ __forceinline float Wrap(float seconds, float perDay)
     return seconds;
 }
 
-namespace Gff4
-{
-}
-
-// From src/Core/0x00A358F0_EC_WorldTimer_Update.cpp
 // FUNCTION: 0x00A358F0
 double EC::WorldTimer::Update()
 {
@@ -49,7 +40,6 @@ double EC::WorldTimer::Update()
     return totalSeconds;
 }
 
-// From src/Core/0x00A35980_EC_WorldTimer_SinceUpdate.cpp
 // FUNCTION: 0x00A35980
 float EC::WorldTimer::SinceUpdate()
 {
@@ -58,27 +48,10 @@ float EC::WorldTimer::SinceUpdate()
         return 0.0f;
     }
     unsigned __int64 diff = Clock::Microseconds() - microseconds;
-    union {
-        unsigned __int64 q;
-        struct
-        {
-            unsigned int lo;
-            unsigned int hi;
-        } p;
-    } u;
-    u.p.lo = (unsigned int)diff;
-    u.p.hi = (unsigned int)(diff >> 32);
-    unsigned int sgnSrc = u.p.hi;
-    u.p.hi &= 0x7fffffffu;
-    double m = (double)(__int64)u.q;
-    u.p.lo = 0;
-    u.p.hi = sgnSrc & 0x80000000u;
-    double s = (double)(__int64)u.q;
-    double v = m + (-s);
-    return (float)(v / 1000000.0 * timeScale);
+    double seconds = diff / 1000000.0;
+    return (float)(seconds * timeScale);
 }
 
-// From src/Core/0x00A359E0_EC_WorldTimer_SetFrozen.cpp
 // FUNCTION: 0x00A359E0
 void EC::WorldTimer::SetFrozen(bool value)
 {
@@ -95,7 +68,6 @@ void EC::WorldTimer::SetFrozen(bool value)
     }
 }
 
-// From src/Core/0x00A35A10_EC_WorldTimer_Advance.cpp
 // FUNCTION: 0x00A35A10
 void EC::WorldTimer::Advance()
 {
@@ -110,14 +82,12 @@ void EC::WorldTimer::Advance()
     worldMicroseconds += step;
 }
 
-// From src/Core/0x00A35A70_EC_WorldTimer_TotalMicroseconds.cpp
 // FUNCTION: 0x00A35A70
 __int64 EC::WorldTimer::TotalMicroseconds()
 {
     return worldMicroseconds;
 }
 
-// From src/Core/0x00A35A80_EC_WorldTimer_SetWorldTime.cpp
 // FUNCTION: 0x00A35A80
 void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
 {
@@ -137,7 +107,6 @@ void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
     }
 }
 
-// From src/Core/0x00A35AF0_EC_WorldTimer_WorldTime.cpp
 // FUNCTION: 0x00A35AF0
 void EC::WorldTimer::WorldTime(int *day, unsigned int *ms)
 {
@@ -148,7 +117,7 @@ void EC::WorldTimer::WorldTime(int *day, unsigned int *ms)
         *ms = frozenMilliseconds;
         return;
     }
-    i64 total = (i64)now / 1000;
+    __int64 total = (__int64)now / 1000;
     int days = (int)(total / millisecondsPerDay);
     int rem = (int)(total % millisecondsPerDay);
     int d = dayOffset + days;
@@ -168,7 +137,6 @@ void EC::WorldTimer::WorldTime(int *day, unsigned int *ms)
     *ms = m;
 }
 
-// From src/Core/0x00A35B90_EC_WorldTimer_AddTime.cpp
 // FUNCTION: 0x00A35B90
 int EC::WorldTimer::AddTime(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs)
 {
@@ -191,7 +159,6 @@ int EC::WorldTimer::AddTime(int day1, int ms1, int day2, int ms2, int *outDay, i
     return -2;
 }
 
-// From src/Core/0x00A35BE0_EC_WorldTimer_CompareTimes.cpp
 // FUNCTION: 0x00A35BE0
 int EC::WorldTimer::CompareTimes(int day1, int ms1, int day2, int ms2)
 {
@@ -210,7 +177,6 @@ int EC::WorldTimer::CompareTimes(int day1, int ms1, int day2, int ms2)
     return day1 > day2 ? 1 : -1;
 }
 
-// From src/Core/0x00A35C40_EC_WorldTimer_DayNumber.cpp
 // FUNCTION: 0x00A35C40
 int EC::WorldTimer::DayNumber(unsigned int year, unsigned int month, unsigned int day)
 {
@@ -239,7 +205,6 @@ int EC::WorldTimer::DayNumber(unsigned int year, unsigned int month, unsigned in
     return (int)result;
 }
 
-// From src/Core/0x00A35C90_EC_WorldTimer_MillisecondsOfDay.cpp
 // FUNCTION: 0x00A35C90
 int EC::WorldTimer::MillisecondsOfDay(unsigned int hour, unsigned int minute, unsigned int second, int ms)
 {
@@ -271,7 +236,6 @@ int EC::WorldTimer::MillisecondsOfDay(unsigned int hour, unsigned int minute, un
     return r + ms;
 }
 
-// From src/Core/0x00A35CF0_EC_WorldTimer_SecondsToDayMilliseconds.cpp
 // FUNCTION: 0x00A35CF0
 int EC::WorldTimer::SecondsToDayMilliseconds(float seconds)
 {
@@ -283,7 +247,6 @@ int EC::WorldTimer::SecondsToDayMilliseconds(float seconds)
     return (int)(Wrap(seconds, perDay) * 1000.0);
 }
 
-// From src/Core/0x00A35D80_EC_WorldTimer_SecondsToDays.cpp
 // FUNCTION: 0x00A35D80
 int EC::WorldTimer::SecondsToDays(float seconds)
 {
@@ -302,22 +265,20 @@ int EC::WorldTimer::SecondsToDays(float seconds)
     return count;
 }
 
-// From src/Core/0x00A35DE0_EC_WorldTimer_Freeze.cpp
 // FUNCTION: 0x00A35DE0
 void EC::WorldTimer::Freeze()
 {
     if (frozen == 0)
     {
         int day;
-        int ms;
-        WorldTime(&day, (unsigned int *)&ms);
+        unsigned int ms;
+        WorldTime(&day, &ms);
         frozenDay = day;
         frozenMilliseconds = ms;
         SetFrozen(true);
     }
 }
 
-// From src/Core/0x00A35E20_EC_WorldTimer_Unfreeze.cpp
 // FUNCTION: 0x00A35E20
 void EC::WorldTimer::Unfreeze()
 {
@@ -328,7 +289,6 @@ void EC::WorldTimer::Unfreeze()
     }
 }
 
-// From src/Core/0x00A35E50_EC_WorldTimer_SetMinutesPerHour.cpp
 // FUNCTION: 0x00A35E50
 void EC::WorldTimer::SetMinutesPerHour(unsigned char minutes)
 {
@@ -342,14 +302,12 @@ void EC::WorldTimer::SetMinutesPerHour(unsigned char minutes)
     millisecondsPerDay = m * 0x15f900;
 }
 
-// From src/Core/0x00A35E80_EC_WorldTimer_SetDateTime.cpp
 // FUNCTION: 0x00A35E80
 void EC::WorldTimer::SetDateTime(int year, int month, int day, int hour, int minute, int second, int ms, bool flag)
 {
     SetWorldTime(DayNumber(year, month, day), MillisecondsOfDay(hour, minute, second, ms), flag);
 }
 
-// From src/Core/0x00A35ED0_EC_WorldTimer_SubtractTimes.cpp
 // FUNCTION: 0x00A35ED0
 int EC::WorldTimer::SubtractTimes(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs)
 {
@@ -373,7 +331,6 @@ int EC::WorldTimer::SubtractTimes(int day1, int ms1, int day2, int ms2, int *out
     return 0;
 }
 
-// From src/Core/0x00A35F30_EC_WorldTimer_WorldTimer.cpp
 // FUNCTION: 0x00A35F30
 EC::WorldTimer::WorldTimer() : EC::ITimer()
 {
@@ -385,39 +342,36 @@ EC::WorldTimer::WorldTimer() : EC::ITimer()
     frozen = 0;
 }
 
-// From src/Core/0x00A35FD0_EC_WorldTimer_Save.cpp
 // FUNCTION: 0x00A35FD0
 void EC::WorldTimer::Save(Gff4::BlockRef *writer)
 {
-    int local_8;
-    int local_4;
-    WorldTime(&local_8, (unsigned int *)&local_4);
-    writer->SetInt32(0x413d, local_8);
-    writer->SetInt32(0x413e, local_4);
+    int day;
+    unsigned int ms;
+    WorldTime(&day, &ms);
+    writer->SetInt32(Gff4::FieldId::SavegameWorldTimerDay, day);
+    // The save schema stores signed milliseconds in the same word WorldTime fills.
+    writer->SetInt32(Gff4::FieldId::SavegameWorldTimerTime, reinterpret_cast<const int &>(ms));
 }
 
-// From src/Core/0x00A36010_EC_WorldTimer_Load.cpp
 // FUNCTION: 0x00A36010
 int EC::WorldTimer::Load(Gff4::BlockRef *reader)
 {
-    Gff4::BlockRef *r = reader;
-    unsigned int a = 0;
-    int day = r->GetRawDword(0x413d, a);
-    unsigned int b = 0;
-    int ms = r->GetRawDword(0x413e, b);
+    unsigned int defaultDay = 0;
+    int day = reader->GetRawDword(Gff4::FieldId::SavegameWorldTimerDay, defaultDay);
+    unsigned int defaultTime = 0;
+    int ms = reader->GetRawDword(Gff4::FieldId::SavegameWorldTimerTime, defaultTime);
     SetWorldTime(day, ms, false);
     Advance();
     Advance();
     return 1;
 }
 
-// From src/Core/0x00A36080_EC_WorldTimer_DefineSaveStruct.cpp
 // FUNCTION: 0x00A36080
 int EC::WorldTimer::DefineSaveStruct(Gff4::RootedFile *r)
 {
-    Gff4::Template local(0x54444c57);
-    AddField(local, 0x413d, 5);
-    AddField(local, 0x413e, 5);
+    Gff4::Template local('TDLW');
+    AddField(local, Gff4::FieldId::SavegameWorldTimerDay, 5);
+    AddField(local, Gff4::FieldId::SavegameWorldTimerTime, 5);
     return r->AddTemplate(&local);
 }
 

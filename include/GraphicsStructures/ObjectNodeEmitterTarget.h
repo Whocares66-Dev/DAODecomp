@@ -1,7 +1,10 @@
 #pragma once
 #include "GraphicsStructures/ObjectNode.h"
 #include "Math/Vector4f.h"
-namespace Math { class Matrix4x4f; }
+namespace Math
+{
+class Matrix4x4f;
+}
 namespace GraphicsStructures
 {
 class Dependency;
@@ -13,8 +16,8 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
                                                            yet matched */
     virtual void UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
                                       Math::Matrix4x4f *c); // override slot 17, matched, 0x00568F70
-    virtual void ClearAttachDependency();       // override slot 26, matched, 0x00568F30
-    virtual void DeleteAttachDependency();      // override slot 27, matched, 0x00568F40
+    virtual void ClearAttachDependency();                   // override slot 26, matched, 0x00568F30
+    virtual void DeleteAttachDependency();                  // override slot 27, matched, 0x00568F40
     virtual void GetMemoryFootprint(int *a,
                                     int *b); // override slot 1 of the table at +12, matched, 0x0057B9A0
     void SetFollowObject(Dependency *target);
@@ -24,7 +27,7 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
         {
             children[i]->UpdateWorldTransform(
                 &worldMatrix, &objectWorldMatrix,
-                Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, worldMatrix.InverseScaled(inv, &sc->x)));
+                Math::Matrix4x4f::Multiply(prod, &modelSpaceMatrix, worldMatrix.InverseScaled(inv, *sc)));
         }
     }
     ObjectNodeEmitterTarget(void *owner, void *blueprint)

@@ -82,19 +82,13 @@ bool ECInput::RawInputWin32::IsScancodeDown(const unsigned int &scancode)
 void ECInput::RawInputWin32::QueryAxisState(InputWord *word, Input::StateAnswer *answer)
 {
     InputWord axis[2];
-    {
-        unsigned int code = 0;
-        axis[0].MakeAxis(&code);
-    }
+    axis[0].MakeAxis(0u);
     if (word->value == axis[1].CopyDword(&axis[0])->value)
     {
         answer->SetInt(cursorX);
         return;
     }
-    {
-        unsigned int code = 1;
-        axis[0].MakeAxis(&code);
-    }
+    axis[0].MakeAxis(1u);
     if (word->value == axis[1].CopyDword(&axis[0])->value)
     {
         answer->SetInt(cursorY);
@@ -309,7 +303,7 @@ void ECInput::RawInputWin32::ReleaseHeldKeys(ECBase::ECDynArray<Event> *events)
                 InputWord b;
                 state = 0x10000;
                 code = cur;
-                events->push_back(Event(b.MakeKeyboard(&code, &mask), a.SetKeyboard(state), 0, 0));
+                events->push_back(Event(b.MakeKeyboard(code, mask), a.SetKeyboard(state), 0, 0));
                 keyboardState[cur] = 0;
             }
         }
@@ -328,7 +322,7 @@ void ECInput::RawInputWin32::ReleaseHeldMouseButtons(ECBase::ECDynArray<ECInput:
         unsigned int state = 0x10000;
         char c = g_ClientOptions->swapMouseButtons.Get();
         unsigned int code = (c != 0) + 0xc;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[0] = 0;
     }
     if (mouseButtons[1] & 0x80)
@@ -336,49 +330,49 @@ void ECInput::RawInputWin32::ReleaseHeldMouseButtons(ECBase::ECDynArray<ECInput:
         unsigned int state = 0x10000;
         char c = g_ClientOptions->swapMouseButtons.Get();
         unsigned int code = (c == 0) + 0xc;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[1] = 0;
     }
     if (mouseButtons[2] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int code = 0xe;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[2] = 0;
     }
     if (mouseButtons[3] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int code = 0xf;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[3] = 0;
     }
     if (mouseButtons[4] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int code = 0x10;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[4] = 0;
     }
     if (mouseButtons[5] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int code = 0x11;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[5] = 0;
     }
     if (mouseButtons[6] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int code = 0x12;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[6] = 0;
     }
     if (mouseButtons[7] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int code = 0x13;
-        vec->push_back(ECInput::Event(InputWord().MakeMouse(&code, &mods), InputWord().SetMouse(state), 0, 0));
+        vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
         mouseButtons[7] = 0;
     }
 }
@@ -399,7 +393,7 @@ void ECInput::RawInputWin32::EmitKeyReleases(unsigned int mask, ECBase::ECDynArr
                 scancode = i;
                 InputWord wordA;
                 InputWord wordB;
-                events->push_back(Event(wordB.MakeKeyboard(&scancode, &mask), wordA.SetKeyboard(state), 0, 0));
+                events->push_back(Event(wordB.MakeKeyboard(scancode, mask), wordA.SetKeyboard(state), 0, 0));
             }
         }
         i += 1;
@@ -423,7 +417,7 @@ void ECInput::RawInputWin32::EmitKeyPresses(unsigned int mask, ECBase::ECDynArra
                 scancode = i;
                 InputWord wordA;
                 InputWord wordB;
-                events->push_back(Event(wordB.MakeKeyboard(&scancode, &mask), wordA.SetKeyboard(state), 0, 0));
+                events->push_back(Event(wordB.MakeKeyboard(scancode, mask), wordA.SetKeyboard(state), 0, 0));
             }
         }
         i += 1;
@@ -439,56 +433,56 @@ void ECInput::RawInputWin32::EmitMouseButtonReleases(unsigned int mask, ECBase::
         unsigned int state = 0x10000;
         unsigned int buttonCode = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
         InputWord a, b;
-        AppendEvent(events, Event(b.MakeMouse(&buttonCode, &mask), a.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(b.MakeMouse(buttonCode, mask), a.SetMouse(state), 0, 0));
     }
     if (mouseButtons[1] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int buttonCode = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[2] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int buttonCode = 0xe;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[3] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int buttonCode = 0xf;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[4] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int buttonCode = 0x10;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[5] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int buttonCode = 0x11;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[6] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int buttonCode = 0x12;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[7] & 0x80)
     {
         unsigned int state = 0x10000;
         unsigned int buttonCode = 0x13;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
 }
 
@@ -500,56 +494,56 @@ void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int mask, ECBase::E
         unsigned int state = 0x20000;
         unsigned int buttonCode = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
         InputWord a, b;
-        AppendEvent(events, Event(b.MakeMouse(&buttonCode, &mask), a.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(b.MakeMouse(buttonCode, mask), a.SetMouse(state), 0, 0));
     }
     if (mouseButtons[1] & 0x80)
     {
         unsigned int state = 0x20000;
         unsigned int buttonCode = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[2] & 0x80)
     {
         unsigned int state = 0x20000;
         unsigned int buttonCode = 0xe;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[3] & 0x80)
     {
         unsigned int state = 0x20000;
         unsigned int buttonCode = 0xf;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[4] & 0x80)
     {
         unsigned int state = 0x20000;
         unsigned int buttonCode = 0x10;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[5] & 0x80)
     {
         unsigned int state = 0x20000;
         unsigned int buttonCode = 0x11;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[6] & 0x80)
     {
         unsigned int state = 0x20000;
         unsigned int buttonCode = 0x12;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
     if (mouseButtons[7] & 0x80)
     {
         unsigned int state = 0x20000;
         unsigned int buttonCode = 0x13;
         InputWord a, b;
-        AppendEvent(events, Event(a.MakeMouse(&buttonCode, &mask), b.SetMouse(state), 0, 0));
+        AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
 }
 
@@ -703,7 +697,7 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *events)
                                     st.SetKeyboard(code);
                                     unsigned int word0 = scan->dwOfs;
                                     InputWord kw;
-                                    events->push_back(ECInput::Event(kw.MakeKeyboard(&word0, &mask), &st,
+                                    events->push_back(ECInput::Event(kw.MakeKeyboard(word0, mask), &st,
                                                                      scan->dwTimeStamp, scan->dwSequence));
                                 }
                                 else
@@ -713,9 +707,8 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *events)
                                     InputWord st;
                                     unsigned int code = 0x10000;
                                     InputWord kw;
-                                    events->push_back(ECInput::Event(kw.MakeKeyboard(&word0, &mask),
-                                                                     st.SetKeyboard(code), scan->dwTimeStamp,
-                                                                     scan->dwSequence));
+                                    events->push_back(ECInput::Event(kw.MakeKeyboard(word0, mask), st.SetKeyboard(code),
+                                                                     scan->dwTimeStamp, scan->dwSequence));
                                 }
                             }
                             else

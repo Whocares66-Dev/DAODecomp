@@ -385,7 +385,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
             temporary.integers.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                temporary.integers.SetListElementDword(i, &(*integerValues)[i]);
+                temporary.integers.SetListElementDword(i, (*integerValues)[i]);
             }
         }
         block->GetStructFieldRef(&temporary.floats, Gff4::FieldId::SavegameDataarrayFloat);
@@ -419,8 +419,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
             temporary.objects.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                unsigned *v = &(*objectIds)[i];
-                temporary.objects.SetListElementDword(i, (int *)v);
+                temporary.objects.SetListElementDword(i, (*objectIds)[i]);
             }
         }
         block->GetStructFieldRef(&temporary.quaternions, Gff4::FieldId::SavegameDataarrayQuaternion);
@@ -624,6 +623,8 @@ CDataArrays::~CDataArrays()
     }
 }
 
+// FUNCTION: 0x00A5B480 CDataArrays::`scalar deleting destructor'
+
 // FUNCTION: 0x00A5B4A0
 CDataArrays::CDataArrays(const CDataArrays &other)
 {
@@ -733,11 +734,6 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
     }
 }
 
-template <class T> static inline void ClearGraphicsArray(GraphicsStructures::Array<T> &array)
-{
-    array.size = 0;
-}
-
 // FUNCTION: 0x00A5BAD0
 void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef *block)
 {
@@ -798,7 +794,8 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
         {
             if (!quaternions)
                 quaternions = new GraphicsStructures::Array<Math::PointUA4f>(0);
-            ClearGraphicsArray(*quaternions);
+            GraphicsStructures::Array<Math::PointUA4f> &array = *quaternions;
+            array.size = 0;
             unsigned int count = quatList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
                 quaternions->PushBack(reinterpret_cast<const Math::PointUA4f &>(
@@ -810,12 +807,13 @@ void CDataArrays::ReadFromSave(CResGFF *res, unsigned int *parent, Gff4::BlockRe
         {
             if (!vectors)
                 vectors = new GraphicsStructures::Array<Vector3f>(0);
-            ClearGraphicsArray(*vectors);
+            GraphicsStructures::Array<Vector3f> &array = *vectors;
+            array.size = 0;
             unsigned int count = vectorList.GetListCount();
             for (unsigned int i = 0; i < count; ++i)
             {
-                Math::Vector4f result;
-                vectors->PushBack(reinterpret_cast<const Vector3f &>(*vectorList.GetListElementVector3(&result, i)));
+                Vector3f result(Vector3f::Uninitialized);
+                vectors->PushBack(*vectorList.GetListElementVector3(&result, i));
             }
         }
 

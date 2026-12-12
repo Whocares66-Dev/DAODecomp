@@ -1579,6 +1579,19 @@ void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlight
     fnArg.Result->SetAsObject(objVar);
 }
 
+static GINLINE void GetTextFieldObject(const GASFnCall &fn, GPtr<GASTextFieldObject> &obj)
+{
+    if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    {
+        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        obj = field->ASTextFieldObj;
+    }
+    else if (fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextFieldASObject)
+    {
+        obj = static_cast<GASTextFieldObject *>(fn.ThisPtr);
+    }
+}
+
 // FUNCTION: 0x009241D0
 void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
 {
@@ -1586,15 +1599,7 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
     if (fnArg.ThisPtr)
     {
         GPtr<GASTextFieldObject> asTextObjVar;
-        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
-        {
-            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
-            asTextObjVar = thisVar->ASTextFieldObj;
-        }
-        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
-        {
-            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
-        }
+        GetTextFieldObject(fnArg, asTextObjVar);
         if (asTextObjVar)
         {
             GFxTextIMEStyle *imeStylesVar = asTextObjVar->GetIMECompositionStringStyles();
@@ -1727,15 +1732,7 @@ void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
     if (fnArg.ThisPtr)
     {
         GPtr<GASTextFieldObject> asTextObjVar;
-        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
-        {
-            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
-            asTextObjVar = thisVar->ASTextFieldObj;
-        }
-        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
-        {
-            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
-        }
+        GetTextFieldObject(fnArg, asTextObjVar);
         if (asTextObjVar)
         {
             if (fnArg.NArgs >= 1)

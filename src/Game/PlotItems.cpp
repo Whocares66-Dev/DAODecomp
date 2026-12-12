@@ -1,6 +1,5 @@
 #include "PCH/GamePCH.h"
 #include "PlotItems.h"
-#include "Inventory.h"
 #include "ItemLocation.h"
 #include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"
@@ -10,9 +9,8 @@
 #include <vector>
 #include "DirtyFlaggableInline.h"
 
-
 // FUNCTION: 0x0080CFB0
-void __cdecl Inventory::DeclarePlotItemsField(Gff4::Template *schema, Gff4::RootedFile *file)
+void __cdecl PlotItems::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file)
 {
     ItemLocation::AddItemListToSchema(schema, file, Gff4::FieldId::SavegamePlotItems);
 }
@@ -21,19 +19,19 @@ void __cdecl Inventory::DeclarePlotItemsField(Gff4::Template *schema, Gff4::Root
 // FUNCTION: 0x0080CFD0
 void PlotItems::Save(Gff4::BlockRef *saveStruct)
 {
-    ItemLocation::SaveItemList(saveStruct, 0x3f53);
+    ItemLocation::SaveItemList(saveStruct, Gff4::FieldId::SavegamePlotItems);
 }
 
 // FUNCTION: 0x0080CFF0
 void PlotItems::Load(Gff4::BlockRef *saveStruct)
 {
-    ItemLocation::LoadItemList(saveStruct, 0x3f53);
+    ItemLocation::LoadItemList(saveStruct, Gff4::FieldId::SavegamePlotItems);
 }
 
 // FUNCTION: 0x0080D010
 void PlotItems::SaveEmpty(Gff4::BlockRef *saveStruct)
 {
-    ItemLocation::SaveEmptyItemList(saveStruct, 0x3f53);
+    ItemLocation::SaveEmptyItemList(saveStruct, Gff4::FieldId::SavegamePlotItems);
 }
 
 // From src/Game/0x0080D030_PlotItems_PlotItems.cpp

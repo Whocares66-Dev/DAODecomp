@@ -19,33 +19,8 @@ extern CClientExoApp *g_clientExoApp;
 
 extern CRules *g_rules;
 
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 // 0x006FC420: the army list's element access, out of line in the exe
 template __declspec(noinline) ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int n) const;
-
-// The army list as the exe's folded pointer-array bodies see it: the count and
-// the search are the out-of-line <unsigned int> instantiations (0x0067D390,
-// 0x008663A0), one body for every 4-byte element.
-static inline unsigned int ArmyListCount(ECBase::ECDynArray<ArmyInfo *> *list)
-{
-    return reinterpret_cast<std::vector<unsigned int> *>(list)->size();
-}
-
-static inline unsigned int ArmyListInlineCount(const ECBase::ECDynArray<ArmyInfo *> *list)
-{
-    return list->RawFirst() ? (unsigned int)(list->RawLast() - list->RawFirst()) : 0;
-}
-
-static __forceinline ArmyInfo *&ArmyListAt(ECBase::ECDynArray<ArmyInfo *> *list, unsigned int i)
-{
-    if (i < ArmyListInlineCount(list))
-    {
-        ArmyInfo **const *p = &list->RawFirstRef();
-        return (*p)[i];
-    }
-    return ECBase::ECDynArray<ArmyInfo *>::s_default;
-}
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
@@ -55,7 +30,7 @@ inline __declspec(noinline) Messages::ClassInfo *ArmyControl::StaticClassInfo()
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
-// FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::operator[]
+// FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int) const
 
 // FUNCTION: 0x006FC450
 void ArmyControl::ForScript_SetPlotActionsEnabled(bool value)
@@ -128,7 +103,7 @@ int ArmyControl::UpdateCooldowns(float dt)
         CCCreature *c = app->GetControlledCreature();
         if (c)
         {
-            for (unsigned i = 0; i < ArmyListCount(v); ++i)
+            for (unsigned i = 0; i < v->size(); ++i)
             {
                 float t = (*v)[i]->cooldownTime.Get();
                 if (t > 0.0f)
@@ -200,9 +175,8 @@ void ArmyControl::WriteToSave(Gff4::BlockRef *blk)
     }
 }
 
-
 static inline unsigned int RegisterArmyMember(SmartData::IAttribute *object, const ECBase::ECString &name,
-                                                     SmartData::IAttribute *member)
+                                              SmartData::IAttribute *member)
 {
     unsigned int key = Crc32Wide(name.c_str(), name.size());
     object->AddMember(key, member);
@@ -304,7 +278,6 @@ void ArmyInfo::ReadFromSave(Gff4::BlockRef *block)
 void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
 {
     ArmyInfo *army = LookupArmyInfo(id);
-    ArmyInfo *local = army;
     if (army == 0)
     {
         return;
@@ -323,70 +296,49 @@ void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
     }
     else if (value == 0)
     {
-        SmartData::IAttribute *self = &armies;
         ECBase::ECDynArray<ArmyInfo *> *vec = armies.GetValueAddress();
-        if (!vec->VectorContains(local))
+        if (!vec->VectorContains(army))
         {
             return;
         }
-        unsigned int i = 0;
-        if (ArmyListCount(vec) <= 0u)
+        for (unsigned int i = 0; i < vec->size(); ++i)
         {
-            return;
-        }
-        while (true)
-        {
-            ArmyInfo **entry = &ArmyListAt(vec, i);
-            if ((unsigned int)(*entry)->armyId.Get() == id)
+            if (static_cast<unsigned int>((*vec)[i]->armyId.Get()) == id)
             {
-                break;
-            }
-            i++;
-            if (i >= ArmyListCount(vec))
-            {
+                (*vec)[i] = defaultArmyInfo;
+                armies.NotifyObservers();
                 return;
             }
         }
-        ArmyListAt(vec, i) = defaultArmyInfo;
-        self->NotifyObservers();
         return;
     }
     if (state != 0)
     {
         return;
     }
-    SmartData::IAttribute *self = &armies;
     ECBase::ECDynArray<ArmyInfo *> *vec = armies.GetValueAddress();
-    if (vec->VectorContains(local))
+    if (vec->VectorContains(army))
     {
         return;
     }
-    if (ArmyListCount(vec) <= 0u)
+    for (unsigned int i = 0; i < vec->size(); ++i)
     {
-        return;
-    }
-    unsigned int i = 0;
-    while (true)
-    {
-        if (ArmyListAt(vec, i) == defaultArmyInfo)
+        if ((*vec)[i] == defaultArmyInfo)
         {
-            break;
-        }
-        i++;
-        if (i >= ArmyListCount(vec))
-        {
+            const ECBase::ECDynArray<ArmyInfo *> &slots = *vec;
+            const_cast<ArmyInfo *&>(slots[i]) = army;
+            armies.NotifyObservers();
             return;
         }
     }
-    const_cast<ArmyInfo *&>((*static_cast<const ECBase::ECDynArray<ArmyInfo *> *>(vec))[i]) = army;
-    self->NotifyObservers();
 }
 
 // FUNCTION: 0x006FD350 SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006FD3D0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ArmyInfo *> >::GetMemberName
 
 // FUNCTION: 0x006FD450
-template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
+template <>
+SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> >::GetValue()
 {
     ArmyInfo *p = (*view)[index];
     if (p != 0)

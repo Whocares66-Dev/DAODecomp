@@ -14,7 +14,6 @@ GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
 GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 
-// From src/Rendering/0x00562250_GraphicsStructures_VertexPool_VertexPool.cpp
 // FUNCTION: 0x00562250
 GraphicsStructures::VertexPool::VertexPool() : mutex(true, 0)
 {
@@ -24,89 +23,78 @@ GraphicsStructures::VertexPool::VertexPool() : mutex(true, 0)
     lockedVertices = 0;
 }
 
-// From src/Rendering/0x00562280_GraphicsStructures_VertexPool_VertexPool.cpp
 // FUNCTION: 0x00562280
 GraphicsStructures::VertexPool::~VertexPool()
 {
-    Graphics::GraphicsDriver *d = Graphics::GetSubmitDriver();
+    Graphics::GraphicsDriver *driver = Graphics::GetSubmitDriver();
     if (vertexBuffer != 0)
-        d->DestroyStream(vertexBuffer);
+        driver->DestroyStream(vertexBuffer);
     if (indexBuffer != 0)
-        d->DestroyStream(indexBuffer);
+        driver->DestroyStream(indexBuffer);
     vertexBuffer = 0;
     indexBuffer = 0;
 }
 
-// From
-// src/Rendering/0x00562310_GraphicsStructures_ParticleVertexPool_ParticleVertexPool.cpp
 // FUNCTION: 0x00562310
 GraphicsStructures::ParticleVertexPool::ParticleVertexPool(unsigned int stride, unsigned int capacityQuads,
                                                            unsigned int mostPerAllocation)
 {
-    unsigned short *p;
     vertexStride = stride;
-    unsigned int bytes = mostPerAllocation * 6;
     this->capacityQuads = capacityQuads;
     this->mostQuadsPerAllocation = mostPerAllocation;
-    bytes = bytes * 2;
-    unsigned int uVar7;
+    unsigned int indexBytes = mostPerAllocation * 6 * sizeof(unsigned short);
     quadsAsked = 0;
     sharePercent = 100;
-    p = new unsigned short[bytes];
-    uVar7 = 0;
+    // The allocation uses the byte count as the number of 16-bit elements.
+    unsigned short *indices = new unsigned short[indexBytes];
+    unsigned int vertex = 0;
     if (this->mostQuadsPerAllocation * 4 != 0)
     {
-        unsigned short *psVar4 = p + 2;
+        unsigned short *quad = indices;
         do
         {
-            unsigned short sVar2 = (unsigned short)uVar7;
-            psVar4[-1] = sVar2 + 1;
-            psVar4[0] = sVar2 + 2;
-            psVar4[1] = sVar2 + 2;
-            psVar4[2] = sVar2 + 3;
-            psVar4[-2] = sVar2;
-            psVar4[3] = sVar2;
-            uVar7 += 4;
-            psVar4 += 6;
-        } while (uVar7 < this->mostQuadsPerAllocation * 4);
+            unsigned short first = static_cast<unsigned short>(vertex);
+            quad[1] = first + 1;
+            quad[2] = first + 2;
+            quad[3] = first + 2;
+            quad[4] = first + 3;
+            quad[0] = first;
+            quad[5] = first;
+            vertex += 4;
+            quad += 6;
+        } while (vertex < this->mostQuadsPerAllocation * 4);
     }
-    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    vertexBuffer =
-        dev->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4, 3, 1, 0, 0);
-    indexBuffer = dev->CreateIndexStream(p, bytes, 2, 0);
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    vertexBuffer = driver->CreateVertexStream(0, this->capacityQuads * this->vertexStride * 4, 3, 1, 0, 0);
+    indexBuffer = driver->CreateIndexStream(indices, indexBytes, 2, 0);
     lockedVertices = 0;
-    ::operator delete(p);
+    ::operator delete(indices);
 }
 
-// From
-// src/Rendering/0x00562440_GraphicsStructures_ParticleVertexPool_ParticleVertexPool.cpp
 // FUNCTION: 0x00562440
 GraphicsStructures::ParticleVertexPool::~ParticleVertexPool()
 {
-    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    dev->DestroyStream(vertexBuffer);
-    dev->DestroyStream(indexBuffer);
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    driver->DestroyStream(vertexBuffer);
+    driver->DestroyStream(indexBuffer);
     vertexBuffer = 0;
     indexBuffer = 0;
 }
 
-// From src/Rendering/0x005624D0_GraphicsStructures_ParticleVertexPool_Lock.cpp
 // FUNCTION: 0x005624D0
 void GraphicsStructures::ParticleVertexPool::Lock()
 {
-    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    lockedVertices = dev->LockBuffer(vertexBuffer, 0, 0, 1);
+    Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    lockedVertices = driver->LockBuffer(vertexBuffer, 0, 0, 1);
 }
 
-// From
-// src/Rendering/0x00562500_GraphicsStructures_ParticleVertexPool_Unlock.cpp
 // FUNCTION: 0x00562500
 bool GraphicsStructures::ParticleVertexPool::Unlock()
 {
     if (lockedVertices != 0)
     {
-        Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        dev->UnlockBuffer(vertexBuffer);
+        Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+        driver->UnlockBuffer(vertexBuffer);
         unsigned int quads = quadsAsked;
         unsigned int cap = capacityQuads;
         lockedVertices = 0;
@@ -121,7 +109,6 @@ bool GraphicsStructures::ParticleVertexPool::Unlock()
     return false;
 }
 
-// From src/Rendering/0x00562560_GraphicsStructures_ParticleVertexPool_Reset.cpp
 // FUNCTION: 0x00562560
 void GraphicsStructures::ParticleVertexPool::Reset()
 {
@@ -129,33 +116,30 @@ void GraphicsStructures::ParticleVertexPool::Reset()
     quadsAsked = 0;
 }
 
-// From
-// src/Rendering/0x00562570_GraphicsStructures_ParticleVertexPool_Allocate.cpp
 // FUNCTION: 0x00562570
 void *GraphicsStructures::ParticleVertexPool::Allocate(unsigned int *quads, unsigned int *baseVertex)
 {
     if (*quads <= mostQuadsPerAllocation)
     {
         Multithreading::ScopedLock lock(&mutex, true);
-        quadsAsked = quadsAsked + *quads;
-        unsigned int n = (sharePercent * *quads) / 100;
-        *quads = n;
-        if (n < 1)
+        quadsAsked += *quads;
+        unsigned int allocation = (sharePercent * *quads) / 100;
+        *quads = allocation;
+        if (allocation < 1)
         {
-            n = 1;
+            allocation = 1;
         }
-        *quads = n;
+        *quads = allocation;
         unsigned int granted = quadsGranted;
-        if (granted + n > capacityQuads)
-        {
-        }
-        else
-        {
-            void *p = (char *)lockedVertices + vertexStride * granted * 4;
-            *baseVertex = granted * 4;
-            quadsGranted = granted + n;
-            return p;
-        }
+        if (granted + allocation > capacityQuads)
+            return 0;
+        void *vertices = static_cast<unsigned char *>(lockedVertices) + vertexStride * granted * 4;
+        *baseVertex = granted * 4;
+        quadsGranted = granted + allocation;
+        return vertices;
     }
     return 0;
 }
+
+// FUNCTION: 0x005626C0 GraphicsStructures::VertexPool::`scalar deleting destructor'
+// FUNCTION: 0x005626E0 GraphicsStructures::ParticleVertexPool::`scalar deleting destructor'

@@ -6,6 +6,8 @@ class ReadRequest;
 }
 namespace Multithreading
 {
+class TaskQueue;
+
 class Task
 {
   public:
@@ -21,7 +23,7 @@ class Task
         Execute(1000.0f);
     }
     virtual int Execute(float dt) = 0;
-    virtual Task *RemoveFromQueue(void *owner);
+    virtual Task *RemoveFromQueue(TaskQueue *queue); // slot 3, 0x004C4E20
     virtual int GetStageCount()
     {
         return 1;

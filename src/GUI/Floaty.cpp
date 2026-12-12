@@ -111,7 +111,7 @@ void Floaty::Init(bool announce, void *obj, unsigned int id)
 }
 
 // A no-op in the base: the linker folded it with Graphics::GraphicsDriver::GetClearColor (0x0041D430).
-void Floaty::SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration)
+void Floaty::SetMessage(const ECBase::ECString *text, int style, unsigned int colour, float duration)
 {
 }
 
@@ -563,7 +563,7 @@ void StatsFloaty::Update(float dt)
 
 // From src/GUI/0x00765120_MessageFloaty_SetMessage.cpp
 // FUNCTION: 0x00765120
-void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration)
+void MessageFloaty::SetMessage(const ECBase::ECString *text, int style, unsigned int colour, float duration)
 {
     messageStyle = style;
     if (static_cast<unsigned int>(style) > ScriptConst::FLOATY_MESSAGE)

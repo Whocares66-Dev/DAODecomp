@@ -28,7 +28,7 @@ class InputModes
 
     GroupByName groupByName;  // +0x00
     InputModeGroup *slots[3]; // +0xB0
-    WStringMap<void *> map;   // +0xBC: the pushed groups by name (InputModeGroup*)
+    WStringMap<InputModeGroup *> map; // +0xBC: the pushed groups by name
 };
 
 // A group switched on or off in one of the three slots, as the game modes do it

@@ -185,7 +185,7 @@ void Inventory::Save(Gff4::BlockRef *structure)
     for (unsigned int k = 0; k < n; ++k)
     {
         int v = (*rec)[k].Get();
-        outRef.SetListElementDword(k, &v);
+        outRef.SetListElementDword(k, v);
     }
 }
 
@@ -351,7 +351,7 @@ Inventory::Inventory(unsigned int ownerId, int arg2, int arg3) : ItemLocation(ow
 void __cdecl Inventory::SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file)
 {
     Backpack::SaveSchema(schema, file);
-    DeclarePlotItemsField(schema, file);
+    PlotItems::SaveSchema(schema, file);
     Money::SaveSchema(schema, file);
     schema->AddField(Gff4::FieldId::SavegameCraftingRecipeList, Gff4::FieldType(0x80000005));
 }

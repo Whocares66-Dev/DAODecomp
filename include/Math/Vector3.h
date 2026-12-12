@@ -57,8 +57,7 @@ struct Vector3
     static Vector3f Normalized(const Vector3f &v);        // 0x00451A30, aligned input and result
     static void __cdecl NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB); // 0x0057BDF0
     static Vector3 __cdecl Normalized(const Vector3 &v); // 0x00451A30 (return-by-value ABI)
-    static bool Equals(const Vector3 *a,
-                       const Vector3 *b); // 0x004D4EB0 (bool: NotEquals 0x004D4EF0 tests al)
+    template <class V> static bool Equals(const V *a, const V *b); // 0x004D4EB0, xyz only
     static Vector3 *NormalizedOrXAxis(Vector3 *out,
                                       const Vector3 *in);  // 0x004EDE50
     template <class V> static float ToAngle(const V &v);   // 0x004EE570
@@ -92,12 +91,11 @@ struct Vector3
     static Vector3f __cdecl ToSpherical(const Math::Vector4f *v);                             // 0x004D4A40
     static float __cdecl AngleBetweenUnit(void *a, void *b);                                  // 0x004D4B80
     static float AngleBetweenUnitDegrees(void *a, void *b);                                   // 0x004D4BF0
-    static float __cdecl AngleBetweenRadians(const void *a,
-                                             const void *b);       // 0x004D4C20
+    static float __cdecl AngleBetweenRadians(const Vector3 *a, const Vector3 *b);             // 0x004D4C20
     static float AngleBetween(const Vector3 *a, const Vector3 *b); // 0x004D4C90
     static float SignedAngleBetweenRadians(void *a, void *b);      // 0x004D4CC0
     static float SignedAngleBetween(void *a, void *b);             // 0x004D4D10
-    static bool NotEquals(const Vector3 *a, const Vector3 *b);     // 0x004D4EF0
+    template <class V> static bool NotEquals(const V *a, const V *b); // 0x004D4EF0
     static float LengthSquared2D(float *vec);                      // 0x004EADB0
     static float *FromAngle(float *out,
                             float angle); // 0x004EAE30 (eax holds out at its ret)

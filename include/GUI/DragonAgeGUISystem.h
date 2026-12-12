@@ -7,6 +7,7 @@
 // bytes between are untouched by the constructor, copy constructor and
 // destructor (field134).
 #include "GUI/GUISystem.h"
+#include "Math/Vector4f.h"
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
@@ -143,8 +144,6 @@ class UpdateFloatyLayerStageSizeMessage;
 class GuiMovie;
 namespace GUI
 {
-class DragData;
-class HighlightInfo;
 class DragonAgeGUISystem : public GUISystem
 {
   public:
@@ -224,7 +223,9 @@ class DragonAgeGUISystem : public GUISystem
     virtual bool ShowPartyPicker();            // slot 89 0x00610AC0
     virtual bool ClosePartyPicker();           // slot 90 0x00610AD0
 
-    float *ClampToMapRadius(float *out, float x, float y, float cx, float cy, float radius, bool *inside); // 0x0060BDE0
+    Math::Vector4f *WorldToMapPosition(Math::Vector4f *out, float x, float y); // 0x0060CA10
+    Math::Vector4f *ClampToMapRadius(Math::Vector4f *out, float x, float y, float cx, float cy, float radius,
+                                     bool *inside);                                                        // 0x0060BDE0
     DragonAgeGUISystem();                                                                                  // 0x00613B40
     DragonAgeGUISystem(const DragonAgeGUISystem &other);                                                   // 0x00610660
     // this in ecx: HandleMessage_PopGUIScreenMessage sets it (mov ecx,esi at

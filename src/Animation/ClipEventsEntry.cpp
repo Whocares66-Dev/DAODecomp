@@ -4,12 +4,11 @@
 #include "PCH/AnimationPCH.h"
 #define NOMINMAX
 #include "AnimBase.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
-
-extern ECBase::ECString g_emptyString;
-
-extern CRules *g_rules;
+#include "Gff4/FieldIds.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -36,18 +35,16 @@ static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, 
         result.base = 0;
         result.image = 0;
         result.imageSize = 0;
-        result.elementType = (-1);
+        result.elementType = ~0u;
     }
     return result;
 }
 
-// From src/Animation/0x00A38550_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp
 // FUNCTION: 0x00A38550
 AnimBase::ClipEventsEntry::~ClipEventsEntry()
 {
 }
 
-// From src/Animation/0x00A385B0_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp
 // FUNCTION: 0x00A385B0
 AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, unsigned id)
     : events(0, 0, 0, 0), animId(id), valid(0)
@@ -63,32 +60,24 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
         {
             Gff4::StructReader sr;
             view.GetRootStructReader(&sr);
-            Gff4::Field *fld = sr.GetTemplateView().FindFieldById(0xfb4);
+            Gff4::Field *fld = sr.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationEventList);
             events = ReadEventList(sr, fld);
             if (events.base)
             {
                 valid = 1;
-                unsigned idx = const_cast<ECBase::ECString &>(clipName).rfind(L".");
-                unsigned count = clipName.size() - idx - 1;
-                name = const_cast<ECBase::ECString &>(clipName).Right(count);
+                ECBase::ECString &clip = const_cast<ECBase::ECString &>(clipName);
+                unsigned idx = clip.rfind(L".");
+                unsigned count = clip.size() - idx - 1;
+                name = clip.Right(count);
             }
         }
     }
 }
 
-// From src/Animation/0x00A38780_AnimBase_ClipEventsEntry_GetEventTimeMs.cpp
 // FUNCTION: 0x00A38780
 int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
 {
-    union {
-        double d;
-        unsigned int u[2];
-    } local_38;
-    Gff4::StructReader local_30;
-
-    local_30.image = 0;
-    local_30.imageSize = 0;
-    local_30.dataPtr = 0;
+    Gff4::StructReader element(0, 0, 0);
     if (valid != 0)
     {
         unsigned int i = 0;
@@ -96,19 +85,19 @@ int AnimBase::ClipEventsEntry::GetEventTimeMs(int eventId)
         unsigned int count = list->GetCount();
         if (count > 0)
         {
-            local_38.u[0] = 0;
+            unsigned int defaultId = 0;
             do
             {
-                local_30 = list->GetStructElement(i);
-                Gff4::Field *field = local_30.GetTemplateView().GetFieldByIndex(1);
-                int id = local_30.ReadDword(field, &local_38.u[0]);
+                element = list->GetStructElement(i);
+                Gff4::Field *field = element.GetTemplateView().GetFieldByIndex(1);
+                int id = element.ReadDword(field, &defaultId);
                 if (id == eventId)
                 {
-                    local_38.d = 0.0;
-                    field = local_30.GetTemplateView().GetFieldByIndex(0);
-                    return (int)(local_30.ReadDouble(field, &local_38.d) * 1000.0);
+                    double defaultTime = 0.0;
+                    field = element.GetTemplateView().GetFieldByIndex(0);
+                    return static_cast<int>(element.ReadDouble(field, &defaultTime) * 1000.0);
                 }
-                i = i + 1;
+                ++i;
                 count = list->GetCount();
             } while (i < count);
         }

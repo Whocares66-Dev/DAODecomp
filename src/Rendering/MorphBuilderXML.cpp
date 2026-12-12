@@ -1,44 +1,45 @@
 // MorphBuilderXML.cpp: the original translation unit 0x00587D50..0x00589CAF (tools/tu_map.py),
 // functions in exe order (tools/tu_restore.py).
 
-#include "Online/NameValueMap.h"
 #include "PCH/GraphicsPCH.h"
-#include "GraphicsStructures/TransformBuilder.h"
-#include <wchar.h>
-#include "WideStringStream.h"
-#include <stddef.h>
 #include "GraphicsStructures/MorphBuilderXML.h"
-#include "GraphicsStructures/MorphPartXMLBuilder.h"
-#include "GraphicsStructures/MorphNodeXMLBuilder.h"
-#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
-#include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/VertexElement.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
-#include "Resources.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
+#include "Gff4/ReadFloatVector3.h"
 #include "Gff4/StructReader.h"
-#include <string>
-#include <xmmintrin.h>
+#include "Gff4/TemplateView.h"
+#include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialObject.h"
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "GraphicsStructures/MorphPartXMLBuilder.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/TransformBuilder.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
-#include "Gff4/ReadFloatVector3.h"
+#include "Online/NameValueMap.h"
+#include "Resources.h"
+#include "WideStringStream.h"
+#include <wchar.h>
 
-inline void StoreVector(float *out, const float &x, const float &y, const float &z)
+inline void StoreVector(Math::Vector4f &out, const float &x, const float &y, const float &z)
 {
     Math::Vector4f v;
     v.x = x;
     v.y = y;
     v.z = z;
-    _mm_store_ps(out, v.v);
+    out.v = v.v;
 }
 
 // out of line in the exe (0x004D29A0)
 template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
-
 
 namespace GraphicsStructures
 {
@@ -55,7 +56,6 @@ template <class Node> static inline Online::NameValueMap::Cursor FirstAttribute(
 }
 
 typedef GraphicsStructures::Morph::NodeMap::Base MorphNodeMap;
-
 
 ECBase::ECString g_morphBuilderMorExtension(L".mor");
 
@@ -74,7 +74,8 @@ static __forceinline Graphics::MaterialObject *MakeMaterial(Graphics::GraphicsDr
 // FUNCTION: 0x005567E0 ECBase::ECDynArray<float>::Clear
 
 // FUNCTION: 0x00587BD0
-GraphicsStructures::MorphBuilderXML::MorphBuilderXML(Graphics::GraphicsDriver *owner) : morph(0), owner(owner), parseState(0)
+GraphicsStructures::MorphBuilderXML::MorphBuilderXML(Graphics::GraphicsDriver *owner)
+    : morph(0), owner(owner), parseState(0)
 {
 }
 
@@ -164,43 +165,45 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 // FUNCTION: 0x00587F20 Gff4::StructReader::ReadFloatVector3
 
 // FUNCTION: 0x00587F90
-void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *quatOut, float *vec4Out, float *vec)
+void GraphicsStructures::TransformBuilder::ApplyToMatrix(Math::Matrix4x4f &matrix, Math::Vector4f &rotation,
+                                                         Math::Vector4f &translation, Math::Vector4f &scale)
 {
     if (flagA)
     {
         Math::Vector4f values;
         unsigned n = size();
         for (unsigned i = 0; i < n; ++i)
-            (&values.x)[i] = TransformBuilder_data[i];
+            values.v.m128_f32[i] = TransformBuilder_data[i];
         Math::VectorUA4f q(&values.x);
-        quatOut[0] = q.x;
-        quatOut[1] = q.y;
-        quatOut[2] = q.z;
-        quatOut[3] = q.w;
-        Math::Vector4f m[4];
-        Math::Matrix4x4f::FromQuaternion(&m[0].x, &q.x);
+        rotation.x = q.x;
+        rotation.y = q.y;
+        rotation.z = q.z;
+        rotation.w = q.w;
+        Math::Matrix4x4f m;
+        Math::Matrix4x4f::FromQuaternion(m.m, &q.x);
         for (unsigned i = 0; i < 4; ++i)
             for (unsigned j = 0; j < 3; ++j)
             {
                 if (i == j)
-                    matrix[i * 4 + j] *= (&m[0].x)[i * 4 + j];
+                    matrix.m[i * 4 + j] *= m.m[i * 4 + j];
                 else
-                    matrix[i * 4 + j] = (&m[0].x)[i * 4 + j];
+                    matrix.m[i * 4 + j] = m.m[i * 4 + j];
             }
     }
     else if (flagB)
     {
-        matrix[0] *= TransformBuilder_data[0];
-        matrix[5] *= TransformBuilder_data[0];
-        static_cast<volatile float &>(matrix[10]) *= TransformBuilder_data[0];
-        StoreVector(vec, TransformBuilder_data[0], TransformBuilder_data[0], TransformBuilder_data[0]);
+        float *diagonal = matrix.m;
+        diagonal[0] *= TransformBuilder_data[0];
+        diagonal[5] *= TransformBuilder_data[0];
+        static_cast<volatile float &>(diagonal[10]) *= TransformBuilder_data[0];
+        StoreVector(scale, TransformBuilder_data[0], TransformBuilder_data[0], TransformBuilder_data[0]);
     }
     else
     {
-        matrix[3] = TransformBuilder_data[0];
-        matrix[7] = TransformBuilder_data[1];
-        matrix[11] = TransformBuilder_data[2];
-        StoreVector(vec4Out, TransformBuilder_data[0], TransformBuilder_data[1], TransformBuilder_data[2]);
+        matrix.m03 = TransformBuilder_data[0];
+        matrix.m13 = TransformBuilder_data[1];
+        matrix.m23 = TransformBuilder_data[2];
+        StoreVector(translation, TransformBuilder_data[0], TransformBuilder_data[1], TransformBuilder_data[2]);
     }
 }
 
@@ -248,7 +251,8 @@ GraphicsStructures::MorphNodeXMLBuilder::~MorphNodeXMLBuilder()
 }
 
 // FUNCTION: 0x00588490
-bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *done)
+bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child,
+                                                              bool *done)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {
@@ -268,14 +272,14 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     }
     if (_wcsicmp(name, L"Translation") == 0)
     {
-        float matrix[16];
+        Math::Matrix4x4f matrix;
         Math::Vector4f rotation;
         Math::Vector4f translation;
         translation.x = 0.0f;
         translation.y = 0.0f;
         translation.z = 0.0f;
         Math::Vector4f scale;
-        static_cast<TransformBuilder *>(child)->ApplyToMatrix(matrix, &rotation.x, &translation.x, &scale.x);
+        static_cast<TransformBuilder *>(child)->ApplyToMatrix(matrix, rotation, translation, scale);
         nodeInfo.translation.x = translation.x;
         nodeInfo.translation.y = translation.y;
         nodeInfo.translation.z = translation.z;
@@ -390,7 +394,6 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
     TransformBuilder_data.Clear(false);
 }
 
-
 static inline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)
 {
     Gff4::TemplateView view;
@@ -419,7 +422,7 @@ static inline void ReadNodeList(Gff4::StructReader *reader, Gff4::ListReader *li
 }
 
 static inline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructReader::ListPointer *list,
-                                              unsigned int id)
+                                       unsigned int id)
 {
     Gff4::TemplateView view;
     reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
@@ -591,7 +594,8 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
 }
 
 // FUNCTION: 0x005892C0
-void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name, Online::NameValueMap *attributeMap)
+void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name,
+                                                                 Online::NameValueMap *attributeMap)
 {
     XMLParser3000::XMLNodeBuilder *obj = 0;
     if (_wcsicmp(name, L"Data") == 0)
@@ -621,6 +625,8 @@ void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *
     }
     return obj;
 }
+
+// FUNCTION: 0x00589420 GraphicsStructures::TransformBuilder::`scalar deleting destructor'
 
 // FUNCTION: 0x00589440
 void GraphicsStructures::TransformBuilder::ParseFloatList()
@@ -664,8 +670,7 @@ static inline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::
     return offset;
 }
 
-static inline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader,
-                                            const Gff4::Field *field)
+static inline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader, const Gff4::Field *field)
 {
     if (!field || MorphListOffset(reader, *field) == -1)
     {
@@ -786,7 +791,8 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x005899A0
-bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *done)
+bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child,
+                                                          bool *done)
 {
     if (_wcsicmp(name, L"Morph") == 0)
     {

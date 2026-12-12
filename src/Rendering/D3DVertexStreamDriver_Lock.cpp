@@ -242,7 +242,7 @@ template <> bool DefaultSet<unsigned int>::Contains(const unsigned int *key)
 // FUNCTION: 0x00870710 std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,1> >::insert
 // FUNCTION: 0x00870780 DefaultSet<unsigned int>::Insert
 // FUNCTION: 0x008707A0
-void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
+void Graphics::MemoryFootprintTally::Add(const void *resource, int bytes)
 {
     int idx = 4;
     if (!(flags & 0x10))
@@ -256,7 +256,7 @@ void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
         else if (flags & 1)
             idx = 0;
     }
-    unsigned int k = key;
+    unsigned int k = reinterpret_cast<unsigned int>(resource);
     if (!seen.Contains(&k))
     {
         counts[idx] += bytes;
@@ -267,7 +267,7 @@ void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
 // FUNCTION: 0x00870810
 void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
-    tally->Add((unsigned int)vertexBuffer, bufferSize);
+    tally->Add(vertexBuffer, bufferSize);
 }
 
 // folded in the exe with Stub::GetDword_0x38 (0x00870300)
@@ -285,5 +285,5 @@ IDirect3DVertexBuffer9 *D3DDriver::D3DVertexStreamDriver::GetVertexBuffer()
 // FUNCTION: 0x00870830
 void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
-    tally->Add((unsigned int)indexBuffer, length);
+    tally->Add(indexBuffer, length);
 }

@@ -12,6 +12,7 @@
 #include "CResGFF.h"
 #include "CClientExoApp.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 #include "SaveLoadProxy.h"
 
@@ -374,7 +375,7 @@ void ItemLocation::SaveItemList(Gff4::BlockRef *sb, unsigned int listId)
                 item->SaveToStruct(&elem);
                 ItemLocationKey key = FindItemLocationOrInvalid(item);
                 LocationToPosition(&pos, &key);
-                elem.SetVector3(4, &pos);
+                elem.SetVector3(Gff4::FieldId::Position, &pos);
             }
         }
     }
@@ -563,13 +564,6 @@ void ItemLocation::AddItemListToSchema(Gff4::Template *schema, Gff4::RootedFile 
     AddField(*schema, id, file->AddTemplate(&t) | 0xc0000000);
 }
 
-// From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp
-static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
-{
-    ResRef ref(name);
-    return item->LoadTemplate(&ref, true, 0);
-}
-
 // The string field's default is the address of a zero temporary (the exe
 // shares its slot with the dword field's -1).
 // FUNCTION: 0x007626C0
@@ -590,13 +584,13 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                 list.GetStructListElement(&entry, i);
                 if (entry.block != 0)
                 {
-                    unsigned int defItemId = (unsigned int)-1;
-                    unsigned int itemId = entry.GetRawDword(0x17, defItemId);
+                    unsigned int defItemId = -1;
+                    unsigned int itemId = entry.GetRawDword(Gff4::FieldId::ObjectID, defItemId);
                     CCItem *item = g_clientExoApp->GetItemById(itemId);
                     if (item == 0)
                     {
-                        ECBase::ECString name =
-                            entry.GetStringById(3, reinterpret_cast<const ECBase::ECString &>((const int &)0));
+                        ECBase::ECString name = entry.GetStringById(
+                            Gff4::FieldId::TemplateResRef, reinterpret_cast<const ECBase::ECString &>((const int &)0));
                         if (name.size() > 0)
                         {
                             item = new CCItem(itemId, 0);
@@ -604,7 +598,7 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                             {
                                 return;
                             }
-                            if (LoadTemplateName(item, name) != 0)
+                            if (item->LoadTemplate(&ResRef(name), true, 0))
                             {
                                 item->wsD = name;
                             }

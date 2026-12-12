@@ -3,6 +3,7 @@
 #include "Renderer/IFBGenericSurfaceResource.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "TexManager/TextureManager.h"
+#include <string.h>
 
 struct Vec4Field
 {
@@ -12,6 +13,11 @@ struct Vec4Field
         color.g = 0.0f;
         color.b = 0.0f;
         color.a = 0.0f;
+    }
+    Vec4Field &operator=(const float *rgba)
+    {
+        memcpy(&color, rgba, sizeof(color));
+        return *this;
     }
     Renderer::ClearColor color;
 };
@@ -23,19 +29,6 @@ class RenderTarget;
 
 namespace Renderer
 {
-struct Color4
-{
-    int r, g, b, a;
-    Color4 &operator=(const Color4 &o)
-    {
-        r = o.r;
-        g = o.g;
-        b = o.b;
-        a = o.a;
-        return *this;
-    }
-};
-
 class FBRenderTargetResource : public IFBGenericSurfaceResource
 {
   public:

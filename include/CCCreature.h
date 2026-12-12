@@ -363,7 +363,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                       unsigned int propertyId);   // 0x006B3540
     void ForScript_SetClassRank(int classId, unsigned int rank);  // 0x006B6120
     void ForScript_SetControllable(bool value);                   // 0x006A5F40
-    void ForScript_SetSoundSet(void *name, int flag);             // 0x006BD0E0
+    void ForScript_SetSoundSet(const ECBase::ECString *name, bool updateDefault); // 0x006BD0E0
     void ForScript_SpawnBodyBag(bool flag);                       // 0x006A91E0
     void ForScript_SwitchWeaponSet(unsigned int index);           // 0x006A8FA0
     void ForwardAnimationEventToMovementController(AnimEvent *event);  // 0x006A05B0
@@ -481,8 +481,8 @@ class CCCreature : public CCObject, public ItemPossessor
     void PlaceObstacle();                                           // 0x006A3BC0
     int PlayAttackAnimationRow(int row);                            // 0x006A41A0
     bool PlayMissEvadeReaction(AnimEvent *event, AttackRecord *handRecord);      // 0x006AAE20
-    bool PlayMovementSoundInstance(SoundEventInstance *inst, void *name,
-                                   FMOD::Event **out);                 // 0x006AA940
+    bool PlayMovementSoundInstance(SoundEventInstance *inst, const ECBase::ECString *eventName,
+                                   FMOD::Event **out);          // 0x006AA940
     void PlaySoundSet(int soundSetId, float volume, bool flag); // 0x006B5740
     void PlaySoundSetVoice(int strId, unsigned char force);     // 0x0069FE50
     bool PushAside(CCCreature *other, const Math::Vector4f *dir); // 0x006AC0A0

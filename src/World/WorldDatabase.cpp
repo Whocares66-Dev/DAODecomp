@@ -199,14 +199,14 @@ void Resources::Assign(const Resources *other)
 __declspec(noinline) Resources::Resources(const Resources &other)
 {
     resource = 0;
-    Assign(const_cast<Resources *>(&other));
+    Assign(&other);
 }
 
 // From src/Resources/0x004D5900_Resources_operator.cpp
 // FUNCTION: 0x004D5900
 Resources &Resources::operator=(const Resources &other)
 {
-    Assign(const_cast<Resources *>(&other));
+    Assign(&other);
     return *this;
 }
 

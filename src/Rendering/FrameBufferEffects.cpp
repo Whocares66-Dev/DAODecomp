@@ -252,6 +252,8 @@ template <> FixedArray<unsigned int>::FixedArray(unsigned int count)
     }
 }
 
+// FUNCTION: 0x00455B90 std::_Push_heap<Renderer::FrameBufferEffect **,int,Renderer::FrameBufferEffect *,FrameBufferEffectLayerLess>
+
 // FUNCTION: 0x00455BF0
 SmartData::TokenManager *SmartData::TokenManager::Get()
 {
@@ -467,6 +469,9 @@ const wchar_t *Gff4::ReadStringPtrAt(void *base, int offset)
     return L"";
 }
 
+// FUNCTION: 0x00456160 std::_Med3<Renderer::FrameBufferEffect **,FrameBufferEffectLayerLess>
+// FUNCTION: 0x004561C0 std::_Adjust_heap<Renderer::FrameBufferEffect **,int,Renderer::FrameBufferEffect *,FrameBufferEffectLayerLess>
+
 // FUNCTION: 0x00456230
 unsigned int Gff4::ListReader::GetCount()
 {
@@ -524,6 +529,9 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
 // FUNCTION: 0x00456320 Math::PointUA4f::GetOrigin
 
 // FUNCTION: 0x00456370 Gff4::StructReader::ReadStringPtr
+
+// FUNCTION: 0x00456400 std::_Median<Renderer::FrameBufferEffect **,FrameBufferEffectLayerLess>
+// FUNCTION: 0x004564B0 std::_Make_heap<Renderer::FrameBufferEffect **,int,Renderer::FrameBufferEffect *,FrameBufferEffectLayerLess>
 
 // FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
 void dao_emit_AddNamedMember(
@@ -583,6 +591,9 @@ const wchar_t *Gff4::StructReader::ReadStringById(unsigned int id, const wchar_t
     return ReadStringPtr(f, defaultString);
 }
 
+// FUNCTION: 0x00456780 std::_Unguarded_partition<Renderer::FrameBufferEffect **,FrameBufferEffectLayerLess>
+// FUNCTION: 0x00456900 std::_Insertion_sort<Renderer::FrameBufferEffect **,FrameBufferEffectLayerLess>
+
 // FUNCTION: 0x00456990
 inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *field)
 {
@@ -625,6 +636,8 @@ void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
     }
 }
 
+// FUNCTION: 0x00456A80 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Graphics::Texture> > >::_Lbound
+
 // FUNCTION: 0x00456B40
 Gff4::ListReader *Gff4::StructReader::ReadListById(ListReader *out, unsigned int fieldId)
 {
@@ -650,6 +663,8 @@ Math::Vector4f ValueRef::ReadVector4()
     return *(const Math::Vector4f *)(data + offset);
 }
 } // namespace Gff4
+
+// FUNCTION: 0x00456BC0 std::_Sort_heap<Renderer::FrameBufferEffect **,FrameBufferEffectLayerLess>
 
 // FUNCTION: 0x00456C10
 void ::Renderer::FrameBufferEffects::SendEvent(int event)
@@ -844,6 +859,9 @@ struct FrameBufferEffectLayerLess
         return false;
     }
 };
+
+// FUNCTION: 0x00456F80 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Graphics::Texture> > >::find
+// FUNCTION: 0x00457000 std::pair<ECBase::ECString const,Multithreading::SynchSafePointer<Graphics::Texture> >::~pair
 
 // FUNCTION: 0x00457060 std::_Sort<Renderer::FrameBufferEffect * *,int>
 
@@ -1333,6 +1351,8 @@ Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString 
     InitFields();
 }
 
+// FUNCTION: 0x00458700 Renderer::FBRenderTargetResource::`scalar deleting destructor'
+
 // FUNCTION: 0x00458720
 void ::Renderer::FrameBufferEffects::Shutdown()
 {
@@ -1418,6 +1438,8 @@ void FrameBufferEffects::ClearAreaColorCurve(void)
 
 // FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >::~WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >
 
+// FUNCTION: 0x00458AB0 std::pair<ECBase::ECString const,Multithreading::SynchSafePointer<Graphics::Texture> >::pair
+
 // FUNCTION: 0x00458B10
 void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, ECBase::ECString *initialEffects)
 {
@@ -1464,6 +1486,8 @@ void ::Renderer::FrameBufferEffects::Startup(Graphics::GraphicsDriver *device, E
 
 namespace Renderer
 {
+// FUNCTION: 0x00458D60 std::map<ECBase::ECString,Multithreading::SynchSafePointer<Graphics::Texture> >::operator[]
+
 // FUNCTION: 0x00458E50
 void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSafePointer<Graphics::Texture> *handle)
 {

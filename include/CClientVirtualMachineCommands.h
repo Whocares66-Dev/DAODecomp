@@ -28,8 +28,8 @@ class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachin
     {
         return 0;
     }
-    virtual int WaitFor(void *state, float seconds);
-    virtual int WaitUntil(void *state, int delay);
+    virtual int WaitFor(CVirtualMachineScript * state, float seconds);
+    virtual int WaitUntil(CVirtualMachineScript * state, int delay);
     virtual int GetWaitUntilTimeout();
     virtual void vf3C(int);
     virtual int vf40();

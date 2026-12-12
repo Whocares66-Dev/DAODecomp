@@ -32,8 +32,8 @@ unsigned int Multithreading::TaskKeyOf::operator()(const Task *task) const
 }
 
 // FUNCTION: 0x004C4E20
-Multithreading::Task *Multithreading::Task::RemoveFromQueue(void *owner)
+Multithreading::Task *Multithreading::Task::RemoveFromQueue(TaskQueue *queue)
 {
-    static_cast<TaskQueue *>(owner)->queues.PopFront();
+    queue->queues.PopFront();
     return this;
 }

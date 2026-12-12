@@ -873,7 +873,7 @@ template <>
 bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::SetFromAttribute(
     SmartData::IAttribute *other)
 {
-    int *type = other->GetTypeTag();
+    const int *type = other->GetTypeTag();
     if (GetTypeTag() == type)
     {
         Set(static_cast<Attribute *>(other)->Get());

@@ -15,14 +15,14 @@ void GStrokePath::ClosePath(bool forceClosingArg)
 
     if (Path.size() > 1)
     {
-        Closed = !Path[Path.size() - 1].CalcDistance(Path[0]);
+        Closed = !Path.last().CalcDistance(Path[0]);
     }
 
     while (Path.size() > 1)
     {
-        if (Path[Path.size() - 2].CalcDistance(Path[Path.size() - 1]))
+        if (Path[Path.size() - 2].CalcDistance(Path.last()))
             break;
-        GStrokeVertexType lastVtx = Path[Path.size() - 1];
+        GStrokeVertexType lastVtx = Path.last();
         Path.removeLast();
         Path.removeLast();
         Path.add(lastVtx);
@@ -32,7 +32,7 @@ void GStrokePath::ClosePath(bool forceClosingArg)
     {
         while (Path.size() > 2)
         {
-            if (Path[Path.size() - 1].CalcDistance(Path[0]))
+            if (Path.last().CalcDistance(Path[0]))
                 break;
             Path.removeLast();
         }

@@ -46,13 +46,13 @@ void __cdecl SpellRimSlots::Refresh()
 void __cdecl SpellRimSlots::WaitUntilLoaded(ECBase::ECString *name)
 {
     ECResMan::ResMan *mgr = ECResMan::Manager();
-    while (mgr->GetRimLoadState(name) == 1)
+    while (mgr->GetRimLoadState(*name) == 1)
     {
         Multithreading::Yield();
     }
     ECBase::ECString s(*name);
     ECResMan::GpuRimName(&s);
-    while (mgr->GetRimLoadState(&s) == 1)
+    while (mgr->GetRimLoadState(s) == 1)
     {
         Multithreading::Yield();
     }
@@ -73,7 +73,7 @@ void __cdecl FormPackage::WaitLoadedForAbility(int ability)
 
 // From src/Resources/0x007064F0_SpellRimSlots_WaitForTemplateRim.cpp
 // FUNCTION: 0x007064F0
-void __cdecl SpellRimSlots::WaitForTemplateRim(ECBase::ECString *name)
+void __cdecl SpellRimSlots::WaitForTemplateRim(const ECBase::ECString *name)
 {
     if (name->empty())
     {
@@ -214,7 +214,7 @@ void RimRefCount::Acquire(ECBase::ECString *name)
     ECBase::ECString &rimName = *name;
     if (g_rimRefCounts.map[rimName] == 0)
     {
-        ECResMan::Manager()->LoadRim(&rimName, true, 0, 0, 0x50, -1, -1);
+        ECResMan::Manager()->LoadRim(rimName, true, 0, 0, 0x50, -1, -1);
     }
     ++g_rimRefCounts.map[rimName];
 }

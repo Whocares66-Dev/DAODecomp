@@ -57,12 +57,12 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     // bases at offsets: CGameObject +0x0, SmartData::SmartObject +0x18,
     // ItemPossessor +0x70
   public:
-    virtual ~CCParty(); // slot 0, 0x0063BF40
-    virtual Messages::ClassInfo *GetClassInfo()
+    virtual ~CCParty();                         // 0x0063BA50, slot 0 uses the scalar deleting destructor at 0x0063BF40
+    virtual Messages::ClassInfo *GetClassInfo() // 0x00639D30
     {
         return StaticClassInfo();
     }
-    virtual ItemPossessor *GetItemContainer()
+    virtual ItemPossessor *GetItemContainer() // 0x00639D40
     {
         return static_cast<ItemPossessor *>(this);
     }
@@ -81,8 +81,8 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     virtual void OnItemAdded(CCItem *item);   // 0x006313A0
     virtual void OnItemRemoved(CCItem *item); // 0x00631470
     // matched methods not in the vtable listing above (exact signatures)
-    CCParty(int playerId, unsigned int arg);
-    CCParty(const CCParty &other);                          // CCParty_Clone
+    CCParty(int playerId, unsigned int objectId);           // 0x0063A3C0
+    CCParty(const CCParty &other);                          // 0x006398B0
     int Add(unsigned int id);                               // 0x00637560
     void AddItemAbilityToMembers(CCItem *item);             // 0x0062FA70
     int AddToPool(unsigned int id, int state);              // 0x0063A020
@@ -137,8 +137,10 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     ECBase::ECString *GetDogNameString();                                                                 // 0x0062ED50
     ECBase::ECString *GetFirstNameString();                                                               // 0x0062ECA0
     bool GetFollowerFormationPositionForControlled(unsigned int followerId, Math::Vector4f *outPosition); // 0x00632BB0
-    int GetFollowerSlot(unsigned int a, unsigned int b);                                                  // 0x00631D90
-    bool GetFollowerWouldBeLocation(unsigned int a, unsigned int b, Math::Vector4f *out);                 // 0x00632640
+
+    int GetFollowerSlot(unsigned int followerId, unsigned int leaderId);                                  // 0x00631D90
+    bool GetFollowerWouldBeLocation(unsigned int followerId, unsigned int leaderId, Math::Vector4f *out); // 0x00632640
+
     ECBase::ECString GetFullNameString();                                                                 // 0x0062ECC0
     unsigned int GetHero();                                                                               // 0x0062F390
     void WriteToSave();                                                                                   // 0x006343A0
@@ -146,16 +148,16 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     int GetPartyPoolCount();                                                                              // 0x0062F9B0
     void GetSelectionFiltered(unsigned int flags,
                               std::vector<CCCreature *> *out);                            // 0x006360C0
-    bool HandleMessage_ApplyPartyPickerChangesMessage(void *message);                     // 0x00636F50
-    bool HandleMessage_HideAlertMessage(HideAlertMessage *message);                       // 0x0062F220
-    bool HandleMessage_HideUberAlertMessage(void *msg);                                   // 0x0062F240
-    bool HandleMessage_SelectCharacterMessage(SelectCharacterMessage *message);           // 0x00639F90
-    bool HandleMessage_SelectNextCharacterMessage(int message);                           // 0x00636E20
-    bool HandleMessage_SelectPartyMemberIndexMessage(SelectPartyMemberIndexMessage *msg); // 0x00639FB0
-    bool HandleMessage_SelectPreviousCharacterMessage(void *message);                     // 0x00636E30
-    bool HandleMessage_ToggleFullPartySelectMessage(void *message);                       // 0x00636E40
-    bool HandleMessage_ToggleHoldPartyMessage(void *message);                             // 0x0062F1F0
-    bool HandleMessage_ToggleRunWalkMessage(void *message);                               // 0x0062EC60
+    bool HandleMessage(const ::ApplyPartyPickerChangesMessage &message);                  // 0x00636F50
+    bool HandleMessage(const ::HideAlertMessage &message);                                // 0x0062F220
+    bool HandleMessage(const ::HideUberAlertMessage &message);                            // 0x0062F240
+    bool HandleMessage(const ::SelectCharacterMessage &message);                          // 0x00639F90
+    bool HandleMessage(const ::SelectNextCharacterMessage &message);                      // 0x00636E20
+    bool HandleMessage(const ::SelectPartyMemberIndexMessage &message);                   // 0x00639FB0
+    bool HandleMessage(const ::SelectPreviousCharacterMessage &message);                  // 0x00636E30
+    bool HandleMessage(const ::ToggleFullPartySelectMessage &message);                    // 0x00636E40
+    bool HandleMessage(const ::ToggleHoldPartyMessage &message);                          // 0x0062F1F0
+    bool HandleMessage(const ::ToggleRunWalkMessage &message);                            // 0x0062EC60
     int IndexOfActiveMember(unsigned int value);                                          // 0x00631850
     bool IsInCamp();                                                                      // 0x0062F250
     int IsInParty(unsigned int id);                                                       // 0x00631830
@@ -166,7 +168,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     bool IsSelected(unsigned int id);                                                     // 0x006316D0
     void Load();                                                                          // 0x00637D50
     void LoadFromSave(Gff4::BlockRef *savedParty);                                        // 0x0062F320
-    void ModifyFollowerApproval(int param_1, int param_2);                                // 0x006311A0
+    void ModifyFollowerApproval(int id, int delta);                                       // 0x006311A0
     void OnSelectionChanged();                                                            // 0x00637220
     static void __stdcall RebuildSelectionIds(
         ECBase::ECDynArray<unsigned int> &ids,
@@ -175,16 +177,6 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void RebuildBar();                                                         // 0x00635B60
     void RebuildSelectedCreatures();                                           // 0x00635B40
     void RefreshMembers();                                                     // 0x00630040
-    void RegisterHandler_ApplyPartyPickerChangesMessage();                     // 0x00639830
-    void RegisterHandler_HideAlertMessage();                                   // 0x006309A0
-    void RegisterHandler_HideUberAlertMessage();                               // 0x00630A00
-    void RegisterHandler_SelectCharacterMessage();                             // 0x0063A2B0
-    void RegisterHandler_SelectNextCharacterMessage();                         // 0x006396B0
-    void RegisterHandler_SelectPartyMemberIndexMessage();                      // 0x0063A330
-    void RegisterHandler_SelectPreviousCharacterMessage();                     // 0x00639730
-    void RegisterHandler_ToggleFullPartySelectMessage();                       // 0x006397B0
-    void RegisterHandler_ToggleHoldPartyMessage();                             // 0x00630920
-    void RegisterHandler_ToggleRunWalkMessage();                               // 0x00630A60
     void RegisterWithTokenManager();                                           // 0x006310C0
     void ReleaseInactivePortraits();                                           // 0x006317A0
     int Remove(unsigned int id, int force);                                    // 0x006377E0
@@ -307,18 +299,4 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     unsigned char heroEquipmentChanged; // +0x4AA
     bool inventoryFullTelemetrySent;    // +0x4AB
     unsigned char unk4AC[0x4];
-
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h).
-  public:
-    bool HandleMessage(const ::ApplyPartyPickerChangesMessage &message);
-    bool HandleMessage(const ::HideAlertMessage &message);
-    bool HandleMessage(const ::HideUberAlertMessage &message);
-    bool HandleMessage(const ::SelectCharacterMessage &message);
-    bool HandleMessage(const ::SelectNextCharacterMessage &message);
-    bool HandleMessage(const ::SelectPartyMemberIndexMessage &message);
-    bool HandleMessage(const ::SelectPreviousCharacterMessage &message);
-    bool HandleMessage(const ::ToggleFullPartySelectMessage &message);
-    bool HandleMessage(const ::ToggleHoldPartyMessage &message);
-    bool HandleMessage(const ::ToggleRunWalkMessage &message);
 };

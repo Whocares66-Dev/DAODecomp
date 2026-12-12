@@ -132,12 +132,12 @@ ECBase::ECString Gff4::GenericBlockRef::GetWideString()
 Gff4::Block *Gff4::File::NewInt32Value(const int *value)
 {
     Block *block = NewBlockFwd(TypeWord(5), 0, 0);
-    block->WriteUint32(0, (unsigned int *)value);
+    block->WriteUint32(0, reinterpret_cast<const unsigned int *>(value));
     return block;
 }
 
 // FUNCTION: 0x007025E0
-void *Gff4::File::NewFloatValue(const float *value)
+Gff4::Block *Gff4::File::NewFloatValue(const float *value)
 {
     Block *block = NewBlockFwd(TypeWord(8), 0, 0);
     block->StoreFloat(0, value);
@@ -245,12 +245,8 @@ void Gff4::GenericBlockRef::SetInt32(int value)
 // FUNCTION: 0x00702800
 void Gff4::GenericBlockRef::SetFloat(float value)
 {
-    void *child;
-    {
-        File *f = block->file;
-        float *pv = &value;
-        child = f->NewFloatValue(pv);
-    }
+    File *f = block->file;
+    Block *child = f->NewFloatValue(&value);
     block->SetChild(offset + 4, child);
     *(unsigned int *)&value = 8;
     block->WriteUint32(offset, (unsigned int *)&value);
@@ -262,7 +258,7 @@ float Gff4::GenericBlockRef::GetFloat()
     Block *local = 0;
     if (block->FindChild(offset + 4, &local))
     {
-        return *(float *)local->data;
+        return *reinterpret_cast<const float *>(local->data);
     }
     return 0.0f;
 }

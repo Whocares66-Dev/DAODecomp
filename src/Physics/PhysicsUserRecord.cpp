@@ -40,15 +40,10 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 class CCObject;
 
-// The records are built in place without an unwind entry (no matching placement
+// The actor records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
 // no exception frame.
 inline void *__cdecl operator new(size_t, Physics::ActorUserRecord *where) throw()
-{
-    return where;
-}
-
-inline void *__cdecl operator new(size_t, Physics::ShapeUserRecord *where) throw()
 {
     return where;
 }
@@ -304,11 +299,10 @@ Physics::ActorUserRecord::~ActorUserRecord()
 {
 }
 
-// From src/Physics/0x0081C750_Physics_ShapeUserRecord_ShapeUserRecord.cpp
 // FUNCTION: 0x0081C750
 Physics::ShapeUserRecord::ShapeUserRecord()
 {
-    volume = 1e+01f;
+    volume = 10.0f;
     owner = 0;
     allowEmitterSpawn = true;
 }
@@ -318,7 +312,7 @@ float __cdecl Physics::GetShapeVolume(NxShape *shape)
 {
     if (shape && shape->userData)
     {
-        return ((ShapeUserRecord *)shape->userData)->volume;
+        return static_cast<ShapeUserRecord *>(shape->userData)->volume;
     }
     return 10.0f;
 }
@@ -327,7 +321,7 @@ float __cdecl Physics::GetShapeVolume(NxShape *shape)
 unsigned char __cdecl Physics::GetShapeAllowEmitterSpawn(NxShape *shape)
 {
     if (shape != 0 && shape->userData != 0)
-        return ((ShapeUserRecord *)shape->userData)->allowEmitterSpawn;
+        return static_cast<ShapeUserRecord *>(shape->userData)->allowEmitterSpawn;
     return 1;
 }
 
@@ -336,7 +330,7 @@ Physics::IPhysicsActor *__cdecl Physics::GetShapeOwner(NxShape *shape)
 {
     if (shape != 0)
     {
-        ShapeUserRecord *record = (ShapeUserRecord *)shape->userData;
+        ShapeUserRecord *record = static_cast<ShapeUserRecord *>(shape->userData);
         if (record != 0)
         {
             return record->owner;
@@ -354,15 +348,14 @@ void __cdecl Physics::SetShapeVolume(NxShape *shape, float volume)
         {
             if (volume != 10.0f)
             {
-                ShapeUserRecord *mem = (ShapeUserRecord *)::operator new(sizeof(ShapeUserRecord));
-                ShapeUserRecord *created = mem != 0 ? new (mem) ShapeUserRecord() : 0;
+                ShapeUserRecord *created = new ShapeUserRecord;
                 created->volume = volume;
                 shape->userData = created;
             }
         }
         else
         {
-            ((ShapeUserRecord *)shape->userData)->volume = volume;
+            static_cast<ShapeUserRecord *>(shape->userData)->volume = volume;
         }
     }
 }
@@ -372,13 +365,12 @@ void __cdecl Physics::SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char al
 {
     if (shape)
     {
-        ShapeUserRecord *record = (ShapeUserRecord *)shape->userData;
+        ShapeUserRecord *record = static_cast<ShapeUserRecord *>(shape->userData);
         if (record == 0)
         {
             if (allow != 1)
             {
-                ShapeUserRecord *mem = (ShapeUserRecord *)::operator new(sizeof(ShapeUserRecord));
-                record = mem != 0 ? new (mem) ShapeUserRecord() : 0;
+                record = new ShapeUserRecord;
                 record->allowEmitterSpawn = allow;
                 shape->userData = record;
             }
@@ -397,15 +389,14 @@ void __cdecl Physics::SetShapeOwner(NxShape *shape, IPhysicsActor *owner)
     {
         return;
     }
-    ShapeUserRecord *record = (ShapeUserRecord *)shape->userData;
+    ShapeUserRecord *record = static_cast<ShapeUserRecord *>(shape->userData);
     if (record == 0)
     {
         if (owner == 0)
         {
             return;
         }
-        ShapeUserRecord *mem = (ShapeUserRecord *)::operator new(sizeof(ShapeUserRecord));
-        record = mem != 0 ? new (mem) ShapeUserRecord() : 0;
+        record = new ShapeUserRecord;
         record->owner = owner;
         shape->userData = record;
     }
@@ -415,7 +406,6 @@ void __cdecl Physics::SetShapeOwner(NxShape *shape, IPhysicsActor *owner)
     }
 }
 
-// From src/Physics/0x0081C8D0_Physics_ShapeUserRecord_ResetOwner.cpp
 // FUNCTION: 0x0081C8D0
 void Physics::ShapeUserRecord::ResetOwner()
 {
@@ -450,7 +440,7 @@ void __cdecl Physics::DestroyActorUserRecord(NxActor *actor)
 // FUNCTION: 0x0081C940
 void __cdecl Physics::DestroyShapeUserRecord(NxShape *shape)
 {
-    if (shape != 0 && shape->userData != 0 && ((ShapeUserRecord *)shape->userData)->owner != 0)
+    if (shape != 0 && shape->userData != 0 && static_cast<ShapeUserRecord *>(shape->userData)->owner != 0)
     {
         ::operator delete(shape->userData);
         shape->userData = 0;

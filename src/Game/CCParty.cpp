@@ -1440,24 +1440,24 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
 // FUNCTION: 0x00631CC0 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 // FUNCTION: 0x00631D90
-int CCParty::GetFollowerSlot(unsigned int a, unsigned int b)
+int CCParty::GetFollowerSlot(unsigned int followerId, unsigned int leaderId)
 {
-    int iVar1 = IndexOfActiveMember(b);
-    int iVar2 = IndexOfActiveMember(a);
-    if (iVar2 == 0)
+    int leaderIndex = IndexOfActiveMember(leaderId);
+    int followerIndex = IndexOfActiveMember(followerId);
+    if (followerIndex == 0)
     {
-        return iVar1 - 1;
+        return leaderIndex - 1;
     }
-    if (iVar2 > 0)
+    if (followerIndex > 0)
     {
-        return iVar2 - 1;
+        return followerIndex - 1;
     }
-    unsigned int n = GetActiveCount();
-    unsigned int v = a;
-    iVar2 = nonPartyFollowerIds.IndexOf(v);
-    if (iVar2 >= 0)
+    unsigned int activeCount = GetActiveCount();
+    unsigned int id = followerId;
+    followerIndex = nonPartyFollowerIds.IndexOf(id);
+    if (followerIndex >= 0)
     {
-        return (int)(n + (unsigned int)iVar2) - 1;
+        return static_cast<int>(activeCount + followerIndex) - 1;
     }
     return -1;
 }
@@ -2067,7 +2067,7 @@ void CCParty::WriteToSave()
         seen.ResizeList(n);
         for (unsigned i = 0; i < n; ++i)
         {
-            seen.SetListElementDword(i, reinterpret_cast<int *>(&seenLines[i]));
+            seen.SetListElementDword(i, seenLines[i]);
         }
     }
     if (root.HasField(Gff4::FieldId::SavegamePartyAutoLevelDefault))

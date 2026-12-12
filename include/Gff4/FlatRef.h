@@ -83,7 +83,7 @@ class FlatRef
     FlatRef *GetFieldRefById(FlatRef *out, unsigned int id); // 0x007B1910 (through GetFieldRef)
     FlatRef GetFieldRefById(unsigned int id);                // 0x0057F9B0 (a missing field gives (file, 0, 0))
     void SetStructRefFieldById(unsigned int id, FlatRef *target);
-    void SetDword4Field(Field *, const unsigned int *);
+    void SetDword4Field(Field *, const float *);
     void SetFloat16Field(Field *field, float *matrix);
     void SetFloat4Field(Field *, const float *);
     FlatRef *GetFieldRef(FlatRef *out, Field *field);

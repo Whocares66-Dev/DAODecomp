@@ -4,6 +4,7 @@
 #include "PCH/CorePCH.h"
 #include "Math/MathEpsilon.h"
 #include "InputWord.h"
+#include "InputCode.h"
 #include "InputMapper.h"
 #include "InputNames.h"
 #include "CClientOptions.h"
@@ -37,37 +38,37 @@ LocString g_altPrefixText;
 
 LocString g_unknownKeyText;
 
-WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);
+WStringMap<int> InputMapper::s_keyCodesByName(0);
 
 // From src/Input/0x00880570_InputWord_MakeKeyboard.cpp
 // FUNCTION: 0x00880570
-InputWord *InputWord::MakeKeyboard(unsigned int *code, unsigned int *mods)
+InputWord *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)
 {
-    word = *code | *mods | 0x10000000;
+    word = code | mods | 0x10000000;
     return this;
 }
 
 // From src/Input/0x00880590_InputWord_MakeMouse.cpp
 // FUNCTION: 0x00880590
-InputWord *InputWord::MakeMouse(unsigned int *code, unsigned int *mods)
+InputWord *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
 {
-    word = *code | *mods | 0x20000000;
+    word = code | mods | 0x20000000;
     return this;
 }
 
 // From src/Input/0x008805B0_InputWord_MakeAxis.cpp
 // FUNCTION: 0x008805B0
-InputWord *InputWord::MakeAxis(unsigned int *code)
+InputWord *InputWord::MakeAxis(const unsigned int &code)
 {
-    word = *code | 0x30000000;
+    word = code | 0x30000000;
     return this;
 }
 
 // From src/Input/0x008805D0_InputWord_MakeGamepad.cpp
 // FUNCTION: 0x008805D0
-InputWord *InputWord::MakeGamepad(unsigned int *code)
+InputWord *InputWord::MakeGamepad(const unsigned int &code)
 {
-    word = *code | 0x40000000;
+    word = code | 0x40000000;
     return this;
 }
 
@@ -96,24 +97,20 @@ unsigned int InputWord::GetModifiers() const
 namespace InputCode
 {
 // FUNCTION: 0x00880630
-int __cdecl IsMouseButton(unsigned int code)
+bool __cdecl IsMouseButton(unsigned int code)
 {
-    if (code != 0xc && code != 0xd && code != 0xe && code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 &&
-        code != 0x13)
-        return 0;
-    return 1;
+    return code == 0xc || code == 0xd || code == 0xe || code == 0xf || code == 0x10 || code == 0x11 || code == 0x12 ||
+           code == 0x13;
 }
 
 // FUNCTION: 0x00880670
-int __cdecl IsGamepadButton(unsigned int code)
+bool __cdecl IsGamepadButton(unsigned int code)
 {
-    if (code != 0 && code != 1 && code != 2 && code != 3 && code != 4 && code != 5 && code != 6 && code != 7 &&
-        code != 8 && code != 9 && code != 0xa && code != 0xb && code != 0xc && code != 0xd && code != 0xe &&
-        code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 && code != 0x13 && code != 0x14 && code != 0x15 &&
-        code != 0x16 && code != 0x17 && code != 0x18 && code != 0x19 && code != 0x1a && code != 0x1b && code != 0x1c &&
-        code != 0x1d && code != 0x1e && code != 0x1f)
-        return 0;
-    return 1;
+    return code == 0 || code == 1 || code == 2 || code == 3 || code == 4 || code == 5 || code == 6 || code == 7 ||
+           code == 8 || code == 9 || code == 0xa || code == 0xb || code == 0xc || code == 0xd || code == 0xe ||
+           code == 0xf || code == 0x10 || code == 0x11 || code == 0x12 || code == 0x13 || code == 0x14 ||
+           code == 0x15 || code == 0x16 || code == 0x17 || code == 0x18 || code == 0x19 || code == 0x1a ||
+           code == 0x1b || code == 0x1c || code == 0x1d || code == 0x1e || code == 0x1f;
 }
 
 } // namespace InputCode
@@ -211,7 +208,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
             unsigned state = source.GetState();
             if (state == Release || state == Press || state == DoubleClick)
             {
-                if (static_cast<unsigned char>(InputCode::IsMouseButton(key->GetCode())))
+                if (InputCode::IsMouseButton(key->GetCode()))
                     return KeyWord(&first, &second);
                 if (state == Press && (key->GetCode() == WheelUp || key->GetCode() == WheelDown))
                 {
@@ -229,7 +226,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
             {
                 if (key->GetCode() == WheelUp || key->GetCode() == WheelDown)
                     return KeyWord(&first, &second);
-                if (static_cast<unsigned char>(InputCode::IsMouseButton(key->GetCode())))
+                if (InputCode::IsMouseButton(key->GetCode()))
                 {
                     convertedState = Press;
                     converted.SetMouse(convertedState);
@@ -273,7 +270,7 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const InputWord *key, const
     }
     else if (keyDevice == Mouse && eventDevice == Keyboard)
     {
-        if (static_cast<unsigned char>(InputCode::IsMouseButton(key->GetCode())))
+        if (InputCode::IsMouseButton(key->GetCode()))
         {
             if (source.GetState() == Press)
             {
@@ -311,20 +308,16 @@ bool InputMapper::KeyWord::operator<(const KeyWord &other) const
 
 // From src/Input/0x00880C00_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C00
-int InputMapper::KeyWord::operator==(const KeyWord &other) const
+bool InputMapper::KeyWord::operator==(const KeyWord &other) const
 {
-    if (word.value == other.word.value && state.value == other.state.value)
-    {
-        return 1;
-    }
-    return 0;
+    return word.value == other.word.value && state.value == other.state.value;
 }
 
 // From src/Input/0x00880C20_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880C20
 bool InputMapper::KeyWord::operator!=(const KeyWord &other)
 {
-    return !static_cast<unsigned char>((this)->operator==(other));
+    return !(*this == other);
 }
 
 // FUNCTION: 0x00880C40
@@ -334,11 +327,9 @@ InputWord *__cdecl InputWord::Validated(InputWord *out, const InputWord *first, 
     {
         if ((word->value & 0xf0000000) == 0x10000000 && InputCode::IsKeyboardButton(word->GetCode()))
             goto copy;
-        if ((word->value & 0xf0000000) == 0x20000000 &&
-            static_cast<unsigned char>(InputCode::IsMouseButton(word->GetCode())))
+        if ((word->value & 0xf0000000) == 0x20000000 && InputCode::IsMouseButton(word->GetCode()))
             goto copy;
-        if ((word->value & 0xf0000000) == 0x40000000 &&
-            static_cast<unsigned char>(InputCode::IsGamepadButton(word->GetCode())))
+        if ((word->value & 0xf0000000) == 0x40000000 && InputCode::IsGamepadButton(word->GetCode()))
             goto copy;
         out->value = 0;
         return out;
@@ -497,33 +488,6 @@ InputNames *InputNames::Get()
 {
     static InputNames s_instance;
     return &s_instance;
-}
-
-// Same-TU callees (0x00880570..0x00881C70) and WStringMap::Insert template
-// body: VC8 sees their bodies don't escape const-ref scalar temporaries and
-// packs all 716 into 2 stack slots!
-InputWord *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)
-{
-    word = code | mods | 0x10000000;
-    return this;
-}
-
-InputWord *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
-{
-    word = code | mods | 0x20000000;
-    return this;
-}
-
-InputWord *InputWord::MakeAxis(const unsigned int &code)
-{
-    word = code | 0x30000000;
-    return this;
-}
-
-InputWord *InputWord::MakeGamepad(const unsigned int &code)
-{
-    word = code | 0x40000000;
-    return this;
 }
 
 // From src/Input/0x008823C0_InputWord_Parse.cpp

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "ListItemLocation.h"
+#include "Gff4/FieldIds.h"
 #include "InventoryFlagsGuard.h"
 #include <vector>
 #include "ListItemIteratorImpl.h"
@@ -115,7 +116,7 @@ void ListItemLocation::SaveItemList(Gff4::BlockRef *blockRef, unsigned int arg)
     {
         ItemLocation::SaveItemList(blockRef, arg);
         int value = maxItems.Get();
-        blockRef->SetInt32(0x3f62, value);
+        blockRef->SetInt32(Gff4::FieldId::SavegameMaxItems, value);
     }
 }
 
@@ -168,7 +169,7 @@ void ListItemLocation::LoadItemList(Gff4::BlockRef *blockRef, unsigned int arg)
     {
         SmartData::Attribute<int> *a = &maxItems;
         unsigned int value = a->Get();
-        a->Set(blockRef->GetRawDword(0x3f62, value));
+        a->Set(blockRef->GetRawDword(Gff4::FieldId::SavegameMaxItems, value));
         ItemLocation::LoadItemList(blockRef, arg);
     }
 }
@@ -246,7 +247,7 @@ void ListItemLocation::AddAt(CCItem *item, const ItemLocationKey &location)
 void __cdecl ListItemLocation::AddSaveFieldsToSchema(Gff4::Template *tmpl, Gff4::RootedFile *file, unsigned int listId)
 {
     ItemLocation::AddItemListToSchema(tmpl, file, listId);
-    tmpl->AddField(0x3f62, Gff4::FieldType(5));
+    tmpl->AddField(Gff4::FieldId::SavegameMaxItems, Gff4::FieldType(5));
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

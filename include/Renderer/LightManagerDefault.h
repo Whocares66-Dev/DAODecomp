@@ -46,7 +46,7 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     void BoundsOf(Graphics::IBaseObject *owner, Graphics::IRenderableNode *renderable, LightStateOwner *state,
                   float *outCentre, float *outRadius);
     bool GetSun(float *outDirection, float *outLevelColour, float *outFigureColour, unsigned char *outOccludable);
-    void ChooseForPoint(float *place, float radius, LightState *state, unsigned char mask);
+    void ChooseForPoint(const Math::Vector4f *place, float radius, LightState *state, unsigned char mask);
     void ChooseForLevel(Graphics::IRenderableNode **pr, float *p2, float *p3, bool p4, bool p5);
     void ChooseForMoving(Graphics::IRenderableNode **, Math::Vector4f *, Math::Vector4f *, bool);
     LightManagerDefault(void *scene);

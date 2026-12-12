@@ -24,26 +24,11 @@
 #include "Gff4/Template.h"
 #include "Clock.h"
 
-class CVirtualMachineScript;
-
-extern CVirtualMachine *g_pVirtualMachine;
-
-namespace Clock
-{
-
-}
-
 namespace World_Update
 {
 extern const int s_phaseBudgetsMicroseconds[5];
 
 }
-
-typedef void(__thiscall *VF)(void *);
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x0064A500
 int AIMaster::StartCommand(CCObject *object, Command *command)
@@ -66,7 +51,7 @@ void AIMaster::DeleteEventData(int type, void *data)
         switch (type)
         {
         case 1:
-            g_pVirtualMachine->DeleteScript((CVirtualMachineScript *)data);
+            g_pVirtualMachine->DeleteScript(static_cast<CVirtualMachineScript *>(data));
             return;
         case 8:
         case 10:
@@ -162,7 +147,7 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
     PooledListNode *it = eventQueue.GetFrontNode();
     while (it != 0 && !found)
     {
-        CAIEvent *pv = (CAIEvent *)eventQueue.GetNodeValue(it);
+        CAIEvent *pv = static_cast<CAIEvent *>(eventQueue.GetNodeValue(it));
         int b = pv->dueMilliseconds;
         int a = pv->dueDay;
         EC::WorldTimer *wt = g_clientExoApp->worldTimer;
@@ -200,7 +185,7 @@ int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int par
         {
             if (inserted)
                 break;
-            CAIEvent *ev = (CAIEvent *)eventQueue.GetNodeValue(back);
+            CAIEvent *ev = static_cast<CAIEvent *>(eventQueue.GetNodeValue(back));
             int ms1 = ev->dueMilliseconds;
             int day1 = ev->dueDay;
             EC::WorldTimer *wt = g_clientExoApp->worldTimer;
@@ -230,7 +215,7 @@ int AIMaster::EventPending(int param_1, int param_2)
     {
         return 0;
     }
-    CAIEvent *pv = (CAIEvent *)eventQueue.GetFrontValue();
+    CAIEvent *pv = static_cast<CAIEvent *>(eventQueue.GetFrontValue());
     int b = pv->dueMilliseconds;
     int a = pv->dueDay;
     EC::WorldTimer *wt = g_clientExoApp->worldTimer;
@@ -318,7 +303,7 @@ void AIMaster::WriteEventQueue(Gff4::BlockRef *saveRef)
         node = q->GetFrontNode();
         while (node != 0)
         {
-            CAIEvent *ev = (CAIEvent *)q->GetNodeValue(node);
+            CAIEvent *ev = static_cast<CAIEvent *>(q->GetNodeValue(node));
             elem = list.GetGenericListElement(index);
             if (elem.block != 0)
             {
@@ -410,7 +395,7 @@ void AIMaster::ClearEvents()
     Container12 *q = &eventQueue;
     while (!q->IsEmpty())
     {
-        CAIEvent *e = (CAIEvent *)q->PopFront();
+        CAIEvent *e = static_cast<CAIEvent *>(q->PopFront());
         int type = e->kind;
         CAIEvent *ev = e;
         if (type == 0xb)
@@ -588,7 +573,7 @@ void AIMaster::UpdateObjects()
                 else if (obj->active != 0)
                 {
                     obj->Update();
-                    ((VF)(*(void ***)obj)[0x64 / 4])(obj);
+                    obj->vf64();
                 }
                 first = 0;
                 if (done)

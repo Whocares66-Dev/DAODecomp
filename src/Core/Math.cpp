@@ -1171,8 +1171,7 @@ float Quaternion::Roll(Quaternion q)
     }
     {
         AxisVector3 xAxis1, xAxis2;
-        float r = (float)atan2((double)-q.GetXAxis(reinterpret_cast<Vector3 *>(&xAxis1))->z,
-                               (double)q.GetXAxis(reinterpret_cast<Vector3 *>(&xAxis2))->x);
+        float r = (float)atan2((double)-q.GetXAxis(&xAxis1)->z, (double)q.GetXAxis(&xAxis2)->x);
         return (float)(r * 57.29582595825195);
     }
 }

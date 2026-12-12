@@ -33,7 +33,7 @@ class InputMapper
         KeyWord(const unsigned int *first, const unsigned int *second);
         KeyWord StripModifiers();                   // 0x008807B0
         bool operator<(const KeyWord &other) const; // 0x00880BE0
-        int operator==(const KeyWord &other) const;
+        bool operator==(const KeyWord &other) const;
         bool operator!=(const KeyWord &other);
         InputWord word;  // +0x0
         InputWord state; // +0x4
@@ -57,7 +57,7 @@ class InputMapper
 
     InputMapper();                                                                                // 0x0087D280
     static void BuildKeyNames();                                                                  // 0x00882680
-    static WStringMap<unsigned int> s_keyCodesByName;                                             // 0x00C3B7D4
+    static WStringMap<int> s_keyCodesByName;                                                      // 0x00C3B7D4
     static InputMapper *Get();                                                                    // 0x0087D320
     unsigned int AddEntry(const InputWord *word, const InputWord *state, const ECBase::ECString *text,
                           const bool *flag); // 0x0087D480

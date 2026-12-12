@@ -7,6 +7,7 @@
 #include "Equipment.h"
 #include "CClientOptions.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/Template.h"
 #include "CCItem.h"
 #include "ItemMove.h"
@@ -381,8 +382,8 @@ void Equipment::Save(Gff4::BlockRef *saveStruct)
     if (saveStruct->block != 0)
     {
         unsigned int value = activeWeaponSet.Get();
-        saveStruct->SetUInt32(0x3f5a, value);
-        ItemLocation::SaveItemList(saveStruct, 0x3f5b);
+        saveStruct->SetUInt32(Gff4::FieldId::SavegameEquipmentActiveSet, value);
+        ItemLocation::SaveItemList(saveStruct, Gff4::FieldId::SavegameEquipmentItems);
     }
 }
 
@@ -624,8 +625,8 @@ inline void Equipment::Load(Gff4::BlockRef *saveStruct)
     if (saveStruct->block != 0)
     {
         unsigned int value = activeWeaponSet.Get();
-        activeWeaponSet.Set(saveStruct->GetRawDword(0x3f5a, value));
-        ItemLocation::LoadItemList(saveStruct, 0x3f5b);
+        activeWeaponSet.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameEquipmentActiveSet, value));
+        ItemLocation::LoadItemList(saveStruct, Gff4::FieldId::SavegameEquipmentItems);
     }
 }
 
@@ -646,30 +647,19 @@ inline CCItem *Equipment::GetItemByIndex(unsigned int index)
     return slots.GetItemByIndex(index);
 }
 
-// From src/Game/0x00798190_Equipment_GetStoredItemIds.cpp
-// operator[] is a call in this file's other functions; here it is inline
-static __forceinline EquipmentSet &WeaponSetAt(ECBase::ECDynArray<EquipmentSet> &sets, unsigned int i)
-{
-    if (i < sets.size())
-        return sets.CheckedAt(i);
-    return ECBase::ECDynArray<EquipmentSet>::s_default;
-}
-
-// The exe inlines the int vector's push_back here (insert 0x006F1160); the
-// unsigned int vector's push_back is declared out of line for other users.
 // FUNCTION: 0x00798190
 void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 {
     int setCount = weaponSets.size();
     for (int setIndex = 0; setIndex < setCount; ++setIndex)
     {
-        int slotCount = WeaponSetAt(weaponSets, setIndex).slots.entries.size();
+        int slotCount = weaponSets.GetOrDefault(setIndex)->slots.entries.size();
         for (int slot = 0; slot < slotCount; ++slot)
         {
-            CCItem *item = WeaponSetAt(weaponSets, setIndex).GetItemByIndex(slot);
+            CCItem *item = weaponSets.GetOrDefault(setIndex)->GetItemByIndex(slot);
             if (item != 0)
             {
-                reinterpret_cast<std::vector<int> &>(ids).push_back(item->CGameObject_data.Get());
+                ids.push_back(item->CGameObject_data.Get());
             }
         }
     }
@@ -678,9 +668,8 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 // FUNCTION: 0x007982C0
 void Equipment::SaveSchema(Gff4::Template *builder, Gff4::RootedFile *itemListField)
 {
-    Gff4::Template *t = builder;
-    t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
-    ItemLocation::AddItemListToSchema(t, itemListField, 0x3f5b);
+    builder->AddField(Gff4::FieldId::SavegameEquipmentActiveSet, Gff4::FieldType(4));
+    ItemLocation::AddItemListToSchema(builder, itemListField, Gff4::FieldId::SavegameEquipmentItems);
 }
 
 // FUNCTION: 0x00798410

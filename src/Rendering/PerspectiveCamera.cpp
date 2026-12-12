@@ -89,7 +89,7 @@ float Renderer::PerspectiveCamera::GetAspectCorrection()
 void Renderer::PerspectiveCamera::BuildProjection()
 {
     float ac = GetAspectCorrection();
-    Math::Matrix4x4f::PerspectiveFovRH(projection.m, fieldOfView, aspectRatio * ac, nearDistance, farDistance);
+    Math::Matrix4x4f::PerspectiveFovRH(&projection, fieldOfView, aspectRatio * ac, nearDistance, farDistance);
     projectionDirty = false;
 }
 

@@ -76,8 +76,7 @@ class Conversation
     void MarkLineUsedThisConversation(unsigned int line);        // 0x007F1640
     void OnMissingSpeaker(int line);                             // 0x00455850 (folded Stub::NoOp_4)
     void MarkParticipantForRemoval(unsigned int objectId);       // 0x007F0770
-    unsigned char Open(unsigned int ownerId, unsigned int otherId,
-                       ECBase::ECString *dlgName); // 0x007EF310
+    unsigned char Open(unsigned int ownerId, unsigned int otherId, const ECBase::ECString *dlgName); // 0x007EF310
     bool OfferReplies(int line);                   // 0x007F1A40
     bool GetRevertAnim(unsigned int line);         // 0x007F00A0
     bool PlayLine(int line);                       // 0x007F1EF0
@@ -109,7 +108,7 @@ class Conversation
     unsigned int ownerId;                         // +0x28 (structs.csv)
     unsigned int otherId;                         // +0x2C
     unsigned int playerId;                        // +0x30
-    unsigned char dialogueModeEntered;            // +0x34
+    bool dialogueModeEntered;                     // +0x34
     unsigned char ambient;                        // +0x35
     int currentLine;                              // +0x38
     int startLine;                                // +0x3C

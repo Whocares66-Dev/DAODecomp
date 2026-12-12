@@ -61,6 +61,7 @@
 #include "Math/CollisionOutputParameter.h"
 #include "CClientOptions.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/FieldIds.h"
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECDynArray.h"
 #include <vector>
@@ -109,22 +110,14 @@ Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::Ph
 
 namespace Physics
 {
-struct __declspec(align(16)) StaticVec3
+static inline Vector3f ScaleDirection(const float *value, float scale)
 {
-    float x, y, z, w;
-    inline const float *data() const
-    {
-        return &x;
-    }
-    inline StaticVec3 operator*(float scale) const
-    {
-        StaticVec3 v;
-        v.x = x * scale;
-        v.y = y * scale;
-        v.z = z * scale;
-        return v;
-    }
-};
+    Vector3f out;
+    out.x = value[0] * scale;
+    out.y = value[1] * scale;
+    out.z = value[2] * scale;
+    return out;
+}
 
 IPhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
@@ -679,16 +672,16 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
             Gff4::TemplateView view;
             Gff4::StructReader::ListPointer list;
         } ref;
-        Gff4::Field *f1 = in->GetTemplateView(&ref.view)->FindFieldById(0xc26);
-        if (f1 != 0)
+        Gff4::Field *gridField = in->GetTemplateView(&ref.view)->FindFieldById(Gff4::FieldId::AreaGridArea);
+        if (gridField != 0)
         {
-            Gff4::StructReader local20 = in->GetStructField(f1);
-            Gff4::Field *f2 = local20.GetTemplateView(&ref.view)->FindFieldById(0xea0);
-            if (f2 != 0)
+            Gff4::StructReader gridArea = in->GetStructField(gridField);
+            Gff4::Field *physicsField = gridArea.GetTemplateView(&ref.view)->FindFieldById(Gff4::FieldId::EnvStatPhys);
+            if (physicsField != 0)
             {
-                Gff4::StructReader local10 = local20.GetStructField(f2);
+                Gff4::StructReader staticPhysics = gridArea.GetStructField(physicsField);
                 void *data = 0;
-                local10.GetListReaderById(&ref.list, 0xea1);
+                staticPhysics.GetListReaderById(&ref.list, Gff4::FieldId::EnvStatPhysData);
                 unsigned int offset = ref.list.offset;
                 if (ref.list.data != 0 && offset != 0xffffffffu)
                     data = ref.list.data + offset + sizeof(unsigned int);
@@ -1224,14 +1217,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     float sign = (rel.dot(perp) < 0.0f) ? -1.0f : 1.0f;
                     rel = corners[i] - rayStart;
                     Vector3f v1 = Physics::ToNxVec3(rel);
-                    struct Dot34
-                    {
-                        static __forceinline float call(const Vector3f &a, const Vector3f &b)
-                        {
-                            return a.x * b.x + a.y * b.y + a.z * b.z;
-                        }
-                    };
-                    dots[i] = Dot34::call(ToNxVec3(rayEnd - rayStart), v1) * sign;
+                    dots[i] = ToNxVec3(rayEnd - rayStart).Dot(v1) * sign;
                 }
 
                 float maxVal = 0.0f;
@@ -2161,7 +2147,7 @@ void Physics::PhysicsScene::Simulate()
     static float s_defaultMaterialValue1C = 0.5f;
     static float s_defaultMaterialValue2C = 0.5f;
     static float s_defaultMaterialValue34 = 0.5f;
-    static Physics::StaticVec3 s_upVector = {0, 0, 1, 1};
+    static __declspec(align(16)) float s_upVector[4] = {0, 0, 1, 1};
     static unsigned char s_applySdkParameters = 0;
     static unsigned char s_enableSse = 0;
     static float s_sdkParam8 = 0;
@@ -2191,11 +2177,11 @@ void Physics::PhysicsScene::Simulate()
         m->setStaticFrictionV(s_defaultMaterialValue34);
         m->setDynamicFrictionV(s_defaultMaterialValue2C);
         float inv;
-        if (s_upVector.w != 0.0f)
-            inv = 1.0f / s_upVector.w;
+        if (s_upVector[3] != 0.0f)
+            inv = 1.0f / s_upVector[3];
         else
             inv = 1.0f;
-        m->setDirOfAnisotropy(ToNxVec3((s_upVector * inv).data()));
+        m->setDirOfAnisotropy(ToNxVec3(ScaleDirection(s_upVector, inv).simd.m128_f32));
         unsigned f;
         if (s_enableSse == 1)
             f = m->getFlags() | 1;

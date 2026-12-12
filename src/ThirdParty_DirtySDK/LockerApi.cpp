@@ -30,7 +30,7 @@ struct LockerApiRef
     int overwrite;                                                     // 0x62e68
     int filterMode;                                                    // 0x62e6c
     int filterReqId;                                                   // 0x62e70
-    void(__cdecl *eventCb)(LockerApiRef *, int, LockerFile *, void *); // 0x62e74
+    LockerApiCallback eventCb;                                         // 0x62e74
     void *eventUser;                                                   // 0x62e78
     int chunkSize;                                                     // 0x62e7c
     int sentSize;                                                      // 0x62e80
@@ -46,10 +46,7 @@ struct LockerApiRef
     char xmlBuf[0x20000];                                              // 0x62ee4
     char metaBuf[0x800];                                               // 0x82ee4
 };
-} // namespace DirtySDK
 
-namespace DirtySDK
-{
 static void LockerApiDefaultCallback(LockerApiRef *, int, LockerFile *, void *)
 {
 }
@@ -148,10 +145,11 @@ static int FUN_00A1C930(LockerApiRef *api, const char **ppXml)
 // FUNCTION: 0x00A1C980
 static int FUN_00A1C980(LockerApiRef *api)
 {
+    const int capacity = sizeof(api->xmlBuf);
     if (api->bodySize == 0)
     {
-        int res = ProtoHttpStatus(api->http, 0x626f6479, 0, 0);
-        if (res > 0x20000)
+        int res = ProtoHttpStatus(api->http, 'body', 0, 0);
+        if (res > capacity)
         {
             api->error = 100;
             return -1;
@@ -169,23 +167,23 @@ static int FUN_00A1C980(LockerApiRef *api)
             api->recvPos += res;
         }
     }
-    int done = ProtoHttpStatus(api->http, 0x646f6e65, 0, 0);
+    int done = ProtoHttpStatus(api->http, 'done', 0, 0);
     if (done == 0)
     {
         return 0;
     }
-    int code = (ProtoHttpStatus(api->http, 0x636f6465, 0, 0) / 100) * 100;
+    int code = (ProtoHttpStatus(api->http, 'code', 0, 0) / 100) * 100;
     if (done >= 0 && code == 200)
     {
         if (api->bodySize > 0 && api->recvPos == api->bodySize)
         {
-            if (api->bodySize < 0x20000)
+            if (api->bodySize < capacity)
             {
                 api->xmlBuf[api->bodySize] = 0;
             }
             else
             {
-                api->xmlBuf[0x1ffff] = 0;
+                api->xmlBuf[capacity - 1] = 0;
             }
             return FUN_00A1C930(api, 0) != 0 ? -1 : 4;
         }
@@ -262,8 +260,8 @@ static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
     dir->maxFiles = maxFiles;
     dir->numBytes = numBytes;
     dir->maxBytes = maxBytes;
-    ds_strnzcpy(dir->game, gameBuf, 0x40);
-    ds_strnzcpy(dir->pers, persBuf, 0x20);
+    ds_strnzcpy(dir->game, gameBuf, sizeof(dir->game));
+    ds_strnzcpy(dir->pers, persBuf, sizeof(dir->pers));
     const char *fileXml = XmlFind(xml, "LOCKER.FILE");
     if (fileXml != 0)
     {
@@ -448,7 +446,7 @@ static int FUN_00A1D120(LockerApiRef *api)
 // FUNCTION: 0x00A1D1C0
 static int FUN_00A1D1C0(LockerApiRef *api)
 {
-    int code = ProtoHttpStatus(api->http, 0x636f6465, 0, 0);
+    int code = ProtoHttpStatus(api->http, 'code', 0, 0);
     if (code != -1)
     {
         if (code != 200)
@@ -467,7 +465,7 @@ static int FUN_00A1D1C0(LockerApiRef *api)
             }
             return -1;
         }
-        if (ProtoHttpStatus(api->http, 0x74696d65, 0, 0) != 0)
+        if (ProtoHttpStatus(api->http, 'time', 0, 0) != 0)
         {
             return 1;
         }
@@ -476,7 +474,7 @@ static int FUN_00A1D1C0(LockerApiRef *api)
             api->eventCb(api, 3, &api->curFile, api->eventUser);
             return 0;
         }
-        int done = ProtoHttpStatus(api->http, 0x646f6e65, 0, 0);
+        int done = ProtoHttpStatus(api->http, 'done', 0, 0);
         if (done != 0)
         {
             if (done >= 0 && api->recvPos == api->bodySize)
@@ -595,13 +593,14 @@ static int FUN_00A1D5B0(LockerApiRef *api)
 // Polls the active LockerApiRef HTTP/filter operation, updates directory byte
 // totals on completion, and notifies the callback.
 // FUNCTION: 0x00A1D5F0
-void __cdecl LockerApiUpdate(LockerApiRef *api)
+void __cdecl LockerApiUpdate(void *context, unsigned int)
 {
+    LockerApiRef *api = static_cast<LockerApiRef *>(context);
     int event = 0;
     if (api->state != 0)
     {
         ProtoHttpUpdate(api->http);
-        if (ProtoHttpStatus(api->http, 0x74696d65, 0, 0) == 0)
+        if (ProtoHttpStatus(api->http, 'time', 0, 0) == 0)
         {
             switch (api->state)
             {
@@ -663,42 +662,41 @@ void __cdecl LockerApiUpdate(LockerApiRef *api)
 
 // Allocates and initializes the DirtySDK state and registers its idle callback.
 // FUNCTION: 0x00A1D750
-LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRef *, int, LockerFile *, void *),
-                           void *context)
+LockerApiRef *FUN_00A1D750(const char *name, LockerApiCallback callback, void *context)
 {
     int group = DirtySDK::DirtyMemGroupQuery();
     if (!name)
         return 0;
-    LockerApiRef *p = (LockerApiRef *)FESL::Alloc(0x836e4, 0x6c636b72, group);
+    LockerApiRef *p = (LockerApiRef *)FESL::Alloc(sizeof(LockerApiRef), 'lckr', group);
     if (!p)
         return 0;
     {
-        memset(p, 0, 0x836e4);
+        memset(p, 0, sizeof(LockerApiRef));
         p->memGroup = group;
         p->chunkSize = 0x1000;
         p->curFileId = -1;
         p->http = DirtySDK::ProtoHttpCreate(0x1000);
         if (!p->http)
         {
-            FESL::Free(p, 0x6c636b72, p->memGroup);
+            FESL::Free(p, 'lckr', p->memGroup);
             return 0;
         }
         {
             p->filter = FUN_00A1DFE0();
             if (!p->filter)
             {
-                FESL::Free(p, 0x6c636b72, p->memGroup);
+                FESL::Free(p, 'lckr', p->memGroup);
                 return 0;
             }
             {
                 p->filterMode = 2;
-                DirtySDK::ProtoHttpControl(p->http, 0x74696d65, 60000, 0, 0);
+                DirtySDK::ProtoHttpControl(p->http, 'time', 60000, 0, 0);
                 if (!callback)
                     callback = LockerApiDefaultCallback;
                 p->eventCb = callback;
                 p->eventUser = context;
-                DirtySDK::ds_strnzcpy(p->url, name, 0x100);
-                DirtySDK::NetConnIdleAdd((NetConnIdleCallback)LockerApiUpdate, p);
+                DirtySDK::ds_strnzcpy(p->url, name, sizeof(p->url));
+                DirtySDK::NetConnIdleAdd(LockerApiUpdate, p);
                 return p;
             }
         }
@@ -709,17 +707,17 @@ LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRe
 // FUNCTION: 0x00A1D850
 void FUN_00A1D850(LockerApiRef *ref)
 {
-    DirtySDK::NetConnIdleDel((NetConnIdleCallback)LockerApiUpdate, ref);
+    DirtySDK::NetConnIdleDel(LockerApiUpdate, ref);
     DirtySDK::ProtoHttpDestroy(ref->http);
     FUN_00A1E240(ref->filter);
-    FESL::Free(ref, 0x6c636b72, ref->memGroup);
+    FESL::Free(ref, 'lckr', ref->memGroup);
 }
 
 // FUNCTION: 0x00A1D890
 void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second)
 {
-    DirtySDK::ds_strnzcpy(record->lkey, first, 0x80);
-    DirtySDK::ds_strnzcpy(record->pers, second, 0x20);
+    DirtySDK::ds_strnzcpy(record->lkey, first, sizeof(record->lkey));
+    DirtySDK::ds_strnzcpy(record->pers, second, sizeof(record->pers));
 }
 
 // Starts a directory request using the given persona and optional game.
@@ -729,13 +727,13 @@ void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game)
     char url[256];
     if (p->state == 0)
     {
-        memset(&p->directory, 0, 0x31580);
+        memset(&p->directory, 0, sizeof(p->directory));
         p->error = 0;
         DirtySDK::ds_snzprintf(url, sizeof(url), "%s?site=easo&cmd=%s&lkey=%s", p->url, "dir", p->lkey);
         DirtySDK::ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&pers=", persona);
         if (game)
         {
-            DirtySDK::ds_strnzcpy(p->gameFilter, game, 0x40);
+            DirtySDK::ds_strnzcpy(p->gameFilter, game, sizeof(p->gameFilter));
             DirtySDK::ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&game=", game);
         }
         if (DirtySDK::ProtoHttpGet(p->http, url, 0) >= 0)
@@ -837,7 +835,7 @@ void __cdecl LockerApiStartUpload(LockerApiRef *api, const DirectoryEntry *file,
         }
         else
         {
-            if (FUN_00A1E020(api->filter, (int)api->curFile.info.description, &api->filterReqId) == -1)
+            if (FUN_00A1E020(api->filter, api->curFile.info.description, &api->filterReqId) == -1)
             {
                 api->state = 6;
             }
@@ -893,7 +891,7 @@ void LockerApiAbort(LockerApiRef *p)
         FUN_00A1E150(p->filter, p->filterReqId);
     ProtoHttpAbort(p->http);
     p->state = 0;
-    memset(&p->curFile, 0, 0x194);
+    memset(&p->curFile, 0, sizeof(p->curFile));
     p->sentSize = 0;
     p->totalSize = 0;
     p->recvPos = 0;

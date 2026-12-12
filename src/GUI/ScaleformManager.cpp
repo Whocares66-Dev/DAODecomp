@@ -194,6 +194,10 @@ void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, char *n
 
 // FUNCTION: 0x00510B50 std::pair<ECBase::ECString const, GPtr<GFxMovieView> >::pair
 
+// FUNCTION: 0x00510BC0 std::pair<ECBase::ECString const, GPtr<GFxMovieDef> >::pair(const std::pair<ECBase::ECString const, GPtr<GFxMovieDef> > &)
+
+// FUNCTION: 0x00510C30 std::pair<ECBase::ECString const, GPtr<GFxMovieView> >::pair(const std::pair<ECBase::ECString const, GPtr<GFxMovieView> > &)
+
 // FUNCTION: 0x00510CA0
 GUI::GUIManager *GUI::GUIManager::Get()
 {
@@ -923,6 +927,10 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
     }
 }
 
+// FUNCTION: 0x00513730 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::erase
+
+// FUNCTION: 0x00513A20 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::erase
+
 // FUNCTION: 0x00513CF0 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess> >::insert
 
 // FUNCTION: 0x00513DC0 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::insert
@@ -1050,12 +1058,6 @@ bool GUI::ScaleformManager::HandleMessage(const ::PlayMovieMessage &message)
     return true;
 }
 
-static inline ECInput::RawInputWin32 *GetKeyboard()
-{
-    Input::DeviceStates *devices = Input::DeviceStates::Get();
-    return static_cast<ECInput::RawInputWin32 *>(devices->GetRawInputDevice());
-}
-
 static inline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::TypedCharacter> &characters,
                                                    unsigned index, ECInput::TypedCharacter &fallback)
 {
@@ -1074,7 +1076,8 @@ void GUI::ScaleformManager::SendKeysAndText()
         return;
 
     static ECInput::TypedCharacter s_defaultChar = {0};
-    ECBase::ECDynArray<ECInput::TypedCharacter> characters(GetKeyboard()->GetTypedCharacters());
+    ECBase::ECDynArray<ECInput::TypedCharacter> characters(
+        Input::DeviceStates::Get()->GetRawInputDevice()->GetTypedCharacters());
     for (unsigned i = 0; i < characters.size(); ++i)
     {
         if (!CharacterAt(characters, i, s_defaultChar).value)
@@ -1086,7 +1089,8 @@ void GUI::ScaleformManager::SendKeysAndText()
         movie->GetMovieView()->HandleEvent(event);
     }
 
-    ECBase::ECDynArray<ECInput::WindowKeyEvent> keys(GetKeyboard()->GetWindowKeyEvents());
+    ECBase::ECDynArray<ECInput::WindowKeyEvent> keys(
+        Input::DeviceStates::Get()->GetRawInputDevice()->GetWindowKeyEvents());
     for (unsigned i = 0; i < keys.size(); ++i)
     {
         GFxKey::Code code = static_cast<GFxKey::Code>(MapKeyCode(keys[i].keyCode));

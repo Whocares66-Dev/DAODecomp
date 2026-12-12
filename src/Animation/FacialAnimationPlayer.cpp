@@ -60,15 +60,12 @@ bool FacialAnimation::FacialAnimationPlayer::CancelFadeOut()
 
 namespace FacialAnimation
 {
-OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
-
-}
-
 // FUNCTION: 0x0084E7A0
-OC3Ent::Face::FxActorInstance *__cdecl FacialAnimation::CreateFxActorInstance(OC3Ent::Face::FxActor *actor)
+OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor)
 {
     return new OC3Ent::Face::FxActorInstance(actor);
 }
+} // namespace FacialAnimation
 
 typedef FacialAnimation::FacialAnimationPlayer::PoseEntry PoseEntry;
 
@@ -229,11 +226,6 @@ static inline float FxSqr(float x)
     return (float)((double)x * (double)x);
 }
 
-static inline float FxAcos(float x)
-{
-    return acosf(x);
-}
-
 static inline float FxSin(float x)
 {
     return (float)sin((double)x);
@@ -275,7 +267,7 @@ static __forceinline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
     }
     else
     {
-        float omega = FxAcos(cosOmega);
+        float omega = acosf(cosOmega);
         float invSin = 1.0f / FxSin(omega);
         float s0 = FxSin((1.0f - t) * omega) * invSin;
         float s1 = FxSin(t * omega) * invSin;
@@ -808,8 +800,6 @@ static inline const char *PropertyText(OC3Ent::Face::FxFaceGraphNodeUserProperty
 
 namespace FacialAnimation
 {
-OC3Ent::Face::FxActorInstance *CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
-
 // FUNCTION: 0x008512E0
 FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *blueprint)
 {

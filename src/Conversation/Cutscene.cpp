@@ -755,7 +755,7 @@ void SoundEmitter::SetFromRotation(const Quaternion *quat)
     __declspec(align(16)) Vector3 up(0.0f, 1.0f, 0.0f);
     Math::Vector4f r;
     Quaternion::RotateVector(&r, quat, &up);
-    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&direction), reinterpret_cast<const Vector3 *>(&r)))
+    if (Vector3::NotEquals(&direction, &r))
     {
         direction.v = r.v;
         dirty = 1;
@@ -792,20 +792,20 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
 // FUNCTION: 0x007CD930 std::_Find<EC::Cutscene::Actor::ClipRecord *,EC::Cutscene::Actor::ClipRecord>
 
 // FUNCTION: 0x007CDC40
-void CutscenePlayer::SetStage(void *position, const Quaternion *orientation)
+void CutscenePlayer::SetStage(const Math::Vector4f *position, const Quaternion *orientation)
 {
     if (stageResRef.size() != 0)
     {
-        stagePosition.v = static_cast<Math::Vector4f *>(position)->v;
+        stagePosition.v = position->v;
         stageOrientation = *orientation;
     }
 }
 
 // FUNCTION: 0x007CDC90
-void CutscenePlayer::GetCameraView(void *outPosition, void *outOrientation, float *outFov)
+void CutscenePlayer::GetCameraView(Math::Vector4f *outPosition, Quaternion *outOrientation, float *outFov)
 {
-    static_cast<Math::Vector4f *>(outPosition)->v = viewPosition.v;
-    *static_cast<Quaternion *>(outOrientation) = viewOrientation;
+    outPosition->v = viewPosition.v;
+    *outOrientation = viewOrientation;
     Graphics::ICamera *cfg = g_graphics->GetCurrentScene()->GetCamera();
     double fov = viewFov;
     *outFov = (float)(fov / cfg->GetAspectRatio());
@@ -1665,7 +1665,7 @@ void EC::Cutscene::Actor::SetModelPlace(Math::Vector4f *arg, unsigned char store
     v.x = pos->x;
     v.y = pos->y;
     v.z = pos->z + emitterHeight;
-    if (Vector3::NotEquals((const Vector3 *)&soundEmitter.position, (const Vector3 *)&v))
+    if (Vector3::NotEquals(&soundEmitter.position, &v))
     {
         soundEmitter.position.v = v.v;
         soundEmitter.dirty = 1;
@@ -1685,7 +1685,7 @@ Math::Vector4f *EC::Cutscene::Actor::GetStageLocalPosition(Math::Vector4f *out)
     const Math::Vector4f &position = static_cast<const Math::Vector4f &>(GetPosition());
     Math::Vector4f diff;
     _mm_store_ps(&diff.x, _mm_sub_ps(position.v, _mm_load_ps(&st->x)));
-    Quaternion::RotateVector((Vector3 *)out, player->stageOrientation.Conjugate(&inv), (const Vector3 *)&diff);
+    Quaternion::RotateVector(out, player->stageOrientation.Conjugate(&inv), &diff);
     return out;
 }
 
@@ -2068,7 +2068,7 @@ void EC::Cutscene::Actor::SetStagePlace(const Math::Vector4f *localPosition, int
 {
     CutscenePlayer *p = player;
     Math::Vector4f tmp;
-    Math::Vector4f *r = Quaternion::RotateVector(&tmp, &p->stageOrientation, (const Vector3 *)localPosition);
+    Math::Vector4f *r = Quaternion::RotateVector(&tmp, &p->stageOrientation, localPosition);
     Math::Vector4f out;
     _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&p->stagePosition.x), _mm_load_ps(&r->x)));
     SetModelPlace(&out, (unsigned char)flag);
@@ -2766,7 +2766,7 @@ bool Stage::GetBounds(const Math::Vector4f *stagePosition, const Quaternion *sta
             Math::Vector4f vec;
             Math::Vector4f rot;
             ReadStagePosition(&GetPlaceAt(i), vec, def);
-            Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, (const Vector3 *)&vec);
+            Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, &vec);
             __m128 v = _mm_add_ps(_mm_load_ps(&r->x), stagePosition->v);
             outMin->simd = _mm_min_ps(outMin->simd, v);
             outMax->simd = _mm_max_ps(outMax->simd, v);
@@ -2783,7 +2783,7 @@ bool Stage::GetBounds(const Math::Vector4f *stagePosition, const Quaternion *sta
             Math::Vector4f vec;
             Math::Vector4f rot;
             ReadStagePosition(&GetCameraAt(i), vec, def);
-            Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, (const Vector3 *)&vec);
+            Math::Vector4f *r = Quaternion::RotateVector(&rot, stageOrientation, &vec);
             __m128 v = _mm_add_ps(stagePosition->v, r->v);
             outMin->simd = _mm_min_ps(outMin->simd, v);
             outMax->simd = _mm_max_ps(outMax->simd, v);
@@ -3126,9 +3126,9 @@ float *CutscenePlayer::SampleLodPosition(float *out, float time)
     pos.y = b;
     pos.z = c;
     Math::Vector4f buf;
-    Math::Vector4f *r = Quaternion::RotateVector(&buf, &lodOriginOri, (Vector3 *)&pos);
+    Math::Vector4f *r = Quaternion::RotateVector(&buf, &lodOriginOri, &pos);
     pos.v = _mm_add_ps(lodOriginPos.v, r->v);
-    r = Quaternion::RotateVector(&buf, &stageOrientation, (Vector3 *)&pos);
+    r = Quaternion::RotateVector(&buf, &stageOrientation, &pos);
     _mm_store_ps(out, _mm_add_ps(stagePosition.v, r->v));
     return out;
 }
@@ -3273,7 +3273,7 @@ void EC::Cutscene::Actor::ActionMoveSpline::Update(float dt, float tLocal)
     in.y = y;
     in.z = z;
     Actor *a = this->actor;
-    Math::Vector4f *r = Quaternion::RotateVector(&rot, &a->originOri, (Vector3 *)&in);
+    Math::Vector4f *r = Quaternion::RotateVector(&rot, &a->originOri, &in);
     __m128 s = _mm_load_ps(&r->x);
     s = _mm_add_ps(s, a->originPos.v);
     in.v = s;
@@ -3402,23 +3402,20 @@ void EC::Cutscene::Actor::ResetClipGads()
 }
 
 // FUNCTION: 0x007D3C80
-void EC::Cutscene::Actor::ActionPlayAnimation::RotateGadDelta(void *vec)
+void EC::Cutscene::Actor::ActionPlayAnimation::RotateGadDelta(Math::Vector4f *vec)
 {
     Actor *a = actor;
     if (a->player->henchmanActor == a)
     {
         Math::Vector4f rotated;
-        Vector3 *r = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &a->GetStageLocalOrientation(),
-                                              static_cast<const Vector3 *>(vec));
-        _mm_store_ps(static_cast<float *>(vec), _mm_load_ps(&r->x));
+        Math::Vector4f *r = Quaternion::RotateVector(&rotated, &a->GetStageLocalOrientation(), vec);
+        vec->v = r->v;
     }
     {
         Math::Vector4f rotated;
         __declspec(align(16)) Quaternion orientation;
-        Vector3 *r2 =
-            Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated),
-                                     actor->GetExtendedGadOrientation(&orientation), static_cast<const Vector3 *>(vec));
-        _mm_store_ps(static_cast<float *>(vec), _mm_load_ps(&r2->x));
+        Math::Vector4f *r2 = Quaternion::RotateVector(&rotated, actor->GetExtendedGadOrientation(&orientation), vec);
+        vec->v = r2->v;
     }
 }
 
@@ -4042,7 +4039,7 @@ void CutscenePlayer::MoveCrustActorsToEnd()
 // FUNCTION: 0x007D8140
 bool CutscenePlayer::LoadSoundProject(const ECBase::ECString &project)
 {
-    if (SoundManager::Get()->LoadProject((ECBase::ECString *)&project, false))
+    if (SoundManager::Get()->LoadProject(&project, false))
     {
         soundProjects.push_back(project);
         return true;
@@ -4706,7 +4703,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
     int positionStart = ListLength(gadPosition) - 3;
     float z = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 2) * 4);
     float y = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + (positionStart + 1) * 4);
-    AxisVector3 position;
+    Math::Vector4f position;
     position.x = Gff4::ReadFloat(gadPosition.data, gadPosition.offset + 4 + positionStart * 4);
     position.y = y;
     position.z = z;
@@ -5478,8 +5475,8 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(ECBase::ECString *placePositio
 {
     Math::Vector4f *sp = &actor->player->stagePosition;
     Math::Vector4f place, rot;
-    Vector3 *pp = static_cast<Vector3 *>(actor->GetStagePlacePosition(&place, placePosition));
-    Vector3 *r = Quaternion::RotateVector((Vector3 *)&rot, &actor->player->stageOrientation, pp);
+    Math::Vector4f *pp = static_cast<Math::Vector4f *>(actor->GetStagePlacePosition(&place, placePosition));
+    Math::Vector4f *r = Quaternion::RotateVector(&rot, &actor->player->stageOrientation, pp);
     place.v = _mm_add_ps(_mm_load_ps(&r->x), sp->v);
     rot.x = place.x;
     rot.y = place.y;
@@ -6277,8 +6274,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
         const Math::Vector4f &translation = player->stagePosition;
         {
             Math::Vector4f rotated;
-            Math::Vector4f *result = Quaternion::RotateVector(&rotated, &player->stageOrientation,
-                                                              reinterpret_cast<const Vector3 *>(&position));
+            Math::Vector4f *result = Quaternion::RotateVector(&rotated, &player->stageOrientation, &position);
             _mm_store_ps(&position.x, _mm_add_ps(translation.v, result->v));
         }
         {
@@ -6617,22 +6613,18 @@ CutscenePlayer::~CutscenePlayer()
                         facing.v = object->orientation.v;
                         Math::Vector4f oldPosition;
                         oldPosition.CopyXYZ(&record.position);
-                        if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&position),
-                                            reinterpret_cast<const Vector3 *>(&oldPosition)))
+                        if (Vector3::Equals(&position, &oldPosition))
                         {
                             Math::Vector4f oldFacing;
                             oldFacing.CopyXYZ(&record.facing);
-                            if (Vector3::Equals(reinterpret_cast<const Vector3 *>(&facing),
-                                                reinterpret_cast<const Vector3 *>(&oldFacing)))
+                            if (Vector3::Equals(&facing, &oldFacing))
                             {
                                 Math::Vector4f finalPos;
                                 finalPos.CopyXYZ(&record.finalPos);
                                 Math::Vector4f rotated;
                                 position.v =
                                     _mm_add_ps(stagePosition.v,
-                                               Quaternion::RotateVector(&rotated, &stageOrientation,
-                                                                        reinterpret_cast<const Vector3 *>(&finalPos))
-                                                   ->v);
+                                               Quaternion::RotateVector(&rotated, &stageOrientation, &finalPos)->v);
                                 Quaternion orientation;
                                 Quaternion::Multiply(&orientation, stageOrientation, record.finalOri);
                                 Math::Vector4f forward;
@@ -6640,9 +6632,7 @@ CutscenePlayer::~CutscenePlayer()
                                 forward.y = 1.0f;
                                 forward.z = 0.0f;
                                 Math::Vector4f turned;
-                                facing.v = Quaternion::RotateVector(&turned, &orientation,
-                                                                    reinterpret_cast<const Vector3 *>(&forward))
-                                               ->v;
+                                facing.v = Quaternion::RotateVector(&turned, &orientation, &forward)->v;
                                 facing.z = 0.0f;
                                 Math::Vector4f normalized;
                                 facing.v = Vector3::Normalized(&normalized, &facing)->v;

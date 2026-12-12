@@ -30,7 +30,9 @@ struct LockerDirectory
     LockerFile files[500];
 };
 
-void __cdecl LockerApiUpdate(LockerApiRef *ref);        // 0x00A1D5F0
+typedef void(__cdecl *LockerApiCallback)(LockerApiRef *, int, LockerFile *, void *);
+
+void __cdecl LockerApiUpdate(void *context, unsigned int tick);    // 0x00A1D5F0
 LockerDirectory *__cdecl LockerApiGetDirectory(LockerApiRef *ref); // 0x00A1D9B0
 void __cdecl LockerApiSortDirectory(LockerApiRef *ref, int key,
                                     int order);                 // 0x00A1D9D0
@@ -42,35 +44,10 @@ int __cdecl LockerApiWrite(LockerApiRef *ref, const void *data); // 0x00A1DD10
 void __cdecl LockerApiAbort(LockerApiRef *ref);                  // 0x00A1DEE0
 unsigned int __cdecl LockerApiGetError(LockerApiRef *ref);       // 0x00A1DF60
 
-} // namespace DirtySDK
-
-// Free functions defined in LockerApi.cpp, declared here once for all users.
-namespace DirtySDK
-{
-struct LockerApiRef;
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
+LockerApiRef *FUN_00A1D750(const char *name, LockerApiCallback callback, void *context); // 0x00A1D750
 void FUN_00A1DD60(LockerApiRef *, int);
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 void FUN_00A1D850(LockerApiRef *);
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 int FUN_00A1DF70(LockerApiRef *);
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 void FUN_00A1D890(LockerApiRef *, const char *, const char *);
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 void FUN_00A1D8D0(LockerApiRef *, const char *, const char *);
 } // namespace DirtySDK

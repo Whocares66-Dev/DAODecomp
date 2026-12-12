@@ -318,10 +318,10 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
         }
     }
 
-    int state = manager->GetRimLoadState(&rim);
+    int state = manager->GetRimLoadState(rim);
     int gpuState = 2;
     if (gpuRegistered)
-        gpuState = manager->GetRimLoadState(&gpu);
+        gpuState = manager->GetRimLoadState(gpu);
     if (detail == 1)
         return true;
 
@@ -332,34 +332,34 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
         case 2:
             if (gpuRegistered)
                 while (gpuState == 1 || gpuState == 0)
-                    gpuState = manager->GetRimLoadState(&gpu);
+                    gpuState = manager->GetRimLoadState(gpu);
             return gpuState == 2;
         case 1:
             do
             {
-                state = manager->GetRimLoadState(&rim);
+                state = manager->GetRimLoadState(rim);
             } while (state == 1);
             if (gpuRegistered)
                 while (gpuState == 1 || gpuState == 0)
-                    gpuState = manager->GetRimLoadState(&gpu);
+                    gpuState = manager->GetRimLoadState(gpu);
             return state == 2 && gpuState == 2;
         case 3:
             do
             {
-                state = manager->GetRimLoadState(&rim);
+                state = manager->GetRimLoadState(rim);
                 Multithreading::Yield();
             } while (state == 3);
             if (gpuRegistered)
                 while (gpuState == 3)
                 {
-                    gpuState = manager->GetRimLoadState(&gpu);
+                    gpuState = manager->GetRimLoadState(gpu);
                     Multithreading::Yield();
                 }
             // Fall through to request the RIM with its assigned pools.
         default:
             if (poolIds[detail] != -1 || EnsurePoolId(detail))
             {
-                manager->LoadRim(&rim, false, 0, 0, -1, poolIds[detail], poolIds[detail + 2]);
+                manager->LoadRim(rim, false, 0, 0, -1, poolIds[detail], poolIds[detail + 2]);
                 return true;
             }
             return false;
@@ -371,7 +371,7 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
         return gpuState != 1 && gpuState != 0;
     case 0:
         if (poolIds[detail] != -1 || EnsurePoolId(detail))
-            manager->LoadRim(&rim, true, 0, 0, -1, poolIds[detail], poolIds[detail + 2]);
+            manager->LoadRim(rim, true, 0, 0, -1, poolIds[detail], poolIds[detail + 2]);
         return false;
     // Separate case bodies preserve VC8's jump table.
     case 1:

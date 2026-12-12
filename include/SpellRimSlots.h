@@ -12,7 +12,7 @@ namespace SpellRimSlots
 {
 void Refresh();                      // 0x00706360
 void WaitUntilLoaded(ECBase::ECString *name);    // 0x00706390
-void WaitForTemplateRim(ECBase::ECString *name); // 0x007064F0
+void WaitForTemplateRim(const ECBase::ECString *name); // 0x007064F0
 void ReleaseById(unsigned int id);   // 0x00706EF0
 void OnScriptEvent(CScriptEvent *event);     // 0x00707000
 } // namespace SpellRimSlots

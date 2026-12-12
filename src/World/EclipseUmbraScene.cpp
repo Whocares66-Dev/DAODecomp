@@ -11,7 +11,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
-#include "Math/AABB.h"
+#include "Math/AABBAssignment.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Sphere.h"
 #include "Math/Vector3.h"
@@ -44,24 +44,6 @@ extern float g_emitterLodDistance0[3];
 
 // UpdateEmitters calls the executable's import thunk at 0x0041E870.
 extern "C" unsigned long __stdcall GetTickCount();
-
-inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
-{
-    matrices[0] = source.matrices[0];
-    matrices[1] = source.matrices[1];
-    matrices[2] = source.matrices[2];
-    matrices[3] = source.matrices[3];
-    return *this;
-}
-
-inline Math::AABB &Math::AABB::operator=(const AABB &source)
-{
-    CollisionObject::operator=(source);
-    min.v = source.min.v;
-    max.v = source.max.v;
-    center.v = source.center.v;
-    return *this;
-}
 
 namespace Renderer
 {

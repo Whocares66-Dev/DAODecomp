@@ -88,7 +88,7 @@ void PortraitRenderer::UpdateGraphicsObject()
         renderer->SaveQueuedScreenshots();
 }
 
-static inline Vector3f Scaled(const Vector3 &v, float scale)
+static inline Vector3f Scaled(const Math::Vector4f &v, float scale)
 {
     return Vector3f(v.x * scale, v.y * scale, scale * v.z);
 }
@@ -98,17 +98,6 @@ static inline Vector3f Cartesian(const Math::Vector4f &point)
     float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
     return Vector3f(inverseW * point.x, point.y * inverseW, inverseW * point.z);
 }
-
-struct __declspec(align(16)) AlignedVector3 : Vector3
-{
-    float pad;
-    inline AlignedVector3()
-    {
-    }
-    inline AlignedVector3(float x_, float y_, float z_) : Vector3(x_, y_, z_)
-    {
-    }
-};
 
 // FUNCTION: 0x007F3130
 void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, float verticalOffset,
@@ -170,20 +159,17 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         position.z = 0.0;
         position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
         {
-            AlignedVector3 rotated;
-            position.simd =
-                _mm_load_ps(&Quaternion::RotateVector(&rotated, &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
-                                                      reinterpret_cast<Vector3 *>(&position))
-                                 ->x);
+            Vector3f rotated(Vector3f::Uninitialized);
+            position = *Quaternion::RotateVector(&rotated, &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f), &position);
         }
         Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(Vector3f(-position.x, -position.y, -position.z)),
                                                     -pitch, 0.0f);
         {
-            AlignedVector3 axis, unit;
+            Math::Vector4f axis, unit;
             position = Scaled(*Vector3::Normalized(&unit, q.GetXAxis(&axis)), horizontalOffset) + position;
         }
         {
-            AlignedVector3 axis, unit;
+            Math::Vector4f axis, unit;
             position = Scaled(*Vector3::Normalized(&unit, q.GetZAxis(&axis)), verticalOffset) + position;
         }
         {

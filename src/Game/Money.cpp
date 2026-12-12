@@ -2,6 +2,7 @@
 #include "Money.h"
 #include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "SmartData/SmartObject.h"
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
@@ -9,9 +10,7 @@
 #include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"
 #include "DirtyFlaggableInline.h"
-#include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
-
 
 // From src/Game/0x007C9F50_Money_UpdateDenominations.cpp
 // FUNCTION: 0x007C9F50
@@ -47,7 +46,7 @@ void Money::Save(Gff4::BlockRef *blockRef)
     if (blockRef->block != 0)
     {
         int value = total.Get();
-        blockRef->SetInt32(0x3f54, value);
+        blockRef->SetInt32(Gff4::FieldId::SavegameMoney, value);
     }
 }
 
@@ -58,7 +57,7 @@ void Money::SaveEmpty(Gff4::BlockRef *blockRef)
     if (blockRef->block != 0)
     {
         int value = 0;
-        blockRef->SetInt32(0x3f54, value);
+        blockRef->SetInt32(Gff4::FieldId::SavegameMoney, value);
     }
 }
 
@@ -69,7 +68,7 @@ void Money::Load(Gff4::BlockRef *blockRef)
     if (blockRef->block != 0)
     {
         unsigned int v = total.Get();
-        total.Set((int)blockRef->GetRawDword(0x3f54, v));
+        total.Set(blockRef->GetRawDword(Gff4::FieldId::SavegameMoney, v));
         UpdateDenominations();
     }
 }
@@ -84,7 +83,6 @@ Money::~Money()
 Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
 {
     ownerId = arg1;
-    ownerId = ownerId;
     RegisterNamedMember(this, L"Gold", &gold);
     RegisterNamedMember(this, L"Silver", &silver);
     RegisterNamedMember(this, L"Copper", &copper);
@@ -95,6 +93,5 @@ Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
 // FUNCTION: 0x007CA4B0
 void Money::SaveSchema(Gff4::Template *t, Gff4::RootedFile *registry)
 {
-    (void)registry;
-    t->AddField(0x3f54, 5);
+    t->AddField(Gff4::FieldId::SavegameMoney, 5);
 }

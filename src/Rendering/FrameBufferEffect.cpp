@@ -498,6 +498,8 @@ Renderer::FBIDumpRenderTarget::~FBIDumpRenderTarget()
 {
 }
 
+// FUNCTION: 0x0045D9B0 Renderer::FBIDumpRenderTarget::`scalar deleting destructor'
+
 // From
 // src/Rendering/0x0045D9D0_Renderer_IFBGenericSurfaceResource_ReadBackBufferSize.cpp
 // FUNCTION: 0x0045D9D0
@@ -824,6 +826,8 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
     }
 }
 
+// FUNCTION: 0x0045E3F0 Renderer::FBIBindTarget::`scalar deleting destructor'
+
 // From src/Rendering/0x0045E410_Renderer_FBIBindTarget_Execute.cpp
 // FUNCTION: 0x0045E410
 void ::Renderer::FBIBindTarget::Execute()
@@ -1006,7 +1010,7 @@ void Renderer::FBRenderTargetResource::SetTextureParamC(float value)
 void Renderer::FBRenderTargetResource::SetAutoClear(float *color)
 {
     configurationFlags |= 0x80;
-    (*(Color4 *)&autoClearColor) = *(Color4 *)color;
+    autoClearColor = color;
 }
 
 // From src/Rendering/0x0045ED90_Renderer_FBFloat32Resource_SetValue.cpp
@@ -1167,6 +1171,8 @@ void FloatRamp::Advance(float dt)
         current = (to - from) * t + from;
     }
 }
+
+// FUNCTION: 0x0045F110 std::_Tree<std::_Tmap_traits<ECBase::ECString,Renderer::FrameBufferResource *> >::const_iterator::_Inc
 
 // From
 // src/Rendering/0x0045F180_Renderer_FBFloat32Resource_FBFloat32Resource.cpp
@@ -1373,6 +1379,8 @@ void Renderer::FrameBufferStage::Refresh()
         (*p)->Refresh();
     }
 }
+
+// FUNCTION: 0x0045F730 std::_Tree<std::_Tmap_traits<ECBase::ECString,Renderer::FrameBufferResource *> >::_Erase
 
 // FUNCTION: 0x0045F770
 void Renderer::FrameBufferEffect::BroadcastEvent(int event)
@@ -1588,6 +1596,8 @@ template <> void WStringMap<Renderer::FrameBufferResource *>::ClearAndDeleteValu
     map.clear();
 }
 
+// FUNCTION: 0x0045FDE0 std::_Tree<std::_Tmap_traits<ECBase::ECString,Renderer::FrameBufferResource *> >::erase
+
 // FUNCTION: 0x004600B0
 void Renderer::FrameBufferEffect::Run(int event)
 {
@@ -1612,6 +1622,8 @@ void Renderer::FrameBufferEffect::Run(int event)
         }
     }
 }
+
+// FUNCTION: 0x00460120 std::_Tree<std::_Tmap_traits<ECBase::ECString,Renderer::FrameBufferResource *> >::erase
 
 // FUNCTION: 0x00460280
 void Renderer::FrameBufferEffect::AddResource(FrameBufferResource *resource)
@@ -2154,6 +2166,8 @@ bool __cdecl Renderer::FBParseDump(FrameBufferFilter *filter, FrameBufferEffect 
     return false;
 }
 
+// FUNCTION: 0x00461370 WStringMap<Renderer::FrameBufferResource *>::~WStringMap
+
 // FUNCTION: 0x00461400
 Renderer::FrameBufferEffect::FrameBufferEffect(const wchar_t *name)
     : enabled(0), stages(0), resources(0), dependents(0), requirements(0)
@@ -2183,6 +2197,8 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
 bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
 
 } // namespace Renderer
+
+// FUNCTION: 0x00461550 Renderer::FrameBufferFilter::`scalar deleting destructor'
 
 // FUNCTION: 0x00461570
 bool __cdecl Renderer::FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line)
@@ -2287,6 +2303,8 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
     }
 }
 
+// FUNCTION: 0x00461840 Renderer::FrameBufferEffect::`scalar deleting destructor'
+
 // From
 // src/Rendering/0x00461860_Renderer_FBTextureResource_FBTextureResource.cpp
 // FUNCTION: 0x00461860
@@ -2302,6 +2320,8 @@ FBTextureResource::~FBTextureResource()
 {
 }
 } // namespace Renderer
+
+// FUNCTION: 0x00461970 Renderer::FBTextureResource::`scalar deleting destructor'
 
 // FUNCTION: 0x00461990
 Renderer::FrameBufferResource *__cdecl Renderer::CreateFrameBufferResource(const wchar_t *name, int kind)

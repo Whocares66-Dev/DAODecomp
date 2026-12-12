@@ -1,7 +1,7 @@
 #pragma once
 // The engine's set with a default value, the address library's DefaultSet<T>
 // (constructor 0x0052A8D0, destructor 0x0052A980, Begin 0x006AD480, Next
-// 0x006AD4D0): a std::set<T> at +0 and, at +0xC, the default value on the heap.
+// 0x006AD4D0) stores a std::multiset<T, Pr> at +0 and a pointer to the heap-allocated default value at +0xC.
 // - constructor (ret 4; 0x00515030 for GUI::ScaleformManager's <GuiMovie*>,
 // named std::set<void*>::set upstream): the
 //   empty tree (_Buynode, nil byte, head linked to itself, size 0), then `new

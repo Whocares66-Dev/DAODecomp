@@ -6,7 +6,10 @@
 #include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
 #include "GraphicsStructures/Dependency.h"
-namespace Math { class Matrix4x4f; }
+namespace Math
+{
+class Matrix4x4f;
+}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -41,7 +44,8 @@ void GraphicsStructures::ObjectNodeEmitterTarget::DeleteAttachDependency()
 // From
 // src/Rendering/0x00568F70_GraphicsStructures_ObjectNodeEmitterTarget_UpdateWorldTransform.cpp
 // FUNCTION: 0x00568F70
-void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b, Math::Matrix4x4f *c)
+void GraphicsStructures::ObjectNodeEmitterTarget::UpdateWorldTransform(Math::Matrix4x4f *a, Math::Matrix4x4f *b,
+                                                                       Math::Matrix4x4f *c)
 {
     Math::Matrix4x4f inv;
     Math::Matrix4x4f prod;

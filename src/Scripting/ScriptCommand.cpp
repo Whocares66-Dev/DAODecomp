@@ -263,10 +263,14 @@
 #include "Core/ListQueue.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
-template __declspec(noinline) void std::vector<int>::resize(size_type);
+extern template void std::vector<unsigned int>::resize(size_type);
+extern template void std::vector<int>::resize(size_type);
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
-template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+extern template CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+
+template __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
+    const throw();
+template __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const;
 
 #ifdef GetObject
 #undef GetObject
@@ -1332,11 +1336,6 @@ unsigned int MaskToSlot(unsigned int mask);
 
 }
 
-static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
-{
-    return app->guiSystem;
-}
-
 // StackPopEngineStructure writes a pointer through an untyped VM output slot.
 template <class T> static __forceinline void **StructureOut(T **out)
 {
@@ -1383,9 +1382,6 @@ enum FieldTypeCode
 };
 
 } // namespace
-
-template __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
-    const throw();
 
 // FUNCTION: 0x0064DBA0
 void Journal::SetStoryPlot(ECBase::ECString w0)
@@ -3274,8 +3270,6 @@ void CCModule::SetSharedChar2DAName(ECBase::ECString name)
 // The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
 // Its out-of-range result is the float array default at 0x00C34AA4.
 // FUNCTION: 0x00652550 FixedArray<float>::At
-template __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const;
-
 // From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x00652570
 GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
@@ -4767,6 +4761,8 @@ ECBase::ECString *DisplayFloatyMessage::GetName()
     return &s_name;
 }
 
+// FUNCTION: 0x00655E70 DisplayFloatyMessage::`scalar deleting destructor'
+
 // From src/Scripting/0x00655E90_ScriptCommand_RESOURCETOSTRING.cpp
 // FUNCTION: 0x00655E90
 int ScriptCommand::RESOURCETOSTRING(int, int)
@@ -6203,6 +6199,8 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
     return 0;
 }
 
+// FUNCTION: 0x00659010 TakeScreenshotMessage::`scalar deleting destructor'
+
 // From src/Scripting/0x00659030_ScriptCommand_GETEVENTTARGET.cpp
 // FUNCTION: 0x00659030
 int ScriptCommand::GETEVENTTARGET(int, int)
@@ -7136,11 +7134,6 @@ static __forceinline Math::Vector4f LocOri(const CScriptLocation *l)
     return Math::Vector4f(l->orientation.x, l->orientation.y, l->orientation.z);
 }
 
-static __forceinline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
-{
-    dst.v = src.v;
-}
-
 // From src/Scripting/0x0065ABC0_ScriptCommand_STORESETMARKDOWN.cpp
 // FUNCTION: 0x0065ABC0
 int ScriptCommand::STORESETMARKDOWN(int, int)
@@ -7165,7 +7158,7 @@ int ScriptCommand::STORESETMARKDOWN(int, int)
 // FUNCTION: 0x0065AC40
 int ScriptCommand::OPENITEMUPGRADEGUI(int, int)
 {
-    Messages::Send(&SetFullScreenGUIMessage(L"ItemUpgrade"), GuiSystemOf(g_clientExoApp));
+    Messages::Send(&SetFullScreenGUIMessage(L"ItemUpgrade"), g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -7214,10 +7207,10 @@ int ScriptCommand::ISLOCATIONVALID(int, int)
         if (g_clientExoApp->GetAreaById(areaId) == 0)
             result = 0;
         Math::Vector4f a;
-        AssignVec16(a, LocPos(local));
+        a.v = LocPos(local).v;
         {
             Math::Vector4f b;
-            AssignVec16(b, LocOri(local));
+            b.v = LocOri(local).v;
             float zero = 0.0f;
             if ((a.x == zero && a.y == zero && a.z == zero) && Vector3::Magnitude(*AsConstVector3(&b)) == 0.0f)
                 result = 0;
@@ -8509,7 +8502,7 @@ int ScriptCommand::ADDITEMVFX(int, int)
             {
                 if (item->wearerId != -1)
                 {
-                    static_cast<SEffectsHolder *>(obj)->AddEffect(effect);
+                    obj->AddEffect(effect);
                 }
                 else
                 {
@@ -8839,7 +8832,7 @@ int ScriptCommand::SETABILITYRESULT(int, int argc)
     int b = 0;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&b) == 0)
         return -639;
-    CCObject *obj = g_clientExoApp->GetCreatureById(objId);
+    CCCreature *obj = g_clientExoApp->GetCreatureById(objId);
     if (obj == 0)
         return 1;
     Command *cmd = obj->GetCurrentCommand();
@@ -8855,7 +8848,7 @@ int ScriptCommand::SETABILITYRESULT(int, int argc)
             tmp.x = vec->x;
             tmp.y = vec->y;
             tmp.z = vec->z;
-            CastRecord *p = static_cast<CCCreature *>(obj)->GetCastRecord();
+            CastRecord *p = obj->GetCastRecord();
             if (p != 0)
             {
                 p->targetId = o0;
@@ -8886,7 +8879,7 @@ int ScriptCommand::RETRIEVEATTACKIMPACTDAMAGEEFFECT(int, int)
     if (c != 0)
     {
         CCCombatData *cd = c->combatData;
-        b = static_cast<CGameEffect *>(cd->ForScript_GetAttackImpactDamageEffect(id));
+        b = cd->ForScript_GetAttackImpactDamageEffect(id);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(3, b) == 0)
         return Scripting::VMError::StackOverflow;
@@ -10687,8 +10680,7 @@ int ScriptCommand::DISPLAYFLOATYMESSAGE(int, int argc)
     {
         if (IsObjectNearCameraFocus(obj))
         {
-            Messages::Send(&DisplayFloatyMessage(objectId, text, style, colour, duration),
-                           static_cast<SmartData::SmartObject *>(obj));
+            Messages::Send(&DisplayFloatyMessage(objectId, text, style, colour, duration), obj);
         }
     }
     return 0;
@@ -12834,7 +12826,7 @@ int ScriptCommand::OPENJOURNALPRCTAB(int, int count)
     }
     GUI::GoToJournalPRCTabMessage msg;
     msg.name = text;
-    Messages::Send(&msg, GuiSystemOf(g_clientExoApp));
+    Messages::Send(&msg, g_clientExoApp->GetGUISystem());
     return 0;
 }
 
@@ -14302,7 +14294,7 @@ int ScriptCommand::ISTACTICENABLED(int, int)
     if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
         return Scripting::VMError::StackUnderflow;
     idx = idx - 1;
-    PartyTacticEntry *entry = static_cast<PartyTacticEntry *>(PartyTactics::EntryOf(obj, idx));
+    PartyTacticEntry *entry = PartyTactics::EntryOf(obj, idx);
     if (entry != 0)
     {
         value = entry->command.Get() != 0;
@@ -14429,7 +14421,7 @@ int ScriptCommand::GETTACTICCOMMANDPARAM(int, int)
     if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return Scripting::VMError::StackUnderflow;
     index = index - 1;
-    PartyTacticEntry *entry = static_cast<PartyTacticEntry *>(PartyTactics::EntryOf(obj, index));
+    PartyTacticEntry *entry = PartyTactics::EntryOf(obj, index);
     if (entry != 0)
     {
         value = entry->commandParam.Get();
@@ -14800,7 +14792,7 @@ int ScriptCommand::ISITEMIRREMOVABLE(int, int)
     CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
     {
-        result = static_cast<CCItem *>(item)->irremovable.Get();
+        result = item->irremovable.Get();
     }
     return g_pVirtualMachine->StackPushInteger(result) ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -17044,11 +17036,6 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
     return 0;
 }
 
-static __forceinline int GetLocationArea(const CScriptLocation *loc)
-{
-    return loc->area;
-}
-
 // From src/Scripting/0x006712F0_ScriptCommand_GETCREATURESINMELEERING.cpp
 // FUNCTION: 0x006712F0 ScriptCommand::GETCREATURESINMELEERING
 int ScriptCommand::GETCREATURESINMELEERING(int, int argc)
@@ -17180,7 +17167,8 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
         temp.y = location->position.y;
         temp.z = location->position.z;
         position.v = temp.v;
-        CCArea *area = static_cast<CCArea *>(app->GetGameObjectById(GetLocationArea(location)));
+        int areaId = location->area;
+        CCArea *area = static_cast<CCArea *>(app->GetGameObjectById(areaId));
         if (area)
             found = area->GetNearestObjectsToLocation(&position, flags, count);
     }
@@ -17225,11 +17213,6 @@ static __forceinline float ClusterDistance(const Math::Vector4f &center, const C
     point.z = other.position.z;
     Math::Vector4f difference(_mm_sub_ps(center.v, point.v));
     return Vector3::Magnitude(*AsConstVector3(&difference));
-}
-
-template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
-{
-    return index >= array.count ? &FixedArray<T>::s_default : static_cast<T *>(array.data) + index;
 }
 
 // FUNCTION: 0x00671980
@@ -17313,7 +17296,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                 if (j == i)
                 {
                     distance = 0.0f;
-                    *CheckedElement(distances, j) = distance;
+                    distances[j] = distance;
                 }
                 else
                 {
@@ -17337,10 +17320,10 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                     bool fits = true;
                     for (unsigned int k = 0; k < cluster.memberCount; ++k)
                     {
-                        unsigned int member = *CheckedElement(members, k);
+                        unsigned int member = members[k];
                         float separation;
                         if (member <= i)
-                            separation = *CheckedElement(clusters[member].arr18, j);
+                            separation = clusters[member].arr18[j];
                         else
                             separation = ClusterDistance(center, *creatures[member]);
                         if (separation > radius)
@@ -17352,7 +17335,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
                     if (!fits)
                         continue;
                 }
-                *CheckedElement(members, cluster.memberCount++) = j;
+                members[cluster.memberCount++] = j;
                 CCCreature *target = creatures[j];
                 if (!hostility->IsCreatureHostile(source->GetCreature(), target))
                 {
@@ -17384,7 +17367,7 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
             {
                 if (!*cluster.buf10.At(i))
                 {
-                    CCCreature *member = creatures[*CheckedElement(cluster.arr8, i)];
+                    CCCreature *member = creatures[cluster.arr8[i]];
                     center.simd = _mm_add_ps(member->position.v, center.simd);
                 }
             }
@@ -17745,9 +17728,6 @@ int ScriptCommand::GETABILITYLIST(int, int)
     delete param;
     return 0;
 }
-
-// Explicit specialization defined in src/Core/ECDynArrayInstantiations.cpp (where std::vector<void *>::~vector is
-// inlined, matching 0x006352C0 byte-for-byte).
 
 // From src/Scripting/0x00673280_ScriptCommand_COMMANDMOVETOMULTILOCATIONS.cpp
 // FUNCTION: 0x00673280 ScriptCommand::COMMANDMOVETOMULTILOCATIONS

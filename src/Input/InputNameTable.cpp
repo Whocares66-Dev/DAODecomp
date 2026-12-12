@@ -7,7 +7,7 @@ void Input::InputNameTable::RegisterInputName(const int &key, const ECBase::ECSt
 {
     (void)(entries.find(key) == entries.end());
     entries[key] = name;
-    map.map[name] = reinterpret_cast<void *>(key);
+    map.map[name] = key;
 }
 
 // FUNCTION: 0x00895F10

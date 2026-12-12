@@ -379,6 +379,25 @@ typedef Map<ScratchTextureKey, IDirect3DTexture9 *> ScratchTextureMap;
 // FUNCTION: 0x00AD8C30 D3DDriver::`dynamic atexit destructor for 'g_scratchTextureCache''
 ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
 
+// FUNCTION: 0x00875340 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::_Max
+// FUNCTION: 0x00875360 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::const_iterator::_Dec
+// FUNCTION: 0x008753F0 [thunk]:D3DDriver::D3DTextureCubeMap::`vector deleting destructor'
+// FUNCTION: 0x00875400 [thunk]:D3DDriver::D3DTextureCubeMap::`vector deleting destructor'
+// FUNCTION: 0x00875410 [thunk]:D3DDriver::D3DTexture2D::`vector deleting destructor'
+// FUNCTION: 0x00875420 [thunk]:D3DDriver::D3DTexture2D::`vector deleting destructor'
+// FUNCTION: 0x00875430 [thunk]:D3DDriver::D3DTextureCubeMap::`vector deleting destructor'
+// FUNCTION: 0x00875440 [thunk]:D3DDriver::D3DTextureVolume::`vector deleting destructor'
+// FUNCTION: 0x00875450 [thunk]:D3DDriver::D3DTextureVolume::`vector deleting destructor'
+// FUNCTION: 0x00875460 [thunk]:D3DDriver::D3DTexture2D::`vector deleting destructor'
+// FUNCTION: 0x00875470 [thunk]:D3DDriver::D3DTextureVolume::`vector deleting destructor'
+// FUNCTION: 0x00875480 D3DDriver::D3DTextureCubeMap::`scalar deleting destructor'
+// FUNCTION: 0x008754A0 D3DDriver::D3DTexture2D::`scalar deleting destructor'
+// FUNCTION: 0x008754C0 D3DDriver::D3DTextureVolume::`scalar deleting destructor'
+// FUNCTION: 0x008754E0 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::_Lbound
+// FUNCTION: 0x00875520 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::const_iterator::_Inc
+// FUNCTION: 0x00875590 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::_Lrotate
+// FUNCTION: 0x008755E0 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::_Rrotate
+// FUNCTION: 0x00875640 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::_Buynode
 // FUNCTION: 0x00875690 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::find
 
 // FUNCTION: 0x00875700
@@ -395,6 +414,11 @@ void ClearScratchTextureCache()
 
 } // namespace D3DDriver
 
+// FUNCTION: 0x008757E0 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::_Insert
+// FUNCTION: 0x008759E0 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::erase
+// FUNCTION: 0x00875CA0 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::insert
+// FUNCTION: 0x00875D90 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::erase
+// FUNCTION: 0x00875E60 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::insert
 // FUNCTION: 0x00876050 std::map<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *>::operator[]
 
 // From
@@ -405,7 +429,7 @@ void D3DDriver::D3DTexture2D::CollectResourceFootprint(Graphics::MemoryFootprint
     int size;
     int footprint;
     GetMemoryFootprint(&size, &footprint);
-    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), footprint);
+    tally->Add(deviceTexture, footprint);
 }
 
 // From
@@ -416,7 +440,7 @@ void D3DDriver::D3DTextureCubeMap::CollectResourceFootprint(Graphics::MemoryFoot
     int size;
     int footprint;
     GetMemoryFootprint(&size, &footprint);
-    tally->Add(reinterpret_cast<unsigned int>(deviceTexture), footprint);
+    tally->Add(deviceTexture, footprint);
 }
 
 // From
@@ -427,7 +451,7 @@ void D3DDriver::D3DTextureVolume::CollectResourceFootprint(Graphics::MemoryFootp
     int size;
     int footprint;
     GetMemoryFootprint(&size, &footprint);
-    tally->Add(reinterpret_cast<unsigned int>(d3dTexture), footprint);
+    tally->Add(d3dTexture, footprint);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

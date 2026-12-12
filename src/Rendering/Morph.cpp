@@ -54,87 +54,7 @@ __forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::si
 
 template __forceinline void MorphTargetTable::_Mybase::clear();
 
-typedef Multithreading::SynchSafePointer<Graphics::Texture> StoredTextureHandle;
-
-typedef Map<unsigned int, StoredTextureHandle> TextureParameterMap;
-
-typedef TexManager::TextureManager::TexturePtr TexturePtr;
-
-typedef std::map<unsigned int, StoredTextureHandle> TextureTree;
-
-struct TextureParameterIterator
-{
-    TextureTree::const_iterator current;
-    bool valid;
-};
-
-static __forceinline void BeginTextureParameters(const TextureParameterMap &map, TextureParameterIterator &it)
-{
-    if (map.entries.size() == 0)
-        it.valid = false;
-    else
-    {
-        it.current = map.entries.begin();
-        it.valid = true;
-    }
-}
-
-static __forceinline void NextTextureParameter(const TextureParameterMap &map, TextureParameterIterator &it)
-{
-    if (it.valid)
-    {
-        ++it.current;
-        if (it.current == map.entries.end())
-            it.valid = false;
-    }
-}
-
-static __forceinline const unsigned int &TextureParameterKey(const TextureParameterMap &map,
-                                                             const TextureParameterIterator &it)
-{
-    return it.valid ? it.current->first : map.key;
-}
-
-static __forceinline const TexturePtr &TextureParameterValue(const TextureParameterMap &map,
-                                                             const TextureParameterIterator &it)
-{
-    const StoredTextureHandle &handle = it.valid ? it.current->second : map.defaultValue;
-    return handle;
-}
-
-template <class MapT> struct ConstMapIter
-{
-    typename MapT::Tree::const_iterator current;
-    bool valid;
-};
-
-template <class MapT> static __forceinline void BeginConstMap(const MapT &m, ConstMapIter<MapT> &i)
-{
-    i.current = m.entries.begin();
-    i.valid = true;
-}
-
-template <class MapT> static __forceinline void NextConstMap(const MapT &m, ConstMapIter<MapT> &i)
-{
-    if (i.valid)
-    {
-        ++i.current;
-        if (!(i.current != m.entries.end()))
-            i.valid = false;
-    }
-}
-
-template <class MapT>
-static __forceinline const typename MapT::Tree::key_type &KeyConstMap(const MapT &m, const ConstMapIter<MapT> &i)
-{
-    return i.valid ? i.current->first : m.key;
-}
-
-template <class MapT>
-static __forceinline const typename MapT::Tree::mapped_type &ValueConstMap(const MapT &m, const ConstMapIter<MapT> &i)
-{
-    return i.valid ? i.current->second : m.defaultValue;
-}
+typedef Map<unsigned int, TexManager::TextureManager::TexturePtr> TextureParameterMap;
 
 struct Float4ArrayView : VectorParameterArray
 {
@@ -352,13 +272,12 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     {
         const TextureParameterMap &m = material->textureDefaults;
-        TextureParameterIterator it;
-        for (BeginTextureParameters(m, it); it.valid; NextTextureParameter(m, it))
+        TextureParameterMap::Iterator it;
+        for (m.Begin(it); it.valid; m.Next(it))
         {
-            ECBase::ECString *name = names->GetName(TextureParameterKey(m, it));
-            if (!remove && TextureParameterValue(m, it).target)
-                instance->SetTextureParameter(
-                    *name, TexManager::TextureManager::Get()->FindNameByTexture(TextureParameterValue(m, it)));
+            ECBase::ECString *name = names->GetName(m.Key(it));
+            if (!remove && m.Value(it).target)
+                instance->SetTextureParameter(*name, TexManager::TextureManager::Get()->FindNameByTexture(m.Value(it)));
             else
                 instance->RemoveTextureParameter(name);
         }
@@ -595,106 +514,101 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                 WriteMorphXmlText(stream, "<MaterialObjectParameters>\n");
 
                 {
-                    ConstMapIter<TextureParameterMap> it;
-                    if (textures.entries.size())
-                        for (BeginConstMap(textures, it); it.valid; NextConstMap(textures, it))
+                    TextureParameterMap::Iterator it;
+                    for (textures.Begin(it); it.valid; textures.Next(it))
+                    {
+                        const ECBase::ECString &key =
+                            *(Graphics::MaterialParameterNames::Get()->GetName(textures.Key(it)));
+                        const ECBase::ECString &resource =
+                            TexManager::TextureManager::Get()->FindNameByTexture(textures.Value(it));
+                        if (resource.length())
                         {
-                            const ECBase::ECString &key =
-                                *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(textures, it)));
-                            const ECBase::ECString &resource =
-                                TexManager::TextureManager::Get()->FindNameByTexture(ValueConstMap(textures, it));
-                            if (resource.length())
-                            {
+                            WriteMorphXmlText(
                                 WriteMorphXmlText(
-                                    WriteMorphXmlText(
-                                        WriteMorphXmlText(stream, "\t<texture Name=\"")->ResetWideStringStream(key),
-                                        "\" ResName=\"")
-                                        ->ResetWideStringStream(resource),
-                                    "\" />\n");
-                            }
-                        }
-                }
-                {
-                    ConstMapIter<Map<unsigned int, VectorParameterArray> > it;
-                    if (arrays.entries.size())
-                        for (BeginConstMap(arrays, it); it.valid; NextConstMap(arrays, it))
-                        {
-                            const ECBase::ECString &key =
-                                *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(arrays, it)));
-                            VectorParameterArray &value = const_cast<VectorParameterArray &>(ValueConstMap(arrays, it));
-                            WriteMorphXmlText(
-                                WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
-                                "\" value=\"");
-                            unsigned int i = 0;
-                            __pragma(inline_depth(0)) unsigned int count = value.size();
-                            __pragma(inline_depth(255)) if (count > 0)
-                            {
-                                unsigned int byteOffset = 0;
-                                do
-                                {
-                                    const Math::VectorUA4f &elemW =
-                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                    const Math::VectorUA4f &elemZ =
-                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                    const Math::VectorUA4f &elemY =
-                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                    const Math::VectorUA4f &elemX =
-                                        static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                    WriteMorphXmlFloat(stream, elemX.x);
-                                    WriteMorphXmlText(stream, " ");
-                                    WriteMorphXmlFloat(stream, elemY.y);
-                                    WriteMorphXmlText(stream, " ");
-                                    WriteMorphXmlFloat(stream, elemZ.z);
-                                    WriteMorphXmlText(stream, " ");
-                                    WriteMorphXmlFloat(stream, elemW.w);
-                                    WriteMorphXmlText(stream, " ");
-                                    ++i;
-                                    byteOffset += sizeof(Math::Float4);
-                                    __pragma(inline_depth(0)) count = value.size();
-                                    __pragma(inline_depth(255))
-                                } while (i < count);
-                            }
-                            WriteMorphXmlText(stream, "\"/>\n");
-                        }
-                }
-                {
-                    ConstMapIter<Map<unsigned int, Math::Float4> > it;
-                    if (vectors.entries.size())
-                        for (BeginConstMap(vectors, it); it.valid; NextConstMap(vectors, it))
-                        {
-                            const ECBase::ECString &key =
-                                *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(vectors, it)));
-                            const Math::Float4 &value = ValueConstMap(vectors, it);
-                            WriteMorphXmlText(
-                                WriteMorphXmlText(stream, "\t<vector4f Name=\"")->ResetWideStringStream(key),
-                                "\" value=\"");
-                            WriteMorphXmlFloat(stream, value.x);
-                            WriteMorphXmlText(stream, " ");
-                            WriteMorphXmlFloat(stream, value.y);
-                            WriteMorphXmlText(stream, " ");
-                            WriteMorphXmlFloat(stream, value.z);
-                            WriteMorphXmlText(stream, " ");
-                            WriteMorphXmlFloat(stream, value.w);
-                            WriteMorphXmlText(stream, " ");
-                            WriteMorphXmlText(stream, "\"/>\n");
-                        }
-                }
-                {
-                    ConstMapIter<Map<unsigned int, float> > it;
-                    if (floats.entries.size())
-                        for (BeginConstMap(floats, it); it.valid; NextConstMap(floats, it))
-                        {
-                            const ECBase::ECString &key =
-                                *(Graphics::MaterialParameterNames::Get()->GetName(KeyConstMap(floats, it)));
-                            const float &value = ValueConstMap(floats, it);
-                            WriteMorphXmlText(
-                                WriteMorphXmlFloatRef(
-                                    WriteMorphXmlText(
-                                        WriteMorphXmlText(stream, "\t<float Name=\"")->ResetWideStringStream(key),
-                                        "\" value=\""),
-                                    value),
+                                    WriteMorphXmlText(stream, "\t<texture Name=\"")->ResetWideStringStream(key),
+                                    "\" ResName=\"")
+                                    ->ResetWideStringStream(resource),
                                 "\" />\n");
                         }
+                    }
+                }
+                {
+                    Map<unsigned int, VectorParameterArray>::Iterator it;
+                    for (arrays.Begin(it); it.valid; arrays.Next(it))
+                    {
+                        const ECBase::ECString &key =
+                            *(Graphics::MaterialParameterNames::Get()->GetName(arrays.Key(it)));
+                        const VectorParameterArray &value = arrays.Value(it);
+                        WriteMorphXmlText(
+                            WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
+                            "\" value=\"");
+                        unsigned int i = 0;
+                        __pragma(inline_depth(0)) unsigned int count = value.size();
+                        __pragma(inline_depth(255)) if (count > 0)
+                        {
+                            unsigned int byteOffset = 0;
+                            do
+                            {
+                                const Math::VectorUA4f &elemW =
+                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                const Math::VectorUA4f &elemZ =
+                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                const Math::VectorUA4f &elemY =
+                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                const Math::VectorUA4f &elemX =
+                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                WriteMorphXmlFloat(stream, elemX.x);
+                                WriteMorphXmlText(stream, " ");
+                                WriteMorphXmlFloat(stream, elemY.y);
+                                WriteMorphXmlText(stream, " ");
+                                WriteMorphXmlFloat(stream, elemZ.z);
+                                WriteMorphXmlText(stream, " ");
+                                WriteMorphXmlFloat(stream, elemW.w);
+                                WriteMorphXmlText(stream, " ");
+                                ++i;
+                                byteOffset += sizeof(Math::Float4);
+                                __pragma(inline_depth(0)) count = value.size();
+                                __pragma(inline_depth(255))
+                            } while (i < count);
+                        }
+                        WriteMorphXmlText(stream, "\"/>\n");
+                    }
+                }
+                {
+                    Map<unsigned int, Math::Float4>::Iterator it;
+                    for (vectors.Begin(it); it.valid; vectors.Next(it))
+                    {
+                        const ECBase::ECString &key =
+                            *(Graphics::MaterialParameterNames::Get()->GetName(vectors.Key(it)));
+                        const Math::Float4 &value = vectors.Value(it);
+                        WriteMorphXmlText(WriteMorphXmlText(stream, "\t<vector4f Name=\"")->ResetWideStringStream(key),
+                                          "\" value=\"");
+                        WriteMorphXmlFloat(stream, value.x);
+                        WriteMorphXmlText(stream, " ");
+                        WriteMorphXmlFloat(stream, value.y);
+                        WriteMorphXmlText(stream, " ");
+                        WriteMorphXmlFloat(stream, value.z);
+                        WriteMorphXmlText(stream, " ");
+                        WriteMorphXmlFloat(stream, value.w);
+                        WriteMorphXmlText(stream, " ");
+                        WriteMorphXmlText(stream, "\"/>\n");
+                    }
+                }
+                {
+                    Map<unsigned int, float>::Iterator it;
+                    for (floats.Begin(it); it.valid; floats.Next(it))
+                    {
+                        const ECBase::ECString &key =
+                            *(Graphics::MaterialParameterNames::Get()->GetName(floats.Key(it)));
+                        const float &value = floats.Value(it);
+                        WriteMorphXmlText(
+                            WriteMorphXmlFloatRef(
+                                WriteMorphXmlText(
+                                    WriteMorphXmlText(stream, "\t<float Name=\"")->ResetWideStringStream(key),
+                                    "\" value=\""),
+                                value),
+                            "\" />\n");
+                    }
                 }
                 WriteMorphXmlText(stream, "</MaterialObjectParameters>\n");
             }
@@ -914,11 +828,11 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
     {
-        TextureParameterIterator it;
-        BeginTextureParameters(textures, it);
+        TextureParameterMap::Iterator it;
+        textures.Begin(it);
         while (it.valid)
         {
-            ECBase::ECString parameterName(*names->GetName(TextureParameterKey(textures, it)));
+            ECBase::ECString parameterName(*names->GetName(textures.Key(it)));
             const Multithreading::SynchSafePointer<Graphics::Texture> &value =
                 material->GetTextureParameter(&parameterName);
             if (value.target)
@@ -930,7 +844,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
                     textureValues.push_back(resourceName);
                 }
             }
-            NextTextureParameter(textures, it);
+            textures.Next(it);
         }
     }
     unsigned offset = AllocateList(*ref, templates.factor, floatValues.size());

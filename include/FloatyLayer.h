@@ -25,7 +25,7 @@ class FloatyLayer
     static FloatyLayer *Get();                         // 0x00523880
     FloatyLayer();                                     // 0x0063E400
     unsigned int AddFloaty(CCObject *owner, int kind); // 0x0063E530
-    int AddMessageFloaty(CCObject *object, ECBase::ECString *text, int style, unsigned int colour,
+    int AddMessageFloaty(CCObject *object, const ECBase::ECString *text, int style, unsigned int colour,
                          float duration);                 // 0x0063FAF0
     float CalcDistanceScale(float distance);              // 0x0063BFA0
     static float __stdcall CalcNearScale(float distance); // 0x0063C020

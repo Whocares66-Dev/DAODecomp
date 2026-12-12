@@ -48,7 +48,7 @@ class RIMSource : public ErfSource, public Multithreading::Task
     void *ptrEC;                 // +0xEC
     ECBase::ECString *wstrArr;   // +0xF0: delete[] in ~RIMSource 0x004CC9A0 and Execute
                                  // 0x004CE970; AttachBlock 0x004CE8E0 walks it as keys
-    Multithreading::Task *objF4; // +0xF4
+    Multithreading::Task *continuationTask; // +0xF4
     ReadRequest *continuationStatus; // +0xF8: StartLoad 0x004CC5A0 stores its third
                                  // argument; FinishLoad 0x004CCBE0 queues it
     int loadPhase;               // +0xFC

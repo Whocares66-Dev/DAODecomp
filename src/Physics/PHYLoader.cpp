@@ -43,8 +43,7 @@ void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 {
     const float *src = reinterpret_cast<const float *>(static_cast<const char *>(data) + offset);
     float *__restrict dst = static_cast<float *>(out);
-    float x = src[0];
-    dst[0] = x;
+    dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
     dst[3] = src[3];

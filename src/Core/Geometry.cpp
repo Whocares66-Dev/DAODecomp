@@ -3,7 +3,6 @@
 
 #include "PCH/CorePCH.h"
 #include "FixedArray.h"
-#include "Math/Vector3f.h"
 #include "Geometry.h"
 #include "Math/Vector3.h"
 #include <math.h>
@@ -120,8 +119,8 @@ bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygo
         return false;
 
     float sum = 0.0f;
-    Vector3f a;
-    Vector3f b;
+    __declspec(align(16)) Vector3 a(0.0f, 0.0f, 0.0f);
+    __declspec(align(16)) Vector3 b(0.0f, 0.0f, 0.0f);
     for (unsigned i = 0; i < n; ++i)
     {
         a.x = (*polygon)[i].x - point[0];
@@ -129,7 +128,7 @@ bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygo
         const unsigned j = (i + 1) % n;
         b.x = (*polygon)[j].x - point[0];
         b.y = (*polygon)[j].y - point[1];
-        sum += Vector3::AngleBetweenRadians(&a.x, &b.x);
+        sum += Vector3::AngleBetweenRadians(&a, &b);
     }
     const float magnitude = fabs(sum);
     if (magnitude < 3.1415927410125732f)

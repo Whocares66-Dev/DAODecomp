@@ -29,8 +29,7 @@ struct D3DStateChange
 struct StreamSlot
 {
     union {
-        IDirect3DVertexBuffer9 *vb;
-        void *vertexBuffer;
+        IDirect3DVertexBuffer9 *vertexBuffer;
         int a;
     };
     union {
@@ -119,7 +118,8 @@ class D3DStateCache
     void SetTextureStageState(int stage, int type, int value, bool force);
     void SetSamplerState(int sampler, int type, int value, bool force);
     void SetVertexDeclaration(IDirect3DVertexDeclaration9 *declaration, bool force);
-    void SetStreamSource(unsigned int stream, void *vertex_buffer, int offset, int stride, bool force);
+    void SetStreamSource(unsigned int stream, IDirect3DVertexBuffer9 *vertexBuffer, unsigned int offset,
+                         unsigned int stride, bool force);
     void SetStreamSourceFreq(int stream, int setting, bool force);
     void SetIndices(IDirect3DIndexBuffer9 *index_buffer, bool force);
     void Flush(int unused);
@@ -128,45 +128,45 @@ class D3DStateCache
     void DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex, UINT numVertices,
                               UINT startIndex, UINT primCount);
     void Reset(Graphics::GraphicsDriver *);
-    __forceinline void ApplyRenderState(IDirect3DDevice9 *dev, int state)
+    void ApplyRenderState(IDirect3DDevice9 *dev, int state)
     {
         IDirect3DDevice9_SetRenderState(dev, (D3DRENDERSTATETYPE)state, second.rs[state]);
     }
-    __forceinline void ApplyTexture(IDirect3DDevice9 *dev, int stage)
+    void ApplyTexture(IDirect3DDevice9 *dev, int stage)
     {
         IDirect3DDevice9_SetTexture(dev, stage, second.tex[stage]);
     }
-    __forceinline void ApplyTextureStageState(IDirect3DDevice9 *dev, int stage, int type)
+    void ApplyTextureStageState(IDirect3DDevice9 *dev, int stage, int type)
     {
         IDirect3DDevice9_SetTextureStageState(dev, stage, (D3DTEXTURESTAGESTATETYPE)type,
                                               second.tss[stage * 33 + type]);
     }
-    __forceinline void ApplySamplerState(IDirect3DDevice9 *dev, int stage, int type)
+    void ApplySamplerState(IDirect3DDevice9 *dev, int stage, int type)
     {
         IDirect3DDevice9_SetSamplerState(dev, stage, (D3DSAMPLERSTATETYPE)type, second.ss[stage * 14 + type]);
     }
-    __forceinline void ApplyStreamSource(IDirect3DDevice9 *dev, int stream)
+    void ApplyStreamSource(IDirect3DDevice9 *dev, int stream)
     {
         StreamSlot &slot = second.slots[stream];
-        IDirect3DDevice9_SetStreamSource(dev, stream, slot.vb, slot.offset, slot.stride);
+        IDirect3DDevice9_SetStreamSource(dev, stream, slot.vertexBuffer, slot.offset, slot.stride);
     }
-    __forceinline void ApplyStreamSourceFreq(IDirect3DDevice9 *dev, int stream)
+    void ApplyStreamSourceFreq(IDirect3DDevice9 *dev, int stream)
     {
         IDirect3DDevice9_SetStreamSourceFreq(dev, stream, second.freq[stream]);
     }
-    __forceinline int GetTextureStage(int stage, int type)
+    int GetTextureStage(int stage, int type)
     {
         return second.tss[stage * 33 + type];
     }
-    __forceinline void SetTextureStageShadow(int stage, int type, int value)
+    void SetTextureStageShadow(int stage, int type, int value)
     {
         first.tss[stage * 33 + type] = value;
     }
-    __forceinline const StreamSlot &GetStream(int stream)
+    const StreamSlot &GetStream(int stream)
     {
         return second.slots[stream];
     }
-    __forceinline void SetStreamShadow(int stream, const StreamSlot &slot)
+    void SetStreamShadow(int stream, const StreamSlot &slot)
     {
         first.slots[stream] = slot;
     }

@@ -98,8 +98,6 @@ template <> GraphicsStructures::Array<Vector3f>::~Array() throw();
 
 namespace GraphicsStructures
 {
-template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
-
 Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
 Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, unsigned int lineCount,
                                                       const Vector3f *triangles, int triangleCount,
@@ -134,6 +132,8 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Ma
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00572830 GraphicsStructures::Array<Vector3f>::PushBack
+
+// FUNCTION: 0x005728B0 GraphicsStructures::Array<Vector3f>::operator[]
 
 // FUNCTION: 0x005728C0
 template <> Array<Math::Point4f> &Array<Math::Point4f>::operator=(const Array &other)
@@ -753,13 +753,12 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array
 
         float minZ = g_triangulateInfinity;
         float maxZ = -g_triangulateInfinity;
-        const Array<Vector3f> &corners = triangle;
-        for (unsigned int j = 0; j < corners.size; ++j)
+        for (unsigned int j = 0; j < triangle.size; ++j)
         {
-            if (minZ > corners[j].z)
-                minZ = corners[j].z - 10.0;
-            if (maxZ < corners[j].z)
-                maxZ = corners[j].z + 10.0;
+            if (minZ > triangle[j].z)
+                minZ = triangle[j].z - 10.0;
+            if (maxZ < triangle[j].z)
+                maxZ = triangle[j].z + 10.0;
         }
 
         minX = g_triangulateInfinity;

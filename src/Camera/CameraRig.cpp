@@ -75,7 +75,7 @@ bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
 
 // From src/Camera/0x006C2320_CameraRig_GetCutsceneCameraView.cpp
 // FUNCTION: 0x006C2320
-bool CameraRig::GetCutsceneCameraView(float *outPosition, float *outOrientation, float *outFov)
+bool CameraRig::GetCutsceneCameraView(Math::Vector4f *outPosition, Quaternion *outOrientation, float *outFov)
 {
     if (cutscenePlayer->state == 3)
     {
@@ -263,7 +263,7 @@ bool CameraRig::UpdateCutsceneCamera(float dt, CameraRigBehaviour *record)
     float fov;
     Math::Vector4f position(0.0f, 0.0f, 0.0f);
     Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
-    if (GetCutsceneCameraView(&position.x, &rotation.x, &fov))
+    if (GetCutsceneCameraView(&position, &rotation, &fov))
     {
         rawPosition.v = position.v;
         finalPosition.v = position.v;
@@ -398,12 +398,12 @@ CameraRigBehaviour *CameraRig::FindBehaviour(int kind, int key)
 
 // From src/Camera/0x006C2B60_CameraRig_SetPositionTarget.cpp
 // FUNCTION: 0x006C2B60
-bool CameraRig::SetPositionTarget(const __m128 *position)
+bool CameraRig::SetPositionTarget(const Math::Vector4f *position)
 {
     CameraRigBehaviour *b = FindBehaviour(0, 0);
     if (b != 0)
     {
-        b->targetOrOffset.v = *position;
+        b->targetOrOffset.v = position->v;
         return true;
     }
     return false;
@@ -592,16 +592,16 @@ bool CameraRig::SetOrbit(const Math::Vector4f *offset, float closeRadius, float 
 }
 
 // FUNCTION: 0x006C3130
-bool CameraRig::SetLookAt(const __m128 *position, const __m128 *target)
+bool CameraRig::SetLookAt(const Math::Vector4f *position, const Math::Vector4f *target)
 {
     bool ok = false;
     CameraRigBehaviour *b = FindBehaviour(3, 1);
     if (b != 0)
     {
-        b->targetOrOffset.v = *position;
+        b->targetOrOffset.v = position->v;
         if (target != 0)
         {
-            b->startOrFocus.v = *target;
+            b->startOrFocus.v = target->v;
         }
         ok = true;
     }
@@ -1091,7 +1091,7 @@ void CameraRig::StartOrbit(unsigned id, Math::Vector4f *offset, float closeRadiu
 }
 
 // FUNCTION: 0x006C4A00
-void CameraRig::StartLookAt(unsigned int objectId, __m128 *offset, __m128 *focus)
+void CameraRig::StartLookAt(unsigned int objectId, const Math::Vector4f *offset, const Math::Vector4f *focus)
 {
     if (objectId == 0xffffffff && focus == 0)
     {
@@ -1100,10 +1100,10 @@ void CameraRig::StartLookAt(unsigned int objectId, __m128 *offset, __m128 *focus
     }
     unsigned int idx = AddBehaviour(3, 1);
     behaviours[idx]->objectId = objectId;
-    behaviours[idx]->targetOrOffset.v = *offset;
+    behaviours[idx]->targetOrOffset.v = offset->v;
     if (focus != 0)
     {
-        behaviours[idx]->startOrFocus.v = *focus;
+        behaviours[idx]->startOrFocus.v = focus->v;
     }
 }
 

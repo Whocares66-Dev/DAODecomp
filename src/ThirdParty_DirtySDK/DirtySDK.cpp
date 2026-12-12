@@ -44,17 +44,16 @@ char *ds_stristr(char *haystack, const char *needle)
         int first = tolower(static_cast<unsigned char>(*needle));
         while (*haystack)
         {
-            const char *p = needle;
             if (tolower(static_cast<unsigned char>(*haystack)) == first)
             {
-                int offset = haystack - needle;
-                for (++p;; ++p)
+                for (int i = 1;; ++i)
                 {
-                    if (!*p)
+                    if (!needle[i])
                         return haystack;
-                    if (!p[offset])
+                    if (!haystack[i])
                         break;
-                    if (tolower(static_cast<unsigned char>(p[offset])) != tolower(static_cast<unsigned char>(*p)))
+                    if (tolower(static_cast<unsigned char>(haystack[i])) !=
+                        tolower(static_cast<unsigned char>(needle[i])))
                         break;
                 }
             }

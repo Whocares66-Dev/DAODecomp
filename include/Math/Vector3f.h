@@ -32,6 +32,14 @@ struct __declspec(align(16)) Vector3f
         y = 0.0f;
         z = 0.0f;
     } // 0x00451950 out of line
+    // Gff4::BlockRef::GetListElementVector3 supplies all three coordinates.
+    enum Initialization
+    {
+        Uninitialized
+    };
+    explicit __forceinline Vector3f(Initialization)
+    {
+    }
     __forceinline Vector3f(float a, float b, float c) : x(a), y(b), z(c)
     {
     }

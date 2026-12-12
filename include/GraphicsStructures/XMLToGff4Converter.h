@@ -61,8 +61,8 @@ class XMLToGff4Converter
     void DefineMMHTemplates(XML_Document_Node **xmlNode,
                             Gff4::FlatFile *flatFile);         // 0x005A7900
     void DefinePHYTemplates(Gff4::FlatFile *flatFile);         // 0x005AA420
-    void ReadXMLModelNodes(void *xmlNode, Gff4::FlatRef *ref); // 0x005A78E0
-    unsigned char ReadXMLPhysicsNodes(void *xmlNode,
+    void ReadXMLModelNodes(XML_Document_Node **xmlNode, Gff4::FlatRef *ref); // 0x005A78E0
+    unsigned char ReadXMLPhysicsNodes(XML_Document_Node **xmlNode,
                                       Gff4::FlatRef *ref); // 0x005A78F0
     int ParseCollisionObjectType(const ECBase::ECString &staticValue,
                                  const ECBase::ECString &kinematicValue); // 0x00596C20

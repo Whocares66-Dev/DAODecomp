@@ -1194,7 +1194,7 @@ address	name	where	decompiled
 0x00435070	FUN_00435070	cpp	yes
 0x00435150	FUN_00435150	cpp	yes
 0x00435190	FUN_00435190	cpp	yes
-0x00435250	FUN_00435250	cpp	stand-ins
+0x00435250	FUN_00435250	cpp	yes
 0x00435360	FUN_00435360	cpp	yes
 0x00435480	FUN_00435480	cpp	stand-ins
 0x00435560	FUN_00435560	cpp	stand-ins
@@ -1224,7 +1224,7 @@ address	name	where	decompiled
 0x00436380	FUN_00436380	cpp	yes
 0x00436400	FUN_00436400	header	yes
 0x00436410	FUN_00436410	cpp	stand-ins
-0x004365F0	FUN_004365F0	cpp	stand-ins
+0x004365F0	FUN_004365F0	cpp	yes
 0x00436800	FUN_00436800	cpp	yes
 0x00436840	FUN_00436840	cpp	stand-ins
 0x00436920	FUN_00436920	cpp	yes
@@ -1256,7 +1256,7 @@ address	name	where	decompiled
 0x00437540	FUN_00437540	cpp	stand-ins
 0x00437560	FUN_00437560	cpp	stand-ins
 0x00437580	FUN_00437580	cpp	stand-ins
-0x00437600	FUN_00437600	cpp	stand-ins
+0x00437600	FUN_00437600	cpp	yes
 0x00437630	FUN_00437630	cpp	yes
 0x00437650	FUN_00437650	cpp	yes
 0x004377D0	FUN_004377D0	cpp	yes
@@ -4992,6 +4992,7 @@ address	name	where	decompiled
 0x0053EE90	GraphicsStructures::ObjectNodeEmitter::GetUserParamName	cpp	yes
 0x0053EEB0	GraphicsStructures::ObjectNodeEmitter::LoadLiveParametersFromBlueprint	cpp	yes
 0x0053F070	GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade	cpp	yes
+0x0053F290	ECBase::ECDynArray<GraphicsStructures::Dependency*>::operator[]	cpp	yes
 0x0053F380	GraphicsStructures::SpriteParticle::GetPercentLifeElapsed	cpp	yes
 0x0053F440	GraphicsStructures::SpawnVolumeMesh::Sample	cpp	yes
 0x0053F980	GraphicsStructures::ObjectNodeEmitter::Birth	cpp	yes
@@ -7344,7 +7345,7 @@ address	name	where	decompiled
 0x0060C890	GUI::DragonAgeGUISystem::SelectDefaultCharacter	cpp	yes
 0x0060C920	GUI::DragonAgeGUISystem::IsMovieOnStage	cpp	yes
 0x0060C990	GUI::DragonAgeGUISystem::CallFunctionOnMovie	cpp	yes
-0x0060CA10	GUI::WorldToMapPosition	cpp	yes
+0x0060CA10	GUI::DragonAgeGUISystem::WorldToMapPosition	cpp	yes
 0x0060CB10	GUI::DragonAgeGUISystem::RegisterHandler_SetFullScreenGUIMessage	cpp	yes
 0x0060CBC0	GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage	cpp	yes
 0x0060CC70	GUI::DragonAgeGUISystem::RegisterHandler_HideFullScreenGUIMessage	cpp	yes
@@ -8160,7 +8161,7 @@ address	name	where	decompiled
 0x00649BE0	ClientAIMaster::AddObject	cpp	yes
 0x00649C30	ClientAIMaster::UnregisterObject	cpp	yes
 0x00649C80	ClientAIMaster::FlushDeferredRemovals	cpp	yes
-0x00649CF0	ClientAIMaster::InsertListElementAfter<void *>	cpp	yes
+0x00649CF0	Core::ListQueue<?>::InsertListElementAfter	cpp	yes
 0x00649E40	ClientAIMaster::AddEventNow	cpp	yes
 0x00649FA0	ClientAIMaster::AddEventLater	cpp	yes
 0x0064A100	ClientAIMaster::UpdateObjectsPaused	cpp	yes
@@ -14903,7 +14904,7 @@ address	name	where	decompiled
 0x0080AC50	GUI::GUIPaperdoll::LoadHeadPreset	cpp	yes
 0x0080AD80	GUI::GUIPaperdoll::SetHeadPreset	cpp	yes
 0x0080ADA0	GUI::GUIPaperdoll::BuildSliderEntries	cpp	yes
-0x0080CFB0	Inventory::DeclarePlotItemsField	cpp	yes
+0x0080CFB0	PlotItems::SaveSchema	cpp	yes
 0x0080CFD0	PlotItems::Save	cpp	yes
 0x0080CFF0	PlotItems::Load	cpp	yes
 0x0080D010	PlotItems::SaveEmpty	cpp	yes
@@ -15123,6 +15124,8 @@ address	name	where	decompiled
 0x008197D0	Physics::PhysicsParticleActor::ClearEmitter	cpp	yes
 0x008197E0	Physics::PhysicsParticleActor::SetRoomId	cpp	yes
 0x00819800	Physics::PhysicsParticleActor::GetMemoryFootprint	cpp	yes
+0x00819820	NxBoxShapeDesc::setToDefault	cpp	yes
+0x00819890	NxSphereShapeDesc::setToDefault	cpp	yes
 0x00819900	Physics::PhysicsScene::Lock	cpp	yes
 0x00819920	NxMat34::operator=	cpp	yes
 0x00819950	Physics::PhysicsParticleActor::PhysicsParticleActor	cpp	yes
@@ -15146,6 +15149,8 @@ address	name	where	decompiled
 0x00819FB0	Physics::PhysicsParticleActor::AddLocalTorque	cpp	yes
 0x0081A030	Physics::PhysicsParticleActor::GetRandomPointInShape	cpp	yes
 0x0081A270	Physics::PhysicsParticleActor::SetSphereRadius	cpp	yes
+0x0081A2E0	NxBoxShapeDesc::isValid	cpp	yes
+0x0081A570	NxSphereShapeDesc::isValid	cpp	yes
 0x0081A850	Physics::PhysicsParticleActor::GetRandomPoint	cpp	yes
 0x0081A880	Physics::PhysicsParticleActor::MakeBoxShapeDesc	cpp	yes
 0x0081AA80	Physics::PhysicsParticleActor::MakeSphereShapeDesc	cpp	yes
@@ -15704,7 +15709,7 @@ address	name	where	decompiled
 0x0084CC50	FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf	cpp	stand-ins
 0x0084CD70	FacialAnimation::FacialAnimationManager::GetMemoryFootprint	cpp	yes
 0x0084D060	FacialAnimation::FacialAnimationManager::DestroyPlayer	cpp	yes
-0x0084D120	FacialAnimation::FacialAnimationManager::EraseBlueprint	cpp	yes
+0x0084D120	ECBase::ECHashMap<ECBase::ECString,FacialAnimation::FacialAnimationBlueprint *>::EraseAndDelete	cpp	yes
 0x0084D1A0	FacialAnimation::FacialAnimationManager::UnloadBlueprint	cpp	yes
 0x0084D2F0	FacialAnimation::FacialAnimationManager::~FacialAnimationManager	cpp	yes
 0x0084D370	FacialAnimation::FacialAnimationManager::SetIgnoreVoicePosition	cpp	yes
@@ -15717,7 +15722,7 @@ address	name	where	decompiled
 0x0084D870	FacialAnimation::FacialAnimationManager::GetBlueprint	cpp	yes
 0x0084DBA0	FacialAnimation::FacialAnimationManager::LoadAnimSetFromResource	cpp	yes
 0x0084DCB0	FacialAnimation::FacialAnimationManager::Get	cpp	yes
-0x0084DD20	FacialAnimation::FacialAnimationManager::DeleteAllBlueprints	cpp	yes
+0x0084DD20	ECBase::ECHashMap<ECBase::ECString,FacialAnimation::FacialAnimationBlueprint *>::ClearAndDeleteValues	cpp	yes
 0x0084DDB0	FacialAnimation::FacialAnimationManager::Shutdown	cpp	yes
 0x0084DEA0	FacialAnimation::FacialAnimationManager::LoadAnimSetInternal	cpp	yes
 0x0084E070	FacialAnimation::FacialAnimationManager::LoadAnimSetFromHandle	cpp	yes
@@ -16125,7 +16130,9 @@ address	name	where	decompiled
 0x0087B450	D3DDriver::ShaderConstantTable::ReadParameters	cpp	yes
 0x0087B630	InputMapper::Entry::Entry	cpp	yes
 0x0087B970	InputMapper::IsKeyValidForEntry	cpp	yes
+0x0087C8C0	ECBase::ECDynArray<ECInput::Event>::ECDynArray(unsigned int)	cpp	yes
 0x0087C950	InputMapper::CollectMessages	cpp	yes
+0x0087CFB0	Map<InputMapper::KeyWord,Core::ListQueue<unsigned int>>::Map	cpp	yes
 0x0087D280	InputMapper::InputMapper	cpp	yes
 0x0087D320	InputMapper::Get	cpp	yes
 0x0087D480	InputMapper::AddEntry	cpp	yes
@@ -16246,6 +16253,7 @@ address	name	where	decompiled
 0x00893A40	Eclipse::GroupedInputMappings::GroupedInputs::SetKey	cpp	yes
 0x00893BA0	Eclipse::GroupedInputMappings::TakeKey	cpp	yes
 0x00893D70	Eclipse::GroupedInputMappings::ClearKeys	cpp	yes
+0x00893E20	ECBase::ECDynArray<Eclipse::GroupedInputMappings::GroupedInputs*>::Back	cpp	yes
 0x00893E80	Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs	cpp	yes
 0x00894140	Eclipse::GroupedInputMappings::GroupedInputs::GroupedInputs	cpp	yes
 0x00894490	Eclipse::GroupedInputMappings::GroupedInputs::AddMapperEntries	cpp	yes

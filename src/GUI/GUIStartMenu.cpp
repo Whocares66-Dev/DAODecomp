@@ -23,6 +23,12 @@ GUIStartMenu::~GUIStartMenu()
 {
 }
 
+// FUNCTION: 0x0072E760 [thunk]:GUI::GUIStartMenu::`vector deleting destructor'
+
+// FUNCTION: 0x0072E770 [thunk]:GUI::GUIStartMenu::`vector deleting destructor'
+
+// FUNCTION: 0x0072E780 [thunk]:GUI::GUIStartMenu::`vector deleting destructor'
+
 // FUNCTION: 0x0072E790 GUI::GUIStartMenu::GetClassInfo
 
 // FUNCTION: 0x0072E7C0 GUI::GUIStartMenu::RegisterClass
@@ -37,6 +43,8 @@ SmartData::SmartObject *GUIStartMenu::Clone()
 {
     return new GUIStartMenu(*this);
 }
+
+// FUNCTION: 0x0072E8F0 GUI::GUIStartMenu::`scalar deleting destructor'
 
 // FUNCTION: 0x0072E910
 GUIStartMenu::GUIStartMenu() : GUIScene(L"StartMenu", L"startmenu2", 3, 0, 0), data()

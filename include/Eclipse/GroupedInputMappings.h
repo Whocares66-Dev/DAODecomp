@@ -10,8 +10,8 @@
 #include "SmartData/NamedMemberLookup.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "InputWord.h"
 
-class InputWord;
 class LocString;
 class DisableKeyRemappingMessage;
 class EnableKeyRemappingMessage;
@@ -36,14 +36,10 @@ class GroupedInputMappings : public SmartData::SmartObject
         Mapping()
         {
         }
-        union {
-            bool isMapper;
-            unsigned int key;
-        };
+        bool isMapper;
         union {
             unsigned int mappingIndex;
             int inputIndex;
-            unsigned int state;
         };
     };
 
@@ -69,8 +65,8 @@ class GroupedInputMappings : public SmartData::SmartObject
         StringAttr secondaryMappedKey;                 // +0xC8
         ECBase::ECDynArray<Mapping> firstKeyMappings;  // +0xF0
         ECBase::ECDynArray<Mapping> secondKeyMappings; // +0x100
-        unsigned int keyWord0;                         // +0x110
-        unsigned int keyWord1;                         // +0x114
+        InputWord keyWord0;                            // +0x110
+        InputWord keyWord1;                            // +0x114
         bool anyMappingValid;                          // +0x118
         bool hiddenFromIni;                            // +0x119
         char pad11A[2];

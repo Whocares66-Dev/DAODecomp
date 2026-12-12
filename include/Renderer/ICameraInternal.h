@@ -25,7 +25,8 @@ class ICameraInternal : public Graphics::ICamera
 {
   public:
     virtual ~ICameraInternal();                                            // slot 0, 0x00465CE0
-    virtual void SetPositionOrientation(float *position, float *rotation); // override slot 1, matched, 0x00465880
+    virtual void SetPositionOrientation(const float *position,
+                                        const float *rotation); // override slot 1, matched, 0x00465880
     virtual void SetViewport(int x, int y, int width,
                              int height); // override slot 2, matched, 0x004655B0
     virtual void SetVec120(float *color); // override slot 4, matched, 0x00465850

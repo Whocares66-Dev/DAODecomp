@@ -54,11 +54,11 @@ bool ECResMan::ResMan::Unlock()
 
 // From src/Resources/0x004C5400_ECResMan_RIMLoadTask_RIMLoadTask.cpp
 // FUNCTION: 0x004C5400
-ECResMan::RIMLoadTask::RIMLoadTask(void *source, Multithreading::Task * a, ReadRequest *b) : Multithreading::Task(5)
+ECResMan::RIMLoadTask::RIMLoadTask(RIMSource *source, Multithreading::Task *continuationTask,
+                                   ReadRequest *continuationStatus)
+    : Multithreading::Task(5), source(source), continuationTask(continuationTask),
+      continuationStatus(continuationStatus)
 {
-    this->source = source;
-    this->a = a;
-    this->b = b;
 }
 
 // From src/Resources/0x004C5430_ECResMan_DeleteSourceTask_DeleteSourceTask.cpp
@@ -324,11 +324,11 @@ bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
 
 // From src/Resources/0x004C5FA0_ECResMan_ResMan_GetRimLoadState.cpp
 // FUNCTION: 0x004C5FA0
-int ECResMan::ResMan::GetRimLoadState(ECBase::ECString *name)
+int ECResMan::ResMan::GetRimLoadState(const ECBase::ECString &name)
 {
     int result = 0;
     ECBase::ECString key;
-    name->ToLowerAscii(key);
+    name.ToLowerAscii(key);
     if (rimMutex.Lock(-1) == true)
     {
         ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor r = rimMap.FindCursor(key);
@@ -365,10 +365,10 @@ int ECResMan::ResMan::GetRimSize(ECBase::ECString *name, bool zeroIfMissing)
 
 // From src/Resources/0x004C6180_ECResMan_ResMan_SetRimState.cpp
 // FUNCTION: 0x004C6180
-void ECResMan::ResMan::SetRimState(ECBase::ECString *name, int state)
+void ECResMan::ResMan::SetRimState(const ECBase::ECString &name, int state)
 {
     ECBase::ECString lower;
-    name->ToLowerAscii(lower);
+    name.ToLowerAscii(lower);
     if (rimMutex.Lock(-1) == true)
     {
         ECBase::ECHashMap<ECBase::ECString, RimEntry>::Cursor pair = rimMap.FindCursor(lower);
@@ -494,7 +494,7 @@ bool ECResMan::ResMan::SweepClosedSources(bool flag)
 }
 
 // FUNCTION: 0x004C65F0
-void ECResMan::ResMan::UnregisterRimsOfSource(void *source)
+void ECResMan::ResMan::UnregisterRimsOfSource(ResourceSource *source)
 {
     if (rimMutex.Lock(-1) == true)
     {
@@ -851,10 +851,10 @@ bool ECResMan::ResMan::ReleaseSource(const ECBase::ECString &name)
 }
 
 // FUNCTION: 0x004C8190
-bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, ReadRequest *b)
+bool ECResMan::ResMan::FinishRimLoad(RIMSource *rim, Multithreading::Task *continuationTask,
+                                     ReadRequest *continuationStatus)
 {
     bool ok = false;
-    RIMSource *rim = static_cast<RIMSource *>(source);
     ResourceSource *src = rim;
     if (src->Lock(false))
     {
@@ -864,7 +864,7 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, Multithreading::Task * a, Rea
             if (rim->LoadDirectory() > 0)
             {
                 rim->SetManagerState(1);
-                if (rim->StartLoad(false, a, b))
+                if (rim->StartLoad(false, continuationTask, continuationStatus))
                 {
                     rim->Pump();
                     ok = true;
@@ -930,19 +930,20 @@ bool ECResMan::ResMan::ReleaseRim(const ECBase::ECString &name)
 int ECResMan::RIMLoadTask::Execute(float)
 {
     ResMan *r = Manager();
-    r->FinishRimLoad(this->source, this->a, this->b);
+    r->FinishRimLoad(source, continuationTask, continuationStatus);
     delete this;
     return 3;
 }
 
 // From src/Resources/0x004C8550_ECResMan_ResMan_LoadRim.cpp
 // FUNCTION: 0x004C8550
-bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, ReadRequest *b, int offsetOverride, int c, int d)
+bool ECResMan::ResMan::LoadRim(const ECBase::ECString &name, bool async, Multithreading::Task *continuationTask,
+                               ReadRequest *continuationStatus, int offsetOverride, int c, int d)
 {
     bool result = false;
     ECBase::ECString lower;
-    name->ToLowerAscii(lower);
-    bool gpu = IsGpuRimName(name);
+    name.ToLowerAscii(lower);
+    bool gpu = IsGpuRimName(&name);
     bool found = false;
     ECBase::ECString path;
     int offset = 0;
@@ -957,7 +958,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
                 found = true;
                 RimEntry &entry = p.first->second;
                 const ECBase::ECString &baseDir = entry.source->name;
-                path = baseDir + *name;
+                path = baseDir + name;
                 offset = entry.priority;
                 state = entry.state;
             }
@@ -996,7 +997,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
                 rim->word118 = d;
                 if (async && g_streamingThreadId != -1 && Multithreading::GetCurrentThreadId() != g_streamingThreadId)
                 {
-                    RIMLoadTask *task = new RIMLoadTask(source, a, b);
+                    RIMLoadTask *task = new RIMLoadTask(rim, continuationTask, continuationStatus);
                     if (task)
                     {
                         SetRimState(name, 1);
@@ -1004,7 +1005,7 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
                         return true;
                     }
                 }
-                result = FinishRimLoad(source, a, b);
+                result = FinishRimLoad(rim, continuationTask, continuationStatus);
             }
         }
         else
@@ -1017,11 +1018,11 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
     missing:
         if (!gpu)
         {
-            ECBase::ECString gpuName(*name);
+            ECBase::ECString gpuName(name);
             GpuRimName(&gpuName);
             if (gpuName.size() != 0)
             {
-                return LoadRim(&gpuName, async, a, b, offsetOverride, c, d);
+                return LoadRim(gpuName, async, continuationTask, continuationStatus, offsetOverride, c, d);
             }
         }
     }
@@ -1033,9 +1034,9 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, Multithreadin
         }
         if (!gpu)
         {
-            ECBase::ECString gpuName(*name);
+            ECBase::ECString gpuName(name);
             GpuRimName(&gpuName);
-            while (GetRimLoadState(&gpuName) == 1)
+            while (GetRimLoadState(gpuName) == 1)
             {
                 Multithreading::Yield();
             }

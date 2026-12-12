@@ -27,14 +27,6 @@ template __declspec(noinline) void FilterTree::_Erase(FilterTree::_Nodeptr);
 
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
-static inline void RegisterEntryMember(FilteredGroupedItemView::MemberTable *table, const ECBase::ECString &name,
-                                       SmartData::IAttribute *member)
-{
-    unsigned int key = Crc32Wide(name.c_str(), name.size());
-    table->AddMember(key, member);
-    table->SetMemberName(&name, key);
-}
-
 inline ItemFilterBuybackSellback::ItemFilterBuybackSellback()
 {
 }
@@ -98,29 +90,24 @@ FilteredGroupedItemView::MemberTable *FilteredGroupedItemView::GetEntry(unsigned
 FilteredGroupedItemView::Entry::Entry(const Entry &other)
     : item(other.item), groupSize(other.groupSize), abilityInstance(other.abilityInstance)
 {
-    RegisterEntryMember(this, L"Item", &item);
-    RegisterEntryMember(this, L"GroupSize", &groupSize);
-    RegisterEntryMember(this, L"AbilityInstance", &abilityInstance);
+    AddNamedMember(L"Item", &item);
+    AddNamedMember(L"GroupSize", &groupSize);
+    AddNamedMember(L"AbilityInstance", &abilityInstance);
 }
 
 // FUNCTION: 0x007F8800
 FilteredGroupedItemView::Entry::Entry(unsigned int item, int groupSize)
     : item(item), groupSize(groupSize), abilityInstance(0)
 {
-    RegisterEntryMember(this, L"Item", &this->item);
-    RegisterEntryMember(this, L"GroupSize", &this->groupSize);
-    RegisterEntryMember(this, L"AbilityInstance", &abilityInstance);
+    AddNamedMember(L"Item", &this->item);
+    AddNamedMember(L"GroupSize", &this->groupSize);
+    AddNamedMember(L"AbilityInstance", &abilityInstance);
 }
 
 // FUNCTION: 0x007F89C0
 int FilteredGroupedItemView::GetEntryCount()
 {
-    const Entry *first = entries.RawFirst();
-    if (first == 0)
-    {
-        return 0;
-    }
-    return entries.RawLast() - first;
+    return entries.InlineSize();
 }
 
 static inline void CallBaseNoOp(void *self, void *arg)
@@ -143,9 +130,9 @@ FilteredGroupedItemView::Entry &FilteredGroupedItemView::Entry::operator=(const 
 bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry &a, const Entry &b)
 {
     bool result = true;
-    unsigned int idA = const_cast<Entry &>(a).item.Get();
+    unsigned int idA = a.item.Get();
     CCItem *itemA = g_clientExoApp->GetItemById(idA);
-    unsigned int idB = const_cast<Entry &>(b).item.Get();
+    unsigned int idB = b.item.Get();
     CCItem *itemB = g_clientExoApp->GetItemById(idB);
     if (itemA != 0 && itemB != 0)
     {

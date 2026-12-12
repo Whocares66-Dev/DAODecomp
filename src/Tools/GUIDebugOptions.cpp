@@ -91,10 +91,9 @@ void GUI::GUIDebugOptions::Close()
 // The float attribute's type tag (the address library files this under another attribute type): the
 // address of an .rdata constant. OnShow calls it.
 // FUNCTION: 0x0072A510
-template <> inline __declspec(noinline) int *SmartData::Attribute<float>::GetTypeTag()
+template <> inline __declspec(noinline) const int *SmartData::Attribute<float>::GetTypeTag()
 {
-    extern const int DAT_00B190A4;
-    return const_cast<int *>(&DAT_00B190A4);
+    return SmartData::Detail::AttributeTag<SmartData::Attribute<float> >::Get(this);
 }
 
 // FUNCTION: 0x0072A530 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -120,7 +119,7 @@ void GUI::GUIDebugOptions::OnShow()
         SmartData::MemberIterator it(static_cast<SmartData::IAttribute *>(options));
         if (it.IsValid())
         {
-            int *boolTag = attrB.IAttribute::GetTypeTag();
+            const int *boolTag = attrB.GetTypeTag();
             do
             {
                 if (it.GetValue()->GetTypeTag() == boolTag)
@@ -131,7 +130,7 @@ void GUI::GUIDebugOptions::OnShow()
                     args[1].SetBoolean(attrB.Get());
                     movie->Invoke("DebugOptions.AddToggle", 0, args, 2);
                 }
-                else if (it.GetValue()->GetTypeTag() == attrI.IAttribute::GetTypeTag())
+                else if (it.GetValue()->GetTypeTag() == attrI.GetTypeTag())
                 {
                     attrI.SetFromAttribute(it.GetValue());
                     GFxValue args[4];

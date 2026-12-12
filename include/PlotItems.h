@@ -9,6 +9,7 @@
 class PlotItems : public ListItemLocation, public DirtyFlaggable
 {
   public:
+    static void __cdecl SaveSchema(Gff4::Template *schema, Gff4::RootedFile *file); // 0x0080CFB0
     virtual void Save(Gff4::BlockRef *saveStruct);      // new slot 26, 0x0080CFD0
     virtual void SaveEmpty(Gff4::BlockRef *saveStruct); // new slot 27, 0x0080D010
     virtual void Load(Gff4::BlockRef *saveStruct);      // new slot 28, 0x0080CFF0

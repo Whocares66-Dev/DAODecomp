@@ -69,9 +69,8 @@
 
 namespace GraphicsStructures
 {
-// The out-of-line definitions are in Array.cpp and ECDynArray_GraphicsArray.cpp.
+// Defined out of line in Array.cpp.
 template <> Array<Vector3>::~Array() throw();
-template <> Vector3f &Array<Vector3f>::operator[](unsigned int index);
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
@@ -648,6 +647,8 @@ static inline Vector3f ScaleSpawnVector(const Vector3f *v, const float &s)
     r.z = s * v->z;
     return r;
 }
+
+// FUNCTION: 0x0053F290 ECBase::ECDynArray<GraphicsStructures::Dependency*>::operator[]
 
 // FUNCTION: 0x0053F440
 void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
@@ -1261,11 +1262,18 @@ GraphicsStructures::ObjectNodeEmitter::~ObjectNodeEmitter()
         delete splatObject;
 }
 
+// FUNCTION: 0x005415D0 [thunk]:GraphicsStructures::ObjectNodeEmitter::`vector deleting destructor'
+// FUNCTION: 0x005415E0 [thunk]:GraphicsStructures::ObjectNodeEmitter::`vector deleting destructor'
+// FUNCTION: 0x005415F0 [thunk]:GraphicsStructures::ObjectNodeEmitter::`vector deleting destructor'
+// FUNCTION: 0x00541600 [thunk]:GraphicsStructures::ObjectNodeEmitter::`vector deleting destructor'
+
 // FUNCTION: 0x00541610
 inline Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitter::GetOwnerObject()
 {
     return owner;
 }
+
+// FUNCTION: 0x005418B0 GraphicsStructures::ObjectNodeEmitter::`scalar deleting destructor'
 
 // FUNCTION: 0x00541980 ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator=
 // FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray<GraphicsStructures::AgeMapKey>

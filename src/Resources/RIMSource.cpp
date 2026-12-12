@@ -191,7 +191,7 @@ bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *co
         int n = queuePriority;
         queuePriority = n + 1;
     }
-    objF4 = continuationTask;
+    this->continuationTask = continuationTask;
     this->continuationStatus = continuationStatus;
     if (statusTask == 0)
     {
@@ -232,7 +232,7 @@ int ECResMan::RIMSource::GetLoadPhase()
 void ECResMan::RIMSource::SetManagerState(int status)
 {
     ECBase::ECString name = GetFileName();
-    Manager()->SetRimState(&name, status);
+    Manager()->SetRimState(name, status);
 }
 
 // FUNCTION: 0x004CC7A0
@@ -336,10 +336,10 @@ ECResMan::RIMSource::~RIMSource()
         delete[] wstrArr;
         wstrArr = 0;
     }
-    if (objF4 != 0)
+    if (continuationTask != 0)
     {
-        delete objF4;
-        objF4 = 0;
+        delete continuationTask;
+        continuationTask = 0;
     }
     if (flag110 == 1)
     {
@@ -358,6 +358,8 @@ ECResMan::RIMSource::~RIMSource()
     }
     SetManagerState(0);
 }
+
+// FUNCTION: 0x004CCAF0 [thunk]:ECResMan::RIMSource::`vector deleting destructor'
 
 // FUNCTION: 0x004CCB00
 void ECResMan::RIMSource::Close()
@@ -394,33 +396,33 @@ bool ECResMan::RIMSource::FinishLoad()
             if (Manager()->IsRimRegistered(&local) == 1)
             {
                 int d = word118;
-                Multithreading::Task *a = objF4;
-                ReadRequest *b = continuationStatus;
-                objF4 = 0;
+                Multithreading::Task *task = continuationTask;
+                ReadRequest *status = continuationStatus;
+                continuationTask = 0;
                 continuationStatus = 0;
                 flag111 = 0;
-                Manager()->LoadRim(&local, flag10E, a, b, -1, word114, d);
+                Manager()->LoadRim(local, flag10E, task, status, -1, word114, d);
             }
         }
     }
-    if (objF4 != 0)
+    if (continuationTask != 0)
     {
         if (flag10E == 1)
         {
-            done = Multithreading::ThreadManager::Get()->QueueTask(objF4, continuationStatus);
-            objF4 = 0;
+            done = Multithreading::ThreadManager::Get()->QueueTask(continuationTask, continuationStatus);
+            continuationTask = 0;
             continuationStatus = 0;
         }
         else
         {
-            objF4->statusTask = continuationStatus;
-            int r = objF4->Execute(3.4028234663852886e+38f);
+            continuationTask->statusTask = continuationStatus;
+            int r = continuationTask->Execute(3.4028234663852886e+38f);
             while (r == 2)
             {
-                r = objF4->Execute(3.4028234663852886e+38f);
+                r = continuationTask->Execute(3.4028234663852886e+38f);
             }
             done = r == 3;
-            objF4 = 0;
+            continuationTask = 0;
             continuationStatus = 0;
             flag111 = 0;
         }
@@ -457,6 +459,8 @@ ResourceArray::Entry *ResourceArray::CopyToNew(Entry *first, Entry *last, Entry 
     return dest;
 }
 
+// FUNCTION: 0x004CCEE0 ECResMan::RIMSource::`scalar deleting destructor'
+
 // Keep these cursor operations out of line for the archive's texture scan.
 // FUNCTION: 0x004CD5E0 ECBase::ECHashMap<ECBase::ECString*,Resource*>::GetFirst
 template void ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetFirst(Cursor *cursor);
@@ -486,6 +490,8 @@ inline int ECResMan::ErfSource::GetSortRank()
     return 3;
 }
 
+// FUNCTION: 0x004CE250 ECResMan::ErfSource::`scalar deleting destructor'
+
 // folded in the exe with ECResMan::ErfSource::GetSortRank (0x004CE240)
 int Renderer::SOSemanticOverride::Get()
 {
@@ -507,7 +513,7 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
     ptrE8 = 0;
     ptrEC = 0;
     wstrArr = 0;
-    objF4 = 0;
+    continuationTask = 0;
     continuationStatus = 0;
     loadPhase = 0;
     blockOffset = 0;
@@ -729,7 +735,7 @@ int ECResMan::RIMSource::Execute(float dt)
             {
                 result = 5;
                 s->SetManagerState(3);
-                if (!objF4)
+                if (!continuationTask)
                     goto cleanupBuffer;
                 if (word10C & 0x10)
                 {
@@ -754,8 +760,8 @@ int ECResMan::RIMSource::Execute(float dt)
         cleanupRest:
             delete[] wstrArr;
             wstrArr = 0;
-            if (objF4)
-                objF4 = 0;
+            if (continuationTask)
+                continuationTask = 0;
             if (continuationStatus)
             {
                 continuationStatus->status = 4;

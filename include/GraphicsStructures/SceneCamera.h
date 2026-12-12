@@ -16,8 +16,7 @@ class SceneCamera : public Graphics::ICamera
   public:
     virtual ~SceneCamera(); // slot 0, 0x00537C40
     virtual void SetPositionOrientation(
-        float *position,
-        float *rotation); // override slot 1, folded forwarder to innerCamera (0x004694F0)
+        const float *position, const float *rotation); // override slot 1, folded forwarder to innerCamera (0x004694F0)
     virtual void SetViewport(int x, int y, int width,
                              int height);   // override slot 2, matched, 0x00537710
     virtual void SetFieldOfView(float fov); // override slot 3, matched, 0x00537760

@@ -203,7 +203,7 @@ void Store::SaveToStruct(Gff4::BlockRef *saveBlock)
         {
             notBuy.ResizeList(willNotBuy.size());
             for (unsigned int i = 0; i < willNotBuy.size(); ++i)
-                notBuy.SetListElementDword(i, (int *)&willNotBuy[i]);
+                notBuy.SetListElementDword(i, willNotBuy[i]);
         }
 
         Gff4::BlockRef onlyBuy;
@@ -212,7 +212,7 @@ void Store::SaveToStruct(Gff4::BlockRef *saveBlock)
         {
             onlyBuy.ResizeList(willOnlyBuy.size());
             for (unsigned int i = 0; i < willOnlyBuy.size(); ++i)
-                onlyBuy.SetListElementDword(i, (int *)&willOnlyBuy[i]);
+                onlyBuy.SetListElementDword(i, willOnlyBuy[i]);
         }
 
         inventory.Get()->SaveItemList(block, Gff4::FieldId::SavegameStoreItemList);

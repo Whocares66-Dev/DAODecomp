@@ -1,18 +1,8 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/Util.h"
 #include "Fesl/FeslAlloc.h"
-#include <stddef.h>
-#include <stdarg.h>
-#include <ctype.h>
 #include <string.h>
-#include <time.h>
 #include "DirtySDK/Net.h"
-
-namespace DirtySDK
-{
-
-extern const int g_daysInMonthTable[2][12];
-} // namespace DirtySDK
 
 namespace DirtySDK
 {
@@ -45,7 +35,7 @@ void MergeSort(void *context, char *base, int count, int size, int (*compare)(vo
         buffer = bufferLocal;
     else
         buffer = FESL::Alloc(size, 'lsor', DirtyMemGroupQuery());
-    char *cur = (char *)base;
+    char *cur = base;
     char *end = cur + count * size;
     char **p = lists[0];
     *p = cur;

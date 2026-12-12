@@ -86,8 +86,8 @@ class CContent
     virtual bool SetParameterByIndex(int index,
                                      const void *param);           /* new slot 30, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::SetParameterByIndex */
-    virtual bool SetParameter(ECBase::ECString *name, float value, bool seek); /* new slot 31, not yet matched, named after
-                                                                      EclipsePrivate::CContent_FMOD::SetParameter */
+    virtual bool SetParameter(const ECBase::ECString *name, float value,
+                              bool seek);                                      // slot 31, folded at 0x004137D0
     virtual int GetParameterIndex(ECBase::ECString *name);                     /* new slot 32, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetParameterIndex */
     virtual bool GetProperty(ECBase::ECString *name, void *value); /* new slot 33, not yet matched, named after

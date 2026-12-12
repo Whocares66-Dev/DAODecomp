@@ -85,7 +85,7 @@ static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
 {
 }
 
-// FUNCTION: 0x004F6EB0 WStringMap<void *>::WStringMap<void *>
+// FUNCTION: 0x004F6EB0 WStringMap<unsigned int>::WStringMap<unsigned int>
 
 // From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp
 // FUNCTION: 0x0051B000
@@ -1138,7 +1138,7 @@ int Input::InputNameTable::GetId(const ECBase::ECString &name)
 {
     if (map.map.find(name) == map.map.end())
         return 0;
-    return (int)map.map[name];
+    return map.map[name];
 }
 
 // From src/GUI/0x00520700_GuiCommands_GuiCommands.cpp

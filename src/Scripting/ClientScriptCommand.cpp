@@ -887,7 +887,7 @@ static __forceinline EC::WorldTimer *GetWorldTimerOf(CClientExoApp *app)
 }
 
 // FUNCTION: 0x006D3B70
-int CClientVirtualMachineCommands::WaitFor(void *state, float seconds)
+int CClientVirtualMachineCommands::WaitFor(CVirtualMachineScript *state, float seconds)
 {
     int days = GetWorldTimerOf(g_clientExoApp)->SecondsToDays(seconds);
     int ms = GetWorldTimerOf(g_clientExoApp)->SecondsToDayMilliseconds(seconds);
@@ -898,7 +898,7 @@ int CClientVirtualMachineCommands::WaitFor(void *state, float seconds)
 
 // From src/Scripting/0x006D3BD0_CClientVirtualMachineCommands_WaitUntil.cpp
 // FUNCTION: 0x006D3BD0
-int CClientVirtualMachineCommands::WaitUntil(void *state, int delay)
+int CClientVirtualMachineCommands::WaitUntil(CVirtualMachineScript *state, int delay)
 {
     int ms = GetWaitUntilDelay();
     int timeout = GetWaitUntilTimeout();

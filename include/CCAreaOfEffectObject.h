@@ -81,7 +81,7 @@ class CCAreaOfEffectObject : public CCObject
     int abilityId;         // +0x4D4
     bool heartbeatPending; // +0x4D8
     unsigned char unk4D9[0x3];
-    int flags;                                         // +0x4DC
-    ECBase::ECDynArray<unsigned int> stampedGridCells; // +0x4E0
+    int flags;                                // +0x4DC
+    ECBase::ECDynArray<int> stampedGridCells; // +0x4E0
     // static_assert(sizeof(CCAreaOfEffectObject) == 0x4F0);  // structs.csv
 };

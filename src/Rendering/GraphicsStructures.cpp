@@ -9,7 +9,6 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
-#include "GraphicsStructures/PrimitiveMesh.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Math/MathPi.h"

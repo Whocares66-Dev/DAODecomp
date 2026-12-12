@@ -32,7 +32,7 @@ extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+extern template void std::vector<unsigned int>::resize(size_type);
 
 namespace
 {
@@ -139,7 +139,6 @@ MapTravelPoint::MapTravelPoint(float fx, float fy) : x(fx), y(fy)
     AddNamedMember(L"Y", &y);
 }
 
-
 // FUNCTION: 0x007C5D60
 bool MapObject::SetPlayerLocationByArea(const ECBase::ECString &areaTag)
 {
@@ -203,7 +202,6 @@ bool MapObject::FindPinIndexByTag(const ECBase::ECString &tag, unsigned int *out
     return found;
 }
 
-
 // FUNCTION: 0x007C5FF0
 void MapObject::ResolveRouteConnections()
 {
@@ -225,7 +223,6 @@ void MapObject::ResolveRouteConnections()
         }
     }
 }
-
 
 // FUNCTION: 0x007C6110
 MapLocation *MapObject::FindPinByTag(const ECBase::ECString &tag)
@@ -680,24 +677,14 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
 
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
 
-static inline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, SmartData::IAttribute *member,
-                                                 unsigned int &key)
-{
-    key = Crc32Wide(name.c_str(), name.size());
-    map->AddMember(key, member);
-    map->SetMemberName(&name, key);
-}
-
 // FUNCTION: 0x007C89F0
 MapObject::MapObject(ECBase::ECString *arg)
     : CGameObject(0x13, 0xffffffff), type(0), resourceName(ECBase::ECString()), tag(ECBase::ECString()),
       locations(ECBase::ECDynArray<MapLocation *>(0)), trails(0),
       travelPathBeforeRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
-      travelPathAfterRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
-      ownResourceName(*arg), playerLocation(0)
+      travelPathAfterRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)), ownResourceName(*arg), playerLocation(0)
 {
-    unsigned int key;
-    RegisterLocationMember(this, L"Locations", &locations, key);
+    AddNamedMember(L"Locations", &locations);
     AddNamedMember(L"TravelPathBeforeRandomEncounter", &travelPathBeforeRandomEncounter);
     AddNamedMember(L"TravelPathAfterRandomEncounter", &travelPathAfterRandomEncounter);
     AddNamedMember(L"Tag", &tag);

@@ -3,13 +3,6 @@
 #include "gfx/GImage.h"
 #include "gfx/GFxStyles.h"
 #include "gfx/GFxLog.h"
-#include "gfx/GFxStream.h"
-#include "gfx/GFxFontResource.h"
-#include "gfx/GFxLoaderImpl.h"
-#include "gfx/GFxPlayerImpl.h"
-#include "gfx/GFxSprite.h"
-#include "gfx/GFxImageResource.h"
-#include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxMesh.h"
 #include "gfx/GFxShape.h"
@@ -21,9 +14,6 @@
 #include <math.h>
 #include <string.h>
 
-// === FROM GFxMesh.cpp ===
-
-// From src/ThirdParty_Scaleform/0x009D0730_FUN_009D0730.cpp
 // FUNCTION: 0x009D0730
 void GFxMesh::SetEdgeAAStyles(UInt count, UInt style0, UInt style1, UInt style2)
 {
@@ -33,7 +23,6 @@ void GFxMesh::SetEdgeAAStyles(UInt count, UInt style0, UInt style1, UInt style2)
     Styles[2] = style2;
 }
 
-// From src/ThirdParty_Scaleform/0x009D0750_FUN_009D0750.cpp
 // FUNCTION: 0x009D0750
 void GFxCachedStroke::BoundCheckPoint(GPointF *ppt, Float sx, Float sy)
 {
@@ -50,18 +39,16 @@ void GFxMesh::SetGouraudFillType(GRenderer::GouraudFillType gft)
     FillType = gft;
 }
 
-// From src/ThirdParty_Scaleform/0x009D07F0_FUN_009D07F0.cpp
 // FUNCTION: 0x009D07F0
 void GFxMeshSet::SetScale9GridKey(const Float *key, GFxCharacter *inst)
 {
     if (Scale9GridKey == 0)
-        Scale9GridKey = (Float *)GALLOC(sizeof(Float) * GFxScale9GridInfo::KeySize);
+        Scale9GridKey = static_cast<Float *>(GALLOC(sizeof(Float) * GFxScale9GridInfo::KeySize));
     for (UInt i = 0; i < GFxScale9GridInfo::KeySize; ++i)
         Scale9GridKey[i] = key[i];
     pInstance = inst;
 }
 
-// From src/ThirdParty_Scaleform/0x009D0900_FUN_009D0900.cpp
 // FUNCTION: 0x009D0900
 bool GFxMeshSet::Scale9GridFits(const Float *key) const
 {
@@ -104,29 +91,16 @@ void GFxMesh::Display(const GFxDisplayContext &dc, const GFxFillStyle *pfills, U
     }
 }
 
-// === FROM GFxMeshSet.cpp ===
-
-static inline Float absval(Float x)
-{
-    return x >= 0.0f ? x : -x;
-}
-
-static inline Float maxval(Float x, Float y)
-{
-    return x < y ? y : x;
-}
-
-// From src/ThirdParty_Scaleform/0x009D0B40_FUN_009D0B40.cpp
 // FUNCTION: 0x009D0B40
 void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
 {
-    Float a = absval(r.Bottom);
-    Float b = absval(r.Top);
-    Float c = maxval(a, b);
-    Float d = absval(r.Right);
-    Float e = absval(r.Left);
-    Float f = maxval(d, e);
-    Float z = maxval(c, f);
+    Float a = GTL::gabs(r.Bottom);
+    Float b = GTL::gabs(r.Top);
+    Float c = GTL::gmax(b, a);
+    Float d = GTL::gabs(r.Right);
+    Float e = GTL::gabs(r.Left);
+    Float f = GTL::gmax(e, d);
+    Float z = GTL::gmax(f, c);
     if (z < 0.01f)
     {
         ScaleMultiplier = 1.0f;
@@ -162,10 +136,8 @@ void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
 
 // FUNCTION: 0x009D1930 std::garray::resize_impl
 
-// From src/ThirdParty_Scaleform/0x009D19D0_FUN_009D19D0.cpp
 // FUNCTION: 0x009D19D0 std::garray<GFxTexture9Grid>::resize_impl
 
-// From src/ThirdParty_Scaleform/0x009D1A40_FUN_009D1A40.cpp
 // FUNCTION: 0x009D1A40
 void GFxMesh::AddTriangles(UInt style, const GTessellator &sourceTess)
 {
@@ -198,7 +170,6 @@ void GFxMesh::Clear()
     Styles[2] = ~0u;
 }
 
-// From src/ThirdParty_Scaleform/0x009D1B50_FUN_009D1B50.cpp
 // FUNCTION: 0x009D1B50
 void GFxCachedStroke::AddShapePathVertices(const GCompoundShape &shape, UInt pathIndex, Float scaleMultiplier)
 {
@@ -227,7 +198,6 @@ GFxMesh::GFxMesh()
     FillType = GRenderer::GFill_Color;
 }
 
-// From src/ThirdParty_Scaleform/0x009D1C70_FUN_009D1C70.cpp
 // FUNCTION: 0x009D1C70
 GFxCachedStroke::GFxCachedStroke() : Vertices(GRenderer::Vertex_None, 0)
 {

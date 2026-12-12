@@ -171,13 +171,16 @@ class BlockRef
     GenericBlockRef GetGenericListElement(unsigned int index);         // 0x004DA1C0
     void SetListUInt8(unsigned int index, const unsigned char &value); // 0x004782F0
     unsigned char GetListElementByte(int index);                 // 0x0047C940
-    void SetListElementDword(int index, int *value);             // 0x0067BAD0
+    // GOG folds the signed and unsigned lists at 0x0067BAD0. CDataArrays::WriteToSave
+    // passes both int and object ID elements by address (0x00A5AB03 and 0x00A5AC75).
+    void SetListElementDword(unsigned int index, const unsigned int &value);
+    void SetListElementDword(unsigned int index, const int &value);
     unsigned int GetListElementDword(int n);                     // 0x0067D330
     void SetListElementFloat(unsigned int index, const float &value); // 0x00A5A890
     float GetListElementFloat(unsigned int index);               // 0x00A5B2D0
     void SetListElementVector3(unsigned int index,
                                const Vector3f *vec3);                               // 0x00799C30
-    Math::Vector4f *GetListElementVector3(Math::Vector4f *out, unsigned int index); // 0x0079A770
+    Vector3f *GetListElementVector3(Vector3f *out, unsigned int index);             // 0x0079A770
     void SetListElementVector4(unsigned int index,
                                const float *vec4);            // 0x00A5A960
     Quaternion GetListElementQuaternion(unsigned int index); // 0x00A5B330

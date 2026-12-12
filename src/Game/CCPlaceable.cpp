@@ -419,7 +419,7 @@ void CCPlaceable::OnItemAdded(CCItem *item)
 // FUNCTION: 0x0074BE30
 bool CCPlaceable::HandleMessage(const DisplayFloatyMessage &msg)
 {
-    FloatyLayer::Get()->AddMessageFloaty(this, const_cast<ECBase::ECString *>(&msg.text), 4, msg.colour, msg.duration);
+    FloatyLayer::Get()->AddMessageFloaty(this, &msg.text, 4, msg.colour, msg.duration);
     return true;
 }
 

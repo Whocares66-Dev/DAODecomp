@@ -169,7 +169,7 @@ float *Renderer::ICameraInternal::GetVec120()
 // From
 // src/Rendering/0x00465880_Renderer_ICameraInternal_SetPositionOrientation.cpp
 // FUNCTION: 0x00465880
-void Renderer::ICameraInternal::SetPositionOrientation(float *position, float *rotation)
+void Renderer::ICameraInternal::SetPositionOrientation(const float *position, const float *rotation)
 {
     float negPos[4];
     Math::Matrix4x4f trans;
@@ -363,7 +363,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     q[1] = 0.0f;
     q[2] = 0.0f;
     q[3] = 1.0f;
-    SetPositionOrientation(const_cast<float *>(&Vector3f::Zero().x), q);
+    SetPositionOrientation(&Vector3f::Zero().x, q);
 }
 
 int Graphics::ICamera::GetCameraType()

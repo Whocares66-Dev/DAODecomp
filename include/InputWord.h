@@ -22,13 +22,9 @@ class InputWord
         return value < other.value;
     }
     InputWord(const unsigned int &encoded); // 0x00A12A40
-    InputWord *MakeKeyboard(unsigned int *code, unsigned int *mods);
     InputWord *MakeKeyboard(const unsigned int &code, const unsigned int &mods);
-    InputWord *MakeMouse(unsigned int *code, unsigned int *mods);
-    InputWord *MakeAxis(unsigned int *code);
     InputWord *MakeMouse(const unsigned int &code, const unsigned int &mods);
     InputWord *MakeAxis(const unsigned int &code);
-    InputWord *MakeGamepad(unsigned int *code);
     InputWord *MakeGamepad(const unsigned int &code);
     InputWord *StripModifiers(InputWord *out) const;
     int GetCode() const;

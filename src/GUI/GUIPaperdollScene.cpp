@@ -3,11 +3,6 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/CharGenMorphConfig.h"
-#include "GUI/ComposeMorphTask.h"
-#include "GUI/DragonAgeGUISystem.h"
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CameraRig.h"
@@ -36,6 +31,11 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SceneCamera.h"
+#include "GUI/CharGenMorphConfig.h"
+#include "GUI/ComposeMorphTask.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
 #include "GuiMovie.h"
 #include "ItemIteratorHandle.h"
 #include "LoadSeededCharactersMessage.h"
@@ -131,12 +131,6 @@ wchar_t *s_rimNames[2] = {L"chargen.rim", L"chargentexturepack.gpu.rim"};
 unsigned int s_rimCount = 2;
 } // namespace CharGen
 
-// The resource manager's pointer APIs receive a string for the duration of the
-// call.
-static inline ECBase::ECString *RimNameArgument(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
-}
 static inline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
 {
     return &s;
@@ -566,7 +560,7 @@ void CharGen::PreloadRims()
 {
     for (unsigned i = 0; i < s_rimCount; ++i)
     {
-        ECResMan::Manager()->LoadRim(RimNameArgument(s_rimNames[i]), false, 0, 0, -1, -1, -1);
+        ECResMan::Manager()->LoadRim(s_rimNames[i], false, 0, 0, -1, -1, -1);
     }
 }
 
@@ -578,7 +572,7 @@ void CharGen::WaitForRims()
         int state;
         do
         {
-            state = ECResMan::Manager()->GetRimLoadState(RimNameArgument(s_rimNames[i]));
+            state = ECResMan::Manager()->GetRimLoadState(s_rimNames[i]);
         } while (state == 1);
     }
 }

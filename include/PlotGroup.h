@@ -23,7 +23,7 @@ class PlotGroup : public SmartData::SmartObject
     // ~PlotGroup();  // override slot 0 of the table at +32, 0x006EC700 (not
     // declared: secondary table)
     void AssignIdIfUnset();                  // 0x006EB5C0
-    PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn); // 0x006EC420
+    PlotGroup(const ECBase::ECString &resRefIn, const LocString &nameIn); // 0x006EC420
 
     SmartData::Attribute<ECBase::ECString> resRef;        // +0x58 structs.csv
     SmartData::Attribute<TlkString> name;                 // +0x80 structs.csv

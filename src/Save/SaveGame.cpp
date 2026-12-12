@@ -1510,7 +1510,7 @@ void SaveGame::RecordStorySoFarLevelUp()
         ECBase::ECDynArray<unsigned> *abilities = stats->GetAbilityVector(2);
         spells.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
-            spells.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
+            spells.SetListElementDword(i, *abilities->At(i));
     }
     BlockRef talents;
     entry.GetStructFieldRef(&talents, Gff4::FieldId::SavegameStorySoFarTalentList);
@@ -1519,7 +1519,7 @@ void SaveGame::RecordStorySoFarLevelUp()
         ECBase::ECDynArray<unsigned> *abilities = stats->GetAbilityVector(1);
         talents.ResizeList(abilities->size());
         for (unsigned i = 0; i < abilities->size(); ++i)
-            talents.SetListElementDword(i, reinterpret_cast<int *>(abilities->At(i)));
+            talents.SetListElementDword(i, *abilities->At(i));
     }
     BlockRef skills;
     entry.GetStructFieldRef(&skills, Gff4::FieldId::SavegameStorySoFarSkillList);
@@ -1528,7 +1528,7 @@ void SaveGame::RecordStorySoFarLevelUp()
         ECBase::ECDynArray<unsigned> *abilities = stats->GetAbilityVector(3);
         skills.ResizeList(abilities->InlineSize());
         for (unsigned i = 0; i < abilities->size(); ++i)
-            skills.SetListElementDword(i, reinterpret_cast<int *>(&(*abilities)[i]));
+            skills.SetListElementDword(i, (*abilities)[i]);
     }
 
     unsigned attributeIds[] = {1, 2, 3, 4, 5, 6};

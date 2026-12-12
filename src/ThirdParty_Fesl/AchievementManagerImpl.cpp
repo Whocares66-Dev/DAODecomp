@@ -474,6 +474,8 @@ void Fesl::AchievementDefinitionEntry::SetField(int type, char *value)
     }
 }
 
+// FUNCTION: 0x00437600 Fesl::AchievementManager::`scalar deleting destructor'
+
 // From src/ThirdParty_Fesl/0x00437630_FUN_00437630.cpp
 // FUNCTION: 0x00437630
 int Fesl::AchievementManagerImpl::PrimarySlot20() const

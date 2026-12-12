@@ -9,7 +9,6 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/PhysicsSpriteParticle.h"
-#include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Quaternion.h"
 
@@ -114,39 +113,43 @@ void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(EmitterUpdateC
 void GraphicsStructures::PhysicsSpriteParticle::OnContact(float *contactPoint, float *contactNormal)
 {
     touchedWorld = 1;
-    Math::Float4 *puVar2 = (Math::Float4 *)&axisB;
-    Math::Float4 *puVar1 = (Math::Float4 *)&axisA;
-    Math::Vector4f c;
-    Math::Vector4f m;
+    const Vector3 *b = reinterpret_cast<const Vector3 *>(&axisB);
+    const Vector3 *a = reinterpret_cast<const Vector3 *>(&axisA);
+    Math::Vector4f particleNormal;
+    Math::Vector4f scratch;
 
-    c.x = puVar1->y * puVar2->z - puVar1->z * puVar2->y;
-    c.y = ((volatile Math::Float4 *)puVar1)->z * puVar2->x - puVar1->x * puVar2->z;
-    c.z = ((volatile Math::Float4 *)puVar2)->y * puVar1->x - ((volatile Math::Float4 *)puVar1)->y * puVar2->x;
-    float *pn = m.CopyXYZ(contactNormal);
-    __declspec(align(16)) Math::Float4 nrm;
-    nrm.x = -pn[0];
-    nrm.y = -pn[1];
-    nrm.z = -pn[2];
+    particleNormal.x = a->y * b->z - a->z * b->y;
+    particleNormal.y = static_cast<const volatile float &>(a->z) * b->x - a->x * b->z;
+    particleNormal.z =
+        static_cast<const volatile float &>(b->y) * a->x - static_cast<const volatile float &>(a->y) * b->x;
+    float *normalComponents = scratch.CopyXYZ(contactNormal);
+    Math::Vector4f surfaceNormal;
+    surfaceNormal.x = -normalComponents[0];
+    surfaceNormal.y = -normalComponents[1];
+    surfaceNormal.z = -normalComponents[2];
 
-    m.x = c.y * nrm.z - c.z * nrm.y;
-    m.y = nrm.x * c.z - c.x * nrm.z;
-    m.z = nrm.y * c.x - c.y * nrm.x;
-    __declspec(align(16)) Math::Float4 axis;
-    Vector3::Normalized((Vector3 *)&axis, (Vector3 *)&m);
-    float d = nrm.y * c.y + nrm.x * c.x + nrm.z * c.z;
-    float angle = (float)acos((double)d);
+    scratch.x = particleNormal.y * surfaceNormal.z - particleNormal.z * surfaceNormal.y;
+    scratch.y = surfaceNormal.x * particleNormal.z - particleNormal.x * surfaceNormal.z;
+    scratch.z = surfaceNormal.y * particleNormal.x - particleNormal.y * surfaceNormal.x;
+    __declspec(align(16)) Vector3 axis;
+    Vector3 *rotation = reinterpret_cast<Vector3 *>(&scratch);
+    Vector3::Normalized(&axis, rotation);
+    float dot =
+        surfaceNormal.y * particleNormal.y + surfaceNormal.x * particleNormal.x + surfaceNormal.z * particleNormal.z;
+    float angle = static_cast<float>(acos(static_cast<double>(dot)));
     Quaternion q;
     q.FromAxisAngle(&axis.x, angle);
-    normal = *(__m128 *)&nrm;
-    Vector3 *r = Quaternion::RotateVector((Vector3 *)&m, &q, (Vector3 *)puVar1);
-    *(__m128 *)puVar1 = *(__m128 *)r;
-    r = Quaternion::RotateVector((Vector3 *)&m, &q, (Vector3 *)puVar2);
-    *(__m128 *)puVar2 = *(__m128 *)r;
-    c.CopyXYZ(contactPoint);
-    m.x = nrm.x * 0.009999999776482582;
-    m.y = nrm.y * 0.009999999776482582;
-    m.z = nrm.z * 0.009999999776482582;
-    position = _mm_add_ps(c.v, m.v);
+    normal = surfaceNormal.v;
+    Vector3 *rotated = Quaternion::RotateVector(rotation, &q, a);
+    axisA = _mm_load_ps(&rotated->x);
+    rotated = Quaternion::RotateVector(rotation, &q, b);
+    axisB = _mm_load_ps(&rotated->x);
+    particleNormal.CopyXYZ(contactPoint);
+    const double offset = 0.01f;
+    scratch.x = surfaceNormal.x * offset;
+    scratch.y = surfaceNormal.y * offset;
+    scratch.z = surfaceNormal.z * offset;
+    position = _mm_add_ps(particleNormal.v, scratch.v);
     if (actor != 0)
     {
         ReleasePhysicsActor();

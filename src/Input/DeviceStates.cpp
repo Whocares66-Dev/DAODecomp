@@ -48,35 +48,14 @@ Input::DeviceStates::~DeviceStates()
     }
 }
 
-// FUNCTION: 0x0087DBD0
-template <>
-void ECBase::ECDynArray<ECInput::IRawInput *>::InsertAt(ECInput::IRawInput *const &value, unsigned int index)
-{
-    if (this->RawFirst() && index < this->size())
-    {
-        this->insert(this->begin() + index, value);
-    }
-    else
-    {
-        this->push_back(value);
-    }
-}
-
-// the device passed by value into an inline helper: the new expression's result
-// and the value InsertAt takes by address share one stack slot (0x0087DC50; a
-// named local or a converted temporary gets a second slot)
-static inline void InsertDevice(ECBase::ECDynArray<ECInput::IRawInput *> &devices, ECInput::IRawInput *device,
-                                       unsigned int index)
-{
-    devices.InsertAt(device, index);
-}
+// FUNCTION: 0x0087DBD0 ECBase::ECDynArray<ECInput::IRawInput *>::InsertAt
 
 // From src/Input/0x0087DC50_Input_DeviceStates_AddRawInputDevice.cpp
 // FUNCTION: 0x0087DC50
 void Input::DeviceStates::AddRawInputDevice()
 {
     unsigned int index = GetRawInputDevice(0);
-    InsertDevice(rawInputs, new ECInput::RawInputWin32(), index);
+    rawInputs.InsertAt(new ECInput::RawInputWin32(), index);
 }
 
 // From src/Input/0x0087DD00_Input_DeviceStates_DeviceStates.cpp

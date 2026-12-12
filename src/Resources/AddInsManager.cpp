@@ -452,7 +452,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
                     g_tlkTable->LoadTables(lower);
                     if (ok)
                         ++count;
-                    ECResMan::Manager()->LoadRim(&(lower + "_dscripts.rim"), false, 0, 0, -1, -1, -1);
+                    ECResMan::Manager()->LoadRim(lower + "_dscripts.rim", false, 0, 0, -1, -1, -1);
                 }
             }
             else
@@ -481,7 +481,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
     ECBase::ECString scripts = moduleName + "_dscripts.rim";
     ReplaceAllStr(scripts, " ", "");
     if (mount)
-        ECResMan::Manager()->LoadRim(&scripts, false, 0, 0, -1, -1, -1);
+        ECResMan::Manager()->LoadRim(scripts, false, 0, 0, -1, -1, -1);
     else
         ECResMan::Manager()->ReleaseRim(scripts);
     return count;

@@ -297,7 +297,7 @@ void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTall
     {
         unsigned int local = 0;
         d3dResource->GetFunction(0, &local);
-        tally->Add(reinterpret_cast<unsigned int>(d3dResource), local);
+        tally->Add(d3dResource, local);
     }
 }
 

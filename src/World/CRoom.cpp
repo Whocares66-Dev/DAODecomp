@@ -468,7 +468,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
     {
         ECBase::ECString::Format(&rimName, L"%ls_%i.rim", layout->layoutName.c_str(), roomId);
         ECResMan::ResMan *mgr = ECResMan::Manager();
-        bool loaded = (mgr->GetRimLoadState(&rimName) == 2);
+        bool loaded = (mgr->GetRimLoadState(rimName) == 2);
         if (background)
         {
             if (loaded)
@@ -485,7 +485,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
                 loadState = 0;
                 int b = poolIds[index + 2];
                 int a = poolIds[index];
-                if (!mgr->LoadRim(&rimName, true, task, 0, -1, a, b))
+                if (!mgr->LoadRim(rimName, true, task, 0, -1, a, b))
                 {
                     QueueObjectTasks();
                 }
@@ -503,7 +503,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
                 {
                     return;
                 }
-                mgr->LoadRim(&rimName, false, 0, 0, -1, poolIds[index], poolIds[index + 2]);
+                mgr->LoadRim(rimName, false, 0, 0, -1, poolIds[index], poolIds[index + 2]);
             }
             loadState = 0;
             int count = (int)ResetPendingObjects();

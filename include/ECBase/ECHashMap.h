@@ -136,7 +136,9 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     // The walk's first position out of line (0x004CD5E0; FacialAnimationManager::LoadAnimSetFromResource 0x0084DBA0
     // calls it with the map in ecx and the cursor's address), else an invalid cursor.
     __declspec(noalias) void GetFirst(Cursor *cursor);
-    // deletes every value, then clear() (0x00687F20 for CCArea's creature pools); for pointer values
+    // 0x0084D120 for facial animation blueprints. Erases the entry before deleting its value.
+    void EraseAndDelete(const K &key);
+    // Deletes every value, then clear() (0x00687F20 for CCArea's creature pools).
     void ClearAndDeleteValues();
 
     // 0x0084CBF0: Next out of line (SmartData::MapMemberIteratorImpl::MoveNext 0x004067F0 passes the iterator's

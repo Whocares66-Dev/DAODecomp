@@ -69,19 +69,19 @@ bool InputModes::AllowsInput(const int *input)
         }
     }
 
-    WStringMap<void *>::Iterator iter;
+    WStringMap<InputModeGroup *>::Iterator iter;
     for (map.Begin(iter); iter.valid; map.Next(iter))
     {
         if (!(const bool &)found)
         {
-            bool result = static_cast<InputModeGroup *>(map.Value(iter))->AllowsInput(input);
+            bool result = map.Value(iter)->AllowsInput(input);
             found = false;
             if (result)
                 found = true;
         }
         else
             found = true;
-        if ((unsigned char)static_cast<InputModeGroup *>(map.Value(iter))->BarsInput(input))
+        if ((unsigned char)map.Value(iter)->BarsInput(input))
             return false;
     }
     return found;
@@ -140,19 +140,19 @@ bool InputModes::AllowsText(const ECBase::ECString &text)
         }
     }
 
-    WStringMap<void *>::Iterator iter;
+    WStringMap<InputModeGroup *>::Iterator iter;
     for (map.Begin(iter); iter.valid; map.Next(iter))
     {
         if (!(const bool &)found)
         {
-            unsigned char result = (unsigned char)static_cast<InputModeGroup *>(map.Value(iter))->AllowsText(text);
+            unsigned char result = (unsigned char)map.Value(iter)->AllowsText(text);
             found = false;
             if (result)
                 found = true;
         }
         else
             found = true;
-        if ((unsigned char)static_cast<InputModeGroup *>(map.Value(iter))->BarsText(text))
+        if ((unsigned char)map.Value(iter)->BarsText(text))
             return false;
     }
     return found;
@@ -312,7 +312,7 @@ void InputModes::Activate(int *slot, const ECBase::ECString &name)
     GroupByName::Map::iterator groupsEnd = groupByName.map.end();
     if (groupByName.map.find(name) != groupsEnd)
     {
-        WStringMap<void *>::Map::iterator pushedEnd = map.map.end();
+        WStringMap<InputModeGroup *>::Map::iterator pushedEnd = map.map.end();
         if (map.map.find(name) == pushedEnd)
         {
             InputModeGroup *group = &groupByName.map[name];

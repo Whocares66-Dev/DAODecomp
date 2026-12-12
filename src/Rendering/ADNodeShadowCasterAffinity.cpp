@@ -18,15 +18,7 @@
 #include "Renderer/ADSemanticNameAffinity.h"
 #include "Renderer/SOFBEffectEventTrigger.h"
 #include "Renderer/SubmissionQueueProgram.h"
-#include <new>
 #include "Renderer/ShadowMaps.h"
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-}
-} // namespace Renderer
 
 // FUNCTION: 0x0046E290
 bool Renderer::ADClassAffinity::Matches(Graphics::IRenderableNode *node)
@@ -150,6 +142,8 @@ bool Renderer::ADMaterialNameAffinity::vf08()
     return false;
 }
 
+// FUNCTION: 0x0046E4E0 Renderer::ADMaterialNameAffinity::`scalar deleting destructor'
+
 // FUNCTION: 0x0046E500
 Renderer::ADSemanticNameAffinity::ADSemanticNameAffinity(const wchar_t *name)
 {
@@ -239,6 +233,8 @@ ADNodeInvisibleShadowCasterAffinity::ADNodeInvisibleShadowCasterAffinity(int par
 }
 } // namespace Renderer
 
+// FUNCTION: 0x0046E740 Renderer::ADNodeInvisibleShadowCasterAffinity::GetKind
+
 // FUNCTION: 0x0046E750
 bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(Graphics::IRenderableNode *node)
 {
@@ -274,25 +270,6 @@ void Renderer::ADNodeInvisibleShadowCasterAffinity::Merge(IAffinityDirective *)
 
 namespace Renderer
 {
-__forceinline void InitializeAffinity(ADClassAffinity *p, int a, int b)
-{
-    new (p) ADClassAffinity;
-    p->maskLow = b;
-    p->maskHigh = a;
-}
-
-__forceinline void InitializeAffinity(ADAttributeAffinity *p, int a)
-{
-    new (p) ADAttributeAffinity;
-    p->attributeMask = a;
-}
-
-__forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
-{
-    new (p) ADMultiPassAffinity;
-    p->multiPass = b;
-}
-
 // FUNCTION: 0x0046E770
 IAffinityDirective *__cdecl CreateAffinityDirective(int type, void *arg)
 {
@@ -300,46 +277,24 @@ IAffinityDirective *__cdecl CreateAffinityDirective(int type, void *arg)
     {
     case 0:
         return new ADAlways();
-    case 1: {
-        ADClassAffinity *p = (ADClassAffinity *)::operator new(sizeof(ADClassAffinity));
-        if (p)
-        {
-            const unsigned long long categories = *(const unsigned long long *)arg;
-            InitializeAffinity(p, (int)(categories >> 32), (int)categories);
-            return p;
-        }
-        break;
-    }
-    case 2: {
-        ADAttributeAffinity *p = (ADAttributeAffinity *)::operator new(sizeof(ADAttributeAffinity));
-        if (p)
-        {
-            InitializeAffinity(p, *(const int *)arg);
-            return p;
-        }
-        break;
-    }
+    case 1:
+        return new ADClassAffinity(*static_cast<const unsigned long long *>(arg));
+    case 2:
+        return new ADAttributeAffinity(*static_cast<const unsigned int *>(arg));
     case 3:
-        return new ADMaterialNameAffinity((const wchar_t *)arg);
+        return new ADMaterialNameAffinity(static_cast<const wchar_t *>(arg));
     case 4:
-        return new ADSemanticNameAffinity((const wchar_t *)arg);
+        return new ADSemanticNameAffinity(static_cast<const wchar_t *>(arg));
     case 5:
-        return new ADIncludesSemanticAffinity((const wchar_t *)arg);
+        return new ADIncludesSemanticAffinity(static_cast<const wchar_t *>(arg));
     case 6:
         return new ADNoShadowCastAffinity();
     case 7:
-        return new ADNodeShadowCasterAffinity(*(const int *)arg);
+        return new ADNodeShadowCasterAffinity(*static_cast<const int *>(arg));
     case 8:
-        return new ADNodeInvisibleShadowCasterAffinity(*(const int *)arg);
-    case 9: {
-        ADMultiPassAffinity *p = (ADMultiPassAffinity *)::operator new(sizeof(ADMultiPassAffinity));
-        if (p)
-        {
-            InitializeAffinity(p, *(const unsigned char *)arg);
-            return p;
-        }
-        break;
-    }
+        return new ADNodeInvisibleShadowCasterAffinity(*static_cast<const int *>(arg));
+    case 9:
+        return new ADMultiPassAffinity(*static_cast<const char *>(arg));
     }
     return 0;
 }

@@ -45,9 +45,9 @@ class IAttribute
     virtual ECBase::ECString GetText() = 0;
     virtual double GetNumber() = 0;
 #ifdef DAO_GUI_WSTRING_OPERATIONS
-    virtual int *GetTypeTag();
+    virtual const int *GetTypeTag();
 #else
-    virtual int *GetTypeTag() = 0;
+    virtual const int *GetTypeTag() = 0;
 #endif
 #ifdef DAO_GUI_WSTRING_OPERATIONS
     virtual bool SetFromAttribute(SmartData::IAttribute *other);
@@ -86,6 +86,12 @@ class IAttribute
         return static_cast<IAttribute *>(CallVirtualSlot0(GetMemberId(&name)));
     }
 };
+
+inline const int *IAttribute::GetTypeTag()
+{
+    extern const int DAT_00AFFD3C;
+    return &DAT_00AFFD3C;
+}
 } // namespace SmartData
 
 // Removes the member registered under a name.

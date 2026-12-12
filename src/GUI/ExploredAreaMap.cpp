@@ -15,7 +15,10 @@
 #include "GUI/GUIMain.h"
 #include "GameModePartyPicker.h"
 
-namespace GUI { class GUIMap; }
+namespace GUI
+{
+class GUIMap;
+}
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -435,22 +438,10 @@ void ExploredAreaMap::SetAllExplored(unsigned char explored)
 void ExploredAreaMap::UpdateMapNoteVisibility()
 {
     ExploredAreaMap *savedThis = this;
-    typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *> > MapNotesAttribute;
-    MapNotesAttribute *mapNotes = static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes());
-    ECBase::ECDynArray<CCWayPoint *> *v = mapNotes->GetValueAddress();
+    ECBase::ECDynArray<CCWayPoint *> *v = MapNoteList::GetMapNotes()->GetValueAddress();
     for (unsigned int i = 0; i < v->size(); ++i)
     {
-        CCWayPoint **p;
-        CCWayPoint **first = v->RawFirst();
-        if (first != 0 && i < v->InlineSize())
-        {
-            p = &v->CheckedAt(i);
-        }
-        else
-        {
-            p = &ECBase::ECDynArray<CCWayPoint *>::s_default;
-        }
-        unsigned int id = (*p)->CGameObject_data.Get();
+        unsigned int id = (*v)[i]->CGameObject_data.Get();
         UpdateMapNoteVisible(id);
     }
     Journal *__restrict journal = g_clientExoApp->GetJournal();

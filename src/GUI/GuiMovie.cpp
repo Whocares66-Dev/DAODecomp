@@ -82,6 +82,10 @@ bool GuiMovie::IsHoldingButton() const
     return flags34 != 0;
 }
 
+// FUNCTION: 0x00518550 std::_Copy_opt<GFxValue *, GFxValue *, std::forward_iterator_tag>
+
+// FUNCTION: 0x005185A0 std::_Copy_backward_opt<GFxValue *, GFxValue *, std::forward_iterator_tag>
+
 // FUNCTION: 0x005185F0
 Messages::ClassInfo *GUI::PrintToLogWindowMessage::GetType() const
 {
@@ -232,6 +236,8 @@ void GuiMovie::SyncButtons(bool left, bool middle, bool right, Input::AxisPoint 
     }
 }
 
+// FUNCTION: 0x00518C60 std::_Uninit_copy<GFxValue *, GFxValue *, std::allocator<GFxValue> >
+
 // FUNCTION: 0x00518CB0
 void GuiMovie::SetActive(bool active)
 {
@@ -264,6 +270,10 @@ void GuiMovie::StartSceneFromGame()
     }
 }
 
+// FUNCTION: 0x00518D90 std::fill<GFxValue *, GFxValue>
+
+// FUNCTION: 0x00518DC0 std::_Uninit_fill_n<GFxValue *, unsigned int, GFxValue>
+
 // FUNCTION: 0x00518E00
 void GuiMovie::Rewind()
 {
@@ -279,6 +289,8 @@ void GuiMovie::Rewind()
     outroStarted = false;
 }
 
+// FUNCTION: 0x005191A0 std::vector<GFxValue>::_Ufill
+
 // FUNCTION: 0x005191E0
 bool GuiMovie::HasTokenObserverWithID(unsigned int id)
 {
@@ -293,13 +305,21 @@ template <> void Map<unsigned int, GUI::ScaleformTokenObserver *>::DeleteValues(
     entries.clear();
 }
 
+// FUNCTION: 0x005192C0 std::vector<GFxValue>::erase
+
 // FUNCTION: 0x00519340
 bool GuiMovie::HasTokenObserver(ECBase::ECString *label)
 {
     return observersByLabel.HasKey(*label);
 }
 
+// FUNCTION: 0x00519390 std::vector<GFxValue>::_Insert_n
+
+// FUNCTION: 0x005196B0 std::vector<GFxValue>::resize(unsigned int, GFxValue)
+
 // FUNCTION: 0x005198D0 ECBase::ECDynArray<unsigned int>::Clear
+
+// FUNCTION: 0x005199B0 ECBase::ECDynArray<GFxValue>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x00519A20 std::vector<GFxValue>::resize
 

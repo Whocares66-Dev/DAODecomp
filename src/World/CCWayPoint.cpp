@@ -11,7 +11,9 @@
 #include "CRules.h"
 #include "MapNoteList.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "SmartData/TokenManager.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 #include "SaveSchema.h"
 #include "CCCreatureStats.h"
 #include "CCObject.h"
@@ -61,52 +63,31 @@ CCWayPoint::CCWayPoint(unsigned int objectId) : CCObject(0xd, objectId), mapNote
 // FUNCTION: 0x007C3C30
 void CCWayPoint::SaveToStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *block = saveStruct;
     CCObject::SaveToStruct(saveStruct);
-    block->SetUInt8(0x4146, hasMapNote);
-    block->SetUInt8(0x4147, mapNoteEnabled);
-    block->SetUInt32(0x4149, mapNoteType);
-    if (block->HasField(0x414a))
+    saveStruct->SetUInt8(Gff4::FieldId::SavegameWaypointMapNote, hasMapNote);
+    saveStruct->SetUInt8(Gff4::FieldId::SavegameWaypointMapNoteEnabled, mapNoteEnabled);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameWaypointMapNoteType, mapNoteType);
+    if (saveStruct->HasField(Gff4::FieldId::SavegameWaypointMapNoteLocText))
     {
-        block->SetTlkString(0x414a, mapNote.GetValueAddress());
-        SetString(*block, 0x4148, L"");
+        saveStruct->SetTlkString(Gff4::FieldId::SavegameWaypointMapNoteLocText, mapNote.GetValueAddress());
+        SetString(*saveStruct, Gff4::FieldId::SavegameWaypointMapNoteText, L"");
         return;
     }
     LocString *note = mapNote.GetValueAddress();
-    block->SetStringById(0x4148, note->GetText());
+    saveStruct->SetStringById(Gff4::FieldId::SavegameWaypointMapNoteText, note->GetText());
 }
 
 // FUNCTION: 0x007C3D60 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x007C3DE0
-template <>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint *> >::GetMemberName(
-    ECBase::ECDynArray<CCWayPoint *> *, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x007C3DE0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCWayPoint *> >::GetMemberName
 
 // FUNCTION: 0x007C3E60 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x007C3E80 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x007C3EB0
-template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::GetValue()
-{
-    CCWayPoint *p = (*view)[index];
-    if (p != 0)
-        return static_cast<SmartData::IAttribute *>(p);
-    return 0;
-}
+// FUNCTION: 0x007C3EB0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::GetValue
 
 // FUNCTION: 0x007C3F10 SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCWayPoint *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
 
 // FUNCTION: 0x007C3F90
 MapNoteList::MapNoteList() : mapNotes(ECBase::ECDynArray<CCWayPoint *>(0))
@@ -122,7 +103,6 @@ MapNoteList::~MapNoteList()
     mapNotes.NotifyObservers();
 }
 
-// From src/Save/0x007C41E0_SaveSchema_MakeWPT1Template.cpp
 // FUNCTION: 0x007C41E0
 unsigned int __cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
 {
@@ -130,16 +110,16 @@ unsigned int __cdecl SaveSchema::MakeWPT1Template(Gff4::RootedFile *writer)
     CCObject::SaveSchema_IdTagPosition(&t, writer);
     CCObject::SaveSchema_Orientation(&t, writer);
     CCObject::SaveSchema_Active(&t, writer);
-    AddField(t, 0x4146, 0U);
-    AddField(t, 0x4147, 0U);
-    AddField(t, 0x4149, 4U);
-    AddField(t, 0x4148, 0xeU);
-    AddField(t, 0x414a, 0x11U);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNote, 0U);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteEnabled, 0U);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteType, 4U);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteText, 0xeU);
+    AddField(t, Gff4::FieldId::SavegameWaypointMapNoteLocText, 0x11U);
     return writer->AddTemplate(&t);
 }
 
 // FUNCTION: 0x007C4300
-void *MapNoteList::GetMapNotes()
+MapNoteList::MapNotesAttribute *MapNoteList::GetMapNotes()
 {
     if (s_instance == 0)
     {
@@ -149,8 +129,6 @@ void *MapNoteList::GetMapNotes()
 }
 
 MapNoteList *MapNoteList::s_instance;
-
-typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup> MapNotesAttribute;
 
 // FUNCTION: 0x007C4370
 void CCWayPoint::UpdateMapNoteList()
@@ -162,20 +140,19 @@ void CCWayPoint::UpdateMapNoteList()
         {
             {
                 CCWayPoint *local = this;
-                ECBase::ECDynArray<CCWayPoint *> *v =
-                    static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress();
+                ECBase::ECDynArray<CCWayPoint *> *v = MapNoteList::GetMapNotes()->GetValueAddress();
                 if (v->IndexOf(local) == -1)
                     v->push_back(local);
             }
-            static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
+            MapNoteList::GetMapNotes()->NotifyObservers();
             return;
         }
     }
     {
         CCWayPoint *local = this;
-        static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress()->RemoveValue(local);
+        MapNoteList::GetMapNotes()->GetValueAddress()->RemoveValue(local);
     }
-    static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
+    MapNoteList::GetMapNotes()->NotifyObservers();
 }
 
 // FUNCTION: 0x007C4420
@@ -192,9 +169,9 @@ CCWayPoint::~CCWayPoint()
     }
     {
         CCWayPoint *local = this;
-        static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress()->RemoveValue(local);
+        MapNoteList::GetMapNotes()->GetValueAddress()->RemoveValue(local);
     }
-    static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
+    MapNoteList::GetMapNotes()->NotifyObservers();
 }
 
 // FUNCTION: 0x007C4520
@@ -230,17 +207,17 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
     }
     else
     {
-        unsigned char defaultByte;
-        Gff4::BlockRef *r = saveStruct;
         if (saveStruct->block != 0)
         {
             CCObject::LoadFromStruct(saveStruct);
-            hasMapNote = (defaultByte = 0, r->GetUInt8(0x4146, defaultByte));
+            unsigned char defaultByte = 0;
+            hasMapNote = saveStruct->GetUInt8(Gff4::FieldId::SavegameWaypointMapNote, defaultByte);
             if (hasMapNote != 0)
             {
-                mapNoteEnabled = (defaultByte = 0, r->GetUInt8(0x4147, defaultByte));
+                defaultByte = 0;
+                mapNoteEnabled = saveStruct->GetUInt8(Gff4::FieldId::SavegameWaypointMapNoteEnabled, defaultByte);
                 unsigned int defType = 0;
-                unsigned int t = r->GetRawDword(0x4149, defType);
+                unsigned int t = saveStruct->GetRawDword(Gff4::FieldId::SavegameWaypointMapNoteType, defType);
                 mapNoteType = t;
                 if (t != 0)
                 {
@@ -248,15 +225,17 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
                     g_rules->GetString(0x6a, t, 0xbcddb871, address);
                     icon.NotifyObservers();
                 }
-                if (r->HasField(0x414a) && !r->IsFieldUnset(0x414a))
+                if (saveStruct->HasField(Gff4::FieldId::SavegameWaypointMapNoteLocText) &&
+                    !saveStruct->IsFieldUnset(Gff4::FieldId::SavegameWaypointMapNoteLocText))
                 {
                     LocString ls;
-                    ls = r->GetTlkString(0x414a, ls);
+                    ls = saveStruct->GetTlkString(Gff4::FieldId::SavegameWaypointMapNoteLocText, ls);
                     SetMapNoteLocString(ls);
                 }
                 else
                 {
-                    ECBase::ECString s = r->GetStringById(0x4148, g_emptyString);
+                    ECBase::ECString s =
+                        saveStruct->GetStringById(Gff4::FieldId::SavegameWaypointMapNoteText, g_emptyString);
                     SetMapNoteText(s);
                 }
             }
@@ -278,7 +257,6 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
     return true;
 }
 
-// From src/World/0x007C4910_CCWayPoint_RequestAILevelUpdate.cpp
 // FUNCTION: 0x007C4910
 void CCWayPoint::RequestAILevelUpdate(bool current)
 {
@@ -286,7 +264,6 @@ void CCWayPoint::RequestAILevelUpdate(bool current)
     UpdateMapNoteList();
 }
 
-// From src/World/0x007C4930_CCWayPoint_ForScript_SetMapPinState.cpp
 // FUNCTION: 0x007C4930
 void CCWayPoint::ForScript_SetMapPinState(int enabled)
 {

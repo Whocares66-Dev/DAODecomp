@@ -6,14 +6,6 @@
 #include <string.h>
 #include <stddef.h>
 
-namespace DirtySDK
-{
-}
-
-namespace DirtySDK
-{
-}
-
 // Cancels an active filter slot, notifying the callback with type 3 and
 // clearing active.
 // FUNCTION: 0x00A1DF90
@@ -45,7 +37,7 @@ PfltContext *FUN_00A1DFE0()
     PfltContext *result = (PfltContext *)FESL::Alloc(sizeof(PfltContext), 'pflt', group);
     if (result == 0)
         return 0;
-    memset(result, 0, 0x3c);
+    memset(result, 0, sizeof(*result));
     result->memGroup = group;
     result->replacement[0] = 0;
     return result;
@@ -53,7 +45,7 @@ PfltContext *FUN_00A1DFE0()
 
 // Finds an available slot and starts its request through the callback.
 // FUNCTION: 0x00A1E020
-int FUN_00A1E020(PfltContext *context, int value, int *out)
+int FUN_00A1E020(PfltContext *context, const char *text, int *out)
 {
     int i = 0;
     PfltEntry *slot = context->entries;
@@ -66,7 +58,7 @@ int FUN_00A1E020(PfltContext *context, int value, int *out)
             {
                 PfltEvent request;
                 memset(&request, 0, sizeof(request));
-                request.extra = value;
+                request.text = text;
                 request.type = 1;
                 int result = callback(context, &request, context->userData);
                 slot->value = result;
@@ -96,7 +88,7 @@ int __cdecl FUN_00A1E0B0(PfltContext *ctx, unsigned index)
     PfltEntry *entry = &ctx->entries[index];
     if (!entry->active)
         return -3;
-    int(__cdecl * callback)(PfltContext *, PfltEvent *, int) = ctx->callback;
+    PfltCallback callback = ctx->callback;
     if (callback)
     {
         PfltEvent event;

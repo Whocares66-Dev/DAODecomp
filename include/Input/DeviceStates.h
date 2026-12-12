@@ -21,7 +21,7 @@ class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
     DeviceStates();                          // 0x0087DD00
     ~DeviceStates();                         // 0x0087DB00
     static DeviceStates *Get();              // 0x00402C30
-    ECInput::IRawInput *GetRawInputDevice(); // 0x004145A0
+    ECInput::RawInputWin32 *GetRawInputDevice(); // 0x004145A0
     // the raw input device's index, reserved once under one guard (0x00C1D270):
     // GetRawInputDevice 0x004145A0 and AddRawInputDevice 0x0087DC50 inline it
     inline unsigned GetRawInputDevice(int)
@@ -33,6 +33,5 @@ class Input::DeviceStates : public ECBase::ECList<ECInput::Event>
     void GetInputState(InputWord *word, Input::StateAnswer *out);  // 0x0087DA50
     void AddRawInputDevice();                           // 0x0087DC50
     static int s_nextDeviceIndex;                       // 0x00C1D260
-    static unsigned s_rawInputDeviceIndex;              // 0x00C1D26C
     ECBase::ECDynArray<ECInput::IRawInput *> rawInputs; // +0x1C
 };

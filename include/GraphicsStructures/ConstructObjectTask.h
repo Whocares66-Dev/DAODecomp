@@ -3,7 +3,6 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ConstructTask.h"
 #include "GraphicsStructures/ObjectParams.h"
-class QueueOwner;
 namespace Multithreading
 {
 class Event;

@@ -35,8 +35,8 @@ class TaskQueue
   public:
     TaskQueue();
     ~TaskQueue();
-    Mutex mutex;
-    Semaphore sem;
-    TaskPriorityMap queues;
+    Mutex mutex;            // +0x00
+    Semaphore sem;          // +0x20
+    TaskPriorityMap queues; // +0x24
 };
 } // namespace Multithreading

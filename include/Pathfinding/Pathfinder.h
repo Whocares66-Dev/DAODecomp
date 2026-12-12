@@ -48,9 +48,9 @@ class Pathfinder
                            unsigned char *outMore);          // 0x00A4D030
     int CornerPass(Path *state, Path **holder);              // 0x00A4D110
     int RunLeg(Path *state, Path *path);                     // 0x00A4D1F0
-    int Setup(void *start, void *goal, Path *path);          // 0x00A4D8E0
-    int ReplanLongRoute(float *goalPoint, Path *pathSearch); // 0x00A4DDA0
-    int Step(float *, float *, Path **);                       // 0x00A4E1B0
+    int Setup(const Vector4f &startPosition, const Vector4f &goalPosition, Path *path); // 0x00A4D8E0
+    int ReplanLongRoute(const Vector4f &goal, Path *pathSearch);                        // 0x00A4DDA0
+    int Step(const Vector4f &start, const Vector4f &goal, Path **holder);               // 0x00A4E1B0
 
     AbstractSearch abstractSearch; // +0x00
     FineSearch fineSearch;         // +0x64

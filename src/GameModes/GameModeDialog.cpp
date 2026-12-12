@@ -395,6 +395,12 @@ Response::Response(const ECBase::ECString &text, int icon) : attrStr(text), attr
     AddNamedMember(L"Icon", &attrInt);
 }
 
+// FUNCTION: 0x0068D3F0 [thunk]:Response::`vector deleting destructor'
+
+// FUNCTION: 0x0068D400 [thunk]:Response::`vector deleting destructor'
+
+// FUNCTION: 0x0068D410 [thunk]:Response::`vector deleting destructor'
+
 // FUNCTION: 0x0068D420 Response::~Response
 
 static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
@@ -406,6 +412,8 @@ static __forceinline float DialogueNudgeScale()
 {
     return 0.00060915947f;
 }
+
+// FUNCTION: 0x0068D490 Response::`scalar deleting destructor'
 
 // FUNCTION: 0x0068D4B0
 void GameModeDialog::PlaceDialogueCamera()
@@ -484,7 +492,7 @@ void GameModeDialog::PlaceDialogueCamera()
     static float s_nudgeScale = DialogueNudgeScale();
     look.x += planar.x * s_nudgeScale + planar.y * 0.034899496f;
     look.y += planar.y * s_nudgeScale - planar.x * 0.034899496f;
-    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, 0);
+    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look, 0);
 }
 
 // FUNCTION: 0x0068D810
@@ -755,7 +763,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cameraRig->StartLookAt(-1, &position.v, 0);
+    cameraRig->StartLookAt(-1, &position, 0);
     if (!lineHasCut && speakerId != -1)
     {
         CGameObject *gameObject = g_clientExoApp->GetGameObjectById(speakerId);
@@ -930,6 +938,8 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
 
 // FUNCTION: 0x0068ECC0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x0068ED30 [thunk]:SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x0068ED40 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Response *> >::GetMemberName
 
 // FUNCTION: 0x0068EDC0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -937,6 +947,8 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
 // FUNCTION: 0x0068EDE0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x0068EE10 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> >::GetValue
+
+// FUNCTION: 0x0068EE50 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x0068EE70 ConversationData::~ConversationData
 
@@ -955,6 +967,12 @@ GameModeDialog::~GameModeDialog()
         depthOfFieldEffect = 0;
     }
 }
+
+// FUNCTION: 0x0068F090 [thunk]:GameModeDialog::`vector deleting destructor'
+
+// FUNCTION: 0x0068F0A0 [thunk]:GameModeDialog::`vector deleting destructor'
+
+// FUNCTION: 0x0068F0B0 [thunk]:GameModeDialog::`vector deleting destructor'
 
 // FUNCTION: 0x0068F0C0
 inline Messages::ClassInfo *GameModeDialog::GetClassInfo()
@@ -1108,6 +1126,8 @@ void GameModeDialog::AddKeptCreature(unsigned int creatureId)
 
 // FUNCTION: 0x0068F9D0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x0068FA50 GameModeDialog::`scalar deleting destructor'
+
 // FUNCTION: 0x0068FA70
 void GameModeDialog::InitDepthOfField()
 {
@@ -1233,6 +1253,12 @@ ConversationData::ConversationData(GameModeDialog *ownerDialog)
     SmartData::TokenManager::Get()->RegisterToken(L"Conversation", this);
 }
 
+// FUNCTION: 0x00690270 [thunk]:ConversationData::`vector deleting destructor'
+
+// FUNCTION: 0x00690280 [thunk]:ConversationData::`vector deleting destructor'
+
+// FUNCTION: 0x00690290 [thunk]:ConversationData::`vector deleting destructor'
+
 // FUNCTION: 0x006902A0
 inline Messages::ClassInfo *ConversationData::StaticClassInfo()
 {
@@ -1264,6 +1290,8 @@ inline void ConversationData::RegisterClass()
             ->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
     }
 }
+
+// FUNCTION: 0x006903D0 ConversationData::`scalar deleting destructor'
 
 // FUNCTION: 0x006903F0
 ConversationData::ConversationData(const ConversationData &src)

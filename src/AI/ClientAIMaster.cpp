@@ -12,13 +12,6 @@
 #include "Animation/AnimationManager.h"
 #include "ECBase/ECListFront.h"
 
-class CVirtualMachineScript;
-class CGameObject;
-
-extern CVirtualMachine *g_VirtualMachine;
-
-extern CClientExoApp *g_clientExoApp;
-
 extern template void ECBase::ECDynArray<unsigned int>::Clear(bool);
 extern template ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
 extern template __declspec(nothrow) ECBase::ECDynArray<unsigned int>::~ECDynArray();
@@ -48,7 +41,7 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
         switch (kind)
         {
         case 1:
-            g_VirtualMachine->DeleteScript((CVirtualMachineScript *)(payload));
+            g_VirtualMachine->DeleteScript(static_cast<CVirtualMachineScript *>(payload));
             break;
         }
     }

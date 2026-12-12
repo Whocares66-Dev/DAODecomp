@@ -53,7 +53,7 @@ class ScriptDebugger
 
     CVirtualMachine *owner;                    // +0x00
     int *programCounter;                       // +0x04
-    unsigned char *buf08;                      // +0x08
+    char *receiveBuffer;                       // +0x08
     int receiveLength;                         // +0x0C
     unsigned char *buf10;                      // +0x10
     int sendLength;                            // +0x14
@@ -78,18 +78,18 @@ class ScriptDebugger
     ECBase::ECString *localTypes;              // +0x60
     ECBase::ECString *localNames;              // +0x64
     int lineCount;                             // +0x68
-    int *lines;                                // +0x6C
-    int *lineFiles;                            // +0x70
-    int *lines_74;                             // +0x74
+    int *sourceFileIndices;                    // +0x6C
+    int *sourceLineNumbers;                    // +0x70
+    int *instructionOffsets;                   // +0x74
     int *unk78;                                // +0x78
-    int count_7C;                              // +0x7C
-    int *flagsA;                               // +0x80
+    int variableCapacity;                      // +0x7C
+    int *slotAvailable;                        // +0x80
     int *seenInFrame;                          // +0x84
-    int *flagsB;                               // +0x88
+    int *expanded;                             // +0x88
     int *slots;                                // +0x8C
-    ECBase::ECString *names90;                 // +0x90
+    ECBase::ECString *variableNames;           // +0x90
     ECBase::ECString *types;                   // +0x94
-    ECBase::ECString *names;                   // +0x98
+    ECBase::ECString *variableIds;             // +0x98
     ECBase::ECString *lastVariableValues;      // +0x9C
     ECBase::ECString text;                     // +0xA0
     ScriptSourceHandle res;                    // +0xBC

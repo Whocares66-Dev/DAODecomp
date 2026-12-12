@@ -71,7 +71,7 @@ class CCModule : public CGameObject, public CResIFO
     unsigned int FindTagIndex(const wchar_t *tag);                   // 0x005FF370
     bool ForScript_DoAreaTransition(ArrivalPoint *arrival);          // 0x00600A40
     ECBase::ECString ForScript_GetName();                            // 0x0051B370
-    int ForScript_GetObjectByTag(ECBase::ECString *tag, int offset); // 0x005FF450
+    int ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset); // 0x005FF450
     bool ForScript_LinkAreaMiniMaps(const ECBase::ECString &a,
                                     const ECBase::ECString &b); // 0x00602AF0: LINKAREAMINIMAPS 0x0065F7C0 passes two
                                                                 // CVirtualMachine::StackPopString results

@@ -117,8 +117,8 @@ class CutscenePlayer
                                   bool putBack);        // 0x007E3390
     Conversation::Participant *FindConversationParticipant(unsigned int id); // 0x007CD120
     bool IsFinished();                                  // 0x007CD290
-    void SetStage(void *position, const Quaternion *orientation);   // 0x007CDC40
-    void GetCameraView(void *outPosition, void *outOrientation,
+    void SetStage(const Math::Vector4f *position, const Quaternion *orientation); // 0x007CDC40
+    void GetCameraView(Math::Vector4f *outPosition, Quaternion *outOrientation,
                        float *outFov); // 0x007CDC90
     EC::Cutscene::Actor *FindActorJumpedToPlaceAt(const ECBase::ECString &tag,
                                                   float time);        // 0x007D0360

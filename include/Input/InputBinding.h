@@ -1,7 +1,7 @@
 #ifndef INPUT_INPUTBINDING_H
 #define INPUT_INPUTBINDING_H
 
-class InputWord;
+#include "InputWord.h"
 
 class InputBinding
 {
@@ -13,10 +13,10 @@ class InputBinding
     InputWord *FirstKey(InputWord *out);
     InputWord *SecondKey(InputWord *out);
 
-    int firstKey;
-    int secondKey;
-    unsigned char hasFirstKey;
-    unsigned char hasSecondKey;
+    InputWord firstKey;
+    InputWord secondKey;
+    bool hasFirstKey;
+    bool hasSecondKey;
 };
 
 #endif

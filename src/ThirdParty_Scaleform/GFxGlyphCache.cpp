@@ -2,14 +2,11 @@
 
 #ifndef GFC_NO_GLYPH_CACHE
 #include "gfx/GFxGlyphCache.h"
-#include "gfx/GFxDisplayContext.h"
-#include "gfx/GFxShape.h"
 #include "gfx/GFxFont.h"
 #include "gfx/GFxFontResource.h"
 #include "gfx/GFxShapeBase.h"
+#include <math.h>
 #include <string.h>
-
-#endif
 
 // FUNCTION: 0x009DC6F0 GFxGlyphScanlineFilter::GFxGlyphScanlineFilter
 
@@ -19,7 +16,6 @@
 
 // FUNCTION: 0x009DC8F0 GFxFontResource::GetUpperCaseTop
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009DC920
 const GFxGlyphNode *GFxGlyphSlotQueue::findFontInSlot(GFxGlyphNode *glyphArg, const GFxFontResource *fontArg)
 {
@@ -38,18 +34,18 @@ const GFxGlyphNode *GFxGlyphSlotQueue::findFontInSlot(GFxGlyphNode *glyphArg, co
 }
 
 // FUNCTION: 0x009DC960
-inline bool GFxGlyphRasterCache::initTextureIfRequired(GRenderer *renArg, UInt textureIdArg)
+bool GFxGlyphRasterCache::initTextureIfRequired(GRenderer *renArg, UInt textureIdArg)
 {
-    TextureType *texVar = &Textures[textureIdArg];
+    TextureType &texture = Textures[textureIdArg];
 
-    if (texVar->pTexture == 0)
+    if (texture.pTexture == 0)
     {
-        texVar->pTexture = renArg->CreateTexture();
-        if (texVar->pTexture == 0)
+        texture.pTexture = renArg->CreateTexture();
+        if (texture.pTexture == 0)
             return false;
-        texVar->Handler.Bind(this, textureIdArg);
-        texVar->pTexture->AddChangeHandler(&texVar->Handler);
-        if (!texVar->pTexture->InitTexture(TextureWidth, TextureHeight, GImage::Image_A_8, 0))
+        texture.Handler.Bind(this, textureIdArg);
+        texture.pTexture->AddChangeHandler(&texture.Handler);
+        if (!texture.pTexture->InitTexture(TextureWidth, TextureHeight, GImage::Image_A_8, 0))
         {
             return false;
         }
@@ -60,8 +56,8 @@ inline bool GFxGlyphRasterCache::initTextureIfRequired(GRenderer *renArg, UInt t
 // FUNCTION: 0x009DC9D0
 bool GFxGlyphRasterCache::RecreateTexture(UInt textureIdArg)
 {
-    TextureType *texVar = &Textures[textureIdArg];
-    return texVar->pTexture->InitTexture(TextureWidth, TextureHeight, GImage::Image_A_8, 0);
+    TextureType &texture = Textures[textureIdArg];
+    return texture.pTexture->InitTexture(TextureWidth, TextureHeight, GImage::Image_A_8, 0);
 }
 
 // FUNCTION: 0x009DCA00
@@ -120,13 +116,13 @@ void GFxGlyphRasterCache::CalcGlyphParam(Float originalFontSizeArg, UInt snapped
     kVar = snappedFontSizeArg / 1024.0f;
     Float dVar = blurYVar + outlineVar;
     Float heightVar = glyphHeightArg * kVar + 2 * dVar;
-    Float maxHeightVar = (Float)(GetMaxGlyphHeight() - 2);
+    Float maxHeightVar = GetMaxGlyphHeight() - 2;
 
     *glyphScaleArg = 256;
 
     if (heightVar > maxHeightVar)
     {
-        kVar = Float(maxHeightVar) / Float(heightVar);
+        kVar = maxHeightVar / heightVar;
         *subpixelSizeArg = UInt16(*subpixelSizeArg * kVar);
         *glyphScaleArg = UInt16(kVar * 256.0f + 0.5f);
         blurXVar *= kVar;
@@ -166,6 +162,8 @@ void GFxGlyphRasterCache::CalcGlyphParam(Float originalFontSizeArg, UInt snapped
 
 // FUNCTION: 0x009DCF50 GFxGlyphRasterCache::TextureEventHandler::Recreate
 
+// FUNCTION: 0x009DCF60 GTexture::ChangeHandler::`scalar deleting destructor'
+
 // FUNCTION: 0x009DCF80
 bool GFxGlyphSlotQueue::checkDistance(GFxGlyphDynaSlot *slotArg) const
 {
@@ -192,12 +190,11 @@ void GFxGlyphSlotQueue::UnlockAllGlyphs()
     GFxGlyphDynaSlot *slotVar = SlotQueue.GetFirst();
     while (!SlotQueue.IsNull(slotVar))
     {
-        slotVar->TextureId &= ~GFxGlyphDynaSlot::LockFlag;
+        UnlockSlot(slotVar);
         slotVar = GPodDList<GFxGlyphDynaSlot>::GetNext(slotVar);
     }
 }
 
-#endif
 // FUNCTION: 0x009DCFD0
 void GFxGlyphRasterCache::makeKnockOutCopy(const GImage &img, UInt sx, UInt sy, UInt w, UInt h)
 {
@@ -213,7 +210,6 @@ void GFxGlyphRasterCache::makeKnockOutCopy(const GImage &img, UInt sx, UInt sy, 
     }
 }
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009DD0A0
 void GFxGlyphRasterCache::knockOut(GImage &imgArg, UInt sxArg, UInt syArg, UInt wArg, UInt hArg)
 {
@@ -234,20 +230,16 @@ void GFxGlyphRasterCache::knockOut(GImage &imgArg, UInt sxArg, UInt syArg, UInt 
     }
 }
 
-#endif
 // FUNCTION: 0x009DD130 GPodStructAllocator<GFxGlyphDynaSlot,127>::FreeAll
 
-#ifndef GFC_NO_GLYPH_CACHE
-// FUNCTION: 0x009DD170 GPodStructAllocator<GFxGlyphDynaSlot>::Allocate
+// FUNCTION: 0x009DD170 GPodStructAllocator<GFxGlyphDynaSlot,127>::Allocate
 
-#endif
 // FUNCTION: 0x009DD1E0 GPodStructAllocator<GFxGlyphNode,127>::FreeAll
 
 // FUNCTION: 0x009DD220 GPodStructAllocator<GFxGlyphNode,127>::Allocate
 
 // FUNCTION: 0x009DD290 std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf>::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf>
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009DD2C0
 GFxGlyphDynaSlot *GFxGlyphSlotQueue::initNewSlot(GFxGlyphBand *bandArg, UInt xArg, UInt wArg)
 {
@@ -272,16 +264,12 @@ GFxGlyphDynaSlot *GFxGlyphSlotQueue::initNewSlot(GFxGlyphBand *bandArg, UInt xAr
     return slotVar;
 }
 
-#endif
 // FUNCTION: 0x009DD370 GPodVector<float>::allocate
 
-#ifndef GFC_NO_GLYPH_CACHE
-// FUNCTION: 0x009DD3C0 std::ghash_set<GFxGlyphParam,GFxGlyphNode>::set_raw_capacity
+// FUNCTION: 0x009DD3C0 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::set_raw_capacity
 
-#endif
 // FUNCTION: 0x009DD520 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::find_index_core<GFxGlyphParam>
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009DD630
 void GFxGlyphSlotQueue::RemoveAll()
 {
@@ -348,6 +336,22 @@ void GFxGlyphSlotQueue::splitGlyph(GFxGlyphDynaSlot *slotArg, bool leftArg, UInt
     SlotQueue.PushFront(newSlotVar);
     SlotQueueSize++;
     ActiveSlots.PushFront(newSlotVar);
+}
+
+// FUNCTION: 0x009DD890
+void GFxGlyphRasterCache::releaseAllTextures()
+{
+    for (UInt iVar = 0; iVar < MaxNumTextures; ++iVar)
+    {
+        TextureType &texture = Textures[iVar];
+        if (texture.pTexture)
+        {
+            texture.pTexture->RemoveChangeHandler(&texture.Handler);
+            texture.pTexture->Release();
+            texture.pTexture = 0;
+        }
+        texture.NumGlyphsToUpdate = 0;
+    }
 }
 
 static UInt16 const GFx_StackBlurMul[255] = {
@@ -572,36 +576,6 @@ void GFxGlyphRasterCache::UpdateTextures(GRenderer *renArg)
     TexUpdPacker.Reset();
 }
 
-#endif
-// FUNCTION: 0x009DDEF0 GFx_RecursiveBlur<GFxImgBlurWrapperX,GPodVector<float>,GPodVector<unsigned char>>
-
-// FUNCTION: 0x009DE520 GFx_RecursiveBlur<GFxImgBlurWrapperY,GPodVector<float>,GPodVector<unsigned char>>
-
-#ifndef GFC_NO_GLYPH_CACHE
-// Not in the exe: nothing calls it there, so the linker dropped it (as it did
-// its callers GFxFontCacheManager[Impl]::InitTextures).
-void GFxGlyphRasterCache::InitTextures(GRenderer *renArg)
-{
-    for (UInt iVar = 0; iVar < MaxNumTextures; iVar++)
-        initTextureIfRequired(renArg, iVar);
-}
-
-#endif
-
-// FUNCTION: 0x009DEB40 std::ghash_set<GFxGlyphParam,GFxGlyphNode *>::remove_alt
-
-// FUNCTION: 0x009DECC0 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::find_index_alt<GFxGlyphParam>
-
-// FUNCTION: 0x009DED20 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::add<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam> >
-
-#ifndef GFC_NO_GLYPH_CACHE
-// FUNCTION: 0x009DEEE0
-GFxGlyphSlotQueue::GFxGlyphSlotQueue()
-    : MinSlotSpace(10), FirstTexture(0), NumTextures(0), TextureWidth(0), TextureHeight(0), MaxSlotHeight(0),
-      NumBandsInTexture(0), SlotQueueSize(0), NumUsedBands(0)
-{
-}
-
 class GFxImgBlurWrapperX
 {
   public:
@@ -672,6 +646,10 @@ class GFxImgBlurWrapperY
     GImage &Img;
     UInt Sx, Sy, W, H;
 };
+
+// FUNCTION: 0x009DDEF0 GFx_RecursiveBlur<GFxImgBlurWrapperX,GPodVector<float>,GPodVector<unsigned char>>
+
+// FUNCTION: 0x009DE520 GFx_RecursiveBlur<GFxImgBlurWrapperY,GPodVector<float>,GPodVector<unsigned char>>
 
 template <class Img, class SumBuf, class ColorBuf>
 void GFx_RecursiveBlur(Img &pic, Float spread, SumBuf &sumArr, ColorBuf &outArr)
@@ -745,6 +723,27 @@ void GFx_RecursiveBlur(Img &pic, Float spread, SumBuf &sumArr, ColorBuf &outArr)
     }
 }
 
+// Not in the exe: nothing calls it there, so the linker dropped it (as it did
+// its callers GFxFontCacheManager[Impl]::InitTextures).
+void GFxGlyphRasterCache::InitTextures(GRenderer *renArg)
+{
+    for (UInt iVar = 0; iVar < MaxNumTextures; iVar++)
+        initTextureIfRequired(renArg, iVar);
+}
+
+// FUNCTION: 0x009DEB40 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::remove_alt<GFxGlyphParam>
+
+// FUNCTION: 0x009DECC0 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::find_index_alt<GFxGlyphParam>
+
+// FUNCTION: 0x009DED20 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::add<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam> >
+
+// FUNCTION: 0x009DEEE0
+GFxGlyphSlotQueue::GFxGlyphSlotQueue()
+    : MinSlotSpace(10), FirstTexture(0), NumTextures(0), TextureWidth(0), TextureHeight(0), MaxSlotHeight(0),
+      NumBandsInTexture(0), SlotQueueSize(0), NumUsedBands(0)
+{
+}
+
 // FUNCTION: 0x009DEF50
 void GFxGlyphRasterCache::RemoveAll()
 {
@@ -753,21 +752,6 @@ void GFxGlyphRasterCache::RemoveAll()
     RectsToUpdate.removeAll();
     TexUpdPacker.Reset();
     SlotQueue.RemoveAll();
-}
-
-// FUNCTION: 0x009DD890
-void GFxGlyphRasterCache::releaseAllTextures()
-{
-    for (UInt iVar = 0; iVar < MaxNumTextures; ++iVar)
-    {
-        if (Textures[iVar].pTexture)
-        {
-            Textures[iVar].pTexture->RemoveChangeHandler(&Textures[iVar].Handler);
-            Textures[iVar].pTexture->Release();
-            Textures[iVar].pTexture = 0;
-        }
-        Textures[iVar].NumGlyphsToUpdate = 0;
-    }
 }
 
 // FUNCTION: 0x009DEF80
@@ -799,8 +783,8 @@ void GFxGlyphRasterCache::Init(UInt texWidth, UInt texHeight, UInt maxNumTexture
     MaxNumTextures = maxNumTextures;
     MaxSlotHeight = maxSlotHeight;
     SlotPadding = slotPadding;
-    ScaleU = 1.0f / (Float)TextureWidth;
-    ScaleV = 1.0f / (Float)TextureHeight;
+    ScaleU = 1.0f / TextureWidth;
+    ScaleV = 1.0f / TextureHeight;
 
     // The update buffer rows are padded to a multiple of four bytes.
     TexUpdBuffer = *new GImage(GImageBase::Image_A_8, (texUpdWidth + 3) & ~3, texUpdHeight);
@@ -818,12 +802,10 @@ void GFxGlyphRasterCache::recursiveBlur(GImage &imgArg, UInt sxArg, UInt syArg, 
     GFx_RecursiveBlur(imgWYVar, ryArg, BlurSum, BlurStack);
 }
 
-// FUNCTION: 0x009DF170 GPodStructAllocator<GFxGlyphNode>::Clone
+// FUNCTION: 0x009DF170 GPodStructAllocator<GFxGlyphNode,127>::Clone
 
-#endif
 // FUNCTION: 0x009DF1C0 std::ghash_set<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_althashf,std::ghashset_entry<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_hashf> >::add<std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>::node_ref>
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009DF380
 GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt wArg, UInt hArg, GFxGlyphNode *glyphArg)
 {
@@ -887,7 +869,7 @@ GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt wArg, UInt hArg, GFxGlyphNode *g
 }
 
 // FUNCTION: 0x009DF4E0
-inline GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt wArg, UInt hArg, GFxGlyphDynaSlot *slotArg)
+GFxGlyphNode *GFxGlyphSlotQueue::packGlyph(UInt wArg, UInt hArg, GFxGlyphDynaSlot *slotArg)
 {
 
     GFxGlyphNode *glyphVar = slotArg->pRoot;
@@ -1130,7 +1112,7 @@ GFxGlyphNode *GFxGlyphSlotQueue::extrudeOldSlot(UInt wArg, UInt hArg)
     {
         if ((slotVar->TextureId & GFxGlyphDynaSlot::LockFlag) == 0)
         {
-            if (UInt(slotVar->w) >= wArg)
+            if (slotVar->w >= wArg)
             {
                 releaseSlot(slotVar);
                 return packGlyph(wArg, hArg, slotVar);
@@ -1200,7 +1182,7 @@ void GFxGlyphSlotQueue::CleanUpTexture(UInt textureIdArg)
     while (!SlotQueue.IsNull(slotVar))
     {
         GFxGlyphDynaSlot *nextVar = GPodDList<GFxGlyphDynaSlot>::GetNext(slotVar);
-        if (UInt(slotVar->TextureId & ~GFxGlyphDynaSlot::Mask) == textureIdArg)
+        if ((slotVar->TextureId & ~GFxGlyphDynaSlot::Mask) == textureIdArg)
         {
             releaseSlot(slotVar);
             SlotQueue.BringToFront(slotVar);
@@ -1237,14 +1219,12 @@ GFxGlyphRasterCache::GFxGlyphRasterCache()
     }
 }
 
-#endif
 // FUNCTION: 0x009DFED0
 GFxGlyphRasterCache::~GFxGlyphRasterCache()
 {
     RemoveAll();
 }
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009E0030
 void GFxGlyphRasterCache::CleanUpTexture(UInt textureIdArg, bool releaseArg)
 {
@@ -1270,10 +1250,8 @@ void GFxGlyphRasterCache::CleanUpFont(const GFxFontResource *fontArg)
     SlotQueue.CleanUpFont(fontArg);
 }
 
-#endif
 // FUNCTION: 0x009E0160 std::ghash<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghashset_cached_entry<GFxGlyphParam,GFxGlyphParam> >::get
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009E0190 GFxGlyphRasterCache::TextureEventHandler::OnChange
 
 // FUNCTION: 0x009E01D0
@@ -1283,10 +1261,8 @@ GFxGlyphNode *GFxGlyphSlotQueue::FindGlyph(const GFxGlyphParam &gpArg)
     return fVar ? *fVar : 0;
 }
 
-#endif
 // FUNCTION: 0x009E0210 std::ghash<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam,std::ghash_node<GFxGlyphParam,GFxGlyphNode *,GFxGlyphParam>,std::ghashset_cached_entry<GFxGlyphParam,GFxGlyphParam> >::add
 
-#ifndef GFC_NO_GLYPH_CACHE
 // FUNCTION: 0x009E0270
 GFxGlyphNode *GFxGlyphSlotQueue::AllocateGlyph(const GFxGlyphParam &gpArg, UInt wArg, UInt hArg)
 {
@@ -1326,7 +1302,7 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
 {
     const GFxGlyphRaster *bitmap = 0;
     if (useRaster)
-        bitmap = gp.pFont->GetGlyphRaster(gp.GlyphIndex, gp.FontSize);
+        bitmap = gp.pFont->GetGlyphRaster(gp.GlyphIndex, gp.GetFontSize());
     if (!shape && !bitmap)
     {
         return 0;
@@ -1335,8 +1311,8 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
     UInt i;
     UInt j;
     UInt stretch = gp.GetStretch();
-    UInt blurX = (UInt)(gp.GetBlurX() + 0.5f);
-    UInt blurY = (UInt)(gp.GetBlurY() + 0.5f);
+    UInt blurX = UInt(gp.GetBlurX() + 0.5f);
+    UInt blurY = UInt(gp.GetBlurY() + 0.5f);
     if (blurX == 0 && gp.BlurX)
         blurX = 1;
     if (blurY == 0 && gp.BlurY)
@@ -1348,7 +1324,8 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
         {
             int lower = 0, upper = 0;
             bool fit = false;
-            if (gp.IsOptRead() && gp.IsAutoFit() && size > 96 && (gp.pFont->HasLayout() || gp.pFont->IsDeviceFont()))
+            if (gp.IsOptRead() && gp.IsAutoFit() && size > 6 * SubpixelSizeScale &&
+                (gp.pFont->HasLayout() || gp.pFont->IsDeviceFont()))
             {
                 lower = gp.pFont->GetLowerCaseTop(log);
                 upper = gp.pFont->GetUpperCaseTop(log);
@@ -1369,11 +1346,11 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
                     const GCompoundShape::SPath &path = Shape.GetPath(i);
                     if (path.GetNumVertices() <= 2)
                         continue;
-                    Fitter.MoveTo((SInt16)(path.GetVertex(0).x * scale), -(SInt16)(path.GetVertex(0).y * scale));
+                    Fitter.MoveTo(SInt16(path.GetVertex(0).x * scale), -SInt16(path.GetVertex(0).y * scale));
                     for (j = 1; j < path.GetNumVertices(); ++j)
-                        Fitter.LineTo((SInt16)(path.GetVertex(j).x * scale), -(SInt16)(path.GetVertex(j).y * scale));
+                        Fitter.LineTo(SInt16(path.GetVertex(j).x * scale), -SInt16(path.GetVertex(j).y * scale));
                 }
-                Fitter.FitGlyph(size >> 4, 0, int(lower * scale), int(upper * scale));
+                Fitter.FitGlyph(size / SubpixelSizeScale, 0, int(lower * scale), int(upper * scale));
                 scale = Float(1.0 / Fitter.GetUnitsPerPixelY());
                 for (i = 0; i < Fitter.GetNumContours(); ++i)
                 {
@@ -1393,7 +1370,8 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
                 }
             }
             else
-                Rasterizer.AddShapeScaled(Shape, (stretch * size) / 16384.0f, size / 16384.0f, 0.0f, 0.0f);
+                Rasterizer.AddShapeScaled(Shape, (stretch * size) / (1024.0f * SubpixelSizeScale),
+                                          size / (1024.0f * SubpixelSizeScale), 0.0f, 0.0f);
         }
         else
         {
@@ -1512,14 +1490,10 @@ GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphPar
     GFxGlyphNode *glyphVar = SlotQueue.FindGlyph(gpArg);
     if (glyphVar)
     {
-
         SlotQueue.SendGlyphToBack(glyphVar);
         return glyphVar;
     }
-    glyphVar = rasterizeAndPack(renArg, gpArg, canUseRasterArg, shapeArg, subpixelSizeArg, logArg);
-    return glyphVar;
+    return rasterizeAndPack(renArg, gpArg, canUseRasterArg, shapeArg, subpixelSizeArg, logArg);
 }
-
-// FUNCTION: 0x009DCF60 GTexture::ChangeHandler::`scalar deleting destructor'
 
 #endif

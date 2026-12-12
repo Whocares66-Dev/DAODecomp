@@ -2141,25 +2141,16 @@ AnimBase::AnimBase()
     modelLods = new AnimModelLods(this);
 }
 
-static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
-                                             ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int index,
-                                             ECBase::ECString *texture)
-{
-    Graphics::IRenderableNode **p = list.At(index);
-    (*p)->GetMaterialInstance()
-        ->SetTextureParameter(name, *texture);
-}
-
 // FUNCTION: 0x00A60D50
-bool AnimBase::SetHeraldryMap(unsigned char index, ECBase::ECString *texture)
+bool AnimBase::SetHeraldryMap(unsigned char index, const ECBase::ECString &texture)
 {
-    if (index < 3 && !texture->empty() && modelLods->currentModel != 0)
+    if (index < 3 && !texture.empty() && modelLods->currentModel != 0)
     {
         ECBase::ECDynArray<Graphics::IRenderableNode *> local38(0);
         modelLods->currentModel->GetNodesOfKind(1, &local38);
         if (index < local38.InlineSize())
         {
-            SetHeraldryTexture(L"mml_tHeraldryMap", local38, index, texture);
+            (*local38.At(index))->GetMaterialInstance()->SetTextureParameter(L"mml_tHeraldryMap", texture);
         }
     }
     return true;

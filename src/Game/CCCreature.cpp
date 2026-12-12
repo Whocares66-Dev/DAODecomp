@@ -4774,8 +4774,7 @@ bool CCCreature::HandleMessage(const DisplayFloatyMessage &msg)
     int style = msg.style;
     if (style != 1 && style != 2)
     {
-        FloatyLayer::Get()->AddMessageFloaty(this, const_cast<ECBase::ECString *>(&msg.text), style, msg.colour,
-                                             msg.duration);
+        FloatyLayer::Get()->AddMessageFloaty(this, &msg.text, style, msg.colour, msg.duration);
         return true;
     }
     CClientOptions *opts = g_ClientOptions;
@@ -4790,8 +4789,7 @@ bool CCCreature::HandleMessage(const DisplayFloatyMessage &msg)
             return true;
         }
     }
-    FloatyLayer::Get()->AddMessageFloaty(this, const_cast<ECBase::ECString *>(&msg.text), style, msg.colour,
-                                         msg.duration);
+    FloatyLayer::Get()->AddMessageFloaty(this, &msg.text, style, msg.colour, msg.duration);
     return true;
 }
 
@@ -6034,7 +6032,9 @@ bool CCCreature::FadeOutFinishedAnimation(AnimationEvent *event)
 }
 
 // FUNCTION: 0x006AA940
-inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst, void *name, FMOD::Event **out)
+inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst,
+                                                                       const ECBase::ECString *eventName,
+                                                                       FMOD::Event **out)
 {
     if (inst == 0)
         return false;
@@ -6042,16 +6042,12 @@ inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEven
     if (IsControlled())
         inst->occludable = 0;
     bool stopped = inst->Stop(0);
-    const ECBase::ECString *eventName = static_cast<const ECBase::ECString *>(name);
     ECBase::ECString path;
     if (!stopped || !inst->GetEventPath(&path) || path != eventName)
         stopped = inst->Resolve(*eventName, false, false, 0);
     if (stopped)
     {
-        {
-            inst->SetParameter(&const_cast<ECBase::ECString &>(static_cast<const ECBase::ECString &>(L"walk/run")),
-                               walkRunBlend, false);
-        }
+        inst->SetParameter(L"walk/run", walkRunBlend, false);
         if (inst->Start(0, true))
         {
             *out = inst->GetEvent();
@@ -6858,7 +6854,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
             MeleeRing *current = meleeRings.At(index);
             struct
             {
-                Vector4f centre, secondCorner, firstCorner, normalized;
+                Vector4f centre, secondCorner, firstCorner;
             } geometry;
             Vector4f &centre = geometry.centre;
             centre.x = current->centre.x;
@@ -6916,7 +6912,8 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                     int heightArea = areaId;
                     high.z = world->GetCellHeight(heightArea, &high.x);
                     secondCorner.v = _mm_sub_ps(high.v, centre.v);
-                    low.v = Vector3::Normalized(&geometry.normalized, &secondCorner)->v;
+                    Vector4f normalized;
+                    low.v = Vector3::Normalized(&normalized, &secondCorner)->v;
                     if (fabsf(Vector3::Elevation(&low)) > 60.0)
                         RingElement(places, i)->nearOnly = true;
                 }
@@ -7052,16 +7049,9 @@ bool CCCreature::CanLevelUp()
             }
         }
     }
-    bool canLevel;
     if (!scratch.hasUnspentPoints && !scratch.hasUnlockableSpec)
-    {
-        canLevel = false;
-    }
-    else
-    {
-        canLevel = true;
-    }
-    return canLevel;
+        return false;
+    return true;
 }
 
 // FUNCTION: 0x006ACEB0
@@ -9587,7 +9577,7 @@ bool CCCreature::PlayAnimationEventSound(AnimEvent *event)
                 {
                     {
                         ECBase::ECString parameterName(L"walk/run");
-                        inst->SetParameter(&parameterName, walkRunBlend, false);
+                        inst->SetParameter(parameterName, walkRunBlend, false);
                     }
                     inst->PinProject(false);
                     soundEmitter.AttachInstance(inst);
@@ -10533,23 +10523,20 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     {
         CCCreature *other = query.entries[i].creature;
         unsigned long otherId = other->CGameObject_data.Get();
-        bool tracked, visible;
-        bool &sightTest = visible;
-        volatile bool &trackingTest = tracked;
-        sightTest = true;
-        trackingTest = false;
+        bool visible = true;
+        bool tracked = false;
         if (survival)
         {
             Math::Vector4f delta;
             delta.v = _mm_sub_ps(other->position.v, position.v);
             float distance = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
-            sightTest = true;
+            visible = true;
             if (!(distance <= tracking.normalRangeSquared))
-                sightTest = false;
+                visible = false;
             if (CanTrack(other, tracking.party))
-                trackingTest = true;
+                tracked = true;
             else
-                trackingTest = false;
+                tracked = false;
         }
 
         if (otherId != own && !perceivedIds.Contains(&otherId) && (visible || tracked))
@@ -11926,9 +11913,8 @@ done:;
 }
 
 // FUNCTION: 0x006BD0E0
-void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
+void CCCreature::ForScript_SetSoundSet(const ECBase::ECString *name, bool updateDefault)
 {
-    ECBase::ECString *name = static_cast<ECBase::ECString *>(nameArg);
     if (soundSetName == *name)
     {
         return;
@@ -11938,7 +11924,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
         SoundManager::Get()->UnloadProject(&soundSetName, 0);
     }
     soundSetName = *name;
-    if (static_cast<unsigned char>(flag))
+    if (updateDefault)
     {
         soundSetName_988 = *name;
     }
@@ -12294,7 +12280,7 @@ bool CCCreature::HandleMessage(const EquipItemMessage &msg)
 // FUNCTION: 0x006BE480
 bool CCCreature::HandleMessage(const SetSoundSetMessage &msg)
 {
-    ForScript_SetSoundSet(&const_cast<ECBase::ECString &>(msg.name), 0);
+    ForScript_SetSoundSet(&msg.name, false);
     soundSetName_988 = msg.name;
     return true;
 }
@@ -12595,7 +12581,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
         if (block->HasField(0x4237))
         {
             ECBase::ECString name = block->GetStringById(0x4237, soundSetName);
-            ForScript_SetSoundSet(&name, 0);
+            ForScript_SetSoundSet(&name, false);
         }
         if (block->HasField(0x3fcc))
         {
@@ -12856,11 +12842,6 @@ bool CCCreature::OnAnimEventDeathblowDieMerge(AnimEvent *animEvent)
     return false;
 }
 
-static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
-{
-    sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));
-}
-
 // FUNCTION: 0x006BFCD0
 bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
 {
@@ -12882,7 +12863,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
     case 1:
     case 2: {
         sink->ApplyMaterialOverrides(parts);
-        SetEmptyHeraldry(sink, L"");
+        sink->SetHeraldryMap(0, L"");
         ECBase::ECString mask = a->GetBodyTintMaskFile();
         if (!sink->SetTintMask(&mesh, &mask) || !sink->AddModelByName(&mesh, &body))
             return false;
@@ -12890,7 +12871,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
     }
     case 4: {
         sink->ApplyMaterialOverrides(parts);
-        SetEmptyHeraldry(sink, L"");
+        sink->SetHeraldryMap(0, L"");
         ECBase::ECString mask = a->GetBodyTintMaskFile();
         if (mask.size() > 0)
         {
@@ -12935,7 +12916,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
         a->BodyModels(&names, &parts);
         a->ApplySkinTintToParts(body, &parts);
         sink->ApplyMaterialOverrides(parts);
-        SetEmptyHeraldry(sink, L"");
+        sink->SetHeraldryMap(0, L"");
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
             *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
         if (!morph.target)

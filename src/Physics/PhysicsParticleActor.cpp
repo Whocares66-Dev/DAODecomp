@@ -4,9 +4,6 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #pragma push_macro("min")
 #pragma push_macro("max")
 #undef min
@@ -31,7 +28,6 @@
 #include <string.h>
 #include <vector>
 #include "Physics/NxConversions.h"
-namespace GraphicsStructures { class PhysicsSpriteParticle; }
 
 float RandomUnitFloat();
 
@@ -42,8 +38,6 @@ void __cdecl SetActorRoomId(NxActor *actor, int roomId);
 void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
 GeodesicSphere *GetGeodesicSphere();
 } // namespace Physics
-
-template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type _Newsize);
 
 // FUNCTION: 0x00819770
 void Physics::PhysicsParticleActor::SetKinematic(bool on)
@@ -88,8 +82,11 @@ void Physics::PhysicsParticleActor::GetMemoryFootprint(int *size, int *extra)
 {
     *size = 0;
     *extra = 0;
-    *size = *size + 0x18;
+    *size += sizeof(*this);
 }
+
+// FUNCTION: 0x00819820 NxBoxShapeDesc::setToDefault
+// FUNCTION: 0x00819890 NxSphereShapeDesc::setToDefault
 
 // Emitted in GOG inside PhysicsParticleActor.obj (0x00819900, between NxSphereShapeDesc::setToDefault and
 // NxMat34::operator=).
@@ -359,9 +356,10 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         int r3 = (c3 >> 16) & 0x7fff;
         int r2 = (c2 >> 16) & 0x7fff;
         int r1 = (c1 >> 16) & 0x7fff;
-        out->x = (float)(r3 * 6.103701889514923e-05 - 1.0) * b.x + a.x;
-        out->y = (float)(r2 * 6.103701889514923e-05 - 1.0) * b.y + a.y;
-        out->z = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * b.z + a.z;
+        const double unitScale = 2.0f / 32767.0f;
+        out->x = static_cast<float>(r3 * unitScale - 1.0) * b.x + a.x;
+        out->y = static_cast<float>(r2 * unitScale - 1.0) * b.y + a.y;
+        out->z = static_cast<float>(static_cast<float>(r1) * unitScale - 1.0) * b.z + a.z;
         return out;
     }
     if (shape->isSphere())
@@ -404,6 +402,11 @@ void Physics::PhysicsParticleActor::SetSphereRadius(float value)
     s->mutex.Unlock();
 }
 
+// FUNCTION: 0x0081A2E0 NxBoxShapeDesc::isValid
+// FUNCTION: 0x0081A570 NxSphereShapeDesc::isValid
+// FUNCTION: 0x0081A7A0 NxShapeDesc::`scalar deleting destructor'
+// FUNCTION: 0x0081A7C0 Physics::PhysicsParticleActor::`scalar deleting destructor'
+
 // The descriptor Create builds on its stack has no user-declared destructor:
 // the compiler-generated one (its shape array's NxArray destructor) is emitted
 // here, called on both the normal and the EH paths.
@@ -413,7 +416,7 @@ void Physics::PhysicsParticleActor::SetSphereRadius(float value)
 float *Physics::PhysicsParticleActor::GetRandomPointInside(float *out)
 {
     NxShape *const *shape = nxActor->getShapes();
-    GetRandomPointInShape((Vector3f *)out, *shape);
+    GetRandomPointInShape(reinterpret_cast<Vector3f *>(out), *shape);
     return out;
 }
 
@@ -426,10 +429,10 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
         if (static_cast<int>(proto->name8.size()) > 0)
         {
-            p->name = (char *)operator new(static_cast<int>(proto->name8.size()) + 1);
+            p->name = static_cast<char *>(operator new(static_cast<int>(proto->name8.size()) + 1));
             if (p->name)
             {
-                strcpy((char *)p->name, proto->name8.ToNarrow().c_str());
+                strcpy(const_cast<char *>(p->name), proto->name8.ToNarrow().c_str());
             }
         }
         p->dimensions = ToNxVec3(&dims.x);
@@ -444,7 +447,7 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
 // FUNCTION: 0x0081AA80
 bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, ShapePrototype *proto)
 {
-    SphereShapePrototype *sphereProto = (SphereShapePrototype *)proto;
+    SphereShapePrototype *sphereProto = static_cast<SphereShapePrototype *>(proto);
     if (sphereProto->radius <= 0.0f)
     {
         return false;
@@ -452,10 +455,10 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     NxSphereShapeDesc *p = new NxSphereShapeDesc;
     if (static_cast<int>(proto->name8.size()) > 0)
     {
-        p->name = (char *)operator new(static_cast<int>(proto->name8.size()) + 1);
+        p->name = static_cast<char *>(operator new(static_cast<int>(proto->name8.size()) + 1));
         if (p->name)
         {
-            strcpy((char *)p->name, proto->name8.ToNarrow().c_str());
+            strcpy(const_cast<char *>(p->name), proto->name8.ToNarrow().c_str());
         }
     }
     p->radius = sphereProto->radius;
@@ -464,6 +467,8 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     *out = p;
     return true;
 }
+
+template __declspec(noinline) void std::vector<Physics::IPhysicsJoint *>::resize(size_type);
 
 // FUNCTION: 0x0081AC40
 void Physics::PhysicsParticleActor::GetJointsWithActor(IPhysicsActor *otherActor,
@@ -549,7 +554,8 @@ inline NxShapeDesc *CreateParticleShape(PhysicsParticleActor *actor, RigidBodyPr
 
 // FUNCTION: 0x0081AD50
 bool Physics::PhysicsParticleActor::Create(const float *position, const float *velocity, float gravity,
-                                           RigidBodyPrototype *prototype, GraphicsStructures::PhysicsSpriteParticle *owner, int group)
+                                           RigidBodyPrototype *prototype,
+                                           GraphicsStructures::PhysicsSpriteParticle *owner, int group)
 {
     this->owner = owner;
     int m = prototype->bodyType;
@@ -563,9 +569,9 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     if (desc.density == 0.0f)
         desc.density = Math::EPSILON;
     Math::Matrix4x4f matrix;
-    Math::Matrix4x4f::FromTranslation(&matrix, (float *)position);
+    Math::Matrix4x4f::FromTranslation(&matrix, const_cast<float *>(position));
     desc.globalPose = ToNxMat34(&matrix.m00);
-    desc.group = (NxActorGroup)group;
+    desc.group = static_cast<NxActorGroup>(group);
     actorGroup = group;
     int nameSize = static_cast<int>(prototype->GetName().size());
     if (nameSize > 0)
@@ -573,7 +579,7 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
         desc.name = new char[nameSize + 1];
         if (desc.name)
         {
-            strcpy((char *)desc.name, prototype->GetName().ToNarrow().c_str());
+            strcpy(const_cast<char *>(desc.name), prototype->GetName().ToNarrow().c_str());
         }
     }
     PhysicsScene *s0 = scene;

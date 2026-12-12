@@ -5,10 +5,6 @@ namespace GraphicsStructures { class ObjectNodeLight; }
 namespace Math { class Vector4f; }
 template <class T> class FixedArray;
 
-namespace GraphicsStructures
-{
-class ObjectNodePointLight;
-}
 namespace Renderer
 {
 class ObjectNodeLightReference;
@@ -35,10 +31,10 @@ class LightList
     };
     void SetLimits(int, bool (*)(const void *, const void *));                     // 0x00461F10
     void RefreshBrightness();                                                      // 0x00462790
-    void ChooseFor(void *, float, void *, bool, bool, int, int, unsigned, FixedArray<int> *); // 0x00463E40
+    void ChooseFor(const Math::Vector4f *, float, LightGroup *, bool, bool, int, int, unsigned,
+                   FixedArray<int> *);                                             // 0x00463E40
     int AdvanceGroupFades(LightGroup &group, bool atOnce);                         // 0x00461F20
-    void Insert(GraphicsStructures::ObjectNodePointLight *);                       // 0x00464A50
-    void Erase(GraphicsStructures::ObjectNodePointLight *);
-    void Erase(int id); // 0x00464B50
+    void Insert(GraphicsStructures::ObjectNodeLight *);                            // 0x00464A50
+    void Erase(GraphicsStructures::ObjectNodeLight *);                             // 0x00464B50
 };
 } // namespace Renderer

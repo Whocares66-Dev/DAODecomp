@@ -51,19 +51,19 @@ template <> struct AttributeArg<TlkString, true>
     virtual void *FindMember(unsigned int);                                                                            \
     virtual ~Attribute();                                                                                              \
     virtual bool HasMember(unsigned int);                                                                              \
-    virtual void AddMember(unsigned int, SmartData::IAttribute *);                                                                      \
+    virtual void AddMember(unsigned int, SmartData::IAttribute *);                                                     \
     virtual void RemoveMember(unsigned int);                                                                           \
-    virtual void SetMemberName(const ECBase::ECString *, unsigned int);                                                                  \
-    virtual unsigned int GetMemberId(const ECBase::ECString *);                                                                          \
-    virtual ECBase::ECString *GetMemberName(unsigned int);                                                                         \
+    virtual void SetMemberName(const ECBase::ECString *, unsigned int);                                                \
+    virtual unsigned int GetMemberId(const ECBase::ECString *);                                                        \
+    virtual ECBase::ECString *GetMemberName(unsigned int);                                                             \
     virtual bool vf20();                                                                                               \
     virtual void NotifyObservers();                                                                                    \
-    virtual void SetFromText(const ECBase::ECString *);                                                                                  \
-    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);                                                                                 \
+    virtual void SetFromText(const ECBase::ECString *);                                                                \
+    virtual ECBase::ECString *GetTextInto(ECBase::ECString *);                                                         \
     virtual ECBase::ECString GetText();                                                                                \
     virtual double GetNumber();                                                                                        \
-    virtual int *GetTypeTag();                                                                                         \
-    virtual bool SetFromAttribute(SmartData::IAttribute *);                                                                             \
+    virtual const int *GetTypeTag();                                                                                   \
+    virtual bool SetFromAttribute(SmartData::IAttribute *);                                                            \
     virtual int GetMemberCount();                                                                                      \
     virtual void *CreateMemberIterator();                                                                              \
     virtual Messages::Observable *GetObservable();                                                                     \
@@ -178,7 +178,7 @@ class Attribute<ECBase::ECString, L, S, N>
     virtual ECBase::ECString *GetTextInto(ECBase::ECString *);
     virtual ECBase::ECString GetText();
     virtual double GetNumber();
-    virtual int *GetTypeTag();
+    virtual const int *GetTypeTag();
     virtual bool SetFromAttribute(SmartData::IAttribute *);
     virtual int GetMemberCount();
     virtual void *CreateMemberIterator();
@@ -235,16 +235,15 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     {
         ObserverNotification::TailCallNotifyObservers(this);
     }
-    virtual int *IAttribute::GetTypeTag()
+    virtual const int *IAttribute::GetTypeTag()
     {
-        extern const int DAT_00AFFD3C;
-        return const_cast<int *>(&DAT_00AFFD3C);
+        return IAttribute::GetTypeTag();
     }
     virtual bool IAttribute::SetFromAttribute(SmartData::IAttribute *other)
     {
         IAttribute *o = (IAttribute *)other;
-        void *a = o->GetTypeTag();
-        void *b = this->GetTypeTag();
+        const int *a = o->GetTypeTag();
+        const int *b = this->GetTypeTag();
         if (b == a)
         {
             this->Set(*static_cast<Attribute *>(other)->GetValueAddress());
@@ -308,6 +307,9 @@ template <class T> void IntegerToECString(T value, ECBase::ECString *out)
     out->Assign(stream.str().c_str());
 }
 class AbilityInstance;
+class PRCInstalledContent;
+class PRCDownloadingContent;
+class PRCOffer;
 namespace String
 {
 void __cdecl TextToInt(const ECBase::ECString &text, int *value);
@@ -337,6 +339,69 @@ void ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString
 
 namespace Detail
 {
+// All 89 Attribute vtables use two distinct read-only tag addresses at
+// slot 14. GUIDebugOptions::OnShow compares the pointers. Most getters
+// fold to 0x0072A510, while the specializations below and named attributes
+// share IAttribute's tag at 0x005C6280.
+template <class A> struct AttributeTag
+{
+    static const int *Get(IAttribute *)
+    {
+        extern const int DAT_00B190A4;
+        return &DAT_00B190A4;
+    }
+};
+
+struct BaseAttributeTag
+{
+    static const int *Get(IAttribute *attribute)
+    {
+        return attribute->IAttribute::GetTypeTag();
+    }
+};
+
+template <> struct AttributeTag<Attribute<SmartObject *, PointerMemberLookup> > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<bool> > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<int> > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<short> > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<unsigned int> > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<ECBase::ECString> > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<AbilityInstance *, PointerMemberLookup> > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<ECBase::ECDynArray<int> > > : BaseAttributeTag
+{
+};
+template <> struct AttributeTag<Attribute<ECBase::ECDynArray<ECBase::ECString> > > : BaseAttributeTag
+{
+};
+template <>
+struct AttributeTag<Attribute<ECBase::ECDynArray<PRCInstalledContent *>, IndexedPointerMemberLookup> >
+    : BaseAttributeTag
+{
+};
+template <>
+struct AttributeTag<Attribute<ECBase::ECDynArray<PRCDownloadingContent *>, IndexedPointerMemberLookup> >
+    : BaseAttributeTag
+{
+};
+template <>
+struct AttributeTag<Attribute<ECBase::ECDynArray<PRCOffer *>, IndexedPointerMemberLookup> > : BaseAttributeTag
+{
+};
+
 template <class T> struct ValueTraits
 {
     static double ToNumber(const T &)
@@ -697,10 +762,10 @@ double Attribute<T, L, S, N>::GetNumber()
     return Detail::ValueTraits<T>::ToNumber(Get());
 }
 
-template <class T, template <class> class L, template <class> class S, class N> int *Attribute<T, L, S, N>::GetTypeTag()
+template <class T, template <class> class L, template <class> class S, class N>
+const int *Attribute<T, L, S, N>::GetTypeTag()
 {
-    static int s_typeTag = 0;
-    return &s_typeTag;
+    return Detail::AttributeTag<Attribute>::Get(this);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -882,10 +947,9 @@ double Attribute<ECBase::ECDynArray<E>, L, S, N>::GetNumber()
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-int *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetTypeTag()
+const int *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetTypeTag()
 {
-    static int s_typeTag = 0;
-    return &s_typeTag;
+    return Detail::AttributeTag<Attribute>::Get(this);
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -1055,10 +1119,9 @@ double Attribute<ECBase::ECString, L, S, N>::GetNumber()
 }
 
 template <template <class> class L, template <class> class S, class N>
-int *Attribute<ECBase::ECString, L, S, N>::GetTypeTag()
+const int *Attribute<ECBase::ECString, L, S, N>::GetTypeTag()
 {
-    static int s_typeTag = 0;
-    return &s_typeTag;
+    return Detail::AttributeTag<Attribute>::Get(this);
 }
 
 template <template <class> class L, template <class> class S, class N>
@@ -1125,7 +1188,7 @@ inline __declspec(noinline) short Attribute<short, NoMemberLookup, InternalStora
 }
 
 // Explicit specialization declarations for builtin-type custom policies defined in src/Data/.
-template <> int *Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetTypeTag();
+template <> const int *Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetTypeTag();
 template <> ECBase::ECString Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();

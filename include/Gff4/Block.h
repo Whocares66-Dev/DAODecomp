@@ -15,10 +15,10 @@
 // dev/2026-11-24-tu-pilot.md); they stay declared out of line here, as each
 // copy is matched in its own file.
 #include "Gff4/TypeWord.h"
+#include <cstring>
 #include <xmmintrin.h>
 #include <xstring>
 class Quaternion;
-namespace Math { class Vector4f; }
 template <class K, class V> class Map;
 class LocString;
 namespace ECBase
@@ -48,6 +48,10 @@ class Block
                     unsigned int c); // 0x004DC750: reallocates the data (memset/memmove)
     bool ShiftData(unsigned int pos,
                    int delta); // 0x004DC930: shifts data and child offsets
+    inline __declspec(noinline) void WriteInt32(unsigned int offset, const int *value) // folded with WriteUint32
+    {
+        memcpy(data + offset, value, sizeof(*value));
+    }
     inline __declspec(noinline) void WriteUint32(unsigned int offset, const unsigned int *value) // 0x00474E10
     {
         *(unsigned int *)(data + offset) = *value;
@@ -70,8 +74,8 @@ class Block
                                    TypeWord typeWord); // 0x00479A90
     unsigned char ReadByteChecked(unsigned int offset,
                                   TypeWord typeWord); // 0x00479AB0
-    Math::Vector4f *ReadVector3Checked(Math::Vector4f *out, unsigned int offset,
-                             TypeWord typeWord); // 0x005FEA20
+    float *ReadVector3Checked(float *out, unsigned int offset,
+                              TypeWord typeWord); // 0x005FEA20
     static wchar_t *__cdecl GetBlockData(void *file,
                                       unsigned int offset); // 0x0062A060
     wchar_t *GetBlockDataChecked(unsigned int offset,

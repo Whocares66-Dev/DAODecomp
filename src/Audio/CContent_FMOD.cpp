@@ -2298,7 +2298,7 @@ bool EclipsePrivate::CContent_FMOD::GetProperty(ECBase::ECString *name, void *va
 
 // From src/Audio/0x005C1F80_EclipsePrivate_CContent_FMOD_GetParameter.cpp
 // FUNCTION: 0x005C1F80
-FMOD::EventParameter *EclipsePrivate::CContent_FMOD::GetParameter(ECBase::ECString *param)
+FMOD::EventParameter *EclipsePrivate::CContent_FMOD::GetParameter(const ECBase::ECString *param)
 {
     if (event != 0)
     {
@@ -2777,7 +2777,7 @@ done:
 
 // From src/Audio/0x005C3530_EclipsePrivate_CContent_FMOD_SetParameter.cpp
 // FUNCTION: 0x005C3530
-bool EclipsePrivate::CContent_FMOD::SetParameter(ECBase::ECString *name, float value, bool seek)
+bool EclipsePrivate::CContent_FMOD::SetParameter(const ECBase::ECString *name, float value, bool seek)
 {
     if (event != 0)
     {

@@ -27,10 +27,6 @@ extern const float kMovementSpeedAccelRate = 8.0f;      // 0x00B596B0
 extern const float kMovementSlopePenalty = 0.65f;       // 0x00B596B4
 extern const float kMovementFacingEpsilon = 1e-6f;      // 0x00B596B8
 
-namespace Angle
-{
-}
-
 static inline Pathfinding::World *GetWorld(MovementPath *path)
 {
     return path->world;
@@ -261,15 +257,15 @@ void MovementController::PushAnimInput(MoveUpdateFrame *update)
     __declspec(align(16)) int inputStorage[sizeof(MovementInput) / sizeof(int)];
     MovementInput &in = *(MovementInput *)inputStorage;
     float scale = speed * slopeFactor;
-    *&in.vecs[0] = update->position.v;
-    *&in.vecs[1] = movementDirection.v;
-    *&in.vecs[2] = desiredFacing.v;
-    *&in.vecs[3] = facing.v;
+    in.vecs[0] = update->position.v;
+    in.vecs[1] = movementDirection.v;
+    in.vecs[2] = desiredFacing.v;
+    in.vecs[3] = facing.v;
     in.speed = scale;
     in.targetSpeed = targetSpeed;
     in.remainingDistance = distanceLeft;
-    *(int *)((char *)&in + 0x5c) = 0;
-    *&in.vecs[4] = groundNormal.v;
+    in.state = 0;
+    in.vecs[4] = groundNormal.v;
     animationController->SetInput(&in);
     bool moveTarget = hasMoveTarget;
     MovementAnimController *controller = animationController;

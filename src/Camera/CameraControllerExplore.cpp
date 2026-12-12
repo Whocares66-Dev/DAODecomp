@@ -255,7 +255,7 @@ void CameraControllerExplore::ApplyOrbit()
         sceneRig->StartOrbit(0xffffffff, GetPivotOffset(&pivot), closeOrbitRadius, farOrbitRadius, orbitPitch,
                              focusPosition);
         sceneRig = rig;
-        sceneRig->StartLookAt(0xffffffff, &GetPivotOffset(&pivot)->v, &focusPosition->v);
+        sceneRig->StartLookAt(0xffffffff, GetPivotOffset(&pivot), focusPosition);
     }
     float orbitPitch = closePitch;
     float farOrbitRadius = farRadius;
@@ -264,7 +264,7 @@ void CameraControllerExplore::ApplyOrbit()
     Math::Vector4f *focusPosition = &focus;
     sceneRig->SetOrbit(GetPivotOffset(&pivot), closeOrbitRadius, farOrbitRadius, orbitPitch, focusPosition);
     sceneRig = rig;
-    sceneRig->SetLookAt(&GetPivotOffset(&pivot)->v, &focusPosition->v);
+    sceneRig->SetLookAt(GetPivotOffset(&pivot), focusPosition);
     rig->pullInReleaseAllowed = focusEase.active == 0;
 }
 

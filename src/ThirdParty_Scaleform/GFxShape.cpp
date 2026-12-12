@@ -32,10 +32,6 @@
 #include "gfx/GFxConstShapeWithStyles.h"
 #include "gfx/GFxShapeWithStyles.h"
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x00944410 GRenderer::FillTexture::FillTexture
 
 // FUNCTION: 0x00944420
@@ -1518,51 +1514,17 @@ void GFxShapeBase::ResetCache()
     PreTessellatedScaleKey = 0x7fffffff;
 }
 
-static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned startBit)
+static GINLINE void InitPathStream(GFxStreamContext &stream, const UByte *data)
 {
-    unsigned value;
-    switch (startBit)
-    {
-    case 0:
-        value = stream.pData[stream.CurByteIndex] >> 4;
-        stream.CurBitIndex = 4;
-        break;
-    case 1:
-        value = (stream.pData[stream.CurByteIndex] >> 3) & 15;
-        stream.CurBitIndex = 5;
-        break;
-    case 2:
-        value = (stream.pData[stream.CurByteIndex] >> 2) & 15;
-        stream.CurBitIndex = 6;
-        break;
-    case 3:
-        value = (stream.pData[stream.CurByteIndex] >> 1) & 15;
-        stream.CurBitIndex = 7;
-        break;
-    case 4:
-        value = stream.pData[stream.CurByteIndex] & 15;
-        stream.CurBitIndex = 0;
-        ++stream.CurByteIndex;
-        break;
-    case 5:
-        value = ((stream.pData[stream.CurByteIndex] & 7) << 1) | (stream.pData[stream.CurByteIndex + 1] >> 7);
-        stream.CurBitIndex = 1;
-        ++stream.CurByteIndex;
-        break;
-    case 6:
-        value = ((stream.pData[stream.CurByteIndex] & 3) << 2) | (stream.pData[stream.CurByteIndex + 1] >> 6);
-        stream.CurBitIndex = 2;
-        ++stream.CurByteIndex;
-        break;
-    case 7:
-        value = ((stream.pData[stream.CurByteIndex] & 1) << 3) | (stream.pData[stream.CurByteIndex + 1] >> 5);
-        stream.CurBitIndex = 3;
-        ++stream.CurByteIndex;
-        break;
-    default:
-        value = 0;
-    }
-    return value;
+    stream.pData = data;
+    stream.DataSize = -1;
+    stream.CurByteIndex = 0;
+    stream.CurBitIndex = 0;
+}
+
+static GINLINE void SkipPathBytes(GFxStreamContext &stream, UPInt count)
+{
+    stream.CurByteIndex += count;
 }
 
 // Initializes a shape path reader and advances to the first record.
@@ -1570,19 +1532,11 @@ static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned 
 GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
 {
     pShapeDef = static_cast<const GFxConstShapeNoStyles *>(shape);
-    Stream.pData = pShapeDef->GFxConstShapeNoStyles::vf16();
-    Stream.DataSize = -1;
-    Stream.CurByteIndex = 0;
-    Stream.CurBitIndex = 0;
-    _ReadWriteBarrier();
+    InitPathStream(Stream, pShapeDef->GFxConstShapeNoStyles::vf16());
     Record = Rec_None;
     if (Stream.pData)
     {
-        _ReadWriteBarrier();
-        unsigned char header = Stream.pData[Stream.CurByteIndex];
-        ++Stream.CurByteIndex;
-        _ReadWriteBarrier();
-        PathFlags = header;
+        PathFlags = Stream.ReadU8();
         if (shape->Flags2C & GFxShapeBase::Flags_Sfactor20)
         {
             PathFlags |= 0x80;
@@ -1592,9 +1546,8 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
         {
             Sfactor = 1.0f;
         }
-        Stream.CurByteIndex += ((PathFlags >> 3) & 3) + 1;
-        _ReadWriteBarrier();
-        if (PathFlags & 1)
+        SkipPathBytes(Stream, ((PathFlags & Mask_NumBytesInMemCnt) >> Shift_NumBytesInMemCnt) + 1);
+        if (PathFlags & Flags_HasFillStyles)
         {
             int offset = static_cast<volatile UPInt &>(Stream.CurByteIndex);
             unsigned short value = (Stream.pData[offset + 1] << 8) | Stream.pData[offset];
@@ -1605,27 +1558,17 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
         {
             CurFillStylesNum = 0;
         }
-        unsigned startBit;
-        if (PathFlags & 2)
+        if (PathFlags & Flags_HasLineStyles)
         {
-            unsigned short value = (Stream.pData[Stream.CurByteIndex + 1] << 8) | Stream.pData[Stream.CurByteIndex];
-            Stream.CurByteIndex += 2;
-            CurLineStylesNum = value;
-            FillBase = 0;
-            LineBase = 0;
-            _ReadWriteBarrier();
-            startBit = Stream.CurBitIndex;
+            CurLineStylesNum = Stream.ReadU16();
         }
         else
         {
             CurLineStylesNum = 0;
-            FillBase = 0;
-            LineBase = 0;
-            _ReadWriteBarrier();
-            startBit = Stream.CurBitIndex;
         }
-        NumFillBits = ReadPathNibble(Stream, startBit);
-        NumLineBits = ReadPathNibble(Stream, Stream.CurBitIndex);
+        FillBase = LineBase = 0;
+        NumFillBits = Stream.ReadUInt4();
+        NumLineBits = Stream.ReadUInt4();
         MoveY = 0;
         MoveX = 0;
         CurEdgesCount = 0;

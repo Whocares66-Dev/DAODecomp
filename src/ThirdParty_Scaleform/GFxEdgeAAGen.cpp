@@ -7,73 +7,6 @@
 #include "gfx/GTessellator.h"
 #include <math.h>
 
-// Corner colour propagation for one triangle (0x009EB390, 0x009EB820).
-__declspec(noinline) void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2,
-                                               GRenderer::VertexXY16iC32 &v3, int id1, int id2, int id3);
-
-__declspec(noinline) void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2,
-                                               GRenderer::VertexXY16iCF32 &v3, int id1, int id2, int id3);
-
-float FUN_009EB050(short *, short *, short *);
-
-__forceinline void blend(short *p, short *a, short *b)
-{
-    float t = FUN_009EB050(p, a, b);
-    unsigned x = *(unsigned *)(a + 2), y = *(unsigned *)(b + 2);
-    float blue = (float)(x & 255);
-    float green = (float)((x >> 8) & 255);
-    float red = (float)((x >> 16) & 255);
-    unsigned r = (unsigned)(float)(red + t * ((float)((y >> 16) & 255) - red));
-    unsigned g = (unsigned)(float)(green + t * ((float)((y >> 8) & 255) - green));
-    unsigned bl = (unsigned)(float)(blue + t * ((float)(y & 255) - blue));
-    *(unsigned *)(p + 2) |= ((r << 8 | g) << 8 | bl);
-}
-
-// Interpolates vertex colors for clipped vertices.
-__forceinline void interpolate(GRenderer::VertexXY16iCF32 *out, GRenderer::VertexXY16iCF32 *a,
-                               GRenderer::VertexXY16iCF32 *b)
-{
-    unsigned ac = a->Color, bc = b->Color;
-    if (ac == bc)
-    {
-        out->Color = ac;
-        return;
-    }
-    float t = FUN_009EB050((short *)out, (short *)a, (short *)b);
-    float a0 = (float)(unsigned char)ac;
-    float a1 = (float)((unsigned char *)&a->Color)[1];
-    float a2 = (float)((unsigned char *)&a->Color)[2];
-    float a3 = (float)((unsigned char *)&a->Color)[3];
-    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->Color)[3] - a3));
-    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->Color)[2] - a2));
-    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->Color)[1] - a1));
-    unsigned c0 = (unsigned)(float)(a0 + t * ((float)(unsigned char)bc - a0));
-    out->Color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
-}
-
-__forceinline void interpolateShared(GRenderer::VertexXY16iCF32 *out, GRenderer::VertexXY16iCF32 *a,
-                                     GRenderer::VertexXY16iCF32 *b, unsigned &bc)
-{
-    unsigned ac = a->Color;
-    bc = b->Color;
-    if (ac == bc)
-    {
-        out->Color = ac;
-        return;
-    }
-    float t = FUN_009EB050((short *)out, (short *)a, (short *)b);
-    float a0 = (float)(unsigned char)ac;
-    float a1 = (float)((unsigned char *)&a->Color)[1];
-    float a2 = (float)((unsigned char *)&a->Color)[2];
-    float a3 = (float)((unsigned char *)&a->Color)[3];
-    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->Color)[3] - a3));
-    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->Color)[2] - a2));
-    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->Color)[1] - a1));
-    unsigned c0 = (unsigned)(float)(a0 + t * ((float)(unsigned char)bc - a0));
-    out->Color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
-}
-
-// From src/ThirdParty_Scaleform/0x009EB020_FUN_009EB020.cpp
 // FUNCTION: 0x009EB020
 void GFxEdgeAAGenerator::ProcessAndSortEdges(GCoordType width, GEdgeAA::AA_Method aaMethod)
 {
@@ -82,37 +15,21 @@ void GFxEdgeAAGenerator::ProcessAndSortEdges(GCoordType width, GEdgeAA::AA_Metho
         EdgeAA.SortTrianglesByStyle();
 }
 
-static inline float upper(float x, float hi)
-{
-    return x < hi ? x : hi;
-}
-
-static inline float lower(float x, float lo)
-{
-    return x < lo ? lo : x;
-}
-
-static inline float clamp(float x, float lo, float hi)
-{
-    return lower(upper(x, hi), lo);
-}
-
 // Computes the clamped projection of a point onto a segment.
-// From src/ThirdParty_Scaleform/0x009EB050_FUN_009EB050.cpp
 // FUNCTION: 0x009EB050
 float FUN_009EB050(short *p, short *a, short *b)
 {
     float result = 0.5f;
-    float dx = (float)(int)b[0] - (float)(int)a[0];
-    float dy = (float)(int)b[1] - (float)(int)a[1];
+    float dx = Float(b[0]) - Float(a[0]);
+    float dy = Float(b[1]) - Float(a[1]);
     float len = dx * dx + dy * dy;
     if (fabs(len) > 0.0001)
     {
-        float py = (float)(int)p[1] - (float)(int)a[1];
-        float px = (float)(int)p[0] - (float)(int)a[0];
+        float py = Float(p[1]) - Float(a[1]);
+        float px = Float(p[0]) - Float(a[0]);
         float dot = py * dy + px * dx;
         float t = dot / len;
-        result = clamp(t, 0.0f, 1.0f);
+        result = GTL::gclamp(t, 0.0f, 1.0f);
     }
     return result;
 }
@@ -164,7 +81,44 @@ GFxEdgeAAGenerator::~GFxEdgeAAGenerator()
 {
 }
 
-// From src/ThirdParty_Scaleform/0x009EB390_FUN_009EB390.cpp
+static GINLINE void blend(GRenderer::VertexXY16iC32 *p, GRenderer::VertexXY16iC32 *a, GRenderer::VertexXY16iC32 *b)
+{
+    Float t = FUN_009EB050(&p->x, &a->x, &b->x);
+    UInt32 x = a->Color, y = b->Color;
+    Float blue = Float(x & 255);
+    Float green = Float((x >> 8) & 255);
+    Float red = Float((x >> 16) & 255);
+    UInt32 r = UInt(Float(red + t * (Float((y >> 16) & 255) - red)));
+    UInt32 g = UInt(Float(green + t * (Float((y >> 8) & 255) - green)));
+    UInt32 bl = UInt(Float(blue + t * (Float(y & 255) - blue)));
+    p->Color |= ((r << 8 | g) << 8 | bl);
+}
+
+// Interpolates vertex colors for clipped vertices.
+static GINLINE void interpolate(GRenderer::VertexXY16iCF32 *out, GRenderer::VertexXY16iCF32 *a,
+                                GRenderer::VertexXY16iCF32 *b, UInt32 &bc)
+{
+    UInt32 ac = a->Color;
+    bc = b->Color;
+    if (ac == bc)
+    {
+        out->Color = ac;
+        return;
+    }
+    Float t = FUN_009EB050(&out->x, &a->x, &b->x);
+    const UByte *aChannels = (const UByte *)&a->Color;
+    const UByte *bChannels = (const UByte *)&b->Color;
+    Float blue = Float(UByte(ac));
+    Float green = Float(aChannels[1]);
+    Float red = Float(aChannels[2]);
+    Float alpha = Float(aChannels[3]);
+    UInt32 outAlpha = UInt(Float(alpha + t * (Float(bChannels[3]) - alpha)));
+    UInt32 outRed = UInt(Float(red + t * (Float(bChannels[2]) - red)));
+    UInt32 outGreen = UInt(Float(green + t * (Float(bChannels[1]) - green)));
+    UInt32 outBlue = UInt(Float(blue + t * (Float(UByte(bc)) - blue)));
+    out->Color = (((outAlpha << 8) | outRed) << 8 | outGreen) << 8 | outBlue;
+}
+
 // FUNCTION: 0x009EB390
 void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC32 &v2, GRenderer::VertexXY16iC32 &v3,
                           int id1, int id2, int id3)
@@ -175,76 +129,37 @@ void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC
         {
             if (!(id3 & 0xc0000000))
             {
-                v1.Color |= v3.Color & 0xffffff;
-                v2.Color |= v3.Color & 0xffffff;
+                v1.Color |= v3.Color & GFC_RGB32_RGB_MASK;
+                v2.Color |= v3.Color & GFC_RGB32_RGB_MASK;
             }
         }
         else if (id3 & 0xc0000000)
         {
-            v1.Color |= v2.Color & 0xffffff;
-            v3.Color |= v2.Color & 0xffffff;
+            v1.Color |= v2.Color & GFC_RGB32_RGB_MASK;
+            v3.Color |= v2.Color & GFC_RGB32_RGB_MASK;
         }
         else
-            blend(&v1.x, &v2.x, &v3.x);
+            blend(&v1, &v2, &v3);
     }
     else if (id2 & 0xc0000000)
     {
         if (id3 & 0xc0000000)
         {
-            v2.Color |= v1.Color & 0xffffff;
-            v3.Color |= v1.Color & 0xffffff;
+            v2.Color |= v1.Color & GFC_RGB32_RGB_MASK;
+            v3.Color |= v1.Color & GFC_RGB32_RGB_MASK;
         }
         else
-            blend(&v2.x, &v1.x, &v3.x);
+            blend(&v2, &v1, &v3);
     }
     else if (id3 & 0xc0000000)
-        blend(&v3.x, &v1.x, &v2.x);
+        blend(&v3, &v1, &v2);
 }
 
-// FUNCTION: 0x009EBDC0
-void GFxEdgeAAGenerator::UpdateEdgeAATriangleColors(GFxVertexArray *pvertices)
-{
-    GRenderer::VertexFormat vf = pvertices->GetFormat();
-    UInt i;
-
-    if (!pvertices->GetSize())
-        return;
-
-    switch (vf)
-    {
-    case GRenderer::Vertex_XY16iC32: {
-        GRenderer::VertexXY16iC32 *prawVertices = (GRenderer::VertexXY16iC32 *)pvertices->GetVertexPtr(0);
-        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
-        {
-            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
-            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
-                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
-        }
-    }
-    break;
-
-    case GRenderer::Vertex_XY16iCF32: {
-        GRenderer::VertexXY16iCF32 *prawVertices = (GRenderer::VertexXY16iCF32 *)pvertices->GetVertexPtr(0);
-        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
-        {
-            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
-            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
-                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
-        }
-    }
-    break;
-
-    default:
-        break;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009EB820_FUN_009EB820.cpp
 // FUNCTION: 0x009EB820
 void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2,
                           GRenderer::VertexXY16iCF32 &v3, int id1, int id2, int id3)
 {
-    unsigned cachedColor;
+    UInt32 cachedColor;
     if (id1 & 0xc0000000)
     {
         if (id2 & 0xc0000000)
@@ -261,7 +176,7 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
             v3.Color = v2.Color;
         }
         else
-            interpolateShared(&v1, &v2, &v3, cachedColor);
+            interpolate(&v1, &v2, &v3, cachedColor);
     }
     else if (id2 & 0xc0000000)
     {
@@ -271,10 +186,52 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
             v3.Color = v1.Color;
         }
         else
-            interpolateShared(&v2, &v1, &v3, cachedColor);
+            interpolate(&v2, &v1, &v3, cachedColor);
     }
     else if (id3 & 0xc0000000)
-        interpolate(&v3, &v1, &v2);
+    {
+        UInt32 color;
+        interpolate(&v3, &v1, &v2, color);
+    }
+}
+
+// FUNCTION: 0x009EBDC0
+void GFxEdgeAAGenerator::UpdateEdgeAATriangleColors(GFxVertexArray *pvertices)
+{
+    GRenderer::VertexFormat vf = pvertices->GetFormat();
+    UInt i;
+
+    if (!pvertices->GetSize())
+        return;
+
+    switch (vf)
+    {
+    case GRenderer::Vertex_XY16iC32: {
+        GRenderer::VertexXY16iC32 *prawVertices = static_cast<GRenderer::VertexXY16iC32 *>(pvertices->GetVertexPtr(0));
+        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
+        {
+            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
+                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
+        }
+    }
+    break;
+
+    case GRenderer::Vertex_XY16iCF32: {
+        GRenderer::VertexXY16iCF32 *prawVertices =
+            static_cast<GRenderer::VertexXY16iCF32 *>(pvertices->GetVertexPtr(0));
+        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
+        {
+            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
+                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
+        }
+    }
+    break;
+
+    default:
+        break;
+    }
 }
 
 // FUNCTION: 0x009EBF50

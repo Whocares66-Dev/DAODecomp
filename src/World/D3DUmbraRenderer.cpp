@@ -104,8 +104,8 @@ void D3DDriver::D3DUmbraRenderer::DrawQuery(Umbra::Commander::OcclusionQuery *qu
 
 {
     D3DDeviceStateCache *sc = &this->driver->stateCache;
-    sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), query->getTriangles(),
-                               0x66, query->getVertices(), 0xc);
+    sc->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, query->getVertexCount(), query->getTriangleCount(),
+                               query->getTriangles(), D3DFMT_INDEX32, query->getVertices(), 0xc);
 }
 
 // From src/World/0x00877C30_D3DDriver_D3DUmbraRenderer_ReleaseResources.cpp
@@ -185,7 +185,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
             material.Emissive.a = 1.0f;
             material.Power = 0.0f;
             device->SetMaterial(&material);
-            driver->stateCache.DrawPrimitiveUP(2, 1, &v, 0xc);
+            driver->stateCache.DrawPrimitiveUP(D3DPT_LINELIST, 1, &v, 0xc);
         }
         debugLines.Clear(false);
     }

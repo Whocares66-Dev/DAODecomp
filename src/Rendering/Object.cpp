@@ -1046,7 +1046,7 @@ GraphicsStructures::TriggerSubObject::TriggerSubObject(const Vector3f *srcPoints
         LoadVector3(v, &srcPoints[i]);
         points[i].simd = v.v;
     }
-    collision.SetFromPoints((void *)srcPoints, 0x10, pointCount);
+    collision.SetFromPoints(srcPoints, sizeof(Vector3f), pointCount);
 }
 
 // From
@@ -3610,7 +3610,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
         if (rootNode != 0)
         {
             Math::Matrix4x4f cell;
-            rootNode->UpdateWorldTransform(&m, &m, m.InverseScaled(&cell, &s.x));
+            rootNode->UpdateWorldTransform(&m, &m, m.InverseScaled(&cell, s));
         }
     }
 

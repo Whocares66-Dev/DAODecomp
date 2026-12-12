@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ScriptingPCH.h"
-#define DAO_ADOPT_AREA_LOAD_TYPES
 #include "CVirtualMachineScript.h"
 #include "CVirtualMachineStack.h"
 #include "CVirtualMachine.h"
@@ -11,7 +10,6 @@
 #include "CVirtualMachineCmdImplementer.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "VC8VectorAccess.h"
 #include "Scripting/VMOpcodes.h"
 #include <string>
 #include "Resources.h"
@@ -27,10 +25,8 @@
 #include "Diagnostics.h"
 #include <cstring>
 
-template <class T> static inline size_t InlineVectorSize(const std::vector<T> *v)
-{
-    return (VC8VectorFirst(*v) == 0 ? 0 : VC8VectorLast(*v) - VC8VectorFirst(*v));
-}
+extern const unsigned int DAT_00AF046C;
+extern const unsigned int DAT_00AF0468;
 
 template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array, unsigned int element)
 {
@@ -130,25 +126,19 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
     return 1;
 }
 
-extern const unsigned int DAT_00AF046C;
-
-__declspec(noinline) int CVirtualMachineStack::GetDword_0x0()
+// GOG calls the linker-folded sp getter at 0x004621C0.
+int CVirtualMachineStack::GetDword_0x0()
 {
     return sp;
 }
 
-// the exe folds this trivial body with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
+// The linker folds this constructor with Fesl::IntrusiveList::IntrusiveList at 0x0041CAF0.
 ScriptStackValue::ScriptStackValue()
 {
     tag = 0;
     value.p = 0;
     owner = 0;
 }
-
-#undef DAO_ADOPT_AREA_LOAD_TYPES
-
-// The exe keeps push_back out of line for this instantiation (0x005ABD70).
-extern const unsigned int DAT_00AF0468;
 
 // From src/Scripting/0x00A2CE80_CVirtualMachineScript_CVirtualMachineScript.cpp
 // FUNCTION: 0x00A2CE80
@@ -171,7 +161,8 @@ CVirtualMachineScript::CVirtualMachineScript()
 // FUNCTION: 0x00A2CF10
 bool CVirtualMachineScript::ParseHeader(Resources *resource)
 {
-    char *data = static_cast<char *>(resource->Data());
+    void *buffer = resource->Data();
+    const char *data = static_cast<const char *>(buffer);
     int size = resource->Size();
     if (!data || size < 0xd)
         return false;
@@ -192,7 +183,7 @@ bool CVirtualMachineScript::ParseHeader(Resources *resource)
         startAddress = 0xd;
         scriptFlags = 0;
         resourceHandle = *resource;
-        code = reinterpret_cast<unsigned char *>(data + 0xd);
+        code = static_cast<unsigned char *>(buffer) + 0xd;
         codeSize = size + 0xd;
         return true;
     }
@@ -212,9 +203,6 @@ CVirtualMachineStack::CVirtualMachineStack() throw()
 // FUNCTION: 0x00A2D010
 int ScriptArray::ElementType(int type)
 {
-    int iVar1;
-
-    iVar1 = type - kInt;
     switch (type)
     {
     case kInt:
@@ -228,8 +216,7 @@ int ScriptArray::ElementType(int type)
     case kObject:
         return Scripting::ScriptType::Object;
     default:
-        iVar1 = type;
-        break;
+        return type;
     case kStructure + 0:
     case kStructure + 1:
     case kStructure + 2:
@@ -240,54 +227,37 @@ int ScriptArray::ElementType(int type)
     case kStructure + 7:
     case kStructure + 8:
     case kStructure + 9:
-        break;
+        return type - kInt;
     }
-    return iVar1;
 }
 
 // From src/Scripting/0x00A2D090_CVirtualMachineStack_SetCellType.cpp
 // FUNCTION: 0x00A2D090
 void CVirtualMachineStack::SetCellType(int type, int index)
 {
-    this->tags[index] = type;
-    if (type == 5 || type == 0x60)
-        goto zc;
-    if ((unsigned)(type - 0x10) <= 9)
-        goto ze;
-    if (type >= 0x40 && type <= 0x59)
-        goto zc;
-    if (type == 0x44)
-        goto zc;
-    if (type == 3)
-        goto ze;
-    if (type == 4)
-    {
-        this->values[index].f = 0.0f;
-        return;
-    }
-    if (type == 6)
-    {
-        this->values[index].i = -1;
-    }
-    return;
-zc:
-    this->values[index].i = 0;
-    return;
-ze:
-    this->values[index].i = 0;
+    tags[index] = type;
+    if (type == Scripting::ScriptType::String || type == Scripting::ScriptType::Resource)
+        values[index].str = 0;
+    else if (type >= Scripting::ScriptType::EngineStructure && type <= Scripting::ScriptType::EngineStructure + 9)
+        values[index].p = 0;
+    else if ((type >= ScriptArray::kInt && type <= ScriptArray::kStructure + 9) || type == ScriptArray::kResource)
+        values[index].array = 0;
+    else if (type == Scripting::ScriptType::Int)
+        values[index].i = 0;
+    else if (type == Scripting::ScriptType::Float)
+        values[index].f = 0.0f;
+    else if (type == Scripting::ScriptType::Object)
+        values[index].i = -1;
 }
 
 // From src/Scripting/0x00A2D110_CVirtualMachineStack_AddToInteger.cpp
 // FUNCTION: 0x00A2D110
-int CVirtualMachineStack::AddToInteger(int index, int delta)
+void CVirtualMachineStack::AddToInteger(int index, int delta)
 {
-    if (index >= 0 && this->owner != 0 && this->tags[index] == 3)
+    if (index >= 0 && owner && tags[index] == Scripting::ScriptType::Int)
     {
-        Cell *p = this->values;
-        this->values[index].i += delta;
-        return (int)&p[index];
+        values[index].i += delta;
     }
-    return index;
 }
 
 // FUNCTION: 0x00A2D140
@@ -360,43 +330,6 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *imple
     {
         implementer->InitializeCommands();
     }
-}
-
-template <>
-inline ScriptArrayRef<ScriptArray::IntArray>::ScriptArrayRef(const ScriptArrayRef &other)
-    : elements(other.elements), refCount(other.refCount)
-{
-    ++*refCount;
-}
-template <>
-inline ScriptArrayRef<ScriptArray::FloatArray>::ScriptArrayRef(const ScriptArrayRef &other)
-    : elements(other.elements), refCount(other.refCount)
-{
-    ++*refCount;
-}
-template <>
-inline ScriptArrayRef<ScriptArray::ObjectArray>::ScriptArrayRef(const ScriptArrayRef &other)
-    : elements(other.elements), refCount(other.refCount)
-{
-    ++*refCount;
-}
-template <>
-inline ScriptArrayRef<ScriptArray::StringArray>::ScriptArrayRef(const ScriptArrayRef &other)
-    : elements(other.elements), refCount(other.refCount)
-{
-    ++*refCount;
-}
-template <>
-inline ScriptArrayRef<ScriptArray::ResourceArray>::ScriptArrayRef(const ScriptArrayRef &other)
-    : elements(other.elements), refCount(other.refCount)
-{
-    ++*refCount;
-}
-template <>
-inline ScriptArrayRef<ScriptArray::StructureArray>::ScriptArrayRef(const ScriptArrayRef &other)
-    : elements(other.elements), refCount(other.refCount)
-{
-    ++*refCount;
 }
 
 // FUNCTION: 0x00A2D260
@@ -546,19 +479,19 @@ void CVirtualMachineStack::PushCell(int tag)
 // FUNCTION: 0x00A2D4E0
 void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destination)
 {
-    if (tag == 5 || tag == 0x60)
+    if (tag == Scripting::ScriptType::String || tag == Scripting::ScriptType::Resource)
     {
         destination->str = new ECBase::ECString(*source->str);
         return;
     }
-    else if ((unsigned)(tag - 0x10) <= 9)
+    else if (tag >= Scripting::ScriptType::EngineStructure && tag <= Scripting::ScriptType::EngineStructure + 9)
     {
         CVirtualMachineCmdImplementer *impl = this->owner->implementer;
-        destination->p = impl->CopyGameDefinedStructure(tag - 0x10, source->p);
+        destination->p = impl->CopyGameDefinedStructure(tag - Scripting::ScriptType::EngineStructure, source->p);
     }
     else
     {
-        if ((tag >= 0x40 && tag <= 0x59) || tag == 0x44)
+        if ((tag >= ScriptArray::kInt && tag <= ScriptArray::kStructure + 9) || tag == ScriptArray::kResource)
         {
             destination->array = new ScriptArray(*source->array);
             return;
@@ -570,14 +503,13 @@ void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destinat
 
 // From src/Scripting/0x00A2D610_CVirtualMachineStack_CopyCellValue.cpp
 // FUNCTION: 0x00A2D610
-void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, CVirtualMachineStack *sourceStack)
+void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, const CVirtualMachineStack *sourceStack)
 {
     if (sourceStack == 0)
     {
         sourceStack = this;
     }
-    CVirtualMachineStack *src = sourceStack;
-    CopyValue(src->tags[sourceIndex], src->values + sourceIndex, this->values + destIndex);
+    CopyValue(sourceStack->tags[sourceIndex], sourceStack->values + sourceIndex, values + destIndex);
 }
 
 // From src/Scripting/0x00A2D650_CVirtualMachine_StackPushInteger.cpp
@@ -655,14 +587,14 @@ int CVirtualMachine::StackPushResource(const ECBase::ECString *s)
 
 // From src/Scripting/0x00A2D920_CVirtualMachine_StackPushEngineStructure.cpp
 // FUNCTION: 0x00A2D920
-int CVirtualMachine::StackPushEngineStructure(int a, void *b)
+int CVirtualMachine::StackPushEngineStructure(int type, void *structure)
 {
     if (implementer == 0)
     {
         return 0;
     }
-    void *handle = implementer->CopyGameDefinedStructure(a, b);
-    stack.PushCell(a + Scripting::ScriptType::EngineStructure);
+    void *handle = implementer->CopyGameDefinedStructure(type, structure);
+    stack.PushCell(type + Scripting::ScriptType::EngineStructure);
     int index = stack.GetDword_0x0();
     stack.values[index - 1].p = handle;
     return 1;
@@ -716,15 +648,15 @@ int ScriptArray::Size()
     switch (type)
     {
     case kInt:
-        return InlineVectorSize(GetIntVector());
+        return GetIntVector()->InlineSize();
     case kFloat:
-        return InlineVectorSize(GetFloatVector());
+        return GetFloatVector()->InlineSize();
     case kObject:
-        return InlineVectorSize(GetObjectVector());
+        return GetObjectVector()->InlineSize();
     case kString:
-        return InlineVectorSize(GetStringVector());
+        return GetStringVector()->InlineSize();
     case kResource:
-        return InlineVectorSize(GetResourceVector());
+        return GetResourceVector()->InlineSize();
     case kStructure + 0:
     case kStructure + 1:
     case kStructure + 2:
@@ -735,7 +667,7 @@ int ScriptArray::Size()
     case kStructure + 7:
     case kStructure + 8:
     case kStructure + 9:
-        return InlineVectorSize(GetStructureVector());
+        return GetStructureVector()->InlineSize();
     }
     return 0;
 }
@@ -936,7 +868,7 @@ ScriptArray::ScriptArray(int arrayType)
 }
 
 // FUNCTION: 0x00A2EC20
-int CVirtualMachineStack::WriteArrayElement(int valueIndex, int arrayIndex, unsigned int element, int unused)
+int CVirtualMachineStack::WriteArrayElement(int valueIndex, int arrayIndex, unsigned int element, int sizeInCells)
 {
     CVirtualMachine *vm;
     if (valueIndex >= 0 && arrayIndex >= 0 && (vm = owner) != 0 && arrayIndex != sp)
@@ -1011,7 +943,7 @@ ScriptCache::~ScriptCache()
 // FUNCTION: 0x00A2F260
 void CVirtualMachineStack::FreeCellValue(int type, Cell *cell)
 {
-    if (type == 5 || type == 0x60)
+    if (type == Scripting::ScriptType::String || type == Scripting::ScriptType::Resource)
     {
         ECBase::ECString *p = cell->str;
         if (p != 0)
@@ -1022,17 +954,17 @@ void CVirtualMachineStack::FreeCellValue(int type, Cell *cell)
     }
     else
     {
-        if ((unsigned)(type - 0x10) <= 9)
+        if (type >= Scripting::ScriptType::EngineStructure && type <= Scripting::ScriptType::EngineStructure + 9)
         {
             if (cell->p != 0)
             {
                 CVirtualMachineCmdImplementer *impl = this->owner->implementer;
-                impl->DestroyGameDefinedStructure(type - 0x10, cell->p);
+                impl->DestroyGameDefinedStructure(type - Scripting::ScriptType::EngineStructure, cell->p);
             }
             cell->p = 0;
             return;
         }
-        if ((type >= 0x40 && type <= 0x59) || type == 0x44)
+        if ((type >= ScriptArray::kInt && type <= ScriptArray::kStructure + 9) || type == ScriptArray::kResource)
         {
             if (cell->p != 0)
             {
@@ -1211,7 +1143,7 @@ int CVirtualMachine::StackPopResource(ECBase::ECString *out)
 
 // From src/Scripting/0x00A2F650_CVirtualMachine_StackPopEngineStructure.cpp
 // FUNCTION: 0x00A2F650
-int CVirtualMachine::StackPopEngineStructure(int a, void **out)
+int CVirtualMachine::StackPopEngineStructure(int type, void **out)
 {
     int n = stack.GetDword_0x0();
     if (n <= 0)
@@ -1219,7 +1151,7 @@ int CVirtualMachine::StackPopEngineStructure(int a, void **out)
         return 0;
     }
     n = n - 1;
-    if (stack.tags[n] != a + Scripting::ScriptType::EngineStructure)
+    if (stack.tags[n] != type + Scripting::ScriptType::EngineStructure)
     {
         return 0;
     }
@@ -1228,7 +1160,7 @@ int CVirtualMachine::StackPopEngineStructure(int a, void **out)
     {
         return 0;
     }
-    *out = implementer->CopyGameDefinedStructure(a, value);
+    *out = implementer->CopyGameDefinedStructure(type, value);
     stack.Truncate(n);
     return 1;
 }
@@ -1415,12 +1347,10 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
 
 // From src/Scripting/0x00A2FB90_CVirtualMachineStack_SaveStack.cpp
 // FUNCTION: 0x00A2FB90
-void CVirtualMachineStack::SaveStack(CVirtualMachineStack *source, int localsBytes, int globalsBytes)
+void CVirtualMachineStack::SaveStack(const CVirtualMachineStack *source, int localsBytes, int globalsBytes)
 {
     unsigned int uVar2;
     int *piVar3;
-    int iVar1;
-
     Reset();
     localsBytes = localsBytes >> 2;
     globalsBytes = globalsBytes >> 2;
@@ -1442,10 +1372,10 @@ void CVirtualMachineStack::SaveStack(CVirtualMachineStack *source, int localsByt
     {
         globalsBytes = 0;
     }
-    iVar1 = source->bp;
-    if (iVar1 < globalsBytes)
+    int basePointer = source->bp;
+    if (basePointer < globalsBytes)
     {
-        globalsBytes = iVar1;
+        globalsBytes = basePointer;
     }
     if (localsBytes > 0x10000)
     {
@@ -1455,9 +1385,9 @@ void CVirtualMachineStack::SaveStack(CVirtualMachineStack *source, int localsByt
     {
         localsBytes = 0;
     }
-    if (iVar1 < globalsBytes)
+    if (basePointer < globalsBytes)
     {
-        globalsBytes = iVar1;
+        globalsBytes = basePointer;
     }
     int total = localsBytes;
     total += globalsBytes;
@@ -1496,11 +1426,9 @@ void CVirtualMachineStack::SaveStack(CVirtualMachineStack *source, int localsByt
 // FUNCTION: 0x00A2FD10
 int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
 {
-    CVirtualMachineScript *s = new CVirtualMachineScript();
-    *out = s;
-    s->scriptFlags = 0;
-    CVirtualMachineScript *t = *out;
-    t->startAddress = resumeAddress;
+    *out = new CVirtualMachineScript();
+    (*out)->scriptFlags = 0;
+    (*out)->startAddress = resumeAddress;
     (*out)->savedSp = stack.GetDword_0x0();
     (*out)->savedStack = new CVirtualMachineStack();
     (*out)->savedStack->owner = this;
@@ -1594,21 +1522,17 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
 }
 
 #define ReadBE32(p, o)                                                                                                 \
-    ((int)(((((((unsigned int)((const char *)(p))[o] << 8) + (((const char *)(p))[(o) + 1] & 0xff)) << 8) +            \
-             (((const char *)(p))[(o) + 2] & 0xff))                                                                    \
-            << 8) +                                                                                                    \
-           (((const char *)(p))[(o) + 3] & 0xff)))
-#define ReadBE16(p, o) ((short)(((unsigned short)(p)[o] << 8) ^ (unsigned short)(p)[(o) + 1]))
+    static_cast<int>(                                                                                                  \
+        (((((static_cast<unsigned int>(static_cast<char>((p)[o])) << 8) + (static_cast<char>((p)[(o) + 1]) & 0xff))    \
+           << 8) +                                                                                                     \
+          (static_cast<char>((p)[(o) + 2]) & 0xff))                                                                    \
+         << 8) +                                                                                                       \
+        (static_cast<char>((p)[(o) + 3]) & 0xff))
+#define ReadBE16(p, o) static_cast<short>(((p)[o] << 8) ^ (p)[(o) + 1])
 
 template <> inline __declspec(noinline) void std::vector<char>::resize(size_type count)
 {
     resize(count, value_type());
-}
-
-template <> inline __declspec(noinline) void ECBase::ECDynArray<char>::ReserveIfAboveSize(unsigned int count)
-{
-    if (count > this->size())
-        this->reserve(count);
 }
 
 static inline const ResumeRecord &DebugResumeState(const ResumeRecord *state)
@@ -1664,8 +1588,8 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             return Scripting::VMError::TooManyInstructions;
         }
 
-        int opcode = (signed char)codeBytes[*pc];
-        int subtype = (signed char)codeBytes[*pc + 1];
+        int opcode = static_cast<signed char>(codeBytes[*pc]);
+        int subtype = static_cast<signed char>(codeBytes[*pc + 1]);
 
         if (profiling)
         {
@@ -1719,7 +1643,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             {
                 short len = ReadBE16(codeBytes + *pc, 2);
                 stringScratch.ReserveIfAboveSize(len + 1);
-                if (stringScratch.size() < (unsigned int)(len + 1))
+                if (stringScratch.size() < static_cast<unsigned int>(len + 1))
                 {
                     stringScratch.resize(len + 1);
                 }
@@ -1922,7 +1846,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             {
                 return Scripting::VMError::StackUnderflow;
             }
-            if (!stack.ReadArrayElement(idx, stack.sp, elem, (int)size >> 2))
+            if (!stack.ReadArrayElement(idx, stack.sp, elem, size >> 2))
             {
                 return Scripting::VMError::ArrayAccessFailed;
             }
@@ -2001,7 +1925,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::Equal:
         case Scripting::VMOpcode::NotEqual: {
             if (subtype != 0x20 && subtype != 0x21 && subtype != 0x22 && subtype != 0x23 && subtype != 0x24 &&
-                (unsigned int)(subtype - 0x30) > 9)
+                static_cast<unsigned int>(subtype - 0x30) > 9)
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -2012,7 +1936,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             }
             unsigned char eq = 1;
             int sp = stack.GetDword_0x0();
-            if (sp < ((int)byteSize >> 1))
+            if (sp < (byteSize >> 1))
             {
                 return Scripting::VMError::StackUnderflow;
             }
@@ -2121,7 +2045,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                     {
                         return Scripting::VMError::StackUnderflow;
                     }
-                    b = (float)ib;
+                    b = static_cast<float>(ib);
                 }
                 else
                 {
@@ -2137,7 +2061,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                     {
                         return Scripting::VMError::StackUnderflow;
                     }
-                    a = (float)ia;
+                    a = static_cast<float>(ia);
                 }
                 else
                 {
@@ -2430,7 +2354,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                     {
                         return Scripting::VMError::StackUnderflow;
                     }
-                    b = (float)ib;
+                    b = static_cast<float>(ib);
                 }
                 else
                 {
@@ -2446,7 +2370,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                     {
                         return Scripting::VMError::StackUnderflow;
                     }
-                    a = (float)ia;
+                    a = static_cast<float>(ia);
                 }
                 else
                 {
@@ -2785,7 +2709,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             {
                 return Scripting::VMError::StackUnderflow;
             }
-            implementer->vf3C((int)(sec * 1000.0));
+            implementer->vf3C(static_cast<int>(sec * 1000.0));
             if (!StackPushInteger(val))
             {
                 return Scripting::VMError::StackOverflow;
@@ -3011,7 +2935,7 @@ int CVirtualMachine::RunScriptSituation(CVirtualMachineScript *savedScript, int 
     return 0;
 }
 
-// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+// The linker folds this getter with the stack pointer getter at 0x004621C0.
 ScriptVariableNames *CVirtualMachine::GetDword_0x0()
 {
     return variableNames;

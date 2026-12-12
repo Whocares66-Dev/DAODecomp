@@ -21,7 +21,7 @@ class NullAttribute : public IAttribute
     virtual ECBase::ECString *GetTextInto(ECBase::ECString *outText);
     virtual ECBase::ECString GetText(); // 0x005C5EB0
     virtual double GetNumber();
-    virtual int *GetTypeTag();
+    virtual const int *GetTypeTag();
     virtual bool SetFromAttribute(SmartData::IAttribute *other);
     ECBase::ECString name;
 };

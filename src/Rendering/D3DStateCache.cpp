@@ -1,7 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DDeviceStateCache.h"
 #include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DStateCache.h"
 #include <string.h>
 
 static inline D3DDriver::D3DStateChange DefaultStateChange(const D3DDriver::D3DStateChange &value)
@@ -286,12 +285,12 @@ void D3DDriver::D3DStateCache::SetVertexDeclaration(IDirect3DVertexDeclaration9 
 }
 
 // FUNCTION: 0x0086EE20
-void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, void *vertex_buffer, int offset, int stride,
-                                               bool force)
+void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, IDirect3DVertexBuffer9 *vertexBuffer,
+                                               unsigned int offset, unsigned int stride, bool force)
 {
     if (stream < streamCount)
     {
-        if (!force && second.slots[stream].vertexBuffer == vertex_buffer)
+        if (!force && second.slots[stream].vertexBuffer == vertexBuffer)
         {
             StreamSlot *c = &second.slots[stream];
             if (c->offset == offset && c->stride == stride)
@@ -300,13 +299,13 @@ void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, void *vertex
             }
         }
         StreamSlot *c = &second.slots[stream];
-        c->vertexBuffer = vertex_buffer;
+        c->vertexBuffer = vertexBuffer;
         c->offset = offset;
         c->stride = stride;
         if (!force)
         {
             StreamSlot *pv = &first.slots[stream];
-            if (pv->vertexBuffer == vertex_buffer && pv->offset == offset && pv->stride == stride)
+            if (pv->vertexBuffer == vertexBuffer && pv->offset == offset && pv->stride == stride)
             {
                 stamps.stream[stream] = 0;
                 return;
@@ -520,23 +519,23 @@ void D3DDriver::D3DStateCache::DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT b
 }
 
 // FUNCTION: 0x0086F4B0
-void D3DDriver::D3DDeviceStateCache::DrawPrimitiveUP(unsigned int primitiveType, unsigned int primitiveCount,
+void D3DDriver::D3DDeviceStateCache::DrawPrimitiveUP(D3DPRIMITIVETYPE primitiveType, unsigned int primitiveCount,
                                                      const void *vertexData, unsigned int stride)
 {
     this->Flush(0);
-    device->DrawPrimitiveUP(static_cast<D3DPRIMITIVETYPE>(primitiveType), primitiveCount, vertexData, stride);
+    device->DrawPrimitiveUP(primitiveType, primitiveCount, vertexData, stride);
 }
 
 // FUNCTION: 0x0086F4E0
-void D3DDriver::D3DDeviceStateCache::DrawIndexedPrimitiveUP(unsigned int primitiveType, unsigned int minVertexIndex,
+void D3DDriver::D3DDeviceStateCache::DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE primitiveType, unsigned int minVertexIndex,
                                                             unsigned int numVertices, unsigned int primitiveCount,
-                                                            const void *indexData, unsigned int indexFormat,
+                                                            const void *indexData, D3DFORMAT indexFormat,
                                                             const void *vertexData, unsigned int stride)
 {
     this->Flush(0);
-    device->DrawIndexedPrimitiveUP(static_cast<D3DPRIMITIVETYPE>(primitiveType), minVertexIndex, numVertices,
-                                   primitiveCount, indexData, static_cast<D3DFORMAT>(indexFormat), vertexData, stride);
-    this->SetStreamSource(0, first.slots[0].vertexBuffer, first.slots[0].offset, first.slots[0].stride, true);
+    device->DrawIndexedPrimitiveUP(primitiveType, minVertexIndex, numVertices, primitiveCount, indexData, indexFormat,
+                                   vertexData, stride);
+    SetStreamSource(0, first.slots[0].vertexBuffer, first.slots[0].offset, first.slots[0].stride, true);
 }
 
 // FUNCTION: 0x0086F550

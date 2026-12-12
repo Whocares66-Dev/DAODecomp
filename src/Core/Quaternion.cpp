@@ -9,6 +9,7 @@
 #include <string.h>
 #include "Endian.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include <dao_x87.h>
 #include "Math/Float4.h"
 #include "Math/Math.h"
@@ -119,7 +120,7 @@ Quaternion *Quaternion::Multiply(Quaternion *out, const Quaternion &a, const Qua
 }
 
 // FUNCTION: 0x004CB6D0
-Vector3 *Quaternion::RotateVector(Vector3 *out, const Quaternion *q, const Vector3 *v)
+template <class V> V *Quaternion::RotateVector(V *out, const Quaternion *q, const V *v)
 {
     float xx = q->x * q->x;
     float yy = q->y * q->y;
@@ -134,9 +135,13 @@ Vector3 *Quaternion::RotateVector(Vector3 *out, const Quaternion *q, const Vecto
     r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
     r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
     r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
-    *out = r;
+    memcpy(out, &r, sizeof(r));
     return out;
 }
+
+template Vector3 *Quaternion::RotateVector(Vector3 *, const Quaternion *, const Vector3 *);
+template Vector3f *Quaternion::RotateVector(Vector3f *, const Quaternion *, const Vector3f *);
+template Math::Vector4f *Quaternion::RotateVector(Math::Vector4f *, const Quaternion *, const Math::Vector4f *);
 
 // FUNCTION: 0x004CB800
 Math::Float4 *Quaternion::RotateVector4(Math::Float4 *out, const Quaternion *q, const Math::Float4 *v)
@@ -292,13 +297,17 @@ Quaternion *Quaternion::Conjugate(Quaternion *__restrict out)
 }
 
 // FUNCTION: 0x004CBCE0
-Vector3 *Quaternion::GetXAxis(Vector3 *out)
+template <class V> V *Quaternion::GetXAxis(V *out) const
 {
     out->x = 1.0 - (y * y + z * z) * 2.0;
     out->y = (w * z + y * x) * 2.0;
     out->z = (x * z - y * w) * 2.0;
     return out;
 }
+
+template Vector3 *Quaternion::GetXAxis(Vector3 *) const;
+template Math::Vector4f *Quaternion::GetXAxis(Math::Vector4f *) const;
+template AxisVector3 *Quaternion::GetXAxis(AxisVector3 *) const;
 
 // FUNCTION: 0x004CBD30
 template <class V> V *Quaternion::GetYAxis(V *out) const
@@ -314,13 +323,16 @@ template Math::Vector4f *Quaternion::GetYAxis(Math::Vector4f *) const;
 template AxisVector3 *Quaternion::GetYAxis(AxisVector3 *) const;
 
 // FUNCTION: 0x004CBD80
-Vector3 *Quaternion::GetZAxis(Vector3 *out)
+template <class V> V *Quaternion::GetZAxis(V *out) const
 {
     out->x = (w * y + z * x) * 2.0;
     out->y = (z * y - x * w) * 2.0;
     out->z = 1.0 - (x * x + y * y) * 2.0;
     return out;
 }
+
+template Vector3 *Quaternion::GetZAxis(Vector3 *) const;
+template Math::Vector4f *Quaternion::GetZAxis(Math::Vector4f *) const;
 
 // FUNCTION: 0x004CBDD0
 Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir)
@@ -341,8 +353,7 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
         yAxis.y = y->y;
         yAxis.z = y->z;
         yAxis.w = 1.0f;
-        // GetZAxis and Normalized use only xyz in the same aligned slots as GetYAxis.
-        Vector3 *z = Vector3::Normalized((Vector3 *)&down, out->GetZAxis((Vector3 *)&axis));
+        Math::Vector4f *z = Vector3::Normalized(&down, out->GetZAxis(&axis));
         zAxis.x = z->x;
         zAxis.y = z->y;
         zAxis.z = z->z;

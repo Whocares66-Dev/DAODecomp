@@ -168,11 +168,6 @@
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
 
-namespace Messages
-{
-extern int s_classInfo[1];
-
-} // namespace Messages
 Messages::ClassInfo RotatePaperdollRightMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
@@ -180,8 +175,6 @@ Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo HideFullScreenGUIMessage::s_classInfo = {-1, 0};
-
-int __cdecl atexit(void(__cdecl *func)(void));
 
 Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
 
@@ -236,33 +229,17 @@ Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-template __declspec(noinline) bool std::vector<int>::empty() const;
+extern template bool std::vector<int>::empty() const;
 
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
-
-// From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
-
-namespace GUI
-{
-// This aggregate keeps the output pointer on the stack under VC8 fastcall.
-struct MapOutput
-{
-    float *value;
-};
-
-// Both calls at 0x00610D50 pass the GUI system in ECX and three stack arguments.
-__declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *system, MapOutput output, float x,
-                                                          float y);
-
-} // namespace GUI
+extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+extern template void std::vector<unsigned int>::resize(size_type);
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
@@ -271,15 +248,9 @@ template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntr
 template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
 
-// From src/GUI/0x006065B0_GUI_DragonAgeGUISystem_Shutdown.cpp
-
 Messages::ClassInfo GUI::ForceInventoryRefreshMessage::s_classInfo = {-1, 0};
 
-class CCParty;
-
 Messages::ClassInfo GUI::HideInventoryGUIMessage::s_classInfo = {-1, 0};
-
-void *operator new(unsigned int size);
 
 Messages::ClassInfo GUI::TestSoundSetMessage::s_classInfo = {-1, 0};
 
@@ -700,14 +671,14 @@ bool GUI::DragonAgeGUISystem::CloseScene(int sceneId)
 
 // From src/GUI/0x00606690_GUI_DragonAgeGUISystem_ShowAchievementUnlocked.cpp
 // FUNCTION: 0x00606690
-bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(ECBase::ECString *a, ECBase::ECString *b, ECBase::ECString *icon, float d)
+bool GUI::DragonAgeGUISystem::ShowAchievementUnlocked(ECBase::ECString *a, ECBase::ECString *b, ECBase::ECString *icon,
+                                                      float d)
 {
     bool result = false;
     GUIAchievementUnlocked *ach = static_cast<GUIAchievementUnlocked *>(Scene(SceneAchievementUnlocked));
     if (ach != 0)
     {
-        ach->SetAchievement(*a, *b, *icon,
-                            d);
+        ach->SetAchievement(*a, *b, *icon, d);
         if (ach->IsIconLoaded())
         {
             result = true;
@@ -997,18 +968,12 @@ void GUI::DragonAgeGUISystem::HideHud()
 // FUNCTION: 0x00606DB0
 int GUI::DragonAgeGUISystem::IsFullScreenPanelShown()
 {
-    if (Scene(ScriptConst::GUI_CHARACTER_RECORD)->shown == false &&
-        Scene(ScriptConst::GUI_LEVEL_UP)->shown == false &&
-        Scene(ScriptConst::GUI_INVENTORY)->shown == false &&
-        Scene(ScriptConst::GUI_JOURNAL)->shown == false &&
-        Scene(ScriptConst::GUI_SPELLS_TALENTS)->shown == false &&
-        Scene(ScriptConst::GUI_SKILLS)->shown == false &&
-        Scene(ScriptConst::GUI_MAP)->shown == false &&
-        Scene(ScriptConst::GUI_WORLD_MAP)->shown == false &&
-        Scene(ScriptConst::GUI_CHANTERS)->shown == false &&
-        Scene(ScriptConst::GUI_TACTICS)->shown == false &&
-        Scene(ScriptConst::GUI_STORE)->shown == false &&
-        Scene(ScriptConst::GUI_CRAFTING)->shown == false)
+    if (Scene(ScriptConst::GUI_CHARACTER_RECORD)->shown == false && Scene(ScriptConst::GUI_LEVEL_UP)->shown == false &&
+        Scene(ScriptConst::GUI_INVENTORY)->shown == false && Scene(ScriptConst::GUI_JOURNAL)->shown == false &&
+        Scene(ScriptConst::GUI_SPELLS_TALENTS)->shown == false && Scene(ScriptConst::GUI_SKILLS)->shown == false &&
+        Scene(ScriptConst::GUI_MAP)->shown == false && Scene(ScriptConst::GUI_WORLD_MAP)->shown == false &&
+        Scene(ScriptConst::GUI_CHANTERS)->shown == false && Scene(ScriptConst::GUI_TACTICS)->shown == false &&
+        Scene(ScriptConst::GUI_STORE)->shown == false && Scene(ScriptConst::GUI_CRAFTING)->shown == false)
         return 0;
     return 1;
 }
@@ -2577,7 +2542,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::SetSoundSetMessage &message)
         CCCreature *c = g->paperdoll110->paperCreature.Get();
         if (c != 0)
         {
-            c->ForScript_SetSoundSet(const_cast<ECBase::ECString *>(&message.name), 0);
+            c->ForScript_SetSoundSet(&message.name, false);
             return true;
         }
     }
@@ -2723,20 +2688,21 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
 }
 
 // FUNCTION: 0x0060BDE0
-inline __declspec(noinline) float *GUI::DragonAgeGUISystem::ClampToMapRadius(float *out, float x, float y, float cx,
-                                                                             float cy, float radius, bool *inside)
+inline __declspec(noinline) Math::Vector4f *GUI::DragonAgeGUISystem::ClampToMapRadius(Math::Vector4f *out, float x,
+                                                                                      float y, float cx, float cy,
+                                                                                      float radius, bool *inside)
 {
-    float local_34 = x;
-    float local_38 = y;
-    float local_3c = 0.0f;
-    bool bVar3 = true;
-    if (radius > local_3c)
+    float mapX = x;
+    float mapY = y;
+    float angle = 0.0f;
+    bool inBounds = true;
+    if (radius > angle)
     {
         Math::Vector4f a;
         Math::Vector4f b;
         a.x = x;
         a.y = y;
-        a.z = local_3c;
+        a.z = angle;
         b.x = cx;
         b.y = cy;
         b.z = 0.0f;
@@ -2751,24 +2717,24 @@ inline __declspec(noinline) float *GUI::DragonAgeGUISystem::ClampToMapRadius(flo
         dist = dist * area->minimapScale;
         if (dist < radius + 5.0)
         {
-            bVar3 = true;
+            inBounds = true;
         }
         else
         {
-            bVar3 = false;
-            local_34 = ((x - cx) / dist) * radius + cx;
-            local_38 = ((y - cy) / dist) * radius + cy;
+            inBounds = false;
+            mapX = ((x - cx) / dist) * radius + cx;
+            mapY = ((y - cy) / dist) * radius + cy;
             float fy = y - cy;
             float fx = x - cx;
             float ang = (float)atan2((double)fy, (double)fx);
             float m = (float)(ang * 57.29577791868205);
-            local_3c = (float)(m + 90.0);
+            angle = (float)(m + 90.0);
         }
     }
-    *inside = bVar3;
-    out[0] = local_34;
-    out[1] = local_38;
-    out[2] = local_3c;
+    *inside = inBounds;
+    out->x = mapX;
+    out->y = mapY;
+    out->z = angle;
     return out;
 }
 
@@ -2816,7 +2782,8 @@ template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMe
 }
 
 // FUNCTION: 0x0060C210
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, SmartData::IAttribute *member)
+template <>
+void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, SmartData::IAttribute *member)
 {
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
@@ -2838,7 +2805,9 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Remov
 }
 
 // FUNCTION: 0x0060C290
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(const ECBase::ECString *name, unsigned int key)
+template <>
+void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(const ECBase::ECString *name,
+                                                                             unsigned int key)
 {
     unsigned int id = *GetValueAddress();
     CCObject *object = g_clientExoApp->GetObjectById(id);
@@ -2850,7 +2819,8 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMe
 }
 
 // FUNCTION: 0x0060C2C0
-template <> unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(const ECBase::ECString *name)
+template <>
+unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(const ECBase::ECString *name)
 {
     CCObject *object = g_clientExoApp->GetObjectById(Get());
     if (object != 0)
@@ -3090,7 +3060,7 @@ void GUI::DragonAgeGUISystem::CallFunctionOnMovie(ECBase::ECString *name, ECBase
 namespace GUI
 {
 // FUNCTION: 0x0060CA10
-__declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *, MapOutput output, float x, float y)
+__declspec(noinline) Math::Vector4f *DragonAgeGUISystem::WorldToMapPosition(Math::Vector4f *output, float x, float y)
 {
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     float a = area->minimapLeft.Get();
@@ -3104,12 +3074,11 @@ __declspec(noinline) float *__fastcall WorldToMapPosition(DragonAgeGUISystem *, 
     float e = area->mapPixelsX;
     area = g_clientExoApp->GetControlledCreatureArea();
     float t = (x - a) / (c - a);
-    float *o = output.value;
-    o[0] = t * e;
+    output->x = t * e;
     float t2 = (y - b) / (d - b);
-    o[1] = t2 * area->mapPixelsY;
-    o[2] = 0.0f;
-    return o;
+    output->y = t2 * area->mapPixelsY;
+    output->z = 0.0f;
+    return output;
 }
 
 } // namespace GUI
@@ -3230,7 +3199,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::InvokeCallbackMessage &
         ECBase::ECString a = const_cast<ECBase::ECString &>(message.argument).Trim(L" \t");
         GFxValue result;
         GFxValue args(a.c_str());
-        movie->Invoke(const_cast<ECBase::ECString &>(message.functionName).ToNarrow().c_str(), &result, &args, 1);
+        movie->Invoke(message.functionName.ToNarrow().c_str(), &result, &args, 1);
         return true;
     }
     return false;
@@ -3897,7 +3866,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::PushGUIScreenMessage &messag
 }
 
 // FUNCTION: 0x00610D50
-void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDynArray<unsigned int> *creatureVector, float dt)
+void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDynArray<unsigned int> *creatureVector,
+                                                       float dt)
 {
     ECBase::ECDynArray<unsigned int> &creatures = *creatureVector;
     static ECBase::ECDynArray<unsigned int> s_creatureIds(0);
@@ -3926,8 +3896,7 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
     }
     float y = GameModeExplore::s_cameraPivotPositionY.Get();
     Math::Vector4f center;
-    MapOutput centerOut = {&center.x};
-    WorldToMapPosition(this, centerOut, GameModeExplore::s_cameraPivotPositionX.Get(), y);
+    WorldToMapPosition(&center, GameModeExplore::s_cameraPivotPositionX.Get(), y);
     s_creatureIds[0] = 0;
     s_creaturePositions[0] = center.x;
     s_creaturePositions[1] = center.y;
@@ -3944,12 +3913,10 @@ void GUI::DragonAgeGUISystem::UpdateSharedMapCreatures(int sceneId, ECBase::ECDy
             {
                 float *p = c->UpdateMapIconPosition(timer);
                 Math::Vector4f pos, out;
-                MapOutput posOut = {&pos.x};
-                WorldToMapPosition(this, posOut, p[0], p[1]);
+                WorldToMapPosition(&pos, p[0], p[1]);
                 float radius = sceneId == 42 ? 73.0f : 0.0f;
                 bool inside = true;
-                float *q = ClampToMapRadius(&out.x, pos.x, pos.y, center.x, center.y, radius, &inside);
-                pos.v = *reinterpret_cast<const __m128 *>(q);
+                pos.v = ClampToMapRadius(&out, pos.x, pos.y, center.x, center.y, radius, &inside)->v;
                 unsigned int id = c->CGameObject_data.Get();
                 s_creatureIds[i + 1] = id;
                 s_creaturePositions[(i + 1) * 3] = pos.x;

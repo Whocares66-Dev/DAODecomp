@@ -25,7 +25,7 @@ class __declspec(align(16)) Actor::ActionPlayAnimation : public Actor::Action
     void ApplyGadStep(float tLocal, float weight); // 0x007D92E0
     void AddExtendedGadAtEnd(float time);          // 0x007D9450
     void ResetAppliedGad();                        // 0x007CD360
-    void RotateGadDelta(void *vec);                // 0x007D3C80
+    void RotateGadDelta(Math::Vector4f *vec);      // 0x007D3C80
     void UndoAppliedGad();                         // 0x007D10B0
 
     ECBase::ECString name28; // +0x28

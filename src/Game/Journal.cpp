@@ -3,14 +3,9 @@
 
 #include <new>
 #include <cstddef>
-#include <cstring>
 #include <algorithm>
-#include <functional>
-#include <utility>
 #include <string>
 #include <vector>
-#include <map>
-#include <list>
 #include <hash_map>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
@@ -21,10 +16,6 @@
 #include "Messages/IObservable.h"
 #include "Messages/Observable.h"
 #include "SmartData/IAttribute.h"
-#include "Gff4/Field.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/ObjectIDMemberLookup.h"
@@ -37,7 +28,6 @@
 #include "SetActiveQuestMessage.h"
 #include "Messages/DataStream.h"
 #include "Journal.h"
-#include <string.h>
 #include "LocString.h"
 #include "JournalEntry.h"
 #include "PlotGroup.h"
@@ -72,11 +62,8 @@
 #include "MarkAllCodexAsReadMessage.h"
 #include "MarkCodexAsReadMessage.h"
 #include "Gff4/BlockRef.h"
-#include "TintBlock.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
-#include "Quaternion.h"
-#include <xmmintrin.h>
 #include "Messages/Observer.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
@@ -85,22 +72,7 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
-#include "CBWCBlowFish/Block.h"
-#include "Data/StructAccessor.h"
-#include "ECMemory/Pools.h"
-#include "dao_vc8_intrin.h"
-#include <stdlib.h>
-#include <wchar.h>
-#include "Animation/KeyTrack.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <math.h>
-#include "Graphics/IRenderableNode.h"
-#include "SaveGame.h"
-#include "Resources.h"
 #include <sstream>
-#include "TutorialControl.h"
-#include "Store.h"
 #include "IGUISystem.h"
 #include "GUI/GUILoading.h"
 
@@ -112,14 +84,6 @@ Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> JournalMessageFactoryMap;
 
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
-
-extern "C" void _ReadBarrier(void);
-
-#pragma intrinsic(_ReadBarrier)
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-extern CClientExoApp *g_clientExoApp;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -143,53 +107,6 @@ static inline unsigned ObjectIdOf(CCObject *object)
 
 #undef GetClassInfo
 #undef RegisterClass
-
-extern unsigned short g_plotGroupLastId;
-
-// GFF4 primitive field type codes (low 16 bits of a type word).
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeUint8 = 0,
-    kFieldTypeSint8 = 1,
-    kFieldTypeUint16 = 2,
-    kFieldTypeSint16 = 3,
-    kFieldTypeUint32 = 4,
-    kFieldTypeSint32 = 5,
-    kFieldTypeUint64 = 6,
-    kFieldTypeSint64 = 7,
-    kFieldTypeFloat32 = 8,
-    kFieldTypeFloat64 = 9,
-    kFieldTypeVector3f = 10,
-    kFieldTypeVector4f = 12,
-    kFieldTypeQuaternionf = 13,
-    kFieldTypeString = 14,
-    kFieldTypeColor4f = 15,
-    kFieldTypeMatrix4x4f = 16,
-    kFieldTypeTlkString = 17
-};
-
-} // namespace
-
-namespace Data
-{
-float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
-
-} // namespace Data
-
-namespace Gff4
-{
-ECBase::ECString __cdecl ReadChildString(Gff4::Block *block, unsigned int offset);
-
-void *__cdecl CopyFloatVector4At(float *out, char *data, int offset);
-
-unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
-
-} // namespace Gff4
-
-extern float g_lookDistanceLimitsSquared[4];
 
 using ECBase::ECDynArray;
 
@@ -215,20 +132,17 @@ void Gff4::Block::WriteUInt16(unsigned int offset, const unsigned short *value)
     memcpy(data + offset, value, sizeof(*value));
 }
 
-// From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp
 // FUNCTION: 0x006EAD00
 SetActiveQuestMessage::SetActiveQuestMessage()
 {
 }
 
-// From src/Messaging/0x006EAD60_SetActiveQuestMessage_GetType.cpp
 // FUNCTION: 0x006EAD60
 Messages::ClassInfo *SetActiveQuestMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x006EADA0_SetActiveQuestMessage_InitType.cpp
 // FUNCTION: 0x006EADA0
 void SetActiveQuestMessage::InitType()
 {
@@ -238,7 +152,6 @@ void SetActiveQuestMessage::InitType()
     }
 }
 
-// From src/Messaging/0x006EAE00_SetActiveQuestMessage_GetName.cpp
 // FUNCTION: 0x006EAE00
 ECBase::ECString *SetActiveQuestMessage::GetName()
 {
@@ -281,7 +194,6 @@ void Journal::SetStoryText(LocString *tlkString)
 // FUNCTION: 0x006EB1E0 [thunk]:SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 // FUNCTION: 0x006EB1F0 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// From src/Resources/0x006EB250_Gff4_BlockRef_SetUInt16.cpp
 // FUNCTION: 0x006EB250
 void Gff4::BlockRef::SetUInt16(unsigned int label, const unsigned short &value)
 {
@@ -310,7 +222,6 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, const unsigned short &value)
 // FUNCTION: 0x006EB2E0 SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 // FUNCTION: 0x006EB300 SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
-// From src/Messaging/0x006EB320_SetActiveQuestMessage_Create.cpp
 // FUNCTION: 0x006EB320
 Messages::Message *SetActiveQuestMessage::Create()
 {
@@ -324,7 +235,6 @@ inline SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(con
 {
 }
 
-// From src/Messaging/0x006EB450_SetActiveQuestMessage_Clone.cpp
 // FUNCTION: 0x006EB450
 Messages::Message *SetActiveQuestMessage::Clone()
 {
@@ -386,7 +296,6 @@ unsigned int Journal::GetPlotDestinationObjectId(unsigned int index)
     return (*list)[index]->object.Get();
 }
 
-// From src/Game/0x006EB5C0_PlotGroup_AssignIdIfUnset.cpp
 // FUNCTION: 0x006EB5C0
 void PlotGroup::AssignIdIfUnset()
 {
@@ -397,7 +306,6 @@ void PlotGroup::AssignIdIfUnset()
     }
 }
 
-// From src/Conversation/0x006EB600_ConversationLine_ConversationLine.cpp
 // FUNCTION: 0x006EB600
 ConversationLine::~ConversationLine()
 {
@@ -448,7 +356,7 @@ bool Journal::HandleMessage(const AcceptChantersQuestMessage &message)
 
 // FUNCTION: 0x006EB9B0
 int Journal::FindEntryIndexByName(
-    LocString &key,
+    const LocString &key,
     SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>, SmartData::IndexedPointerMemberLookup> &list)
 {
     ECBase::ECDynArray<JournalEntry *> *arr = list.GetValueAddress();
@@ -458,27 +366,25 @@ int Journal::FindEntryIndexByName(
     {
         do
         {
-            JournalEntry **p = &(*arr)[i];
-            if ((*p)->title.GetValueAddress()->operator==(key))
+            if (*(*arr)[i]->title.GetValueAddress() == key)
             {
-                return (int)i;
+                return i;
             }
-            i = i + 1;
+            ++i;
         } while (i < count);
     }
     return -1;
 }
 
 // FUNCTION: 0x006EBA40
-int Journal::FindEntryIndexByResRef(const ECBase::ECString &key, ECBase::ECDynArray<JournalEntry *> *__restrict list)
+int Journal::FindEntryIndexByResRef(const ECBase::ECString &key, ECBase::ECDynArray<JournalEntry *> *list)
 {
     unsigned int count = list->InlineSize();
     for (unsigned int i = 0; i < count; i++)
     {
-        JournalEntry **p = &(*list)[i];
-        if ((*p)->resRef.GetValueAddress()->operator==(key))
+        if (*(*list)[i]->resRef.GetValueAddress() == key)
         {
-            return (int)i;
+            return i;
         }
     }
     return -1;
@@ -520,7 +426,7 @@ bool Journal::IsInPlotList(const ECBase::ECString &resref)
         do
         {
             JournalEntry *entry = (*arr)[i];
-            if (entry->resRef.GetValueAddress()->operator==(resref))
+            if (*entry->resRef.GetValueAddress() == resref)
             {
                 return true;
             }
@@ -541,7 +447,7 @@ bool Journal::IsInCompletedPlots(const ECBase::ECString &resref)
         do
         {
             JournalEntry *entry = (*arr)[i];
-            if (entry->resRef.GetValueAddress()->operator==(resref))
+            if (*entry->resRef.GetValueAddress() == resref)
             {
                 return true;
             }
@@ -611,10 +517,9 @@ JournalEntry::JournalEntry()
 // FUNCTION: 0x006EC320 JournalEntry::~JournalEntry
 // FUNCTION: 0x006EC400 JournalEntry::`scalar deleting destructor'
 
-// From src/Game/0x006EC420_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC420
-PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
-    : resRef(*resRefIn), name(*nameIn), expandedInCurrentQuests(true), expandedInCompletedQuests(true), priority(0xffff)
+PlotGroup::PlotGroup(const ECBase::ECString &resRefIn, const LocString &nameIn)
+    : resRef(resRefIn), name(nameIn), expandedInCurrentQuests(true), expandedInCompletedQuests(true), priority(0xffff)
 {
     AddNamedMember(L"ResRef", &resRef);
     AddNamedMember(L"Name", &name);
@@ -627,7 +532,6 @@ PlotGroup::PlotGroup(ECBase::ECString *resRefIn, LocString *nameIn)
 // FUNCTION: 0x006EC6F0 [thunk]:PlotGroup::`vector deleting destructor'
 // FUNCTION: 0x006EC700 [thunk]:PlotGroup::`vector deleting destructor'
 
-// From src/Game/0x006EC710_PlotGroup_PlotGroup.cpp
 // FUNCTION: 0x006EC710 PlotGroup::~PlotGroup
 // FUNCTION: 0x006EC7B0 PlotGroup::`scalar deleting destructor'
 
@@ -710,7 +614,6 @@ ChanterEntry::ChanterEntry()
 // FUNCTION: 0x006ECF20 ChanterEntry::~ChanterEntry
 // FUNCTION: 0x006ECFC0 ChanterEntry::`scalar deleting destructor'
 
-// From src/Conversation/0x006ECFE0_ConversationLine_ConversationLine.cpp
 // FUNCTION: 0x006ECFE0
 ConversationLine::ConversationLine(unsigned int speaker_name_strref, unsigned int line_strref)
     : attr58(speaker_name_strref), attr68(line_strref), attr78(false)
@@ -722,7 +625,6 @@ ConversationLine::ConversationLine(unsigned int speaker_name_strref, unsigned in
 
 // FUNCTION: 0x006ED1A0 ConversationLine::`scalar deleting destructor'
 
-// From src/Conversation/0x006ED1C0_ConversationLine_ConversationLine.cpp
 // FUNCTION: 0x006ED1C0
 ConversationLine::ConversationLine(unsigned int line_strref)
     : SmartData::SmartObject(), attr58(0u), attr68(line_strref), attr78(true)
@@ -1332,8 +1234,7 @@ PlotGroup *Journal::AddPlotGroup(const ECBase::ECString &groupName, const LocStr
     PlotGroup *found = FindGroup(groupName);
     if (found == 0)
     {
-        PlotGroup *created =
-            new PlotGroup(const_cast<ECBase::ECString *>(&groupName), const_cast<LocString *>(&groupData));
+        PlotGroup *created = new PlotGroup(groupName, groupData);
         return AppendPlotGroup(plotGroups, created ? created : found);
     }
     found->name.Set(groupData);
@@ -1431,8 +1332,7 @@ void Journal::RebuildPlotDestinations()
                 }
                 for (int index = 0;; ++index)
                 {
-                    unsigned id = g_clientExoApp->GetModule()->ForScript_GetObjectByTag(
-                        const_cast<ECBase::ECString *>(&tag), index);
+                    unsigned id = g_clientExoApp->GetModule()->ForScript_GetObjectByTag(&tag, index);
                     if (id == ~0u)
                         break;
                     CCObject *object = g_clientExoApp->GetObjectById(id);
@@ -1504,7 +1404,6 @@ void Journal::AddPlayerConversationLine(unsigned int line_strref)
     }
 }
 
-// From src/Game/0x006F2810_CodexEntry_CodexEntry.cpp
 // FUNCTION: 0x006F2810
 CodexEntry::CodexEntry(const ECBase::ECString &rr, const TlkString &nm)
     : resRef(rr), name(nm), index(0), locked(true), updated(false),
@@ -1522,7 +1421,6 @@ CodexEntry::CodexEntry(const ECBase::ECString &rr, const TlkString &nm)
 // FUNCTION: 0x006F2B60 [thunk]:CodexEntry::`vector deleting destructor'
 // FUNCTION: 0x006F2B70 [thunk]:CodexEntry::`vector deleting destructor'
 
-// From src/Game/0x006F2B80_CodexEntry_CodexEntry.cpp
 // FUNCTION: 0x006F2B80 CodexEntry::~CodexEntry
 // FUNCTION: 0x006F2C30 CodexEntry::`scalar deleting destructor'
 
@@ -1678,17 +1576,17 @@ unsigned int Journal::DefineSaveStruct(Gff4::RootedFile *file)
 }
 
 // FUNCTION: 0x006F4080
-void Journal::SetActivePlot(ECBase::ECString *plotResRef)
+void Journal::SetActivePlot(const ECBase::ECString &plotResRef)
 {
     SmartData::IAttribute *attr = &activePlot;
     JournalEntry **active = activePlot.GetValueAddress();
     *active = 0;
-    if (plotResRef->size() != 0)
+    if (plotResRef.size() != 0)
     {
         ECBase::ECDynArray<JournalEntry *> &plots = *plotList.GetValueAddress();
         for (unsigned int i = 0; i < plots.size(); ++i)
         {
-            if (*plotResRef == *plots[i]->resRef.GetValueAddress())
+            if (plotResRef == *plots[i]->resRef.GetValueAddress())
             {
                 *active = plots[i];
                 break;
@@ -1922,7 +1820,7 @@ void Journal::BuildChanterBoard(int requestedBoardId)
                             }
                         }
                     }
-                    i = i + 1;
+                    ++i;
                 } while (i < rowCount);
             }
         }
@@ -1962,7 +1860,6 @@ void Journal::BeginConversationRecord()
 // FUNCTION: 0x006F4B40 ConversationRecord::`scalar deleting destructor'
 // FUNCTION: 0x006F4CD0 MessageFactoryRegistry::RegisterText<SetActiveQuestMessage>
 
-// From src/Core/0x006F4D90_Convert_StringToUint16.cpp
 // FUNCTION: 0x006F4D90
 void Convert::StringToUint16(const ECBase::ECString &text, unsigned short *value)
 {
@@ -1971,7 +1868,6 @@ void Convert::StringToUint16(const ECBase::ECString &text, unsigned short *value
     stream >> *value;
 }
 
-// From src/Core/0x006F4E40_Convert_Uint16ToString.cpp
 // FUNCTION: 0x006F4E40
 void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
 {
@@ -1984,7 +1880,7 @@ void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
 bool Journal::HandleMessage(const SetActiveQuestMessage &message)
 {
     ECBase::ECString local(message.name);
-    SetActivePlot(&local);
+    SetActivePlot(local);
     return true;
 }
 
@@ -1994,11 +1890,10 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
                           const ECBase::ECString &offerId, const ECBase::ECString &areaName, const bool &completed,
                           const bool &updated)
 {
-    LocString &key = const_cast<LocString &>(name);
-    if (FindEntryIndexByName(key, completedPlots) != -1)
+    if (FindEntryIndexByName(name, completedPlots) != -1)
         return;
 
-    int index = FindEntryIndexByName(key, plotList);
+    int index = FindEntryIndexByName(name, plotList);
     if (index != -1)
     {
         JournalEntry *entry = (*plotList.GetValueAddress())[index];
@@ -2031,7 +1926,7 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
         ECBase::ECDynArray<JournalEntry *> *plots = plotList.GetValueAddress();
         plots->push_back(entry);
         if (!activePlot.Get())
-            SetActivePlot(const_cast<ECBase::ECString *>(&resRef));
+            SetActivePlot(resRef);
 
         for (unsigned int i = 0; i < orphans.InlineSize(); ++i)
         {
@@ -2050,11 +1945,6 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
         }
     }
     plotList.NotifyObservers();
-}
-
-static inline void CallSetActivePlot(Journal *self, const ECBase::ECString &name)
-{
-    self->SetActivePlot(const_cast<ECBase::ECString *>(&name));
 }
 
 // FUNCTION: 0x006F5380
@@ -2107,7 +1997,7 @@ void Journal::CompletePlot(const ECBase::ECString &resref, bool fireEvent)
     }
     if (*activePlot.GetValueAddress() == entry)
     {
-        CallSetActivePlot(this, L"");
+        SetActivePlot(L"");
     }
     AIMaster *ai;
     if (fireEvent && g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0 && (ai = g_clientExoApp->aiMaster) != 0)
@@ -2256,7 +2146,6 @@ void Journal::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>();
 }
 
-// From src/Game/0x006F6090_PlotDestinationMap_Insert.cpp
 // FUNCTION: 0x006F6090
 template <> bool PlotDestinations::Insert(const ECBase::ECString &tag, const ECBase::ECDynArray<ECBase::ECString> &plots)
 {
@@ -2296,7 +2185,6 @@ void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGu
     }
 }
 
-// From src/Game/0x006F6210_PlotDestinationMap_PlotDestinationMap.cpp
 // FUNCTION: 0x006F6210 Map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::Map
 template <>
 __declspec(noinline) Map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >::Map(
@@ -2671,7 +2559,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
 
     save->GetTlkString(0x407f, LocString()).CopyTo(&storyText);
     ECBase::ECString activePlotName = save->GetStringById(0x407e, L"");
-    SetActivePlot(&activePlotName);
+    SetActivePlot(activePlotName);
     GUI::GUILoading *loading = static_cast<GUI::GUILoading *>(g_clientExoApp->guiSystem->Scene(0xe));
     if (loading != 0)
     {

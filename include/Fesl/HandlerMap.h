@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Fesl/AllocatorImpl.h"
+#include <EASTL/internal/hashtable.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -9,55 +10,40 @@ namespace Fesl
 
 class StateHandler;
 
-// 0x00421420 walks each bucket by following the link at +8.
-struct FeslHandlerNode
-{
-    unsigned key;
-    void *value;
-    FeslHandlerNode *next;
-};
+typedef eastl::pair<const unsigned, StateHandler *> HandlerEntry;
+typedef eastl::hash_node<HandlerEntry, false> FeslHandlerNode;
 
 // The dispatcher's table at +4 is passed to 0x0042A150 and 0x0042A1B0.
 struct HandlerMap
 {
-    struct Iterator
-    {
-        FeslHandlerNode *entry;
-        FeslHandlerNode **slot;
-
-        __forceinline Iterator(FeslHandlerNode *entry, FeslHandlerNode **slot) : entry(entry), slot(slot)
-        {
-        }
-        __forceinline Iterator(const Iterator &other) : entry(other.entry), slot(other.slot)
-        {
-        }
-    };
-
-    struct InsertValue
-    {
-        unsigned key;
-        StateHandler *handler;
-    };
-
-    struct InsertHint
-    {
-        bool enabled;
-    };
+    typedef eastl::hashtable_iterator<HandlerEntry, true, false> Iterator;
 
     struct InsertResult
     {
-        FeslHandlerNode *node;
-        FeslHandlerNode **slot;
+        Iterator position;
         bool inserted;
 
         InsertResult()
         {
         }
         InsertResult(FeslHandlerNode *node, FeslHandlerNode **slot, bool inserted)
-            : node(node), slot(slot), inserted(inserted)
+            : position(node, slot), inserted(inserted)
         {
         }
     };
+
+    Iterator begin() const
+    {
+        Iterator it(buckets);
+        if (!it.mpNode)
+            it.increment_bucket();
+        return it;
+    }
+
+    Iterator end() const
+    {
+        return Iterator(buckets + bucketCount);
+    }
 
     struct GrowthPolicy
     {
@@ -83,11 +69,11 @@ struct HandlerMap
     void FUN_0042A150();                                        // 0x0042A150
     Iterator Find(const unsigned &key);                         // 0x0042A1B0
 
-    InsertResult Insert(const InsertValue &value,
-                        InsertHint insertHint); // 0x0042E620
+    InsertResult Insert(const HandlerEntry &value,
+                        eastl::true_type); // 0x0042E620
 
   private:
-    FeslHandlerNode *FUN_00425990(const InsertValue &value); // 0x00425990
+    FeslHandlerNode *FUN_00425990(const HandlerEntry &value); // 0x00425990
     void FUN_004259F0(unsigned count);                       // 0x004259F0
 
   public:

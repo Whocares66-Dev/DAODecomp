@@ -535,11 +535,10 @@ Renderer::LightManagerDefault::~LightManagerDefault()
 // FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back
 
 // FUNCTION: 0x00463E40
-void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStorage, bool layoutChanged,
+void Renderer::LightList::ChooseFor(const Math::Vector4f *centre, float radius, LightGroup *group, bool layoutChanged,
                                     bool requireOwnerFlag, int room, int otherRoom, unsigned mask,
                                     FixedArray<int> *subsetStorage)
 {
-    LightGroup *group = static_cast<LightGroup *>(groupStorage);
     bool priorityReset = false;
     unsigned count = references.size();
     if (!count)
@@ -568,7 +567,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
                 continue;
             }
         }
-        light->Score(static_cast<const Math::Vector4f *>(centre), radius, room, otherRoom);
+        light->Score(centre, radius, room, otherRoom);
     }
 
     unsigned chosenCount = 0;
@@ -670,7 +669,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
             // HACK(0x00463E40): repeated range test, deleted after register colouring (emits nothing). While CON(3)
             // is coloured, `cmp b, mask` reaches the pressure limit and kills the Loop-4 `slots` piece (memory
             // compares, no ebx in this loop); the `!= 3` test gives CON(3) its references; the three repeated
-            // range tests keep groupStorage's priority above candidateRef's.
+            // range tests keep group's priority above candidateRef's.
             if (group->size() > i)
             {
                 LightSlot *p = g_defaultLightSlot;      // HACK(0x00463E40): dead block
@@ -704,7 +703,8 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
 }
 
 // FUNCTION: 0x00464200
-void Renderer::LightManagerDefault::ChooseForPoint(float *place, float radius, LightState *state, unsigned char mask)
+void Renderer::LightManagerDefault::ChooseForPoint(const Math::Vector4f *place, float radius, LightState *state,
+                                                   unsigned char mask)
 {
     if (mask & 1)
     {
@@ -840,7 +840,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         atOnce = true;
     else
         atOnce = false;
-    figureDynamic.ChooseFor(&centre, radius, state, changed, 1, flags, -1, 0xff, 0);
+    figureDynamic.ChooseFor(&centre, radius, &state->dynamicGroup, changed, 1, flags, -1, 0xff, 0);
     figureStatic.ChooseFor(&centre, radius, &state->staticGroup, changed, 0, flags, -1, 0xff, subset);
     probes.ChooseFor(&centre, radius, &state->probeGroup, changed, 0, flags, -1, 0xff, 0);
     if (p4)
@@ -908,7 +908,7 @@ Renderer::LightList::LightList() : references(0)
 }
 
 // FUNCTION: 0x00464A50
-void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light)
+void Renderer::LightList::Insert(GraphicsStructures::ObjectNodeLight *light)
 {
     bool found = false;
     unsigned count = references.size();
@@ -928,7 +928,7 @@ void Renderer::LightList::Insert(GraphicsStructures::ObjectNodePointLight *light
 }
 
 // FUNCTION: 0x00464B50
-void Renderer::LightList::Erase(GraphicsStructures::ObjectNodePointLight *light)
+void Renderer::LightList::Erase(GraphicsStructures::ObjectNodeLight *light)
 {
     unsigned count = references.size();
     for (unsigned i = 0; i < count; ++i)
@@ -982,34 +982,34 @@ void Renderer::LightManagerDefault::AddObject(void *object)
             if ((*lights)[i]->vf10() == 1)
             {
                 if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
-                    figureStatic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                    figureStatic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
                 else
-                    figureDynamic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                    figureDynamic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             }
         }
         else if ((*lights)[i]->vf10() == 1)
         {
             if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
             {
-                levelStatic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                levelStatic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
                 ++pointLightsOther;
                 ++added;
             }
             else
             {
-                levelDynamic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                levelDynamic.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
                 ++pointLights;
             }
         }
         else if ((*lights)[i]->vf10() == 2)
         {
-            ambient.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+            ambient.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             ++lightsOfType2;
             ++added;
         }
         else if ((*lights)[i]->vf10() == 3)
         {
-            probes.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+            probes.Insert(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             ++lightsOfType3;
             ++added;
         }
@@ -1034,32 +1034,32 @@ void Renderer::LightManagerDefault::RemoveObject(void *object)
             if ((*lights)[i]->vf10() == 1)
             {
                 if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
-                    figureStatic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                    figureStatic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
                 else
-                    figureDynamic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                    figureDynamic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             }
         }
         else if ((*lights)[i]->vf10() == 1)
         {
             if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
             {
-                levelStatic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                levelStatic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
                 --pointLightsOther;
             }
             else
             {
-                levelDynamic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+                levelDynamic.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
                 --pointLights;
             }
         }
         else if ((*lights)[i]->vf10() == 2)
         {
-            ambient.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+            ambient.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             --lightsOfType2;
         }
         else if ((*lights)[i]->vf10() == 3)
         {
-            probes.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
+            probes.Erase(static_cast<GraphicsStructures::ObjectNodeLight *>((*lights)[i]));
             --lightsOfType3;
         }
         ++i;

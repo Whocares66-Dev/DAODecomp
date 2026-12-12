@@ -20,17 +20,14 @@ class TintBlock
     static void __thiscall CopyOtherColors(void *context, TintBlock *dest,
                                            TintBlock *source); // 0x00748930
 
-    ECBase::ECString name; // +0x0
-    // Ten Math::VectorUA4f, kept as raw storage: the constructor builds them with
-    // explicit constructor calls, and a member array would add a loop over
-    // VectorUA4f's out-of-line default constructor that the exe does not have.
-    float colourStorage[40]; // +0x1C
+    ECBase::ECString name;        // +0x0
+    Math::VectorUA4f colours[10]; // +0x1C
     __forceinline Math::VectorUA4f &Colour(int i)
     {
-        return ((Math::VectorUA4f *)colourStorage)[i];
+        return colours[i];
     }
     const Math::VectorUA4f &Colour(int i) const
     {
-        return const_cast<TintBlock *>(this)->Colour(i);
+        return colours[i];
     }
 };

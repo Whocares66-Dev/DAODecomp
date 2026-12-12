@@ -91,13 +91,9 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     cur.v = fromV.v;
     SetXYZ(toV, to[0], to[1], to[2]);
 
-    // The march and the final ring scan share the same aligned storage.
-    union __declspec(align(16)) {
-        float direction[4];
-        int ring[8];
-    } temporary;
-    Math::Vector4f *delta = ::new (temporary.direction) Math::Vector4f(_mm_sub_ps(toV.v, cur.v));
-    float len = Length(delta->v);
+    Math::Vector4f direction(_mm_sub_ps(toV.v, cur.v));
+    Math::Vector4f *dir = &direction;
+    float len = Length(dir->v);
     if (areaGrid == 0)
     {
         return false;
@@ -107,10 +103,10 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
     float cell = g->cellSize;
     float half = cell * 0.5;
     Math::Vector4f stride;
-    stride.v = delta->v;
+    stride.v = dir->v;
     float step = half / len;
     stride.z = 0.0f;
-    Math::Vector4f *dir = Vector3::Normalized(delta, &stride);
+    dir = Vector3::Normalized(dir, &stride);
     stride.x = half * dir->x;
     stride.y = dir->y * half;
     stride.z = half * dir->z;
@@ -186,16 +182,7 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const float *from, const float *to
 
     if (cnt != 0)
     {
-        int *ring = temporary.ring;
-        ring[0] = 0;
-        ring[1] = 1;
-        ring[2] = 2;
-        ring[3] = 5;
-        ring[4] = 8;
-        ring[5] = 7;
-        ring[6] = 6;
-        ring[7] = 3;
-
+        const int ring[8] = {0, 1, 2, 5, 8, 7, 6, 3};
         int run = 0;
         for (int i = 0; i < 12; ++i)
         {
@@ -871,10 +858,8 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
 }
 
 // FUNCTION: 0x00A4D8E0
-int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
+int Pathfinding::Pathfinder::Setup(const Vector4f &startPosition, const Vector4f &goalPosition, Path *path)
 {
-    const Math::Vector4f &startPosition = *static_cast<const Math::Vector4f *>(start);
-    const Math::Vector4f &goalPosition = *static_cast<const Math::Vector4f *>(goal);
     const float *startPoint = &startPosition.x;
     const float *goalPoint = &goalPosition.x;
     if (!areaGrid)
@@ -958,15 +943,15 @@ int Pathfinding::Pathfinder::Setup(void *start, void *goal, Path *path)
 }
 
 // FUNCTION: 0x00A4DDA0
-int Pathfinding::Pathfinder::ReplanLongRoute(float *goalPoint, Path *pathSearch)
+int Pathfinding::Pathfinder::ReplanLongRoute(const Vector4f &goal, Path *pathSearch)
 {
     Grid *grid;
     MapAbstraction *abstraction;
     if (areaGrid && (grid = areaGrid->grid) && (abstraction = grid->abstraction))
     {
         MapAbstractionSearchEnvironment env(abstraction, grid);
-        int col = grid->ColumnOfPoint(goalPoint);
-        int row = grid->RowOfPoint(goalPoint);
+        int col = grid->ColumnOfPoint(&goal.x);
+        int row = grid->RowOfPoint(&goal.x);
         int block = abstraction->BlockOfCell(col, row);
         int region = abstraction->RegionOfCell(col, row);
         if (region == -1)
@@ -1010,7 +995,7 @@ Pathfinding::Pathfinder::~Pathfinder()
 }
 
 // FUNCTION: 0x00A4E1B0
-int Pathfinding::Pathfinder::Step(float *start, float *goal, Path **holder)
+int Pathfinding::Pathfinder::Step(const Vector4f &start, const Vector4f &goal, Path **holder)
 {
     Path *search = *holder;
     int smoothingAllowed;
@@ -1028,17 +1013,17 @@ int Pathfinding::Pathfinder::Step(float *start, float *goal, Path **holder)
 
     if (!search->hasValidSearch)
     {
-        if (CanWalkStraight(start, goal, 0, 0))
+        if (CanWalkStraight(&start.x, &goal.x, 0, 0))
         {
             (*holder)->ClearWaypoints();
             Waypoint point;
-            point.x = start[0];
-            point.y = start[1];
-            point.z = start[2];
+            point.x = start.x;
+            point.y = start.y;
+            point.z = start.z;
             (*holder)->AddWaypoint(point);
-            point.x = goal[0];
-            point.y = goal[1];
-            point.z = goal[2];
+            point.x = goal.x;
+            point.y = goal.y;
+            point.z = goal.z;
             (*holder)->AddWaypoint(point);
             return 1;
         }

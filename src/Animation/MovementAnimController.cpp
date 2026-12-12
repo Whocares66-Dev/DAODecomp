@@ -1,7 +1,6 @@
 #include "PCH/AnimationPCH.h"
 #include <limits>
 #include <math.h>
-#include "dao_vc8_intrin.h"
 #include "MovementAnimController.h"
 #include "GdaTables.h"
 #include "Math/Matrix4x4fArray.h"
@@ -283,22 +282,24 @@ MovementAnimController::MovementAnimController(AnimBase *param_1) : data(param_1
 // FUNCTION: 0x00A6A090 MovementAnimController::`scalar deleting destructor'
 
 // From src/Animation/0x00A6A0B0_MovementAnimController_ComputeMoveFlags.cpp
+static __forceinline const Vector3 &InputDirection(const MovementAnimController::Data::InputVector &input)
+{
+    return reinterpret_cast<const Vector3 &>(input);
+}
+
 // FUNCTION: 0x00A6A0B0
 unsigned int MovementAnimController::ComputeMoveFlags(int dt)
 {
     static const float s_forwardSectorMaxDegrees = 89.0f;
     static const float s_backwardSectorMinDegrees = 91.0f;
     static const float s_directBackwardMinDegrees = 179.0f;
-    Vector3 *b = &(*(Vector3 *)&data.input[3]);
     unsigned int flags = 0;
-    double yy = (double)data.input[3].y * data.input[2].y;
-    double xx = b->x;
-    _ReadBarrier();
-    float dot = yy + xx * data.input[2].x + b->z * data.input[2].z;
+    float dot = InputDirection(data.input[2]).Dot(InputDirection(data.input[3]));
+    const Vector3 &heading = InputDirection(data.input[3]);
     if (dot < 1.0f)
     {
         flags = 4;
-        float cross = data.input[2].y * data.input[3].x - b->y * data.input[2].x;
+        float cross = data.input[2].y * heading.x - heading.y * data.input[2].x;
         if (!(cross > 0.0f))
         {
             flags = 8;
@@ -309,7 +310,8 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
     {
         if (data.strafing)
         {
-            float ang = Vector3::AngleBetween(&(*(Vector3 *)&data.input[1]), b);
+            const Vector3 &motion = InputDirection(data.input[1]);
+            float ang = Vector3::AngleBetween(&motion, &heading);
 
             if (ang < s_forwardSectorMaxDegrees)
             {
@@ -333,7 +335,7 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
             if (ang < s_directBackwardMinDegrees && ang > 1.0f)
             {
                 __declspec(align(16)) Vector3 local;
-                Vector3 *r = Vector3::Cross(&local, &(*(Vector3 *)&data.input[1]), b);
+                Vector3 *r = Vector3::Cross(&local, &motion, &heading);
                 if (r->z < 0.0f)
                     flags |= 0x10;
                 else
@@ -342,10 +344,8 @@ unsigned int MovementAnimController::ComputeMoveFlags(int dt)
         }
         else
         {
-            double yy2 = (double)data.input[1].y * data.input[2].y;
-            double xx2 = data.input[2].x;
-            _ReadBarrier();
-            float dot2 = yy2 + xx2 * data.input[1].x + data.input[1].z * data.input[2].z;
+            const Vector3 &direction = InputDirection(data.input[2]);
+            float dot2 = direction.Dot(InputDirection(data.input[1]));
             if (dot2 > 0.0f)
             {
                 flags |= 1;
@@ -693,7 +693,7 @@ __forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, 
                                                   const float &s_straightStartMaxDegrees,
                                                   const float &s_halfTurnStartMinDegrees)
 {
-    float angle = Vector3::AngleBetween((Vector3 *)&self->data.input[1], (Vector3 *)&self->data.input[3]);
+    float angle = Vector3::AngleBetween(&InputDirection(self->data.input[1]), &InputDirection(self->data.input[3]));
     bool odd = (self->data.moveFlags >> 2) & 1;
     bool running = self->IsRunSpeed(self->data.targetSpeed);
     if (s_straightStartMaxDegrees > angle)
@@ -752,7 +752,7 @@ end:
 // FUNCTION: 0x00A6AFF0
 void MovementAnimController::EnterTurnInPlace()
 {
-    float angle = Vector3::AngleBetween((Vector3 *)&data.input[2], (Vector3 *)&data.input[3]);
+    float angle = Vector3::AngleBetween(&InputDirection(data.input[2]), &InputDirection(data.input[3]));
     if (angle > 30.0)
     {
         unsigned int id;
@@ -1390,11 +1390,10 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             if (data.mode != 2)
                 break;
             weight = data.animBase->GetWeight(&s_paramRun, 0);
-            if (weight < data.animBase->GetWeight(&s_paramWalk, 0))
-            {
-                _ReadBarrier();
-                break;
-            }
+            const double walkWeight = data.animBase->GetWeight(&s_paramWalk, 0);
+            if (!(weight < walkWeight))
+                goto nextClip;
+            break;
         }
         else if (s_walkAnimIds.VectorContains(id))
         {
@@ -1404,11 +1403,9 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             if (weight < data.animBase->GetWeight(&s_paramRun, 0))
                 break;
             weight = data.animBase->GetWeight(&s_paramWalkForward, 0);
-            if (weight < data.animBase->GetWeight(&s_paramWalkBackward, 0))
-            {
-                _WriteBarrier();
-                break;
-            }
+            if (!(weight < data.animBase->GetWeight(&s_paramWalkBackward, 0)))
+                goto nextClip;
+            break;
         }
         else if (id == 55)
         {
@@ -1421,6 +1418,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
             if (weight < data.animBase->GetWeight(&s_paramWalkForward, 0))
                 break;
         }
+    nextClip:
         ECBase::ECString nextName(text = event->value);
         data.nextStopClip = GdaTables::GetAnimId(nextName);
         break;
@@ -1437,6 +1435,10 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     }
     return handled;
 }
+
+// FUNCTION: 0x00A6C6C0 std::vector<enum MovementAnimController::MovementAnimId>::_Insert
+
+// FUNCTION: 0x00A6C9B0 std::vector<enum MovementAnimController::MovementAnimId>::_Assign
 
 // FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
 

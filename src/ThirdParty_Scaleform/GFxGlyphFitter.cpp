@@ -18,13 +18,13 @@ void GFxGlyphFitter::Reset()
 void GFxGlyphFitter::removeDuplicateClosures()
 {
     UInt iVar;
-    for (iVar = 0; iVar < Contours.size(); ++iVar)
+    for (iVar = 0; iVar < GetNumContours(); ++iVar)
     {
         ContourType &cVar = Contours[iVar];
         if (cVar.NumVertices > 2)
         {
-            const VertexType &v1Var = Vertices[cVar.StartVertex];
-            const VertexType &v2Var = Vertices[cVar.StartVertex + cVar.NumVertices - 1];
+            const VertexType &v1Var = GetVertex(cVar, 0);
+            const VertexType &v2Var = GetVertex(cVar, cVar.NumVertices - 1);
             if (v1Var.x == v2Var.x && v1Var.y == v2Var.y)
             {
                 --cVar.NumVertices;
@@ -48,16 +48,16 @@ void GFxGlyphFitter::computeBounds()
     MaxX = -32767;
     MaxY = -32767;
 
-    for (iVar = 0; iVar < Contours.size(); ++iVar)
+    for (iVar = 0; iVar < GetNumContours(); ++iVar)
     {
-        const ContourType &cVar = Contours[iVar];
+        const ContourType &cVar = GetContour(iVar);
         if (cVar.NumVertices > 2)
         {
-            VertexType v1Var = Vertices[cVar.StartVertex + cVar.NumVertices - 1];
+            VertexType v1Var = GetVertex(cVar, cVar.NumVertices - 1);
             int sumVar = 0;
             for (jVar = 0; jVar < cVar.NumVertices; ++jVar)
             {
-                const VertexType &v2Var = Vertices[cVar.StartVertex + jVar];
+                const VertexType &v2Var = GetVertex(cVar, jVar);
                 if (v2Var.x < minXVar)
                     minXVar = v2Var.x;
                 if (v2Var.y < minYVar)
@@ -94,21 +94,20 @@ void GFxGlyphFitter::detectEvents(FitDir dirArg)
     Events.allocate((dirArg == FitX) ? MaxX - MinX + 1 : MaxY - MinY + 1);
     Events.zero();
 
-    for (iVar = 0; iVar < Contours.size(); ++iVar)
+    for (iVar = 0; iVar < GetNumContours(); ++iVar)
     {
-        const ContourType &cVar = Contours[iVar];
+        const ContourType &cVar = GetContour(iVar);
         if (cVar.NumVertices > 2)
         {
             Events[0] = DirCW | DirCCW;
 
             for (jVar = 0; jVar < cVar.NumVertices; ++jVar)
             {
-                unsigned i1Var = jVar;
                 unsigned i2Var = (jVar + 1) % cVar.NumVertices;
                 unsigned i3Var = (jVar + 2) % cVar.NumVertices;
-                VertexType v1Var = Vertices[cVar.StartVertex + i1Var];
-                VertexType v2Var = Vertices[cVar.StartVertex + i2Var];
-                VertexType v3Var = Vertices[cVar.StartVertex + i3Var];
+                VertexType v1Var = GetVertex(cVar, jVar);
+                VertexType v2Var = GetVertex(cVar, i2Var);
+                VertexType v3Var = GetVertex(cVar, i3Var);
 
                 if (dirArg == FitX)
                 {
@@ -127,7 +126,6 @@ void GFxGlyphFitter::detectEvents(FitDir dirArg)
                 bool doneVar = false;
                 if ((v1Var.y >= v2Var.y && v3Var.y >= v2Var.y) || (v1Var.y <= v2Var.y && v3Var.y <= v2Var.y))
                 {
-
                     idxVar = v2Var.y - minCoordVar;
                     if (v1Var.x <= v2Var.x && v2Var.x <= v3Var.x)
                     {
@@ -141,18 +139,14 @@ void GFxGlyphFitter::detectEvents(FitDir dirArg)
                     }
                 }
 
-                if (!doneVar)
+                if (!doneVar && v1Var.y == v2Var.y)
                 {
-                    if (v1Var.y == v2Var.y)
-                    {
+                    idxVar = v2Var.y - minCoordVar;
+                    if (v1Var.x < v2Var.x)
+                        Events[idxVar] |= (Direction == DirCW) ? DirCCW : DirCW;
 
-                        idxVar = v2Var.y - minCoordVar;
-                        if (v1Var.x < v2Var.x)
-                            Events[idxVar] |= (Direction == DirCW) ? DirCCW : DirCW;
-
-                        if (v1Var.x > v2Var.x)
-                            Events[idxVar] |= (Direction == DirCW) ? DirCW : DirCCW;
-                    }
+                    if (v1Var.x > v2Var.x)
+                        Events[idxVar] |= (Direction == DirCW) ? DirCW : DirCCW;
                 }
             }
         }

@@ -1,7 +1,6 @@
 #include "PCH/WorldPCH.h"
 #include "IRoomLayout.h"
 #include "Renderer/FrameBufferEffects.h"
-#include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "IAreaLayout.h"
 #include "CRoom.h"

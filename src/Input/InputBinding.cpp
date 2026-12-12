@@ -29,41 +29,41 @@ using namespace ECBase;
 // FUNCTION: 0x00891090
 InputBinding::InputBinding()
 {
-    firstKey = 0;
-    secondKey = 0;
-    hasFirstKey = 0;
-    hasSecondKey = 0;
+    firstKey.value = 0;
+    secondKey.value = 0;
+    hasFirstKey = false;
+    hasSecondKey = false;
 }
 
 // FUNCTION: 0x008910A0
 InputBinding::InputBinding(int key)
 {
-    firstKey = key;
-    secondKey = 0;
-    hasFirstKey = 1;
-    hasSecondKey = 0;
+    firstKey.value = key;
+    secondKey.value = 0;
+    hasFirstKey = true;
+    hasSecondKey = false;
 }
 
 // FUNCTION: 0x008910C0
 InputBinding::InputBinding(int key1, int key2)
 {
-    firstKey = key1;
-    secondKey = key2;
-    hasFirstKey = 1;
-    hasSecondKey = 1;
+    firstKey.value = key1;
+    secondKey.value = key2;
+    hasFirstKey = true;
+    hasSecondKey = true;
 }
 
 // FUNCTION: 0x008910E0
 inline __declspec(noinline) InputWord *InputBinding::FirstKey(InputWord *out)
 {
-    out->value = firstKey;
+    *out = firstKey;
     return out;
 }
 
 // FUNCTION: 0x008910F0
 inline __declspec(noinline) InputWord *InputBinding::SecondKey(InputWord *out)
 {
-    out->value = secondKey;
+    *out = secondKey;
     return out;
 }
 

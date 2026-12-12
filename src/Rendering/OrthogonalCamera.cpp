@@ -23,7 +23,7 @@ Renderer::OrthogonalCamera::~OrthogonalCamera()
 // FUNCTION: 0x00A25290
 void Renderer::OrthogonalCamera::BuildProjection()
 {
-    Math::Matrix4x4f::OrthoOffCenterLH(projection.m, left, right, bottom, top, nearDistance, farDistance);
+    Math::Matrix4x4f::OrthoOffCenterLH(&projection, left, right, bottom, top, nearDistance, farDistance);
 }
 
 // From src/Rendering/0x00A252E0_Renderer_OrthogonalCamera_SetBounds.cpp

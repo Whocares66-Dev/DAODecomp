@@ -29,13 +29,6 @@ extern const int DAT_00B5940C;
 extern const bool DAT_00B59409;
 extern CRules *g_rules;
 
-// Object-ID lists use the pointer-element push_back (0x006F1340), also seen in
-// CCTrigger::SetLocation. Packed grid cells use the unsigned overload (0x0049D170).
-static inline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &ids, const unsigned int &id)
-{
-    reinterpret_cast<std::vector<void *> *>(&ids)->push_back(reinterpret_cast<void *const &>(id));
-}
-
 static inline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int id, CGameObject *&raw)
 {
     if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
@@ -456,12 +449,12 @@ void CCAreaOfEffectObject::RemoveFromArea()
                 Pathfinding::Grid *grid = entry != 0 ? entry->grid : 0;
                 if (grid != 0)
                 {
-                    ECBase::ECDynArray<unsigned int> *cells = &this->stampedGridCells;
+                    ECBase::ECDynArray<int> *cells = &stampedGridCells;
                     while (cells->InlineSize())
                     {
-                        unsigned int v = cells->Back();
+                        int v = cells->Back();
                         cells->pop_back();
-                        grid->RemovePlaceableCounter(static_cast<int>(v) >> 16, v & 0xffff);
+                        grid->RemovePlaceableCounter(v >> 16, v & 0xffff);
                     }
                     this->areaId = 0xffffffff;
                     return;
@@ -675,7 +668,7 @@ void CCAreaOfEffectObject::GetCreaturesInside(ECBase::ECDynArray<unsigned int> *
                 const bool inside = c->IsInsideTriggerOrAOE(trigger);
                 if (inside)
                 {
-                    AppendAreaEffectId(*outIds, c->CGameObject_data.Get());
+                    outIds->push_back(c->CGameObject_data.Get());
                 }
             }
         }
@@ -786,7 +779,7 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, const Math::Vector4f *rawPo
         }
     }
     if (!area->triggerAndAreaOfEffectIds.VectorContains(CGameObject_data.Get()))
-        AppendAreaEffectId(area->triggerAndAreaOfEffectIds, CGameObject_data.Get());
+        area->triggerAndAreaOfEffectIds.push_back(CGameObject_data.Get());
     ScanCreatures(0, 0);
 }
 
@@ -803,7 +796,7 @@ void CCAreaOfEffectObject::RestoreState()
             int idx = obj->ownedAreasOfEffect.IndexOf(key);
             if (idx == -1)
             {
-                AppendAreaEffectId(obj->ownedAreasOfEffect, key);
+                obj->ownedAreasOfEffect.push_back(key);
             }
             obj->AddAttachedObject(CGameObject_data.Get());
             key = CGameObject_data.Get();
@@ -843,7 +836,7 @@ void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
     {
         unsigned int key = CGameObject_data.Get();
         if (owner->ownedAreasOfEffect.IndexOf(key) == -1)
-            AppendAreaEffectId(owner->ownedAreasOfEffect, key);
+            owner->ownedAreasOfEffect.push_back(key);
         owner->AddAttachedObject(CGameObject_data.Get());
         if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING)
         {

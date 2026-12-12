@@ -23,8 +23,6 @@ extern GUI::ScaleformManager *g_scaleformManager;
 
 extern ECBase::ECString g_floatyLayerMovieName;
 
-extern CClientExoApp *g_clientExoApp;
-
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
 
 extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
@@ -70,8 +68,6 @@ extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
 typedef Map<unsigned int, Floaty *> FloatyMap;
-
-typedef FloatyMap::Tree FloatyTree;
 
 extern template bool std::vector<unsigned int>::empty() const;
 
@@ -448,7 +444,7 @@ void FloatyLayer::ReleaseFloaty(void *floatyRef)
 // FUNCTION: 0x0063DD00
 void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 {
-    FloatyTree::iterator end = floaties.entries.end();
+    FloatyMap::Tree::iterator end = floaties.entries.end();
     if (floaties.entries.find(floatyId) != end)
     {
         Floaty *floaty = floaties.FindValue(floatyId);
@@ -464,7 +460,7 @@ void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 // FUNCTION: 0x0063DD70
 void FloatyLayer::RemoveFloatiesOfOwner(CCObject *owner)
 {
-    Map<unsigned int, Floaty *>::Iterator it;
+    FloatyMap::Iterator it;
     floaties.Begin(it);
     while (it.valid)
     {
@@ -552,7 +548,7 @@ unsigned int FloatyLayer::AddFloaty(CCObject *owner, int kind)
         if (floaty != 0)
         {
             floaty->Init(true, owner, s_lastFloatyId);
-            floaties.entries.insert(FloatyTree::value_type(s_lastFloatyId, floaty));
+            floaties.entries.insert(FloatyMap::Tree::value_type(s_lastFloatyId, floaty));
         }
         return s_lastFloatyId;
     }
@@ -580,7 +576,7 @@ void FloatyLayer::Update()
     Map<unsigned int, unsigned int> messageCounts;
 
     {
-        Map<unsigned int, Floaty *>::Iterator it;
+        FloatyMap::Iterator it;
         for (floaties.Begin(it); it.valid; floaties.Next(it))
         {
             Floaty *f = floaties.Value(it);
@@ -801,7 +797,7 @@ void FloatyLayer::Update()
 }
 
 // FUNCTION: 0x0063FAF0
-int FloatyLayer::AddMessageFloaty(CCObject *object, ECBase::ECString *text, int style, unsigned int colour,
+int FloatyLayer::AddMessageFloaty(CCObject *object, const ECBase::ECString *text, int style, unsigned int colour,
                                   float duration)
 {
     if (style == 4 && HasDescriptionFloaty(object))
@@ -843,7 +839,7 @@ void FloatyLayer::SignalDamage(CCObject *owner)
     }
     id = AddFloaty(owner, 5);
 found:
-    FloatyTree::iterator entry;
+    FloatyMap::Tree::iterator entry;
     entry = floaties.entries.find(id);
     Floaty *const &floaty = entry != floaties.entries.end() ? entry->second : floaties.defaultValue;
     floaty->OnSignalDamage(owner);

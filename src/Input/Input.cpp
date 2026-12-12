@@ -394,13 +394,13 @@ void Input::SetPerformActionKeys()
         k0 = 0;
         k1 = 0xd;
         InputWord w;
-        g->SetKey(L"PerformPrimaryAction", w.MakeMouse(&k1, &k0), 0, false);
+        g->SetKey(L"PerformPrimaryAction", w.MakeMouse(k1, k0), 0, false);
     }
     {
         k2 = 0x100000;
         k3 = 0xd;
         InputWord w;
-        g->SetKey(L"PerformSecondaryAction", w.MakeMouse(&k3, &k2), 0, false);
+        g->SetKey(L"PerformSecondaryAction", w.MakeMouse(k3, k2), 0, false);
     }
 }
 

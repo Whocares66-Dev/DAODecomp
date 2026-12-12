@@ -565,7 +565,7 @@ address	template	element	size	kind
 0x00769830	std::vector<?>::_Xlen	?	4	scalar int
 0x00871E20	std::vector<?>::_Xlen	?	4	scalar int
 0x00848E00	std::map<std::wstring,?>::_Buynode	?	8	struct trivial
-0x00600440	std::map<?,?>::erase	?	4	scalar int
+0x00600440	std::set<int>::erase(iterator,iterator)	int	4	scalar int
 0x00633790	std::map<unsigned int,PartyStoredItem>::erase	PartyStoredItem	12	struct trivial
 0x006F4B60	std::map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::erase	ECBase::ECString	4	struct trivial
 0x006F4B60	std::map<ECBase::ECString,ECBase::ECDynArray<ECBase::ECString>>::erase	ECBase::ECDynArray<ECBase::ECString>	4	scalar int

@@ -933,11 +933,9 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
         Place *place = *pp;
         if (place->slot.id != 0xFFFFFFFFu)
         {
-            *(unsigned int *)&start = place->slot.id;
-            if (out->IndexOf(*(unsigned int *)&start) == -1)
-                ((std::vector<void *> *)out)
-                    ->push_back((*(void **)&start)); // the exe folds this call into the
-                                                                  // pointer-vector push_back 0x006F1340
+            unsigned int id = place->slot.id;
+            if (out->IndexOf(id) == -1)
+                out->push_back(id);
         }
     }
 }

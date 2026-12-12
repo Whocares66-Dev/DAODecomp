@@ -2678,7 +2678,7 @@ void SpeedTreeForest::UpdateLightProbe()
         static_cast<Renderer::LightManagerDefault *>(g_graphics->GetCurrentScene()->GetManager(1));
     if (mgr != 0 && stamp350 != static_cast<unsigned int>(mgr->lightsStamp))
     {
-        mgr->ChooseForPoint(&bounds.center.x, bounds.radius, &lightState, 8);
+        mgr->ChooseForPoint(&bounds.center, bounds.radius, &lightState, 8);
         Renderer::LightGroup *group = &lightState.probeGroup;
         unsigned int count = group->slots.InlineSize();
         if (count != 0)

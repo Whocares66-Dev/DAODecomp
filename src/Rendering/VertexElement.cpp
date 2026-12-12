@@ -2,7 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/VertexElementMasks.h"
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/MeshChunk.h"
 
@@ -15,9 +15,6 @@ template __declspec(noinline) void std::vector<StreamIndices>::resize(size_type)
 
 namespace GraphicsStructures
 {
-bool __cdecl GetVertexElementMasks(void *, unsigned int *, unsigned int *, unsigned char *);
-
-
 unsigned int __cdecl GetVertexStride(VertexElement *);
 
 VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *, unsigned int);
@@ -53,10 +50,9 @@ GraphicsStructures::VertexElement &GraphicsStructures::VertexElement::operator=(
 static const unsigned int s_usageMask[14] = {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192};
 
 // FUNCTION: 0x0053AF50
-bool __cdecl GraphicsStructures::GetVertexElementMasks(void *declaration, unsigned int *usageMask,
+bool __cdecl GraphicsStructures::GetVertexElementMasks(const VertexElement *elements, unsigned int *usageMask,
                                                        unsigned int *texcoordMask, unsigned char *colorMask)
 {
-    const VertexElement *elements = static_cast<const VertexElement *>(declaration);
     *usageMask = 0;
     *texcoordMask = 0;
     *colorMask = 0;

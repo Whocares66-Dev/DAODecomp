@@ -2,7 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Math/AABB.h"
+#include "Math/AABBAssignment.h"
 #include "Math/Vector3Normalized.h"
 #include "Math/Sphere.h"
 #include "Math/PointUA4f.h"
@@ -134,6 +134,7 @@ static inline ECBase::ECString *EffectName(const ECBase::ECString &name)
 }
 
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
+// FUNCTION: 0x00451780 Graphics::IRenderableNode::Head::Head
 Graphics::IRenderableNode::Head::Head() : partitionMask(0)
 {
 }
@@ -331,6 +332,8 @@ Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f
     return out;
 }
 
+// FUNCTION: 0x00451BF0 Math::CollisionObject::`scalar deleting destructor'
+
 // FUNCTION: 0x00451C10 Math::AABB::AABB
 
 // FUNCTION: 0x00451C60 Math::CollisionObject::~CollisionObject
@@ -350,6 +353,8 @@ void Math::CollisionObject::vf04(void *)
 }
 
 // FUNCTION: 0x00451CA0 Math::Plane::~Plane
+// FUNCTION: 0x00451CB0 Math::Plane::`scalar deleting destructor'
+// FUNCTION: 0x00451CD0 Renderer::IPartitionUmbraCommander::`scalar deleting destructor'
 
 // FUNCTION: 0x00451D00
 void Renderer::ShadowMaps::Partition::Reset()
@@ -407,19 +412,7 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
     sliceCenter.v = (pos + fwd.ScaledDirection(mid)).simd;
 }
 
-namespace Math
-{
-// FUNCTION: 0x004522E0
-inline __declspec(noinline) CollisionObject &CollisionObject::operator=(const CollisionObject &source)
-{
-    matrices[0] = source.matrices[0];
-    matrices[1] = source.matrices[1];
-    matrices[2] = source.matrices[2];
-    matrices[3] = source.matrices[3];
-    return *this;
-}
-
-} // namespace Math
+// FUNCTION: 0x004522E0 Math::CollisionObject::operator=
 
 // FUNCTION: 0x004523B0
 void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
@@ -666,15 +659,7 @@ Math::Vector4f *Math::Vector4f::NormalizedW(const float *source)
     return this;
 }
 
-// FUNCTION: 0x00452F40
-inline Math::AABB &Math::AABB::operator=(const Math::AABB &source)
-{
-    CollisionObject::operator=(source);
-    min.v = source.min.v;
-    max.v = source.max.v;
-    center.v = source.center.v;
-    return *this;
-}
+// FUNCTION: 0x00452F40 Math::AABB::operator=
 
 // FUNCTION: 0x00452F90
 unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
@@ -1094,12 +1079,16 @@ void UpdatePartitionCells(Umbra::Cell *cell)
 
 } // namespace Renderer
 
+// FUNCTION: 0x00453F70 std::operator<<<wchar_t,std::char_traits<wchar_t> >
+
 // FUNCTION: 0x00454470
 Renderer::FrameBufferStage::FrameBufferStage(const ECBase::ECString &n, int e)
     : event(e), filtersDirty(false), filters(0)
 {
     name = n;
 }
+
+// FUNCTION: 0x004544F0 Renderer::FrameBufferStage::`scalar deleting destructor'
 
 // FUNCTION: 0x00454510
 void Renderer::ShadowMaps::CreateBlurFilters()

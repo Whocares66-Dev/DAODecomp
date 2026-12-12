@@ -9,10 +9,6 @@ namespace ECFileAccess
 {
 class FileAccess;
 }
-namespace Multithreading
-{
-class QueueOwner;
-}
 namespace D3DDriver
 {
 class D3DSaveSurfaceTask : public Multithreading::Task

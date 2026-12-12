@@ -12,6 +12,9 @@ namespace Renderer
 class ADAttributeAffinity : public IAffinityDirective
 {
   public:
+    explicit ADAttributeAffinity(unsigned int attributes) : attributeMask(attributes)
+    {
+    }
     virtual bool Matches(Graphics::IRenderableNode *node);
     virtual bool vf08();
     virtual void Merge(IAffinityDirective *other);

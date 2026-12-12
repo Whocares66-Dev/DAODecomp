@@ -3,7 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MeshChunk.h"
-namespace Math { class Sphere; }
+#include "Math/AABBAssignment.h"
 
 // From
 // src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
@@ -54,12 +54,7 @@ void GraphicsStructures::MeshChunk::SetBounds(const Math::Sphere *sphere, const 
 {
     hasBounds = true;
     boundingSphere = *sphere;
-    Math::AABB *box = &bounds;
-    const Math::AABB *source = aabb;
-    box->Math::CollisionObject::operator=(*source);
-    box->min.v = source->min.v;
-    box->max.v = source->max.v;
-    box->center.v = source->center.v;
+    bounds = *aabb;
 }
 
 // From
@@ -78,11 +73,6 @@ void GraphicsStructures::MeshChunk::GetMemoryFootprint(int *size, int *extra)
 // FUNCTION: 0x0057E640
 void GraphicsStructures::MeshChunk::GetBounds(Math::Sphere *outSphere, Math::AABB *outBox)
 {
-    outSphere->operator=(boundingSphere);
-    Math::AABB *box = &bounds;
-    Math::AABB *destination = outBox;
-    destination->Math::CollisionObject::operator=(*box);
-    destination->min.v = box->min.v;
-    destination->max.v = box->max.v;
-    destination->center.v = box->center.v;
+    *outSphere = boundingSphere;
+    *outBox = bounds;
 }

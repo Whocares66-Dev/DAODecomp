@@ -63,11 +63,11 @@ class Journal : public SmartData::SmartObject
     ECBase::ECString GetActivePlotName();                        // 0x006EB4C0
     unsigned int GetPlotGiverId(unsigned int index);             // 0x006EB520
     unsigned int GetPlotDestinationObjectId(unsigned int index); // 0x006EB570
-    int FindEntryIndexByName(LocString &key,
+    int FindEntryIndexByName(const LocString &key,
                              SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
                                                   SmartData::IndexedPointerMemberLookup> &list); // 0x006EB9B0
     int FindEntryIndexByResRef(const ECBase::ECString &key,
-                               ECBase::ECDynArray<JournalEntry *> *__restrict list); // 0x006EBA40
+                               ECBase::ECDynArray<JournalEntry *> *list);                  // 0x006EBA40
     bool IsInPlotGroups(const ECBase::ECString *resref);                                   // 0x006EBAC0
     int GetPlotGiverCount();                                                         // 0x006EBB30
     int GetPlotDestinationCount();                                                   // 0x006EBB50
@@ -93,7 +93,7 @@ class Journal : public SmartData::SmartObject
     // 0x006F3BD0 (Ghidra signature row omits the cdecl parameter; 0x00602EF0
     // passes RootedFile*)
     static unsigned int DefineSaveStruct(Gff4::RootedFile *file);
-    void SetActivePlot(ECBase::ECString *plotResRef); // 0x006F4080
+    void SetActivePlot(const ECBase::ECString &plotResRef); // 0x006F4080
     void AddCodexEntry(int groupId, const ECBase::ECString &entryName,
                        const TlkString &text); // 0x006F4150
     void UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, const TlkString *text, bool updated, bool notify,

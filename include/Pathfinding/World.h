@@ -15,6 +15,8 @@
 struct Location;
 namespace Pathfinding
 {
+struct PathEnd;
+
 class World
 {
   public:
@@ -27,7 +29,7 @@ class World
     bool RemoveAreaGrid(int a0);
     bool CanWalkStraight(void *location, void *goal, int flagA, int flagB);
     bool CanWalkStraightInArea(int areaId, float *from, float *to, int flagA, int flagB);
-    int StepPath(float *start, float *goal, unsigned int params, Path **pathPtr, float timeLimit);
+    int StepPath(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);
     float GetClearance(int *areaId);
     bool GetCellData(void *location, unsigned char *soundOut, int *lightSubsetOut);
     // The call in CCCreature::OnPositionChanged 0x006B5EF0 is a noalias call (the
@@ -41,7 +43,7 @@ class World
     bool CircleClear(int areaId, const Math::Vector4f *position, float radius, unsigned char flagA, unsigned char flagB);
     bool TriangleClear(int areaId, Math::Vector4f *p0, Math::Vector4f *p1, Math::Vector4f *p2);
     float GetCellHeight(int areaId, const float *position);
-    int Step(float *start, float *goal, unsigned int params, Path **pathPtr, float timeLimit);
+    int Step(const PathEnd &start, const PathEnd &goal, unsigned int params, Path **pathPtr, float timeLimit);
     union {
         AreaGridMap *areaGrids;
         AreaGridMap *p;

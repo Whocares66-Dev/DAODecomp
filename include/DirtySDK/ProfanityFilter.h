@@ -14,7 +14,7 @@ struct PfltEvent
 {
     int value;
     int type;
-    int extra;
+    const char *text;
 };
 
 typedef int(__cdecl *PfltCallback)(PfltContext *, PfltEvent *, int);
@@ -29,7 +29,7 @@ struct PfltContext
 };
 
 PfltContext *__cdecl FUN_00A1DFE0(); // 0x00A1DFE0
-int __cdecl FUN_00A1E020(PfltContext *context, int value,
+int __cdecl FUN_00A1E020(PfltContext *context, const char *text,
                          int *out); // 0x00A1E020
 int __cdecl FUN_00A1E0B0(PfltContext *context,
                          unsigned int index);               // 0x00A1E0B0

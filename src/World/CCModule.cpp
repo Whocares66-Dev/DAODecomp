@@ -366,17 +366,16 @@ int CCModule::OnGameLoaded()
 }
 
 // FUNCTION: 0x005FEA20
-Math::Vector4f *Gff4::Block::ReadVector3Checked(Math::Vector4f *out, unsigned int offset, TypeWord typeWord)
+float *Gff4::Block::ReadVector3Checked(float *out, unsigned int offset, TypeWord typeWord)
 {
     if (offset + 0x10 <= this->size)
     {
-        CopyVector3(&out->x, this, offset);
+        CopyVector3(out, this, offset);
         return out;
     }
-    float *f = &out->x;
-    f[0] = 0.0f;
-    f[1] = 0.0f;
-    f[2] = 0.0f;
+    out[0] = 0.0f;
+    out[1] = 0.0f;
+    out[2] = 0.0f;
     return out;
 }
 
@@ -602,7 +601,7 @@ unsigned int CCModule::FindTagIndex(const wchar_t *tag)
 
 // From src/World/0x005FF450_CCModule_ForScript_GetObjectByTag.cpp
 // FUNCTION: 0x005FF450
-int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
+int CCModule::ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset)
 {
     ECBase::ECString s = tag->Left(0x40);
     const wchar_t *p = s.c_str();
@@ -664,7 +663,7 @@ Math::Vector4f *Gff4::BlockRef::ReadVector3ById(Math::Vector4f *out, unsigned in
     Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
-        block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field), field->typeWord);
+        block->ReadVector3Checked(&out->x, blockOffset + GetFieldOffset(field), field->typeWord);
         return out;
     }
     out->x = defaultValue.x;

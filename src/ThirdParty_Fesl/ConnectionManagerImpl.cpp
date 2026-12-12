@@ -76,7 +76,6 @@
 #include "Fesl/CountryListReader.h"
 #include "Fesl/NameListReader.h"
 #include "Fesl/PersonaListReader.h"
-#include <EASTL/internal/hashtable.h>
 #include "Fesl/LoginActivation.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "DirtySDK/Socket.h"
@@ -105,20 +104,6 @@ Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 __int64 FUN_00420D40();
 
 using namespace Fesl;
-
-extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
-
-extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
-
-Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
-
-Fesl::AriesConnection *FUN_00426D60(int size); // 0x00426D60
-
-Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub); // 0x0042B8B0
-
-void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
-
-int FUN_0041E7E0(int, int, int);
 
 // Folded with vf50 at 0x004322B0.
 void ConnectionStateHandler::vf54()
@@ -2050,8 +2035,8 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     Fesl::ConnectionStateMachine *machine = static_cast<Fesl::ConnectionStateMachine *>(dispatcher);
     Fesl::ListenerList *target = machine->GetListeners();
-    target->Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed),
-                    input->GetStatus(), count, reinterpret_cast<int>(pairs));
+    target->Notify3(Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), input->GetStatus(), count,
+                    reinterpret_cast<int>(pairs));
     for (int i = 0; i < count; ++i)
         Fesl::Allocator::GetInstance()->vf08_Free(names[i], 2);
     return 0x15;
@@ -2505,8 +2490,6 @@ static void NotifyAccountCreated(Fesl::ConnectionStateMachine *owner, Fesl::Acco
 
 extern const char *g_localeCodes[];
 
-void __fastcall FUN_004359F0(Fesl::CountryStore *, const Fesl::CountryRecord *, const Fesl::CountryRecord *);
-
 namespace Fesl
 {
 // FUNCTION: 0x00434D60 Fesl::DefaultConnectionManager::`scalar deleting destructor'
@@ -2604,13 +2587,8 @@ Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, u
 // FUNCTION: 0x00435250
 Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 {
-    typedef eastl::hashtable<unsigned, eastl::pair<const unsigned, Fesl::StateHandler *>, eastl::allocator,
-                             eastl::use_first<eastl::pair<const unsigned, Fesl::StateHandler *> >,
-                             eastl::equal_to<unsigned>, eastl::hash<unsigned>, eastl::mod_range_hashing,
-                             eastl::default_ranged_hash, eastl::prime_rehash_policy, false, false, true>
-        StateHandlerTable;
-    StateHandlerTable *m = reinterpret_cast<StateHandlerTable *>(&table);
-    for (StateHandlerTable::iterator it = m->begin(); it != m->end(); ++it)
+    const HandlerMap &handlers = table;
+    for (HandlerMap::Iterator it = handlers.begin(); it != handlers.end(); ++it)
     {
         if (it->second)
             delete it->second;
@@ -3250,10 +3228,10 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
     else
     {
         ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
-        unsigned result = input->GetStatus();
+        int result = input->GetStatus();
         if (result == 0xa0 || result == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, result);
-        machine->GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, (int)result, 0,
+        machine->GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, result, 0,
                                          static_cast<const FieldError *>(0));
     }
 }

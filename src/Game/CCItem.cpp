@@ -760,11 +760,11 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
             do
             {
                 value = (*props)[i].Get();
-                propertyList.SetListElementDword(i, &value);
+                propertyList.SetListElementDword(i, value);
                 value = (*powers)[i].Get();
-                powerList.SetListElementDword(i, &value);
-                effectList.SetListElementDword(i, (&propertyEffectIds[i]));
-                vfxList.SetListElementDword(i, (&propertyVfxIds[i]));
+                powerList.SetListElementDword(i, value);
+                effectList.SetListElementDword(i, propertyEffectIds[i]);
+                vfxList.SetListElementDword(i, propertyVfxIds[i]);
                 ++i;
             } while (i < count);
         }
@@ -1150,9 +1150,8 @@ bool CCItem::MergeStack(CCItem *other)
 // FUNCTION: 0x00755E50
 bool CCItem::IgnoresRequirements()
 {
-    int v = (int)CRules::GetGlobalFloat(0x12, 0x3fc13de1, 0.0f);
-    SmartData::Attribute<int> attr(v);
-    return properties.GetValueAddress()->Contains(attr);
+    int value = static_cast<int>(CRules::GetGlobalFloat(0x12, 0x3fc13de1, 0.0f));
+    return properties.GetValueAddress()->Contains(value);
 }
 
 // FUNCTION: 0x00755EB0
@@ -1201,22 +1200,24 @@ inline Messages::ClassInfo *CCItem::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x00756280 [thunk]:CCItem::`vector deleting destructor'
+
+// FUNCTION: 0x00756290 [thunk]:CCItem::`vector deleting destructor'
+
+// FUNCTION: 0x007562A0 [thunk]:CCItem::`vector deleting destructor'
+
+// FUNCTION: 0x007562B0 [thunk]:CCItem::`vector deleting destructor'
+
+// FUNCTION: 0x007562C0 [thunk]:CCItem::`vector deleting destructor'
+
+// FUNCTION: 0x007562D0 [thunk]:CCItem::`vector deleting destructor'
+
 // FUNCTION: 0x007562E0
 void CCItem::RemoveProperty(int propertyId)
 {
-    // the key lives in raw storage and is destroyed by hand: the original
-    // registers no unwind state for it (no EH frame; see IgnoresRequirements)
-    int raw[sizeof(SmartData::Attribute<int>) / sizeof(int)];
-    SmartData::Attribute<int> *key = reinterpret_cast<SmartData::Attribute<int> *>(raw);
-    new (raw) SmartData::Attribute<int>(propertyId);
-    PropertyArray *props = properties.GetValueAddress();
-    bool found = props->Contains(*key);
-    key->SmartData::Attribute<int>::~Attribute();
-    if (found)
+    if (properties.GetValueAddress()->Contains(propertyId))
     {
-        new (raw) SmartData::Attribute<int>(propertyId);
-        unsigned int index = props->IndexOf(*key);
-        key->SmartData::Attribute<int>::~Attribute();
+        unsigned int index = properties.GetValueAddress()->IndexOf(propertyId);
         properties.GetValueAddressForChange()->RemoveAt(index);
         properties.NotifyObservers();
         propertyPowers.GetValueAddressForChange()->RemoveAt(index);
@@ -1230,6 +1231,8 @@ void CCItem::RemoveProperty(int propertyId)
         vf64();
     }
 }
+
+// FUNCTION: 0x007564F0 CCItem::`scalar deleting destructor'
 
 // FUNCTION: 0x00756510 ECBase::ECDynArray<SmartData::Attribute<int> >::ReserveIfAboveSize
 
@@ -1290,12 +1293,7 @@ void CCItem::SetMaterialType(int type)
 bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
 {
     bool added = false;
-    bool canAdd;
-    {
-        SmartData::Attribute<int> a(propertyId);
-        canAdd = !properties.GetValueAddress()->Contains(a);
-    }
-    if (canAdd)
+    if (!properties.GetValueAddress()->Contains(propertyId))
     {
         {
             SmartData::Attribute<int> a2(propertyId);
@@ -1532,11 +1530,7 @@ void CCItem::RemovePropertyVfx(CCItem *item)
             item->immediate = 1;
             item->RemoveMatchingEffects(&matchers, true);
             item->immediate = 0;
-            int index;
-            {
-                SmartData::Attribute<int> key(currentVfxPropertyId);
-                index = properties.GetValueAddress()->IndexOf(key);
-            }
+            int index = properties.GetValueAddress()->IndexOf(currentVfxPropertyId);
             if (index >= 0)
             {
                 this->SetPropertyVfxId(index, -1);

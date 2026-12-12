@@ -160,7 +160,7 @@ bool EclipsePrivate::CContent::GetInfo(float *, int *, int *)
 }
 
 // the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
-bool EclipsePrivate::CContent::SetParameter(ECBase::ECString *, float, bool)
+bool EclipsePrivate::CContent::SetParameter(const ECBase::ECString *, float, bool)
 {
     return 0;
 }

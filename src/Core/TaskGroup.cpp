@@ -6,10 +6,6 @@
 #include "Multithreading/TaskQueue.h"
 #include "Multithreading/Thread.h"
 
-namespace Multithreading
-{
-}
-
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 
 extern Multithreading::ThreadManager *g_threadManager;
@@ -114,9 +110,8 @@ int Multithreading::TaskGroup::GetStageCount()
 }
 
 // FUNCTION: 0x004D7E60
-inline Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(void *owner)
+inline Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(TaskQueue *queue)
 {
-    TaskQueue *queue = static_cast<TaskQueue *>(owner);
     if (nextTaskIndex.Get() < 0)
     {
         if (queue->queues.Front() == this)

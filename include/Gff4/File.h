@@ -110,7 +110,7 @@ class File
     int SetRootTemplate(const Template &value);             // 0x004DE780
     int AddBuiltTemplate(const Template &value);            // 0x004DF060
     Block *NewInt32Value(const int *value);                 // 0x007025B0
-    void *NewFloatValue(const float *value);                // 0x007025E0
+    Block *NewFloatValue(const float *value);               // 0x007025E0
     Block *NewUInt32Value(const unsigned int *value);       // 0x007028A0
 
     FileHeader head;                        // +0x00

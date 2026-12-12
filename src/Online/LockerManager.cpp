@@ -50,22 +50,10 @@
 #include <stdlib.h>
 #include <string>
 
-namespace DirtySDK
-{
-LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRef *, int, LockerFile *, void *),
-                           void *userdata);
-
-} // namespace DirtySDK
-
 // File-scope math constants in .rdata (0x00AEBE68..0x00AEBE73) preceding ATL statreg pointers.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kLockerManagerZero = 0.0f; // 0x00AEBE70
 
-namespace DirtySDK
-{
-struct LockerApiRef;
-
-} // namespace DirtySDK
 extern LockerManager *g_lockerManager;
 
 extern const unsigned int DAT_00AF0448;
