@@ -29,16 +29,14 @@ class DirectorySource : public ResourceSource
 
     DirectorySource(const ECBase::ECString &name, unsigned char subfolders, int priority,
                     ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, unsigned char flag); // 0x004CFC40
-    static DirectorySource *__stdcall CreateLoose(const ECBase::ECString &name, int priority,
-                                                  ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch,
-                                                  int baseArg); // 0x004D00C0
-    static DirectorySource *__stdcall CreateTree(const ECBase::ECString &name, int priority,
-                                                 ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch,
-                                                 int baseArg); // 0x004D0150
-    void Reindex(unsigned int unused);                         // 0x004CFD90
-    void ReleaseChildren();                                    // 0x004CEDF0
-    void Rescan();                                             // 0x004CFB80
-    bool Scan(ECBase::ECDynArray<ECBase::ECString> *skip);     // 0x004CF690
+    static ResourceSource *__stdcall CreateLoose(const ECBase::ECString *name, int priority, void *skip, int watch,
+                                                 int baseArg); // 0x004D00C0
+    static ResourceSource *__stdcall CreateTree(const ECBase::ECString *name, int priority, void *skip, int watch,
+                                                int baseArg); // 0x004D0150
+    void Reindex(unsigned int unused);                        // 0x004CFD90
+    void ReleaseChildren();                                   // 0x004CEDF0
+    void Rescan();                                            // 0x004CFB80
+    bool Scan(ECBase::ECDynArray<ECBase::ECString> *skip);    // 0x004CF690
 
     void *pendingChanges;                          // +0x8C: the change buffer FileAccess::PollDirectoryChanges returned
     ECFileAccess::FileAccess *watcher;             // +0x90, watches changes under folder

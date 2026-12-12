@@ -19,3 +19,5 @@ AnimBaseHead::~AnimBaseHead()
 {
     AnimBaseWield::Unload();
 }
+
+// FUNCTION: 0x00A699E0 AnimBaseHead::`scalar deleting destructor'

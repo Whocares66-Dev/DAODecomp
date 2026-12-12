@@ -34,10 +34,10 @@ class CVirtualMachine
     void SetCommandImplementer(CVirtualMachineCmdImplementer *implementer); // 0x00A2D240
     int StackPushInteger(int value);                                        // 0x00A2D650
     int StackPushFloat(float value);                                        // 0x00A2D690
-    int StackPushVector(float *v);                                          // 0x00A2D6D0
-    int StackPushString(ECBase::ECString *s);                               // 0x00A2D730
+    int StackPushVector(const float *v);                                    // 0x00A2D6D0
+    int StackPushString(const ECBase::ECString *s);                         // 0x00A2D730
     int StackPushArray(const ScriptArray *array);                           // 0x00A2D7C0
-    int StackPushResource(ECBase::ECString *s);                             // 0x00A2D890
+    int StackPushResource(const ECBase::ECString *s);                       // 0x00A2D890
     int StackPushEngineStructure(int type, void *structure);                // 0x00A2D920
     int StackPushObject(int value);                                         // 0x00A2D980
     void RunDebugSession(int *programCounter);                             // 0x00A2D9C0

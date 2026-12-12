@@ -53,7 +53,7 @@ class RawInputWin32 : public IRawInput
     bool IsScancodeDown(const unsigned int &scancode);
     void QueryAxisState(InputWord *word, Input::StateAnswer *answer);
     void SetHeldCursorPoint(void *point);
-    int IsModifierScancode(int *scancode);
+    bool IsModifierScancode(const unsigned int &scancode);
     unsigned int GetModifierMask();
     bool IsKeyDown(InputWord *word);
     void IsKeyDownWithModifiers(InputWord *word, Input::StateAnswer *answer);

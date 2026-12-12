@@ -7,6 +7,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/GenericRef.h"
+#include "Gff4/GenericListEntry.h"
 #include "Gff4/Field.h"
 #include "Gff4/ValueRef.h"
 #include "CClientExoApp.h"
@@ -1133,6 +1134,9 @@ Conversation::~Conversation()
     LeaveDialogueMode(false);
 }
 
+// The list starts with a count followed by pairs of type and data offset words.
+static const unsigned int kLineEntryWords = sizeof(Gff4::GenericListEntry) / sizeof(unsigned int);
+
 static __forceinline Gff4::GenericRef MakeLineRef(Gff4::FileHeader *image, unsigned size, unsigned offset,
                                                   unsigned type)
 {
@@ -1175,21 +1179,21 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
 static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int index, Gff4::StructReader &out)
 {
     Gff4::ListPtr list = LineList(image);
-    Gff4::GenericRef ref = MakeLineRef(list.image, list.imageSize, list.list[index * 2 + 2], list.list[index * 2 + 1]);
+    const unsigned int *entry = list.list + 1 + index * kLineEntryWords;
+    Gff4::GenericRef ref = MakeLineRef(list.image, list.imageSize, entry[1], entry[0]);
     ref.GetStructReader(&out);
 }
 
 static __forceinline unsigned int LineLabel(ConversationFile &dlgImage, unsigned int line)
 {
     Gff4::ListPtr list = LineList(dlgImage);
-    const unsigned int *entry = list.list;
+    const unsigned int *entry = list.list + 1 + line * kLineEntryWords;
     Gff4::GenericRef ref;
     Gff4::StructReader reader;
     Gff4::TemplateView lineView;
-    // Each generic list entry is a type word and a data offset after the count word.
-    unsigned int offset = entry[2 + line * 2];
+    unsigned int offset = entry[1];
     ref.image = list.image;
-    ref.typeIndex = static_cast<unsigned short>(entry[1 + line * 2]);
+    ref.typeIndex = static_cast<unsigned short>(entry[0]);
     ref.imageSize = list.imageSize;
     ref.a = offset;
     ref.GetStructReader(&reader);
@@ -1279,7 +1283,7 @@ int Conversation::FirstAvailableStart()
         img->GetRootStructReader(&reader);
         Gff4::Field *field = FindField(reader, Gff4::FieldId::ConversationStartingList);
         reader.MakeListReader(&list, field);
-        lines.push_back(Gff4::ReadDwordAt(list.data, list.offset + 4 + i * 4));
+        lines.push_back(Gff4::ReadDwordAt(list.data, list.offset + (i + 1) * sizeof(unsigned int)));
     }
     return FirstAvailable(count, lines.InlineSize() ? &*lines.begin() : 0);
 }
@@ -1968,9 +1972,9 @@ void Conversation::ReleaseObjectFromSceneByObjectId(int objectId)
 int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, int includeInactive, int index,
                                            unsigned char *foundFlag)
 {
-    if (tag->operator==(L"OWNER"))
+    if (*tag == L"OWNER")
         return ownerId;
-    if (tag->operator==(L"PLAYER"))
+    if (*tag == L"PLAYER")
     {
         CCParty *party = g_clientExoApp->GetParty();
         return party->leader.Get();
@@ -1983,14 +1987,13 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
         ECBase::ECDynArray<unsigned int> list(party->activePartyIds);
         if (tag->GetAt(5) == L':')
         {
-            ECBase::ECString name = tag->CheckedSubstring(6, 0xffffffff);
+            ECBase::ECString name = tag->CheckedSubstring(6, ECBase::ECString::npos);
             for (unsigned int i = 1; i < list.size(); ++i)
             {
                 CCObject *obj = g_clientExoApp->GetObjectById(list[i]);
-                if (obj != 0 && obj->tagText.operator==(name))
+                if (obj != 0 && obj->tagText == name)
                 {
-                    int found = *list.At(i);
-                    return found;
+                    return *list.At(i);
                 }
             }
         }
@@ -1998,7 +2001,7 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
         {
             if (index == 0)
             {
-                index = tag->CheckedSubstring(9, 0xffffffff).WideToLongSigned();
+                index = tag->CheckedSubstring(9, ECBase::ECString::npos).WideToLongSigned();
             }
             if (list.size() > static_cast<unsigned int>(index))
             {

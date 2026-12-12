@@ -181,9 +181,9 @@ static const sockaddr *SocketTranslateAddress(const sockaddr *name, sockaddr *te
     const unsigned char *bytes = (const unsigned char *)name;
     unsigned int addr = (((((unsigned int)bytes[4] << 8) | bytes[5]) << 8) | bytes[6]) << 8 | bytes[7];
     unsigned int port = ((unsigned int)bytes[2] << 8) | bytes[3];
-    int buf[4];
-    SocketFormatDottedQuad(bytes, (char *)buf, 16);
-    SocketNameMapEntry *nameEntry = SocketFindNameMapEntry(state, (const char *)buf);
+    char buf[16];
+    SocketFormatDottedQuad(bytes, buf, sizeof(buf));
+    SocketNameMapEntry *nameEntry = SocketFindNameMapEntry(state, buf);
     if (nameEntry != 0 && nameEntry->remap != 0)
     {
         addr = nameEntry->remap;
@@ -840,10 +840,7 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
     if (buffer)
         memset(buffer, 0, count);
     timeval tv[2];
-    struct
-    {
-        int a, b, c, d;
-    } peer;
+    sockaddr peer;
     fd_set ex;
     fd_set wr;
     if (!sock)
@@ -897,8 +894,8 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
         }
         if (sock->opened > 0)
         {
-            length = 16;
-            int r = getpeername(sock->sock, (sockaddr *)&peer, &length);
+            length = sizeof(peer);
+            int r = getpeername(sock->sock, &peer, &length);
             int e = WSAGetLastError();
             if (SocketTranslateError(r, e) == -2)
                 sock->opened = -1;

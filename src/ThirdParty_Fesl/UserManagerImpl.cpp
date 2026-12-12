@@ -34,13 +34,12 @@ typedef Fesl::UserKeySet::base_type UserKeyTree;
 typedef Fesl::TempIdSet::base_type UserInfoTree;
 
 // Defined in the preceding object (UserKeySet.cpp, 0x00442230..0x004424AF).
-template <> UserKeyTree::iterator UserKeyTree::find(const Fesl::UserKey &);
-template <> void UserInfoTree::DoNukeSubtree(UserInfoTree::node_type *);
-template <> UserInfoTree::rbtree(const UserInfoTree::allocator_type &);
-template <> void UserKeyTree::DoNukeSubtree(UserKeyTree::node_type *);
-template <> UserKeyTree::iterator UserKeyTree::DoInsertValueImpl(UserKeyTree::node_type *, const Fesl::UserKey &, bool);
-template <>
-eastl::pair<UserKeyTree::iterator, bool> UserKeyTree::DoInsertValue(const Fesl::UserKey &, eastl::true_type);
+extern template UserKeyTree::iterator UserKeyTree::find(const Fesl::UserKey &);
+extern template void UserInfoTree::DoNukeSubtree(UserInfoTree::node_type *);
+extern template UserInfoTree::rbtree(const UserInfoTree::allocator_type &);
+extern template void UserKeyTree::DoNukeSubtree(UserKeyTree::node_type *);
+extern template eastl::pair<UserKeyTree::iterator, bool> UserKeyTree::DoInsertValue(const Fesl::UserKey &,
+                                                                                    eastl::true_type);
 
 // Avoid emitting duplicate DoFreeNode/~rbtree_node<UserKey> COMDATs (which differ in ~UserKey inlining
 // from UserKeySet.cpp's copy and would trip comdat_gate's dtor_odr check), and call FUN_004210E0

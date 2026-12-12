@@ -1249,8 +1249,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
                 goto StoreLocation;
             }
             float angle = (float)RandomSymmetric(0x168) * 0.017453279346227646;
-            Vector3::RotateAboutAxis((Vector3 *)&v.delta, ((Vector3 *)&Vector3f::UnitX()),
-                                     (Vector3 *)&Vector3f::UnitZ(), angle);
+            Vector3::RotateAboutAxis(&v.delta, &Vector3f::UnitX(), &Vector3f::UnitZ(), angle);
             float ts = target->PersonalSpace();
             float s = creature->PersonalSpace() + ts;
             lhs = static_cast<Math::Vector4f *>(Vector3::Scale3(&v.scaleCreature, &v.delta.x, s))->v;
@@ -1940,10 +1939,8 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     {
         {
             Math::Vector4f rotatedBuf;
-            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotatedBuf),
-                                     reinterpret_cast<const Vector3 *>(&direction),
-                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
-                                     (float)((baseAngle + angle) * 0.017453279346227646));
+            Vector3::RotateAboutAxis(&rotatedBuf, &direction, &Vector3f::UnitZ(),
+                                     (baseAngle + angle) * 0.017453279346227646);
             Math::Vector4f point;
             point.v = (Vector3f(place->v) +
                        Vector3f(rotatedBuf.x * distance, rotatedBuf.y * distance, rotatedBuf.z * distance))
@@ -1970,10 +1967,8 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
         if (angle > 5)
         {
             Math::Vector4f rotatedBuf;
-            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotatedBuf),
-                                     reinterpret_cast<const Vector3 *>(&direction),
-                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
-                                     (float)((baseAngle - angle) * 0.017453279346227646));
+            Vector3::RotateAboutAxis(&rotatedBuf, &direction, &Vector3f::UnitZ(),
+                                     (baseAngle - angle) * 0.017453279346227646);
             Math::Vector4f point;
             point.v = (Vector3f(place->v) +
                        Vector3f(rotatedBuf.x * distance, rotatedBuf.y * distance, rotatedBuf.z * distance))

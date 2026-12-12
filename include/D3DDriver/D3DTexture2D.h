@@ -14,7 +14,7 @@ class D3DGraphicsDriver;
 class D3DTexture2D : public Graphics::Texture2D, private D3DTextureMixIn, private D3DResetable
 {
   public:
-    D3DTexture2D(IDirect3DTexture9 *texture, int width, int height, int levels, unsigned usage, int format,
+    D3DTexture2D(IDirect3DTexture9 *texture, int width, int height, int levels, unsigned usage, D3DFORMAT format,
                  unsigned bytesPerPixel, int pool,
                  D3DGraphicsDriver *driver);    // 0x00874D60
     virtual ~D3DTexture2D();                    // 0x00874E60
@@ -43,7 +43,7 @@ class D3DTexture2D : public Graphics::Texture2D, private D3DTextureMixIn, privat
     int height;                       // +0x48
     IDirect3DTexture9 *deviceTexture; // +0x4C
     unsigned usage;                   // +0x50
-    unsigned format;                  // +0x54, the D3DFORMAT (hides TextureInternal::format)
+    D3DFORMAT format;                 // +0x54, hides TextureInternal::format
     int bytesPerPixel;                // +0x58
     int pool;                         // +0x5C, 0 D3DPOOL_DEFAULT, 1 D3DPOOL_MANAGED
     int unk60;                        // +0x60, 0 from the constructor

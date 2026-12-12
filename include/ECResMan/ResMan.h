@@ -20,7 +20,6 @@ class ECString;
 
 namespace ECResMan
 {
-class Source;
 class NameList;
 class ResourceSource;
 class ReadRequest;
@@ -38,36 +37,36 @@ class ResMan
   public:
     typedef ResourceSource *(__stdcall *SourceMakerFn)(const ECBase::ECString *, int, void *, int, int);
 
-    ResMan();                             // 0x004C7880
-    bool Lock(char tryOnly);              // 0x004C5390
-    bool Unlock();                        // 0x004C53B0
+    ResMan();                                 // 0x004C7880
+    bool Lock(char tryOnly);                  // 0x004C5390
+    bool Unlock();                            // 0x004C53B0
     void ReleaseResource(Resource *resource); // 0x004C5450
     bool ListNames(NameList *names, const ECBase::ECString &name, const ECBase::ECString &type, unsigned char loaded,
                    const ECBase::ECString &filter);                                                    // 0x004C56B0
     bool ResolveFilePath(ECBase::ECString *inOutName);                                                 // 0x004C5950
     void NotifySourceListeners(int event, void *source);                                               // 0x004C57A0
     void LoadRimTextures();                                                                            // 0x004C5AB0
-    Source *MakeSource(ResMan *owner, int key, int c, int d, int e);                                   // 0x004C5BA0
     ResourceSource *MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d, int e); // 0x004C5BA0
     Resource *FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3,
                            bool wait); // 0x004C5C80
     Resource *ReturnZero_16(void *name, void *list, int flag,
-                            int zero);                                                                    // 0x006D27D0
-    bool HasResource(const ECBase::ECString &name);                                                       // 0x004C5E40
-    int GetRimLoadState(ECBase::ECString *name);                                                                      // 0x004C5FA0
-    bool LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, ReadRequest *b, int offsetOverride, int c, int d); // 0x004C8550
-    int GetRimSize(ECBase::ECString *name, bool zeroIfMissing);                                                       // 0x004C6090
-    void SetRimState(ECBase::ECString *name, int state);                                                              // 0x004C6180
-    bool IsRimRegistered(ECBase::ECString *name);                                                                     // 0x004C6270
-    void UnindexSourceByType(ResourceSource *source);                                                     // 0x004C6330
-    bool SweepClosedSources(bool flag);                                                                   // 0x004C6490
-    void UnregisterRimsOfSource(void *source);                                                            // 0x004C65F0
-    bool RegisterSourceMaker(unsigned int kind, void *maker);                                             // 0x004C6880
-    bool ReleaseSourceRef(ResourceSource *source);                                                        // 0x004C7A10
-    void IndexSourceByType(ResourceSource *source);                                                       // 0x004C7C50
+                            int zero);              // 0x006D27D0
+    bool HasResource(const ECBase::ECString &name); // 0x004C5E40
+    int GetRimLoadState(ECBase::ECString *name);    // 0x004C5FA0
+    bool LoadRim(ECBase::ECString *name, bool async, Multithreading::Task *a, ReadRequest *b, int offsetOverride, int c,
+                 int d);                                              // 0x004C8550
+    int GetRimSize(ECBase::ECString *name, bool zeroIfMissing);       // 0x004C6090
+    void SetRimState(ECBase::ECString *name, int state);              // 0x004C6180
+    bool IsRimRegistered(ECBase::ECString *name);                     // 0x004C6270
+    void UnindexSourceByType(ResourceSource *source);                 // 0x004C6330
+    bool SweepClosedSources(bool flag);                               // 0x004C6490
+    void UnregisterRimsOfSource(void *source);                        // 0x004C65F0
+    bool RegisterSourceMaker(unsigned int kind, SourceMakerFn maker); // 0x004C6880
+    bool ReleaseSourceRef(ResourceSource *source);                    // 0x004C7A10
+    void IndexSourceByType(ResourceSource *source);                   // 0x004C7C50
     bool AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip, ResourceSource **out,
-                   int flags, int baseArg);             // 0x004C7EA0
-    bool ReleaseSource(const ECBase::ECString &source); // 0x004C80F0
+                   int flags, int baseArg);                                         // 0x004C7EA0
+    bool ReleaseSource(const ECBase::ECString &source);                             // 0x004C80F0
     bool FinishRimLoad(void *source, Multithreading::Task * a, ReadRequest *b);     // 0x004C8190
     bool ReleaseRim(const ECBase::ECString &name);      // 0x004C8330
     bool RegisterRim(ResourceSource *source, const ECBase::ECString *name, int priority,

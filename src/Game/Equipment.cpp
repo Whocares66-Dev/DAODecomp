@@ -12,7 +12,10 @@
 #include "ItemMove.h"
 #include "EquipmentItemIteratorImpl.h"
 #include "DirtyFlaggableInline.h"
-namespace Gff4 { class RootedFile; }
+namespace Gff4
+{
+class RootedFile;
+}
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -214,24 +217,23 @@ int EquipmentItemIteratorImpl::CurrentId()
 // FUNCTION: 0x007972B0
 ItemLocationKey EquipmentItemIteratorImpl::CurrentLocation()
 {
-    int storage[6];
-    ItemLocationKey *temp = (ItemLocationKey *)storage;
+    ItemLocationKey temp((UninitializedItemLocationKey()));
     int slot;
     if (liveSlots.IsValid())
     {
-        slot = liveSlots.CurrentLocation(temp)->slot;
+        slot = liveSlots.CurrentLocation(&temp)->slot;
     }
     else if (set0.IsValid())
     {
         ItemLocationKeySlotSet ss;
-        ss.slot = set0.CurrentLocation(temp)->slot;
+        ss.slot = set0.CurrentLocation(&temp)->slot;
         ss.set = 0;
         return ItemLocationKey((__int64)0, ss);
     }
     else if (set1.IsValid())
     {
         ItemLocationKeySlotSet ss;
-        ss.slot = set1.CurrentLocation(temp)->slot;
+        ss.slot = set1.CurrentLocation(&temp)->slot;
         ss.set = 1;
         return ItemLocationKey((__int64)0, ss);
     }
@@ -421,8 +423,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
                 }
             }
             {
-                TargetIteratorWorkspace destination(
-                    weaponSets.GetOrDefault(setIndex));
+                TargetIteratorWorkspace destination(weaponSets.GetOrDefault(setIndex));
                 IteratorAccess &target = destination.first;
                 while (target.IsValid())
                 {
@@ -492,27 +493,26 @@ CCItem *Equipment::GetItemAtLocation(const ItemLocationKey &location)
 }
 
 // FUNCTION: 0x00797C80
-ItemLocationKey *Equipment::FindItemLocation(ItemLocationKey *out, CCItem *item)
+ItemLocationKey Equipment::FindItemLocation(CCItem *item)
 {
-    // Forward the caller's result buffer through VC8's hidden return parameter.
-    typedef ItemLocationKey *(ItemLocation::*FindLocation)(ItemLocationKey *, CCItem *);
-    FindLocation findLocation = reinterpret_cast<FindLocation>(&ItemLocation::FindItemLocationOrInvalid);
-    (slots.*findLocation)(out, item);
-    if (out->slot != 0xff)
+    ItemLocationKey key = slots.FindItemLocationOrInvalid(item);
+    if (key.slot != 0xff)
     {
-        out->set = activeWeaponSet.Get();
-        return out;
+        key.set = activeWeaponSet.Get();
     }
-    for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i)
+    else
     {
-        int slot = weaponSets.GetOrDefault(i)->GetSlotOfItem(item);
-        if (slot != 0xff)
+        for (unsigned int i = 0; i < weaponSets.InlineSize(); ++i)
         {
-            out->slot = slot;
-            out->set = i;
+            int slot = weaponSets.GetOrDefault(i)->GetSlotOfItem(item);
+            if (slot != 0xff)
+            {
+                key.slot = slot;
+                key.set = i;
+            }
         }
     }
-    return out;
+    return key;
 }
 
 // FUNCTION: 0x00797D10
@@ -676,7 +676,7 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 }
 
 // FUNCTION: 0x007982C0
-void Equipment::SaveSchema(Gff4::Template *builder, Gff4::RootedFile * itemListField)
+void Equipment::SaveSchema(Gff4::Template *builder, Gff4::RootedFile *itemListField)
 {
     Gff4::Template *t = builder;
     t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));

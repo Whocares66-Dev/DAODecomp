@@ -9,7 +9,6 @@
 #include "ECMemory/PoolScope.h"
 #include "Eclipse/IPlatform.h"
 #include "ECBase/ECString.h"
-struct HWND__;
 
 Eclipse::IPlatform *g_platform;
 

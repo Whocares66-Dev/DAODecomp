@@ -192,16 +192,17 @@ void FacialAnimation::FacialAnimationPlayer::GetMemoryFootprint(int *size, int *
 // FUNCTION: 0x0084EEB0 std::_Uninit_copy<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry *>
 
 // FUNCTION: 0x0084EEF0
-bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(ECBase::ECString *inputName, ECBase::ECString *inputGroup,
+bool FacialAnimation::FacialAnimationPlayer::PlayAnimation(const ECBase::ECString *inputName,
+                                                           const ECBase::ECString *inputGroup,
                                                            SoundEventInstance *sound, int level, bool loop)
 {
     StopAnimation(false, true);
 
-    ECBase::ECString *name = ReadInput(inputName);
+    const ECBase::ECString *name = ReadInput(inputName);
     if (!name->size())
         return false;
 
-    ECBase::ECString *group = ReadInput(inputGroup);
+    const ECBase::ECString *group = ReadInput(inputGroup);
     if (group->size())
     {
         soundInstance = sound;
@@ -288,28 +289,24 @@ static __forceinline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
 
 static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCount,
                                          const FxMasterBoneListEntry *masterBone, const FxMasterBonePose *poseData,
-                                         const FxMasterBonePose *weightData, FxVec3 &pos, FxQuat &rot, FxQuat &refRot,
-                                         FxVec3 &scale)
+                                         FxVec3 &pos, FxQuat &rot, FxQuat &refRot, FxVec3 &scale)
 {
     FxCompiledFaceGraphNode *nodes = actor->compiled.nodes.data;
-    const FxQuat &inverse = masterBone->inverseRotation;
-    unsigned j = 0;
-    for (unsigned k = 0; k < weightCount; ++k)
+    const FxMasterBonePose *weightData = masterBone->poses.data;
+    for (unsigned j = 0; j < weightCount; ++j)
     {
         const FxMasterBonePose *target = &poseData[j];
-        const unsigned index = weightData[j].index;
-        float boneWeight = nodes[index].finalValue;
+        float boneWeight = nodes[weightData[j].index].finalValue;
         if (!FxRealEquality(boneWeight, 0.0))
         {
             pos += target->bone.position * boneWeight;
 
             const FxQuat &targetRotation = target->bone.rotation;
             MakeClosest(refRot, targetRotation);
-            rot *= inverse * Slerp(refRot, targetRotation, boneWeight);
+            rot *= masterBone->inverseRotation * Slerp(refRot, targetRotation, boneWeight);
 
             scale += target->bone.scale * boneWeight;
         }
-        ++j;
     }
 }
 
@@ -320,11 +317,10 @@ static __forceinline void EvaluateBone(FxActor *actor, unsigned int i, FxVec3 &p
     scale = masterBone->bone.scale;
     rot = masterBone->bone.rotation;
     FxQuat refRot = rot;
-    unsigned int weightCount = masterBone->poses.count;
+    unsigned int weightCount = masterBone->poses.Length();
     if (0 < weightCount)
     {
-        BlendBonePoses(actor, weightCount, masterBone, masterBone->poses.data, masterBone->poses.data, pos, rot, refRot,
-                       scale);
+        BlendBonePoses(actor, weightCount, masterBone, masterBone->poses.data, pos, rot, refRot, scale);
     }
     rot.Normalize();
 }
@@ -353,7 +349,7 @@ static inline void ToEngineScale(Math::Vector4f &out, const FxVec3 &in)
 // FUNCTION: 0x0084F1A0 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Insert_n
 // FUNCTION: 0x0084F470 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::resize
 
-// NONMATCHING: 420 bytes differ; x87 operand order/st(i) slots in the quaternion math, SIB base/index swap at +0x102
+// NONMATCHING: 418 bytes differ; x87 operand order/st(i) slots in the quaternion math
 // FUNCTION: 0x0084F550
 void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight, bool resetPose, bool saveFadeStart)
 {
@@ -361,12 +357,14 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
     {
         if (poseStore != 0)
         {
+            const unsigned int vectorCount = 2;
             VectorParameterArray *weights = poseStore->GetOrCreateVector4ArrayParameter(poseStoreKey);
             if (weights != 0)
             {
-                if (weights->size() < 2)
+                const unsigned int size = weights->size();
+                if (size < vectorCount)
                 {
-                    weights->Resize(2, Math::VectorUA4f(Math::Float4::Zero()));
+                    weights->Resize(vectorCount, Math::VectorUA4f(Math::Float4::Zero()));
                     weights = poseStore->SetVector4ArrayParameter(&poseStoreKey, weights);
                 }
                 if (resetPose)
@@ -376,40 +374,33 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 }
                 else
                 {
-                    FxCompiledFaceGraph *compiled = &actorInstance->actor->compiled;
-                    unsigned int nodeCount = compiled->nodes.count;
+                    const int channelNodeType = 8;
+                    const unsigned int channelProperty = 2;
+                    const int channelsPerVector = 4;
+                    FxActor *actor = actorInstance->GetActor();
+                    FxCompiledFaceGraph *compiled = &actor->compiled;
+                    FxArray<FxCompiledFaceGraphNode> &nodes = compiled->nodes;
+                    const unsigned int nodeCount = nodes.Length();
                     for (unsigned int i = 0; i < nodeCount; ++i)
                     {
-                        if (compiled->nodes.data[i].nodeType == 8)
+                        if (nodes[i].nodeType == channelNodeType)
                         {
-                            int channel = (compiled->nodes.data[i].properties.data[2].integerProperty);
-                            div_t d = div(channel, 4);
+                            const div_t d =
+                                div(nodes[i].properties[channelProperty].integerProperty, channelsPerVector);
                             switch (d.rem)
                             {
-                            case 0: {
-                                FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
-                                dst->x = n->finalValue;
+                            case 0:
+                                weights->GetAt(d.quot)->x = nodes[i].finalValue;
                                 break;
-                            }
-                            case 1: {
-                                FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
-                                dst->y = n->finalValue;
+                            case 1:
+                                weights->GetAt(d.quot)->y = nodes[i].finalValue;
                                 break;
-                            }
-                            case 2: {
-                                FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
-                                dst->z = n->finalValue;
+                            case 2:
+                                weights->GetAt(d.quot)->z = nodes[i].finalValue;
                                 break;
-                            }
-                            case 3: {
-                                FxCompiledFaceGraphNode *n = &compiled->nodes.data[i];
-                                Math::VectorUA4f *dst = weights->GetAt(d.quot);
-                                dst->w = n->finalValue;
+                            case 3:
+                                weights->GetAt(d.quot)->w = nodes[i].finalValue;
                                 break;
-                            }
                             }
                         }
                     }
@@ -454,8 +445,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 }
                 else
                 {
-                    FxActor *actor = actorInstance->actor;
-                    EvaluateBone(actor, i, pos, rot, scale);
+                    EvaluateBone(actorInstance->actor, i, pos, rot, scale);
                 }
 
                 rot *= reference.rotation.GetInverse();

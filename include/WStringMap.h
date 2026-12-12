@@ -210,6 +210,16 @@ template <class T> typename WStringMap<T>::FindResult WStringMap<T>::Find(const 
     return r;
 }
 
+template <class T> T WStringMap<T>::FindValue(const ECBase::ECString &key)
+{
+    FindResult r = Find(key);
+    if (!r.found)
+    {
+        return 0;
+    }
+    return r.it->second;
+}
+
 template <class T> void WStringMap<T>::Erase(FindResult *result)
 {
     if (result->found)

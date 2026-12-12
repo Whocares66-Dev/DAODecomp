@@ -654,8 +654,7 @@ bool CCCreature::OnAttachPointEvent(AnimEvent *event)
 bool CCCreature::SwingIsMainHand(AnimEvent *event)
 {
     ECBase::ECString text(event->value);
-    int found = ((&text))->Find(L"|Left", 0);
-    return found == -1;
+    return text.Find(L"|Left", 0) == -1;
 }
 
 // FUNCTION: 0x0069E720
@@ -666,22 +665,10 @@ bool CCCreature::EventStringHasPlayHit(AnimEvent *event)
 }
 
 // FUNCTION: 0x0069E7B0
-unsigned int CCCreature::GetHandWeaponSoundMaterial(AnimEvent *event, unsigned char *hand)
+unsigned int CCCreature::GetHandWeaponSoundMaterial(AnimEvent *event, const bool *hand)
 {
-    unsigned char isMain;
-    if (hand != 0)
-    {
-        isMain = *hand;
-    }
-    else
-    {
-        isMain = SwingIsMainHand(event);
-    }
-    if (isMain != 0)
-    {
-        return mainHandSoundMaterial;
-    }
-    return offHandSoundMaterial;
+    bool mainHand = hand ? *hand : SwingIsMainHand(event);
+    return mainHand ? mainHandSoundMaterial : offHandSoundMaterial;
 }
 
 // FUNCTION: 0x0069E7F0
@@ -727,20 +714,20 @@ bool CCCreature::BuildSwishSoundKey(AnimEvent *event, unsigned int *key)
 }
 
 // FUNCTION: 0x0069E970
-bool CCCreature::BuildEquipSoundKey(AnimEvent *event, unsigned int *key, int right)
+bool CCCreature::BuildEquipSoundKey(AnimEvent *event, unsigned int *key, bool right)
 {
     key[0] = 3;
     key[1] = 0xf8eb75ab;
-    key[2] = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
+    key[2] = GetHandWeaponSoundMaterial(event, &right);
     return true;
 }
 
 // FUNCTION: 0x0069E9A0
-bool CCCreature::BuildUnequipSoundKey(AnimEvent *event, unsigned int *key, int right)
+bool CCCreature::BuildUnequipSoundKey(AnimEvent *event, unsigned int *key, bool right)
 {
     key[0] = 3;
     key[1] = 0x8dfc4c37;
-    key[2] = GetHandWeaponSoundMaterial(event, (unsigned char *)&right);
+    key[2] = GetHandWeaponSoundMaterial(event, &right);
     return true;
 }
 
@@ -4230,32 +4217,30 @@ void CCCreature::SnapToGround(Math::Vector4f *position)
     if (GetArea() != 0)
     {
         RefreshGroundCache();
-        float fVar1 = groundHeight;
+        float previousHeight = groundHeight;
         float z = this->position.z;
         position->z = z;
         position->z = GetArea()->GroundHeight(position, 0, 0);
-        float h = GetHeight(0);
-        float diff = position->z - fVar1;
-        if (fabs(diff) > h)
+        float height = GetHeight(0);
+        float diff = position->z - previousHeight;
+        if (fabs(diff) > height)
         {
             CWalkHitInfo hit;
-            Math::Vector4f a0;
-            Math::Vector4f start;
-            start.x = position->x;
-            start.y = position->y;
-            Math::Vector4f a80;
-            a80.x = 0;
-            a80.y = 0;
-            a80.z = 0;
-            a0.x = 0;
-            a0.y = 0;
-            a0.z = 0;
-            start.z = h + fVar1;
-            unsigned char r =
-                GetArea()->RaycastAllSegmentWalk(&this->position.v, &start.v, &a80.v, &a0.v, &hit);
-            if (r == 0)
+            Math::Vector4f lastHit;
+            Math::Vector4f target;
+            target.x = position->x;
+            target.y = position->y;
+            Math::Vector4f firstHit;
+            firstHit.x = 0;
+            firstHit.y = 0;
+            firstHit.z = 0;
+            lastHit.x = 0;
+            lastHit.y = 0;
+            lastHit.z = 0;
+            target.z = height + previousHeight;
+            if (!GetArea()->RaycastAllSegmentWalk(&this->position, &target, &firstHit, &lastHit, &hit))
             {
-                position->z = fVar1;
+                position->z = previousHeight;
             }
         }
     }
@@ -6482,7 +6467,7 @@ void CCCreature::UpdateIdleTwitch()
     {
         if (!GetParty())
             return;
-        if (!GetParty()->FindMemberWithinRange2D(&position.x, 2500.0f, &memberId))
+        if (!GetParty()->FindMemberWithinRange2D(&position, 2500.0f, &memberId))
             return;
     }
 
@@ -9531,16 +9516,16 @@ bool CCCreature::PlayAnimationEventSound(AnimEvent *event)
         BuildSwishSoundKey(event, key);
         break;
     case 3:
-        BuildEquipSoundKey(event, key, 1);
+        BuildEquipSoundKey(event, key, true);
         break;
     case 4:
-        BuildEquipSoundKey(event, key, 0);
+        BuildEquipSoundKey(event, key, false);
         break;
     case 5:
-        BuildUnequipSoundKey(event, key, 1);
+        BuildUnequipSoundKey(event, key, true);
         break;
     case 6:
-        BuildUnequipSoundKey(event, key, 0);
+        BuildUnequipSoundKey(event, key, false);
         break;
     case 7:
         MakeAbilityCastSoundKey(event, key);
@@ -10978,7 +10963,7 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
     int total = inventoryAttribute->Get()->money.Get()->total.Get();
     if (total > 0)
     {
-        if (CCItem::CreateItemsFromTemplate(&ResRef(L"gen_im_copper.uti"), &g_emptyString, total, &vec))
+        if (CCItem::CreateItemsFromTemplate(ResRef(L"gen_im_copper.uti"), g_emptyString, total, &vec))
         {
             bag->MoveItemListIn(&vec);
             inventoryAttribute->Get()->money.Get()->Subtract(total);
@@ -12368,7 +12353,7 @@ void CCCreature::Update()
                 if (!(flags & 0x40))
                 {
                     unsigned id = -1;
-                    if (party && party->FindMemberWithinRange2D(&position.x, s_partyRangeSquared, &id))
+                    if (party && party->FindMemberWithinRange2D(&position, s_partyRangeSquared, &id))
                     {
                         int owner = CGameObject_data.Get();
                         CScriptEvent *event = new CScriptEvent;
@@ -12896,7 +12881,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
     {
     case 1:
     case 2: {
-        sink->ApplyMaterialOverrides(&parts);
+        sink->ApplyMaterialOverrides(parts);
         SetEmptyHeraldry(sink, L"");
         ECBase::ECString mask = a->GetBodyTintMaskFile();
         if (!sink->SetTintMask(&mesh, &mask) || !sink->AddModelByName(&mesh, &body))
@@ -12904,7 +12889,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
         break;
     }
     case 4: {
-        sink->ApplyMaterialOverrides(&parts);
+        sink->ApplyMaterialOverrides(parts);
         SetEmptyHeraldry(sink, L"");
         ECBase::ECString mask = a->GetBodyTintMaskFile();
         if (mask.size() > 0)
@@ -12949,7 +12934,7 @@ bool __cdecl CAppearance::SetupHeadParts(CAppearance *a, AnimBase *sink)
         ECBase::ECDynArray<ECBase::ECString> names(0);
         a->BodyModels(&names, &parts);
         a->ApplySkinTintToParts(body, &parts);
-        sink->ApplyMaterialOverrides(&parts);
+        sink->ApplyMaterialOverrides(parts);
         SetEmptyHeraldry(sink, L"");
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
             *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));

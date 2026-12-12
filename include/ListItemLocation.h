@@ -30,7 +30,7 @@ class ListItemLocation : public ItemLocation
     virtual int GetItemCount();                                         // slot 16, 0x007CA920
     virtual unsigned char ContainsItem(CCItem *item);                     // slot 17, 0x007CA9E0
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x007CA940 (named GetItemAt)
-    virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x007CAA00
+    virtual ItemLocationKey FindItemLocation(CCItem *item);             // slot 19, 0x007CAA00
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x007CA5E0
     virtual ItemIteratorImpl *CreateIterator();                                                // slot 23, 0x007CA500
     virtual ItemLocationKey PositionToLocation(const Math::Vector4f *position);                    // slot 24, 0x007CA6C0

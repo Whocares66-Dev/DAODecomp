@@ -89,14 +89,14 @@ class ObjectNode : public Graphics::IAnimatableNode,
   public:
     ObjectNode(Object *, ObjectNodeBlueprint *);
     virtual ~ObjectNode();
-    virtual int *GetModelSpaceMatrix();
+    virtual Math::Matrix4x4f *GetModelSpaceMatrix();
     virtual void GetWorldTranslation(float *);
     virtual void GetWorldRotation(float *);
     virtual void UpdateAndGetWorldTranslation(float *);
     virtual void UpdateAndGetWorldRotation(float *);
     virtual bool EnsureTransformsUpdated(); // 0x0055DB50
-    virtual int *GetVertexStreamMask();
-    virtual int *GetLocalTranslation();
+    virtual Quaternion *GetLocalRotation();
+    virtual Vector3f *GetLocalTranslation();
     virtual void GetBindMatrices(float *, float *);
     virtual ECBase::ECString *GetName();
     virtual int GetKind();
@@ -117,7 +117,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *);
     virtual void GetWorldTranslationXYZ(float *);
     virtual void CopyLocalTransformFrom(const ObjectNode *);
-    virtual void *GetSimulatableNode();
+    virtual Physics::ISimulatableNode *GetSimulatableNode();
     virtual void SetOwner(Object *);
     virtual void GetWorldMatrix(void *);
     virtual Physics::PhysicsActor *GetPhysicsActor();

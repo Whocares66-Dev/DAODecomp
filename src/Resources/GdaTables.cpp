@@ -16,8 +16,6 @@
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 typedef ECBase::ECHashMap<ECBase::ECString, AreaIdList *> PoolStringMap;
 typedef PoolStringMap::Base::_Mybase PoolHash;
-typedef PoolHash::_Myvec PoolHashBuckets;
-typedef ECBase::ECHashMap<ECBase::ECString, int>::Base::_Mybase AnimIdHash;
 extern CRules *g_rules;
 
 unsigned char g_animNamesLoaded;
@@ -44,14 +42,13 @@ ECBase::ECHashMap<ECBase::ECString, int> s_animIdByName;
 // FUNCTION: 0x005CA610
 bool GdaTables::AnimTypeHasFlag(unsigned int animId, unsigned int mask)
 {
-    unsigned int row = animId;
     if (animId > 0 && g_rules != 0)
     {
-        animId = 0;
-        bool ok = g_rules->GetInt(0, row, 0x12a02374, (int *)&animId);
+        int flags = 0;
+        bool ok = g_rules->GetInt(0, animId, 0x12a02374, &flags);
         if (ok == 1)
         {
-            return (animId & mask) != 0;
+            return (flags & mask) != 0;
         }
     }
     return false;

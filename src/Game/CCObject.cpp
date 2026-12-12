@@ -1273,10 +1273,10 @@ void CCObject::ReplayEffectAnimation(unsigned char playPause)
 
 // From src/Game/0x00696590_CCObject_SetTag.cpp
 // FUNCTION: 0x00696590
-void CCObject::SetTag(ECBase::ECString *tag)
+void CCObject::SetTag(const ECBase::ECString *tag)
 {
     CCCreature *creature = GetCreature();
-    bool isPlayer = tag->operator==(L"player");
+    bool isPlayer = *tag == L"player";
     if (!isPlayer || (creature != 0 && creature->charType == 1))
     {
         tagText = *tag;

@@ -1343,7 +1343,7 @@ void AddInsManager::EnableAddIn(const ECBase::ECString &name, unsigned char recu
         ApplyChanges();
     if (EclipseGame::Get())
     {
-        ECBase::ECString detail = const_cast<ECBase::ECString &>(name).Left(13);
+        ECBase::ECString detail = name.Left(13);
         detail.append(L"/1");
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, &detail, 0);
     }
@@ -1384,7 +1384,7 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
         ApplyChanges();
     if (EclipseGame::Get())
     {
-        ECBase::ECString detail = const_cast<ECBase::ECString &>(name).Left(13);
+        ECBase::ECString detail = name.Left(13);
         detail.append(L"/0");
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414354, &detail, 0);
     }

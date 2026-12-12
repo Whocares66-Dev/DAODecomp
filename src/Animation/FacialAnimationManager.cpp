@@ -258,7 +258,7 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(FacialAnimation
     {
         if (blueprints.GetValue(it) == blueprint)
         {
-            if (!UnloadBlueprint(const_cast<ECBase::ECString *>(&it.first->first)))
+            if (!UnloadBlueprint(&it.first->first))
                 return false;
             found = true;
         }
@@ -344,7 +344,7 @@ void FacialAnimation::FacialAnimationManager::EraseBlueprint(const ECBase::ECStr
 }
 
 // FUNCTION: 0x0084D1A0
-bool FacialAnimation::FacialAnimationManager::UnloadBlueprint(ECBase::ECString *name)
+bool FacialAnimation::FacialAnimationManager::UnloadBlueprint(const ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
@@ -604,7 +604,7 @@ bool FacialAnimation::FacialAnimationManager::Shutdown()
         while (it.second)
         {
             const ECBase::ECString &key = it.first->first;
-            UnloadAnimSet(const_cast<ECBase::ECString *>(&key));
+            UnloadAnimSet(&key);
             animSets.Begin(it);
         }
         DeleteAllBlueprints(blueprints);
@@ -628,7 +628,7 @@ void __fastcall FacialAnimation::FacialAnimationManager::DeleteAllBlueprints(
 }
 
 // FUNCTION: 0x0084DEA0
-bool FacialAnimation::FacialAnimationManager::LoadAnimSetInternal(ECBase::ECString *name)
+bool FacialAnimation::FacialAnimationManager::LoadAnimSetInternal(const ECBase::ECString *name)
 {
     ECBase::ECString lower;
     if (name->EndsWithNoCase(s_fxeExtension, s_fxeExtension.size()))
@@ -676,7 +676,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetFromHandle(ECBase::ECSt
 }
 
 // FUNCTION: 0x0084E1E0
-bool FacialAnimation::FacialAnimationManager::LoadAnimSet(ECBase::ECString *name)
+bool FacialAnimation::FacialAnimationManager::LoadAnimSet(const ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);
@@ -684,7 +684,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSet(ECBase::ECString *name
 }
 
 // FUNCTION: 0x0084E270
-bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(ECBase::ECString *name)
+bool FacialAnimation::FacialAnimationManager::UnloadAnimSetInternal(const ECBase::ECString *name)
 {
     ECBase::ECString lower;
     if (name->EndsWithNoCase(s_fxeExtension, s_fxeExtension.length()))
@@ -795,7 +795,7 @@ float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString 
 }
 
 // FUNCTION: 0x0084E6C0
-inline bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(ECBase::ECString *name)
+inline bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(const ECBase::ECString *name)
 {
     Multithreading::ScopedLock lock(&mutexA8, false);
     lock.Lock(-1);

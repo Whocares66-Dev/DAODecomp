@@ -163,7 +163,9 @@ static inline Fesl::AchievementManager *GetProfileAchievementManager()
 
 // Inline destructors emitted out of line for the constructors' unwinding.
 // FUNCTION: 0x00474050 Fesl::ConnectionListener::~ConnectionListener
+// FUNCTION: 0x00474060 Fesl::ConnectionListener::`scalar deleting destructor'
 // FUNCTION: 0x00474080 Fesl::AchievementManagerListener::~AchievementManagerListener
+// FUNCTION: 0x00474090 Fesl::AchievementManagerListener::`scalar deleting destructor'
 
 // FUNCTION: 0x004740B0
 MessageRegistry *MessageRegistry::Get()
@@ -1301,6 +1303,8 @@ template OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int);
 
 // FUNCTION: 0x00478190 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x004781C0 [thunk]:SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x004781D0 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x00478230 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
@@ -1376,6 +1380,8 @@ inline void Gff4::BlockRef::SetUInt32(unsigned int fieldId, const unsigned int &
         }
     }
 }
+
+// FUNCTION: 0x00478490 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x004784F0
 ECBase::ECString Gff4::Block::ReadStringChecked(unsigned int offset, TypeWord typeWord)
@@ -3594,12 +3600,20 @@ template <> void ECBase::ECDynArray<Online::HttpRecord>::Clear(bool release)
 
 // FUNCTION: 0x00485450 ECBase::ECDynArray<OnlineRec24>::Clear
 
+// FUNCTION: 0x00485550 ECBase::ECDynArray<PrereqItem>::ECDynArray(unsigned int)
+
+// FUNCTION: 0x004855C0 ECBase::ECDynArray<PRCItem>::ECDynArray(unsigned int)
+
+// FUNCTION: 0x00485630 ECBase::ECDynArray<unsigned char>::ECDynArray(unsigned int)
+
 // FUNCTION: 0x00485690 ECBase::ECDynArray<OnlineRec84>::ECDynArray
 template <> inline __declspec(noinline) ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)
 {
     if (count > 0)
         this->resize(count);
 }
+
+// FUNCTION: 0x004856F0 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x00485770 std::vector<OnlineFeatures::Achievement>::resize
 template __declspec(noinline) void std::vector<OnlineFeatures::Achievement>::resize(unsigned int);
@@ -5485,6 +5499,16 @@ OnlineFeatures::~OnlineFeatures()
 
 // FUNCTION: 0x0048D090 OnlineFeatures::GetClassInfo
 
+// FUNCTION: 0x0048D110 [thunk]:OnlineFeatures::`vector deleting destructor'
+
+// FUNCTION: 0x0048D120 [thunk]:OnlineFeatures::`vector deleting destructor'
+
+// FUNCTION: 0x0048D130 [thunk]:OnlineFeatures::`vector deleting destructor'
+
+// FUNCTION: 0x0048D140 [thunk]:OnlineFeatures::`vector deleting destructor'
+
+// FUNCTION: 0x0048D150 [thunk]:OnlineFeatures::`vector deleting destructor'
+
 // FUNCTION: 0x0048D160 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0048D190 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -5531,6 +5555,8 @@ DADM::DADM(const DADM &other)
 unsigned char g_enablePlasmaLogging;
 
 // FUNCTION: 0x0048EC80 OnlineFeatures::OnlineFeatures
+
+// FUNCTION: 0x0048F0F0 OnlineFeatures::`scalar deleting destructor'
 
 // FUNCTION: 0x0048F190
 inline OnlineFeatures *OnlineFeatures::Clone()

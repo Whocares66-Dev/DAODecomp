@@ -96,7 +96,7 @@ namespace ECBase
 {
 static inline bool operator!=(ECString &a, const ECString &b)
 {
-    return a.operator!=(const_cast<ECString *>(&b));
+    return a != &b;
 }
 
 } // namespace ECBase
@@ -153,7 +153,7 @@ void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
 void CAppearance::SetMorphName(const ECBase::ECString *name)
 {
     int pos = name->find(L'.', 0);
-    headMorphName = pos <= 0 ? *name : const_cast<ECBase::ECString *>(name)->Left(pos);
+    headMorphName = pos <= 0 ? *name : name->Left(pos);
 }
 
 // From src/Game/0x00747C40_CAppearance_SetGore.cpp

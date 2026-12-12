@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include "DirtySDK/TagField.h"
 #include <string.h>
 
@@ -335,8 +336,8 @@ int TagFieldSetNumber(char *record, int size, const char *name, int number)
     }
 
     // Twelve bytes hold ten decimal digits, a minus sign, and the terminator.
-    int buffer[3];
-    char *end = reinterpret_cast<char *>(&buffer) + sizeof(buffer) - 1;
+    char buffer[12];
+    char *end = buffer + sizeof(buffer) - 1;
     char *p = end;
     *p = 0;
     do

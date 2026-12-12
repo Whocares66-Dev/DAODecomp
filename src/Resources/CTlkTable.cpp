@@ -87,7 +87,7 @@ TlkFile::TlkFile(ECBase::ECString name) : image(0, 0)
 }
 
 // FUNCTION: 0x004E46E0
-TlkFile *TlkFile::Create(ECBase::ECString path)
+TlkFile *CTlkTable::Create(ECBase::ECString path)
 {
     TlkFile *result = 0;
     Resource *res = ECResMan::Manager()->FindResource((path + ".tlk"), DAT_00AF0464, 0, false);
@@ -356,7 +356,7 @@ template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTab
 // FUNCTION: 0x004E5770
 bool CTlkTable::HandleMessage(const RimLoadedMessage &msg)
 {
-    TlkFile *f = ((TlkFile *)this)->Create(*(&msg.rimName));
+    TlkFile *f = Create(msg.rimName);
     if (f != 0)
     {
         TlkEntry e;

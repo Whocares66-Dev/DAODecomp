@@ -68,8 +68,7 @@ class ItemLocation
     virtual CCItem *GetItemAtLocation(
         const ItemLocationKey &location) = 0; // slot 18 (the subclasses call theirs GetItemAt;
                                               // GetItemAt below is the base wrapper)
-    virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out,
-                                              CCItem *item) = 0; // slot 19
+    virtual ItemLocationKey FindItemLocation(CCItem *item) = 0;  // slot 19
     virtual ItemLocationKey FindLocationFor(CCItem *item) = 0;   // slot 20
     virtual void OnItemAdded(ItemMove *event);                        // slot 21 (NoOp_4 here; Equipment 0x00797D10)
     virtual void OnItemRemoved(ItemMove *event);                      // slot 22 (NoOp_4 here; Equipment 0x00797E20)

@@ -156,6 +156,24 @@ template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::TryFind(cons
     return result;
 }
 
+template <class K, class V> void Map<K, V>::Erase(Iterator &i)
+{
+    if (i.valid)
+    {
+        entries.erase(i.it);
+        i.valid = false;
+    }
+}
+
+template <class K, class V> void Map<K, V>::ClearMapOfOwnedVectors()
+{
+    for (typename Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
+}
+
 template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::EraseAndAdvance(Iterator &current)
 {
     Iterator next;

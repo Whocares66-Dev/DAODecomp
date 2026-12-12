@@ -41,12 +41,12 @@ int __cdecl NvAPI_Initialize()
     g_nvapiState.status = -2;
     if (module)
     {
-        typedef void *(__cdecl * QueryInterface)(unsigned int id);
-        QueryInterface query = (QueryInterface)GetProcAddress(module, "nvapi_QueryInterface");
+        typedef NvapiStubFn(__cdecl * QueryInterface)(unsigned int id);
+        QueryInterface query = reinterpret_cast<QueryInterface>(GetProcAddress(module, "nvapi_QueryInterface"));
 
         if (query)
         {
-            NvapiStubFn initialize = (NvapiStubFn)query(0x150E828);
+            NvapiStubFn initialize = query(0x150E828);
             if (initialize && initialize() >= 0)
                 initStatus = 0;
         }
@@ -58,7 +58,7 @@ int __cdecl NvAPI_Initialize()
             NvapiSlot *slot = g_nvapiSlots;
             while (unsigned int id = slot->id)
             {
-                NvapiStubFn function = (NvapiStubFn)query(id);
+                NvapiStubFn function = query(id);
                 if (function)
                     slot->function = function;
                 ++slot;

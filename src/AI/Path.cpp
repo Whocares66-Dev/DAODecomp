@@ -7,14 +7,6 @@
 extern template ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
 extern template ECBase::ECDynArray<float>::ECDynArray(unsigned int);
 
-static inline int PointCount(ECBase::ECDynArray<Pathfinding::Waypoint> &a)
-{
-    Pathfinding::Waypoint *f = a.RawFirst();
-    if (f == 0)
-        return 0;
-    return (a.RawLast() - f);
-}
-
 namespace Pathfinding
 {
 // FUNCTION: 0x00A474A0
@@ -33,22 +25,10 @@ void PathFollower::Reset()
 
 // From src/AI/0x00A47620_Pathfinding_Path_GetWaypoint.cpp
 // FUNCTION: 0x00A47620
-
-
 Vector3 *Pathfinding::Path::GetWaypoint(int index)
 {
-    if (index >= 0)
-    {
-        ECBase::ECDynArray<Waypoint> *a = &waypoints;
-        Waypoint *f = a->RawFirst();
-        int count;
-        if (f == 0)
-            count = 0;
-        else
-            count = (a->RawLast() - f);
-        if (index < count)
-            return a->At((unsigned int)index);
-    }
+    if (index >= 0 && index < static_cast<int>(waypoints.size()))
+        return waypoints.At(index);
     return const_cast<Vector3 *>(&Vector3::Zero());
 }
 
@@ -57,9 +37,9 @@ Vector3 *Pathfinding::Path::GetWaypoint(int index)
 // FUNCTION: 0x00A47660
 void Pathfinding::Path::SetWaypoint(float *value, int index)
 {
-    if (index >= 0 && index < PointCount(waypoints))
+    if (index >= 0 && index < static_cast<int>(waypoints.size()))
     {
-        Waypoint *p = waypoints.At((unsigned int)index);
+        Waypoint *p = waypoints.At(index);
         p->x = value[0];
         p->y = value[1];
         p->z = value[2];
@@ -160,14 +140,13 @@ void Pathfinding::Path::InsertWaypoint(float *value, int index)
 // FUNCTION: 0x00A483A0
 void Pathfinding::Path::SetWaypointAndTruncate(float *value, int index)
 {
-    if (index >= 0 && index < PointCount(waypoints))
+    if (index >= 0 && index < static_cast<int>(waypoints.size()))
     {
-        ECBase::ECDynArray<Waypoint> *w = &waypoints;
-        Waypoint *p = w->At((unsigned int)index);
+        Waypoint *p = waypoints.At(index);
         p->x = value[0];
         p->y = value[1];
         p->z = value[2];
-        w->RemoveRange(index + 1, PointCount(*w));
+        waypoints.RemoveRange(index + 1, static_cast<int>(waypoints.size()));
         return;
     }
     waypoints.push_back(*(Waypoint *)value);
@@ -187,16 +166,14 @@ void Pathfinding::Path::Free()
 {
     nextIndex = 0;
     waypoints.Clear(true);
-    PathFollower *extra = waypointExtra;
-    if (extra != 0)
+    if (waypointExtra != 0)
     {
-        extra->~PathFollower();
-        ::operator delete(extra);
+        delete waypointExtra;
         waypointExtra = 0;
     }
     if (barredPosition != 0)
     {
-        ::operator delete(barredPosition);
+        delete barredPosition;
         barredPosition = 0;
     }
 }

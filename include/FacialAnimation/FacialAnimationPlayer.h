@@ -68,7 +68,8 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     virtual bool BindBone(ECBase::ECString *, IFaceAnimatableNode *, int);
     virtual bool SetPoseStore(IFaceAnimatableNode *);
     virtual bool UnbindBones();
-    virtual bool PlayAnimation(ECBase::ECString *, ECBase::ECString *, SoundEventInstance *, int, bool); // 0x0084EEF0
+    virtual bool PlayAnimation(const ECBase::ECString *, const ECBase::ECString *, SoundEventInstance *, int,
+                               bool); // 0x0084EEF0
     virtual bool StopAnimation(bool fade, bool stopSound);
     virtual bool CancelFadeOut();
     virtual bool IsPlaying();

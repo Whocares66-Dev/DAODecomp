@@ -36,8 +36,11 @@ struct ItemLocationKeyHead
 };
 struct ItemLocationKeySlotSet
 {
-    unsigned int slot;
-    int set;
+    unsigned int slot; // +0x8 in the key, 0xFF for an invalid or list location
+    int set;           // +0xC in the key, -1 without a weapon set
+    explicit ItemLocationKeySlotSet(UninitializedItemLocationKey)
+    {
+    }
     ItemLocationKeySlotSet()
     {
         slot = 0;
@@ -49,16 +52,13 @@ struct ItemLocationKeySlotSet
         set = t;
     }
 };
-struct ItemLocationKeyTail
+struct ItemLocationKeyTail : ItemLocationKeySlotSet
 {
-    unsigned int slot; // +0x8: the slot number; 0xFF in a list location's keys
-                       // and in the invalid key
-    int set;           // +0xC: the weapon set (Equipment's keys); -1 in list keys
-    int reserved10;    // +0x10: always -1, never read separately
-    int reserved14;    // +0x14: always -1, never read separately
-    ItemLocationKeyTail(const ItemLocationKeySlotSet &p)
+    int reserved10; // +0x10: always -1, never read separately
+    int reserved14; // +0x14: always -1, never read separately
+    ItemLocationKeyTail(const ItemLocationKeySlotSet &p) : ItemLocationKeySlotSet(p)
     {
-        *reinterpret_cast<ItemLocationKeySlotSet *>(&slot) = p;
+
         reserved10 = -1;
         reserved14 = -1;
     }
@@ -69,7 +69,7 @@ struct ItemLocationKeyTail
         set = -1;
         slot = slotNumber;
     }
-    explicit ItemLocationKeyTail(UninitializedItemLocationKey)
+    explicit ItemLocationKeyTail(UninitializedItemLocationKey tag) : ItemLocationKeySlotSet(tag)
     {
     }
     ItemLocationKeyTail()
@@ -91,6 +91,12 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
     ItemLocationKey()
     {
     }
+    explicit ItemLocationKey(const ItemLocationKeySlotSet &ss) : ItemLocationKeyTail(UninitializedItemLocationKey())
+    {
+        static_cast<ItemLocationKeySlotSet &>(*this) = ss;
+        reserved10 = -1;
+        reserved14 = -1;
+    }
     ItemLocationKey(unsigned int i, unsigned int g) : ItemLocationKeyHead(i, g)
     {
     }
@@ -105,7 +111,7 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
         : ItemLocationKeyTail(UninitializedItemLocationKey())
     {
         *reinterpret_cast<__int64 *>(&index) = headBits;
-        *reinterpret_cast<ItemLocationKeySlotSet *>(&slot) = ss;
+        ItemLocationKeySlotSet::operator=(ss);
         *static_cast<volatile int *>(&reserved14) = -1;
         *static_cast<volatile int *>(&reserved10) = -1;
     }

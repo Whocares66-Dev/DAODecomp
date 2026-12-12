@@ -24,8 +24,9 @@ class RIMSource : public ErfSource, public Multithreading::Task
     virtual bool vf28(int);                  // new slot 10
     virtual int Execute(float dt);           // Task slot 2, 0x004CE970
 
-    RIMSource(ECBase::ECString *path, int prio, unsigned char flg);                                                   // 0x004CE270
-    static void *__stdcall Create(ECBase::ECString *path, int priority, int unused, int unused2, unsigned char flag); // 0x004CE370
+    RIMSource(const ECBase::ECString *path, int prio, unsigned char flg); // 0x004CE270
+    static ResourceSource *__stdcall Create(const ECBase::ECString *name, int priority, void *skip, int watch,
+                                            int flags);                                                   // 0x004CE370
     unsigned int LoadDirectory();                                                                         // 0x004CC0A0
     bool AttachBlock();                                                                                   // 0x004CE8E0
     void EndRun();                                                                                        // 0x004CC800

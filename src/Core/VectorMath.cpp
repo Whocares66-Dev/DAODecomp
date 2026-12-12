@@ -37,22 +37,23 @@ void *Vector3f::FromVector4Homogeneous(void *v)
 }
 
 // FUNCTION: 0x004D45E0
-void Endian::SwapVector3()
+void __fastcall Endian::SwapVector3(void *value)
 {
-    SwapDWordArray(this, 3);
+    SwapDWordArray(value, 3);
 }
 
-// Gff4::SwapPrimitiveArray passes file data to both routines. Each entry
-// spans 16 bytes, but neither swap requires an aligned SIMD load.
+// Gff4 stores both vector kinds in 16-byte slots. The three-component
+// swap advances past the fourth word without changing it.
 // FUNCTION: 0x004D45F0
 void Endian::SwapVector3Array(void *p, int count)
 {
     if (count > 0)
     {
+        Math::VectorUA4f *values = static_cast<Math::VectorUA4f *>(p);
         do
         {
-            static_cast<Endian *>(p)->SwapVector3();
-            p = static_cast<unsigned char *>(p) + sizeof(Vector3f);
+            SwapVector3(values);
+            ++values;
         } while (--count != 0);
     }
 }
@@ -62,10 +63,11 @@ void Endian::SwapVector4Array(void *p, int count)
 {
     if (count > 0)
     {
+        Math::VectorUA4f *values = static_cast<Math::VectorUA4f *>(p);
         do
         {
-            static_cast<Endian *>(p)->SwapVector4();
-            p = static_cast<unsigned char *>(p) + sizeof(Math::VectorUA4f);
+            SwapVector4(values);
+            ++values;
         } while (--count != 0);
     }
 }

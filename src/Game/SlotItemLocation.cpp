@@ -33,8 +33,6 @@ static inline const unsigned int &CurrentSlot(const SlotSearch &current, const S
     return current.valid ? current.it->first : owner->slots.key;
 }
 
-
-
 template <> void Map<unsigned int, CCItem *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
@@ -153,7 +151,7 @@ unsigned char SlotItemLocation::ContainsItem(CCItem *item)
 }
 
 // FUNCTION: 0x007F5080
-ItemLocationKey *SlotItemLocation::FindItemLocation(ItemLocationKey *out, CCItem *item)
+ItemLocationKey SlotItemLocation::FindItemLocation(CCItem *item)
 {
     SlotItemLocation *owner = this;
     SlotSearch current;
@@ -170,11 +168,7 @@ ItemLocationKey *SlotItemLocation::FindItemLocation(ItemLocationKey *out, CCItem
             {
                 const unsigned int &key = CurrentSlot(current, owner);
                 slot = key;
-                out->set = -1;
-                out->slot = slot;
-                out->group = 0;
-                out->index = 0;
-                goto found;
+                return ItemLocationKey(ItemLocationKeySlotSet(slot, -1));
             }
             if (!current.valid)
             {
@@ -187,16 +181,7 @@ ItemLocationKey *SlotItemLocation::FindItemLocation(ItemLocationKey *out, CCItem
             }
         }
     }
-    slot = owner->noSlot;
-    out->set = -1;
-    out->slot = slot;
-    out->group = 0;
-    out->index = 0;
-found:
-    // Keep the final two stores in the same order as the executable.
-    static_cast<volatile ItemLocationKey *>(out)->reserved14 = -1;
-    static_cast<volatile ItemLocationKey *>(out)->reserved10 = -1;
-    return out;
+    return ItemLocationKey(ItemLocationKeySlotSet(owner->noSlot, -1));
 }
 
 #pragma intrinsic(_ReadBarrier)

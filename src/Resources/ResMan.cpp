@@ -29,28 +29,14 @@ template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::i
 
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
-typedef ECResMan::RimMap::Base RimTable;
-
 typedef Core::ListQueue<ECResMan::ResourceSource *> SourceList;
-
 typedef ECBase::ECHashMap<ECBase::ECString, SourceList *> SourceTypeMap;
 
 template __declspec(noinline) void std::list<ECResMan::ResourceSource *>::push_back(ECResMan::ResourceSource *const &);
 
+typedef ECResMan::RimMap::Base RimTable;
 template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
-
-template inline const RimTable::value_type &RimTable::const_iterator::operator*() const;
-
-template <>
-__forceinline ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::ECHashMap(ECResMan::RimEntry fallback)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(fallback)
-{
-}
-
-template SourceTypeMap::~ECHashMap();
-template ECBase::ECHashMap<ECBase::ECString, unsigned int>::~ECHashMap();
-template ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~ECHashMap();
-template ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::~ECHashMap();
+template __forceinline ECBase::ECHashMap<ECBase::ECString, ECResMan::RimEntry>::ECHashMap(ECResMan::RimEntry);
 
 // From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
@@ -530,15 +516,14 @@ void ECResMan::ResMan::UnregisterRimsOfSource(void *source)
 
 // From src/Resources/0x004C6880_ECResMan_ResMan_RegisterSourceMaker.cpp
 // FUNCTION: 0x004C6880
-bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void *maker)
+bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, SourceMakerFn maker)
 {
     bool result = false;
     if (Lock(0) == true)
     {
         if (makerMap.FindValue(kind) == 0)
         {
-            makerMap.entries.insert(
-                std::pair<const unsigned int, SourceMakerFn>(kind, reinterpret_cast<SourceMakerFn>(maker)));
+            makerMap.entries.insert(std::pair<const unsigned int, SourceMakerFn>(kind, maker));
             result = true;
         }
         Unlock();

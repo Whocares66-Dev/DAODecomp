@@ -14,7 +14,7 @@ class D3DGraphicsDriver;
 class D3DTextureCubeMap : public Graphics::TextureCubeMap, private D3DTextureMixIn, private D3DResetable
 {
   public:
-    D3DTextureCubeMap(IDirect3DCubeTexture9 *texture, unsigned edge, unsigned levels, unsigned usage, unsigned format,
+    D3DTextureCubeMap(IDirect3DCubeTexture9 *texture, unsigned edge, unsigned levels, unsigned usage, D3DFORMAT format,
                       int bytesPerPixel, int pool,
                       D3DGraphicsDriver *driver); // 0x00874BD0
     virtual ~D3DTextureCubeMap();                 // 0x00874CA0
@@ -42,7 +42,7 @@ class D3DTextureCubeMap : public Graphics::TextureCubeMap, private D3DTextureMix
     unsigned edgeLength;                  // +0x3C
     IDirect3DCubeTexture9 *deviceTexture; // +0x40
     unsigned usage;                       // +0x44
-    unsigned format;                      // +0x48, the D3DFORMAT (hides TextureInternal::format)
+    D3DFORMAT format;                     // +0x48, hides TextureInternal::format
     int bytesPerPixel;                    // +0x4C
     int pool;                             // +0x50
 };

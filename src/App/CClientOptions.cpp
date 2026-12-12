@@ -63,7 +63,7 @@ extern bool g_useVSync;
 
 static inline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
 {
-    return const_cast<ECBase::ECString &>(value) != const_cast<ECBase::ECString *>(&other);
+    return value != &other;
 }
 
 static inline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)

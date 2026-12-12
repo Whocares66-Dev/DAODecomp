@@ -879,7 +879,7 @@ void EC::Cutscene::Actor::SetOrientation(const Quaternion &quaternion, bool stor
     {
         if (model != 0)
         {
-            static_cast<Graphics::IBaseObject *volatile &>(model)->SetOrientation(&quaternion);
+            model->SetOrientation(&quaternion);
         }
         else
         {
@@ -1817,7 +1817,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
     {
         FacialAnimation::FacialAnimationPlayer *p = actor->GetFacialAnimationPlayer();
         if (p)
-            p->SeekAnimation(&facialAnimSetName, &facialAnimGroupName, static_cast<double>(tLocal), faHeadMove);
+            p->SeekAnimation(&facialAnimSetName, &facialAnimGroupName, tLocal, faHeadMove);
     }
     if (isSpeaking)
     {

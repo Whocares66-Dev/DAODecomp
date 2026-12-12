@@ -9,8 +9,11 @@
 #endif
 
 #include "GraphicsStructures/SpeedTreeForest.h"
-
 #include "SpeedTree.h"
+#include "GraphicsStructures/SpeedTreeInstance.h"
+#include "GraphicsStructures/SpeedTreeLibrary.h"
+#include "GraphicsStructures/SpeedTreeModel.h"
+#include "GraphicsStructures/SpeedTreeWorld.h"
 
 #include "CClientExoApp.h"
 #include "CInstancePhysicsNode.h"
@@ -38,10 +41,6 @@
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/SceneCamera.h"
-#include "GraphicsStructures/SpeedTreeInstance.h"
-#include "GraphicsStructures/SpeedTreeLibrary.h"
-#include "GraphicsStructures/SpeedTreeModel.h"
-#include "GraphicsStructures/SpeedTreeWorld.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Math/Float4.h"
 #include "Math/Math.h"
@@ -1008,11 +1007,15 @@ Physics::ShapePrototype::~ShapePrototype()
 {
 }
 
+// FUNCTION: 0x0052D2C0 Physics::ShapePrototype::`scalar deleting destructor'
+
 // FUNCTION: 0x0052D2E0
 Physics::BoxShapePrototype::BoxShapePrototype(const Vector3f &src)
     : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)), dimensions(src)
 {
 }
+
+// FUNCTION: 0x0052D350 Physics::BoxShapePrototype::`scalar deleting destructor'
 
 // FUNCTION: 0x0052D380
 Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
@@ -1022,6 +1025,8 @@ Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height
     this->radius = radius;
     this->height = height;
 }
+
+// FUNCTION: 0x0052D400 Physics::CapsuleShapePrototype::`scalar deleting destructor'
 
 // FUNCTION: 0x0052D430
 Physics::SphereShapePrototype::SphereShapePrototype(float r)
@@ -1040,6 +1045,8 @@ void Physics::BoxShapePrototype::GetMemoryFootprint(int *size, int *extra)
 // FUNCTION: 0x0052D4B0 Physics::SphereShapePrototype::`scalar deleting destructor'
 
 // FUNCTION: 0x0052D500 Graphics::IWindWorld::~IWindWorld
+
+// FUNCTION: 0x0052D510 Graphics::IWindWorld::`scalar deleting destructor'
 
 // inline so VC8 emits a COMDAT and does not assume EDX preservation across
 // FartherFromPoint::operator() in std::_Sort's helpers (0x00531A30, 0x00532540, 0x00532710).
@@ -1225,24 +1232,12 @@ void SpeedTree::SetLightDirection(const float *direction)
 }
 
 // FUNCTION: 0x0052D780
-void __cdecl SpeedTree::SetShaderMatrices(void *matrixA, void *matrixB, void *matrixC)
+void __cdecl SpeedTree::SetShaderMatrices(const Math::Matrix4x4f *red, const Math::Matrix4x4f *green,
+                                          const Math::Matrix4x4f *blue)
 {
-    const Math::Matrix4x4f *a = static_cast<const Math::Matrix4x4f *>(matrixA);
-    const Math::Matrix4x4f *b = static_cast<const Math::Matrix4x4f *>(matrixB);
-    const Math::Matrix4x4f *c = static_cast<const Math::Matrix4x4f *>(matrixC);
-    __m128 *dst = reinterpret_cast<__m128 *>(s_lightProbeIrradiance);
-    dst[0] = a->row[0];
-    dst[1] = a->row[1];
-    dst[2] = a->row[2];
-    dst[3] = a->row[3];
-    dst[4] = b->row[0];
-    dst[5] = b->row[1];
-    dst[6] = b->row[2];
-    dst[7] = b->row[3];
-    dst[8] = c->row[0];
-    dst[9] = c->row[1];
-    dst[10] = c->row[2];
-    dst[11] = c->row[3];
+    s_lightProbeIrradiance[0] = *red;
+    s_lightProbeIrradiance[1] = *green;
+    s_lightProbeIrradiance[2] = *blue;
 }
 
 namespace SpeedTree
@@ -1679,18 +1674,18 @@ void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
 // FUNCTION: 0x0052EA80
 void __cdecl SpeedTree::GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *dest)
 {
-    (*dest)[0] = Math::VectorUA4f(&s_lightProbeIrradiance[0]);
-    (*dest)[1] = Math::VectorUA4f(&s_lightProbeIrradiance[1]);
-    (*dest)[2] = Math::VectorUA4f(&s_lightProbeIrradiance[2]);
-    (*dest)[3] = Math::VectorUA4f(&s_lightProbeIrradiance[3]);
-    (*dest)[4] = Math::VectorUA4f(&s_lightProbeIrradiance[4]);
-    (*dest)[5] = Math::VectorUA4f(&s_lightProbeIrradiance[5]);
-    (*dest)[6] = Math::VectorUA4f(&s_lightProbeIrradiance[6]);
-    (*dest)[7] = Math::VectorUA4f(&s_lightProbeIrradiance[7]);
-    (*dest)[8] = Math::VectorUA4f(&s_lightProbeIrradiance[8]);
-    (*dest)[9] = Math::VectorUA4f(&s_lightProbeIrradiance[9]);
-    (*dest)[10] = Math::VectorUA4f(&s_lightProbeIrradiance[10]);
-    (*dest)[11] = Math::VectorUA4f(&s_lightProbeIrradiance[11]);
+    (*dest)[0] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[0]);
+    (*dest)[1] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[1]);
+    (*dest)[2] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[2]);
+    (*dest)[3] = Math::VectorUA4f(&s_lightProbeIrradiance[0].row[3]);
+    (*dest)[4] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[0]);
+    (*dest)[5] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[1]);
+    (*dest)[6] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[2]);
+    (*dest)[7] = Math::VectorUA4f(&s_lightProbeIrradiance[1].row[3]);
+    (*dest)[8] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[0]);
+    (*dest)[9] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[1]);
+    (*dest)[10] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[2]);
+    (*dest)[11] = Math::VectorUA4f(&s_lightProbeIrradiance[2].row[3]);
 }
 
 // FUNCTION: 0x0052ED30
@@ -2288,6 +2283,8 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     leafAngleScalars.Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
 }
 
+// FUNCTION: 0x005313A0 GraphicsStructures::SpeedTreeInstance::`scalar deleting destructor'
+
 // FUNCTION: 0x005313C0
 void GraphicsStructures::SpeedTreeInstance::SetDrawDistance(int step)
 {
@@ -2444,6 +2441,9 @@ Quaternion *SpeedTree::QuaternionFromAngles(Quaternion *out, float x, float y, f
 
 // FUNCTION: 0x0052E7E0 ECBase::ECDynArray<float>::operator[]
 
+// FUNCTION: 0x0052E810 std::_Med3<GraphicsStructures::SpeedTreeInstance **,SpeedTree::FartherFromPoint>
+// FUNCTION: 0x0052E880 std::_Push_heap<GraphicsStructures::SpeedTreeInstance **,int,GraphicsStructures::SpeedTreeInstance *,SpeedTree::FartherFromPoint>
+
 // FUNCTION: 0x0052E8F0
 void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
 {
@@ -2538,6 +2538,10 @@ void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsign
     billboardId = id;
     model->FillBillboardInstance(this, static_cast<Math::VectorUA4f *>(out));
 }
+
+// FUNCTION: 0x00531900 std::fill<float *,float>
+// FUNCTION: 0x00531920 std::_Median<GraphicsStructures::SpeedTreeInstance **,SpeedTree::FartherFromPoint>
+// FUNCTION: 0x00531A30 std::_Adjust_heap<GraphicsStructures::SpeedTreeInstance **,int,GraphicsStructures::SpeedTreeInstance *,SpeedTree::FartherFromPoint>
 
 // FUNCTION: 0x00531AC0
 void GraphicsStructures::SpeedTreeLibrary::DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees)
@@ -2806,6 +2810,10 @@ void SpeedTreeWorld::UpdateWindProxies()
     }
 }
 
+// FUNCTION: 0x00532540 std::_Unguarded_partition<GraphicsStructures::SpeedTreeInstance **,SpeedTree::FartherFromPoint>
+// FUNCTION: 0x00532710 std::_Insertion_sort<GraphicsStructures::SpeedTreeInstance **,SpeedTree::FartherFromPoint>
+// FUNCTION: 0x005327D0 std::_Make_heap<GraphicsStructures::SpeedTreeInstance **,int,GraphicsStructures::SpeedTreeInstance *,SpeedTree::FartherFromPoint>
+
 // FUNCTION: 0x00532830
 GraphicsStructures::SpeedTreeInstance *SpeedTreeModel::CreateInstance()
 {
@@ -2982,6 +2990,8 @@ void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(void *proxy)
 namespace GraphicsStructures
 {
 using namespace Graphics;
+
+// FUNCTION: 0x00533340 GraphicsStructures::SpeedTreeForest::`scalar deleting destructor'
 
 // FUNCTION: 0x00533360
 bool SpeedTreeForest::TryDrawStaticBillboards(Renderer::RenderContext *context)
@@ -3225,6 +3235,9 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x00532DD0 std::vector<float>::_Ufill
+// FUNCTION: 0x00532E00 std::_Sort_heap<GraphicsStructures::SpeedTreeInstance **,SpeedTree::FartherFromPoint>
+
 // FUNCTION: 0x00532E60
 GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindModelByName(const ECBase::ECString &name)
 {
@@ -3238,6 +3251,10 @@ GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindMo
     }
     return 0;
 }
+
+// FUNCTION: 0x00533510 std::_Sort<GraphicsStructures::SpeedTreeInstance **,int,SpeedTree::FartherFromPoint>
+// FUNCTION: 0x005336C0 std::vector<float>::_Insert_n
+
 // FUNCTION: 0x00533880 Map<int, int>::Insert
 // FUNCTION: 0x005338B0 ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<SpeedTree::FartherFromPoint>
 template void ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<SpeedTree::FartherFromPoint>(
@@ -3245,6 +3262,8 @@ template void ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x00533920 std::vector<float>::resize(unsigned int,float)
+
 // FUNCTION: 0x005339E0
 void SpeedTreeModel::BuildGeometry(int kind)
 {
@@ -3680,7 +3699,12 @@ void SpeedTreeForest::BuildBillboards(bool all)
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x00534AA0 ECBase::ECDynArray<float>::ECDynArray
+// FUNCTION: 0x00534B10 std::vector<float>::resize(unsigned int)
+
 // FUNCTION: 0x00534B30 ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll
+
+// FUNCTION: 0x00534C60 Graphics::IRenderableNode::`scalar deleting destructor'
 
 // FUNCTION: 0x00534C80
 GraphicsStructures::SpeedTreeForest::ModelGroup::ModelGroup() : model(0)
@@ -3789,13 +3813,7 @@ Math::VectorUA4f SpeedTree::LightDirection(Math::VectorUA4f::Uninitialized);
 
 Math::VectorUA4f SpeedTree::LightDiffuse(Math::VectorUA4f::Uninitialized);
 
-__declspec(align(16)) Math::VectorUA4f SpeedTree::s_lightProbeIrradiance[12] = {
-    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
-    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
-    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
-    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
-    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
-    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized)};
+Math::Matrix4x4f SpeedTree::s_lightProbeIrradiance[3];
 
 float SpeedTree::LightElevation;
 
@@ -4283,6 +4301,8 @@ GraphicsStructures::SpeedTreeLibrary::SpeedTreeLibrary()
     }
 }
 
+// FUNCTION: 0x005369A0 GraphicsStructures::SpeedTreeLibrary::`scalar deleting destructor'
+
 // FUNCTION: 0x005369C0
 void GraphicsStructures::SpeedTreeLibrary::LoadWinds(const WindSettings *windSettings)
 {
@@ -4348,6 +4368,8 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x00536E60 GraphicsStructures::SpeedTreeModel::`scalar deleting destructor'
+
 // FUNCTION: 0x00536E80
 void SpeedTreeModel::BuildIndexBuffers(ECBase::ECDynArray<Renderer::VertexStreamEntry> *vertexBuffers,
                                        unsigned int baseVertex, unsigned int kind)
@@ -4432,6 +4454,8 @@ void SpeedTreeForest::Render(Renderer::RenderContext *renderContext)
 }
 
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x00537130 GraphicsStructures::SpeedTreeWorld::`scalar deleting destructor'
 
 // FUNCTION: 0x00537150
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::SpeedTreeLibrary::BuildSharedMesh(

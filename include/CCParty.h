@@ -28,7 +28,6 @@
 #undef RegisterClass
 #endif
 
-class CCCreature;
 class CCArea;
 class CCItem;
 class Inventory;
@@ -36,12 +35,13 @@ class PlotManager;
 class PartyFollow;
 class CCPlaceable;
 class CCObject;
-namespace Gff4 { class BlockRef; }
+namespace Gff4
+{
+class BlockRef;
+}
 class LocString;
 class PartyMemberRecord;
 class SelectPartyMemberIndexMessage;
-class PartyMemberApproval;
-class PartyPickerEntry;
 class SelectionIds;
 class ApplyPartyPickerChangesMessage;
 class HideAlertMessage;
@@ -75,11 +75,11 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                             // 0x00639F80 (library: CCParty::OnNotify)
     virtual CCItem *FindItemByTag(ECBase::ECString *tag); // override slot 1 of the table at +112, matched, 0x0062EC80
     virtual void SendInventoryFullTelemetry(const ItemMove *move); // 0x0062F820
-    virtual unsigned int GetOwnerId();                    // override slot 5 of ItemPossessor (+0x70), 0x00639DA0
-    virtual ItemLocation *GetItemLocation();              // override slot 6 of the table at
-                                                          // +112, matched, 0x0062EC90
-    virtual void OnItemAdded(CCItem *item);                 // 0x006313A0
-    virtual void OnItemRemoved(CCItem *item);               // 0x00631470
+    virtual unsigned int GetOwnerId();        // override slot 5 of ItemPossessor (+0x70), 0x00639DA0
+    virtual ItemLocation *GetItemLocation();  // override slot 6 of the table at
+                                              // +112, matched, 0x0062EC90
+    virtual void OnItemAdded(CCItem *item);   // 0x006313A0
+    virtual void OnItemRemoved(CCItem *item); // 0x00631470
     // matched methods not in the vtable listing above (exact signatures)
     CCParty(int playerId, unsigned int arg);
     CCParty(const CCParty &other);                          // CCParty_Clone
@@ -97,7 +97,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     void FillSelectedCreatures(
         SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup> *attr,
         ECBase::ECDynArray<unsigned int> &ids, unsigned char flag); // 0x00635A90
-    bool FindMemberWithinRange2D(float *pos, float rangeSquared,
+    bool FindMemberWithinRange2D(const Math::Vector4f *pos, float rangeSquared,
                                  unsigned int *outId);              // 0x00630120
     void FlipFormationSide();                                       // 0x0062EB50
     void SetApprovalEnabled(unsigned int id, bool enabled);         // 0x00635960
@@ -127,25 +127,23 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                           CCPlaceable *target); // 0x00638EB0
     void ForScript_StorePartyInventory(CCPlaceable *target);    // 0x00638D10
     void ForceReplan();                                         // 0x0062EB90
-    void MoveGroupTo(Math::Vector4f *point, bool run);                 // 0x006389F0
+    void MoveGroupTo(Math::Vector4f *point, bool run);          // 0x006389F0
     void ForgetStoredItem(unsigned int itemId);                 // 0x00636250
     void GatherMemberRooms(ECBase::ECDynArray<int> *out,
-                           bool flag);      // 0x00635FD0
-    int GetActiveCount();                   // 0x0062F9D0
-    unsigned int GetCommonEffectFlags();    // 0x0062FFC0
-    CCArea *GetControlledArea();            // 0x0062FD10
-    ECBase::ECString *GetDogNameString();   // 0x0062ED50
-    ECBase::ECString *GetFirstNameString(); // 0x0062ECA0
-    bool GetFollowerFormationPositionForControlled(unsigned int followerId,
-                                                   float *outPosition); // 0x00632BB0
-    int GetFollowerSlot(unsigned int a, unsigned int b);                // 0x00631D90
-    bool GetFollowerWouldBeLocation(unsigned int a, unsigned int b,
-                                    float *out); // 0x00632640
-    ECBase::ECString GetFullNameString();        // 0x0062ECC0
-    unsigned int GetHero();                      // 0x0062F390
-    void WriteToSave();                          // 0x006343A0
-    ECBase::ECString *GetLastNameString();       // 0x0062ECB0
-    int GetPartyPoolCount();                     // 0x0062F9B0
+                           bool flag);                                                                    // 0x00635FD0
+    int GetActiveCount();                                                                                 // 0x0062F9D0
+    unsigned int GetCommonEffectFlags();                                                                  // 0x0062FFC0
+    CCArea *GetControlledArea();                                                                          // 0x0062FD10
+    ECBase::ECString *GetDogNameString();                                                                 // 0x0062ED50
+    ECBase::ECString *GetFirstNameString();                                                               // 0x0062ECA0
+    bool GetFollowerFormationPositionForControlled(unsigned int followerId, Math::Vector4f *outPosition); // 0x00632BB0
+    int GetFollowerSlot(unsigned int a, unsigned int b);                                                  // 0x00631D90
+    bool GetFollowerWouldBeLocation(unsigned int a, unsigned int b, Math::Vector4f *out);                 // 0x00632640
+    ECBase::ECString GetFullNameString();                                                                 // 0x0062ECC0
+    unsigned int GetHero();                                                                               // 0x0062F390
+    void WriteToSave();                                                                                   // 0x006343A0
+    ECBase::ECString *GetLastNameString();                                                                // 0x0062ECB0
+    int GetPartyPoolCount();                                                                              // 0x0062F9B0
     void GetSelectionFiltered(unsigned int flags,
                               std::vector<CCCreature *> *out);                            // 0x006360C0
     bool HandleMessage_ApplyPartyPickerChangesMessage(void *message);                     // 0x00636F50
@@ -163,11 +161,11 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     int IsInParty(unsigned int id);                                                       // 0x00631830
     int IsInPartyPool(unsigned int value);                                                // 0x006316F0
     int IsNonPartyFollower(unsigned int id);                                              // 0x00631870
-    bool IsObjectInMemberRoom(CCObject *obj);                                                 // 0x00637460
+    bool IsObjectInMemberRoom(CCObject *obj);                                             // 0x00637460
     bool IsPerceivingHostiles();                                                          // 0x0062F9F0
     bool IsSelected(unsigned int id);                                                     // 0x006316D0
     void Load();                                                                          // 0x00637D50
-    void LoadFromSave(Gff4::BlockRef *savedParty);                                                  // 0x0062F320
+    void LoadFromSave(Gff4::BlockRef *savedParty);                                        // 0x0062F320
     void ModifyFollowerApproval(int param_1, int param_2);                                // 0x006311A0
     void OnSelectionChanged();                                                            // 0x00637220
     static void __stdcall RebuildSelectionIds(

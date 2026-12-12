@@ -78,6 +78,7 @@ class Block
                               TypeWord typeWord); // 0x0062A180
     void SetLocalisedString(unsigned int fieldId,
                             LocString *localisedString);            // 0x006303C0
+    void StoreFloat(int offset, const float *value);                // 0x0062F0C0
     float ReadFloatAt(unsigned int offset, TypeWord typeWord); // 0x00630AE0
     unsigned long long ReadUInt64Checked(unsigned int offset,
                                          TypeWord typeWord); // 0x00643980

@@ -550,6 +550,8 @@ ModelAnimationTree::~ModelAnimationTree()
 {
 }
 
+// FUNCTION: 0x00814650 Animation::ModelAnimationTree::`scalar deleting destructor'
+
 // FUNCTION: 0x00814710
 void ModelAnimationTree::DumpDebug(ECBase::ECDynArray<ECBase::ECString> *outLines)
 {

@@ -111,22 +111,7 @@ bool ItemLocation::CanRemove(CCItem *item)
 // FUNCTION: 0x007612E0
 ItemLocationKey ItemLocation::FindItemLocationOrInvalid(CCItem *item)
 {
-    struct
-    {
-        unsigned int tag;
-        unsigned int key[sizeof(ItemLocationKey) / sizeof(unsigned int)]; // filled by the lookup, not constructed
-    } buf;
-    ItemLocationKey *src;
-    buf.tag = 0;
-    if (item != 0)
-    {
-        src = FindItemLocation(reinterpret_cast<ItemLocationKey *>(buf.key), item);
-    }
-    else
-    {
-        src = &s_invalidLocation;
-    }
-    return *src;
+    return item != 0 ? FindItemLocation(item) : s_invalidLocation;
 }
 
 // FUNCTION: 0x00761340

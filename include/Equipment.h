@@ -37,7 +37,7 @@ class Equipment : public ItemLocation, public DirtyFlaggable
     virtual int GetItemCount();                                         // slot 16, 0x00797100
     virtual unsigned char ContainsItem(CCItem *item);                     // slot 17, 0x00797B80
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x00797C00 (named GetItemAt)
-    virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x00797C80
+    virtual ItemLocationKey FindItemLocation(CCItem *item);             // slot 19, 0x00797C80
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x00797EC0
     virtual void OnItemAdded(ItemMove *event);                                          // slot 21, 0x00797D10
     virtual void OnItemRemoved(ItemMove *event);                                        // slot 22, 0x00797E20

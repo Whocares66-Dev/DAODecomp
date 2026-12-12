@@ -2392,7 +2392,7 @@ bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBa
     FMOD_REVERB_PROPERTIES p = FMOD_PRESET_OFF;
     if (!presetName.empty())
     {
-        if (const_cast<ECBase::ECString &>(presetName) == L"force_generic")
+        if (presetName == L"force_generic")
         {
             FMOD_REVERB_PROPERTIES g = FMOD_PRESET_GENERIC;
             p = g;

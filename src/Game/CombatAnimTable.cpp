@@ -15,6 +15,9 @@ extern CRules *g_rules;
 typedef ECBase::ECDynArray<int> RowList;
 typedef Map<int, RowList *> RowMap;
 
+// CContentBank emits the shared specialization at 0x005BDF30.
+extern template void RowMap::ClearMapOfOwnedVectors();
+
 static inline RowList *const &LookupRows(RowMap &rows, const int &key)
 {
     RowMap::Tree::const_iterator it = rows.entries.find(key);

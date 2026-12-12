@@ -282,8 +282,6 @@ using ECBase::ECString;
 
 void operator delete(void *p) throw();
 
-class CNetLayer;
-
 extern CClientExoApp *g_clientExoApp;
 
 extern CTlkTable *g_tlkTable;
@@ -324,18 +322,6 @@ extern OnlineFeatures g_onlineFeatures;
 
 extern CClientOptions *g_ClientOptions;
 
-typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
-
-typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
-
-namespace SmartData
-{
-class NullAttribute;
-
-extern NullAttribute g_nullAttribute;
-
-} // namespace SmartData
-
 #undef RemoveDirectory
 #undef DeleteFile
 #undef CopyFile
@@ -358,8 +344,6 @@ bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, EC
 bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
 
 } // namespace ECFileAccess
-
-class Rect;
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template void std::list<void *>::push_back(void *const &);
@@ -766,24 +750,23 @@ ECBase::ECString EclipseGame::ReadInstalledCode()
 ECString EclipseGame::CodeToLocaleName(const ECString &languageCode)
 {
     ECString result;
-    ECString &code = const_cast<ECString &>(languageCode);
-    if (code.EqualsNoCase(L"en"))
+    if (languageCode.EqualsNoCase(L"en"))
         result = "en-us";
-    else if (code.EqualsNoCase(L"fr"))
+    else if (languageCode.EqualsNoCase(L"fr"))
         result = "fr-fr";
-    else if (code.EqualsNoCase(L"de"))
+    else if (languageCode.EqualsNoCase(L"de"))
         result = "de-de";
-    else if (code.EqualsNoCase(L"it"))
+    else if (languageCode.EqualsNoCase(L"it"))
         result = "it-it";
-    else if (code.EqualsNoCase(L"es"))
+    else if (languageCode.EqualsNoCase(L"es"))
         result = "es-es";
-    else if (code.EqualsNoCase(L"cz"))
+    else if (languageCode.EqualsNoCase(L"cz"))
         result = "cs-cz";
-    else if (code.EqualsNoCase(L"hu"))
+    else if (languageCode.EqualsNoCase(L"hu"))
         result = "hu-hu";
-    else if (code.EqualsNoCase(L"pl"))
+    else if (languageCode.EqualsNoCase(L"pl"))
         result = "pl-pl";
-    else if (code.EqualsNoCase(L"ru"))
+    else if (languageCode.EqualsNoCase(L"ru"))
         result = "ru-ru";
     return result;
 }
@@ -1676,10 +1659,10 @@ bool __fastcall ECResMan::SetUpSources(EclipseGame *game)
 {
     g_resourceSourceSkipNames.push_back(L"toolset");
     g_resourceSourceSkipNames.push_back(L"resmetrics");
-    ECResMan::Manager()->RegisterSourceMaker(0, (void *)DirectorySource::CreateLoose);
-    ECResMan::Manager()->RegisterSourceMaker(3, (void *)ErfSource::Create);
-    ECResMan::Manager()->RegisterSourceMaker(1, (void *)DirectorySource::CreateTree);
-    ECResMan::Manager()->RegisterSourceMaker(2, (void *)RIMSource::Create);
+    ECResMan::Manager()->RegisterSourceMaker(0, DirectorySource::CreateLoose);
+    ECResMan::Manager()->RegisterSourceMaker(3, ErfSource::Create);
+    ECResMan::Manager()->RegisterSourceMaker(1, DirectorySource::CreateTree);
+    ECResMan::Manager()->RegisterSourceMaker(2, RIMSource::Create);
     void *skip = &g_resourceSourceSkipNames;
     AddNamedSource(L"AUDIO_SOUND:", 1, 0x186a8, skip, 0);
     AddNamedSource(L"AUDIO_VO:", 1, 0x186a6, skip, 0);

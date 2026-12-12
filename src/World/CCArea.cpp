@@ -174,7 +174,6 @@
 #include "Math/Point4f.h"
 #include "Math/Vector3f.h"
 #include "dao_x87.h"
-#include "Angle.h"
 #include "ItemLocation.h"
 #include "ItemPossessor.h"
 #include "ItemRepository.h"
@@ -1548,6 +1547,20 @@ template <class T> static __forceinline Physics::IPhysicsScene *GetLevelPhysicsS
     return scene->GetPhysicsScene(0);
 }
 
+static __forceinline void CopyHitPoint(Math::Vector4f &out, const Math::CollisionOutputParameter &hit)
+{
+    Math::CollisionOutputParameter::Point3 point;
+    point.CopyFrom(hit.point);
+    out.CopyXYZ(&point);
+}
+
+static __forceinline void CopyHitNormal(Math::Vector4f &out, const Math::CollisionOutputParameter &hit)
+{
+    Math::CollisionOutputParameter::Point3 normal;
+    normal.CopyFrom(hit.normal);
+    out.CopyXYZ(&normal);
+}
+
 // FUNCTION: 0x0067C3F0
 unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, Math::Vector4f *out,
                                   int ignoreId, int flags)
@@ -1581,11 +1594,7 @@ unsigned char CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector
                     if (out != 0)
                     {
                         Math::Vector4f tmp;
-                        Vector3 src;
-                        src.x = co.point.x;
-                        src.y = co.point.y;
-                        src.z = co.point.z;
-                        tmp.CopyXYZ(&src);
+                        CopyHitPoint(tmp, co);
                         out->v = tmp.v;
                     }
                 }
@@ -3816,51 +3825,35 @@ void CCArea::GetDoorsBetweenRooms(unsigned int roomA, unsigned int roomB, std::v
 }
 
 // FUNCTION: 0x006851D0
-bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB, CWalkHitInfo *info)
+bool CCArea::RaycastAllSegmentWalk(const Math::Vector4f *start, const Math::Vector4f *end, Math::Vector4f *firstHit,
+                                   Math::Vector4f *lastHit, CWalkHitInfo *info)
 {
-    *outA = *a;
-    *outB = *b;
+    firstHit->v = start->v;
+    lastHit->v = end->v;
     if (scene == 0)
         return true;
     Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
     if (ps == 0)
         return true;
     ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
-    ps->RaycastAllSegment(&hits, a->m128_f32, b->m128_f32, 0x24, 0, false);
+    ps->RaycastAllSegment(&hits, &start->x, &end->x, 0x24, 0, false);
     if (hits.Count() != 0)
     {
-        unsigned idx = hits.Count() - 1;
-        Math::CollisionOutputParameter *p = &hits[0];
-        Math::CollisionOutputParameter::Point3 tmp;
-        Math::Vector4f point;
-        tmp.x = p->pointX;
-        tmp.y = p->pointY;
-        tmp.z = p->pointZ;
-        point.CopyXYZ(&tmp);
-        *outA = point.v;
+        unsigned int last = hits.Count() - 1;
+        Math::Vector4f aligned;
+        CopyHitPoint(aligned, hits[0]);
+        firstHit->v = aligned.v;
 
-        p = &hits[idx];
-        tmp.x = p->pointX;
-        tmp.y = p->pointY;
-        tmp.z = p->pointZ;
-        point.CopyXYZ(&tmp);
-        *outB = point.v;
+        CopyHitPoint(aligned, hits[last]);
+        lastHit->v = aligned.v;
 
         if (info != 0)
         {
-            Math::CollisionOutputParameter *e = hits.At(0);
-            tmp.x = e->pointX;
-            tmp.y = e->pointY;
-            tmp.z = e->pointZ;
-            point.CopyXYZ(&tmp);
-            info->point.Set(point.x, point.y, point.z);
+            CopyHitPoint(aligned, *hits.At(0));
+            info->point.Set(aligned.x, aligned.y, aligned.z);
             info->writtenFields |= 1;
-            e = hits.At(0);
-            tmp.x = e->normalX;
-            tmp.y = e->normalY;
-            tmp.z = e->normalZ;
-            point.CopyXYZ(&tmp);
-            info->normal.Set(point.x, point.y, point.z);
+            CopyHitNormal(aligned, *hits.At(0));
+            info->normal.Set(aligned.x, aligned.y, aligned.z);
             info->writtenFields |= 2;
             info->collisionMask = hits.At(0)->collisionMask;
             info->writtenFields |= 4;
@@ -3970,16 +3963,12 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
             if (success)
             {
                 Math::Vector4f aligned;
-                Vector3 normal;
                 result = hit.point.z;
                 if (hasGround)
                     *hasGround = true;
                 if (outPoint)
                 {
-                    normal.x = hit.normal.x;
-                    normal.y = hit.normal.y;
-                    normal.z = hit.normal.z;
-                    aligned.CopyXYZ(&normal);
+                    CopyHitNormal(aligned, hit);
                     static_cast<Math::Vector4f *>(outPoint)->v = aligned.v;
                 }
             }
@@ -4029,7 +4018,7 @@ int CCArea::WalkSegment(const Math::Vector4f &start, const Math::Vector4f &end, 
         {
             target.z = clearance + pos.z;
         }
-        if (!RaycastAllSegmentWalk(&pos.v, &target.v, &firstHit.v, &hit.v, collision))
+        if (!RaycastAllSegmentWalk(&pos, &target, &firstHit, &hit, collision))
         {
             result = -1;
             break;

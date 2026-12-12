@@ -305,8 +305,7 @@ void Gff4::BlockRef::SetListElementFloat(unsigned int index, const float &value)
     if (block->FindChild(blockOffset, &child))
     {
         unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
-        Gff4::Field *f = (Gff4::Field *)child;
-        f->StoreFloat(size * index + 4, &value);
+        child->StoreFloat(size * index + 4, &value);
     }
 }
 

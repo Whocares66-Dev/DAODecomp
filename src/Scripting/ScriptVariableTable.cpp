@@ -139,9 +139,9 @@ Gff4::Block *Gff4::File::NewInt32Value(const int *value)
 // FUNCTION: 0x007025E0
 void *Gff4::File::NewFloatValue(const float *value)
 {
-    Gff4::Field *f = (Gff4::Field *)NewBlockFwd(Gff4::TypeWord(8), 0, 0);
-    f->StoreFloat(0, value);
-    return f;
+    Block *block = NewBlockFwd(TypeWord(8), 0, 0);
+    block->StoreFloat(0, value);
+    return block;
 }
 
 // Exe quirk (compiler-generated operator=): shallow-copies resourceNames and

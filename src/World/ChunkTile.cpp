@@ -48,7 +48,6 @@
 #include "EC/ModelPlacement.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/TemplateView.h"
-#include "Angle.h"
 #include "SpeedTree.h"
 #include "Graphics/Batch.h"
 #include "Renderer/ObjectNodeLightReference.h"

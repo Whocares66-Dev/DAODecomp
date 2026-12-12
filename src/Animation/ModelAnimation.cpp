@@ -89,6 +89,8 @@ extern MapWithDescriptor DAT_00c38fe4;
 
 extern MapWithDescriptor DAT_00c3901c;
 
+// FUNCTION: 0x00815880 Animation::ModelAnimationNode::`vector deleting destructor'
+
 // FUNCTION: 0x008158E0
 void Animation::ModelAnimation::GetMemoryFootprint(int *bytes, int *other)
 {
@@ -535,8 +537,12 @@ Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
     Load();
 }
 
+// FUNCTION: 0x00816860 [thunk]:Animation::ModelAnimation::`vector deleting destructor'
+
 // FUNCTION: 0x00816870
 inline Animation::ModelAnimation::~ModelAnimation()
 {
     delete[] tracks.data;
 }
+
+// FUNCTION: 0x00816960 Animation::ModelAnimation::`scalar deleting destructor'

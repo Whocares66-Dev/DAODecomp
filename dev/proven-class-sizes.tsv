@@ -2354,11 +2354,8 @@ class	sizeof	files	other_sizes
 ?$VectorOwner@I	1	1	
 ?$VectorStandIn@H	1	1	16(1)
 ?$VectorStorage@E	16	1	
-?$VectorStorage@H	16	2	
-?$VectorStorage@I	16	3	
 ?$VectorStorage@UBinding@Input@@	16	1	
 ?$VectorStorage@UBlock@Pathfinding@@	16	9	
-?$VectorStorage@UEdgeRef@Pathfinding@@	16	1	
 ?$VectorStub@PAX	1	1	
 ?$VectorUInt@I	1	1	
 ?$VectorView@I	1	1	
@@ -2665,7 +2662,6 @@ class	sizeof	files	other_sizes
 ?$_Allocator_base@UContact@Physics@@	1	2	
 ?$_Allocator_base@UECStringArrayEntry@ECBase@@	1	1	
 ?$_Allocator_base@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@	1	1	
-?$_Allocator_base@UEdgeRef@Pathfinding@@	1	1	
 ?$_Allocator_base@UEffectMatcher@@	1	1	
 ?$_Allocator_base@UEightByteElement@@	1	1	
 ?$_Allocator_base@UElem12A@@	1	2	
@@ -3488,7 +3484,6 @@ class	sizeof	files	other_sizes
 ?$_Checked_iterator_category@PAUBlock@Pathfinding@@	1	1	
 ?$_Checked_iterator_category@PAUContact@Physics@@	1	1	
 ?$_Checked_iterator_category@PAUEdgeRecord@MapAbstractionBuilder@Pathfinding@@	1	1	
-?$_Checked_iterator_category@PAUEdgeRef@Pathfinding@@	1	1	
 ?$_Checked_iterator_category@PAUElem12A@@	1	2	
 ?$_Checked_iterator_category@PAUElem8@@	1	1	
 ?$_Checked_iterator_category@PAUElem8@Core@@	1	1	
@@ -3635,7 +3630,6 @@ class	sizeof	files	other_sizes
 ?$_Checked_iterator_category_helper@PAUBlock@Pathfinding@@$0A@	1	1	
 ?$_Checked_iterator_category_helper@PAUContact@Physics@@$0A@	1	1	
 ?$_Checked_iterator_category_helper@PAUEdgeRecord@MapAbstractionBuilder@Pathfinding@@$0A@	1	1	
-?$_Checked_iterator_category_helper@PAUEdgeRef@Pathfinding@@$0A@	1	1	
 ?$_Checked_iterator_category_helper@PAUElem12A@@$0A@	1	2	
 ?$_Checked_iterator_category_helper@PAUElem8@@$0A@	1	1	
 ?$_Checked_iterator_category_helper@PAUElem8@Core@@$0A@	1	1	
@@ -4268,7 +4262,6 @@ class	sizeof	files	other_sizes
 ?$_Ptr_cat_helper@PAUBlock@Pathfinding@@PAU12@	1	1	
 ?$_Ptr_cat_helper@PAUContact@Physics@@PAU12@	1	1	
 ?$_Ptr_cat_helper@PAUEdgeRecord@MapAbstractionBuilder@Pathfinding@@PAU123@	1	1	
-?$_Ptr_cat_helper@PAUEdgeRef@Pathfinding@@PAU12@	1	1	
 ?$_Ptr_cat_helper@PAUElem12A@@PAU1@	1	2	
 ?$_Ptr_cat_helper@PAUElem8@@PAU1@	1	1	
 ?$_Ptr_cat_helper@PAUElem8@Core@@PAU12@	1	1	
@@ -4420,7 +4413,6 @@ class	sizeof	files	other_sizes
 ?$_Ptr_cat_with_checked_cat_helper@PAUBlock@Pathfinding@@PAU12@U_Unchecked_iterator_tag@std@@U34@	1	1	
 ?$_Ptr_cat_with_checked_cat_helper@PAUContact@Physics@@PAU12@U_Unchecked_iterator_tag@std@@U34@	1	1	
 ?$_Ptr_cat_with_checked_cat_helper@PAUEdgeRecord@MapAbstractionBuilder@Pathfinding@@PAU123@U_Unchecked_iterator_tag@std@@U45@	1	1	
-?$_Ptr_cat_with_checked_cat_helper@PAUEdgeRef@Pathfinding@@PAU12@U_Unchecked_iterator_tag@std@@U34@	1	1	
 ?$_Ptr_cat_with_checked_cat_helper@PAUElem12A@@PAU1@U_Unchecked_iterator_tag@std@@U23@	1	2	
 ?$_Ptr_cat_with_checked_cat_helper@PAUElem8@@PAU1@U_Unchecked_iterator_tag@std@@U23@	1	1	
 ?$_Ptr_cat_with_checked_cat_helper@PAUElem8@Core@@PAU12@U_Unchecked_iterator_tag@std@@U34@	1	1	
@@ -4587,7 +4579,6 @@ class	sizeof	files	other_sizes
 ?$_Ranit@UBlock@Pathfinding@@HPBU12@ABU12@	4	1	
 ?$_Ranit@UContact@Physics@@HPBU12@ABU12@	4	1	
 ?$_Ranit@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@HPBU123@ABU123@	4	1	
-?$_Ranit@UEdgeRef@Pathfinding@@HPBU12@ABU12@	4	1	
 ?$_Ranit@UEightByteElement@@HPBU1@ABU1@	4	1	
 ?$_Ranit@UElem12A@@HPBU1@ABU1@	4	2	
 ?$_Ranit@UElem8@@HPBU1@ABU1@	4	1	
@@ -5100,7 +5091,6 @@ class	sizeof	files	other_sizes
 ?$_Vector_const_iterator@UContact@Physics@@V?$allocator@UContact@Physics@@@std@@	8	1	
 ?$_Vector_const_iterator@UD3DStateChange@D3DDriver@@	8	1	
 ?$_Vector_const_iterator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@V?$allocator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@@std@@	8	1	
-?$_Vector_const_iterator@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	8	1	
 ?$_Vector_const_iterator@UEightByteElement@@V?$allocator@UEightByteElement@@@std@@	8	1	
 ?$_Vector_const_iterator@UElem12A@@V?$allocator@UElem12A@@@std@@	8	2	
 ?$_Vector_const_iterator@UElem8@@V?$allocator@UElem8@@@std@@	8	1	
@@ -5212,7 +5202,6 @@ class	sizeof	files	other_sizes
 ?$_Vector_iterator@UContact@Physics@@V?$allocator@UContact@Physics@@@std@@	8	1	
 ?$_Vector_iterator@UD3DStateChange@D3DDriver@@	8	1	
 ?$_Vector_iterator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@V?$allocator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@@std@@	8	1	
-?$_Vector_iterator@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	8	1	
 ?$_Vector_iterator@UEightByteElement@@V?$allocator@UEightByteElement@@@std@@	8	1	
 ?$_Vector_iterator@UElem12A@@V?$allocator@UElem12A@@@std@@	8	2	
 ?$_Vector_iterator@UElem8@@V?$allocator@UElem8@@@std@@	8	1	
@@ -5386,7 +5375,6 @@ class	sizeof	files	other_sizes
 ?$_Vector_val@UContact@Physics@@V?$allocator@UContact@Physics@@@std@@	1	2	
 ?$_Vector_val@UECStringArrayEntry@ECBase@@V?$allocator@UECStringArrayEntry@ECBase@@@std@@	1	1	
 ?$_Vector_val@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@V?$allocator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@@std@@	1	1	
-?$_Vector_val@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	1	1	
 ?$_Vector_val@UEffectMatcher@@V?$allocator@UEffectMatcher@@@std@@	1	1	
 ?$_Vector_val@UEightByteElement@@V?$allocator@UEightByteElement@@@std@@	1	1	
 ?$_Vector_val@UElem12A@@V?$allocator@UElem12A@@@std@@	1	2	
@@ -5811,7 +5799,6 @@ class	sizeof	files	other_sizes
 ?$allocator@UContact@Physics@@	1	2	
 ?$allocator@UECStringArrayEntry@ECBase@@	1	1	
 ?$allocator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@	1	1	
-?$allocator@UEdgeRef@Pathfinding@@	1	1	
 ?$allocator@UEffectMatcher@@	1	1	
 ?$allocator@UEightByteElement@@	1	1	
 ?$allocator@UElem12A@@	1	2	
@@ -6719,7 +6706,7 @@ class	sizeof	files	other_sizes
 ?$pair@$$CBVwstring@std@@URimEntry@ECResMan@@	48	1	
 ?$pair@$$CBVwstring@std@@VFlatRef@Gff4@@	40	1	
 ?$pair@$$CBVwstring@std@@VNodeInfo@Morph@GraphicsStructures@@	64	2	
-?$pair@GG	4	1	
+?$pair@GG	4	2	""
 ?$pair@HH	8	19	64(2) 12(1) 80(1)
 ?$pair@H_N	12	7	8(1)
 ?$pair@II	8	9	
@@ -7107,7 +7094,6 @@ class	sizeof	files	other_sizes
 ?$rebind@UContact@Physics@@	1	2	
 ?$rebind@UECStringArrayEntry@ECBase@@	1	1	
 ?$rebind@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@	1	1	
-?$rebind@UEdgeRef@Pathfinding@@	1	1	
 ?$rebind@UEffectMatcher@@	1	1	
 ?$rebind@UEightByteElement@@	1	1	
 ?$rebind@UElem12A@@	1	2	
@@ -7766,7 +7752,6 @@ class	sizeof	files	other_sizes
 ?$vector@UECStringArrayEntry@ECBase@@V?$allocator@UECStringArrayEntry@ECBase@@@std@@	16	1	
 ?$vector@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@V?$allocator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@@std@@	16	1	
 ?$vector@UEdgeRecord@Pathfinding@@	16	1	
-?$vector@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	16	1	
 ?$vector@UEffectMatcher@@V?$allocator@UEffectMatcher@@@std@@	16	1	
 ?$vector@UEffectMatcherEntry@@	12	1	
 ?$vector@UEightByteElement@@V?$allocator@UEightByteElement@@@std@@	16	1	
@@ -8614,7 +8599,6 @@ AwardObject	4	1
 Axis	8	1	
 Axis3	16	1	
 AxisPairResult	8	1	
-AxisTemps	8	1	
 AxisVector3	16	89	
 B	16	3	4(1) 32(1)
 B0	24	1	
@@ -9094,7 +9078,6 @@ Candidate	198	1
 CandidateObject	576	1	
 CapacityBits	4	1	
 CapsulePosition	16	1	
-CapsuleSceneDeclaration	36	1	
 CapsuleShapeBase	224	2	
 CapsuleShapePrototype	240	6	
 CapsuleVec4f	16	1	
@@ -9400,8 +9383,11 @@ Controller	4	1	32(1)
 ControllerEntry	20	1	
 ControllerEntryVector	12	1	
 ControllerGroundNormal	16	1	
+ControllerHitReportBlock	12	4	""
+ControllerShapeHit	80	4	""
 ControllerSlot	4	1	
 ControllerTargetPoint	12	1	
+ControllersHit	8	4	""
 ConvTemps	32	1	
 ConvVector	1	1	
 Conversation	1	35	36(17) 32(10) 44(5) 160(4) 40(4) 128(3) 48(2) 53(2) 148(2) 152(2) 64(2) 56(1) 12(1) 108(1) 124(1) 149(1) 112(1) 116(1) 68(1)
@@ -9668,7 +9654,6 @@ DAOHashOwner	4	10
 DAOHashTable	8	8	20(1)
 DAOUnusedNxMat34	48	2	
 DAO_Excluded_NxMat34	48	14	
-DAO_NxMat34_avoid_collision	48	1	
 DAO_NxMat34_header_collision	48	1	
 DAO_UnusedNxMat34	48	1	
 DAO_WStringMultimapTreeAccess	12	1	
@@ -9733,7 +9718,6 @@ DebugOptions::Range	8	3
 DebugOptions::SliderIter	8	1	
 DebugOptions::SliderRangeMap	48	5	1(1)
 DebugOptions::Tmp12	12	1	
-DebugPosBuf	24	1	
 DebugWorldSpaceTextFloaty	124	4	
 DebugWorldSpaceTextFloatyData	12	4	
 Decoder	4	2	28(1) 16(1)
@@ -13340,6 +13324,7 @@ IContinue	4	3516
 IContinueCallback	4	2	
 IContinueVtbl	16	3	
 IControlMarkup	4	2	
+IControllerHitHandler	4	5	""
 ICopyHookA	4	2	
 ICopyHookW	4	2	
 ICreateErrorInfo	4	3516	
@@ -15118,7 +15103,6 @@ MusicController	1	12	148(6) 152(5) 92(2) 136(2) 144(1) 128(1) 120(1) 149(1)
 MusicThemeSource	4	1	
 MusicThemeWrapper	4	14	1(11)
 Mutex	32	551	16(16) 1(1)
-MutexHolder	36	2	
 N3	12	7	
 NCryptKeyName	16	3516	
 NCryptProviderName	8	3516	
@@ -15288,13 +15272,15 @@ NumericText	16	1
 Nx9Real	36	10	
 NxActor	4	2	
 NxAllocator	4	3	
-NxBoxControllerDesc	88	1	84(1)
-NxCapsuleControllerDesc	80	1	
-NxControllerDesc	68	2	56(1)
-NxControllerHitTarget	4	1	
-NxControllerShapeHitAction	4	1	
+NxBoxControllerDesc	88	2	""
+NxCapsuleControllerDesc	88	2	""
+NxController	4	4	""
+NxControllerDesc	72	4	""
+NxControllerShapeHit	64	4	""
+NxControllersHit	8	4	""
 NxConvexForceFieldShapeDesc	68	1	
 NxEffectorDesc	16	1	
+NxExtendedVec3	24	5	""
 NxForceFieldShapeDesc	4	1	
 NxFoundation	4	3	
 NxFoundationSDK	4	1	
@@ -15837,28 +15823,22 @@ PathVector3	12	1
 PathVectorAccess	16	1	
 Pathfinder	220	19	193(1)
 Pathfinding	1	3	
-Pathfinding::AStarSearch	80	3	17(2) 72(1) 1(1) 16(1) 20(1)
+Pathfinding::AStarSearch	80	4	""
 Pathfinding::AbstractSearch	100	2	
 Pathfinding::AbstractionGrid	40	1	
 Pathfinding::AlignedVec3	16	1	
 Pathfinding::AreaGrid	56	1	
 Pathfinding::AreaGridEntry	4	4	8(2) 1(1) 12(1)
 Pathfinding::AreaGridKey	16	1	
-Pathfinding::Binding	12	1	
-Pathfinding::BindingVec	12	1	
 Pathfinding::Block3	12	1	
 Pathfinding::BlockList	8	1	
 Pathfinding::BlockVec	16	1	
-Pathfinding::EdgeList	12	1	
-Pathfinding::EdgeRecord	16	1	
-Pathfinding::EdgeRef	4	2	
 Pathfinding::Entry	4	1	
 Pathfinding::EntryList	16	1	
 Pathfinding::FineSearch	88	6	36(2) 52(2) 48(1) 60(1) 56(1) 72(1) 124(1)
 Pathfinding::Grid	1	10	64(9) 60(4) 96(2) 68(2) 52(2) 36(1) 32(1) 84(1) 72(1) 92(1) 40(1)
 Pathfinding::ListRef	16	1	
-Pathfinding::MapAbstractionBuilder	72	9	52(8) 48(3) 56(3) 1(2) 64(2) 68(1)
-Pathfinding::MapAbstractionBuilder::Block	16	1	
+Pathfinding::MapAbstractionBuilder	72	1	""
 Pathfinding::MapAbstractionBuilder::EdgeRecord	16	1	
 Pathfinding::MapAbstractionSearchEnvironment	32	1	
 Pathfinding::MapSuperAbstractionSearchEnvironment	16	1	
@@ -15876,16 +15856,14 @@ Pathfinding::PathfinderState	72	2
 Pathfinding::PathfinderTailState	60	3	
 Pathfinding::Quad	16	4	
 Pathfinding::RouteVectorAccess	16	1	
+Pathfinding::SavedPlace	12	3	""
 Pathfinding::SearchEnv	4	1	
 Pathfinding::SearchEnvironment	16	1	8(1)
 Pathfinding::SearchState	144	1	
 Pathfinding::SearchVtbl	12	1	
-Pathfinding::SuperPlace	12	1	
-Pathfinding::SuperPlaceVec	12	1	
 Pathfinding::Tail	12	1	
 Pathfinding::Vector4A	16	1	
 Pathfinding::VectorAccess::iterator	8	1	
-Pathfinding::VisitedSet	16	1	
 PathfindingUnitYDeclaration	1	1	
 PathfindingVector3	1	1	
 Paths	44	2	
@@ -15937,7 +15915,6 @@ Physics::C_VisualScene	4	1
 Physics::ClothHandle	4	1	
 Physics::ClothSystem	4	1	
 Physics::Contact	32	4	
-Physics::ControllerData	36	1	
 Physics::ConvexMeshCache	4	1	
 Physics::ConvexMeshCooker	4	1	
 Physics::ConvexShapeData	4	1	
@@ -15949,7 +15926,6 @@ Physics::DebugLineBatch	60	5	1(2)
 Physics::DebugVis	8	1	
 Physics::DistanceJointPrototype	184	3	1(1) 160(1) 192(1)
 Physics::ErrorStream	1	2	4(2)
-Physics::FilterData	16	1	
 Physics::FixedJointPrototype	4	2	160(1)
 Physics::GMask	16	1	
 Physics::GroupMaskHolder	4	1	
@@ -15978,16 +15954,12 @@ Physics::NXU_userNotify	4	1
 Physics::NxActor	4	3	
 Physics::NxActorLike	4	2	
 Physics::NxActorStandIn	4	1	
-Physics::NxController	4	1	
-Physics::NxControllerObject	4	1	
-Physics::NxControllersHitPair	8	1	
 Physics::NxJointDriveDesc	16	1	
 Physics::NxMat33	36	1	
 Physics::NxMat34	48	1	
 Physics::NxShapeOwner	4	1	
 Physics::NxUserOutputStream	4	1	
 Physics::NxUserRaycastReport	4	1	
-Physics::NxVec3	12	2	
 Physics::OwnerRef	40	1	
 Physics::ParticleShapeSource	4	1	
 Physics::Physics	1	7	12(1)
@@ -16047,17 +16019,15 @@ Physics::VariableSet	4	1
 Physics::VariableSetPool	68	8	36(1)
 Physics::VariableSetValues	48	2	
 Physics::Vec3	12	3	
-Physics::Vec3f	12	1	
 Physics::Vec4	16	2	
 Physics::Vec4Z	16	1	
-Physics::Vec4f	16	1	
 Physics::Z9	36	1	
 PhysicsActor	4	15	
 PhysicsActorStandIn	8	1	
 PhysicsController	4	4	
-PhysicsControllerBox	16	2	
-PhysicsControllerCapsule	16	6	
-PhysicsControllerHitReport	8	3	
+PhysicsControllerBox	20	2	""
+PhysicsControllerCapsule	20	3	""
+PhysicsControllerHitReport	8	4	""
 PhysicsCtrlUser	4	1	
 PhysicsDescription	1	108	
 PhysicsManager	4	74	
@@ -16831,7 +16801,9 @@ S3	12	3
 S360Billboard	40	1	
 SC_HANDLE__	4	3741	
 SChannelHookCallInfo	48	3516	
-SCtrlDesc	4	1	
+SCtrlBoxDesc	80	1	""
+SCtrlCapsuleDesc	80	2	""
+SCtrlDesc	64	2	""
 SERVICE_STATUS_HANDLE__	4	3741	
 SEffectsHolder	8	149	4(4) 976(1)
 SEffectsHolderBase	976	1	

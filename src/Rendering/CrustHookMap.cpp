@@ -166,12 +166,3 @@ void GraphicsStructures::CrustHookMap::AddNode(ObjectNodeCrust *node)
     }
     nodes->push_back(node);
 }
-
-template <> inline void GraphicsStructures::CrustHookMap::Hooks::ClearMapOfOwnedVectors()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-    {
-        delete it->second;
-    }
-    entries.clear();
-}

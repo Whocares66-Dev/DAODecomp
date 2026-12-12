@@ -15,7 +15,7 @@ class D3DTextureVolume : public Graphics::TextureVolume, private D3DTextureMixIn
 {
   public:
     D3DTextureVolume(IDirect3DVolumeTexture9 *texture, unsigned width, unsigned height, unsigned depth, unsigned levels,
-                     unsigned format, unsigned bytesPerPixel,
+                     D3DFORMAT format, unsigned bytesPerPixel,
                      D3DGraphicsDriver *driver); // 0x00875140
     virtual ~D3DTextureVolume();                 // 0x00875240
     virtual void BindToStageIfValid(int stage);  // slot 2 (folded with the cube map's, 0x00874A60)
@@ -44,7 +44,7 @@ class D3DTextureVolume : public Graphics::TextureVolume, private D3DTextureMixIn
     int height;                          // +0x40
     int depth;                           // +0x44
     IDirect3DVolumeTexture9 *d3dTexture; // +0x48
-    int format;                          // +0x4C, the D3DFORMAT (hides TextureInternal::format)
+    D3DFORMAT format;                    // +0x4C, hides TextureInternal::format
     int bytesPerPixel;                   // +0x50
 };
 } // namespace D3DDriver

@@ -7,15 +7,7 @@
 // FUNCTION: 0x00A29E50
 ResRef::ResRef()
 {
-    int *p = (int *)name;
-    p[0] = 0;
-    p[1] = 0;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    p[6] = 0;
-    p[7] = 0;
+    memset(name, 0, sizeof(name));
 }
 
 // From src/Resources/0x00A29E70_ResRef_Set.cpp
@@ -33,10 +25,7 @@ ResRef *ResRef::Set(const char *name, unsigned char length)
         memcpy(this->name, name, 0x20 - count);
         return this;
     }
-    for (int i = 0; i < 0x20; i++)
-    {
-        this->name[i] = 0;
-    }
+    memset(this->name, 0, sizeof(this->name));
     return this;
 }
 
@@ -54,7 +43,7 @@ void ResRef::ToString(ECBase::ECString *outString) const
 // FUNCTION: 0x00A29F30
 char *ResRef::GetBuffer()
 {
-    return f;
+    return name;
 }
 
 // From src/Resources/0x00A29F40_ResRef_ToCString.cpp

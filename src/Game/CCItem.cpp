@@ -118,11 +118,6 @@ template <class U> inline bool ReadByte(Gff4::BlockRef *source, unsigned id, uns
     return storage.flag;
 }
 
-__forceinline CCItem *CreateItemFromTemplate(const ResRef &rr, const ECBase::ECString &empty)
-{
-    return CCItem::CreateFromTemplate(&rr, const_cast<ECBase::ECString *>(&empty));
-}
-
 using ECBase::ECString;
 
 // FUNCTION: 0x00610060 ECBase::ECDynArray<unsigned int>::Resize
@@ -1607,12 +1602,12 @@ void CCItem::RemovePropertyEffects(CCObject *creature, unsigned index)
 }
 
 // FUNCTION: 0x00757EB0
-CCItem *CCItem::CreateFromTemplate(const ResRef *resref, ECBase::ECString *tag)
+CCItem *CCItem::CreateFromTemplate(const ResRef &resref, const ECBase::ECString &tag)
 {
     CCItem *obj = new CCItem(-1, 0);
-    if (obj->LoadTemplate(resref, false, 0))
+    if (obj->LoadTemplate(&resref, false, 0))
     {
-        if (tag->size() != 0)
+        if (tag.size() != 0)
         {
             int attr;
             CCModule *module = g_clientExoApp->GetModule();
@@ -1620,7 +1615,7 @@ CCItem *CCItem::CreateFromTemplate(const ResRef *resref, ECBase::ECString *tag)
             attr = base->Get();
             CCObject *p = obj->AsObject();
             module->RemoveNamedSlot(&p->tagText, attr);
-            obj->SetTag(tag);
+            obj->SetTag(&tag);
             attr = base->Get();
             p = obj->AsObject();
             module->SetNamedSlot(&p->tagText, attr);
@@ -1839,7 +1834,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
                     ECBase::ECString name = runeList.GetListElementString(i);
                     if (name.size())
                     {
-                        CCItem *rune = CreateItemFromTemplate(ResRef(name), "");
+                        CCItem *rune = CreateFromTemplate(ResRef(name), "");
                         if (rune)
                         {
                             rune->wsD = name;
@@ -2072,7 +2067,7 @@ void CCItem::ApplyProperty(CCObject *target, CCItem *item, int index)
 }
 
 // FUNCTION: 0x007595A0
-bool __cdecl CCItem::CreateItemsFromTemplate(const ResRef *resref, ECBase::ECString *tag, int stackSize,
+bool __cdecl CCItem::CreateItemsFromTemplate(const ResRef &resref, const ECBase::ECString &tag, int stackSize,
                                              std::vector<CCItem *> *outItems)
 {
     CCItem *item = CreateFromTemplate(resref, tag);

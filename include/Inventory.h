@@ -42,7 +42,7 @@ class Inventory : public ItemLocation
     virtual int GetItemCount();                                         // slot 16, 0x0073F670
     virtual unsigned char ContainsItem(CCItem *item);                     // slot 17, 0x0073F680
     virtual CCItem *GetItemAtLocation(const ItemLocationKey &location); // slot 18, 0x0073F6D0 (named GetItemAt)
-    virtual ItemLocationKey *FindItemLocation(ItemLocationKey *out, CCItem *item); // slot 19, 0x0073F6F0
+    virtual ItemLocationKey FindItemLocation(CCItem *item);             // slot 19, 0x0073F6F0
     virtual ItemLocationKey FindLocationFor(CCItem *item);                         // slot 20, 0x0073F710
     virtual ItemIteratorImpl *CreateIterator();                                                // slot 23, 0x00740530
     virtual void Save(Gff4::BlockRef *saveStruct);                                 // new slot 26, 0x0073FC70

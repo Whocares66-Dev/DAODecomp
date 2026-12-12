@@ -23,10 +23,10 @@ class ErfSource : public ResourceSource
     virtual void Close();                                 // slot 7, 0x004D0EC0
     virtual int GetSortRank();                            // slot 8
 
-    ErfSource();                                                 // 0x004CE190
-    ErfSource(ECBase::ECString *name, unsigned int arg2, unsigned int arg3); // 0x004D19D0
-    static void *__stdcall Create(ECBase::ECString *a, void *b, void *c, void *d,
-                                  void *e); // 0x004D1B00
+    ErfSource();                                                                   // 0x004CE190
+    ErfSource(const ECBase::ECString *name, unsigned int arg2, unsigned int arg3); // 0x004D19D0
+    static ResourceSource *__stdcall Create(const ECBase::ECString *name, int priority, void *skip, int watch,
+                                            int flags); // 0x004D1B00
     bool ReadDirectory(unsigned int count,
                        ECBase::ECString *entries); // 0x004D1040
     bool LoadDirectory();                          // 0x004D16B0

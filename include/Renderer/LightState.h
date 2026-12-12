@@ -2,6 +2,7 @@
 #include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Math/Vector4f.h"
+#include "Math/Matrix4x4f.h"
 #include <vector>
 #include "ECBase/ECDynArray.h"
 #include "Renderer/LightGroup.h"
@@ -24,9 +25,9 @@ class LightState
     Math::Vector4f lightParams[13];
     GraphicsStructures::ObjectNodeLightProbe *currentProbe;
     Multithreading::SynchSafePointer<Graphics::Texture> envMapHandle;
-    ECBase::ECDynArray<void *> blocks;
+    ECBase::ECDynArray<Math::Matrix4x4f *> blocks;
     int pad12c;
-    float irradianceRed[16], irradianceGreen[16], irradianceBlue[16];
+    Math::Matrix4x4f irradianceRed, irradianceGreen, irradianceBlue;
     char flag1f0, flag1f1;
     char pad1f2[2];
     unsigned staticRegisters, dynamicRegisters;
@@ -35,7 +36,7 @@ class LightState
     int unk208;
     int pad20c;
     static float s_fadeRate;
-    static void *s_defaultIrradiancePtr;
+    static Math::Matrix4x4f *s_defaultIrradiancePtr;
     LightState();
     ~LightState();
     void Reset(int value);

@@ -13,3 +13,5 @@ InclineController::InclineController()
 InclineController::~InclineController()
 {
 }
+
+// FUNCTION: 0x00A6DD90 InclineController::`scalar deleting destructor'

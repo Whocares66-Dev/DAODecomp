@@ -9,21 +9,9 @@
 
 typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
 
-typedef Map<int, int>::Tree IntTree;
+extern template void OwnedVectorTree::_Mybase::_Erase(_Nodeptr);
 
-template OwnedVectorTree::iterator OwnedVectorTree::_Mybase::erase(iterator, iterator);
-
-template __declspec(noinline) void OwnedVectorTree::_Mybase::_Erase(_Nodeptr);
-
-// FUNCTION: 0x005BDF30
-template <> void Map<int, ECBase::ECDynArray<int> *>::ClearMapOfOwnedVectors()
-{
-    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-    {
-        delete it->second;
-    }
-    entries.clear();
-}
+// FUNCTION: 0x005BDF30 Map<int, ECBase::ECDynArray<int> *>::ClearMapOfOwnedVectors
 
 // FUNCTION: 0x005BDFD0
 EclipsePrivate::CContentBank::CContentBank()

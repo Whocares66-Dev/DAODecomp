@@ -65,7 +65,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x0	0	?	boolean	4	3	src/GUI/0x00520870_GuiFSCommand_GetM2DAValueByIndex.cpp	used
 <unnamed-tag>	0x0	4	?	owner	3	3	src/GUI/0x0063FB80_GUI_GUIFloatyLayer_SignalDamage.cpp	used
 <unnamed-tag>	0x0	4	?	table	4	3	src/GUI/0x007F4440_PortraitRenderer_RefreshClone.cpp	used
-<unnamed-tag>	0x0	0	?	s	3	3	src/Physics/0x008377D0_Physics_FromNxControllersHit.cpp	used
 <unnamed-tag>	0x0	4	?	buffer	3	3	src/Rendering/0x00457B40_Renderer_CreateFullScreenQuad.cpp	used
 <unnamed-tag>	0x0	4	?	size	11	3	src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp	used
 <unnamed-tag>	0x0	4	?	unk24	9	3	src/Rendering/D3DVertexShader.cpp	used
@@ -315,9 +314,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 <unnamed-tag>	0x0	0	?	unkE0	2	1	src/Physics/0x0081C130_Physics_MakeBoxBodyPrototype.cpp	used
 <unnamed-tag>	0x0	4	?	vec0E0	2	1	src/Physics/0x0081C130_Physics_MakeBoxBodyPrototype.cpp	used
 <unnamed-tag>	0x0	36	?	s	10	1	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
-<unnamed-tag>	0x0	0	?	controller	2	1	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-<unnamed-tag>	0x0	0	?	shape	2	1	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-<unnamed-tag>	0x0	8	?	v	1	1	src/Physics/0x008377D0_Physics_FromNxControllersHit.cpp	used
 <unnamed-tag>	0x0	8	Raw8	r	1	1	src/Physics/0x0083A5D0_Physics_MemoryReadStream_readDouble.cpp	used
 <unnamed-tag>	0x0	0	?	half	1	1	src/Physics/0x00A3CAF0_GeodesicSphere_SubdivideTriangle.cpp	used
 <unnamed-tag>	0x0	16	?	indices	1	1	src/Physics/0x00A3CAF0_GeodesicSphere_SubdivideTriangle.cpp	used
@@ -5937,38 +5933,17 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$VectorStorage@E	0x4	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@E	0x8	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@E	0xC	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@H	0x0	4	?	allocator	2	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$VectorStorage@H	0x4	4	?	first	2	2	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$VectorStorage@H	0x8	4	?	last	2	2	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$VectorStorage@H	0xC	4	?	end	2	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$VectorStorage@I	0x0	4	?	allocator	3	0	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-?$VectorStorage@I	0x4	4	EdgeRef*	first	1	1	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-?$VectorStorage@I	0x4	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@I	0x4	4	?	first	1	0	src/AI/0x00A51C60_Pathfinding_MapAbstractionBuilder_BuildSuperLevelFromComponents.cpp	used
-?$VectorStorage@I	0x8	4	EdgeRef*	last	1	1	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-?$VectorStorage@I	0x8	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@I	0x8	4	?	last	1	0	src/AI/0x00A51C60_Pathfinding_MapAbstractionBuilder_BuildSuperLevelFromComponents.cpp	used
-?$VectorStorage@I	0xC	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@I	0xC	4	EdgeRef*	end	1	0	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-?$VectorStorage@I	0xC	4	?	end	1	0	src/AI/0x00A51C60_Pathfinding_MapAbstractionBuilder_BuildSuperLevelFromComponents.cpp	used
 ?$VectorStorage@UBinding@Input@@	0x0	4	?	allocator	1	0	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBinding@Input@@	0x4	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBinding@Input@@	0x8	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBinding@Input@@	0xC	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBlock@Pathfinding@@	0x0	4	?	allocator	9	1	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
 ?$VectorStorage@UBlock@Pathfinding@@	0x4	4	?	first	7	3	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0x4	4	EdgeRef*	first	1	1	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
 ?$VectorStorage@UBlock@Pathfinding@@	0x4	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBlock@Pathfinding@@	0x8	4	?	last	7	2	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0x8	4	EdgeRef*	last	1	1	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
 ?$VectorStorage@UBlock@Pathfinding@@	0x8	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBlock@Pathfinding@@	0xC	4	?	end	7	1	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
 ?$VectorStorage@UBlock@Pathfinding@@	0xC	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0xC	4	EdgeRef*	end	1	0	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-?$VectorStorage@UEdgeRef@Pathfinding@@	0x0	4	?	allocator	1	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$VectorStorage@UEdgeRef@Pathfinding@@	0x4	4	?	first	1	1	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$VectorStorage@UEdgeRef@Pathfinding@@	0x8	4	?	last	1	1	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$VectorStorage@UEdgeRef@Pathfinding@@	0xC	4	?	end	1	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
 ?$WStringMap@PAUTreeRecord@@	0x0	40	MapType	map	1	0	src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp	used
 ?$WStringMap@PAUTreeRecord@@	0x28	4	T	defaultValue	1	0	src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp	used
 ?$WStringMap@PAX	0x0	4	?	entries	1	1	src/Audio/0x005C4980_EclipsePrivate_CContentRenderer_FMOD_AddCategory.cpp	used
@@ -6731,7 +6706,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$_Vector_const_iterator@UD3DStateChange@D3DDriver@@	0x0	4	?	_Mycont	1	0	src/Rendering/D3DStateCache.cpp	used
 ?$_Vector_const_iterator@UD3DStateChange@D3DDriver@@	0x4	4	?	_Myptr	1	0	src/Rendering/D3DStateCache.cpp	used
 ?$_Vector_const_iterator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@V?$allocator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@@std@@	0x4	4	?	_Myptr	1	0	src/AI/0x00A52110_Pathfinding_MapAbstractionBuilder_Build.cpp	used
-?$_Vector_const_iterator@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	0x4	4	?	_Myptr	1	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
 ?$_Vector_const_iterator@UEightByteElement@@V?$allocator@UEightByteElement@@@std@@	0x4	4	?	_Myptr	1	0	src/Core/0x00548C40_Core_GetVectorRange.cpp	used
 ?$_Vector_const_iterator@UElem12A@@V?$allocator@UElem12A@@@std@@	0x4	4	?	_Myptr	2	0	src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp	used
 ?$_Vector_const_iterator@UElem8@@V?$allocator@UElem8@@@std@@	0x4	4	?	_Myptr	1	0	src/Core/0x005E3720_ECBase_ECDynArray_Clear.cpp	used
@@ -6900,7 +6874,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$_Vector_val@UContact@Physics@@V?$allocator@UContact@Physics@@@std@@	0x0	1	?	_Alval	2	0	src/Core/0x0046DBD0_Core_VectorClear.cpp	used
 ?$_Vector_val@UECStringArrayEntry@ECBase@@V?$allocator@UECStringArrayEntry@ECBase@@@std@@	0x0	1	?	_Alval	1	0	src/Online/0x004AB470_ContentManager_RefreshPurchaseState.cpp	used
 ?$_Vector_val@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@V?$allocator@UEdgeRecord@MapAbstractionBuilder@Pathfinding@@@std@@	0x0	1	?	_Alval	1	0	src/AI/0x00A52110_Pathfinding_MapAbstractionBuilder_Build.cpp	used
-?$_Vector_val@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	0x0	1	?	_Alval	1	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
 ?$_Vector_val@UEffectMatcher@@V?$allocator@UEffectMatcher@@@std@@	0x0	1	?	_Alval	1	0	src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp	used
 ?$_Vector_val@UEightByteElement@@V?$allocator@UEightByteElement@@@std@@	0x0	1	?	_Alval	1	0	src/Core/0x00548C40_Core_GetVectorRange.cpp	used
 ?$_Vector_val@UElem12A@@V?$allocator@UElem12A@@@std@@	0x0	1	?	_Alval	2	0	src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp	used
@@ -7971,8 +7944,8 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$pair@$$CBVwstring@std@@VFlatRef@Gff4@@	0x1C	12	?	second	1	0	src/Rendering/0x0059DE20_GraphicsStructures_ReadXMLModelHierarchy.cpp	used
 ?$pair@$$CBVwstring@std@@VNodeInfo@Morph@GraphicsStructures@@	0x0	28	A	first	2	1	src/Rendering/0x005694B0_GraphicsStructures_Morph_NodeInfo_NodeInfo_constGraphicsStructures_Morph_NodeInf.cpp	used
 ?$pair@$$CBVwstring@std@@VNodeInfo@Morph@GraphicsStructures@@	0x1C	36	B	second	2	2	src/Rendering/0x005694B0_GraphicsStructures_Morph_NodeInfo_NodeInfo_constGraphicsStructures_Morph_NodeInf.cpp	used
-?$pair@GG	0x0	2	?	first	1	1	src/AI/MapAbstractionSearchEnvironment.cpp	used
-?$pair@GG	0x2	2	?	second	1	1	src/AI/MapAbstractionSearchEnvironment.cpp	used
+?$pair@GG	0x0	2	unsigned short	first	2	2	src/AI/MapAbstractionBuilder.cpp	used
+?$pair@GG	0x2	2	unsigned short	second	2	2	src/AI/MapAbstractionBuilder.cpp	used
 ?$pair@HH	0x0	4	?	first	13	3	src/Animation/0x00A61280_AnimBase_ApplyModelOpacity.cpp	used
 ?$pair@HH	0x0	4	Graphics::MaterialParameterBlock**	first	1	1	src/Rendering/0x004F5220_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp	used
 ?$pair@HH	0x0	4	T*	first	1	1	src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp	used
@@ -9955,9 +9928,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$vector@UEdgeRecord@Pathfinding@@	0x4	4	T*	first	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
 ?$vector@UEdgeRecord@Pathfinding@@	0x8	4	T*	last	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
 ?$vector@UEdgeRecord@Pathfinding@@	0xC	4	T*	end	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
-?$vector@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	0x4	4	?	_Myfirst	1	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$vector@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	0x8	4	?	_Mylast	1	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
-?$vector@UEdgeRef@Pathfinding@@V?$allocator@UEdgeRef@Pathfinding@@@std@@	0xC	4	?	_Myend	1	0	src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp	used
 ?$vector@UEffectMatcher@@V?$allocator@UEffectMatcher@@@std@@	0x4	4	?	_Myfirst	1	0	src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp	used
 ?$vector@UEffectMatcher@@V?$allocator@UEffectMatcher@@@std@@	0x8	4	?	_Mylast	1	0	src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp	used
 ?$vector@UEffectMatcher@@V?$allocator@UEffectMatcher@@@std@@	0xC	4	?	_Myend	1	0	src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp	used
@@ -13364,8 +13334,6 @@ Axis3	0x8	4	?	z	1	0	src/Physics/CapsuleShapePrototype.cpp	used
 Axis3	0xC	4	?	w	1	0	src/Physics/CapsuleShapePrototype.cpp	used
 AxisPairResult	0x0	4	int	x	1	1	src/GameModes/0x00694880_GameMode_UpdateIdleCursor.cpp	used
 AxisPairResult	0x4	4	int	y	1	1	src/GameModes/0x00694880_GameMode_UpdateIdleCursor.cpp	used
-AxisTemps	0x0	4	InputWord	w	1	1	src/Input/RawInputWin32.cpp	used
-AxisTemps	0x4	4	?	s	1	0	src/Input/RawInputWin32.cpp	used
 AxisVector3	0x0	4	?	x	78	47	src/Animation/0x006CA040_LookAt_SetEyePlacement.cpp	used
 AxisVector3	0x0	4	float	x	4	4	src/AI/0x00A38A40_PartyFollow_SlotOffsetLocation.cpp	used
 AxisVector3	0x0	4	float[4]	x	1	1	src/Conversation/0x007D3C80_EC_Cutscene_Actor_ActionPlayAnimation_RotateGadDelta.cpp	used
@@ -15093,9 +15061,7 @@ CCCreature	0x768	4	LookAt*	lookAt	3	3	src/Game/0x0069E9D0_CCCreature_GetLookAt.c
 CCCreature	0x768	4	LookAt*	lookAt	1	0	src/Conversation/0x007F2460_Conversation_BindObjectForScene.cpp	used
 CCCreature	0x76C	4	bool	lookAtEnabled	2	2	src/Game/0x0069EA50_CCCreature_SetLookAtEnabled.cpp	own
 CCCreature	0x76C	1	bool	lookAtEnabled	1	1	src/Game/0x006B9ED0_CCCreature_CCCreature.cpp	own
-CCCreature	0x770	4	Physics::PhysicsControllerCapsule*	physicsController	6	6	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	own
-CCCreature	0x770	4	PhysicsController*	physicsController	3	3	src/Game/0x0069EB60_CCCreature_ApplyControllerInteraction.cpp	own
-CCCreature	0x770	4	void*	physicsController	1	1	src/Game/0x006B1600_CCCreature_ControllerOverlaps.cpp	own
+CCCreature	0x770	4	Physics::PhysicsControllerCapsule*	physicsController	1	1	src/Game/CCCreature.cpp	own
 CCCreature	0x774	1	bool	snappingToGround	3	3	src/Game/0x006B1790_CCCreature_SnapToGround.cpp	own
 CCCreature	0x778	4	int	controllerInteractionCount	4	4	src/Game/0x0069EBB0_CCCreature_SetControllerInteractionCount.cpp	own
 CCCreature	0x778	4	int	controllerInteractionCount	1	0	src/Game/0x007472E0_Commands_InteractEnd.cpp	used
@@ -19529,8 +19495,6 @@ CapsulePosition	0x0	4	?	x	1	1	src/Physics/0x0081C210_Physics_MakeCapsuleBody.cpp
 CapsulePosition	0x4	4	?	y	1	1	src/Physics/0x0081C210_Physics_MakeCapsuleBody.cpp	used
 CapsulePosition	0x8	4	?	z	1	1	src/Physics/0x0081C210_Physics_MakeCapsuleBody.cpp	used
 CapsulePosition	0xC	4	?	w	1	1	src/Physics/0x0081C210_Physics_MakeCapsuleBody.cpp	used
-CapsuleSceneDeclaration	0x0	4	?	unk00	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-CapsuleSceneDeclaration	0x4	32	?	mutex	1	1	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
 CapsuleShapePrototype	0xE0	4	?	field_0xE0	2	0	src/Physics/0x0081C210_Physics_MakeCapsuleBody.cpp	used
 CapsuleShapePrototype	0xE0	4	?	field_0xE0	1	0	src/Physics/CapsuleShapePrototype.cpp	own
 CapsuleShapePrototype	0xE4	4	?	field_0xE4	2	0	src/Physics/0x0081C210_Physics_MakeCapsuleBody.cpp	used
@@ -21212,7 +21176,16 @@ ControllerEntry	0x0	20	?	data	1	0	src/Animation/ControllerEntryVector.cpp	used
 ControllerEntryVector	0x0	4	?	unk0	1	0	src/Animation/ControllerEntryVector.cpp	own
 ControllerEntryVector	0x4	4	?	first	1	1	src/Animation/ControllerEntryVector.cpp	own
 ControllerEntryVector	0x8	4	?	last	1	1	src/Animation/ControllerEntryVector.cpp	own
+ControllerHitReportBlock	0x0	4	Physics::IPhysicsController*	controller	4	2	src/Physics/PhysicsControllerBox.cpp	used
+ControllerHitReportBlock	0x4	8	Physics::PhysicsControllerHitReport	report	4	2	src/Physics/PhysicsScene.cpp	used
+ControllerShapeHit	0x0	4	Physics::IPhysicsController*	controller	4	1	src/Physics/PhysicsNxConversions.cpp	used
+ControllerShapeHit	0x10	16	Vector3f	worldPos	4	1	src/Physics/PhysicsNxConversions.cpp	used
+ControllerShapeHit	0x20	16	Vector3f	worldNormal	4	1	src/Physics/PhysicsNxConversions.cpp	used
+ControllerShapeHit	0x30	16	Vector3f	dir	4	1	src/Physics/PhysicsNxConversions.cpp	used
+ControllerShapeHit	0x40	4	float	length	4	1	src/Physics/PhysicsNxConversions.cpp	used
 ControllerSlot	0x0	4	T*	ptr	1	1	src/Rendering/0x0055FAC0_GraphicsStructures_ObjectNodePointLightBlueprint_Instantiate.cpp	used
+ControllersHit	0x0	4	Physics::IPhysicsController*	controller	4	1	src/Physics/PhysicsNxConversions.cpp	used
+ControllersHit	0x4	4	Physics::IPhysicsController*	other	4	1	src/Physics/PhysicsNxConversions.cpp	used
 ConvTemps	0x0	16	int[4]	a	1	1	src/Conversation/0x007EFB10_Conversation_GetLineActionScript.cpp	used
 ConvTemps	0x10	16	int[4]	b	1	1	src/Conversation/0x007EFB10_Conversation_GetLineActionScript.cpp	used
 Conversation	0x0	4	?	namePtr	1	1	src/Conversation/0x007EF150_Conversation_HasConvHeader.cpp	own
@@ -22225,7 +22198,7 @@ D3DPixelShader	0x70	28	?	str74	1	1	src/Rendering/D3DPixelShader.cpp	own
 D3DPixelShader	0x8C	4	?	unk8c	1	1	src/Rendering/D3DPixelShader.cpp	own
 D3DPixelShader	0x90	4	?	bytecodeCopy	1	1	src/Rendering/D3DPixelShader.cpp	own
 D3DPixelShader	0x94	16	?	constants	1	1	src/Rendering/D3DPixelShader.cpp	own
-D3DRenderFX	0x4	4	?	D3DRenderFX_data	1	1	src/Rendering/D3DRenderFX.cpp	own
+D3DRenderFX	0x4	4	ID3DXEffect*	effect	1	1	src/Rendering/D3DRenderFX.cpp	own
 D3DResetable	0x4	4	?	driver	7	3	src/Rendering/D3DGraphicsCapabilitiesDriver.cpp	base-of-matched
 D3DResetable	0x4	4	?	driver	1	1	src/Rendering/D3DResetable.cpp	own
 D3DResetable	0x8	1	?	lost	7	2	src/Rendering/D3DGraphicsCapabilitiesDriver.cpp	base-of-matched
@@ -22280,7 +22253,7 @@ D3DSurface	0x10	4	D3DSub*	sub10	1	1	src/Rendering/FBRenderTargetResource.cpp	use
 D3DTextureCubeMap	0x3C	4	?	edgeLength	1	1	src/Rendering/D3DTextureCubeMap.cpp	own
 D3DTextureCubeMap	0x40	4	?	deviceTexture	1	1	src/Rendering/D3DTextureCubeMap.cpp	own
 D3DTextureCubeMap	0x44	4	?	usage	1	1	src/Rendering/D3DTextureCubeMap.cpp	own
-D3DTextureCubeMap	0x48	4	?	format	1	1	src/Rendering/D3DTextureCubeMap.cpp	own
+D3DTextureCubeMap	0x48	4	D3DFORMAT	format	1	1	src/Rendering/D3DTextureVolume.cpp	own
 D3DTextureCubeMap	0x4C	4	?	bytesPerPixel	1	1	src/Rendering/D3DTextureCubeMap.cpp	own
 D3DTextureCubeMap	0x50	4	?	pool	1	1	src/Rendering/D3DTextureCubeMap.cpp	own
 D3DTextureMixIn	0x4	4	?	driver	2	1	src/Rendering/D3DTextureCubeMap.cpp	base-of-matched
@@ -22291,7 +22264,7 @@ D3DTextureVolume	0x3C	4	?	width	1	1	src/Rendering/D3DTextureVolume.cpp	own
 D3DTextureVolume	0x40	4	?	height	1	1	src/Rendering/D3DTextureVolume.cpp	own
 D3DTextureVolume	0x44	4	?	depth	1	1	src/Rendering/D3DTextureVolume.cpp	own
 D3DTextureVolume	0x48	4	?	d3dTexture	1	1	src/Rendering/D3DTextureVolume.cpp	own
-D3DTextureVolume	0x4C	4	?	format	1	1	src/Rendering/D3DTextureVolume.cpp	own
+D3DTextureVolume	0x4C	4	D3DFORMAT	format	1	1	src/Rendering/D3DTextureVolume.cpp	own
 D3DTextureVolume	0x50	4	?	bytesPerPixel	1	1	src/Rendering/D3DTextureVolume.cpp	own
 D3DUmbraRenderer	0x4	4	?	device	1	1	src/World/D3DUmbraRenderer.cpp	own
 D3DUmbraRenderer	0x8	4	?	vertexDeclaration	1	1	src/World/D3DUmbraRenderer.cpp	own
@@ -22547,8 +22520,6 @@ DAOUnusedNxMat34	0x0	36	?	m	2	1	src/Physics/0x00821120_Physics_PhysicsScene_Rayc
 DAOUnusedNxMat34	0x24	12	?	t	2	0	src/Physics/0x00821120_Physics_PhysicsScene_RaycastAnySegment.cpp	used
 DAO_Excluded_NxMat34	0x0	36	?	m	14	5	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
 DAO_Excluded_NxMat34	0x24	12	?	t	14	0	src/Physics/0x0081AA80_Physics_PhysicsParticleActor_MakeSphereShapeDesc.cpp	used
-DAO_NxMat34_avoid_collision	0x0	36	?	m	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-DAO_NxMat34_avoid_collision	0x24	12	?	t	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
 DAO_NxMat34_header_collision	0x0	36	?	m	1	0	src/Physics/0x0081F100_Physics_PhysicsActor_PhysicsActor.cpp	used
 DAO_NxMat34_header_collision	0x24	12	?	t	1	0	src/Physics/0x0081F100_Physics_PhysicsActor_PhysicsActor.cpp	used
 DAO_UnusedNxMat34	0x0	36	?	m	1	0	src/Physics/0x0082B990_Physics_PhysicsScene_LoadStaticPhysics.cpp	used
@@ -23159,12 +23130,6 @@ DeathblowParams	0x34	4	int	unk34	1	1	src/Game/0x00742D60_DeathblowParams_Deathbl
 DeathblowParams	0x38	4	float	unk38	1	1	src/Game/0x00742D60_DeathblowParams_DeathblowParams.cpp	own
 DebugOptions	0x0	760	char[0x2F8]	data	2	0	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	used
 DebugOptions	0x78	16	SmartData::Attribute<bool>	unk78	1	1	src/App/0x005E6600_CClientOptions_LoadFromDragonAgeIni.cpp	used
-DebugPosBuf	0x0	4	?	d0	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-DebugPosBuf	0x4	4	?	d1	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-DebugPosBuf	0x8	4	?	d2	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-DebugPosBuf	0xC	4	?	d3	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-DebugPosBuf	0x10	4	?	d4	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-DebugPosBuf	0x14	4	int d0, d1, d2, d3, d4,	d5	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
 DebugWorldSpaceTextFloaty	0x50	12	?	data	1	1	src/Tools/DebugWorldSpaceTextFloaty.cpp	own
 DebugWorldSpaceTextFloaty	0x50	12	?	data	3	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
 DebugWorldSpaceTextFloaty	0x60	28	?	text	1	1	src/Tools/DebugWorldSpaceTextFloaty.cpp	own
@@ -45940,7 +45905,6 @@ Matrix4x4f	0x0	0	Matrix4x4f	m	1	1	src/Core/Matrix4x4f.cpp	own
 Matrix4x4f	0x0	0	?	row0	1	1	src/Core/Matrix4x4f.cpp	own
 Matrix4x4f	0x0	16	?	v	1	1	src/Core/Matrix4x4f.cpp	own
 Matrix4x4f	0x0	4	?	m00	2	1	src/Game/0x006A6FF0_CCCreature_UpdateCoarseSelectionActor.cpp	used
-Matrix4x4f	0x0	64	__m128[4]	rows	1	1	src/Physics/0x00837B70_Physics_FromNxMat34.cpp	used
 Matrix4x4f	0x0	0	__m128	m	2	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
 Matrix4x4f	0x0	0	?	r0	4	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
 Matrix4x4f	0x0	0	?	row	4	1	src/Rendering/0x00451DB0_Renderer_ShadowMaps_Partition_BuildFrustum.cpp	used
@@ -47116,8 +47080,6 @@ Mutex	0x18	4	?	lockCount	1	1	src/Core/Mutex.cpp	own
 Mutex	0x18	4	?	lockCount	377	0	src/Animation/0x0080E3A0_Animation_AnimationManager_ClearEvents.cpp	used
 Mutex	0x1C	1	?	recursive	1	1	src/Core/Mutex.cpp	own
 Mutex	0x1C	1	?	recursive	377	0	src/Animation/0x0080E3A0_Animation_AnimationManager_ClearEvents.cpp	used
-MutexHolder	0x4	32	?	mutex	1	1	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-MutexHolder	0x4	32	Multithreading::Mutex	mutex	1	1	src/Physics/PhysicsControllerBox.cpp	used
 N3	0x0	12	?	v	6	2	src/Core/Plane.cpp	used
 NCryptKeyName	0x0	4	?	pszName	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 NCryptKeyName	0x4	4	?	pszAlgid	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
@@ -47890,24 +47852,44 @@ NxBoxControllerDesc	0x3C	4	int	unk3C	1	1	src/ThirdParty_PhysX/0x00820F70_FUN_008
 NxBoxControllerDesc	0x40	4	int	unk40	1	1	src/ThirdParty_PhysX/0x00820F70_FUN_00820F70.cpp	own-unnamed
 NxBoxControllerDesc	0x48	4	float	unk48	1	1	src/ThirdParty_PhysX/0x00820F70_FUN_00820F70.cpp	own-unnamed
 NxBoxControllerDesc	0x48	4	float	extentX	1	1	src/ThirdParty_PhysX/0x008219F0_FUN_008219F0.cpp	own-unnamed
+NxBoxControllerDesc	0x48	12	NxVec3	extents	2	1	src/Physics/PhysicsScene.cpp	used
 NxBoxControllerDesc	0x4C	4	float	unk4C	1	1	src/ThirdParty_PhysX/0x00820F70_FUN_00820F70.cpp	own-unnamed
 NxBoxControllerDesc	0x4C	4	float	extentY	1	1	src/ThirdParty_PhysX/0x008219F0_FUN_008219F0.cpp	own-unnamed
 NxBoxControllerDesc	0x50	8	float	unk50	1	1	src/ThirdParty_PhysX/0x00820F70_FUN_00820F70.cpp	own-unnamed
 NxBoxControllerDesc	0x50	4	float	extentZ	1	1	src/ThirdParty_PhysX/0x008219F0_FUN_008219F0.cpp	own-unnamed
 NxCapsuleControllerDesc	0x48	4	float	radius	1	1	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	own-unnamed
+NxCapsuleControllerDesc	0x48	4	float	radius	2	1	src/Physics/PhysicsScene.cpp	used
 NxCapsuleControllerDesc	0x4C	4	float	height	1	1	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	own-unnamed
+NxCapsuleControllerDesc	0x4C	4	float	height	2	1	src/Physics/PhysicsScene.cpp	used
+NxControllerDesc	0x10	24	NxExtendedVec3	position	4	1	src/Physics/PhysicsScene.cpp	used
+NxControllerDesc	0x28	4	NxHeightFieldAxis	upDirection	4	1	src/Physics/PhysicsScene.cpp	used
 NxControllerDesc	0x2C	4	float	slopeLimit	1	1	src/ThirdParty_PhysX/0x00820EE0_FUN_00820EE0.cpp	own-unnamed
+NxControllerDesc	0x2C	4	float	slopeLimit	4	1	src/Physics/PhysicsScene.cpp	used
 NxControllerDesc	0x2C	4	float	slopeLimit	2	0	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	base-of-matched-unnamed
 NxControllerDesc	0x30	4	float	skinWidth	1	1	src/ThirdParty_PhysX/0x00820EE0_FUN_00820EE0.cpp	own-unnamed
+NxControllerDesc	0x30	4	float	skinWidth	4	1	src/Physics/PhysicsScene.cpp	used
 NxControllerDesc	0x30	4	float	skinWidth	2	0	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	base-of-matched-unnamed
 NxControllerDesc	0x34	4	float	stepOffset	1	1	src/ThirdParty_PhysX/0x00820EE0_FUN_00820EE0.cpp	own-unnamed
+NxControllerDesc	0x34	4	float	stepOffset	4	1	src/Physics/PhysicsScene.cpp	used
 NxControllerDesc	0x34	4	float	stepOffset	2	0	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	base-of-matched-unnamed
+NxControllerDesc	0x38	4	NxUserControllerHitReport*	callback	4	1	src/Physics/PhysicsScene.cpp	used
 NxControllerDesc	0x38	4	void*	callback	2	0	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	base-of-matched-unnamed
 NxControllerDesc	0x3C	4	int	interactionFlag	2	0	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	base-of-matched-unnamed
+NxControllerDesc	0x40	4	void*	userData	4	1	src/Physics/PhysicsScene.cpp	used
 NxControllerDesc	0x40	4	void*	userData	2	0	src/ThirdParty_PhysX/0x00821990_FUN_00821990.cpp	base-of-matched-unnamed
+NxControllerShapeHit	0x0	4	NxController*	controller	4	1	src/Physics/PhysicsNxConversions.cpp	used
+NxControllerShapeHit	0x8	24	NxExtendedVec3	worldPos	4	1	src/Physics/PhysicsNxConversions.cpp	used
+NxControllerShapeHit	0x20	12	NxVec3	worldNormal	4	1	src/Physics/PhysicsNxConversions.cpp	used
+NxControllerShapeHit	0x30	12	NxVec3	dir	4	1	src/Physics/PhysicsNxConversions.cpp	used
+NxControllerShapeHit	0x3C	4	float	length	4	1	src/Physics/PhysicsNxConversions.cpp	used
+NxControllersHit	0x0	4	NxController*	controller	4	1	src/Physics/PhysicsNxConversions.cpp	used
+NxControllersHit	0x4	4	NxController*	other	4	1	src/Physics/PhysicsNxConversions.cpp	used
 NxConvexForceFieldShapeDesc	0x40	4	?	meshData	1	1	src/ThirdParty_PhysX/NxConvexForceFieldShapeDesc.cpp	own
 NxEffectorDesc	0x8	4	int	unk08	1	1	src/ThirdParty_PhysX/0x00837750_FUN_00837750.cpp	own-unnamed
 NxEffectorDesc	0xC	4	int	unk0C	1	1	src/ThirdParty_PhysX/0x00837750_FUN_00837750.cpp	own-unnamed
+NxExtendedVec3	0x0	8	double	x	5	1	src/Physics/PhysicsNxMathConversions.cpp	used
+NxExtendedVec3	0x8	8	double	y	5	1	src/Physics/PhysicsNxMathConversions.cpp	used
+NxExtendedVec3	0x10	8	double	z	5	1	src/Physics/PhysicsNxMathConversions.cpp	used
 NxGroupsMask	0x0	4	unsigned int	bits	1	0	src/Physics/0x0082D900_Physics_PhysicsScene_PushFilter.cpp	used
 NxJointDesc	0x4	4	int	type	1	0	src/ThirdParty_PhysX/0x008316D0_NxJointDesc_setToDefault.cpp	own
 NxJointDesc	0x8	8	void*[2]	actor	1	1	src/ThirdParty_PhysX/0x008316D0_NxJointDesc_setToDefault.cpp	own
@@ -47923,9 +47905,11 @@ NxJointDesc	0x6C	4	const char*	name	1	1	src/ThirdParty_PhysX/0x008316D0_NxJointD
 NxJointDesc	0x70	4	int	jointFlags	1	1	src/ThirdParty_PhysX/0x008316D0_NxJointDesc_setToDefault.cpp	own
 NxMat33	0x0	36	?	data	10	0	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
 NxMat34	0x0	36	?	m	16	1	src/Physics/0x00820010_Physics_PhysicsActor_GetJointsWithActor.cpp	used
+NxMat34	0x0	36	NxMat33	M	5	1	src/Physics/PhysicsNxMathConversions.cpp	used
 NxMat34	0x0	36	?	M	10	0	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
 NxMat34	0x0	36	float[9]	m	1	0	src/Physics/0x0082C480_Physics_PhysicsScene_MoveActorGlobalPose.cpp	used
 NxMat34	0x24	12	?	t	27	1	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
+NxMat34	0x24	12	NxVec3	t	5	1	src/Physics/PhysicsNxMathConversions.cpp	used
 NxMat34Unused	0x0	36	?	m	1	0	src/Physics/0x0081CE60_Physics_GetRandomPointInShape.cpp	used
 NxMat34Unused	0x24	12	?	t	1	1	src/Physics/0x0081CE60_Physics_GetRandomPointInShape.cpp	used
 NxMatrix33	0x0	36	float[9]	m	1	0	src/Physics/0x0082C480_Physics_PhysicsScene_MoveActorGlobalPose.cpp	used
@@ -47988,9 +47972,11 @@ NxU32F32	0x0	0	unsigned	f	1	1	src/Physics/0x0082CCC0_Physics_PhysicsScene_Simula
 NxU32F32	0x0	0	?	f	9	0	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
 NxU32F32	0x0	4	?	u	10	0	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
 NxVec3	0x0	4	?	x	15	3	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
+NxVec3	0x0	4	float	x	1	1	src/Physics/PhysicsNxMathConversions.cpp	used
 NxVec3	0x4	4	?	y	15	3	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
+NxVec3	0x4	4	float	y	1	1	src/Physics/PhysicsNxMathConversions.cpp	used
 NxVec3	0x8	4	?	z	14	3	src/Physics/0x0081C9B0_Physics_MakeTriggerBoxShapeDesc.cpp	used
-NxVec3	0x8	4	float x, y,	z	1	1	src/Physics/0x00837A40_Physics_ToNxVec3.cpp	used
+NxVec3	0x8	4	float	z	1	1	src/Physics/PhysicsNxMathConversions.cpp	used
 OC3Ent::Face::Array	0x0	4	?	data	1	1	src/ThirdParty_FaceFX/0x00A0D330_FUN_00A0D330.cpp	used
 OC3Ent::Face::Array	0x0	4	Entry*	entries	1	1	src/ThirdParty_FaceFX/0x00A15F20_FUN_00A15F20.cpp	used
 OC3Ent::Face::Array	0x4	4	?	size	1	0	src/ThirdParty_FaceFX/0x00A0D330_FUN_00A0D330.cpp	used
@@ -51676,14 +51662,8 @@ Pathfinder	0xCC	4	?	timer	13	1	src/AI/World.cpp	used
 Pathfinder	0xD0	4	?	timeLimit	13	1	src/AI/World.cpp	used
 Pathfinder	0xD4	4	?	unkD4	13	0	src/AI/World.cpp	used
 Pathfinder	0xD8	4	?	areaGrid	13	1	src/AI/World.cpp	used
-Pathfinding::AStarSearch	0x0	16	std::vector<unsigned int>	heap	1	1	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	own
-Pathfinding::AStarSearch	0x4	4	unsigned int*	heapFirst	3	3	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	own
-Pathfinding::AStarSearch	0x8	4	unsigned int*	heapLast	3	3	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	own
-Pathfinding::AStarSearch	0xC	4	unsigned int*	heapEnd	3	1	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	own
-Pathfinding::AStarSearch	0x10	64	stdext::hash_map<unsigned int, Node>	nodes	3	3	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	own
-Pathfinding::AStarSearch	0x10	1	ECBase::ECHashMap<unsigned int, Node>	nodes	2	2	src/AI/0x00A52470_Pathfinding_AStarSearch_NodeState.cpp	own
-Pathfinding::AStarSearch	0x10	56	ECBase::ECHashMap<unsigned int, Node>	nodes	1	1	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	own
-Pathfinding::AStarSearch	0x10	4	stdext::hash_map<unsigned int, void*>	nodes	1	1	src/AI/0x00A530D0_Pathfinding_AStarSearch_Clear.cpp	own
+Pathfinding::AStarSearch	0x0	16	std::vector<unsigned int>	heap	1	1	src/AI/AStarSearch.cpp	own
+Pathfinding::AStarSearch	0x10	64	ECBase::ECHashMap<unsigned int, Node>	nodes	1	1	src/AI/AStarSearch.cpp	own
 Pathfinding::AbstractionGrid	0x20	4	int	width	1	1	src/AI/0x00A51B40_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::AbstractionGrid	0x24	4	int	height	1	1	src/AI/0x00A51B40_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::AlignedVec3	0x0	4	float	x	1	1	src/AI/MovementPath.cpp	used
@@ -51705,12 +51685,6 @@ Pathfinding::AreaGridKey	0x0	4	?	s0	1	1	src/AI/0x00A48D90_Pathfinding_AreaGridEn
 Pathfinding::AreaGridKey	0x4	4	?	s1	1	1	src/AI/0x00A48D90_Pathfinding_AreaGridEntry_AreaGridEntry.cpp	used
 Pathfinding::AreaGridKey	0x8	4	?	s2	1	1	src/AI/0x00A48D90_Pathfinding_AreaGridEntry_AreaGridEntry.cpp	used
 Pathfinding::AreaGridKey	0xC	4	unsigned int s0, s1, s2,	s3	1	1	src/AI/0x00A48D90_Pathfinding_AreaGridEntry_AreaGridEntry.cpp	used
-Pathfinding::Binding	0x0	4	unsigned int	a	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::Binding	0x4	4	int	b	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::Binding	0x8	1	unsigned char	c	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::BindingVec	0x0	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::BindingVec	0x4	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::BindingVec	0x8	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
 Pathfinding::Block3	0x0	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
 Pathfinding::Block3	0x4	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
 Pathfinding::Block3	0x8	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
@@ -51720,15 +51694,6 @@ Pathfinding::BlockVec	0x0	4	int	hdr	1	0	src/AI/0x00A48870_Pathfinding_MapAbstrac
 Pathfinding::BlockVec	0x4	4	void*	first	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::BlockVec	0x8	4	void*	last	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::BlockVec	0xC	4	int	end	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
-Pathfinding::EdgeList	0x0	4	EdgeRef*	first	1	1	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-Pathfinding::EdgeList	0x4	4	EdgeRef*	last	1	1	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-Pathfinding::EdgeList	0x8	4	EdgeRef*	end	1	0	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-Pathfinding::EdgeRecord	0x0	4	?	fromBlock	1	0	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
-Pathfinding::EdgeRecord	0x4	4	?	fromRegion	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
-Pathfinding::EdgeRecord	0x8	4	?	toBlock	1	0	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
-Pathfinding::EdgeRecord	0xC	4	int fromBlock, fromRegion, toBlock,	toRegion	1	0	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
-Pathfinding::EdgeRef	0x0	2	unsigned short	block	2	2	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
-Pathfinding::EdgeRef	0x2	2	unsigned short	entrance	2	2	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
 Pathfinding::Entry	0x0	2	unsigned short	offset	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
 Pathfinding::Entry	0x2	1	?	count	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
 Pathfinding::EntryList	0x0	4	?	unk0	1	0	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
@@ -51780,50 +51745,19 @@ Pathfinding::Grid	0x59	7	bool	unk59	1	1	src/AI/0x00A48F00_Pathfinding_Grid_Grid.
 Pathfinding::ListRef	0x0	0	unsigned int	count	1	1	src/AI/MapAbstraction.cpp	used
 Pathfinding::ListRef	0x0	4	?	ptr	1	1	src/AI/MapAbstraction.cpp	used
 Pathfinding::ListRef	0x4	4	int	index	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::MapAbstractionBuilder	0x0	16	?	counts	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	own
-Pathfinding::MapAbstractionBuilder	0x0	4	?	unk00	1	0	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	own
-Pathfinding::MapAbstractionBuilder	0x4	4	void*	ptr04	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	own
-Pathfinding::MapAbstractionBuilder	0x4	12	std::vector<int>	listA	2	1	src/AI/0x00A50400_Pathfinding_MapAbstractionBuilder_CountEntrancesPerBlock.cpp	own
-Pathfinding::MapAbstractionBuilder	0x8	4	int	unk08	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	own
-Pathfinding::MapAbstractionBuilder	0xC	4	int	unk0C	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	own
-Pathfinding::MapAbstractionBuilder	0x10	16	std::vector<std::vector<int> >	listB	4	4	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x10	16	std::vector<std::vector<int> >	cellsA	3	3	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	own
-Pathfinding::MapAbstractionBuilder	0x10	16	BlockVec	v10	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	own
-Pathfinding::MapAbstractionBuilder	0x10	4	int	unk10	2	0	src/AI/0x00A50400_Pathfinding_MapAbstractionBuilder_CountEntrancesPerBlock.cpp	own
-Pathfinding::MapAbstractionBuilder	0x14	4	?	blocksBegin	1	1	src/AI/0x00A504A0_Pathfinding_MapAbstractionBuilder_ConnectBlockSide.cpp	own
-Pathfinding::MapAbstractionBuilder	0x14	12	std::vector<int>	listB	2	0	src/AI/0x00A50400_Pathfinding_MapAbstractionBuilder_CountEntrancesPerBlock.cpp	own
-Pathfinding::MapAbstractionBuilder	0x18	4	?	blocksEnd	1	1	src/AI/0x00A504A0_Pathfinding_MapAbstractionBuilder_ConnectBlockSide.cpp	own
-Pathfinding::MapAbstractionBuilder	0x20	16	std::vector<std::vector<EdgeRecord> >	cellsB	2	2	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	own
-Pathfinding::MapAbstractionBuilder	0x20	16	BlockVec	v20	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	own
-Pathfinding::MapAbstractionBuilder	0x20	16	NodeVec	nodes	1	1	src/AI/0x00A4FE30_Pathfinding_MapAbstractionBuilder_AddEdgeRecord.cpp	own
-Pathfinding::MapAbstractionBuilder	0x20	4	int	unk20	3	0	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x24	4	int	unk24	1	0	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x24	12	std::vector<int>	listC	2	0	src/AI/0x00A50400_Pathfinding_MapAbstractionBuilder_CountEntrancesPerBlock.cpp	own
-Pathfinding::MapAbstractionBuilder	0x28	4	int	unk28	1	0	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x2C	4	int	unk2C	1	0	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x30	4	int	blocksX	12	8	src/AI/0x00A4E580_Pathfinding_MapAbstractionBuilder_SuperBlockCount.cpp	own
-Pathfinding::MapAbstractionBuilder	0x30	4	int	unk30	6	4	src/AI/0x00A4E420_Pathfinding_MapAbstractionBuilder_EncodeEdgeByte.cpp	own
-Pathfinding::MapAbstractionBuilder	0x30	4	?	blocksX	4	4	src/AI/0x00A4EAC0_Pathfinding_MapAbstractionBuilder_LabelBlockRegions.cpp	own
-Pathfinding::MapAbstractionBuilder	0x34	4	int	blocksY	10	5	src/AI/0x00A4E580_Pathfinding_MapAbstractionBuilder_SuperBlockCount.cpp	own
-Pathfinding::MapAbstractionBuilder	0x34	4	?	blocksY	4	0	src/AI/0x00A4EAC0_Pathfinding_MapAbstractionBuilder_LabelBlockRegions.cpp	own
-Pathfinding::MapAbstractionBuilder	0x38	4	int	blockSide	7	6	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x38	4	?	blockSide	5	4	src/AI/0x00A4EAC0_Pathfinding_MapAbstractionBuilder_LabelBlockRegions.cpp	own
-Pathfinding::MapAbstractionBuilder	0x3C	4	int	blockArea	7	6	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x3C	4	?	blockArea	3	1	src/AI/0x00A4EAC0_Pathfinding_MapAbstractionBuilder_LabelBlockRegions.cpp	own
-Pathfinding::MapAbstractionBuilder	0x3C	4	int blocksX, blocksY, blockSide,	blockArea	1	1	src/AI/0x00A4F9A0_Pathfinding_MapAbstractionBuilder_RemoveInteriorRegions.cpp	own
-Pathfinding::MapAbstractionBuilder	0x40	4	int	unk40	6	1	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x40	4	int blocksX, blocksY, blockSide, blockArea,	unk40	3	1	src/AI/0x00A4EAC0_Pathfinding_MapAbstractionBuilder_LabelBlockRegions.cpp	own
-Pathfinding::MapAbstractionBuilder	0x44	4	Grid*	gridPtr	5	5	src/AI/0x00A4E620_Pathfinding_MapAbstractionBuilder_FloodFillRegion.cpp	own
-Pathfinding::MapAbstractionBuilder	0x44	4	?	gridPtr	2	2	src/AI/0x00A504A0_Pathfinding_MapAbstractionBuilder_ConnectBlockSide.cpp	own
-Pathfinding::MapAbstractionBuilder	0x44	4	void*	gridPtr	2	1	src/AI/0x00A50400_Pathfinding_MapAbstractionBuilder_CountEntrancesPerBlock.cpp	own
-Pathfinding::MapAbstractionBuilder::Block	0x0	4	?	unk0	1	0	src/AI/0x00A504A0_Pathfinding_MapAbstractionBuilder_ConnectBlockSide.cpp	used
-Pathfinding::MapAbstractionBuilder::Block	0x4	4	?	cellsBegin	1	1	src/AI/0x00A504A0_Pathfinding_MapAbstractionBuilder_ConnectBlockSide.cpp	used
-Pathfinding::MapAbstractionBuilder::Block	0x8	4	?	cellsEnd	1	1	src/AI/0x00A504A0_Pathfinding_MapAbstractionBuilder_ConnectBlockSide.cpp	used
-Pathfinding::MapAbstractionBuilder::Block	0xC	4	?	unk0c	1	0	src/AI/0x00A504A0_Pathfinding_MapAbstractionBuilder_ConnectBlockSide.cpp	used
-Pathfinding::MapAbstractionBuilder::EdgeRecord	0x0	4	?	a	1	0	src/AI/0x00A52110_Pathfinding_MapAbstractionBuilder_Build.cpp	used
-Pathfinding::MapAbstractionBuilder::EdgeRecord	0x4	4	?	b	1	0	src/AI/0x00A52110_Pathfinding_MapAbstractionBuilder_Build.cpp	used
-Pathfinding::MapAbstractionBuilder::EdgeRecord	0x8	4	?	c	1	0	src/AI/0x00A52110_Pathfinding_MapAbstractionBuilder_Build.cpp	used
-Pathfinding::MapAbstractionBuilder::EdgeRecord	0xC	4	?	d	1	0	src/AI/0x00A52110_Pathfinding_MapAbstractionBuilder_Build.cpp	used
+Pathfinding::MapAbstractionBuilder	0x0	16	std::vector<int>	counts	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x10	16	std::vector<std::vector<int> >	listB	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x20	16	std::vector<std::vector<EdgeRecord> >	edges	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x30	4	int	blocksX	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x34	4	int	blocksY	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x38	4	int	blockSide	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x3C	4	int	blockArea	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x40	4	int	superBlockSide	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder	0x44	4	Grid*	gridPtr	1	1	src/AI/MapAbstractionBuilder.cpp	own
+Pathfinding::MapAbstractionBuilder::EdgeRecord	0x0	4	unsigned int	fromBlock	1	1	src/AI/MapAbstractionBuilder.cpp	used
+Pathfinding::MapAbstractionBuilder::EdgeRecord	0x4	4	int	fromRegion	1	1	src/AI/MapAbstractionBuilder.cpp	used
+Pathfinding::MapAbstractionBuilder::EdgeRecord	0x8	4	unsigned int	toBlock	1	1	src/AI/MapAbstractionBuilder.cpp	used
+Pathfinding::MapAbstractionBuilder::EdgeRecord	0xC	4	int	toRegion	1	1	src/AI/MapAbstractionBuilder.cpp	used
 Pathfinding::Node	0x0	4	unsigned int	f0	6	1	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
 Pathfinding::Node	0x0	4	?	f0	1	0	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	used
 Pathfinding::Node	0x4	4	unsigned int	f4	6	1	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
@@ -51909,6 +51843,9 @@ Pathfinding::Quad	0x8	4	unsigned int	f8	3	2	src/AI/0x00A52470_Pathfinding_AStarS
 Pathfinding::Quad	0x8	4	?	c	1	0	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
 Pathfinding::Quad	0xC	4	unsigned int	fC	3	1	src/AI/0x00A52470_Pathfinding_AStarSearch_NodeState.cpp	used
 Pathfinding::Quad	0xC	4	?	d	1	0	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
+Pathfinding::SavedPlace	0x0	4	unsigned int	index	3	3	src/AI/MapAbstraction.cpp	used
+Pathfinding::SavedPlace	0x4	4	int	entrance	3	3	src/AI/MapAbstraction.cpp	used
+Pathfinding::SavedPlace	0x8	4	unsigned char	place	3	1	src/AI/MapAbstraction.cpp	used
 Pathfinding::SearchEnv	0x0	4	SearchVtbl*	vt	1	1	src/AI/AbstractSearch.cpp	used
 Pathfinding::SearchEnvironment	0x4	4	?	field_0x4	1	1	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
 Pathfinding::SearchEnvironment	0x4	4	bool	wide	1	0	src/AI/0x00A4DDA0_Pathfinding_Pathfinder_ReplanLongRoute.cpp	used
@@ -51920,12 +51857,6 @@ Pathfinding::SearchState	0x8C	4	char	done	1	1	src/AI/0x00A4C4A0_Pathfinding_Path
 Pathfinding::SearchVtbl	0x0	4	void*	s0	1	0	src/AI/AbstractSearch.cpp	used
 Pathfinding::SearchVtbl	0x4	4	void*	s1	1	0	src/AI/AbstractSearch.cpp	used
 Pathfinding::SearchVtbl	0x8	4	EvalFn	eval	1	1	src/AI/AbstractSearch.cpp	used
-Pathfinding::SuperPlace	0x0	4	unsigned int	block	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::SuperPlace	0x4	4	int	entrance	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::SuperPlace	0x8	1	unsigned char	place	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::SuperPlaceVec	0x0	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::SuperPlaceVec	0x4	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
-Pathfinding::SuperPlaceVec	0x8	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
 Pathfinding::Tail	0x0	4	unsigned int	f8	1	1	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
 Pathfinding::Tail	0x4	4	unsigned int	fC	1	0	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
 Pathfinding::Tail	0x8	4	unsigned short	w10	1	1	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
@@ -51934,7 +51865,6 @@ Pathfinding::Vector4A	0x4	4	float	y	1	1	src/AI/0x00A4C630_Pathfinding_Pathfinder
 Pathfinding::Vector4A	0x8	4	float	z	1	1	src/AI/0x00A4C630_Pathfinding_Pathfinder_AppendCellPath.cpp	used
 Pathfinding::Vector4A	0xC	4	float	w	1	0	src/AI/0x00A4C630_Pathfinding_Pathfinder_AppendCellPath.cpp	used
 Pathfinding::VectorAccess::iterator	0x4	4	T*	position	1	0	src/AI/0x00A555B0_Pathfinding_FineSearch_Search.cpp	used
-Pathfinding::VisitedSet	0x0	16	?	bits	1	1	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
 Paths	0x1C	4	?	count	2	2	src/ThirdParty_Scaleform/0x009CDE90_FUN_009CDE90.cpp	used
 Paths	0x28	4	?	pages	2	2	src/ThirdParty_Scaleform/0x009CDE90_FUN_009CDE90.cpp	used
 PauseMessageHandler	0x0	4	?	vptr	1	1	src/GameModes/0x006406B0_GameModeController_RegisterHandler_PauseMessage.cpp	used
@@ -52001,8 +51931,6 @@ Physics::Contact	0x10	4	float pointX, pointY,	pointZ	1	0	src/Physics/0x00826CD0_
 Physics::Contact	0x14	4	?	normalX	1	0	src/Physics/0x00826CD0_Physics_PhysicsScene_GetContacts.cpp	used
 Physics::Contact	0x18	4	?	normalY	1	0	src/Physics/0x00826CD0_Physics_PhysicsScene_GetContacts.cpp	used
 Physics::Contact	0x1C	4	float normalX, normalY,	normalZ	1	0	src/Physics/0x00826CD0_Physics_PhysicsScene_GetContacts.cpp	used
-Physics::ControllerData	0x0	4	?	unk0	1	0	src/Physics/PhysicsControllerBox.cpp	used
-Physics::ControllerData	0x4	32	Multithreading::Mutex	mutex	1	1	src/Physics/PhysicsControllerBox.cpp	used
 Physics::D6JointPrototype	0xA0	4	?	unkA0	1	1	src/Physics/0x008326A0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
 Physics::D6JointPrototype	0xA0	24	Ints6	ints0A0	1	0	src/Physics/0x008324B0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
 Physics::D6JointPrototype	0xA4	4	?	unkA4	1	1	src/Physics/0x008326A0_Physics_D6JointPrototype_D6JointPrototype.cpp	own
@@ -52075,10 +52003,6 @@ Physics::DistanceJointPrototype	0xA8	12	Vec3	v	1	0	src/Physics/0x008328D0_Physic
 Physics::DistanceJointPrototype	0xAC	4	unsigned int	unkAC	1	1	src/Physics/0x00833150_Physics_DistanceJointPrototype_Clone.cpp	own
 Physics::DistanceJointPrototype	0xB0	4	unsigned int	unkB0	1	1	src/Physics/0x00833150_Physics_DistanceJointPrototype_Clone.cpp	own
 Physics::DistanceJointPrototype	0xB4	4	unsigned int	unkB4	4	4	src/Physics/0x00830D30_Physics_DistanceJointPrototype_GetFlags.cpp	own
-Physics::FilterData	0x0	4	?	a	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-Physics::FilterData	0x4	4	?	b	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-Physics::FilterData	0x8	4	?	c	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
-Physics::FilterData	0xC	4	unsigned int a, b, c,	d	1	1	src/Physics/PhysicsControllerCapsule.cpp	used
 Physics::GMask	0x0	4	?	b0	1	1	src/Physics/0x0081AC50_Physics_PhysicsParticleActor_CreateShapeDesc.cpp	used
 Physics::GMask	0x4	4	?	b1	1	1	src/Physics/0x0081AC50_Physics_PhysicsParticleActor_CreateShapeDesc.cpp	used
 Physics::GMask	0x8	4	?	b2	1	1	src/Physics/0x0081AC50_Physics_PhysicsParticleActor_CreateShapeDesc.cpp	used
@@ -52147,8 +52071,6 @@ Physics::MemoryWriteStream	0x10	4	int	unk10	8	3	src/Physics/0x0083A2C0_Physics_M
 Physics::MemoryWriteStream	0x10	4	int	unk10	1	1	src/Physics/MemoryStream.cpp	used
 Physics::MemoryWriteStream	0x14	4	int	unk14	8	3	src/Physics/0x0083A2C0_Physics_MemoryWriteStream_storeByte.cpp	own
 Physics::MemoryWriteStream	0x14	4	int	unk14	1	0	src/Physics/MemoryStream.cpp	used
-Physics::NxControllersHitPair	0x0	4	NxControllerObject*	first	1	1	src/Physics/0x008377D0_Physics_FromNxControllersHit.cpp	used
-Physics::NxControllersHitPair	0x4	4	NxControllerObject*	second	1	1	src/Physics/0x008377D0_Physics_FromNxControllersHit.cpp	used
 Physics::NxJointDriveDesc	0x0	4	unsigned int	driveType	1	1	src/Physics/0x00837840_Physics_ToNxJointDriveDesc.cpp	used
 Physics::NxJointDriveDesc	0x4	4	float	spring	1	1	src/Physics/0x00837840_Physics_ToNxJointDriveDesc.cpp	used
 Physics::NxJointDriveDesc	0x8	4	float	damping	1	1	src/Physics/0x00837840_Physics_ToNxJointDriveDesc.cpp	used
@@ -52156,12 +52078,6 @@ Physics::NxJointDriveDesc	0xC	4	float	forceLimit	1	1	src/Physics/0x00837840_Phys
 Physics::NxMat33	0x0	36	float[9]	m	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
 Physics::NxMat34	0x0	36	NxMat33	M	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
 Physics::NxMat34	0x24	12	NxVec3	t	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
-Physics::NxVec3	0x0	4	float	x	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
-Physics::NxVec3	0x0	4	?	x	1	0	src/Physics/0x00837A80_Physics_ToNxVec3FromDoubles.cpp	used
-Physics::NxVec3	0x4	4	float	y	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
-Physics::NxVec3	0x4	4	?	y	1	0	src/Physics/0x00837A80_Physics_ToNxVec3FromDoubles.cpp	used
-Physics::NxVec3	0x8	4	float	z	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
-Physics::NxVec3	0x8	4	float x, y,	z	1	0	src/Physics/0x00837A80_Physics_ToNxVec3FromDoubles.cpp	used
 Physics::OwnerRef	0x24	4	SceneRef*	ref	1	1	src/Physics/0x0081E120_Physics_PhysicsActor_AddLocalForce.cpp	used
 Physics::Physics	0x0	4	int	unk0	1	0	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
 Physics::Physics	0x4	4	int	unk4	1	1	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
@@ -52478,9 +52394,6 @@ Physics::VariableSetValues	0x2C	4	float	unk34	2	0	src/Physics/0x0082BEE0_Physics
 Physics::Vec3	0x0	4	?	x	3	0	src/Physics/0x00819310_Physics_PhysicsManager_PhysicsManager.cpp	used
 Physics::Vec3	0x4	4	?	y	3	0	src/Physics/0x00819310_Physics_PhysicsManager_PhysicsManager.cpp	used
 Physics::Vec3	0x8	4	float x, y,	z	3	0	src/Physics/0x00819310_Physics_PhysicsManager_PhysicsManager.cpp	used
-Physics::Vec3f	0x0	4	float	x	1	1	src/Physics/0x00837A00_Physics_ToNxQuat.cpp	used
-Physics::Vec3f	0x4	4	float	y	1	1	src/Physics/0x00837A00_Physics_ToNxQuat.cpp	used
-Physics::Vec3f	0x8	4	float	z	1	1	src/Physics/0x00837A00_Physics_ToNxQuat.cpp	used
 Physics::Vec4	0x0	4	?	x	2	0	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	used
 Physics::Vec4	0x4	4	?	y	2	0	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	used
 Physics::Vec4	0x8	4	?	z	2	0	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	used
@@ -52490,53 +52403,27 @@ Physics::Vec4Z	0x0	4	?	x	1	0	src/Physics/0x00832B20_Physics_SphericalJointProtot
 Physics::Vec4Z	0x4	4	?	y	1	0	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	used
 Physics::Vec4Z	0x8	4	?	z	1	0	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	used
 Physics::Vec4Z	0xC	4	float x, y, z,	w	1	0	src/Physics/0x00832B20_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	used
-Physics::Vec4f	0x0	4	float	x	1	1	src/Physics/0x00837A00_Physics_ToNxQuat.cpp	used
-Physics::Vec4f	0x4	4	float	y	1	1	src/Physics/0x00837A00_Physics_ToNxQuat.cpp	used
-Physics::Vec4f	0x8	4	float	z	1	1	src/Physics/0x00837A00_Physics_ToNxQuat.cpp	used
-Physics::Vec4f	0xC	4	float	w	1	1	src/Physics/0x00837A00_Physics_ToNxQuat.cpp	used
 Physics::Z9	0x0	36	?	z	1	0	src/Physics/0x00832A10_Physics_SphericalJointPrototype_SphericalJointPrototype.cpp	used
 PhysicsActorStandIn	0x4	4	void*	controllerUser	1	1	src/Physics/0x0081C490_Physics_GetControllerUser.cpp	used
-PhysicsControllerBox	0x4	0	?	data	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0x4	0	?	holder	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0x4	4	?	unk4	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0x4	0	?	data	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0x4	0	?	holder	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0x4	4	?	unk4	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0x8	0	?	controller	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0x8	0	?	shape	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0x8	4	?	unk8	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0x8	0	?	controller	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0x8	0	?	shape	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0x8	4	?	unk8	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0xC	1	?	unk0C	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0xC	1	?	unk0C	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0xD	1	?	unk0D	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0xD	1	?	unk0D	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0xE	1	?	unk0E	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0xE	1	?	unk0E	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerBox	0xF	1	?	unk0F	1	1	src/Physics/PhysicsControllerBox.cpp	own
-PhysicsControllerBox	0xF	1	?	unk0F	1	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
-PhysicsControllerCapsule	0x4	4	Graphics::ISceneInstance*	scene	1	1	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0x4	4	?	scene	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0x4	4	?	scene	4	0	src/Game/0x006B1790_CCCreature_SnapToGround.cpp	used
-PhysicsControllerCapsule	0x8	4	?	shape	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0x8	4	?	shape	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0xC	1	?	flag0C	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0xC	1	?	flag0C	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0xD	0	?	flag0D	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0xD	1	?	unkD	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0xD	0	?	flag0D	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0xD	1	?	unkD	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0xE	0	?	flag0E	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0xE	1	?	unkE	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0xE	0	?	flag0E	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0xE	1	?	unkE	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0xF	0	?	flag0F	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0xF	1	?	unkF	1	1	src/Physics/PhysicsControllerCapsule.cpp	own
-PhysicsControllerCapsule	0xF	0	?	flag0F	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerCapsule	0xF	1	?	unkF	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
-PhysicsControllerHitReport	0x4	4	?	unk4	1	1	src/Physics/PhysicsControllerHitReport.cpp	own
-PhysicsControllerHitReport	0x4	4	?	unk4	2	0	src/Physics/0x00821B40_Physics_PhysicsScene_CreateController.cpp	used
+PhysicsControllerBox	0x4	4	Physics::PhysicsScene*	scene	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerBox	0x8	4	NxBoxController*	shape	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerBox	0x8	4	NxController*	controller	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerBox	0xC	1	bool	collidingDown	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerBox	0xD	1	bool	collidingSides	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerBox	0xE	1	bool	collidingUp	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerBox	0xF	1	unsigned char	collisionEnabled	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerBox	0xF	1	bool	isCollisionEnabled	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0x4	4	Physics::PhysicsScene*	scene	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0x8	4	NxCapsuleController*	shape	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xC	1	unsigned char	collidingDown	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xC	1	bool	isCollidingDown	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xD	1	unsigned char	collidingSides	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xD	1	bool	isCollidingSides	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xE	1	unsigned char	collidingUp	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xE	1	bool	isCollidingUp	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xF	1	unsigned char	collisionEnabled	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerCapsule	0xF	1	bool	isCollisionEnabled	1	1	src/Physics/PhysicsControllerBox.cpp	own
+PhysicsControllerHitReport	0x4	4	Physics::IControllerHitHandler*	handler	2	2	src/Physics/PhysicsControllerBox.cpp	own
 PhysicsMemoryReadStream	0x0	4	?	unk0	1	1	src/ThirdParty_Fesl/0x00440910_FUN_00440910.cpp	used
 PhysicsObject	0x4	4	ActorLink*	link4	1	1	src/Physics/0x0081C4C0_Physics_GetActorOwner.cpp	used
 PhysicsObject	0x4	4	void*	userRecord	1	1	src/Physics/0x0081C620_Physics_SetActorOwner.cpp	used
@@ -52547,6 +52434,7 @@ PhysicsParticleMatrix4x4f	0x0	64	?	m	1	0	src/Rendering/0x00551370_GraphicsStruct
 PhysicsPtr	0x0	4	?	p	1	1	src/ThirdParty_Scaleform/0x0097F850_FUN_0097F850.cpp	used
 PhysicsScene	0x0	4	?	unk00	5	0	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
 PhysicsScene	0x4	32	?	mutex	5	1	src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp	used
+PhysicsScene	0x4	32	Multithreading::Mutex	mutex	1	1	src/Physics/PhysicsScene.cpp	own
 PhysicsSpriteParticle	0x80	4	?	actor	1	1	src/Rendering/PhysicsSpriteParticle.cpp	own
 PhysicsSpriteParticle	0x80	4	?	actor	16	0	src/Rendering/0x005502C0_GraphicsStructures_Array_operator.cpp	used
 PhysicsSpriteParticle	0x84	12	?	physicsScene	1	1	src/Rendering/PhysicsSpriteParticle.cpp	own
@@ -55830,6 +55718,14 @@ SChannelHookCallInfo	0x24	4	?	dwServerPid	2292	0	src/AI/0x00649A40_ClientAIMaste
 SChannelHookCallInfo	0x28	4	?	iMethod	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 SChannelHookCallInfo	0x2C	4	T*	pObject	2	2	src/GUI/0x005117E0_GPtr_GPtr.cpp	used
 SChannelHookCallInfo	0x2C	4	?	pObject	2290	1	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
+SCtrlBoxDesc	0x40	16	Math::Vector4f	extents	1	1	src/Physics/PhysicsScene.cpp	used
+SCtrlCapsuleDesc	0x40	4	float	height	2	2	src/Game/CCCreature.cpp	used
+SCtrlCapsuleDesc	0x44	4	float	radius	2	2	src/Game/CCCreature.cpp	used
+SCtrlDesc	0x10	16	Math::Vector4f	position	2	2	src/Physics/PhysicsScene.cpp	used
+SCtrlDesc	0x20	4	int	upAxis	2	2	src/Physics/PhysicsScene.cpp	used
+SCtrlDesc	0x24	4	float	slope	2	2	src/Physics/PhysicsScene.cpp	used
+SCtrlDesc	0x28	4	float	skin	2	2	src/Physics/PhysicsScene.cpp	used
+SCtrlDesc	0x2C	4	float	step	2	2	src/Physics/PhysicsScene.cpp	used
 SERVICE_STATUS_HANDLE__	0x0	4	?	unused	2504	66	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 SERVICE_STATUS_HANDLE__	0x0	4	std::wstring	unused	1	1	src/Online/HttpManager.cpp	used
 SEffectsHolder	0x4	1	unsigned char	notify	2	0	src/Game/0x007515D0_CCObject_CCObject_constCCObject.cpp	base-of-matched
@@ -56778,7 +56674,7 @@ Scratch56	0x30	4	int	d	1	0	src/Rendering/0x0052E8F0_SpeedTree_SetCameraAndLodFac
 Scratch56	0x34	12	int	e	1	0	src/Rendering/0x0052E8F0_SpeedTree_SetCameraAndLodFactor.cpp	used
 ScratchTextureKey	0x0	4	?	width	1	1	src/Rendering/ScratchTextureKey.cpp	used
 ScratchTextureKey	0x4	4	?	height	1	1	src/Rendering/ScratchTextureKey.cpp	used
-ScratchTextureKey	0x8	4	?	format	1	1	src/Rendering/ScratchTextureKey.cpp	used
+ScratchTextureKey	0x8	4	D3DFORMAT	format	1	1	src/Rendering/D3DTextureVolume.cpp	used
 ScreenAlert	0x100	4	AlertSetter	s100	1	1	src/GUI/0x00629C20_Notifications_AddScreenshotAlert.cpp	used
 ScreenAlert	0x128	4	AlertSetter	s128	1	1	src/GUI/0x00629C20_Notifications_AddScreenshotAlert.cpp	used
 ScreenAlert	0x170	4	AlertTimer	s170	1	1	src/GUI/0x00629C20_Notifications_AddScreenshotAlert.cpp	used

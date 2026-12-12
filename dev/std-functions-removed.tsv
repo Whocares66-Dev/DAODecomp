@@ -421,8 +421,6 @@ address	name	former_file
 0x00484970	std::vector<OnlineRec84>::resize(unsigned int)	src/ThirdParty_STL/0x00484970_std_vector_resize_unsignedint.cpp
 0x004849C0	std::vector<OnlineRec84>::push_back	src/ThirdParty_STL/0x004849C0_std_vector_push_back.cpp
 0x00485340	std::vector<OnlineRec40A>::_Tidy	src/ThirdParty_STL/0x00485340_std_vector__Tidy.cpp
-0x004855C0	std::vector<PRCItem>::vector(unsigned int)	src/ThirdParty_STL/0x004855C0_std_vector_vector_unsignedint.cpp
-0x00485630	std::vector<unsigned char>::vector(unsigned int)	src/ThirdParty_STL/0x00485630_std_vector_vector_unsignedint.cpp
 0x00485690	std::vector<OnlineRec84>::vector	src/ThirdParty_STL/0x00485690_std_vector_vector.cpp
 0x00485770	std::vector<OnlineFeatures::Achievement>::resize(unsigned int)	src/ThirdParty_STL/0x00485770_std_vector_resize_unsignedint.cpp
 0x00485D50	std::list<std::wstring>::list	src/ThirdParty_STL/0x00485D50_std_list_list.cpp
@@ -2469,7 +2467,6 @@ address	name	former_file
 0x007F13F0	std::vector<Conversation::Participant>::resize	src/ThirdParty_STL/0x007F13F0_std_vector_resize.cpp
 0x007F16B0	std::vector<Conversation::Participant>::resize	src/ThirdParty_STL/0x007F16B0_std_vector_resize.cpp
 0x007F17F0	std::vector<Conversation::Participant>::vector	src/ThirdParty_STL/0x007F17F0_std_vector_vector.cpp
-0x007F4CC0	std::vector<AnimWeightRequests::Request>::resize	src/ThirdParty_STL/0x007F4CC0_std_vector_resize.cpp
 0x007F4F60	std::map<unsigned int,?>::find	src/ThirdParty_STL/0x007F4F60_std_map_find.cpp
 0x007F68D0	std::_Allocate<?>	src/ThirdParty_STL/0x007F68D0_std__Allocate.cpp
 0x007F6990	std::_Copy_opt<MapLocationConnection*,MapLocationConnection*>	src/ThirdParty_STL/0x007F6990_std__Copy_opt.cpp

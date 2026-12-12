@@ -16,7 +16,7 @@ struct ScriptSourceHandle : Resources
 class ScriptDebugger
 {
   public:
-    void *ReturnZero();
+    int ReturnZero();
     void EndSession();                               // 0x00A3D220
     int ReadInt(int *pos, unsigned int *out);        // 0x00A3D270
     int ReadString(int *pos, ECBase::ECString *out); // 0x00A3D2C0

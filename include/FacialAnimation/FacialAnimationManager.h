@@ -38,11 +38,11 @@ class FacialAnimationManager : public IFacialAnimationManager
     virtual bool Shutdown();                       // slot 3, 0x0084DDB0
     virtual FacialAnimationBlueprint *GetBlueprint(ECBase::ECString *name, bool create); // slot 4, 0x0084D870
     virtual bool UnloadBlueprintsOf(FacialAnimationBlueprint *blueprint);                                    // slot 5, 0x0084CC50
-    virtual bool UnloadBlueprint(ECBase::ECString *name);                                // slot 6, 0x0084D1A0
+    virtual bool UnloadBlueprint(const ECBase::ECString *name); // slot 6, 0x0084D1A0
     virtual bool LoadAnimSetFromHandle(ECBase::ECString *name,
                                        Resources *resource); // slot 7, 0x0084E070
-    virtual bool LoadAnimSet(ECBase::ECString *name);        // slot 8, 0x0084E1E0
-    virtual bool UnloadAnimSet(ECBase::ECString *name);                  // slot 9, 0x0084E6C0
+    virtual bool LoadAnimSet(const ECBase::ECString *name);  // slot 8, 0x0084E1E0
+    virtual bool UnloadAnimSet(const ECBase::ECString *name); // slot 9, 0x0084E6C0
     virtual float GetAnimDuration(ECBase::ECString *name);   // slot 10, 0x0084E3F0
     virtual FacialAnimationPlayer *CreatePlayer(FacialAnimationBlueprint *blueprint);             // slot 11, 0x0084D3A0
     virtual bool DestroyPlayer(FacialAnimationPlayer *player);                // slot 12, 0x0084D060
@@ -59,8 +59,8 @@ class FacialAnimationManager : public IFacialAnimationManager
     bool UpdatePlayers(double dt);                                                 // 0x0084CAF0
     void EraseBlueprint(const ECBase::ECString &name);                             // 0x0084D120
     bool LoadAnimSetFromResource(ECBase::ECString *name, Resources *res);                      // 0x0084DBA0
-    bool LoadAnimSetInternal(ECBase::ECString *name);                              // 0x0084DEA0
-    bool UnloadAnimSetInternal(ECBase::ECString *name);                            // 0x0084E270
+    bool LoadAnimSetInternal(const ECBase::ECString *name);                                    // 0x0084DEA0
+    bool UnloadAnimSetInternal(const ECBase::ECString *name);                                  // 0x0084E270
 
     static unsigned int s_allocatedBytes;
     static ECBase::ECString s_fxaExtension;

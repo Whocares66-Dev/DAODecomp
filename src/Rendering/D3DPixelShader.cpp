@@ -377,8 +377,8 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const EC
     shaderProfile = ECBase::PoolCharString(p.begin(), p.end());
     ID3DXBuffer *errors;
     ID3DXConstantTable *table;
-    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, entryPoint.c_str(), shaderProfile.c_str(), 1, &compiledCode, &errors,
-                               &table);
+    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, entryPoint.c_str(), shaderProfile.c_str(), D3DXSHADER_DEBUG,
+                               &compiledCode, &errors, &table);
     if (errors)
     {
         // Release builds strip the shader-error log branch, leaving two dead
@@ -447,13 +447,13 @@ void D3DDriver::D3DPixelShader::SetParameterVector2(ShaderParameter *parameter, 
     SetFloatConstant(parameter, data, 0x10u);
 }
 
-// folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
+// FUNCTION: 0x008740A0
 D3DDriver::ShaderParameter *D3DDriver::D3DPixelShader::GetParameterByName(const ECBase::PoolCharString &name)
 {
     return parameters.FindParameterByName(name);
 }
 
-// folded in the exe with D3DVertexShader::IsValid (0x008740B0)
+// FUNCTION: 0x008740B0
 bool D3DDriver::D3DPixelShader::IsValid() const
 {
     if (lost != 0)

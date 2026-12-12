@@ -60,8 +60,7 @@ class AddInRecord
     ECBase::ECString *GetLocalizedText();            // 0x005EDEE0
 };
 
-// sorts the records by sortKey (the operator< the address library names at
-// 0x005F2170)
+// LoadAddIns sorts by the same key through AddInRecordPriorityLess::operator() (0x005F2170).
 inline bool __stdcall operator<(AddInRecord a, AddInRecord b)
 {
     return a.sortKey < b.sortKey;

@@ -1,9 +1,7 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Endian: verify and fix; every line is
-// from what matched files prove. sizeof 0x1 (structs.csv / matched files), 0
-// virtual slots own, 0 overrides.
-#include <stddef.h>
 
+// Gff4 passes the address of the current value in ECX to the vector swaps.
+// The same helpers operate on vectors, quaternions and colors.
 class Endian
 {
   public:
@@ -19,10 +17,8 @@ class Endian
     static void SwapDWordArray(void *p, int count);   // 0x004E9A90
     static void SwapFloatArray(void *p, int count);   // 0x004E9A90 (folded)
     static void SwapWordArray(void *p, int count);    // 0x004E9AD0
-    void SwapVector3();                               // 0x004D45E0
+    static void __fastcall SwapVector3(void *value);  // 0x004D45E0
     static void SwapVector3Array(void *p, int count); // 0x004D45F0
-    void SwapVector4();                               // 0x004CB480
+    static void __fastcall SwapVector4(void *value);  // 0x004CB480
     static void SwapVector4Array(void *p, int count); // 0x004D4620
-
-    char pad_0000[0x1]; // +0x0 to the end, nothing proves a field
 };

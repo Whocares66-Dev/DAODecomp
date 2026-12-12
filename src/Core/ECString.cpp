@@ -156,7 +156,7 @@ bool ECBase::ECString::operator==(const ECString &other) const
 }
 
 // FUNCTION: 0x004C0E10
-bool ECBase::ECString::operator==(const wchar_t *text)
+bool ECBase::ECString::operator==(const wchar_t *text) const
 {
     if (!text)
         text = s_emptyChars;
@@ -164,7 +164,7 @@ bool ECBase::ECString::operator==(const wchar_t *text)
 }
 
 // FUNCTION: 0x004C0E50
-bool ECBase::ECString::operator!=(const ECString *other)
+bool ECBase::ECString::operator!=(const ECString *other) const
 {
     return compare(*other) != 0;
 }
@@ -221,7 +221,7 @@ ECBase::ECString::size_type ECBase::ECString::find(const ECString &value, size_t
 }
 
 // FUNCTION: 0x004C0FB0
-int ECBase::ECString::Find(const wchar_t *chars, unsigned start)
+int ECBase::ECString::Find(const wchar_t *chars, unsigned start) const
 {
     if (!chars)
         chars = s_emptyChars;
@@ -534,7 +534,7 @@ void __cdecl ECBase::ECString::Format(ECString *dest, const wchar_t *format, ...
 }
 
 // FUNCTION: 0x004C30F0
-ECBase::ECString ECBase::ECString::Left(unsigned n)
+ECBase::ECString ECBase::ECString::Left(unsigned n) const
 {
     ECString result;
     unsigned count = length();

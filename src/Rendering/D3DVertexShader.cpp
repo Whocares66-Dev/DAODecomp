@@ -8,21 +8,11 @@
 #include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
-#include "D3DDriver/D3DTextureMixIn.h"
-#include "D3DDriver/D3DPixelShader.h"
 #include "Graphics/Shader.h"
 
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();
 
-// FUNCTION: 0x008740A0
-D3DDriver::ShaderParameter *Graphics::Shader::GetParameterByName(const ECBase::PoolCharString &name)
-{
-    D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
-    return self->parameters.FindParameterByName(name);
-}
-
-// D3DPixelShader::IsValid has the same code (folded with this one)
-// FUNCTION: 0x008740B0
+// folded in the exe with D3DPixelShader::IsValid (0x008740B0)
 bool D3DDriver::D3DVertexShader::IsValid() const
 {
     if (lost != 0)
@@ -176,8 +166,8 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
     shaderProfile = ECBase::PoolCharString(p.begin(), p.end());
     ID3DXConstantTable *table;
     ID3DXBuffer *errors;
-    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, entryPoint.c_str(), shaderProfile.c_str(), 1, &compiledBytecode,
-                               &errors, &table);
+    D3DXCompileShaderFromFileW(file.c_str(), 0, 0, entryPoint.c_str(), shaderProfile.c_str(), D3DXSHADER_DEBUG,
+                               &compiledBytecode, &errors, &table);
     if (errors)
         errors->Release();
     params.ReadParameters(table);
@@ -187,8 +177,7 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const ECBase::ECString &file, const 
 }
 
 // FUNCTION: 0x00874870
-D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long *bytecode, IDirect3DDevice9 *dev,
-                                            D3DGraphicsDriver *drv)
+D3DDriver::D3DVertexShader::D3DVertexShader(const DWORD *bytecode, IDirect3DDevice9 *dev, D3DGraphicsDriver *drv)
     : D3DResetable(drv), stateCache(&drv->stateCache), params(), usesShaderSource(false), constants(0)
 {
     device = dev;
@@ -232,7 +221,7 @@ void D3DDriver::D3DVertexShader::SetParameterVector2(ShaderParameter *parameter,
     SetFloatConstant(parameter, b, 0x10u);
 }
 
-// folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
+// folded in the exe with D3DPixelShader::GetParameterByName (0x008740A0)
 D3DDriver::ShaderParameter *D3DDriver::D3DVertexShader::GetParameterByName(const ECBase::PoolCharString &name)
 {
     return params.FindParameterByName(name);

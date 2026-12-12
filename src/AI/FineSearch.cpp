@@ -13,34 +13,14 @@
 
 using namespace Pathfinding;
 
-void __cdecl _invalid_parameter_noinfo();
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 struct PathVectorAccess : std::vector<unsigned>
 {
-    using std::vector<unsigned>::_Myfirst;
     using std::vector<unsigned>::_Mylast;
-    using std::vector<unsigned>::_Myend;
 };
-
-inline unsigned pathSize(std::vector<unsigned> *path)
-{
-    return static_cast<PathVectorAccess *>(path)->_Myfirst == 0
-               ? 0
-               : static_cast<PathVectorAccess *>(path)->_Mylast - static_cast<PathVectorAccess *>(path)->_Myfirst;
-}
-
-inline unsigned pathCapacity(std::vector<unsigned> *path)
-{
-    return static_cast<PathVectorAccess *>(path)->_Myfirst == 0
-               ? 0
-               : static_cast<PathVectorAccess *>(path)->_Myend - static_cast<PathVectorAccess *>(path)->_Myfirst;
-}
 
 __forceinline void appendPath(std::vector<unsigned> *path, unsigned &node)
 {
-    if (pathSize(path) < pathCapacity(path))
+    if (path->size() < path->capacity())
     {
         unsigned *p = static_cast<PathVectorAccess *>(path)->_Mylast;
         *p = node;
@@ -110,7 +90,7 @@ namespace Pathfinding
 // From src/AI/0x00A536A0_Pathfinding_FineSearch_NodeF.cpp
 // Evaluates f = g/2 + h/2 on a packed node word (ECX = const unsigned int *).
 // FUNCTION: 0x00A536A0
-__declspec(noinline) float __fastcall PackedNodeF(const unsigned int *packed)
+float __fastcall PackedNodeF(const unsigned int *packed)
 {
     unsigned v = *packed;
     unsigned hi = (v >> 13) & 0x1fff;
@@ -123,7 +103,7 @@ __declspec(noinline) float __fastcall PackedNodeF(const unsigned int *packed)
 
 // From src/AI/0x00A53700_Pathfinding_FineSearch_HeapNodeWorse.cpp
 // FUNCTION: 0x00A53700
-__declspec(noinline) bool FineSearch::IsWorse::operator()(const unsigned int &a, const unsigned int &b) const
+bool FineSearch::IsWorse::operator()(const unsigned int &a, const unsigned int &b) const
 {
     float fVar1 = (float)(a & 0x1fff) * 0.5;
     float fVar2 = (float)(b & 0x1fff) * 0.5;

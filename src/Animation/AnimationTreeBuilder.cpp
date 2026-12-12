@@ -91,6 +91,8 @@ AnimationTreeBuilder::~AnimationTreeBuilder()
 {
 }
 
+// FUNCTION: 0x00817940 Animation::AnimationTreeBuilder::`scalar deleting destructor'
+
 // FUNCTION: 0x00817960 std::vector<Animation::AnimationTreeBuilder::Node>::push_back
 
 // FUNCTION: 0x00817A00 ECBase::ECDynArray<Animation::AnimationTreeBuilder::Node>::ECDynArray

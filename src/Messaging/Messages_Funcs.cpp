@@ -27,15 +27,15 @@ std::wistream *StreamReadInt4(std::wistream *stream, int *values)
 // FUNCTION: 0x004EDD00
 void Endian::SwapColorArray(void *p, int count)
 {
-    if ((unsigned)count > 0)
+    unsigned int remaining = count;
+    if (remaining > 0)
     {
-        Math::Color4f *c = (Math::Color4f *)p;
+        Math::Color4f *colors = static_cast<Math::Color4f *>(p);
         do
         {
-            ((Endian *)c)->SwapVector4();
-            c += 1;
-            count = count - 1;
-        } while (count != 0);
+            SwapVector4(colors);
+            ++colors;
+        } while (--remaining != 0);
     }
 }
 

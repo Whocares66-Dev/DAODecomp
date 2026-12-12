@@ -364,7 +364,7 @@ namespace
 {
 using namespace GraphicsStructures;
 
-static __forceinline Vector3f ScaledAxis(const float &scale, const __m128 &axis)
+static inline Vector3f ScaledAxis(const float &scale, const __m128 &axis)
 {
     return Vector3f(axis.m128_f32[0] * scale, axis.m128_f32[1] * scale, axis.m128_f32[2] * scale);
 }
@@ -431,27 +431,33 @@ static __forceinline float PercentLifeElapsed(const SpriteParticle &particle)
 }
 
 // What a particle that has hit the world puts in its vertices' fourth texture coordinate (the physics particles only).
-static __forceinline float TouchedWorld(const SpriteParticle &)
+static inline float TouchedWorld(const SpriteParticle &)
 {
     return 0.0f;
 }
 
-static __forceinline float TouchedWorld(const PhysicsSpriteParticle &particle)
+static inline float TouchedWorld(const PhysicsSpriteParticle &particle)
 {
     return particle.touchedWorld ? 1.0f : 0.0f;
 }
 
 // The physics particles' actors follow the size their quads are drawn with.
-static __forceinline void SetActorRadius(SpriteParticle &, float)
+static inline void SetActorRadius(SpriteParticle &, float)
 {
 }
 
-static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float radius)
+static inline void SetActorRadius(PhysicsSpriteParticle &particle, float radius)
 {
     particle.SetActorRadius(radius);
 }
 
 } // namespace
+
+// FUNCTION: 0x00550810 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00550820 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetKind`adjustor{384}'
+// FUNCTION: 0x00550830 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00550840 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00550850 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
 
 // FUNCTION: 0x00550860 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex
 // FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
@@ -638,6 +644,15 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x00551400 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00551410 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetKind`adjustor{384}'
+// FUNCTION: 0x00551420 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00551430 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00551440 [thunk]:GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+
+// FUNCTION: 0x00551F80 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::`scalar deleting destructor'
+// FUNCTION: 0x00551FA0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::`scalar deleting destructor'
+
 // FUNCTION: 0x00551FC0
 template <> void Array<SpriteParticle>::SetCapacity(unsigned int n)
 {

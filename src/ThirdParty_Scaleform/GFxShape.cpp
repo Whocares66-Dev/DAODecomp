@@ -935,8 +935,7 @@ void GFxShapeCharacterDef::ApplyScale9Grid(GCompoundShape *shapeArg, const GFxSc
     }
 }
 
-// The body is 0x00948940 (called by the deleting destructor 0x00949710): the
-// cached meshes are deleted, then their array is freed.
+// FUNCTION: 0x00948940
 GFxShapeBase::~GFxShapeBase()
 {
     ResetCache();
@@ -3116,6 +3115,8 @@ inline const UByte *GFxShapeNoStyles::vf16() const
 {
     return reinterpret_cast<const UByte *>(&Paths);
 }
+
+// FUNCTION: 0x0094C3C0 GFxShapeNoStyles::`scalar deleting destructor'
 
 // FUNCTION: 0x0094C3F0
 void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const

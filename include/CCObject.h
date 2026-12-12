@@ -326,7 +326,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void SetPreviousCommand(Command *command);                 // 0x0073CB20
     void SetRoom(CRoom *r);                                 // 0x00695D10
     void SetSceneControlled(unsigned int scene);            // 0x00698E50
-    void SetTag(ECBase::ECString *tag);                                 // 0x00696590
+    void SetTag(const ECBase::ECString *tag);               // 0x00696590
     void SetUnavailableLevels(unsigned int mask);           // 0x00695220
     void SetVisibilityImmediate(unsigned char visible);     // 0x00695C20
     void SetVisibilityTarget(unsigned char visible);        // 0x00695C00

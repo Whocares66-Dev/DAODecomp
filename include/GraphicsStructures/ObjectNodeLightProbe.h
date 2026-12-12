@@ -25,10 +25,10 @@ class ObjectNodeLightProbe : public ObjectNodeLight
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C9A0
     virtual int vf10();
-    void *GetEnvMapHandle();     // 0x0053C8E0
-    float *GetIrradianceRed();   // 0x0053C8F0
-    float *GetIrradianceGreen(); // 0x0053C900
-    float *GetIrradianceBlue();  // 0x0053C910
+    Multithreading::SynchSafePointer<Graphics::Texture> *GetEnvMapHandle(); // 0x0053C8E0
+    Math::Matrix4x4f *GetIrradianceRed();                                   // 0x0053C8F0
+    Math::Matrix4x4f *GetIrradianceGreen();                                 // 0x0053C900
+    Math::Matrix4x4f *GetIrradianceBlue();                                  // 0x0053C910
 };
 
 // The light probe's blueprint, 0x220 bytes (structs.csv): its environment map

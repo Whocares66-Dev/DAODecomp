@@ -565,7 +565,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
 }
 
 // FUNCTION: 0x004D19D0
-ECResMan::ErfSource::ErfSource(ECBase::ECString *name, unsigned int arg2, unsigned int arg3)
+ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int arg2, unsigned int arg3)
     : ResourceSource(*name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), cipher(0), key0(0), key1(0),
       resources(0)
 {
@@ -573,8 +573,8 @@ ECResMan::ErfSource::ErfSource(ECBase::ECString *name, unsigned int arg2, unsign
     {
         arg3 = 0;
         arg2 = 0;
-        name = 0;
-        if (ReadHeader(&arg3, &arg2, (unsigned short *)&name) == 1 && arg2 == 0)
+        unsigned short flags = 0;
+        if (ReadHeader(&arg3, &arg2, &flags) == 1 && arg2 == 0)
         {
             if (unk90 != 0)
             {
@@ -608,7 +608,8 @@ ECResMan::ErfSource::ErfSource(ECBase::ECString *name, unsigned int arg2, unsign
 }
 
 // FUNCTION: 0x004D1B00
-void *__stdcall ECResMan::ErfSource::Create(ECBase::ECString *a, void *b, void *c, void *d, void *e)
+ECResMan::ResourceSource *__stdcall ECResMan::ErfSource::Create(const ECBase::ECString *name, int priority, void *, int,
+                                                                int flags)
 {
-    return new ECResMan::ErfSource(a, (unsigned int)b, (unsigned int)e);
+    return new ErfSource(name, priority, flags);
 }

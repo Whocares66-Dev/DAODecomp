@@ -25,7 +25,7 @@ namespace ECBase
 {
 static inline bool operator!=(ECString &a, const ECString &b)
 {
-    return a.operator!=(const_cast<ECString *>(&b));
+    return a != &b;
 }
 } // namespace ECBase
 

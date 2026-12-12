@@ -4,29 +4,6 @@
 #include "PCH/AIPCH.h"
 #include "Pathfinding/AbstractSearch.h"
 #include <string.h>
-#include "Pathfinding/MapAbstraction.h"
-#include "ECBase/ECDynArray.h"
-
-typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
-
-typedef AStarNodeMap::Base::_Mybase AStarHash;
-
-typedef AStarNodeMap::Base AStarNodeTable;
-
-typedef stdext::_Hmap_traits<unsigned, Pathfinding::AStarSearch::Node, AStarNodeTable::key_compare,
-                             AStarNodeTable::allocator_type, false>
-    AStarNodeTraits;
-
-template <> inline AStarNodeTraits::_Hmap_traits(const key_compare &)
-{
-}
-
-template <>
-inline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
-{
-}
-
 static inline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
 {
     Pathfinding::AStarSearch::Node copy;
@@ -50,8 +27,8 @@ static inline Pathfinding::AStarSearch::Node DefaultAStarNode()
 
 // The heap sift routines pass an empty comparison functor in ECX.
 // FUNCTION: 0x00A52350
-__declspec(noinline) bool Pathfinding::AStarSearch::IsWorse::operator()(const Pathfinding::AStarSearch::Node &a,
-                                                                        const Pathfinding::AStarSearch::Node &b) const
+bool Pathfinding::AStarSearch::IsWorse::operator()(const Pathfinding::AStarSearch::Node &a,
+                                                   const Pathfinding::AStarSearch::Node &b) const
 {
     const double epsilon = 0.001f;
     const double upper = b.priority + epsilon;

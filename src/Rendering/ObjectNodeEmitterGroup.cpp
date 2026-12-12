@@ -104,6 +104,12 @@ namespace GraphicsStructures
 {
 using namespace Graphics;
 
+// FUNCTION: 0x0053D950 [thunk]:GraphicsStructures::ObjectNodeEmitterGroup::`vector deleting destructor'
+// FUNCTION: 0x0053D960 [thunk]:GraphicsStructures::ObjectNodeEmitterGroup::`vector deleting destructor'
+// FUNCTION: 0x0053D970 [thunk]:GraphicsStructures::ObjectNodeEmitterGroup::GetKind`adjustor{384}'
+// FUNCTION: 0x0053D980 [thunk]:GraphicsStructures::ObjectNodeEmitterGroup::`vector deleting destructor'
+// FUNCTION: 0x0053D990 [thunk]:GraphicsStructures::ObjectNodeEmitterGroup::`vector deleting destructor'
+
 // FUNCTION: 0x0053D9A0
 IRenderable *ObjectNodeMesh::GetOwnerRenderable()
 {
@@ -186,3 +192,5 @@ bool GraphicsStructures::ObjectNodeEmitterGroup::vf88(void *)
 }
 
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x0053DA90 GraphicsStructures::ObjectNodeEmitterGroup::`scalar deleting destructor'

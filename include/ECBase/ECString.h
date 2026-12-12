@@ -75,8 +75,8 @@ class ECString : public PoolString
     // const: std::_Mismatch<const ECString *> calls it (inline in
     // std::_Equal 0x004ABE60)
     bool operator==(const ECString &other) const; // 0x004C0DE0
-    bool operator==(const wchar_t *text);         // 0x004C0E10
-    bool operator!=(const ECString *other);       // 0x004C0E50
+    bool operator==(const wchar_t *text) const;   // 0x004C0E10
+    bool operator!=(const ECString *other) const; // 0x004C0E50
     // compare(0, size, text, wcslen(text)) != 0; null text compares as empty
     // (s_emptyChars 0x00C2BDFC)
     bool operator!=(const wchar_t *text) const;  // 0x004C0E80
@@ -106,7 +106,7 @@ class ECString : public PoolString
     bool EndsWith(const ECString *suffix, unsigned n); // 0x004C0EC0
     bool EndsWithNoCase(const ECString &suffix,
                         unsigned count) const;             // 0x004C0F10
-    int Find(const wchar_t *chars, unsigned start);        // 0x004C0FB0
+    int Find(const wchar_t *chars, unsigned start) const;  // 0x004C0FB0
     unsigned int Crc32();                                  // 0x004C1150
     unsigned int LowerCaseCrc32();                         // 0x005CC6F0
     void Insert(const ECString &value, unsigned position); // 0x004C25D0
@@ -141,7 +141,7 @@ class ECString : public PoolString
     ECString(float value, const wchar_t *format);         // 0x004C2910
     ECString(double value, const wchar_t *format);        // 0x004C29E0
 
-    ECString Left(unsigned n);  // 0x004C30F0
+    ECString Left(unsigned n) const; // 0x004C30F0
     ECString Right(unsigned n); // 0x004C31A0
     ECString CheckedSubstring(unsigned offset,
                               unsigned count) const; // 0x004C3250

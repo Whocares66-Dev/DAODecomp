@@ -4,6 +4,7 @@
 #include "PCH/ResourcesPCH.h"
 #include "Resource.h"
 #include "ECMemory/ECMemory.h"
+#include "ECResMan.h"
 #include "ECResMan/ReadRequest.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
@@ -21,18 +22,11 @@ unsigned int GetCurrentThreadId();
 
 } // namespace Multithreading
 
-namespace ECResMan
-{
-ECBase::ECString GetFileExtension(ECBase::ECString *path);
-
-}
-
 extern unsigned int g_streamingThreadId;
 
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
-namespace Multithreading { class Task; }
 
 // FUNCTION: 0x004BE890
 Resource::Resource()
@@ -74,10 +68,6 @@ void Resource::ReadOnFirstUse()
     }
     if (source->Decrypt(bytes, fileSize))
     {
-        char raw[8];
-        void **out = (void **)raw;
-        out[0] = 0;
-        out[1] = 0;
         ECBase::ECString ext = ECResMan::GetFileExtension(&name);
         EC::PureResourceHelper *proc = FindProcessor(&ext);
         if (proc == 0)
@@ -86,9 +76,9 @@ void Resource::ReadOnFirstUse()
         }
         else
         {
-            void *o1 = 0;
-            unsigned int o2 = 0;
-            if (proc->LoadResource(bytes, fileSize, this, &o1, &o2) == 1)
+            void *processedBytes = 0;
+            unsigned int processedSize = 0;
+            if (proc->LoadResource(bytes, fileSize, this, &processedBytes, &processedSize) == 1)
             {
                 if (!proc->InPlace())
                 {
@@ -97,7 +87,7 @@ void Resource::ReadOnFirstUse()
                         void *old = bytes;
                         ::operator delete(old);
                     }
-                    bytes = static_cast<unsigned char *>(o1);
+                    bytes = static_cast<unsigned char *>(processedBytes);
                 }
                 state = 2;
             }
@@ -122,11 +112,7 @@ void Resource::FreeReadRequest()
     ECResMan::ReadRequest *req = request;
     request = 0;
     req->mutex.Unlock();
-    if (req != 0)
-    {
-        req->mutex.~Mutex();
-        ::operator delete(req);
-    }
+    delete req;
 }
 
 // FUNCTION: 0x004BEAC0
@@ -181,8 +167,8 @@ int Resource::UpdateLoadState()
 {
     if (state == 1)
     {
-        ECResMan::ResourceSource *this_00 = source;
-        if (this_00->Lock(false))
+        ECResMan::ResourceSource *lockedSource = source;
+        if (lockedSource->Lock(false))
         {
             if (request != 0)
             {
@@ -210,20 +196,19 @@ int Resource::UpdateLoadState()
                     if (request != 0)
                     {
                         request->mutex.Unlock();
-                        this_00->Unlock();
+                        lockedSource->Unlock();
                         return state;
                     }
                 }
             }
             else
             {
-                if (this_00->GetSortRank() == 2 && !this_00->closed)
+                if (lockedSource->GetSortRank() == 2 && !lockedSource->closed)
                 {
-                    if (g_streamingThreadId == -1 ||
-                        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
+                    if (g_streamingThreadId == -1 || Multithreading::GetCurrentThreadId() == g_streamingThreadId)
                     {
-                        ((ECResMan::RIMSource *)source)->Pump();
-                        this_00->Unlock();
+                        static_cast<ECResMan::RIMSource *>(source)->Pump();
+                        lockedSource->Unlock();
                         return state;
                     }
                 }
@@ -232,7 +217,7 @@ int Resource::UpdateLoadState()
                     state = 0;
                 }
             }
-            this_00->Unlock();
+            lockedSource->Unlock();
         }
         int r = state;
         _ReadWriteBarrier();

@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include <winsock2.h>
 #include <string.h>
 #include "DirtySDK/NetConn.h"
@@ -9,20 +10,20 @@ namespace DirtySDK
 // FUNCTION: 0x0044A080
 unsigned NetConnQueryLocalAddress()
 {
-    int probeStorage[4], localStorage[4];
-    sockaddr_in &probe = *(sockaddr_in *)probeStorage;
-    sockaddr_in &local = *(sockaddr_in *)localStorage;
+    sockaddr_in probe;
+    sockaddr_in local;
     memset(&probe, 0, sizeof(probe));
-    probe.sin_family = 2;
-    ((unsigned char *)&probe)[2] = 0;
-    ((unsigned char *)&probe)[3] = 79;
-    ((unsigned char *)&probe)[7] = 1;
-    ((unsigned char *)&probe)[6] = 1;
-    ((unsigned char *)&probe)[5] = 168;
-    ((unsigned char *)&probe)[4] = 192;
+    probe.sin_family = AF_INET;
+    unsigned char *port = (unsigned char *)&probe.sin_port;
+    port[0] = 0;
+    port[1] = 79;
+    probe.sin_addr.s_impno = 1;
+    probe.sin_addr.s_lh = 1;
+    probe.sin_addr.s_host = 168;
+    probe.sin_addr.s_net = 192;
     memset(&local, 0, sizeof(local));
-    SocketGetLocalAddress((sockaddr *)&local, 16, (sockaddr *)&probe, 16);
-    const unsigned char *v = (const unsigned char *)&local.sin_addr;
-    return (((unsigned(v[0]) << 8) | v[1]) << 8 | v[2]) << 8 | v[3];
+    SocketGetLocalAddress((sockaddr *)&local, sizeof(local), (sockaddr *)&probe, sizeof(probe));
+    const in_addr &ip = local.sin_addr;
+    return (static_cast<unsigned>(ip.s_net) << 24) | (ip.s_host << 16) | (ip.s_lh << 8) | ip.s_impno;
 }
 } // namespace DirtySDK

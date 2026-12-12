@@ -202,11 +202,7 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     }
     if (bl)
     {
-        Math::Matrix4x4f *t = local350.Transpose(&local290);
-        *(__m128 *)&local350.row0 = *(__m128 *)&t->row0;
-        *(__m128 *)&local350.row1 = *(__m128 *)&t->row1;
-        *(__m128 *)&local350.row2 = *(__m128 *)&t->row2;
-        *(__m128 *)&local350.row3 = *(__m128 *)&t->row3;
+        local350 = *local350.Transpose(&local290);
     }
     parameter->SetValue(&local350, 0x40, arg4);
     return true;

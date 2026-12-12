@@ -37,10 +37,8 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBas
 {
     if (objectIface != 0)
     {
-        Graphics::IBaseObject *iface = objectIface;
-        Object &obj = static_cast<Object &>(*iface);
-        unsigned int flags = obj.GetFlags();
-        if ((flags & 2) == 0)
+        Object &obj = static_cast<Object &>(*objectIface);
+        if ((obj.GetFlags() & 2) == 0)
         {
             if (batched == 0)
             {
@@ -59,12 +57,7 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBas
 // FUNCTION: 0x00572590
 void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString *handle)
 {
-    Graphics::IBaseObject *p = FindByName(handle);
-    if (p != 0)
-    {
-        return static_cast<Object *>(p);
-    }
-    return 0;
+    return static_cast<Object *>(FindByName(handle));
 }
 
 // From
@@ -72,25 +65,19 @@ void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString 
 // FUNCTION: 0x005725B0
 void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString *handle)
 {
-    Graphics::IBaseObject *p = FindByName(handle);
-    if (p != 0)
-    {
-        Object *object = static_cast<Object *>(p);
-        return static_cast<Graphics::IRenderable *>(object);
-    }
-    return 0;
+    Graphics::IRenderable *renderable = static_cast<Object *>(FindByName(handle));
+    return renderable;
 }
 
 // FUNCTION: 0x005725D0
 void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(Graphics::IBaseObject *objectIface,
                                                                          ECBase::ECString *mesh)
 {
-    Graphics::IBaseObject *object = objectIface;
-    IObjectNodeMesh *node = static_cast<IObjectNodeMesh *>(object->GetSingleMeshInterface());
+    IObjectNodeMesh *node = static_cast<IObjectNodeMesh *>(objectIface->GetSingleMeshInterface());
     if (node != 0)
     {
         node->ReplaceMesh(mesh);
-        object->SetFlagBits(0x200);
+        objectIface->SetFlagBits(0x200);
     }
 }
 

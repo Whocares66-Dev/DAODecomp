@@ -19,16 +19,7 @@ extern CClientOptions *g_ClientOptions;
 
 #pragma intrinsic(memcmp)
 
-struct ImageTextIterator
-{
-    std::map<ECBase::ECString, ECBase::ECString>::const_iterator it;
-    bool valid;
-    inline ImageTextIterator() : it()
-    {
-    }
-};
-
-static inline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
+static inline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ECFileAccess::ImageTextInfo::Iterator &iter)
 {
     if (info->map.size() != 0)
     {
@@ -39,17 +30,13 @@ static inline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ImageTextI
     return false;
 }
 
-static inline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info, const ImageTextIterator &iter)
+static inline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info,
+                                             const ECFileAccess::ImageTextInfo::Iterator &iter)
 {
     return iter.valid ? iter.it->first : info->name;
 }
 
-static inline const ECBase::ECString &GetValue(const ECFileAccess::ImageTextInfo *info, const ImageTextIterator &iter)
-{
-    return iter.valid ? iter.it->second : info->defaultValue;
-}
-
-static inline void NextInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
+static inline void NextInfo(const ECFileAccess::ImageTextInfo *info, ECFileAccess::ImageTextInfo::Iterator &iter)
 {
     if (iter.valid)
     {
@@ -123,13 +110,13 @@ int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)
 // FUNCTION: 0x004E2B70
 void ECFileAccess::JPGFileAccess::SerializeScreenshotInfo(const ImageTextInfo *info, ECBase::ECString *out)
 {
-    ImageTextIterator iter;
+    ImageTextInfo::Iterator iter;
     *out = "";
     if (BeginInfo(info, iter))
     {
         while (iter.valid)
         {
-            const ECBase::ECString &value = GetValue(info, iter);
+            const ECBase::ECString &value = info->Value(iter);
             if (value.length() != 0)
             {
                 out->append(((GetKey(info, iter) + L"^") + value) + L"~");
@@ -142,13 +129,12 @@ void ECFileAccess::JPGFileAccess::SerializeScreenshotInfo(const ImageTextInfo *i
 // FUNCTION: 0x004E2D30
 bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
 {
-    const ImageTextInfo *a = arg;
-    if (handle == (HANDLE)-1)
+    if (handle == INVALID_HANDLE_VALUE)
     {
         return false;
     }
     ECBase::ECString info;
-    SerializeScreenshotInfo(a, &info);
+    SerializeScreenshotInfo(arg, &info);
     unsigned int sz = info.size() * 2;
     PatchExifTemplate(sz);
     unsigned int fileSize = Size();
@@ -158,7 +144,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
     unsigned char flag = isDragonAgeImage;
     if (flag == 0)
     {
-        buffer = (unsigned char *)::operator new(fileSize + sz + 0x5e);
+        buffer = static_cast<unsigned char *>(::operator new(fileSize + sz + 0x5e));
         Read(buffer + sz + 0x5e, fileSize, 1);
     }
     else
@@ -167,7 +153,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
         Read(hdr, 6, 1);
         unsigned short len = (unsigned short)((unsigned short)(hdr[4] << 8) + hdr[5]);
         fileSize = fileSize - len;
-        buffer = (unsigned char *)::operator new(fileSize + sz + 0x60);
+        buffer = static_cast<unsigned char *>(::operator new(fileSize + sz + 0x60));
         __int64 distance = (int)len;
         Seek(DAT_00AF0460, (long)distance, (long)((unsigned __int64)distance >> 32));
         Read(buffer + sz + 0x60, fileSize, 1);
@@ -178,8 +164,7 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
     memcpy(buffer + 0x32, "Dragon Age: Origins", 20);
     memcpy(buffer + 0x46, &s_exifTemplate.exifEntryCount, 0x1a);
 
-    const void *src = info.c_str();
-    memcpy(buffer + 0x60, src, sz);
+    memcpy(buffer + 0x60, info.c_str(), sz);
     Seek(DAT_00AF0460, 0, 0);
     Write(buffer, writeLen + 0x5e + sz, 1);
     ::operator delete(buffer);

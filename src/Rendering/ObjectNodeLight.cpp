@@ -86,27 +86,27 @@ bool GraphicsStructures::ObjectNodePointLight::IsStatic() const
 }
 
 // FUNCTION: 0x0053C8E0
-void *GraphicsStructures::ObjectNodeLightProbe::GetEnvMapHandle()
+Multithreading::SynchSafePointer<Graphics::Texture> *GraphicsStructures::ObjectNodeLightProbe::GetEnvMapHandle()
 {
     return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->envMapHandle;
 }
 
 // FUNCTION: 0x0053C8F0
-float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceRed()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceRed()
 {
-    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceRed.m;
+    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceRed;
 }
 
 // FUNCTION: 0x0053C900
-float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceGreen()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceGreen()
 {
-    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceGreen.m;
+    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceGreen;
 }
 
 // FUNCTION: 0x0053C910
-float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceBlue()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceBlue()
 {
-    return static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceBlue.m;
+    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceBlue;
 }
 
 // FUNCTION: 0x0053C920
@@ -199,6 +199,8 @@ void Math::Matrix4x4f::GetTranslationDivW(float *out)
     out[2] = f * Floats()[11];
 }
 
+// FUNCTION: 0x0053CAD0 GraphicsStructures::ILight::`scalar deleting destructor'
+
 // FUNCTION: 0x0053CAF0
 GraphicsStructures::ObjectNodeLight::ObjectNodeLight(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNode(owner, blueprint)
@@ -212,6 +214,11 @@ GraphicsStructures::ObjectNodeLight::ObjectNodeLight(Object *owner, ObjectNodeBl
     mmhId = -1;
 }
 
+// FUNCTION: 0x0053CB70 [thunk]:GraphicsStructures::ObjectNodeLight::`vector deleting destructor'
+// FUNCTION: 0x0053CB80 [thunk]:GraphicsStructures::ObjectNodeLight::`vector deleting destructor'
+// FUNCTION: 0x0053CB90 [thunk]:GraphicsStructures::ObjectNodeLight::`vector deleting destructor'
+// FUNCTION: 0x0053CBA0 [thunk]:GraphicsStructures::ObjectNodeLight::`vector deleting destructor'
+
 // FUNCTION: 0x0053CBB0
 bool GraphicsStructures::ObjectNode::IsWorldPlacementBaked()
 {
@@ -219,25 +226,21 @@ bool GraphicsStructures::ObjectNode::IsWorldPlacementBaked()
 }
 
 // FUNCTION: 0x0053CBC0
-int *GraphicsStructures::ObjectNode::GetModelSpaceMatrix()
+Math::Matrix4x4f *GraphicsStructures::ObjectNode::GetModelSpaceMatrix()
 {
-    return (int *)&modelSpaceMatrix;
+    return &modelSpaceMatrix;
 }
 
 // FUNCTION: 0x0053CBD0
-int *GraphicsStructures::ObjectNode::GetLocalTranslation()
+Vector3f *GraphicsStructures::ObjectNode::GetLocalTranslation()
 {
-    return (int *)&localTranslationSum;
+    return &localTranslationSum;
 }
 
 // FUNCTION: 0x0053CBE0
-void *GraphicsStructures::ObjectNode::GetSimulatableNode()
+Physics::ISimulatableNode *GraphicsStructures::ObjectNode::GetSimulatableNode()
 {
-    if (this != 0)
-    {
-        return static_cast<Physics::ISimulatableNode *>(this);
-    }
-    return 0;
+    return this;
 }
 
 // FUNCTION: 0x0053CBF0
@@ -287,6 +290,11 @@ GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object *a, Object
 {
 }
 
+// FUNCTION: 0x0053CD20 [thunk]:GraphicsStructures::ObjectNodePointLight::`vector deleting destructor'
+// FUNCTION: 0x0053CD30 [thunk]:GraphicsStructures::ObjectNodePointLight::`vector deleting destructor'
+// FUNCTION: 0x0053CD40 [thunk]:GraphicsStructures::ObjectNodePointLight::`vector deleting destructor'
+// FUNCTION: 0x0053CD50 [thunk]:GraphicsStructures::ObjectNodePointLight::`vector deleting destructor'
+
 // FUNCTION: 0x0053CD60
 GraphicsStructures::ObjectNodePointLight::~ObjectNodePointLight()
 {
@@ -297,10 +305,7 @@ void GraphicsStructures::ObjectNodePointLight::Color(float *out)
 {
     if (useVariationTint == 0)
     {
-        *(int *)&out[0] = *(const int *)&color.v[0];
-        *(int *)&out[1] = *(const int *)&color.v[1];
-        *(int *)&out[2] = *(const int *)&color.v[2];
-        *(int *)&out[3] = *(const int *)&color.v[3];
+        memcpy(out, color.v, sizeof(color.v));
         return;
     }
     float *t = &owner->variationTint.x;
@@ -315,10 +320,7 @@ void GraphicsStructures::ObjectNodeAmbientLight::Color(float *out)
 {
     if (useVariationTint == 0)
     {
-        *(int *)&out[0] = *(const int *)&color.v[0];
-        *(int *)&out[1] = *(const int *)&color.v[1];
-        *(int *)&out[2] = *(const int *)&color.v[2];
-        *(int *)&out[3] = *(const int *)&color.v[3];
+        memcpy(out, color.v, sizeof(color.v));
         return;
     }
     float *t = &owner->variationTint.x;
@@ -355,6 +357,11 @@ GraphicsStructures::ObjectNodeLightProbe::ObjectNodeLightProbe(Object *owner, Ob
 {
 }
 
+// FUNCTION: 0x0053CF00 [thunk]:GraphicsStructures::ObjectNodeLightProbe::`vector deleting destructor'
+// FUNCTION: 0x0053CF10 [thunk]:GraphicsStructures::ObjectNodeLightProbe::`vector deleting destructor'
+// FUNCTION: 0x0053CF20 [thunk]:GraphicsStructures::ObjectNodeLightProbe::`vector deleting destructor'
+// FUNCTION: 0x0053CF30 [thunk]:GraphicsStructures::ObjectNodeLightProbe::`vector deleting destructor'
+
 // FUNCTION: 0x0053CF40
 GraphicsStructures::ObjectNodeLightProbe::~ObjectNodeLightProbe()
 {
@@ -365,6 +372,11 @@ GraphicsStructures::ObjectNodeAmbientLight::ObjectNodeAmbientLight(Object *owner
     : GraphicsStructures::ObjectNodeLight(owner, blueprint)
 {
 }
+
+// FUNCTION: 0x0053CFD0 [thunk]:GraphicsStructures::ObjectNodeAmbientLight::`vector deleting destructor'
+// FUNCTION: 0x0053CFE0 [thunk]:GraphicsStructures::ObjectNodeAmbientLight::`vector deleting destructor'
+// FUNCTION: 0x0053CFF0 [thunk]:GraphicsStructures::ObjectNodeAmbientLight::`vector deleting destructor'
+// FUNCTION: 0x0053D000 [thunk]:GraphicsStructures::ObjectNodeAmbientLight::`vector deleting destructor'
 
 // FUNCTION: 0x0053D010
 GraphicsStructures::ObjectNodeAmbientLight::~ObjectNodeAmbientLight()
@@ -383,6 +395,9 @@ void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f *pos
     this->score = (AbsSum2(c.x, c.y) + fabs(c.z)) / 3.0;
 }
 
+// FUNCTION: 0x0053D0A0 GraphicsStructures::ObjectNodeLight::`scalar deleting destructor'
+// FUNCTION: 0x0053D0C0 GraphicsStructures::ObjectNodePointLight::`scalar deleting destructor'
+
 // FUNCTION: 0x0053D0E0
 void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 {
@@ -395,10 +410,13 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
     this->radius = radius;
 }
 
+// FUNCTION: 0x0053D110 GraphicsStructures::ObjectNodeLightProbe::`scalar deleting destructor'
+// FUNCTION: 0x0053D130 GraphicsStructures::ObjectNodeAmbientLight::`scalar deleting destructor'
+
 // FUNCTION: 0x0053D150
 void GraphicsStructures::ObjectNodeLight::SetRoom(IRoomLayout *roomArg)
 {
-    CRoom *r = (CRoom *)roomArg;
+    CRoom *r = static_cast<CRoom *>(roomArg);
     int id = -1;
     if (r)
         id = r->roomId;
@@ -546,9 +564,9 @@ Graphics::IRenderableNode *Graphics::IAnimatableNode::vf2C()
 }
 
 // folded in the exe with Graphics::MaterialPass::GetVertexStreamMask (0x00503960)
-int *GraphicsStructures::ObjectNode::GetVertexStreamMask()
+Quaternion *GraphicsStructures::ObjectNode::GetLocalRotation()
 {
-    return reinterpret_cast<int *>(&localRotation);
+    return &localRotation;
 }
 
 // folded in the exe with Stub::ReturnZero (0x004137B0)

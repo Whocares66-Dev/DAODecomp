@@ -4,6 +4,7 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <EASTL/fixed_vector.h>
 #include <EASTL/string.h>
+#include <EASTL/vector.h>
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/AllocatorImpl.h"
@@ -89,6 +90,12 @@
 #include "Fesl/MemberCallback.h"
 #include <stddef.h>
 
+extern template eastl::string &eastl::string::assign(const char *, const char *);
+
+template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
+{
+}
+
 Fesl::StateHandler::~StateHandler()
 {
 }
@@ -117,12 +124,6 @@ int FUN_0041E7E0(int, int, int);
 void ConnectionStateHandler::vf54()
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->ReenterState();
-}
-
-template <> eastl::string &eastl::string::assign(const char *, const char *);
-
-template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
-{
 }
 
 // From src/ThirdParty_Fesl/0x00431160_FUN_00431160.cpp

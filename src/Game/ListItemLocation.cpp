@@ -181,25 +181,27 @@ unsigned char ListItemLocation::ContainsItem(CCItem *item)
 }
 
 // FUNCTION: 0x007CAA00
-ItemLocationKey *ListItemLocation::FindItemLocation(ItemLocationKey *out, CCItem *item)
+ItemLocationKey ListItemLocation::FindItemLocation(CCItem *item)
 {
-    if ((unsigned char)ContainsItemOrFalse(item))
+    ItemLocationKey result((UninitializedItemLocationKey()));
+    if (static_cast<unsigned char>(ContainsItemOrFalse(item)))
     {
         CCItem *target = item;
         int idx = items.IndexOf(target);
         int group = item->stackingGroupId.Get();
-        _ReadWriteBarrier();
-        volatile ItemLocationKey *key = out;
+        volatile ItemLocationKey *key = &result;
         key->group = group;
         key->index = idx;
         key->slot = 0xff;
         key->set = -1;
         key->reserved10 = -1;
         key->reserved14 = -1;
-        return out;
     }
-    *out = ItemLocation::s_invalidLocation;
-    return out;
+    else
+    {
+        result = ItemLocation::s_invalidLocation;
+    }
+    return result;
 }
 
 // FUNCTION: 0x007CAAA0

@@ -150,6 +150,8 @@ bool GraphicsStructures::ModelHierarchyReader::VisitChildNode(ObjectNodeBlueprin
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x0058C1D0 std::_Allocate<GraphicsStructures::TriangleIndices16>
+
 // FUNCTION: 0x0058C230 GraphicsStructures::ClothAttachment::ClothAttachment
 
 // FUNCTION: 0x0058C320
@@ -181,6 +183,8 @@ GraphicsStructures::ObjectNodeTerrainBlueprint::~ObjectNodeTerrainBlueprint()
 {
 }
 
+// FUNCTION: 0x0058C570 GraphicsStructures::ObjectNodeTerrainBlueprint::`scalar deleting destructor'
+
 // FUNCTION: 0x0058C590 GraphicsStructures::SpawnVolume::~SpawnVolume
 
 // FUNCTION: 0x0058C5C0
@@ -191,11 +195,15 @@ int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
 
 namespace Gff4
 {
+// FUNCTION: 0x0058C5D0 GraphicsStructures::ObjectNodeCrustBlueprint::`scalar deleting destructor'
+
 // FUNCTION: 0x0058C600
 inline __declspec(noinline) unsigned short ReadUInt16At(const char *base, int offset)
 {
     return *reinterpret_cast<const unsigned short *>(base + offset);
 }
+
+// FUNCTION: 0x0058C610 std::_Copy_opt<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16 *>
 
 // FUNCTION: 0x0058C660
 Math::Matrix4x4f *__cdecl ReadMatrix4At(Math::Matrix4x4f *out, const char *base, int offset)
@@ -219,6 +227,12 @@ void *CopyVector4At(void *out, const char *base, int offset)
 }
 
 } // namespace Gff4
+
+// FUNCTION: 0x0058C6B0 std::_Copy_backward_opt<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16 *>
+// FUNCTION: 0x0058C700 std::_Copy_opt<GraphicsStructures::ClothAttachment *,GraphicsStructures::ClothAttachment *>
+// FUNCTION: 0x0058C760 std::_Fill<GraphicsStructures::ClothAttachment *,GraphicsStructures::ClothAttachment>
+// FUNCTION: 0x0058C7B0 std::_Copy_backward_opt<GraphicsStructures::ClothAttachment *,GraphicsStructures::ClothAttachment *>
+// FUNCTION: 0x0058C820 std::_Uninit_copy<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16 *,std::allocator<GraphicsStructures::TriangleIndices16> >
 
 // FUNCTION: 0x0058C850
 bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(ObjectNodeMeshBlueprint *node)
@@ -258,6 +272,8 @@ ECBase::ECString Gff4::StructReader::ListPointer::GetElement(unsigned int index)
     return Gff4::ReadWString(data, offset + (index + 1) * sizeof(unsigned int));
 }
 
+// FUNCTION: 0x0058C9A0 std::fill<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16>
+
 // FUNCTION: 0x0058C9D0
 Math::Matrix4x4f *Gff4::StructReader::ReadMatrix4(Math::Matrix4x4f *out, Field *field,
                                                   const Math::Matrix4x4f *defaultValue)
@@ -277,6 +293,8 @@ Math::Matrix4x4f *Gff4::StructReader::ReadMatrix4(Math::Matrix4x4f *out, Field *
 
 namespace Gff4
 {
+// FUNCTION: 0x0058CA50 std::_Uninit_fill_n<GraphicsStructures::TriangleIndices16 *,unsigned int,GraphicsStructures::TriangleIndices16,std::allocator<GraphicsStructures::TriangleIndices16> >
+
 // FUNCTION: 0x0058CA80
 void *__cdecl ReadVector4At(void *out, const char *base, int offset)
 {
@@ -285,6 +303,9 @@ void *__cdecl ReadVector4At(void *out, const char *base, int offset)
 }
 
 } // namespace Gff4
+
+// FUNCTION: 0x0058CAA0 std::_Uninit_copy<GraphicsStructures::ClothAttachment *,GraphicsStructures::ClothAttachment *,std::allocator<GraphicsStructures::ClothAttachment> >
+
 // FUNCTION: 0x0058CB40
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructReader *reader,
                                                                    ObjectNodeBlueprint *node)
@@ -346,6 +367,8 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
     return true;
 }
 
+// FUNCTION: 0x0058CDF0 stdext::_Unchecked_move_backward<GraphicsStructures::TriangleIndices16 *,GraphicsStructures::TriangleIndices16 *>
+
 // FUNCTION: 0x0058CE20
 void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValue)
 {
@@ -360,6 +383,9 @@ void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValu
     memcpy(out, defaultValue, sizeof(Math::Vector4f));
     return out;
 }
+
+// FUNCTION: 0x0058CE90 stdext::_Unchecked_move_backward<GraphicsStructures::ClothAttachment *,GraphicsStructures::ClothAttachment *>
+// FUNCTION: 0x0058CEC0 std::_Uninit_fill_n<GraphicsStructures::ClothAttachment *,unsigned int,GraphicsStructures::ClothAttachment,std::allocator<GraphicsStructures::ClothAttachment> >
 
 // FUNCTION: 0x0058CF60
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
@@ -392,6 +418,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
     return true;
 }
 
+// FUNCTION: 0x0058D020 std::vector<GraphicsStructures::TriangleIndices16>::_Ufill
+
 // FUNCTION: 0x0058D060
 void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
 {
@@ -417,7 +445,13 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     return true;
 }
 
+// FUNCTION: 0x0058D180 std::vector<GraphicsStructures::TriangleIndices16>::erase
+
 // FUNCTION: 0x0058D1E0 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back
+
+// FUNCTION: 0x0058D250 std::vector<GraphicsStructures::TriangleIndices16>::_Umove<GraphicsStructures::TriangleIndices16 *>
+// FUNCTION: 0x0058D280 std::vector<GraphicsStructures::ClothAttachment>::_Ufill
+// FUNCTION: 0x0058D2C0 std::vector<GraphicsStructures::ClothAttachment>::_Destroy
 
 // FUNCTION: 0x0058D2F0
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
@@ -444,11 +478,26 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
 }
 
 // FUNCTION: 0x0058D420 std::vector<GraphicsStructures::ClothAttachment>::_Tidy
+
+// FUNCTION: 0x0058D470 std::vector<GraphicsStructures::ClothAttachment>::erase
+// FUNCTION: 0x0058D4F0 std::vector<GraphicsStructures::ClothAttachment>::_Umove<GraphicsStructures::ClothAttachment *>
+// FUNCTION: 0x0058D520 std::vector<unsigned int>::_Insert<unsigned int *>
+// FUNCTION: 0x0058D710 std::vector<GraphicsStructures::TriangleIndices16>::_Insert_n
+// FUNCTION: 0x0058D9C0 std::vector<GraphicsStructures::ClothAttachment>::_Insert_n
+// FUNCTION: 0x0058DD00 std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int,GraphicsStructures::TriangleIndices16)
+// FUNCTION: 0x0058DDD0 std::vector<GraphicsStructures::EmitterPhysicsBindRule>::insert
+// FUNCTION: 0x0058DE80 std::vector<GraphicsStructures::ClothAttachment>::resize(unsigned int,GraphicsStructures::ClothAttachment)
+// FUNCTION: 0x0058DFB0 std::vector<GraphicsStructures::ClothAttachment>::insert
+// FUNCTION: 0x0058E070 std::vector<unsigned int>::_Assign<unsigned int *>
+
 // FUNCTION: 0x0058E0D0 std::vector<GraphicsStructures::EmitterPhysicsBindRule>::push_back
 // FUNCTION: 0x0058E170 std::vector<GraphicsStructures::ClothAttachment>::push_back
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x0058E220 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::ECDynArray
+// FUNCTION: 0x0058E290 std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int)
+
 // FUNCTION: 0x0058E2B0
 void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *, unsigned int *array,
                                           unsigned int count)
@@ -469,10 +518,15 @@ template <> ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(
     }
 }
 
+// FUNCTION: 0x0058E340 std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int)
+// FUNCTION: 0x0058E370 std::vector<GraphicsStructures::ModelExport>::resize(unsigned int)
+
 // FUNCTION: 0x0058E3A0
 GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh() : verts(0), normals(0), tris(0)
 {
 }
+
+// FUNCTION: 0x0058E420 GraphicsStructures::SpawnVolumeMesh::`scalar deleting destructor'
 
 // FUNCTION: 0x0058E460
 GraphicsStructures::ClothDescription::ClothDescription()
@@ -513,22 +567,13 @@ bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeIrradianceNode(Gff4
     {
         structReader->ReadMatrix4(
             &m, structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceRed), &d);
-        blueprint->irradianceRed.row[0] = m.row[0];
-        blueprint->irradianceRed.row[1] = m.row[1];
-        blueprint->irradianceRed.row[2] = m.row[2];
-        blueprint->irradianceRed.row[3] = m.row[3];
+        blueprint->irradianceRed = m;
         structReader->ReadMatrix4(
             &m, structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceGreen), &d);
-        blueprint->irradianceGreen.row[0] = m.row[0];
-        blueprint->irradianceGreen.row[1] = m.row[1];
-        blueprint->irradianceGreen.row[2] = m.row[2];
-        blueprint->irradianceGreen.row[3] = m.row[3];
+        blueprint->irradianceGreen = m;
         structReader->ReadMatrix4(
             &m, structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceBlue), &d);
-        blueprint->irradianceBlue.row[0] = m.row[0];
-        blueprint->irradianceBlue.row[1] = m.row[1];
-        blueprint->irradianceBlue.row[2] = m.row[2];
-        blueprint->irradianceBlue.row[3] = m.row[3];
+        blueprint->irradianceBlue = m;
     }
     else
     {

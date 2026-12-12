@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include "DirtySDK/Util.h"
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoHttpState.h"
@@ -190,14 +191,12 @@ static int ProtoHttpRequest(ProtoHttpRef *ref, const char *url, const char *data
     int port = 0;
     int prevState = ref->state;
     unsigned char reconnect = 0;
-    int kindBuf[2];
-    int hostBuf[64];
-    char *kind = (char *)kindBuf;
-    char *host = (char *)hostBuf;
+    char kind[8];
+    char host[256];
     char dummy;
 
     ProtoHttpResetRequest(ref);
-    url = ProtoHttpUrlParse(url, kind, 8, host, 0x100, &port);
+    url = ProtoHttpUrlParse(url, kind, sizeof(kind), host, sizeof(host), &port);
     int secure = (ds_stricmp(kind, "https") == 0) ? 1 : 0;
     if (port == 0)
     {
@@ -459,9 +458,9 @@ void ProtoHttpDestroy(ProtoHttpRef *ref)
     char *recv = ref->inpBuf;
     if (recv != 0)
     {
-        FESL::Free((void *)recv, 0x70687470, ref->memGroup);
+        FESL::Free(recv, 'phtp', ref->memGroup);
     }
-    FESL::Free(ref, 0x70687470, ref->memGroup);
+    FESL::Free(ref, 'phtp', ref->memGroup);
 }
 
 // FUNCTION: 0x00447380
@@ -629,27 +628,23 @@ int ProtoHttpStatus(ProtoHttpRef *ref, int select, char *buffer, int length)
 // FUNCTION: 0x00447730
 int ProtoHttpUrlEncodeIntParm(char *dst, int size, const char *name, int value)
 {
-    int storage[8];
-    char *buf = (char *)storage;
-    ds_snzprintf(buf, 32, "%d", value);
+    char buf[32];
+    ds_snzprintf(buf, sizeof(buf), "%d", value);
     const char *p = buf;
     --size;
     while (*dst && size > 0)
     {
         ++dst;
-        const char *p = buf;
         --size;
     }
     while (*name && size > 0)
     {
         *dst++ = *name++;
-        const char *p = buf;
         --size;
     }
     while (*p && size > 0)
     {
         *dst++ = *p++;
-        const char *p = buf;
         --size;
     }
     *dst = 0;
@@ -746,10 +741,10 @@ ProtoHttpRef *ProtoHttpCreate(int size)
     int group = DirtyMemGroupQuery();
     if (size < 0x1000)
         size = 0x1000;
-    ProtoHttpRef *p = (ProtoHttpRef *)FESL::Alloc(0xd74, 0x70687470, group);
+    ProtoHttpRef *p = (ProtoHttpRef *)FESL::Alloc(sizeof(ProtoHttpRef), 'phtp', group);
     if (!p)
         goto fail;
-    memset(p, 0, 0xd74);
+    memset(p, 0, sizeof(*p));
     p->ssl = ProtoSSLCreate();
     if (!p->ssl)
     {
@@ -757,7 +752,7 @@ ProtoHttpRef *ProtoHttpCreate(int size)
         p = 0;
         return p;
     }
-    p->inpBuf = (char *)FESL::Alloc(size, 0x70687470, group);
+    p->inpBuf = (char *)FESL::Alloc(size, 'phtp', group);
     if (!p->inpBuf)
     {
         ProtoHttpDestroy(p);
@@ -781,7 +776,7 @@ fail:
 // FUNCTION: 0x00447A10
 void __cdecl ProtoHttpUpdate(ProtoHttpRef *ref)
 {
-    unsigned int tmpBuf[64];
+    char tmpBuf[256];
     int res;
 
     ProtoSSLUpdate(ref->ssl);
@@ -835,10 +830,10 @@ void __cdecl ProtoHttpUpdate(ProtoHttpRef *ref)
 
     if (ref->state == 3)
     {
-        res = ProtoHttpRecvData(ref, (char *)tmpBuf, 1);
+        res = ProtoHttpRecvData(ref, tmpBuf, 1);
         if (res > 0)
         {
-            ref->inpBuf[0] = ((char *)tmpBuf)[0];
+            ref->inpBuf[0] = tmpBuf[0];
             ref->inpLen = 1;
             ref->inpOff = 0;
             ref->state = 4;

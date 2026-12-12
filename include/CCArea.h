@@ -279,8 +279,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void ObjectsNearCreature(CCCreature *creature, float radius, bool filter,
                              ECBase::ECDynArray<CCCreature *> *out);       // 0x0073F0E0
     void RaiseAreaLoadSpecialEvent(CCPlayer *player, unsigned char saved); // 0x0067F1C0
-    bool RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *outB,
-                               CWalkHitInfo *info); // 0x006851D0
+    bool RaycastAllSegmentWalk(const Math::Vector4f *start, const Math::Vector4f *end, Math::Vector4f *firstHit,
+                               Math::Vector4f *lastHit, CWalkHitInfo *info); // 0x006851D0
     int ReadAreaEffectList(unsigned int *areStruct,
                            Gff4::BlockRef *saveStructPtr); // 0x0067E0D0
     int ReadAreaFields(unsigned *are_gff);                 // 0x00682A70

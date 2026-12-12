@@ -1,10 +1,11 @@
 #pragma once
-// GFxLog as the game has it: the SDK's class (GFxState at +0,
-// GFxLogBase<GFxLog> at +0x14). Its vftable 0x00AF530C has the destructor and
-// LogMessageVarg (0x0090CED0, which writes the formatted message to
-// OutputDebugString). GFxLogBase<GFxLog>::LogError is out of line in the game
-// (0x0090C4A0): the callers pass the GFxLogBase subobject (log + 0x14) as the
-// first, cdecl argument.
+// GFxLog has GFxState at +0 and GFxLogBase<GFxLog> at +0x14. The primary
+// vftable at 0x00AF53B0 holds the deleting destructor (0x00510FE0) and
+// LogMessageVarg (0x0090CED0). The secondary vftable is at 0x00AF53A4.
+// GFxLogBase<GFxLog>'s own vftable at 0x00AF530C holds its scalar deleting
+// destructor (0x00511010) and IsVerboseActionErrors (0x004137C0).
+// GFxLogBase<GFxLog>::LogError (0x0090C4A0) takes the base subobject
+// (log + 0x14) as its first cdecl argument.
 #include "GFxLogBase.h"
 #include "GFxState.h"
 #include "gfx/GRefCount.h"

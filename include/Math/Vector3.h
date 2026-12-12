@@ -101,8 +101,8 @@ struct Vector3
     static float LengthSquared2D(float *vec);                      // 0x004EADB0
     static float *FromAngle(float *out,
                             float angle); // 0x004EAE30 (eax holds out at its ret)
-    static Vector3 *RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, const Vector3 *axis,
-                                    float angle);                // 0x0053DFA0
+    template <class Out, class V, class Axis>
+    static Out *RotateAboutAxis(Out *__restrict out, const V *v, const Axis *axis, float angle); // 0x0053DFA0
     static float *Lerp(float *out, float *a, float *b, float t); // 0x005B0DB0
     static float Length2D(float *v);                             // 0x00679FB0
     bool IsZeroXYZ() const;                                      // 0x0062EA50

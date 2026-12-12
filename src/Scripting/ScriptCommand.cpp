@@ -1155,10 +1155,6 @@ enum ServerCommandId
     kGetAttackTarget = 0x20a,
     kUnlockAchievementById = 0x268,
     kUnlockAchievement = 0x27e,
-    kSetEffectInteger = 0x2ac,
-    kSetEffectFloat = 0x2ae,
-    kSetEffectObject = 0x2b0,
-    kSetEffectString = 0x2b2,
 };
 
 } // namespace
@@ -1349,7 +1345,7 @@ template <class T> static __forceinline void **StructureOut(T **out)
 
 static __forceinline int StackPushString(const ECBase::ECString &s)
 {
-    return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
+    return g_pVirtualMachine->StackPushString(&s);
 }
 
 static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
@@ -2464,21 +2460,20 @@ int ScriptCommand::GETSTRINGBYSTRID(int, int)
 // FUNCTION: 0x00650740
 int ScriptCommand::GETEVENTINTEGER(int, int)
 {
-    CDataArrays *pCStack;
-    int uStack;
-    int iStack;
+    CScriptEvent *event;
+    int index;
+    int value;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&pCStack)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    iStack = -1;
-    if (pCStack != 0)
-        iStack = pCStack->GetInteger(uStack);
-    if (g_pVirtualMachine->StackPushInteger(iStack) == 0)
+    value = -1;
+    if (event != 0)
+        value = event->GetInteger(index);
+    if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
-    if (pCStack != 0)
-        delete pCStack;
+    delete event;
     return 0;
 }
 
@@ -2486,22 +2481,21 @@ int ScriptCommand::GETEVENTINTEGER(int, int)
 // FUNCTION: 0x006507C0
 int ScriptCommand::SETEVENTINTEGER(int, int)
 {
-    CDataArrays *cs;
-    int a;
-    int b;
+    CScriptEvent *event;
+    int index;
+    int value;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&cs)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&value) == 0)
         return VMError::StackUnderflow;
-    if (cs != 0)
-        cs->SetInteger(a, b);
-    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, cs) == 0)
+    if (event != 0)
+        event->SetInteger(index, value);
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, event) == 0)
         return VMError::StackOverflow;
-    if (cs != 0)
-        delete cs;
+    delete event;
     return 0;
 }
 
@@ -2509,19 +2503,18 @@ int ScriptCommand::SETEVENTINTEGER(int, int)
 // FUNCTION: 0x00650860
 int ScriptCommand::GETEVENTFLOAT(int, int)
 {
-    CDataArrays *pCStack;
-    int uStack;
-    float fStack;
+    CScriptEvent *event;
+    int index;
+    float value;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&pCStack)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    fStack = pCStack->GetFloat(uStack);
-    if (g_pVirtualMachine->StackPushFloat(fStack) == 0)
+    value = event->GetFloat(index);
+    if (g_pVirtualMachine->StackPushFloat(value) == 0)
         return VMError::StackOverflow;
-    if (pCStack != 0)
-        delete pCStack;
+    delete event;
     return 0;
 }
 
@@ -2529,21 +2522,20 @@ int ScriptCommand::GETEVENTFLOAT(int, int)
 // FUNCTION: 0x006508F0
 int ScriptCommand::SETEVENTFLOAT(int, int)
 {
-    CDataArrays *pCStack;
-    int uStack;
-    float fStack;
+    CScriptEvent *event;
+    int index;
+    float value;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&pCStack)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&uStack) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopFloat(&fStack) == 0)
+    if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    pCStack->SetFloat(uStack, fStack);
-    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, pCStack) == 0)
+    event->SetFloat(index, value);
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, event) == 0)
         return VMError::StackOverflow;
-    if (pCStack != 0)
-        delete pCStack;
+    delete event;
     return 0;
 }
 
@@ -2551,17 +2543,17 @@ int ScriptCommand::SETEVENTFLOAT(int, int)
 // FUNCTION: 0x00650990
 int ScriptCommand::GETEVENTOBJECT(int, int)
 {
-    CDataArrays *pStack;
-    int idx;
+    CScriptEvent *event;
+    int index;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&pStack)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    int obj = pStack->GetObject(idx);
-    if (g_pVirtualMachine->StackPushObject(obj) == 0)
+    int value = event->GetObject(index);
+    if (g_pVirtualMachine->StackPushObject(value) == 0)
         return VMError::StackOverflow;
-    delete pStack;
+    delete event;
     return 0;
 }
 
@@ -2569,20 +2561,20 @@ int ScriptCommand::GETEVENTOBJECT(int, int)
 // FUNCTION: 0x00650A10
 int ScriptCommand::SETEVENTOBJECT(int, int)
 {
-    CDataArrays *pStack;
-    int idx;
-    int obj;
+    CScriptEvent *event;
+    int index;
+    int value;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&pStack)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+    if (g_pVirtualMachine->StackPopObject(&value) == 0)
         return VMError::StackUnderflow;
-    pStack->SetObject(idx, obj);
-    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, pStack) == 0)
+    event->SetObject(index, value);
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, event) == 0)
         return VMError::StackOverflow;
-    delete pStack;
+    delete event;
     return 0;
 }
 
@@ -2590,18 +2582,18 @@ int ScriptCommand::SETEVENTOBJECT(int, int)
 // FUNCTION: 0x00650AB0
 int ScriptCommand::GETEVENTSTRING(int, int)
 {
-    ECBase::ECString s;
-    CDataArrays *arr;
-    int idx;
+    ECBase::ECString value;
+    CScriptEvent *event;
+    int index;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&arr)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    s = *arr->GetString(idx);
-    if (g_pVirtualMachine->StackPushString(&s) == 0)
+    value = *event->GetString(index);
+    if (g_pVirtualMachine->StackPushString(&value) == 0)
         return VMError::StackOverflow;
-    delete arr;
+    delete event;
     return 0;
 }
 
@@ -2609,21 +2601,20 @@ int ScriptCommand::GETEVENTSTRING(int, int)
 // FUNCTION: 0x00650BC0
 int ScriptCommand::SETEVENTSTRING(int, int)
 {
-    ECBase::ECString s;
-    CDataArrays *arr;
-    int idx;
+    ECBase::ECString value;
+    CScriptEvent *event;
+    int index;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure,
-                                                   StructureOut(&arr)) == 0)
+                                                   StructureOut(&event)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopString(&s) == 0)
+    if (g_pVirtualMachine->StackPopString(&value) == 0)
         return VMError::StackUnderflow;
-    arr->SetString(idx, &s);
-    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, arr) == 0)
+    event->SetString(index, &value);
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Event - ScriptType::EngineStructure, event) == 0)
         return VMError::StackOverflow;
-    if (arr != 0)
-        delete arr;
+    delete event;
     return 0;
 }
 
@@ -2806,103 +2797,97 @@ int ScriptCommand::PLAYCUTSCENE(int, int)
 
 // From src/Scripting/0x00651270_ScriptCommand_GetEffectValue.cpp
 // FUNCTION: 0x00651270
-int ScriptCommand::GetEffectValue(int id, int)
+int ScriptCommand::GetEffectValue(int commandId, int)
 {
-    CDataArrays *arr = 0;
-    int idx;
-    float f;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, StructureOut(&arr)) == 0)
+    CGameEffect *effect = 0;
+    int index;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Effect - ScriptType::EngineStructure,
+                                                   StructureOut(&effect)) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (id == 0x2ab)
+    if (commandId == COMMAND_GETEFFECTINTEGER)
     {
-        int v = -1;
-        if (arr)
-            v = arr->GetInteger(idx);
-        if (g_pVirtualMachine->StackPushInteger(v) == 0)
+        int value = -1;
+        if (effect)
+            value = effect->GetInteger(index);
+        if (g_pVirtualMachine->StackPushInteger(value) == 0)
             return Scripting::VMError::StackOverflow;
     }
-    else if (id == 0x2ad)
+    else if (commandId == COMMAND_GETEFFECTFLOAT)
     {
-        f = -1.0f;
-        if (arr)
-            f = arr->GetFloat(idx);
-        if (g_pVirtualMachine->StackPushFloat(f) == 0)
+        float value = -1.0f;
+        if (effect)
+            value = effect->GetFloat(index);
+        if (g_pVirtualMachine->StackPushFloat(value) == 0)
             return Scripting::VMError::StackOverflow;
     }
-    else if (id == 0x2af)
+    else if (commandId == COMMAND_GETEFFECTOBJECT)
     {
-        int v = -1;
-        if (arr)
-            v = arr->GetObject(idx);
-        if (g_pVirtualMachine->StackPushObject(v) == 0)
+        int value = -1;
+        if (effect)
+            value = effect->GetObject(index);
+        if (g_pVirtualMachine->StackPushObject(value) == 0)
             return Scripting::VMError::StackOverflow;
     }
-    else if (id == 0x2b1)
+    else if (commandId == COMMAND_GETEFFECTSTRING)
     {
-        ECBase::ECString s;
-        if (arr)
-        {
-            ECBase::ECString *p = arr->GetString(idx);
-            s = *p;
-        }
-        if (g_pVirtualMachine->StackPushString(&s) == 0)
+        ECBase::ECString value;
+        if (effect)
+            value = *effect->GetString(index);
+        if (g_pVirtualMachine->StackPushString(&value) == 0)
             return Scripting::VMError::StackOverflow;
     }
-    if (arr)
-        delete arr;
+    delete effect;
     return 0;
 }
 
 // From src/Scripting/0x00651430_ScriptCommand_SetEffectValue.cpp
 // FUNCTION: 0x00651430
-int ScriptCommand::SetEffectValue(int param, int)
+int ScriptCommand::SetEffectValue(int commandId, int)
 {
-    CDataArrays *arr = 0;
-    int id;
-    union {
-        int i;
-        float f;
-    } value;
+    CGameEffect *effect = 0;
+    int index;
     if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Effect - ScriptType::EngineStructure,
-                                                   StructureOut(&arr)) == 0)
+                                                   StructureOut(&effect)) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&id) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return VMError::StackUnderflow;
-    if (param == kSetEffectInteger)
+    if (commandId == COMMAND_SETEFFECTINTEGER)
     {
-        if (g_pVirtualMachine->StackPopInteger(&value.i) == 0)
+        int value;
+        if (g_pVirtualMachine->StackPopInteger(&value) == 0)
             return VMError::StackUnderflow;
-        if (arr != 0)
-            arr->SetInteger(id, value.i);
+        if (effect != 0)
+            effect->SetInteger(index, value);
     }
-    else if (param == kSetEffectFloat)
+    else if (commandId == COMMAND_SETEFFECTFLOAT)
     {
-        if (g_pVirtualMachine->StackPopFloat(&value.f) == 0)
+        float value;
+        if (g_pVirtualMachine->StackPopFloat(&value) == 0)
             return VMError::StackUnderflow;
-        if (arr != 0)
-            arr->SetFloat(id, value.f);
+        if (effect != 0)
+            effect->SetFloat(index, value);
     }
-    else if (param == kSetEffectObject)
+    else if (commandId == COMMAND_SETEFFECTOBJECT)
     {
-        if (g_pVirtualMachine->StackPopObject(&value.i) == 0)
+        int value;
+        if (g_pVirtualMachine->StackPopObject(&value) == 0)
             return VMError::StackUnderflow;
-        if (arr != 0)
-            arr->SetObject(id, value.i);
+        if (effect != 0)
+            effect->SetObject(index, value);
     }
-    else if (param == kSetEffectString)
+    else if (commandId == COMMAND_SETEFFECTSTRING)
     {
-        ECBase::ECString s;
-        if (g_pVirtualMachine->StackPopString(&s) == 0)
+        ECBase::ECString value;
+        if (g_pVirtualMachine->StackPopString(&value) == 0)
             return VMError::StackUnderflow;
-        if (arr != 0)
-            arr->SetString(id, &s);
+        if (effect != 0)
+            effect->SetString(index, &value);
     }
-    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Effect - ScriptType::EngineStructure, arr) == 0)
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Effect - ScriptType::EngineStructure, effect) == 0)
         return VMError::StackOverflow;
-    if (arr != 0)
-        delete arr;
+    delete effect;
     return 0;
 }
 
@@ -12651,7 +12636,7 @@ int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
         return Scripting::VMError::StackUnderflow;
 
     Math::Vector4f position(0.0f, 0.0f, 0.0f);
-    bool found = g_clientExoApp->GetParty()->GetFollowerFormationPositionForControlled(followerId, &position.x);
+    bool found = g_clientExoApp->GetParty()->GetFollowerFormationPositionForControlled(followerId, &position);
     CScriptLocation *location = new CScriptLocation;
     if (found)
     {
@@ -17887,7 +17872,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
         if (p != 0)
         {
             ECBase::ECDynArray<CCItem *> bc(0);
-            if (CCItem::CreateItemsFromTemplate(&static_cast<const ResRef &>(resName), &tag, args[0], &bc))
+            if (CCItem::CreateItemsFromTemplate(resName, tag, args[0], &bc))
             {
                 for (unsigned int i = 0; i < bc.size(); ++i)
                 {

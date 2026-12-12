@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include "DirtySDK/LockerApi.h"
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProfanityFilter.h"
@@ -236,8 +237,8 @@ static inline int ReadLockerError(LockerApiRef *api, const char **ppXml)
 // FUNCTION: 0x00A1CBA0
 static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
 {
-    int gameBuf[8];
-    int persBuf[8];
+    char gameBuf[32];
+    char persBuf[32];
     const char *xml;
     if (ReadLockerError(api, &xml) != 0)
     {
@@ -247,8 +248,8 @@ static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
     int maxFiles = XmlAttribGetInteger(xml, "maxFiles", 0);
     int numBytes = XmlAttribGetInteger(xml, "numBytes", 0);
     int maxBytes = XmlAttribGetInteger(xml, "maxBytes", 0);
-    XmlAttribGetString(xml, "game", (char *)gameBuf, sizeof(gameBuf), "");
-    XmlAttribGetString(xml, "pers", (char *)persBuf, sizeof(persBuf), "");
+    XmlAttribGetString(xml, "game", gameBuf, sizeof(gameBuf), "");
+    XmlAttribGetString(xml, "pers", persBuf, sizeof(persBuf), "");
     if (numFiles > 500)
     {
         numFiles = 500;
@@ -261,8 +262,8 @@ static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
     dir->maxFiles = maxFiles;
     dir->numBytes = numBytes;
     dir->maxBytes = maxBytes;
-    ds_strnzcpy(dir->game, (const char *)gameBuf, 0x40);
-    ds_strnzcpy(dir->pers, (const char *)persBuf, 0x20);
+    ds_strnzcpy(dir->game, gameBuf, 0x40);
+    ds_strnzcpy(dir->pers, persBuf, 0x20);
     const char *fileXml = XmlFind(xml, "LOCKER.FILE");
     if (fileXml != 0)
     {
@@ -308,24 +309,23 @@ static int FUN_00A1CD40(LockerApiRef *api)
 // FUNCTION: 0x00A1CD80
 static int FUN_00A1CD80(LockerApiRef *api)
 {
-    int urlBuf[0x100];
-    char *url = (char *)urlBuf;
+    char url[1024];
     int attr = api->curAttr;
     if (attr == -1)
     {
         attr = api->curFile.info.attributes;
     }
-    ds_snzprintf(url, 0x400, "%s?site=easo&cmd=%s&lkey=%s", api->url, "nfo", api->lkey);
-    ProtoHttpUrlEncodeStrParm(url, 0x400, "&name=", api->curFile.info.fileName);
-    ProtoHttpUrlEncodeStrParm(url, 0x400, "&type=", api->curFile.info.fileType);
-    ProtoHttpUrlEncodeStrParm(url, 0x400, "&game=", api->curFile.info.gameName);
-    ProtoHttpUrlEncodeIntParm(url, 0x400, "&attr=", attr);
-    ProtoHttpUrlEncodeStrParm(url, 0x400, "&idnt=", api->curFile.info.identifier);
-    ProtoHttpUrlEncodeIntParm(url, 0x400, "&vers=", api->curFile.info.version);
-    ProtoHttpUrlEncodeIntParm(url, 0x400, "&perm=", api->curFile.info.permissions);
+    ds_snzprintf(url, sizeof(url), "%s?site=easo&cmd=%s&lkey=%s", api->url, "nfo", api->lkey);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&name=", api->curFile.info.fileName);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&type=", api->curFile.info.fileType);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&game=", api->curFile.info.gameName);
+    ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&attr=", attr);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&idnt=", api->curFile.info.identifier);
+    ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&vers=", api->curFile.info.version);
+    ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&perm=", api->curFile.info.permissions);
     if (api->curFile.info.description[0] != '\0')
     {
-        ProtoHttpUrlEncodeStrParm(url, 0x400, "&desc=", api->curFile.info.description);
+        ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&desc=", api->curFile.info.description);
     }
     if (ProtoHttpPost(api->http, url, 0, 0, 0) < 0)
     {
@@ -338,26 +338,25 @@ static int FUN_00A1CD80(LockerApiRef *api)
 // FUNCTION: 0x00A1CEE0
 static int FUN_00A1CEE0(LockerApiRef *api)
 {
-    int urlBuf[0x300];
-    char *url = (char *)urlBuf;
-    ds_snzprintf(url, 0xc00, "%s?site=easo&cmd=%s&lkey=%s", api->url, "put", api->lkey);
-    ProtoHttpUrlEncodeStrParm(url, 0xc00, "&name=", api->curFile.info.fileName);
-    ProtoHttpUrlEncodeStrParm(url, 0xc00, "&desc=", api->curFile.info.description);
-    ProtoHttpUrlEncodeStrParm(url, 0xc00, "&type=", api->curFile.info.fileType);
-    ProtoHttpUrlEncodeStrParm(url, 0xc00, "&idnt=", api->curFile.info.identifier);
-    ProtoHttpUrlEncodeIntParm(url, 0xc00, "&perm=", api->curFile.info.permissions);
-    ProtoHttpUrlEncodeIntParm(url, 0xc00, "&attr=", api->curAttr);
-    ProtoHttpUrlEncodeIntParm(url, 0xc00, "&locs=", api->curFile.info.localSize);
-    ProtoHttpUrlEncodeStrParm(url, 0xc00, "&pers=", api->curPers);
-    ProtoHttpUrlEncodeIntParm(url, 0xc00, "&vers=", api->curFile.info.version);
-    ds_strnzcat(url, api->metaBuf, 0xc00);
+    char url[3072];
+    ds_snzprintf(url, sizeof(url), "%s?site=easo&cmd=%s&lkey=%s", api->url, "put", api->lkey);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&name=", api->curFile.info.fileName);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&desc=", api->curFile.info.description);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&type=", api->curFile.info.fileType);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&idnt=", api->curFile.info.identifier);
+    ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&perm=", api->curFile.info.permissions);
+    ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&attr=", api->curAttr);
+    ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&locs=", api->curFile.info.localSize);
+    ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&pers=", api->curPers);
+    ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&vers=", api->curFile.info.version);
+    ds_strnzcat(url, api->metaBuf, sizeof(url));
     if (api->overwrite != 0)
     {
-        ProtoHttpUrlEncodeIntParm(url, 0xc00, "&over=", 1);
+        ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&over=", 1);
     }
     if (api->gameFilter[0] != '\0')
     {
-        ProtoHttpUrlEncodeStrParm(url, 0xc00, "&game=", api->gameFilter);
+        ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&game=", api->gameFilter);
     }
     api->totalSize = api->curFile.info.fileSize;
     if (ProtoHttpPost(api->http, url, 0, api->curFile.info.fileSize, 0) < 0)
@@ -521,17 +520,16 @@ static int FUN_00A1D2B0(LockerApiRef *api)
         const char *fileXml = XmlFind(xml, "LOCKER.FILE");
         if (fileXml != 0)
         {
-            int fileStorage[sizeof(LockerFile) / sizeof(int)];
-            LockerFile &file = *(LockerFile *)fileStorage;
+            LockerFile file;
             FUN_00A1CAA0(&file, fileXml, api->directory.numFiles);
             int i;
             for (i = 0; i < api->directory.numFiles; ++i)
             {
                 LockerFile *p = &api->directory.files[i];
-                if (strcmp((const char *)file.info.fileName, (const char *)p->info.fileName) == 0 &&
-                    strcmp((const char *)file.info.fileType, (const char *)p->info.fileType) == 0 &&
-                    strcmp((const char *)file.info.gameName, (const char *)p->info.gameName) == 0 &&
-                    ds_stricmp((const char *)file.info.identifier, (const char *)p->info.identifier) == 0 &&
+                if (strcmp(file.info.fileName, p->info.fileName) == 0 &&
+                    strcmp(file.info.fileType, p->info.fileType) == 0 &&
+                    strcmp(file.info.gameName, p->info.gameName) == 0 &&
+                    ds_stricmp(file.info.identifier, p->info.identifier) == 0 &&
                     file.info.permissions == p->info.permissions)
                 {
                     file.id = i;
@@ -728,18 +726,17 @@ void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second)
 // FUNCTION: 0x00A1D8D0
 void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game)
 {
-    int storage[64];
-    char *url = (char *)storage;
+    char url[256];
     if (p->state == 0)
     {
         memset(&p->directory, 0, 0x31580);
         p->error = 0;
-        DirtySDK::ds_snzprintf(url, 256, "%s?site=easo&cmd=%s&lkey=%s", p->url, "dir", p->lkey);
-        DirtySDK::ProtoHttpUrlEncodeStrParm(url, 256, "&pers=", persona);
+        DirtySDK::ds_snzprintf(url, sizeof(url), "%s?site=easo&cmd=%s&lkey=%s", p->url, "dir", p->lkey);
+        DirtySDK::ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&pers=", persona);
         if (game)
         {
             DirtySDK::ds_strnzcpy(p->gameFilter, game, 0x40);
-            DirtySDK::ProtoHttpUrlEncodeStrParm(url, 256, "&game=", game);
+            DirtySDK::ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&game=", game);
         }
         if (DirtySDK::ProtoHttpGet(p->http, url, 0) >= 0)
             p->state = 1;
@@ -764,7 +761,7 @@ void LockerApiSortDirectory(LockerApiRef *ref, int a, int b)
         ref->sort = a;
         ref->direction = b;
         LockerDirectory *directory = &ref->directory;
-        MergeSort(ref, (char *)directory->files, directory->numFiles, 0x194, FUN_00A1C780);
+        MergeSort(ref, (char *)directory->files, directory->numFiles, sizeof(LockerFile), FUN_00A1C780);
         for (int i = 0; i < ref->directory.numFiles; ++i)
             ref->directory.files[i].id = i;
     }
@@ -773,8 +770,7 @@ void LockerApiSortDirectory(LockerApiRef *ref, int a, int b)
 // FUNCTION: 0x00A1DA40
 void LockerApiStartDownload(LockerApiRef *api, int id)
 {
-    int buffer[128];
-    char *url = (char *)buffer;
+    char url[512];
     if (api->state == 0)
     {
         LockerFile *file = FindLockerFile(api, id);
@@ -783,13 +779,13 @@ void LockerApiStartDownload(LockerApiRef *api, int id)
             api->curFile = *file;
             api->curFileId = id;
             api->error = 0;
-            ds_snzprintf(url, 512, "%s?site=easo&cmd=%s&lkey=%s", api->url, "get", api->lkey);
-            ProtoHttpUrlEncodeStrParm(url, 512, "&pers=", api->directory.pers);
-            ProtoHttpUrlEncodeStrParm(url, 512, "&name=", file->info.fileName);
-            ProtoHttpUrlEncodeStrParm(url, 512, "&type=", file->info.fileType);
-            ProtoHttpUrlEncodeStrParm(url, 512, "&game=", file->info.gameName);
-            ProtoHttpUrlEncodeStrParm(url, 512, "&idnt=", file->info.identifier);
-            ProtoHttpUrlEncodeIntParm(url, 512, "&vers=", api->curFile.info.version);
+            ds_snzprintf(url, sizeof(url), "%s?site=easo&cmd=%s&lkey=%s", api->url, "get", api->lkey);
+            ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&pers=", api->directory.pers);
+            ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&name=", file->info.fileName);
+            ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&type=", file->info.fileType);
+            ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&game=", file->info.gameName);
+            ProtoHttpUrlEncodeStrParm(url, sizeof(url), "&idnt=", file->info.identifier);
+            ProtoHttpUrlEncodeIntParm(url, sizeof(url), "&vers=", api->curFile.info.version);
             api->bodySize = file->info.fileSize;
             if (ProtoHttpGet(api->http, url, 0) >= 0)
                 api->state = 4;
@@ -868,8 +864,7 @@ int LockerApiWrite(LockerApiRef *api, const void *data)
 // FUNCTION: 0x00A1DD60
 void FUN_00A1DD60(LockerApiRef *p, int id)
 {
-    int storage[128];
-    char *buf = (char *)storage;
+    char buf[512];
     if (p->state == 0)
     {
         LockerFile *entry = FindLockerFile(p, id);
@@ -878,13 +873,13 @@ void FUN_00A1DD60(LockerApiRef *p, int id)
             memcpy(&p->curFile, entry, sizeof(*entry));
             p->curFileId = id;
             p->error = 0;
-            DirtySDK::ds_snzprintf(buf, 512, "%s?site=easo&cmd=%s&lkey=%s", p->url, "del", p->lkey);
-            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, 512, "&name=", entry->info.fileName);
-            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, 512, "&type=", entry->info.fileType);
-            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, 512, "&game=", entry->info.gameName);
-            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, 512, "&pers=", p->directory.pers);
-            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, 512, "&idnt=", entry->info.identifier);
-            DirtySDK::ProtoHttpUrlEncodeIntParm(buf, 512, "&vers=", p->curFile.info.version);
+            DirtySDK::ds_snzprintf(buf, sizeof(buf), "%s?site=easo&cmd=%s&lkey=%s", p->url, "del", p->lkey);
+            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, sizeof(buf), "&name=", entry->info.fileName);
+            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, sizeof(buf), "&type=", entry->info.fileType);
+            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, sizeof(buf), "&game=", entry->info.gameName);
+            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, sizeof(buf), "&pers=", p->directory.pers);
+            DirtySDK::ProtoHttpUrlEncodeStrParm(buf, sizeof(buf), "&idnt=", entry->info.identifier);
+            DirtySDK::ProtoHttpUrlEncodeIntParm(buf, sizeof(buf), "&vers=", p->curFile.info.version);
             if (DirtySDK::ProtoHttpPost(p->http, buf, 0, 0, 0) >= 0)
                 p->state = 7;
         }

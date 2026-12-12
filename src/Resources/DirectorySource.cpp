@@ -442,19 +442,18 @@ unsigned int ECResMan::TypeList::AddUnique(ECBase::ECString *type)
 namespace ECResMan
 {
 // FUNCTION: 0x004D00C0
-DirectorySource *__stdcall DirectorySource::CreateLoose(const ECBase::ECString &name, int priority,
-                                                        ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch,
-                                                        int baseArg)
+ResourceSource *__stdcall DirectorySource::CreateLoose(const ECBase::ECString *name, int priority, void *skip,
+                                                       int watch, int baseArg)
 {
-    return new DirectorySource(name, 0, priority, 0, watch, baseArg);
+    return new DirectorySource(*name, 0, priority, 0, watch, baseArg);
 }
 
 // FUNCTION: 0x004D0150
-DirectorySource *__stdcall DirectorySource::CreateTree(const ECBase::ECString &name, int priority,
-                                                       ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch,
-                                                       int baseArg)
+ResourceSource *__stdcall DirectorySource::CreateTree(const ECBase::ECString *name, int priority, void *skip, int watch,
+                                                      int baseArg)
 {
-    return new DirectorySource(name, 1, priority, skip, watch, baseArg);
+    return new DirectorySource(*name, 1, priority, static_cast<ECBase::ECDynArray<ECBase::ECString> *>(skip), watch,
+                               baseArg);
 }
 
 // FUNCTION: 0x004D01E0

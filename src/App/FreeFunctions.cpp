@@ -9,12 +9,7 @@
 #include "SoundProjectMap.h"
 #include "Destroyer/DestroyerHelper.h"
 
-// From src/App/0x004D1F80_Core_ListQueue_ExecuteAndDeleteAll.cpp
-// Candidate for 0x004D1F80 Core::ListQueue<?>::ExecuteAndDeleteAll.
-
-namespace ECMemory
-{
-}
+class Command;
 
 // FUNCTION: 0x004D1F80
 // The queue holds Destroyer helpers (EclipseGame::pending.list260; CreatureAbilities enqueues them).
@@ -27,14 +22,6 @@ template <> void Core::ListQueue<void *>::ExecuteAndDeleteAll()
         ::operator delete(item);
     }
 }
-
-// From src/App/0x004C0050_EngineServices_EngineServices.cpp
-// Candidate for 0x004C0050 EngineServices::EngineServices. Check: python
-// tools/daocheck.py <this file>
-
-// From src/App/0x00840D40_Console_Console_GetLineHeight.cpp
-// Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python
-// tools/daocheck.py <this file>
 
 CGameObjectArray::CGameObjectArray()
 {
@@ -86,8 +73,6 @@ template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront(
     }
     return defaultValue;
 }
-
-class Command;
 
 // folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
 template <> unsigned int Core::ListQueue<Command *>::GetSize() const

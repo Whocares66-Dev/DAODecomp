@@ -1177,12 +1177,11 @@ bool SoundManager::SetCategoryPaused(const ECBase::ECString &categoryName, bool 
     bool result;
     if (renderer)
     {
-        ECBase::ECString &name = const_cast<ECBase::ECString &>(categoryName);
-        int voice = name.Find(L"VO", 0);
-        bool ambient = name == L"ambient";
+        int voice = categoryName.Find(L"VO", 0);
+        bool ambient = categoryName == L"ambient";
         if (!ambient)
         {
-            ambient = name == L"vfxamb_combat";
+            ambient = categoryName == L"vfxamb_combat";
         }
         if (ambient || voice == 0)
         {
@@ -1194,7 +1193,7 @@ bool SoundManager::SetCategoryPaused(const ECBase::ECString &categoryName, bool 
                 {
                     ECBase::ECString category;
                     instance->GetCategoryName(category);
-                    if (category == name)
+                    if (category == categoryName)
                     {
                         if (paused)
                         {
@@ -1300,16 +1299,7 @@ void SoundManager::UnregisterInstance(SoundEventInstance *instance)
 
 // FUNCTION: 0x005B7BC0 WStringMap<EclipsePrivate::CContentBank *>::ClearAndDeleteValues
 
-// FUNCTION: 0x005B8060
-template <class T> T WStringMap<T>::FindValue(const ECBase::ECString &key)
-{
-    FindResult r = Find(key);
-    if (!r.found)
-    {
-        return 0;
-    }
-    return r.it->second;
-}
+// FUNCTION: 0x005B8060 WStringMap<EclipsePrivate::CContentBank *>::FindValue
 
 // FUNCTION: 0x005B80B0
 bool SoundManager::GetProjectGroupProperty(const ECBase::ECString &project, ECBase::ECString *group,
@@ -1333,15 +1323,7 @@ static void __fastcall ClearAndDeleteSoundProjectsInner(WStringMap<EclipsePrivat
     projects->ClearAndDeleteValues();
 }
 
-// FUNCTION: 0x005B8130
-template <class K, class V> void Map<K, V>::Erase(Iterator &i)
-{
-    if (i.valid)
-    {
-        entries.erase(i.it);
-        i.valid = false;
-    }
-}
+// FUNCTION: 0x005B8130 Map<int,ECBase::ECDynArray<int> *>::Erase
 
 // FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
 
@@ -1725,19 +1707,18 @@ void SoundEmitter::StopAllInstances()
 // FUNCTION: 0x005B9620
 unsigned char SoundProjectMap::LoadProject(ECBase::ECString *name, unsigned char precache)
 {
-    ECBase::ECString *n = name;
-    if (n->size() == 0)
+    if (name->size() == 0)
     {
         return 0;
     }
-    if (n->operator==(L"music"))
+    if (*name == L"music")
     {
         if (SoundManager::Get()->allowMusicProjectLoad == 0)
         {
             return 0;
         }
     }
-    WStringMap<EclipsePrivate::CContentBank *>::FindResult r = map.Find(*n);
+    WStringMap<EclipsePrivate::CContentBank *>::FindResult r = map.Find(*name);
     if (r.found != 0)
     {
         r.it->second->users += 1;
@@ -1748,13 +1729,13 @@ unsigned char SoundProjectMap::LoadProject(ECBase::ECString *name, unsigned char
     {
         return 0;
     }
-    p->name = *n;
+    p->name = *name;
     if (!p->Load())
     {
         delete p;
         return 0;
     }
-    map.map[*n] = p;
+    map.map[*name] = p;
     if (precache != 0)
     {
         if (!p->Precache(true))
@@ -1780,7 +1761,7 @@ static inline void StripSpaces(ECBase::ECString &value, const ECBase::ECString &
     value.ReplaceAll(&from, &to);
 }
 
-static inline bool Different(ECBase::ECString &left, const ECBase::ECString &right)
+static inline bool Different(const ECBase::ECString &left, const ECBase::ECString &right)
 {
     return left != &right;
 }
@@ -1888,7 +1869,7 @@ void SoundManager::StopAllEmitters()
 
 // From src/Audio/0x005BA100_SoundManager_StopByPath.cpp
 // FUNCTION: 0x005BA100
-void SoundManager::StopByPath(ECBase::ECString *path)
+void SoundManager::StopByPath(const ECBase::ECString *path)
 {
     unsigned int count = liveInstances.size();
     for (unsigned int i = 0; i < count; ++i)
@@ -1996,13 +1977,6 @@ static __forceinline const char *VoiceCStr(const ECBase::PoolCharString &s)
 {
     return s.c_str();
 }
-
-// Instantiate vector<pair<ECString, ECString>>::_Insert_n before the
-// inline_depth pragma so ~pair stays out of line (matching 0x00BAE31C).
-template void std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::_Insert_n(
-    std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::iterator,
-    std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::size_type,
-    const std::pair<ECBase::ECString, ECBase::ECString> &);
 
 #pragma inline_depth(0)
 static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase::ECString *name, bool mode,

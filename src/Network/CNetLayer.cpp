@@ -713,9 +713,9 @@ int CNetLayer::StartSession(ECBase::ECString *name, unsigned int maxPlayers)
     return 1;
 }
 
-static inline bool StringNotEqual(ECBase::ECString &lhs, const ECBase::ECString &rhs)
+static inline bool StringNotEqual(const ECBase::ECString &lhs, const ECBase::ECString &rhs)
 {
-    return lhs.operator!=(const_cast<ECBase::ECString *>(&rhs));
+    return lhs != &rhs;
 }
 
 // FUNCTION: 0x00A33980

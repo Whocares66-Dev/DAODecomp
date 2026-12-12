@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include <winsock2.h>
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/ProtoUpnp.h"
@@ -123,9 +124,7 @@ static void ProtoUpnpSendSsdpSearch(ProtoUpnpRef *ref)
 // FUNCTION: 0x0044A500
 static int ProtoUpnpParseSsdpResponse(ProtoUpnpRef *ref, char *buf)
 {
-    unsigned int locStorage[3];
-    char *locTag = (char *)locStorage;
-    strcpy(locTag, "Location:");
+    char locTag[] = "Location:";
     if (strncmp(buf, "HTTP", 4) != 0)
     {
         return 0;
@@ -139,7 +138,7 @@ static int ProtoUpnpParseSsdpResponse(ProtoUpnpRef *ref, char *buf)
     {
         return 0;
     }
-    const char *p = loc + 9;
+    const char *p = loc + sizeof(locTag) - 1;
     while (*p != 0 && *p <= ' ')
     {
         p++;
@@ -214,9 +213,8 @@ static int ProtoUpnpPollResponse(ProtoUpnpRef *ref)
 // FUNCTION: 0x0044A6E0
 static void ProtoUpnpBeginSoapRequest(ProtoUpnpRef *ref, const char *action)
 {
-    unsigned int hdrBuf[64];
-    char *hdr = (char *)hdrBuf;
-    ds_snzprintf(hdr, sizeof(hdrBuf),
+    char hdr[256];
+    ds_snzprintf(hdr, sizeof(hdr),
                  "User-Agent: Custom/1.0\r\n"
                  "Content-Type: text/xml; charset=\"utf-8\"\r\n"
                  "SOAPAction: \"%s#%s\"\r\n"
@@ -293,10 +291,7 @@ static int ProtoUpnpCheckResponse(ProtoUpnpRef *ref)
 int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
 {
     const char *service;
-    unsigned int text[20], name[20], version[20];
-    char *x = (char *)text;
-    char *y = (char *)name;
-    char *z = (char *)version;
+    char text[80], name[80], version[80];
     const char *xml = ref->recvBuf;
     const char *node = XmlFind(xml, "root.URLBase");
     if (node)
@@ -305,26 +300,26 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
     while (node)
     {
         const char *type = XmlFind(node, ".deviceType");
-        XmlContentGetString(type, x, sizeof(text), "");
-        if (ds_stristr(x, "WANConnectionDevice"))
+        XmlContentGetString(type, text, sizeof(text), "");
+        if (ds_stristr(text, "WANConnectionDevice"))
         {
             memset(ref->udn, 0, 0x40);
             const char *v = XmlFind(type, "UDN");
             if (v)
                 XmlContentGetString(v, ref->udn, 0x40, "");
-            memset(x, 0, sizeof(text));
+            memset(text, 0, sizeof(text));
             v = XmlFind(type, "manufacturer");
             if (v)
-                XmlContentGetString(v, x, sizeof(text), "");
-            memset(y, 0, sizeof(name));
+                XmlContentGetString(v, text, sizeof(text), "");
+            memset(name, 0, sizeof(name));
             v = XmlFind(type, "modelName");
             if (v)
-                XmlContentGetString(v, y, sizeof(name), "");
-            memset(z, 0, sizeof(version));
+                XmlContentGetString(v, name, sizeof(name), "");
+            memset(version, 0, sizeof(version));
             v = XmlFind(type, "modelNumber");
             if (v)
-                XmlContentGetString(v, z, sizeof(version), "");
-            ds_snzprintf(ref->deviceDesc, 0x7f, "%s %s %s", x, y, z);
+                XmlContentGetString(v, version, sizeof(version), "");
+            ds_snzprintf(ref->deviceDesc, 0x7f, "%s %s %s", text, name, version);
             break;
         }
         const char *next = XmlFind(node, ".deviceList.device");
@@ -334,30 +329,30 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
     }
     for (service = XmlFind(node, ".serviceList.service"); service; service = XmlNext(service))
     {
-        memset(y, 0, sizeof(name));
+        memset(name, 0, sizeof(name));
         const char *v = XmlFind(service, ".serviceType");
-        if (v && XmlContentGetString(v, y, sizeof(name), "") >= 0 && ds_stristr(y, "connection"))
+        if (v && XmlContentGetString(v, name, sizeof(name), "") >= 0 && ds_stristr(name, "connection"))
         {
-            memset(x, 0, sizeof(text));
+            memset(text, 0, sizeof(text));
             v = XmlFind(service, ".controlURL");
-            if (v && XmlContentGetString(v, x, sizeof(text), "") >= 0)
+            if (v && XmlContentGetString(v, text, sizeof(text), "") >= 0)
             {
                 ProtoUpnpService *entry = &ref->services[ref->serviceCount];
                 char *dst = entry->controlUrl;
                 memset(dst, 0, 0x80);
-                if (ds_strnicmp(x, "http", 4))
+                if (ds_strnicmp(text, "http", 4))
                     ds_strnzcpy(dst, ref->urlBase, 0x80);
-                ds_strnzcat(dst, x, 0x80);
-                memset(x, 0, sizeof(text));
+                ds_strnzcat(dst, text, 0x80);
+                memset(text, 0, sizeof(text));
                 v = XmlFind(service, ".SCPDURL");
                 if (v)
-                    XmlContentGetString(v, x, sizeof(text), "");
+                    XmlContentGetString(v, text, sizeof(text), "");
                 dst = entry->scpdUrl;
                 memset(dst, 0, 0x80);
-                if (ds_strnicmp(x, "http", 4))
+                if (ds_strnicmp(text, "http", 4))
                     ds_strnzcpy(dst, ref->urlBase, 0x80);
-                ds_strnzcat(dst, x, 0x80);
-                ds_strnzcpy(entry->serviceType, y, 0x40);
+                ds_strnzcat(dst, text, 0x80);
+                ds_strnzcpy(entry->serviceType, name, 0x40);
                 ++ref->serviceCount;
             }
         }
@@ -643,8 +638,7 @@ static __forceinline void ProtoUpnpAddPortMapping(ProtoUpnpRef *ref)
 // FUNCTION: 0x0044B290
 void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref)
 {
-    int senderStorage[4];
-    ProtoUdpSender &sender = *(ProtoUdpSender *)senderStorage;
+    ProtoUdpSender sender;
     unsigned int tick = NetTick();
     int res;
 

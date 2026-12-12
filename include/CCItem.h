@@ -83,10 +83,9 @@ class CCItem : public CCObject, public CItem
     } // 0x00752DC0
     static void __cdecl SaveSchema(Gff4::Template *schema,
                                    Gff4::RootedFile *file); // 0x007570F0
-    static CCItem *CreateFromTemplate(const ResRef *resref,
-                                      ECBase::ECString *tag); // 0x00757EB0
-    static bool __cdecl CreateItemsFromTemplate(const ResRef *resref, ECBase::ECString *tag, int stackSize,
-                                                std::vector<CCItem *> *outItems); // 0x007595A0
+    static CCItem *CreateFromTemplate(const ResRef &resref, const ECBase::ECString &tag); // 0x00757EB0
+    static bool __cdecl CreateItemsFromTemplate(const ResRef &resref, const ECBase::ECString &tag, int stackSize,
+                                                std::vector<CCItem *> *outItems);   // 0x007595A0
     static void RemoveAllEffectsCallback(CCItem *item);                             // 0x0069EC40
     static void ApplyAllEffectsCallback(CCItem *item);                              // 0x0069EC50
     static unsigned char IsDroppableByte(CCItem *item);                           // 0x006A4440

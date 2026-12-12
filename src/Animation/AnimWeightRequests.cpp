@@ -45,6 +45,10 @@ AnimWeightRequests::~AnimWeightRequests()
 {
 }
 
+// FUNCTION: 0x007F4C50 ECBase::ECDynArray<AnimWeightRequests::Request>::ECDynArray
+
+// FUNCTION: 0x007F4CC0 std::vector<AnimWeightRequests::Request>::resize(unsigned int)
+
 // From src/Animation/0x007F4CE0_AnimWeightRequests_AnimWeightRequests.cpp
 // FUNCTION: 0x007F4CE0
 AnimWeightRequests::AnimWeightRequests(AnimBase *owner, unsigned int animId)

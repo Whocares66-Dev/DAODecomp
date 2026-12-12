@@ -950,7 +950,7 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
     if (!keepPrevious)
     {
         StopVoice(false, false);
-        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&eventName));
+        SoundManager::Get()->StopByPath(&eventName);
     }
     SoundEventInstance *event = new SoundEventInstance;
     if (!event->Resolve(eventName, false, false, keepPrevious))
@@ -961,7 +961,7 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
     if (keepPrevious)
     {
         StopVoice(false, false);
-        SoundManager::Get()->StopByPath(const_cast<ECBase::ECString *>(&eventName));
+        SoundManager::Get()->StopByPath(&eventName);
     }
     voiceEvent = event;
     if (reverbPreset)
@@ -1002,13 +1002,10 @@ bool AnimBase::PlayVoice(const ECBase::ECString &faceAnim, const ECBase::ECStrin
                 FacialAnimation::FacialAnimationPlayer *player = face->GetFacialAnimationPlayer();
                 if (player)
                 {
-                    if (FacialAnimation::FacialAnimationManager::Get()->LoadAnimSet(
-                            const_cast<ECBase::ECString *>(&faceAnim)))
+                    if (FacialAnimation::FacialAnimationManager::Get()->LoadAnimSet(&faceAnim))
                     {
                         faceAnimName = faceAnim;
-                        if (player->PlayAnimation(const_cast<ECBase::ECString *>(&faceAnim),
-                                                  const_cast<ECBase::ECString *>(&faceGroup), faceSync ? voiceEvent : 0,
-                                                  0, 0))
+                        if (player->PlayAnimation(&faceAnim, &faceGroup, faceSync ? voiceEvent : 0, 0, 0))
                             return true;
                     }
                 }
@@ -1046,91 +1043,34 @@ bool AnimBase::RemoveAllTrees()
     return result;
 }
 
-static __forceinline std::vector<TintBlock>::size_type CallTintBlockSize(const std::vector<TintBlock> *v)
-{
-    __pragma(inline_depth(0)) std::vector<TintBlock>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
-static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *vec, const volatile unsigned int &i,
-                                                unsigned int offset)
-{
-    TintBlock *first = vec->RawFirst();
-    if (first != 0)
-    {
-        unsigned int n = (vec->RawLast() - first);
-        if (i < n)
-        {
-            return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>(vec->RawFirstRef()) +
-                                                 offset);
-        }
-    }
-    return &ECBase::ECDynArray<TintBlock>::s_default;
-}
-
-static __forceinline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
-{
-    unsigned int count = vec->RawFirst() ? (vec->RawLast() - vec->RawFirst()) : 0;
-    if (i >= count)
-    {
-        _invalid_parameter_noinfo();
-    }
-    return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>(vec->RawFirst()) + offset);
-}
-
-static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
-{
-    unsigned int n = vec->RawFirst() ? (vec->RawLast() - vec->RawFirst()) : 0;
-    if (i < n)
-    {
-        return OverrideChecked(vec, i, offset);
-    }
-    return &ECBase::ECDynArray<TintBlock>::s_default;
-}
-
 // FUNCTION: 0x00A5DEC0
-bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)
+bool AnimBase::ApplyMaterialOverrides(ECBase::ECDynArray<TintBlock> &overrides)
 {
-    if (modelLods->currentModel != 0)
+    if (modelLods->currentModel)
     {
-        ECBase::ECDynArray<TintBlock> *vec = static_cast<ECBase::ECDynArray<TintBlock> *>(overrides);
-        unsigned int i = 0;
-        if (i < CallTintBlockSize(vec))
+        for (unsigned int i = 0; i < overrides.size(); ++i)
         {
-            unsigned int offset = 0;
-            do
+            if (overrides[i].name == L"<chest>")
             {
-                TintBlock *block = OverrideAt(vec, i, offset);
-                bool chest = block->name == L"<chest>";
-                if (chest)
+                for (unsigned j = 0; j < sizeof(s_chestNodeNames) / sizeof(*s_chestNodeNames); ++j)
                 {
-                    const ECBase::ECString *name = s_chestNodeNames;
-                    const unsigned namesSize = sizeof(s_chestNodeNames);
-                    for (unsigned nameOffset = 0; nameOffset < namesSize; nameOffset += sizeof(*name), ++name)
+                    Graphics::IRenderableNode *node =
+                        modelLods->currentModel->FindRenderableNodeByName(&s_chestNodeNames[j]);
+                    if (node)
                     {
-                        Graphics::IRenderableNode *node = modelLods->currentModel->FindRenderableNodeByName(name);
-                        if (node != 0)
-                        {
-                            TintBlock *tint = OverrideAtChest(vec, i, offset);
-                            SetTintMaskColors(node, tint);
-                            break;
-                        }
+                        SetTintMaskColors(node, &overrides[i]);
+                        break;
                     }
                 }
-                else
-                {
-                    Graphics::IBaseObject *model = modelLods->currentModel;
-                    const TintBlock &tint = *OverrideAt(vec, i, offset);
-                    Graphics::IRenderableNode *node = model->FindRenderableNodeByName(&tint.name);
-                    if (node != 0)
-                    {
-                        TintBlock *t = OverrideAt(vec, i, offset);
-                        SetTintMaskColors(node, t);
-                    }
-                }
-                offset += sizeof(TintBlock);
-                i++;
-            } while (i < CallTintBlockSize(vec));
+            }
+            else
+            {
+                Graphics::IBaseObject *model = modelLods->currentModel;
+                const TintBlock &tint = overrides[i];
+                Graphics::IRenderableNode *node = model->FindRenderableNodeByName(&tint.name);
+                if (node)
+                    SetTintMaskColors(node, &overrides[i]);
+            }
         }
     }
     return true;

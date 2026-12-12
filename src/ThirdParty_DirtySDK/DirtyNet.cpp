@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include "DirtySDK/Socket.h"
@@ -14,10 +15,6 @@ union SocketWord {
     } bytes;
 };
 
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 char g_socketInAddrBuf[20];
 
 static __forceinline void formatOctet(char *&p, int n)
@@ -128,8 +125,8 @@ unsigned int SocketHtonl(unsigned int value)
 unsigned short SocketNtohs(unsigned short value)
 {
     SocketWord result;
-    result.bytes.hi = (unsigned char)value;
-    result.bytes.lo = (unsigned char)(value >> 8);
+    result.bytes.hi = value;
+    result.bytes.lo = value >> 8;
     return result.word;
 }
 
@@ -138,30 +135,28 @@ unsigned SocketNtohl(volatile unsigned value)
 {
     unsigned char *bytes = (unsigned char *)&value;
     unsigned v = value;
-    bytes[3] = (unsigned char)v;
+    bytes[3] = v;
     v >>= 8;
-    bytes[2] = (unsigned char)v;
+    bytes[2] = v;
     v >>= 8;
-    bytes[1] = (unsigned char)v;
+    bytes[1] = v;
     v >>= 8;
-    bytes[0] = (unsigned char)v;
+    bytes[0] = v;
     return value;
 }
 
 // FUNCTION: 0x0044A460
 char *SocketInAddrGetText(unsigned int address)
 {
-    int local[4];
-    unsigned char *p = (unsigned char *)local;
-    unsigned char *q = p + 4;
-    q[3] = (unsigned char)address;
+    sockaddr_in local;
+    local.sin_addr.s_impno = address;
     address >>= 8;
-    q[2] = (unsigned char)address;
+    local.sin_addr.s_lh = address;
     address >>= 8;
-    q[1] = (unsigned char)address;
+    local.sin_addr.s_host = address;
     address >>= 8;
-    q[0] = (unsigned char)address;
-    SocketFormatDottedQuad(p, g_socketInAddrBuf, 20);
+    local.sin_addr.s_net = address;
+    SocketFormatDottedQuad((const unsigned char *)&local, g_socketInAddrBuf, sizeof(g_socketInAddrBuf));
     return g_socketInAddrBuf;
 }
 } // namespace DirtySDK

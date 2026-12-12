@@ -3500,7 +3500,7 @@ address	name	where	decompiled
 0x004E4300	Gff4::StructReader::ReadDword	cpp	yes
 0x004E4430	Gff4::StructReader::ReadDwordById	cpp	yes
 0x004E45D0	TlkFile::TlkFile	cpp	yes
-0x004E46E0	TlkFile::Create	cpp	yes
+0x004E46E0	CTlkTable::Create	cpp	yes
 0x004E47F0	TlkFile::FindString	cpp	yes
 0x004E4990	CTlkTable::GetString	cpp	yes
 0x004E4BD0	CTlkTable::UnloadFile	cpp	yes
@@ -5005,6 +5005,7 @@ address	name	where	decompiled
 0x005413E0	GraphicsStructures::ObjectNodeEmitter::SetUserParameters	cpp	yes
 0x005414E0	GraphicsStructures::ObjectNodeEmitter::~ObjectNodeEmitter	cpp	yes
 0x00541610	GraphicsStructures::ObjectNodeEmitter::GetOwnerObject	cpp	yes
+0x005419A0	ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray(unsigned int)	cpp	yes
 0x00541AE0	GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters	cpp	yes
 0x00541BD0	GraphicsStructures::SplatObject::SplatObject	cpp	yes
 0x00541E00	GraphicsStructures::ObjectNodeEmitter::ObjectNodeEmitter	cpp	yes
@@ -5465,6 +5466,7 @@ address	name	where	decompiled
 0x005613D0	GraphicsStructures::ObjectNodeEmitterBlueprint::Instantiate	cpp	yes
 0x00561960	GraphicsStructures::EmitterSplatParameters::~EmitterSplatParameters	cpp	yes
 0x00561980	GraphicsStructures::ObjectNodeEmitterBlueprint::~ObjectNodeEmitterBlueprint	cpp	yes
+0x00561A90	ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule>::ECDynArray(unsigned int)	cpp	yes
 0x00561B10	GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint	cpp	yes
 0x00561E30	GraphicsStructures::ObjectNodeEmitterBlueprint::FinishLoading	cpp	yes
 0x00562250	GraphicsStructures::VertexPool::VertexPool	cpp	yes
@@ -6971,7 +6973,7 @@ address	name	where	decompiled
 0x005F1910	AddInsManager::IndexOfAddInRecord	cpp	yes
 0x005F1BC0	AddInsManager::ResetWorkingEntry	cpp	yes
 0x005F1FC0	AddInXmlEntry::~AddInXmlEntry	cpp	yes
-0x005F2170	AddInRecord::operator<	cpp	yes
+0x005F2170	AddInRecordPriorityLess::operator()	cpp	yes
 0x005F26E0	AddInXmlEntry::operator=	cpp	yes
 0x005F2A90	AddInXmlEntry::AddInXmlEntry	cpp	yes
 0x005F3240	AddInXmlEntry::AddInXmlEntry	cpp	yes
@@ -6987,7 +6989,6 @@ address	name	where	decompiled
 0x005F6C30	AddInsManager::ParseAddInItemWithStrref	cpp	yes
 0x005F8AF0	AddInsManager::~AddInsManager	cpp	yes
 0x005F8D50	AddInsManager::VectorClear<AddInRecord>	cpp	yes
-0x005F8ED0	AddInsManager::VectorClear<AddInXmlEntry>	cpp	yes
 0x005F8FD0	AddInsManager::AddInsManager	cpp	yes
 0x005F9070	AddInsManager::ReleaseAllResources	cpp	yes
 0x005FA090	AddInsManager::SaveAddInsXml	cpp	yes
@@ -7878,7 +7879,7 @@ address	name	where	decompiled
 0x0062EF80	CCParty::StaticClassInfo	cpp	yes
 0x0062EFE0	HideAlertMessage::Create	cpp	yes
 0x0062F060	HideUberAlertMessage::Create	cpp	yes
-0x0062F0C0	Gff4::Field::StoreFloat	cpp	yes
+0x0062F0C0	Gff4::Block::StoreFloat	cpp	yes
 0x0062F0E0	Data::StructAccessor::ReadFieldNameSet	cpp	yes
 0x0062F110	FocusCameraOnObject::Clone	cpp	yes
 0x0062F180	FocusCameraOnObject::GetName	cpp	yes
@@ -16023,7 +16024,7 @@ address	name	where	decompiled
 0x00873E40	D3DDriver::D3DPixelShader::D3DPixelShader	cpp	yes
 0x00873FE0	D3DDriver::D3DRenderFX::D3DRenderFX	cpp	yes
 0x00874020	D3DDriver::D3DRenderFX::~D3DRenderFX	cpp	yes
-0x008740B0	Graphics::Shader::IsValid	cpp	yes
+0x008740B0	D3DDriver::D3DPixelShader::IsValid	cpp	yes
 0x008740D0	D3DDriver::D3DVertexShader::OnDeviceReset	cpp	yes
 0x00874100	D3DDriver::D3DVertexShader::SetFloatConstant	cpp	yes
 0x00874150	D3DDriver::D3DVertexShader::SetIntConstant	cpp	yes

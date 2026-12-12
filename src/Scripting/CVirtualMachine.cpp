@@ -132,11 +132,6 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
 
 extern const unsigned int DAT_00AF046C;
 
-static inline const wchar_t *StringData(const ECBase::ECString &s)
-{
-    return s.c_str();
-}
-
 __declspec(noinline) int CVirtualMachineStack::GetDword_0x0()
 {
     return sp;
@@ -176,13 +171,9 @@ CVirtualMachineScript::CVirtualMachineScript()
 // FUNCTION: 0x00A2CF10
 bool CVirtualMachineScript::ParseHeader(Resources *resource)
 {
-    Resources *res = resource;
-    int size;
-    char *data;
-    data = (char *)res->Data();
-    size = res->Size();
-    int zero = 0;
-    if (data == (char *)zero || size < 0xd)
+    char *data = static_cast<char *>(resource->Data());
+    int size = resource->Size();
+    if (!data || size < 0xd)
         return false;
     if (data[0] != 'N' || data[1] != 'C' || data[2] != 'S' || data[3] != ' ' || data[4] != 'V' || data[6] != '.')
         return false;
@@ -193,15 +184,15 @@ bool CVirtualMachineScript::ParseHeader(Resources *resource)
         version += data[7] - '0';
     if (version == 10 || data[8] == 'B')
     {
-        savedStack = (CVirtualMachineStack *)zero;
-        savedSp = zero;
+        savedStack = 0;
+        savedSp = 0;
         // Exe quirk (0x00A2CFC1-0x00A2CFCE): codeSize is stored as size + 0xD instead of
         // size - 0xD (leaving RunScriptChunk's upper bound 26 bytes lax), and startAddress is
         // set to 0xD here and in Clear() though a fresh run begins at offset 0 of code.
         startAddress = 0xd;
-        scriptFlags = zero;
-        resourceHandle.operator=(*res);
-        code = (unsigned char *)(data + 0xd);
+        scriptFlags = 0;
+        resourceHandle = *resource;
+        code = reinterpret_cast<unsigned char *>(data + 0xd);
         codeSize = size + 0xd;
         return true;
     }
@@ -555,7 +546,6 @@ void CVirtualMachineStack::PushCell(int tag)
 // FUNCTION: 0x00A2D4E0
 void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destination)
 {
-    void *pvVar1;
     if (tag == 5 || tag == 0x60)
     {
         destination->str = new ECBase::ECString(*source->str);
@@ -564,7 +554,7 @@ void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destinat
     else if ((unsigned)(tag - 0x10) <= 9)
     {
         CVirtualMachineCmdImplementer *impl = this->owner->implementer;
-        pvVar1 = impl->CopyGameDefinedStructure(tag - 0x10, source->p);
+        destination->p = impl->CopyGameDefinedStructure(tag - 0x10, source->p);
     }
     else
     {
@@ -576,7 +566,6 @@ void CVirtualMachineStack::CopyValue(int tag, const Cell *source, Cell *destinat
         destination->p = source->p;
         return;
     }
-    destination->p = pvVar1;
 }
 
 // From src/Scripting/0x00A2D610_CVirtualMachineStack_CopyCellValue.cpp
@@ -613,7 +602,7 @@ int CVirtualMachine::StackPushFloat(float value)
 
 // From src/Scripting/0x00A2D6D0_CVirtualMachine_StackPushVector.cpp
 // FUNCTION: 0x00A2D6D0
-int CVirtualMachine::StackPushVector(float *v)
+int CVirtualMachine::StackPushVector(const float *v)
 {
     float x = v[0];
     int r = StackPushFloat(x);
@@ -632,12 +621,11 @@ int CVirtualMachine::StackPushVector(float *v)
 
 // From src/Scripting/0x00A2D730_CVirtualMachine_StackPushString.cpp
 // FUNCTION: 0x00A2D730
-int CVirtualMachine::StackPushString(ECBase::ECString *s)
+int CVirtualMachine::StackPushString(const ECBase::ECString *s)
 {
     stack.PushCell(Scripting::ScriptType::String);
     int idx = stack.GetDword_0x0();
-    ECBase::ECString *p = new ECBase::ECString(*s);
-    stack.values[idx - 1].str = p;
+    stack.values[idx - 1].str = new ECBase::ECString(*s);
     return 1;
 }
 
@@ -657,12 +645,11 @@ int CVirtualMachine::StackPushArray(const ScriptArray *array)
 
 // From src/Scripting/0x00A2D890_CVirtualMachine_StackPushResource.cpp
 // FUNCTION: 0x00A2D890
-int CVirtualMachine::StackPushResource(ECBase::ECString *s)
+int CVirtualMachine::StackPushResource(const ECBase::ECString *s)
 {
     stack.PushCell(Scripting::ScriptType::Resource);
     int idx = stack.GetDword_0x0();
-    CScriptEvent::ResourceName *p = new CScriptEvent::ResourceName(*s);
-    stack.values[idx - 1].str = p;
+    stack.values[idx - 1].str = new CScriptEvent::ResourceName(*s);
     return 1;
 }
 
@@ -698,7 +685,7 @@ void CVirtualMachine::RunDebugSession(int *programCounter)
     ScriptDebugger *dbg = new ScriptDebugger();
     dbg->owner = this;
     dbg->programCounter = programCounter;
-    if (dbg->ReturnZero() == (void *)1)
+    if (dbg->ReturnZero() == 1)
     {
         while (dbg->Poll() == 1)
         {
@@ -762,14 +749,14 @@ int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
     {
         int i = nestingLevel - 1;
         ECBase::ECString msg;
-        ECBase::ECString::Format(&msg, L"%s", StringData(*scriptName));
+        ECBase::ECString::Format(&msg, L"%s", scriptName->c_str());
         for (; i >= 0; --i)
-            ECBase::ECString::Format(&msg, L"%s <- %s", StringData(msg), StringData(scripts[i].name));
+            ECBase::ECString::Format(&msg, L"%s <- %s", msg.c_str(), scripts[i].name.c_str());
         --nestingLevel;
         return Scripting::VMError::TooManyLevelsOfRecursion;
     }
     ECBase::ECString fullName;
-    ECBase::ECString::Format(&fullName, L"%ls%ls", StringData(*scriptName), StringData(compiledExtension));
+    ECBase::ECString::Format(&fullName, L"%ls%ls", scriptName->c_str(), compiledExtension.c_str());
     Resources res = Resources::Find(fullName, DAT_00AF046C);
     if (!res.resource)
     {
@@ -2531,7 +2518,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 if (opcode == Scripting::VMOpcode::Mul)
                 {
                     Math::Vector4f res;
-                    StackPushVector((float *)Vector3::Scale3(&res.x, &v.x, s));
+                    StackPushVector(static_cast<const float *>(Vector3::Scale3(&res.x, &v.x, s)));
                 }
                 else if (opcode == Scripting::VMOpcode::Div)
                 {

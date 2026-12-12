@@ -11,13 +11,6 @@
 #include "PtrVector.h"
 #include <limits>
 #include "ECResMan.h"
-namespace Graphics { class IFont; }
-namespace Renderer { class RenderContext; }
-
-// The console name map erases its tree nodes out of line.
-typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
-
-typedef ConsoleNameMap::_Mybase ConsoleNameTree;
 
 // The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
 // The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
@@ -88,9 +81,6 @@ static inline void BeginConsoleLines(Map<int, Console::ConsoleString *> &lines, 
     }
 }
 
-namespace Core
-{
-} // namespace Core
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00840B00 Console::IConsole::~IConsole
 
@@ -153,8 +143,6 @@ int Console::Console::GetLineHeight()
     }
     return 0;
 }
-
-class Command;
 
 // FUNCTION: 0x00840D60
 void Console::Console::SetViewportHeight(int height)

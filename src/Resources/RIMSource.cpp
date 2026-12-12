@@ -496,7 +496,8 @@ int Renderer::SOSemanticOverride::Get()
 #pragma inline_depth(0)
 
 // FUNCTION: 0x004CE270
-ECResMan::RIMSource::RIMSource(ECBase::ECString *path, int prio, unsigned char flg) : ErfSource(), Multithreading::Task(3)
+ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned char flg)
+    : ErfSource(), Multithreading::Task(3)
 {
     name = *path;
     word114 = -1;
@@ -524,7 +525,8 @@ ECResMan::RIMSource::RIMSource(ECBase::ECString *path, int prio, unsigned char f
 #pragma inline_depth()
 
 // FUNCTION: 0x004CE370
-void *__stdcall ECResMan::RIMSource::Create(ECBase::ECString *path, int priority, int unused, int unused2, unsigned char flag)
+ECResMan::ResourceSource *__stdcall ECResMan::RIMSource::Create(const ECBase::ECString *path, int priority, void *, int,
+                                                                int flag)
 {
     return new RIMSource(path, priority, flag);
 }

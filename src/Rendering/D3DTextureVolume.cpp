@@ -126,7 +126,7 @@ void D3DDriver::D3DTexture2D::CreateDeviceTexture(IDirect3DDevice9 *device, int 
         width = w;
         height = h;
         IDirect3DTexture9 *tex;
-        device->CreateTexture(w, h, levels, usage, static_cast<D3DFORMAT>(format), D3DPOOL_DEFAULT, &tex, 0);
+        device->CreateTexture(w, h, levels, usage, format, D3DPOOL_DEFAULT, &tex, 0);
         deviceTexture = tex;
     }
 }
@@ -137,7 +137,7 @@ void D3DDriver::D3DTexture2D::CreateDeviceTexture(IDirect3DDevice9 *device, int 
 void D3DDriver::D3DTextureCubeMap::CreateDeviceTexture(IDirect3DDevice9 *device, int, int)
 {
     IDirect3DCubeTexture9 *tex;
-    device->CreateCubeTexture(edgeLength, levels, usage, static_cast<D3DFORMAT>(format), D3DPOOL_DEFAULT, &tex, 0);
+    device->CreateCubeTexture(edgeLength, levels, usage, format, D3DPOOL_DEFAULT, &tex, 0);
     deviceTexture = tex;
 }
 
@@ -145,7 +145,7 @@ void D3DDriver::D3DTextureCubeMap::CreateDeviceTexture(IDirect3DDevice9 *device,
 // src/Rendering/0x00874BD0_D3DDriver_D3DTextureCubeMap_D3DTextureCubeMap.cpp
 // FUNCTION: 0x00874BD0
 D3DDriver::D3DTextureCubeMap::D3DTextureCubeMap(IDirect3DCubeTexture9 *tex, unsigned edge, unsigned levels,
-                                                unsigned usage, unsigned format, int bpp, int pool,
+                                                unsigned usage, D3DFORMAT format, int bpp, int pool,
                                                 D3DGraphicsDriver *driver)
     : Graphics::TextureCubeMap(), D3DTextureMixIn(driver), D3DResetable(driver)
 {
@@ -182,7 +182,7 @@ void D3DDriver::D3DTextureCubeMap::OnDeviceLost(IDirect3DDevice9 *)
 // From src/Rendering/0x00874D60_D3DDriver_D3DTexture2D_D3DTexture2D.cpp
 // FUNCTION: 0x00874D60
 D3DDriver::D3DTexture2D::D3DTexture2D(IDirect3DTexture9 *texture, int width, int height, int levels, unsigned usage,
-                                      int format, unsigned bytesPerPixel, int pool, D3DGraphicsDriver *driver)
+                                      D3DFORMAT format, unsigned bytesPerPixel, int pool, D3DGraphicsDriver *driver)
     : D3DTextureMixIn(driver), D3DResetable(driver)
 {
     this->width = width;
@@ -230,7 +230,7 @@ void D3DDriver::D3DTexture2D::GetMemoryFootprint(int *size, int *footprint)
     *size = sizeof(*this);
     int w = GetWidth();
     int h = GetHeight();
-    unsigned fmt = format;
+    D3DFORMAT fmt = format;
     if (fmt == D3DFMT_DXT1 || fmt == D3DFMT_DXT2 || fmt == D3DFMT_DXT3 || fmt == D3DFMT_DXT4 || fmt == D3DFMT_DXT5 ||
         fmt == MAKEFOURCC('A', 'T', 'I', '2'))
     {
@@ -314,7 +314,7 @@ void D3DDriver::D3DTextureVolume::GetMemoryFootprint(int *size, int *footprint)
 // From src/Rendering/0x00875140_D3DDriver_D3DTextureVolume_D3DTextureVolume.cpp
 // FUNCTION: 0x00875140
 D3DDriver::D3DTextureVolume::D3DTextureVolume(IDirect3DVolumeTexture9 *tex, unsigned width, unsigned height,
-                                              unsigned depth, unsigned levels, unsigned format, unsigned elemSize,
+                                              unsigned depth, unsigned levels, D3DFORMAT format, unsigned elemSize,
                                               D3DGraphicsDriver *gd)
     : Graphics::TextureVolume(), D3DTextureMixIn(gd), D3DResetable(gd)
 {
@@ -461,7 +461,7 @@ IDirect3DBaseTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
 namespace D3DDriver
 {
 // FUNCTION: 0x008761A0
-IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device)
+IDirect3DTexture9 *GetScratchTexture(int width, int height, D3DFORMAT format, IDirect3DDevice9 *device)
 {
     ScratchTextureMap::Tree &textures = g_scratchTextureCache.entries;
     ScratchTextureKey key;
@@ -473,7 +473,7 @@ IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3
         return textures[key];
     }
     IDirect3DTexture9 *tex;
-    device->CreateTexture(width, height, 1, 0, static_cast<D3DFORMAT>(format), D3DPOOL_SYSTEMMEM, &tex, 0);
+    device->CreateTexture(width, height, 1, 0, format, D3DPOOL_SYSTEMMEM, &tex, 0);
     textures[key] = tex;
     return tex;
 }

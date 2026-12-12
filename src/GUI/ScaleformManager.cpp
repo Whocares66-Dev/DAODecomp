@@ -186,6 +186,14 @@ void GUI::ScaleformManager::DispatchExternalInterface(GFxMovieView *obj, char *n
 
 // FUNCTION: 0x00510A00 GPtr<GFxMovieDef>::~GPtr
 
+// FUNCTION: 0x00510A10 std::pair<ECBase::ECString const, GPtr<GFxMovieDef> >::~pair
+
+// FUNCTION: 0x00510A70 std::pair<ECBase::ECString const, GPtr<GFxMovieView> >::~pair
+
+// FUNCTION: 0x00510AE0 std::pair<ECBase::ECString const, GPtr<GFxMovieDef> >::pair
+
+// FUNCTION: 0x00510B50 std::pair<ECBase::ECString const, GPtr<GFxMovieView> >::pair
+
 // FUNCTION: 0x00510CA0
 GUI::GUIManager *GUI::GUIManager::Get()
 {
@@ -605,6 +613,10 @@ void GUI::ScaleformManager::UpdateAllLayouts()
     }
 }
 
+// FUNCTION: 0x00511E00 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::_Erase
+
+// FUNCTION: 0x00511E90 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::_Erase
+
 // From src/GUI/0x00512000_GuiMovieSet_DeleteAll.cpp
 // FUNCTION: 0x00512000
 template <> void DefaultSet<GuiMovie *, LayerLess>::DeleteAll()
@@ -911,11 +923,29 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
     }
 }
 
+// FUNCTION: 0x00513CF0 std::_Tree<std::_Tset_traits<GuiMovie *, LayerLess> >::insert
+
+// FUNCTION: 0x00513DC0 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::insert
+
+// FUNCTION: 0x00513F70 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::insert
+
+// FUNCTION: 0x00514120 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::erase
+
+// FUNCTION: 0x005141F0 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::erase
+
 // FUNCTION: 0x005143E0 WStringMap<GPtr<GFxMovieDef>>::Insert
 
 // FUNCTION: 0x00514460 WStringMap<GPtr<GFxMovieView>>::Insert
 
+// FUNCTION: 0x005144E0 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::erase(const ECBase::ECString &)
+
+// FUNCTION: 0x00514550 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::erase(const ECBase::ECString &)
+
 // FUNCTION: 0x005145C0 DefaultSet<GuiMovie *, LayerLess>::Insert
+
+// FUNCTION: 0x005145E0 ECBase::ECDynArray<ECInput::TypedCharacter>::ECDynArray
+
+// FUNCTION: 0x00514640 ECBase::ECDynArray<ECInput::WindowKeyEvent>::ECDynArray
 
 // FUNCTION: 0x005146E0
 GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &name)

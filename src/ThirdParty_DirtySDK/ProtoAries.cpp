@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include <winsock2.h>
 #include "DirtySDK/ProtoAries.h"
 #include "Fesl/FeslAlloc.h"
@@ -39,7 +40,7 @@ struct ProtoAriesRef
     short sendTicket;
     unsigned int key[21];
     ProtoAriesSecureState secureState;
-    char buffers[4];
+    unsigned char buffers[4];
 };
 } // namespace DirtySDK
 
@@ -87,10 +88,10 @@ ProtoAriesRef *ProtoAriesCreate(int size)
         return 0;
     memset(ref, 0, 0x2fc);
     ref->recvMax = size;
-    ref->recvBuf = (unsigned char *)ref->buffers;
+    ref->recvBuf = ref->buffers;
     ref->sendMax = size;
     ref->memGroup = group;
-    ref->sendBuf = (unsigned char *)ref->buffers + size;
+    ref->sendBuf = ref->buffers + size;
     ref->ssl = 0;
     ref->state = 0;
     ref->sendTicket = 0;
@@ -186,8 +187,7 @@ static __forceinline void WriteHeader12(unsigned char *p, unsigned int type, uns
 void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
 {
     int res;
-    unsigned int storage[sizeof(sockaddr_in) / sizeof(unsigned int)];
-    sockaddr_in &addr = reinterpret_cast<sockaddr_in &>(storage);
+    sockaddr_in addr;
 
     if (ref->state == 3 && ref->ssl == 0)
     {
@@ -423,12 +423,13 @@ int ProtoAriesPeek(ProtoAriesRef *ref, unsigned int *type, unsigned int *subtype
             return -1;
     }
     unsigned char *data = ref->recvBuf;
-    size = ref->recvLen + -12;
-    const char *body = (const char *)data + 12;
+    size = ref->recvLen - 12;
+    char *content = (char *)data + 12;
+    const char *body = content;
     if (size < 1)
         body = "";
     else
-        ((char *)body)[size] = 0;
+        content[size] = 0;
     if (type)
         *type = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
     if (subtype)

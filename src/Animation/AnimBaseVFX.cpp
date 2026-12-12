@@ -48,3 +48,5 @@ bool AnimBaseVFX::LoadModel(ECBase::ECString *modelName, unsigned int a2, unsign
     SetWeaponTrailsEnabled(true);
     return result;
 }
+
+// FUNCTION: 0x00A67900 AnimBaseVFX::`scalar deleting destructor'

@@ -726,7 +726,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
             {
                 const wchar_t *defaultName = 0;
                 const wchar_t *savedName = refs.area.GetWideStringPointer(areaNameField, defaultName);
-                if (const_cast<ECBase::ECString &>(areaName) == savedName)
+                if (areaName == savedName)
                 {
                     if (create)
                     {

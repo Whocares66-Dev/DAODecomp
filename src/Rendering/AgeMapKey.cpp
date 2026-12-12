@@ -83,6 +83,7 @@ template <>
 __declspec(selectany) GraphicsStructures::TriangleIndices16
     ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
 
+// FUNCTION: 0x0053DCF0 std::vector<GraphicsStructures::TriangleIndices16>::size
 // FUNCTION: 0x0053DD10 GraphicsStructures::Array<GraphicsStructures::Splat>::operator[]
 // FUNCTION: 0x0053DD20 GraphicsStructures::Array<Vector3>::operator[]
 
@@ -147,7 +148,8 @@ unsigned int RandomBelow(unsigned int limit)
 }
 
 // FUNCTION: 0x0053DFA0
-Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, const Vector3 *axis, float angle)
+template <class Out, class V, class Axis>
+Out *Vector3::RotateAboutAxis(Out *__restrict out, const V *v, const Axis *axis, float angle)
 {
     float c;
     float s;
@@ -164,9 +166,15 @@ Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, con
           (axis->y * t * axis->z - axis->x * s) * v->z;
     double zy = (axis->y * t * axis->z + axis->x * s) * v->y;
     r.z = zy + (xzt - ys) * v->x + ((axis->z * axis->z - 1.0f) * t + 1.0f) * v->z;
-    *out = r;
+    // Copy only xyz. The aligned callers retain the fourth lane of their output buffer.
+    memcpy(out, &r, sizeof(r));
     return out;
 }
+
+template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Vector3f *, const Vector3f *,
+                                                  float);
+template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Math::Vector4f *, const Vector3f *,
+                                                  float);
 
 // FUNCTION: 0x0053E280
 GraphicsStructures::EmitterParameters::EmitterParameters()

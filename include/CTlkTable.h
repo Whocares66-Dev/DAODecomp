@@ -20,8 +20,7 @@ class TlkFile
     ECBase::ECString fileName;
     TlkFile(ECBase::ECString);
     const wchar_t *FindString(unsigned);
-    TlkFile *Create(ECBase::ECString);
-}; // Create: the exe passes ecx (the caller's this) and ignores it
+};
 
 class CTlkTable : public Messages::MessageObserver
 {
@@ -43,6 +42,7 @@ class CTlkTable : public Messages::MessageObserver
     virtual ~CTlkTable();
     bool GetString(unsigned, ECBase::ECString *, int);
     bool UnloadFile(const ECBase::ECString &);
+    TlkFile *Create(ECBase::ECString path); // 0x004E46E0
     bool HandleMessage(const RimLoadedMessage &);
     bool HandleMessage(const RimUnloadedMessage &);
     bool LoadFile(const ECBase::ECString &, const ECBase::ECString &, bool);

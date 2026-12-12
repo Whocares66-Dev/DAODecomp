@@ -31,11 +31,11 @@ ScaleformAtlasReader::~ScaleformAtlasReader()
 // FUNCTION: 0x00526E80
 void ScaleformAtlasReader::StartElement(const ECBase::ECString &elementName, Online::NameValueMap &attributes)
 {
-    if (const_cast<ECBase::ECString &>(elementName) == L"AtlasTexture")
+    if (elementName == L"AtlasTexture")
     {
         textureNames->push_back(*attributes.Find(L"Name"));
     }
-    else if (const_cast<ECBase::ECString &>(elementName) == L"SourceTexture")
+    else if (elementName == L"SourceTexture")
     {
         WideStringStream ss;
         ss.ResetWideStringStream(*attributes.Find(L"OffsetAndScale"));

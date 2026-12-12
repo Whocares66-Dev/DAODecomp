@@ -1,4 +1,12 @@
 #pragma once
+
+class Quaternion;
+struct Vector3f;
+namespace Math
+{
+class Matrix4x4f;
+}
+
 namespace ECBase
 {
 class ECString;
@@ -16,14 +24,14 @@ class IAnimatableNode
     virtual ~IAnimatableNode()
     {
     }
-    virtual int *GetModelSpaceMatrix() = 0;
+    virtual Math::Matrix4x4f *GetModelSpaceMatrix() = 0;
     virtual void GetWorldTranslation(float *) = 0;
     virtual void GetWorldRotation(float *) = 0;
     virtual void UpdateAndGetWorldTranslation(float *) = 0;
     virtual void UpdateAndGetWorldRotation(float *) = 0;
     virtual bool EnsureTransformsUpdated() = 0;
-    virtual int *GetVertexStreamMask() = 0;
-    virtual int *GetLocalTranslation() = 0;
+    virtual Quaternion *GetLocalRotation() = 0;
+    virtual Vector3f *GetLocalTranslation() = 0;
     virtual void GetBindMatrices(float *, float *) = 0;
     virtual ECBase::ECString *GetName() = 0;
     virtual Graphics::IRenderableNode *vf2C();

@@ -2,17 +2,13 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "Math/MathEpsilon.h"
-#include "Math/MathPi.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include <math.h>
 #include "Math/Vector4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
-#include "Angle.h"
 #include "Quaternion.h"
-#include "Math/SineFade.h"
 #include "Math/Math.h"
 
 inline void Multiply(volatile float &out, const volatile float &a, float b)

@@ -12,10 +12,6 @@
 #include "CCObject.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "GraphicsStructures/TriangleIndices16.h"
-namespace GraphicsStructures
-{
-class ObjectNode;
-}
 
 // FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
 template <>
@@ -33,20 +29,20 @@ unsigned GraphicsStructures::ObjectNodeEmitterBlueprint::GetNodeSize()
         if (flags130 & 1)
         {
             if (flags130 & 32)
-                size = 0xa60;
+                size = sizeof(ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>);
             else
-                size = 0xa40;
+                size = sizeof(ObjectNodeEmitterSprite<PhysicsSpriteParticle>);
         }
         else
         {
             if (flags130 & 32)
-                size = 0xa60;
+                size = sizeof(ObjectNodeEmitterSpriteLinked<SpriteParticle>);
             else
-                size = 0xa40;
+                size = sizeof(ObjectNodeEmitterSprite<SpriteParticle>);
         }
-        return size / 2;
+        return size;
     }
-    return (flags130 & 1) ? 0 : 0x570;
+    return (flags130 & 1) ? 0 : sizeof(ObjectNodeEmitterMesh<MeshParticle>);
 }
 
 // FUNCTION: 0x00560010
@@ -80,8 +76,6 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshPa
     return meshParticleModel;
 }
 
-// From
-// src/Rendering/0x00560080_GraphicsStructures_ObjectNodeEmitterBlueprint_ConstructMeshNode.cpp
 // FUNCTION: 0x00560080
 void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, Object *owner,
                                                                         ObjectNodeBlueprint *blueprint)
@@ -144,8 +138,6 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::CollectResourceFootprint(Gr
     tally->flags = saved;
 }
 
-// From
-// src/Rendering/0x00560490_GraphicsStructures_SpawnVolumeMesh_GetTriangle.cpp
 // FUNCTION: 0x00560490
 GraphicsStructures::TriangleIndices16 *GraphicsStructures::SpawnVolumeMesh::GetTriangle(unsigned int index)
 {
@@ -181,7 +173,7 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::PrepareAgeMap(ECBase::ECDyn
         AgeMapKey *a = &(*ageMap)[i];
         AgeMapKey *b = &(*ageMap)[i - 1];
         AgeMapKey *c = &(*ageMap)[i];
-        c->inverseGapFromPrevious = (float)(1.0 / (a->percentLifeElapsed - b->percentLifeElapsed));
+        c->inverseGapFromPrevious = static_cast<float>(1.0 / (a->percentLifeElapsed - b->percentLifeElapsed));
         (*ageMap)[i].scaleX *= 0.5;
         (*ageMap)[i].scaleY *= 0.5;
     }
@@ -251,11 +243,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
     ObjectNodeEmitter *node =
-        (ObjectNodeEmitter *)(meshParticleModel != 0   ? ConstructMeshNode(**(&cursor), *(&owner), this)
-                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(**(&cursor), *(&owner), this)
-                                                       : ConstructSpriteNode(**(&cursor), *(&owner), this));
+        static_cast<ObjectNodeEmitter *>(meshParticleModel != 0   ? ConstructMeshNode(*cursor, owner, this)
+                                         : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(*cursor, owner, this)
+                                                                  : ConstructSpriteNode(*cursor, owner, this));
     int size = GetNodeSize();
-    **(&cursor) += size;
+    *cursor += size;
     node->emitterBlueprint = this;
     memcpy(&node->params.flags0, &flags130, 3);
     node->params.spawnAccumulator = 0.0;
@@ -298,13 +290,13 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     node->materialInstance = inst;
     if (inst != 0 && flip.flag0 != 0)
     {
-        int b202 = flip.flag2;
-        int b201 = flip.flag1;
-        Math::VectorUA4f vStack((float)b202, (float)b201, (float)((double)b201 * (double)b202), 0.0);
-        node->materialInstance->SetParameter(L"mml_vContactSheetParams", vStack, false);
+        int width = flip.flag2;
+        int height = flip.flag1;
+        Math::VectorUA4f contactSheet(width, height, static_cast<float>(static_cast<double>(height) * width), 0.0f);
+        node->materialInstance->SetParameter(L"mml_vContactSheetParams", contactSheet, false);
     }
     node->InitializeDrawBatch();
-    InitNode(*(&owner), a2, node, a6);
+    InitNode(owner, a2, node, a6);
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -315,16 +307,15 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
             node->AddChild(child);
         }
     }
-    Object *obj = *(&owner);
-    obj->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
-    obj->AddEmitterNode(node);
+    owner->AddRenderableNode(node);
+    owner->AddEmitterNode(node);
     EmitterPhysicsBindRule *first = physicsBindRules.RawFirst();
     if (first != 0)
     {
-        int bytes = (int)physicsBindRules.RawLast() - (int)first;
-        if (bytes / 36 != 0)
+        const unsigned ruleCount = physicsBindRules.RawLast() - first;
+        if (ruleCount != 0)
         {
-            obj->hasEmitterBindRules = true;
+            owner->hasEmitterBindRules = true;
         }
     }
     return node;
@@ -421,7 +412,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
         }
         ++i;
     }
-    owner->AddRenderableNode(static_cast<Graphics::IRenderableNode *>(node));
+    owner->AddRenderableNode(node);
     owner->AddEmitterNode(node);
     unsigned int rules = physicsBindRules.InlineSize();
     if (rules > 0)
@@ -465,6 +456,9 @@ inline unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVaria
 {
     return b2BC;
 }
+
+// FUNCTION: 0x00561A70 GraphicsStructures::ObjectNodeEmitterBlueprint::`scalar deleting destructor'
+// FUNCTION: 0x00561A90 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule>::ECDynArray
 
 // FUNCTION: 0x00561B10
 GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()

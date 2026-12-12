@@ -24,11 +24,7 @@ class CResRef
     // terminates), so it is written through a const object
     mutable char cstring[0x20];
     mutable unsigned char terminator;
-    // +0x21; f is the C-string view ResRef::GetBuffer returns
-    union {
-        char name[0x20];
-        char f[1];
-    };
+    char name[0x20]; // +0x21, returned by ResRef::GetBuffer
 
     CResRef()
     {

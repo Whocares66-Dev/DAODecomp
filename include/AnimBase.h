@@ -181,7 +181,7 @@ class AnimBase
     virtual void RemoveFromScene();
     virtual bool SetHeraldryMap(unsigned char index, ECBase::ECString *texture);
     virtual bool SetTintMask(ECBase::ECString *meshName, ECBase::ECString *texture);
-    virtual bool ApplyMaterialOverrides(std::vector<TintBlock> *overrides);
+    virtual bool ApplyMaterialOverrides(ECBase::ECDynArray<TintBlock> &overrides);
     virtual bool AddModelByName(ECBase::ECString *name, TintBlock *tintBlock);
     virtual void Unload();
     virtual bool SetOpacity(float a,

@@ -60,6 +60,12 @@ template <class T> GraphicsStructures::ObjectNodeEmitterMesh<T>::~ObjectNodeEmit
 {
 }
 
+// FUNCTION: 0x005833D0 [thunk]:GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::`vector deleting destructor'
+// FUNCTION: 0x005833E0 [thunk]:GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::`vector deleting destructor'
+// FUNCTION: 0x005833F0 [thunk]:GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::`vector deleting destructor'
+// FUNCTION: 0x00583400 [thunk]:GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetKind`adjustor{384}'
+// FUNCTION: 0x00583410 [thunk]:GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::`vector deleting destructor'
+
 // FUNCTION: 0x00583420
 template <class T> bool GraphicsStructures::ObjectNodeEmitterMesh<T>::InitializeDrawBatch()
 {
@@ -74,6 +80,8 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterMesh<T>::Initialize
     queue.AddAll(model->GetRenderableNodes());
     return true;
 }
+
+// FUNCTION: 0x005834E0 GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::`scalar deleting destructor'
 
 // FUNCTION: 0x00583500 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetCapacity
 

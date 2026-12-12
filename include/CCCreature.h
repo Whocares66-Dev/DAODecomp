@@ -278,7 +278,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool ApplySpawnDead();                                      // 0x006BF710
     void ApplyWieldModelTrees(void *item, int kind);            // 0x006B78D0
     bool BuildAttackImpactSoundKey(AnimEvent *event, unsigned int *key);     // 0x006A04A0
-    bool BuildEquipSoundKey(AnimEvent *event, unsigned int *key, int right); // 0x0069E970
+    bool BuildEquipSoundKey(AnimEvent *event, unsigned int *key, bool right); // 0x0069E970
     bool BuildFootDownSoundKey(AnimEvent *event, unsigned int *key);         // 0x006AAAA0
     bool BuildModel(CAppearance *input, char update, unsigned char rebuild,
                     bool preserve);                               // 0x006BDC70
@@ -286,7 +286,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool BuildProjectileFireSoundKey(AnimEvent *event, unsigned int *key);     // 0x0069E910
     bool BuildProjectileLoadSoundKey(AnimEvent *event, unsigned int *key);     // 0x0069E8E0
     bool BuildSwishSoundKey(AnimEvent *event, unsigned int *key);      // 0x0069E940
-    bool BuildUnequipSoundKey(AnimEvent *event, unsigned int *key, int right); // 0x0069E9A0
+    bool BuildUnequipSoundKey(AnimEvent *event, unsigned int *key, bool right); // 0x0069E9A0
     bool CanBePushedAside();                                      // 0x006A8D10
     bool CanBleed();                                              // 0x006A3A30
     bool CanCorpseDecay();                                        // 0x006A3AD0
@@ -377,7 +377,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void GetHandItems(unsigned int *mainHand, unsigned int *offHand);           // 0x006A2B40
     float GetHandWeaponArmourPenetration(CCCreature *target, int hand); // 0x006A87E0
     unsigned int GetHandWeaponSoundMaterial(AnimEvent *event,
-                                            unsigned char *hand); // 0x0069E7B0
+                                            const bool *hand);    // 0x0069E7B0
     float GetHandWeaponStrengthModifier(int hand);                // 0x006A8770
     int GetKillerDeathAnimation();                                // 0x006BF8A0
     int GetLevel();                                               // 0x00630460

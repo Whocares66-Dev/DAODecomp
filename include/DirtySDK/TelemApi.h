@@ -11,7 +11,7 @@ struct TelemRecord
     unsigned int module;
     unsigned int group;
     unsigned int time;
-    unsigned int text[4]; // 16 bytes of null-terminated event text
+    char text[16];
 };
 
 int __fastcall TelemApiEventCount(TelemApiRef *ref);             // 0x00444FB0; ring in ecx

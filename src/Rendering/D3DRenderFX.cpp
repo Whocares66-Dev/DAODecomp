@@ -10,13 +10,13 @@
 // FUNCTION: 0x00873FE0
 D3DDriver::D3DRenderFX::D3DRenderFX(const void *data, IDirect3DDevice9 *device, unsigned int size)
 {
-    D3DXCreateEffect(device, data, size, 0, 0, 0, 0, &this->D3DRenderFX_data, 0);
+    D3DXCreateEffect(device, data, size, 0, 0, 0, 0, &effect, 0);
 }
 
 // FUNCTION: 0x00874020
 D3DDriver::D3DRenderFX::~D3DRenderFX()
 {
-    this->D3DRenderFX_data->Release();
+    effect->Release();
 }
 
 // FUNCTION: 0x00874080 D3DDriver::D3DRenderFX::`scalar deleting destructor'

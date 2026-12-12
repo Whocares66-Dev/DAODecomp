@@ -280,6 +280,8 @@ MovementAnimController::MovementAnimController(AnimBase *param_1) : data(param_1
     ZeroTreeWeights();
 }
 
+// FUNCTION: 0x00A6A090 MovementAnimController::`scalar deleting destructor'
+
 // From src/Animation/0x00A6A0B0_MovementAnimController_ComputeMoveFlags.cpp
 // FUNCTION: 0x00A6A0B0
 unsigned int MovementAnimController::ComputeMoveFlags(int dt)

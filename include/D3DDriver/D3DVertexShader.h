@@ -18,13 +18,7 @@ class D3DGraphicsDriver;
 class ShaderConstant;
 } // namespace D3DDriver
 
-#ifndef __D3DX9CORE_H__
-struct ID3DXBuffer : IUnknown
-{
-    virtual void *__stdcall GetBufferPointer();
-    virtual unsigned long __stdcall GetBufferSize();
-};
-#endif
+struct ID3DXBuffer;
 
 namespace Graphics
 {

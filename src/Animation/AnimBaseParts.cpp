@@ -12,3 +12,5 @@ AnimBaseParts::~AnimBaseParts()
 {
     AnimBaseWield::Unload();
 }
+
+// FUNCTION: 0x00A69940 AnimBaseParts::`scalar deleting destructor'

@@ -88,18 +88,10 @@ CCItem *Inventory::GetItemAtLocation(const ItemLocationKey &location)
     return backpack.Get()->GetItemAt(location);
 }
 
-static inline void *operator new(size_t, ItemLocationKey *slot) throw()
-{
-    return slot;
-}
-
 // FUNCTION: 0x0073F6F0
-ItemLocationKey *Inventory::FindItemLocation(ItemLocationKey *out, CCItem *item)
+ItemLocationKey Inventory::FindItemLocation(CCItem *item)
 {
-    // Pass the existing result buffer as the callee's hidden return slot.
-    __assume(out != 0);
-    new (out) ItemLocationKey(backpack.Get()->FindItemLocationOrInvalid(item));
-    return out;
+    return backpack.Get()->FindItemLocationOrInvalid(item);
 }
 
 // FUNCTION: 0x0073F710

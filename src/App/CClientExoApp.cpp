@@ -82,11 +82,6 @@
 #include <time.h>
 #include "GraphicsDriver.h"
 #include "Diagnostics.h"
-class MapLocation;
-class CCObject;
-
-// External COMDATs owned by GroupHostility.cpp, AIMaster.cpp, OfferManager.cpp,
-// and AddInsManager.cpp.
 
 // File-scope constants in .rdata (0x00B00080..0x00B00093) immediately preceding SaveGameMessage's vftable.
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
@@ -114,13 +109,7 @@ unsigned int g_randomSeed = 0; // 0x00C327E8: the srand seed Initialize keeps
 
 extern CClientOptions *g_ClientOptions;
 
-class CCParty;
-
-class WorldMap;
-
 extern template bool std::vector<unsigned int>::empty() const;
-
-class CCModule;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -134,7 +123,7 @@ static inline void PlayPauseDucking(const ECBase::ECString &path)
 
 static inline void StopPauseDucking(const ECBase::ECString &path)
 {
-    SoundManager::Get()->StopByPath(&const_cast<ECBase::ECString &>(path));
+    SoundManager::Get()->StopByPath(&path);
 }
 
 extern const unsigned char DAT_00B593FA;

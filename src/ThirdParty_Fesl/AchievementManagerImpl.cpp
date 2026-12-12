@@ -60,7 +60,7 @@
 
 template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b);
 
-template <> eastl::string &eastl::string::assign(const char *, const char *);
+extern template eastl::string &eastl::string::assign(const char *, const char *);
 
 typedef Fesl::GroupMap GroupMap;
 
@@ -74,10 +74,7 @@ typedef ErrorMapBase::base_type ErrorTree;
 
 typedef eastl::vector<eastl::string> StringVector;
 
-template <> void StringVector::DoDestroyValues(StringVector::pointer, StringVector::pointer);
-
-// The library's string append (0x00425AB0) is the core object's.
-template <> eastl::string &eastl::string::append(const char *, const char *);
+extern template void StringVector::DoDestroyValues(StringVector::pointer, StringVector::pointer);
 
 // CollectOfflineGroupNames inlines both the allocation and the copy. The vector's growth path
 // and the other string copies in this unit call RangeInitialize (0x00433270) out of line.

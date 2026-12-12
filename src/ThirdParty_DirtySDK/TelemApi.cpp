@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include "DirtySDK/TelemApiState.h"
 #include "DirtySDK/Net.h"
 #include "DirtySDK/ProtoAries.h"
@@ -337,7 +338,7 @@ static void TelemApiFlushEvents(TelemApiRef *ref)
                     break;
                 }
                 rec.time -= baseSec;
-                const char *message = reinterpret_cast<const char *>(&rec.text);
+                const char *message = rec.text;
                 const char *text = strlen(message) == 0 ? "-" : message;
                 int regionChar = ref->region == 0 ? '-' : static_cast<int>(ref->region);
                 out += ds_snzprintf(out, 38, "%08X/%c/%c%c%c%c/%c%c%c%c/%s", rec.time, regionChar,
@@ -426,7 +427,7 @@ void __cdecl TelemApiEvent(TelemApiRef *ref, int module, int group, const char *
 
         if (text != 0)
         {
-            char *dst = reinterpret_cast<char *>(&record.text);
+            char *dst = record.text;
             for (unsigned int i = 0; i < sizeof(record.text) - 1; ++i)
             {
                 char c = *text++;

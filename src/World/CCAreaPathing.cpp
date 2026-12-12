@@ -332,12 +332,6 @@ int CCArea::IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2, bool 
     return 0;
 }
 
-static inline void RotateAboutUnitZ(Math::Vector4f &out, const Vector3f &v, float angle)
-{
-    Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&v),
-                             reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()), angle);
-}
-
 // FUNCTION: 0x0073DF70
 bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direction, float maxDistance,
                        MovementPath *path, Math::Vector4f *result)
@@ -387,7 +381,7 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
         {
             float offset = (float)jitter;
             Math::Vector4f rotated;
-            RotateAboutUnitZ(rotated, forward, (double)angle * degreesToRadians + offset);
+            Vector3::RotateAboutAxis(&rotated, &forward, &Vector3f::UnitZ(), angle * degreesToRadians + offset);
             Math::Vector4f delta;
             delta.x = radius * rotated.x;
             delta.y = rotated.y * radius;
@@ -407,7 +401,7 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
             if (angle > 5)
             {
                 Math::Vector4f opposite;
-                RotateAboutUnitZ(opposite, forward, offset - (double)angle * degreesToRadians);
+                Vector3::RotateAboutAxis(&opposite, &forward, &Vector3f::UnitZ(), offset - angle * degreesToRadians);
                 Math::Vector4f otherDelta;
                 otherDelta.x = radius * opposite.x;
                 otherDelta.y = radius * opposite.y;
@@ -618,20 +612,6 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
     }
 }
 
-static inline Math::Vector4f Subtract(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    Math::Vector4f t = a;
-    t.v = _mm_sub_ps(a.v, b.v);
-    return t;
-}
-static inline Math::Vector4f FromXYZ(float x, float y, float z)
-{
-    Math::Vector4f t;
-    t.x = x;
-    t.y = y;
-    t.z = z;
-    return t;
-}
 static inline const Math::Vector4f &NormalizeDirection(Math::Vector4f &out, const Math::Vector4f &delta)
 {
     return *Vector3::Normalized(&out, &delta);
@@ -686,11 +666,11 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
             start = *overrideStart;
         goal = *target;
         Math::Vector4f unit;
-        direction = NormalizeDirection(unit, Subtract(goal, start));
+        direction = NormalizeDirection(unit, Sub(goal, start));
         int currentArea = CGameObject_data.Get();
         if (!path->IsFree(target, currentArea, 0, 0))
         {
-            Math::Vector4f neg = FromXYZ(-direction.x, -direction.y, -direction.z);
+            Math::Vector4f neg(-direction.x, -direction.y, -direction.z);
             NearestFree(target, &neg, 2.0f, path, 0, &goal);
         }
         currentArea = CGameObject_data.Get();

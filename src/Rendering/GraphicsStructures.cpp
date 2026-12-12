@@ -1,4 +1,7 @@
 #include "GraphicsStructures.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "GraphicsStructures/Mesh.h"
@@ -7,9 +10,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/PrimitiveMesh.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Math/MathPi.h"
@@ -99,10 +99,7 @@ const wchar_t *GetPrimitiveMaterial(bool wireframe, bool noDepth, bool text)
     static wchar_t s_materialNames[8][64] = {L"Primitive_D",     L"Primitive",       L"Primitive_WD",
                                              L"Primitive_W",     L"PrimitiveText_D", L"PrimitiveText",
                                              L"PrimitiveText_D", L"PrimitiveText"};
-    unsigned index = text != false;
-    index = (wireframe != false) + index * 2;
-    index = (noDepth != false) + index * 2;
-    return s_materialNames[index];
+    return s_materialNames[(text != false) * 4 + (wireframe != false) * 2 + (noDepth != false)];
 }
 
 // FUNCTION: 0x00555890
@@ -157,13 +154,13 @@ void __cdecl BuildSphereMesh(const Math::Vector4f *centre, float radius, int sli
     }
 
     float *p = *outVertices + nv * 3;
-    const float *cf = &centre->x;
-    p[0] = cf[0];
-    p[1] = cf[1];
-    p[2] = radius + cf[2];
-    p[3] = cf[0];
-    p[4] = cf[1];
-    p[5] = cf[2] - radius;
+    const Math::Vector4f &c = *centre;
+    p[0] = c.x;
+    p[1] = c.y;
+    p[2] = radius + c.z;
+    p[3] = c.x;
+    p[4] = c.y;
+    p[5] = c.z - radius;
     for (int i = 0; i < slices; ++i)
     {
         unsigned short current = i;
@@ -209,11 +206,14 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
     }
 }
 
+static inline ObjectNode *RootNodeOf(Graphics::IBaseObject *object)
+{
+    return static_cast<Object *>(object)->rootNode;
+}
+
 static inline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
 {
-    Object *owner = static_cast<Object *>(object);
-    ObjectNode *node = owner->rootNode;
-    SetNodeTreeFloatParameter(node, name, value);
+    SetNodeTreeFloatParameter(RootNodeOf(object), name, value);
 }
 
 // FUNCTION: 0x00555DA0
@@ -251,8 +251,7 @@ void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *node, const ECBase::EC
 static inline void SetNamedParameter(const ECBase::ECString &name, Graphics::IBaseObject *object,
                                      const Math::VectorUA4f *value)
 {
-    Object *owner = static_cast<Object *>(object);
-    SetNodeTreeParameter(owner->rootNode, &name, value);
+    SetNodeTreeParameter(RootNodeOf(object), &name, value);
 }
 
 // From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
@@ -265,8 +264,8 @@ void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags)
         if (r != 0)
         {
             unsigned int old = r->flags;
-            r->flags = old | flags;
-            if ((old | flags) != old)
+            r->flags |= flags;
+            if (r->flags != old)
                 r->SyncUmbraProperties(old);
         }
         for (unsigned int i = 0; i < node->children.size(); ++i)
@@ -316,8 +315,7 @@ void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *object, bool wireframe,
 {
     static const double s_opaqueAlphaThreshold = 0.9999990000000025;
     ECBase::ECString name(GetPrimitiveMaterial(wireframe, depthFlag, false));
-    Object *owner = static_cast<Object *>(object);
-    SetNodeTreeMaterial(owner->rootNode, &name);
+    SetNodeTreeMaterial(RootNodeOf(object), &name);
     unsigned int flags = 0;
     if (g_primitiveMaterialNoD == 0)
     {
@@ -325,10 +323,9 @@ void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *object, bool wireframe,
     }
     if (g_primitiveAlpha < s_opaqueAlphaThreshold)
     {
-        flags = flags | 0x40;
+        flags |= 0x40;
     }
-    ObjectNode *node = static_cast<Object *>(object)->rootNode;
-    AddNodeTreeRenderFlags(node, flags);
+    AddNodeTreeRenderFlags(RootNodeOf(object), flags);
 }
 
 // FUNCTION: 0x005568C0
@@ -648,7 +645,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         }
     }
     float *packed = new float[vertexCount * 4];
-    unsigned int white = ~0u;
+    const unsigned int white = ~0u;
 
     for (int n = 0; n < vertexCount; ++n)
     {
@@ -1087,9 +1084,9 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         values->resize(count);
         for (unsigned i = 0; i < count; ++i)
         {
-            int a = DAO_FloatToInt(255.0f), r = DAO_FloatToInt(255.0f), g = DAO_FloatToInt(255.0f),
-                b = DAO_FloatToInt(255.0f);
-            (*values)[i] = (((((unsigned(a) << 8) | (r & 255)) << 8) | (g & 255)) << 8) | (b & 255);
+            unsigned int a = DAO_FloatToInt(255.0f), r = DAO_FloatToInt(255.0f), g = DAO_FloatToInt(255.0f),
+                         b = DAO_FloatToInt(255.0f);
+            (*values)[i] = (((((a << 8) | (r & 255)) << 8) | (g & 255)) << 8) | (b & 255);
         }
     }
     else
