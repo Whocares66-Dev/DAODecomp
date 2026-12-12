@@ -44,7 +44,7 @@ int InputMapper::IsKeyValidForEntry(unsigned index, InputWord *key)
 // FUNCTION: 0x0087C8C0 ECBase::ECDynArray<ECInput::Event>::ECDynArray
 
 static inline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
-                                         const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
+                                         const ECBase::ECList<unsigned int>::Cursor *cursor)
 {
     if (cursor->second)
         return *cursor->first;

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "SpawnVolume.h"
-#include "Math/Vector3.h"
 
 namespace GraphicsStructures
 {
@@ -15,7 +14,7 @@ class SpawnVolumeBox : public GraphicsStructures::SpawnVolume
         : minX(x0), minY(y0), minZ(z0), maxX(x1), maxY(y1), maxZ(z1)
     {
     }
-    virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
+    virtual void Sample(Math::Vector4f *outPosition, Math::Vector4f *outNormal, bool within, bool invertNormals,
                         bool normalsAsDirection); // override slot 2, matched, 0x0053E790
     int pad4[3];
     float minX, minY, minZ, pad1c;

@@ -2,7 +2,7 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "Renderer/VertexStreamList.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"

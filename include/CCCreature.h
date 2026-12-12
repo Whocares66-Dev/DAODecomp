@@ -305,7 +305,7 @@ class CCCreature : public CCObject, public ItemPossessor
     float ClampReach60(float value);              // 0x0069F330 (caps ranged reach at 60.0f; member never reads this)
     static void ClearHandItemStealth(CCItem *item); // 0x006BC340
     void ClearRootMotionFlags();                  // 0x006A3CD0
-    bool ControllerOverlaps(void *position);      // 0x006B1600
+    bool ControllerOverlaps(const Math::Vector4f *position); // 0x006B1600
     static void __cdecl CopyNeckTintToBody(CAppearance *appearance, AnimBase *anim,
                                            TintBlock *tintBlock); // 0x006B7400
     static ECBase::ECString s_tintMaskColoursParamName;           // 0x00C3549C
@@ -490,8 +490,8 @@ class CCCreature : public CCObject, public ItemPossessor
                           bool playerIssued); // 0x006A21C0
     void QueueInteractCommand(int otherId, bool initiator,
                               bool skipReposition); // 0x006A3920
-    int QueueMoveToLocation(void *pos, int run, float f, int a, int b, int c, int d, int e, int g, int h,
-                            int i);                 // 0x0069EF30
+    int QueueMoveToLocation(Math::Vector4f *pos, int run, float distance, int a, int b, int c, int d, int e, int g,
+                            int h, int i);          // 0x0069EF30
     void QueuePerceivedOfGroup(unsigned int group); // 0x006B8470
     int QueueStartConversation(int targetId, void *name, int a,
                                ECBase::ECString *b);          // 0x0069EE80 (b goes to CDataArrays::SetString

@@ -116,23 +116,18 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
 
 // From src/Core/0x004D4450_Math_Plane_SetFromPointNormal.cpp
 // FUNCTION: 0x004D4450
-void Plane::SetFromPointNormal(const Vector3f *point, const Vector3 *src)
+void Plane::SetFromPointNormal(const Vector3f *point, const Vector3f *src)
 {
-    __declspec(align(16)) Vector3 buf;
-    Vector3 *r = Vector3::Normalized(&buf, src);
-    normal.v = *(__m128 *)r;
+    normal.v = Vector3::Normalized(*src).simd;
     normal.w = Dot(normal, *point);
 }
 
 // From src/Core/0x004D44A0_Math_Plane_SetFromNormalDistance.cpp
 // FUNCTION: 0x004D44A0
-void Math::Plane::SetFromNormalDistance(const void *normal, float d, bool normalise)
+void Math::Plane::SetFromNormalDistance(const __m128 *normal, float d, bool normalise)
 {
-    const float *src = static_cast<const float *>(normal);
-    Math::Vector4f n4;
-    n4.x = src[0];
-    n4.y = src[1];
-    n4.z = src[2];
+    const float *src = normal->m128_f32;
+    Math::Vector4f n4(src[0], src[1], src[2]);
     volatile float r = d;
     if (normalise)
     {
@@ -140,10 +135,7 @@ void Math::Plane::SetFromNormalDistance(const void *normal, float d, bool normal
         if (len >= Math::EPSILON)
         {
             float inv = 1.0f / len;
-            Math::Vector4f s;
-            s.x = inv;
-            s.y = inv;
-            s.z = inv;
+            Math::Vector4f s(inv, inv, inv);
             this->normal.v = _mm_mul_ps(n4.v, s.v);
             r = d / len;
             this->normal.w = r;

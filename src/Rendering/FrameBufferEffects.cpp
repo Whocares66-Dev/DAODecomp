@@ -25,7 +25,7 @@
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/VertexStreamList.h"
 #include "Renderer/Renderer.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointerBodies.h"
 #include "Renderer/EclipseUmbraCommander.h"

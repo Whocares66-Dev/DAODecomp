@@ -725,6 +725,24 @@ void SoundEmitter::SetFromRotation(const Quaternion *quat)
     }
 }
 
+// FUNCTION: 0x007CD460 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Rrotate
+
+// FUNCTION: 0x007CD4C0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Min
+
+// FUNCTION: 0x007CD4E0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Rrotate
+
+// FUNCTION: 0x007CD540 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Max
+
+// FUNCTION: 0x007CD560 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Min
+
+// FUNCTION: 0x007CD580 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::const_iterator::_Dec
+
+// FUNCTION: 0x007CD610 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::const_iterator::_Inc
+
+// FUNCTION: 0x007CD680 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Max
+
+// FUNCTION: 0x007CD6A0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::const_iterator::_Dec
+
 // FUNCTION: 0x007CD730 std::vector<CutscenePlayer::BindRecord>::size
 
 // From src/Core/0x007CD750_WStringArray_WStringArray.cpp
@@ -756,6 +774,8 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
 
 // FUNCTION: 0x007CD870 std::_Allocate<CutscenePlayer::BindRecord>
 
+// FUNCTION: 0x007CD8D0 std::_Allocate<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>
+
 // FUNCTION: 0x007CD930 std::_Find<EC::Cutscene::Actor::ClipRecord *,EC::Cutscene::Actor::ClipRecord>
 
 // FUNCTION: 0x007CD9A0 std::_Copy_opt<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*,std::forward_iterator_tag>
@@ -765,6 +785,10 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
 // FUNCTION: 0x007CDA70 std::_Copy_backward_opt<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*,std::forward_iterator_tag>
 
 // FUNCTION: 0x007CDAC0 std::_Copy_backward_opt<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*,std::forward_iterator_tag>
+
+// FUNCTION: 0x007CDB40 std::_Push_heap<float*,int,float,std::less<float> >
+
+// FUNCTION: 0x007CDBA0 std::_Rotate<float*,int,float>
 
 // FUNCTION: 0x007CDC40
 void CutscenePlayer::SetStage(const Math::Vector4f *position, const Quaternion *orientation)
@@ -1422,6 +1446,16 @@ LAB_007ceab1: {
 }
 }
 
+// FUNCTION: 0x007CEAE0 std::_Vector_const_iterator<GraphicsStructures::ObjectNodeCrust*>::operator*
+
+// FUNCTION: 0x007CEB10 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::const_iterator::_Inc
+
+// FUNCTION: 0x007CEB80 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Lrotate
+
+// FUNCTION: 0x007CEBD0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Lrotate
+
+// FUNCTION: 0x007CEC20 std::_Tree_nod<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Node::_Node
+
 // From src/Resources/0x007CEC90_Gff4_StructReader_ReadDouble.cpp
 // FUNCTION: 0x007CEC90
 double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
@@ -1481,6 +1515,8 @@ void WStringArray::Resize(unsigned int count)
 
 // FUNCTION: 0x007CEE60 FixedArray<double>::Resize
 
+// FUNCTION: 0x007CEF80 std::list<EC::Cutscene::Actor*>::_Const_iterator<1>::operator!=
+
 // FUNCTION: 0x007CEFB0
 WStringArray::~WStringArray()
 {
@@ -1493,9 +1529,15 @@ WStringArray::~WStringArray()
 
 // FUNCTION: 0x007CF070 std::_Fill<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord>
 
+// FUNCTION: 0x007CF0D0 std::_Copy_backward_opt<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue*,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue*>
+
 // FUNCTION: 0x007CF130 std::_Copy_backward_opt<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*>
 
 // FUNCTION: 0x007CF190 std::_Copy_backward_opt<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*>
+
+// FUNCTION: 0x007CF1F0 std::_Med3<float*,std::less<float> >
+
+// FUNCTION: 0x007CF260 std::_Adjust_heap<float*,int,float,std::less<float> >
 
 // From src/Conversation/0x007CF2D0_EC_Cutscene_Curve_GetVertexCount.cpp
 // FUNCTION: 0x007CF2D0
@@ -1925,11 +1967,25 @@ const wchar_t *Clip::EventKey::GetString()
     return ReadStringPtr(field, &defaultValue);
 }
 
+// FUNCTION: 0x007CFEB0 std::list<std::pair<ECBase::ECString const,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Buynode
+
+// FUNCTION: 0x007CFED0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Buynode
+
+// FUNCTION: 0x007CFF10 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Buynode
+
+// FUNCTION: 0x007CFF50 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Buynode
+
 // FUNCTION: 0x007CFFF0 stdext::unchecked_copy<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*>
+
+// FUNCTION: 0x007D0050 std::_Uninit_fill_n<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue*,unsigned int,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>
 
 // FUNCTION: 0x007D00A0 std::_Uninit_copy<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*,std::allocator<EC::Cutscene::Actor::ClipRecord> >
 
 // FUNCTION: 0x007D0140 std::_Uninit_copy<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*,std::allocator<EC::Cutscene::Actor::BlendGadRecord> >
+
+// FUNCTION: 0x007D01C0 std::_Median<float*,std::less<float> >
+
+// FUNCTION: 0x007D0270 std::_Make_heap<float*,int,float,std::less<float> >
 
 // From src/Conversation/0x007D02C0_EC_Cutscene_Curve_GetVertexTime.cpp
 // FUNCTION: 0x007D02C0
@@ -2463,6 +2519,8 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Reset()
     AttachSlot(4, 0xa4c2c80b);
 }
 
+// FUNCTION: 0x007D12C0 stdext::_Unchecked_move_backward<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue*,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue*>
+
 // FUNCTION: 0x007D12F0 stdext::_Unchecked_move_backward<EC::Cutscene::Actor::ClipRecord*,EC::Cutscene::Actor::ClipRecord*>
 
 // FUNCTION: 0x007D1320 stdext::_Unchecked_move_backward<EC::Cutscene::Actor::BlendGadRecord*,EC::Cutscene::Actor::BlendGadRecord*>
@@ -2472,6 +2530,10 @@ void EC::Cutscene::Actor::ActionDrawWeapon::Reset()
 // FUNCTION: 0x007D13C0 std::_Uninit_fill_n<EC::Cutscene::Actor::BlendGadRecord*,unsigned int,EC::Cutscene::Actor::BlendGadRecord,std::allocator<EC::Cutscene::Actor::BlendGadRecord> >
 
 // FUNCTION: 0x007D1420 std::_Uninit_fill_n<EC::Cutscene::Actor::ClipRecord*,unsigned int,EC::Cutscene::Actor::ClipRecord,std::allocator<EC::Cutscene::Actor::ClipRecord> >
+
+// FUNCTION: 0x007D14C0 std::_Unguarded_partition<float*,std::less<float> >
+
+// FUNCTION: 0x007D1820 std::_Insertion_sort<float*,std::less<float> >
 
 // From src/Conversation/0x007D18A0_Stage_GetPlaceCount.cpp
 // FUNCTION: 0x007D18A0
@@ -3067,6 +3129,8 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
     return false;
 }
 
+// FUNCTION: 0x007D39B0 std::_Sort_heap<float*,std::less<float> >
+
 // FUNCTION: 0x007D3A10
 void CutscenePlayer::UpdateLodPositions(float t)
 {
@@ -3352,6 +3416,14 @@ Math::Vector4f *EC::Cutscene::Actor::GetStagePlacePosition(Math::Vector4f *out, 
     return out;
 }
 
+// FUNCTION: 0x007D3640 std::vector<GraphicsStructures::ObjectNodeCrust*>::begin
+
+// FUNCTION: 0x007D3670 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Lbound
+
+// FUNCTION: 0x007D3730 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Lbound
+
+// FUNCTION: 0x007D37F0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Erase
+
 // FUNCTION: 0x007D3830 ECBase::ECDynArray<float>::VectorContains
 
 // FUNCTION: 0x007D38B0 ECBase::ECDynArray<float>::Back
@@ -3524,7 +3596,11 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
 
 // FUNCTION: 0x007D40C0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Ufill
 
+// FUNCTION: 0x007D4100 std::vector<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::erase
+
 // FUNCTION: 0x007D4150 std::vector<EC::Cutscene::Actor::ClipRecord>::_Ufill
+
+// FUNCTION: 0x007D4190 std::vector<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::_Umove<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue*>
 
 // FUNCTION: 0x007D41C0 std::vector<EC::Cutscene::Actor::ClipRecord>::_Umove<EC::Cutscene::Actor::ClipRecord*>
 
@@ -3733,13 +3809,31 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
     addedToScreenList = 0;
 }
 
+// FUNCTION: 0x007D4830 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::find
+
+// FUNCTION: 0x007D48B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::erase
+
 // FUNCTION: 0x007D4B80 std::vector<EC::Cutscene::Actor::ClipRecord>::erase
 
 // FUNCTION: 0x007D4BF0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::erase
 
 // FUNCTION: 0x007D4C40 std::vector<EC::Cutscene::Actor::ClipRecord>::_Insert_n
 
+// FUNCTION: 0x007D4F60 std::list<EC::Cutscene::Actor*>::_Incsize
+
 // FUNCTION: 0x007D5000 std::vector<EC::Cutscene::Actor::ClipRecord>::insert
+
+// FUNCTION: 0x007D50B0 std::_Sort<float*,int,std::less<float> >
+
+// FUNCTION: 0x007D51A0 EC::Cutscene::Actor::FollowerAniHackEntry::~FollowerAniHackEntry
+
+// FUNCTION: 0x007D5220 WStringMap<EC::Cutscene::Actor::FollowerAniHackEntry>::Find
+
+// FUNCTION: 0x007D5280 std::pair<ECBase::ECString const,EC::Cutscene::Actor::FollowerAniHackEntry>::~pair
+
+// FUNCTION: 0x007D52E0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::erase
+
+// FUNCTION: 0x007D53B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::_Insert
 
 // FUNCTION: 0x007D55B0 std::vector<EC::Cutscene::Actor::ClipRecord>::~vector
 
@@ -3749,9 +3843,13 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
 
 // FUNCTION: 0x007D57F0 std::vector<EC::Cutscene::Actor::ClipRecord>::resize
 
+// FUNCTION: 0x007D5910 std::vector<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::_Insert_n
+
 // FUNCTION: 0x007D5BD0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Insert_n
 
 // FUNCTION: 0x007D5EC0 std::vector<EC::Cutscene::Actor::ClipRecord>::push_back
+
+// FUNCTION: 0x007D5F60 std::list<EC::Cutscene::Actor*>::_Insert<std::list<EC::Cutscene::Actor*>::_Const_iterator<1> >
 
 // FUNCTION: 0x007D6080
 void EC::Cutscene::Actor::RemoveAnimationsNotCovering(volatile float time)
@@ -3860,15 +3958,31 @@ void EC::Cutscene::Actor::UpdatePose(float t)
     ResetModel();
 }
 
+// FUNCTION: 0x007D6630 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::insert
+
 // FUNCTION: 0x007D67E0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ReserveIfAboveSize
+
+// FUNCTION: 0x007D6820 std::vector<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::resize
+
+// FUNCTION: 0x007D6960 std::vector<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::insert
 
 // FUNCTION: 0x007D6A10 std::vector<EC::Cutscene::Actor::BlendGadRecord>::resize
 
 // FUNCTION: 0x007D6AF0 std::vector<EC::Cutscene::Actor::BlendGadRecord>::insert
 
+// FUNCTION: 0x007D6BA0 std::list<EC::Cutscene::Actor*>::_Assign<std::list<EC::Cutscene::Actor*>::_Const_iterator<1> >
+
+// FUNCTION: 0x007D6C00 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue> >::insert
+
+// FUNCTION: 0x007D6E00 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor*,Core::ListQueue<EC::Cutscene::Actor*> > >::_Erase
+
 // FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray
 
+// FUNCTION: 0x007D6EB0 std::vector<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::push_back
+
 // FUNCTION: 0x007D6F50 std::vector<EC::Cutscene::Actor::BlendGadRecord>::push_back
+
+// FUNCTION: 0x007D6FF0 std::list<EC::Cutscene::Actor*>::list
 
 // FUNCTION: 0x007D7080 CutscenePlayer::BindRecord::BindRecord
 
@@ -3931,6 +4045,10 @@ void Actor::ActionLinkToActor::CollectDependencies(Core::ListQueue<Actor *> &act
 
 } // namespace EC
 
+// FUNCTION: 0x007D7280 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor*,Core::ListQueue<EC::Cutscene::Actor*> > >::erase
+
+// FUNCTION: 0x007D7550 std::map<ECBase::ECString,EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::operator[]
+
 // From
 // src/Conversation/0x007D7640_EC_Cutscene_Actor_FollowerAniHackEntry_FollowerAniHackEntry.cpp
 // FUNCTION: 0x007D7640
@@ -3945,6 +4063,12 @@ static inline void ScaleConversationTurn(float factor, const Math::Vector4f &tur
     offset.y = factor * turn.y;
     offset.z = factor * turn.z;
 }
+
+// FUNCTION: 0x007D76B0 std::list<std::pair<ECBase::ECString const,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::clear
+
+// FUNCTION: 0x007D7740 std::pair<ECBase::ECString const,EC::Cutscene::Actor::FollowerAniHackEntry>::pair
+
+// FUNCTION: 0x007D77A0 ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::ECDynArray
 
 // FUNCTION: 0x007D7820 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::Clear
 
@@ -4155,6 +4279,8 @@ void EC::Cutscene::Actor::ApplyExtendedGads()
         }
     }
 }
+
+// FUNCTION: 0x007DD3C0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Buynode
 
 // FUNCTION: 0x007DD460 std::vector<CutscenePlayer::BindRecord>::_Destroy
 
@@ -4829,7 +4955,13 @@ EC::Cutscene::Actor::ActionAnimateFace::~ActionAnimateFace()
 // FUNCTION: 0x007D99B0 WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::WStringMap
 // FUNCTION: 0x007D9A80 WStringMap<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::~WStringMap
 
+// FUNCTION: 0x007D9B10 std::pair<ECBase::ECString const,EC::Cutscene::Actor::FollowerAniHackEntry>::pair
+
 // FUNCTION: 0x007D9B70 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor *,Core::ListQueue<EC::Cutscene::Actor *> > >::erase
+
+// FUNCTION: 0x007D9C40 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::erase
+
+// FUNCTION: 0x007D9F30 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Erase
 
 // FUNCTION: 0x007D9FF0 Core::ListQueue<EC::Cutscene::Actor *>::operator=
 
@@ -5945,6 +6077,12 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
 
 // FUNCTION: 0x007DE460 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::_Hash
 // From src/Conversation/0x007DE970_EC_Cutscene_Actor_SetModel.cpp
+// FUNCTION: 0x007DE4E0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::erase
+
+// FUNCTION: 0x007DE5B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::_Insert
+
+// FUNCTION: 0x007DE7B0 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor*,Core::ListQueue<EC::Cutscene::Actor*> > >::_Buynode
+
 // FUNCTION: 0x007DE860 std::vector<CutscenePlayer::BindRecord>::_Tidy
 
 // FUNCTION: 0x007DE8B0 std::vector<CutscenePlayer::BindRecord>::_Ufill
@@ -6109,6 +6247,8 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     state = 0;
 }
 
+// FUNCTION: 0x007E0990 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor*,Core::ListQueue<EC::Cutscene::Actor*> > >::insert
+
 // FUNCTION: 0x007E0B50 std::vector<CutscenePlayer::BindRecord>::resize
 
 // FUNCTION: 0x007E0C70 std::vector<CutscenePlayer::BindRecord>::insert
@@ -6166,6 +6306,10 @@ static inline void ReadActionEntry(const Gff4::ListPtr &list, const Gff4::Generi
     ref.typeIndex = entry.type;
     ref.GetStructReader(&reader);
 }
+
+// FUNCTION: 0x007DF6B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::insert
+
+// FUNCTION: 0x007DF8B0 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor*,Core::ListQueue<EC::Cutscene::Actor*> > >::insert
 
 // FUNCTION: 0x007DF970 std::vector<CutscenePlayer::BindRecord>::_Insert_n
 
@@ -6293,6 +6437,10 @@ static inline EC::ChunkManager *AreaChunkManager(CCArea *area)
 {
     return area->chunkManager_658;
 }
+
+// FUNCTION: 0x007DED30 std::_Tree<std::_Tmap_traits<ECBase::ECString,EC::Cutscene::Actor::FollowerAniHackEntry> >::insert
+
+// FUNCTION: 0x007DEEE0 std::_Tree<std::_Tmap_traits<EC::Cutscene::Actor*,Core::ListQueue<EC::Cutscene::Actor*> > >::_Insert
 
 // FUNCTION: 0x007DF0E0 ECBase::ECDynArray<CutscenePlayer::BindRecord>::~ECDynArray
 

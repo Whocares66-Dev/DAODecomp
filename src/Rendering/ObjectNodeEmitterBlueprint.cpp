@@ -48,7 +48,8 @@ unsigned GraphicsStructures::ObjectNodeEmitterBlueprint::GetNodeSize()
 }
 
 // FUNCTION: 0x00560010
-void GraphicsStructures::ObjectNodeEmitterBlueprint::SampleSpawnVolume(Vector3 *outPosition, Vector3 *outNormal)
+void GraphicsStructures::ObjectNodeEmitterBlueprint::SampleSpawnVolume(Math::Vector4f *outPosition,
+                                                                       Math::Vector4f *outNormal)
 {
     unsigned char flags = flags131;
     spawnVolume->Sample(outPosition, outNormal, (flags130 >> 7) != 0, (flags & 1) != 0, ((flags >> 4) & 1) != 0);

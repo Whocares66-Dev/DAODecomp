@@ -8,13 +8,6 @@ inline void *operator new(unsigned int, Quaternion *p)
     return p;
 }
 
-
-static inline bool HasClip(PartLookAtController &part, const ECBase::ECString &name)
-{
-    return part.host->HasAnimationById(static_cast<const LookAt::PartConfig *>(part.settings)->centreRow,
-                                       const_cast<ECBase::ECString *>(&name));
-}
-
 // FUNCTION: 0x007F53C0
 float PartLookAtController::NormalizedToClipTime(float u)
 {
@@ -148,7 +141,7 @@ void PartLookAtController::StartClips()
     host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->upRow);
     host->StopAnimationById(static_cast<const LookAt::PartConfig *>(settings)->downRow);
     {
-        hasClips = HasClip(*this, L"");
+        hasClips = host->HasAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, L"");
     }
     if (hasClips)
     {

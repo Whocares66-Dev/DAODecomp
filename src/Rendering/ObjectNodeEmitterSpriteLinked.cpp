@@ -24,7 +24,7 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DBatch.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
 

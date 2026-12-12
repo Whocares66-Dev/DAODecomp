@@ -334,7 +334,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
     for (; steps > 0; --steps)
     {
         EmitterUpdateContext context;
-        BuildUpdateContext(&context, &position.x, &forward.x, &cameraUp.x, &cameraRight.x);
+        BuildUpdateContext(&context, position, forward, cameraUp, cameraRight);
         float flipRate = 0.0f;
         if (emitterBlueprint->flip.flag0)
         {

@@ -5,7 +5,6 @@
 #define WIN32
 #endif
 #include <new>
-#include <xmmintrin.h>
 #include "dao_vc8_intrin.h"
 #include "VC8StringOperations.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
@@ -868,12 +867,12 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveAngularVelocity(const 
 // From
 // src/Physics/0x005AFDE0_GraphicsStructures_PHYToBlueprintBuilder_SetPulleyPoints.cpp
 // FUNCTION: 0x005AFDE0
-void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints(const __m128 *a, const __m128 *b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints(const Vector3f *a, const Vector3f *b)
 {
     if (joint != 0)
     {
-        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyA.v = *a;
-        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyB.v = *b;
+        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyA.v = a->simd;
+        static_cast<Physics::PulleyJointPrototype *>(joint)->pulleyB.v = b->simd;
     }
 }
 
@@ -887,12 +886,13 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalSwingAxis(const Math
 }
 
 // FUNCTION: 0x005AFE40
-void GraphicsStructures::PHYToBlueprintBuilder::CopyJointLimitSoftDesc(float *dest, const float *src)
+void GraphicsStructures::PHYToBlueprintBuilder::CopyJointLimitSoftDesc(Physics::D6JointPrototype::SoftLimit &dest,
+                                                                       const Math::Vector4f &src)
 {
-    dest[0] = src[0];
-    dest[1] = src[1];
-    dest[2] = src[2];
-    dest[3] = src[3];
+    dest.value = src.x;
+    dest.restitution = src.y;
+    dest.spring = src.z;
+    dest.damping = src.w;
 }
 
 // FUNCTION: 0x005AFE70
@@ -911,31 +911,31 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit(const Math::Vec
 {
     if (joint)
     {
-        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->linearLimit.value, &desc.x);
+        CopyJointLimitSoftDesc(static_cast<Physics::D6JointPrototype *>(joint)->linearLimit, desc);
     }
 }
 
 // From
 // src/Physics/0x005AFEB0_GraphicsStructures_PHYToBlueprintBuilder_SetD6SwingLimits.cpp
 // FUNCTION: 0x005AFEB0
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingLimits(float *a, float *b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingLimits(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     if (joint)
     {
-        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->swing1Limit.value, a);
-        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->swing2Limit.value, b);
+        CopyJointLimitSoftDesc(static_cast<Physics::D6JointPrototype *>(joint)->swing1Limit, a);
+        CopyJointLimitSoftDesc(static_cast<Physics::D6JointPrototype *>(joint)->swing2Limit, b);
     }
 }
 
 // From
 // src/Physics/0x005AFEF0_GraphicsStructures_PHYToBlueprintBuilder_SetD6TwistLimits.cpp
 // FUNCTION: 0x005AFEF0
-void GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistLimits(float *a, float *b)
+void GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistLimits(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     if (joint)
     {
-        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->twistLow.value, a);
-        CopyJointLimitSoftDesc(&static_cast<Physics::D6JointPrototype *>(joint)->twistHigh.value, b);
+        CopyJointLimitSoftDesc(static_cast<Physics::D6JointPrototype *>(joint)->twistLow, a);
+        CopyJointLimitSoftDesc(static_cast<Physics::D6JointPrototype *>(joint)->twistHigh, b);
     }
 }
 

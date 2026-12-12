@@ -13,54 +13,18 @@
 #include "ItemMove.h"
 #include "EquipmentItemIteratorImpl.h"
 #include "DirtyFlaggableInline.h"
-namespace Gff4
-{
-class RootedFile;
-}
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CRules *g_rules;
 
 namespace
 {
-class IteratorAccess : public ItemIteratorHandle
-{
-    __forceinline ItemIteratorImpl *Impl() const
-    {
-        return handle;
-    }
-
-  public:
-    __forceinline IteratorAccess(ItemLocation *c) : ItemIteratorHandle(c)
-    {
-    }
-    __forceinline bool IsValid() const
-    {
-        if (handle)
-            return Impl()->IsValidBool();
-        return false;
-    }
-    __forceinline void Next()
-    {
-        if (handle)
-            Impl()->Next();
-    }
-    __forceinline CCItem *Current()
-    {
-        if (handle)
-            return Impl()->Current();
-        return 0;
-    }
-};
-
 // These two scoped layouts reproduce VC8's stack slots for the iterator
 // handles.
 struct IteratorWorkspace
 {
     unsigned int pad0;
-    IteratorAccess first;
-    __forceinline IteratorWorkspace(ItemLocation *c) : first(c)
+    ItemIteratorHandle first;
+    IteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -69,9 +33,9 @@ struct IteratorWorkspace
 
 struct TargetIteratorWorkspace
 {
-    IteratorAccess first;
+    ItemIteratorHandle first;
     unsigned char pad4;
-    __forceinline TargetIteratorWorkspace(ItemLocation *c) : first(c)
+    TargetIteratorWorkspace(ItemLocation *c) : first(c)
     {
     }
 };
@@ -79,36 +43,6 @@ struct TargetIteratorWorkspace
 #pragma pack(pop)
 
 } // namespace
-
-void __cdecl _invalid_parameter_noinfo();
-
-static __forceinline ItemLocation *EqSet0Arg(Equipment *eq)
-{
-    if (eq->weaponSets.RawFirstRef() != 0)
-    {
-        int cnt = (eq->weaponSets.RawLastRef() - eq->weaponSets.RawFirstRef());
-        if (cnt != 0)
-        {
-            if (!((unsigned)cnt > 0))
-                _invalid_parameter_noinfo();
-            return eq->weaponSets.RawFirstRef();
-        }
-    }
-    return &ECBase::ECDynArray<EquipmentSet>::s_default;
-}
-
-static __forceinline ItemLocation *EqSet1Arg(Equipment *eq)
-{
-    EquipmentSet *b = eq->weaponSets.RawFirstRef();
-    if (b && (unsigned)(eq->weaponSets.RawLastRef() - b) > 1)
-    {
-        unsigned n = eq->weaponSets.RawLastRef() - b;
-        if (!(1 < n))
-            _invalid_parameter_noinfo();
-        return eq->weaponSets.RawFirstRef() + 1;
-    }
-    return &ECBase::ECDynArray<EquipmentSet>::s_default;
-}
 
 // FUNCTION: 0x007970D0
 bool Equipment::CanAdd(CCItem *item, const ItemLocationKey &location)
@@ -146,35 +80,12 @@ bool EquipmentItemIteratorImpl::IsValid()
 // FUNCTION: 0x007971D0
 CCItem *EquipmentItemIteratorImpl::Current()
 {
-    ItemIteratorImpl *p = liveSlots;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = liveSlots;
-        if (p == 0)
-        {
-            return 0;
-        }
-        return p->Current();
-    }
-    p = set0;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = set0;
-        if (p == 0)
-        {
-            return 0;
-        }
-        return p->Current();
-    }
-    p = set1;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = set1;
-        if (p != 0)
-        {
-            return p->Current();
-        }
-    }
+    if (liveSlots.IsValid())
+        return IteratorCurrent(liveSlots);
+    if (set0.IsValid())
+        return IteratorCurrent(set0);
+    if (set1.IsValid())
+        return IteratorCurrent(set1);
     return 0;
 }
 
@@ -182,35 +93,12 @@ CCItem *EquipmentItemIteratorImpl::Current()
 // FUNCTION: 0x00797240
 int EquipmentItemIteratorImpl::CurrentId()
 {
-    ItemIteratorImpl *p = liveSlots;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = liveSlots;
-        if (p == 0)
-        {
-            return -1;
-        }
-        return p->CurrentId();
-    }
-    p = set0;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = set0;
-        if (p == 0)
-        {
-            return -1;
-        }
-        return p->CurrentId();
-    }
-    p = set1;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = set1;
-        if (p != 0)
-        {
-            return p->CurrentId();
-        }
-    }
+    if (liveSlots.IsValid())
+        return liveSlots.CurrentId();
+    if (set0.IsValid())
+        return set0.CurrentId();
+    if (set1.IsValid())
+        return set1.CurrentId();
     return -1;
 }
 
@@ -312,7 +200,7 @@ template __declspec(noinline) EquipmentSet &ECBase::ECDynArray<EquipmentSet>::op
 // src/Game/0x00797510_EquipmentItemIteratorImpl_EquipmentItemIteratorImpl.cpp
 // FUNCTION: 0x00797510
 EquipmentItemIteratorImpl::EquipmentItemIteratorImpl(Equipment *eq)
-    : liveSlots(&eq->slots), set0(EqSet0Arg(eq)), set1(EqSet1Arg(eq))
+    : liveSlots(&eq->slots), set0(eq->weaponSets.GetOrDefault(0)), set1(eq->weaponSets.GetOrDefault(1))
 {
 }
 
@@ -320,38 +208,12 @@ EquipmentItemIteratorImpl::EquipmentItemIteratorImpl(Equipment *eq)
 // FUNCTION: 0x007975F0
 void EquipmentItemIteratorImpl::Next()
 {
-    ItemIteratorImpl *p = liveSlots;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = liveSlots;
-        if (p == 0)
-        {
-            return;
-        }
-        p->Next();
-        return;
-    }
-    p = set0;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = set0;
-        if (p == 0)
-        {
-            return;
-        }
-        p->Next();
-        return;
-    }
-    p = set1;
-    if (p != 0 && (unsigned char)p->IsValid())
-    {
-        p = set1;
-        if (p != 0)
-        {
-            p->Next();
-        }
-        return;
-    }
+    if (liveSlots.IsValid())
+        IteratorNext(liveSlots);
+    else if (set0.IsValid())
+        IteratorNext(set0);
+    else if (set1.IsValid())
+        IteratorNext(set1);
 }
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
@@ -410,7 +272,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
             InventoryFlagsGuard guard(0x202);
             {
                 IteratorWorkspace workspace(weaponSets.GetOrDefault(setIndex));
-                IteratorAccess &it = workspace.first;
+                ItemIteratorHandle &it = workspace.first;
                 while (it.IsValid())
                 {
                     CCItem *equipped = ItemLocation::GetItemAt(it.GetLocation());
@@ -420,15 +282,15 @@ void Equipment::SwitchToSet(unsigned int setIndex)
                         EquipmentSet *previousSet = weaponSets.GetOrDefault(activeWeaponSet.Get());
                         ItemLocation::TryAddItem(equipped, previousSet, it.GetLocation());
                     }
-                    it.Next();
+                    IteratorNext(it);
                 }
             }
             {
                 TargetIteratorWorkspace destination(weaponSets.GetOrDefault(setIndex));
-                IteratorAccess &target = destination.first;
+                ItemIteratorHandle &target = destination.first;
                 while (target.IsValid())
                 {
-                    CCItem *item = target.Current();
+                    CCItem *item = IteratorCurrent(target);
                     if (item != 0)
                     {
                         unsigned char ok = owner->Equip(item, target.GetLocation().slot, target.GetLocation().set);
@@ -438,7 +300,7 @@ void Equipment::SwitchToSet(unsigned int setIndex)
                             ItemLocation::MoveItemFindingPlace(item, *owner->inventory.GetValueAddress());
                         }
                     }
-                    target.Next();
+                    IteratorNext(target);
                 }
             }
             switching = false;
@@ -700,7 +562,7 @@ int SlotItemLocation::GetItemCount()
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 
-static __forceinline unsigned int OwnerIdOf(CCCreature *o)
+static inline unsigned int OwnerIdOf(CCCreature *o)
 {
     unsigned int id = o->CGameObject_data.Get();
     return id;

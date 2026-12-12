@@ -20,9 +20,9 @@ extern template bool std::vector<CCItem *>::empty() const;
 
 template __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value);
 
-static __forceinline bool IterValid(const ItemIteratorHandle &it)
+static inline bool IterValid(const ItemIteratorHandle &it)
 {
-    return it.handle && static_cast<unsigned char>(it.handle->IsValid());
+    return it.handle && it.handle->IsValid();
 }
 
 // FUNCTION: 0x00761170

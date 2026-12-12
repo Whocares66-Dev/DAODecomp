@@ -187,6 +187,8 @@ template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
 // ChunkPool<ChunkRecord8>::Grow calls the one-argument overload at 0x0063D330.
 template __declspec(noinline) void std::vector<ChunkRecord8 *>::resize(size_type);
+// LockedQueue's constructor (0x006B9CB0) inlines the pool constructor.
+template __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count);
 
 // CCCreature tuning constants in .rdata (0x00B0F264..0x00B0F2AC, in this order; 0x00B0F280/84 are
 // CreatePhysicsController's s_minHeight/s_minRadius, 0x00B0F2A4 is Math::EPSILON). External linkage keeps
@@ -242,6 +244,7 @@ extern CClientOptions *g_ClientOptions;
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair();
 
 // Defined out of line in src/App/CClientOptions.cpp (0x005E06A0).
 template <> SmartData::Attribute<int> *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
@@ -286,8 +289,14 @@ static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hi
 
 extern const unsigned int DAT_00AF0468;
 
-template __declspec(noinline) CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(
-    const ECBase::ECString &key);
+// Keep these VC8 calls out of line, as in the sound set's hash table constructor.
+typedef CCCreature::SoundSetMap SoundSetMap;
+typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
+
+template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
+                                                                      const SoundSetBucketVector::value_type &value);
+
+template __declspec(noinline) SoundSetMap::iterator SoundSetMap::_Mybase::lower_bound(const ECBase::ECString &key);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -380,7 +389,7 @@ static __forceinline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &
 }
 
 // FUNCTION: 0x005066E0 ECBase::ECHashMap<ECBase::ECString,Resources>::Contains
-template bool CCCreature::SoundSetMap::Contains(const ECBase::ECString &key);
+template bool SoundSetMap::Contains(const ECBase::ECString &key);
 
 extern int g_timeBeforeDecay;
 
@@ -925,12 +934,13 @@ int CCCreature::QueueStartConversation(int targetId, void *name, int a, ECBase::
 }
 
 // FUNCTION: 0x0069EF30
-int CCCreature::QueueMoveToLocation(void *pos, int run, float f, int a, int b, int c, int d, int e, int g, int h, int i)
+int CCCreature::QueueMoveToLocation(Math::Vector4f *pos, int run, float distance, int a, int b, int c, int d, int e,
+                                    int g, int h, int i)
 {
     CDataArrays *arr = new CDataArrays();
     arr->SetFlag(1, run);
-    arr->SetFloat(0, f);
-    arr->SetVector(0, (Math::Vector4f *)pos);
+    arr->SetFloat(0, distance);
+    arr->SetVector(0, pos);
     arr->SetFlag(6, a);
     arr->SetInteger(0, b);
     arr->SetFlag(9, h);
@@ -1505,7 +1515,7 @@ void CCCreature::ForScript_EnableWeaponTrail(bool enable)
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        weaponTrailsEnabled = (unsigned char)enable;
+        weaponTrailsEnabled = enable;
         anim->SetWeaponTrailsEnabled(enable);
     }
 }
@@ -3449,7 +3459,6 @@ bool CCCreature::IsWithinCameraRange()
 // FUNCTION: 0x006A3EB0
 void CCCreature::LoadEquipmentLayout()
 {
-    CCCreature *self = this;
     C2DASource *table = g_rules->gdaStore->FindTable(0xa1);
     if (table)
     {
@@ -4236,9 +4245,9 @@ void CCCreature::ForScript_SetControllable(bool value)
 }
 
 // FUNCTION: 0x006A5F90
-void CCCreature::SetSelectionVfx(int param_1, bool param_2)
+void CCCreature::SetSelectionVfx(int row, bool force)
 {
-    if (selectionVfxRow != param_1 || param_2)
+    if (selectionVfxRow != row || force)
     {
         int id = selectionVfxHandle;
         if (id != -1)
@@ -4247,14 +4256,14 @@ void CCCreature::SetSelectionVfx(int param_1, bool param_2)
             selectionVfxRow = 0;
             selectionVfxHandle = -1;
         }
-        if (param_1 != 0)
+        if (row != 0)
         {
             VisualEffectParams args;
-            args.row = param_1;
+            args.row = row;
             args.owner = CGameObject_data.Get();
             selectionVfxHandle = VfxManager::Get()->Place(&args, -1, 0, 0, 0, 0);
         }
-        selectionVfxRow = param_1;
+        selectionVfxRow = row;
     }
 }
 
@@ -5490,7 +5499,7 @@ int CCCreature::IsStillPerceived(unsigned int id, int flag, bool, CCArea *area, 
         goto failed;
     if (IsDead())
         goto failed;
-    if ((unsigned char)other->IsActive() != 1)
+    if (other->IsActive() != true)
         goto failed;
     if (other->IsDead())
         goto failed;
@@ -6083,10 +6092,10 @@ bool CCCreature::OnDecapitateEvent(AnimEvent *event)
 }
 
 // FUNCTION: 0x006AAC50
-void CCCreature::UpdateSelectionRing(bool param_1)
+void CCCreature::UpdateSelectionRing(bool force)
 {
     GameMode *mode = g_clientExoApp->gameModeController->currentModeObject;
-    if (!(unsigned char)mode->ShouldShowSelectionRings())
+    if (!mode->ShouldShowSelectionRings())
     {
         SetSelectionVfx(0, false);
         return;
@@ -6095,24 +6104,24 @@ void CCCreature::UpdateSelectionRing(bool param_1)
     int value = zero;
     CCParty *party = g_clientExoApp->GetParty();
     unsigned char inParty = isInParty.Get();
-    unsigned char sel;
-    if (inParty != 0 && party->IsSelected(CGameObject_data.Get()) != false)
-        sel = 1;
+    unsigned char selected;
+    if (inParty && party->IsSelected(CGameObject_data.Get()))
+        selected = true;
     else
-        sel = 0;
+        selected = false;
     bool hostile = isHostile.Get();
     if (IsDead() != 1)
     {
-        unsigned char active = (unsigned char)IsActive();
-        if (active != 0 && deactivationPending == 0)
+        bool active = IsActive();
+        if (active && !deactivationPending)
         {
             if (inParty)
             {
-                value = (sel != 0) + 0x7535;
+                value = (selected != 0) + 0x7535;
             }
             else
             {
-                unsigned char bVar1 = 0;
+                bool hasAbility = false;
                 CClientExoApp *app = g_clientExoApp;
                 CCCreature *cid = app->GetCreatureById(ControlledCreatureId(party));
                 if (cid != 0)
@@ -6121,7 +6130,7 @@ void CCCreature::UpdateSelectionRing(bool param_1)
                     {
                         CCCreatureStats *st = cid->stats.Get();
                         if (st->HasAbility(0x15, 0))
-                            bVar1 = 1;
+                            hasAbility = true;
                     }
                 }
                 if (seenByParty == 0 || interactive == 0)
@@ -6131,9 +6140,9 @@ void CCCreature::UpdateSelectionRing(bool param_1)
                 else if (hostile)
                 {
                     if (cursorTargeted)
-                        value = (bVar1 ? 14 : 0) + 0x753c;
+                        value = (hasAbility ? 14 : 0) + 0x753c;
                     else
-                        value = (bVar1 ? 14 : 0) + 0x753b;
+                        value = (hasAbility ? 14 : 0) + 0x753b;
                 }
                 else if (inCombatAttribute.Get())
                     value = 0x7532;
@@ -6144,7 +6153,7 @@ void CCCreature::UpdateSelectionRing(bool param_1)
     }
     else
         value = zero;
-    SetSelectionVfx(value, param_1);
+    SetSelectionVfx(value, force);
 }
 
 // FUNCTION: 0x006AAE00
@@ -7908,6 +7917,22 @@ void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsig
 
 // FUNCTION: 0x006AFF00 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::Remove
 
+// FUNCTION: 0x006AFF70
+template <>
+inline __declspec(noinline) DefaultSet<unsigned long>::MutableIterator DefaultSet<unsigned long>::Erase(
+    MutableIterator &it)
+{
+    MutableIterator next;
+    if (it.second)
+    {
+        it.second = false;
+        next.first = set.erase(it.first);
+        if (next.first != set.end())
+            next.second = true;
+    }
+    return next;
+}
+
 // FUNCTION: 0x006AFFE0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x006B0060 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetMemberName
 // FUNCTION: 0x006B00E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -7950,18 +7975,8 @@ bool CCCreature::HandleMessage(const ShowAbilityHeaderMessage &m)
 
 // FUNCTION: 0x006B0CD0 std::vector<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::insert
 
-// The sound set's destructor, out of line (the library's CCCreatureMember9A4, the member at +0x9A4).
+// The soundSetData member at +0x9A4.
 // FUNCTION: 0x006B0F10 ECBase::ECHashMap<ECBase::ECString,Resources>::~ECHashMap
-
-// Keep these VC8 calls out of line, as in the sound set's hash table constructor.
-typedef CCCreature::SoundSetMap SoundSetMap;
-
-typedef std::list<SoundSetMap::value_type> SoundSetList;
-
-typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
-
-template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
-                                                                      const SoundSetBucketVector::value_type &value);
 
 // FUNCTION: 0x006B0FB0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Resources>>::_Hash
 template __declspec(noinline) stdext::_Hash<
@@ -8110,7 +8125,7 @@ int CCCreature::ForScript_GetClassRank(int classId)
 }
 
 // FUNCTION: 0x006B1600
-bool CCCreature::ControllerOverlaps(void *position)
+bool CCCreature::ControllerOverlaps(const Math::Vector4f *position)
 {
     Physics::PhysicsControllerCapsule *ctrl = physicsController;
     if (ctrl != 0)
@@ -8140,7 +8155,7 @@ bool CCCreature::ControllerOverlaps(void *position)
 
                 if (position != 0)
                 {
-                    a.v = *(__m128 *)position;
+                    a.v = position->v;
                     a.z = controllerCenterY + a.z;
                 }
                 else
@@ -8867,8 +8882,8 @@ void CCCreature::SEffectsHolder_OnRevive()
 }
 
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
-template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
-    insert(const CCCreature::SoundSetMap::value_type &);
+template __declspec(noinline) std::pair<SoundSetMap::iterator, bool> SoundSetMap::_Mybase::insert(
+    const SoundSetMap::value_type &);
 
 // FUNCTION: 0x006B3C80 SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x006B3D00 SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -8882,14 +8897,6 @@ template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool>
 // FUNCTION: 0x006B3F80 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
 // FUNCTION: 0x006B3FC0 ChunkPool<ChunkRecord8>::Grow
-// LockedQueue's constructor (0x006B9CB0) inlines the pool constructor.
-template <>
-__forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
-    : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (count > 0)
-        Grow(count);
-}
 
 // FUNCTION: 0x006B4070
 void CCCreature::InitMembers()
@@ -10250,11 +10257,6 @@ unsigned int __cdecl SaveSchema::MakeCRP1Template(Gff4::RootedFile *file)
     return file->AddTemplate(&t);
 }
 
-template <>
-inline __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair() : first(), second()
-{
-}
-
 static __forceinline bool PerceivedSetContains(DefaultSet<unsigned long> &seen, const unsigned long &id)
 {
     return seen.Contains(&id);
@@ -10468,22 +10470,6 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
                 tracking.party->survivalSet.Insert(otherId);
         }
     }
-}
-
-// FUNCTION: 0x006AFF70
-template <>
-inline __declspec(noinline) DefaultSet<unsigned long>::MutableIterator DefaultSet<unsigned long>::Erase(
-    MutableIterator &it)
-{
-    MutableIterator next;
-    if (it.second)
-    {
-        it.second = false;
-        next.first = set.erase(it.first);
-        if (next.first != set.end())
-            next.second = true;
-    }
-    return next;
 }
 
 static __forceinline int CheckStillPerceived(CCCreature *self, unsigned int id, bool partyMember, CCArea *area,
@@ -10906,14 +10892,10 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
     }
 }
 
-// FUNCTION: 0x006B9B30
-template <>
-ECBase::ECHashMap<ECBase::ECString, Resources>::ECHashMap(Resources value) : defaultKey(), defaultValue(value)
-{
-}
+// FUNCTION: 0x006B9B30 ECBase::ECHashMap<ECBase::ECString,Resources>::ECHashMap
 
 // FUNCTION: 0x006B9BC0 ECBase::ECHashMap<ECBase::ECString,Resources>::Insert
-template bool CCCreature::SoundSetMap::Insert(const ECBase::ECString &key, const Resources &value);
+template bool SoundSetMap::Insert(const ECBase::ECString &key, const Resources &value);
 
 // FUNCTION: 0x006B9C40 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 

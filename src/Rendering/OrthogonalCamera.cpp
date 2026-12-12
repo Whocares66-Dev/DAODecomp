@@ -100,7 +100,6 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planes)
     Math::Vector4f &axis = vectors[1];
     Math::Vector4f &transformed = vectors[2];
 
-    const Vector3 *const direction = (const Vector3 *)&axis;
     cameraToWorld.ToQuaternion(&rotation.x, 1.0f);
 
     SetXYZ(projected, left, 0.0f, 0.0f);
@@ -111,51 +110,51 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(Math::Plane *planes)
     point.y = result->y * inverseW;
     point.z = result->z * inverseW;
     SetXYZ(axis, 1.0f, 0.0f, 0.0f);
-    Quaternion::RotateVector(&normal, &rotation, direction);
+    Quaternion::RotateVector(&normal, &rotation, &axis);
     float distance = DotXYZ(normal, point);
-    planes[0].SetFromNormalDistance(&normal, -distance, false);
+    planes[0].SetFromNormalDistance(&normal.v, -distance, false);
 
     SetXYZ(axis, right, 0.0f, 0.0f);
     ProjectPoint(projected, cameraToWorld, axis, transformed);
     SetXYZ(axis, -1.0f, 0.0f, 0.0f);
     point.v = projected.v;
-    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, &axis)->v;
     distance = DotXYZ(normal, point);
-    planes[1].SetFromNormalDistance(&normal, -distance, false);
+    planes[1].SetFromNormalDistance(&normal.v, -distance, false);
 
     projected.y = bottom;
     SetXYZ(axis, 0.0f, projected.y, 0.0f);
     ProjectPoint(projected, cameraToWorld, axis, transformed);
     SetXYZ(axis, 0.0f, -1.0f, 0.0f);
     point.v = projected.v;
-    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
-    planes[2].SetFromNormalDistance(&normal, DotXYZ(normal, point), false);
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, &axis)->v;
+    planes[2].SetFromNormalDistance(&normal.v, DotXYZ(normal, point), false);
 
     projected.y = top;
     SetXYZ(axis, 0.0f, projected.y, 0.0f);
     ProjectPoint(projected, cameraToWorld, axis, transformed);
     SetXYZ(axis, 0.0f, 1.0f, 0.0f);
     point.v = projected.v;
-    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
-    planes[3].SetFromNormalDistance(&normal, DotXYZ(normal, point), false);
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, &axis)->v;
+    planes[3].SetFromNormalDistance(&normal.v, DotXYZ(normal, point), false);
 
     projected.z = nearDistance;
     SetXYZ(axis, 0.0f, 0.0f, projected.z);
     ProjectPoint(projected, cameraToWorld, axis, transformed);
     SetXYZ(axis, 0.0f, 0.0f, -1.0f);
     point.v = projected.v;
-    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, &axis)->v;
     distance = DotXYZ(normal, point);
-    planes[4].SetFromNormalDistance(&normal, -distance, false);
+    planes[4].SetFromNormalDistance(&normal.v, -distance, false);
 
     projected.z = farDistance;
     SetXYZ(axis, 0.0f, 0.0f, projected.z);
     ProjectPoint(projected, cameraToWorld, axis, transformed);
     SetXYZ(axis, 0.0f, 0.0f, 1.0f);
     point.v = projected.v;
-    normal.v = Quaternion::RotateVector(&transformed, &rotation, direction)->v;
+    normal.v = Quaternion::RotateVector(&transformed, &rotation, &axis)->v;
     distance = DotXYZ(normal, point);
-    planes[5].SetFromNormalDistance(&normal, -distance, false);
+    planes[5].SetFromNormalDistance(&normal.v, -distance, false);
 }
 
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)

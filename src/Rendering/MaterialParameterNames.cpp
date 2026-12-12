@@ -7,24 +7,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECHashMap.h"
 
-typedef ECBase::ECHashMap<unsigned int, ECBase::ECString>::Base ParameterNameHash;
-
-// The 12-byte result holds a checked hash iterator and a separate validity flag.
-// FUNCTION: 0x00506730
-template <>
-ECBase::ECHashMap<unsigned int, ECBase::ECString>::Cursor ECBase::ECHashMap<unsigned int, ECBase::ECString>::FindCursor(
-    const unsigned int &id)
-{
-    Cursor result;
-    ParameterNameHash::iterator entry;
-    entry = find(id);
-    if (entry != end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
-}
+// FUNCTION: 0x00506730 ECBase::ECHashMap<unsigned int, ECBase::ECString>::FindCursor
 
 // FUNCTION: 0x005067A0
 unsigned int Graphics::MaterialParameterNames::FindId(const ECBase::ECString *name)

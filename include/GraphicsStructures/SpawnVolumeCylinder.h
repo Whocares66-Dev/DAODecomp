@@ -21,7 +21,7 @@ class SpawnVolumeCylinder : public SpawnVolume
         : radius(radius_), height(height_), axis(x, y, z)
     {
     }
-    virtual void Sample(Vector3 *outPosition, Vector3 *outNormal, bool within, bool invertNormals,
+    virtual void Sample(Math::Vector4f *outPosition, Math::Vector4f *outNormal, bool within, bool invertNormals,
                         bool normalsAsDirection); // slot 2, 0x0053E540
 
     float radius;  // +0x04

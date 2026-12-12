@@ -13,15 +13,6 @@ class Task;
 class Thread;
 class TaskQueue;
 
-class TaskQueueVector : public ECBase::ECDynArray<TaskQueue *>
-{
-  public:
-    explicit TaskQueueVector(unsigned int count);
-    ~TaskQueueVector();
-    void DeleteAll(bool);
-    TaskQueue *&FirstOrDefault();
-};
-
 class ThreadManager
 {
   public:
@@ -49,7 +40,7 @@ class ThreadManager
 
   protected:
     ECBase::ECDynArray<Thread *> threads;         // +0x04
-    TaskQueueVector taskQueues;                   // +0x14
+    ECBase::ECDynArray<TaskQueue *> taskQueues;   // +0x14
     TaskQueue *queueByKind[11];                   // +0x24
     ECBase::ECDynArray<TaskQueue *> workerQueues; // +0x50
     Event event;                                  // +0x60

@@ -12,19 +12,31 @@ struct D3DStateChange
     D3DStateChange()
     {
     }
-    int type;
-    union {
-        int a;
-        int value;
+    enum Type
+    {
+        VertexShader = 0,
+        PixelShader = 4,
+        RenderState = 8,
+        Texture = 9,
+        TextureStage = 10,
+        Sampler = 11,
+        VertexDeclaration = 12,
+        StreamSource = 13,
+        StreamFrequency = 14,
+        Indices = 15,
     };
+    Type type;
+    int stamp;
     union {
-        int b;
-        int state;
-        int stage;
-        IDirect3DVertexShader9 *ptr;
+        int index;
+        D3DRENDERSTATETYPE renderState;
+        IDirect3DVertexShader9 *vertexShader;
         IDirect3DPixelShader9 *pixelShader;
     };
-    int c;
+    union {
+        D3DTEXTURESTAGESTATETYPE textureStageType;
+        D3DSAMPLERSTATETYPE samplerType;
+    };
 };
 struct StreamSlot
 {
@@ -47,10 +59,10 @@ class D3DDeviceStateBlock
     BOOL pixelBool[16];
     float pixelFloat[224][4];
     int pixelInt[16][4];
-    int rs[210];
+    int rs[D3DRS_BLENDOPALPHA + 1];
     IDirect3DBaseTexture9 *tex[16];
-    int tss[528];
-    int ss[224];
+    int tss[16][D3DTSS_CONSTANT + 1];
+    int ss[16][D3DSAMP_DMAPOFFSET + 1];
     IDirect3DVertexDeclaration9 *decl;
     StreamSlot slots[16];
     int freq[16];
@@ -72,8 +84,15 @@ class D3DDeviceStateBlock
 class D3DStateStamps
 {
   public:
-    int vs, ps, rs[210], tex[16], tss[528], ss[224], decl, stream[32];
-    unsigned int serial;
+    int vs, ps;
+    int rs[D3DRS_BLENDOPALPHA + 1];     // +0x008
+    int tex[16];                        // +0x350
+    int tss[16][D3DTSS_CONSTANT + 1];   // +0x390
+    int ss[16][D3DSAMP_DMAPOFFSET + 1]; // +0xBD0
+    int decl;                           // +0xF50
+    int stream[16];                     // +0xF54
+    int freq[16];                       // +0xF94
+    unsigned int serial;                // +0xFD4
     D3DStateStamps()
     {
         Reset();
@@ -87,7 +106,7 @@ class D3DStateCache
     D3DDeviceStateBlock first, second;
     ECBase::ECDynArray<D3DStateChange> stateChanges;
     D3DStateStamps stamps;
-    int counter719c;
+    int changeCounter; // +0x719C
     char pad_71A0[4];
     unsigned int textureStageCount, samplerCount, streamCount;
     ~D3DStateCache();
@@ -100,10 +119,10 @@ class D3DStateCache
     D3DStateCache();
     void SetVertexShader(IDirect3DVertexShader9 *vertex_shader, bool force);
     void SetPixelShader(IDirect3DPixelShader9 *pixel_shader, bool force);
-    void SetRenderState(int state, int value, bool force);
+    void SetRenderState(D3DRENDERSTATETYPE state, int value, bool force);
     void SetTexture(int stage, IDirect3DBaseTexture9 *texture, bool force);
-    void SetTextureStageState(int stage, int type, int value, bool force);
-    void SetSamplerState(int sampler, int type, int value, bool force);
+    void SetTextureStageState(int stage, D3DTEXTURESTAGESTATETYPE type, int value, bool force);
+    void SetSamplerState(int sampler, D3DSAMPLERSTATETYPE type, int value, bool force);
     void SetVertexDeclaration(IDirect3DVertexDeclaration9 *declaration, bool force);
     void SetStreamSource(unsigned int stream, IDirect3DVertexBuffer9 *vertexBuffer, unsigned int offset,
                          unsigned int stride, bool force);
@@ -115,22 +134,21 @@ class D3DStateCache
     void DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex, UINT numVertices,
                               UINT startIndex, UINT primCount);
     void Reset(Graphics::GraphicsDriver *);
-    void ApplyRenderState(IDirect3DDevice9 *dev, int state)
+    void ApplyRenderState(IDirect3DDevice9 *dev, D3DRENDERSTATETYPE state)
     {
-        IDirect3DDevice9_SetRenderState(dev, (D3DRENDERSTATETYPE)state, second.rs[state]);
+        IDirect3DDevice9_SetRenderState(dev, state, second.rs[state]);
     }
     void ApplyTexture(IDirect3DDevice9 *dev, int stage)
     {
         IDirect3DDevice9_SetTexture(dev, stage, second.tex[stage]);
     }
-    void ApplyTextureStageState(IDirect3DDevice9 *dev, int stage, int type)
+    void ApplyTextureStageState(IDirect3DDevice9 *dev, int stage, D3DTEXTURESTAGESTATETYPE type)
     {
-        IDirect3DDevice9_SetTextureStageState(dev, stage, (D3DTEXTURESTAGESTATETYPE)type,
-                                              second.tss[stage * 33 + type]);
+        IDirect3DDevice9_SetTextureStageState(dev, stage, type, second.tss[stage][type]);
     }
-    void ApplySamplerState(IDirect3DDevice9 *dev, int stage, int type)
+    void ApplySamplerState(IDirect3DDevice9 *dev, int stage, D3DSAMPLERSTATETYPE type)
     {
-        IDirect3DDevice9_SetSamplerState(dev, stage, (D3DSAMPLERSTATETYPE)type, second.ss[stage * 14 + type]);
+        IDirect3DDevice9_SetSamplerState(dev, stage, type, second.ss[stage][type]);
     }
     void ApplyStreamSource(IDirect3DDevice9 *dev, int stream)
     {
@@ -141,13 +159,13 @@ class D3DStateCache
     {
         IDirect3DDevice9_SetStreamSourceFreq(dev, stream, second.freq[stream]);
     }
-    int GetTextureStage(int stage, int type)
+    int GetTextureStage(int stage, D3DTEXTURESTAGESTATETYPE type)
     {
-        return second.tss[stage * 33 + type];
+        return second.tss[stage][type];
     }
-    void SetTextureStageShadow(int stage, int type, int value)
+    void SetTextureStageShadow(int stage, D3DTEXTURESTAGESTATETYPE type, int value)
     {
-        first.tss[stage * 33 + type] = value;
+        first.tss[stage][type] = value;
     }
     const StreamSlot &GetStream(int stream)
     {

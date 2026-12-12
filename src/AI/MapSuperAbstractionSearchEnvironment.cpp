@@ -272,13 +272,13 @@ int Pathfinding::MapAbstraction::HasSecondLevel()
 // FUNCTION: 0x00A45D10
 void Pathfinding::MapSuperAbstractionSearchEnvironment::GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes)
 {
-    std::vector<SuperPair> nbrs;
+    std::vector<EdgeRef> nbrs;
     abstraction->SuperNeighbours(node >> 16, node & 0xffff, &nbrs);
     for (unsigned int i = 0; i < nbrs.size(); i++)
     {
-        const SuperPair &v = nbrs[i];
-        unsigned int l = nbrs[i].lo;
-        node = ((unsigned int)v.hi << 16) | l;
+        const EdgeRef &edge = nbrs[i];
+        const unsigned int entrance = nbrs[i].entrance;
+        node = (static_cast<unsigned int>(edge.block) << 16) | entrance;
         outNodes->push_back(node);
     }
 }
@@ -306,24 +306,24 @@ Pathfinding::MapAbstractionSearchEnvironment::~MapAbstractionSearchEnvironment()
 // FUNCTION: 0x00A45F20
 void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, std::vector<unsigned int> *outNodes)
 {
-    std::vector<std::pair<unsigned short, unsigned short> > cand;
+    std::vector<EdgeRef> cand;
     MapAbstraction *abstraction = this->abstraction;
     abstraction->Neighbours(node >> 16, node & 0xffff, &cand);
     for (unsigned int i = 0; i < cand.size(); ++i)
     {
         if (!routeMask.empty() && !this->abstraction->IsRoot())
         {
-            int pe = this->abstraction->ParentEntrance(cand[i].first, cand[i].second);
-            int pb = this->abstraction->ParentBlock(cand[i].first);
+            int pe = this->abstraction->ParentEntrance(cand[i].block, cand[i].entrance);
+            int pb = this->abstraction->ParentBlock(cand[i].block);
             if (routeMask[pb] & (1u << pe))
             {
-                node = (cand[i].first << 16) | cand[i].second;
+                node = (static_cast<unsigned int>(cand[i].block) << 16) | cand[i].entrance;
                 outNodes->push_back(node);
             }
         }
         else
         {
-            node = (cand[i].first << 16) | cand[i].second;
+            node = (static_cast<unsigned int>(cand[i].block) << 16) | cand[i].entrance;
             outNodes->push_back(node);
         }
     }

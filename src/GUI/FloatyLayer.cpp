@@ -1,21 +1,22 @@
 #include "PCH/GUIPCH.h"
 #include "FloatyLayer.h"
-#include "MapWithDescriptor.h"
-#include "StatsFloaty.h"
-#include "MessageFloaty.h"
-#include "IconFloaty.h"
+
 #include "ActionBarFloaty.h"
-#include "OffscreenIndicatorFloaty.h"
-#include "DebugWorldSpaceTextFloaty.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "GUI/GUIManager.h"
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"
+#include "DebugWorldSpaceTextFloaty.h"
 #include "EC/WorldTimer.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "GUI/GUIManager.h"
+#include "GUI/ScaleformManager.h"
+#include "Graphics/ISceneInstance.h"
+#include "GuiMovie.h"
+#include "IconFloaty.h"
+#include "MapWithDescriptor.h"
 #include "Math/Math.h"
+#include "MessageFloaty.h"
+#include "OffscreenIndicatorFloaty.h"
+#include "StatsFloaty.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -81,15 +82,6 @@ template __declspec(noinline) void std::vector<ActionBarFloaty *>::resize(size_t
 template __declspec(noinline) void std::vector<OffscreenIndicatorFloaty *>::resize(size_type);
 template __declspec(noinline) void std::vector<DebugWorldSpaceTextFloaty *>::resize(size_type);
 
-template __declspec(noinline) StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);
-template __declspec(noinline) MessageFloaty *&ECBase::ECDynArray<MessageFloaty *>::operator[](unsigned int);
-template __declspec(noinline) IconFloaty *&ECBase::ECDynArray<IconFloaty *>::operator[](unsigned int);
-template __declspec(noinline) ActionBarFloaty *&ECBase::ECDynArray<ActionBarFloaty *>::operator[](unsigned int);
-template __declspec(noinline) OffscreenIndicatorFloaty *&ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[](
-    unsigned int);
-template __declspec(noinline) DebugWorldSpaceTextFloaty *&ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[](
-    unsigned int);
-
 namespace GUI
 {
 
@@ -109,8 +101,8 @@ template <class T> void FloatyPool<T>::Release(void *floatyRef)
     }
     (*slot)->~T();
     --count;
-    *items.GetOrDefault(idx) = *items.GetOrDefault(count);
-    *items.GetOrDefault(count) = *slot;
+    items[idx] = items[count];
+    items[count] = *slot;
     *slot = 0;
 }
 
@@ -121,7 +113,7 @@ template <class T> void FloatyPool<T>::ReleaseAll()
     {
         do
         {
-            Release(items.GetOrDefault(i));
+            Release(&items[i]);
             ++i;
         } while (i < count);
     }
@@ -145,10 +137,10 @@ template <class T> bool FloatyPool<T>::Grow(unsigned int count)
     if (block == 0)
         return false;
     chunks.push_back(block);
-    unsigned int first = items.InlineSize();
+    unsigned int first = items.size();
     items.resize(first + count);
     for (unsigned int i = 0; i < count; ++i)
-        *items.GetOrDefault(first + i) = &block[i];
+        items[first + i] = &block[i];
     return true;
 }
 
@@ -158,12 +150,12 @@ template <class T> T *FloatyPool<T>::Acquire()
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1))
     {
-        unsigned int capacity = items.InlineSize();
+        unsigned int capacity = items.size();
         unsigned int index = count;
         if (index < capacity)
         {
             count = index + 1;
-            result = *items.GetOrDefault(index);
+            result = items[index];
         }
         else
         {
@@ -175,7 +167,7 @@ template <class T> T *FloatyPool<T>::Acquire()
             {
                 index = count;
                 count = index + 1;
-                result = items[index];
+                result = *items.At(index);
             }
         }
         lock.Unlock();
@@ -314,17 +306,17 @@ void FloatyLayer::WorldToStage(const Math::Vector4f &worldPos, float *x, float *
     }
 }
 
-// FUNCTION: 0x0063C140 ECBase::ECDynArray<StatsFloaty *>::operator[]
+// FUNCTION: 0x0063C140 ECBase::ECDynArray<StatsFloaty *>::At
 
-// FUNCTION: 0x0063C170 ECBase::ECDynArray<MessageFloaty *>::operator[]
+// FUNCTION: 0x0063C170 ECBase::ECDynArray<MessageFloaty *>::At
 
-// FUNCTION: 0x0063C1A0 ECBase::ECDynArray<IconFloaty *>::operator[]
+// FUNCTION: 0x0063C1A0 ECBase::ECDynArray<IconFloaty *>::At
 
-// FUNCTION: 0x0063C1D0 ECBase::ECDynArray<ActionBarFloaty *>::operator[]
+// FUNCTION: 0x0063C1D0 ECBase::ECDynArray<ActionBarFloaty *>::At
 
-// FUNCTION: 0x0063C200 ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[]
+// FUNCTION: 0x0063C200 ECBase::ECDynArray<OffscreenIndicatorFloaty *>::At
 
-// FUNCTION: 0x0063C230 ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[]
+// FUNCTION: 0x0063C230 ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::At
 
 // FUNCTION: 0x0063C260
 void FloatyLayer::DisplayStatusMessage(ECBase::ECString *text, unsigned int colour)
@@ -494,7 +486,7 @@ static inline int InitializeVisibility(unsigned char &enabled, unsigned char &hi
 }
 
 // FUNCTION: 0x0063E400
-FloatyLayer::FloatyLayer() : stageWidth(InitializeVisibility(pad_0014, hideAllFloaties)), stageHeight(0)
+FloatyLayer::FloatyLayer() : stageWidth(InitializeVisibility(enabled, hideAllFloaties)), stageHeight(0)
 {
 }
 
@@ -552,7 +544,7 @@ unsigned int FloatyLayer::AddFloaty(CCObject *owner, int kind)
 // FUNCTION: 0x0063E5B0
 void FloatyLayer::Update()
 {
-    if (!pad_0014)
+    if (!enabled)
     {
         return;
     }

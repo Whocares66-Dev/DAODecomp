@@ -1,7 +1,6 @@
 #include "gfx/GImage.h"
 #include "GFxJpegSupport.h"
 #include "gfx/GJPEGUtil.h"
-#include "GJPEGSystem_jpeglib.h"
 
 // FUNCTION: 0x0090CB00
 GImage *GFxJpegSupport::ReadJpeg(GFile *pin)

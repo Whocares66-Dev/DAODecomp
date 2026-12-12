@@ -1936,7 +1936,7 @@ done:
 // FUNCTION: 0x0041E7B0
 int FUN_0041E7B0(int type, int key, const char *text)
 {
-    Fesl::TelemetryManagerImpl *telemetry = static_cast<Fesl::TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
+    Fesl::TelemetryManagerImpl *telemetry = DAT_00C1D9E4->ServiceHubImpl::GetManager7();
     if (telemetry)
         return telemetry->SubmitEvent(type, key, text);
     return -1;
@@ -1945,7 +1945,7 @@ int FUN_0041E7B0(int type, int key, const char *text)
 // FUNCTION: 0x0041E7E0
 int FUN_0041E7E0(int type, int key, int value)
 {
-    Fesl::TelemetryManagerImpl *telemetry = static_cast<Fesl::TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
+    Fesl::TelemetryManagerImpl *telemetry = DAT_00C1D9E4->ServiceHubImpl::GetManager7();
     if (telemetry)
         return telemetry->SubmitIntEvent(type, key, value);
     return -1;
@@ -2579,13 +2579,13 @@ void Fesl::CoreServicesRegistration::Shutdown()
     delete manager;
     manager = 0;
     void *&account = DAT_00C1D9E4->services[0];
-    delete static_cast<TxnService *>(account);
+    delete DAT_00C1D9E4->ServiceHubImpl::GetService0();
     account = 0;
     void *&chunk = DAT_00C1D9E4->services[4];
     delete static_cast<TxnService *>(chunk);
     chunk = 0;
     void *&system = DAT_00C1D9E4->services[6];
-    delete static_cast<TxnService *>(system);
+    delete DAT_00C1D9E4->ServiceHubImpl::GetService6();
     system = 0;
 }
 
@@ -2601,7 +2601,7 @@ const char *CoreServicesRegistration::Name()
 void GameSummaryServiceRegistration::Shutdown()
 {
     void *&service = DAT_00C1D9E4->services[10];
-    delete static_cast<TxnService *>(service);
+    delete DAT_00C1D9E4->ServiceHubImpl::GetService10();
     service = 0;
 }
 
@@ -2615,7 +2615,7 @@ const char *GameSummaryServiceRegistration::Name()
 void RankingServiceRegistration::Shutdown()
 {
     void *&service = DAT_00C1D9E4->services[16];
-    delete static_cast<TxnService *>(service);
+    delete DAT_00C1D9E4->ServiceHubImpl::GetService16();
     service = 0;
 }
 
@@ -2632,7 +2632,7 @@ void AchievementManagerRegistration::Shutdown()
     delete manager;
     manager = 0;
     void *&service = DAT_00C1D9E4->services[1];
-    delete static_cast<TxnService *>(service);
+    delete DAT_00C1D9E4->ServiceHubImpl::GetService1();
     service = 0;
 }
 
@@ -2859,33 +2859,10 @@ const char *TxnPacket::Find(const char *key) const
     return 0;
 }
 
-inline bool ReadString(TxnPacket *owner, const char *key, char *out, int length)
-{
-    const char *value = owner->Find(key);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, out, length, "");
-        return true;
-    }
-    out[0] = 0;
-    return false;
-}
-
 inline int ReadNumber(TxnPacket *owner, const char *key, int def)
 {
     const char *value = owner->Find(key);
     return value ? DirtySDK::TagFieldGetNumber(value, def) : def;
-}
-
-static inline bool ReadTxn(TxnPacket *fields, char *buffer)
-{
-    const char *txn = fields->Find("TXN");
-    if (txn)
-    {
-        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
-        return true;
-    }
-    return false;
 }
 
 } // namespace Fesl
@@ -4165,7 +4142,7 @@ bool ErrorContainerReader::ReadNext(char *name, int *error, int size)
 {
     char key[64];
     sprintf(key, "errorContainer.%d.fieldName", index);
-    if (ReadString(owner, key, name, size))
+    if (owner->GetString(key, name, size))
     {
         sprintf(key, "errorContainer.%d.fieldError", index);
         *error = ReadNumber(owner, key, -1);
@@ -4204,15 +4181,10 @@ bool NameListReader::ReadNext(char *out, int size)
 {
     char key[64];
     sprintf(key, "names.%d", index);
-    const char *value = owner->Find(key);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, out, size, "");
-        ++index;
-        return true;
-    }
-    *out = 0;
-    return false;
+    if (!owner->GetString(key, out, size))
+        return false;
+    ++index;
+    return true;
 }
 
 // FUNCTION: 0x00421AE0
@@ -4229,15 +4201,10 @@ bool PersonaListReader::ReadNext(char *out, int size)
 {
     char key[64];
     sprintf(key, "personas.%d", index);
-    const char *value = owner->Find(key);
-    if (value != 0)
-    {
-        DirtySDK::TagFieldGetString(value, out, size, "");
-        ++index;
-        return true;
-    }
-    *out = 0;
-    return false;
+    if (!owner->GetString(key, out, size))
+        return false;
+    ++index;
+    return true;
 }
 
 // FUNCTION: 0x00421B90
@@ -4247,10 +4214,10 @@ bool CountryRecord::ReadFromPacket(TxnPacket *owner, int index)
     key[0] = 0;
     memset(key + 1, 0, 63);
     sprintf(key, "countryList.%d.description", index);
-    if (!ReadString(owner, key, description, 128))
+    if (!owner->GetString(key, description, 128))
         return false;
     sprintf(key, "countryList.%d.ISOCode", index);
-    ReadString(owner, key, iso, 4);
+    owner->GetString(key, iso, 4);
     sprintf(key, "countryList.%d.parentalControlAgeLimit", index);
     age = ReadNumber(owner, key, 18);
     sprintf(key, "countryList.%d.registrationAgeLimit", index);
@@ -4274,32 +4241,17 @@ TelemetryToken::TelemetryToken(TxnPacket *fields)
 {
     memset(token, 0, sizeof(token));
     fields->GetBinaryField("telemetryToken", token, sizeof(token));
-    char *output = enabled;
-    memset(output, 0, sizeof(enabled));
-    const char *value = fields->Find("enabled");
-    if (value)
-        DirtySDK::TagFieldGetString(value, output, sizeof(enabled), "");
-    else
-        *output = 0;
-    output = disabled;
-    memset(output, 0, sizeof(disabled));
-    value = fields->Find("disabled");
-    if (value)
-        DirtySDK::TagFieldGetString(value, output, sizeof(disabled), "");
-    else
-        *output = 0;
+    memset(enabled, 0, sizeof(enabled));
+    fields->GetString("enabled", enabled, sizeof(enabled));
+    memset(disabled, 0, sizeof(disabled));
+    fields->GetString("disabled", disabled, sizeof(disabled));
 }
 
 // FUNCTION: 0x00421E00
 TagBufferReader *TagBufferReader::ReadUrl(TxnPacket *fields)
 {
     owner = fields;
-    char *out = value;
-    const char *field = fields->Find("url");
-    if (field)
-        DirtySDK::TagFieldGetString(field, out, sizeof(value), "");
-    else
-        out[0] = 0;
+    fields->GetString("url", value, sizeof(value));
     return this;
 }
 
@@ -4372,10 +4324,10 @@ bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
 {
     char key[64];
     sprintf(key, "achiDefs.%d.name", index);
-    if (!ReadString(owner, key, out->key, sizeof(out->key)))
+    if (!owner->GetString(key, out->key, sizeof(out->key)))
         return false;
     sprintf(key, "achiDefs.%d.groupName", index);
-    ReadString(owner, key, out->group, sizeof(out->group));
+    owner->GetString(key, out->group, sizeof(out->group));
     sprintf(key, "achiDefs.%d.pos", index);
     out->id = ReadNumber(owner, key, -1);
     sprintf(key, "achiDefs.%d.attribs.{", index);
@@ -4397,7 +4349,7 @@ bool Fesl::NextChunkReader::ReadNextGroupDef(AchievementGroupDefinition *out)
 {
     char key[64];
     sprintf(key, "achiGrpDefs.%d.name", index);
-    if (!ReadString(owner, key, out->name, sizeof(out->name)))
+    if (!owner->GetString(key, out->name, sizeof(out->name)))
         return false;
     sprintf(key, "achiGrpDefs.%d.attribs.{", index);
     out->fields.Init(owner, key, "}");
@@ -4437,13 +4389,13 @@ bool AchievementRecordReader::ReadNextChange(ChangeRecord *out)
     char date[32];
     char key[64];
     sprintf(key, "changes.%d.name", index);
-    if (!ReadString(owner, key, out->name, sizeof(out->name)))
+    if (!owner->GetString(key, out->name, sizeof(out->name)))
         return false;
     sprintf(key, "changes.%d.typeId", index);
     out->type = ReadNumber(owner, key, 0);
     date[0] = 0;
     sprintf(key, "changes.%d.date", index);
-    ReadString(owner, key, date, sizeof(date));
+    owner->GetString(key, date, sizeof(date));
     out->date.Parse(date);
     ++index;
     return true;
@@ -4454,7 +4406,7 @@ bool ExceptionListReader::ReadNext(char *name, int size, int *error)
 {
     char key[64];
     sprintf(key, "exceptions.%d.name", index);
-    if (ReadString(owner, key, name, size))
+    if (owner->GetString(key, name, size))
     {
         sprintf(key, "exceptions.%d.errorCode", index);
         *error = ReadNumber(owner, key, -1);
@@ -4552,12 +4504,12 @@ Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
     owner = fields;
     theaterPort = ReadNumber(owner, "theaterPort", 0);
     messengerPort = ReadNumber(owner, "messengerPort", 0);
-    ReadString(owner, "theaterIp", theaterIp, sizeof(theaterIp));
-    ReadString(owner, "messengerIp", messengerIp, sizeof(messengerIp));
-    ReadString(owner, "addressRemapping", addressRemapping, sizeof(addressRemapping));
+    owner->GetString("theaterIp", theaterIp, sizeof(theaterIp));
+    owner->GetString("messengerIp", messengerIp, sizeof(messengerIp));
+    owner->GetString("addressRemapping", addressRemapping, sizeof(addressRemapping));
     timeout = ReadNumber(owner, "activityTimeoutSecs", 200);
     char time[32] = {0};
-    ReadString(owner, "curTime", time, sizeof(time));
+    owner->GetString("curTime", time, sizeof(time));
     currentTime.Parse(time);
     DAT_00C1D9E8->Printf(128, "Current Time: %s\n", time);
 }
@@ -4585,7 +4537,7 @@ Fesl::MemCheckRequest::MemCheckRequest(TxnPacket *owner)
             {
                 sprintf(addrkey, "memcheck.%d.addr", i);
                 sprintf(lenkey, "memcheck.%d.len", i);
-                if (ReadString(this->owner, addrkey, value, sizeof(value)))
+                if (this->owner->GetString(addrkey, value, sizeof(value)))
                     sscanf(value, "0x%x", &entries[i].addr);
                 else
                     entries[i].addr = 0;
@@ -4685,21 +4637,9 @@ Fesl::DebugImpl::~DebugImpl() throw()
 void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
 {
     char a[33] = {0}, b[33] = {0}, c[33] = {0};
-    const char *p = fields->Find("domainPartition.domain");
-    if (p)
-        DirtySDK::TagFieldGetString(p, a, 33, "");
-    else
-        a[0] = 0;
-    p = fields->Find("domainPartition.subDomain");
-    if (p)
-        DirtySDK::TagFieldGetString(p, b, 33, "");
-    else
-        b[0] = 0;
-    p = fields->Find("domainPartition.Key");
-    if (p)
-        DirtySDK::TagFieldGetString(p, c, 33, "");
-    else
-        c[0] = 0;
+    fields->GetString("domainPartition.domain", a, sizeof(a));
+    fields->GetString("domainPartition.subDomain", b, sizeof(b));
+    fields->GetString("domainPartition.Key", c, sizeof(c));
     strncpy(out->components[0], a, 33);
     strncpy(out->components[1], b, 33);
     strncpy(out->components[2], c, 33);
@@ -4817,19 +4757,12 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
     owner = p;
     gameId[0] = 0;
     *(volatile char *)sessionId = 0;
-    const char *v = static_cast<TxnPacket *volatile &>(owner)->Find("gameId");
-    if (v)
-        DirtySDK::TagFieldGetString(v, buf, sizeof(buf), "");
-    else
+    if (!static_cast<TxnPacket *volatile &>(owner)->GetString("gameId", buf, sizeof(buf)))
         strcpy(buf, "<InvalidGameId>");
-    strncpy(gameId, buf, 64);
+    strncpy(gameId, buf, sizeof(gameId));
     state = ReadNumber(owner, "state", -2);
-    v = owner->Find("sessionId");
-    if (v)
-    {
-        DirtySDK::TagFieldGetString(v, buf, sizeof(buf), "");
-        strncpy(sessionId, buf, 64);
-    }
+    if (owner->GetString("sessionId", buf, sizeof(buf)))
+        strncpy(sessionId, buf, sizeof(sessionId));
 
     return this;
 }
@@ -4915,14 +4848,7 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, StatsReader::Stat
     char textBuf[0x100];
 
     sprintf(fieldName, "%skey", prefix);
-    const char *v = owner->Find(fieldName);
-    bool ok = false;
-    if (v)
-    {
-        DirtySDK::TagFieldGetString(v, keyBuf, 0x40, "");
-        ok = true;
-    }
-    if (!ok)
+    if (!owner->GetString(fieldName, keyBuf, sizeof(keyBuf)))
         return false;
     strncpy(out->key, keyBuf, 0x40);
 
@@ -4936,11 +4862,7 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, StatsReader::Stat
     out->value = val;
 
     sprintf(fieldName, "%stext", prefix);
-    v = owner->Find(fieldName);
-    if (v)
-        DirtySDK::TagFieldGetString(v, textBuf, 0xFF, "");
-    else
-        textBuf[0] = '\0';
+    owner->GetString(fieldName, textBuf, 0xFF);
     strncpy(out->text, textBuf, 0xFF);
     return true;
 }
@@ -5789,12 +5711,8 @@ __int64 TxnPacket::GetNumber64(const char *key, __int64 fallback)
 {
     __int64 result = fallback;
     char storage[64];
-    const char *value = Find(key);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, storage, 64, "");
+    if (GetString(key, storage, sizeof(storage)))
         sscanf(storage, "%I64d", &result);
-    }
     return result;
 }
 
@@ -5952,11 +5870,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
     if (!service)
     {
         char txn[32] = {0};
-        const char *field = fields->Find("TXN");
-        if (field)
-            DirtySDK::TagFieldGetString(field, txn, 32, "");
-        else
-            txn[0] = 0;
+        fields->GetString("TXN", txn, sizeof(txn));
         DAT_00C1D9E8->Printf(0, "Received serviceless TXN: %s\n", txn);
         return false;
     }
@@ -6005,12 +5919,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
         printf("no FESL allocator defined\n");
     unsigned capacity = msg->capacity;
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
-    capacity = msg->capacity;
-    const char *field = msg->Find("data");
-    if (field)
-        DirtySDK::TagFieldGetString(field, text, capacity, "");
-    else
-        *text = 0;
+    msg->GetString("data", text, msg->capacity);
     unsigned len = strlen(text);
     DirtySDK::Base64Decode(len, text, b->data + b->size);
     b->size += (len >> 2) * 3;
@@ -6163,14 +6072,7 @@ int Fesl::FeslTransactionTransport::vf0C(const Fesl::TxnPacket *fields)
 // FUNCTION: 0x00425280
 bool Fesl::FeslTransactionTransport::vf10(Fesl::TxnPacket *fields, char *out, int size)
 {
-    const char *value = fields->Find(PTR_s_localizedMessage_00bf1488);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, out, size, "");
-        return true;
-    }
-    *out = 0;
-    return false;
+    return fields->GetString(PTR_s_localizedMessage_00bf1488, out, size);
 }
 
 // FUNCTION: 0x004252C0
@@ -7383,27 +7285,15 @@ bool UserInfoListReader::ReadAt(unsigned index, UserInfoRecord *out)
     if (!out || index >= count)
         return false;
     sprintf(key, "userInfo.%i.userName", index);
-    TxnPacket *fields = owner;
-    const char *value = fields->Find(key);
-    if (value)
-        DirtySDK::TagFieldGetString(value, out->name, 64, "");
-    else
-        out->name[0] = 0;
+    owner->GetString(key, out->name, sizeof(out->name));
     sprintf(key, "userInfo.%i.userId", index);
     out->userId = owner->GetNumber64(key, 0);
     sprintf(key, "userInfo.%i.masterUserId", index);
-    fields = owner;
-    out->masterUserId = fields->GetNumber64(key, 0);
+    out->masterUserId = owner->GetNumber64(key, 0);
     sprintf(key, "userInfo.%i.xuid", index);
     out->xuid = owner->GetNumber64(key, 0);
     sprintf(key, "userInfo.%i.namespace", index);
-    fields = owner;
-    char *nameSpace = out->nameSpace;
-    value = fields->Find(key);
-    if (value)
-        DirtySDK::TagFieldGetString(value, nameSpace, 16, "");
-    else
-        nameSpace[0] = 0;
+    owner->GetString(key, out->nameSpace, sizeof(out->nameSpace));
     return true;
 }
 
@@ -7441,7 +7331,7 @@ float TagFieldReader::GetFloatField(const char *key, float fallback)
 LegacyCommand *AchievementService::vf04(TxnPacket *fields)
 {
     char buffer[32];
-    if (!ReadTxn(fields, buffer))
+    if (!fields->GetString("TXN", buffer, sizeof(buffer)))
         return 0;
     LegacyCommand **entry = g_achiCommandTable;
     while (*entry)
@@ -7529,43 +7419,23 @@ Fesl::AchievementService *FUN_00426140(ServiceHubImpl *hub)
 // FUNCTION: 0x004261B0
 bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
 {
-    char key[64], value[64];
+    char key[64];
     char date[32];
     sprintf(key, "achievements.%d.ownerId", index);
-    __int64 id = -1;
-    const char *p = owner->Find(key);
-    if (p)
-    {
-        DirtySDK::TagFieldGetString(p, value, 64, "");
-        sscanf(value, "%I64d", &id);
-    }
+    __int64 id = owner->GetNumber64(key, -1);
     if (id == -1)
         return false;
     out->owner.id = id;
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
-    p = owner->Find(key);
-    out->count = p ? DirtySDK::TagFieldGetNumber(p, 0) : 0;
+    out->count = ReadNumber(owner, key, 0);
     sprintf(key, "achievements.%d.name", index);
-    p = owner->Find(key);
-    if (p)
-        DirtySDK::TagFieldGetString(p, out->name, 32, "");
-    else
-        out->name[0] = 0;
+    owner->GetString(key, out->name, sizeof(out->name));
     sprintf(key, "achievements.%d.groupName", index);
-    char *group = out->group;
-    p = owner->Find(key);
-    if (p)
-        DirtySDK::TagFieldGetString(p, group, 32, "");
-    else
-        group[0] = 0;
+    owner->GetString(key, out->group, sizeof(out->group));
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
-    p = owner->Find(key);
-    if (p)
-        DirtySDK::TagFieldGetString(p, date, 32, "");
-    else
-        date[0] = 0;
+    owner->GetString(key, date, sizeof(date));
     out->date.Parse(date);
     ++index;
     return true;
@@ -7585,36 +7455,21 @@ namespace Fesl
 // FUNCTION: 0x004263A0
 bool AchievementRecordReader::ReadNextAchievement(AchievementRecord *out)
 {
-    char key[64], value[64];
+    char key[64];
     char date[32];
     sprintf(key, "achievements.%d.ownerId", index);
-    unsigned __int64 id = -1;
-    const char *field = owner->Find(key);
-    if (field)
-    {
-        DirtySDK::TagFieldGetString(field, value, 64, "");
-        sscanf(value, "%I64d", &id);
-    }
-    if (id == static_cast<unsigned __int64>(-1))
+    __int64 id = owner->GetNumber64(key, -1);
+    if (id == -1)
         return false;
     out->owner.id = id;
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
-    field = owner->Find(key);
-    out->count = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    out->count = ReadNumber(owner, key, 0);
     sprintf(key, "achievements.%d.name", index);
-    field = owner->Find(key);
-    if (field)
-        DirtySDK::TagFieldGetString(field, out->name, 32, "");
-    else
-        out->name[0] = 0;
+    owner->GetString(key, out->name, sizeof(out->name));
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
-    field = owner->Find(key);
-    if (field)
-        DirtySDK::TagFieldGetString(field, date, 32, "");
-    else
-        date[0] = 0;
+    owner->GetString(key, date, sizeof(date));
     out->date.Parse(date);
     ++index;
     return true;
@@ -7629,19 +7484,19 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     char value[32];
     char key[64];
     sprintf(key, "histories.%d.name", index);
-    if (!ReadString(owner, key, h->text10, sizeof(h->text10)))
+    if (!owner->GetString(key, h->text10, sizeof(h->text10)))
         return false;
     sprintf(key, "histories.%d.groupName", index);
-    ReadString(owner, key, h->text30, sizeof(h->text30));
+    owner->GetString(key, h->text30, sizeof(h->text30));
     value[0] = 0;
     sprintf(key, "histories.%d.date", index);
-    ReadString(owner, key, value, sizeof(value));
+    owner->GetString(key, value, sizeof(value));
     h->date50.Parse(value);
     sprintf(key, "histories.%d.expireDate", index);
-    ReadString(owner, key, value, sizeof(value));
+    owner->GetString(key, value, sizeof(value));
     h->date5C.Parse(value);
     sprintf(key, "histories.%d.sourceType", index);
-    ReadString(owner, key, h->source.type, sizeof(h->source.type));
+    owner->GetString(key, h->source.type, sizeof(h->source.type));
     sprintf(key, "histories.%d.sourceId", index);
     h->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
@@ -7661,19 +7516,19 @@ bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
     char key[64];
     char date[32];
     sprintf(key, "histories.%d.name", index);
-    if (!ReadString(owner, key, out->text10, sizeof(out->text10)))
+    if (!owner->GetString(key, out->text10, sizeof(out->text10)))
         return false;
     sprintf(key, "histories.%d.groupName", index);
-    ReadString(owner, key, out->text30, sizeof(out->text30));
+    owner->GetString(key, out->text30, sizeof(out->text30));
     date[0] = 0;
     sprintf(key, "histories.%d.date", index);
-    ReadString(owner, key, date, sizeof(date));
+    owner->GetString(key, date, sizeof(date));
     out->date50.Parse(date);
     sprintf(key, "histories.%d.expireDate", index);
-    ReadString(owner, key, date, sizeof(date));
+    owner->GetString(key, date, sizeof(date));
     out->date5C.Parse(date);
     sprintf(key, "histories.%d.sourceType", index);
-    ReadString(owner, key, out->source.type, sizeof(out->source.type));
+    owner->GetString(key, out->source.type, sizeof(out->source.type));
     sprintf(key, "histories.%d.sourceId", index);
     out->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
@@ -7908,7 +7763,7 @@ ChunkService::ChunkService(ServiceHubImpl *hub) throw() : HubService(hub)
 LegacyCommand *ChunkService::vf04(TxnPacket *fields)
 {
     char buffer[32];
-    if (!ReadTxn(fields, buffer))
+    if (!fields->GetString("TXN", buffer, sizeof(buffer)))
         return 0;
     LegacyCommand **entry = g_chunkCommandTable;
     while (*entry)
@@ -7956,7 +7811,7 @@ Fesl::PendingTransaction::~PendingTransaction()
 Fesl::LegacyCommand *Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
 {
     char buffer[32];
-    if (!ReadTxn(fields, buffer))
+    if (!fields->GetString("TXN", buffer, sizeof(buffer)))
         return 0;
     Fesl::LegacyCommand **entry = g_fsysCommandTable;
     while (*entry)
@@ -8225,7 +8080,7 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
 Fesl::LegacyCommand *Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
 {
     char buffer[32];
-    if (!ReadTxn(fields, buffer))
+    if (!fields->GetString("TXN", buffer, sizeof(buffer)))
         return 0;
     Fesl::LegacyCommand **entry = g_gsumCommandTable;
     while (*entry)
@@ -8595,7 +8450,7 @@ TransactorImpl *Fesl::AccountService::vf00()
 Fesl::LegacyCommand *Fesl::RankingService::vf04(TxnPacket *fields)
 {
     char buffer[32];
-    if (!ReadTxn(fields, buffer))
+    if (!fields->GetString("TXN", buffer, sizeof(buffer)))
         return 0;
 
     LegacyCommand **entry = g_rankCommandTable;
@@ -9577,7 +9432,7 @@ void Fesl::AccountService::vf28(TxnPacket *fields, __int64 *ids, unsigned nids, 
 Fesl::LegacyCommand *Fesl::AccountService::vf04(TxnPacket *fields)
 {
     char buffer[32];
-    if (!ReadTxn(fields, buffer))
+    if (!fields->GetString("TXN", buffer, sizeof(buffer)))
         return 0;
 
     LegacyCommand **entry = g_acctCommandTable;

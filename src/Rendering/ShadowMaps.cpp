@@ -296,13 +296,18 @@ Vector3 Vector3::Normalized(const Vector3 &v)
 }
 
 // FUNCTION: 0x00451AF0
-Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
+template <class Out, class Left, class Right> Out *Vector3::Cross(Out *out, const Left *a, const Right *b)
 {
     out->x = a->y * b->z - a->z * b->y;
     out->y = a->z * b->x - a->x * b->z;
     out->z = b->y * a->x - b->x * a->y;
     return out;
 }
+
+template Vector3 *Vector3::Cross(Vector3 *, const Vector3 *, const Vector3 *);
+template Math::Vector4f *Vector3::Cross(Math::Vector4f *, const Math::Vector4f *, const Vector3f *);
+template Vector3f *Vector3::Cross(Vector3f *, const Math::Vector4f *, const Vector3f *);
+template Vector3f *Vector3::Cross(Vector3f *, const Vector3f *, const Vector3f *);
 
 // FUNCTION: 0x00451B30 Math::Matrix4x4f::operator=
 
@@ -395,7 +400,7 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
     sliceCorners[7] = farCenter - up * farHeight - right * farWidth;
 
     Vector3f neg = -Vector3::Normalized(fwd);
-    endPlane.SetFromNormalDistance(&neg, -farCenter.Dot(neg), true);
+    endPlane.SetFromNormalDistance(&neg.simd, -farCenter.Dot(neg), true);
 
     float mid = (sliceEnd - sliceStart) * 0.5 + sliceStart;
     sliceCenter.v = (pos + fwd.ScaledDirection(mid)).simd;

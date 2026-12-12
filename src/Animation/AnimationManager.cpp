@@ -2,6 +2,7 @@
 // RegisterTree precedes the shared OnObjectEvent implementation.
 
 #include "PCH/AnimationPCH.h"
+#include "ECBase/AssignCursor.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
 #include "Animation/AnimationTreeBuilder.h"
@@ -367,8 +368,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
     {
         if (event != 0 && event->owner == static_cast<unsigned int>(owner))
         {
-            key.second = found.second;
-            key.first = found.first;
+            ECBase::AssignCursor(key, found);
             AnimationEvent *next = static_cast<AnimationEvent *>(*events.GetNext_0xC(&found));
             out.push_back(event);
             events.erase(&key);

@@ -7,7 +7,7 @@
 #include "Math/VectorUA4f.h"
 #include "Graphics/VectorParameterArray.h"
 #include "GraphicsStructures/Morph.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "ECMemory/ECMemory.h"
 #include "Gff4/Field.h"
 #include "Graphics/GraphicsDriver.h"

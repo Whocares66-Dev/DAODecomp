@@ -3,52 +3,22 @@
 
 #include "PCH/GamePCH.h"
 #include "ExploredAreaMap.h"
+#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "MinimapRefreshOperation.h"
 #include "Journal.h"
 #include "MapNoteList.h"
-#include "CharGen.h"
 #include "GUI/GUIMap.h"
 #include "GUI/GUISystem.h"
 #include "Game/ScriptConstants.h"
 #include "GUI/GUIMain.h"
-#include "GameModePartyPicker.h"
 
-namespace GUI
-{
-class GUIMap;
-}
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-GUI::GUIMap *__cdecl GetFullMapScene();
-
 extern CClientOptions *g_ClientOptions;
-
-// From src/GUI/0x004CA960_Crc32.cpp
-// Candidate for 0x004CA960 Crc32.
-
-extern const unsigned int g_crc32Table[256];
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-namespace CharGen
-{
-extern wchar_t *s_rimNames[2];
-
-extern unsigned s_rimCount;
-
-} // namespace CharGen
-
-__declspec(align(16)) struct MinimapClipVec
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
 
 // FUNCTION: 0x007C9580
 void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
@@ -123,12 +93,12 @@ void ExploredAreaMap::CellToBit(const int *cell, int *outByte, int *outBit)
 }
 
 // FUNCTION: 0x007C9700
-void ExploredAreaMap::CellToClip(const int *cell, float *clip)
+void ExploredAreaMap::CellToClip(const int *cell, Vector3f &clip)
 {
-    clip[0] = (float)cell[0] / (float)width;
-    clip[1] = (float)cell[1] / (float)height;
-    clip[0] = clip[0] * 2.0 - 1.0;
-    clip[1] = clip[1] * 2.0 - 1.0;
+    clip.x = (float)cell[0] / (float)width;
+    clip.y = (float)cell[1] / (float)height;
+    clip.x = clip.x * 2.0 - 1.0;
+    clip.y = clip.y * 2.0 - 1.0;
 }
 
 #define DMAX(a, b) (((a) > (b)) ? (a) : (b))
@@ -146,12 +116,12 @@ void ExploredAreaMap::WorldToCell(const float *worldXY, int *cell)
 #undef DMIN
 
 // FUNCTION: 0x007C9800
-void ExploredAreaMap::CellToWorld(const int *cell, float *outXY)
+void ExploredAreaMap::CellToWorld(const int *cell, Vector3f &out)
 {
     float y = (float)cell[1] / (float)height;
     float x = (float)cell[0] / (float)width;
-    outXY[0] = (right - left) * x + left;
-    outXY[1] = (top - bottom) * y + bottom;
+    out.x = (right - left) * x + left;
+    out.y = (top - bottom) * y + bottom;
 }
 
 // From src/GUI/0x007C9840_MinimapRenderOperation_Execute.cpp
@@ -161,7 +131,7 @@ void MinimapRenderOperation::Execute()
     if (this->guiMap != 0)
     {
         guiMap->BeginMaskRender(false);
-        guiMap->StampBrush(unk10);
+        guiMap->StampBrush(clipPosition);
         guiMap->EndMaskRender();
     }
     this->pending = 0;
@@ -243,13 +213,11 @@ bool ExploredAreaMap::IsCellExplored(const int *cell)
 }
 
 // FUNCTION: 0x007C9A50
-bool ExploredAreaMap::NoExploredCellNear(const float *position)
+bool ExploredAreaMap::NoExploredCellNear(const Math::Vector4f &position)
 {
-    __declspec(align(16)) float low[4], high[4];
-    low[2] = 0.0f;
-    high[2] = 0.0f;
-    low[0] = position[0] - s_noExploredCellRadius;
-    low[1] = position[1] - s_noExploredCellRadius;
+    Vector3f low, high;
+    low.x = position.x - s_noExploredCellRadius;
+    low.y = position.y - s_noExploredCellRadius;
     bool noneExplored = true;
     int maxCell[2], minCell[2], cell[2];
     minCell[0] = 0;
@@ -257,11 +225,11 @@ bool ExploredAreaMap::NoExploredCellNear(const float *position)
     maxCell[0] = 0;
     maxCell[1] = 0;
     cell[1] = 0;
-    high[0] = position[0] + s_noExploredCellRadius;
-    high[1] = s_noExploredCellRadius + position[1];
+    high.x = position.x + s_noExploredCellRadius;
+    high.y = s_noExploredCellRadius + position.y;
 
-    WorldToCell(low, minCell);
-    WorldToCell(high, maxCell);
+    WorldToCell(&low.x, minCell);
+    WorldToCell(&high.x, maxCell);
     if (minCell[0] < 0)
         minCell[0] = 0;
     if (minCell[1] < 0)
@@ -272,9 +240,9 @@ bool ExploredAreaMap::NoExploredCellNear(const float *position)
         maxCell[1] = height - 1;
 
     // Reuse the bound vectors for the cell center and its offset from position.
-    low[0] = 0.0f;
-    low[1] = 0.0f;
-    low[2] = 0.0f;
+    low.x = 0.0f;
+    low.y = 0.0f;
+    low.z = 0.0f;
     for (cell[0] = minCell[0]; cell[0] <= maxCell[0]; ++cell[0])
     {
         for (cell[1] = minCell[1]; cell[1] <= maxCell[1]; ++cell[1])
@@ -282,9 +250,9 @@ bool ExploredAreaMap::NoExploredCellNear(const float *position)
             if (IsCellExplored(cell))
             {
                 CellToWorld(cell, low);
-                _mm_store_ps(high, _mm_sub_ps(_mm_load_ps(low), _mm_load_ps(position)));
+                high.simd = _mm_sub_ps(low.simd, position.v);
                 float z = 0.0f;
-                float distanceSquared = high[1] * high[1] + high[0] * high[0] + z * z;
+                float distanceSquared = high.y * high.y + high.x * high.x + z * z;
                 float radiusSquared = s_noExploredCellRadius * s_noExploredCellRadius;
                 if (distanceSquared < radiusSquared)
                     noneExplored = false;
@@ -300,16 +268,10 @@ void ExploredAreaMap::UpdateMapNoteVisible(unsigned int objectId)
     CCObject *obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0)
     {
-        bool visible = !NoExploredCellNear(&obj->position.x);
+        bool visible = !NoExploredCellNear(obj->position);
         obj->SetMapNoteVisible(visible);
     }
 }
-
-// From src/GUI/0x007C9C40_GetFullMapScene.cpp
-// Candidate for 0x007C9C40 GetFullMapScene. Check: python tools/daocheck.py
-// <this file>
-
-extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x007C9C40
 GUI::GUIMap *GetFullMapScene(void)
@@ -317,25 +279,14 @@ GUI::GUIMap *GetFullMapScene(void)
     return static_cast<GUI::GUIMap *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_MAP));
 }
 
-// From src/GUI/0x00A27970_SoftwareResample.cpp
-// Candidate for 0x00A27970 SoftwareResample.
-
-void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
-
-// From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
-
-// From src/GUI/0x007C9C60_MinimapRefreshOperation_Execute.cpp
 // FUNCTION: 0x007C9C60
 void MinimapRefreshOperation::Execute()
 {
     int cell[2];
-    MinimapClipVec clip;
 
     guiMap->SetBrushScale(brushScale);
     guiMap->BeginMaskRender(true);
-    clip.x = 0.0f;
-    clip.y = 0.0f;
-    clip.z = 0.0f;
+    Vector3f clip;
     cell[1] = 0;
     for (cell[0] = 0; cell[0] < exploredMap->width; ++cell[0])
     {
@@ -344,8 +295,8 @@ void MinimapRefreshOperation::Execute()
             ExploredAreaMap *map = exploredMap;
             if (map->IsCellExplored(cell))
             {
-                map->CellToClip(cell, (float *)&clip);
-                guiMap->StampBrush((float *)&clip);
+                map->CellToClip(cell, clip);
+                guiMap->StampBrush(clip);
             }
         }
     }

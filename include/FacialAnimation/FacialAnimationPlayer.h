@@ -1,11 +1,8 @@
 #pragma once
-#include <vector>
-#include <string>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/VectorUA4f.h"
-#include "Math/Float4.h"
 #include "Quaternion.h"
 
 namespace OC3Ent

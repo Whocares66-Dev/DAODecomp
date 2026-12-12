@@ -18,7 +18,5 @@ class GJPEGSystem : public GRefCountBase<GJPEGSystem>
     virtual GJPEGOutput *CreateOutput(GFile *pout, int width, int height, int quality) = 0;
     virtual GJPEGOutput *CreateOutput(GFile *pout) = 0;
 
-    // The installed system (0x00C1D9B8): GJPEGInput::Create and the header-only readers go through it.
-    static GJPEGSystem *pSystem;
     static void SetSystem(GJPEGSystem *psystem); // 0x0041B810
 };

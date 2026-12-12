@@ -2,13 +2,6 @@
 #include "gfx/Text/GFxStyledText.h"
 #include "gfx/Text/GFxSGMLElementDesc.h"
 
-template __declspec(noinline) void GTL::garray_base<
-    GRangeData<GPtr<GFxTextFormat> >,
-    GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(UPInt, const GRangeData<GPtr<GFxTextFormat> > &);
-template __declspec(noinline) void GTL::garray_base<
-    GFxStyledText::ParagraphPtrWrapper,
-    GFxStyledText::ParagraphArrayType>::insert(UPInt, const GFxStyledText::ParagraphPtrWrapper &);
-
 // FUNCTION: 0x00984D90 GFxString::CompareNoCase
 
 // FUNCTION: 0x00984DB0 GFxTextHTMLImageTagDesc::operator==
@@ -1993,6 +1986,9 @@ void GFxStyledText::GetText(GFxWStringBuffer *pBufferArg) const
 // FUNCTION: 0x00989720 std::garray_base<GRangeData<GPtr<GFxTextFormat> >,std::garray<GRangeData<GPtr<GFxTextFormat> > > >::remove
 
 // FUNCTION: 0x00989790 std::garray_base<GRangeData<GPtr<GFxTextFormat> > >::insert
+template __declspec(noinline) void GTL::garray_base<
+    GFxTextParagraph::TextFormatRunType,
+    GFxTextParagraph::TextFormatArrayType::GRangeArrayType>::insert(UPInt, const GFxTextParagraph::TextFormatRunType &);
 
 SPInt GFxTextParagraph::TextBuffer::StrChr(const wchar_t *textArg, UPInt lengthArg, wchar_t cArg)
 {
@@ -2653,6 +2649,9 @@ void GFxStyledText::Clear()
 }
 
 // FUNCTION: 0x0098C2F0 std::garray_base<GFxStyledText::ParagraphPtrWrapper>::insert
+template __declspec(noinline) void GTL::garray_base<
+    GFxStyledText::ParagraphPtrWrapper,
+    GFxStyledText::ParagraphArrayType>::insert(UPInt, const GFxStyledText::ParagraphPtrWrapper &);
 
 // FUNCTION: 0x0098C350 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::remove
 

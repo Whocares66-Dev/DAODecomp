@@ -163,8 +163,8 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
         icreateInfo.pFileInfo = pimageFileInfo;
         icreateInfo.SetStates(pls->GetFileOpener(), pls->GetRenderConfig());
         icreateInfo.pLog = pls->GetLog();
-        icreateInfo.pJpegSupport = static_cast<GFxJpegSupport *>(pls->pJpegSupport.GetPtr());
-        icreateInfo.pPngSupport = static_cast<GFxPNGSupport *>(pls->pPngSupport.GetPtr());
+        icreateInfo.pJpegSupport = pls->pJpegSupport;
+        icreateInfo.pPngSupport = pls->pPngSupport;
         icreateInfo.ThreadedLoading = pls->IsThreadedLoading();
         icreateInfo.pExportName = prfi->ExportName.ToCStr();
 
@@ -220,8 +220,8 @@ bool GFxImageResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindDa
 {
     GImage *pimage = static_cast<GImage *>(hdata);
     GFxImageCreateInfo icreateInfo(pimage, GFxResource::Use_None, pls->GetRenderConfig(), pls->GetLog());
-    icreateInfo.pJpegSupport = static_cast<GFxJpegSupport *>(pls->pJpegSupport.GetPtr());
-    icreateInfo.pPngSupport = static_cast<GFxPNGSupport *>(pls->pPngSupport.GetPtr());
+    icreateInfo.pJpegSupport = pls->pJpegSupport;
+    icreateInfo.pPngSupport = pls->pPngSupport;
     icreateInfo.ThreadedLoading = pls->IsThreadedLoading() || pls->pTaskManager.GetPtr() != 0;
 
     GFxImageCreator *pcreator = pls->GetBindStates()->pImageCreator;
@@ -420,9 +420,8 @@ void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
     {
         GPtr<GImageInfoBase> pimageInfo;
         GFxImageCreateInfo icreateInfo;
-        icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(), pLoadStates->GetLog(),
-                              static_cast<GFxJpegSupport *>(pLoadStates->pJpegSupport.GetPtr()),
-                              static_cast<GFxPNGSupport *>(pLoadStates->pPngSupport.GetPtr()));
+        icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(), pLoadStates->GetLog(), pLoadStates->pJpegSupport,
+                              pLoadStates->pPngSupport);
         icreateInfo.ThreadedLoading = pLoadStates->IsThreadedLoading();
         if (pimage)
             icreateInfo.SetImage(pimage);
@@ -487,8 +486,6 @@ GFxLoadStates::GFxLoadStates() : ThreadedLoading(false)
     SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
 }
 
-// === FROM GFxLoadStates.cpp ===
-
 // FUNCTION: 0x0091F1C0
 GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GFxMovieDefBindStates *pbindStates)
     : ThreadedLoading(false)
@@ -508,10 +505,12 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GF
     pFontCacheManager = pstates->GetFontCacheManager();
     pTaskManager = pstates->GetTaskManager();
     pRenderConfig = pstates->GetRenderConfig();
-    pJpegSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef(GFxState::State_JpegSupport));
+    pJpegSupport =
+        GPtr<GFxJpegSupport>(*static_cast<GFxJpegSupport *>(pstates->GetStateAddRef(GFxState::State_JpegSupport)));
     pZlibSupport =
         GPtr<GFxZlibSupport>(*static_cast<GFxZlibSupport *>(pstates->GetStateAddRef(GFxState::State_ZlibSupport)));
-    pPngSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef(static_cast<GFxState::StateType>(0x1F)));
+    pPngSupport =
+        GPtr<GFxPNGSupport>(*static_cast<GFxPNGSupport *>(pstates->GetStateAddRef(GFxState::State_PNGSupport)));
 }
 
 // FUNCTION: 0x0091F500

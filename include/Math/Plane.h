@@ -25,8 +25,8 @@ class Plane
     bool IntersectSegment(const Vector4f *start, const Vector4f *end, Vector4f *out,
                           bool clamp) const; // 0x004D4300
     void SetFromPointNormal(const ::Vector3f *point,
-                            const ::Vector3 *src); // 0x004D4450
-    void SetFromNormalDistance(const void *normal, float d,
+                            const ::Vector3f *src); // 0x004D4450
+    void SetFromNormalDistance(const __m128 *normal, float d,
                                bool normalise); // 0x004D44A0
 
     Vector4f normal; // +0x10: x, y, z the normal, w the distance

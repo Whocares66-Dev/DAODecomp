@@ -266,12 +266,6 @@ inline float ReadFloatById(Gff4::StructReader &r, unsigned int id, float def)
 
 } // namespace
 
-static __forceinline const Math::Vector4f &ReadJointLimit(Gff4::StructReader &reader, Math::Vector4f &out, unsigned id,
-                                                          const Math::Vector4f *fallback)
-{
-    return *reader.ReadFloatVector4ById(&out, id, &fallback->x);
-}
-
 static float s_unlimited = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x0058A550
@@ -374,16 +368,17 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             *jointData.ReadFloatVector4ById(&tmp1, Gff4::FieldId::MMHJoint6dofLinearLimit, &GetZeroVector4()->x));
 
         Math::Vector4f tmp2;
-        limitA = ReadJointLimit(jointData, tmp2, Gff4::FieldId::MMHJoint6dofSwing1Limit, GetZeroVector4());
+        limitA = *jointData.ReadFloatVector4ById(&tmp2, Gff4::FieldId::MMHJoint6dofSwing1Limit, &GetZeroVector4()->x);
         Math::Vector4f tmp3;
-        limitB = ReadJointLimit(jointData, tmp3, Gff4::FieldId::MMHJoint6dofSwing2Limit, GetZeroVector4());
-        part->SetD6SwingLimits(&limitA.x, &limitB.x);
+        limitB = *jointData.ReadFloatVector4ById(&tmp3, Gff4::FieldId::MMHJoint6dofSwing2Limit, &GetZeroVector4()->x);
+        part->SetD6SwingLimits(limitA, limitB);
 
         Math::Vector4f tmp4;
-        limitA = ReadJointLimit(jointData, tmp4, Gff4::FieldId::MMHJoint6dofTwistLimitLow, GetZeroVector4());
+        limitA = *jointData.ReadFloatVector4ById(&tmp4, Gff4::FieldId::MMHJoint6dofTwistLimitLow, &GetZeroVector4()->x);
         Math::Vector4f tmp5;
-        limitB = ReadJointLimit(jointData, tmp5, Gff4::FieldId::MMHJoint6dofTwistLimitHigh, GetZeroVector4());
-        part->SetD6TwistLimits(&limitA.x, &limitB.x);
+        limitB =
+            *jointData.ReadFloatVector4ById(&tmp5, Gff4::FieldId::MMHJoint6dofTwistLimitHigh, &GetZeroVector4()->x);
+        part->SetD6TwistLimits(limitA, limitB);
 
         Math::Vector4f defOrient(0.0f, 0.0f, 0.0f, 1.0f);
         {
@@ -463,7 +458,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointPulleyPulley1, &Vector3f::Zero().x)->v;
         p2.simd =
             (jointData.*readVec3)(&Math::Vector4f(), Gff4::FieldId::MMHJointPulleyPulley2, &Vector3f::Zero().x)->v;
-        part->SetPulleyPoints(&p1.simd, &p2.simd);
+        part->SetPulleyPoints(&p1, &p2);
         {
             float def = 0.0f;
             part->SetPulleyDistance(jointData.ReadFloatById(Gff4::FieldId::MMHJointPulleyDistance, &def));

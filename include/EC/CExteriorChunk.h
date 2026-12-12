@@ -44,7 +44,7 @@ class CExteriorChunk : public IRoomLayout
     virtual void Update(float seconds,
                         IAreaLayout *layout);         // slot 24, 0x005CE410 (ret 8)
     virtual bool IsLoadPending();              // slot 29, 0x005CD2D0
-    virtual void CountModelUses(void *counts); // slot 30, 0x005CF5A0 (ret 4)
+    virtual void CountModelUses(RoomModelCounts &counts); // slot 30, 0x005CF5A0 (ret 4)
     bool LoadTiles(ChunkManager *layout);      // 0x005CF4D0 (ret 4)
     bool LoadTileLevel(int level, const ResRef &resource,
                        ChunkManager *layout); // 0x005CF030

@@ -1,7 +1,7 @@
 #pragma once
 #include "Floaty.h"
-class CCObject;
 
+// sizeof 0x50
 class IconFloaty : public Floaty
 {
   public:

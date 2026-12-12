@@ -1,11 +1,15 @@
 #pragma once
-#include <stddef.h>
+struct Vector3f;
+namespace Math
+{
+class Vector4f;
+}
 
 class MinimapRenderOperation;
 class MinimapRefreshOperation;
 
 // ExploredAreaMap: fog-of-war bitmap for the current area's minimap (CCArea
-// +0x4F8). Size 0x30 (CCArea::Load 0x0068B9DD pushes 0x30 before operator new;
+// +0x4F8). Size 0x30 (CCArea::Load 0x0068BACF pushes 0x30 before operator new;
 // structs.csv). No virtual functions.
 class ExploredAreaMap
 {
@@ -13,17 +17,17 @@ class ExploredAreaMap
     ExploredAreaMap();                                          // 0x007C9890
     ~ExploredAreaMap();                                         // 0x007C9940
     void Init(float p1, float p2, float p3, float p4);          // 0x007C9580
-    void SetBits(const unsigned char *data, unsigned int size);                // 0x007C9620
-    void OrBits(const unsigned char *data, unsigned int size);                 // 0x007C9640
-    unsigned char *GetBits(unsigned int *outSize);                       // 0x007C9680
+    void SetBits(const unsigned char *data, unsigned int size); // 0x007C9620
+    void OrBits(const unsigned char *data, unsigned int size);  // 0x007C9640
+    unsigned char *GetBits(unsigned int *outSize);              // 0x007C9680
     int IsCellInGrid(const int *cell);                          // 0x007C9690
     void CellToBit(const int *cell, int *outByte, int *outBit); // 0x007C96C0
-    void CellToClip(const int *cell, float *clip);              // 0x007C9700
+    void CellToClip(const int *cell, Vector3f &clip);           // 0x007C9700
     void WorldToCell(const float *worldXY, int *cell);          // 0x007C9740
-    void CellToWorld(const int *cell, float *outXY);            // 0x007C9800
+    void CellToWorld(const int *cell, Vector3f &out);           // 0x007C9800
     void MarkCell(const int *cell);                             // 0x007C99C0
     bool IsCellExplored(const int *cell);                       // 0x007C9A00
-    bool NoExploredCellNear(const float *position);             // 0x007C9A50
+    bool NoExploredCellNear(const Math::Vector4f &position);    // 0x007C9A50
     void UpdateMapNoteVisible(unsigned int objectId);           // 0x007C9BF0
     void MarkPosition(const float *position);                   // 0x007C9D20
     void RequestMaskRepaint();                                  // 0x007C9D70

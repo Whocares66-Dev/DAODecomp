@@ -3,7 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/ThreadedGraphicsDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/RenderStream.h"
 #include "ECBase/ECString.h"
 #include "Graphics/RenderTarget.h"
 #include "Graphics/Texture2D.h"

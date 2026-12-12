@@ -13,7 +13,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "Graphics/Texture2D.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "Gff4/FlatFile.h"
 #include "Multithreading/ScopedLock.h"
 #include "Graphics/MaterialShaderPointer.h"

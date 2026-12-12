@@ -158,24 +158,17 @@ void Graphics::Material::SelectTechniques()
 // FUNCTION: 0x00503410
 void Graphics::Material::GetMemoryFootprint(int *systemBytes, int *otherBytes)
 {
-    int *piVar2 = systemBytes;
-    *piVar2 = 0;
+    *systemBytes = 0;
     *otherBytes = 0;
-    *piVar2 = *piVar2 + GetListByteSize() + 0x78;
-    *piVar2 = *piVar2 + name.size() * 2;
+    *systemBytes += GetListByteSize() + sizeof(Material);
+    *systemBytes += name.size() * sizeof(wchar_t);
     int count = semantics.size();
-    int i = 0;
-    if (count > 0)
+    for (int i = 0; i < count; ++i)
     {
-        do
-        {
-            Graphics::MaterialSemantic **elem = &semantics[i];
-            int a, b;
-            (*elem)->GetMemoryFootprint(&a, &b);
-            *piVar2 = *piVar2 + a;
-            *otherBytes = *otherBytes + b;
-            i = i + 1;
-        } while (i < count);
+        int semanticBytes, semanticOther;
+        semantics[i]->GetMemoryFootprint(&semanticBytes, &semanticOther);
+        *systemBytes += semanticBytes;
+        *otherBytes += semanticOther;
     }
 }
 

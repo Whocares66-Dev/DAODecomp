@@ -59,7 +59,6 @@
 #include "GraphicsStructures/EmitterSplatParameters.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/Splat.h"
@@ -216,11 +215,10 @@ int GraphicsStructures::EmitterUpdateTask::Execute(float unused)
     return 3;
 }
 
-// Sample takes Vector3 pointers, but Birth supplies aligned position and velocity vectors.
-// All four shapes store the normal with movaps. UnitY also has 16-byte alignment.
-static inline Vector3f &AlignedVector(Vector3 *v)
+// The guarded Vector3::UnitY static is aligned for the box sampler's movaps loads.
+static inline const Vector3f &AlignedVector(const Vector3 *v)
 {
-    return *reinterpret_cast<Vector3f *>(v);
+    return *reinterpret_cast<const Vector3f *>(v);
 }
 
 static inline void Cross(Math::Vector4f &result, float leftZ, float leftY, float leftX, const Vector3 &right)
@@ -243,36 +241,27 @@ static inline unsigned NextRandom(unsigned state)
     return value;
 }
 
-// SampleSpawnVolume and the Vector3 input to Quaternion::RotateVector use the xyz components.
-static inline Vector3 *AsVector3(__m128 &v)
-{
-    return reinterpret_cast<Vector3 *>(&v);
-}
-
-static inline const Vector3 *AsVector3(const __m128 &v)
-{
-    return reinterpret_cast<const Vector3 *>(&v);
-}
-
 // FUNCTION: 0x0053E380
-void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
-                                                   bool normalsAsDirection)
+void GraphicsStructures::SpawnVolumeSphere::Sample(Math::Vector4f *position, Math::Vector4f *normal, bool within,
+                                                   bool invertNormals, bool normalsAsDirection)
 {
-    Vector3f &outPosition = AlignedVector(position);
-    Vector3f &outNormal = AlignedVector(normal);
+    Math::Vector4f &outPosition = *position;
+    Math::Vector4f &outNormal = *normal;
     float r = this->radius;
     if (within)
         r *= RandomUnitFloat();
     float yaw = static_cast<float>(RandomUnitFloat() * 360.0);
     float pitch = static_cast<float>(RandomUnitFloat() * 180.0);
     Vector3f direction(Vector3f::Uninitialized);
-    outNormal = Vector3::Normalized(
-        *Quaternion::RotateVector(&direction, &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f), &Vector3f::UnitZ()));
+    outNormal.v =
+        Vector3::Normalized(
+            *Quaternion::RotateVector(&direction, &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f), &Vector3f::UnitZ()))
+            .simd;
     Math::Vector4f pos;
     pos.x = r * outNormal.x;
     pos.y = outNormal.y * r;
     pos.z = r * outNormal.z;
-    outPosition.simd = pos.v;
+    outPosition.v = pos.v;
     if (normalsAsDirection)
     {
         if (invertNormals)
@@ -281,18 +270,18 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *n
             neg.x = -outNormal.x;
             neg.y = -outNormal.y;
             neg.z = -outNormal.z;
-            outNormal.simd = neg.v;
+            outNormal.v = neg.v;
         }
     }
     else
     {
-        outNormal.simd = Vector3f::UnitZ().simd;
+        outNormal.v = Vector3f::UnitZ().simd;
     }
 }
 
 // FUNCTION: 0x0053E540
-void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
-                                                     bool invertNormals, bool normalsAsDirection)
+void GraphicsStructures::SpawnVolumeCylinder::Sample(Math::Vector4f *outPosition, Math::Vector4f *outNormal,
+                                                     bool within, bool invertNormals, bool normalsAsDirection)
 {
     unsigned state = g_randomState;
     float radialDistance = this->radius;
@@ -324,7 +313,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     }
 
     Math::Vector4f unitDirection;
-    AlignedVector(outNormal).simd = Vector3::Normalized(&unitDirection, direction)->v;
+    outNormal->v = Vector3::Normalized(&unitDirection, direction)->v;
 
     Math::Vector4f radial, axial;
     radial.x = radialDistance * outNormal->x;
@@ -335,7 +324,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     axial.x = axialDistance * axisData->x;
     axial.y = axialDistance * axisData->y;
     axial.z = axialDistance * axisData->z;
-    AlignedVector(outPosition).simd = _mm_add_ps(axial.v, radial.v);
+    outPosition->v = _mm_add_ps(axial.v, radial.v);
 
     if (normalsAsDirection)
     {
@@ -345,20 +334,20 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
             neg.x = -outNormal->x;
             neg.y = -outNormal->y;
             neg.z = -outNormal->z;
-            AlignedVector(outNormal).simd = neg.v;
+            outNormal->v = neg.v;
         }
     }
     else
     {
-        AlignedVector(outNormal).simd = Vector3f::UnitZ().simd;
+        outNormal->v = Vector3f::UnitZ().simd;
     }
 }
 
 // FUNCTION: 0x0053E790
-void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
+void GraphicsStructures::SpawnVolumeBox::Sample(Math::Vector4f *outPosition, Math::Vector4f *outNormal, bool within,
                                                 bool invertNormals, bool normalsAsDirection)
 {
-    Vector3f &normal = AlignedVector(outNormal);
+    Math::Vector4f &normal = *outNormal;
     unsigned state = g_randomState;
     float rx = Rand15Spawn(state) * 3.0518509447574615e-05f;
     outPosition->x = (maxX - minX) * rx + minX;
@@ -373,27 +362,27 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
         {
         case 0:
             outPosition->x = minX;
-            normal = -Vector3f::UnitX();
+            normal.v = (-Vector3f::UnitX()).simd;
             break;
         case 1:
             outPosition->x = maxX;
-            normal = Vector3f::UnitX();
+            normal.v = Vector3f::UnitX().simd;
             break;
         case 2:
             outPosition->y = minY;
-            normal = -AlignedVector(Vector3::UnitY());
+            normal.v = (-AlignedVector(Vector3::UnitY())).simd;
             break;
         case 3:
             outPosition->y = maxY;
-            normal = AlignedVector(Vector3::UnitY());
+            normal.v = AlignedVector(Vector3::UnitY()).simd;
             break;
         case 4:
             outPosition->z = minZ;
-            normal = -Vector3f::UnitZ();
+            normal.v = (-Vector3f::UnitZ()).simd;
             break;
         default:
             outPosition->z = maxZ;
-            normal = Vector3f::UnitZ();
+            normal.v = Vector3f::UnitZ().simd;
             break;
         }
     }
@@ -406,30 +395,30 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
             {
             case 0:
                 if (outPosition->x - minX < maxX - outPosition->x)
-                    normal = -Vector3f::UnitX();
+                    normal.v = (-Vector3f::UnitX()).simd;
                 else
-                    normal = Vector3f::UnitX();
+                    normal.v = Vector3f::UnitX().simd;
                 break;
             case 1:
                 if (outPosition->y - minY < maxY - outPosition->y)
-                    normal = -AlignedVector(Vector3::UnitY());
+                    normal.v = (-AlignedVector(Vector3::UnitY())).simd;
                 else
-                    normal = AlignedVector(Vector3::UnitY());
+                    normal.v = AlignedVector(Vector3::UnitY()).simd;
                 break;
             default:
                 if (outPosition->z - minZ < maxZ - outPosition->z)
-                    normal = -Vector3f::UnitZ();
+                    normal.v = (-Vector3f::UnitZ()).simd;
                 else
-                    normal = Vector3f::UnitZ();
+                    normal.v = Vector3f::UnitZ().simd;
                 break;
             }
             if (invertNormals)
-                normal = -normal;
+                normal.v = Vector3f(-normal.x, -normal.y, -normal.z).simd;
         }
     }
     else
     {
-        normal = Vector3f::UnitZ();
+        normal.v = Vector3f::UnitZ().simd;
     }
 }
 
@@ -452,20 +441,15 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
     context->flags = saved;
 }
 
-static inline const __m128 &AlignedVector(const float *v)
-{
-    return *reinterpret_cast<const __m128 *>(v);
-}
-
 // FUNCTION: 0x0053EBC0
-void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *position,
-                                                               const float *forward, const float *cameraUp,
-                                                               const float *cameraRight)
+void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const Vector3f &position,
+                                                               const Vector3f &forward, const Vector3f &cameraUp,
+                                                               const Vector3f &cameraRight)
 {
-    ctx->vectors[1].v = AlignedVector(forward);
-    ctx->vectors[3].v = AlignedVector(cameraRight);
-    ctx->vectors[2].v = AlignedVector(cameraUp);
-    ctx->vectors[0].v = AlignedVector(position);
+    ctx->vectors[1].v = forward.simd;
+    ctx->vectors[3].v = cameraRight.simd;
+    ctx->vectors[2].v = cameraUp.simd;
+    ctx->vectors[0].v = position.simd;
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
@@ -642,17 +626,17 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 // FUNCTION: 0x0053F290 ECBase::ECDynArray<GraphicsStructures::Dependency*>::operator[]
 
 // FUNCTION: 0x0053F440
-void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
-                                                 bool normalsAsDirection)
+void GraphicsStructures::SpawnVolumeMesh::Sample(Math::Vector4f *position, Math::Vector4f *normal, bool within,
+                                                 bool invertNormals, bool normalsAsDirection)
 {
-    Vector3f &outPosition = AlignedVector(position);
-    Vector3f &outNormal = AlignedVector(normal);
+    Math::Vector4f &outPosition = *position;
+    Math::Vector4f &outNormal = *normal;
     if (!(within && verts.size > 0))
     {
         if (tris.RawFirst() == 0 || tris.RawLast() - tris.RawFirst() == 0)
         {
-            outPosition = Vector3f();
-            outNormal = Vector3f::UnitZ();
+            outPosition.v = Vector3f().simd;
+            outNormal.v = Vector3f::UnitZ().simd;
             return;
         }
         float w1 = 0.0f, w2 = 0.0f, w3 = 0.0f;
@@ -678,7 +662,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         sc = c * w3;
         sb = b * w2;
         sa = a * w1;
-        outPosition = sb + sa + sc;
+        outPosition.v = (sb + sa + sc).simd;
         if (normalsAsDirection)
         {
             const Vector3f &na = normals[ia];
@@ -687,12 +671,12 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
             sc = nc * w3;
             sb = nb * w2;
             sa = na * w1;
-            outNormal = sb + sa + sc;
+            outNormal.v = (sb + sa + sc).simd;
             if (invertNormals)
-                outNormal = -outNormal;
+                outNormal.v = Vector3f(-outNormal.x, -outNormal.y, -outNormal.z).simd;
         }
         else
-            outNormal = Vector3f::UnitZ();
+            outNormal.v = Vector3f::UnitZ().simd;
     }
     else
     {
@@ -709,17 +693,17 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         float ik = 1.0f - k;
         sb = *b * ik;
         sa = *a * k;
-        outPosition = sb + sa;
+        outPosition.v = (sb + sa).simd;
         if (normalsAsDirection)
         {
             Math::Vector4f d(_mm_sub_ps(b->simd, a->simd));
             Math::Vector4f t;
-            outNormal = Vector3f(Vector3::Normalized(&t, &d)->v);
+            outNormal.v = Vector3::Normalized(&t, &d)->v;
             if (invertNormals)
-                outNormal = -outNormal;
+                outNormal.v = Vector3f(-outNormal.x, -outNormal.y, -outNormal.z).simd;
         }
         else
-            outNormal = Vector3f::UnitZ();
+            outNormal.v = Vector3f::UnitZ().simd;
     }
 }
 
@@ -735,7 +719,6 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
 {
     Math::Vector4f pos;
     Math::Vector4f vel;
-    Math::Vector4f transformed, homogeneous;
     Math::Vector4f scratch;
     pos.x = 0.0;
     pos.y = 0.0;
@@ -746,7 +729,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     vel.z = 0.0;
     if ((this->emitterBlueprint->flags130 & 0x40) != 0)
     {
-        this->emitterBlueprint->SampleSpawnVolume(AsVector3(pos.v), AsVector3(vel.v));
+        Math::Vector4f transformed, homogeneous;
+        this->emitterBlueprint->SampleSpawnVolume(&pos, &vel);
 
         scratch.x = pos.x;
         scratch.y = pos.y;
@@ -770,6 +754,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         }
         else
         {
+            Math::Vector4f transformed;
             Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&transformed, worldMatrix, *Math::Vector4f::UnitZW());
             vel.NormalizedW(&r->x);
         }
@@ -777,15 +762,17 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)
     {
         scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
+        Math::Vector4f transformed;
         vel.v = Vector3::Normalized(&transformed, &scratch)->v;
     }
     if (this->params.spawnSpreadX != 0.0)
     {
         int sample = Random15();
-        const Vector3 *axis = AsVector3(Vector3f::UnitX().simd);
+        const Vector3f &axis = Vector3f::UnitX();
+        Vector3f rotated(Vector3f::Uninitialized);
         float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
-        Math::Vector4f *result = Vector3::RotateAboutAxis(
-            &scratch, &vel, Quaternion::RotateVector(&transformed, &worldRotation, axis), scale);
+        Math::Vector4f *result =
+            Vector3::RotateAboutAxis(&scratch, &vel, Quaternion::RotateVector(&rotated, &worldRotation, &axis), scale);
         vel.v = result->v;
     }
     if (this->params.spawnSpreadY != 0.0)
@@ -793,6 +780,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         int sample = Random15();
         const Vector3 *axis = Vector3::UnitY();
         float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
+        Math::Vector4f transformed;
         Math::Vector4f *result = Vector3::RotateAboutAxis(
             &scratch, &vel, Quaternion::RotateVector(&transformed, &worldRotation, axis), scale);
         vel.v = result->v;
@@ -810,6 +798,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     {
         float dt = g_graphics->frameSeconds;
         scratch.v = _mm_sub_ps(this->inheritPosition.v, this->previousInheritPosition.v);
+        Math::Vector4f transformed;
         const Math::Vector4f *dv = Vector3::DivideScalar(&transformed, &scratch, dt);
         __m128 result = _mm_add_ps(dv->v, vel.v);
         _mm_store_ps(outPositionAndVelocity[0].m128_f32, pos.v);

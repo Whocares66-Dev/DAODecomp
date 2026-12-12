@@ -98,7 +98,6 @@
 
 #include "D3DDriver/D3DBatch.h"
 #include <d3d9.h>
-#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"

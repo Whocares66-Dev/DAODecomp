@@ -212,10 +212,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     Math::Vector4f off;
     float far;
     float d;
-    __declspec(align(16)) Vector3 n;
-    n.x = 0.0f;
-    n.y = 0.0f;
-    n.z = 0.0f;
+    Math::Vector4f n(0.0f, 0.0f, 0.0f);
     Math::Plane *planes = planesOut;
     Math::Matrix4x4f vp;
     Math::Matrix4x4f::Multiply(&vp, &GetProjectionMatrix(), &GetViewMatrix());
@@ -225,35 +222,35 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     n.y = m[13] + m[1];
     n.z = m[14] + m[2];
     d = m[15] + m[3];
-    planes[0].SetFromNormalDistance(&n, d, true);
+    planes[0].SetFromNormalDistance(&n.v, d, true);
 
     n.x = m[12] - m[0];
     n.y = m[13] - m[1];
     n.z = m[14] - m[2];
     d = m[15] - m[3];
-    planes[1].SetFromNormalDistance(&n, d, true);
+    planes[1].SetFromNormalDistance(&n.v, d, true);
 
     n.x = m[12] - m[4];
     n.y = m[13] - m[5];
     n.z = m[14] - m[6];
     d = m[15] - m[7];
-    planes[2].SetFromNormalDistance(&n, d, true);
+    planes[2].SetFromNormalDistance(&n.v, d, true);
 
     n.x = m[4] + m[12];
     n.y = m[5] + m[13];
     n.z = m[6] + m[14];
     d = m[7] + m[15];
-    planes[3].SetFromNormalDistance(&n, d, true);
+    planes[3].SetFromNormalDistance(&n.v, d, true);
 
     n.x = m[8] + m[12];
     n.y = m[9] + m[13];
     n.z = m[10] + m[14];
     d = m[11] + m[15];
-    planes[4].SetFromNormalDistance(&n, d, true);
+    planes[4].SetFromNormalDistance(&n.v, d, true);
 
-    Vector3 &fwd = n;
+    Math::Vector4f &fwd = n;
     GetForward(&fwd.x);
-    __declspec(align(16)) Vector3 farNormal;
+    Math::Vector4f farNormal;
     Vector3::Normalized(&farNormal, &fwd);
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -277,7 +274,7 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
     farNormal.z = normalZ;
     d = ((const volatile Math::Vector4f &)off).x * pos.x + ((const volatile Math::Vector4f &)off).y * pos.y +
         ((const volatile Math::Vector4f &)off).z * pos.z;
-    planes[5].SetFromNormalDistance(&farNormal, -d, true);
+    planes[5].SetFromNormalDistance(&farNormal.v, -d, true);
 }
 
 // FUNCTION: 0x00A262D0

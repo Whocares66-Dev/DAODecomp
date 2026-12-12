@@ -4,7 +4,7 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DBatch.h"
 #include "Graphics.h"
 #include "Graphics/Batch.h"

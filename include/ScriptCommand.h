@@ -224,7 +224,6 @@ class __single_inheritance ScriptCommand : public CVirtualMachineCommands
     int STORESETMARKUP(int commandId, int argumentCount);
     int STOREGETMARKUP_STOREGETMARKDOWN(int commandId, int argumentCount);
     int STORESETMARKDOWN(int commandId, int argumentCount);
-    int OPENITEMUPGRADEGUI(int commandId, int argumentCount);
     int LOCATION(int commandId, int argumentCount);
     int ISLOCATIONVALID(int commandId, int argumentCount);
     int ISLOCATIONSAFE(int commandId, int argumentCount);

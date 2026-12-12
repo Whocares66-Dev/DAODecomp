@@ -81,11 +81,6 @@ static __forceinline GraphicsStructures::ObjectNode *FindModelNodeByName(Graphic
     return model->AsAnimatable()->FindNodeByName(&name);
 }
 
-static __forceinline bool HasAnimById(AnimBase *anim, unsigned int id, ECBase::ECString name)
-{
-    return anim->HasAnimationById(id, &name);
-}
-
 using Math::Vector4f;
 
 static __forceinline float Length(const Vector4f &vector, Vector4f &components)
@@ -261,7 +256,7 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
 void CProjectile::BeginCessation()
 {
     AnimBase *anim = GetAnimation();
-    if (HasAnimById(anim, 0x1f7, L""))
+    if (anim->HasAnimationById(0x1f7, L""))
     {
         int len = anim->GetNodeLengthById(0x1f7);
         cessationLength = (float)len * DAT_00AE7118;

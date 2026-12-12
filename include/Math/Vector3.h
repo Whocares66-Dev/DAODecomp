@@ -75,8 +75,8 @@ struct Vector3
     // Out-of-line members, each with the signature its own file
     // (src/Core/0x..._Vector3_*.cpp) compiles to:
     template <class V> static float Magnitude(const V &v); // 0x00451990
-    static Vector3 *Cross(Vector3 *out, const Vector3 *a,
-                          const Vector3 *b);           // 0x00451AF0 (plain ret; returns out in eax)
+    template <class Out, class Left, class Right>
+    static Out *Cross(Out *out, const Left *a, const Right *b); // 0x00451AF0 (plain ret; returns out in eax)
     Vector3 *FromHomogeneous(const Math::Vector4f *v); // 0x004CB4D0
     static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s); // 0x004D47E0
     static void *Scale3(void *out, const float *v, float s);                                    // 0x008D8B00

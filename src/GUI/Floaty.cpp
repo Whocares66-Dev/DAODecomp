@@ -9,6 +9,7 @@
 #include "StatsFloaty.h"
 #include "MessageFloaty.h"
 #include "IconFloaty.h"
+#include "ActionBarFloaty.h"
 #include "DebugWorldSpaceTextFloaty.h"
 #include "CRoom.h"
 #include "CameraControllerExplore.h"

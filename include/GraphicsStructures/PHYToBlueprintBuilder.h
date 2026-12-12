@@ -1,5 +1,4 @@
 #pragma once
-#include <xmmintrin.h>
 #include <vector>
 #include <string>
 #include "Multithreading/SynchSafePointer.h"
@@ -81,8 +80,10 @@ class PHYToBlueprintBuilder : public PHYBuilder
                                   int b);                              // override slot 43, matched, 0x005AEF00
     virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion); // override slot 44, matched, 0x005AEF30
     virtual void SetD6LinearLimit(const Math::Vector4f &desc);         // override slot 45, matched, 0x005AFE90
-    virtual void SetD6SwingLimits(float *a, float *b);                 // override slot 46, matched, 0x005AFEB0
-    virtual void SetD6TwistLimits(float *a, float *b);                 // override slot 47, matched, 0x005AFEF0
+    virtual void SetD6SwingLimits(const Math::Vector4f &a,
+                                  const Math::Vector4f &b); // override slot 46, matched, 0x005AFEB0
+    virtual void SetD6TwistLimits(const Math::Vector4f &a,
+                                  const Math::Vector4f &b);            // override slot 47, matched, 0x005AFEF0
     virtual void SetD6DriveOrientation(const Quaternion &orientation); // override slot 48, matched, 0x005AFD40
     virtual void SetD6DrivePosition(const Math::Vector4f &position);   // override slot 49, matched, 0x005AFD80
     virtual void SetD6Drive(unsigned int index, unsigned int driveType, float spring, float damping,
@@ -96,8 +97,7 @@ class PHYToBlueprintBuilder : public PHYBuilder
     virtual void SetDistanceLimits(float a, float b); // override slot 56, matched, 0x005AF040
     virtual void SetDistanceFlags(unsigned int flags);
     virtual void SetDistanceSpring(const Math::Vector4f &desc); // override slot 58, matched, 0x005AFF30
-    virtual void SetPulleyPoints(const __m128 *a,
-                                 const __m128 *b);  // override slot 59, matched, 0x005AFDE0
+    virtual void SetPulleyPoints(const Vector3f *a, const Vector3f *b); // override slot 59, matched, 0x005AFDE0
     virtual void SetPulleyDistance(float distance); // override slot 60, matched, 0x005AF070
     virtual void SetPulleyStiffness(float v);       // override slot 61, matched, 0x005AF090
     virtual void SetPulleyRatio(float ratio);       // override slot 62, matched, 0x005AF0B0
@@ -134,7 +134,7 @@ class PHYToBlueprintBuilder : public PHYBuilder
     int jointType;
 
   private:
-    void CopyJointLimitSoftDesc(float *dest, const float *src);
+    void CopyJointLimitSoftDesc(Physics::D6JointPrototype::SoftLimit &dest, const Math::Vector4f &src);
     void CopyJointSpringDesc(float *dest, const float *src);
 };
 } // namespace GraphicsStructures

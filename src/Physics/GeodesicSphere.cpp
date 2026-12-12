@@ -8,15 +8,10 @@
 #include "PCH/CorePCH.h"
 #include "Math/MathEpsilon.h"
 #include "GeodesicSphere.h"
-#include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+#include <algorithm>
 #include <math.h>
 #include <string.h>
-#include <xmmintrin.h>
-#include <vector>
-
-// Literal temporaries use integer storage to preserve VC8's original /GS
-// classification.
 
 // FUNCTION: 0x00A3C9E0
 Vector3f *GeodesicSphere::GetRandomVertex()
@@ -26,99 +21,49 @@ Vector3f *GeodesicSphere::GetRandomVertex()
     return vertices + ((s_randomSeed >> 0x10) & 0x7fff) % count;
 }
 
-// The vertex array at +0x0: 16-byte, 16-aligned 3-vectors.
-static inline __m128 *GeodesicSphere_Vertices(const GeodesicSphere *sphere)
-{
-    return &sphere->vertices->simd;
-}
-
 // FUNCTION: 0x00A3CA10
-unsigned int GeodesicSphere::AddUniqueVertex(Vector3 *point)
+unsigned int GeodesicSphere::AddUniqueVertex(const Vector3f &point)
 {
-    __declspec(align(16)) Vector3 n;
-    Vector3::Normalized(&n, point);
+    const Vector3f n = Vector3::Normalized(point);
 
     for (unsigned int index = 0; index < count; ++index)
     {
         const Vector3f &vertex = vertices[index];
-        if (fabsf(n.x - vertex.x) < Math::EPSILON && fabsf(n.y - vertex.y) < Math::EPSILON && fabsf(n.z - vertex.z) < Math::EPSILON)
+        if (fabsf(n.x - vertex.x) < Math::EPSILON && fabsf(n.y - vertex.y) < Math::EPSILON &&
+            fabsf(n.z - vertex.z) < Math::EPSILON)
             return index;
     }
-    vertices[count].simd = *(const __m128 *)&n;
+    vertices[count] = n;
     return count++;
 }
 
-static inline void GeodesicSphere_Half(Vector3 &r, const __m128 *base, int index)
-{
-    const Vector3 &v = *(const Vector3 *)&base[index];
-    r.x = v.x * 0.5;
-    r.y = v.y * 0.5;
-    r.z = v.z * 0.5;
-}
-
-static inline void GeodesicSphere_HalfByteOffset(Vector3 &r, const char *base, int offset)
-{
-    r.x = ((const Vector3 *)(base + offset))->x * 0.5;
-    r.y = ((const Vector3 *)(base + offset))->y * 0.5;
-    r.z = ((const Vector3 *)(base + offset))->z * 0.5;
-}
-
-static inline __m128 GeodesicSphere_Add(const Vector3 &a, const Vector3 &b)
-{
-    return _mm_add_ps(*(const __m128 *)&a, *(const __m128 *)&b);
-}
-
 // FUNCTION: 0x00A3CAF0
-void GeodesicSphere::SubdivideTriangle(unsigned int i0, unsigned int i1, unsigned int i2, ECBase::ECDynArray<unsigned int> *outIndices)
+void GeodesicSphere::SubdivideTriangle(unsigned int i0, unsigned int i1, unsigned int i2,
+                                       ECBase::ECDynArray<unsigned int> *outIndices)
 {
-    int o1 = i1;
-    int o0 = i0;
-    ECBase::ECDynArray<unsigned int> *out = outIndices;
+    unsigned int midpoints[3];
+    midpoints[0] = AddUniqueVertex(vertices[i0] * 0.5f + vertices[i1] * 0.5f);
+    midpoints[1] = AddUniqueVertex(vertices[i0] * 0.5f + vertices[i2] * 0.5f);
+    midpoints[2] = AddUniqueVertex(vertices[i1] * 0.5f + vertices[i2] * 0.5f);
 
-    __declspec(align(16)) union {
-        float half[4];
-        struct
-        {
-            unsigned int a, b, c;
-        } indices;
-    } temporary;
-    __declspec(align(16)) Vector3 h1;
-    int o2;
-    {
-        __declspec(align(16)) Vector3 mid;
-        GeodesicSphere_HalfByteOffset(h1, (const char *)vertices, o1 * 16);
-        GeodesicSphere_Half(*(Vector3 *)temporary.half, GeodesicSphere_Vertices(this), o0);
-        *(__m128 *)&mid = GeodesicSphere_Add(*(Vector3 *)temporary.half, h1);
-        temporary.indices.a = AddUniqueVertex(&mid);
+    outIndices->push_back(i0);
+    outIndices->push_back(midpoints[0]);
+    outIndices->push_back(midpoints[1]);
 
-        o2 = i2;
-        GeodesicSphere_Half(mid, GeodesicSphere_Vertices(this), o2);
-        GeodesicSphere_Half(h1, GeodesicSphere_Vertices(this), o0);
-        *(__m128 *)&mid = _mm_add_ps(*(__m128 *)&h1, *(__m128 *)&mid);
-        temporary.indices.b = AddUniqueVertex(&mid);
-    }
-    {
-        __declspec(align(16)) Vector3 mid;
+    outIndices->push_back(midpoints[0]);
+    outIndices->push_back(i1);
+    outIndices->push_back(midpoints[2]);
 
-        GeodesicSphere_Half(h1, GeodesicSphere_Vertices(this), o2);
-        GeodesicSphere_HalfByteOffset(mid, (const char *)vertices, o1 * 16);
-        *(__m128 *)&mid = GeodesicSphere_Add(mid, h1);
-        temporary.indices.c = AddUniqueVertex(&mid);
-    }
+    outIndices->push_back(midpoints[0]);
+    outIndices->push_back(midpoints[2]);
+    outIndices->push_back(midpoints[1]);
 
-    out->push_back(i0);
-    out->push_back(temporary.indices.a);
-    out->push_back(temporary.indices.b);
-    out->push_back(temporary.indices.a);
-    out->push_back(i1);
-    out->push_back(temporary.indices.c);
-    out->push_back(temporary.indices.a);
-    out->push_back(temporary.indices.c);
-    out->push_back(temporary.indices.b);
-    out->push_back(temporary.indices.b);
-    out->push_back(temporary.indices.c);
-    out->push_back(i2);
+    outIndices->push_back(midpoints[1]);
+    outIndices->push_back(midpoints[2]);
+    outIndices->push_back(i2);
 }
+
+// FUNCTION: 0x00A3CCF0 ECBase::ECDynArray<unsigned int>::ECDynArray(const unsigned int *, unsigned int)
 
 // FUNCTION: 0x00A3CD60
 GeodesicSphere::GeodesicSphere(int levels)

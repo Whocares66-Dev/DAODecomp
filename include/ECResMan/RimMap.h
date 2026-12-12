@@ -20,11 +20,5 @@ struct RimEntry
     bool loaded;            // +0x10
 };
 
-// The resource manager's rim lookup is the string map with a RimEntry default
-// value.
-class RimMap : public ECBase::ECHashMap<ECBase::ECString, RimEntry>
-{
-  public:
-    RimMap(RimEntry fallback); // 0x004C77F0
-};
+typedef ECBase::ECHashMap<ECBase::ECString, RimEntry> RimMap;
 } // namespace ECResMan

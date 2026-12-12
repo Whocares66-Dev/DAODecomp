@@ -33,7 +33,7 @@ extern ECBase::ECString g_emptyString;
 
 static inline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBase::ECString &value)
 {
-    block.SetStringById(id, const_cast<ECBase::ECString *>(&value));
+    block.SetStringById(id, &value);
 }
 
 // FUNCTION: 0x007C3950

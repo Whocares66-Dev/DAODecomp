@@ -22,7 +22,7 @@
 #include "Math/Math.h"
 #include <new>
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"

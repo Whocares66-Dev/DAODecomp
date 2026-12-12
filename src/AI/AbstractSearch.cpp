@@ -26,20 +26,16 @@ void Pathfinding::AbstractSearch::PushOpenNode(Quad *cur, Quad *node, SearchEnvi
 // FUNCTION: 0x00A533C0
 void Pathfinding::AbstractSearch::RelaxOpenNode(Quad *cur, Quad *node, SearchEnvironment *env, unsigned int goal)
 {
-    AbstractSearch *self = this;
-    unsigned int g0 = goal;
-    Quad *n = node;
-    float fc = cur->costSoFar;
-    int a = node->id;
-    int b = cur->id;
-    SearchEnvironment *e = env;
-    float fVar1 = fc + e->Cost(b, a, g0);
-    if (node->costSoFar > fVar1)
+    const float currentCost = cur->costSoFar;
+    const unsigned int nextId = node->id;
+    const unsigned int currentId = cur->id;
+    const float nextCost = currentCost + env->Cost(currentId, nextId, goal);
+    if (node->costSoFar > nextCost)
     {
-        node->priority = node->priority - (node->costSoFar - fVar1);
-        node->costSoFar = fVar1;
+        node->priority -= node->costSoFar - nextCost;
+        node->costSoFar = nextCost;
         node->parent = cur->id;
-        self->HeapUpdate(node);
+        HeapUpdate(*node);
     }
 }
 

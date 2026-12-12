@@ -95,24 +95,19 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
 {
     *main = 0;
     *other = 0;
-    *main = *main + 0x5f4;
-    *main = *main + s_fileExtension.size() * 2;
-    *main = *main + s_defaultStateName.size() * 2;
-    unsigned count =
-        (IMemoryFootprint_data.RawFirst() == 0)
-            ? 0
-            : (unsigned)(((char *)IMemoryFootprint_data.RawLast() - (char *)IMemoryFootprint_data.RawFirst()) >> 3);
+    *main += sizeof(MaterialStateManager);
+    *main += s_fileExtension.size() * sizeof(wchar_t);
+    *main += s_defaultStateName.size() * sizeof(wchar_t);
+    unsigned count = IMemoryFootprint_data.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        Multithreading::SynchSafePointer<Graphics::MaterialState> *p = &IMemoryFootprint_data[i];
-        if (p->target != 0)
+        Multithreading::SynchSafePointer<MaterialState> &state = IMemoryFootprint_data[i];
+        if (state.target != 0)
         {
-            Graphics::IMemoryFootprint *f = p->Get();
-            int x;
-            int y;
-            f->GetMemoryFootprint(&y, &x);
-            *main = *main + y;
-            *other = *other + x;
+            int stateBytes, stateOther;
+            state.Get()->GetMemoryFootprint(&stateBytes, &stateOther);
+            *main += stateBytes;
+            *other += stateOther;
         }
     }
 }

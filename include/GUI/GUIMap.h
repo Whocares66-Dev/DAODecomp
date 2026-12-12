@@ -6,6 +6,7 @@
 #include "GUI/GUIScene.h"
 #include "Multithreading/SynchSafePointer.h"
 
+struct Vector3f;
 namespace Graphics
 {
 class Texture;
@@ -32,13 +33,13 @@ class GUIMap : public GUIScene
     virtual void OnShow();                       // override slot 5, 0x0072F410
     virtual void Close();                        // override slot 6
 
-    GUIMap();                         // 0x0072FA10
-    void SetBrushScale(float scale);  // 0x0072F030
-    void StampBrush(float *brush);    // 0x0072F040
-    void BeginMaskRender(bool clear); // 0x0072F110
-    void EndMaskRender();             // 0x0072F1B0
-    void ReleaseMaskResources();      // 0x0072F220
-    void CreateMaskResources();       // 0x0072F5D0
+    GUIMap();                             // 0x0072FA10
+    void SetBrushScale(float scale);      // 0x0072F030
+    void StampBrush(const Vector3f &pos); // 0x0072F040
+    void BeginMaskRender(bool clear);     // 0x0072F110
+    void EndMaskRender();                 // 0x0072F1B0
+    void ReleaseMaskResources();          // 0x0072F220
+    void CreateMaskResources();           // 0x0072F5D0
 
     bool maskActive;  // +0xC0
     float brushScale; // +0xC4

@@ -4,7 +4,6 @@
 #endif
 #include <windows.h>
 #include <msxml.h>
-#include <xmmintrin.h>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/PHYBuilder.h"
@@ -109,10 +108,10 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void SetD6LinearLimit(const Math::Vector4f &desc); /* override slot 45, not yet matched, named after
                                                    GraphicsStructures::PHYToBlueprintBuilder::SetD6LinearLimit
                                                  */
-    virtual void SetD6SwingLimits(float *a, float *b);         /* override slot 46, not yet matched, named after
-                                                                  GraphicsStructures::PHYToBlueprintBuilder::SetD6SwingLimits */
-    virtual void SetD6TwistLimits(float *a, float *b);         /* override slot 47, not yet matched, named after
-                                                                  GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistLimits */
+    virtual void SetD6SwingLimits(const Math::Vector4f &a,
+                                  const Math::Vector4f &b); // override slot 46, folded with 0x00738C90
+    virtual void SetD6TwistLimits(const Math::Vector4f &a,
+                                  const Math::Vector4f &b); // override slot 47, folded with 0x00738C90
     virtual void SetD6DriveOrientation(
         const Quaternion &orientation); /* override slot 48, not yet matched, named after
                                       GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation
@@ -145,9 +144,7 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     virtual void SetDistanceLimits(float a, float b);            // override slot 56, matched, 0x005AE230
     virtual void SetDistanceFlags(unsigned flags);               // override slot 57, matched, 0x005AE330
     virtual void SetDistanceSpring(const Math::Vector4f &param); // override slot 58, matched, 0x005AE3D0
-    virtual void SetPulleyPoints(const __m128 *a,
-                                 const __m128 *b);  /* override slot 59, not yet matched, named after
-                                                       GraphicsStructures::PHYToBlueprintBuilder::SetPulleyPoints */
+    virtual void SetPulleyPoints(const Vector3f *a, const Vector3f *b); // override slot 59, folded with 0x00738C90
     virtual void SetPulleyDistance(float distance); /* override slot 60, not yet matched, named after
                                                        GraphicsStructures::PHYToBlueprintBuilder::SetPulleyDistance
                                                      */

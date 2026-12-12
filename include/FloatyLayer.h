@@ -6,13 +6,10 @@
 // (renamed from GUI::GUIFloatyLayer 2026-11-24): the RTTI class
 // GUI::GUIFloatyLayer is a different, 0xC0-byte GUIScene (constructor
 // 0x00724FE0).
-#include <stddef.h>
 #include "GUI/FloatyPool.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include "Floaty.h"
-namespace ECBase { class ECString; }
-class CCObject;
 class StatsFloaty;
 class MessageFloaty;
 class IconFloaty;
@@ -53,13 +50,22 @@ class FloatyLayer
     static GUI::FloatyPool<DebugWorldSpaceTextFloaty> s_debugWorldSpaceTextFloatyPool; // kind 6
 
     Map<unsigned int, Floaty *> floaties; // +0x00 by floaty id (0x14 bytes)
-    unsigned char pad_0014;
-    unsigned char hideAllFloaties; // +0x15 (GameModeExplore
-                                   // ShowAllFloaties/HideAllFloaties)
-    unsigned char pad_0016[2];
+    unsigned char enabled;                // +0x14
+    unsigned char hideAllFloaties;        // +0x15
     int stageWidth;                         // +0x18 (WorldToStage tests both > 0): name inferred
     int stageHeight;                        // +0x1C
     ECBase::ECDynArray<unsigned int> batchUpdateIds; // +0x20
     ECBase::ECDynArray<float> batchUpdatePositionsScalesAlphas;        // +0x30
     ECBase::ECDynArray<long> batchUpdateOffsets;         // +0x40
 };
+
+inline FloatyLayer *FloatyLayer::Get()
+{
+    static FloatyLayer *s_instance;
+    if (s_instance == 0)
+    {
+        FloatyLayer *p = new FloatyLayer();
+        s_instance = p;
+    }
+    return s_instance;
+}

@@ -55,6 +55,8 @@ class CVirtualMachineCmdImplementer
     virtual void SendToDebugger(char *buffer, int length) = 0;
     virtual int ReceiveFromDebugger(char **buffer, int *length) = 0;
     virtual void vf64() = 0;
+    // 0x0065AC40. Common base inferred from client slot 0x91 and server slot 0x27C.
+    int OPENITEMUPGRADEGUI(int commandId, int argumentCount);
     // 0x0066E3A0 (ret 4): releases *command through the client app's command pool
     // (g_clientExoApp->aiMaster->commandHandler); never reads this, though every
     // ScriptCommand and ClientScriptCommand handler passes its own

@@ -1,7 +1,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"

@@ -636,10 +636,8 @@ GFxMovieImageLoadTask::GFxMovieImageLoadTask(GFxMovieDataDef *movieData, GFxMovi
 void GFxMovieImageLoadTask::Execute()
 {
     GImageInfoBase *image = 0;
-    GImage *decoded =
-        GFxImageCreator::LoadBuiltinImage(file, fileType, GFxResource::Use_Bitmap, pLoadStates->GetLog(),
-                                          static_cast<GFxJpegSupport *>(pLoadStates->pJpegSupport.GetPtr()),
-                                          static_cast<GFxPNGSupport *>(pLoadStates->pPngSupport.GetPtr()));
+    GImage *decoded = GFxImageCreator::LoadBuiltinImage(file, fileType, GFxResource::Use_Bitmap, pLoadStates->GetLog(),
+                                                        pLoadStates->pJpegSupport, pLoadStates->pPngSupport);
     if (decoded)
     {
         GFxImageCreateInfo info(decoded, GFxResource::Use_None, pLoadStates->GetRenderConfig());

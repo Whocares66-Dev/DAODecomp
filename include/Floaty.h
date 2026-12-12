@@ -11,6 +11,7 @@ namespace ECBase
 {
 class ECString;
 }
+// sizeof 0x50
 class Floaty
 {
   public:
@@ -27,12 +28,15 @@ class Floaty
     void QueueDestroy();
     void Show();
     void Hide();
-    CCObject *targetObject;
-    unsigned int floatyId;
-    bool visible;
-    float secondsRemaining;
-    bool pendingRemoval, stagePositionChanged, useFixedWorldPosition;
-    int lastStackOffset, poolKind, unk2C;
-    Vector3f fixedWorldPosition; // +0x30
-    Vector3 stagePositionAndDistance;
+    CCObject *targetObject;           // +0x10
+    unsigned int floatyId;            // +0x14
+    bool visible;                     // +0x18
+    float secondsRemaining;           // +0x1C
+    bool pendingRemoval;              // +0x20
+    bool stagePositionChanged;        // +0x21
+    bool useFixedWorldPosition;       // +0x22
+    int lastStackOffset;              // +0x24
+    int poolKind;                     // +0x28
+    Vector3f fixedWorldPosition;      // +0x30
+    Vector3 stagePositionAndDistance; // +0x40
 };

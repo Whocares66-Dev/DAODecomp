@@ -8,7 +8,7 @@
 #include <string.h>
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Batch.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"

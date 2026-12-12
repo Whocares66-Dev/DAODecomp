@@ -240,16 +240,16 @@ Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::
 
 // From src/AI/0x00A4A690_Pathfinding_MapAbstraction_MapAbstraction.cpp
 // FUNCTION: 0x00A4A690
-Pathfinding::MapAbstraction::MapAbstraction(const Grid *g, int bs, const Block *b, unsigned int n,
-                                            const unsigned char *m, unsigned int mn)
-    : blockSize(bs), grid(const_cast<Grid *>(g))
+Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const Block *sectors, unsigned int sectorCount,
+                                            const unsigned char *bytes, unsigned int byteCount)
+    : blockSize(sectorSize), grid(g)
 {
-    blockColumns = (g->columns + bs - 1) / bs;
-    blockRows = (g->rows + bs - 1) / bs;
-    blocks.resize(n);
-    memcpy(&blocks[0], b, n * sizeof(Block));
-    memory.resize(mn);
-    memcpy(&memory[0], m, mn);
+    blockColumns = (g->columns + sectorSize - 1) / sectorSize;
+    blockRows = (g->rows + sectorSize - 1) / sectorSize;
+    blocks.resize(sectorCount);
+    memcpy(&blocks[0], sectors, sectorCount * sizeof(Block));
+    memory.resize(byteCount);
+    memcpy(&memory[0], bytes, byteCount);
     wrapIndex = 0x7fffffff;
     for (unsigned int i = 1; i < blocks.size(); ++i)
     {
@@ -340,16 +340,14 @@ Pathfinding::AStarSearch::~AStarSearch() throw()
 
 // From src/AI/0x00A4AB80_Pathfinding_MapAbstraction_Neighbours.cpp
 // FUNCTION: 0x00A4AB80
-void Pathfinding::MapAbstraction::Neighbours(int block, int k,
-                                             std::vector<std::pair<unsigned short, unsigned short> > *out)
+void Pathfinding::MapAbstraction::Neighbours(int block, int k, std::vector<EdgeRef> *out)
 {
-    std::vector<SuperPair> *result = (std::vector<SuperPair> *)out;
-    result->resize(0, SuperPair());
+    out->resize(0, EdgeRef());
     if (block < 0 || block >= blockRows * blockColumns)
     {
         return;
     }
-    if (k >= (int)blocks[block].entranceCount)
+    if (k >= blocks[block].entranceCount)
     {
         return;
     }
@@ -357,44 +355,43 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k,
     unsigned int i = EdgesBegin(block, k);
     for (; i < end; ++i)
     {
-        unsigned int off = BlockOffset(block) + i + (unsigned int)blocks[block].entranceCount * 2;
-        unsigned char b = memory[off];
-        signed char c = (signed char)(b & 0x1f);
-        SuperPair v;
-        v.lo = c;
-        switch (b >> 5)
+        unsigned int off = BlockOffset(block) + i + blocks[block].entranceCount * 2;
+        const unsigned char edge = memory[off];
+        EdgeRef entry;
+        entry.entrance = static_cast<signed char>(edge & 0x1f);
+        switch (edge >> 5)
         {
         case 0:
-            v.hi = (short)(block - blockColumns);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block - blockColumns);
+            out->push_back(entry);
             break;
         case 1:
-            v.hi = (short)(block + 1);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block + 1);
+            out->push_back(entry);
             break;
         case 2:
-            v.hi = (short)(block + blockColumns);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block + blockColumns);
+            out->push_back(entry);
             break;
         case 3:
-            v.hi = (short)(block - 1);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block - 1);
+            out->push_back(entry);
             break;
         case 7:
-            v.hi = (short)(block - blockColumns - 1);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block - blockColumns - 1);
+            out->push_back(entry);
             break;
         case 4:
-            v.hi = (short)(block - blockColumns + 1);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block - blockColumns + 1);
+            out->push_back(entry);
             break;
         case 5:
-            v.hi = (short)(block + blockColumns + 1);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block + blockColumns + 1);
+            out->push_back(entry);
             break;
         case 6:
-            v.hi = (short)(block + blockColumns - 1);
-            result->push_back(v);
+            entry.block = static_cast<unsigned short>(block + blockColumns - 1);
+            out->push_back(entry);
             break;
         default:
             continue;
@@ -404,60 +401,58 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k,
 
 // From src/AI/0x00A4AD70_Pathfinding_MapAbstraction_SuperNeighbours.cpp
 // FUNCTION: 0x00A4AD70
-void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::vector<SuperPair> *out)
+void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::vector<EdgeRef> *out)
 {
     int index = blockColumns * blockRows + block;
-    out->resize(0, SuperPair());
+    out->resize(0, EdgeRef());
     if (index >= blockColumns * blockRows)
     {
         if (index < static_cast<int>(blocks.size()))
         {
             if (entrance < blocks[index].entranceCount)
             {
-                int end = EdgesEnd(index, entrance);
-                unsigned int begin = (unsigned int)EdgesBegin(index, entrance);
+                unsigned int end = EdgesEnd(index, entrance);
+                unsigned int begin = EdgesBegin(index, entrance);
                 int superColumns = (blockColumns + 1) / 2;
-                for (; begin < (unsigned int)end; ++begin)
+                for (; begin < end; ++begin)
                 {
-                    Block *blockData = &blocks[index];
-                    unsigned int off = BlockOffset(index) + begin + (unsigned int)blockData->entranceCount * 2;
-                    unsigned char edge = memory[off];
-                    SuperPair entry;
-                    short neighbourEntrance = (short)(char)(edge & 0x1f);
-
-                    entry.lo = neighbourEntrance;
+                    const Block &blockData = blocks[index];
+                    unsigned int off = BlockOffset(index) + begin + blockData.entranceCount * 2;
+                    const unsigned char edge = memory[off];
+                    EdgeRef entry;
+                    entry.entrance = static_cast<signed char>(edge & 0x1f);
                     switch (edge >> 5)
                     {
                     case 0:
-                        entry.hi = (short)(block - superColumns);
+                        entry.block = static_cast<unsigned short>(block - superColumns);
                         out->push_back(entry);
                         break;
                     case 1:
-                        entry.hi = (short)(block + 1);
+                        entry.block = static_cast<unsigned short>(block + 1);
                         out->push_back(entry);
                         break;
                     case 2:
-                        entry.hi = (short)(block + superColumns);
+                        entry.block = static_cast<unsigned short>(block + superColumns);
                         out->push_back(entry);
                         break;
                     case 3:
-                        entry.hi = static_cast<unsigned short>(block - 1);
+                        entry.block = static_cast<unsigned short>(block - 1);
                         out->push_back(entry);
                         break;
                     case 7:
-                        entry.hi = (short)(block - (superColumns + 1));
+                        entry.block = static_cast<unsigned short>(block - (superColumns + 1));
                         out->push_back(entry);
                         break;
                     case 4:
-                        entry.hi = static_cast<unsigned short>(block + 1 - superColumns);
+                        entry.block = static_cast<unsigned short>(block + 1 - superColumns);
                         out->push_back(entry);
                         break;
                     case 5:
-                        entry.hi = (short)(block + superColumns + 1);
+                        entry.block = static_cast<unsigned short>(block + superColumns + 1);
                         out->push_back(entry);
                         break;
                     case 6:
-                        entry.hi = (short)(block + superColumns - 1);
+                        entry.block = static_cast<unsigned short>(block + superColumns - 1);
                         out->push_back(entry);
                         break;
                     default:
@@ -498,18 +493,18 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         {
             if (cur == (unsigned int)memory[BlockOffset(block) + i * 2])
             {
-                unsigned int end = (unsigned int)EdgesEnd(block, i);
-                unsigned int begin = (unsigned int)EdgesBegin(block, i);
+                unsigned int end = EdgesEnd(block, i);
+                unsigned int begin = EdgesBegin(block, i);
                 if (end - begin > 1)
                 {
                     return i;
                 }
                 if (end - begin == 1)
                 {
-                    std::vector<std::pair<unsigned short, unsigned short> > neighbours;
+                    std::vector<EdgeRef> neighbours;
                     Neighbours(block, i, &neighbours);
-                    unsigned int nend = (unsigned int)EdgesEnd(neighbours[0].first, neighbours[0].second);
-                    unsigned int nbegin = (unsigned int)EdgesBegin(neighbours[0].first, neighbours[0].second);
+                    unsigned int nend = EdgesEnd(neighbours[0].block, neighbours[0].entrance);
+                    unsigned int nbegin = EdgesBegin(neighbours[0].block, neighbours[0].entrance);
                     if (nend - nbegin > 1)
                     {
                         return i;

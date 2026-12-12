@@ -7,7 +7,7 @@
 #include "Graphics/Texture2D.h"
 #include "Graphics/LockedRect.h"
 #include "D3DDriver/D3DPixelShader.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/RenderStream.h"
 #include "D3DDriver/D3DViewport.h"
 #include "ECBase/ECString.h"
 #include "Eclipse/IGraphicsInternal.h"

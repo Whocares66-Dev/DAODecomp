@@ -5,6 +5,18 @@
 #include "D3DDriver/D3DVertexDeclaration.h"
 #include "D3DDriver/D3DStateCache.h"
 
+static const D3DDECLTYPE s_elementTypeToD3D[18] = {
+    D3DDECLTYPE_FLOAT1,    D3DDECLTYPE_FLOAT2,    D3DDECLTYPE_FLOAT3,   D3DDECLTYPE_FLOAT4,  D3DDECLTYPE_D3DCOLOR,
+    D3DDECLTYPE_UBYTE4,    D3DDECLTYPE_SHORT2,    D3DDECLTYPE_SHORT4,   D3DDECLTYPE_UBYTE4N, D3DDECLTYPE_SHORT2N,
+    D3DDECLTYPE_SHORT4N,   D3DDECLTYPE_USHORT2N,  D3DDECLTYPE_USHORT4N, D3DDECLTYPE_UDEC3,   D3DDECLTYPE_DEC3N,
+    D3DDECLTYPE_FLOAT16_2, D3DDECLTYPE_FLOAT16_4, D3DDECLTYPE_UNUSED};
+
+static const D3DDECLUSAGE s_elementUsageToD3D[14] = {
+    D3DDECLUSAGE_POSITION,   D3DDECLUSAGE_BLENDWEIGHT, D3DDECLUSAGE_BLENDINDICES, D3DDECLUSAGE_NORMAL,
+    D3DDECLUSAGE_PSIZE,      D3DDECLUSAGE_TEXCOORD,    D3DDECLUSAGE_TANGENT,      D3DDECLUSAGE_BINORMAL,
+    D3DDECLUSAGE_TESSFACTOR, D3DDECLUSAGE_POSITIONT,   D3DDECLUSAGE_COLOR,        D3DDECLUSAGE_FOG,
+    D3DDECLUSAGE_DEPTH,      D3DDECLUSAGE_SAMPLE};
+
 // FUNCTION: 0x00879DC0
 void D3DDriver::D3DVertexDeclaration::Bind(D3DStateCache *stateCache)
 {
@@ -29,18 +41,18 @@ void D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration(const GraphicsStru
     dst[count - 1].Method = D3DDECLMETHOD_DEFAULT;
     dst[count - 1].Usage = 0;
     dst[count - 1].UsageIndex = 0;
-    int n = (int)count - 1;
+    int n = count - 1;
     if (n > 0)
     {
         D3DVERTEXELEMENT9 *d = dst;
         const GraphicsStructures::VertexElement *e = src;
         do
         {
-            d->Stream = (short)e->stream;
-            d->Offset = (short)e->offset;
-            d->Type = (unsigned char)CreateDeviceDeclaration::s_elementTypeToD3D[e->type];
-            d->Method = 0;
-            d->Usage = (unsigned char)CreateDeviceDeclaration::s_elementUsageToD3D[e->usage];
+            d->Stream = e->stream;
+            d->Offset = e->offset;
+            d->Type = s_elementTypeToD3D[e->type];
+            d->Method = D3DDECLMETHOD_DEFAULT;
+            d->Usage = s_elementUsageToD3D[e->usage];
             d->UsageIndex = e->usageIndex;
             ++e;
             ++d;
@@ -68,7 +80,7 @@ void D3DDriver::D3DVertexDeclaration::GetMemoryFootprint(int *bytes, int *other)
     *other = 0;
     *bytes += sizeof(*this);
     D3DVERTEXELEMENT9 *p = elements;
-    short s = p->Stream;
+    WORD s = p->Stream;
     while (s != 0xff)
     {
         *bytes += sizeof(*p);
@@ -99,11 +111,5 @@ D3DDriver::D3DVertexDeclaration::~D3DVertexDeclaration()
     d3dDeclaration->Release();
     ::operator delete(elements);
 }
-
-const unsigned int D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration::s_elementTypeToD3D[18] = {
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
-
-const unsigned int D3DDriver::D3DVertexDeclaration::CreateDeviceDeclaration::s_elementUsageToD3D[14] = {
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};
 
 // FUNCTION: 0x0087A060 D3DDriver::D3DVertexDeclaration::`scalar deleting destructor'

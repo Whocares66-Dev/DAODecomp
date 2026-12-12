@@ -12,14 +12,6 @@
 #include "Multithreading/TaskDeque.h"
 #include <algorithm>
 
-inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
-{
-}
-
-inline Multithreading::TaskQueueVector::~TaskQueueVector()
-{
-}
-
 namespace Multithreading
 {
 void Yield();
@@ -40,13 +32,6 @@ struct ThreadNameInfo
 };
 
 void *__cdecl memset(void *, int, unsigned int);
-
-inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefault()
-{
-    if (size() > 0)
-        return ElementAt(0);
-    return ECBase::ECDynArray<TaskQueue *>::s_default;
-}
 
 // From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
 
@@ -304,7 +289,7 @@ Multithreading::ThreadManager::ThreadManager() : threads(0), taskQueues(0), work
     TaskQueue *queue = new TaskQueue();
     taskQueues.push_back(queue);
     memset(queueByKind, 0, sizeof(queueByKind));
-    queueByKind[0] = taskQueues.FirstOrDefault();
+    queueByKind[0] = taskQueues[0];
 }
 
 // From src/Core/0x004BE1A0_Multithreading_ThreadManager_CreateThread.cpp
@@ -322,31 +307,14 @@ void *Multithreading::ThreadManager::CreateThread(const wchar_t *name, int poole
         queueByKind[kind] = taskQueues.Back();
         return (void *)kind;
     }
-    workerQueues.push_back(taskQueues.FirstOrDefault());
-    TaskQueue *&queue = taskQueues.FirstOrDefault();
+    workerQueues.push_back(taskQueues[0]);
+    TaskQueue *&queue = taskQueues[0];
     queueByKind[kind] = queue;
     return &queue;
 }
 
-// FUNCTION: 0x004BE350
-void Multithreading::TaskQueueVector::DeleteAll(bool erase)
-{
-    unsigned int count = size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        TaskQueue *slot = ElementAt(i);
-        delete slot;
-    }
-    if (erase)
-    {
-        clear();
-        std::vector<TaskQueue *>().swap(*this);
-    }
-    else
-    {
-        resize(0, 0);
-    }
-}
+// FUNCTION: 0x004BE350 ECBase::ECDynArray<Multithreading::TaskQueue *>::DeleteAll
+template void ECBase::ECDynArray<Multithreading::TaskQueue *>::DeleteAll(bool);
 
 Multithreading::Task *Multithreading::TaskPriorityMap::s_nullTask;
 

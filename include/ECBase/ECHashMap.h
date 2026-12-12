@@ -127,10 +127,8 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
                 cursor.second = false;
         }
     }
-    // Returns the key's position and whether it was found. AnimationTree::FindEntryIndex (0x00812320)
-    // calls the primary template below. Its find compiles to the same lower_bound lookup at 0x005ABAF0
-    // as DependencyList's explicit specialization. Other instantiations include <unsigned int, ECString>
-    // at 0x00506730 and <ECString, ?> at 0x004C5BF0.
+    // Returns the key's position and whether it was found. DependencyList and AnimationTree
+    // share 0x005ABAF0 for const wchar_t * keys. MaterialParameterNames uses 0x00506730 for unsigned int keys.
     Cursor FindCursor(const K &key);
 
     // The walk's first position out of line (0x004CD5E0; FacialAnimationManager::LoadAnimSetFromResource 0x0084DBA0

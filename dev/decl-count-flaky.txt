@@ -82,3 +82,6 @@
 # Keep the concrete D3DIndexStreamDriver.h and D3DVertexStreamDriver.h includes in the
 # GraphicsStructures closure. With the revised D3DStateCache declarations, extracting the
 # index stream interface changes 0x00557590 by four bytes. Both includes preserve all 770 bodies.
+# 2026-12-12. With the six FloatyPool types using ECDynArray::At, keep GUIPCH.h and
+# FloatyLayer.h first, then sort the remaining includes in FloatyLayer.cpp. The previous
+# order reversed the EBP and ESI iterator loads at 0x0063E740 in FloatyLayer::Update.

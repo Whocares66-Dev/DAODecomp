@@ -16,12 +16,14 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/D3DViewport.h"
 #include "TexManager/TextureManager.h"
 #include "Renderer/RenderContext.h"
 #include "Quaternion.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/Vector3f.h"
 #include "ECBase/ECDynArray.h"
 #include "Renderer/VertexStreamList.h"
 #include <stdlib.h>
@@ -43,20 +45,17 @@ void GUI::GUIMap::SetBrushScale(float scale)
 }
 
 // FUNCTION: 0x0072F040
-void GUI::GUIMap::StampBrush(float *pos)
+void GUI::GUIMap::StampBrush(const Vector3f &pos)
 {
     if (maskActive)
     {
-        AxisVector3 scale;
-        scale.x = brushScale;
-        scale.y = brushScale;
-        scale.z = 0.0f;
-        float seed = pos[0] * 10.0 + pos[1];
+        Vector3f scale(brushScale, brushScale, 0.0f);
+        float seed = pos.x * 10.0 + pos.y;
         unsigned int bits;
         memcpy(&bits, &seed, sizeof(bits));
         srand(bits);
         Quaternion q = Quaternion::FromYawPitchRoll((float)(rand() % 0x168), 0.0f, 0.0f);
-        Math::Matrix4x4f::FromQuaternionTranslationScale(&brushRenderContext->partMatrix, &q.x, pos, &scale.x);
+        Math::Matrix4x4f::FromQuaternionTranslationScale(&brushRenderContext->partMatrix, &q.x, &pos.x, &scale.x);
         visibilityBrushMaterial->Render(brushBatch, brushRenderContext, 1);
     }
 }

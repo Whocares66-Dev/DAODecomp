@@ -10,10 +10,10 @@ namespace Pathfinding
 {
 struct Quad
 {
-    float priority;
-    float costSoFar;
-    unsigned id;
-    unsigned parent;
+    float priority;  // +0x00
+    float costSoFar; // +0x04
+    unsigned id;     // +0x08
+    unsigned parent; // +0x0C
 };
 class AStarSearch
 {
@@ -25,7 +25,7 @@ class AStarSearch
     void HeapPush(const Quad &node);
     void HeapSiftUp(unsigned short index);
     void HeapSiftDown(unsigned short index); // 0x00A52DA0
-    void HeapUpdate(void *node);
+    void HeapUpdate(const Quad &node);
     void Clear();
     int NodeState(Quad *node);
     void BuildPath(const Quad *node, std::vector<unsigned> *route);
@@ -34,10 +34,7 @@ class AStarSearch
     // stores +0, +4, +8, +0xC and the word at +0x10)
     struct Node
     {
-        float priority;           // +0x00
-        float costSoFar;          // +0x04
-        unsigned int id;          // +0x08
-        unsigned int parent;      // +0x0C
+        Quad quad;                // +0x00
         unsigned short heapIndex; // +0x10
         // the map's default value (operator[] 0x00A52B20) leaves the other words
         // as they are and stores 0 here; the constructor 0x00A53020 stores 0xFFFE

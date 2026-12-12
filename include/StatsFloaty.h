@@ -1,8 +1,7 @@
 #pragma once
 #include "Floaty.h"
-#include <stddef.h>
-class CCObject;
 
+// sizeof 0x60
 class StatsFloaty : public Floaty
 {
   public:
@@ -12,7 +11,6 @@ class StatsFloaty : public Floaty
     virtual void Update(float dt);      // override slot 4, 0x00764E40
                                         // (Floaty::Update(float) in the base)
     StatsFloaty();                      // 0x007645C0
-
 
     struct StatsSnapshot
     {
@@ -26,5 +24,5 @@ class StatsFloaty : public Floaty
                    rank == other.rank;
         }
     };
-    __declspec(align(8)) StatsSnapshot lastStats; // +0x50
+    StatsSnapshot lastStats; // +0x50
 };

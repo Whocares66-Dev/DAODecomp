@@ -617,7 +617,7 @@ inline int CRoom::GetModelPlacementCount()
 // FUNCTION: 0x005D3410 CRoom::`scalar deleting destructor'
 
 // FUNCTION: 0x005D3430
-void CRoom::CountModelUses(void *counts)
+void CRoom::CountModelUses(RoomModelCounts &counts)
 {
     EC::ModelPlacementArray *placements = GetModelPlacements();
     EC::ModelPlacement *data = placements->Data();
@@ -639,9 +639,8 @@ void CRoom::CountModelUses(void *counts)
                         key.name = name;
                         key.renderableNodes = object->GetRenderableNodeCount();
                         key.primitives = object->SumNodeBatchPrimitiveCounts();
-                        RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
-                        int &previousCount = modelCounts[key];
-                        int &count = modelCounts[key];
+                        int &previousCount = counts[key];
+                        int &count = counts[key];
                         count = previousCount + 1;
                     }
                     delete object;

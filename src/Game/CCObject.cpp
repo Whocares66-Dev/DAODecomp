@@ -599,12 +599,6 @@ void CCObject::RefreshGroundCache()
     }
 }
 
-// These Vector3 routines read or write xyz in place, leaving the fourth lane unchanged.
-static inline Vector3 *AsVector3(Vector3f *v)
-{
-    return reinterpret_cast<Vector3 *>(v);
-}
-
 // From src/Game/0x00695540_CCObject_SetPosition.cpp
 // FUNCTION: 0x00695540
 void CCObject::SetPosition(const Math::Vector4f *pos, bool force)
@@ -1164,7 +1158,7 @@ __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, c
     Vector3f second = last - corner;
     Vector3f first = next - corner;
     Vector3f normal(Vector3f::Uninitialized);
-    plane.SetFromPointNormal(&corner, Vector3::Cross(AsVector3(&normal), AsVector3(&first), AsVector3(&second)));
+    plane.SetFromPointNormal(&corner, Vector3::Cross(&normal, &first, &second));
 }
 
 } // namespace

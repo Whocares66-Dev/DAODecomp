@@ -311,9 +311,9 @@ bool Gff4::Block::FindChild(unsigned int offset, Block **child)
     Block *result = 0;
     if (children)
     {
-        Map<unsigned int, Block *>::Iterator i = children->TryFind(offset);
+        BlockMap::Iterator i = children->TryFind(offset);
         if (i.valid)
-            result = i.it->second;
+            result = children->Value(i);
     }
     *child = result;
     return result != 0;
@@ -325,13 +325,10 @@ bool Gff4::Block::FindChild(unsigned int offset, const Block **child) const
     const Block *result = 0;
     if (children)
     {
-        typedef Map<unsigned int, Block *> ChildMap;
-        ChildMap::Iterator found((ChildMap::Iterator::UninitTag()));
+        BlockMap::Iterator found;
         found = children->TryFind(offset);
         if (found.valid)
-        {
-            result = found.it->second;
-        }
+            result = children->Value(found);
     }
     *child = result;
     return result != 0;
@@ -775,11 +772,9 @@ bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
                 return false;
         }
     }
-    typedef Map<unsigned int, Block *> Children;
-    Children *owner = children;
-    if (owner)
+    if (children)
     {
-        Children::Iterator i = owner->Begin();
+        BlockMap::Iterator i = children->Begin();
         for (; i.valid; children->Next(i))
         {
             unsigned int key = children->Key(i);
@@ -808,25 +803,17 @@ bool Gff4::File::WriteBlock(Block *block, unsigned int offset, unsigned char *de
     if (children)
     {
         BlockMap::Iterator cursor = children->Begin();
-        if (cursor.valid)
+        while (cursor.valid)
         {
-            for (;;)
+            Block *child = children->Value(cursor);
+            if (child)
             {
-                Block *child = children->Value(cursor);
-                if (child)
-                {
-                    unsigned int key = children->Key(cursor);
-                    unsigned int childOffset = block->ReadUint32Checked(key, TypeWord(kFieldTypeUint32));
-                    if (!WriteBlock(child, childOffset, dest, capacity))
-                        return false;
-                }
-                BlockMap::Tree *tree = &children->entries;
-                if (!cursor.valid)
-                    break;
-                ++cursor.it;
-                if (cursor.it == tree->end() || !cursor.valid)
-                    break;
+                unsigned int key = children->Key(cursor);
+                unsigned int childOffset = block->ReadUint32Checked(key, TypeWord(kFieldTypeUint32));
+                if (!WriteBlock(child, childOffset, dest, capacity))
+                    return false;
             }
+            children->Next(cursor);
         }
     }
     return true;
@@ -874,16 +861,7 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
             {
                 block->WriteUint32(field, &DAT_00AF0F9C);
             }
-
-            if (!cursor.valid)
-            {
-                break;
-            }
-            ++cursor.it;
-            if (cursor.it == children->entries.end())
-            {
-                break;
-            }
+            children->Next(cursor);
         }
     }
     return true;
@@ -933,20 +911,12 @@ bool Gff4::File::IsBlockSizeValid(Block *block)
     if (children)
     {
         BlockMap::Iterator cursor = children->Begin();
-        if (cursor.valid)
+        while (cursor.valid)
         {
-            for (;;)
-            {
-                Block *child = children->Value(cursor);
-                if (child && !IsBlockSizeValid(child))
-                    return false;
-                BlockMap::Tree *tree = &children->entries;
-                if (!cursor.valid)
-                    break;
-                ++cursor.it;
-                if (cursor.it == tree->end() || !cursor.valid)
-                    break;
-            }
+            Block *child = children->Value(cursor);
+            if (child && !IsBlockSizeValid(child))
+                return false;
+            children->Next(cursor);
         }
     }
     return true;
@@ -1011,9 +981,13 @@ bool Gff4::RootedFile::IsRootBlockValid()
 }
 
 // FUNCTION: 0x004DB5C0 Map<unsigned int,Gff4::Block *>::EraseAndAdvance
+// FUNCTION: 0x004DB700 std::_Median<Gff4::Field *,Gff4::File::FieldLess>
+// FUNCTION: 0x004DB7B0 std::_Adjust_heap<Gff4::Field *,int,Gff4::Field,Gff4::File::FieldLess>
 // FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
 // FUNCTION: 0x004DBA00 ECBase::ECDynArray<Gff4::Field>::operator=
 // FUNCTION: 0x004DBA20 ECBase::ECDynArray<Gff4::Template>::IndexOf
+// FUNCTION: 0x004DBAB0 std::_Unguarded_partition<Gff4::Field *,Gff4::File::FieldLess>
+// FUNCTION: 0x004DBD70 std::_Make_heap<Gff4::Field *,int,Gff4::Field,Gff4::File::FieldLess>
 // FUNCTION: 0x004DBDE0 ECBase::ECDynArray<Gff4::Field>::ECDynArray
 
 // FUNCTION: 0x004DBF40
@@ -1031,6 +1005,7 @@ bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
 
 // FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block *>::Map<unsigned int,Gff4::Block *>
 
+// FUNCTION: 0x004DC0B0 std::_Sort_heap<Gff4::Field *,Gff4::File::FieldLess>
 // FUNCTION: 0x004DC150
 void Gff4::Template::AddField(unsigned int id, FieldType type, int offset)
 {
@@ -1042,21 +1017,22 @@ void Gff4::Template::AddField(unsigned int id, FieldType type, int offset)
     fieldCount = fields.size();
 }
 
+// FUNCTION: 0x004DC1C0 Map<unsigned int,Gff4::Block *>::`scalar deleting destructor'
+
 // Takes the child block stored at offset out of this block (zero if none) and clears the offset word.
 // FUNCTION: 0x004DC210
 bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
 {
-    typedef Map<unsigned int, Block *> ChildMap;
     *child = 0;
     if (children)
     {
-        ChildMap::Iterator result = children->TryFind(offset);
+        BlockMap::Iterator result = children->TryFind(offset);
         if (result.valid)
         {
-            *child = result.it->second;
+            *child = children->Value(result);
             children->entries.erase(result.it);
         }
-        if (children->entries.size() == 0)
+        if (children->entries.empty())
         {
             delete children;
             children = 0;
@@ -1071,28 +1047,18 @@ bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
 // FUNCTION: 0x004DC430
 void Gff4::Block::Clear()
 {
-    typedef Map<unsigned int, Block *> Children;
     if (children)
     {
-        Children::Iterator i = children->Begin();
-        if (i.valid)
+        BlockMap::Iterator i = children->Begin();
+        while (i.valid)
         {
-            for (;;)
+            Block *child = children->Value(i);
+            if (child)
             {
-                bool cur = i.valid;
-                Block *child = children->Value(i);
-                if (child)
-                {
-                    child->Clear();
-                    delete child;
-                }
-                Children::Tree *t = &children->entries;
-                if (!cur)
-                    break;
-                ++i.it;
-                if (i.it == t->end() || !i.valid)
-                    break;
+                child->Clear();
+                delete child;
             }
+            children->Next(i);
         }
         delete children;
         children = 0;
@@ -1105,17 +1071,15 @@ void Gff4::Block::Clear()
 // FUNCTION: 0x004DC530
 bool Gff4::Block::SetChild(unsigned int offset, Block *child)
 {
-    typedef Map<unsigned int, Block *> ChildMap;
     if (child && !children)
-        children = new ChildMap(0);
+        children = new BlockMap(0);
 
-    ChildMap *map = children;
-    if (map)
+    if (children)
     {
-        ChildMap::Iterator found = map->TryFind(offset);
+        BlockMap::Iterator found = children->TryFind(offset);
         if (found.valid)
         {
-            Block *previous = found.it->second;
+            Block *previous = children->Value(found);
             if (previous)
             {
                 // VC8 merges these calls. Keeping replacement and removal separate here
@@ -1142,7 +1106,7 @@ bool Gff4::Block::SetChild(unsigned int offset, Block *child)
         else
         {
             if (child)
-                children->entries.insert(ChildMap::Tree::value_type(offset, child));
+                children->entries.insert(BlockMap::Tree::value_type(offset, child));
             goto writeOffset;
         }
     }
@@ -1155,33 +1119,23 @@ writeOffset:
 // FUNCTION: 0x004DC680
 bool Gff4::Block::RemoveChild(unsigned int offset)
 {
-    typedef Map<unsigned int, Block *> ChildMap;
-    if (this->children != 0)
+    if (children)
     {
-        ChildMap::Tree::iterator it;
-        bool found = false;
+        BlockMap::Iterator found = children->TryFind(offset);
+        if (found.valid)
         {
-            ChildMap::Iterator result = this->children->TryFind(offset);
-            if (result.valid)
-            {
-                it = result.it;
-                found = true;
-            }
-        }
-        if (found)
-        {
-            Block *child = it->second;
-            if (child != 0)
+            Block *child = children->Value(found);
+            if (child)
             {
                 child->Clear();
                 delete child;
             }
-            this->children->entries.erase(it);
+            children->entries.erase(found.it);
         }
-        if (this->children->entries.size() == 0)
+        if (children->entries.empty())
         {
-            delete this->children;
-            this->children = 0;
+            delete children;
+            children = 0;
         }
     }
     WriteUint32(offset, &DAT_00AF0F9C);
@@ -1245,7 +1199,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
                     children->Next(i);
                 }
             }
-            if (children->entries.size() == 0)
+            if (children->entries.empty())
             {
                 delete children;
                 children = 0;
@@ -1287,7 +1241,7 @@ static __forceinline bool ShiftRange(Gff4::Block *block, unsigned int pos, int d
     }
     if (block->children)
     {
-        Map<unsigned int, Gff4::Block *> *kept = new Map<unsigned int, Gff4::Block *>(0);
+        BlockMap *kept = new BlockMap(0);
         BlockMap::Iterator i;
         block->children->Begin(i);
         while (i.valid)

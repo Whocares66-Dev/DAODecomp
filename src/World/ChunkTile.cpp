@@ -53,7 +53,6 @@
 #include "Renderer/ObjectNodeLightReference.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexElement.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "Graphics/GraphicsDriver.h"
@@ -266,7 +265,7 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                         inst->SetScale(rec->scale);
                         inst->windMatrixOffset = static_cast<float>(rand() % 100);
                         inst->SetTint(&rec->tint.r);
-                        inst->SetDrawDistance(static_cast<signed char>(rec->drawDistance));
+                        inst->SetDrawDistance(rec->drawDistance);
                         if (roomId != -3)
                         {
                             Physics::IPhysicsScene *scene = mgr->scene->GetPhysicsScene(0);
@@ -1074,7 +1073,7 @@ void IRoomLayout::Update(float, IAreaLayout *)
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void IRoomLayout::CountModelUses(void *)
+void IRoomLayout::CountModelUses(RoomModelCounts &)
 {
 }
 
@@ -1473,7 +1472,7 @@ bool EC::CExteriorChunk::LoadTiles(ChunkManager *layout)
 }
 
 // FUNCTION: 0x005CF5A0
-void EC::CExteriorChunk::CountModelUses(void *counts)
+void EC::CExteriorChunk::CountModelUses(RoomModelCounts &counts)
 {
     for (unsigned int i = 0; i < chunks.size(); ++i)
     {
@@ -1495,9 +1494,8 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                             key.name = placement.objectParams.name;
                             key.renderableNodes = object->GetRenderableNodeCount();
                             key.primitives = object->SumNodeBatchPrimitiveCounts();
-                            RoomModelCounts &modelCounts = *static_cast<RoomModelCounts *>(counts);
-                            int &previousCount = modelCounts[key];
-                            int &count = modelCounts[key];
+                            int &previousCount = counts[key];
+                            int &count = counts[key];
                             count = previousCount + 1;
                         }
                         delete object;

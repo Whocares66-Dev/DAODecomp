@@ -552,7 +552,7 @@ void Physics::ClothMeshPrototype::GetMemoryFootprint(int *size, int *extra)
 {
     *size = 0;
     *extra = 0;
-    *size += 0x38;
+    *size += sizeof(ClothMeshPrototype);
 }
 
 // FUNCTION: 0x00597B20

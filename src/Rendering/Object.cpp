@@ -9,6 +9,7 @@
 #include "Animation/KeyTrack.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "Math/Vector4f.h"
+#include "Math/Point4f.h"
 #include "Math/Vector3f.h"
 #include <math.h>
 #include "GraphicsStructures/ObjectNode.h"
@@ -211,14 +212,6 @@ static __forceinline const ECBase::ECString *NameArgument(const ECBase::ECString
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
-
-static __forceinline void Homogenize(const Math::Vector4f &v, float *out)
-{
-    float inv = (v.w != 0.0f) ? 1.0f / v.w : 1.0f;
-    out[0] = inv * v.x;
-    out[1] = v.y * inv;
-    out[2] = inv * v.z;
-}
 
 extern ECBase::ECString g_headBaseNodeName;
 
@@ -815,13 +808,14 @@ void GraphicsStructures::Object::SetPlace(const Math::Vector4f *src)
     transformsPending = true;
     if (physicsObject != 0)
     {
-        __declspec(align(16)) float t[3];
-        Homogenize(lastPlace, t);
-        __declspec(align(16)) float u[3];
-        Homogenize(*src, u);
-        _mm_store_ps(t, _mm_sub_ps(_mm_load_ps(u), _mm_load_ps(t)));
-        Physics::PhysicsObject *phys = physicsObject;
-        phys->SetPosition(t);
+        Math::Vector4f delta = Math::FromHomogeneous(lastPlace);
+        float invW = src->w != 0.0f ? 1.0f / src->w : 1.0f;
+        Math::Vector4f position;
+        position.x = src->x * invW;
+        position.y = src->y * invW;
+        position.z = src->z * invW;
+        delta.v = _mm_sub_ps(position.v, delta.v);
+        physicsObject->SetPosition(&delta.x);
     }
     lastPlace = place;
 }

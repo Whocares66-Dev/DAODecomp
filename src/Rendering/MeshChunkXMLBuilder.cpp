@@ -13,7 +13,7 @@
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Online/NameValueMap.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
 #include "WideStringStream.h"
 #include <dao_x87.h>

@@ -11,30 +11,6 @@
 
 class Command;
 
-// Both pointer queues fold to 0x005671E0.
-template <class T> static __forceinline T PopQueueFront(Core::ListQueue<T> *queue)
-{
-    if (!queue->empty())
-    {
-        T value = queue->std::list<T>::front();
-        queue->erase(queue->begin());
-        return value;
-    }
-    return queue->defaultValue;
-}
-
-template <> void *Core::ListQueue<void *>::PopFront() throw()
-{
-    return PopQueueFront(this);
-}
-
-template <>
-inline __declspec(noinline) Destroyer::DestroyerHelperBase *Core::ListQueue<
-    Destroyer::DestroyerHelperBase *>::PopFront()
-{
-    return PopQueueFront(this);
-}
-
 // FUNCTION: 0x004D1F80
 template <> void Core::ListQueue<Destroyer::DestroyerHelperBase *>::ExecuteAndDeleteAll()
 {

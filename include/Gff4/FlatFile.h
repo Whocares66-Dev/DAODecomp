@@ -46,8 +46,8 @@ class FlatFile : public File
   public:
     typedef ECBase::ECHashMap<unsigned int, unsigned int, ECBase::ECHashParams<unsigned int> > RefMap;
 
-    FlatFile(unsigned int platform, unsigned int fileType); // 0x00A2C3C0
-    ~FlatFile();                                            // 0x0056CE50
+    FlatFile(unsigned int fileType, unsigned int fileVersion); // 0x00A2C3C0
+    ~FlatFile();                                               // 0x0056CE50
 
     // the reference is built in the caller's buffer and its address returned
     // (callers keep the returned pointer: MeshBuilderXML2::EndElement 0x00580D60)

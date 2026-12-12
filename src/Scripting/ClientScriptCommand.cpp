@@ -95,8 +95,6 @@
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "CScriptEvent.h"
-#include "ScriptCommand.h"
-#include "VMCommandHandler.h"
 #include "EC/WorldTimer.h"
 #include "Clock.h"
 #include "CTlkTable.h"
@@ -305,49 +303,6 @@ extern const unsigned int CLIENT_COMMAND_GETCREATURERACIALTYPE = 170;
 extern const unsigned int CLIENT_COMMAND_GETHASACHIEVEMENTBYID = 171;
 extern const unsigned int CLIENT_COMMAND_COUNT = 172;
 
-namespace
-{
-// Handler IDs from the CClientVirtualMachineCommands (client-side) dispatch
-// table. This is a distinct ID space from the server CVirtualMachineCommands
-// table in ScriptCommand.cpp (e.g. client kGetArea = 0x86 / kGetAttackTarget =
-// 0x70 vs server 0xdf / 0x20a).
-enum ClientCommandId
-{
-    kGetPosition = 0x0e,
-    kGetEffects = 0x49,
-    kHasEffects = 0x4a,
-    kStringUpperCase = 0x55,
-    kStringLowerCase = 0x56,
-    kGetLocalInt = 0x59,
-    kSetLocalInt = 0x5a,
-    kGetLocalFloat = 0x5b,
-    kSetLocalFloat = 0x5c,
-    kGetObjectActive = 0x5e,
-    kGetM2DAString = 0x63,
-    kGetM2DAResource = 0x64,
-    kGetM2DAInt = 0x65,
-    kGetM2DAFloat = 0x66,
-    kSetOrientation = 0x6b,
-    kGetOrientation = 0x6c,
-    kSetPosition = 0x6d,
-    kGetAttackTarget = 0x70,
-    kGetWeaponStyle = 0x76,
-    kSetStealthEnabled = 0x77,
-    kGetStealthEnabled = 0x7f,
-    kGetArea = 0x86,
-    kGetNearestObjectByTag = 0x95,
-    kGetNearestObject = 0x96,
-    kGetNearestObjectByGroup = 0x97,
-    kGetNearestObjectByHostility = 0x98,
-    kGetNearestObjectToLocation = 0x99,
-    kFireProjectileToPosition = 0x9c,
-    kFireProjectileAtObject = 0x9d,
-    kGetObjectsInArea = 0xa2,
-    kGetObjectInteractive = 0xa4,
-};
-
-} // namespace
-
 extern CRules *g_rules;
 
 extern CClientExoApp *g_clientExoApp;
@@ -396,10 +351,10 @@ static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *ou
     table->GetString(id, out, 0);
 }
 
-extern CVirtualMachine *g_VirtualMachine;
-
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+extern template std::list<Command *>::size_type std::list<Command *>::size() const;
 
 // ScriptCommand.cpp owns the command pool allocation (0x00674A90).
 extern template Command *ChunkPool<Command>::AcquireAndInit();
@@ -414,7 +369,7 @@ int CClientVirtualMachineCommands::ExecuteCommand(int commandId, int parameterCo
         Clock::Microseconds();
         return (this->*commandTable[commandId])(commandId, parameterCount);
     }
-    return -0x282;
+    return VMError::InvalidCommand;
 }
 
 // FUNCTION: 0x006D27D0 CClientVirtualMachineCommands::SaveGameDefinedStructure
@@ -673,9 +628,9 @@ int ClientScriptCommand::STRINGUPPERCASE(int id, int nArgs)
     ECBase::ECString dst;
     if (g_VirtualMachine->StackPopString(&src) == 0)
         return VMError::StackUnderflow;
-    if (id == kStringUpperCase)
+    if (id == CLIENT_COMMAND_STRINGUPPERCASE)
         src.ToUpperAscii(dst);
-    else if (id == kStringLowerCase)
+    else if (id == CLIENT_COMMAND_STRINGLOWERCASE)
         src.ToLowerAscii(dst);
     if (g_VirtualMachine->StackPushString(&dst) == 0)
         return VMError::StackOverflow;
@@ -874,19 +829,13 @@ void CVirtualMachineCommands::vf64()
 {
 }
 
-// From src/Scripting/0x006D3B70_CClientVirtualMachineCommands_WaitFor.cpp
-// the world timer, read inline from CClientExoApp +0xD4 (WaitFor reads it
-// before its float argument)
-static __forceinline EC::WorldTimer *GetWorldTimerOf(CClientExoApp *app)
-{
-    return app->worldTimer;
-}
-
 // FUNCTION: 0x006D3B70
 int CClientVirtualMachineCommands::WaitFor(CVirtualMachineScript *state, float seconds)
 {
-    int days = GetWorldTimerOf(g_clientExoApp)->SecondsToDays(seconds);
-    int ms = GetWorldTimerOf(g_clientExoApp)->SecondsToDayMilliseconds(seconds);
+    EC::WorldTimer *timer = g_clientExoApp->worldTimer;
+    int days = timer->SecondsToDays(seconds);
+    timer = g_clientExoApp->worldTimer;
+    int ms = timer->SecondsToDayMilliseconds(seconds);
     int caller = selfId;
     g_clientExoApp->clientAIMaster->AddEventDeltaTime(days, ms, caller, caller, 0x1c, state);
     return 1;
@@ -1946,7 +1895,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
             backend = &p->scriptVariables;
         }
     }
-    if (commandId == kGetLocalInt)
+    if (commandId == CLIENT_COMMAND_GETLOCALINT)
     {
         if (backend != 0)
         {
@@ -1956,7 +1905,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         if (g_VirtualMachine->StackPushInteger(ival) == 0)
             return VMError::StackOverflow;
     }
-    else if (commandId == kGetLocalFloat)
+    else if (commandId == CLIENT_COMMAND_GETLOCALFLOAT)
     {
         if (backend != 0)
         {
@@ -1992,12 +1941,12 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopString(&name) == 0)
         return VMError::StackUnderflow;
-    if (commandId == kSetLocalInt)
+    if (commandId == CLIENT_COMMAND_SETLOCALINT)
     {
         if (g_VirtualMachine->StackPopInteger(&intVal) == 0)
             return VMError::StackUnderflow;
     }
-    else if (commandId == kSetLocalFloat)
+    else if (commandId == CLIENT_COMMAND_SETLOCALFLOAT)
     {
         if (g_VirtualMachine->StackPopFloat(&f) == 0)
             return VMError::StackUnderflow;
@@ -2029,7 +1978,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
         }
     }
 
-    if (commandId == kSetLocalInt)
+    if (commandId == CLIENT_COMMAND_SETLOCALINT)
     {
         if (backend != 0)
         {
@@ -2037,7 +1986,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
     }
-    else if (commandId == kSetLocalFloat)
+    else if (commandId == CLIENT_COMMAND_SETLOCALFLOAT)
     {
         if (backend != 0)
         {
@@ -2183,13 +2132,13 @@ int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount)
     }
     switch (commandId)
     {
-    case kGetM2DAString:
+    case CLIENT_COMMAND_GETM2DASTRING:
         if (src)
             src->GetStringByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &value);
         if (!g_VirtualMachine->StackPushString(&value))
             return VMError::StackOverflow;
         break;
-    case kGetM2DAResource:
+    case CLIENT_COMMAND_GETM2DARESOURCE:
         if (src)
         {
             unsigned crc = name.Trim(L" \t").ToLowerAscii().Crc32();
@@ -2198,13 +2147,13 @@ int ClientScriptCommand::GETM2DASTRING(int commandId, int argumentCount)
         if (!g_VirtualMachine->StackPushResource(&resource))
             return VMError::StackOverflow;
         break;
-    case kGetM2DAInt:
+    case CLIENT_COMMAND_GETM2DAINT:
         if (src)
             src->GetIntByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &ival);
         if (!g_VirtualMachine->StackPushInteger(ival))
             return VMError::StackOverflow;
         break;
-    case kGetM2DAFloat:
+    case CLIENT_COMMAND_GETM2DAFLOAT:
         if (src)
             src->GetFloatByRowId(row, name.Trim(L" \t").ToLowerAscii().Crc32(), &fval);
         if (!g_VirtualMachine->StackPushFloat(fval))
@@ -2278,9 +2227,9 @@ int ClientScriptCommand::GETPOSITION(int commandId, int argumentCount)
             {
                 if (o->AsObject() != 0)
                 {
-                    if (commandId != kGetPosition)
+                    if (commandId != CLIENT_COMMAND_GETPOSITION)
                     {
-                        if (commandId == kGetOrientation)
+                        if (commandId == CLIENT_COMMAND_GETORIENTATION)
                             v.v = o->orientation.v;
                     }
                     else
@@ -2310,7 +2259,7 @@ int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopVector(&v.x) == 0)
         return VMError::StackUnderflow;
-    if (commandId == kSetPosition)
+    if (commandId == CLIENT_COMMAND_SETPOSITION)
     {
         if (g_VirtualMachine->StackPopInteger(&reachable) == 0)
             return VMError::StackUnderflow;
@@ -2327,11 +2276,11 @@ int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)
                 {
                     switch (commandId)
                     {
-                    case kSetOrientation:
+                    case CLIENT_COMMAND_SETORIENTATION:
                         v.v = Vector3::Normalized(&tmp, &v)->v;
                         p->SetOrientation(&v);
                         break;
-                    case kSetPosition:
+                    case CLIENT_COMMAND_SETPOSITION:
                         if (reachable == 0 || p->objectType != 6)
                         {
                             p->SetPosition(&v, false);
@@ -2410,10 +2359,10 @@ int ClientScriptCommand::GETATTACKTARGET(int commandId, int argumentCount)
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        if (commandId == kGetArea)
+        if (commandId == CLIENT_COMMAND_GETAREA)
             value = obj->areaId;
         CCCreature *cd = obj->GetCreature();
-        if (cd != 0 && commandId == kGetAttackTarget && cd->combatData != 0)
+        if (cd != 0 && commandId == CLIENT_COMMAND_GETATTACKTARGET && cd->combatData != 0)
             value = cd->combatData->attackTargetId;
     }
     return g_VirtualMachine->StackPushObject(value) != 0 ? 0 : VMError::StackOverflow;
@@ -2464,10 +2413,10 @@ int ClientScriptCommand::GETOBJECTACTIVE(int commandId, int argumentCount)
         bool handled = true;
         switch (commandId)
         {
-        case kGetObjectActive:
+        case CLIENT_COMMAND_GETOBJECTACTIVE:
             value = (unsigned char)obj->IsActive() != 0;
             break;
-        case kGetObjectInteractive:
+        case CLIENT_COMMAND_GETOBJECTINTERACTIVE:
             value = obj->interactive != 0;
             break;
         default:
@@ -2479,9 +2428,9 @@ int ClientScriptCommand::GETOBJECTACTIVE(int commandId, int argumentCount)
             CCCreature *c = obj->GetCreature();
             if (c != 0)
             {
-                if (commandId != kGetWeaponStyle)
+                if (commandId != CLIENT_COMMAND_GETWEAPONSTYLE)
                 {
-                    if (commandId == kGetStealthEnabled)
+                    if (commandId == CLIENT_COMMAND_GETSTEALTHENABLED)
                         value = c->stealthMode;
                 }
                 else
@@ -2510,7 +2459,7 @@ int ClientScriptCommand::SETSTEALTHENABLED(int commandId, int argumentCount)
     if (obj != 0)
     {
         CCCreature *c = obj->GetCreature();
-        if (c != 0 && commandId == kSetStealthEnabled)
+        if (c != 0 && commandId == CLIENT_COMMAND_SETSTEALTHENABLED)
             c->SetStealthEnabled(value);
     }
     return 0;
@@ -3237,13 +3186,13 @@ int ClientScriptCommand::ADDABILITY(int commandId, int argumentCount)
 {
     int objectId = -1;
     if (g_VirtualMachine->StackPopObject(&objectId) == 0)
-        return 0xfffffd81;
+        return VMError::StackUnderflow;
     int abilityId = 0;
     if (g_VirtualMachine->StackPopInteger(&abilityId) == 0)
-        return 0xfffffd81;
+        return VMError::StackUnderflow;
     int notify = 0;
     if (argumentCount > 2 && g_VirtualMachine->StackPopInteger(&notify) == 0)
-        return 0xfffffd81;
+        return VMError::StackUnderflow;
     CCCreature *creature = g_clientExoApp->GetCreatureById(objectId);
     int abilityType = 0;
     bool ok = g_rules->GetInt(1, abilityId, 0xe1a8f4ea, &abilityType);
@@ -3251,7 +3200,7 @@ int ClientScriptCommand::ADDABILITY(int commandId, int argumentCount)
     {
         switch (commandId)
         {
-        case 0x7c:
+        case CLIENT_COMMAND_ADDABILITY:
             if (abilityType == 4)
                 break;
             creature->stats.Get()->AddAbility(abilityId, abilityType, -1);
@@ -3264,19 +3213,19 @@ int ClientScriptCommand::ADDABILITY(int commandId, int argumentCount)
                 party->notifications.AddUberAbilityAlert(objectId, abilityType, abilityId);
                 break;
             }
-        case 0x7d: {
+        case CLIENT_COMMAND_HASABILITY: {
             CCCreatureStats *stats = creature->stats.Get();
             int has = stats->HasAbility(abilityId, abilityType);
             if (g_VirtualMachine->StackPushInteger(has) == 0)
-                return 0xfffffd82;
+                return VMError::StackOverflow;
             break;
         }
         }
     }
-    else if (commandId == 0x7d)
+    else if (commandId == CLIENT_COMMAND_HASABILITY)
     {
         if (g_VirtualMachine->StackPushInteger(0) == 0)
-            return 0xfffffd82;
+            return VMError::StackOverflow;
     }
     return 0;
 }
@@ -3408,16 +3357,16 @@ int ClientScriptCommand::FIREPROJECTILE(int commandId, int argumentCount)
     v2.x = 0.0f;
     v2.y = 0.0f;
     v2.z = 0.0f;
-    if (commandId == kFireProjectileToPosition && g_VirtualMachine->StackPopVector(&v2.x) == 0)
+    if (commandId == CLIENT_COMMAND_FIREPROJECTILETOPOSITION && g_VirtualMachine->StackPopVector(&v2.x) == 0)
         return VMError::StackUnderflow;
     int b = -1;
-    if (commandId == kFireProjectileAtObject && g_VirtualMachine->StackPopObject(&b) == 0)
+    if (commandId == CLIENT_COMMAND_FIREPROJECTILEATOBJECT && g_VirtualMachine->StackPopObject(&b) == 0)
         return VMError::StackUnderflow;
     int c = 0;
     if (g_VirtualMachine->StackPopInteger(&c) == 0)
         return VMError::StackUnderflow;
     int d = 0;
-    if (commandId == kFireProjectileToPosition && g_VirtualMachine->StackPopInteger(&d) == 0)
+    if (commandId == CLIENT_COMMAND_FIREPROJECTILETOPOSITION && g_VirtualMachine->StackPopInteger(&d) == 0)
         return VMError::StackUnderflow;
     int e = -1;
     if (g_VirtualMachine->StackPopObject(&e) == 0)
@@ -3564,12 +3513,12 @@ int __stdcall CClientVirtualMachineCommands::PopCreaturePropertyValue(float *out
     int level;
     int type;
     if (!g_VirtualMachine->StackPopObject(&objectId))
-        return -0x27f;
+        return VMError::StackUnderflow;
     if (!g_VirtualMachine->StackPopInteger(&level))
-        return -0x27f;
+        return VMError::StackUnderflow;
     type = 1;
     if (!g_VirtualMachine->StackPopInteger(&type))
-        return -0x27f;
+        return VMError::StackUnderflow;
     CCCreature *creature = g_clientExoApp->GetCreatureById(objectId);
     if (creature == 0)
         return 0;
@@ -3613,12 +3562,6 @@ int ClientScriptCommand::GETCREATUREPROPERTY(int commandId, int argumentCount)
     return r != 0 ? 0 : VMError::StackOverflow;
 }
 
-template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
-{
-    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // FUNCTION: 0x006D9F90
 int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)
 {
@@ -3629,7 +3572,7 @@ int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)
     CCObject *target = g_clientExoApp->GetObjectById(obj);
     if (target != 0)
     {
-        value = CallListSize(&target->commandQueue);
+        value = target->commandQueue.size();
     }
     int r = g_VirtualMachine->StackPushInteger((int)value);
     return r != 0 ? 0 : VMError::StackOverflow;
@@ -3824,19 +3767,16 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     {
                         if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                             break;
-                        if (it.handle ? it.handle->Current() : 0)
+                        if (IteratorCurrent(it))
                         {
-                            if ((!filter ||
-                                 (it.handle ? it.handle->Current() : 0)->baseItemRow == filter) &&
-                                (!tag.size() ||
-                                 (it.handle ? it.handle->Current() : 0)->tagText == tag))
+                            if ((!filter || IteratorCurrent(it)->baseItemRow == filter) &&
+                                (!tag.size() || IteratorCurrent(it)->tagText == tag))
                             {
                                 unsigned int id = it.CurrentId();
                                 items.push_back(id);
                             }
                         }
-                        if (it.handle)
-                            it.handle->Next();
+                        IteratorNext(it);
                     }
                 }
                 if (mode != 2)
@@ -3846,19 +3786,16 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     {
                         if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                             break;
-                        if (it.handle ? it.handle->Current() : 0)
+                        if (IteratorCurrent(it))
                         {
-                            if ((!filter ||
-                                 (it.handle ? it.handle->Current() : 0)->baseItemRow == filter) &&
-                                (!tag.size() ||
-                                 (it.handle ? it.handle->Current() : 0)->tagText == tag))
+                            if ((!filter || IteratorCurrent(it)->baseItemRow == filter) &&
+                                (!tag.size() || IteratorCurrent(it)->tagText == tag))
                             {
                                 unsigned int id = it.CurrentId();
                                 items.push_back(id);
                             }
                         }
-                        if (it.handle)
-                            it.handle->Next();
+                        IteratorNext(it);
                     }
                 }
             }
@@ -3873,13 +3810,12 @@ int ClientScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 {
                     if (!(it.handle ? (unsigned char)it.handle->IsValid() : false))
                         break;
-                    if (it.handle ? it.handle->Current() : 0)
+                    if (IteratorCurrent(it))
                     {
                         unsigned int id = it.CurrentId();
                         items.push_back(id);
                     }
-                    if (it.handle)
-                        it.handle->Next();
+                    IteratorNext(it);
                 }
             }
         }
@@ -3951,29 +3887,29 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
     position.y = 0.0f;
     position.z = 0.0f;
     void *structure = 0;
-    if (commandId == kGetNearestObject || commandId == kGetNearestObjectByTag ||
-        commandId == kGetNearestObjectByGroup || commandId == kGetNearestObjectByHostility)
+    if (commandId == CLIENT_COMMAND_GETNEARESTOBJECT || commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYTAG ||
+        commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYGROUP || commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYHOSTILITY)
     {
         if (!g_VirtualMachine->StackPopObject(&object))
             return VMError::StackUnderflow;
     }
-    else if (commandId == kGetNearestObjectToLocation)
+    else if (commandId == CLIENT_COMMAND_GETNEARESTOBJECTTOLOCATION)
     {
         structure = new CScriptLocation;
         if (!g_VirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, &structure))
             return VMError::StackUnderflow;
     }
-    if (commandId == kGetNearestObjectByTag)
+    if (commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYTAG)
     {
         if (!g_VirtualMachine->StackPopString(&tag))
             return VMError::StackUnderflow;
     }
-    else if (commandId == kGetNearestObjectByGroup)
+    else if (commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYGROUP)
     {
         if (!g_VirtualMachine->StackPopInteger(&type))
             return VMError::StackUnderflow;
     }
-    else if (commandId == kGetNearestObjectByHostility)
+    else if (commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYHOSTILITY)
     {
         if (!g_VirtualMachine->StackPopInteger(&filter))
             return VMError::StackUnderflow;
@@ -3986,8 +3922,8 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     if (count <= 0)
         count = 1;
-    if (commandId == kGetNearestObject || commandId == kGetNearestObjectByTag ||
-        commandId == kGetNearestObjectByGroup || commandId == kGetNearestObjectByHostility)
+    if (commandId == CLIENT_COMMAND_GETNEARESTOBJECT || commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYTAG ||
+        commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYGROUP || commandId == CLIENT_COMMAND_GETNEARESTOBJECTBYHOSTILITY)
     {
         int a = 0;
         if (!g_VirtualMachine->StackPopInteger(&a))
@@ -3996,7 +3932,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
         if (!g_VirtualMachine->StackPopInteger(&b))
             return VMError::StackUnderflow;
         int c = 0;
-        if ((commandId == kGetNearestObject && argumentCount > 5) || argumentCount > 6)
+        if ((commandId == CLIENT_COMMAND_GETNEARESTOBJECT && argumentCount > 5) || argumentCount > 6)
             if (!g_VirtualMachine->StackPopInteger(&c))
                 return VMError::StackUnderflow;
         CCObject *obj = g_clientExoApp->GetObjectById(object);
@@ -4007,7 +3943,7 @@ int ClientScriptCommand::GETNEARESTOBJECTBYTAG(int commandId, int argumentCount)
                 objects = area->GetNearestObjects(obj, mask, count, &tag, type, filter, a, b, c);
         }
     }
-    else if (commandId == kGetNearestObjectToLocation)
+    else if (commandId == CLIENT_COMMAND_GETNEARESTOBJECTTOLOCATION)
     {
         CScriptLocation *location = static_cast<CScriptLocation *>(structure);
         CClientExoApp *app = g_clientExoApp;
@@ -4056,7 +3992,7 @@ int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     ECBase::ECDynArray<unsigned int> *target = 0;
     ECBase::ECDynArray<unsigned int> objects;
-    if (commandId == kGetObjectsInArea)
+    if (commandId == CLIENT_COMMAND_GETOBJECTSINAREA)
     {
         ECBase::ECString tag;
         if (argumentCount > 1 && g_VirtualMachine->StackPopString(&tag) == 0)
@@ -4124,14 +4060,14 @@ int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
     ScriptArray::StructureArray *vec = new ScriptArray::StructureArray();
     if (holder != 0)
         holder->CollectMatchingEffects(vec, type, creator, flag, effectId, durationType);
-    if (effectType == kGetEffects)
+    if (effectType == CLIENT_COMMAND_GETEFFECTS)
     {
         ScriptArray *arr = new ScriptArray(ScriptType::Effect - ScriptType::EngineStructure, vec);
         if (g_VirtualMachine->StackPushArray(arr) == 0)
             return VMError::StackOverflow;
         delete arr;
     }
-    else if (effectType == kHasEffects)
+    else if (effectType == CLIENT_COMMAND_HASEFFECTS)
     {
         unsigned int n = vec->size();
         int r = 0u < n;
@@ -4140,14 +4076,6 @@ int ClientScriptCommand::GETEFFECTS(int effectType, int argc)
     }
     delete vec;
     return 0;
-}
-
-template <class Handler>
-static __forceinline CClientVirtualMachineCommands::CommandHandler FoldedClientCommandHandler(Handler handler)
-{
-    CClientVirtualMachineCommands::CommandHandler result;
-    memcpy(&result, &handler, sizeof(result));
-    return result;
 }
 
 // FUNCTION: 0x006DB420
@@ -4159,176 +4087,225 @@ void CClientVirtualMachineCommands::InitializeCommands()
         commandTable[i] = 0;
     }
 
-    commandTable[0] = static_cast<CommandHandler>(&ClientScriptCommand::CONSOLECOMMAND);
-    commandTable[1] = static_cast<CommandHandler>(&ClientScriptCommand::ISCAMPAIGNLOADED);
-    commandTable[3] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMWALKTO);
-    commandTable[2] = static_cast<CommandHandler>(&ClientScriptCommand::SHUTDOWN);
-    commandTable[4] = static_cast<CommandHandler>(&ClientScriptCommand::VECTOR);
-    commandTable[5] = static_cast<CommandHandler>(&ClientScriptCommand::EQUIPITEM);
-    commandTable[6] = static_cast<CommandHandler>(&ClientScriptCommand::UNEQUIPITEM);
-    commandTable[7] = static_cast<CommandHandler>(&ClientScriptCommand::GETITEMINEQUIPSLOT);
-    commandTable[8] = static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOLOG);
-    commandTable[9] = static_cast<CommandHandler>(&ClientScriptCommand::ASSERT);
-    commandTable[10] = static_cast<CommandHandler>(&ClientScriptCommand::SETWAITTIMEOUT);
-    commandTable[0xb] = static_cast<CommandHandler>(&ClientScriptCommand::GETSELECTEDCHARACTER);
-    commandTable[0xc] = static_cast<CommandHandler>(&ClientScriptCommand::GETCONTROLLEDCHARACER);
-    commandTable[0xd] = static_cast<CommandHandler>(&ClientScriptCommand::GETISOBJECTVALID);
-    commandTable[0xe] = static_cast<CommandHandler>(&ClientScriptCommand::GETPOSITION);
-    commandTable[0xf] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTBYTAG);
-    commandTable[0x10] = static_cast<CommandHandler>(&ClientScriptCommand::GETDISTANCEBETWEENOBJECTS);
-    commandTable[0x11] = static_cast<CommandHandler>(&ClientScriptCommand::GETCURRENTANIMATION);
-    commandTable[0x2b] = static_cast<CommandHandler>(&ClientScriptCommand::SETANIMATION);
-    commandTable[0x2c] = static_cast<CommandHandler>(&ClientScriptCommand::PLAYFIREANDFORGETANIMATION);
-    commandTable[0x2d] = static_cast<CommandHandler>(&ClientScriptCommand::GETANIMATIONLENGTH);
-    commandTable[0x2e] = static_cast<CommandHandler>(&ClientScriptCommand::GETANIMATIONEVENTTIME);
-    commandTable[0x12] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMUSEOBJECT);
-    commandTable[0x13] = static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOLOGANDFLUSH);
-    commandTable[0x14] = static_cast<CommandHandler>(&ClientScriptCommand::EXIT);
-    commandTable[0x15] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGTOINT);
-    commandTable[0x16] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMATTACK);
-    commandTable[0x17] = static_cast<CommandHandler>(&ClientScriptCommand::GETCURRENTHEALTH);
-    commandTable[0x18] = static_cast<CommandHandler>(&ClientScriptCommand::GETARMOUR);
-    commandTable[0x19] = static_cast<CommandHandler>(&ClientScriptCommand::GETISDEAD);
-    commandTable[0x1a] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMABILITY);
-    commandTable[0x1b] = static_cast<CommandHandler>(&ClientScriptCommand::INTTOSTRING);
-    commandTable[0x1c] = static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOCONSOLE);
-    commandTable[0x1d] = static_cast<CommandHandler>(&ClientScriptCommand::GETINTTOKEN);
-    commandTable[0x1e] = static_cast<CommandHandler>(&ClientScriptCommand::GETFLOATTOKEN);
-    commandTable[0x1f] = static_cast<CommandHandler>(&ClientScriptCommand::GETSTRINGTOKEN);
-    commandTable[0x20] = static_cast<CommandHandler>(&ClientScriptCommand::SETINTTOKEN);
-    commandTable[0x21] = static_cast<CommandHandler>(&ClientScriptCommand::SETFLOATTOKEN);
-    commandTable[0x22] = static_cast<CommandHandler>(&ClientScriptCommand::SETSTRINGTOKEN);
-    commandTable[0x23] = static_cast<CommandHandler>(&ClientScriptCommand::GETPARTYSIZE);
-    commandTable[0x25] = static_cast<CommandHandler>(&ClientScriptCommand::PROBE);
-    commandTable[0x26] = static_cast<CommandHandler>(&ClientScriptCommand::INTTOFLOAT);
-    commandTable[0x27] = static_cast<CommandHandler>(&ClientScriptCommand::FLOATTOINT);
-    commandTable[0x28] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMDIALOG);
-    commandTable[0x29] = static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOLOGWINDOW);
-    commandTable[0x2a] = static_cast<CommandHandler>(&ClientScriptCommand::SENDDIALOGREPLY);
-    commandTable[0x2f] = static_cast<CommandHandler>(&ClientScriptCommand::SETCOMBATSTATE);
-    commandTable[0x30] = static_cast<CommandHandler>(&ClientScriptCommand::GETAREANAME);
-    commandTable[0x31] = static_cast<CommandHandler>(&ClientScriptCommand::VECTORTOSTRING);
-    commandTable[0x32] = static_cast<CommandHandler>(&ClientScriptCommand::ISINDIALOG);
-    commandTable[0x33] = static_cast<CommandHandler>(&ClientScriptCommand::GETSTRINGLENGTH);
-    commandTable[0x34] = static_cast<CommandHandler>(&ClientScriptCommand::SUBSTRING);
-    commandTable[0x35] = static_cast<CommandHandler>(&ClientScriptCommand::GETCOMBATSTATE);
-    commandTable[0x36] = static_cast<CommandHandler>(&ClientScriptCommand::GETWAITUNTILRESULT);
-    commandTable[0x37] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DARESOURCE);
-    commandTable[0x38] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DASTRING);
-    commandTable[0x39] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DAINT);
-    commandTable[0x3a] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DAFLOAT);
-    commandTable[0x3b] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DAROWS);
-    commandTable[0x3c] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DACOLUMNS);
-    commandTable[0x3d] = static_cast<CommandHandler>(&ClientScriptCommand::FLOATTOSTRING);
-    commandTable[0x3e] = static_cast<CommandHandler>(&ClientScriptCommand::GETARRAYSIZE);
-    commandTable[0x3f] = static_cast<CommandHandler>(&ClientScriptCommand::RANDOM);
-    commandTable[0x40] = static_cast<CommandHandler>(&ClientScriptCommand::GETISVISIBLE);
-    commandTable[0x41] = static_cast<CommandHandler>(&ClientScriptCommand::SQRT);
-    commandTable[0x42] = static_cast<CommandHandler>(&ClientScriptCommand::GETROOMID);
-    commandTable[0x43] = static_cast<CommandHandler>(&ClientScriptCommand::GETROOMVISIBILITY);
-    commandTable[0x44] = static_cast<CommandHandler>(&ClientScriptCommand::GETTIME);
-    commandTable[0x47] = static_cast<CommandHandler>(&ClientScriptCommand::ISHOSTILETOPLAYER);
-    commandTable[0x46] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTTAG);
-    commandTable[0x48] = static_cast<CommandHandler>(&ClientScriptCommand::GETISLEVELLOADED);
-    commandTable[0x49] = static_cast<CommandHandler>(&ClientScriptCommand::GETEFFECTS);
-    commandTable[0x4a] = static_cast<CommandHandler>(&ClientScriptCommand::GETEFFECTS);
-    commandTable[0x4b] = static_cast<CommandHandler>(&ClientScriptCommand::GETACTIVEWEAPONSET);
-    commandTable[0x4c] = static_cast<CommandHandler>(&ClientScriptCommand::SWITCHWEAPONSET);
-    commandTable[0x4d] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMLOOTOBJECT);
-    commandTable[0x4e] = static_cast<CommandHandler>(&ClientScriptCommand::GUIPRINTHIERARCHY);
-    commandTable[0x4f] = static_cast<CommandHandler>(&ClientScriptCommand::GUIFINDELEMENT);
-    commandTable[0x50] = static_cast<CommandHandler>(&ClientScriptCommand::GUICALLFUNCTION);
-    commandTable[0x51] = static_cast<CommandHandler>(&ClientScriptCommand::GETITEMSININVENTORY);
-    commandTable[0x52] = static_cast<CommandHandler>(&ClientScriptCommand::OBJECTTOSTRING);
-    commandTable[0x53] = static_cast<CommandHandler>(&ClientScriptCommand::FINDSUBSTRING);
-    commandTable[0x54] = static_cast<CommandHandler>(&ClientScriptCommand::GETMODULE);
-    commandTable[0x55] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGUPPERCASE);
-    commandTable[0x56] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGUPPERCASE);
-    commandTable[0x57] = static_cast<CommandHandler>(&ClientScriptCommand::GETLOCALSTRING);
-    commandTable[0x58] = static_cast<CommandHandler>(&ClientScriptCommand::SETLOCALSTRING);
-    commandTable[0x59] = static_cast<CommandHandler>(&ClientScriptCommand::GETLOCALSTRING);
-    commandTable[0x5a] = static_cast<CommandHandler>(&ClientScriptCommand::SETLOCALSTRING);
-    commandTable[0x5b] = static_cast<CommandHandler>(&ClientScriptCommand::GETLOCALSTRING);
-    commandTable[0x5c] = static_cast<CommandHandler>(&ClientScriptCommand::SETLOCALSTRING);
-    commandTable[0x5d] = static_cast<CommandHandler>(&ClientScriptCommand::SENDTPMMESSAGE);
-    commandTable[0x5e] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
-    commandTable[0x5f] = static_cast<CommandHandler>(&ClientScriptCommand::SETOBJECTACTIVE);
-    commandTable[0x60] = static_cast<CommandHandler>(&ClientScriptCommand::GETPERCEIVEDCREATURELIST);
-    commandTable[0x69] = static_cast<CommandHandler>(&ClientScriptCommand::CLEARPERCEPTIONLIST);
-    commandTable[0x6a] = static_cast<CommandHandler>(&ClientScriptCommand::ISPERCEIVING);
-    commandTable[0x61] = static_cast<CommandHandler>(&ClientScriptCommand::GETCREATUREPROPERTY);
-    commandTable[0x62] = static_cast<CommandHandler>(&ClientScriptCommand::SETCREATUREPROPERTY);
-    commandTable[99] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
-    commandTable[100] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
-    commandTable[0x65] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
-    commandTable[0x66] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
-    commandTable[0x67] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DAROWS);
-    commandTable[0x68] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DACOLUMNS);
-    commandTable[0x6b] = static_cast<CommandHandler>(&ClientScriptCommand::SETORIENTATION);
-    commandTable[0x6c] = static_cast<CommandHandler>(&ClientScriptCommand::GETPOSITION);
-    commandTable[0x6d] = static_cast<CommandHandler>(&ClientScriptCommand::SETORIENTATION);
-    commandTable[0x6e] = static_cast<CommandHandler>(&ClientScriptCommand::GETCURRENTSCRIPTNAME);
-    commandTable[0x6f] = static_cast<CommandHandler>(&ClientScriptCommand::GETRESREF);
-    commandTable[0x70] = static_cast<CommandHandler>(&ClientScriptCommand::GETATTACKTARGET);
-    commandTable[0x71] = static_cast<CommandHandler>(&ClientScriptCommand::GETCOMMANDQUEUESIZE);
-    commandTable[0x72] = &CClientVirtualMachineCommands::AddCommand;
-    commandTable[0x73] = static_cast<CommandHandler>(&ClientScriptCommand::COMMANDMOVETOOBJECT);
-    commandTable[0x74] = static_cast<CommandHandler>(&ClientScriptCommand::RANDOMFLOAT);
-    commandTable[0x75] = static_cast<CommandHandler>(&ClientScriptCommand::ISSTRINGEMPTY);
-    commandTable[0x76] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
-    commandTable[0x77] = static_cast<CommandHandler>(&ClientScriptCommand::SETSTEALTHENABLED);
-    commandTable[0x78] = static_cast<CommandHandler>(&ClientScriptCommand::SETOBJECTTAG);
-    commandTable[0x79] = static_cast<CommandHandler>(&ClientScriptCommand::SETPLACEABLESTATE);
-    commandTable[0x7a] = static_cast<CommandHandler>(&ClientScriptCommand::INTRIGGER);
-    commandTable[0x7b] = static_cast<CommandHandler>(&ClientScriptCommand::CHECKLINEOFSIGHTOBJECT);
-    commandTable[0x7c] = static_cast<CommandHandler>(&ClientScriptCommand::ADDABILITY);
-    commandTable[0x7d] = static_cast<CommandHandler>(&ClientScriptCommand::ADDABILITY);
-    commandTable[0x7e] = static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLESTATE);
-    commandTable[0x7f] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
-    commandTable[0x80] = static_cast<CommandHandler>(&ClientScriptCommand::GETEFFECTID);
-    commandTable[0x81] = static_cast<CommandHandler>(&ClientScriptCommand::ISEFFECTVALID);
-    commandTable[0x82] = static_cast<CommandHandler>(&ClientScriptCommand::GETREMAININGCOOLDOWN);
-    commandTable[0x83] = static_cast<CommandHandler>(&ClientScriptCommand::GETCREATUREGORELEVEL);
-    commandTable[0x84] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGTOFLOAT);
-    commandTable[0x85] = static_cast<CommandHandler>(&ClientScriptCommand::GETHERO);
-    commandTable[0x86] = static_cast<CommandHandler>(&ClientScriptCommand::GETATTACKTARGET);
-    commandTable[0x87] = static_cast<CommandHandler>(&ClientScriptCommand::ENGINE_SETIMMORTAL);
-    commandTable[0x88] = static_cast<CommandHandler>(&ClientScriptCommand::COS);
-    commandTable[0x89] = static_cast<CommandHandler>(&ClientScriptCommand::SIN);
-    commandTable[0x8a] = static_cast<CommandHandler>(&ClientScriptCommand::TAN);
-    commandTable[0x8b] = static_cast<CommandHandler>(&ClientScriptCommand::ACOS);
-    commandTable[0x8c] = static_cast<CommandHandler>(&ClientScriptCommand::ASIN);
-    commandTable[0x8d] = static_cast<CommandHandler>(&ClientScriptCommand::ATAN);
-    commandTable[0x8e] = static_cast<CommandHandler>(&ClientScriptCommand::GETPARTYLIST);
-    commandTable[0x8f] = static_cast<CommandHandler>(&ClientScriptCommand::GETITEMMATERIALTYPE);
-    commandTable[0x90] = static_cast<CommandHandler>(&ClientScriptCommand::DOAREATRANSITION);
-    commandTable[0x91] = FoldedClientCommandHandler(&ScriptCommand::OPENITEMUPGRADEGUI);
-    commandTable[0x92] = static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLETREASURERANK);
-    commandTable[0x93] = static_cast<CommandHandler>(&ClientScriptCommand::GETCREATURERANK);
-    commandTable[0x94] = static_cast<CommandHandler>(&ClientScriptCommand::GETMONEY);
-    commandTable[0x95] = static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
-    commandTable[0x96] = static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
-    commandTable[0x97] = static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
-    commandTable[0x98] = static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
-    commandTable[0x99] = static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
-    commandTable[0x9a] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTVISIBILITY);
-    commandTable[0x9b] = static_cast<CommandHandler>(&ClientScriptCommand::GETVISUALEFFECTID);
-    commandTable[0x9c] = static_cast<CommandHandler>(&ClientScriptCommand::FIREPROJECTILE);
-    commandTable[0x9d] = static_cast<CommandHandler>(&ClientScriptCommand::FIREPROJECTILE);
-    commandTable[0x9e] = static_cast<CommandHandler>(&ClientScriptCommand::SETTACTICENTRY);
-    commandTable[0x9f] = static_cast<CommandHandler>(&ClientScriptCommand::SETNUMTACTICS);
-    commandTable[0xa0] = static_cast<CommandHandler>(&ClientScriptCommand::SETPRIMARYCONTROLLED);
-    commandTable[0xa1] = static_cast<CommandHandler>(&ClientScriptCommand::GETCREATUREBODYBAG);
-    commandTable[0xa2] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTSINAREA);
-    commandTable[0xa3] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTTYPE);
-    commandTable[0xa4] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
-    commandTable[0xa5] = static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLEBASETYPE);
-    commandTable[0xa6] = static_cast<CommandHandler>(&ClientScriptCommand::GETBASEITEMTYPE);
-    commandTable[0xa7] = static_cast<CommandHandler>(&ClientScriptCommand::GETCREATURETREASURECATEGORY);
-    commandTable[0xa8] = static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLETREASURECATEGORY);
-    commandTable[0xa9] = static_cast<CommandHandler>(&ClientScriptCommand::GETITEMVALUE);
-    commandTable[0xaa] = static_cast<CommandHandler>(&ClientScriptCommand::GETCREATURERACIALTYPE);
-    commandTable[0xab] = static_cast<CommandHandler>(&ClientScriptCommand::GETHASACHIEVEMENTBYID);
+    commandTable[CLIENT_COMMAND_CONSOLECOMMAND] = static_cast<CommandHandler>(&ClientScriptCommand::CONSOLECOMMAND);
+    commandTable[CLIENT_COMMAND_ISCAMPAIGNLOADED] = static_cast<CommandHandler>(&ClientScriptCommand::ISCAMPAIGNLOADED);
+    commandTable[CLIENT_COMMAND_PERFORMWALKTO] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMWALKTO);
+    commandTable[CLIENT_COMMAND_SHUTDOWN] = static_cast<CommandHandler>(&ClientScriptCommand::SHUTDOWN);
+    commandTable[CLIENT_COMMAND_VECTOR] = static_cast<CommandHandler>(&ClientScriptCommand::VECTOR);
+    commandTable[CLIENT_COMMAND_EQUIPITEM] = static_cast<CommandHandler>(&ClientScriptCommand::EQUIPITEM);
+    commandTable[CLIENT_COMMAND_UNEQUIPITEM] = static_cast<CommandHandler>(&ClientScriptCommand::UNEQUIPITEM);
+    commandTable[CLIENT_COMMAND_GETITEMINEQUIPSLOT] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETITEMINEQUIPSLOT);
+    commandTable[CLIENT_COMMAND_PRINTTOLOG] = static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOLOG);
+    commandTable[CLIENT_COMMAND_ASSERT] = static_cast<CommandHandler>(&ClientScriptCommand::ASSERT);
+    commandTable[CLIENT_COMMAND_SETWAITTIMEOUT] = static_cast<CommandHandler>(&ClientScriptCommand::SETWAITTIMEOUT);
+    commandTable[CLIENT_COMMAND_GETSELECTEDCHARACTER] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETSELECTEDCHARACTER);
+    commandTable[CLIENT_COMMAND_GETCONTROLLEDCHARACTER] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCONTROLLEDCHARACER);
+    commandTable[CLIENT_COMMAND_GETISOBJECTVALID] = static_cast<CommandHandler>(&ClientScriptCommand::GETISOBJECTVALID);
+    commandTable[CLIENT_COMMAND_GETPOSITION] = static_cast<CommandHandler>(&ClientScriptCommand::GETPOSITION);
+    commandTable[CLIENT_COMMAND_GETOBJECTBYTAG] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTBYTAG);
+    commandTable[CLIENT_COMMAND_GETDISTANCEBETWEENOBJECTS] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETDISTANCEBETWEENOBJECTS);
+    commandTable[CLIENT_COMMAND_GETCURRENTANIMATION] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCURRENTANIMATION);
+    commandTable[CLIENT_COMMAND_SETANIMATION] = static_cast<CommandHandler>(&ClientScriptCommand::SETANIMATION);
+    commandTable[CLIENT_COMMAND_PLAYFIREANDFORGETANIMATION] =
+        static_cast<CommandHandler>(&ClientScriptCommand::PLAYFIREANDFORGETANIMATION);
+    commandTable[CLIENT_COMMAND_GETANIMATIONLENGTH] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETANIMATIONLENGTH);
+    commandTable[CLIENT_COMMAND_GETANIMATIONEVENTTIME] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETANIMATIONEVENTTIME);
+    commandTable[CLIENT_COMMAND_PERFORMUSEOBJECT] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMUSEOBJECT);
+    commandTable[CLIENT_COMMAND_PRINTTOLOGANDFLUSH] =
+        static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOLOGANDFLUSH);
+    commandTable[CLIENT_COMMAND_EXIT] = static_cast<CommandHandler>(&ClientScriptCommand::EXIT);
+    commandTable[CLIENT_COMMAND_STRINGTOINT] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGTOINT);
+    commandTable[CLIENT_COMMAND_PERFORMATTACK] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMATTACK);
+    commandTable[CLIENT_COMMAND_GETCURRENTHEALTH] = static_cast<CommandHandler>(&ClientScriptCommand::GETCURRENTHEALTH);
+    commandTable[CLIENT_COMMAND_GETARMOUR] = static_cast<CommandHandler>(&ClientScriptCommand::GETARMOUR);
+    commandTable[CLIENT_COMMAND_GETISDEAD] = static_cast<CommandHandler>(&ClientScriptCommand::GETISDEAD);
+    commandTable[CLIENT_COMMAND_PERFORMABILITY] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMABILITY);
+    commandTable[CLIENT_COMMAND_INTTOSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::INTTOSTRING);
+    commandTable[CLIENT_COMMAND_PRINTTOCONSOLE] = static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOCONSOLE);
+    commandTable[CLIENT_COMMAND_GETINTTOKEN] = static_cast<CommandHandler>(&ClientScriptCommand::GETINTTOKEN);
+    commandTable[CLIENT_COMMAND_GETFLOATTOKEN] = static_cast<CommandHandler>(&ClientScriptCommand::GETFLOATTOKEN);
+    commandTable[CLIENT_COMMAND_GETSTRINGTOKEN] = static_cast<CommandHandler>(&ClientScriptCommand::GETSTRINGTOKEN);
+    commandTable[CLIENT_COMMAND_SETINTTOKEN] = static_cast<CommandHandler>(&ClientScriptCommand::SETINTTOKEN);
+    commandTable[CLIENT_COMMAND_SETFLOATTOKEN] = static_cast<CommandHandler>(&ClientScriptCommand::SETFLOATTOKEN);
+    commandTable[CLIENT_COMMAND_SETSTRINGTOKEN] = static_cast<CommandHandler>(&ClientScriptCommand::SETSTRINGTOKEN);
+    commandTable[CLIENT_COMMAND_GETPARTYSIZE] = static_cast<CommandHandler>(&ClientScriptCommand::GETPARTYSIZE);
+    commandTable[CLIENT_COMMAND_PROBE] = static_cast<CommandHandler>(&ClientScriptCommand::PROBE);
+    commandTable[CLIENT_COMMAND_INTTOFLOAT] = static_cast<CommandHandler>(&ClientScriptCommand::INTTOFLOAT);
+    commandTable[CLIENT_COMMAND_FLOATTOINT] = static_cast<CommandHandler>(&ClientScriptCommand::FLOATTOINT);
+    commandTable[CLIENT_COMMAND_PERFORMDIALOG] = static_cast<CommandHandler>(&ClientScriptCommand::PERFORMDIALOG);
+    commandTable[CLIENT_COMMAND_PRINTTOLOGWINDOW] = static_cast<CommandHandler>(&ClientScriptCommand::PRINTTOLOGWINDOW);
+    commandTable[CLIENT_COMMAND_SENDDIALOGREPLY] = static_cast<CommandHandler>(&ClientScriptCommand::SENDDIALOGREPLY);
+    commandTable[CLIENT_COMMAND_SETCOMBATSTATE] = static_cast<CommandHandler>(&ClientScriptCommand::SETCOMBATSTATE);
+    commandTable[CLIENT_COMMAND_GETAREANAME] = static_cast<CommandHandler>(&ClientScriptCommand::GETAREANAME);
+    commandTable[CLIENT_COMMAND_VECTORTOSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::VECTORTOSTRING);
+    commandTable[CLIENT_COMMAND_ISINDIALOG] = static_cast<CommandHandler>(&ClientScriptCommand::ISINDIALOG);
+    commandTable[CLIENT_COMMAND_GETSTRINGLENGTH] = static_cast<CommandHandler>(&ClientScriptCommand::GETSTRINGLENGTH);
+    commandTable[CLIENT_COMMAND_SUBSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::SUBSTRING);
+    commandTable[CLIENT_COMMAND_GETCOMBATSTATE] = static_cast<CommandHandler>(&ClientScriptCommand::GETCOMBATSTATE);
+    commandTable[CLIENT_COMMAND_GETWAITUNTILRESULT] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETWAITUNTILRESULT);
+    commandTable[CLIENT_COMMAND_GET2DARESOURCE] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DARESOURCE);
+    commandTable[CLIENT_COMMAND_GET2DASTRING] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DASTRING);
+    commandTable[CLIENT_COMMAND_GET2DAINT] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DAINT);
+    commandTable[CLIENT_COMMAND_GET2DAFLOAT] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DAFLOAT);
+    commandTable[CLIENT_COMMAND_GET2DAROWS] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DAROWS);
+    commandTable[CLIENT_COMMAND_GET2DACOLUMNS] = static_cast<CommandHandler>(&ClientScriptCommand::GET2DACOLUMNS);
+    commandTable[CLIENT_COMMAND_FLOATTOSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::FLOATTOSTRING);
+    commandTable[CLIENT_COMMAND_GETARRAYSIZE] = static_cast<CommandHandler>(&ClientScriptCommand::GETARRAYSIZE);
+    commandTable[CLIENT_COMMAND_RANDOM] = static_cast<CommandHandler>(&ClientScriptCommand::RANDOM);
+    commandTable[CLIENT_COMMAND_GETISVISIBLE] = static_cast<CommandHandler>(&ClientScriptCommand::GETISVISIBLE);
+    commandTable[CLIENT_COMMAND_SQRT] = static_cast<CommandHandler>(&ClientScriptCommand::SQRT);
+    commandTable[CLIENT_COMMAND_GETROOMID] = static_cast<CommandHandler>(&ClientScriptCommand::GETROOMID);
+    commandTable[CLIENT_COMMAND_GETROOMVISIBILITY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETROOMVISIBILITY);
+    commandTable[CLIENT_COMMAND_GETTIME] = static_cast<CommandHandler>(&ClientScriptCommand::GETTIME);
+    commandTable[CLIENT_COMMAND_ISHOSTILETOPLAYER] =
+        static_cast<CommandHandler>(&ClientScriptCommand::ISHOSTILETOPLAYER);
+    commandTable[CLIENT_COMMAND_GETOBJECTTAG] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTTAG);
+    commandTable[CLIENT_COMMAND_GETISLEVELLOADED] = static_cast<CommandHandler>(&ClientScriptCommand::GETISLEVELLOADED);
+    commandTable[CLIENT_COMMAND_GETEFFECTS] = static_cast<CommandHandler>(&ClientScriptCommand::GETEFFECTS);
+    commandTable[CLIENT_COMMAND_HASEFFECTS] = static_cast<CommandHandler>(&ClientScriptCommand::GETEFFECTS);
+    commandTable[CLIENT_COMMAND_GETACTIVEWEAPONSET] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETACTIVEWEAPONSET);
+    commandTable[CLIENT_COMMAND_SWITCHWEAPONSET] = static_cast<CommandHandler>(&ClientScriptCommand::SWITCHWEAPONSET);
+    commandTable[CLIENT_COMMAND_PERFORMLOOTOBJECT] =
+        static_cast<CommandHandler>(&ClientScriptCommand::PERFORMLOOTOBJECT);
+    commandTable[CLIENT_COMMAND_GUIPRINTHIERARCHY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GUIPRINTHIERARCHY);
+    commandTable[CLIENT_COMMAND_GUIFINDELEMENT] = static_cast<CommandHandler>(&ClientScriptCommand::GUIFINDELEMENT);
+    commandTable[CLIENT_COMMAND_GUICALLFUNCTION] = static_cast<CommandHandler>(&ClientScriptCommand::GUICALLFUNCTION);
+    commandTable[CLIENT_COMMAND_GETITEMSININVENTORY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETITEMSININVENTORY);
+    commandTable[CLIENT_COMMAND_OBJECTTOSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::OBJECTTOSTRING);
+    commandTable[CLIENT_COMMAND_FINDSUBSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::FINDSUBSTRING);
+    commandTable[CLIENT_COMMAND_GETMODULE] = static_cast<CommandHandler>(&ClientScriptCommand::GETMODULE);
+    commandTable[CLIENT_COMMAND_STRINGUPPERCASE] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGUPPERCASE);
+    commandTable[CLIENT_COMMAND_STRINGLOWERCASE] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGUPPERCASE);
+    commandTable[CLIENT_COMMAND_GETLOCALSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::GETLOCALSTRING);
+    commandTable[CLIENT_COMMAND_SETLOCALSTRING] = static_cast<CommandHandler>(&ClientScriptCommand::SETLOCALSTRING);
+    commandTable[CLIENT_COMMAND_GETLOCALINT] = static_cast<CommandHandler>(&ClientScriptCommand::GETLOCALSTRING);
+    commandTable[CLIENT_COMMAND_SETLOCALINT] = static_cast<CommandHandler>(&ClientScriptCommand::SETLOCALSTRING);
+    commandTable[CLIENT_COMMAND_GETLOCALFLOAT] = static_cast<CommandHandler>(&ClientScriptCommand::GETLOCALSTRING);
+    commandTable[CLIENT_COMMAND_SETLOCALFLOAT] = static_cast<CommandHandler>(&ClientScriptCommand::SETLOCALSTRING);
+    commandTable[CLIENT_COMMAND_SENDTPMMESSAGE] = static_cast<CommandHandler>(&ClientScriptCommand::SENDTPMMESSAGE);
+    commandTable[CLIENT_COMMAND_GETOBJECTACTIVE] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
+    commandTable[CLIENT_COMMAND_SETOBJECTACTIVE] = static_cast<CommandHandler>(&ClientScriptCommand::SETOBJECTACTIVE);
+    commandTable[CLIENT_COMMAND_GETPERCEIVEDCREATURELIST] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETPERCEIVEDCREATURELIST);
+    commandTable[CLIENT_COMMAND_CLEARPERCEPTIONLIST] =
+        static_cast<CommandHandler>(&ClientScriptCommand::CLEARPERCEPTIONLIST);
+    commandTable[CLIENT_COMMAND_ISPERCEIVING] = static_cast<CommandHandler>(&ClientScriptCommand::ISPERCEIVING);
+    commandTable[CLIENT_COMMAND_GETCREATUREPROPERTY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCREATUREPROPERTY);
+    commandTable[CLIENT_COMMAND_SETCREATUREPROPERTY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::SETCREATUREPROPERTY);
+    commandTable[CLIENT_COMMAND_GETM2DASTRING] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
+    commandTable[CLIENT_COMMAND_GETM2DARESOURCE] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
+    commandTable[CLIENT_COMMAND_GETM2DAINT] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
+    commandTable[CLIENT_COMMAND_GETM2DAFLOAT] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DASTRING);
+    commandTable[CLIENT_COMMAND_GETM2DAROWS] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DAROWS);
+    commandTable[CLIENT_COMMAND_GETM2DACOLUMNS] = static_cast<CommandHandler>(&ClientScriptCommand::GETM2DACOLUMNS);
+    commandTable[CLIENT_COMMAND_SETORIENTATION] = static_cast<CommandHandler>(&ClientScriptCommand::SETORIENTATION);
+    commandTable[CLIENT_COMMAND_GETORIENTATION] = static_cast<CommandHandler>(&ClientScriptCommand::GETPOSITION);
+    commandTable[CLIENT_COMMAND_SETPOSITION] = static_cast<CommandHandler>(&ClientScriptCommand::SETORIENTATION);
+    commandTable[CLIENT_COMMAND_GETCURRENTSCRIPTNAME] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCURRENTSCRIPTNAME);
+    commandTable[CLIENT_COMMAND_GETRESREF] = static_cast<CommandHandler>(&ClientScriptCommand::GETRESREF);
+    commandTable[CLIENT_COMMAND_GETATTACKTARGET] = static_cast<CommandHandler>(&ClientScriptCommand::GETATTACKTARGET);
+    commandTable[CLIENT_COMMAND_GETCOMMANDQUEUESIZE] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCOMMANDQUEUESIZE);
+    commandTable[CLIENT_COMMAND_ADDCOMMAND] = &CClientVirtualMachineCommands::AddCommand;
+    commandTable[CLIENT_COMMAND_COMMANDMOVETOOBJECT] =
+        static_cast<CommandHandler>(&ClientScriptCommand::COMMANDMOVETOOBJECT);
+    commandTable[CLIENT_COMMAND_RANDOMFLOAT] = static_cast<CommandHandler>(&ClientScriptCommand::RANDOMFLOAT);
+    commandTable[CLIENT_COMMAND_ISSTRINGEMPTY] = static_cast<CommandHandler>(&ClientScriptCommand::ISSTRINGEMPTY);
+    commandTable[CLIENT_COMMAND_GETWEAPONSTYLE] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
+    commandTable[CLIENT_COMMAND_SETSTEALTHENABLED] =
+        static_cast<CommandHandler>(&ClientScriptCommand::SETSTEALTHENABLED);
+    commandTable[CLIENT_COMMAND_SETOBJECTTAG] = static_cast<CommandHandler>(&ClientScriptCommand::SETOBJECTTAG);
+    commandTable[CLIENT_COMMAND_SETPLACEABLESTATE] =
+        static_cast<CommandHandler>(&ClientScriptCommand::SETPLACEABLESTATE);
+    commandTable[CLIENT_COMMAND_INTRIGGER] = static_cast<CommandHandler>(&ClientScriptCommand::INTRIGGER);
+    commandTable[CLIENT_COMMAND_CHECKLINEOFSIGHTOBJECT] =
+        static_cast<CommandHandler>(&ClientScriptCommand::CHECKLINEOFSIGHTOBJECT);
+    commandTable[CLIENT_COMMAND_ADDABILITY] = static_cast<CommandHandler>(&ClientScriptCommand::ADDABILITY);
+    commandTable[CLIENT_COMMAND_HASABILITY] = static_cast<CommandHandler>(&ClientScriptCommand::ADDABILITY);
+    commandTable[CLIENT_COMMAND_GETPLACEABLESTATE] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLESTATE);
+    commandTable[CLIENT_COMMAND_GETSTEALTHENABLED] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
+    commandTable[CLIENT_COMMAND_GETEFFECTID] = static_cast<CommandHandler>(&ClientScriptCommand::GETEFFECTID);
+    commandTable[CLIENT_COMMAND_ISEFFECTVALID] = static_cast<CommandHandler>(&ClientScriptCommand::ISEFFECTVALID);
+    commandTable[CLIENT_COMMAND_GETREMAININGCOOLDOWN] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETREMAININGCOOLDOWN);
+    commandTable[CLIENT_COMMAND_GETCREATUREGORELEVEL] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCREATUREGORELEVEL);
+    commandTable[CLIENT_COMMAND_STRINGTOFLOAT] = static_cast<CommandHandler>(&ClientScriptCommand::STRINGTOFLOAT);
+    commandTable[CLIENT_COMMAND_GETHERO] = static_cast<CommandHandler>(&ClientScriptCommand::GETHERO);
+    commandTable[CLIENT_COMMAND_GETAREA] = static_cast<CommandHandler>(&ClientScriptCommand::GETATTACKTARGET);
+    commandTable[CLIENT_COMMAND_ENGINE_SETIMMORTAL] =
+        static_cast<CommandHandler>(&ClientScriptCommand::ENGINE_SETIMMORTAL);
+    commandTable[CLIENT_COMMAND_COS] = static_cast<CommandHandler>(&ClientScriptCommand::COS);
+    commandTable[CLIENT_COMMAND_SIN] = static_cast<CommandHandler>(&ClientScriptCommand::SIN);
+    commandTable[CLIENT_COMMAND_TAN] = static_cast<CommandHandler>(&ClientScriptCommand::TAN);
+    commandTable[CLIENT_COMMAND_ACOS] = static_cast<CommandHandler>(&ClientScriptCommand::ACOS);
+    commandTable[CLIENT_COMMAND_ASIN] = static_cast<CommandHandler>(&ClientScriptCommand::ASIN);
+    commandTable[CLIENT_COMMAND_ATAN] = static_cast<CommandHandler>(&ClientScriptCommand::ATAN);
+    commandTable[CLIENT_COMMAND_GETPARTYLIST] = static_cast<CommandHandler>(&ClientScriptCommand::GETPARTYLIST);
+    commandTable[CLIENT_COMMAND_GETITEMMATERIALTYPE] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETITEMMATERIALTYPE);
+    commandTable[CLIENT_COMMAND_DOAREATRANSITION] = static_cast<CommandHandler>(&ClientScriptCommand::DOAREATRANSITION);
+    commandTable[CLIENT_COMMAND_OPENITEMUPGRADEGUI] = &CVirtualMachineCmdImplementer::OPENITEMUPGRADEGUI;
+    commandTable[CLIENT_COMMAND_GETPLACEABLETREASURERANK] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLETREASURERANK);
+    commandTable[CLIENT_COMMAND_GETCREATURERANK] = static_cast<CommandHandler>(&ClientScriptCommand::GETCREATURERANK);
+    commandTable[CLIENT_COMMAND_GETMONEY] = static_cast<CommandHandler>(&ClientScriptCommand::GETMONEY);
+    commandTable[CLIENT_COMMAND_GETNEARESTOBJECTBYTAG] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
+    commandTable[CLIENT_COMMAND_GETNEARESTOBJECT] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
+    commandTable[CLIENT_COMMAND_GETNEARESTOBJECTBYGROUP] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
+    commandTable[CLIENT_COMMAND_GETNEARESTOBJECTBYHOSTILITY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
+    commandTable[CLIENT_COMMAND_GETNEARESTOBJECTTOLOCATION] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETNEARESTOBJECTBYTAG);
+    commandTable[CLIENT_COMMAND_GETOBJECTVISIBILITY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTVISIBILITY);
+    commandTable[CLIENT_COMMAND_GETVISUALEFFECTID] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETVISUALEFFECTID);
+    commandTable[CLIENT_COMMAND_FIREPROJECTILETOPOSITION] =
+        static_cast<CommandHandler>(&ClientScriptCommand::FIREPROJECTILE);
+    commandTable[CLIENT_COMMAND_FIREPROJECTILEATOBJECT] =
+        static_cast<CommandHandler>(&ClientScriptCommand::FIREPROJECTILE);
+    commandTable[CLIENT_COMMAND_SETTACTICENTRY] = static_cast<CommandHandler>(&ClientScriptCommand::SETTACTICENTRY);
+    commandTable[CLIENT_COMMAND_SETNUMTACTICS] = static_cast<CommandHandler>(&ClientScriptCommand::SETNUMTACTICS);
+    commandTable[CLIENT_COMMAND_SETPRIMARYCONTROLLED] =
+        static_cast<CommandHandler>(&ClientScriptCommand::SETPRIMARYCONTROLLED);
+    commandTable[CLIENT_COMMAND_GETCREATUREBODYBAG] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCREATUREBODYBAG);
+    commandTable[CLIENT_COMMAND_GETOBJECTSINAREA] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTSINAREA);
+    commandTable[CLIENT_COMMAND_GETOBJECTTYPE] = static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTTYPE);
+    commandTable[CLIENT_COMMAND_GETOBJECTINTERACTIVE] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETOBJECTACTIVE);
+    commandTable[CLIENT_COMMAND_GETPLACEABLEBASETYPE] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLEBASETYPE);
+    commandTable[CLIENT_COMMAND_GETBASEITEMTYPE] = static_cast<CommandHandler>(&ClientScriptCommand::GETBASEITEMTYPE);
+    commandTable[CLIENT_COMMAND_GETCREATURETREASURECATEGORY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCREATURETREASURECATEGORY);
+    commandTable[CLIENT_COMMAND_GETPLACEABLETREASURECATEGORY] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETPLACEABLETREASURECATEGORY);
+    commandTable[CLIENT_COMMAND_GETITEMVALUE] = static_cast<CommandHandler>(&ClientScriptCommand::GETITEMVALUE);
+    commandTable[CLIENT_COMMAND_GETCREATURERACIALTYPE] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETCREATURERACIALTYPE);
+    commandTable[CLIENT_COMMAND_GETHASACHIEVEMENTBYID] =
+        static_cast<CommandHandler>(&ClientScriptCommand::GETHASACHIEVEMENTBYID);
 }
 
 // From

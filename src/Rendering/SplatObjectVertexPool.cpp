@@ -4,7 +4,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include <map>
 #include "D3DDriver/D3DGraphicsDriverManager.h"

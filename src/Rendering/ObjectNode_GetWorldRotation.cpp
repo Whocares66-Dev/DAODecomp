@@ -281,14 +281,11 @@ void GraphicsStructures::ObjectNode::GetWorldMatrix(void *matrix16)
 }
 
 // FUNCTION: 0x0055E000
-void GraphicsStructures::ObjectNode::SetFaceFXTransform(const float *rotation4, const float *translation4,
-                                                        const float *scale4)
+void GraphicsStructures::ObjectNode::SetFaceFXTransform(const Quaternion &rotation, const Math::Vector4f &translation,
+                                                        const Math::Vector4f &scale)
 {
-    faceRotation.x = rotation4[0];
-    faceRotation.y = rotation4[1];
-    faceRotation.z = rotation4[2];
-    faceRotation.w = rotation4[3];
-    faceTranslation.simd = *(const __m128 *)translation4;
+    faceRotation = rotation;
+    faceTranslation.simd = translation.v;
 }
 
 // FUNCTION: 0x0055E040

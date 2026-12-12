@@ -46,6 +46,7 @@ class GFxState : public GRefCountBase<GFxState>
         // 0x1D).
         State_JpegSupport = 0x1C,
         State_ZlibSupport = 0x1D,
+        State_PNGSupport = 0x1F, // GFxLoadStates requests this at 0x0091F4BE.
         State_TestStream = 0x20
     };
 

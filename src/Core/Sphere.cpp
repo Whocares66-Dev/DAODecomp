@@ -42,12 +42,7 @@ void Math::Sphere::TransformPositionInPlace(const Matrix4x4f &matrix)
 {
     Math::Vector4f v(center.x, center.y, center.z, 1.0f);
     Math::Vector4f out;
-    Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&out, matrix, v);
-    Math::Vector4f res;
-    res.x = r->x;
-    res.y = r->y;
-    res.z = r->z;
-    res.w = r->w;
+    Math::Vector4f res(*Math::Matrix4x4f::MultiplyVector4(&out, matrix, v));
     res.NormalizeW();
     center.v = res.v;
 }

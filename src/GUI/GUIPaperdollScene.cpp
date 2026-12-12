@@ -6,12 +6,6 @@
 #include <tinyxml.h>
 #include <windows.h>
 
-#include "GUI/CharGenMorphConfig.h"
-#include "GUI/ComposeMorphTask.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
-
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CameraRig.h"
@@ -55,6 +49,12 @@
 #include "TexManager/TextureManager.h"
 #include "VfxManager.h"
 #include "WideStringStream.h"
+
+#include "GUI/CharGenMorphConfig.h"
+#include "GUI/ComposeMorphTask.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
 
 #include "CharGenAssignAbilityMessage.h"
 #include "CharGenAssignAttributeMessage.h"

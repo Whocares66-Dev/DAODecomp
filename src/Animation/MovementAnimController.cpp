@@ -538,11 +538,11 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
 float MovementAnimController::ComputeRunLean(int dtMs, void *heading, float speed)
 {
     float result = 0.0f;
-    if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(0x42, currentTreeName))
+    if (data.lean != 0 && !data.combat && data.animBase->HasAnimationById(0x42, *currentTreeName))
     {
         ECBase::ECString *tree = currentTreeName;
         AnimBase *animation = data.animBase;
-        if (animation->HasAnimationById(0x41, tree) && IsRunSpeed(speed))
+        if (animation->HasAnimationById(0x41, *tree) && IsRunSpeed(speed))
         {
             unsigned int flags = data.moveFlags;
             bool bit4 = ((flags >> 4) & 1) != 0;

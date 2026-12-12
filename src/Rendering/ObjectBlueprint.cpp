@@ -14,7 +14,6 @@
 #include "GraphicsStructures/CrustHookMap.h"
 #include "Physics/PhysicsObject.h"
 #include "Core/ListQueue.h"
-#include "TwoDimArrayCache.h"
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
 typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
@@ -152,19 +151,6 @@ void GraphicsStructures::ObjectBlueprint::BuildExportValues(Object *object)
 }
 
 // FUNCTION: 0x005671E0 Core::ListQueue<GraphicsStructures::ObjectNodeBlueprint *>::PopFront
-namespace Core
-{
-template <class T> T ListQueue<T>::PopFront()
-{
-    if (!this->empty())
-    {
-        T value = this->std::list<T>::front();
-        this->pop_front();
-        return value;
-    }
-    return this->defaultValue;
-}
-} // namespace Core
 
 // FUNCTION: 0x00567A50 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Sort<GraphicsStructures::ExportCopySourceLess>
 
@@ -357,11 +343,3 @@ GraphicsStructures::ObjectBlueprint::ObjectBlueprint()
       boxMin(0.0f, 0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f, 0.0f), volume(0.0f), unk104(0)
 {
 }
-
-class CAIEvent;
-class Command;
-
-template Command *Core::ListQueue<Command *>::PopFront();
-template TwoDimArrayCache::Entry *Core::ListQueue<TwoDimArrayCache::Entry *>::PopFront();
-template GraphicsStructures::ObjectNode *Core::ListQueue<GraphicsStructures::ObjectNode *>::PopFront();
-template CAIEvent *Core::ListQueue<CAIEvent *>::PopFront();

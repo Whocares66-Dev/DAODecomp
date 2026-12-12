@@ -1275,9 +1275,7 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
                     flatForward.z = 0.0f;
                     Math::Vector4f *n = Vector3::Normalized(&direction, &flatForward);
                     flatForward.v = n->v;
-                    const Vector3 *up = (const Vector3 *)&Vector3f::UnitZ();
-                    Vector3 *c = Vector3::Cross((Vector3 *)&direction, (const Vector3 *)&flatForward, up);
-                    flatRight.v = *(__m128 *)c;
+                    flatRight.v = Vector3::Cross(&direction, &flatForward, &Vector3f::UnitZ())->v;
                 }
                 ignoredAxis = 65505.0f;
                 x = 0;

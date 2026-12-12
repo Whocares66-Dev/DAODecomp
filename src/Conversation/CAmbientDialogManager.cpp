@@ -232,6 +232,12 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
     }
 }
 
+// FUNCTION: 0x0068F180 std::list<std::pair<unsigned int const,AmbientDialogEntry *> >::_Buynode
+
+// FUNCTION: 0x0068F1C0 std::fill<std::_Vector_iterator<stdext::_Hash<stdext::_Hmap_traits<unsigned int,AmbientDialogEntry *> >::_List_position>,std::list<std::pair<unsigned int const,AmbientDialogEntry *> >::_Iterator<1> >
+
+// FUNCTION: 0x0068F300 std::list<std::pair<unsigned int const,AmbientDialogEntry *> >::_Insert<std::list<std::pair<unsigned int const,AmbientDialogEntry *> >::_Const_iterator<1> >
+
 // FUNCTION: 0x006FEAB0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,AmbientDialogEntry *> >::_Copy
 
 // FUNCTION: 0x006FECA0

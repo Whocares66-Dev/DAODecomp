@@ -36,16 +36,14 @@ int GraphicsStructures::ObjectNodeCrustBlueprint::GetTreeSize(Object *target)
 // FUNCTION: 0x005B2FE0
 void GraphicsStructures::ObjectNodeCrustBlueprint::GetMemoryFootprint(int *size, int *extra)
 {
-    int *piVar1 = size;
-    int *piVar2 = extra;
     int baseSize;
     int baseExtra;
-    *piVar1 = 0;
-    *piVar2 = 0;
-    *piVar1 += 0x140;
+    *size = 0;
+    *extra = 0;
+    *size += sizeof(ObjectNodeCrustBlueprint);
     ObjectNodeBlueprint::GetMemoryFootprint(&baseSize, &baseExtra);
-    *piVar1 += baseSize;
-    *piVar2 += baseExtra;
+    *size += baseSize;
+    *extra += baseExtra;
 }
 
 // FUNCTION: 0x005B3020

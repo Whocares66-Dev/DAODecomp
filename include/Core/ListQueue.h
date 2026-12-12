@@ -17,7 +17,7 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     ListQueue &operator=(const ListQueue &other);
     ~ListQueue() throw(); // out of line, folded with the list's own destructor
                           // (e.g. 0x005744E0)
-    T PopFront();         // 0x00616E50 (ECString)
+    T PopFront();
     // 0x004729A0 for the XML builders' state queues.
     T PopBack()
     {
@@ -55,8 +55,6 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     unsigned int GetSize() const; // 0x007B51E0 (folded Stub::GetDword_0x8)
 };
 
-// PopEvent (0x0080E8C0) holds a lock without an unwind frame around this call.
-template <> void *ListQueue<void *>::PopFront() throw(); // 0x005671E0
 // 0x00698460: the front of a projectile queue (0xFFFFFFFF when empty), popped
 template <> unsigned int ListQueue<unsigned int>::PopFront();
 
@@ -80,6 +78,17 @@ template <class T> ListQueue<T> &ListQueue<T>::operator=(const ListQueue &other)
 {
     ECBase::ECList<T>::operator=(other);
     return *this;
+}
+
+template <class T> T ListQueue<T>::PopFront()
+{
+    if (!this->empty())
+    {
+        T value = this->std::list<T>::front();
+        this->pop_front();
+        return value;
+    }
+    return this->defaultValue;
 }
 
 // Out of line, its body visible to its callers (0x00745230: cmp [ecx+8],0, then

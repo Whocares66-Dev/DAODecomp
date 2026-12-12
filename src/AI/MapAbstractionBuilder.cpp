@@ -30,8 +30,6 @@ static inline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
     return grid->CellKind(c.row, c.column);
 }
 
-typedef std::pair<unsigned short, unsigned short> EdgeRef;
-
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
 
 // FUNCTION: 0x00474F20 std::vector<unsigned char>::size
@@ -335,7 +333,7 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, 
     abstraction->Neighbours(block, entrance, &neighbours);
     for (unsigned int i = 0; i < neighbours.size(); ++i)
     {
-        count += CountConnectedEntrances(abstraction, neighbours[i].first, neighbours[i].second, visited);
+        count += CountConnectedEntrances(abstraction, neighbours[i].block, neighbours[i].entrance, visited);
     }
     return count;
 }
@@ -445,10 +443,10 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
             map->Neighbours(block, entrance, &neighbours);
             for (unsigned j = 0; j < neighbours.size(); ++j)
             {
-                if (ParentBlock(neighbours[j].first) == superBlock)
+                if (ParentBlock(neighbours[j].block) == superBlock)
                     continue;
-                edgeCount += AddEdgeByte(bytes, start, edgeCount, superBlock, index, ParentBlock(neighbours[j].first),
-                                         ParentEntrance(*offsets, bytes, neighbours[j].first, neighbours[j].second));
+                edgeCount += AddEdgeByte(bytes, start, edgeCount, superBlock, index, ParentBlock(neighbours[j].block),
+                                         ParentEntrance(*offsets, bytes, neighbours[j].block, neighbours[j].entrance));
             }
         }
     }
@@ -641,14 +639,14 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::ve
     for (unsigned i = 0; i < entrances->size(); ++i)
     {
         EdgeRef seed;
-        seed.first = (*entrances)[i].first;
-        seed.second = (*entrances)[i].second;
+        seed.block = (*entrances)[i].block;
+        seed.entrance = (*entrances)[i].entrance;
         pending.push_back(seed);
 
         while (!pending.empty())
         {
-            int parent = ParentEntrance(*table, bytes, pending.back().first, pending.back().second);
-            int block = ParentBlock(pending.back().first);
+            int parent = ParentEntrance(*table, bytes, pending.back().block, pending.back().entrance);
+            int block = ParentBlock(pending.back().block);
             if (parent != 255)
             {
                 pending.pop_back();
@@ -664,15 +662,15 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::ve
             while (!component.empty())
             {
                 std::vector<EdgeRef> neighbours;
-                SetParentEntrance(*table, bytes, component.back().first, component.back().second, block,
+                SetParentEntrance(*table, bytes, component.back().block, component.back().entrance, block,
                                   counts[block] - 1);
-                abstraction->Neighbours(component.back().first, component.back().second, &neighbours);
+                abstraction->Neighbours(component.back().block, component.back().entrance, &neighbours);
                 component.pop_back();
                 for (unsigned j = 0; j < neighbours.size(); ++j)
                 {
-                    if (ParentEntrance(*table, bytes, neighbours[j].first, neighbours[j].second) != 255)
+                    if (ParentEntrance(*table, bytes, neighbours[j].block, neighbours[j].entrance) != 255)
                         continue;
-                    if (ParentBlock(neighbours[j].first) == block)
+                    if (ParentBlock(neighbours[j].block) == block)
                         component.push_back(neighbours[j]);
                     else
                         pending.push_back(neighbours[j]);
@@ -737,8 +735,8 @@ void MapAbstractionBuilder::BuildSuperLevelFromComponents(std::vector<Block> *ta
             if (!((visited[block] >> entrance) & 1))
             {
                 EdgeRef entry;
-                entry.first = static_cast<unsigned short>(block);
-                entry.second = static_cast<unsigned short>(entrance);
+                entry.block = static_cast<unsigned short>(block);
+                entry.entrance = static_cast<unsigned short>(entrance);
                 entrances.push_back(entry);
                 int count = CountConnectedEntrances(&abstraction, block, entrance, &visited);
                 counts.push_back(count);

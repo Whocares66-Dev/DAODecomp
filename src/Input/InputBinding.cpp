@@ -16,8 +16,7 @@ extern template void std::list<unsigned int>::push_back(const unsigned int &);
 
 extern template __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 
-static inline unsigned int &CurrentBindingIndex(Input::BindingList *list,
-                                                const Input::BindingList::Cursor *__restrict cursor)
+static inline unsigned int &CurrentBindingIndex(Input::BindingList *list, const Input::BindingList::Cursor *cursor)
 {
     if (cursor->second)
         return *cursor->first;

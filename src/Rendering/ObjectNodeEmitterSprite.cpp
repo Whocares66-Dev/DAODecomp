@@ -22,7 +22,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Physics/IPhysicsScene.h"
 #include "D3DDriver/D3DBatch.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
 #include "dao_vc8_intrin.h"
@@ -1100,7 +1100,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
         for (; steps > 0; --steps)
         {
             EmitterUpdateContext context;
-            BuildUpdateContext(&context, &position.x, &forward.x, &cameraUp.x, &cameraRight.x);
+            BuildUpdateContext(&context, position, forward, cameraUp, cameraRight);
             __m128 &acceleration = params.worldAcceleration;
             if (params.flags1 & 0x20)
             {

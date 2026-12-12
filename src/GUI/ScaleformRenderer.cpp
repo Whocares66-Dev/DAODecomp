@@ -15,6 +15,7 @@
 #include "D3DDriver/D3DViewport.h"
 #include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Graphics/Texture.h"
 #include "ECMemory/ECMemory.h"
 #include <string.h>

@@ -28,10 +28,10 @@ extern const unsigned int DAT_00AF046C;
 
 extern CTlkTable *g_tlkTable;
 
-inline Messages::ClassInfo *CTlkTable::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())
-}
+inline Messages::ClassInfo *CTlkTable::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(Messages::MessageObserver::StaticClassInfo())}
+
+// FUNCTION: 0x004E4220 CTlkTable::TlkEntry::~TlkEntry
 
 // FUNCTION: 0x004E4230
 Messages::ClassInfo *RimLoadedMessage::GetType() const

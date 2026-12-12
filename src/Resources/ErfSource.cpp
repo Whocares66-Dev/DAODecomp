@@ -1,4 +1,5 @@
 #include "PCH/ResourcesPCH.h"
+#include "ECBase/AssignCursor.h"
 #include "dao_vc8_intrin.h"
 #include "CBWCBlowFish.h"
 #include "ECResMan/ErfSource.h"
@@ -274,8 +275,7 @@ bool ECResMan::ErfSource::Empty(bool a, bool b)
             do
             {
                 Resource *resource = map.GetValue(it);
-                old.first = it.first;
-                old.second = it.second;
+                ECBase::AssignCursor(old, it);
                 map.Next(it);
                 if (resource && (resource->referenceCount <= 0 || resource->UpdateLoadState() == 1))
                 {
@@ -322,8 +322,7 @@ void ECResMan::ErfSource::Close()
                     canDelete = resource->UpdateLoadState();
                 if (canDelete == 1)
                 {
-                    old.first = it.first;
-                    old.second = it.second;
+                    ECBase::AssignCursor(old, it);
                     map.Previous(&it);
                     map.erase(&old);
                     resource->ReplaceBuffer(0, 0, 0);

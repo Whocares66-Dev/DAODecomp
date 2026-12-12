@@ -44,7 +44,7 @@ class CRoom : public IRoomLayout
     virtual GraphicsStructures::SpeedTreeForest *GetPlainTreeForest();     // override slot 26, 0x004137B0
     virtual float GetDarknessLevel();                                      // override slot 27, 0x005D33E0
     virtual void SetFadeEnabled(bool lit);                                 // override slot 28, 0x005D2100
-    virtual void CountModelUses(void *counts);                             // override slot 30, 0x005D3430
+    virtual void CountModelUses(RoomModelCounts &counts);                  // override slot 30, 0x005D3430
     virtual void Show(bool shown);                                         // override slot 31, 0x005D2360
     void ApplyDarknessLevel(float level);                                  // 0x005D2800
     CRoom(int index, int roomNumber);                                      // 0x005D35C0

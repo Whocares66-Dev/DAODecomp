@@ -1,4 +1,5 @@
 #include "PCH/GamePCH.h"
+#include "ECBase/AssignCursor.h"
 #include "ResRef.h"
 #include "CreatureAbilities.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
@@ -1162,8 +1163,7 @@ void AbilityChains::AddNodeRecursive(ECBase::ECList<Ability *> *list, int depth)
             else
             {
                 CreateNode(ability);
-                erased.first = it.first;
-                erased.second = it.second;
+                ECBase::AssignCursor(erased, it);
                 list->GetNext_0xC(&it);
                 list->erase(&erased);
             }

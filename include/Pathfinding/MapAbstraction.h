@@ -1,16 +1,16 @@
 #pragma once
-#include <string.h>
 #include "Gff4/StructReader.h"
 #include "Pathfinding/Grid.h"
 #include <vector>
-#include <utility>
-struct SuperPair
-{
-    unsigned short hi;
-    unsigned short lo;
-};
+
 namespace Pathfinding
 {
+struct EdgeRef
+{
+    unsigned short block;    // +0x00
+    unsigned short entrance; // +0x02
+};
+
 struct SavedPlace
 {
     unsigned int index;
@@ -57,7 +57,8 @@ class MapAbstraction
     void RestoreSuperEntrancePlaces();
     MapAbstraction(Grid *grid, int sectorSize, const std::vector<Block> &sectors,
                    const std::vector<unsigned char> &memory);
-    MapAbstraction(const Grid *g, int bs, const Block *b, unsigned int n, const unsigned char *m, unsigned int mn);
+    MapAbstraction(Grid *g, int sectorSize, const Block *sectors, unsigned int sectorCount, const unsigned char *bytes,
+                   unsigned int byteCount);
     void OverrideEntrancePlace(int block, int entrance, int column, int row);
     void ToSub(int column, int row, int *outColumn, int *outRow)
     {
@@ -69,10 +70,9 @@ class MapAbstraction
         *v = (int)((*v * 16.0) / (float)(this->blockSize << 1));
     }
     void OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row);
-    static MapAbstraction *Load(Gff4::StructReader *sr, Grid *param2);
-    unsigned int EdgesEnd(unsigned int index, unsigned int count);
-    void Neighbours(int block, int k, std::vector<std::pair<unsigned short, unsigned short> > *out);
-    void SuperNeighbours(int block, int entrance, std::vector<SuperPair> *out);
+    static MapAbstraction *Load(Gff4::StructReader *sr, Grid *grid);
+    void Neighbours(int block, int k, std::vector<EdgeRef> *out);
+    void SuperNeighbours(int block, int entrance, std::vector<EdgeRef> *out);
     int FloodFindRegion(int column, int row, int block);
     int RegionOfCell(int column, int row);
     int blockSize;

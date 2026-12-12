@@ -1316,6 +1316,8 @@ void ConversationData::ClearResponses()
     responsesReady.Set(false);
 }
 
+// FUNCTION: 0x00690730 stdext::_Hash<stdext::_Hmap_traits<unsigned int,int> >::_Hash
+
 // FUNCTION: 0x006907A0
 SmartData::SmartObject *ConversationData::Clone()
 {
@@ -1391,24 +1393,26 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
             Gff4::TemplateView lineView;
             Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int ofs;
-            Gff4::ListPtr list;
+            const char *listData;
+            Gff4::ImageView source;
             if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
             {
-                list.list = 0;
-                list.image = 0;
-                list.imageSize = 0;
+                listData = 0;
+                source.data = 0;
+                source.size = 0;
             }
             else
             {
-                list.list = Gff4::StructReader::ListPointer::HeaderAt(root.image->Data(), ofs);
-                list.image = root.image;
-                list.imageSize = root.imageSize;
+                listData = root.image->Data() + ofs;
+                source.data = root.image;
+                source.size = root.imageSize;
             }
-            const Gff4::GenericListEntry &entry = reinterpret_cast<const Gff4::GenericListEntry *>(list.list + 1)[id];
+            const Gff4::GenericListEntry &entry =
+                Gff4::StructReader::ListPointer::EntriesAt<Gff4::GenericListEntry>(listData, 0)[id];
             const int offset = entry.offset;
             _ReadBarrier();
             Gff4::StructReader sub;
-            ReadListStruct(&sub, list.image, list.imageSize, offset, entry.type);
+            ReadListStruct(&sub, source.data, source.size, offset, entry.type);
             Gff4::TemplateView replyView;
             Gff4::Field *fastPath =
                 sub.GetTemplateView(&replyView)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);

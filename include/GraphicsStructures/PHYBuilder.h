@@ -1,5 +1,4 @@
 #pragma once
-#include <xmmintrin.h>
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
 #include "Multithreading/SynchSafePointer.h"
@@ -71,8 +70,8 @@ class PHYBuilder
     virtual void SetD6SwingMotion(int a, int b) = 0;
     virtual void SetD6TwistMotionOrDistanceFlags(unsigned int motion) = 0;
     virtual void SetD6LinearLimit(const Math::Vector4f &desc) = 0;
-    virtual void SetD6SwingLimits(float *a, float *b) = 0;
-    virtual void SetD6TwistLimits(float *a, float *b) = 0;
+    virtual void SetD6SwingLimits(const Math::Vector4f &a, const Math::Vector4f &b) = 0;
+    virtual void SetD6TwistLimits(const Math::Vector4f &a, const Math::Vector4f &b) = 0;
     virtual void SetD6DriveOrientation(const Quaternion &orientation) = 0;
     virtual void SetD6DrivePosition(const Math::Vector4f &position) = 0;
     virtual void SetD6Drive(unsigned int index, unsigned int driveType, float spring, float damping,
@@ -85,7 +84,7 @@ class PHYBuilder
     virtual void SetDistanceLimits(float a, float b) = 0;
     virtual void SetDistanceFlags(unsigned flags) = 0;
     virtual void SetDistanceSpring(const Math::Vector4f &param) = 0;
-    virtual void SetPulleyPoints(const __m128 *a, const __m128 *b) = 0;
+    virtual void SetPulleyPoints(const Vector3f *a, const Vector3f *b) = 0;
     virtual void SetPulleyDistance(float distance) = 0;
     virtual void SetPulleyStiffness(float v) = 0;
     virtual void SetPulleyRatio(float ratio) = 0;

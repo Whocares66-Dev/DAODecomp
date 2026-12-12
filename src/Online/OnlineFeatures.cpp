@@ -1811,6 +1811,8 @@ unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWor
 
 // FUNCTION: 0x00479D80 std::_Uninit_copy<OnlineFeatures::Achievement*,OnlineFeatures::Achievement*>
 
+// FUNCTION: 0x00479F80 std::list<IniSectionEntry>::_Buynode
+
 // FUNCTION: 0x0047A110 std::_Uninit_copy<PrereqItem*,PrereqItem*>
 
 // FUNCTION: 0x0047A1B0 std::_Uninit_copy<PRCItem*,PRCItem*>
@@ -3515,6 +3517,8 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 
 // FUNCTION: 0x00481B20 std::vector<PrereqItem>::_Umove
 
+// FUNCTION: 0x00481C40 std::list<IniSectionEntry>::_Incsize
+
 // DADM's destructor, inline in ~OnlineFeatures after this file's out-of-line container members;
 // its out-of-line copy is for the constructors' unwinding.
 // FUNCTION: 0x00481CF0 DADM::~DADM
@@ -3551,6 +3555,8 @@ template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
 // FUNCTION: 0x004841D0 std::vector<OnlineRec84>::insert
 
 // FUNCTION: 0x00484280 std::vector<OnlineFeatures::Achievement>::resize
+
+// FUNCTION: 0x004843B0 std::list<IniSectionEntry>::_Insert
 
 // FUNCTION: 0x004844D0
 AddInItem::~AddInItem()
@@ -3626,6 +3632,8 @@ Online::DatedRecord::DatedRecord(const DatedRecord &other)
       value48(other.value48), value4C(other.value4C), imageTextInfo(other.imageTextInfo)
 {
 }
+
+// FUNCTION: 0x00485D50 std::list<IniSectionEntry>::list
 
 namespace Online
 {
@@ -4122,6 +4130,8 @@ void OnlineFeatures::InitializeOfflineAchievements()
 // FUNCTION: 0x00489200 ECBase::ECHashMap<ECBase::ECString,ECBase::ECString>::ECHashMap
 
 // FUNCTION: 0x00489290 MessageFactoryRegistry::RegisterText<ReConnectMessage>
+
+// FUNCTION: 0x00489350 std::pair<ECBase::ECString,ECBase::ECList<IniSectionEntry> >::pair(const std::pair<ECBase::ECString,ECBase::ECList<IniSectionEntry> > &)
 
 // FUNCTION: 0x004893B0
 void __cdecl ParseBoolFromWString(const ECBase::ECString *text, bool *out)
@@ -5479,6 +5489,8 @@ Online::TextTable::TextTable(ECBase::ECString s)
 }
 
 // FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
+
+// FUNCTION: 0x00488BD0 ECBase::ECList<IniSectionEntry>::ECList(const ECBase::ECList<IniSectionEntry> &)
 
 // FUNCTION: 0x0048CE60
 OnlineFeatures::~OnlineFeatures()

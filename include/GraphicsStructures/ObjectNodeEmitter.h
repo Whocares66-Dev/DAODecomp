@@ -12,6 +12,7 @@
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Math/AABB.h"
 #include "Math/Sphere.h"
+#include "Math/Vector3f.h"
 #include "Quaternion.h"
 #include <string>
 namespace Physics { class IPhysicsScene; }
@@ -102,8 +103,8 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     // MeshParticle and SpriteParticle)
     void Birth(__m128 *outPositionAndVelocity, const float *position, const float *direction,
                bool directionGiven); // 0x0053F980
-    void BuildUpdateContext(EmitterUpdateContext *outContext, const float *v0, const float *v1, const float *v2,
-                            const float *v3);               // 0x0053EBC0
+    void BuildUpdateContext(EmitterUpdateContext *outContext, const Vector3f &position, const Vector3f &forward,
+                            const Vector3f &cameraUp, const Vector3f &cameraRight); // 0x0053EBC0
     int ComputeSpawnCount(const float *movement, float dt); // 0x0053EC80
     void FadeIn();                                          // 0x0053DCD0
     void FadeOut();                                         // 0x0053DCB0

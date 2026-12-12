@@ -124,9 +124,9 @@ class AnimBase
     float GetVoiceLength();                                              // 0x00A5D4D0
     float GetWeight(ECBase::ECString *name, ECBase::ECString *treeName); // 0x00A5EFA0
     float GetWeightById(int animId, ECBase::ECString *treeName);         // 0x00A5F810
-    bool HasAnimationById(unsigned int id, ECBase::ECString *arg);       // 0x00A5D920
-    bool IsAnimationLoaded(ECBase::ECString *name,
-                           ECBase::ECString *treeName); // 0x00A5CB50 (library name; was HasAnimationByName)
+    bool HasAnimationById(unsigned int id, const ECBase::ECString &treeName); // 0x00A5D920
+    bool IsAnimationLoaded(const ECBase::ECString &name,
+                           const ECBase::ECString &treeName); // 0x00A5CB50 (library name; was HasAnimationByName)
     bool HasAnyLodSlot();                               // 0x00A5CB20
     bool HasSceneInstance();                            // 0x00A5C830
     bool HasVoice();                                    // 0x00A5C9D0

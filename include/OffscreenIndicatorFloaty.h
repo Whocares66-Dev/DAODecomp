@@ -1,8 +1,7 @@
 #pragma once
 #include "Floaty.h"
-#include "CCObject.h"
-#include "ActionBarFloaty.h"
-class CCCreature;
+
+// sizeof 0x60
 class OffscreenIndicatorFloaty : public Floaty
 {
   public:
@@ -11,6 +10,6 @@ class OffscreenIndicatorFloaty : public Floaty
     virtual bool IsKind(int kind);
     virtual void Update(float dt);
     virtual void OnSignalDamage(CCCreature *creature);
-    int lastScreenX;
-    int lastScreenY;
+    int lastScreenX; // +0x50
+    int lastScreenY; // +0x54
 };

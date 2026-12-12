@@ -71,8 +71,7 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
                         float mulY, float size);               // 0x005607C0
     void PrepareAgeMap(ECBase::ECDynArray<AgeMapKey> *ageMap); // 0x00560620
     void FinishLoading();                                      // 0x00561E30
-    void SampleSpawnVolume(Vector3 *outPosition,
-                           Vector3 *outNormal);    // 0x00560010
+    void SampleSpawnVolume(Math::Vector4f *outPosition, Math::Vector4f *outNormal); // 0x00560010
     ECBase::ECString *GetSemanticName();           // 0x0087DE40
     Graphics::IBaseObject *GetMeshParticleModel(); // 0x00560070
     ECBase::ECString *GetMaterialName();           // 0x00560060

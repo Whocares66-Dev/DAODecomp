@@ -16,23 +16,7 @@ extern "C" void _ReadWriteBarrier();
 
 extern const unsigned int DAT_00AF046C;
 
-typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
-
-template DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
-    const wchar_t *const &key);
-
-// FUNCTION: 0x005ABAF0
-template <> DependencyMap::Cursor DependencyMap::FindCursor(const wchar_t *const &key)
-{
-    Cursor result;
-    Iterator entry = lower_bound(key);
-    if (entry != end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
-}
+// FUNCTION: 0x005ABAF0 ECBase::ECHashMap<wchar_t const *, DependencyEntry>::FindCursor
 
 // FUNCTION: 0x005ABB60
 DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECString &key)

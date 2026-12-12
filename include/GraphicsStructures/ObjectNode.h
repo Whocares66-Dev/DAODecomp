@@ -124,7 +124,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual Physics::ISimulatable *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
-    virtual void SetFaceFXTransform(const float *, const float *, const float *);
+    virtual void SetFaceFXTransform(const Quaternion &, const Math::Vector4f &, const Math::Vector4f &);
     virtual ECBase::ECDynArray<Math::VectorUA4f> *GetOrCreateVector4ArrayParameter(
         const ECBase::ECString &name); // 0x0055F080
     virtual ECBase::ECDynArray<Math::VectorUA4f> *SetVector4ArrayParameter(

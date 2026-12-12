@@ -24,22 +24,7 @@ typedef SceneMap::Tree::_Mybase SceneTree;
 // The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
 template __declspec(noinline) void SceneTree::_Erase(_Nodeptr);
 
-template <>
-ECBase::ECString *SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification>::GetValueAddress();
-
-// From src/GUI/0x00523880_FloatyLayer_Get.cpp
-// FUNCTION: 0x00523880
-FloatyLayer *FloatyLayer::Get()
-{
-    static FloatyLayer *s_instance;
-    if (s_instance == 0)
-    {
-        FloatyLayer *p = new FloatyLayer();
-        s_instance = p;
-    }
-    return s_instance;
-}
+// FUNCTION: 0x00523880 FloatyLayer::Get
 
 // From src/GUI/0x00523900_GUI_GUISystem_SetGuiVisible.cpp
 // FUNCTION: 0x00523900

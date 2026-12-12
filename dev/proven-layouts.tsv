@@ -11353,10 +11353,8 @@ ActionAnimateFace	0x64	4	?	field_0x64	1	1	src/Conversation/ActionAnimateFace.cpp
 ActionAnimateFace	0x68	40	?	loc68	1	1	src/Conversation/ActionAnimateFace.cpp	own
 ActionAutoAdjustHeight	0x28	24	?	data	1	1	src/Conversation/ActionAutoAdjustHeight.cpp	own
 ActionAutoAdjustHeight	0x28	24	?	data	1	0	src/Conversation/0x007DDAA0_EC_Cutscene_Actor_CreateAction.cpp	used
-ActionBarFloaty	0x50	4	?	unk50	1	1	src/GUI/ActionBarFloaty.cpp	own
-ActionBarFloaty	0x50	4	?	unk50	1	0	src/GUI/0x0063C8A0_GUI_FloatyPool_Release.cpp	used
-ActionBarFloaty	0x54	4	?	unk54	1	1	src/GUI/ActionBarFloaty.cpp	own
-ActionBarFloaty	0x54	4	?	unk54	1	0	src/GUI/0x0063C8A0_GUI_FloatyPool_Release.cpp	used
+ActionBarFloaty	0x50	4	float	lastProgress	1	1	src/GUI/Floaty.cpp	own
+ActionBarFloaty	0x54	1	bool	lastProgressWasInterrupted	1	1	src/GUI/Floaty.cpp	own
 ActionCallback	0x0	4	?	unused	1	0	src/ThirdParty_Scaleform/0x0096A590_FUN_0096A590.cpp	used
 ActionCallback	0x4	4	?	release	1	1	src/ThirdParty_Scaleform/0x0096A590_FUN_0096A590.cpp	used
 ActionChangeVisibility	0x28	4	?	visible	1	1	src/Conversation/ActionChangeVisibility.cpp	own
@@ -22063,10 +22061,10 @@ D3DDeviceInfo	0x8	304	D3DCAPS9	Caps	1	0	src/Rendering/0x0086D560_D3DDeviceInfo_D
 D3DDeviceInfo	0x138	16	ECBase::ECDynArray<D3DDeviceCombo*>	combos	1	1	src/Rendering/0x0086D560_D3DDeviceInfo_D3DDeviceInfo.cpp	own
 D3DDeviceStateBlock	0x0	4	?	shader	2	1	src/Rendering/D3DPixelShader.cpp	used
 D3DDeviceStateBlock	0x1144	4	?	pixel	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DDeviceStateBlock	0x2088	840	?	rs	2	1	src/Rendering/D3DPixelShader.cpp	used
+D3DDeviceStateBlock	0x2088	840	int[210]	rs	2	1	src/Rendering/D3DPixelShader.cpp	used
 D3DDeviceStateBlock	0x23D0	64	?	tex	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DDeviceStateBlock	0x2410	2112	?	tss	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DDeviceStateBlock	0x2C50	896	?	ss	2	1	src/Rendering/D3DPixelShader.cpp	used
+D3DDeviceStateBlock	0x2410	2112	int[16][33]	tss	2	1	src/Rendering/D3DPixelShader.cpp	used
+D3DDeviceStateBlock	0x2C50	896	int[16][14]	ss	2	1	src/Rendering/D3DPixelShader.cpp	used
 D3DDeviceStateBlock	0x2FD0	4	?	decl	2	1	src/Rendering/D3DPixelShader.cpp	used
 D3DDeviceStateBlock	0x2FD4	192	?	slots	2	1	src/Rendering/D3DPixelShader.cpp	used
 D3DDeviceStateBlock	0x3094	64	?	freq	2	1	src/Rendering/D3DPixelShader.cpp	used
@@ -22089,15 +22087,16 @@ D3DDriver::D3DGraphicsDriver	0x2C	4	int	textureLoadWidth	1	1	src/ThirdParty_Fesl
 D3DDriver::D3DGraphicsDriver	0x30	4	int	textureLoadHeight	1	1	src/ThirdParty_Fesl/0x00423EB0_FUN_00423EB0.cpp	own-unnamed
 D3DDriver::D3DGraphicsDriver	0x90	4	int	textureLoadWidth	1	1	src/ThirdParty_Scaleform/0x0091FD20_FUN_0091FD20.cpp	own-unnamed
 D3DDriver::D3DGraphicsDriver	0x94	4	int	textureLoadHeight	1	1	src/ThirdParty_Scaleform/0x0091FD20_FUN_0091FD20.cpp	own-unnamed
-D3DDriver::D3DStateStamps	0x0	4	int	unk0	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0x4	4	int	unk4	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0x350	64	int[0x40 / 4]	unk350	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0x390	2112	int[0x840 / 4]	unk390	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0xBD0	896	int[0x380 / 4]	unkbd0	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0xF50	4	int	unkf50	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0xF54	64	int[0x40 / 4]	unkf54	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0xF94	64	int[0x40 / 4]	unkf94	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
-D3DDriver::D3DStateStamps	0xFD4	4	int	unkfd4	1	1	src/Rendering/0x0086E580_D3DDriver_D3DStateStamps_D3DStateStamps.cpp	own
+D3DDriver::D3DStateStamps	0x0	4	int	vs	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0x4	4	int	ps	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0x8	840	int[210]	rs	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0x350	64	int[16]	tex	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0x390	2112	int[16][33]	tss	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0xBD0	896	int[16][14]	ss	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0xF50	4	int	decl	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0xF54	64	int[16]	stream	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0xF94	64	int[16]	freq	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DDriver::D3DStateStamps	0xFD4	4	unsigned int	serial	1	1	src/Rendering/D3DStateCache.cpp	own
 D3DDriver::Entry8	0x0	8	?	b	1	0	src/Rendering/D3DVertexDeclaration.cpp	used
 D3DDriver::ShaderParameter	0x0	4	int	unk0	1	0	src/Rendering/0x00871CA0_D3DDriver_ShaderParameter_D3DDriver_ShaderParameter.cpp	own
 D3DDriver::ShaderParameter	0x4	4	void*	buf4	1	1	src/Rendering/0x00871CA0_D3DDriver_ShaderParameter_D3DDriver_ShaderParameter.cpp	own
@@ -22176,31 +22175,32 @@ D3DStateCache	0x61B4	16	?	stateChanges	1	1	src/Rendering/D3DStateCache.cpp	own
 D3DStateCache	0x61B4	16	?	stateChanges	1	0	src/Rendering/D3DPixelShader.cpp	used
 D3DStateCache	0x61C4	4056	?	stamps	1	1	src/Rendering/D3DStateCache.cpp	own
 D3DStateCache	0x61C4	4056	?	stamps	1	0	src/Rendering/D3DPixelShader.cpp	used
-D3DStateCache	0x719C	4	?	counter719c	1	1	src/Rendering/D3DStateCache.cpp	own
-D3DStateCache	0x719C	4	?	counter719c	1	0	src/Rendering/D3DPixelShader.cpp	used
+D3DStateCache	0x719C	4	int	changeCounter	1	1	src/Rendering/D3DStateCache.cpp	own
+D3DStateCache	0x719C	4	int	changeCounter	1	0	src/Rendering/D3DPixelShader.cpp	used
 D3DStateCache	0x71A4	4	?	textureStageCount	1	1	src/Rendering/D3DStateCache.cpp	own
 D3DStateCache	0x71A4	4	?	textureStageCount	1	0	src/Rendering/D3DPixelShader.cpp	used
 D3DStateCache	0x71A8	4	?	samplerCount	1	1	src/Rendering/D3DStateCache.cpp	own
 D3DStateCache	0x71A8	4	?	samplerCount	1	0	src/Rendering/D3DPixelShader.cpp	used
 D3DStateCache	0x71AC	4	?	streamCount	1	1	src/Rendering/D3DStateCache.cpp	own
 D3DStateCache	0x71AC	4	?	streamCount	1	0	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0x0	4	?	type	2	2	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0x4	0	?	a	2	2	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0x4	4	?	value	2	2	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0x8	0	?	b	2	2	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0x8	0	?	ptr	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0x8	0	?	stage	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0x8	4	?	state	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateChange	0xC	4	?	c	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0x0	4	?	vs	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0x4	4	?	ps	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0x8	840	?	rs	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0x350	64	?	tex	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0x390	2112	?	tss	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0xBD0	896	?	ss	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0xF50	4	?	decl	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0xF54	128	?	stream	2	1	src/Rendering/D3DPixelShader.cpp	used
-D3DStateStamps	0xFD4	4	?	serial	2	1	src/Rendering/D3DPixelShader.cpp	used
+D3DStateChange	0x0	4	D3DStateChange::Type	type	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateChange	0x4	4	int	stamp	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateChange	0x8	4	int	index	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateChange	0x8	0	IDirect3DPixelShader9*	pixelShader	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateChange	0x8	0	D3DRENDERSTATETYPE	renderState	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateChange	0x8	0	IDirect3DVertexShader9*	vertexShader	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateChange	0xC	0	D3DSAMPLERSTATETYPE	samplerType	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateChange	0xC	4	D3DTEXTURESTAGESTATETYPE	textureStageType	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0x0	4	int	vs	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0x4	4	int	ps	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0x8	840	int[210]	rs	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0x350	64	int[16]	tex	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0x390	2112	int[16][33]	tss	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0xBD0	896	int[16][14]	ss	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0xF50	4	int	decl	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0xF54	64	int[16]	stream	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0xF94	64	int[16]	freq	1	1	src/Rendering/D3DStateCache.cpp	used
+D3DStateStamps	0xFD4	4	unsigned int	serial	1	1	src/Rendering/D3DStateCache.cpp	used
 D3DSurface	0x4	4	float	unk4	1	0	src/Rendering/FBRenderTargetResource.cpp	used
 D3DSurface	0x8	4	float	f8	1	1	src/Rendering/FBRenderTargetResource.cpp	used
 D3DSurface	0xC	4	float	fC	1	1	src/Rendering/FBRenderTargetResource.cpp	used
@@ -23085,10 +23085,8 @@ DeathblowParams	0x34	4	int	unk34	1	1	src/Game/0x00742D60_DeathblowParams_Deathbl
 DeathblowParams	0x38	4	float	unk38	1	1	src/Game/0x00742D60_DeathblowParams_DeathblowParams.cpp	own
 DebugOptions	0x0	760	char[0x2F8]	data	2	0	src/App/0x005E4CA0_CClientOptions_CClientOptions.cpp	used
 DebugOptions	0x78	16	SmartData::Attribute<bool>	unk78	1	1	src/App/0x005E6600_CClientOptions_LoadFromDragonAgeIni.cpp	used
-DebugWorldSpaceTextFloaty	0x50	12	?	data	1	1	src/Tools/DebugWorldSpaceTextFloaty.cpp	own
-DebugWorldSpaceTextFloaty	0x50	12	?	data	3	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
-DebugWorldSpaceTextFloaty	0x60	28	?	text	1	1	src/Tools/DebugWorldSpaceTextFloaty.cpp	own
-DebugWorldSpaceTextFloaty	0x60	28	?	text	3	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
+DebugWorldSpaceTextFloaty	0x50	16	Math::Vector4f	worldPosition	1	1	src/GUI/Floaty.cpp	own
+DebugWorldSpaceTextFloaty	0x60	28	ECBase::ECString	text	1	1	src/GUI/Floaty.cpp	own
 DebugWorldSpaceTextFloatyData	0x0	4	?	unk50	4	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
 DebugWorldSpaceTextFloatyData	0x4	4	?	unk54	4	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
 DebugWorldSpaceTextFloatyData	0x8	4	?	unk58	4	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
@@ -24053,7 +24051,7 @@ ECResMan::ResMan	0x4	16	Core::ListQueue<ECResMan::ResourceSource*>	sourceList	1	
 ECResMan::ResMan	0x14	72	ECBase::ECHashMap<ECBase::ECString,Core::ListQueue<ECResMan::ResourceSource*>*>	typeMap	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResMan	0x5C	32	Multithreading::Mutex	lockMutex	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResMan	0x7C	20	Map<unsigned int,ECResMan::ResMan::SourceMakerFn>	makerMap	1	1	src/Resources/ResMan.cpp	own
-ECResMan::ResMan	0x90	88	ECResMan::RimMap	rimMap	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x90	88	ECBase::ECHashMap<ECBase::ECString,ECResMan::RimEntry>	rimMap	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResMan	0xE8	32	Multithreading::Mutex	rimMutex	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResMan	0x108	4	ECBase::ECDynArray<ECBase::ECString>*	sourcesOut	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResMan	0x10C	32	Multithreading::Mutex	mutex	1	1	src/Resources/ResMan.cpp	own
@@ -24070,14 +24068,6 @@ ECResMan::ResourceSource	0x68	1	bool	closed	1	1	src/Resources/ResourceSource.cpp
 ECResMan::ResourceSource	0x69	1	bool	open	1	1	src/Resources/ResourceSource.cpp	own
 ECResMan::ResourceSource	0x6A	1	unsigned char	flag6a	1	1	src/Resources/ResourceSource.cpp	own
 ECResMan::ResourceSource	0x6C	32	Multithreading::Mutex	mutex	1	1	src/Resources/ResourceSource.cpp	own
-ECResMan::RimMap	0x0	40	Map	map0	1	1	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	own
-ECResMan::RimMap	0x28	28	std::wstring	name28	1	0	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	own
-ECResMan::RimMap	0x44	20	RimParams	params	1	1	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	own
-ECResMan::RimParams	0x0	4	?	a	1	0	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	used
-ECResMan::RimParams	0x4	4	?	b	1	0	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	used
-ECResMan::RimParams	0x8	4	?	c	1	0	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	used
-ECResMan::RimParams	0xC	4	?	d	1	0	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	used
-ECResMan::RimParams	0x10	4	unsigned int a, b, c, d,	e	1	0	src/Resources/0x004C77F0_ECResMan_RimMap_RimMap.cpp	used
 ECResMan::Slot	0x0	4	ReadRequestTask* volatile	p	1	1	src/Resources/TaskPool.cpp	used
 ECResMan::TaskGuard	0x0	4	ReadRequestTask*	q	1	0	src/Resources/TaskPool.cpp	used
 ECSetFromTextHolder	0x0	4	int	head	1	0	src/Data/0x00413590_SmartData_Attribute_SetFromText.cpp	used
@@ -25858,30 +25848,18 @@ ExoSubObj	0x6C	4	CommandPool*	pool	1	1	src/Game/0x006A21C0_CCCreature_QueueDrive
 ExoX	0xAC	4	Orders*	orders	1	1	src/GameModes/0x0070BC60_GameModeExplore_HandleMessage_PerformUseObjectMessage.cpp	used
 ExploreTarget	0x4	16	SmartData::Attribute	attr	1	1	src/GameModes/0x0070D550_GameModeExplore_ValidTarget.cpp	used
 ExploreTarget	0x14	4	unsigned char	kind	1	1	src/GameModes/0x0070D550_GameModeExplore_ValidTarget.cpp	used
-ExploredAreaMap	0x0	0	?	left	1	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x0	4	?	left	1	0	src/GUI/0x007C9A50_ExploredAreaMap_NoExploredCellNear.cpp	own
-ExploredAreaMap	0x4	4	?	bottom	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x8	4	?	right	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0xC	4	?	top	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x10	4	unsigned char*	bits	4	2	src/GUI/0x007C99C0_ExploredAreaMap_MarkCell.cpp	own
-ExploredAreaMap	0x10	4	?	bits	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x10	4	?	bits	1	0	src/GUI/MinimapRefreshOperation.cpp	used
-ExploredAreaMap	0x14	4	?	bitsSize	3	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x14	4	int	bitsSize	2	0	src/GUI/0x007C99C0_ExploredAreaMap_MarkCell.cpp	own
-ExploredAreaMap	0x14	4	?	bitsSize	1	0	src/GUI/MinimapRefreshOperation.cpp	used
-ExploredAreaMap	0x18	4	?	width	3	2	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x18	4	int	width	1	1	src/GUI/0x007C9700_ExploredAreaMap_CellToClip.cpp	own
-ExploredAreaMap	0x18	4	?	width	1	1	src/GUI/MinimapRefreshOperation.cpp	used
-ExploredAreaMap	0x1C	4	int	height	1	1	src/GUI/0x007C9700_ExploredAreaMap_CellToClip.cpp	own
-ExploredAreaMap	0x1C	4	?	height	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x1C	4	int bitsSize, width,	height	1	1	src/GUI/0x007C9A50_ExploredAreaMap_NoExploredCellNear.cpp	own
-ExploredAreaMap	0x1C	4	?	height	1	1	src/GUI/MinimapRefreshOperation.cpp	used
-ExploredAreaMap	0x20	4	?	lastCellX	1	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x20	4	int	lastCellX	1	1	src/GUI/0x007C9D20_ExploredAreaMap_MarkPosition.cpp	own
-ExploredAreaMap	0x24	4	?	lastCellY	1	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x24	4	int	lastCellY	1	1	src/GUI/0x007C9D20_ExploredAreaMap_MarkPosition.cpp	own
-ExploredAreaMap	0x28	4	?	renderOperation	1	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
-ExploredAreaMap	0x2C	4	?	refreshOperation	1	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	own
+ExploredAreaMap	0x0	4	float	left	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x4	4	float	bottom	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x8	4	float	right	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0xC	4	float	top	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x10	4	unsigned char*	bits	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x14	4	int	bitsSize	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x18	4	int	width	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x1C	4	int	height	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x20	4	int	lastCellX	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x24	4	int	lastCellY	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x28	4	MinimapRenderOperation*	renderOperation	1	1	src/GUI/ExploredAreaMap.cpp	own
+ExploredAreaMap	0x2C	4	MinimapRefreshOperation*	refreshOperation	1	1	src/GUI/ExploredAreaMap.cpp	own
 ExportCopy	0x0	4	unsigned char	size	1	1	src/Rendering/0x005476A0_GraphicsStructures_Object_UpdateBoundsBoxAndExports.cpp	used
 ExportCopy	0x4	4	void*	source	1	1	src/Rendering/0x005476A0_GraphicsStructures_Object_UpdateBoundsBoxAndExports.cpp	used
 ExportCopy	0x8	4	void*	destination	1	1	src/Rendering/0x005476A0_GraphicsStructures_Object_UpdateBoundsBoxAndExports.cpp	used
@@ -30315,86 +30293,30 @@ FloatRamp	0x1C	1	?	active	2	2	src/Camera/0x007707D0_CameraControllerExplore_Begi
 FloatRamp	0x1C	4	?	active	29	1	src/Animation/0x00A61280_AnimBase_ApplyModelOpacity.cpp	used
 FloatRamp	0x1C	1	?	active	1	1	src/Rendering/FloatRamp.cpp	own
 FloatWriteResource	0x4	4	?	type4	1	0	src/Rendering/0x00460590_Renderer_FBParseAssignment.cpp	used
-Floaty	0x4	16	?	unk04	3	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
-Floaty	0x4	12	?	unk4	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x4	12	?	unk4	1	0	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x10	4	?	unk10	13	4	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x10	4	?	unk10	7	3	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x10	4	?	unk10	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x10	0	?	target	1	1	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x10	0	?	target	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x14	4	?	unk14	7	3	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x14	4	?	unk14	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x14	0	?	messageId	1	1	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x14	4	?	unk14	16	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x14	0	?	messageId	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x18	4	?	unk18	7	2	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x18	4	?	unk18	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x18	4	?	unk18	12	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x18	1	?	unk18	3	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
-Floaty	0x18	4	int	unk18	1	0	src/GUI/0x0063FAF0_GUI_GUIFloatyLayer_AddMessageFloaty.cpp	used
-Floaty	0x1C	4	?	unk1C	7	2	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x1C	4	?	unk1C	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x1C	0	?	duration	1	1	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x1C	0	?	countdown1C	1	1	src/GUI/OffscreenIndicatorFloaty.cpp	base-of-matched
-Floaty	0x1C	4	?	unk1C	12	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x1C	0	?	countdown1C	2	0	src/GUI/0x0063C9C0_GUI_FloatyPool_Release.cpp	used
-Floaty	0x1C	52	?	unk1C	3	0	src/GUI/0x0063CAE0_GUI_FloatyPool_Release.cpp	used
-Floaty	0x1C	0	?	duration	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x1C	4	int	unk1C	1	0	src/GUI/0x0063FAF0_GUI_GUIFloatyLayer_AddMessageFloaty.cpp	used
-Floaty	0x20	1	?	unk20	7	2	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x20	1	?	unk20	13	1	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x20	1	?	unk20	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x21	1	?	unk21	7	1	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x21	1	?	unk21	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x21	1	?	unk21	13	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x22	2	?	unk22	7	1	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x22	2	?	unk22	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x22	0	?	flag22	1	1	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x22	2	?	unk22	13	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x22	0	?	flag22	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x24	4	?	unk24	7	1	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x24	4	?	unk24	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x24	4	?	unk24	13	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x28	4	?	unk28	8	1	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x28	4	?	unk28	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x28	8	?	unk28	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x28	4	?	unk28	5	0	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x28	8	?	unk28	1	0	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x2C	4	?	unk2C	8	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x2C	4	?	unk2C	5	0	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x2C	4	?	unk2C	1	0	src/GUI/Floaty.cpp	own
-Floaty	0x30	16	?	unk30	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x30	8	?	unk30	1	1	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x30	16	?	unk30	8	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x30	8	?	unk30	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x30	16	?	unk30	5	0	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x38	4	?	unk38	1	1	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x38	4	?	unk38	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x3C	4	?	unk3C	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x3C	4	?	unk3C	1	0	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x40	0	?	unk40	5	1	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x40	0	?	unk40	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x40	0	?	unk40	8	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x40	4	?	unk40x	8	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x40	4	?	unk40	5	0	src/GUI/0x0063C8A0_GUI_FloatyPool_Release.cpp	used
-Floaty	0x40	4	?	unk40x	5	0	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x40	4	?	unk40x	1	0	src/GUI/Floaty.cpp	own
-Floaty	0x40	4	?	unk40	2	0	src/GUI/MessageFloaty.cpp	base-of-matched
-Floaty	0x44	4	?	unk44	7	1	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x44	4	?	unk44	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x44	4	?	unk44	13	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x48	4	?	unk48	7	1	src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp	base-of-matched
-Floaty	0x48	4	?	unk48	1	1	src/GUI/Floaty.cpp	own
-Floaty	0x48	4	?	unk48	13	0	src/GUI/0x0063C320_GUI_GUIFloatyLayer_HasDescriptionFloaty.cpp	used
-Floaty	0x4C	4	?	unk4C	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-Floaty	0x4C	4	?	unk4C	1	0	src/GUI/MessageFloaty.cpp	base-of-matched
+Floaty	0x10	4	CCObject *	targetObject	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x14	4	unsigned int	floatyId	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x18	1	bool	visible	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x1C	4	float	secondsRemaining	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x20	1	bool	pendingRemoval	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x21	1	bool	stagePositionChanged	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x22	1	bool	useFixedWorldPosition	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x24	4	int	lastStackOffset	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x28	4	int	poolKind	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x30	16	Vector3f	fixedWorldPosition	1	1	src/GUI/Floaty.cpp	own
+Floaty	0x40	12	Vector3	stagePositionAndDistance	1	1	src/GUI/Floaty.cpp	own
 FloatyData	0x4	4	?	value	2	1	src/GUI/0x0063C8A0_GUI_FloatyPool_Release.cpp	used
 FloatyData	0x14	4	?	flag	2	1	src/GUI/0x0063C8A0_GUI_FloatyPool_Release.cpp	used
-FloatyLayer	0x15	3	unsigned char	unk15	2	2	src/GameModes/0x0070AAD0_GameModeExplore_HandleMessage_ShowAllFloatiesMessage.cpp	used
-FloatyLayer	0x15	3	unsigned char	unk15	1	0	src/GUI/0x00523880_FloatyLayer_Get.cpp	own
-FloatyLayer	0x18	4	int	stageWidth	1	1	src/GUI/0x00606840_GUI_DragonAgeGUISystem_HandleMessage_UpdateFloatyLayerStageSizeMessage.cpp	used
-FloatyLayer	0x1C	4	int	stageHeight	1	1	src/GUI/0x00606840_GUI_DragonAgeGUISystem_HandleMessage_UpdateFloatyLayerStageSizeMessage.cpp	used
+FloatyLayer	0x0	20	Map<unsigned int, Floaty *>	floaties	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x14	1	unsigned char	enabled	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x15	1	unsigned char	hideAllFloaties	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x15	1	unsigned char	hideAllFloaties	1	1	src/GameModes/GameModeExplore.cpp	used
+FloatyLayer	0x18	4	int	stageWidth	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x18	4	int	stageWidth	1	1	src/GUI/DragonAgeGUISystem.cpp	used
+FloatyLayer	0x1C	4	int	stageHeight	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x1C	4	int	stageHeight	1	1	src/GUI/DragonAgeGUISystem.cpp	used
+FloatyLayer	0x20	16	ECBase::ECDynArray<unsigned int>	batchUpdateIds	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x30	16	ECBase::ECDynArray<float>	batchUpdatePositionsScalesAlphas	1	1	src/GUI/FloatyLayer.cpp	own
+FloatyLayer	0x40	16	ECBase::ECDynArray<long>	batchUpdateOffsets	1	1	src/GUI/FloatyLayer.cpp	own
 FloatyPairRef	0x0	4	unsigned int	id	1	1	src/GUI/0x0063E530_GUI_GUIFloatyLayer_AddFloaty.cpp	used
 FloatyPairRef	0x4	4	void*	ref	1	1	src/GUI/0x0063E530_GUI_GUIFloatyLayer_AddFloaty.cpp	used
 FloatyPairRef	0x8	4	void*	out	1	1	src/GUI/0x0063E530_GUI_GUIFloatyLayer_AddFloaty.cpp	used
@@ -41730,8 +41652,7 @@ IFBGenericSurfaceResource	0x48	4	?	unk48	1	0	src/Rendering/FBRenderTargetResourc
 IFBGenericSurfaceResource	0x48	4	?	unk48	1	0	src/Rendering/IFBGenericSurfaceResource.cpp	own
 IGUISystem	0x24	52	int[13]	unk24	1	0	src/GUI/0x00402B90_IGUISystem_Clone.cpp	own
 IGUISystem	0x15C	1	SmartData::Attribute	unk15C	1	1	src/Game/0x0071D4A0_CCCreatureStats_UpdateQuickbarUsable.cpp	used
-IGameRenderOperation	0x4	4	?	pending	2	2	src/GUI/MinimapRenderOperation.cpp	base-of-matched
-IGameRenderOperation	0x4	4	?	pending	2	0	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	used
+IGameRenderOperation	0x4	1	bool	pending	1	1	src/GUI/ExploredAreaMap.cpp	base-of-matched
 IGenericMeshFrustumCuller	0x20	320	?	volume	1	1	src/Rendering/CShadowCasterCuller.cpp	base-of-matched
 IGenericMeshFrustumCuller	0x160	192	?	frustumPlanes	1	1	src/Rendering/IGenericMeshFrustumCuller.cpp	own
 IGenericMeshFrustumCuller	0x160	16	?	gap	1	0	src/Rendering/CShadowCasterCuller.cpp	base-of-matched
@@ -41887,8 +41808,6 @@ ITimer	0x18	8	?	unk18	33	1	src/AI/0x006499D0_ClientAIMaster_IsFrontEventDue.cpp	
 ITimer	0x18	8	?	unk18	1	1	src/Core/ITimer.cpp	own
 ITimer	0x18	8	?	unk18	1	1	src/Core/WorldTimer.cpp	base-of-matched
 ITimer	0x18	8	Multithreading::Task*	unk18	1	1	src/Network/0x00A411F0_ReceiveUDPTask_ReceiveUDPTask.cpp	used
-IconFloaty	0x14	4	?	unk14	1	1	src/GUI/IconFloaty.cpp	own
-IconFloaty	0x14	4	?	unk14	1	0	src/GUI/0x0063C780_GUI_FloatyPool_Release.cpp	used
 IconString	0x1C	0	?	gsBuffer	1	1	src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp	used
 Id	0x0	8	?	value	1	1	src/ThirdParty_Fesl/0x004397C0_FUN_004397C0.cpp	used
 Id	0x0	4	unsigned	value	1	0	src/ThirdParty_Scaleform/0x00910850_FUN_00910850.cpp	used
@@ -46067,10 +45986,7 @@ MessageFactoryRegistry::MessageFactoryEntry	0x4	28	std::wstring	name	1	1	src/Mes
 MessageFactoryRegistry::MessageFactoryEntry	0x18	8	int[2]	namePadding	1	0	src/Messaging/0x00611960_Messages_RegisterText.cpp	used
 MessageFactoryRegistry::MessageFactoryEntry	0x20	4	int	unk1C	1	1	src/Messaging/0x00611960_Messages_RegisterText.cpp	used
 MessageFactoryRegistry::MessageFactoryEntry	0x20	4	int	unk20	1	0	src/Messaging/0x00612020_Messages_RegisterText.cpp	used
-MessageFloaty	0x50	0	?	style50	1	1	src/GUI/MessageFloaty.cpp	own
-MessageFloaty	0x50	4	?	unk50	1	1	src/GUI/MessageFloaty.cpp	own
-MessageFloaty	0x50	0	?	style50	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
-MessageFloaty	0x50	4	?	unk50	2	0	src/GUI/0x0063DF50_GUI_FloatyPool_FloatyPool.cpp	used
+MessageFloaty	0x50	4	int	messageStyle	1	1	src/GUI/Floaty.cpp	own
 MessageHandler	0x4	4	?	unk4	131	2	src/AI/0x007AE8D0_PartyTactics_RegisterHandler_SavePresetMessage.cpp	used
 MessageHandler	0x4	0	?	scaleformHandlerFn	131	1	src/AI/0x007AE8D0_PartyTactics_RegisterHandler_SavePresetMessage.cpp	used
 MessageHandler	0x4	0	?	scaleformHandlerFn	1	1	src/Messaging/MessageHandler.cpp	own
@@ -46260,19 +46176,10 @@ Mid	0x7C	4	Holder7C*	unk7c	1	1	src/ThirdParty_Fesl/0x00432C50_FUN_00432C50.cpp	u
 Mid	0x84	4	Renderer::Renderer*	renderer	1	1	src/GUI/0x007B2AF0_GUI_GUIPaperdoll_UpdateCharacterPortrait.cpp	used
 Middle	0x10	4	Inner*	inner	1	1	src/ThirdParty_Scaleform/0x00918670_FUN_00918670.cpp	used
 Middle	0x22C	4	?	table	1	0	src/ThirdParty_Scaleform/0x009A1440_FUN_009A1440.cpp	used
-MinimapRefreshOperation	0x30	4	?	brushScale	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	used
-MinimapRefreshOperation	0x30	4	?	brushScale	1	1	src/GUI/MinimapRefreshOperation.cpp	own
-MinimapRefreshOperation	0x34	4	?	exploredMap	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	used
-MinimapRefreshOperation	0x34	4	?	exploredMap	1	1	src/GUI/MinimapRefreshOperation.cpp	own
-MinimapRenderOperation	0x4	1	?	pending	1	1	src/GUI/0x007C9D70_ExploredAreaMap_RequestMaskRepaint.cpp	used
-MinimapRenderOperation	0x4	1	?	pending	1	1	src/GUI/MinimapRefreshOperation.cpp	base-of-matched
-MinimapRenderOperation	0x10	12	?	unk10	1	1	src/GUI/MinimapRenderOperation.cpp	own
-MinimapRenderOperation	0x10	12	?	unk10	1	0	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	used
-MinimapRenderOperation	0x1C	4	?	unk1C	1	0	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	used
-MinimapRenderOperation	0x1C	4	?	unk1C	1	0	src/GUI/MinimapRenderOperation.cpp	own
-MinimapRenderOperation	0x20	4	?	guiMap	2	1	src/GUI/0x007C9890_ExploredAreaMap_ExploredAreaMap.cpp	used
-MinimapRenderOperation	0x20	4	?	guiMap	1	1	src/GUI/MinimapRefreshOperation.cpp	base-of-matched
-MinimapRenderOperation	0x20	4	?	guiMap	1	1	src/GUI/MinimapRenderOperation.cpp	own
+MinimapRefreshOperation	0x30	4	float	brushScale	1	1	src/GUI/ExploredAreaMap.cpp	own
+MinimapRefreshOperation	0x34	4	ExploredAreaMap*	exploredMap	1	1	src/GUI/ExploredAreaMap.cpp	own
+MinimapRenderOperation	0x10	16	Vector3f	clipPosition	1	1	src/GUI/ExploredAreaMap.cpp	own
+MinimapRenderOperation	0x20	4	GUI::GUIMap*	guiMap	1	1	src/GUI/ExploredAreaMap.cpp	own
 ModeHolder	0x24	4	GameMode*	mode	1	1	src/GameModes/0x00711480_GameModeExplore_Leave.cpp	used
 ModeTable	0x0	40	?	modes	1	1	src/App/0x005D5EC0_CClientExoApp_AutosaveAndWaitForLoading.cpp	used
 ModeTable	0x10	4	GameModeDialog*	dialog4	1	1	src/Game/0x006A2960_CCCreature_IsInConversation.cpp	used
@@ -49369,10 +49276,8 @@ OfferName	0x0	28	?	storage	1	0	src/Online/0x0047F3B0_OnlineFeatures_LoadProfileO
 OfferTag	0x0	36	?	unk	1	0	src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp	used
 OfflineNarrowString	0x0	28	char[sizeof(std::string)]	storage	1	0	src/Online/0x00486B80_OnlineFeatures_InitializeOfflineAchievements.cpp	used
 OfflineTemporaryString	0x0	28	char[sizeof(std::string)]	storage	1	0	src/Online/0x00486B80_OnlineFeatures_InitializeOfflineAchievements.cpp	used
-OffscreenIndicatorFloaty	0x50	4	?	unk50	1	1	src/GUI/OffscreenIndicatorFloaty.cpp	own
-OffscreenIndicatorFloaty	0x50	4	?	unk50	2	0	src/GUI/0x0063C9C0_GUI_FloatyPool_Release.cpp	used
-OffscreenIndicatorFloaty	0x54	4	?	unk54	1	1	src/GUI/OffscreenIndicatorFloaty.cpp	own
-OffscreenIndicatorFloaty	0x54	4	?	unk54	2	0	src/GUI/0x0063C9C0_GUI_FloatyPool_Release.cpp	used
+OffscreenIndicatorFloaty	0x50	4	int	lastScreenX	1	1	src/GUI/Floaty.cpp	own
+OffscreenIndicatorFloaty	0x54	4	int	lastScreenY	1	1	src/GUI/Floaty.cpp	own
 Offset	0x0	4	?	value	2	1	src/ThirdParty_Scaleform/GFxZlibSupport.cpp	used
 Offset	0x0	0	?	bits	2	0	src/ThirdParty_Scaleform/GFxZlibSupport.cpp	used
 OnMinimapScaleChangedMessage	0x4	4	?	unk4	1	0	src/Messaging/0x006872A0_MessageFactoryRegistry_RegisterMessageFactory.cpp	used
@@ -51392,6 +51297,8 @@ Pathfinder	0xD4	4	?	unkD4	13	0	src/AI/World.cpp	used
 Pathfinder	0xD8	4	?	areaGrid	13	1	src/AI/World.cpp	used
 Pathfinding::AStarSearch	0x0	16	std::vector<unsigned int>	heap	1	1	src/AI/AStarSearch.cpp	own
 Pathfinding::AStarSearch	0x10	64	ECBase::ECHashMap<unsigned int, Node>	nodes	1	1	src/AI/AStarSearch.cpp	own
+Pathfinding::AStarSearch::Node	0x0	16	Quad	quad	1	1	src/AI/AStarSearch.cpp	used
+Pathfinding::AStarSearch::Node	0x10	2	unsigned short	heapIndex	1	1	src/AI/AStarSearch.cpp	used
 Pathfinding::AbstractionGrid	0x20	4	int	width	1	1	src/AI/0x00A51B40_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::AbstractionGrid	0x24	4	int	height	1	1	src/AI/0x00A51B40_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::AlignedVec3	0x0	4	float	x	1	1	src/AI/MovementPath.cpp	used
@@ -51422,6 +51329,8 @@ Pathfinding::BlockVec	0x0	4	int	hdr	1	0	src/AI/0x00A48870_Pathfinding_MapAbstrac
 Pathfinding::BlockVec	0x4	4	void*	first	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::BlockVec	0x8	4	void*	last	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
 Pathfinding::BlockVec	0xC	4	int	end	1	1	src/AI/0x00A48870_Pathfinding_MapAbstractionBuilder_MapAbstractionBuilder.cpp	used
+Pathfinding::EdgeRef	0x0	2	unsigned short	block	3	3	src/AI/MapAbstraction.cpp	used
+Pathfinding::EdgeRef	0x2	2	unsigned short	entrance	3	3	src/AI/MapAbstraction.cpp	used
 Pathfinding::Entry	0x0	2	unsigned short	offset	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
 Pathfinding::Entry	0x2	1	?	count	1	1	src/AI/0x00A4EFB0_Pathfinding_MapAbstractionBuilder_EncodeFirstLevel.cpp	used
 Pathfinding::EntryList	0x0	4	?	unk0	1	0	src/AI/0x00A4F3C0_Pathfinding_MapAbstractionBuilder_CountConnectedEntrances.cpp	used
@@ -51486,17 +51395,6 @@ Pathfinding::MapAbstractionBuilder::EdgeRecord	0x0	4	unsigned int	fromBlock	1	1	
 Pathfinding::MapAbstractionBuilder::EdgeRecord	0x4	4	int	fromRegion	1	1	src/AI/MapAbstractionBuilder.cpp	used
 Pathfinding::MapAbstractionBuilder::EdgeRecord	0x8	4	unsigned int	toBlock	1	1	src/AI/MapAbstractionBuilder.cpp	used
 Pathfinding::MapAbstractionBuilder::EdgeRecord	0xC	4	int	toRegion	1	1	src/AI/MapAbstractionBuilder.cpp	used
-Pathfinding::Node	0x0	4	unsigned int	f0	6	1	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
-Pathfinding::Node	0x0	4	?	f0	1	0	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	used
-Pathfinding::Node	0x4	4	unsigned int	f4	6	1	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
-Pathfinding::Node	0x4	4	?	f4	1	0	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	used
-Pathfinding::Node	0x8	4	unsigned int	f8	6	4	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
-Pathfinding::Node	0x8	4	?	f8	1	0	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	used
-Pathfinding::Node	0xC	4	unsigned int	fC	6	2	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
-Pathfinding::Node	0xC	4	?	fC	1	0	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	used
-Pathfinding::Node	0x10	4	unsigned short	w10	2	2	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
-Pathfinding::Node	0x10	4	unsigned int	w10	4	1	src/AI/0x00A4AB30_Pathfinding_AStarSearch_AStarSearch.cpp	used
-Pathfinding::Node	0x10	4	?	w10	1	1	src/AI/0x00A530F0_Pathfinding_AStarSearch_HeapPop.cpp	used
 Pathfinding::PathData	0x0	4	?	unk0	1	1	src/AI/World.cpp	used
 Pathfinding::PathData	0x4	4	int	unk4	1	0	src/AI/World.cpp	used
 Pathfinding::PathData	0x8	4	int	unk8	1	0	src/AI/World.cpp	used
@@ -51566,14 +51464,10 @@ Pathfinding::PathfinderTailState	0x1	1	char	flag1	1	1	src/AI/0x00A4CEE0_Pathfind
 Pathfinding::PathfinderTailState	0x30	4	int	unk30	2	2	src/AI/0x00A4C8A0_Pathfinding_Pathfinder_ComputeTailLength.cpp	used
 Pathfinding::PathfinderTailState	0x34	4	int	unk34	2	1	src/AI/0x00A4C8A0_Pathfinding_Pathfinder_ComputeTailLength.cpp	used
 Pathfinding::PathfinderTailState	0x38	4	float	tailLength	3	3	src/AI/0x00A4C630_Pathfinding_Pathfinder_AppendCellPath.cpp	used
-Pathfinding::Quad	0x0	4	unsigned int	f0	3	0	src/AI/0x00A52470_Pathfinding_AStarSearch_NodeState.cpp	used
-Pathfinding::Quad	0x0	4	?	a	1	0	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
-Pathfinding::Quad	0x4	4	unsigned int	f4	3	0	src/AI/0x00A52470_Pathfinding_AStarSearch_NodeState.cpp	used
-Pathfinding::Quad	0x4	4	?	b	1	0	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
-Pathfinding::Quad	0x8	4	unsigned int	f8	3	2	src/AI/0x00A52470_Pathfinding_AStarSearch_NodeState.cpp	used
-Pathfinding::Quad	0x8	4	?	c	1	0	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
-Pathfinding::Quad	0xC	4	unsigned int	fC	3	1	src/AI/0x00A52470_Pathfinding_AStarSearch_NodeState.cpp	used
-Pathfinding::Quad	0xC	4	?	d	1	0	src/AI/0x00A53200_Pathfinding_AStarSearch_HeapPush.cpp	used
+Pathfinding::Quad	0x0	4	float	priority	2	2	src/AI/AbstractSearch.cpp	used
+Pathfinding::Quad	0x4	4	float	costSoFar	2	2	src/AI/AbstractSearch.cpp	used
+Pathfinding::Quad	0x8	4	unsigned int	id	2	2	src/AI/AbstractSearch.cpp	used
+Pathfinding::Quad	0xC	4	unsigned int	parent	2	2	src/AI/AbstractSearch.cpp	used
 Pathfinding::SavedPlace	0x0	4	unsigned int	index	3	3	src/AI/MapAbstraction.cpp	used
 Pathfinding::SavedPlace	0x4	4	int	entrance	3	3	src/AI/MapAbstraction.cpp	used
 Pathfinding::SavedPlace	0x8	4	unsigned char	place	3	1	src/AI/MapAbstraction.cpp	used
@@ -54755,7 +54649,7 @@ Resources	0x0	4	?	unk0	12	2	src/Animation/0x0080FC50_Animation_AnimationManager_
 Resources	0x0	4	?	handle	1	1	src/Animation/0x00A385B0_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp	used
 Resources	0x0	4	Resources	resource	1	1	src/Animation/0x00A39430_AnimClip_AnimClip.cpp	used
 Resources	0x0	4	void*	ptr	1	1	src/GUI/0x00802290_GUI_CharGenMorphConfig_Load.cpp	used
-Resources	0x0	4	?	resource	1	1	src/Resources/Resources.cpp	own
+Resources	0x0	4	Resource *	resource	1	1	src/World/WorldDatabase.cpp	own
 Resources	0x0	4	?	ptr	1	1	src/Resources/SimpleXMLBuilderHelper.cpp	used
 Resources	0x0	4	T	value	2	0	src/App/0x005D5080_CClientExoApp_LoadModuleResources.cpp	used
 Resources	0x0	4	Resource*	resource	1	0	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	used
@@ -58361,9 +58255,7 @@ StateFlags	0x64	4	?	flags	1	1	src/ThirdParty_Scaleform/0x009913E0_FUN_009913E0.c
 StateKey	0x0	12	?	words	1	0	src/Rendering/SQProgramBuilderXML2.cpp	used
 StatePtr	0x0	4	?	p	1	1	src/ThirdParty_Scaleform/0x0092E220_FUN_0092E220.cpp	used
 StatePtr	0x0	4	StringData*	p	1	1	src/ThirdParty_Scaleform/0x009A5610_FUN_009A5610.cpp	used
-StatsFloaty	0x4C	4	int	unk4C	1	0	src/GUI/0x00764A40_StatsFloaty_Init.cpp	own
-StatsFloaty	0x50	8	__int64	unk50	1	1	src/GUI/0x00764A40_StatsFloaty_Init.cpp	own
-StatsFloaty	0x58	8	__int64	unk58	1	0	src/GUI/0x00764A40_StatsFloaty_Init.cpp	own
+StatsFloaty	0x50	16	StatsFloaty::StatsSnapshot	lastStats	1	1	src/GUI/Floaty.cpp	own
 StatsObj	0x90	16	SmartData::Attribute<int>	count	1	1	src/Game/0x006A90D0_CCCreature_HasLootableItems.cpp	used
 StatusWindowLoader	0x0	4	?	unk0	1	0	src/ThirdParty_Scaleform/0x009AED90_FUN_009AED90.cpp	used
 StatusWindowLoader	0x4	4	?	unk4	1	1	src/ThirdParty_Scaleform/0x009AED90_FUN_009AED90.cpp	used
@@ -59115,8 +59007,6 @@ SunVec4	0x0	4	?	x	1	1	src/Rendering/LightManagerDefault.cpp	used
 SunVec4	0x4	4	?	y	1	1	src/Rendering/LightManagerDefault.cpp	used
 SunVec4	0x8	4	?	z	1	1	src/Rendering/LightManagerDefault.cpp	used
 SunVec4	0xC	4	float x, y, z,	w	1	1	src/Rendering/LightManagerDefault.cpp	used
-SuperPair	0x0	2	?	hi	12	2	src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp	used
-SuperPair	0x2	2	?	lo	12	2	src/AI/0x00A497C0_Pathfinding_Grid_SetAbstraction.cpp	used
 SwapRemoveList	0x10	16	?	list	1	1	src/Core/SwapRemoveList.cpp	own
 SwapRemoveList	0x10	16	?	list	1	0	src/Game/0x006AF790_CCCreatureMember80C_CCCreatureMember80C.cpp	used
 SwapRemoveList	0x20	4	?	count	1	1	src/Core/SwapRemoveList.cpp	own
@@ -59849,14 +59739,14 @@ ThreadManager	0x4	16	?	threads	1	1	src/Core/ThreadManager.cpp	own
 ThreadManager	0x4	16	?	threads	22	0	src/Animation/AnimModelLod.cpp	used
 ThreadManager	0x4	12	?	ThreadManager_data	2	0	src/App/0x004031F0_EclipseGame_Shutdown.cpp	used
 ThreadManager	0x10	4	?	threadPad	2	0	src/App/0x004031F0_EclipseGame_Shutdown.cpp	used
-ThreadManager	0x14	16	?	taskQueues	1	1	src/Core/ThreadManager.cpp	own
+ThreadManager	0x14	16	ECBase::ECDynArray<Multithreading::TaskQueue*>	taskQueues	1	1	src/Core/ThreadManager.cpp	own
 ThreadManager	0x14	16	?	taskQueues	22	0	src/Animation/AnimModelLod.cpp	used
 ThreadManager	0x14	60	?	taskQueues	2	0	src/App/0x004031F0_EclipseGame_Shutdown.cpp	used
 ThreadManager	0x14	16	?	taskQueues	1	0	src/Core/DAThreadManager.cpp	base-of-matched
 ThreadManager	0x24	44	?	queueByKind	1	1	src/Core/DAThreadManager.cpp	base-of-matched
-ThreadManager	0x24	44	?	queueByKind	1	1	src/Core/ThreadManager.cpp	own
+ThreadManager	0x24	44	Multithreading::TaskQueue*[11]	queueByKind	1	1	src/Core/ThreadManager.cpp	own
 ThreadManager	0x24	44	?	queueByKind	22	0	src/Animation/AnimModelLod.cpp	used
-ThreadManager	0x50	16	?	workerQueues	1	1	src/Core/ThreadManager.cpp	own
+ThreadManager	0x50	16	ECBase::ECDynArray<Multithreading::TaskQueue*>	workerQueues	1	1	src/Core/ThreadManager.cpp	own
 ThreadManager	0x50	16	?	workerQueues	22	0	src/Animation/AnimModelLod.cpp	used
 ThreadManager	0x50	12	?	list	2	0	src/App/0x004031F0_EclipseGame_Shutdown.cpp	used
 ThreadManager	0x50	16	?	workerQueues	1	0	src/Core/DAThreadManager.cpp	base-of-matched

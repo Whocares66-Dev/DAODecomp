@@ -14,7 +14,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "Graphics/ISceneInstance.h"
 #include "EclipseGame.h"
 #include "Eclipse/IGraphicsInternal.h"

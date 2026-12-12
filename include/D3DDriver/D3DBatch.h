@@ -2,7 +2,6 @@
 #include <d3d9.h>
 #include "ECBase/ECDynArray.h"
 #include "Graphics/Batch.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DVertexDeclaration.h"
 namespace Graphics { class IndexRenderStream; }
 

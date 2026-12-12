@@ -364,11 +364,6 @@ struct PhaseAnimation
 
 static const PhaseAnimation s_phaseAnimationTable[6] = {{0, 0}, {1, 500}, {2, 502}, {3, 501}, {4, 503}, {5, 0}};
 
-inline bool HasAnimationNamed(const ECBase::ECString &name, CCVisualEffect *effect, unsigned short animationId)
-{
-    return effect->GetAnimation()->HasAnimationById(animationId, const_cast<ECBase::ECString *>(&name));
-}
-
 } // namespace
 
 // FUNCTION: 0x007EA220
@@ -562,7 +557,7 @@ bool CCVisualEffect::SetPhase(int phase)
             break;
         }
     } while (i > 0);
-    if (HasAnimationNamed(L"", this, animationId))
+    if (GetAnimation()->HasAnimationById(animationId, L""))
     {
         PlayPhaseSound(phase);
         this->phase = phase;

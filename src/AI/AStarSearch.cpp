@@ -4,10 +4,11 @@
 #include "PCH/AIPCH.h"
 #include "Pathfinding/AbstractSearch.h"
 #include <string.h>
+
 static inline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
 {
     Pathfinding::AStarSearch::Node copy;
-    memcpy(&copy, &value, sizeof(Pathfinding::Quad));
+    memcpy(&copy.quad, &value.quad, sizeof(copy.quad));
     copy.heapIndex = value.heapIndex;
     return copy;
 }
@@ -31,11 +32,11 @@ bool Pathfinding::AStarSearch::IsWorse::operator()(const Pathfinding::AStarSearc
                                                    const Pathfinding::AStarSearch::Node &b) const
 {
     const double epsilon = 0.001f;
-    const double upper = b.priority + epsilon;
-    if (a.priority > upper)
+    const double upper = b.quad.priority + epsilon;
+    if (a.quad.priority > upper)
         return true;
-    if (a.priority > b.priority - epsilon && a.priority < upper)
-        return a.costSoFar < b.costSoFar - epsilon;
+    if (a.quad.priority > b.quad.priority - epsilon && a.quad.priority < upper)
+        return a.quad.costSoFar < b.quad.costSoFar - epsilon;
     return false;
 }
 
@@ -46,7 +47,7 @@ int Pathfinding::AStarSearch::NodeState(Quad *out)
     Node node = *nodes.Find(key);
     if (node.heapIndex != kAStarUnvisitedHeapIndex)
     {
-        memcpy(out, &node, sizeof(*out));
+        *out = node.quad;
         return node.heapIndex == kAStarClosedHeapIndex;
     }
     return 2;
@@ -176,7 +177,7 @@ void Pathfinding::AStarSearch::HeapPop()
 Pathfinding::Quad *Pathfinding::AStarSearch::HeapFront(Quad *__restrict out)
 {
     const Node &node = nodes[heap[0]];
-    memcpy(out, &node, sizeof(*out));
+    *out = node.quad;
     return out;
 }
 
@@ -185,7 +186,7 @@ void Pathfinding::AStarSearch::HeapPush(const Quad &input)
 {
     unsigned key = input.id;
     Node node;
-    memcpy(&node, &input, sizeof(input));
+    node.quad = input;
     node.heapIndex = 0xffff;
     nodes[key] = node;
     key = input.id;
@@ -195,11 +196,10 @@ void Pathfinding::AStarSearch::HeapPush(const Quad &input)
 }
 
 // FUNCTION: 0x00A53290
-void Pathfinding::AStarSearch::HeapUpdate(void *input)
+void Pathfinding::AStarSearch::HeapUpdate(const Quad &input)
 {
-    const Quad *node = static_cast<const Quad *>(input);
-    unsigned key = node->id;
+    unsigned key = input.id;
     Node *stored = nodes.Find(key);
-    memcpy(stored, node, sizeof(*node));
+    stored->quad = input;
     HeapSiftUp(stored->heapIndex);
 }

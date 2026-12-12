@@ -26,7 +26,7 @@
 #include "Graphics/Texture.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/VertexRenderStream.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"

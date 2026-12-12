@@ -1,5 +1,4 @@
 #pragma once
-#include <utility>
 #include <vector>
 
 namespace Pathfinding
@@ -7,6 +6,7 @@ namespace Pathfinding
 class Grid;
 class MapAbstraction;
 struct Block;
+struct EdgeRef;
 
 class MapAbstractionBuilder
 {
@@ -24,7 +24,7 @@ class MapAbstractionBuilder
     void AddEdgeRecord(unsigned int fromBlock, unsigned int toBlock, int fromRegion, int toRegion); // 0x00A4FE30
     MapAbstraction *Build();                                                                        // 0x00A52110
     void BuildSuperLevel(MapAbstraction *abstraction, std::vector<Block> *table, std::vector<unsigned char> *bytes,
-                         std::vector<std::pair<unsigned short, unsigned short> > *entrances); // 0x00A50FC0
+                         std::vector<EdgeRef> *entrances); // 0x00A50FC0
     void BuildSuperLevelFromComponents(std::vector<Block> *table,
                                        std::vector<unsigned char> *bytes); // 0x00A51C60
     void ConnectAllBlocks();                                               // 0x00A51C20

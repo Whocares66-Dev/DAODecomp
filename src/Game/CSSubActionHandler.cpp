@@ -969,26 +969,22 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     }
     Math::Vector4f strike;
     target->GetStrikePoint(&strike, &creature->position);
-    Math::Vector4f side;
-    Vector3::Cross((Vector3 *)&side, (const Vector3 *)&creature->orientation, (const Vector3 *)&Vector3f::UnitZ());
-    Math::Vector4f diff;
-    diff.v = _mm_sub_ps(strike.v, creature->position.v);
-    Math::Vector4f dir;
-    Vector3::Normalized(&dir, &diff);
+    Vector3f side(Vector3f::Uninitialized);
+    Vector3::Cross(&side, &creature->orientation, &Vector3f::UnitZ());
+    Vector3f diff(_mm_sub_ps(strike.v, creature->position.v));
+    Vector3f dir = Vector3::Normalized(diff);
     float dot = Vector3::Dot3(&dir.x, &side.x);
     int anim;
     float angle;
     if (dot > 0.0f)
     {
         anim = 0xb3;
-        angle = Vector3::ToAngle(
-            *Vector3::Cross((Vector3 *)&side, (const Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)&dir));
+        angle = Vector3::ToAngle(*Vector3::Cross(&side, &Vector3f::UnitZ(), &dir));
     }
     else
     {
         anim = 0xb4;
-        angle = Vector3::ToAngle(
-            *Vector3::Cross((Vector3 *)&diff, (const Vector3 *)&dir, (const Vector3 *)&Vector3f::UnitZ()));
+        angle = Vector3::ToAngle(*Vector3::Cross(&diff, &dir, &Vector3f::UnitZ()));
     }
     CDataArrays *arrays = new CDataArrays();
     arrays->SetInteger(0, anim);

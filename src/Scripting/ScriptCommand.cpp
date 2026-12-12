@@ -35,7 +35,6 @@
 #include "AreaObjectsIterator.h"
 #include "CGameObject.h"
 #include "CCObject.h"
-#include "VMCommandHandler.h"
 #include "ECBase/ECDynArray.h"
 #include "CCArea.h"
 #include "CCModule.h"
@@ -1131,7 +1130,7 @@ CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
-static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+static inline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
     table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
@@ -1147,39 +1146,26 @@ namespace ScriptType = Scripting::ScriptType;
 
 namespace VMError = Scripting::VMError;
 
-static __forceinline ScriptVariableTable *GetVariables(CCArea *object)
+static inline ScriptVariableTable *GetVariables(CCArea *object)
 {
     return &object->variableTable;
 }
 
-static __forceinline ScriptVariableTable *GetVariables(CCModule *object)
+static inline ScriptVariableTable *GetVariables(CCModule *object)
 {
     return &object->variableTable;
 }
 
-static __forceinline ScriptVariableTable *GetVariables(CCObject *object)
+static inline ScriptVariableTable *GetVariables(CCObject *object)
 {
     return &object->scriptVariables;
 }
-
-namespace
-{
-// Handler IDs from the CVirtualMachineCommands dispatch table.
-enum ServerCommandId
-{
-    kGetArea = 0xdf,
-    kGetAttackTarget = 0x20a,
-    kUnlockAchievementById = 0x268,
-    kUnlockAchievement = 0x27e,
-};
-
-} // namespace
 
 extern CRules *g_rules;
 
 extern const bool DAT_00AF1111;
 
-static __forceinline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
+static inline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
 {
     t->tlkFlag = flag;
     t->GetString(id, out, 0);
@@ -1209,7 +1195,7 @@ extern int g_timeBeforeDecay;
 
 int __stdcall GetCreatureProperty(float *value);
 
-static __forceinline unsigned int ReadObjectId(const volatile int &id)
+static inline unsigned int ReadObjectId(const volatile int &id)
 {
     return id;
 }
@@ -1275,13 +1261,13 @@ static __forceinline bool TryGetCreatureProperty(CCCreature *creature, int prope
 
 extern ECBase::ECString g_partyPickerName;
 
-static __forceinline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
-                                                      const ECBase::ECString &replacement)
+static inline void ReplaceEffectResourceSuffix(ECBase::ECString &resource, const ECBase::ECString &suffix,
+                                               const ECBase::ECString &replacement)
 {
     resource.ReplaceFirst(&suffix, &replacement, 0);
 }
 
-static __forceinline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
+static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &tag)
 {
     return tag;
 }
@@ -1318,7 +1304,7 @@ template <class T> static __forceinline void **StructureOut(T **out)
     return reinterpret_cast<void **>(out);
 }
 
-static __forceinline int StackPushString(const ECBase::ECString &s)
+static inline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(&s);
 }
@@ -1336,17 +1322,6 @@ __forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned in
     }
     return false;
 }
-
-namespace
-{
-enum FieldTypeCode
-{
-    kFieldTypeSint8 = 1,
-    kFieldTypeString = 14,
-    kFieldTypeTlkString = 17
-};
-
-} // namespace
 
 // FUNCTION: 0x0064DBA0
 void Journal::SetStoryPlot(ECBase::ECString w0)
@@ -1412,7 +1387,7 @@ void CVirtualMachineCommands::Register(int index, CommandHandler handler, const 
 // FUNCTION: 0x0064DD60
 int CVirtualMachineCommands::ExecuteCommand(int index, int arg)
 {
-    if (index < 0x35f && commandTable[index] != 0)
+    if (index < static_cast<int>(NUM_COMMANDS) && commandTable[index] != 0)
     {
         return (this->*commandTable[index])(index, arg);
     }
@@ -3047,14 +3022,14 @@ int ScriptCommand::UnlockAchievement(int id, int)
 {
     ECBase::ECString name;
     int index;
-    if (id == kUnlockAchievement)
+    if (id == COMMAND_UNLOCKACHIEVEMENT)
     {
         if (g_pVirtualMachine->StackPopString(&name) == 0)
             return VMError::StackUnderflow;
         if (EclipseGame::Get() != 0)
             EclipseGame::Get()->GetOnlineFeatures()->UnlockAchievementByName(name);
     }
-    else if (id == kUnlockAchievementById)
+    else if (id == COMMAND_UNLOCKACHIEVEMENTBYID)
     {
         if (g_pVirtualMachine->StackPopInteger(&index) == 0)
             return VMError::StackUnderflow;
@@ -4241,10 +4216,10 @@ int ScriptCommand::GetAreaOrAttackTarget(int param_1, int)
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0)
     {
-        if (param_1 == kGetArea)
+        if (param_1 == COMMAND_GETAREA)
             value = obj->areaId;
         CCCreature *c = obj->GetCreature();
-        if (c != 0 && param_1 == kGetAttackTarget && c->combatData != 0)
+        if (c != 0 && param_1 == COMMAND_GETATTACKTARGET && c->combatData != 0)
             value = c->combatData->attackTargetId;
     }
     return g_pVirtualMachine->StackPushObject(value) ? 0 : VMError::StackOverflow;
@@ -7090,9 +7065,8 @@ int ScriptCommand::STORESETMARKDOWN(int, int)
     return 0;
 }
 
-// From src/Scripting/0x0065AC40_ScriptCommand_OPENITEMUPGRADEGUI.cpp
 // FUNCTION: 0x0065AC40
-int ScriptCommand::OPENITEMUPGRADEGUI(int, int)
+int CVirtualMachineCmdImplementer::OPENITEMUPGRADEGUI(int, int)
 {
     Messages::Send(&SetFullScreenGUIMessage(L"ItemUpgrade"), g_clientExoApp->GetGUISystem());
     return 0;
@@ -12769,26 +12743,6 @@ static __forceinline int Duration(const CGameEffect &source)
     return source.duration;
 }
 
-static __forceinline int &DescribeIntElem(ECBase::ECDynArray<int> &a, unsigned int n)
-{
-    return a[n];
-}
-
-static __forceinline float &DescribeFloatElem(ECBase::ECDynArray<float> &a, unsigned int n)
-{
-    return a[n];
-}
-
-static __forceinline ECString &DescribeStringElem(ECBase::ECDynArray<ECString> &a, unsigned int n)
-{
-    return a[n];
-}
-
-static __forceinline unsigned &DescribeUintElem(ECBase::ECDynArray<unsigned> &a, unsigned int n)
-{
-    return a[n];
-}
-
 static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned> &objects, unsigned index)
 {
     if (index < objects.InlineSize())
@@ -12798,7 +12752,8 @@ static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned>
     return ECBase::ECDynArray<unsigned>::s_default;
 }
 
-static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields, const wchar_t *labelFormat,
+template <class T>
+static __forceinline void DescribeNumericFields(ECBase::ECDynArray<T> *fields, const wchar_t *labelFormat,
                                                 const wchar_t *valueFormat, int *count, ECString **labels,
                                                 ECString **values)
 {
@@ -12807,23 +12762,7 @@ static __forceinline void DescribeNumericFields(ECBase::ECDynArray<int> *fields,
         ECString *label = new ECString;
         ECString *value = new ECString;
         ECString::Format(label, labelFormat, index);
-        ECString::Format(value, valueFormat, DescribeIntElem(*fields, index));
-        labels[*count] = label;
-        values[*count] = value;
-        ++*count;
-    }
-}
-
-static __forceinline void DescribeNumericFields(ECBase::ECDynArray<float> *fields, const wchar_t *labelFormat,
-                                                const wchar_t *valueFormat, int *count, ECString **labels,
-                                                ECString **values)
-{
-    for (unsigned index = 0; index < fields->size(); ++index)
-    {
-        ECString *label = new ECString;
-        ECString *value = new ECString;
-        ECString::Format(label, labelFormat, index);
-        ECString::Format(value, valueFormat, DescribeFloatElem(*fields, index));
+        ECString::Format(value, valueFormat, (*fields)[index]);
         labels[*count] = label;
         values[*count] = value;
         ++*count;
@@ -12838,7 +12777,7 @@ static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fie
         ECString *label = new ECString;
         ECString *value = new ECString;
         ECString::Format(label, L"String %d", index);
-        *value = DescribeStringElem(*fields, index);
+        *value = (*fields)[index];
         labels[*count] = label;
         values[*count] = value;
         ++*count;
@@ -12972,7 +12911,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
                 label = new ECString;
                 value = new ECString;
                 ECString::Format(label, L"Object %d", i);
-                CGameObject *object = g_clientExoApp->GetGameObjectById(DescribeUintElem(*array, i));
+                CGameObject *object = g_clientExoApp->GetGameObjectById((*array)[i]);
                 if (object)
                     DescribeName(value, object);
                 else
@@ -13890,17 +13829,17 @@ end:
     return 0;
 }
 
-static __forceinline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
+static inline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
 {
     return c->inventory.Get()->money;
 }
 
-static __forceinline int GetMoneyTotal(Money *m)
+static inline int GetMoneyTotal(Money *m)
 {
     return m->total.Get();
 }
 
-static __forceinline void SetShowCredits(MusicController *mc, bool enabled)
+static inline void SetShowCredits(MusicController *mc, bool enabled)
 {
     mc->endOfGameCredits = enabled;
 }
@@ -14441,7 +14380,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
     return 0;
 }
 
-static __forceinline CCCreatureStats *GetQuickslotStats(CCCreature *creature)
+static inline CCCreatureStats *GetQuickslotStats(CCCreature *creature)
 {
     return creature->stats.Get();
 }
@@ -14920,34 +14859,10 @@ int ScriptCommand::UPLOADSCREENSHOT(int, int)
     return 0;
 }
 
-inline CreatureProperty **PropOrDefault(ECBase::ECDynArray<CreatureProperty *> &a, unsigned int n)
-{
-    if (a.RawFirst() != 0 && n < a.size())
-    {
-        if (n >= a.size())
-            _invalid_parameter_noinfo();
-        return a.RawFirst() + n;
-    }
-    return &a.s_default;
-}
-
-inline CreatureProperty *&PropSlot(ECBase::ECDynArray<CreatureProperty *> &a, unsigned int n)
-{
-    if (n < a.InlineSize())
-    {
-        if (!(n < a.InlineSize()))
-            _invalid_parameter_noinfo();
-        return *(a.RawFirst() + n);
-    }
-    return a.s_default;
-}
-
-// From
-// src/Scripting/0x0066C770_CreatureProperties_ForScript_GetCreaturePropertyType.cpp
 // FUNCTION: 0x0066C770
 int CreatureProperties::ForScript_GetCreaturePropertyType(unsigned int id)
 {
-    if (id < 1000 && id < size() && *PropOrDefault(*this, id))
+    if (id < 1000 && id < size() && *GetOrDefault(id))
     {
         return (*GetProperty(id))->vf00();
     }
@@ -14955,7 +14870,7 @@ int CreatureProperties::ForScript_GetCreaturePropertyType(unsigned int id)
     {
         return (*heroicProperties.At(id - 1000))->vf00();
     }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *PropOrDefault(s_partyProperties, id - 2000))
+    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.GetOrDefault(id - 2000))
     {
         return (*s_partyProperties.At(id - 2000))->vf00();
     }
@@ -14965,7 +14880,7 @@ int CreatureProperties::ForScript_GetCreaturePropertyType(unsigned int id)
 // FUNCTION: 0x0066C870
 void CreatureProperties::SetBase(unsigned int id, float value)
 {
-    if (id < 1000 && id < InlineSize() && PropSlot(*this, id))
+    if (id < 1000 && id < InlineSize() && (*this)[id])
     {
         (*At(id))->SetBase(value);
         return;
@@ -14975,7 +14890,7 @@ void CreatureProperties::SetBase(unsigned int id, float value)
         (*heroicProperties.At(id - 1000))->SetBase(value);
         return;
     }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && PropSlot(s_partyProperties, id - 2000))
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
     {
         (*s_partyProperties.At(id - 2000))->SetBase(value);
         return;
@@ -14988,7 +14903,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
 {
     if (id < 1000)
     {
-        if (id < InlineSize() && PropSlot(*this, id))
+        if (id < InlineSize() && (*this)[id])
         {
             (*At(id))->SetCurrent(value);
             goto done;
@@ -15008,7 +14923,7 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
     {
         unsigned int n = s_partyProperties.InlineSize();
         unsigned int idx = id - 2000;
-        if (idx < n && PropSlot(s_partyProperties, idx))
+        if (idx < n && s_partyProperties[idx])
         {
             (*s_partyProperties.At(idx))->SetCurrent(value);
         }
@@ -15016,8 +14931,6 @@ void CreatureProperties::SetCurrent(unsigned int id, float value)
 done:
     dirty = true;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // From src/Scripting/0x0066CAC0_ScriptCommand_GETMELEERINGPOSITION.cpp
 // FUNCTION: 0x0066CAC0
@@ -16682,7 +16595,7 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
     }
 }
 
-static __forceinline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
+static inline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
 {
     return *a != &b;
 }
@@ -17025,7 +16938,7 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
     return 0;
 }
 
-static __forceinline float PerceptionRange(CCCreature &creature)
+static inline float PerceptionRange(CCCreature &creature)
 {
     return creature.stats.Get()->perceptionRange;
 }
@@ -18027,16 +17940,6 @@ static __forceinline unsigned int *ElementOrDefault(ECBase::ECDynArray<unsigned 
     return &ECBase::ECDynArray<unsigned int>::s_default;
 }
 
-#pragma inline_depth(2)
-static inline unsigned int OutOfLineUIntSize1(const ECBase::ECDynArray<unsigned int> *v)
-{
-    return v->size();
-}
-static __forceinline unsigned int OutOfLineUIntSize(const ECBase::ECDynArray<unsigned int> *v)
-{
-    return OutOfLineUIntSize1(v);
-}
-
 // FUNCTION: 0x00674690 ScriptCommand::REMOVEEFFECTSBYCREATOR
 int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
 {
@@ -18054,34 +17957,28 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
         CCArea *area = g_clientExoApp->GetAreaById(obj->areaId);
         if (area)
             areaVec = &area->objectIds;
-        unsigned i = 0;
-        if (OutOfLineUIntSize(areaVec) > i)
+        for (unsigned i = 0; i < areaVec->size(); ++i)
         {
-            do
+            unsigned int *elem = ElementOrDefault(areaVec, i);
+            CCObject *o2 = g_clientExoApp->GetObjectById(*elem);
+            if (o2 != 0)
             {
-                unsigned int *elem = ElementOrDefault(areaVec, i);
-                CCObject *o2 = g_clientExoApp->GetObjectById(*elem);
-                if (o2 != 0)
-                {
-                    EffectMatcherVector matchers(&EffectMatcherVector::CreatorIs, creator, false);
+                EffectMatcherVector matchers(&EffectMatcherVector::CreatorIs, creator, false);
 
-                    if (ability != 0)
-                    {
-                        EffectMatcher arg;
-                        arg.fn = &EffectMatcherVector::AbilityIs;
-                        arg.arg = ability;
-                        arg.flag = false;
-                        matchers.push_back(arg);
-                    }
-                    o2->RemoveMatchingEffects(&matchers, false);
+                if (ability != 0)
+                {
+                    EffectMatcher arg;
+                    arg.fn = &EffectMatcherVector::AbilityIs;
+                    arg.arg = ability;
+                    arg.flag = false;
+                    matchers.push_back(arg);
                 }
-                ++i;
-            } while (i < OutOfLineUIntSize(areaVec));
+                o2->RemoveMatchingEffects(&matchers, false);
+            }
         }
     }
     return 0;
 }
-#pragma inline_depth()
 
 // From src/Scripting/0x006747F0_ScriptCommand_REMOVEITEMVFX.cpp
 // FUNCTION: 0x006747F0 ScriptCommand::REMOVEITEMVFX
@@ -18107,11 +18004,6 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
         item->immediate = false;
     }
     return 0;
-}
-
-static __forceinline CAppearance *GetCreatureAppearance(const CCCreature *c)
-{
-    return c->appearance;
 }
 
 // FUNCTION: 0x006748E0 ScriptCommand::REMOVEALLITEMVFXS
@@ -18234,7 +18126,8 @@ int ScriptCommand::SETAPPEARANCETYPE(int, int argc)
             {
                 creature->appearance->SizeFromAprBase(newApp->GetAppearanceType());
                 Multithreading::SynchSafePointer<GraphicsStructures::Morph> ref2(0);
-                GetCreatureAppearance(creature)->morphRef = ref2;
+                CAppearance *appearance = creature->appearance;
+                appearance->morphRef = ref2;
             }
         }
     cleanup:
@@ -18287,12 +18180,10 @@ int ScriptCommand::READINIENTRY(int, int)
     return 0;
 }
 
-template <class Handler>
-static __forceinline CVirtualMachineCommands::CommandHandler FoldedCommandHandler(Handler handler)
+// Slots 0xE2 through 0xE8 share a return-zero handler folded at 0x00A21F90.
+int CVirtualMachineCommands::IgnoreCommand(int, int)
 {
-    CVirtualMachineCommands::CommandHandler result;
-    memcpy(&result, &handler, sizeof(result));
-    return result;
+    return 0;
 }
 
 // FUNCTION: 0x00675210
@@ -18484,13 +18375,16 @@ void CVirtualMachineCommands::InitializeCommands()
     Register(0xde, static_cast<CommandHandler>(&ScriptCommand::SETAILEVEL), "COMMAND_SETAILEVEL");
     Register(0xdf, static_cast<CommandHandler>(&ScriptCommand::GetAreaOrAttackTarget), "COMMAND_GETAREA");
     Register(0xe0, static_cast<CommandHandler>(&ScriptCommand::GETMODULE), "COMMAND_GETMODULE");
-    Register(0xe2, FoldedCommandHandler(&CSCommandHandler::AppearStart), "COMMAND_ISITEMIDENTIFIED");
-    Register(0xe3, FoldedCommandHandler(&CSCommandHandler::AppearStart), "COMMAND_SETITEMIDENTIFIED");
-    Register(0xe4, FoldedCommandHandler(&CSCommandHandler::AppearStart), "COMMAND_GETITEMIDENTIFYLOREDIFFICULTY");
-    Register(0xe5, FoldedCommandHandler(&CSCommandHandler::AppearStart), "COMMAND_SETITEMIDENTIFYLOREDIFFICULTY");
-    Register(0xe6, FoldedCommandHandler(&CSCommandHandler::AppearStart), "COMMAND_RESTOREOBJECT");
-    Register(0xe7, FoldedCommandHandler(&CSCommandHandler::AppearStart), "COMMAND_GETCREATURESTEALTHMODE");
-    Register(0xe8, FoldedCommandHandler(&CSCommandHandler::AppearStart), "COMMAND_ISCREATURESKILLSUCCESSFUL");
+    Register(COMMAND_ISITEMIDENTIFIED, &CVirtualMachineCommands::IgnoreCommand, "COMMAND_ISITEMIDENTIFIED");
+    Register(COMMAND_SETITEMIDENTIFIED, &CVirtualMachineCommands::IgnoreCommand, "COMMAND_SETITEMIDENTIFIED");
+    Register(COMMAND_GETITEMIDENTIFYLOREDIFFICULTY, &CVirtualMachineCommands::IgnoreCommand,
+             "COMMAND_GETITEMIDENTIFYLOREDIFFICULTY");
+    Register(COMMAND_SETITEMIDENTIFYLOREDIFFICULTY, &CVirtualMachineCommands::IgnoreCommand,
+             "COMMAND_SETITEMIDENTIFYLOREDIFFICULTY");
+    Register(COMMAND_RESTOREOBJECT, &CVirtualMachineCommands::IgnoreCommand, "COMMAND_RESTOREOBJECT");
+    Register(COMMAND_GETCREATURESTEALTHMODE, &CVirtualMachineCommands::IgnoreCommand, "COMMAND_GETCREATURESTEALTHMODE");
+    Register(COMMAND_ISCREATURESKILLSUCCESSFUL, &CVirtualMachineCommands::IgnoreCommand,
+             "COMMAND_ISCREATURESKILLSUCCESSFUL");
     Register(0x2db, static_cast<CommandHandler>(&ScriptCommand::ISCONJURING), "COMMAND_ISCONJURING");
     Register(0x8d, static_cast<CommandHandler>(&ScriptCommand::GetObjectProperty), "COMMAND_GETACTIVE");
     Register(0x8c, static_cast<CommandHandler>(&ScriptCommand::SETACTIVE), "COMMAND_SETACTIVE");
@@ -18843,7 +18737,7 @@ void CVirtualMachineCommands::InitializeCommands()
     Register(0x139, static_cast<CommandHandler>(&ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN),
              "COMMAND_STOREGETMARKDOWN");
     Register(0x13a, static_cast<CommandHandler>(&ScriptCommand::STORESETMARKDOWN), "COMMAND_STORESETMARKDOWN");
-    Register(0x27c, static_cast<CommandHandler>(&ScriptCommand::OPENITEMUPGRADEGUI), "COMMAND_OPENITEMUPGRADEGUI");
+    Register(0x27c, &CVirtualMachineCmdImplementer::OPENITEMUPGRADEGUI, "COMMAND_OPENITEMUPGRADEGUI");
     Register(0x1c6, static_cast<CommandHandler>(&ScriptCommand::LOCATION), "COMMAND_LOCATION");
     Register(0x1c7, static_cast<CommandHandler>(&ScriptCommand::ISLOCATIONVALID), "COMMAND_ISLOCATIONVALID");
     Register(0x1c8, static_cast<CommandHandler>(&ScriptCommand::ISLOCATIONSAFE), "COMMAND_ISLOCATIONSAFE");

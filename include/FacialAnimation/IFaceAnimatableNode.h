@@ -9,6 +9,7 @@
 // on to MaterialObjectInstance (whose
 //   parameter types are not settled yet: void*); returns the material's array
 //   or 0 without a material.
+class Quaternion;
 namespace ECBase
 {
 class ECString;
@@ -17,7 +18,8 @@ template <class T> class ECDynArray;
 namespace Math
 {
 class VectorUA4f;
-}
+class Vector4f;
+} // namespace Math
 
 namespace FacialAnimation
 {
@@ -28,7 +30,7 @@ class IFaceAnimatableNode
     virtual ~IFaceAnimatableNode()
     {
     } // inline; 0x0055DD40 is its out-of-line copy (see IFaceAnimatableNode.cpp)
-    virtual void SetFaceFXTransform(const float *, const float *, const float *) = 0;
+    virtual void SetFaceFXTransform(const Quaternion &, const Math::Vector4f &, const Math::Vector4f &) = 0;
     virtual Vector4Array *GetOrCreateVector4ArrayParameter(const ECBase::ECString &name) = 0;
     virtual Vector4Array *SetVector4ArrayParameter(const ECBase::ECString *name, Vector4Array *values) = 0;
 };

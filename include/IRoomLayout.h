@@ -45,6 +45,7 @@
 #include "CResRef.h"
 #include "ResRef.h"
 #include "RoomMask.h"
+#include "EC/RoomModelUse.h"
 #include "TreeInstanceArray.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
@@ -120,7 +121,7 @@ class IRoomLayout
                                                // (CRoom 0x005D33E0)
     virtual void SetFadeEnabled(bool lit);     // slot 28, folded no-op (ret 4) (CRoom 0x005D2100)
     virtual bool IsLoadPending();              // slot 29, 0x005D33C0
-    virtual void CountModelUses(void *counts); // slot 30, folded no-op (ret 4) (CRoom 0x005D3430)
+    virtual void CountModelUses(RoomModelCounts &counts); // slot 30, folded no-op (ret 4) (CRoom 0x005D3430)
     virtual void Show(bool shown);             // slot 31, folded no-op (ret 4) 0x00455850 (CRoom
                                                // 0x005D2360); vftable 0x00B5875C has 32 slots
 

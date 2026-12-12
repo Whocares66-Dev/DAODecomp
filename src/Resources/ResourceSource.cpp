@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
+#include "ECBase/AssignCursor.h"
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
 #include "ECResMan/ResMan.h"
@@ -108,8 +109,7 @@ void ECResMan::ResourceSource::Close()
         {
             if (resource->CanClose())
             {
-                saved.first = it.first;
-                saved.second = it.second;
+                ECBase::AssignCursor(saved, it);
                 map.Previous(&it);
                 map.erase(&saved);
                 delete resource;

@@ -273,12 +273,10 @@ void AnimBase::CallModelSlot37(Graphics::IBaseObject *model, IRoomLayout *arg)
     }
 }
 
-// From src/Animation/0x00A5CB50_AnimBase_HasAnimationByName.cpp
 // FUNCTION: 0x00A5CB50
-bool AnimBase::IsAnimationLoaded(ECBase::ECString *name, ECBase::ECString *treeName)
+bool AnimBase::IsAnimationLoaded(const ECBase::ECString &name, const ECBase::ECString &treeName)
 {
-    return modelLods->currentModel->AsAnimatable()->HasAnimationNode(*name,
-                                                                     *treeName);
+    return modelLods->currentModel->AsAnimatable()->HasAnimationNode(name, treeName);
 }
 
 // From src/Animation/0x00A5CB70_AnimBase_AddToScene.cpp
@@ -864,25 +862,22 @@ void AnimBase::ForwardModel37(IRoomLayout *arg)
     CallModelSlot37(modelLods->currentModel, arg);
 }
 
-// From src/Animation/0x00A5D920_AnimBase_HasAnimationById.cpp
 // FUNCTION: 0x00A5D920
-bool AnimBase::HasAnimationById(unsigned int id, ECBase::ECString *arg)
+bool AnimBase::HasAnimationById(unsigned int id, const ECBase::ECString &treeName)
 {
     bool result = false;
     if (id == 0)
-    {
         return false;
-    }
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
     {
         if (model->AsAnimatable())
         {
             bool found = false;
-            ECBase::ECString *name = GdaTables::GetAnimName(id, &found);
+            const ECBase::ECString *name = GdaTables::GetAnimName(id, &found);
             if (found)
             {
-                result = IsAnimationLoaded(name, arg);
+                result = IsAnimationLoaded(*name, treeName);
             }
         }
     }

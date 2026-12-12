@@ -679,7 +679,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetD6SwingLimits(float *, float *)
+void GraphicsStructures::PHYToXMLBuilder::SetD6SwingLimits(const Math::Vector4f &, const Math::Vector4f &)
 {
 }
 
@@ -689,12 +689,12 @@ void GraphicsStructures::PHYToXMLBuilder::SetD6SwingMotion(int, int)
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetD6TwistLimits(float *, float *)
+void GraphicsStructures::PHYToXMLBuilder::SetD6TwistLimits(const Math::Vector4f &, const Math::Vector4f &)
 {
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetPulleyPoints(__m128 const *, __m128 const *)
+void GraphicsStructures::PHYToXMLBuilder::SetPulleyPoints(const Vector3f *, const Vector3f *)
 {
 }
 

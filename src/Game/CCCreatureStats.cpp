@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "CCParty.h"
+#include "ECBase/AssignCursor.h"
 #include "CreatureAbilities.h"
 #define NOMINMAX
 #include "CCCreatureStats.h"
@@ -155,12 +156,6 @@ static inline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, Li
         return *pos.first;
     }
     return list.defaultValue;
-}
-
-static inline void AssignCursor(ListCursor &dst, const ListCursor &src)
-{
-    dst.first = src.first;
-    dst.second = src.second;
 }
 
 template __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index);
@@ -1300,7 +1295,7 @@ CooldownManager::~CooldownManager()
     {
         if (!known.Contains(&entry))
         {
-            AssignCursor(pos, running.erase(&pos));
+            ECBase::AssignCursor(pos, running.erase(&pos));
             delete entry;
             entry = Current(running, pos);
         }
@@ -1355,7 +1350,7 @@ void CooldownManager::Tick(float dt)
         }
         else
         {
-            AssignCursor(pos, running.erase(&pos));
+            ECBase::AssignCursor(pos, running.erase(&pos));
             more = pos.second;
             if (!known.Contains(&entry))
             {
