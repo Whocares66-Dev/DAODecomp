@@ -2087,14 +2087,6 @@ unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
     return r;
 }
 
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(Gff4::Field *field, const unsigned int *v)
-{
-    if (field)
-    {
-        unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
-        *p = *v;
-    }
-}
 
 static inline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {

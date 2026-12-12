@@ -6,7 +6,6 @@
 #include "Fesl/Debug.h"
 #include "Fesl/DebugImpl.h"
 #include "DirtySDK/Net.h"
-#include "DirtySDK/NetCrit.h"
 #include <new>
 #include <stdarg.h>
 #include <string.h>
@@ -49,6 +48,114 @@
 #include "Fesl/AchievementManagerImpl.h"
 #include "FeslCore.h"
 #include "ProtoName.h"
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/AchievementRecord.h"
+#include "Fesl/FeslUnknown_00421FB0.h"
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/ChangeRecord.h"
+#include "Fesl/FeslUnknown_0041DD20.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "ServiceHubImpl.h"
+#include "Fesl/TreeNode.h"
+#include "Fesl/FeslUnknown_00442DD0.h"
+#include "Fesl/DefaultConnectionManager.h"
+#include "Fesl/AchievementManagerParametersImpl.h"
+#include "Fesl/AssociationManagerParametersImpl.h"
+#include "Fesl/ClubManagerParametersImpl.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/GameManagerParametersImpl.h"
+#include "Fesl/ServerInfoImpl.h"
+#include "Fesl/TitleInfoImpl.h"
+#include "DirtySDK/TelemApi.h"
+#include "Fesl/TelemetryManagerImpl.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/TelemetryToken.h"
+#include "Fesl/UserInfoRecord.h"
+#include "Fesl/AchievementRecordReader.h"
+#include "DirtySDK/TagField.h"
+#include "Fesl/FeslUnknown_00436AA0.h"
+#include "Fesl/FeslAlloc.h"
+#include <EASTL/allocator.h>
+#include <EASTL/string.h>
+#include <EASTL/fixed_string.h>
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/DomainPartition.h"
+#include "FeslText.h"
+#include "Fesl/LegacyCommand.h"
+#include "Fesl/TheaterService.h"
+#include "Fesl/FeslTransactionTransport.h"
+#include "Fesl/TheaterTransactionTransport.h"
+#include "Fesl/AriesConnection.h"
+#include "Fesl/HostResolverImpl.h"
+#include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/FeslUnknown_00420B10.h"
+#include "Fesl/TransactionTransport.h"
+#include "Fesl/CriticalSection.h"
+#include "Fesl/CoreServicesRegistration.h"
+#include "Fesl/GameSummaryServiceRegistration.h"
+#include "Fesl/RankingServiceRegistration.h"
+#include "Fesl/AchievementManagerRegistration.h"
+#include "Fesl/TelemetryManagerRegistration.h"
+#include "Fesl/TxnService.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/ChunkService.h"
+#include "Fesl/ConnectionStateMachine.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/ConnectionState1.h"
+#include "Fesl/ConnectionState2.h"
+#include "Fesl/ConnectionState7.h"
+#include "Fesl/ConnectionState8.h"
+#include "Fesl/ConnectionState13.h"
+#include "Fesl/ConnectionState14.h"
+#include "Fesl/ConnectionState18.h"
+#include "Fesl/GameSummaryService.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/RankingService.h"
+#include "DirtySDK/Util.h"
+#include "Fesl/FeslUnknown_00420960.h"
+#include <stddef.h>
+#include "ErrorQueue.h"
+#include <EASTL/internal/fixed_pool.h>
+#include "Fesl/HandlerMap.h"
+#include "Fesl/CountryListReader.h"
+#include "Fesl/CountryRecord.h"
+#include "Fesl/ErrorContainerReader.h"
+#include "Fesl/NameListReader.h"
+#include "Fesl/PersonaListReader.h"
+#include "Fesl/UserInfoListReader.h"
+#include "Fesl/FeslUnknown_00421E00.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/AchievementGroupDefinition.h"
+#include "Fesl/FeslUnknown_00426370.h"
+#include <EASTL/fixed_vector.h>
+#include "Fesl/ExceptionListReader.h"
+#include "Fesl/HelloResponse.h"
+#include "Fesl/MemCheckRequest.h"
+#include "Fesl/GameRecord.h"
+#include <ctype.h>
+#include <EASTL/memory.h>
+#include "Fesl/FeslUnknown_00429F00.h"
+#include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_00437050.h"
+#include "Fesl/FeslUnknown_00440040.h"
+#include "DirtySDK/NetConn.h"
+#include "Fesl/NameRequest.h"
+#include "Fesl/CountryActivation.h"
+#include "Fesl/ConnectionState16.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/LoginCredentials.h"
+#include "Fesl/ConnectionState17.h"
+#include "Fesl/ConnectionState0.h"
+#include "Fesl/ConnectionState4.h"
+#include "Fesl/LoginActivation.h"
+#include "Fesl/ConnectionState10.h"
+#include "DirtySDK/Socket.h"
+#include "DirtySDK/SocketLookup.h"
+#include "Fesl/StatsReader.h"
+#include "Fesl/FeslStatService.h"
 
 extern unsigned char DAT_00BF1DE8;
 
@@ -60,20 +167,7 @@ static void __cdecl NoOp()
 {
 }
 
-#include "Fesl/FeslDateTime.h"
-#include "Fesl/AchievementRecord.h"
-#include "Fesl/FeslUnknown_00421FB0.h"
-#include "Fesl/FeslUnknown_004221B0.h"
-#include "Fesl/ChangeRecord.h"
-#include "Fesl/FeslUnknown_0041DD20.h"
-
 extern const char *DAT_00BF1084;
-
-#include "Fesl/TitleParametersImpl.h"
-#include "ServiceHubImpl.h"
-#include "Fesl/TreeNode.h"
-#include "Fesl/FeslUnknown_00442DD0.h"
-#include "Fesl/DefaultConnectionManager.h"
 
 void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 
@@ -85,38 +179,11 @@ extern bool DAT_00C1D9FD;
 
 extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
-#include "Fesl/AchievementManagerParametersImpl.h"
-#include "Fesl/AssociationManagerParametersImpl.h"
-#include "Fesl/ClubManagerParametersImpl.h"
-#include "Fesl/ServiceRegistrar.h"
-#include "Fesl/FrameworkParametersImpl.h"
-#include "Fesl/GameManagerParametersImpl.h"
-#include "Fesl/ServerInfoImpl.h"
-#include "Fesl/TitleInfoImpl.h"
-
 extern const char DAT_00AE4158[] = "\n%s\n";
 
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
-#include "DirtySDK/TelemApi.h"
-#include "Fesl/TelemetryManagerImpl.h"
-#include "Fesl/AccountService.h"
-#include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/SessionSettings.h"
-#include "Fesl/TelemetryToken.h"
-
 const char *FUN_0041E700();
-
-#include "Fesl/UserInfoRecord.h"
-#include "Fesl/AchievementRecordReader.h"
-#include "DirtySDK/TagField.h"
-
-#include "Fesl/FeslUnknown_00436AA0.h"
-#include "Fesl/FeslAlloc.h"
-#include <EASTL/allocator.h>
-#include <EASTL/string.h>
-#include <EASTL/fixed_string.h>
-#include "Fesl/TagFieldReader.h"
 
 static inline void Dispatch(Fesl::MemberCallback *callback, int value, int context)
 {
@@ -153,13 +220,6 @@ static inline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *val
     else if (cb->storage.statusPlain)
         cb->storage.statusPlain(value, data, extra);
 }
-
-#include "Fesl/DomainPartition.h"
-#include "FeslText.h"
-#include "Fesl/LegacyCommand.h"
-#include "Fesl/TheaterService.h"
-#include "Fesl/FeslTransactionTransport.h"
-#include "Fesl/TheaterTransactionTransport.h"
 
 extern const char *DAT_00BF1490;
 
@@ -230,45 +290,17 @@ extern const char *DAT_00BF1494;
 
 extern const char *PTR_s_localizedMessage_00bf1488;
 
-#include "Fesl/AriesConnection.h"
-#include "Fesl/HostResolverImpl.h"
-#include "Fesl/ConnectionStateNotifier.h"
-
 extern ServiceHubImpl *DAT_00C1D9E4;
-
-#include "Fesl/FeslUnknown_00420B10.h"
 
 extern int DAT_00C1DA0C;
 
-#include "Fesl/TransactionTransport.h"
-
 extern const char *DAT_00BF148C;
-
-#include "Fesl/CriticalSection.h"
 
 extern DirtySDK::NetCrit g_plasmaGlobalCrit;
 
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 
 extern unsigned short DAT_00BF1480;
-
-#include "Fesl/CoreServicesRegistration.h"
-#include "Fesl/GameSummaryServiceRegistration.h"
-#include "Fesl/RankingServiceRegistration.h"
-#include "Fesl/AchievementManagerRegistration.h"
-#include "Fesl/TelemetryManagerRegistration.h"
-#include "Fesl/TxnService.h"
-#include "Fesl/UserManagerImpl.h"
-#include "Fesl/ChunkService.h"
-#include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/CountryTable.h"
-#include "Fesl/ConnectionState1.h"
-#include "Fesl/ConnectionState2.h"
-#include "Fesl/ConnectionState7.h"
-#include "Fesl/ConnectionState8.h"
-#include "Fesl/ConnectionState13.h"
-#include "Fesl/ConnectionState14.h"
-#include "Fesl/ConnectionState18.h"
 
 using namespace Fesl;
 
@@ -280,8 +312,6 @@ void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 
  // 0x0042F070: logs a packet
 
-#include "Fesl/GameSummaryService.h"
-
 namespace Fesl
 {
 class RankingService;
@@ -290,17 +320,11 @@ class RankingService;
 
 Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub);
 
-#include "Fesl/AchievementService.h"
-
 namespace Fesl
 {
 class AchievementManagerImpl;
 
 }
-
-
-#include "Fesl/RankingService.h"
-#include "DirtySDK/Util.h"
 
 extern const char s_feslTagFieldTypeChars[8] = {'g', 's', 'm', 'x', 'r', 't', 'l', 'f'};
 
@@ -392,8 +416,6 @@ namespace Fesl
 
 }
 
-#include "Fesl/FeslUnknown_00420960.h"
-
 extern Fesl::HandlerKey DAT_00BF17C8;
 
 extern Fesl::HandlerKey DAT_00BF172C;
@@ -401,10 +423,6 @@ extern Fesl::HandlerKey DAT_00BF172C;
 extern Fesl::HandlerKey DAT_00BF1738;
 
 extern Fesl::HandlerKey DAT_00BF1744;
-
-#include <stddef.h>
-#include "ErrorQueue.h"
-#include <EASTL/internal/fixed_pool.h>
 
 static inline void RotateRight(FeslTreeNode *node, FeslTreeNode *&root)
 {
@@ -439,8 +457,6 @@ static inline void RotateLeft(FeslTreeNode *node, FeslTreeNode *&root)
     child->mpNodeLeft = node;
     node->mpNodeParent = child;
 }
-
-#include "Fesl/HandlerMap.h"
 
 namespace Fesl
 {
@@ -528,14 +544,6 @@ extern LegacyCommand *g_acctCommandTable[];
 
 } // namespace Fesl
 
-#include "Fesl/CountryListReader.h"
-#include "Fesl/CountryRecord.h"
-#include "Fesl/ErrorContainerReader.h"
-#include "Fesl/NameListReader.h"
-#include "Fesl/PersonaListReader.h"
-#include "Fesl/UserInfoListReader.h"
-#include "Fesl/FeslUnknown_00421E00.h"
-
 namespace Fesl
 {
 extern char g_achiCommandsInitialized;
@@ -570,17 +578,9 @@ extern LegacyCommand g_achiCmdAchievementStatusChange;
 
 } // namespace Fesl
 
-#include "Fesl/NextChunkReader.h"
-#include "Fesl/AchievementGroupDefinition.h"
-#include "Fesl/FeslUnknown_00426370.h"
-
 Fesl::TagFieldReader::~TagFieldReader()
 {
 }
-
-#include <EASTL/fixed_vector.h>
-#include "Fesl/ExceptionListReader.h"
-#include "Fesl/HelloResponse.h"
 
 namespace Fesl
 {
@@ -601,9 +601,6 @@ extern LegacyCommand g_fsysCmdGetPingSites;
 extern bool g_fsysCommandsInitialized;
 
 } // namespace Fesl
-
-#include "Fesl/MemCheckRequest.h"
-#include "Fesl/GameRecord.h"
 
 struct MemcheckText16
 {
@@ -684,24 +681,6 @@ extern LegacyCommand g_gsumCmdGetGameEvents;
 
 extern Fesl::LegacyCommand DAT_00BF19E4;
 
-#include <ctype.h>
-#include <EASTL/memory.h>
-#include "Fesl/FeslUnknown_00429F00.h"
-#include "Fesl/FeslUnknown_00436F30.h"
-#include "Fesl/FeslUnknown_00437050.h"
-#include "Fesl/FeslUnknown_00440040.h"
-#include "DirtySDK/NetConn.h"
-#include "Fesl/NameRequest.h"
-#include "Fesl/CountryActivation.h"
-#include "Fesl/ConnectionState16.h"
-#include "Fesl/ConnectionSession.h"
-#include "Fesl/LoginCredentials.h"
-#include "Fesl/ConnectionState17.h"
-#include "Fesl/ConnectionState0.h"
-#include "Fesl/ConnectionState4.h"
-#include "Fesl/LoginActivation.h"
-#include "Fesl/ConnectionState10.h"
-
 using Fesl::TxnPacket;
 
 typedef TransactorImpl::Transactions::base_type TransactionVector;
@@ -722,10 +701,6 @@ static inline void ClearPendingTransaction(Fesl::PendingTransaction *p)
     p->statusCallback.Clear();
     p->debugError = 0;
 }
-
-
-#include "DirtySDK/Socket.h"
-#include "DirtySDK/SocketLookup.h"
 
 namespace DirtySDK
 {
@@ -760,8 +735,6 @@ extern LegacyCommand g_rankCmdTransactionException;
 extern LegacyCommand *g_rankCommandTable[];
 
 } // namespace Fesl
-
-#include "Fesl/StatsReader.h"
 
 namespace Fesl
 {
@@ -819,8 +792,6 @@ static inline void NotifyConnected(TransactorImpl *transactor)
 {
     transactor->stateNotifier->NotifyStateChange(4, 0);
 }
-
-#include "Fesl/FeslStatService.h"
 
 // FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
 
@@ -882,8 +853,6 @@ extern LegacyCommand *g_gsumCommandTable[];
 typedef eastl::fixed_vector<Fesl::PendingTransaction, 128>::base_type FeslTransactionVector;
 
 template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
-
-typedef eastl::fixed_vector<ServiceHubImpl::DeferredCall, 8>::base_type DeferredCallVector;
 
 typedef eastl::VectorBase<Fesl::PendingTransaction, eastl::fixed_vector_allocator<sizeof(Fesl::PendingTransaction), 128,
                                                                                   4, 0, true, eastl::allocator> >
@@ -985,7 +954,6 @@ extern LegacyCommand *g_achiCommandTable[];
 
 } // namespace Fesl
 
-
 extern Fesl::FeslHandlerNode *DAT_00BF149C[2];
 
 namespace Fesl
@@ -993,33 +961,6 @@ namespace Fesl
 extern const char *g_gsumFinishTimeKey;
 
 }
-
-struct FrameworkParamsFields
-{
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void SetPS3SysutilCallback(bool, int);
-    unsigned options;
-    int ps3SysutilCallbackSlot;
-    int packetFragmentationSize;
-    int maxTelemetryEvents;
-    int maxDefaultSimultaneousTxnCount;
-    int extra;
-    char pad1C[0x10];
-    int maxActiveNpIdLookups;
-    int npIdLookupThreadPriority;
-};
-
-struct ClubParamsFields
-{
-    void *vtable;
-    char **clubAttributes;
-    unsigned clubAttributeCount;
-    char **clubMemberAttributes;
-    unsigned clubMemberAttributeCount;
-    int maxMyClubCount;
-};
 
 unsigned int *LowerBoundU32(unsigned int *first, unsigned int *last, const unsigned int &val);
 
@@ -1923,14 +1864,14 @@ void __cdecl Fesl::DebugImpl::Printf(unsigned size, const char *format, ...)
 {
     if (outputCallback)
     {
-        DirtySDK::NetCritEnter(reinterpret_cast<DirtySDK::NetCrit *>(crit));
+        DirtySDK::NetCritEnter(&crit);
         if (size > bufferSize || !buffer)
             FUN_0041DDF0(size);
         va_list args;
         va_start(args, format);
         vsprintf(buffer, format, args);
         outputCallback(unk0C, buffer);
-        DirtySDK::NetCritLeave(reinterpret_cast<DirtySDK::NetCrit *>(crit));
+        DirtySDK::NetCritLeave(&crit);
     }
 }
 
@@ -2565,13 +2506,12 @@ void ClubManagerParametersImpl::SetClubAttributes(const char **strings, unsigned
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        clubAttributes = (char **)DAT_00C1D9E0->vf07_Allocate(count * 0x44, 0);
+        clubAttributes = static_cast<char **>(DAT_00C1D9E0->vf07_Allocate(count * (sizeof(char *) + 64), 0));
         if (count > 0)
         {
-
             for (i = 0; i < count; ++i)
             {
-                clubAttributes[i] = (char *)clubAttributes + count * 4 + i * 0x40;
+                clubAttributes[i] = reinterpret_cast<char *>(clubAttributes + count) + i * 64;
                 const char *src = strings[i];
                 char *dst = clubAttributes[i];
                 if (!src)
@@ -2611,13 +2551,13 @@ void ClubManagerParametersImpl::SetClubMemberAttributes(const char **src, unsign
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        clubMemberAttributes = (char **)DAT_00C1D9E0->vf07_Allocate(count * 68, 0);
+        clubMemberAttributes = static_cast<char **>(DAT_00C1D9E0->vf07_Allocate(count * (sizeof(char *) + 64), 0));
         if (i < count)
         {
-            unsigned offset = count * 4;
+            unsigned offset = count * sizeof(char *);
             while (i < count)
             {
-                clubMemberAttributes[i] = (char *)clubMemberAttributes + offset;
+                clubMemberAttributes[i] = reinterpret_cast<char *>(clubMemberAttributes) + offset;
                 const char *s = src[i];
                 char *d = clubMemberAttributes[i];
                 if (!s)
@@ -3084,7 +3024,7 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
         if (other.first)
         {
             data = other.data;
-            first = const_cast<Chunk *&>(other.first);
+            first = other.first;
             last = other.last;
             chunkCount = other.chunkCount;
         }
@@ -3154,7 +3094,7 @@ void TxnPacket::FUN_0041FA20(size_t size)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        Chunk *node = (Chunk *)DAT_00C1D9E0->vf07_Allocate(size + 12, 3);
+        Chunk *node = static_cast<Chunk *>(DAT_00C1D9E0->vf07_Allocate(size + sizeof(Chunk), 3));
         node->next = 0;
         node->size = size;
         node->used = 0;
@@ -3613,7 +3553,7 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    char *tmp = (char *)DAT_00C1D9E0->vf07_Allocate(valSize + 0x200, 2);
+    char *tmp = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(valSize + 0x200, 2));
     if (!val)
     {
         DirtySDK::TagFieldDelete(dst, key);
@@ -3679,31 +3619,21 @@ bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    unsigned n = ((unsigned)(size + 2) / 3) * 4 + 1;
+    unsigned n = (static_cast<unsigned>(size + 2) / 3) * 4 + 1;
     char *buf = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(n, 2));
     if (!buf)
     {
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
         return false;
     }
-    const char *field = Find(key);
-    if (field)
+    if (GetString(key, buf, n))
     {
-        DirtySDK::TagFieldGetString(field, buf, n, "");
-        if (n & 1)
-        {
-            DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, (char *)out);
-        }
-        else
-        {
-            DirtySDK::Base64Decode(((size + 2) / 3) * 4, (const char *)buf, (char *)out);
-        }
+        DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, static_cast<char *>(out));
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
         DAT_00C1D9E0->vf08_Free(buf, 2);
         return true;
     }
-    *buf = 0;
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(buf, 2);
@@ -4515,8 +4445,8 @@ void Fesl::HandlerMap::FUN_00421420(FeslHandlerNode **table, unsigned count)
 // FUNCTION: 0x004214A0
 void *__stdcall FUN_004214A0(unsigned n)
 {
-    unsigned count = n * 4;
-    unsigned size = count + 4;
+    unsigned count = n * sizeof(Fesl::FeslHandlerNode *);
+    unsigned size = count + sizeof(Fesl::FeslHandlerNode *);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *p;
@@ -4525,31 +4455,11 @@ void *__stdcall FUN_004214A0(unsigned n)
     else
         p = malloc(size);
     memset(p, 0, count);
-    ((int *)p)[n] = -1;
+    static_cast<Fesl::FeslHandlerNode **>(p)[n] = reinterpret_cast<Fesl::FeslHandlerNode *>(-1);
     return p;
 }
 
-typedef eastl::fixed_node_pool<28, 32, 4, 0, true, eastl::allocator> ServiceRegNodePool;
-
-template <>
-inline eastl::fixed_pool_with_overflow<eastl::allocator>::fixed_pool_with_overflow(void *pMemory, size_t memorySize,
-                                                                                   size_t nodeSize, size_t alignment,
-                                                                                   size_t alignmentOffset)
-    : mOverflowAllocator(EASTL_FIXED_POOL_DEFAULT_NAME)
-{
-    fixed_pool_base::init(pMemory, memorySize, nodeSize, alignment, alignmentOffset);
-    mpPoolBegin = pMemory;
-    mpPoolEnd = (void *)((uintptr_t)pMemory + memorySize);
-    mnNodeSize = (eastl_size_t)nodeSize;
-}
-
 // FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>::fixed_node_pool
-template <>
-ServiceRegNodePool::fixed_node_pool(void *pNodeBuffer)
-    : mPool(pNodeBuffer, kNodesSize, kNodeSize, kNodeAlignment, kNodeAlignmentOffset)
-{
-}
-
 // FUNCTION: 0x00421550 eastl::basic_string<char,eastl::allocator>::DoAllocate
 // FUNCTION: 0x004215A0 eastl::VectorBase<int,eastl::fixed_vector_allocator<4,32,4,0,1,eastl::allocator> >::DoFree
 
@@ -5213,7 +5123,7 @@ Fesl::DebugImpl::DebugImpl()
         printf("no FESL allocator defined\n");
     buffer = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(bufferSize, 0));
     memset(buffer, 0, bufferSize);
-    DirtySDK::NetCritInit(reinterpret_cast<DirtySDK::NetCrit *>(crit), "PlasmaLoggingCrit");
+    DirtySDK::NetCritInit(&crit, "PlasmaLoggingCrit");
     enabled = true;
 }
 
@@ -5240,7 +5150,7 @@ Fesl::DebugImpl::~DebugImpl() throw()
         buffer = 0;
         bufferSize = 0;
     }
-    DirtySDK::NetCritKill(reinterpret_cast<DirtySDK::NetCrit *>(crit));
+    DirtySDK::NetCritKill(&crit);
 }
 
 // FUNCTION: 0x00422CF0
@@ -5377,7 +5287,7 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
 {
     char buf[64];
     owner = p;
-    *(char *)gameId = 0;
+    gameId[0] = 0;
     *(volatile char *)sessionId = 0;
     const char *v = static_cast<TxnPacket *volatile &>(owner)->Find("gameId");
     if (v)
@@ -5658,7 +5568,7 @@ ConnectionStateNotifier *FUN_00423620()
 // FUNCTION: 0x004236F0
 void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
 {
-    int country;
+    char country[4];
     if (response->GetStatusValue())
     {
         lastError = response->GetStatusValue();
@@ -5670,13 +5580,13 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
     if (DirtySDK::TelemApiAuthorize(telemetry, reply.token) == 0 && DirtySDK::TelemApiStart(telemetry) > 0)
     {
         connectionState = 3;
-        DirtySDK::TelemApiStatus(telemetry, 0x6c6f636c, (char *)&country, 4);
-        if (strstr(reply.disabled, (const char *)&country))
+        DirtySDK::TelemApiStatus(telemetry, 0x6c6f636c, country, sizeof(country));
+        if (strstr(reply.disabled, country))
         {
             state = 0;
             DirtySDK::TelemApiControl(telemetry, 0x68616c74, 1, 0);
         }
-        else if (strstr(reply.enabled, (const char *)&country))
+        else if (strstr(reply.enabled, country))
         {
             state = 1;
             DirtySDK::TelemApiControl(telemetry, 0x68616c74, 0, 0);
@@ -5686,7 +5596,7 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
             state = 2;
             DirtySDK::TelemApiControl(telemetry, 0x68616c74, 0, 0);
         }
-        SubmitEvent(0x48445752, 0x434e5452, (const char *)&country);
+        SubmitEvent(0x48445752, 0x434e5452, country);
         FUN_0041E6A0();
         return;
     }
@@ -5700,9 +5610,9 @@ void Fesl::TelemetryManagerImpl::ReportSystemInfo()
 {
     SubmitEvent(0x48445752, 0x4f505359, FUN_0041E700());
     float space = 0.0f;
-    LARGE_INTEGER available;
-    if (GetDiskFreeSpaceExA(0, reinterpret_cast<PULARGE_INTEGER>(&available), 0, 0))
-        space = static_cast<float>(available.QuadPart * 9.313225746154785e-10);
+    ULARGE_INTEGER available;
+    if (GetDiskFreeSpaceExA(0, &available, 0, 0))
+        space = static_cast<float>(static_cast<__int64>(available.QuadPart) * 9.313225746154785e-10);
     FUN_0041E610(0x48445752, 0x48445350, space);
 }
 
@@ -7310,7 +7220,7 @@ namespace
 void (*s_feslAssertHandler)(const char *) = FUN_00421060;
 } // namespace
 
-Fesl::FeslHandlerNode *DAT_00BF149C[2] = {0, (Fesl::FeslHandlerNode *)(uintptr_t)-1};
+Fesl::FeslHandlerNode *DAT_00BF149C[2] = {0, reinterpret_cast<Fesl::FeslHandlerNode *>(-1)};
 
 // --- Pass 2: Constructed command records and global singletons (0x00BF14A4..0x00BF1DEB) ---
 
@@ -7881,29 +7791,7 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
 }
 
 // FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>::fixed_node_pool
-template <>
-ServiceRegNodePool::fixed_node_pool(const ServiceRegNodePool &x)
-    : mPool(x.mPool.mpHead, kNodesSize, kNodeSize, kNodeAlignment, kNodeAlignmentOffset)
-{
-}
-
 // FUNCTION: 0x00425940 eastl::basic_string<char,eastl::allocator>::DeallocateSelf
-template <> inline __declspec(noinline) void eastl::string::DeallocateSelf()
-{
-    if ((mpCapacity - mpBegin) > 1)
-        DoFree(mpBegin, (size_type)(mpCapacity - mpBegin));
-}
-
-static inline const size_t &MaxCapacity(const size_t &first, const size_t &second)
-{
-    return first < second ? second : first;
-}
-
-static inline char *CopyRange(const char *first, const char *last, char *out)
-{
-    memmove(out, first, last - first);
-    return out + (last - first);
-}
 
 // FUNCTION: 0x00425990
 Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const InsertValue &value)
@@ -7950,38 +7838,8 @@ void Fesl::HandlerMap::FUN_004259F0(unsigned size)
     buckets = newBuckets;
 }
 
-// FUNCTION: 0x00425AB0
-template <> eastl::string &eastl::string::append(const char *begin, const char *finish)
-{
-    if (begin != finish)
-    {
-        size_t count = finish - begin;
-        size_t length = mpEnd - mpBegin;
-        size_t capacity = mpCapacity - mpBegin - 1;
-        if (length + count > capacity)
-        {
-            size_t needed = length + count;
-            size_t grown = capacity > 8 ? capacity * 2 : 8;
-            size_t size = MaxCapacity(grown, needed) + 1;
-            char *buffer = DoAllocate(size);
-            char *newEnd = CopyRange(mpBegin, mpEnd, buffer);
-            newEnd = CopyRange(begin, finish, newEnd);
-            *newEnd = 0;
-            DeallocateSelf();
-            mpBegin = buffer;
-            mpCapacity = buffer + size;
-            mpEnd = newEnd;
-        }
-        else
-        {
-            CopyRange(begin + 1, finish, mpEnd + 1);
-            mpEnd[count] = 0;
-            *mpEnd = *begin;
-            mpEnd += count;
-        }
-    }
-    return *this;
-}
+// FUNCTION: 0x00425AB0 eastl::basic_string<char,eastl::allocator>::append(const char *,const char *)
+template eastl::string &eastl::string::append(const char *begin, const char *finish);
 
 namespace Fesl
 {
@@ -8787,7 +8645,7 @@ void Fesl::Debug::Init()
             printf("no FESL allocator defined\n");
         if (DAT_00C1D9E0)
         {
-            DebugImpl *p = (DebugImpl *)DAT_00C1D9E0->vf07_Allocate(0x40, 0);
+            void *p = DAT_00C1D9E0->vf07_Allocate(sizeof(DebugImpl), 0);
             if (p)
                 DAT_00C1D9E8 = new (p) DebugImpl;
             else
@@ -10236,27 +10094,7 @@ unsigned int *LowerBoundU32(unsigned int *first, unsigned int *last, const unsig
 }
 
 // FUNCTION: 0x0042A250 eastl::basic_string<char,eastl::allocator>::assign
-template <> eastl::string &eastl::string::assign(const char *begin, const char *finish)
-{
-    unsigned count = finish - begin;
-    if (count <= static_cast<unsigned>(mpEnd - mpBegin))
-    {
-        memmove(mpBegin, begin, count);
-        char *oldEnd = mpEnd;
-        char *dest = mpBegin + count;
-        if (dest != oldEnd)
-        {
-            memmove(dest, oldEnd, mpEnd - oldEnd + 1);
-            mpEnd += dest - oldEnd;
-        }
-    }
-    else
-    {
-        memmove(mpBegin, begin, mpEnd - mpBegin);
-        append(begin + (mpEnd - mpBegin), finish);
-    }
-    return *this;
-}
+template eastl::string &eastl::string::assign(const char *begin, const char *finish);
 
 // FUNCTION: 0x0042A2D0 eastl::VectorBase<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::DoAllocate
 
@@ -11419,10 +11257,7 @@ void Fesl::GameSummaryService::AddPlayerInfo(TxnPacket *fields, const char *sess
 void Fesl::GameSummaryService::AddGameEvents(TxnPacket *fields, const char *sessionId, const Event *events,
                                              const Attributes *attributes, unsigned count)
 {
-    int storage[16], valueStorage[8], attrStorage[8];
-    char *buf = (char *)storage;
-    char *value = (char *)valueStorage;
-    char *attr = (char *)attrStorage;
+    char buf[64], value[32], attr[32];
     const char *txn = g_gsumCmdAddGameEvents.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
@@ -11726,13 +11561,6 @@ void ServiceHubImpl::Idle()
 }
 
 // Asks the account service for a telemetry token (the reply goes to FUN_004236F0).
-template <>
-inline Fesl::MemberCallback::MemberCallback(Fesl::TelemetryManagerImpl *owner,
-                                            void (Fesl::TelemetryManagerImpl::*callback)(Fesl::TxnPacket *, int))
-{
-    Init(FUN_00431FA0, owner, &callback, sizeof(callback));
-}
-
 // FUNCTION: 0x0042D3B0
 void Fesl::TelemetryManagerImpl::vf10()
 {
@@ -11806,8 +11634,8 @@ void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
     msg->Clear();
     msg->SetMessageType(0x47444154);
     msg->SetUnk28(3);
-    sprintf((char *)buf, "%I64d", uid);
-    msg->SetString("UID", (char *)buf);
+    sprintf(buf, "%I64d", uid);
+    msg->SetString("UID", buf);
     switch (type)
     {
     case 0:
@@ -12120,38 +11948,38 @@ void FUN_0042E130()
 void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const char *clientString, int port,
                                      int environment)
 {
-    Fesl::TitleInfoImpl &first = titleInfo;
-    first.SetClientVersion(version);
-    first.SetSKU(sku);
-    first.xb360TitleId = 0;
-    first.ps3TitleId[0] = 0;
-    first.ps3Spid[0] = 0;
-    first.ps3CommunicationId[0] = 0;
-    first.ps3ContentMinimumAge = 0;
-    first.xb360MultiSessionsCheck = true;
-    first.platformOverride = 0;
+    TitleInfoImpl &title = titleInfo;
+    title.SetClientVersion(version);
+    title.SetSKU(sku);
+    title.xb360TitleId = 0;
+    title.ps3TitleId[0] = 0;
+    title.ps3Spid[0] = 0;
+    title.ps3CommunicationId[0] = 0;
+    title.ps3ContentMinimumAge = 0;
+    title.xb360MultiSessionsCheck = true;
+    title.platformOverride = 0;
 
-    Fesl::ServerInfoImpl &second = serverInfo;
-    second.feslPort = port;
-    second.sslDisabled = false;
-    second.SetClientString(clientString);
-    second.clientType[0] = 0;
-    second.SetEnvironment(environment);
-    second.feslHostOverride[0] = 0;
-    second.messengerHostOverride[0] = 0;
-    second.theaterHostOverride[0] = 0;
-    second.messengerPortOverride = 0;
-    second.theaterPortOverride = 0;
+    ServerInfoImpl &server = serverInfo;
+    server.feslPort = port;
+    server.sslDisabled = false;
+    server.SetClientString(clientString);
+    server.clientType[0] = 0;
+    server.SetEnvironment(environment);
+    server.feslHostOverride[0] = 0;
+    server.messengerHostOverride[0] = 0;
+    server.theaterHostOverride[0] = 0;
+    server.messengerPortOverride = 0;
+    server.theaterPortOverride = 0;
 
-    FrameworkParamsFields &third = *reinterpret_cast<FrameworkParamsFields *>(&frameworkParameters);
-    third.options = 0;
-    third.SetPS3SysutilCallback(true, 3);
-    third.packetFragmentationSize = 0x1fa0;
-    third.maxDefaultSimultaneousTxnCount = 0x80;
-    third.maxTelemetryEvents = 0x400;
-    third.extra = 0;
-    third.maxActiveNpIdLookups = 4;
-    third.npIdLookupThreadPriority = 0;
+    FrameworkParametersImpl &framework = frameworkParameters;
+    framework.options = 0;
+    framework.SetPS3SysutilCallback(true, 3);
+    framework.packetFragmentationSize = 0x1fa0;
+    framework.maxDefaultSimultaneousTxnCount = 0x80;
+    framework.maxTelemetryEvents = 0x400;
+    framework.param18 = 0;
+    framework.maxActiveNpIdLookups = 4;
+    framework.npIdLookupThreadPriority = 0;
 
     registrar.Clear();
     registrar.RegisterCoreServices();
@@ -12172,7 +12000,7 @@ void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const
     flagsB |= 4;
     flagsB |= 8;
 
-    ClubParamsFields &club = *reinterpret_cast<ClubParamsFields *>(&clubManagerParameters);
+    ClubManagerParametersImpl &club = clubManagerParameters;
     club.clubAttributeCount = 0;
     club.clubAttributes = 0;
     club.clubMemberAttributeCount = 0;
@@ -12512,7 +12340,6 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
     handler->key = key;
 }
 
-
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
 // FUNCTION: 0x0042EFF0
@@ -12655,52 +12482,6 @@ void TransactorImpl::Idle(int now)
 
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.
-
-typedef eastl::VectorBase<
-    ServiceHubImpl::DeferredCall,
-    eastl::fixed_vector_allocator<sizeof(ServiceHubImpl::DeferredCall), 8, 4, 0, true, eastl::allocator> >
-    DeferredCallVectorBase;
-
-typedef ServiceHubImpl::Registrations::base_type ServiceRegMapBase;
-typedef ServiceRegMapBase::base_type ServiceRegTree;
-
-template <> inline void eastl::fixed_pool_with_overflow<eastl::allocator>::deallocate(void *p)
-{
-    if ((uintptr_t)p >= (uintptr_t)mpPoolBegin && (uintptr_t)p < (uintptr_t)mpPoolEnd)
-    {
-        ((Link *)p)->mpNext = mpHead;
-        mpHead = ((Link *)p);
-    }
-    else
-        mOverflowAllocator.deallocate(p, (size_t)mnNodeSize);
-}
-
-template <> inline void ServiceRegNodePool::deallocate(void *p, size_t)
-{
-    mPool.deallocate(p);
-}
-
-template <> inline void ServiceRegTree::DoFreeNode(node_type *pNode)
-{
-    mAllocator.deallocate(pNode, sizeof(node_type));
-}
-
-template <> void ServiceRegTree::DoNukeSubtree(node_type *pNode)
-{
-    while (pNode)
-    {
-        DoNukeSubtree((node_type *)pNode->mpNodeRight);
-        node_type *const pNodeLeft = (node_type *)pNode->mpNodeLeft;
-        DoFreeNode(pNode);
-        pNode = pNodeLeft;
-    }
-}
-
-template <> inline ServiceRegTree::~rbtree()
-{
-    DoNukeSubtree((node_type *)mAnchor.mpNodeParent);
-}
-
 // FUNCTION: 0x0042F830
 ServiceHubImpl::~ServiceHubImpl() throw()
 {
@@ -12903,36 +12684,6 @@ static inline void MakeTheaterLookupCallbacks(Fesl::HostResolver::Callbacks &cal
     memcpy(callbacks.payload.bytes, member, size);
 }
 
-template <>
-inline eastl::rb_base<int, eastl::pair<const int, ServiceHubImpl::Registration>, eastl::less<int>,
-                      eastl::use_first<eastl::pair<const int, ServiceHubImpl::Registration> >, true,
-                      ServiceRegTree>::rb_base()
-{
-}
-
-template <> inline void ServiceRegTree::reset()
-{
-    mAnchor.mpNodeRight = &mAnchor;
-    mAnchor.mpNodeLeft = &mAnchor;
-    mAnchor.mpNodeParent = 0;
-    mAnchor.mColor = eastl::kRBTreeColorRed;
-    mnSize = 0;
-}
-
-template <> inline ServiceRegTree::rbtree(const allocator_type &allocator) : mAnchor(), mnSize(0), mAllocator(allocator)
-{
-    reset();
-}
-
-template <> inline ServiceRegMapBase::map(const allocator_type &allocator) : base_type(allocator)
-{
-}
-
-template <>
-inline eastl::fixed_map<int, ServiceHubImpl::Registration, 32>::fixed_map() : base_type(fixed_allocator_type(mBuffer))
-{
-}
-
 // FUNCTION: 0x0042FE80
 ServiceHubImpl::ServiceHubImpl()
 {
@@ -13021,8 +12772,6 @@ void ServiceHubImpl::FUN_00430100()
     }
     services[18] = FUN_004297C0(this);
 }
-
-typedef ServiceHubImpl::Registrations RegistrationMap;
 
 // Starts the theater lookup at the configured host and port, or through the
 // lookup manager's fallback with the session locale.

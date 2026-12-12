@@ -1101,11 +1101,6 @@ bool Graphics::MaterialEffectPass::AddAllStages()
     return false;
 }
 
-static __forceinline bool IsShaderValid(Graphics::MaterialShader *shader)
-{
-    return reinterpret_cast<Renderer::FrameBufferResource *>(shader)->IsValid();
-}
-
 template <class T>
 static __forceinline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
                                        const Multithreading::SynchSafePointer<Graphics::MaterialShader> &src)
@@ -1175,7 +1170,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
-            bool isValid = IsShaderValid(shader.Get());
+            bool isValid = shader.Get()->MaterialShader::IsValid();
             if (!isValid)
             {
                 valid = isValid;
@@ -1200,7 +1195,7 @@ bool Graphics::MaterialPass::LoadPixelShader()
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
-            bool isValid = IsShaderValid(shader.Get());
+            bool isValid = shader.Get()->MaterialShader::IsValid();
             if (!isValid)
             {
                 valid = isValid;

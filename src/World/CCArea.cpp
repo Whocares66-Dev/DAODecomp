@@ -217,7 +217,7 @@ template <> std::vector<unsigned int>::~vector() throw();
 #include "Renderer/TransformDistanceLess.h"
 #include "Renderer/NodePositionDistanceLess.h"
 #include <stdlib.h>
-#include "Elem16.h"
+
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "ECFileAccess/Aliases.h"
@@ -236,6 +236,7 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
 }
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
 
@@ -3670,8 +3671,6 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
     return result;
 }
 
-// From src/World/0x00684DD0_CCArea_GetNearestObjectsToLocation.cpp
-// NONMATCHING: 6 bytes differ; the ids[index] element pointer is built in eax instead of esi (the exe treats center as escaped after FindObjectIndexByX)
 // FUNCTION: 0x00684DD0
 ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math::Vector4f *position, int typeMask,
                                                                      int maxCount)
@@ -3720,16 +3719,15 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math:
                         double xDistance = dx;
                         if (xDistance * xDistance > *distances.At(maxCount - 1))
                         {
-                            int step = abs(offset);
                             if (offset > 0)
                             {
                                 upper = 1;
-                                offset = -step;
+                                offset = -abs(offset);
                             }
                             else
                             {
                                 lower = 1;
-                                offset = step;
+                                offset = abs(offset);
                             }
                         }
                     }
@@ -4856,7 +4854,7 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
     IRoomLayout *room = GetRoomById(roomId);
     if (room != 0)
     {
-        if (reinterpret_cast<std::vector<void *> *>(&room->connectivityList)->empty())
+        if (room->connectivityList.empty())
         {
             if (visitor->CanSeeRoom(roomId))
             {
@@ -5314,11 +5312,10 @@ void SEffectsHolder::SEffectsHolder_SetControllerInteractionCount(unsigned char)
 {
 }
 
-// From src/Game/0x00689B20_SEffectsHolder_RunEventScript.cpp
 // FUNCTION: 0x00689B20
-void SEffectsHolder::RunEventScript(int event_id)
+void CCArea::RunEventScript(int eventId)
 {
-    ((CCArea *)((char *)this - 0xcc))->RunAreaEventScript((void *)event_id);
+    RunAreaEventScript(reinterpret_cast<void *>(eventId));
 }
 
 // FUNCTION: 0x00689BF0
@@ -5857,12 +5854,7 @@ CCArea *CCArea::Clone()
 
 // FUNCTION: 0x0068CAC0 CCArea::Clone
 
-// Folded SEffectsHolder overrides (0x00689B20 SEffectsHolder::RunEventScript, 0x00695360 CCObject::RemoveVfx).
-void CCArea::RunEventScript(int eventId)
-{
-    RunAreaEventScript(reinterpret_cast<void *>(eventId));
-}
-
+// Folded SEffectsHolder override (0x00695360 CCObject::RemoveVfx).
 void CCArea::RemoveVfx(int handle, bool immediate)
 {
     VfxManager::Get()->Remove(handle, immediate);

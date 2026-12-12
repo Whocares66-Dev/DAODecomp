@@ -35,7 +35,14 @@ class FlatRef
     // aligns its frame), 0x0057F720 assigns a Math::Vector4f (its operator=: a copy behind a self check).
     void SetVector4Field(Field *field, const float *value);          // 0x00569170
     void SetVector4Field(Field *field, const Math::Vector4f &value); // 0x0057F720
-    void SetDwordField(Field *, const unsigned int *);
+    inline __declspec(noinline) void SetDwordField(Field *field, const unsigned int *value) // 0x005691A0
+    {
+        if (field)
+        {
+            unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
+            *p = *value;
+        }
+    }
     void SetDwordField(Field *, const unsigned int &);
     inline __declspec(noinline) void SetFloatField(Field *field, const float *value) // 0x005691C0
     {

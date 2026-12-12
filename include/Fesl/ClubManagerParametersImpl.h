@@ -9,6 +9,8 @@ namespace Fesl
 // 0x00AE226C).
 class ClubManagerParametersImpl : public ClubManagerParameters
 {
+    friend class TitleParametersImpl;
+
   public:
     ClubManagerParametersImpl();
     virtual void SetClubAttributes(const char **attributes,

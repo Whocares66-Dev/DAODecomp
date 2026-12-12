@@ -287,6 +287,7 @@ static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCoun
                                          FxVec3 &scale)
 {
     FxCompiledFaceGraphNode *nodes = actor->compiled.nodes.data;
+    const FxQuat &inverse = masterBone->inverseRotation;
     unsigned j = 0;
     for (unsigned k = 0; k < weightCount; ++k)
     {
@@ -297,13 +298,30 @@ static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCoun
         {
             pos += target->bone.position * boneWeight;
 
-            MakeClosest(refRot, target->bone.rotation);
-            rot *= masterBone->inverseRotation * Slerp(refRot, target->bone.rotation, boneWeight);
+            const FxQuat &targetRotation = target->bone.rotation;
+            MakeClosest(refRot, targetRotation);
+            rot *= inverse * Slerp(refRot, targetRotation, boneWeight);
 
             scale += target->bone.scale * boneWeight;
         }
         ++j;
     }
+}
+
+static __forceinline void EvaluateBone(FxActor *actor, unsigned int i, FxVec3 &pos, FxQuat &rot, FxVec3 &scale)
+{
+    const FxMasterBoneListEntry *masterBone = &actor->bones.bones[i];
+    pos = masterBone->bone.position;
+    scale = masterBone->bone.scale;
+    rot = masterBone->bone.rotation;
+    FxQuat refRot = rot;
+    unsigned int weightCount = masterBone->poses.count;
+    if (0 < weightCount)
+    {
+        BlendBonePoses(actor, weightCount, masterBone, masterBone->poses.data, masterBone->poses.data, pos, rot, refRot,
+                       scale);
+    }
+    rot.Normalize();
 }
 
 // FaceFX is z-up and w-first; the engine swaps y/z and negates w.
@@ -322,7 +340,7 @@ static inline void ToEngineScale(Math::Vector4f &out, const FxVec3 &in)
     out.z = in.y;
 }
 
-// NONMATCHING: 440 bytes differ; x87 operand order/st(i) slots in the quaternion math, SIB base/index swap at +0x102
+// NONMATCHING: 420 bytes differ; x87 operand order/st(i) slots in the quaternion math, SIB base/index swap at +0x102
 // FUNCTION: 0x0084F550
 void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight, bool resetPose, bool saveFadeStart)
 {
@@ -424,18 +442,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 else
                 {
                     FxActor *actor = actorInstance->actor;
-                    const FxMasterBoneListEntry *masterBone = &actor->bones.bones[i];
-                    pos = masterBone->bone.position;
-                    scale = masterBone->bone.scale;
-                    rot = masterBone->bone.rotation;
-                    FxQuat refRot = rot;
-                    unsigned int weightCount = masterBone->poses.count;
-                    if (0 < weightCount)
-                    {
-                        BlendBonePoses(actor, weightCount, masterBone, masterBone->poses.data, masterBone->poses.data,
-                                       pos, rot, refRot, scale);
-                    }
-                    rot.Normalize();
+                    EvaluateBone(actor, i, pos, rot, scale);
                 }
 
                 rot *= reference.rotation.GetInverse();

@@ -52,11 +52,6 @@ ECBase::ECString g_emptyString;
 
 float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 
-namespace Math
-{
-
-} // namespace Math
-
 namespace GraphicsStructures
 {
 // 0x00599C40: the vector's first element, or null when it is empty; out of line
@@ -78,12 +73,6 @@ static __forceinline void SetDword_g7(Gff4::FlatRef *out, unsigned int id, const
 static __forceinline void SetByte_g7(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
 {
     out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline ECBase::ECString &GetAttr_g7(XML_Document_Node *n, const ECBase::ECString &name,
-                                                  const ECBase::ECString &def)
-{
-    return n->GetAttribute(name, const_cast<ECBase::ECString &>(def));
 }
 
 static __forceinline Gff4::Field *GetField_59DE20(Gff4::FlatRef *out, unsigned int id)
@@ -356,14 +345,9 @@ int GraphicsStructures::XMLToGff4Converter::ParseParticleInheritance(ECBase::ECS
 int GraphicsStructures::XMLToGff4Converter::ParseCollisionObjectType(const ECBase::ECString &staticValue,
                                                                      const ECBase::ECString &kinematicValue)
 {
-    ECBase::ECString *s = &const_cast<ECBase::ECString &>(staticValue);
-    if (s->EqualsNoCase(L"true") != 0)
-    {
+    if (staticValue.EqualsNoCase(L"true"))
         return 2;
-    }
-    ECBase::ECString *k = &const_cast<ECBase::ECString &>(kinematicValue);
-    char r = k->EqualsNoCase(L"true");
-    return (r != 0) ? 1 : 0;
+    return kinematicValue.EqualsNoCase(L"true") ? 1 : 0;
 }
 
 // FUNCTION: 0x00596C60
@@ -442,40 +426,16 @@ int GraphicsStructures::XMLToGff4Converter::ParseClothAttachmentType(ECBase::ECS
 // FUNCTION: 0x00596E40
 int GraphicsStructures::XMLToGff4Converter::ParseCollisionGroup(const ECBase::ECString &groupName)
 {
-    ECBase::ECString &name = const_cast<ECBase::ECString &>(groupName);
-    bool b;
-    {
-        b = name.EqualsNoCase("None");
-    }
-    if (b)
-    {
+    if (groupName.EqualsNoCase("None"))
         return 0;
-    }
-    {
-        b = name.EqualsNoCase("Particles");
-    }
-    if (b)
-    {
+    if (groupName.EqualsNoCase("Particles"))
         return 1;
-    }
-    {
-        b = name.EqualsNoCase("Cloth");
-    }
-    if (b)
-    {
+    if (groupName.EqualsNoCase("Cloth"))
         return 2;
-    }
-    {
-        b = name.EqualsNoCase("Creatures");
-    }
-    if (b)
-    {
+    if (groupName.EqualsNoCase("Creatures"))
         return 3;
-    }
-    {
-        b = name.EqualsNoCase("Controllers");
-    }
-    return b ? 4 : 0;
+    bool controllers = groupName.EqualsNoCase("Controllers");
+    return controllers ? 4 : 0;
 }
 
 // FUNCTION: 0x00597000
@@ -522,70 +482,69 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLIndexData(XML_Document_Node 
 // FUNCTION: 0x00597530
 int __stdcall GraphicsStructures::ParseNodeType(const ECBase::ECString &nodeName)
 {
-    ECBase::ECString *name = &const_cast<ECBase::ECString &>(nodeName);
-    if (name->EqualsNoCase(L"ModelHierarchy"))
+    if (nodeName.EqualsNoCase(L"ModelHierarchy"))
         return 1;
-    if (name->EqualsNoCase(L"NodeMesh") || name->EqualsNoCase(L"MeshHierarchy"))
+    if (nodeName.EqualsNoCase(L"NodeMesh") || nodeName.EqualsNoCase(L"MeshHierarchy"))
         return 2;
-    if (name->EqualsNoCase(L"Node") || name->EqualsNoCase(L"BoneHierarchy"))
+    if (nodeName.EqualsNoCase(L"Node") || nodeName.EqualsNoCase(L"BoneHierarchy"))
         return 3;
-    if (name->EqualsNoCase(L"NodePointLight") || name->EqualsNoCase(L"NodeLightHierarchy"))
+    if (nodeName.EqualsNoCase(L"NodePointLight") || nodeName.EqualsNoCase(L"NodeLightHierarchy"))
         return 4;
-    if (name->EqualsNoCase(L"NodeAmbientLight"))
+    if (nodeName.EqualsNoCase(L"NodeAmbientLight"))
         return 5;
-    if (name->EqualsNoCase(L"NodeLightProbe"))
+    if (nodeName.EqualsNoCase(L"NodeLightProbe"))
         return 6;
-    if (name->EqualsNoCase(L"NodeEmitter"))
+    if (nodeName.EqualsNoCase(L"NodeEmitter"))
         return 7;
-    if (name->EqualsNoCase(L"AgeMap"))
+    if (nodeName.EqualsNoCase(L"AgeMap"))
         return 8;
-    if (name->EqualsNoCase(L"AgeMapElement"))
+    if (nodeName.EqualsNoCase(L"AgeMapElement"))
         return 9;
-    if (name->EqualsNoCase(L"SpawnVolume"))
+    if (nodeName.EqualsNoCase(L"SpawnVolume"))
         return 10;
-    if (name->EqualsNoCase(L"Flipbook"))
+    if (nodeName.EqualsNoCase(L"Flipbook"))
         return 11;
-    if (name->EqualsNoCase(L"SplatParticle"))
+    if (nodeName.EqualsNoCase(L"SplatParticle"))
         return 32;
-    if (name->EqualsNoCase(L"EmitterAttachments"))
+    if (nodeName.EqualsNoCase(L"EmitterAttachments"))
         return 12;
-    if (name->EqualsNoCase(L"EmitterAttachment"))
+    if (nodeName.EqualsNoCase(L"EmitterAttachment"))
         return 13;
-    if (name->EqualsNoCase(L"NodeTerrain"))
+    if (nodeName.EqualsNoCase(L"NodeTerrain"))
         return 14;
-    if (name->EqualsNoCase(L"NodeCloth"))
+    if (nodeName.EqualsNoCase(L"NodeCloth"))
         return 15;
-    if (name->EqualsNoCase(L"MeshGroup"))
+    if (nodeName.EqualsNoCase(L"MeshGroup"))
         return 16;
-    if (name->EqualsNoCase(L"ClothAttachments"))
+    if (nodeName.EqualsNoCase(L"ClothAttachments"))
         return 17;
-    if (name->EqualsNoCase(L"Attachment"))
+    if (nodeName.EqualsNoCase(L"Attachment"))
         return 18;
-    if (name->EqualsNoCase(L"VertexMasses"))
+    if (nodeName.EqualsNoCase(L"VertexMasses"))
         return 19;
-    if (name->EqualsNoCase(L"VertexFlags"))
+    if (nodeName.EqualsNoCase(L"VertexFlags"))
         return 20;
-    if (name->EqualsNoCase(L"Translation"))
+    if (nodeName.EqualsNoCase(L"Translation"))
         return 21;
-    if (name->EqualsNoCase(L"Rotation"))
+    if (nodeName.EqualsNoCase(L"Rotation"))
         return 22;
-    if (name->EqualsNoCase(L"Scale"))
+    if (nodeName.EqualsNoCase(L"Scale"))
         return 31;
-    if (name->EqualsNoCase(L"Attribute"))
+    if (nodeName.EqualsNoCase(L"Attribute"))
         return 23;
-    if (name->EqualsNoCase(L"Export"))
+    if (nodeName.EqualsNoCase(L"Export"))
         return 24;
-    if (name->EqualsNoCase(L"BoundingBox"))
+    if (nodeName.EqualsNoCase(L"BoundingBox"))
         return 25;
-    if (name->EqualsNoCase(L"Data"))
+    if (nodeName.EqualsNoCase(L"Data"))
         return 26;
-    if (name->EqualsNoCase(L"NodeCrustHierarchy"))
+    if (nodeName.EqualsNoCase(L"NodeCrustHierarchy"))
         return 27;
-    if (name->EqualsNoCase(L"NodeUsePoint"))
+    if (nodeName.EqualsNoCase(L"NodeUsePoint"))
         return 28;
-    if (name->EqualsNoCase(L"NodeSnaptoPoint"))
+    if (nodeName.EqualsNoCase(L"NodeSnaptoPoint"))
         return 29;
-    return name->EqualsNoCase(L"NodeEmitterTarget") ? 30 : 0;
+    return nodeName.EqualsNoCase(L"NodeEmitterTarget") ? 30 : 0;
 }
 
 // From src/Resources/0x00597A20_Gff4_FlatRef_SetStructRefFieldById.cpp
@@ -700,14 +659,7 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(Mes
 // FUNCTION: 0x00597F60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    Gff4::TemplateView tmp;
-    Gff4::FlatRef *flat = flatRef;
-    // One full expression, as the original: the literal's temporary string lives
-    // until SetDwordField has returned.
-    flat->SetDwordField(
-        flat->GetTemplateView(&tmp)->FindFieldById(0x1797),
-        (unsigned int *)&(xmlNode =
-                              (XML_Document_Node *)((&xmlNode->GetAttribute(L"Count", g_emptyString)))->WideToLong()));
+    SetDwordRefById(flatRef, 0x1797, xmlNode->GetAttribute(L"Count", g_emptyString).WideToLong());
 }
 
 struct NameLiteral_5982A0 : ECBase::ECString
@@ -754,6 +706,17 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMapElement(XML_Document_N
     flatRef->SetDword4Field(flatRef->GetTemplateView().FindFieldById(0x179b), (unsigned int *)copy.v);
 }
 
+static __forceinline void SetFloat(Gff4::FlatRef *ref, Gff4::TemplateView &view, unsigned int id, const float &value)
+{
+    ref->SetFloatField(ref->GetTemplateView(&view)->FindFieldById(id), &value);
+}
+
+static __forceinline void SetByte(Gff4::FlatRef *ref, Gff4::TemplateView &view, unsigned int id,
+                                  const unsigned char &value)
+{
+    ref->SetByteField(ref->GetTemplateView(&view)->FindFieldById(id), &value);
+}
+
 // FUNCTION: 0x005982A0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
@@ -776,23 +739,17 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
     if (type.EqualsNoCase(L"Sphere") == 1)
     {
         kind = 1;
-        flatRef->SetFloatField(
-            flatRef->GetTemplateView(&tmp)->FindFieldById(0x188e),
-            &(const float &)(xmlNode->GetAttribute(NameLiteral_5982A0(L"Radius"), NameLiteral_5982A0(L"1"))
-                                 .WideToFloat()));
+        SetFloat(flatRef, tmp, 0x188e,
+                 xmlNode->GetAttribute(NameLiteral_5982A0(L"Radius"), NameLiteral_5982A0(L"1")).WideToFloat());
     }
     else if (type.EqualsNoCase(L"Cylinder") == 1)
     {
         kind = 2;
         ParseVector3Text(xmlNode->GetAttribute(NameLiteral_5982A0(L"Axis"), NameLiteral_5982A0(L"0 0 1")), axis);
-        flatRef->SetFloatField(
-            flatRef->GetTemplateView(&tmp)->FindFieldById(0x188e),
-            &(const float &)(xmlNode->GetAttribute(NameLiteral_5982A0(L"Radius"), NameLiteral_5982A0(L"1"))
-                                 .WideToFloat()));
-        flatRef->SetFloatField(
-            flatRef->GetTemplateView(&tmp)->FindFieldById(0x188f),
-            &(const float &)(xmlNode->GetAttribute(NameLiteral_5982A0(L"Length"), NameLiteral_5982A0(L"1"))
-                                 .WideToFloat()));
+        SetFloat(flatRef, tmp, 0x188e,
+                 xmlNode->GetAttribute(NameLiteral_5982A0(L"Radius"), NameLiteral_5982A0(L"1")).WideToFloat());
+        SetFloat(flatRef, tmp, 0x188f,
+                 xmlNode->GetAttribute(NameLiteral_5982A0(L"Length"), NameLiteral_5982A0(L"1")).WideToFloat());
         flatRef->SetVector4Field(flatRef->GetTemplateView(&tmp)->FindFieldById(0x1890), axis);
     }
     else if (type.EqualsNoCase(L"Box") == 1)
@@ -803,23 +760,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
         flatRef->SetVector4FieldById(0x1891, minc);
         flatRef->SetVector4FieldById(0x1892, maxc);
     }
-    flatRef->SetByteField(flatRef->GetTemplateView(&tmp)->FindFieldById(0x188d),
-                          &(const unsigned char &)((unsigned char)kind));
-    flatRef->SetByteField(
-        flatRef->GetTemplateView(&tmp)->FindFieldById(0x179d),
-        &(const unsigned char &)((
-            unsigned char)(xmlNode->GetAttribute(NameLiteral_5982A0(L"SpawnWithinVolume"), g_emptyString)
-                               .WideToLong() != 0)));
-    flatRef->SetByteField(
-        flatRef->GetTemplateView(&tmp)->FindFieldById(0x179e),
-        &(const unsigned char &)((
-            unsigned char)(xmlNode->GetAttribute(NameLiteral_5982A0(L"InvertSpawnVolumeNormals"), g_emptyString)
-                               .WideToLong() != 0)));
-    flatRef->SetByteField(
-        flatRef->GetTemplateView(&tmp)->FindFieldById(0x1893),
-        &(const unsigned char &)((
-            unsigned char)(xmlNode->GetAttribute(NameLiteral_5982A0(L"UseVolumeNormalsForDirection"), g_emptyString)
-                               .WideToLong() != 0)));
+    SetByte(flatRef, tmp, 0x188d, kind);
+    SetByte(flatRef, tmp, 0x179d,
+            xmlNode->GetAttribute(NameLiteral_5982A0(L"SpawnWithinVolume"), g_emptyString).WideToLong() != 0);
+    SetByte(flatRef, tmp, 0x179e,
+            xmlNode->GetAttribute(NameLiteral_5982A0(L"InvertSpawnVolumeNormals"), g_emptyString).WideToLong() != 0);
+    SetByte(flatRef, tmp, 0x1893,
+            xmlNode->GetAttribute(NameLiteral_5982A0(L"UseVolumeNormalsForDirection"), g_emptyString).WideToLong() !=
+                0);
 }
 
 // FUNCTION: 0x005988F0
@@ -861,16 +809,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexMasses(XML_Document_No
     }
 }
 
-static __forceinline void SetCollisionFloat(Gff4::FlatRef *ref, unsigned int fieldId, const float &value)
-{
-    ref->SetFloatField(ref->GetTemplateView().FindFieldById(fieldId), &value);
-}
-
-static __forceinline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fieldId, const unsigned int &value)
-{
-    ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
-}
-
 // FUNCTION: 0x00598BD0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexFlags(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
@@ -882,18 +820,17 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexFlags(XML_Document_Nod
     }
 }
 
-// NONMATCHING: 13 bytes differ; VC8 moves mov ebp,ecx two rows later (+0x35 to +0x43) across independent stack loads (exact size 543)
 // FUNCTION: 0x00598CB0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLCollisionObject(XML_Document_Node *node, Gff4::FlatRef *ref)
 {
     ECBase::ECString densityText;
     densityText = node->GetAttribute(L"Density", g_emptyString);
-    SetCollisionFloat(ref, 0x17a8, densityText.empty() ? 10.0f : densityText.WideToFloat());
+    SetFloatById(ref, 0x17a8, densityText.empty() ? 10.0f : densityText.WideToFloat());
 
-    SetCollisionDword(ref, 0x17a9,
-                      ParseCollisionObjectType(node->GetAttribute(L"Static", g_emptyString),
-                                               node->GetAttribute(L"Kinematic", g_emptyString)));
-    SetCollisionDword(ref, 0x1865, ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString)));
+    SetDwordRefById(ref, 0x17a9,
+                    ParseCollisionObjectType(node->GetAttribute(L"Static", g_emptyString),
+                                             node->GetAttribute(L"Kinematic", g_emptyString)));
+    SetDwordRefById(ref, 0x1865, ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString)));
 }
 
 // FUNCTION: 0x00598ED0
@@ -1270,8 +1207,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     SetFloatById(ref, 0x1813, projAngle);
     SetFloatById(ref, 0x1814, gearRatio);
 
-    SetDwordRefById(ref, 0x1815, static_cast<unsigned int>(projMode));
-    SetDwordRefById(ref, 0x1816, static_cast<unsigned int>(d6Flags));
+    SetDwordRefById(ref, 0x1815, projMode);
+    SetDwordRefById(ref, 0x1816, d6Flags);
 }
 
 // FUNCTION: 0x0059BB60
@@ -1332,7 +1269,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
 
 static __forceinline void SetDwordVal(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
 {
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
+    // Select the pointer overload. VC8 still emits a direct call and keeps the joint type in the input record.
+    void (Gff4::FlatRef::*setter)(Gff4::Field *, const unsigned int *) = &Gff4::FlatRef::SetDwordField;
+    (out->*setter)(out->GetTemplateView().FindFieldById(id), v);
 }
 
 static __forceinline void SetByteVal(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
@@ -1795,7 +1734,7 @@ int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString 
         ref.file = this;
         ref.offset = offset;
         for (unsigned int index = 0; index < count; ++index)
-            ref.SetStringElement(index, const_cast<wchar_t *>(strings[index].c_str()));
+            ref.SetStringElement(index, strings[index].c_str());
     }
     return offset;
 }
@@ -1893,22 +1832,22 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
     out->SetStringField(0x1774, &node->GetAttribute(L"ID", g_emptyString));
     out->SetStringField(0x1771, &node->GetAttribute(L"MaterialObject", g_emptyString));
     out->SetStringField(0x1772, &node->GetAttribute(L"MaterialLibrary", g_emptyString));
-    out->SetByteFieldById(0x1820, GetAttr_g7(node, L"CastRuntimeShadow", "1").WideToLongSigned() != 0);
-    out->SetByteFieldById(0x1821, GetAttr_g7(node, L"CastBakedShadow", "1").WideToLongSigned() != 0);
-    out->SetByteFieldById(0x18a0, GetAttr_g7(node, L"ReceiveRuntimeShadow", "1").WideToLongSigned() != 0);
-    out->SetByteFieldById(0x189d, GetAttr_g7(node, L"ReceiveBakedShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(0x1820, GetAttr(node, L"CastRuntimeShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(0x1821, GetAttr(node, L"CastBakedShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(0x18a0, GetAttr(node, L"ReceiveRuntimeShadow", "1").WideToLongSigned() != 0);
+    out->SetByteFieldById(0x189d, GetAttr(node, L"ReceiveBakedShadow", "1").WideToLongSigned() != 0);
     out->SetByteFieldById(0x1831, node->GetAttribute(L"CutAway", g_emptyString).WideToLongSigned() != 0);
     out->SetByteFieldById(0x1832, node->GetAttribute(L"PunchThrough", g_emptyString).WideToLongSigned() != 0);
     out->SetByteFieldById(0x18c4, node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
     out->SetByteFieldById(0x18ca, node->GetAttribute(L"DefaultHidden", g_emptyString).WideToLongSigned() != 0);
-    bool value = GetAttr_g7(node, L"IsVFXMesh", L"0").WideToLongSigned() != 0;
+    unsigned char value = GetAttr(node, L"IsVFXMesh", L"0").WideToLongSigned() != 0;
     if (value > 0)
     {
         float color[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        ParseVector4Text(GetAttr_g7(node, L"MaterialColor", "1 1 1 1"), color);
+        ParseVector4Text(GetAttr(node, L"MaterialColor", "1 1 1 1"), color);
         out->SetDword4Field(out->GetTemplateView().FindFieldById(0x18bf), (unsigned int *)color);
     }
-    out->SetByteField(out->GetTemplateView().FindFieldById(0x18be), (const unsigned char *)&value);
+    out->SetByteField(out->GetTemplateView().FindFieldById(0x18be), &value);
 }
 
 // FUNCTION: 0x0059EEC0
@@ -1916,14 +1855,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node
 {
     out->SetStringField(6000, &node->GetAttribute(L"Name", g_emptyString));
     ECBase::ECString material(node->GetAttribute(L"SoundMaterialType", g_emptyString));
-    unsigned char value = (unsigned char)material.WideToLong();
+    unsigned char value = static_cast<unsigned char>(material.WideToLong());
     SetByte_g7(out, 0x18ba, &value);
     if (flag)
     {
         ECBase::ECString *indexAttr = &node->GetAttribute(L"Index", g_emptyString);
         ECBase::ECString *boneAttr = &node->GetAttribute(L"BoneIndex", g_emptyString);
-        unsigned int idx;
-        if (indexAttr->size() != 0 ? (idx = -1, true) : (idx = -1, false))
+        unsigned int idx = -1;
+        if (!indexAttr->empty())
         {
             idx = indexAttr->WideToLongSigned();
             unsigned int n = idx + 1;
@@ -1931,7 +1870,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node
                 n = boneIndexCount;
             boneIndexCount = n;
         }
-        if (boneAttr->size() != 0)
+        if (!boneAttr->empty())
         {
             idx = boneAttr->WideToLongSigned();
             unsigned int n = idx + 1;
@@ -2054,11 +1993,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap(XML_Document_N
 {
     __declspec(align(16)) float mtx[16];
     out->SetStringField(0x186d, &node->GetAttribute("ResName", g_emptyString));
-    ParseMatrix4Text(GetAttr_g7(node, L"MatrixRed", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
+    ParseMatrix4Text(GetAttr(node, L"MatrixRed", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
     out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c0), mtx);
-    ParseMatrix4Text(GetAttr_g7(node, L"MatrixGreen", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
+    ParseMatrix4Text(GetAttr(node, L"MatrixGreen", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
     out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c1), mtx);
-    ParseMatrix4Text(GetAttr_g7(node, L"MatrixBlue", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
+    ParseMatrix4Text(GetAttr(node, L"MatrixBlue", L"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), mtx);
     out->SetFloat16Field(out->GetTemplateView().FindFieldById(0x18c2), mtx);
 }
 
@@ -2426,7 +2365,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCloth(XML_Document_Node 
     float attachmentTearFactor = attr.empty() ? 1.5f : attr.WideToFloat();
 
     attr = node->GetAttribute(L"SolverIterations", g_emptyString);
-    unsigned int solverIterations = attr.empty() ? 5 : static_cast<unsigned int>(attr.WideToLong());
+    unsigned int solverIterations = attr.empty() ? 5 : attr.WideToLong();
 
     attr = node->GetAttribute(L"WakeUpCounter", g_emptyString);
     float wakeUpCounter = attr.empty() ? NX_SLEEP_INTERVAL : attr.WideToFloat();
@@ -2591,7 +2530,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     unsigned int offset = vertexFile->AllocStructArray(tmplVertexDecl, count, 0);
     out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1f59), offset);
     Gff4::FlatListRef list;
-    out->file->GetOffsetFirstRefAt(static_cast<void *>(&list), offset);
+    out->file->GetOffsetFirstRefAt(&list, offset);
     for (unsigned int i = 0; i < count; ++i)
     {
         Gff4::TemplateView view;

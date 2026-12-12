@@ -20,6 +20,11 @@
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxBitmapData.h"
+#include "gfx/GRefCount.h"
+#include "gfx/GFxPlayerImpl.h"
+#include "GFile.h"
+#include "gfx/GMemory.h"
+#include "gfx/GFxCharacter.h"
 #include <string.h>
 #include <float.h>
 #include <stdlib.h>
@@ -54,9 +59,6 @@ bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, co
     return false;
 }
 
-#include "gfx/GRefCount.h"
-#include "gfx/GFxPlayerImpl.h"
-
 static inline GFx_TagLoaderFunction FindSpriteTagLoader(UInt tag)
 {
     if (tag < GFxTag_SWF_TagTableEnd)
@@ -71,10 +73,6 @@ static inline GFx_TagLoaderFunction FindSpriteTagLoader(UInt tag)
     return 0;
 }
 
-#include "GFile.h"
-#include "gfx/GMemory.h"
-#include "gfx/GFxCharacter.h"
-
 // Shared ICF stub folded to 0x0042F990.
 // FUNCTION: 0x0042F990
 GFxMovieRoot *GFxSprite::GetMovieRoot() const
@@ -86,7 +84,7 @@ GFxMovieRoot *GFxSprite::GetMovieRoot() const
 
 // FUNCTION: 0x00964DC0
 GFxSprite::UserDataHolder::UserDataHolder(GASStringContext *psc)
-    : UserDataString(psc->pContext->CreateString((const char *)0)), UserDataFloat(0)
+    : UserDataString(psc->pContext->CreateString(static_cast<const char *>(0))), UserDataFloat(0)
 {
 }
 
@@ -470,12 +468,12 @@ static GFxSprite *GFx_SpriteGetTarget(const GASFnCall &fnArg)
     GFxSprite *spriteVar = NULL;
     if (fnArg.ThisPtr == NULL)
     {
-        spriteVar = (GFxSprite *)fnArg.Env->GetTarget();
+        spriteVar = static_cast<GFxSprite *>(fnArg.Env->GetTarget());
     }
     else
     {
         if (fnArg.ThisPtr->IsSprite())
-            spriteVar = (GFxSprite *)fnArg.ThisPtr;
+            spriteVar = static_cast<GFxSprite *>(fnArg.ThisPtr);
     }
 
     return spriteVar;
@@ -487,12 +485,12 @@ static GFxASCharacter *GFx_CharacterGetTarget(const GASFnCall &fnArg)
     GFxASCharacter *spriteVar = NULL;
     if (fnArg.ThisPtr == NULL)
     {
-        spriteVar = (GFxASCharacter *)fnArg.Env->GetTarget();
+        spriteVar = fnArg.Env->GetTarget();
     }
     else
     {
         if (fnArg.ThisPtr->IsASCharacter())
-            spriteVar = (GFxASCharacter *)fnArg.ThisPtr;
+            spriteVar = static_cast<GFxASCharacter *>(fnArg.ThisPtr);
     }
 
     return spriteVar;
@@ -546,11 +544,11 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall &fnArg)
     if (charVar == NULL || fnArg.NArgs < 1)
         return;
 
-    GFxSprite *parentVar = (GFxSprite *)charVar->GetParent();
+    GFxSprite *parentVar = static_cast<GFxSprite *>(charVar->GetParent());
     const GASValue &argVar = fnArg.Arg(0);
     int depth2Var = 0;
     GFxASCharacter *targetVar = 0;
-    GFxSprite *spriteVar = (charVar->IsSprite()) ? (GFxSprite *)charVar : 0;
+    GFxSprite *spriteVar = (charVar->IsSprite()) ? static_cast<GFxSprite *>(charVar) : 0;
 
     if (argVar.IsNumber())
     {
@@ -810,7 +808,7 @@ void GFxSprite::ExecuteImportedInitActions(GFxMovieDef *sourceMovieArg)
                 GASExecuteTag *eVar = actionsListVar.GetTag(iVar);
 
                 if (eVar->IsInitImportActionsTag())
-                    ((GFxInitImportActions *)eVar)->ExecuteInContext(this, defImplVar);
+                    static_cast<GFxInitImportActions *>(eVar)->ExecuteInContext(this, defImplVar);
                 else
                     eVar->ExecuteWithPriority(this, GFxMovieRoot::AP_Highest);
             }
@@ -854,7 +852,7 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObject2(UInt *frameArg, int depthAr
             {
 
                 *frameArg = (UInt)fVar;
-                return (GFxPlaceObject2 *)eVar;
+                return static_cast<GFxPlaceObject2 *>(eVar);
             }
         }
     }
@@ -931,7 +929,7 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
         if (existingCharVar && (existingCharVar->GetId() == osArg.CharacterId) &&
             ((nameArg.IsEmpty() && existingCharVar->GetName().IsEmpty()) ||
              (nameArg.IsEmpty() && existingCharVar->IsASCharacter() &&
-              ((GFxASCharacter *)existingCharVar)->HasInstanceBasedName()) ||
+              static_cast<GFxASCharacter *>(existingCharVar)->HasInstanceBasedName()) ||
              (!nameArg.IsEmpty() && existingCharVar->GetName() == nameArg)))
         {
             if (existingCharVar->GetCreateFrame() == CurrentFrame)
@@ -2485,15 +2483,15 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
         if (fnArg.NArgs > 1 && (argVar = fnArg.Arg(1).ToObject(fnArg.Env)) &&
             argVar->GetObjectType() == GASObjectInterface::Object_Array)
         {
-            const GASArrayObject *colorsVar = (const GASArrayObject *)argVar;
+            const GASArrayObject *colorsVar = static_cast<const GASArrayObject *>(argVar);
             if (fnArg.NArgs > 2 && (argVar = fnArg.Arg(2).ToObject(fnArg.Env)) &&
                 argVar->GetObjectType() == GASObjectInterface::Object_Array)
             {
-                const GASArrayObject *alphasVar = (const GASArrayObject *)argVar;
+                const GASArrayObject *alphasVar = static_cast<const GASArrayObject *>(argVar);
                 if (fnArg.NArgs > 3 && (argVar = fnArg.Arg(3).ToObject(fnArg.Env)) &&
                     argVar->GetObjectType() == GASObjectInterface::Object_Array)
                 {
-                    const GASArrayObject *ratiosVar = (const GASArrayObject *)argVar;
+                    const GASArrayObject *ratiosVar = static_cast<const GASArrayObject *>(argVar);
                     if (fnArg.NArgs > 4 && colorsVar->GetSize() > 0 && colorsVar->GetSize() == alphasVar->GetSize() &&
                         colorsVar->GetSize() == ratiosVar->GetSize())
                     {
@@ -2506,7 +2504,7 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
 #ifndef GFC_NO_FXPLAYER_AS_MATRIX
                         if (argVar->GetObjectType() == GASObjectInterface::Object_Matrix)
                         {
-                            matrixVar = ((GASMatrixObject *)argVar)->GetMatrix(fnArg.Env);
+                            matrixVar = static_cast<GASMatrixObject *>(argVar)->GetMatrix(fnArg.Env);
                         }
                         else
 #endif
@@ -2677,7 +2675,7 @@ void GFx_SpriteBeginBitmapFill(const GASFnCall &fnArg)
             GASObject *argVar = fnArg.Arg(1).ToObject(fnArg.Env);
             if (argVar && argVar->GetObjectType() == GASObjectInterface::Object_Matrix)
             {
-                matrixVar = ((GASMatrixObject *)argVar)->GetMatrix(fnArg.Env);
+                matrixVar = static_cast<GASMatrixObject *>(argVar)->GetMatrix(fnArg.Env);
             }
 #endif
 
@@ -2897,7 +2895,6 @@ bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &na
 
 // FUNCTION: 0x0096A4B0 std::garray<GFxDisplayList::DisplayEntry>::resize_impl
 
-// NONMATCHING: 22 bytes differ; esi/edi register swap between this and ActionEntry pointer
 // FUNCTION: 0x0096A590
 void GFxSprite::ExecuteFrame0Events()
 {
@@ -2905,7 +2902,16 @@ void GFxSprite::ExecuteFrame0Events()
     {
         SetOnEventLoadCalled();
         ExecuteFrameTags(0);
-        pRoot->InsertEmptyAction(GFxMovieRoot::AP_Load)->SetAction(this, GFxEventId::Event_Load);
+        const GFxEventId load(GFxEventId::Event_Load);
+        GFxMovieRoot::ActionEntry *entry = pRoot->InsertEmptyAction(GFxMovieRoot::AP_Load);
+        entry->Type = GFxMovieRoot::ActionEntry::Entry_Event;
+        entry->pCharacter = GetCharacterHandle();
+        GPtr<GASActionBuffer> &buffer = entry->pActionBuffer;
+        if (buffer) // HACK(0x0096A590): splitting the clear keeps the character in ESI and the entry in EDI.
+            buffer.Clear();
+        else
+            buffer.NullWithoutRelease();
+        entry->EventId = load;
     }
 }
 
@@ -3454,7 +3460,6 @@ bool GFxSprite::PointTestLocal(const GPointF &ptArg, UInt8 hitTestMaskArg) const
 }
 
 // Updates the associated hit-area owner and maintains its reference in the root's array.
-// From src/ThirdParty_Scaleform/0x0096BB70_FUN_0096BB70.cpp
 // FUNCTION: 0x0096BB70
 void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
 {
@@ -3464,19 +3469,15 @@ void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
     SPInt idx = GetHitAreaIndex();
     if (phitArea)
     {
-        GFxCharacterHandle *h = phitArea->GetCharacterHandle();
-        if (h)
-            h->AddRef();
-        if (pHitArea)
-            pHitArea->Release();
-        pHitArea = h;
+        GFxCharacterHandle *handle = phitArea->GetCharacterHandle();
+        if (handle)
+            handle->AddRef();
+        GFxCharacterHandle *&hitArea = pHitArea;
+        if (hitArea)
+            hitArea->Release();
+        hitArea = handle;
         if (idx == -1)
-        {
-            if (((unsigned __int64)(unsigned)this << 32) != 0)
-                AddRef();
-            GPtr<GFxSprite> self = *this;
-            pRoot->SpritesWithHitArea.push_back(self);
-        }
+            pRoot->SpritesWithHitArea.push_back(this);
         static_cast<GFxSprite *>(phitArea)->pHitAreaHolder = this;
     }
     else
@@ -3967,7 +3968,7 @@ void GFx_SpriteAttachMovie(const GASFnCall &fnArg)
     }
 
     GFxCharacterCreateInfo ccinfoVar;
-    ccinfoVar.pCharDef = (GFxCharacterDef *)resBindDataVar.pResource.GetPtr();
+    ccinfoVar.pCharDef = static_cast<GFxCharacterDef *>(resBindDataVar.pResource.GetPtr());
     ccinfoVar.pBindDefImpl = resBindDataVar.pBinding->GetOwnerDefImpl();
 
     GTL::garray<GFxSwfEvent *> dummyEventHandlersVar;

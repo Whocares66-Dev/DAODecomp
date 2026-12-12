@@ -4,28 +4,18 @@
 #include "PCH/CorePCH.h"
 #include "FixedArray.h"
 #include "Math/Vector3f.h"
-#include <fvec.h>
-#include <math.h>
-#include <string.h>
 #include "Geometry.h"
 #include "Math/Vector3.h"
+#include <math.h>
 #include <xmmintrin.h>
-#include "dao_vc8_intrin.h"
 
 template <> Math::Vector4f FixedArray<Math::Vector4f>::s_default(0.0f, 0.0f, 0.0f, 0.0f);
 
 static inline float LenSq2D(const __m128 &v)
 {
-    float dz = 0.0f;
+    const float dz = 0.0f;
     return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
 }
-
-static inline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
-{
-    return a.y * b.y + a.x * b.x + offsetZ * b.z;
-}
-
-// A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
 
 static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
 {
@@ -49,19 +39,19 @@ unsigned char Geometry::ComputeOutcode(const Math::Vector4f *point, const Math::
     }
     if (point->y > boxMin->y)
     {
-        r = r | 4;
+        r |= 4;
     }
     else if (point->y < boxMax->y)
     {
-        r = r | 8;
+        r |= 8;
     }
     if (point->z > boxMin->z)
     {
-        r = r | 0x10;
+        r |= 0x10;
     }
     else if (point->z < boxMax->z)
     {
-        r = r | 0x20;
+        r |= 0x20;
     }
     return r;
 }
@@ -69,23 +59,20 @@ unsigned char Geometry::ComputeOutcode(const Math::Vector4f *point, const Math::
 // FUNCTION: 0x004EAF10
 int Geometry::FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c, float *outDist2)
 {
-    __m128 vb = _mm_load_ps(&b->x);
-    __m128 cb = _mm_sub_ps(_mm_load_ps(&c->x), vb);
-    __m128 vab = _mm_sub_ps(_mm_load_ps(&a->x), vb);
-    Math::Vector4f ab;
-    ab.v = vab;
-    float dz = 0.0f;
-    float len2 = cb.m128_f32[0] * cb.m128_f32[0] + cb.m128_f32[1] * cb.m128_f32[1] + dz * dz;
+    __m128 vb = b->v;
+    __m128 cb = _mm_sub_ps(c->v, vb);
+    __m128 vab = _mm_sub_ps(a->v, vb);
+    Math::Vector4f ab(vab);
+    float len2 = LenSq2D(cb);
     float dot = Dot3(ab, cb, ab.z);
     float t = dot / len2;
-    Math::Vector4f pr;
-    pr.x = t * cb.m128_f32[0];
-    pr.y = t * cb.m128_f32[1];
-    pr.z = t * cb.m128_f32[2];
+    Math::Vector4f projection;
+    projection.x = t * cb.m128_f32[0];
+    projection.y = t * cb.m128_f32[1];
+    projection.z = t * cb.m128_f32[2];
     Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(pr.v, vab));
-    float d2 = diff.x * diff.x + diff.y * diff.y + dz * dz;
-    *outDist2 = d2;
+    _mm_store_ps(&diff.x, _mm_sub_ps(projection.v, vab));
+    *outDist2 = LenSq2D(diff.v);
     if (dot >= 0.0 && dot <= len2)
     {
         return 1;
@@ -97,8 +84,8 @@ int Geometry::FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, co
 int Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f *b, float r)
 {
     Math::Vector4f diff;
-    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&a->x), _mm_load_ps(&b->x)));
-    float dz = 0.0f;
+    _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
+    const float dz = 0.0f;
     float d = diff.y * diff.y + diff.x * diff.x + dz * dz;
     if (d <= r * r)
     {
@@ -107,24 +94,20 @@ int Geometry::PointWithinRadius2D(const Math::Vector4f *a, const Math::Vector4f 
     return 0;
 }
 
-// From src/Core/0x004EB070_Geometry_PointInTriangle.cpp
 // FUNCTION: 0x004EB070
 bool Geometry::PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vector4f *b, Math::Vector4f *c)
 {
-    float *pp = &p->x;
-    float *pa = &a->x;
-    float *pb = &b->x;
-    float *pc = &c->x;
-    if (0.0f > (pp[0] - pa[0]) * (pb[1] - pa[1]) - (pb[0] - pa[0]) * (pp[1] - pa[1]))
+    const double by = b->y;
+    if (0.0f > (p->x - a->x) * (by - a->y) - (b->x - a->x) * (p->y - a->y))
     {
         return false;
     }
-    if ((pc[1] - pb[1]) * (pp[0] - pb[0]) - (pc[0] - pb[0]) * (pp[1] - pb[1]) < 0.0f)
+    if ((c->y - b->y) * (p->x - b->x) - (c->x - b->x) * (p->y - b->y) < 0.0f)
     {
         return false;
     }
-    const double pointX = (pp[0] - pc[0]);
-    if (!(pointX * (pa[1] - pc[1]) - (pa[0] - pc[0]) * (pp[1] - pc[1]) < 0.0f))
+    const double pointX = p->x - c->x;
+    if (!(pointX * (a->y - c->y) - (a->x - c->x) * (p->y - c->y) < 0.0f))
         return true;
     return false;
 }
@@ -132,75 +115,51 @@ bool Geometry::PointInTriangle(Math::Vector4f *p, Math::Vector4f *a, Math::Vecto
 // FUNCTION: 0x004EB100
 bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygon)
 {
-    FixedArray<Math::Vector4f> *poly = polygon;
-    unsigned n = poly->count;
+    const unsigned n = polygon->Size();
     if (n < 3)
-    {
         return false;
-    }
+
+    float sum = 0.0f;
+    Vector3f a;
+    Vector3f b;
+    for (unsigned i = 0; i < n; ++i)
     {
-        float sum = 0.0f;
-        unsigned i = 0;
-        Vector3f a;
-        Vector3f b;
-        if (i < n)
-        {
-            do
-            {
-                unsigned cnt = poly->count;
-                a.x = ((i >= cnt) ? &FixedArray<Math::Vector4f>::s_default
-                                  : &static_cast<Math::Vector4f *>(poly->data)[i])
-                          ->x -
-                      point[0];
-                a.y = ((i >= cnt) ? &FixedArray<Math::Vector4f>::s_default
-                                  : &static_cast<Math::Vector4f *>(poly->data)[i])
-                          ->y -
-                      point[1];
-                unsigned j = (i + 1) % n;
-                b.x = ((j >= cnt) ? &FixedArray<Math::Vector4f>::s_default
-                                  : &static_cast<Math::Vector4f *>(poly->data)[j])
-                          ->x -
-                      point[0];
-                b.y = ((j >= cnt) ? &FixedArray<Math::Vector4f>::s_default
-                                  : &static_cast<Math::Vector4f *>(poly->data)[j])
-                          ->y -
-                      point[1];
-                sum = Vector3::AngleBetweenRadians(&a.x, &b.x) + sum;
-                ++i;
-            } while (i < n);
-        }
-        float s = fabs(sum);
-        if (s < 3.1415927410125732)
-        {
-            return false;
-        }
-        return true;
+        a.x = (*polygon)[i].x - point[0];
+        a.y = (*polygon)[i].y - point[1];
+        const unsigned j = (i + 1) % n;
+        b.x = (*polygon)[j].x - point[0];
+        b.y = (*polygon)[j].y - point[1];
+        sum += Vector3::AngleBetweenRadians(&a.x, &b.x);
     }
-    return false;
+    const float magnitude = fabs(sum);
+    if (magnitude < 3.1415927410125732f)
+        return false;
+    return true;
 }
 
 // FUNCTION: 0x004EB240
 bool Geometry::SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c, float r)
 {
     bool result = false;
-    __m128 d1 = _mm_sub_ps(_mm_load_ps(&a->x), _mm_load_ps(&c->x));
-    __m128 d2 = _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&c->x));
+    __m128 d1 = _mm_sub_ps(a->v, c->v);
+    __m128 d2 = _mm_sub_ps(b->v, c->v);
     float dist2 = LenSq2D(d2);
-    double y = ((const __m128 &)d1).m128_f32[1];
-    double x = ((const __m128 &)d1).m128_f32[0];
+    const double y = d1.m128_f32[1];
+    const double x = d1.m128_f32[0];
     float rr = r * r;
-    float zero = 0;
-    float dist1 = (float)(x * x + y * y + zero * zero);
+    float zero = 0.0f;
+    float dist1 = static_cast<float>(x * x + y * y + zero * zero);
     bool inA = dist1 < rr;
     bool inB = dist2 < rr;
-    if ((inA == 1 && (inB == inA || !inB)) || (!inA && inB == 1))
+    // The original checks both endpoints inside, then each endpoint alone.
+    if ((inA == true && inB == true) || (inA == true && !inB) || (!inA && inB == true))
     {
         result = true;
     }
     else
     {
         float t = 0.0f;
-        if (static_cast<unsigned char>(FootOnSegment(c, a, b, &t)) == true && t <= r * r)
+        if (static_cast<unsigned char>(FootOnSegment(c, a, b, &t)) == 1 && t <= r * r)
         {
             result = true;
         }
@@ -212,16 +171,21 @@ bool Geometry::SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f 
 int Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b, float rb)
 {
     Math::Vector4f diff;
-    __m128 va = _mm_load_ps(&a->x);
-    va = _mm_sub_ps(va, _mm_load_ps(&b->x));
-    _mm_store_ps(&diff.x, va);
-    float dz = 0.0f;
+    _mm_store_ps(&diff.x, _mm_sub_ps(a->v, b->v));
+    const float dz = 0.0f;
     float d = diff.y * diff.y + diff.x * diff.x + dz * dz;
     if (d <= (ra + rb) * (ra + rb))
     {
         return 1;
     }
     return 0;
+}
+
+static inline void ScaleDirection(Math::Vector4f &result, const float *direction, float reach)
+{
+    result.x = direction[0] * reach;
+    result.y = direction[1] * reach;
+    result.z = direction[2] * reach;
 }
 
 // Which side of the edge start->end the point lies on (2D cross product).
@@ -242,28 +206,20 @@ static inline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4
 bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::Vector4f *origin,
                         const Math::Vector4f *facing, float angle, float reach)
 {
-    float zero = 0.0f;
-    if (angle >= zero && angle <= 180.0f &&
-        (char)WithinRadius2D(point, radius, origin, reach))
+    if (angle >= 0.0f && angle <= 180.0f && static_cast<unsigned char>(WithinRadius2D(point, radius, origin, reach)))
     {
         float heading = Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(facing));
-        float halfAngle = (float)(angle * 0.5);
+        float halfAngle = angle * 0.5f;
         Math::Vector4f leftEnd;
-        float *leftDirection = Vector3::FromAngle(&leftEnd.x, halfAngle + heading);
+        const float *leftDirection = Vector3::FromAngle(&leftEnd.x, halfAngle + heading);
         Math::Vector4f rightEnd;
-        const __m128 base1 = _mm_load_ps(&origin->x);
-        rightEnd.x = leftDirection[0] * reach;
-        rightEnd.y = leftDirection[1] * reach;
-        rightEnd.z = leftDirection[2] * reach;
-        _mm_store_ps(&leftEnd.x, _mm_add_ps(_mm_load_ps(&rightEnd.x), base1));
-        Math::Vector4f rightVector;
-        float *rightDirection = Vector3::FromAngle(&rightVector.x, heading - halfAngle);
+        ScaleDirection(rightEnd, leftDirection, reach);
+        leftEnd.v = _mm_add_ps(origin->v, rightEnd.v);
 
-        __m128 base2 = _mm_load_ps(&origin->x);
-        rightEnd.x = rightDirection[0] * reach;
-        rightEnd.y = rightDirection[1] * reach;
-        rightEnd.z = rightDirection[2] * reach;
-        _mm_store_ps(&rightEnd.x, _mm_add_ps(base2, rightEnd.v));
+        Math::Vector4f rightVector;
+        const float *rightDirection = Vector3::FromAngle(&rightVector.x, heading - halfAngle);
+        ScaleDirection(rightEnd, rightDirection, reach);
+        rightEnd.v = _mm_add_ps(origin->v, rightEnd.v);
 
         if (0.0 < SideOfEdge(*point, rightEnd, *origin))
         {

@@ -18,9 +18,7 @@
 #include "Physics/PhysicsActor.h"
 #include "Math/Vector3f.h"
 #include "GraphicsStructures/SplatObject.h"
-#include <stdlib.h>
 #include <string.h>
-#include "dao_vc8_intrin.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
@@ -31,10 +29,9 @@
 
 // FUNCTION: 0x005832B0
 template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetMemoryFootprint(int *a, int *b)
+void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetMemoryFootprint(int *total,
+                                                                                                     int *other)
 {
-    int *total = a;
-    int *other = b;
     *total = 0;
     *other = 0;
     *total += sizeof(*this);
@@ -56,32 +53,14 @@ template <> int GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::Me
     return 0x13;
 }
 
-// FUNCTION: 0x00583300
-template <>
-inline __declspec(noinline) GraphicsStructures::MeshParticle &GraphicsStructures::Array<
-    GraphicsStructures::MeshParticle>::operator[](unsigned int index)
-{
-    return data[index];
-}
-
-// FUNCTION: 0x00583310
-template <> inline __declspec(noinline) GraphicsStructures::Array<GraphicsStructures::MeshParticle>::~Array()
-{
-    if (data != 0)
-    {
-        delete[] data;
-    }
-}
+// FUNCTION: 0x00583300 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::operator[]
+// FUNCTION: 0x00583310 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::~Array
 
 // FUNCTION: 0x00583340
 template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::~ObjectNodeEmitterMesh()
 {
 }
 
-namespace Renderer
-{
-
-} // namespace Renderer
 // FUNCTION: 0x00583420
 template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::InitializeDrawBatch()
 {
@@ -93,39 +72,11 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
     stage->AddOperation(op);
     stage->AddAffinityDirective(Renderer::CreateAffinityDirective(0, 0));
     Object *model = static_cast<Object *>(emitterBlueprint->GetMeshParticleModel());
-    Renderer::SubmissionQueue &batch = queue;
-    batch.AddAll(model->GetRenderableNodes());
+    queue.AddAll(model->GetRenderableNodes());
     return true;
 }
 
-// FUNCTION: 0x00583500
-template <>
-inline __declspec(noinline) void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetCapacity(
-    unsigned int n)
-{
-    MeshParticle *old = data;
-    capacity = n;
-    data = new MeshParticle[n];
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        MeshParticle &dest = data[i];
-        const MeshParticle &source = old[i];
-        dest.position.v = source.position.v;
-        dest.velocity.v = source.velocity.v;
-        dest.age = source.age;
-        dest.inverseLife = source.inverseLife;
-        dest.scale = source.scale;
-        dest.rotationSpeed = source.rotationSpeed;
-        dest.flipbookPosition = source.flipbookPosition;
-        dest.spinAxis.v = source.spinAxis.v;
-        dest.spinAngle = source.spinAngle;
-        dest.movementSpreadDisabled = source.movementSpreadDisabled;
-    }
-    if (old != 0)
-    {
-        delete[] old;
-    }
-}
+// FUNCTION: 0x00583500 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetCapacity
 
 // Draws every particle: the model is placed at the particle and submitted to the queue.
 // FUNCTION: 0x00583640
@@ -246,38 +197,8 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     }
 }
 
-// FUNCTION: 0x00583C80
-template <>
-inline __declspec(noinline) GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
-
-// FUNCTION: 0x00583CB0
-template <>
-inline __declspec(noinline) void GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetSize(unsigned int n)
-{
-    if (n == 0)
-    {
-        if (data != 0)
-        {
-            delete[] data;
-            data = 0;
-            capacity = 0;
-        }
-    }
-    else if (n > capacity)
-    {
-        SetCapacity(n);
-    }
-    size = n;
-}
+// FUNCTION: 0x00583C80 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::Array
+// FUNCTION: 0x00583CB0 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetSize
 
 // FUNCTION: 0x00583D10
 template <>
@@ -348,14 +269,16 @@ extern const double g_particleSubstepDivisor;
 
 extern const float g_particleSubstepSeconds;
 
-// The actor's first shape, or 0 when it has none.
-static inline Physics::ShapeRef *FirstShape(Physics::PhysicsActor *actor)
+// The caller skips empty arrays. Keep the array's own bounds check and fallback
+// separate so VC8 emits both tests before GetShapeVolume.
+static inline const Physics::ShapeRef *CheckedFirstShape(const Physics::ShapeRef *first, unsigned int count)
 {
-    unsigned int count = actor->shapes.InlineSize();
-    return count != 0 ? (0 < count ? actor->shapes.RawFirst() : &ECBase::ECDynArray<Physics::ShapeRef>::s_default) : 0;
+    if (count > 0)
+        return first;
+    return &ECBase::ECDynArray<Physics::ShapeRef>::s_default;
 }
 
-// NONMATCHING: 438 bytes differ; exact size (1875 B); register colouring swaps this/particle (esi/edi) and scratch slots, plus FirstShape jump-threading
+// NONMATCHING: 78 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
 // FUNCTION: 0x00583F80
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
@@ -416,7 +339,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             Array<MeshParticle> *arr = &particles;
             MeshParticle *p = &(*arr)[i];
             if (p->age >= 0.0f)
-                p->age = dt + p->age;
+                p->age += dt;
             bool dead = true;
             if (!(p->age < 0.0f))
                 dead = 1.0 <= p->inverseLife * p->age;
@@ -438,7 +361,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             {
                 p->Update(&context, &params, dt);
                 p->UpdateSpinAndMovementSpread(&context, &params, dt);
-                p->flipbookPosition = flipRate + p->flipbookPosition;
+                p->flipbookPosition += flipRate;
             }
         }
         Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));
@@ -459,7 +382,9 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     Physics::PhysicsActor *actor = it->actor;
                     if (actor == 0)
                         continue;
-                    Physics::ShapeRef *shape = FirstShape(actor);
+                    unsigned int shapeCount = actor->shapes.InlineSize();
+                    const Physics::ShapeRef *shape =
+                        shapeCount != 0 ? CheckedFirstShape(actor->shapes.RawFirst(), shapeCount) : 0;
                     if (shape == 0)
                         continue;
                     float volume = Physics::GetShapeVolume(shape->ptr);
@@ -469,15 +394,15 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     {
                         unsigned int n = DAO_FloatToInt(it->spawnAccumulator);
                         it->spawnAccumulator = it->spawnAccumulator - (float)n;
-                        for (unsigned int k = 0; k < n; ++k)
+                        for (unsigned int k = n; k > 0; --k)
                         {
                             if (it->spawnOnSurface)
                                 actor->GetRandomPointAndNormalInShape(shape->ptr, &spawnPosition, &spawnDirection);
                             else
                             {
+                                NxShape *target = shape->ptr;
                                 Math::Vector4f point;
-                                spawnPosition = *reinterpret_cast<const Vector3f *>(
-                                    actor->GetRandomPointInShape(&point.x, shape->ptr));
+                                spawnPosition.simd = _mm_load_ps(actor->GetRandomPointInShape(&point.x, target));
                             }
                             SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                         }

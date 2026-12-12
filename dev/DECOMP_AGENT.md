@@ -94,7 +94,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
         - Pass a 16-byte vector/struct by value vs `const T&` to a `__forceinline` helper, or test explicit `T tmp = ...;` copy vs in-place construction.
         - Remove unnecessary `volatile` parameters or `_ReadWriteBarrier()` crutches — a `volatile` param blocks VC8 from packing locals into a `new`-expression's slot (`0x007A83F0`), and plain `arr[i]` without a barrier can fix `ecx`/`edx` swaps (`0x006497A0`).
      4. **Instruction ordering around calls, loops, and x87/SSE**:
-        - Hoist or sink a single expression across a call/branch (e.g. compute `abs(offset)` once before the branch, `0x00684DD0`; read a flag/count before a call or `_ReadWriteBarrier()`, `0x0071E300`).
+        - Hoist or sink a single expression across a call/branch (e.g. compute `abs(offset)` in each direction branch, `0x00684DD0`; read a flag/count before a call or `_ReadWriteBarrier()`, `0x0071E300`).
         - Check `ECDynArray::InlineSize()` vs `size()`, and whether `Data()` / `operator[]` vs pointer arithmetic (`begin + i`) matches the loop's induction variable.
         - Use `_ReadWriteBarrier()` ONLY as a last-resort surgical lever when one load/store or spill order resists all natural C++ shapes (and test removing it if a cleaner shape works).
      5. **Same-TU (`SAMEUNIT`) escape analysis, declaration-count, & local-symbol-count check**:

@@ -365,11 +365,6 @@ void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool f
     currentEvent = prev;
 }
 
-static __forceinline CResRef *AsCResRef(ResRef &resRef)
-{
-    return &resRef;
-}
-
 // From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
 // FUNCTION: 0x005FE8A0
 EventListener *CCModule::FindEventListener(unsigned int eventId)
@@ -439,26 +434,16 @@ void CCModule::RunEventScripts(CScriptEvent *event)
 
 namespace
 {
-struct SavePlacementString;
-
-struct __declspec(align(4)) StringStorage
-{
-    wchar_t words[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-    SavePlacementString *Ptr()
-    {
-        return reinterpret_cast<SavePlacementString *>(this);
-    }
-    static StringStorage *FromBuf(wchar_t *buf)
-    {
-        return reinterpret_cast<StringStorage *>(buf);
-    }
-};
-
 // Both placement paths use the same two string addresses in opposite order.
 // Keeping the writes inside construction gives each string its own unwind
 // state.
 struct SavePlacementString : private ECBase::ECString
 {
+    static SavePlacementString *At(void *storage)
+    {
+        return static_cast<SavePlacementString *>(storage);
+    }
+
     __forceinline SavePlacementString(const ECBase::ECString &tag, ECBase::ECString &areaName, Gff4::BlockRef &campaign,
                                       CCObject *obj)
         : ECBase::ECString(tag)
@@ -493,21 +478,26 @@ struct SavePlacementString : private ECBase::ECString
     }
 
     __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, CCObject *obj,
-                                      StringStorage &tagStorage)
+                                      SavePlacementString *tag)
         : ECBase::ECString(module.areaList->GetResRef().ToCString())
     {
         CCArea *area = obj->GetArea()->AsArea();
-        tagStorage.Ptr()->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
-        tagStorage.Ptr()->~SavePlacementString();
+        tag->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
+        tag->~SavePlacementString();
     }
 
-    __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, StringStorage &tagStorage)
+    __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, SavePlacementString *tag)
         : ECBase::ECString(module.arrival.areaResRef.ToCString())
     {
         campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, this);
-        tagStorage.Ptr()->SavePlacementString::SavePlacementString(module, campaign);
-        tagStorage.Ptr()->~SavePlacementString();
+        tag->SavePlacementString::SavePlacementString(module, campaign);
+        tag->~SavePlacementString();
     }
+};
+
+struct __declspec(align(4)) StringStorage
+{
+    unsigned char bytes[sizeof(SavePlacementString)];
 };
 
 } // namespace
@@ -522,7 +512,8 @@ void CCModule::WriteToSave()
     {
         CGameObject::SaveToStruct(&campaign);
         campaign.SetStringById(Gff4::FieldId::SavegameCampaignResource, &name);
-        __declspec(align(4)) wchar_t areaStorage[sizeof(SavePlacementString) / sizeof(wchar_t)];
+        // VC8 assigns the two strings in reverse stack order when both buffers are plain arrays.
+        __declspec(align(4)) unsigned char areaStorage[sizeof(SavePlacementString)];
         StringStorage tagStorage;
         CCPlayer *player = g_clientExoApp->player;
         CCObject *obj = 0;
@@ -530,16 +521,16 @@ void CCModule::WriteToSave()
             obj = player->GetControlledCreature()->GetCreature();
         if (obj != 0 && obj->GetArea() != 0)
         {
-            StringStorage::FromBuf(areaStorage)
-                ->Ptr()
-                ->SavePlacementString::SavePlacementString(*this, campaign, obj, tagStorage);
-            StringStorage::FromBuf(areaStorage)->Ptr()->~SavePlacementString();
+            SavePlacementString::At(areaStorage)
+                ->SavePlacementString::SavePlacementString(*this, campaign, obj,
+                                                           SavePlacementString::At(tagStorage.bytes));
+            SavePlacementString::At(areaStorage)->~SavePlacementString();
         }
         else
         {
-            tagStorage.Ptr()->SavePlacementString::SavePlacementString(*this, campaign,
-                                                                       *StringStorage::FromBuf(areaStorage));
-            tagStorage.Ptr()->~SavePlacementString();
+            SavePlacementString::At(tagStorage.bytes)
+                ->SavePlacementString::SavePlacementString(*this, campaign, SavePlacementString::At(areaStorage));
+            SavePlacementString::At(tagStorage.bytes)->~SavePlacementString();
         }
         int tmp = g_timeBeforeDecay;
         campaign.SetInt32(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, tmp);
@@ -642,7 +633,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
     idx += offset;
     if (DynArrayIsValid(tagIndex, idx))
     {
-        if (s.operator==((const wchar_t *)&tagIndex[idx]))
+        if (s == tagIndex[idx].name)
         {
             return (tagIndex.At(idx))->objectId;
         }
@@ -718,7 +709,7 @@ void CCModule::EventHandler(int type, int a2, void *p, int a4, int a5)
     }
     else if (p != 0)
     {
-        RunEventScripts((CScriptEvent *)p);
+        RunEventScripts(static_cast<CScriptEvent *>(p));
     }
 }
 
@@ -739,8 +730,8 @@ bool CCModule::ReadFromSave()
         if (saveStruct.block != 0)
         {
             ECBase::ECString defaultArea(arrival.areaResRef.ToCString());
-            AsCResRef(arrival.areaResRef)
-                ->SetFromWString(saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, defaultArea));
+            arrival.areaResRef.SetFromWString(
+                saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, defaultArea));
             ECBase::ECString defaultTag(arrival.areaTag);
             arrival.areaTag = saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryArea, defaultTag);
             unsigned int tmp;
@@ -922,8 +913,7 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::v
     ECBase::ECString s = savedTag->Left(0x40);
     const wchar_t *str = s.c_str();
     unsigned i = FindTagIndex(str);
-    while (i < tagIndex.InlineSize() &&
-           (ECBase::ECString(tagIndex[i].name)) == *tag)
+    while (i < tagIndex.InlineSize() && (ECBase::ECString(tagIndex[i].name)) == *tag)
     {
         TagIndexEntry *e = &tagIndex[i];
         CCObject *obj = g_clientExoApp->GetObjectById(e->objectId);
@@ -1010,12 +1000,10 @@ int CCModule::LoadModuleIFO()
         return 34;
     }
 
-    AsCResRef(startMovie)
-        ->CopyLowered(ReadFieldCResRef(&root, "Mod_StartMovie", &success, ResRef("")));
+    startMovie.CopyLowered(ReadFieldCResRef(&root, "Mod_StartMovie", &success, ResRef("")));
     ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
     tag = modTag.ToIdentifier();
-    AsCResRef(arrival.areaResRef)
-        ->CopyLowered(ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, ResRef("")));
+    arrival.areaResRef.CopyLowered(ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, ResRef("")));
     ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, ResRef(""));
     entryArea.ToString(&arrival.areaTag);
 
@@ -1251,8 +1239,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         online->RefreshEntitlements();
     }
-    ECBase::ECDynArray<ECBase::ECString> *changed =
-        Manager()->RescanDirectorySources(&names);
+    ECBase::ECDynArray<ECBase::ECString> *changed = Manager()->RescanDirectorySources(&names);
     if (changed)
     {
         bool reloadTextures = false;
@@ -1406,14 +1393,14 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false),
-      eventListeners(0), tagIndex(0), extraEventScriptNames(0), clientScriptNames(0), areaMap(-1), addInAreaMaps(0),
-      campaignStruct(0, 0, 0), areaListReader(0, 0, 0, 0), cifAreaLists(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
-      journal(0), armyControl(0), tutorialControl(0)
+    : CGameObject(DAT_00B593FA, -1), CResIFO(&ResRef("CAMPAIGN")), hasCampaignCif(false), eventListeners(0),
+      tagIndex(0), extraEventScriptNames(0), clientScriptNames(0), areaMap(-1), addInAreaMaps(0),
+      campaignStruct(0, 0, 0), areaListReader(0, 0, 0, 0), cifAreaLists(0), unk33C(-1), linkedMiniMaps(0), cifs(0),
+      worldMap(0), journal(0), armyControl(0), tutorialControl(0)
 {
     idInfo = new ModuleIdInfo;
     arrival.areaTag.Assign(L"");
-    AsCResRef(arrival.areaResRef)->SetFromWideCString(L"");
+    arrival.areaResRef.SetFromWideCString(L"");
     arrival.waypointTag.Assign(L"");
     arrival.facing = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
     arrival.position = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
@@ -1650,7 +1637,7 @@ void CCModule::LoadCampaignCif()
 
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
-    AsCResRef(arrival.areaResRef)->SetFromWString(root.ReadWStringById(0x42cc, L""));
+    arrival.areaResRef.SetFromWString(root.ReadWStringById(0x42cc, L""));
     arrival.areaTag = root.ReadWStringById(0x42cd, L"");
     arrival.position = ReadCampaignVector(root, 0x42ce, Pathfinding::Vector4f(0, 0, 0));
     arrival.facing = ReadCampaignVector(root, 0x42cf, Pathfinding::Vector4f(1, 0, 0));

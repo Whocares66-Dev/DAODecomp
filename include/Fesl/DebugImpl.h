@@ -9,6 +9,7 @@
 // 0x00422C80). GetInstance (0x0041DF60) returns the pointer at 0x00C1D9E8.
 #include <stddef.h>
 #include "Fesl/Debug.h"
+#include "DirtySDK/NetCrit.h"
 
 namespace Fesl
 {
@@ -46,7 +47,7 @@ class DebugImpl : public Debug
     int unk0C;               // +0x0C
     char *buffer;            // +0x10
     unsigned int bufferSize; // +0x14
-    char crit[0x24];         // +0x18 (DirtySDK::NetCrit "PlasmaLoggingCrit")
+    DirtySDK::NetCrit crit;  // +0x18 ("PlasmaLoggingCrit")
     bool enabled;            // +0x3C
     char pad3D[3];           // +0x3D
 };

@@ -4,7 +4,6 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <EASTL/fixed_vector.h>
 #include <EASTL/string.h>
-
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/AllocatorImpl.h"
@@ -29,7 +28,6 @@
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/TextList.h"
 #include "Fesl/ConnectionSession.h"
-
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
 #include <new>
@@ -39,13 +37,7 @@
 #include "Fesl/SystemService.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/StateHandler.h"
-
-Fesl::StateHandler::~StateHandler()
-{
-}
-
 #include "Fesl/ConnectionStateHandler.h"
-#include "Fesl/DebugImpl.h"
 #include "Fesl/CountryActivation.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/CoreServicesRegistration.h"
@@ -77,6 +69,29 @@ Fesl::StateHandler::~StateHandler()
 #include "Fesl/ConnectionState3.h"
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/ConnectionState12.h"
+#pragma inline_depth(0)
+#include "Fesl/FeslUnknown_004424B0.h"
+#pragma inline_depth()
+#include "Fesl/CountryListReader.h"
+#include "Fesl/NameListReader.h"
+#include "Fesl/PersonaListReader.h"
+#include <EASTL/internal/hashtable.h>
+#include "Fesl/LoginActivation.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "DirtySDK/Socket.h"
+#include "Fesl/StateMachine.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ErrorContainerReader.h"
+#include "Fesl/FieldError.h"
+#include "Fesl/PersonaLoginReply.h"
+#include "Fesl/ListenerList.h"
+#include "ErrorQueue.h"
+#include "Fesl/MemberCallback.h"
+#include <stddef.h>
+
+Fesl::StateHandler::~StateHandler()
+{
+}
 
 Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 
@@ -98,25 +113,6 @@ Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub); // 0x00443550
 
 void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 
-#pragma inline_depth(0)
-#include "Fesl/FeslUnknown_004424B0.h"
-#pragma inline_depth()
-#include "Fesl/CountryListReader.h"
-#include "Fesl/NameListReader.h"
-#include "Fesl/PersonaListReader.h"
-#include <EASTL/internal/hashtable.h>
-#include "Fesl/LoginActivation.h"
-#include "Fesl/FrameworkParametersImpl.h"
-#include "DirtySDK/Socket.h"
-#include "Fesl/StateMachine.h"
-#include "Fesl/ListenerSlot.h"
-#include "Fesl/ErrorContainerReader.h"
-#include "Fesl/FieldError.h"
-#include "Fesl/PersonaLoginReply.h"
-#include "Fesl/ListenerList.h"
-#include "ErrorQueue.h"
-#include "Fesl/MemberCallback.h"
-
 struct FeslEvent
 {
     int type;
@@ -133,7 +129,6 @@ struct ErrorStateActivation
 };
 
 int FUN_0041E7E0(int, int, int);
-
 
 // Folded with vf50 at 0x004322B0.
 void ConnectionStateHandler::vf54()
@@ -167,8 +162,6 @@ namespace Fesl
 class __single_inheritance ConnectionListener;
 
 }
-
-#include <stddef.h>
 
 template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
 {
@@ -1585,21 +1578,6 @@ unsigned Fesl::ListenerList::GetCount() const
 
 // The string copy the FESL callers share. The exe's AllocateSelf(n + 1) is inline here.
 // FUNCTION: 0x00433270 eastl::basic_string<char>::RangeInitialize
-template <> inline void eastl::string::RangeInitialize(const char *pBegin, const char *pEnd)
-{
-    const size_type n = (size_type)(pEnd - pBegin);
-    const size_type capacity = n + 1;
-    if (capacity > 1)
-    {
-        mpBegin = DoAllocate(capacity);
-        mpEnd = mpBegin;
-        mpCapacity = mpBegin + capacity;
-    }
-    else
-        AllocateSelf();
-    mpEnd = CharStringUninitializedCopy(pBegin, pEnd, mpBegin);
-    *mpEnd = 0;
-}
 
 // Searches the listener list and clears the matching entry.
 // From src/ThirdParty_Fesl/0x004332E0_FUN_004332E0.cpp

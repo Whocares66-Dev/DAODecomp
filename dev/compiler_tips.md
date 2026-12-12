@@ -145,7 +145,7 @@ The game was compiled with `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (frame point
 - 0x008052C0 (`GUI::GUIPaperdoll::SetHair`): returning a lookup result by `const T&` and applying `__restrict` ONLY to that single lookup pointer (not every pointer) flips register allocation to match.
 - 0x0074D8C0 / 0x008435F0 / 0x0051B8D0 / 0x006A7F30: extracting a repeated lookup or sub-step into a small `__forceinline` helper (taking references/pointers) resets VC8's register/value-numbering choices and often eliminates stubborn `eax`/`edx` or `esi`/`edi` swaps cleanly.
 - 0x0071E300 (`CCCreatureStats::RefreshCreatureAttributes`): reading a dirty flag into a local before a compiler barrier (`_ReadWriteBarrier()`), fetching the container pointer before `push_back`, and moving a `bool changed = false;` initialization to its point of first use restored both the stack frame and loop registers.
-- 0x00684DD0 (`CCArea::GetNearestObjectsToLocation`): computing `abs(offset)` once into a local before branching on direction eliminated register swaps inside both loop arms.
+- 0x00684DD0 (`CCArea::GetNearestObjectsToLocation`): in the consolidated TU compute `-abs(offset)` and `abs(offset)` inside the two direction branches. Hoisting a single `step` left a six-byte register difference.
 - 0x0068D8F0 (`GameModeDialog::TakeReply`) / 0x00958CE0 (`GFxMovieRoot::ProcessLoadMovieClip`): writing separate early `return`s (`if (!a) return false; if (!b) return false;`) vs nested `if`/`else` controls exit-block tail merging and register preservation.
 - 0x00760DC0 (`PartyFollow::Update`): when the exe reloads `ecx` (`this`) before calling a helper declared `static __stdcall` in the header, changing the header declaration to a non-static `__thiscall` member (verified with `method_check.py --all`) fixes both the call and surrounding register allocation.
 - 0x005420F0 (`ObjectNodeEmitter::BindToPhysicsShapes`): if a candidate has **0 differing bytes** and only a data-address name mismatch (`ECBase::ECDynArray<T>::s_default` misnamed as a function-local static in `DAOAddressLibrary`), file `NAME:` with evidence — do not hack around it.
@@ -928,12 +928,10 @@ unknown function. Each answers one question (is the body seen at all, does the a
   `if (text == 0) text = wcstok(text, L" \t"); ... text = wcstok(0, L" \t");`: the known-null argument is pushed from
   the parameter's own register. Copied into a local first (`wchar_t *token = text;`), VC8 pushes another register it
   knows to be zero. The error code is a plain `items.push_back(3)`, whose temporary takes the dead parameter's slot.
-- **The same callee, two callers, opposite needs** (CCArea::FindObjectIndexByX 0x0067CD00, which only writes
-  `*outIndex`): AddToObjectLists 0x00682450 matches from plain source only while the callee's body is in the unit and
-  does not keep the pointer (it replaced a volatile parameter, a float/index union and three casts); GetNearestObjects-
-  ToLocation 0x00684DD0 matches only when its `center` counts as escaped after the call (callee hidden, or a stub that
-  keeps the pointer), 6 bytes otherwise. Both saw one callee, so the second function's own source makes `center`
-  escape in a way that leaves no instruction; not found.
+- **Check both callers with the real callee visible.** CCArea::FindObjectIndexByX (0x0067CD00) only writes
+  through its output pointer. Keeping the definition in the TU allows AddToObjectLists (0x00682450) to match.
+  In GetNearestObjectsToLocation (0x00684DD0), placing `abs(offset)` in each direction branch lets VC8 reuse
+  ESI for the element address. All 814 bytes match, with no need to make the output pointer escape.
 - **Free-choice scratch registers go round eax, ecx, edx, skipping the busy ones.** AnimationManager::ListTreeClips
   0x0080ECF0: a value loaded into a scratch register and copied to a callee-saved one (`mov ecx,[m]; ...; mov esi,ecx;
   mov [x],ecx`, the member-wise `image.data = data;` with `data` used again after a call) takes one turn of that

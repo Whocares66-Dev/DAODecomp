@@ -9,6 +9,8 @@ namespace Fesl
 // Embedded at TitleParametersImpl +0x1A4. Vftable 0x00AE33B8.
 class FrameworkParametersImpl : public FrameworkParameters
 {
+    friend class TitleParametersImpl;
+
   public:
     FrameworkParametersImpl()
     {

@@ -15,19 +15,28 @@ class DeathblowParams
   public:
     __declspec(nothrow) DeathblowParams(); // 0x00742D60
 
+    // The inline clip setup in PlayClipOnce and SyncEffectPlacement.
+    __forceinline DeathblowParams(int partner, unsigned char initiator)
+        : tableId(0), rowId(0), reserved10(0), distanceOffset(0.0f), reserved18(0.0f), reserved20(0.0f, 0.0f, 0.0f),
+          reserved30(0), reserved31(0), reserved34(0), blendTime(0.0f)
+    {
+        isInitiator = initiator;
+        partnerId = partner;
+    }
+
     int partnerId;                     // +0x00: -1 (0x00742D6C)
     unsigned char isInitiator;         // +0x04: cleared
     unsigned char pad5, pad6, pad7;    // +0x05
     int tableId;                       // +0x08: zeroed
     int rowId;                         // +0x0C: zeroed
-    unsigned char reserved10;          // +0x10: cleared
+    unsigned char reserved10;          // +0x10: snap to ground
     unsigned char pad11, pad12, pad13; // +0x11
     float distanceOffset;              // +0x14: 0.0 (fst, 0x00742D66)
-    float reserved18;                  // +0x18: 0.0
+    float reserved18;                  // +0x18: target yaw
     int pad1C;                         // +0x1C
-    Math::Vector4f reserved20;         // +0x20: x, y, z 0.0
-    unsigned char reserved30;          // +0x30: cleared
-    unsigned char reserved31;          // +0x31: cleared
+    Math::Vector4f reserved20;         // +0x20: target point
+    unsigned char reserved30;          // +0x30: use target yaw
+    unsigned char reserved31;          // +0x31: use target point
     unsigned short pad32;              // +0x32
     int reserved34;                    // +0x34: zeroed
     float blendTime;                   // +0x38: 0.0 (fstp, 0x00742D8A)

@@ -4,9 +4,15 @@
 #include <math.h>
 #include "AtmosphereSky.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ISceneSubManager.h"
 #include "Graphics/IRenderableNode.h"
+#include "General/SafePointer.h"
+#include "Renderer/LightGroup.h"
+#include "Renderer/LightState.h"
+#include "Renderer/LightList.h"
+
 class IAreaLayout;
 namespace GraphicsStructures
 {
@@ -16,10 +22,6 @@ namespace Renderer
 {
 class ObjectNodeLightReference;
 }
-#include "General/SafePointer.h"
-#include "Renderer/LightGroup.h"
-#include "Renderer/LightState.h"
-#include "Renderer/LightList.h"
 template <class T> class FixedArray;
 namespace Renderer
 {
@@ -56,28 +58,19 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     LightList ambient;              // +0x54
     LightList figureStatic;         // +0x6C
     LightList figureDynamic;        // +0x84
-    float unk9C;                    // +0x9C; the constructor copies +0xAC..+0xB8 here
-    float unkA0;                    // +0xA0; the constructor copies +0xAC..+0xB8 here
-    float unkA4;                    // +0xA4; the constructor copies +0xAC..+0xB8 here
-    float unkA8;                    // +0xA8; the constructor copies +0xAC..+0xB8 here
-    float unkAC;                    // +0xAC; SunQuaternion::FromDirectionZUp result in the constructor
-    float unkB0;                    // +0xB0; SunQuaternion::FromDirectionZUp result in the constructor
-    float unkB4;                    // +0xB4; SunQuaternion::FromDirectionZUp result in the constructor
-    float unkB8;                    // +0xB8; SunQuaternion::FromDirectionZUp result in the constructor
+    Quaternion unk9C;               // +0x9C, copy of the rotation at +0xAC
+    Quaternion unkAC;               // +0xAC, FromDirectionZUp result in 0x00464BE0
     float unkBC;                    // +0xBC
     Math::Vector4f shadowDirection; // +0xC0
     int lightsStamp;                // +0xD0
     int layoutStamp;                // +0xD4
     int frameStamp;                 // +0xD8
     float unkDC;                    // +0xDC
-    float unkE0;                    // +0xE0
-    float unkE4;                    // +0xE4
-    float unkE8;                    // +0xE8
-    int unkEC;                      // +0xEC
+    Math::Vector4f unkE0;           // +0xE0, inferred. 0x00464D2C zeros xyz and leaves the fourth word alone.
     Math::Vector4f sunDirection;    // +0xF0
     Math::Vector4f sunColorLevel;   // +0x100
     Math::Vector4f sunColorFigures; // +0x110
-    bool sunOccludable;             // +0x120
+    unsigned char sunOccludable;    // +0x120
     bool useLightSubsets;           // +0x121
     IAreaLayout *layout;            // +0x124
     char pad_0128[0x8];             // +0x128 to the end, unproven

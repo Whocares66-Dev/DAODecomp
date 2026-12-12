@@ -11,6 +11,7 @@
 #include <stddef.h>
 struct EffectBuf;
 class AnimationPlacement;
+class DeathblowParams;
 
 class CCObject;
 class CGameObject;
@@ -20,7 +21,6 @@ class CDataArrays;
 class CGameEffect;
 class MovementController;
 class SubActionProgress;
-struct Vector3;
 class SubAction;
 namespace Math
 {
@@ -45,7 +45,7 @@ class CSSubActionHandler : public CSubActionController
 
     // sub-action builders and the remaining time: thiscalls that never read this
     int RemainingMs(SubAction *action); // 0x007A1AE0
-    int AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, unsigned char flag, float value, int a,
+    int AddMoveToLocationSubAction(CCObject *object, Math::Vector4f *position, int flag, float value, int a,
                                    int b); // 0x007A1B00
     int AddApproachRangedSubAction(CGameObject *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
                                    int front); // 0x007A1BD0
@@ -127,18 +127,18 @@ class CSSubActionHandler : public CSubActionController
     static void __cdecl KeepWalkerOutOfConversation(CCCreature *__restrict creature,
                                                     float *param); // 0x007A3B90
     bool MoveBlockedByHoldPosition(CCCreature *creature);                // 0x007A2AE0
-    Vector3 *PlainApproachGoal(Vector3 *out, CCArea *area, CCCreature *creature, const Vector3 *place, float distance,
-                               float minimum); // 0x007A31C0
+    Math::Vector4f *PlainApproachGoal(Math::Vector4f *out, CCArea *area, CCCreature *creature,
+                                      const Math::Vector4f *place, float distance,
+                                      float minimum); // 0x007A31C0
     int PlayClipOnce(SubAction *subAction, CCObject *creature, int value, int p4, unsigned char p5, unsigned char p6,
                      unsigned char p7); // 0x007A5E80
     static void __cdecl PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
                                       AnimationPlacement *out); // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject *self, int value, bool flag,
-                                              void *clipRequest); // 0x007A6C10
+                                              DeathblowParams *clipRequest); // 0x007A6C10
     static void __cdecl PlayEffectOneShotPlaced(CCObject *self, SubAction *subAction,
                                                 CGameEffect *effect); // 0x007A7290
-    void QueueAimFireIfSeen(CCCreature *param_1, CCObject *param_2,
-                            float *param_3); // 0x007A4DD0
+    void QueueAimFireIfSeen(CCCreature *creature, CCObject *target, Math::Vector4f *aim); // 0x007A4DD0
     static void __cdecl ReactToCreatureInTheWay(CCCreature *creature,
                                                 ECBase::ECDynArray<CCCreature *> *list); // 0x007A3A20
     static int __cdecl HandleCreaturesInTheWay(CDataArrays *data, CCCreature *creature, Math::Vector4f *direction,
@@ -151,8 +151,8 @@ class CSSubActionHandler : public CSubActionController
                        int result); // 0x007A3130
     static void SyncEffectPlacement(CCObject *self, CGameEffect *effect,
                                     AnimationPlacement *out); // 0x007A6DA0 (__cdecl)
-    static void __cdecl ComputeClipPlacement(CCObject *actor, void *clipRequest,
-                                             void *outPlacement); // 0x007A5A30
+    static void __cdecl ComputeClipPlacement(CCObject *actor, DeathblowParams *clipRequest,
+                                             AnimationPlacement *outPlacement); // 0x007A5A30
     int TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target,
                    bool flag); // 0x007A51F0
 

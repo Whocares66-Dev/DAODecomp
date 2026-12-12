@@ -231,8 +231,12 @@ int GraphicsStructures::EmitterUpdateTask::Execute(float unused)
     return 3;
 }
 
-#define NEG(out, vv) (*(Vector3f *)(out) = -*(const Vector3f *)(vv))
-#define CPY(out, vv) (*(Vector3f *)(out) = *(const Vector3f *)(vv))
+// Sample takes Vector3 pointers, but Birth supplies aligned position and velocity vectors.
+// All four shapes store the normal with movaps. UnitY also has 16-byte alignment.
+static inline Vector3f &AlignedVector(Vector3 *v)
+{
+    return *reinterpret_cast<Vector3f *>(v);
+}
 
 static inline void Cross(Math::Vector4f &result, float leftZ, float leftY, float leftX, const Vector3 &right)
 {
@@ -252,38 +256,38 @@ static inline unsigned NextRandom(unsigned state)
 void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
                                                    bool normalsAsDirection)
 {
-    float *outPosition = &position->x;
-    float *outNormal = &normal->x;
+    Vector3f &outPosition = AlignedVector(position);
+    Vector3f &outNormal = AlignedVector(normal);
     float r = this->radius;
     if (within)
         r *= RandomUnitFloat();
     float yaw = (float)(RandomUnitFloat() * 360.0);
     float pitch = (float)(RandomUnitFloat() * 180.0);
     Math::Vector4f rv, n;
-    Vector3 *p = Vector3::Normalized(reinterpret_cast<Vector3 *>(&n),
-                                     Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rv),
-                                                              &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f),
-                                                              reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ())));
-    ((Vector3f *)outNormal)->simd = *reinterpret_cast<const __m128 *>(p);
+    Vector3 *directionResult = Vector3::Normalized(
+        reinterpret_cast<Vector3 *>(&n),
+        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rv), &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f),
+                                 reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ())));
+    outNormal = AlignedVector(directionResult);
     Math::Vector4f pos;
-    pos.x = r * outNormal[0];
-    pos.y = outNormal[1] * r;
-    pos.z = r * outNormal[2];
-    ((Vector3f *)outPosition)->simd = pos.v;
+    pos.x = r * outNormal.x;
+    pos.y = outNormal.y * r;
+    pos.z = r * outNormal.z;
+    outPosition.simd = pos.v;
     if (normalsAsDirection)
     {
         if (invertNormals)
         {
             Math::Vector4f neg;
-            neg.x = -outNormal[0];
-            neg.y = -outNormal[1];
-            neg.z = -outNormal[2];
-            ((Vector3f *)outNormal)->simd = neg.v;
+            neg.x = -outNormal.x;
+            neg.y = -outNormal.y;
+            neg.z = -outNormal.z;
+            outNormal.simd = neg.v;
         }
     }
     else
     {
-        ((Vector3f *)outNormal)->simd = Vector3f::UnitZ().simd;
+        outNormal.simd = Vector3f::UnitZ().simd;
     }
 }
 
@@ -321,18 +325,18 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     }
 
     Math::Vector4f unitDirection;
-    *(__m128 *)outNormal = Vector3::Normalized(&unitDirection, direction)->v;
+    AlignedVector(outNormal).simd = Vector3::Normalized(&unitDirection, direction)->v;
 
     Math::Vector4f radial, axial;
     radial.x = radialDistance * outNormal->x;
     radial.y = radialDistance * outNormal->y;
     radial.z = radialDistance * outNormal->z;
 
-    const float *axisData = &this->axis.x;
-    axial.x = axialDistance * axisData[0];
-    axial.y = axialDistance * axisData[1];
-    axial.z = axialDistance * axisData[2];
-    *(__m128 *)outPosition = _mm_add_ps(axial.v, radial.v);
+    const Vector3 *axisData = &this->axis;
+    axial.x = axialDistance * axisData->x;
+    axial.y = axialDistance * axisData->y;
+    axial.z = axialDistance * axisData->z;
+    AlignedVector(outPosition).simd = _mm_add_ps(axial.v, radial.v);
 
     if (normalsAsDirection)
     {
@@ -342,12 +346,12 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
             neg.x = -outNormal->x;
             neg.y = -outNormal->y;
             neg.z = -outNormal->z;
-            *(__m128 *)outNormal = neg.v;
+            AlignedVector(outNormal).simd = neg.v;
         }
     }
     else
     {
-        *(__m128 *)outNormal = Vector3f::UnitZ().simd;
+        AlignedVector(outNormal).simd = Vector3f::UnitZ().simd;
     }
 }
 
@@ -355,6 +359,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
 void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *outNormal, bool within,
                                                 bool invertNormals, bool normalsAsDirection)
 {
+    Vector3f &normal = AlignedVector(outNormal);
     unsigned s1 = g_randomState * 0x343fd + 0x269ec3;
     float rx = (float)(int)(s1 >> 16 & 0x7fff) * 3.0518509447574615e-05f;
     outPosition->x = (maxX - minX) * rx + minX;
@@ -372,27 +377,27 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
         {
         case 0:
             outPosition->x = minX;
-            NEG(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+            normal = -Vector3f::UnitX();
             break;
         case 1:
             outPosition->x = maxX;
-            CPY(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+            normal = Vector3f::UnitX();
             break;
         case 2:
             outPosition->y = minY;
-            NEG(outNormal, Vector3::UnitY());
+            normal = -AlignedVector(Vector3::UnitY());
             break;
         case 3:
             outPosition->y = maxY;
-            CPY(outNormal, Vector3::UnitY());
+            normal = AlignedVector(Vector3::UnitY());
             break;
         case 4:
             outPosition->z = minZ;
-            NEG(outNormal, (Vector3 *)&Vector3f::UnitZ());
+            normal = -Vector3f::UnitZ();
             break;
         default:
             outPosition->z = maxZ;
-            CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
+            normal = Vector3f::UnitZ();
             break;
         }
     }
@@ -405,30 +410,30 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
             {
             case 0:
                 if (outPosition->x - minX < maxX - outPosition->x)
-                    NEG(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+                    normal = -Vector3f::UnitX();
                 else
-                    CPY(outNormal, ((Vector3 *)&Vector3f::UnitX()));
+                    normal = Vector3f::UnitX();
                 break;
             case 1:
                 if (outPosition->y - minY < maxY - outPosition->y)
-                    NEG(outNormal, Vector3::UnitY());
+                    normal = -AlignedVector(Vector3::UnitY());
                 else
-                    CPY(outNormal, Vector3::UnitY());
+                    normal = AlignedVector(Vector3::UnitY());
                 break;
             default:
                 if (outPosition->z - minZ < maxZ - outPosition->z)
-                    NEG(outNormal, (Vector3 *)&Vector3f::UnitZ());
+                    normal = -Vector3f::UnitZ();
                 else
-                    CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
+                    normal = Vector3f::UnitZ();
                 break;
             }
             if (invertNormals)
-                NEG(outNormal, (Vector3 *)outNormal);
+                normal = -normal;
         }
     }
     else
     {
-        CPY(outNormal, (Vector3 *)&Vector3f::UnitZ());
+        normal = Vector3f::UnitZ();
     }
 }
 
@@ -456,10 +461,10 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
 void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *v0,
                                                                const float *v1, const float *v2, const float *v3)
 {
-    ctx->vectors[1].v = *(const __m128 *)v1;
-    ctx->vectors[3].v = *(const __m128 *)v3;
-    ctx->vectors[2].v = *(const __m128 *)v2;
-    ctx->vectors[0].v = *(const __m128 *)v0;
+    ctx->vectors[1].v = *reinterpret_cast<const __m128 *>(v1);
+    ctx->vectors[3].v = *reinterpret_cast<const __m128 *>(v3);
+    ctx->vectors[2].v = *reinterpret_cast<const __m128 *>(v2);
+    ctx->vectors[0].v = *reinterpret_cast<const __m128 *>(v0);
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
@@ -481,6 +486,7 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateCont
 // FUNCTION: 0x0053EC80
 int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *movement, float dt)
 {
+    float &accumulator = params.spawnAccumulator;
     int count = 0;
     if (0.0 > dt)
     {
@@ -494,12 +500,12 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
             {
                 const float distanceSquared =
                     movement[0] * movement[0] + movement[1] * movement[1] + movement[2] * movement[2];
-                params.spawnAccumulator = Math::FastSqrt(distanceSquared) + params.spawnAccumulator;
+                accumulator = Math::FastSqrt(distanceSquared) + accumulator;
                 float rate = RandomSignedUnitFloat() * params.birthrateRange + params.birthrate;
                 if (rate > 0.0f)
                 {
-                    count = DAO_FloatToInt((*(volatile float *)&params.spawnAccumulator) * rate);
-                    params.spawnAccumulator -= (unsigned)count / rate;
+                    count = DAO_FloatToInt(accumulator * rate);
+                    accumulator -= (unsigned)count / rate;
                 }
             }
             else
@@ -518,18 +524,18 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
                 }
                 else
                 {
-                    params.spawnAccumulator = (*(volatile float *)&params.spawnAccumulator) + dt;
-                    count = DAO_FloatToInt(params.spawnAccumulator * params.birthrate);
+                    accumulator += dt;
+                    count = DAO_FloatToInt(accumulator * params.birthrate);
                     if ((unsigned)count > 0)
                     {
-                        params.spawnAccumulator = 0.0f;
+                        accumulator = 0.0f;
                     }
                 }
             }
         }
         else
         {
-            params.spawnAccumulator = 0.0f;
+            accumulator = 0.0f;
         }
     }
     else if (emitType == 1 && burstArmed)
@@ -659,14 +665,14 @@ static inline unsigned Rand15Spawn(unsigned &s)
 void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *normal, bool within, bool invertNormals,
                                                  bool normalsAsDirection)
 {
-    Vector3f *outPosition = (Vector3f *)position;
-    Vector3f *outNormal = (Vector3f *)normal;
+    Vector3f &outPosition = AlignedVector(position);
+    Vector3f &outNormal = AlignedVector(normal);
     if (!(within && verts.size > 0))
     {
         if (tris.RawFirst() == 0 || tris.RawLast() - tris.RawFirst() == 0)
         {
-            *outPosition = Vector3f();
-            *outNormal = Vector3f::UnitZ();
+            outPosition = Vector3f();
+            outNormal = Vector3f::UnitZ();
             return;
         }
         float w1 = 0.0f, w2 = 0.0f, w3 = 0.0f;
@@ -693,7 +699,7 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         sc = ScaleSpawnVector(c, w3);
         sb = ScaleSpawnVector(b, w2);
         sa = ScaleSpawnVector(a, w1);
-        *outPosition = sb + sa + sc;
+        outPosition = sb + sa + sc;
         if (normalsAsDirection)
         {
             Vector3f *na = &normals[ia];
@@ -702,12 +708,12 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
             sc = ScaleSpawnVector(nc, w3);
             sb = ScaleSpawnVector(nb, w2);
             sa = ScaleSpawnVector(na, w1);
-            *outNormal = sb + sa + sc;
+            outNormal = sb + sa + sc;
             if (invertNormals)
-                *outNormal = -*outNormal;
+                outNormal = -outNormal;
         }
         else
-            *outNormal = Vector3f::UnitZ();
+            outNormal = Vector3f::UnitZ();
     }
     else
     {
@@ -724,17 +730,17 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         float ik = 1.0f - k;
         sb = ScaleSpawnVector(b, ik);
         sa = ScaleSpawnVector(a, k);
-        *outPosition = sb + sa;
+        outPosition = sb + sa;
         if (normalsAsDirection)
         {
             Math::Vector4f d(_mm_sub_ps(b->simd, a->simd));
             Math::Vector4f t;
-            *outNormal = Vector3f(Vector3::Normalized(&t, &d)->v);
+            outNormal = Vector3f(Vector3::Normalized(&t, &d)->v);
             if (invertNormals)
-                *outNormal = -*outNormal;
+                outNormal = -outNormal;
         }
         else
-            *outNormal = Vector3f::UnitZ();
+            outNormal = Vector3f::UnitZ();
     }
 }
 
@@ -777,15 +783,14 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         work.tmp.w = r[3];
         work.tmp.NormalizeW();
         pos.v = work.tmp.v;
-        float *rv = &Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), (const Vector3 *)&vel)->x;
-        vel.v = *(__m128 *)rv;
+        vel.v = Quaternion::RotateVector(&work.mat, &worldRotation, reinterpret_cast<const Vector3 *>(&vel))->v;
     }
     else
     {
-        pos.v = *(const __m128 *)position;
+        pos.v = _mm_load_ps(position);
         if (directionGiven)
         {
-            vel.v = *(const __m128 *)direction;
+            vel.v = _mm_load_ps(direction);
         }
         else
         {
@@ -797,32 +802,29 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)
     {
         scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
-        float *r = &Vector3::Normalized(&work.mat, &scratch)->x;
-        vel.v = *(__m128 *)r;
+        vel.v = Vector3::Normalized(&work.mat, &scratch)->v;
     }
     if (this->params.spawnSpreadX != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
-        Vector3 *axis = ((Vector3 *)&Vector3f::UnitX());
+        const Vector3 *axis = reinterpret_cast<const Vector3 *>(&Vector3f::UnitX());
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
-        float *rr = &Vector3::RotateAboutAxis(
-                         (Vector3 *)&scratch, (const Vector3 *)&vel,
-                         Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale)
-                         ->x;
-        vel.v = *(__m128 *)rr;
+        Vector3 *result = Vector3::RotateAboutAxis(
+            reinterpret_cast<Vector3 *>(&scratch), reinterpret_cast<const Vector3 *>(&vel),
+            Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.mat), &worldRotation, axis), scale);
+        vel.v = AlignedVector(result).simd;
     }
     if (this->params.spawnSpreadY != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
         int r = (g_randomState >> 0x10) & 0x7fff;
-        Vector3 *axis = Vector3::UnitY();
+        const Vector3 *axis = Vector3::UnitY();
         float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
-        float *rr = &Vector3::RotateAboutAxis(
-                         (Vector3 *)&scratch, (const Vector3 *)&vel,
-                         Quaternion::RotateVector((Vector3 *)&work.mat, (&this->worldRotation), axis), scale)
-                         ->x;
-        vel.v = *(__m128 *)rr;
+        Vector3 *result = Vector3::RotateAboutAxis(
+            reinterpret_cast<Vector3 *>(&scratch), reinterpret_cast<const Vector3 *>(&vel),
+            Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.mat), &worldRotation, axis), scale);
+        vel.v = AlignedVector(result).simd;
     }
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     {
@@ -838,8 +840,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     {
         float dt = g_graphics->frameSeconds;
         scratch.v = _mm_sub_ps(this->inheritPosition.v, this->previousInheritPosition.v);
-        float *dv = &Vector3::DivideScalar(&work.mat, &scratch, dt)->x;
-        __m128 result = _mm_add_ps(*(__m128 *)dv, vel.v);
+        const Math::Vector4f *dv = Vector3::DivideScalar(&work.mat, &scratch, dt);
+        __m128 result = _mm_add_ps(dv->v, vel.v);
         _mm_store_ps(outPositionAndVelocity[0].m128_f32, pos.v);
         _mm_store_ps(outPositionAndVelocity[1].m128_f32, result);
     }
@@ -981,11 +983,10 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
 void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
                                                      GraphicsStructures::Array<GraphicsStructures::Splat> *array)
 {
-    // 0x50: a splat's size (Splat has no definition yet)
     unsigned int n = array->size - 1;
     if (index != n)
     {
-        memmove(&(*array)[index], &(*array)[index + 1], (array->size - index) * 0x50 - 0x50);
+        memmove(&(*array)[index], &(*array)[index + 1], (array->size - index) * sizeof(Splat) - sizeof(Splat));
     }
     array->SetSize(n);
 }
@@ -996,11 +997,6 @@ inline int Random15()
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     return (g_randomState >> 16) & 0x7fff;
-}
-
-inline Vector3f Add(const Vector3f &a, const Vector3f &b)
-{
-    return Vector3f(_mm_add_ps(a.simd, b.simd));
 }
 
 inline Vector3f Negated(const Vector3f &a)
@@ -1016,24 +1012,28 @@ inline Vector3f Scaled(const Vector3f &axis, float factor)
     return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
 }
 
-// The ray end points are unnamed temporaries (they share stack slots with
-// columnOrigin and the scaled column step, as in the original frame). The
-// store keeps z, and with it y, in a float temporary until x has been
-// written, which is the order the original stores them in.
-inline Vector3f RayPoint(const Vector3f &p, double dz)
+inline const float *Coordinates(const Vector3f &point)
 {
-    float y = p.y;
-    float z;
-    // HACK(0x005405E0): store restores the original y/z float staging (see the comment above)
-    const_cast<volatile float &>(z) = (float)(p.z + dz);
-    return Vector3f(p.x, y, z);
+    return &point.x;
+}
+
+// The constructor takes copies of the ray coordinates. VC8 stores y and z as floats
+// before writing the three coordinates to the temporary passed to the physics scene.
+inline Vector3f RayPoint(float x, float py, float pz)
+{
+    const float &y = py;
+    const float &z = pz;
+    return Vector3f(x, y, z);
+}
+
+inline Vector3f RayPoint(const Vector3f &point, double dz)
+{
+    return RayPoint(point.x, point.y, (float)(point.z + dz));
 }
 
 inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
 {
-    dst.x = src.x;
-    dst.y = src.y;
-    dst.z = src.z;
+    SetVector3(dst, src.x, src.y, src.z);
     return dst;
 }
 
@@ -1089,11 +1089,11 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     {
         Vector3f scaled = Scaled(rowAxis, (float)y);
         Vector3f row;
-        row = Add(scaled, Add(rowOrigin, Vector3f(particle->position)));
+        row = scaled + (rowOrigin + Vector3f(particle->position));
         for (unsigned x = 0; x < (unsigned)blueprint->splat.gridColumns; ++x, ++index)
         {
             Vector3f point;
-            point = Add(Add(columnOrigin, Scaled(columnAxis, (float)x)), row);
+            point = (columnOrigin + Scaled(columnAxis, (float)x)) + row;
             points[index].simd = point.simd;
         }
     } while (++y < (unsigned)blueprint->splat.gridRows);
@@ -1105,8 +1105,8 @@ gridDone:
     for (; i < points.size; ++i)
     {
         const Vector3f &point = points[i];
-        if (scene->RaycastClosestSegment(&collisionResult, &static_cast<const Vector3f &>(RayPoint(point, 2.0)).x,
-                                         &static_cast<const Vector3f &>(RayPoint(point, -1.75)).x, 0x20, false))
+        if (scene->RaycastClosestSegment(&collisionResult, Coordinates(RayPoint(point, 2.0)),
+                                         Coordinates(RayPoint(point, -1.75)), 0x20, false))
         {
             Vector3 hit(collisionResult.point.x, collisionResult.point.y, collisionResult.point.z);
             CopyVector3(hits[i], hit).z += 0.05f;
@@ -1114,8 +1114,7 @@ gridDone:
         }
         const Vector3f &up = Vector3f::UnitZ();
         Vector3 down(-up.x, -up.y, -up.z);
-        if (scene->RaycastClosestRay(&collisionResult, &static_cast<const Vector3f &>(RayPoint(point, 3.0)).x, &down.x,
-                                     ~0u, 0x20))
+        if (scene->RaycastClosestRay(&collisionResult, Coordinates(RayPoint(point, 3.0)), &down.x, ~0u, 0x20))
         {
             Vector3 hit(collisionResult.point.x, collisionResult.point.y, collisionResult.point.z);
             CopyVector3(hits[i], hit).z += 0.05f;
@@ -1236,23 +1235,24 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
         unsigned int i = 0;
         while (i < count)
         {
-            Splat *splat = &splatObject->arr[i];
-            if (splat->age >= 0.0f)
-                splat->age = static_cast<volatile float &>(splat->age) + dt;
+            Splat &splat = splatObject->arr[i];
+            float &age = splat.age;
+            if (age >= 0.0f)
+                age += dt;
 
-            if (IsExpired(*splat))
+            if (IsExpired(splat))
             {
-                splatObject->vertexPool->ReleaseSlot(splat->poolSlot);
+                splatObject->vertexPool->ReleaseSlot(splat.poolSlot);
                 RemoveAt(i, &splatObject->arr);
                 --i;
                 --count;
             }
             else
             {
-                if (holdLastFrame && float(splat->flipbookPosition + delta) >= 1.0f)
-                    splat->flipbookPosition = lastFrame;
+                if (holdLastFrame && float(splat.flipbookPosition + delta) >= 1.0f)
+                    splat.flipbookPosition = lastFrame;
                 else
-                    splat->flipbookPosition = splat->flipbookPosition + delta;
+                    splat.flipbookPosition += delta;
             }
             ++i;
         }
@@ -1455,11 +1455,7 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
         } while (i < count);
     }
     inheritPosition.v = Vector3f::Zero().simd;
-    const float *u = &Quaternion::UnitW()->x;
-    (&this->inheritRotation.x)[0] = u[0];
-    (&this->inheritRotation.x)[1] = u[1];
-    (&this->inheritRotation.x)[2] = u[2];
-    (&this->inheritRotation.x)[3] = u[3];
+    inheritRotation = *Quaternion::UnitW();
 }
 
 // FUNCTION: 0x00542440
@@ -1473,10 +1469,11 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
     {
         if (targetNode != 0)
         {
-            static_cast<ObjectNode *volatile &>(targetNode)->GetWorldTranslationXYZ(&params.v50.x);
+            ObjectNode *const &target = targetNode;
+            target->GetWorldTranslationXYZ(&params.v50.x);
         }
     }
-    static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&worldPosition.x);
+    GetWorldTranslationXYZ(&worldPosition.x);
     GetWorldRotation(&worldRotation.x);
     switch (params.alignmentMode)
     {

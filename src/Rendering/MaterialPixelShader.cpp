@@ -63,6 +63,13 @@ MaterialShader::~MaterialShader()
 {
 }
 
+// Called explicitly by MaterialPass after virtual validation. Folded with
+// FrameBufferResource::IsValid at 0x0045F1C0 (mov al,[ecx+28h], ret).
+bool MaterialShader::IsValid()
+{
+    return valid;
+}
+
 // the exe folds this getter with MaterialSemantic::GetTechnique (0x004F6A80)
 int MaterialShader::GetTechnique()
 {
