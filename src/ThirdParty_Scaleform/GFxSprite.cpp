@@ -53,24 +53,24 @@
 #define GFX_FLASH_VERSION "GFX 8,0,0,0"
 #endif
 
+// ActionScript depth zero starts above the depths reserved for timeline objects.
+static const SInt ASDepthOffset = 16384;
+static const SInt MaxDisplayDepth = 2130690045 + ASDepthOffset;
+
+static const UByte SpriteFlag_HasSpriteDef = 0x40;
+
+enum ButtonFrameFlag
+{
+    ButtonFrame_Up = 1,
+    ButtonFrame_Down = 2,
+    ButtonFrame_Over = 4,
+    ButtonFrame_All = ButtonFrame_Up | ButtonFrame_Down | ButtonFrame_Over
+};
+
 bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, const GFxCharacter *instArg) const
 {
     GUNUSED3(ptArg, testShapeArg, instArg);
     return false;
-}
-
-static inline GFx_TagLoaderFunction FindSpriteTagLoader(UInt tag)
-{
-    if (tag < GFxTag_SWF_TagTableEnd)
-        return GFx_SWF_TagLoaderTable[tag];
-
-    // The game's table extends through DefineCompactedFont (1005).
-    extern GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[];
-    const UInt defineCompactedFont = 1005;
-    if (tag - GFxTag_GFX_TagTableBegin <= defineCompactedFont - GFxTag_GFX_TagTableBegin)
-        return GFx_GFX_TagLoaderTable[tag - GFxTag_GFX_TagTableBegin];
-
-    return 0;
 }
 
 // Shared ICF stub folded to 0x0042F990.
@@ -182,7 +182,7 @@ void GFxSprite::SetLevel(SInt level)
     Level = level;
 
     char name[64] = "";
-    gfc_sprintf(name, 64, "_level%d", level);
+    gfc_sprintf(name, sizeof(name), "_level%d", level);
     SetName(ASEnvironment.CreateString(name));
 }
 
@@ -193,10 +193,10 @@ void GFxSprite::ExecuteRemoveTags(UInt frameArg)
     GASSERT(frameArg != UInt(~0));
     GASSERT(frameArg < GetLoadingFrame());
 
-    const Frame laylistVar = pDef->GetPlaylist(frameArg);
-    for (UInt iVar = 0; iVar < laylistVar.GetTagCount(); iVar++)
+    const Frame playlistVar = pDef->GetPlaylist(frameArg);
+    for (UInt iVar = 0; iVar < playlistVar.GetTagCount(); iVar++)
     {
-        GASExecuteTag *eVar = laylistVar.GetTag(iVar);
+        GASExecuteTag *eVar = playlistVar.GetTag(iVar);
         if (eVar->IsRemoveTag())
         {
             eVar->ExecuteState(this);
@@ -206,9 +206,9 @@ void GFxSprite::ExecuteRemoveTags(UInt frameArg)
 }
 
 // FUNCTION: 0x00965050
-void GFxSprite::MoveDisplayObject(const GFxCharPosInfo &osArg)
+void GFxSprite::MoveDisplayObject(const GFxCharPosInfo &posArg)
 {
-    DisplayList.MoveDisplayObject(osArg);
+    DisplayList.MoveDisplayObject(posArg);
     SetDirtyFlag();
 }
 
@@ -231,25 +231,25 @@ UInt32 GFxSprite::GetStandardMemberBitMask() const
 }
 
 // FUNCTION: 0x00965070
-void GFxSprite::ReplaceDisplayObject(const GFxCharPosInfo &osArg, GFxCharacter *chArg, const GASString &nameArg)
+void GFxSprite::ReplaceDisplayObject(const GFxCharPosInfo &posArg, GFxCharacter *chArg, const GASString &nameArg)
 {
     GASSERT(chArg != NULL);
     if (!nameArg.IsEmpty())
         chArg->SetName(nameArg);
 
-    const GFxASCharacter *arentVar = chArg->GetParent();
-    while (arentVar)
+    const GFxASCharacter *parentVar = chArg->GetParent();
+    while (parentVar)
     {
-        if (arentVar->GetScale9Grid())
+        if (parentVar->GetScale9Grid())
         {
             chArg->SetScale9GridExists(true);
             chArg->PropagateScale9GridExists();
             break;
         }
-        arentVar = arentVar->GetParent();
+        parentVar = parentVar->GetParent();
     }
 
-    DisplayList.ReplaceDisplayObject(osArg, chArg);
+    DisplayList.ReplaceDisplayObject(posArg, chArg);
 
     if (!nameArg.IsEmpty() && chArg->IsASCharacter())
         GetMovieRoot()->ResolveStickyVariables(chArg->ToASCharacter());
@@ -435,7 +435,7 @@ GFxSprite *GFxSprite::GetMaskOwner() const
 // FUNCTION: 0x00965500
 void GFxSprite::SetScale9Grid(const GFxScale9Grid *grArg)
 {
-    bool ropagateVar = (grArg != 0) != (pScale9Grid != 0);
+    bool propagateVar = (grArg != 0) != (pScale9Grid != 0);
     if (grArg == 0)
     {
         delete pScale9Grid;
@@ -449,7 +449,7 @@ void GFxSprite::SetScale9Grid(const GFxScale9Grid *grArg)
         *pScale9Grid = *grArg;
         SetScale9GridExists(true);
     }
-    if (ropagateVar)
+    if (propagateVar)
         PropagateScale9GridExists();
     SetDirtyFlag();
 }
@@ -552,12 +552,12 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall &fnArg)
 
     if (argVar.IsNumber())
     {
-        depth2Var = ((int)argVar.ToNumber(fnArg.Env)) + 16384;
+        depth2Var = SInt(argVar.ToNumber(fnArg.Env)) + ASDepthOffset;
 
         if (depth2Var < 0)
             return;
 
-        if (depth2Var > (2130690045 + 16384))
+        if (depth2Var > MaxDisplayDepth)
             return;
     }
     else
@@ -582,13 +582,13 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall &fnArg)
         depth2Var = targetVar->GetDepth();
     }
 
-    charVar->SetAcceptAnimMoves(0);
+    charVar->SetAcceptAnimMoves(false);
 
     if (parentVar && parentVar->DisplayList.SwapDepths(charVar->GetDepth(), depth2Var))
     {
         parentVar->SetDirtyFlag();
         if (targetVar)
-            targetVar->SetAcceptAnimMoves(0);
+            targetVar->SetAcceptAnimMoves(false);
     }
 }
 
@@ -801,7 +801,7 @@ void GFxSprite::ExecuteImportedInitActions(GFxMovieDef *sourceMovieArg)
     for (UPInt fVar = 0, fcVar = dataDefVar->GetInitActionListSize(); fVar < fcVar; ++fVar)
     {
         Frame actionsListVar;
-        if (dataDefVar->GetInitActions(&actionsListVar, (int)fVar))
+        if (dataDefVar->GetInitActions(&actionsListVar, int(fVar)))
         {
             for (UInt iVar = 0; iVar < actionsListVar.GetTagCount(); ++iVar)
             {
@@ -826,11 +826,11 @@ void GFxSprite::ExecuteFrameTagsReverse(UInt frameArg)
     GASSERT(frameArg != UInt(~0));
     GASSERT(frameArg < GetLoadingFrame());
 
-    const Frame laylistVar = pDef->GetPlaylist(frameArg);
+    const Frame playlistVar = pDef->GetPlaylist(frameArg);
 
-    for (int iVar = (int)laylistVar.GetTagCount() - 1; iVar >= 0; iVar--)
+    for (int iVar = int(playlistVar.GetTagCount()) - 1; iVar >= 0; iVar--)
     {
-        GASExecuteTag *eVar = laylistVar.GetTag(iVar);
+        GASExecuteTag *eVar = playlistVar.GetTag(iVar);
         eVar->ExecuteStateReverse(this, frameArg);
     }
     SetDirtyFlag();
@@ -844,20 +844,20 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObject2(UInt *frameArg, int depthAr
     int fVar;
     for (fVar = *frameArg - 1; fVar >= 0; fVar--)
     {
-        const Frame laylistVar = pDef->GetPlaylist(fVar);
-        for (int iVar = laylistVar.GetTagCount() - 1; iVar >= 0; iVar--)
+        const Frame playlistVar = pDef->GetPlaylist(fVar);
+        for (int iVar = playlistVar.GetTagCount() - 1; iVar >= 0; iVar--)
         {
-            GASExecuteTag *eVar = laylistVar.GetTag(iVar);
+            GASExecuteTag *eVar = playlistVar.GetTag(iVar);
             if (eVar->GetPlaceObject2_DepthId() == depthIdVar)
             {
 
-                *frameArg = (UInt)fVar;
+                *frameArg = UInt(fVar);
                 return static_cast<GFxPlaceObject2 *>(eVar);
             }
         }
     }
 
-    *frameArg = (UInt)fVar;
+    *frameArg = UInt(fVar);
     return NULL;
 }
 
@@ -905,28 +905,28 @@ void GFx_FindClassAndInitializeClassInstance(const GASFnCall &fnArg);
 void GFx_InitObjectMembers(const GASFnCall &fnArg);
 
 // FUNCTION: 0x0096D730
-GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GASString &nameArg,
+GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GASString &nameArg,
                                           const GTL::garray<GFxSwfEvent *> &eventHandlersArg,
                                           const GASObjectInterface *initSourceArg, bool replaceIfDepthIsOccupiedArg,
-                                          UInt createFrameArg, bool laceObjectArg,
+                                          UInt createFrameArg, bool placeObjectArg,
                                           GFxCharacterCreateInfo *charCreateOverrideArg, GFxASCharacter *origCharArg)
 {
     GFxCharacterCreateInfo ccinfoVar =
-        charCreateOverrideArg ? *charCreateOverrideArg : pDefImpl->GetCharacterCreateInfo(osArg.CharacterId);
+        charCreateOverrideArg ? *charCreateOverrideArg : pDefImpl->GetCharacterCreateInfo(posArg.CharacterId);
     if (!ccinfoVar.pCharDef)
     {
-        LogError("GFxSprite::AddDisplayObject(): unknown cid = %d\n", osArg.CharacterId.GetIdIndex());
+        LogError("GFxSprite::AddDisplayObject(): unknown cid = %d\n", posArg.CharacterId.GetIdIndex());
         return NULL;
     }
 
-    GFxCharacter *existingCharVar = DisplayList.GetCharacterAtDepth(osArg.Depth);
+    GFxCharacter *existingCharVar = DisplayList.GetCharacterAtDepth(posArg.Depth);
 
-    if (laceObjectArg)
+    if (placeObjectArg)
     {
         if (existingCharVar && !existingCharVar->GetAcceptAnimMoves())
             return NULL;
 
-        if (existingCharVar && (existingCharVar->GetId() == osArg.CharacterId) &&
+        if (existingCharVar && (existingCharVar->GetId() == posArg.CharacterId) &&
             ((nameArg.IsEmpty() && existingCharVar->GetName().IsEmpty()) ||
              (nameArg.IsEmpty() && existingCharVar->IsASCharacter() &&
               static_cast<GFxASCharacter *>(existingCharVar)->HasInstanceBasedName()) ||
@@ -934,15 +934,15 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
         {
             if (existingCharVar->GetCreateFrame() == CurrentFrame)
             {
-                if (!osArg.HasCxform && !existingCharVar->GetCxform().IsIdentity())
+                if (!posArg.HasCxform && !existingCharVar->GetCxform().IsIdentity())
                 {
-                    GFxCharPosInfo newPosVar = osArg;
+                    GFxCharPosInfo newPosVar = posArg;
                     newPosVar.HasCxform = true;
                     newPosVar.ColorTransform.SetIdentity();
                     MoveDisplayObject(newPosVar);
                 }
                 else
-                    MoveDisplayObject(osArg);
+                    MoveDisplayObject(posArg);
                 return NULL;
             }
 
@@ -956,23 +956,23 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
     SetDirtyFlag();
 
     GPtr<GFxCharacter> chVar =
-        *ccinfoVar.pCharDef->CreateCharacterInstance(this, osArg.CharacterId, ccinfoVar.pBindDefImpl);
+        *ccinfoVar.pCharDef->CreateCharacterInstance(this, posArg.CharacterId, ccinfoVar.pBindDefImpl);
     GFxASCharacter *scriptChVar = chVar->ToASCharacter();
     GFxSprite *spriteChVar = scriptChVar ? scriptChVar->ToSprite() : 0;
     bool nameSetVar = 0;
 
     chVar->SetScale9GridExists(false);
 
-    const GFxASCharacter *arentVar = chVar->GetParent();
-    while (arentVar)
+    const GFxASCharacter *parentVar = chVar->GetParent();
+    while (parentVar)
     {
-        if (arentVar->GetScale9Grid())
+        if (parentVar->GetScale9Grid())
         {
             chVar->SetScale9GridExists(true);
             chVar->PropagateScale9GridExists();
             break;
         }
-        arentVar = arentVar->GetParent();
+        parentVar = parentVar->GetParent();
     }
 
     if (scriptChVar)
@@ -1002,7 +1002,7 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
             if (spriteChVar && eventHandlersArg[iVar]->Event.IsButtonEvent())
                 spriteChVar->SetHasButtonHandlers(true);
 
-            if (laceObjectArg)
+            if (placeObjectArg)
             {
                 if (eventHandlersArg[iVar]->Event.Id == GFxEventId::Event_Initialize)
                 {
@@ -1036,15 +1036,15 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
 
         if (symbolNameVar)
         {
-            GASString symbolNamePtrVar = GetASEnvironment()->CreateString(*symbolNameVar);
+            GASString symbol = GetASEnvironment()->CreateString(*symbolNameVar);
 
-            if (gctxtVar->FindRegisteredClass(GetASEnvironment()->GetSC(), symbolNamePtrVar, &ctorFuncVar))
+            if (gctxtVar->FindRegisteredClass(GetASEnvironment()->GetSC(), symbol, &ctorFuncVar))
             {
                 GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Initialize);
-                GASValueArray aramsVar;
-                aramsVar.push_back(ctorFuncVar);
+                GASValueArray paramsVar;
+                paramsVar.push_back(ctorFuncVar);
                 if (peVar)
-                    peVar->SetAction(scriptChVar, GFx_InitializeClassInstance, &aramsVar);
+                    peVar->SetAction(scriptChVar, GFx_InitializeClassInstance, &paramsVar);
 
                 {
                     GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
@@ -1055,44 +1055,44 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
 
                 if (GetVersion() >= 6 && initSourceArg && scriptChVar)
                 {
-                    aramsVar.resize(0);
+                    paramsVar.resize(0);
                     GASValue vVar;
                     vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
-                    aramsVar.push_back(vVar);
+                    paramsVar.push_back(vVar);
                     GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
                     if (peVar)
-                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &aramsVar);
+                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &paramsVar);
                 }
 
                 peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
                 if (peVar)
                     peVar->SetAction(scriptChVar, ctorFuncVar);
             }
-            else if (laceObjectArg)
+            else if (placeObjectArg)
             {
-                GASValueArray aramsVar;
-                aramsVar.push_back(GASValue(symbolNamePtrVar));
+                GASValueArray paramsVar;
+                paramsVar.push_back(symbol);
 
                 GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
                 if (peVar)
-                    peVar->SetAction(scriptChVar, GFx_FindClassAndInitializeClassInstance, &aramsVar);
+                    peVar->SetAction(scriptChVar, GFx_FindClassAndInitializeClassInstance, &paramsVar);
                 needConstructVar = false;
             }
             else
             {
                 if (GetVersion() >= 6 && initSourceArg && scriptChVar)
                 {
-                    GASValueArray aramsVar;
+                    GASValueArray paramsVar;
                     GASValue vVar;
                     vVar.SetAsObjectInterface(const_cast<GASObjectInterface *>(initSourceArg));
-                    aramsVar.push_back(vVar);
+                    paramsVar.push_back(vVar);
                     GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
                     if (peVar)
-                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &aramsVar);
+                        peVar->SetAction(scriptChVar, GFx_InitObjectMembers, &paramsVar);
                 }
             }
         }
-        if (laceObjectArg && needConstructVar)
+        if (placeObjectArg && needConstructVar)
         {
             GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Construct);
             if (peVar)
@@ -1101,14 +1101,14 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
         rootVar->ActionQueue.RestoreSession(oldSessionIdVar);
     }
 
-    DisplayList.AddDisplayObject(osArg, chVar.GetPtr(), replaceIfDepthIsOccupiedArg);
+    DisplayList.AddDisplayObject(posArg, chVar.GetPtr(), replaceIfDepthIsOccupiedArg);
 
     if (nameSetVar)
         rootVar->ResolveStickyVariables(scriptChVar);
 
     if (scriptChVar)
     {
-        if (!laceObjectArg)
+        if (!placeObjectArg)
             rootVar->DoActionsForSession(sessionIdVar);
 
         if (nameSetVar && nameArg == ASEnvironment.GetBuiltin(GASBuiltin_hitArea))
@@ -1283,7 +1283,7 @@ void GFxSprite::SetMaskOwner(GFxSprite *maskOwnerArg)
     if (GetMask())
         SetMask(NULL);
 
-    SetUsedAsMask((maskOwnerArg != NULL) ? true : false);
+    SetUsedAsMask(maskOwnerArg != NULL);
     pMaskOwner = maskOwnerArg;
 }
 
@@ -1335,7 +1335,7 @@ void GFx_SpriteDuplicateMovieClip(const GASFnCall &fnArg)
         return;
 
     GPtr<GFxASCharacter> newChVar = spriteVar->CloneDisplayObject(
-        fnArg.Arg(0).ToString(fnArg.Env), ((SInt)fnArg.Arg(1).ToNumber(fnArg.Env)) + 16384,
+        fnArg.Arg(0).ToString(fnArg.Env), SInt(fnArg.Arg(1).ToNumber(fnArg.Env)) + ASDepthOffset,
         (fnArg.NArgs == 3) ? fnArg.Arg(2).ToObjectInterface(fnArg.Env) : 0);
 
     if (spriteVar->GetVersion() >= 6)
@@ -1381,7 +1381,7 @@ void GFx_SpriteGetNextHighestDepth(const GASFnCall &fnArg)
     if (spriteVar == NULL)
         return;
 
-    SInt depthVar = GTL::gmax<SInt>(0, spriteVar->GetLargestDepthInUse() - 16384 + 1);
+    SInt depthVar = GTL::gmax<SInt>(0, spriteVar->GetLargestDepthInUse() - ASDepthOffset + 1);
     fnArg.Result->SetInt(depthVar);
 }
 
@@ -1395,7 +1395,7 @@ void GFx_SpriteGetInstanceAtDepth(const GASFnCall &fnArg)
 
     if (fnArg.NArgs >= 1)
     {
-        GFxCharacter *charVar = spriteVar->GetCharacterAtDepth(((int)fnArg.Arg(0).ToNumber(fnArg.Env)) + 16384);
+        GFxCharacter *charVar = spriteVar->GetCharacterAtDepth(SInt(fnArg.Arg(0).ToNumber(fnArg.Env)) + ASDepthOffset);
         if (charVar)
             fnArg.Result->SetAsCharacter(charVar->ToASCharacter());
     }
@@ -1430,7 +1430,6 @@ void GFxSprite::CurveTo(Float cxArg, Float cyArg, Float axArg, Float ayArg)
     InvalidatePointTestCache();
 }
 
-// Resolves the sprite serving as this instance's hit area.
 // Stores the flag and passes it to every character of the display list.
 // FUNCTION: 0x00966BA0
 void GFxSprite::SetStateChangeFlags(UInt8 flags)
@@ -1441,6 +1440,7 @@ void GFxSprite::SetStateChangeFlags(UInt8 flags)
         DisplayList.GetCharacter(i)->SetStateChangeFlags(flags);
 }
 
+// Resolves the sprite serving as this instance's hit area.
 // FUNCTION: 0x00966BF0
 GFxSprite *GFxSprite::GetHitArea()
 {
@@ -1485,8 +1485,8 @@ void GFx_SpriteLineTo(const GASFnCall &fnArg)
 
     if (fnArg.NArgs >= 2)
     {
-        Float xVar = (Float)(fnArg.Arg(0).ToNumber(fnArg.Env));
-        Float yVar = (Float)(fnArg.Arg(1).ToNumber(fnArg.Env));
+        Float xVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
+        Float yVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env));
         spriteVar->LineTo(xVar, yVar);
     }
 }
@@ -1500,10 +1500,10 @@ void GFx_SpriteCurveTo(const GASFnCall &fnArg)
 
     if (fnArg.NArgs >= 4)
     {
-        Float cxVar = (Float)(fnArg.Arg(0).ToNumber(fnArg.Env));
-        Float cyVar = (Float)(fnArg.Arg(1).ToNumber(fnArg.Env));
-        Float axVar = (Float)(fnArg.Arg(2).ToNumber(fnArg.Env));
-        Float ayVar = (Float)(fnArg.Arg(3).ToNumber(fnArg.Env));
+        Float cxVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
+        Float cyVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env));
+        Float axVar = Float(fnArg.Arg(2).ToNumber(fnArg.Env));
+        Float ayVar = Float(fnArg.Arg(3).ToNumber(fnArg.Env));
         spriteVar->CurveTo(cxVar, cyVar, axVar, ayVar);
     }
 }
@@ -1516,14 +1516,12 @@ void GFx_SpriteCurveTo(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00966F30 GASMovieClipObject::GetSprite
 
-// Runs the tags of one frame: state-only (no actions) when seeking, skipping
-// the remove tags when asked.
 // FUNCTION: 0x00966FA0 GFxMovieRoot::IsKeyboardFocused
 
 // FUNCTION: 0x00967090
-void GFxSprite::AddActionBuffer(GASActionBuffer *aArg, GFxActionPriority::Priority rioArg)
+void GFxSprite::AddActionBuffer(GASActionBuffer *aArg, GFxActionPriority::Priority prioArg)
 {
-    GFxMovieRoot::ActionEntry *peVar = pRoot->InsertEmptyAction(rioArg);
+    GFxMovieRoot::ActionEntry *peVar = pRoot->InsertEmptyAction(prioArg);
     if (peVar)
         peVar->SetAction(this, aArg);
 }
@@ -1650,7 +1648,7 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObjectInfo(GFxCharPosInfo *posArg, 
 void GFxSprite::GotoFrame(UInt targetFrameNumberArg)
 {
 
-    targetFrameNumberArg = (UInt)GTL::gclamp<SInt>(targetFrameNumberArg, 0, (SInt)GetLoadingFrame() - 1);
+    targetFrameNumberArg = UInt(GTL::gclamp<SInt>(targetFrameNumberArg, 0, SInt(GetLoadingFrame()) - 1));
 
     if (targetFrameNumberArg < CurrentFrame)
     {
@@ -1686,10 +1684,9 @@ void GFxSprite::GotoFrame(UInt targetFrameNumberArg)
 bool GFxSprite::GotoLabeledFrame(const char *labelArg, SInt offsetArg)
 {
     UInt targetFrameVar = GFC_MAX_UINT;
-    if (pDef->GetLabeledFrame(labelArg, &targetFrameVar, 0))
+    if (pDef->GetLabeledFrame(labelArg, &targetFrameVar, false))
     {
-        const UInt frame = targetFrameVar;
-        GotoFrame(frame + offsetArg);
+        GotoFrame(targetFrameVar + offsetArg);
         return true;
     }
     else
@@ -1766,7 +1763,7 @@ void GFx_InitObjectMembers(const GASFnCall &fnArg)
 
     const GASObjectInterface *initSourceVar = fnArg.Arg(0).ToObjectInterface(fnArg.Env);
 
-    struct InitVisitor : public GASObject::MemberVisitor
+    struct InitVisitor : public GASObjectInterface::MemberVisitor
     {
         GASEnvironment *pEnv;
         GFxASCharacter *pCharacter;
@@ -1786,23 +1783,23 @@ void GFx_InitObjectMembers(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00967740
-void GFxSprite::ReplaceDisplayObject(const GFxCharPosInfo &osArg, const GASString &nameArg)
+void GFxSprite::ReplaceDisplayObject(const GFxCharPosInfo &posArg, const GASString &nameArg)
 {
     GASSERT(pDef);
 
-    GFxCharacterCreateInfo ccinfoVar = pDefImpl->GetCharacterCreateInfo(osArg.CharacterId);
+    GFxCharacterCreateInfo ccinfoVar = pDefImpl->GetCharacterCreateInfo(posArg.CharacterId);
     if (ccinfoVar.pCharDef == NULL)
     {
-        LogError("Sprite::ReplaceDisplayObject(): unknown cid = %d\n", osArg.CharacterId.GetIdIndex());
+        LogError("Sprite::ReplaceDisplayObject(): unknown cid = %d\n", posArg.CharacterId.GetIdIndex());
         return;
     }
     GASSERT(ccinfoVar.pCharDef && ccinfoVar.pBindDefImpl);
 
     GPtr<GFxCharacter> chVar =
-        *ccinfoVar.pCharDef->CreateCharacterInstance(this, osArg.CharacterId, ccinfoVar.pBindDefImpl);
+        *ccinfoVar.pCharDef->CreateCharacterInstance(this, posArg.CharacterId, ccinfoVar.pBindDefImpl);
     GASSERT(chVar);
 
-    ReplaceDisplayObject(osArg, chVar, nameArg);
+    ReplaceDisplayObject(posArg, chVar, nameArg);
 }
 
 // FUNCTION: 0x009677D0
@@ -1901,10 +1898,10 @@ void GFxSprite::CallFrameActions(UInt frameNumberArg)
 
     UInt aqOldSessionVar, aqCurSessionVar = pRoot->ActionQueue.StartNewSession(&aqOldSessionVar);
 
-    const Frame laylistVar = pDef->GetPlaylist(frameNumberArg);
-    for (UInt iVar = 0; iVar < laylistVar.GetTagCount(); iVar++)
+    const Frame playlistVar = pDef->GetPlaylist(frameNumberArg);
+    for (UInt iVar = 0; iVar < playlistVar.GetTagCount(); iVar++)
     {
-        GASExecuteTag *eVar = laylistVar.GetTag(iVar);
+        GASExecuteTag *eVar = playlistVar.GetTag(iVar);
         if (eVar->IsActionTag())
         {
             eVar->Execute(this);
@@ -1960,25 +1957,25 @@ bool GFxSprite::OnKeyEvent(const GFxEventId &idArg, int *keyMaskArg)
 // FUNCTION: 0x00967C90
 bool GFxSprite::OnEvent(const GFxEventId &idArg)
 {
-    GFxSpriteDef *spriteDefVar = (Flags & 0x40) ? static_cast<GFxSpriteDef *>(pDef.GetPtr()) : 0;
-    if (spriteDefVar && (spriteDefVar->GetButtonFrameFlags() & 7))
+    GFxSpriteDef *spriteDefVar = (Flags & SpriteFlag_HasSpriteDef) ? static_cast<GFxSpriteDef *>(pDef.GetPtr()) : 0;
+    if (spriteDefVar && (spriteDefVar->GetButtonFrameFlags() & ButtonFrame_All))
     {
         UByte frameFlagsVar = spriteDefVar->GetButtonFrameFlags();
         switch (idArg.Id)
         {
         case GFxEventId::Event_ReleaseOutside:
         case GFxEventId::Event_RollOut:
-            if (frameFlagsVar & 1)
+            if (frameFlagsVar & ButtonFrame_Up)
                 GotoLabeledFrame("_up");
             break;
         case GFxEventId::Event_Press:
-            if (frameFlagsVar & 2)
+            if (frameFlagsVar & ButtonFrame_Down)
                 GotoLabeledFrame("_down");
             break;
         case GFxEventId::Event_Release:
         case GFxEventId::Event_RollOver:
         case GFxEventId::Event_DragOut:
-            if (frameFlagsVar & 4)
+            if (frameFlagsVar & ButtonFrame_Over)
                 GotoLabeledFrame("_over");
             break;
         }
@@ -2139,7 +2136,7 @@ void GFx_SpriteGotoAndPlay(const GASFnCall &fnArg)
     }
     else
     {
-        targetFrameVar = ((UInt)argVar.ToNumber(fnArg.Env)) - 1;
+        targetFrameVar = UInt(argVar.ToNumber(fnArg.Env)) - 1;
     }
 
     spriteVar->GotoFrame(targetFrameVar);
@@ -2169,7 +2166,7 @@ void GFx_SpriteGotoAndStop(const GASFnCall &fnArg)
     }
     else
     {
-        targetFrameVar = ((UInt)argVar.ToNumber(fnArg.Env)) - 1;
+        targetFrameVar = UInt(argVar.ToNumber(fnArg.Env)) - 1;
     }
 
     spriteVar->GotoFrame(targetFrameVar);
@@ -2183,7 +2180,7 @@ void GFx_SpriteRemoveMovieClip(const GASFnCall &fnArg)
     if (spriteVar == NULL)
         return;
 
-    if (spriteVar->GetDepth() < 16384)
+    if (spriteVar->GetDepth() < ASDepthOffset)
     {
         spriteVar->LogScriptWarning("%s.removeMovieClip() failed - depth must be >= 0\n",
                                     spriteVar->GetName().ToCStr());
@@ -2246,8 +2243,7 @@ void GFx_SpriteLocalToGlobal(const GASFnCall &fnArg)
     if (!xvalVar.IsNumber() || !yvalVar.IsNumber())
         return;
 
-    GPointF ptVar((Float)GFC_PIXELS_TO_TWIPS(xvalVar.ToNumber(fnArg.Env)),
-                  (Float)GFC_PIXELS_TO_TWIPS(yvalVar.ToNumber(fnArg.Env)));
+    GPointF ptVar(GFC_PIXELS_TO_TWIPS(xvalVar.ToNumber(fnArg.Env)), GFC_PIXELS_TO_TWIPS(yvalVar.ToNumber(fnArg.Env)));
     ptVar = spriteVar->GetWorldMatrix().Transform(ptVar);
     objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_x), TwipsToPixels(Double(ptVar.x)));
     objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_y), TwipsToPixels(Double(ptVar.y)));
@@ -2272,8 +2268,7 @@ void GFx_SpriteGlobalToLocal(const GASFnCall &fnArg)
     if (!xvalVar.IsNumber() || !yvalVar.IsNumber())
         return;
 
-    GPointF ptVar((Float)GFC_PIXELS_TO_TWIPS(xvalVar.ToNumber(fnArg.Env)),
-                  (Float)GFC_PIXELS_TO_TWIPS(yvalVar.ToNumber(fnArg.Env)));
+    GPointF ptVar(GFC_PIXELS_TO_TWIPS(xvalVar.ToNumber(fnArg.Env)), GFC_PIXELS_TO_TWIPS(yvalVar.ToNumber(fnArg.Env)));
     ptVar = spriteVar->GetWorldMatrix().TransformByInverse(ptVar);
     objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_x), TwipsToPixels(Double(ptVar.x)));
     objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_y), TwipsToPixels(Double(ptVar.y)));
@@ -2296,8 +2291,8 @@ void GFx_SpriteHitTest(const GASFnCall &fnArg)
     {
         UInt8 hitTestMaskVar = 0;
 
-        GPointF ptVar((Float)GFC_PIXELS_TO_TWIPS(fnArg.Arg(0).ToNumber(fnArg.Env)),
-                      (Float)GFC_PIXELS_TO_TWIPS(fnArg.Arg(1).ToNumber(fnArg.Env)));
+        GPointF ptVar(GFC_PIXELS_TO_TWIPS(fnArg.Arg(0).ToNumber(fnArg.Env)),
+                      GFC_PIXELS_TO_TWIPS(fnArg.Arg(1).ToNumber(fnArg.Env)));
         if (fnArg.NArgs >= 3)
             hitTestMaskVar |= (fnArg.Arg(2).ToBool(fnArg.Env)) ? GFxCharacter::HitTest_TestShape : 0;
         if (fnArg.NArgs >= 4)
@@ -2459,7 +2454,7 @@ void GFx_SpriteBeginFill(const GASFnCall &fnArg)
         if (fnArg.NArgs > 1)
         {
 
-            Float alphaVar = ((Float)fnArg.Arg(1).ToNumber(fnArg.Env)) * 255.0f / 100.0f;
+            Float alphaVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env)) * 255.0f / 100.0f;
             rgbaVar &= 0xFFFFFF;
             rgbaVar |= UInt(GTL::gclamp(alphaVar, 0.0f, 255.0f)) << 24;
         }
@@ -2518,15 +2513,15 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 Float hVar = 100;
                                 Float rVar = 0;
                                 if (argVar->GetConstMemberRaw(scVar, "x", &vVar))
-                                    xVar = (Float)vVar.ToNumber(fnArg.Env);
+                                    xVar = Float(vVar.ToNumber(fnArg.Env));
                                 if (argVar->GetConstMemberRaw(scVar, "y", &vVar))
-                                    yVar = (Float)vVar.ToNumber(fnArg.Env);
+                                    yVar = Float(vVar.ToNumber(fnArg.Env));
                                 if (argVar->GetConstMemberRaw(scVar, "w", &vVar))
-                                    wVar = (Float)vVar.ToNumber(fnArg.Env);
+                                    wVar = Float(vVar.ToNumber(fnArg.Env));
                                 if (argVar->GetConstMemberRaw(scVar, "h", &vVar))
-                                    hVar = (Float)vVar.ToNumber(fnArg.Env);
+                                    hVar = Float(vVar.ToNumber(fnArg.Env));
                                 if (argVar->GetConstMemberRaw(scVar, "r", &vVar))
-                                    rVar = (Float)vVar.ToNumber(fnArg.Env);
+                                    rVar = Float(vVar.ToNumber(fnArg.Env));
 
                                 xVar += wVar / 2;
                                 yVar += hVar / 2;
@@ -2541,17 +2536,17 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                             {
 
                                 if (argVar->GetConstMemberRaw(scVar, "a", &vVar))
-                                    matrixVar.M_[0][0] = (Float)vVar.ToNumber(fnArg.Env) * GASGradientBoxMagicNumber;
+                                    matrixVar.M_[0][0] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
                                 if (argVar->GetConstMemberRaw(scVar, "d", &vVar))
-                                    matrixVar.M_[0][1] = (Float)vVar.ToNumber(fnArg.Env) * GASGradientBoxMagicNumber;
+                                    matrixVar.M_[0][1] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
                                 if (argVar->GetConstMemberRaw(scVar, "g", &vVar))
-                                    matrixVar.M_[0][2] = (Float)vVar.ToNumber(fnArg.Env);
+                                    matrixVar.M_[0][2] = Float(vVar.ToNumber(fnArg.Env));
                                 if (argVar->GetConstMemberRaw(scVar, "b", &vVar))
-                                    matrixVar.M_[1][0] = (Float)vVar.ToNumber(fnArg.Env) * GASGradientBoxMagicNumber;
+                                    matrixVar.M_[1][0] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
                                 if (argVar->GetConstMemberRaw(scVar, "e", &vVar))
-                                    matrixVar.M_[1][1] = (Float)vVar.ToNumber(fnArg.Env) * GASGradientBoxMagicNumber;
+                                    matrixVar.M_[1][1] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
                                 if (argVar->GetConstMemberRaw(scVar, "h", &vVar))
-                                    matrixVar.M_[1][2] = (Float)vVar.ToNumber(fnArg.Env);
+                                    matrixVar.M_[1][2] = Float(vVar.ToNumber(fnArg.Env));
                             }
                         }
 
@@ -2572,7 +2567,7 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 linearRGBVar = fnArg.Arg(6).ToString(fnArg.Env) == "linearRGB";
                                 if (fnArg.NArgs > 7)
                                 {
-                                    focalPointRatioVar = (Float)(fnArg.Arg(7).ToNumber(fnArg.Env));
+                                    focalPointRatioVar = Float(fnArg.Arg(7).ToNumber(fnArg.Env));
                                     if (focalPointRatioVar < -1)
                                         focalPointRatioVar = -1;
                                     if (focalPointRatioVar > 1)
@@ -2590,7 +2585,7 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                         }
 
                         GPtr<GFxGradientData> gradientDataVar =
-                            *new GFxGradientData(fillTypeVar, (UInt16)colorsVar->GetSize(), linearRGBVar);
+                            *new GFxGradientData(fillTypeVar, UInt16(colorsVar->GetSize()), linearRGBVar);
 
                         if (gradientDataVar)
                         {
@@ -2601,15 +2596,15 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 UInt rgbaVar = UInt(colorsVar->GetElementPtr(iVar)->ToNumber(fnArg.Env)) | 0xFF000000;
 
                                 Float alphaVar =
-                                    ((Float)alphasVar->GetElementPtr(iVar)->ToNumber(fnArg.Env)) * 255.0f / 100.0f;
+                                    Float(alphasVar->GetElementPtr(iVar)->ToNumber(fnArg.Env)) * 255.0f / 100.0f;
                                 rgbaVar &= 0xFFFFFF;
                                 rgbaVar |= UInt(GTL::gclamp(alphaVar, 0.0f, 255.0f)) << 24;
 
-                                Float ratioVar = (Float)ratiosVar->GetElementPtr(iVar)->ToNumber(fnArg.Env);
+                                Float ratioVar = Float(ratiosVar->GetElementPtr(iVar)->ToNumber(fnArg.Env));
                                 ratioVar = GTL::gclamp(ratioVar, 0.0f, 255.0f);
 
                                 GFxGradientRecord &recordVar = (*gradientDataVar)[iVar];
-                                recordVar.Ratio = (UByte)ratioVar;
+                                recordVar.Ratio = UByte(ratioVar);
                                 recordVar.Color = rgbaVar;
                             }
 
@@ -2734,7 +2729,7 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 
     if (fnArg.NArgs > 0)
     {
-        Float lineWidthVar = (Float)(fnArg.Arg(0).ToNumber(fnArg.Env));
+        Float lineWidthVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
         UInt rgbaVar = 0xFF000000;
         bool hintingVar = false;
         GFxLineStyle::LineStyle scalingVar = GFxLineStyle::LineScaling_Normal;
@@ -2748,7 +2743,7 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 
             if (fnArg.NArgs > 2)
             {
-                Float alphaVar = ((Float)fnArg.Arg(2).ToNumber(fnArg.Env)) * 255.0f / 100.0f;
+                Float alphaVar = Float(fnArg.Arg(2).ToNumber(fnArg.Env)) * 255.0f / 100.0f;
 
                 rgbaVar &= 0xFFFFFF;
                 rgbaVar |= UInt(GTL::gclamp(alphaVar, 0.0f, 255.0f)) << 24;
@@ -2785,7 +2780,7 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 
                                 if (fnArg.NArgs > 7)
                                 {
-                                    miterLimitVar = (Float)(fnArg.Arg(7).ToNumber(fnArg.Env));
+                                    miterLimitVar = Float(fnArg.Arg(7).ToNumber(fnArg.Env));
                                     if (miterLimitVar < 1.0f)
                                         miterLimitVar = 1.0f;
                                     if (miterLimitVar > 255.0f)
@@ -2814,17 +2809,17 @@ void GFx_SpriteMoveTo(const GASFnCall &fnArg)
 
     if (fnArg.NArgs >= 2)
     {
-        Float xVar = (Float)(fnArg.Arg(0).ToNumber(fnArg.Env));
-        Float yVar = (Float)(fnArg.Arg(1).ToNumber(fnArg.Env));
+        Float xVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
+        Float yVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env));
         spriteVar->MoveTo(xVar, yVar);
     }
 }
 
 // FUNCTION: 0x0096A1D0
-void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoObjArg)
+void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *protoObjArg)
 {
-    GASObject::Set__proto__(scArg, rotoObjArg);
-    if (rotoObjArg && rotoObjArg->GetObjectType() != Object_MovieClipObject)
+    GASObject::Set__proto__(scArg, protoObjArg);
+    if (protoObjArg && protoObjArg->GetObjectType() != Object_MovieClipObject)
     {
 
         struct MemberVisitor : GASObjectInterface::MemberVisitor
@@ -2833,7 +2828,7 @@ void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoOb
             GASStringContext *pStringContext;
 
             // FUNCTION: 0x00966DB0
-            MemberVisitor(GASStringContext *scArg, GASMovieClipObject *_objArg) : obj(_objArg), pStringContext(scArg)
+            MemberVisitor(GASStringContext *scArg, GASMovieClipObject *objArg) : obj(objArg), pStringContext(scArg)
             {
             }
 
@@ -2860,16 +2855,10 @@ bool GASMovieClipObject::ActsAsButton() const
     for (GASObject *protoVar = pProto; protoVar != 0; protoVar = protoVar->Get__proto__())
     {
         if (pProto->GetObjectType() == Object_MovieClipObject)
-        {
-
-            GASMovieClipProto *rotoVar = static_cast<GASMovieClipProto *>(protoVar);
-            return rotoVar->ActsAsButton();
-        }
+            return static_cast<GASMovieClipObject *>(protoVar)->ActsAsButton();
     }
     return false;
 }
-
-// Initializes settings and retains three optional references.
 
 // rendererString / rendererFloat go to the sprite before the member is stored.
 // FUNCTION: 0x0096A240
@@ -3066,6 +3055,7 @@ void GFxSprite::AdvanceFrame(bool nextFrameArg, Float framePosArg)
         pRoot->ActionQueue.SetInsertEntry(GFxMovieRoot::AP_Frame, saveActionPosVar);
 }
 
+// Seeking runs state changes only. Remove tags can be deferred.
 // FUNCTION: 0x00966FD0
 void GFxSprite::ExecuteFrameTags(UInt frame, bool stateOnly, bool keepRemoveTags, GFxActionPriority::Priority prio)
 {
@@ -3134,10 +3124,10 @@ void GFx_SpriteStartDrag(const GASFnCall &fnArg)
         if (fnArg.NArgs > 4)
         {
             stVar.Bound = true;
-            stVar.BoundLT.x = GFC_PIXELS_TO_TWIPS((Float)fnArg.Arg(1).ToNumber(fnArg.Env));
-            stVar.BoundLT.y = GFC_PIXELS_TO_TWIPS((Float)fnArg.Arg(2).ToNumber(fnArg.Env));
-            stVar.BoundRB.x = GFC_PIXELS_TO_TWIPS((Float)fnArg.Arg(3).ToNumber(fnArg.Env));
-            stVar.BoundRB.y = GFC_PIXELS_TO_TWIPS((Float)fnArg.Arg(4).ToNumber(fnArg.Env));
+            stVar.BoundLT.x = GFC_PIXELS_TO_TWIPS(fnArg.Arg(1).ToNumber(fnArg.Env));
+            stVar.BoundLT.y = GFC_PIXELS_TO_TWIPS(fnArg.Arg(2).ToNumber(fnArg.Env));
+            stVar.BoundRB.x = GFC_PIXELS_TO_TWIPS(fnArg.Arg(3).ToNumber(fnArg.Env));
+            stVar.BoundRB.y = GFC_PIXELS_TO_TWIPS(fnArg.Arg(4).ToNumber(fnArg.Env));
         }
     }
 
@@ -3162,20 +3152,21 @@ void GFxSpriteDef::Read(GFxLoadProcess *load, GFxResourceId characterId)
     stream->LogParse("  frames = %d\n", FrameCount);
     LoadingFrame = 0;
 
-    while ((UInt32)stream->Tell() < tagEnd)
+    while (UInt32(stream->Tell()) < tagEnd)
     {
         GFxTagInfo tag;
         GFxTagType type = stream->OpenTag(&tag);
+        GFxLoaderImpl::LoaderFunction loader;
         if (type == GFxTag_EndFrame)
         {
-            if (LoadingFrame == (int)Playlist.size())
+            if (LoadingFrame == int(Playlist.size()))
                 Playlist.resize(Playlist.size() + 1);
 
             load->CommitFrameTags();
             stream->LogParse("  ShowFrame (sprite, char id = %d)\n", characterId.GetIdIndex());
             ++LoadingFrame;
         }
-        else if (GFx_TagLoaderFunction loader = FindSpriteTagLoader(type))
+        else if (GFxLoaderImpl::GetTagLoader(type, &loader))
         {
             loader(load, tag);
         }
@@ -3310,10 +3301,7 @@ void GFxSprite::FillTabableArray(GTL::garray<GPtr<GFxASCharacter> > &arrayArg, b
 
 // FUNCTION: 0x0096B4F0 GASPagedStack<GPtr<GASFunctionObject> >::GASPagedStack
 
-// The garray<GPtr<GFxSprite> > clear SetHitArea calls folds with
-// GFxMovieRoot's other GPtr arrays (0x00951840).
 // FUNCTION: 0x0096B5A0 std::garray_base<GPtr<GFxSprite>,std::garray<GPtr<GFxSprite> > >::remove
-template void GTL::garray_base<GPtr<GFxSprite>, GTL::garray<GPtr<GFxSprite> > >::remove(UPInt);
 
 // FUNCTION: 0x0096B610
 GFxASCharacter *GFxSprite::GetTopMostMouseEntity(const GPointF &point, bool testAll, const GFxASCharacter *ignore)
@@ -3493,7 +3481,6 @@ void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
 // FUNCTION: 0x0096BC60 GASPagedStack<GASValue>::~GASPagedStack
 
 // FUNCTION: 0x0096BCD0 GASPagedStack<GPtr<GASFunctionObject>,32>::~GASPagedStack
-template GASPagedStack<GPtr<GASFunctionObject> >::~GASPagedStack();
 
 // FUNCTION: 0x0096BD40
 GFxSpriteDef::~GFxSpriteDef()
@@ -3625,11 +3612,11 @@ bool GFxSprite::SetStandardMember(StandardMember member, const GASValue &val, bo
 void GFxSprite::OnEventLoad()
 {
 
-    const GFxActionPriority::Priority rioVar =
+    const GFxActionPriority::Priority prioVar =
         HasEventHandler(GFxEventId::Event_Load) ? GFxActionPriority::AP_ClipEventLoad : GFxActionPriority::AP_Load;
-    pRoot->InsertEmptyAction(rioVar)->SetAction(this, GFxEventId::Event_Load);
+    pRoot->InsertEmptyAction(prioVar)->SetAction(this, GFxEventId::Event_Load);
 
-    ExecuteFrameTags(0, false, false, rioVar);
+    ExecuteFrameTags(0, false, false, prioVar);
 
     pRoot->ActionQueue.FlushOnLoadQueues();
 
@@ -3687,22 +3674,20 @@ void GFxSpriteDef::AddFrameName(const char *nameArg, GFxLog *logArg)
     if (nVar.GetLength() > 0 && nVar.ToCStr()[0] == '_')
     {
         if (nVar == "_up")
-            ButtonFrameFlags |= 1;
+            ButtonFrameFlags |= ButtonFrame_Up;
         else if (nVar == "_down")
-            ButtonFrameFlags |= 2;
+            ButtonFrameFlags |= ButtonFrame_Down;
         else if (nVar == "_over")
-            ButtonFrameFlags |= 4;
+            ButtonFrameFlags |= ButtonFrame_Over;
     }
     NamedFrames.set(nVar, LoadingFrame);
 }
 
 // FUNCTION: 0x0096D530
-GFxCharacter *GFxSpriteDef::CreateCharacterInstance(GFxASCharacter *arentArg, GFxResourceId idArg,
+GFxCharacter *GFxSpriteDef::CreateCharacterInstance(GFxASCharacter *parentArg, GFxResourceId idArg,
                                                     GFxMovieDefImpl *bindingImplArg)
 {
-
-    GFxSprite *siVar = new GFxSprite(this, bindingImplArg, arentArg->GetMovieRoot(), arentArg, idArg);
-    return siVar;
+    return new GFxSprite(this, bindingImplArg, parentArg->GetMovieRoot(), parentArg, idArg);
 }
 
 // FUNCTION: 0x0096D5B0
@@ -3733,7 +3718,7 @@ GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMov
     {
         GFxSpriteDef *spVar = static_cast<GFxSpriteDef *>(defArg);
         SetScale9Grid(spVar->GetScale9Grid());
-        Flags |= 0x40;
+        Flags |= SpriteFlag_HasSpriteDef;
     }
 
     ASEnvironment.SetTargetOnConstruct(this);
@@ -3918,11 +3903,11 @@ GASObject *GFxSprite::GetASObject()
 // FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface
 
 // FUNCTION: 0x0096D660
-GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototypeArg,
+GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *prototypeArg,
                                      const GASFunctionRef &constructorArg)
-    : GASPrototype<GASMovieClipObject>(scArg, rototypeArg, constructorArg)
+    : GASPrototype<GASMovieClipObject>(scArg, prototypeArg, constructorArg)
 {
-    InitFunctionMembers(scArg, MovieClipFunctionTable, rototypeArg);
+    InitFunctionMembers(scArg, MovieClipFunctionTable, prototypeArg);
     SetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin_useHandCursor), GASValue(true),
                  GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
@@ -3971,19 +3956,19 @@ void GFx_SpriteAttachMovie(const GASFnCall &fnArg)
     ccinfoVar.pCharDef = static_cast<GFxCharacterDef *>(resBindDataVar.pResource.GetPtr());
     ccinfoVar.pBindDefImpl = resBindDataVar.pBinding->GetOwnerDefImpl();
 
-    GTL::garray<GFxSwfEvent *> dummyEventHandlersVar;
-    GFxCharPosInfo osVar(ccinfoVar.pCharDef->GetId(), ((SInt)fnArg.Arg(2).ToNumber(fnArg.Env)) + 16384, 1,
-                         GRenderer::Cxform::Identity, 1, GRenderer::Matrix::Identity);
+    GTL::garray<GFxSwfEvent *> emptyEventsVar;
+    GFxCharPosInfo posVar(ccinfoVar.pCharDef->GetId(), SInt(fnArg.Arg(2).ToNumber(fnArg.Env)) + ASDepthOffset, true,
+                          GRenderer::Cxform::Identity, true, GRenderer::Matrix::Identity);
 
-    if ((osVar.Depth < 0) || (osVar.Depth > (2130690045 + 16384)))
+    if (posVar.Depth < 0 || posVar.Depth > MaxDisplayDepth)
     {
         spriteVar->LogScriptWarning("Error: %s.attachMovie(\"%s\") failed - depth (%d) must be >= 0\n",
-                                    spriteVar->GetName().ToCStr(), sa0Var.ToCStr(), osVar.Depth);
+                                    spriteVar->GetName().ToCStr(), sa0Var.ToCStr(), posVar.Depth);
         return;
     }
 
     GPtr<GFxCharacter> newChVar = spriteVar->AddDisplayObject(
-        osVar, fnArg.Arg(1).ToString(fnArg.Env), dummyEventHandlersVar,
+        posVar, fnArg.Arg(1).ToString(fnArg.Env), emptyEventsVar,
         (fnArg.NArgs == 4) ? fnArg.Arg(3).ToObjectInterface(fnArg.Env) : 0, true, GFC_MAX_UINT, false, &ccinfoVar);
 
     if (spriteVar->GetVersion() >= 6)
@@ -4021,14 +4006,14 @@ void GFx_SpriteAttachBitmap(const GASFnCall &fnArg)
         return;
     }
 
-    GFxCharPosInfo osVar = GFxCharPosInfo(GFxResourceId(GFxCharacterDef::CharId_ImageMovieDef_ShapeDef),
-                                          ((SInt)fnArg.Arg(1).ToNumber(fnArg.Env)) + 16384, 1,
-                                          GRenderer::Cxform::Identity, 1, GRenderer::Matrix::Identity);
+    GFxCharPosInfo posVar(GFxResourceId(GFxCharacterDef::CharId_ImageMovieDef_ShapeDef),
+                          SInt(fnArg.Arg(1).ToNumber(fnArg.Env)) + ASDepthOffset, true, GRenderer::Cxform::Identity,
+                          true, GRenderer::Matrix::Identity);
 
-    if ((osVar.Depth < 0) || (osVar.Depth > (2130690045 + 16384)))
+    if (posVar.Depth < 0 || posVar.Depth > MaxDisplayDepth)
     {
         spriteVar->LogScriptWarning("Error: %s.attachBitmap() failed - depth (%d) must be >= 0\n",
-                                    spriteVar->GetName().ToCStr(), osVar.Depth);
+                                    spriteVar->GetName().ToCStr(), posVar.Depth);
         return;
     }
 
@@ -4038,23 +4023,20 @@ void GFx_SpriteAttachBitmap(const GASFnCall &fnArg)
 
     if (imageMovieDefVar)
     {
-
         GPtr<GFxSprite> childSpriteVar =
             *new GFxSprite(imageMovieDefVar->GetDataDef(), imageMovieDefVar, mrootVar, spriteVar,
                            GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip), true);
 
         if (childSpriteVar)
         {
-
-            SInt depthVar = 1;
-            GFxCharPosInfo locposVar = GFxCharPosInfo(GFxResourceId(GFxCharacterDef::CharId_ImageMovieDef_ShapeDef),
-                                                      depthVar, 0, GRenderer::Cxform(), 1, GRenderer::Matrix());
+            GFxCharPosInfo imagePos(GFxResourceId(GFxCharacterDef::CharId_ImageMovieDef_ShapeDef), 1, false,
+                                    GRenderer::Cxform(), true, GRenderer::Matrix());
 
             GASString emptyNameVar(fnArg.Env->GetBuiltin(GASBuiltin_empty_));
             GTL::garray<GFxSwfEvent *> emptyEventsVar;
 
-            childSpriteVar->AddDisplayObject(locposVar, emptyNameVar, emptyEventsVar, 0, 1);
-            spriteVar->ReplaceDisplayObject(osVar, childSpriteVar, emptyNameVar);
+            childSpriteVar->AddDisplayObject(imagePos, emptyNameVar, emptyEventsVar, 0, true);
+            spriteVar->ReplaceDisplayObject(posVar, childSpriteVar, emptyNameVar);
         }
     }
 }
@@ -4067,16 +4049,16 @@ void GFx_SpriteCreateEmptyMovieClip(const GASFnCall &fnArg)
     if (!spriteVar || fnArg.NArgs < 2)
         return;
 
-    GTL::garray<GFxSwfEvent *> dummyEventHandlersVar;
-    GFxCharPosInfo osVar = GFxCharPosInfo(GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip),
-                                          ((SInt)fnArg.Arg(1).ToNumber(fnArg.Env)) + 16384, 1,
-                                          GRenderer::Cxform::Identity, 1, GRenderer::Matrix::Identity);
+    GTL::garray<GFxSwfEvent *> emptyEventsVar;
+    GFxCharPosInfo posVar(GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip),
+                          SInt(fnArg.Arg(1).ToNumber(fnArg.Env)) + ASDepthOffset, true, GRenderer::Cxform::Identity,
+                          true, GRenderer::Matrix::Identity);
 
-    if ((osVar.Depth < 0) || (osVar.Depth > (2130690045 + 16384)))
+    if (posVar.Depth < 0 || posVar.Depth > MaxDisplayDepth)
         return;
 
     GPtr<GFxCharacter> newChVar =
-        spriteVar->AddDisplayObject(osVar, fnArg.Arg(0).ToString(fnArg.Env), dummyEventHandlersVar, 0, true);
+        spriteVar->AddDisplayObject(posVar, fnArg.Arg(0).ToString(fnArg.Env), emptyEventsVar, 0, true);
 
     GFxASCharacter *spriteChVar = newChVar->ToASCharacter();
     GASSERT(spriteChVar != 0);
@@ -4091,16 +4073,16 @@ void GFx_SpriteCreateTextField(const GASFnCall &fnArg)
     if (!spriteVar || fnArg.NArgs < 6)
         return;
 
-    GTL::garray<GFxSwfEvent *> dummyEventHandlersVar;
-    GFxCharPosInfo osVar = GFxCharPosInfo(GFxResourceId(GFxCharacterDef::CharId_EmptyTextField),
-                                          ((SInt)fnArg.Arg(1).ToNumber(fnArg.Env)) + 16384, 1,
-                                          GRenderer::Cxform::Identity, 1, GRenderer::Matrix::Identity);
+    GTL::garray<GFxSwfEvent *> emptyEventsVar;
+    GFxCharPosInfo posVar(GFxResourceId(GFxCharacterDef::CharId_EmptyTextField),
+                          SInt(fnArg.Arg(1).ToNumber(fnArg.Env)) + ASDepthOffset, true, GRenderer::Cxform::Identity,
+                          true, GRenderer::Matrix::Identity);
 
-    if ((osVar.Depth < 0) || (osVar.Depth > (2130690045 + 16384)))
+    if (posVar.Depth < 0 || posVar.Depth > MaxDisplayDepth)
         return;
 
     GPtr<GFxCharacter> newChVar =
-        spriteVar->AddDisplayObject(osVar, fnArg.Arg(0).ToString(fnArg.Env), dummyEventHandlersVar, 0, true);
+        spriteVar->AddDisplayObject(posVar, fnArg.Arg(0).ToString(fnArg.Env), emptyEventsVar, 0, true);
 
     GFxASCharacter *textChVar = newChVar->ToASCharacter();
     GASSERT(textChVar != 0);

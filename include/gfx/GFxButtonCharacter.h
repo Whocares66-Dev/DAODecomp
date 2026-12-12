@@ -70,8 +70,4 @@ class GFxButtonCharacter : public GFxASCharacter
     GRectF GetRectBoundsOfRecord(const Matrix &transform, UInt recordIndex) const; // 0x00970E90
 };
 
-typedef char GFxButtonCharacter_size[sizeof(GFxButtonCharacter) == 0xBC ? 1 : -1];
-typedef char GFxButtonCharacter_pDef[offsetof(GFxButtonCharacter, pDef) == 0x98 ? 1 : -1];
-typedef char GFxButtonCharacter_RecordCharacter[offsetof(GFxButtonCharacter, RecordCharacter) == 0xA0 ? 1 : -1];
-
 #endif

@@ -29,21 +29,21 @@ class TitleParametersImpl : public TitleParameters
   public:
     TitleParametersImpl(); // 0x00429830
 
-    virtual void *GetTitleInfo() // slot 0, 0x006EF100 (returns +0x004)
+    virtual TitleInfoImpl *GetTitleInfo() // slot 0, 0x006EF100 (returns +0x004)
     {
         return &titleInfo;
     }
-    virtual const void *GetTitleInfo() const // slot 1, 0x006EF100 (returns +0x004)
+    virtual const TitleInfoImpl *GetTitleInfo() const // slot 1, 0x006EF100 (returns +0x004)
     {
         return &titleInfo;
     }
-    virtual void *GetServerInfo();            // slot 2, 0x004298D0 (returns +0x088)
-    virtual const void *GetServerInfo() const // slot 3, 0x004298D0 (returns +0x088)
+    virtual ServerInfoImpl *GetServerInfo();            // slot 2, 0x004298D0 (returns +0x088)
+    virtual const ServerInfoImpl *GetServerInfo() const // slot 3, 0x004298D0 (returns +0x088)
     {
         return &serverInfo;
     }
-    virtual void *GetFrameworkParameters();            // slot 4, 0x004298E0 (returns +0x1A4)
-    virtual const void *GetFrameworkParameters() const // slot 5, 0x004298E0 (returns +0x1A4)
+    virtual FrameworkParameters *GetFrameworkParameters();            // slot 4, 0x004298E0 (returns +0x1A4)
+    virtual const FrameworkParameters *GetFrameworkParameters() const // slot 5, 0x004298E0 (returns +0x1A4)
     {
         return &frameworkParameters;
     }
@@ -52,22 +52,23 @@ class TitleParametersImpl : public TitleParameters
     {
         return &achievementManagerParameters;
     }
-    virtual void *GetAssociationManagerParameters();            // slot 8, 0x00429900 (returns +0x1F8)
-    virtual const void *GetAssociationManagerParameters() const // slot 9, 0x00429900 (returns +0x1F8)
+    virtual AssociationManagerParameters *GetAssociationManagerParameters(); // slot 8, 0x00429900 (returns +0x1F8)
+    virtual const AssociationManagerParameters *GetAssociationManagerParameters()
+        const // slot 9, 0x00429900 (returns +0x1F8)
     {
         return &associationManagerParameters;
     }
-    virtual void *GetClubManagerParameters();            // slot 10, 0x00429910 (returns +0x204)
-    virtual const void *GetClubManagerParameters() const // slot 11, 0x00429910 (returns +0x204)
+    virtual ClubManagerParameters *GetClubManagerParameters();            // slot 10, 0x00429910 (returns +0x204)
+    virtual const ClubManagerParameters *GetClubManagerParameters() const // slot 11, 0x00429910 (returns +0x204)
     {
         return &clubManagerParameters;
     }
-    virtual void *GetGameManagerParameters();            // slot 12, 0x00429920 (returns +0x21C)
-    virtual const void *GetGameManagerParameters() const // slot 13, 0x00429920 (returns +0x21C)
+    virtual GameManagerParametersImpl *GetGameManagerParameters();            // slot 12, 0x00429920 (returns +0x21C)
+    virtual const GameManagerParametersImpl *GetGameManagerParameters() const // slot 13, 0x00429920 (returns +0x21C)
     {
         return &gameManagerParameters;
     }
-    virtual void *GetSubobject1D8(); // slot 14, 0x00429930 (returns +0x1D8)
+    virtual ServiceRegistrar *GetSubobject1D8(); // slot 14, 0x00429930 (returns +0x1D8)
 
     void Init(const char *sku, const char *version, const char *clientString, int port, int environment); // 0x0042E1F0
     void Dump(const char *name);                                                                          // 0x004299C0

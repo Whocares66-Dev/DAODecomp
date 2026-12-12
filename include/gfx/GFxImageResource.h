@@ -7,8 +7,6 @@
 #include "GRenderer.h"
 #include "GImageInfo.h"
 
-class GFxImageInfoBase;
-
 struct GFxImageFileInfo : public GFxResourceFileInfo
 {
     UInt16 TargetWidth;

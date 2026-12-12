@@ -2,20 +2,20 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
+#include "Gff4/GenericRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
-#include "Gff4/TemplateView.h"
+#include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
-#include "Gff4/File.h"
-#include "Gff4/GenericRef.h"
+#include "Gff4/TemplateView.h"
+#include <string.h>
 
 // FUNCTION: 0x004D50E0
 Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
     : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
 {
-    if (dataPtr > static_cast<char *>(base) + size || dataPtr <= static_cast<char *>(base))
+    if (!ImageView::ContainsAddress(base, size, dataPtr))
     {
         image = 0;
         imageSize = 0;
@@ -23,14 +23,13 @@ Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int typ
     }
 }
 
-// From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp
 // FUNCTION: 0x004D5120
 Gff4::GenericRef Gff4::ListReader::GetGenericRef(unsigned int index)
 {
     GenericRef ref;
     ref.image = image;
     ref.imageSize = imageSize;
-    ref.a = elements[index + 1];
+    ref.a = first[index + 1];
     ref.typeIndex = elementType;
     return ref;
 }
@@ -48,7 +47,6 @@ bool Gff4::operator==(const Field &a, const Field &b)
     return (a.offset == b.offset) & (a.typeWord == b.typeWord) & (a.label == b.label);
 }
 
-// From src/Resources/0x004D51D0_Gff4_TemplateView_GetLabel.cpp
 // FUNCTION: 0x004D51D0
 int Gff4::TemplateView::GetLabel()
 {
@@ -57,7 +55,6 @@ int Gff4::TemplateView::GetLabel()
     return -1;
 }
 
-// From src/Resources/0x004D51E0_Gff4_TemplateView_GetFieldCount.cpp
 // FUNCTION: 0x004D51E0
 int Gff4::TemplateView::GetFieldCount() const
 {
@@ -68,7 +65,6 @@ int Gff4::TemplateView::GetFieldCount() const
     return 0;
 }
 
-// From src/Resources/0x004D51F0_Gff4_TemplateView_GetStructSize.cpp
 // FUNCTION: 0x004D51F0
 int Gff4::TemplateView::GetStructSize()
 {
@@ -79,41 +75,30 @@ int Gff4::TemplateView::GetStructSize()
     return 0;
 }
 
-// From src/Resources/0x004D5200_Gff4_TemplateView_GetFieldByIndex.cpp
 // FUNCTION: 0x004D5200
 Gff4::Field *Gff4::TemplateView::GetFieldByIndex(int index)
 {
-    if (record != 0)
-    {
-        if (fields != 0)
-        {
-            int count = GetFieldCount();
-            if (static_cast<unsigned>(index) < static_cast<unsigned>(count))
-            {
-                return fields + index;
-            }
-        }
-    }
+    if (!record || !fields)
+        return 0;
+    if (static_cast<unsigned>(index) < static_cast<unsigned>(GetFieldCount()))
+        return fields + index;
     return 0;
 }
 
-// From src/Resources/0x004D5230_Gff4_TemplateView_FindFieldById.cpp
 // FUNCTION: 0x004D5230
 Gff4::Field *Gff4::TemplateView::FindFieldById(unsigned int fieldId)
 {
-    int lo = (record != 0 && fields != 0) ? -1 : 0;
-    if (lo == 0)
+    bool valid = record != 0 && fields != 0;
+    if (!valid)
         return 0;
-    ++lo;
+    int lo = 0;
     int hi = GetFieldCount() - 1;
     while (lo <= hi)
     {
         int mid = (hi + lo) / 2;
         Field *p = fields + mid;
-        unsigned int address = reinterpret_cast<unsigned int>(p);
-        if (imageBase != 0 && imageSize != 0 &&
-            (address > static_cast<unsigned int>(imageBase) + imageSize ||
-             address <= static_cast<unsigned int>(imageBase)))
+        void *address = p;
+        if (imageBase && imageSize && (address > imageBase + imageSize || address <= imageBase))
             break;
         if (fieldId == p->label)
             return p;
@@ -125,7 +110,6 @@ Gff4::Field *Gff4::TemplateView::FindFieldById(unsigned int fieldId)
     return 0;
 }
 
-// From src/Resources/0x004D52B0_Gff4_StructReader_GetFieldTypeWord.cpp
 // FUNCTION: 0x004D52B0
 unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *field)
 {
@@ -140,22 +124,20 @@ unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *fie
     return out;
 }
 
-// From src/Resources/0x004D52E0_Gff4_StructReader_GetFieldRawDword.cpp
 // FUNCTION: 0x004D52E0
 unsigned int Gff4::StructReader::GetFieldRawDword(Field *field)
 {
     unsigned int value;
-    unsigned int idx = field->typeWord & 0xffff;
-    if (idx == 0xffff)
+    // A generic field stores its type word immediately before the value.
+    if ((field->typeWord & 0xffff) == 0xffff)
     {
-        memcpy(&value, dataPtr + field->offset + 4, sizeof(value));
+        memcpy(&value, dataPtr + field->offset + sizeof(unsigned int), sizeof(value));
         return value;
     }
     memcpy(&value, dataPtr + field->offset, sizeof(value));
     return value;
 }
 
-// From src/Resources/0x004D5310_Gff4_StructReader_GetStructField.cpp
 // FUNCTION: 0x004D5310
 Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
 {
@@ -171,7 +153,7 @@ Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
     res.imageSize = imageSize;
     res.typeIndex = static_cast<unsigned short>(field->typeWord);
     res.dataPtr = dataPtr + field->offset;
-    if (res.dataPtr > (char *)res.image + res.imageSize || res.dataPtr <= (char *)res.image)
+    if (!ImageView::ContainsAddress(res.image, res.imageSize, res.dataPtr))
     {
         res.image = 0;
         res.imageSize = 0;
@@ -180,111 +162,94 @@ Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
     return res;
 }
 
-// From src/Resources/0x004D5360_Gff4_ImageView_GetRootStructReader.cpp
 // FUNCTION: 0x004D5360
 Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out)
 {
     FileHeader *header = data;
-    char *base = reinterpret_cast<char *>(header);
     unsigned int len = size;
-    char *end = base + header->dataOffset;
-    StructReader *o = out;
-    o->imageSize = len;
-    o->image = header;
-    o->typeIndex = 0;
-    o->dataPtr = end;
-    if (end <= base + len)
-    {
-        if (end > base)
-        {
-            return o;
-        }
-    }
-    o->image = 0;
-    o->imageSize = 0;
-    o->dataPtr = 0;
-    return o;
+    char *root = header->Data();
+    out->imageSize = len;
+    out->image = header;
+    out->typeIndex = 0;
+    out->dataPtr = root;
+    if (ContainsAddress(header, len, root))
+        return out;
+    out->image = 0;
+    out->imageSize = 0;
+    out->dataPtr = 0;
+    return out;
 }
 
-// From src/Resources/0x004D53A0_Gff4_ImageView_GetTemplateView.cpp
 // FUNCTION: 0x004D53A0
 Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned int index)
 {
-    unsigned int base = reinterpret_cast<unsigned int>(data);
-    unsigned int p = base + index * sizeof(TemplateRecord) + sizeof(FileHeader);
-    unsigned int e = 0;
-    if (p != 0)
-    {
-        e = ((TemplateRecord *)p)->fieldOffset + base;
-    }
-    out->Init(base, size, p, e);
+    char *base = reinterpret_cast<char *>(data);
+    // The template records immediately follow the fixed file header.
+    TemplateRecord *record = reinterpret_cast<TemplateRecord *>(data + 1) + index;
+    Field *fields = 0;
+    if (record)
+        fields = reinterpret_cast<Field *>(base + record->fieldOffset);
+    out->Init(base, size, record, fields);
     return out;
 }
 
 // FUNCTION: 0x004D53E0
 Gff4::StructReader *Gff4::GenericRef::GetStructReader(StructReader *out)
 {
-    int size = a;
-    if (size != -1)
+    unsigned int offset = a;
+    if (offset != 0xffffffff)
     {
         FileHeader *header = image;
-        char *base = reinterpret_cast<char *>(header);
         unsigned int length = imageSize;
         out->typeIndex = typeIndex;
-        unsigned int offset = header->dataOffset + size;
+        unsigned int imageOffset = header->dataOffset + offset;
         out->imageSize = length;
-        char *end = base + offset;
+        char *target = reinterpret_cast<char *>(header) + imageOffset;
         out->image = header;
-        out->dataPtr = end;
-        if (end > base + length || end <= base)
+        out->dataPtr = target;
+        if (!ImageView::ContainsAddress(header, length, target))
         {
-            StructReader *v = out;
-            v->dataPtr = 0;
-            v->imageSize = 0;
-            v->image = 0;
+            out->dataPtr = 0;
+            out->imageSize = 0;
+            out->image = 0;
         }
     }
     else
     {
-        volatile StructReader *v = out;
-        v->typeIndex = 0;
-        v->dataPtr = 0;
-        v->imageSize = 0;
-        v->image = 0;
+        volatile StructReader *empty = out;
+        empty->typeIndex = 0;
+        empty->dataPtr = 0;
+        empty->imageSize = 0;
+        empty->image = 0;
     }
     return out;
 }
 
-// From src/Resources/0x004D5440_Gff4_ListReader_GetElementTemplateView.cpp
 // FUNCTION: 0x004D5440
 Gff4::TemplateView *Gff4::ListReader::GetElementTemplateView(TemplateView *out)
 {
-    Gff4::ImageView view;
-    view.data = image;
-    view.size = imageSize;
+    ImageView view(image, imageSize);
     view.GetTemplateView(out, elementType);
     return out;
 }
 
-// From src/Resources/0x004D5470_Gff4_ListReader_GetStructElement.cpp
 // FUNCTION: 0x004D5470
 Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
 {
     TemplateView buf;
-    int size = GetElementTemplateView(&buf)->GetStructSize();
-    return StructReader(imageSize, elementType, reinterpret_cast<unsigned int>(image), size * index + 4 + listAddress);
+    unsigned int stride = GetElementTemplateView(&buf)->GetStructSize();
+    char *entry = static_cast<char *>(base) + sizeof(unsigned int) + stride * index;
+    return StructReader(imageSize, elementType, image, entry);
 }
 
-// From src/Resources/0x004D54D0_Gff4_StructReader_GetTemplateView.cpp
 // FUNCTION: 0x004D54D0
 Gff4::TemplateView *Gff4::StructReader::GetTemplateView(TemplateView *out)
 {
-    ImageView q;
-    GetQword_0x0(&q)->GetTemplateView(out, typeIndex);
+    ImageView view;
+    GetQword_0x0(&view)->GetTemplateView(out, typeIndex);
     return out;
 }
 
-// From src/Resources/0x004D5500_Gff4_StructReader_HasField.cpp
 // FUNCTION: 0x004D5500
 bool Gff4::StructReader::HasField(unsigned int fieldId)
 {

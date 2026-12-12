@@ -3,58 +3,58 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
-#include "InventoryFlagsGuard.h"
-#include "Store.h"
-#include "MapWithDescriptor.h"
-#include "CResGFF.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "dao_vc8_intrin.h"
-#include <new>
-#include "CCParty.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
 #ifdef RegisterClass
 #undef RegisterClass
 #endif
-#include "CCObject.h"
-#include "CCItem.h"
-#include "CCCreature.h"
-#include "CCModule.h"
-#include "CClientExoApp.h"
-#include "IGUISystem.h"
-#include "CExoGFF.h"
-#include "CResRef.h"
-#include "ResRef.h"
-#include "Inventory.h"
-#include "ItemLocation.h"
-#include "ItemPossessor.h"
-#include "ItemRepository.h"
-#include "ItemMove.h"
-#include "ItemIteratorHandle.h"
-#include "ItemIteratorImpl.h"
-#include "Money.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "Gff4/BlockRef.h"
-#include "MessageRegistry.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "SmartData/TokenManager.h"
-#include "SmartData/IAttribute.h"
+#include "Store.h"
 #include "BuyItemMessage.h"
-#include "SellItemMessage.h"
-#include "OpenStoreMessage.h"
+#include "CCCreature.h"
+#include "CCItem.h"
+#include "CClientExoApp.h"
+#include "CCModule.h"
+#include "CCObject.h"
+#include "CCParty.h"
+#include "CExoGFF.h"
 #include "CloseStoreMessage.h"
-#include "SetFullScreenGUIMessage.h"
-#include "GUI/InvokeCallbackMessage.h"
+#include "CResGFF.h"
+#include "CResRef.h"
+#include "dao_vc8_intrin.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "EclipseGame.h"
+#include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
-#include "Messages/DataStream.h"
-#include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "GUI/InvokeCallbackMessage.h"
+#include "IGUISystem.h"
+#include "Inventory.h"
+#include "InventoryFlagsGuard.h"
+#include "ItemIteratorHandle.h"
+#include "ItemIteratorImpl.h"
+#include "ItemLocation.h"
+#include "ItemMove.h"
+#include "ItemPossessor.h"
+#include "ItemRepository.h"
 #include "ListItemLocation.h"
+#include "MapWithDescriptor.h"
+#include "MessageRegistry.h"
+#include "Messages/DataStream.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Money.h"
+#include "OnlineFeatures.h"
+#include "OpenStoreMessage.h"
+#include "ResRef.h"
+#include "SaveSchema.h"
+#include "SellItemMessage.h"
+#include "SetFullScreenGUIMessage.h"
+#include "SmartData/IAttribute.h"
+#include "SmartData/TokenManager.h"
+#include <new>
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
@@ -65,15 +65,6 @@ template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 namespace
 {
-// The template's name, converted at a stack address for the copy assignment.
-struct TemplateName
-{
-    explicit TemplateName(const char *text) : value(text)
-    {
-    }
-    ECBase::ECString value;
-};
-
 // The public handle exposes only the destructor slot; traversal goes through
 // the implementation interface.
 inline bool IteratorValid(const ItemIteratorHandle &it)
@@ -89,9 +80,7 @@ inline unsigned int ReadDword(Gff4::BlockRef *block, unsigned int id, unsigned i
 
 __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned int &value)
 {
-    unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();
-    unsigned int cap = vec.RawFirst() == 0 ? 0 : vec.capacity();
-    if (size < cap)
+    if (vec.InlineSize() < vec.capacity())
     {
         unsigned int *last = vec.RawLast();
         *last = value;
@@ -99,21 +88,11 @@ __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned 
     }
     else
     {
-        unsigned int *where = vec.RawLast();
-        if (vec.RawFirst() > where)
-            _invalid_parameter_noinfo();
-        std::vector<unsigned int>::iterator it;
-        it._Mycont = &vec;
-        it._Myptr = where;
-        vec.insert(it, value);
+        vec.insert(vec.end(), value);
     }
 }
 
 } // namespace
-
-#undef RegisterClass
-
-// Keep the original register result for these side-effect-only overrides.
 
 // From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
 // FUNCTION: 0x007EAF60
@@ -220,8 +199,7 @@ int Store::LoadTemplate(const ResRef *resref, bool skipItems, int unused)
     }
     unsigned int root;
     gff->GetRootStruct(&root);
-    const char *text = resref->ToCString();
-    wsA = TemplateName(text).value;
+    wsA = resref->ToCString();
     this->ReadFields(gff, &root, skipItems ? 9u : 1u);
     delete gff;
     return 1;

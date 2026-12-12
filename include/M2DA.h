@@ -1,8 +1,6 @@
 #pragma once
 #include "G2DA.h"
 #include "ECBase/ECString.h"
-#include <vector>
-#include <list>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECList.h"
 #include "Gff4/StructReader.h"
@@ -10,9 +8,9 @@
 class M2DA : public C2DASource
 {
   public:
-    virtual ~M2DA();         // slot 0, 0x004ECC70
-    virtual bool IsLoaded(); /* override slot 1, not yet matched, named after G2DA::IsLoaded */
-    virtual bool Load();     /* override slot 2, not yet matched, named after G2DA::Load */
+    virtual ~M2DA();         // slot 0, deleting destructor 0x004ECC70
+    virtual bool IsLoaded(); // slot 1, 0x0055B450
+    virtual bool Load();     // slot 2, 0x005C5E80
     virtual bool Reset();    // override slot 3, matched, 0x004EC900
     virtual unsigned int GetColumnCount();
     virtual int vf14(); // C2DASource row-count slot, reads rowCount at 0x00424040
@@ -56,27 +54,33 @@ class M2DA : public C2DASource
     void Clear();
     int InsertRowForId(int rowId);
     bool MergePart(G2DA *g2da);
-    bool AddPart(C2DASource *g2da, bool reserveRows);
+    bool AddPart(G2DA *g2da, bool reserveRows);
     bool AddPartFromResource(ECBase::ECString *resource, bool reserveRows);
     __forceinline bool AddOwnedPart(G2DA *part, bool reserveRows)
     {
-        G2DA *owned = part;
-        if (owned)
+        if (part)
         {
-            if (AddPart(owned, reserveRows))
+            if (AddPart(part, reserveRows))
             {
                 ownedParts.push_back(part);
                 return true;
             }
-            delete owned;
+            delete part;
         }
         return false;
     }
     int AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool reserveRows);
-    ECBase::ECString resourcePrefix;
-    ECBase::ECDynArray<Gff4::StructReader> rowReaders;
-    ECBase::ECDynArray<G2DA *> ownedParts;
-    int columnCount;
-    int rowCount;
-    bool isLoaded;
+    ECBase::ECString resourcePrefix;                   // +0x04
+    ECBase::ECDynArray<Gff4::StructReader> rowReaders; // +0x20
+    ECBase::ECDynArray<G2DA *> ownedParts;             // +0x30
+    int columnCount;                                   // +0x40
+    int rowCount;                                      // +0x44
+    bool isLoaded;                                     // +0x48
+
+  private:
+    __forceinline bool HasCell(int rowIndex, int columnIndex)
+    {
+        return !rowReaders.empty() && rowIndex < static_cast<int>(rowReaders.size()) &&
+               columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount();
+    }
 };

@@ -706,16 +706,6 @@ MapObject::MapObject(ECBase::ECString *arg)
     AddNamedMember(L"ResourceName", &resourceName);
 }
 
-static inline Gff4::ListReader MapList(void *base, Gff4::FileHeader *image, unsigned imageSize, unsigned elementType)
-{
-    Gff4::ListReader result;
-    result.base = base;
-    result.image = image;
-    result.imageSize = imageSize;
-    result.elementType = elementType;
-    return result;
-}
-
 static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Field *field)
 {
     if (field)
@@ -727,11 +717,11 @@ static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Fie
         if (listOffset != -1)
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
-            char *list = reinterpret_cast<char *>(root.image) + root.image->dataOffset + listOffset;
-            return MapList(list, root.image, root.imageSize, elementType);
+            char *list = root.image->Data() + listOffset;
+            return Gff4::ListReader(list, root.image, root.imageSize, elementType);
         }
     }
-    return MapList(0, 0, 0, ~0u);
+    return Gff4::ListReader(0, 0, 0, ~0u);
 }
 
 // FUNCTION: 0x007C8E40

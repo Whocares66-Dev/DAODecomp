@@ -12,7 +12,8 @@ extern const unsigned char g_tagFieldEncodeTable[256] = {
     2, 2, 2, 2, 2, 2, 2, 2,  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,  2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2,  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,  2, 2, 2, 2,
     2, 2, 2, 2, 2, 2, 2, 2,  2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,  2};
-extern const unsigned char g_hexDigitChars[16] = {48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102};
+extern const unsigned char g_hexDigitChars[16] = {'0', '1', '2', '3', '4', '5', '6', '7',
+                                                  '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
 extern const unsigned char g_tagFieldDecodeTable[256] = {
     128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128,
     128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128,
@@ -59,14 +60,17 @@ char g_tagFieldSeparator = '\n';
 
 int g_tagFieldSeparatorEnabled = 1;
 
-__forceinline int DecodedLength(unsigned char *value, unsigned char delim, int count)
+// Tag names and values are text, but table indices and separator comparisons use unsigned bytes.
+typedef unsigned char Byte;
+
+__forceinline int DecodedLength(const char *value, Byte delim, int count)
 {
-    while (*value != delim)
+    while (Byte(*value) != delim)
     {
-        unsigned char ch = *value;
-        if (ch < 0x20)
+        Byte ch = *value;
+        if (ch < ' ')
             return count;
-        if (ch == '%' && value[1] >= 0x20 && value[2] >= 0x20)
+        if (ch == '%' && Byte(value[1]) >= ' ' && Byte(value[2]) >= ' ')
             value += 2;
         ++value;
         ++count;
@@ -74,14 +78,14 @@ __forceinline int DecodedLength(unsigned char *value, unsigned char delim, int c
     return count;
 }
 
-__forceinline int DecodeBuffer(unsigned char *value, unsigned char *dest, int maxLen, unsigned char delim)
+__forceinline int DecodeBuffer(const char *value, char *dest, int maxLen, Byte delim)
 {
     int i = 1;
     if (1 < maxLen)
         do
         {
-            unsigned char ch = *value;
-            if (ch == delim || ch < 0x20)
+            Byte ch = *value;
+            if (ch == delim || ch < ' ')
                 break;
             if (ch == '%' && value[1] == '%')
             {
@@ -89,9 +93,9 @@ __forceinline int DecodeBuffer(unsigned char *value, unsigned char *dest, int ma
                 value += 2;
                 ++dest;
             }
-            else if (ch == '%' && value[1] >= 0x20 && value[2] >= 0x20)
+            else if (ch == '%' && Byte(value[1]) >= ' ' && Byte(value[2]) >= ' ')
             {
-                *dest = (g_tagFieldDecodeTable[value[1]] << 4) | g_tagFieldDecodeTable[value[2]];
+                *dest = (g_tagFieldDecodeTable[Byte(value[1])] << 4) | g_tagFieldDecodeTable[Byte(value[2])];
                 value += 3;
                 ++dest;
             }
@@ -114,7 +118,7 @@ static __forceinline int FinishField(char *record, const char *name, char *out, 
         while (out != record)
         {
             --out;
-            if (static_cast<unsigned char>(*out) < 32)
+            if (Byte(*out) < ' ')
             {
                 if (*out == '\n')
                     ++out;
@@ -132,7 +136,7 @@ static __forceinline int FinishField(char *record, const char *name, char *out, 
 }
 
 // FUNCTION: 0x00443FC0
-unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned char *volatile nameArg, int length)
+char *TagFieldReserve(char *record, int size, const char *volatile nameArg, int length)
 {
     struct
     {
@@ -140,8 +144,8 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
         int hasName;
     } field;
     field.hasName = 1;
-    unsigned char *p = record;
-    const unsigned char *name = nameArg;
+    char *p = record;
+    const char *name = nameArg;
     if (!record)
         return 0;
     if (*record == '=')
@@ -149,7 +153,7 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
     if (!name)
     {
         *record = 0;
-        name = (unsigned char *)"";
+        name = "";
         field.hasName = 0;
     }
 
@@ -163,13 +167,13 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
     {
         if (*p != '=')
             continue;
-        if (p[-1] <= ' ')
+        if (Byte(p[-1]) <= ' ')
             return 0;
-        unsigned char *start = p - field.nameLength;
-        if (start != record && start[-1] > ' ')
+        char *start = p - field.nameLength;
+        if (start != record && Byte(start[-1]) > ' ')
             continue;
-        const unsigned char *q = name;
-        while (g_tagFieldCharClassTable[*start] == g_tagFieldCharClassTable[*q])
+        const char *q = name;
+        while (g_tagFieldCharClassTable[Byte(*start)] == g_tagFieldCharClassTable[Byte(*q)])
         {
             ++start;
             ++q;
@@ -180,9 +184,9 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
 
     if (*p)
     {
-        unsigned char *scan = p;
-        unsigned char *space = 0;
-        while (*scan >= ' ')
+        char *scan = p;
+        char *space = 0;
+        while (Byte(*scan) >= ' ')
         {
             if (*scan == ' ')
                 space = scan;
@@ -193,14 +197,14 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
             }
             ++scan;
         }
-        if (*scan < ' ')
+        if (Byte(*scan) < ' ')
         {
             do
             {
                 if (!*scan)
                     break;
                 ++scan;
-            } while (*scan < ' ');
+            } while (Byte(*scan) < ' ');
         }
         p -= field.nameLength;
         while ((*p = *scan) != 0)
@@ -211,7 +215,7 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
     }
 
     int sep;
-    if (p == record || p[-1] < ' ' || p[-1] == g_tagFieldSeparator)
+    if (p == record || Byte(p[-1]) < ' ' || Byte(p[-1]) == g_tagFieldSeparator)
         sep = 0;
     else
         sep = 1;
@@ -228,23 +232,22 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
 }
 
 // FUNCTION: 0x004441A0
-const char *TagFieldFind(const char *recordArg, const char *nameArg)
+const char *TagFieldFind(const char *record, const char *nameArg)
 {
-    const unsigned char *record = reinterpret_cast<const unsigned char *>(recordArg);
-    const unsigned char *name = reinterpret_cast<const unsigned char *>(nameArg);
-    unsigned char diff = 0;
+    const char *name = nameArg;
+    Byte diff = 0;
     if (!record || !name || !*name)
         return 0;
-    const unsigned char *p = name;
+    const char *p = name;
     do
     {
         if (!*record)
             return 0;
-        diff |= g_tagFieldCharClassTable[*p++] ^ g_tagFieldCharClassTable[*record++];
+        diff |= g_tagFieldCharClassTable[Byte(*p++)] ^ g_tagFieldCharClassTable[Byte(*record++)];
     } while (*p);
     int len = p - name;
     if (!diff && *record == '=')
-        return reinterpret_cast<const char *>(record + 1);
+        return record + 1;
     if (*record)
     {
         ++record;
@@ -252,21 +255,16 @@ const char *TagFieldFind(const char *recordArg, const char *nameArg)
         {
             if (*record == '=')
             {
-                if (record[-1] <= ' ')
+                if (Byte(record[-1]) <= ' ')
                     return 0;
-                const unsigned char *start = record - len;
-                const unsigned char *q = start;
-                if (start[-1] <= ' ')
+                const char *start = record - len;
+                const char *q = start;
+                if (Byte(start[-1]) <= ' ')
                 {
-                    if (g_tagFieldCharClassTable[*q] == g_tagFieldCharClassTable[name[q - start]])
-                    {
-                        do
-                        {
-                            ++q;
-                        } while (g_tagFieldCharClassTable[*q] == g_tagFieldCharClassTable[name[q - start]]);
-                    }
+                    while (g_tagFieldCharClassTable[Byte(*q)] == g_tagFieldCharClassTable[Byte(name[q - start])])
+                        ++q;
                     if (q == record)
-                        return reinterpret_cast<const char *>(record + 1);
+                        return record + 1;
                 }
             }
             ++record;
@@ -295,14 +293,15 @@ int TagFieldGetDelim(unsigned char *value, unsigned char *destination, int maxLe
         return i - 1;
     }
     int i = 1;
-    unsigned char delim = 0x21;
+    Byte delim = '!';
     if (1 < maxLen)
         do
         {
-            unsigned char ch = *value;
+            Byte ch = *value;
             if (ch < delim)
                 break;
-            bool quoted = ch == 0x22;
+            // A quote switches the cutoff between '!' and space.
+            Byte quoted = ch == '"';
             delim ^= quoted;
             *destination++ = ch;
             ++i;
@@ -324,10 +323,10 @@ int TagFieldSetNumber(char *record, int size, const char *name, int number)
         }
         else
         {
-            char *out = (char *)TagFieldReserve((unsigned char *)record, size, (const unsigned char *)name, 1);
+            char *out = TagFieldReserve(record, size, name, 1);
             if (!out)
                 return -1;
-            *out++ = (char)number + '0';
+            *out++ = '0' + number;
             if (g_tagFieldSeparatorEnabled && name)
                 *out++ = g_tagFieldSeparator;
             *out = 0;
@@ -342,13 +341,13 @@ int TagFieldSetNumber(char *record, int size, const char *name, int number)
     *p = 0;
     do
     {
-        *--p = (char)(value % 10) + '0';
+        *--p = '0' + value % 10;
         value /= 10;
     } while (value);
     if (number < 0)
         *--p = '-';
 
-    char *out = (char *)TagFieldReserve((unsigned char *)record, size, (const unsigned char *)name, end - p);
+    char *out = TagFieldReserve(record, size, name, end - p);
     if (!out)
         return -1;
     while (*p)
@@ -398,8 +397,8 @@ unsigned int TagFieldGetAddress(unsigned char *text, unsigned int fallback)
         return fallback;
     for (;;)
     {
-        char ch = (char)*text;
-        if (ch < '0' || (signed char)*text > '9')
+        char ch = *text;
+        if (ch < '0' || static_cast<signed char>(*text) > '9')
         {
             if (ch != '.')
                 break;
@@ -435,7 +434,7 @@ int TagFieldGetString(const char *value, char *dest, int maxLen, const char *def
         *dest = 0;
         return i - 1;
     }
-    unsigned char delim;
+    Byte delim;
     if (*value == '"')
     {
         delim = '"';
@@ -446,34 +445,33 @@ int TagFieldGetString(const char *value, char *dest, int maxLen, const char *def
         delim = ' ';
     }
     if (!dest)
-        return DecodedLength((unsigned char *)value, delim, 0);
+        return DecodedLength(value, delim, 0);
     if (maxLen < 1)
         return -1;
-    return DecodeBuffer((unsigned char *)value, (unsigned char *)dest, maxLen, delim);
+    return DecodeBuffer(value, dest, maxLen, delim);
 }
 
 // FUNCTION: 0x00444640
-int TagFieldSetBinary(char *tag, int ignored, const char *separator, const unsigned char *bytes, int count)
+int TagFieldSetBinary(char *record, int size, const char *name, const unsigned char *bytes, int count)
 {
-    unsigned int savedBytes = (unsigned int)bytes;
+    const unsigned char *src = bytes;
     if (count < 0)
         return -1;
-    unsigned char *out =
-        TagFieldReserve((unsigned char *)tag, ignored, (const unsigned char *)separator, count * 2 + 1);
+    char *out = TagFieldReserve(record, size, name, count * 2 + 1);
     if (out == 0)
         return -1;
     *out++ = '$';
     while (count > 0)
     {
-        *out++ = g_hexDigitChars[*(unsigned char *)savedBytes >> 4];
-        *out++ = g_hexDigitChars[*(unsigned char *)savedBytes & 0xf];
-        ++savedBytes;
+        *out++ = g_hexDigitChars[*src >> 4];
+        *out++ = g_hexDigitChars[*src & 0xf];
+        ++src;
         --count;
     }
-    if (g_tagFieldSeparatorEnabled && separator)
+    if (g_tagFieldSeparatorEnabled && name)
         *out++ = g_tagFieldSeparator;
     *out = 0;
-    return (int)out - (int)tag;
+    return out - record;
 }
 
 // FUNCTION: 0x004446E0
@@ -511,19 +509,19 @@ unsigned char *TagFieldSplit(unsigned char *input, unsigned char *output, int si
 
 // Removes a tag and its value from the record, trimming the whitespace left.
 // FUNCTION: 0x00444780
-int TagFieldDelete(char *recordArg, const char *name)
+int TagFieldDelete(char *record, const char *name)
 {
-    unsigned char *record = reinterpret_cast<unsigned char *>(recordArg);
-    unsigned char *data = reinterpret_cast<unsigned char *>(const_cast<char *>(TagFieldFind(recordArg, name)));
+    const char *data = TagFieldFind(record, name);
     if (!data)
         return -1;
-    unsigned char *out = data;
-    while (out != record && out[-1] > ' ')
+    // TagFieldFind returns a position in this writable record.
+    char *out = const_cast<char *>(data);
+    while (out != record && Byte(out[-1]) > ' ')
         --out;
 
-    unsigned char *scan = data;
-    unsigned char *end = data;
-    while (*scan >= ' ')
+    const char *scan = data;
+    const char *end = data;
+    while (Byte(*scan) >= ' ')
     {
         if (*scan == '=')
             break;
@@ -533,11 +531,11 @@ int TagFieldDelete(char *recordArg, const char *name)
     }
     if (*scan != '=')
         end = scan;
-    while (*end > 0 && *end <= ' ')
+    while (Byte(*end) > 0 && Byte(*end) <= ' ')
         ++end;
     while (*end)
         *out++ = *end++;
-    while (out != record && out[-1] <= ' ')
+    while (out != record && Byte(out[-1]) <= ' ')
         --out;
     *out = 0;
     return 0;
@@ -546,17 +544,17 @@ int TagFieldDelete(char *recordArg, const char *name)
 // FUNCTION: 0x00444830
 int TagFieldSetString(char *record, int size, const char *name, const char *text)
 {
-    const unsigned char *value = reinterpret_cast<const unsigned char *>(text);
+    const char *value = text;
     if (!value)
     {
         TagFieldDelete(record, name);
         return 0;
     }
-    char *out = (char *)TagFieldReserve((unsigned char *)record, size, (const unsigned char *)name, 2);
+    char *out = TagFieldReserve(record, size, name, 2);
     if (!out)
         return -1;
     int left = record + size - out - 1;
-    const unsigned char *scan = value;
+    const char *scan = value;
     while (*scan)
     {
         if (*scan == ' ' || *scan == ',')
@@ -569,12 +567,12 @@ int TagFieldSetString(char *record, int size, const char *name, const char *text
     }
     while (*value && left > 0)
     {
-        if (g_tagFieldEncodeTable[*value] & 1)
+        if (g_tagFieldEncodeTable[Byte(*value)] & 1)
         {
             if (left >= 3)
             {
                 *out++ = '%';
-                *out++ = g_hexDigitChars[*value >> 4];
+                *out++ = g_hexDigitChars[Byte(*value) >> 4];
                 *out++ = g_hexDigitChars[*value & 15];
             }
             left -= 3;

@@ -1,9 +1,5 @@
 #pragma once
-// PartyFollow: promoted from the generated draft; offsets and size asserted
-// below. sizeof 0x2C (structs.csv / matched files), 0 virtual slots own, 0
-// overrides.
-#include <set>
-#include <stddef.h>
+// PartyFollow (0x2C bytes)
 class CCArea;
 class CCCreature;
 class CCParty;
@@ -23,16 +19,19 @@ class PartyFollow
     void SetCatchUp(CCCreature *leader, CCCreature *follower); // 0x00760460
     bool ShouldMove(CCCreature *follower, CCCreature *leader,
                     int slot); // 0x00760980
-    static void __cdecl SlotLocation(unsigned int objectId, float *leaderPos, float *leaderDir, int slot,
-                                     CCCreature *follower, CCArea *movement, float *out, char arrival); // 0x007605B0
+    static void __cdecl SlotLocation(unsigned int objectId, const Math::Vector4f &leaderPos,
+                                     const Math::Vector4f &leaderDir, int slot, CCCreature *follower, CCArea *area,
+                                     Math::Vector4f *out, char arrival); // 0x007605B0
     // One row of a formation table (4 floats; the offset is x, y, z). 0x00A38A40 takes the row as `this`.
     struct FormationRow
     {
         float x, y, z, w;
-        Math::Vector4f SlotOffsetLocation(const Math::Vector4f &leaderPos, const Math::Vector4f &leaderDir); // 0x00A38A40
+        Math::Vector4f SlotOffsetLocation(const Math::Vector4f &leaderPos,
+                                          const Math::Vector4f &leaderDir); // 0x00A38A40
     };
-    float *WouldBeLocation(float *out, CCCreature *follower, CCCreature *leader, unsigned int slot, int arrival); // 0x00760810
-    void Update(CCParty *party);                                                                         // 0x00760DC0
+    Math::Vector4f WouldBeLocation(CCCreature *follower, CCCreature *leader, unsigned int slot,
+                                   int arrival); // 0x00760810
+    void Update(CCParty *party);                 // 0x00760DC0
 
     float slotLength[11]; // +0x0
     static FormationRow s_walkFormation[11];

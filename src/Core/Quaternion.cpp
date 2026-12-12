@@ -1,21 +1,16 @@
 // Quaternion and vector operations, GOG 0x004CB340..0x004CC0A0.
 #include "PCH/CorePCH.h"
-#include "Math/MathEpsilon.h"
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
 #include "Math/Point4f.h"
 #include "Quaternion.h"
-#include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include <math.h>
+#include <string.h>
 #include "Endian.h"
-#include "Angle.h"
 #include "Math/Vector3.h"
-#include <ostream>
 #include <dao_x87.h>
 #include "Math/Float4.h"
-#include "Math/PointUA4f.h"
-#include "Math/SineFade.h"
 #include "Math/Math.h"
 
 // FUNCTION: 0x004CB340
@@ -31,13 +26,13 @@ int __cdecl Math::VectorUA4f::Equals4(const float *a, const float *b)
 // FUNCTION: 0x004CB390
 bool __cdecl Math::VectorUA4f::NotEquals4(const float *a, const float *b)
 {
-    return !(unsigned char)Equals4(a, b);
+    return !static_cast<unsigned char>(Equals4(a, b));
 }
 
 // FUNCTION: 0x004CB3B0
 float __cdecl Math::VectorUA4f::Dot4(float *a, float *b)
 {
-    return a[1] * b[1] + *a * *b + a[2] * b[2] + a[3] * b[3];
+    return a[1] * b[1] + a[0] * b[0] + a[2] * b[2] + a[3] * b[3];
 }
 
 namespace Math
@@ -107,10 +102,9 @@ Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, 
     lb.NormalizeW();
     Math::Vector4f t = Math::FromHomogeneous(lb);
     Math::Vector4f u = Math::FromHomogeneous(la);
-    float *o = &out->x;
-    o[0] = t.z * u.y - t.y * u.z;
-    o[1] = t.x * u.z - t.z * u.x;
-    o[2] = t.y * u.x - t.x * u.y;
+    out->x = t.z * u.y - t.y * u.z;
+    out->y = t.x * u.z - t.z * u.x;
+    out->z = t.y * u.x - t.x * u.y;
     return out;
 }
 
@@ -156,12 +150,12 @@ Math::Float4 *Quaternion::RotateVector4(Math::Float4 *out, const Quaternion *q, 
     float zy = q->z * q->y;
     float wy = q->w * q->y;
     float zw = q->z * q->w;
-    Math::PointUA4f r(0.0f, 0.0f, 0.0f, 0.0f);
+    Math::Float4 r;
     r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
     r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
     r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
     r.w = v->w;
-    *reinterpret_cast<Math::PointUA4f *>(out) = r;
+    memcpy(out, &r, sizeof(r));
     return out;
 }
 
@@ -219,7 +213,7 @@ static inline float RotationDot(const Quaternion &a, const Quaternion &b)
 }
 
 static inline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
-                                         float toWeight)
+                                  float toWeight)
 {
     const double aX = fromWeight * a->x;
     const double bX = b->x * toWeight;
@@ -270,10 +264,7 @@ static void SlerpImpl(Quaternion *out, const Quaternion *a, const Quaternion *b,
 // FUNCTION: 0x004CBC10
 Quaternion *__cdecl Quaternion::Slerp(Quaternion *out, const Quaternion *a, const Quaternion *b, float t)
 {
-    out->x = 0.0f;
-    out->y = 0.0f;
-    out->z = 0.0f;
-    out->w = 1.0f;
+    *out = Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
     SlerpImpl(out, a, b, t);
     return out;
 }
@@ -282,9 +273,7 @@ Quaternion *__cdecl Quaternion::Slerp(Quaternion *out, const Quaternion *a, cons
 Quaternion *Quaternion::FromAxisAngle(const float *axis, float angle)
 {
     float s;
-    float *cp = &angle;
-    float *sp = &s;
-    DAO_SinCos(angle * 0.5, sp, cp);
+    DAO_SinCos(angle * 0.5, &s, &angle);
     w = angle;
     x = axis[0] * s;
     y = axis[1] * s;
@@ -336,61 +325,51 @@ Vector3 *Quaternion::GetZAxis(Vector3 *out)
 // FUNCTION: 0x004CBDD0
 Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir)
 {
-    Quaternion *q = out;
-    __declspec(align(16)) Math::Vector4f cross;
-    __declspec(align(16)) Math::Vector4f zdown;
-    zdown.x = 0.0f;
-    zdown.y = 0.0f;
-    zdown.z = -1.0f;
-    zdown.w = 0.0f;
-    Math::Vector4f::Cross(&cross, &zdown, dir);
-    Vector3::Normalized(&zdown, &cross);
-    volatile float dot = -dir->z;
-    float ang = (float)acos((double)dot);
-    q->FromAxisAngle(&zdown.x, ang);
-    Math::Vector4f *ny = Vector3::Normalized(&zdown, q->GetYAxis(&cross));
-    __declspec(align(16)) Math::Vector4f yaxis;
-    yaxis.x = ny->x;
-    yaxis.y = ny->y;
-    yaxis.z = ny->z;
-    yaxis.w = 1.0f;
-    Vector3 *nz = Vector3::Normalized((Vector3 *)&zdown, q->GetZAxis((Vector3 *)&cross));
-    Math::Vector4f zaxis;
-    zaxis.x = nz->x;
-    zaxis.y = nz->y;
-    zaxis.z = nz->z;
-    zaxis.w = 1.0f;
-    zdown.x = zaxis.x;
-    zdown.y = zaxis.y;
-    zdown.z = zaxis.z;
-    zdown.w = zaxis.w;
-    cross.x = zaxis.z;
-    cross.y = zaxis.z;
-    cross.z = zaxis.z;
-    cross.w = 1.0f;
-    zdown.v = _mm_mul_ps(zdown.v, cross.v);
-    cross.x = -0.0f;
-    cross.y = -0.0f;
-    cross.z = 1.0f;
-    cross.w = 0.0f;
-    __declspec(align(16)) struct
+    Math::Vector4f yAxis, zAxis;
+    Math::Vector4f projectedUp;
     {
-        Math::Vector4f nrm, diff;
-    } temps;
-    Math::Vector4f &nrm = temps.nrm, &diff = temps.diff;
-    Math::Vector4f *sub = Math::Vector4f::SubHomogeneous(&diff, &cross, &zdown);
-    Math::Vector4f::NormalizedXYZ(&nrm.x, &sub->x);
-    float d = Math::Vector4f::Dot4(yaxis, nrm);
-    d = 1.0 < (0.0f > d ? 0.0f : d) ? 1.0f : (0.0f > d ? 0.0f : d);
-    Quaternion *qa = (Quaternion *)&cross;
-    float angle2 = (float)acos((double)d);
-    volatile float angle3 = angle2;
-    qa->FromAxisAngle(&zaxis.x, angle3);
-    Quaternion *result = Quaternion::Multiply((Quaternion *)&diff, *qa, *q);
-    q->x = result->x;
-    q->y = result->y;
-    q->z = result->z;
-    q->w = result->w;
+        Math::Vector4f axis;
+        Math::Vector4f down(0.0f, 0.0f, -1.0f, 0.0f);
+        Math::Vector4f::Cross(&axis, &down, dir);
+        Vector3::Normalized(&down, &axis);
+        // The float references preserve the single-precision rounding at each acosf boundary.
+        const float &dot = -dir->z;
+        out->FromAxisAngle(&down.x, acosf(dot));
+
+        Math::Vector4f *y = Vector3::Normalized(&down, out->GetYAxis(&axis));
+        yAxis.x = y->x;
+        yAxis.y = y->y;
+        yAxis.z = y->z;
+        yAxis.w = 1.0f;
+        // GetZAxis and Normalized use only xyz in the same aligned slots as GetYAxis.
+        Vector3 *z = Vector3::Normalized((Vector3 *)&down, out->GetZAxis((Vector3 *)&axis));
+        zAxis.x = z->x;
+        zAxis.y = z->y;
+        zAxis.z = z->z;
+        zAxis.w = 1.0f;
+    }
+
+    float alignment;
+    {
+        Math::Vector4f projection(zAxis);
+        {
+            Math::Vector4f scale(zAxis.z, zAxis.z, zAxis.z, 1.0f);
+            projection.v = _mm_mul_ps(projection.v, scale.v);
+        }
+        Math::Vector4f up(-0.0f, -0.0f, 1.0f, 0.0f);
+        Math::Vector4f difference;
+        Math::Vector4f *sub = Math::Vector4f::SubHomogeneous(&difference, &up, &projection);
+        Math::Vector4f::NormalizedXYZ(&projectedUp.x, &sub->x);
+        alignment = Math::Vector4f::Dot4(yAxis, projectedUp);
+        alignment = 1.0 < (0.0f > alignment ? 0.0f : alignment) ? 1.0f : (0.0f > alignment ? 0.0f : alignment);
+    }
+    {
+        Quaternion correction;
+        const float &angle = acosf(alignment);
+        correction.FromAxisAngle(&zAxis.x, angle);
+        Quaternion product;
+        *out = *Quaternion::Multiply(&product, correction, *out);
+    }
     return out;
 }
 
@@ -413,9 +392,5 @@ const Quaternion *__cdecl Quaternion::UnitW()
 // FUNCTION: 0x004CC060
 Quaternion::Quaternion(bool unitW)
 {
-    const Quaternion &source = unitW ? *UnitW() : *Zero();
-    x = source.x;
-    y = source.y;
-    z = source.z;
-    w = source.w;
+    *this = unitW ? *UnitW() : *Zero();
 }

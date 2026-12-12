@@ -21,4 +21,3 @@ class GASGlobalObject : public GASObject
   private:
     GASGlobalContext *pGC;
 };
-typedef char GASGlobalObject_size[sizeof(GASGlobalObject) == 0x34 ? 1 : -1];

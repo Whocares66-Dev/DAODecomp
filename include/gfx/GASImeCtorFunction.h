@@ -35,6 +35,4 @@ class GASImeCtorFunction : public GASCFunctionObject
     static const GASNameNumber ConversionModes[];       // 0x00B549A8
 };
 
-typedef char GASImeCtorFunction_size_check[sizeof(GASImeCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

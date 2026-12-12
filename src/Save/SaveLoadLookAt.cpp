@@ -20,6 +20,7 @@
 #include "Math/Vector4fDistance.h"
 
 float g_lookDistanceLimitsSquared[4];
+float RandomUnitFloat();
 
 namespace Animation
 {
@@ -53,7 +54,7 @@ inline LookAt::AimInfo::~AimInfo()
 {
     if (position != 0)
     {
-        ::operator delete(position);
+        delete position;
         position = 0;
     }
 }
@@ -140,26 +141,14 @@ void LookAt::SetEyePlacement(const Math::Vector4f *eyePosition, const Quaternion
     }
     if (rotation != 0)
     {
-        eyeRotation.x = rotation->x;
-        eyeRotation.y = rotation->y;
-        eyeRotation.z = rotation->z;
-        eyeRotation.w = rotation->w;
+        eyeRotation = *rotation;
     }
     if (offset != 0)
     {
-        eyeOffsetRotation.x = offset->x;
-        eyeOffsetRotation.y = offset->y;
-        eyeOffsetRotation.z = offset->z;
-        eyeOffsetRotation.w = offset->w;
+        eyeOffsetRotation = *offset;
     }
     Quaternion product;
-    Quaternion *p = Quaternion::Multiply(&product, eyeRotation, eyeOffsetRotation);
-    float *src = (float *)p;
-    float *dst = (float *)&eyeOrientation;
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
+    eyeOrientation = *Quaternion::Multiply(&product, eyeRotation, eyeOffsetRotation);
     dirty = 1;
 }
 
@@ -248,6 +237,7 @@ void LookAt::RecomputeTargetRotation()
             RotationInputs inputs;
             Quaternion &rotation = inputs.rotation;
             Vector3 &dir = inputs.direction;
+            // The normalized direction outlives the delta. FromYawPitchRoll reuses the delta slot.
             _mm_store_ps(&rotation.x, _mm_sub_ps(targetPosition.v, eyePosition.v));
             Vector3::Normalized(&dir, reinterpret_cast<const Vector3 *>(&rotation));
             new (&rotation)
@@ -269,17 +259,13 @@ void LookAt::RecomputeTargetRotation()
         dirty = 0;
         return;
     }
-    const Quaternion *v = Quaternion::UnitW();
-    targetRotation.x = v->x;
-    targetRotation.y = v->y;
-    targetRotation.z = v->z;
-    targetRotation.w = v->w;
+    targetRotation = *Quaternion::UnitW();
     dirty = 0;
 }
 
 // FUNCTION: 0x006CA450
-bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp,
-                                  AimInfo *aimInfo)
+bool LookAt::GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Math::Vector4f *outPos, Quaternion *outRot,
+                                  Quaternion *outUp, AimInfo *aimInfo)
 {
     if (aimInfo != 0)
     {
@@ -291,8 +277,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outP
         }
     }
 
-    GraphicsStructures::Object *object =
-        static_cast<GraphicsStructures::Object *>(static_cast<Graphics::IBaseObject *>(model));
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(model);
     if (object == 0)
     {
         return false;
@@ -362,17 +347,13 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outP
                     Quaternion product;
                     Quaternion conjugate;
                     const Quaternion *up = Quaternion::Multiply(&product, *orientation.Conjugate(&conjugate), rotation);
-                    reinterpret_cast<Math::VectorUA4f *>(outUp)->Math::VectorUA4f::VectorUA4f(
-                        *reinterpret_cast<const Math::Vector4f *>(up));
+                    // The product goes straight to the Vector4f copy constructor at 0x004621A0.
+                    outUp->Math::VectorUA4f::VectorUA4f(*reinterpret_cast<const Math::Vector4f *>(up));
                 }
                 return true;
             }
         }
-        const Quaternion *unit = Quaternion::UnitW();
-        outUp->x = unit->x;
-        outUp->y = unit->y;
-        outUp->z = unit->z;
-        outUp->w = unit->w;
+        *outUp = *Quaternion::UnitW();
     }
     return true;
 }
@@ -442,11 +423,10 @@ void LookAt::Apply(float dt, bool force)
 }
 
 // FUNCTION: 0x006CAAD0
-unsigned char LookAt::GetModelEyePlacementThiscall(void *model, Math::Vector4f *outPos, Quaternion *outRot,
-                                                   Quaternion *outUp, AimInfo *aimInfo)
+bool LookAt::GetModelEyePlacementThiscall(Graphics::IBaseObject *model, Math::Vector4f *outPos, Quaternion *outRot,
+                                          Quaternion *outUp, AimInfo *aimInfo)
 {
-    int r = GetModelEyePlacement(this, model, outPos, outRot, outUp, aimInfo);
-    return (unsigned char)r;
+    return GetModelEyePlacement(this, model, outPos, outRot, outUp, aimInfo);
 }
 
 // From src/Animation/0x006CAB00_LookAt_Enable.cpp
@@ -516,16 +496,11 @@ void LookAt::GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Qua
         v.x = object->orientation.x;
         v.y = object->orientation.y;
         v.z = object->orientation.z;
-        *outRot =
-            Quaternion::FromYawPitchRoll(Vector3::ToAngle(v), Vector3::Elevation(&v), 0.0f);
+        *outRot = Quaternion::FromYawPitchRoll(Vector3::ToAngle(v), Vector3::Elevation(&v), 0.0f);
     }
     if (outUp != 0)
     {
-        const float *p = &Quaternion::UnitW()->x;
-        outUp->x = p[0];
-        outUp->y = p[1];
-        outUp->z = p[2];
-        outUp->w = p[3];
+        *outUp = *Quaternion::UnitW();
     }
 }
 
@@ -562,15 +537,6 @@ unsigned int LookAt::FillAttackTargetSlot(AimInfo *aimInfo)
     // The original falls through without a return value when no projectile is
     // found.
 }
-
-namespace Lod
-{
-
-}
-
-float RandomUnitFloat();
-
-extern float g_lookDistanceLimitsSquared[4];
 
 // FUNCTION: 0x006CAD80
 void LookAt::Update(float dt)

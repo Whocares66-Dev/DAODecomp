@@ -24,13 +24,6 @@ class CameraRig;
 #endif
 class CCCreature;
 class CCObject;
-class FocusCameraOnObjectMessage;
-class PerformAbilityMessage;
-class UseObjectMessage;
-namespace ECBase
-{
-class ECString;
-}
 namespace Messages
 {
 class ClassInfo;
@@ -77,10 +70,6 @@ class ToggleFullPartySelectMessage;
 class ToggleHoldPartyMessage;
 class ToggleRunWalkMessage;
 class ToggleTacticalCameraMessage;
-namespace world
-{
-class Hit;
-}
 
 class GameModeExplore : public GameMode
 {
@@ -159,7 +148,7 @@ class GameModeExplore : public GameMode
     static int __cdecl IsHostileTargetCandidate(CCObject *object);         // 0x0070EF20
     static int __cdecl IsUsableObjectCandidate(CCObject *obj);             // 0x0070EFA0
     void MarkAimedArea();                                              // 0x00710B90
-    int MoveTo(int id, const Math::Vector4f *dest, int mode);          // 0x0070BE80
+    int MoveTo(int id, Math::Vector4f *dest, int mode);                // 0x0070BE80
     bool PerformActionOnTarget(CCObject *target, int kind, int flag);      // 0x00712830
     World::RaycastHit *PickUnderCursor();                              // 0x0070EAA0
     void RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list); // 0x007121E0
@@ -179,8 +168,6 @@ class GameModeExplore : public GameMode
     void UpdateSelectedTargetMarker();                  // 0x00712700
     void UseAbility(int a, int b, int c, int d, Math::Vector4f * e); // 0x00711680
     bool ValidTarget(CCObject *t, unsigned char flags);     // 0x0070D550
-    // void * GameModeExplore(void*src);  // 0x0070C5A0 (signature not declarable
-    // here)
     void SelectTarget(int param_1); // 0x0070D030
     void AutoLevelUpParty();        // 0x0070D760
 

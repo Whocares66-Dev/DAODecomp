@@ -3580,7 +3580,7 @@ void Fesl::AchievementManagerImpl::vf10()
         Transactor *request = static_cast<AchievementService *>(unk3C->GetService1())->vf00();
         {
             MemberCallback cb(this, m);
-            request->RegisterHandler(reinterpret_cast<HandlerKey *>(&g_achiCmdAchievementStatusChange), cb.rawWords, 0);
+            request->RegisterHandler(&g_achiCmdAchievementStatusChange, cb, 0);
         }
         const char **data;
         unsigned size = 0;

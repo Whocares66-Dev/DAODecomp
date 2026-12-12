@@ -1,5 +1,4 @@
 #pragma once
-class ResRef;
 #include "NoWinClassMacros.h"
 // CCItem: RTTI bases CCObject (+0) and CItem (+0x440, its own vftable
 // 0x00B1C4E4); sizeof 0x700 (structs.csv: operator new(0x700) in
@@ -85,7 +84,7 @@ class CCItem : public CCObject, public CItem
     static void __cdecl SaveSchema(Gff4::Template *schema,
                                    Gff4::RootedFile *file); // 0x007570F0
     static CCItem *CreateFromTemplate(const ResRef *resref,
-                                      void *tagStruct); // 0x00757EB0
+                                      ECBase::ECString *tag); // 0x00757EB0
     static bool __cdecl CreateItemsFromTemplate(const ResRef *resref, ECBase::ECString *tag, int stackSize,
                                                 std::vector<CCItem *> *outItems); // 0x007595A0
     static void RemoveAllEffectsCallback(CCItem *item);                             // 0x0069EC40
@@ -142,15 +141,15 @@ class CCItem : public CCObject, public CItem
                               unsigned int creatorId);              // 0x00757B90
     void RemovePropertyEffects(CCObject *creature, unsigned index); // 0x00757CF0
     void BuildOnHitEvents(std::vector<CScriptEvent *> *events, AttackRecord *record,
-                          unsigned int b);                 // 0x00757FC0
-    void QueueOnHitEvents(unsigned int a, unsigned int b); // 0x00758180
+                          unsigned int creatorId);                       // 0x00757FC0
+    void QueueOnHitEvents(AttackRecord *record, unsigned int creatorId); // 0x00758180
     int CopyFrom(CCItem *src, int flag);                   // 0x007589D0
-    void ApplyPropertyVfx(void *item, int index, unsigned int propertyId,
+    void ApplyPropertyVfx(CCItem *item, int index, unsigned int propertyId,
                           int power);                                // 0x00758FD0
-    void ApplyProperty(CCObject *target, CCObject *item, int index); // 0x00759190
+    void ApplyProperty(CCObject *target, CCItem *item, int index);   // 0x00759190
     CCItem *SplitOff(int count);                                     // 0x00759740
     bool ApplyLastOnHitPropertyVfx(CCItem *outerItem);               // 0x00759880
-    void ApplyProperties(CCObject *wearer, CCObject *outerItem);     // 0x00759A40
+    void ApplyProperties(CCObject *wearer, CCItem *outerItem);       // 0x00759A40
 
     // own fields (CItem ends at +0x4A8)
     unsigned int wearerId;   // +0x4A8: the creature wearing it, -1 when not

@@ -8,8 +8,6 @@
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxName.h"
 
-#include "OC3Ent/Face/FxFaceGraphHashEntries.h"
-
 namespace OC3Ent
 {
 namespace Face
@@ -22,15 +20,11 @@ class FxCompiledFaceGraph;
 
 struct FxCompiledFaceGraphLink
 {
-    __forceinline FxCompiledFaceGraphLink(unsigned index, int type, const FxArray<float> &values)
+    FxCompiledFaceGraphLink(unsigned index, int type, const FxArray<float> &values)
         : nodeIndex(index), linkFnType(type), params(values)
     {
     }
-    __forceinline FxCompiledFaceGraphLink() : nodeIndex(~0u), linkFnType(-1), params(0)
-    {
-    }
-    __forceinline FxCompiledFaceGraphLink(const FxCompiledFaceGraphLink &other)
-        : nodeIndex(other.nodeIndex), linkFnType(other.linkFnType), params(other.params)
+    FxCompiledFaceGraphLink() : nodeIndex(~0u), linkFnType(-1), params(0)
     {
     }
     void Clear(); // 0x00A1A8F0
@@ -45,41 +39,21 @@ void FUN_00A1AB80(FxCompiledFaceGraphLink *first, FxCompiledFaceGraphLink *end);
 // Array storage owns the constructed links during copy construction and growth.
 template <> struct FxArrayStorage<FxCompiledFaceGraphLink> : public FxArrayFields<FxCompiledFaceGraphLink>
 {
-    __forceinline FxArrayStorage()
+    FxArrayStorage()
     {
     }
 
-    explicit __forceinline FxArrayStorage(unsigned length)
+    explicit FxArrayStorage(unsigned length)
     {
-        FxCompiledFaceGraphLink *buffer;
-        if (length == 0)
-            buffer = 0;
-        else
-            buffer = static_cast<FxCompiledFaceGraphLink *>(FxAlloc(length * sizeof(*data)));
-        data = buffer;
+        data = AllocateArrayStorage<FxCompiledFaceGraphLink>(length);
         capacity = length;
         count = 0;
     }
 
-    enum StoreMode
-    {
-        storeImmediately
-    };
-
-    __forceinline FxArrayStorage(unsigned length, StoreMode)
-    {
-        if (length == 0)
-            data = 0;
-        else
-            data = static_cast<FxCompiledFaceGraphLink *>(FxAlloc(length * sizeof(*data)));
-        capacity = length;
-        count = 0;
-    }
-
-    __forceinline ~FxArrayStorage();
+    inline ~FxArrayStorage();
 };
 
-template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray();
+template <> inline FxArray<FxCompiledFaceGraphLink>::~FxArray();
 
 struct FxCompiledFaceGraphNode
 {
@@ -121,7 +95,7 @@ struct FxChannelNodeState
     bool started;       // +0x2C
 };
 
-template <> __forceinline FxArray<FxChannelNodeState>::~FxArray()
+template <> inline FxArray<FxChannelNodeState>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
     data = 0;
@@ -139,26 +113,6 @@ struct FxCompiledNodeType
     FxObject *(*create)(); // the node class's create function (none for the two engine-side node types)
 };
 
-struct FxCompiledFaceGraphHash : public FxHashTable
-{
-    unsigned int count;
-    unsigned int removed;
-    unsigned int collisions;
-    unsigned int hits;
-    FxCompiledHashBucket buckets[2048];
-
-    __forceinline FxCompiledFaceGraphHash() : count(0), removed(0), collisions(0), hits(0)
-    {
-    }
-    ~FxCompiledFaceGraphHash(); // 0x00A1B900
-
-    FxArchive &Serialize(FxArchive &arc);                    // 0x00A1AF90
-    bool Insert(const char *key, const unsigned int &value); // 0x00A16010
-    bool Contains(const char *text);                         // 0x00A1A9C0
-    unsigned int CountNonEmpty() const;                      // 0x00A19B20
-    bool Find(const char *key, unsigned int &out);           // 0x00A1A920
-};
-
 class FxCompiledFaceGraph
 {
   public:
@@ -174,7 +128,6 @@ class FxCompiledFaceGraph
     void Compile(FxFaceGraph *graph);              // 0x00A1BE80
 };
 
-class FxArchive;
 FxArchive &__cdecl operator<<(FxArchive &arc,
                               FxCompiledFaceGraph &graph); // 0x00A1C2E0
 

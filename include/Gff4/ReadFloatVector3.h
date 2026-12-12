@@ -11,7 +11,7 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
     {
         Gff4::ImageView imageInfo;
         Gff4::FileHeader *header = GetQword_0x0(&imageInfo)->data;
-        const char *dataBase = reinterpret_cast<const char *>(header) + header->dataOffset;
+        const char *dataBase = header->Data();
         int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);
     }

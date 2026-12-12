@@ -25,12 +25,9 @@ double __cdecl GetDoubleAtOffset(char *base, int offset);
 
 namespace Gff4
 {
-class Field;
 class ListReader;
 class GenericRef;
 struct ListPtr;
-class ImageView;
-struct FileHeader;
 
 __declspec(noinline) const wchar_t *ReadStringPtrAt(void *base, int offset);
 unsigned int ReadDwordAt(void *base, unsigned int offset);
@@ -63,13 +60,13 @@ class StructReader
     {
     }
     StructReader(void *base, unsigned int size, unsigned int type, void *data); // 0x004D50E0
-    StructReader(unsigned int size, unsigned int type, unsigned int base, unsigned int data)
+    StructReader(unsigned int size, unsigned int type, FileHeader *base, char *data)
     {
         imageSize = size;
         typeIndex = type;
-        image = (FileHeader *)base;
-        dataPtr = (char *)data;
-        if (data > base + size || data <= base)
+        image = base;
+        dataPtr = data;
+        if (!ImageView::ContainsAddress(base, size, data))
         {
             image = 0;
             imageSize = 0;
@@ -94,7 +91,7 @@ class StructReader
         {
             ImageView buf;
             FileHeader *header = GetQword_0x0(&buf)->data;
-            char *base = reinterpret_cast<char *>(header) + header->dataOffset;
+            char *base = header->Data();
             return ReadStringPtrAt(base, dataPtr + field->offset - base);
         }
         return *defaultValue;
@@ -109,7 +106,7 @@ class StructReader
         {
             ImageView buf;
             FileHeader *header = GetQword_0x0(&buf)->data;
-            char *data = reinterpret_cast<char *>(header) + header->dataOffset;
+            char *data = header->Data();
             return ReadDwordAt(data, field->offset + static_cast<unsigned int>(dataPtr - data));
         }
         return *value;
@@ -147,7 +144,7 @@ class StructReader
     __declspec(noalias) ListPointer *GetListReaderById(ListPointer *out, unsigned int id);
     Math::Vector4f *ReadFloatVector4ById(Math::Vector4f *out, unsigned int id, float *defaultValue); // 0x0057E790
     __declspec(noalias) Math::Vector4f *ReadFloatVector4ById(void *out, unsigned int id,
-                                                             void *defaultValue); // 0x00589D70
+                                                             void *defaultValue);                         // 0x00589D70
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const Field *field, const float *defaultValue); // 0x00587F20
     __declspec(noalias) Math::Vector4f *ReadFloatVector3ById(Math::Vector4f *out, int fieldId,
                                                              const float *defaultValue); // 0x00588290

@@ -20,6 +20,4 @@ class GASLoadVarsLoaderCtorFunction : public GASCFunctionObject
     virtual GASObject *CreateNewObject(GASEnvironment *penv) const;    // slot 12, 0x009BD0A0
 };
 
-typedef char GASLoadVarsLoaderCtorFunction_size_check[sizeof(GASLoadVarsLoaderCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

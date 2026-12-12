@@ -3,6 +3,7 @@
 // load queue and its tasks, the mouse and input-event state, the place/remove-object and background-color tags, and
 // the header-inline COMDATs the object emits first.
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxMovieStates.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxTimers.h"
 #include "gfx/GFxArray.h"
@@ -410,13 +411,6 @@ void GFxInputEventsQueue::PushKeyUp(UInt16 key, UInt8 ascii, GFxSpecialKeysState
     PushKey(key, ascii, 0, 0, flags);
 }
 
-struct GFxState1B : public GFxState
-{
-    virtual void v1();
-    virtual void v2();
-    virtual void Init(GASGlobalContext *pglobalContext, GASStringContext *psc);
-};
-
 // FUNCTION: 0x0094DEB0
 void GFxInputEventsQueue::PushCharacter(UInt character)
 {
@@ -504,20 +498,11 @@ GFxLoadVarsTask::GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path
 
 // FUNCTION: 0x0094DFB0 GFxLoadVarsTask::~GFxLoadVarsTask
 
-struct GFxSharedStateBagView
-{
-    char pad0[0x10];
-    GFxSharedState bag;
-};
-
 // FUNCTION: 0x0094E020
 void GFxMovieRoot::InitExtensions()
 {
-    GASStringContext sc;
-    sc.pContext = pGlobalContext;
-    GFxSharedState *a = &reinterpret_cast<GFxSharedStateBagView *>(pSharedState.GetPtr())->bag;
-    sc.SWFVersion = 8;
-    GFxState1B *pstate = static_cast<GFxState1B *>(a->GetStateAddRef(static_cast<GFxState::StateType>(0x1B)));
+    GASStringContext sc(pGlobalContext, 8);
+    GFxExtensionState *pstate = pSharedState->GetExtensionStateAddRef();
     if (pstate)
     {
         pstate->Init(pGlobalContext, &sc);
@@ -778,13 +763,6 @@ GFxSprite *GFxMovieRoot::GetModalClip()
     return 0;
 }
 
-struct GFxTestStreamState : public GFxState
-{
-    int TestStatus;
-    virtual void GetParameter(const char *name, GFxString *val);
-    virtual void SetParameter(const char *name, const char *val);
-};
-
 // FUNCTION: 0x00952150
 void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
 {
@@ -844,8 +822,7 @@ UInt64 GFxMovieRoot::GetASTimerMs() const
 {
     UInt64 result;
     char buf[64];
-    GFxTestStreamState *pstream =
-        static_cast<GFxTestStreamState *>(GetStateAddRef(static_cast<GFxState::StateType>(0x20)));
+    GFxTestStreamState *pstream = static_cast<GFxTestStreamState *>(GetStateAddRef(GFxState::State_TestStream));
     if (pstream)
     {
         pstream->Release();
@@ -949,13 +926,14 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
     if (!*pfileLen)
         return false;
     GFxString str;
-    wchar_t *pbuf = static_cast<wchar_t *>(GMemory::Alloc(*pfileLen));
-    pfile->Read(reinterpret_cast<UByte *>(pbuf), *pfileLen);
+    void *pbuf = GMemory::Alloc(*pfileLen);
+    pfile->Read(static_cast<UByte *>(pbuf), *pfileLen);
     SInt length = *pfileLen;
-    UInt16 bom = *pbuf;
+    wchar_t *text = static_cast<wchar_t *>(pbuf);
+    UInt16 bom = *text;
     if (bom == 0xFEFF)
     {
-        wchar_t *p = pbuf + 1;
+        wchar_t *p = text + 1;
         SInt n = length / 2 - 1;
         for (SInt i = 0; i < n; ++i)
             p[i] = GByteUtil::LEToSystem(UInt16(p[i]));
@@ -963,7 +941,7 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
     }
     else if (bom == 0xFFFE)
     {
-        wchar_t *p = pbuf + 1;
+        wchar_t *p = text + 1;
         SInt n = length / 2 - 1;
         for (SInt i = 0; i < n; ++i)
             p[i] = GByteUtil::BEToSystem(UInt16(p[i]));
@@ -971,7 +949,7 @@ bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
     }
     else
     {
-        const char *p = reinterpret_cast<const char *>(pbuf);
+        const char *p = static_cast<const char *>(pbuf);
         if (length > 2 && UByte(p[0]) == 0xEF && UByte(p[1]) == 0xBB && UByte(p[2]) == 0xBF)
             str.AppendString(p + 3, length - 3);
         else
@@ -4699,8 +4677,6 @@ GFxMovieRoot::GFxMovieRoot()
 }
 
 // FUNCTION: 0x0095AFC0 GFxMovieRoot::SetMouseCursorCount
-
-typedef GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor> GFxEventHandlerNode;
 
 // FUNCTION: 0x0095AFE0 GFxMovieRoot::GetMouseCursorCount
 

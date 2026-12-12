@@ -8,54 +8,34 @@
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
-#include <float.h>
 #include "Gff4/ReadFloatVector3.h"
+#include <float.h>
 
 typedef Gff4::StructReader::ListPointer ListPointer;
+typedef Pathfinding::AreaGridMap::Tree::_Mybase GridTree;
 
-typedef std::wstring WideString;
+// Clear calls the out-of-line tree eraser at 0x004D94A0.
+template __declspec(noinline) void GridTree::_Erase(_Nodeptr);
 
-namespace Gff4
+static inline unsigned int ReadDwordDef(Gff4::StructReader &reader, Gff4::Field *field, unsigned int fallback = 0)
 {
-__declspec(noinline) const wchar_t *ReadStringPtrAt(unsigned int *base, int offset);
-
-__declspec(noinline) float ReadFloat(char *base, int fieldOffset);
-
-} // namespace Gff4
-
-typedef std::map<int, Pathfinding::AreaGridEntry *>::_Mybase ClipTree;
-
-template __declspec(noinline) void ClipTree::_Erase(_Nodeptr);
-
-template <> __declspec(noinline) ClipTree::_Nodeptr ClipTree::_Buynode()
-{
-    _Nodeptr node = this->_Alnod.allocate(1);
-    this->_Alptr.construct(&_Left(node), 0);
-    this->_Alptr.construct(&_Parent(node), 0);
-    this->_Alptr.construct(&_Right(node), 0);
-    _Color(node) = _Black;
-    _Isnil(node) = false;
-    return node;
+    return reader.ReadDword(field, &fallback);
 }
 
-template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
+static inline float ReadFloatDef(Gff4::StructReader &reader, Gff4::Field *field, float fallback = 0.0f)
 {
-    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
-    if (_Isnil(_Ptr))
-    {
-        _SCL_SECURE_OUT_OF_RANGE;
-    }
-    else if (!_Isnil(_Right(_Ptr)))
-    {
-        _Ptr = _Min(_Right(_Ptr));
-    }
-    else
-    {
-        _Nodeptr parent;
-        while (!_Isnil(parent = _Parent(_Ptr)) && _Ptr == _Right(parent))
-            _Ptr = parent;
-        _Ptr = parent;
-    }
+    return reader.ReadFloat(field, &fallback);
+}
+
+template <class T> static inline bool ListData(const ListPointer &list, T *&data, unsigned *count = 0)
+{
+    if (!list.data || list.offset == ~0u)
+        return false;
+    // The grid borrows these mutable arrays from the image.
+    data = const_cast<T *>(ListPointer::EntriesAt<T>(list.data, list.offset));
+    if (count)
+        *count = *ListPointer::HeaderAt(list.data, list.offset);
+    return true;
 }
 
 // FUNCTION: 0x00A48570
@@ -68,26 +48,24 @@ Pathfinding::AreaGridEntry::~AreaGridEntry()
     }
 }
 
-// From src/Resources/0x00A485A0_Gff4_StructReader_MakeListReader.cpp
 // FUNCTION: 0x00A485A0
-inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *valueRef, Field *result)
+inline __declspec(noinline) Gff4::StructReader::ListPointer *Gff4::StructReader::MakeListReader(ListPointer *out,
+                                                                                                Field *field)
 {
-    Gff4::ImageView local_8;
-    if (result != 0)
+    if (field)
     {
-        unsigned int idx = *(unsigned int *)((char *)result->offset + (unsigned int)dataPtr);
-        if (idx != 0xffffffff)
+        unsigned int offset = *ListPointer::HeaderAt(dataPtr, field->offset);
+        if (offset != ~0u)
         {
-            Gff4::FileHeader *header = GetQword_0x0(&local_8)->data;
-            char *data = reinterpret_cast<char *>(header) + header->dataOffset;
-            valueRef->offset = idx;
-            valueRef->data = data;
-            return valueRef;
+            ImageView imageView;
+            out->data = GetQword_0x0(&imageView)->data->Data();
+            out->offset = offset;
+            return out;
         }
     }
-    valueRef->data = 0;
-    valueRef->offset = 0xffffffff;
-    return valueRef;
+    out->data = 0;
+    out->offset = ~0u;
+    return out;
 }
 
 // FUNCTION: 0x00A48600
@@ -131,7 +109,6 @@ bool Pathfinding::AreaGridMap::RemoveAreaGrid(int key)
 // FUNCTION: 0x00A487A0
 Pathfinding::AreaGridMap::AreaGridMap()
 {
-    defaultValue = 0;
 }
 
 // FUNCTION: 0x00A487D0
@@ -140,159 +117,115 @@ Pathfinding::AreaGridMap::~AreaGridMap()
     Clear();
 }
 
-static inline unsigned int ReadDwordDef(Gff4::StructReader &reader, Gff4::Field *field, unsigned int fallback)
-{
-    return reader.ReadDword(field, &fallback);
-}
-
-static inline float ReadFloatDef(Gff4::StructReader &reader, Gff4::Field *field, float fallback)
-{
-    return reader.ReadFloat(field, &fallback);
-}
-
-template <class T> static inline bool ListData(const ListPointer &list, T *&data, unsigned *count)
-{
-    if (!list.data || list.offset == ~0u)
-        return false;
-    data = reinterpret_cast<T *>(list.data + list.offset + 4);
-    if (count)
-        *count = *reinterpret_cast<unsigned *>(list.data + list.offset);
-    return true;
-}
-
-template <class T>
-static inline bool ReadArrayInlZero(Gff4::StructReader &reader, Gff4::Field *field, T *&data, unsigned *count)
-{
-    ListPointer list;
-    reader.MakeListReader(&list, field);
-    *count = 0;
-    return ListData(list, data, count);
-}
-
-template <class T>
-static inline bool ReadArrayInl(Gff4::StructReader &reader, Gff4::Field *field, T *&data, unsigned *count)
-{
-    ListPointer list;
-    reader.MakeListReader(&list, field);
-    return ListData(list, data, count);
-}
-
-template <class T>
-static inline bool ReadArrayById(Gff4::StructReader &reader, unsigned int id, T *&data, unsigned *count)
-{
-    ListPointer list;
-    reader.GetListReaderById(&list, id);
-    return ListData(list, data, count);
-}
-
 // FUNCTION: 0x00A48870
 Pathfinding::MapAbstractionBuilder::~MapAbstractionBuilder()
 {
 }
 
 // FUNCTION: 0x00A48900
-void Pathfinding::AreaGridEntry::Load(Gff4::StructReader key, bool loadAbstraction, void *extra)
+void Pathfinding::AreaGridEntry::Load(Gff4::StructReader root, bool loadAbstraction, void *extra)
 {
     static const float s_minCellSize = 0.01f;
+    Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridArea);
+    if (!field)
+        return;
+
+    Gff4::StructReader reader = root.GetStructField(field);
+
+    unsigned columns = ReadDwordDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNbColumns));
+    Grid *current = grid;
+    current->columns = columns;
+    current->lightSubsetColumns = columns;
+    unsigned rows = ReadDwordDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNbRows));
+    current = grid;
+    current->rows = rows;
+    current->lightSubsetRows = rows;
+
+    float cellSize = ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridCellSize));
+    Grid *cellGrid = grid;
+    cellGrid->cellSize = s_minCellSize > cellSize ? s_minCellSize : cellSize;
+    float halfCellSize = cellSize * 0.5f;
+    float padding =
+        ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridCellPadding), halfCellSize);
+    if (!_isnan(padding))
+    {
+        cellGrid = grid;
+        cellGrid->cellPadding = padding;
+    }
+    else
+    {
+        cellGrid = grid;
+        cellGrid->cellPadding = halfCellSize;
+    }
+    float clearance = ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridClearance));
+    Grid *clearanceGrid = grid;
+    clearanceGrid->clearance = clearance;
+
+    {
+        Math::Vector4f value;
+        reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridBasePos),
+                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
+        Grid *originGrid = grid;
+        _mm_store_ps(&originGrid->originX, value.v);
+        reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNormal),
+                                Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
+        grid->SetNormal(&value);
+    }
+
+    unsigned char *cells = 0;
+    ListPointer cellList;
+    reader.MakeListReader(&cellList, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridData));
+    ListData(cellList, cells);
+
+    unsigned char *soundData = 0;
+    field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridSoundData);
+    if (field && (field->typeWord & 0xffff) == 1)
+    {
+        ListPointer soundList;
+        reader.GetListReaderById(&soundList, Gff4::FieldId::AreaGridSoundData);
+        ListData(soundList, soundData);
+    }
+
+    unsigned char *lightSubsets8 = 0;
+    unsigned short *lightSubsets16 = 0;
     Gff4::TemplateView lightView;
-    Gff4::Field *field = key.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridArea);
+    ListPointer lightList;
+    reader.MakeListReader(&lightList,
+                          reader.GetTemplateView(&lightView)->FindFieldById(Gff4::FieldId::AreaGridLightSubsetData8));
+    unsigned int lightCount = 0;
+    if (!ListData(lightList, lightSubsets8, &lightCount))
+    {
+        ListPointer fallbackList;
+        reader.MakeListReader(
+            &fallbackList, reader.GetTemplateView(&lightView)->FindFieldById(Gff4::FieldId::AreaGridLightSubsetData16));
+        ListData(fallbackList, lightSubsets16, &lightCount);
+    }
+
+    short *heights = 0;
+    field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridHeight);
     if (field)
     {
-        Gff4::StructReader reader = key.GetStructField(field);
-
-        unsigned columns =
-            ReadDwordDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNbColumns), 0);
-        Grid *current = grid;
-        current->columns = columns;
-        current->lightSubsetColumns = columns;
-        unsigned rows = ReadDwordDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNbRows), 0);
-        current = grid;
-        current->rows = rows;
-        current->lightSubsetRows = rows;
-
-        float cellSize =
-            ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridCellSize), 0.0f);
-        Grid *cellGrid = grid;
-        cellGrid->cellSize = 0.01f > cellSize ? s_minCellSize : cellSize;
-        float halfCellSize = cellSize * 0.5;
-        float padding = ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridCellPadding),
-                                     halfCellSize);
-        if (!_isnan(padding))
+        unsigned int heightType = field->typeWord & 0xffff;
+        if (heightType == 3)
         {
-            cellGrid = grid;
-            cellGrid->cellPadding = padding;
+            ListPointer heightList;
+            reader.GetListReaderById(&heightList, Gff4::FieldId::AreaGridHeight);
+            ListData(heightList, heights);
+        }
+    }
+    grid->SetArrays(cells, heights, soundData, lightSubsets8, lightSubsets16, lightCount);
+
+    if (loadAbstraction)
+    {
+        MapAbstraction *abstraction = MapAbstraction::Load(&reader, grid);
+        if (abstraction)
+        {
+            grid->SetAbstraction(abstraction);
         }
         else
         {
-            cellGrid = grid;
-            cellGrid->cellPadding = halfCellSize;
-        }
-        float clearance =
-            ReadFloatDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridClearance), 0.0f);
-        Grid *clearanceGrid = grid;
-        clearanceGrid->clearance = clearance;
-
-        {
-            Math::Vector4f value;
-            reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridBasePos),
-                                    Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
-            Grid *originGrid = grid;
-            _mm_store_ps(&originGrid->originX, value.v);
-            reader.ReadFloatVector3(&value, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNormal),
-                                    Math::Vector4f(0.0f, 0.0f, 0.0f).v.m128_f32);
-            grid->SetNormal(&value);
-        }
-
-        unsigned char *cells = 0;
-        {
-            ListPointer cellList;
-            reader.MakeListReader(&cellList, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridData));
-            ListData(cellList, cells, 0);
-        }
-
-        unsigned char *soundData = 0;
-        field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridSoundData);
-        if (field && (field->typeWord & 0xffff) == 1)
-        {
-            ReadArrayById(reader, Gff4::FieldId::AreaGridSoundData, soundData, 0);
-        }
-
-        unsigned char *lightSubsets8 = 0;
-        unsigned short *lightSubsets16 = 0;
-        unsigned int lightCount;
-        if (!ReadArrayInlZero(
-                reader, reader.GetTemplateView(&lightView)->FindFieldById(Gff4::FieldId::AreaGridLightSubsetData8),
-                lightSubsets8, &lightCount))
-        {
-            ReadArrayInl(reader,
-                         reader.GetTemplateView(&lightView)->FindFieldById(Gff4::FieldId::AreaGridLightSubsetData16),
-                         lightSubsets16, &lightCount);
-        }
-
-        short *heights = 0;
-        field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridHeight);
-        if (field)
-        {
-            unsigned int heightType = field->typeWord & 0xffff;
-            if (heightType == 3)
-            {
-                ReadArrayById(reader, Gff4::FieldId::AreaGridHeight, heights, 0);
-            }
-        }
-        grid->SetArrays(cells, heights, soundData, lightSubsets8, lightSubsets16, lightCount);
-
-        if (loadAbstraction)
-        {
-            MapAbstraction *abstraction = MapAbstraction::Load(&reader, grid);
-            if (abstraction)
-            {
-                grid->SetAbstraction(abstraction);
-            }
-            else
-            {
-                MapAbstractionBuilder builder(grid, -1);
-                grid->SetAbstraction(builder.Build());
-            }
+            MapAbstractionBuilder builder(grid, -1);
+            grid->SetAbstraction(builder.Build());
         }
     }
 }
@@ -305,13 +238,13 @@ Pathfinding::AreaGridEntry::AreaGridEntry(Gff4::StructReader reader, bool loadAb
 }
 
 // FUNCTION: 0x00A48E30
-bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int s0, Gff4::StructReader reader, void *extra)
+bool Pathfinding::AreaGridMap::AddAreaGrid(int areaId, unsigned int gridFlags, Gff4::StructReader reader, void *extra)
 {
     if (Find(areaId) == 0)
     {
         AreaGridEntry *node = new AreaGridEntry(reader, true, extra);
         node->areaId = areaId;
-        node->gridFlags = s0;
+        node->gridFlags = gridFlags;
         entries.insert(Tree::value_type(areaId, node));
     }
     return true;

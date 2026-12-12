@@ -5,11 +5,11 @@
 // - the hash-bucket appends folded with FxArray<FxUnknown_00A09060::Entry>::PushBack (0x00A15D40): defined in
 //   FxCompiledFaceGraph.cpp / FxFaceGraph.cpp they change the hashes' Insert (0x00A16010 keeps esi = 0 across the
 //   append), which then no longer fold.
+#include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxFaceGraphHashEntries.h"
-#include "OC3Ent/Face/FxUnknown_00A09060.h"
+#include "OC3Ent/Face/FxHashBucket.h"
 #include <new>
-#include "OC3Ent/Face/FxArray.h"
 
 namespace OC3Ent
 {
@@ -22,18 +22,25 @@ void ConstructAtFxBone(FxBone *bone)
     new (bone) FxBone;
 }
 
+// Folded with the other hash entry destruction loops at 0x00A1AB10.
+template <>
+void FxArray<FxFaceGraphNodeHashEntry>::DestroyRange16(FxFaceGraphNodeHashEntry *first, FxFaceGraphNodeHashEntry *end)
+{
+    for (; first != end; ++first)
+        if (first)
+            first->~FxFaceGraphNodeHashEntry();
+}
+
 // Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
 void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
 {
-    PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
-                      *reinterpret_cast<const FxUnknown_00A09060::Entry *>(&entry));
+    PushBackHashEntry(*this, entry);
 }
 
 // Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
 template <> __declspec(noalias) void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
 {
-    PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
-                      *reinterpret_cast<const FxUnknown_00A09060::Entry *>(&entry));
+    PushBackHashEntry(*this, entry);
 }
 
 } // namespace Face

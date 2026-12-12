@@ -4348,14 +4348,14 @@ void CCCreature::RaiseAttackImpact(AnimEvent *swing, AttackRecord *impact)
         pc = eq->slots.ItemIn(!right);
     }
     if (pc != 0)
-        pc->QueueOnHitEvents((unsigned int)impact, CGameObject_data.Get());
+        pc->QueueOnHitEvents(impact, CGameObject_data.Get());
     CCCreature *other = g_clientExoApp->GetCreatureById(rec->targetId);
     if (other != 0)
     {
         Equipment *oq = other->equipment.Get();
         CCItem *pc2 = oq->slots.ItemIn(4);
         if (pc2 != 0)
-            pc2->QueueOnHitEvents((unsigned int)impact, rec->targetId);
+            pc2->QueueOnHitEvents(impact, rec->targetId);
     }
 }
 
@@ -5907,7 +5907,7 @@ PortraitProperties::PortraitProperties() : portraitTint(0.0f)
 }
 
 // FUNCTION: 0x006AA440
-bool CCCreature::PlaceInPartyFormation(CCCreature *controlled, float *arg)
+bool CCCreature::PlaceInPartyFormation(CCCreature *controlled, Math::Vector4f *position)
 {
     if (InPartyByte())
     {
@@ -5917,8 +5917,8 @@ bool CCCreature::PlaceInPartyFormation(CCCreature *controlled, float *arg)
             unsigned int b = CGameObject_data.Get();
             int slot = GetParty()->GetFollowerSlot(b, a);
             unsigned int c = controlled->CGameObject_data.Get();
-            PartyFollow::SlotLocation(c, &controlled->position.x, &controlled->orientation.x, slot, this, GetArea(),
-                                      arg, 1);
+            PartyFollow::SlotLocation(c, controlled->position, controlled->orientation, slot, this, GetArea(), position,
+                                      1);
             return true;
         }
     }

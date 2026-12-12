@@ -8,6 +8,11 @@ struct FileHeader
     void SetPlatform(int value);                       // 0x0041CD70 (folded Stub::SetDword_0x8)
     void SetFileTypeAndVersion(int type, int version); // 0x00899700 (folded with CLCDBase::SetOrigin(POINT))
 
+    char *Data()
+    {
+        return reinterpret_cast<char *>(this) + dataOffset;
+    }
+
     unsigned int magic;       // +0x00 'GFF '
     unsigned int version;     // +0x04 'V4.0'
     unsigned int platform;    // +0x08 'PC  '

@@ -15,11 +15,13 @@ namespace OC3Ent
 namespace Face
 {
 
+template <> __declspec(noalias) void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &);
+
 FxList<FxRefString *> *g_fxNameList;
 FxUnknown_00A09060 g_fxNameHashTable;
 
-static inline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list,
-                                                           FxListNode<FxRefString *> *position, FxRefString *value)
+static inline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list, FxListNode<FxRefString *> *position,
+                                                    FxRefString *value)
 {
     FxListNode<FxRefString *> *node = static_cast<FxListNode<FxRefString *> *>(FxAlloc(sizeof(*node)));
     FxListNode<FxRefString *> *previous = position->prev;
@@ -36,9 +38,8 @@ static inline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list,
 }
 
 // FUNCTION: 0x00A08BA0
-FxName::FxName()
+FxName::FxName() : entry(0)
 {
-    entry = 0;
     entry = NullName.entry;
     if (entry)
         ++(*entry)->referenceCount;
@@ -59,16 +60,21 @@ FxString &FxName::GetAsString()
     return (*entry)->string;
 }
 
+static inline void SerializeBuffer(FxArchive &archive, void *data, unsigned int length)
+{
+    if (archive.active)
+    {
+        if (archive.IsSaving())
+            archive.store->vf14(data, length);
+        else
+            archive.store->vfunction5(data, length);
+    }
+}
+
 // FUNCTION: 0x00A08C00
 void FxArchive::SerializeBytes(void *buffer, unsigned int count)
 {
-    if (!active)
-        return;
-    bool saving = mode == 4 || mode == 2 || mode == 3;
-    if (saving)
-        store->vf14(buffer, count);
-    else
-        store->vfunction5(buffer, count);
+    SerializeBuffer(*this, buffer, count);
 }
 
 // FUNCTION: 0x00A08C30
@@ -96,35 +102,40 @@ template <> void FxList<FxRefString *>::RemoveAll(FxRefString *const &value)
     }
 }
 
-} // namespace Face
-} // namespace OC3Ent
-
-template <class T> inline OC3Ent::Face::FxArrayBase<T>::FxArrayBase(const FxArrayBase &src, CopyContents)
+template <> inline FxArrayBase<char>::FxArrayBase(const FxArrayBase &src, CopyContents)
 {
     CopyFxStringBuffer(*this, src);
 }
 
 // FUNCTION: 0x00A08C90 OC3Ent::Face::FxArrayBase<char>::FxArrayBase
-template OC3Ent::Face::FxArrayBase<char>::FxArrayBase(const FxArrayBase &);
+template FxArrayBase<char>::FxArrayBase(const FxArrayBase &);
 
 // The string contains only its buffer, so this copy constructor folds with the buffer copy.
-OC3Ent::Face::FxString::FxString(const FxArrayBase<char> &source) : buf(source, FxArrayBase<char>::CopyContents())
+FxString::FxString(const FxArrayBase<char> &source) : buf(source, FxArrayBase<char>::CopyContents())
 {
 }
 
 // FUNCTION: 0x00A08CF0
-OC3Ent::Face::FxString &OC3Ent::Face::FxString::operator=(const FxString &source)
+FxString &FxString::operator=(const FxString &source)
 {
     FxArrayBase<char> pending(source.buf);
-    char *oldData = static_cast<char *&>(buf.data);
-    buf.data = pending.data;
-    unsigned oldSize = buf.size;
-    buf.size = pending.size;
-    buf.length = pending.length;
-    pending.data = oldData;
-    pending.size = oldSize;
+    buf.Swap(pending);
     return *this;
 }
+
+static __forceinline const char *TerminatedString(FxString &s)
+{
+    if (!s.buf.data)
+    {
+        FxArrayBase<char> temp(16);
+        s.buf.Swap(temp);
+    }
+    s.buf.data[s.buf.length] = 0;
+    return s.buf.data;
+}
+
+} // namespace Face
+} // namespace OC3Ent
 
 // FUNCTION: 0x00A08D30
 bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
@@ -132,32 +143,8 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
     unsigned int count = a.buf.length;
     if (count == b.buf.length)
     {
-        if (!b.buf.data)
-        {
-            OC3Ent::Face::FxArrayBase<char> buffer(16u);
-            b.buf.Swap(buffer);
-        }
-        b.buf.data[b.buf.length] = 0;
-        char *data = b.buf.data;
-        if (!a.buf.data)
-        {
-            OC3Ent::Face::FxArrayBase<char> buffer(16u);
-            a.buf.Swap(buffer);
-        }
-        a.buf.data[a.buf.length] = 0;
-        return !std::char_traits<char>::compare(a.buf.data, data, (unsigned &)count);
-    }
-    return false;
-}
-
-// FUNCTION: 0x00A08DE0
-bool OC3Ent::Face::operator==(const OC3Ent::Face::FxString &lhs, const char *text)
-{
-    OC3Ent::Face::FxString &value = const_cast<OC3Ent::Face::FxString &>(lhs);
-    if (text && value.buf.length == strlen(text))
-    {
-        unsigned int count = value.buf.length;
-        return std::char_traits<char>::compare(value.c_str(), text, count) == 0;
+        const char *rhs = TerminatedString(b);
+        return std::char_traits<char>::compare(TerminatedString(a), rhs, count) == 0;
     }
     return false;
 }
@@ -167,15 +154,15 @@ namespace OC3Ent
 namespace Face
 {
 
-static inline void SerializeBytes(FxArchive &archive, char *data, unsigned int length)
+// FUNCTION: 0x00A08DE0
+bool operator==(const FxString &lhs, const char *text)
 {
-    if (archive.active)
+    if (text && lhs.buf.length == strlen(text))
     {
-        if (archive.IsSaving())
-            archive.store->vf14(data, length);
-        else
-            archive.store->vfunction5(data, length);
+        unsigned int count = lhs.buf.length;
+        return std::char_traits<char>::compare(const_cast<FxString &>(lhs).c_str(), text, count) == 0;
     }
+    return false;
 }
 
 template <class Char> static inline void SaveCharacters(FxArchive &archive, Char *data, unsigned int length)
@@ -185,11 +172,11 @@ template <class Char> static inline void SaveCharacters(FxArchive &archive, Char
         FxArrayBase<char> bytes(length);
         for (unsigned int i = 0; i < length; ++i)
             bytes.data[i] = static_cast<char>(data[i]);
-        SerializeBytes(archive, bytes.data, length);
+        SerializeBuffer(archive, bytes.data, length);
     }
     else
     {
-        SerializeBytes(archive, reinterpret_cast<char *>(data), length);
+        SerializeBuffer(archive, data, length);
     }
 }
 
@@ -200,10 +187,10 @@ FxArchive *FxString::Serialize(FxArchive *ar)
     FxArchive &archive = *ar;
     unsigned short version = 1;
     if (archive.GetArchiveVersion() < 0x6a4 && archive.IsLoading())
-        archive.operator<<(version);
+        archive << version;
 
     unsigned int length = buf.length;
-    archive.operator<<(length);
+    archive << length;
     if (archive.IsSaving())
     {
         SaveCharacters(archive, buf.data, length);
@@ -212,7 +199,7 @@ FxArchive *FxString::Serialize(FxArchive *ar)
     {
         {
             FxArrayBase<char> temp(length + 1);
-            SerializeBytes(archive, temp.data, length);
+            SerializeBuffer(archive, temp.data, length);
             temp.length = length;
             temp.Swap(buf);
         }
@@ -222,19 +209,19 @@ FxArchive *FxString::Serialize(FxArchive *ar)
 }
 
 // FUNCTION: 0x00A08FE0
-bool OC3Ent::Face::FxName::operator==(const char *text) const
+bool FxName::operator==(const char *volatile text) const
 {
-    FxRefString **value = entry;
-    if (!value)
+    FxRefString **slot = entry;
+    if (!slot)
     {
         FxRefString **replacement = NullName.entry;
-        if (entry == value)
+        if (entry == slot)
             entry = replacement;
-        value = replacement;
+        slot = replacement;
     }
-    const char *argument = (const char *volatile &)text;
-    FxRefString *entry = *(FxRefString **)value;
-    return entry->string == argument;
+    const char *argument = text;
+    FxRefString *value = *slot;
+    return value->string == argument;
 }
 
 // FUNCTION: 0x00A09010
@@ -242,27 +229,22 @@ const char *FxName::GetCString()
 {
     if (!entry)
         entry = NullName.entry;
-    FxString *s = &(*entry)->string;
-    if (s->buf.data == 0)
-    {
-        FxArrayBase<char> buffer(16u);
-        s->buf.Swap(buffer);
-    }
-    char *data = s->buf.data;
-    data[*(unsigned int *)&s->buf.length] = 0;
-    return s->buf.data;
+    return TerminatedString((*entry)->string);
 }
 
-template <> __declspec(noalias) void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &);
+static __forceinline unsigned int NameBucket(const char *text)
+{
+    unsigned int hash = 0x1505;
+    unsigned int length = strlen(text);
+    for (unsigned int i = 0; i < length; ++i)
+        hash = hash * 33 + text[i];
+    return hash & 0xfff;
+}
 
 // FUNCTION: 0x00A09060
 bool FxUnknown_00A09060::Find(const char *text, FxRefString **&out)
 {
-    unsigned int hash = 0x1505;
-    unsigned int len = strlen(text);
-    for (unsigned int i = 0; i < len; ++i)
-        hash = hash * 33 + text[i];
-    FxArray<Entry> *bucket = &buckets[hash & 0xfff];
+    FxArray<Entry> *bucket = &buckets[NameBucket(text)];
     Entry *p = bucket->data;
     Entry *end = p + bucket->count;
     while (p != end)
@@ -284,37 +266,6 @@ void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnkn
     new (storage) FxUnknown_00A09060::Entry(*source);
 }
 
-static inline void AssignInternedName(FxUnknown_00A09060::Entry *destination,
-                                             const FxUnknown_00A09060::Entry *source)
-{
-    if (destination != source)
-    {
-        unsigned int capacity;
-        char *data;
-        if (!source->text.buf.length)
-        {
-            capacity = 0;
-            data = 0;
-        }
-        else
-        {
-            capacity = source->text.buf.length + 1;
-            data = capacity == 0 ? 0 : static_cast<char *>(FxAlloc(capacity));
-        }
-        memcpy(data, source->text.buf.data, source->text.buf.length);
-        unsigned int length = source->text.buf.length;
-        if (length)
-            data[length] = 0;
-        char *oldData = destination->text.buf.data;
-        static_cast<char *volatile &>(destination->text.buf.data) = data;
-        unsigned int oldCapacity = static_cast<volatile unsigned &>(destination->text.buf.size);
-        destination->text.buf.size = capacity;
-        static_cast<volatile unsigned &>(destination->text.buf.length) = length;
-        FxFree(oldData, oldCapacity);
-        destination->slot = source->slot;
-    }
-}
-
 // FUNCTION: 0x00A09160
 template <> void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)
 {
@@ -324,7 +275,15 @@ template <> void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)
         const FxUnknown_00A09060::Entry *next = current;
         do
         {
-            AssignInternedName(current, next + 1);
+            const FxUnknown_00A09060::Entry *source = next + 1;
+            if (current != source)
+            {
+                {
+                    FxString replacement(source->text);
+                    current->text.buf.Swap(replacement.buf);
+                }
+                current->slot = source->slot;
+            }
             ++current;
             ++next;
         } while (current != data + count - 1);
@@ -334,18 +293,14 @@ template <> void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)
     if (last)
         last->~Entry();
     last = data + count;
-    memset((void *)last, 0, sizeof(*last));
+    memset(last, 0, sizeof(*last));
 }
 
 // Inserts a string and value into a hash bucket when the string is absent.
 // FUNCTION: 0x00A09250
 bool FxUnknown_00A09060::Insert(const char *text, FxRefString **const &slot)
 {
-    unsigned hash = 0x1505;
-    unsigned len = strlen(text);
-    for (unsigned i = 0; i < len; ++i)
-        hash = hash * 33 + text[i];
-    FxArray<Entry> *b = &buckets[hash & 0xfff];
+    FxArray<Entry> *b = &buckets[NameBucket(text)];
     Entry *p = b->data;
     Entry *end = p + b->count;
     for (;;)
@@ -371,11 +326,7 @@ bool FxUnknown_00A09060::Insert(const char *text, FxRefString **const &slot)
 // FUNCTION: 0x00A09390
 bool FxUnknown_00A09060::Remove(const char *text)
 {
-    unsigned int hash = 0x1505;
-    unsigned int length = strlen(text);
-    for (unsigned int i = 0; i < length; ++i)
-        hash = hash * 33 + text[i];
-    FxArray<Entry> *bucket = &buckets[hash & 0xfff];
+    FxArray<Entry> *bucket = &buckets[NameBucket(text)];
     Entry *item = bucket->data;
     Entry *end = item + bucket->count;
     while (item != end)
@@ -397,7 +348,7 @@ bool FxUnknown_00A09060::Remove(const char *text)
 // FUNCTION: 0x00A09450 OC3Ent::Face::FxArray<OC3Ent::Face::FxUnknown_00A09060::Entry>::~FxArray
 
 // FUNCTION: 0x00A09490
-void OC3Ent::Face::FxName::SetName(const char *text)
+void FxName::SetName(const char *text)
 {
     char buffer[512];
     unsigned end = 0, i = 0;
@@ -423,8 +374,8 @@ void OC3Ent::Face::FxName::SetName(const char *text)
 
     buffer[end] = 0;
     FxRefString **found = 0;
-    const unsigned char success = g_fxNameHashTable.Find(buffer, found);
-    if (success != 0U && found)
+    const bool success = g_fxNameHashTable.Find(buffer, found);
+    if (success && found)
     {
         entry = found;
     }
@@ -438,25 +389,15 @@ void OC3Ent::Face::FxName::SetName(const char *text)
     ++(*entry)->referenceCount;
 }
 
-static __forceinline const char *TerminatedString(FxString &s)
+static __forceinline void ReleaseName(FxRefString **&entry)
 {
-    if (!s.buf.data)
-    {
-        FxArrayBase<char> temp(16);
-        s.buf.Swap(temp);
-    }
-    s.buf.data[s.buf.length] = 0;
-    return s.buf.data;
-}
-
-static __forceinline void ReleaseNameKeyed(FxName *name, FxRefString *value, FxRefString *&key)
-{
-    key = value;
+    FxRefString *value = *entry;
+    FxRefString *key = value;
     if (value && value->referenceCount == 1)
     {
         g_fxNameHashTable.Remove(TerminatedString(value->string));
         g_fxNameList->RemoveAll(key);
-        name->entry = 0;
+        entry = 0;
     }
     if (--value->referenceCount == 0)
     {
@@ -472,46 +413,35 @@ static __forceinline void ReleaseNameKeyed(FxName *name, FxRefString *value, FxR
 // FUNCTION: 0x00A09630
 FxArchive &__cdecl operator<<(FxArchive &arc, FxName &n)
 {
-    FxArchive *archive = &arc;
-    FxName *name = &n;
-    union {
-        FxRefString *key;
-        unsigned int index;
-    } loaded;
-    union {
-        unsigned int version;
-        unsigned int index;
-    } serial;
-
-    serial.version = archive->SerializeClassVersion("FxName", 1, 1);
-    if (archive->IsSaving())
+    unsigned short version = arc.SerializeClassVersion("FxName", 1, 1);
+    if (arc.IsSaving())
     {
         FxString text;
-        if (name->entry)
-            text.operator=((*name->entry)->string);
-        serial.index = archive->AddName(&text);
-        archive->operator<<(serial.index);
+        if (n.entry)
+            text = (*n.entry)->string;
+        unsigned int index = arc.AddName(&text);
+        arc << index;
     }
     else
     {
-        if (name->entry)
-            ReleaseNameKeyed(name, *name->entry, loaded.key);
-        if (static_cast<unsigned short>(serial.version) < 1)
+        if (n.entry)
+            ReleaseName(n.entry);
+        if (version < 1)
         {
             FxString text;
-            text.Serialize(archive);
-            name->SetName(TerminatedString(text));
+            text.Serialize(&arc);
+            n.SetName(TerminatedString(text));
         }
         else
         {
-            loaded.index = static_cast<unsigned int>(-1);
-            archive->operator<<(loaded.index);
-            name->entry = archive->GetNameTableEntry(loaded.index);
-            if (name->entry)
-                ++(*name->entry)->referenceCount;
+            unsigned int index = static_cast<unsigned int>(-1);
+            arc << index;
+            n.entry = arc.GetNameTableEntry(index);
+            if (n.entry)
+                ++(*n.entry)->referenceCount;
         }
     }
-    return *archive;
+    return arc;
 }
 
 // FUNCTION: 0x00A09850
@@ -540,35 +470,9 @@ void FxUnknown_00A09060::Clear()
 }
 
 // FUNCTION: 0x00A098E0
-FxName::FxName(const char *text)
+FxName::FxName(const char *text) : entry(0)
 {
-    entry = 0;
     SetName(text);
-}
-
-static __forceinline void ReleaseName(FxRefString **&entry)
-{
-    FxRefString *value = *entry;
-    FxRefString *key = value;
-    if (value && value->referenceCount == 1)
-    {
-        FxString &text = value->string;
-        if (!text.buf.data)
-        {
-            FxArrayBase<char> buffer(16u);
-            text.buf.Swap(buffer);
-        }
-        text.buf.data[text.buf.length] = 0;
-        g_fxNameHashTable.Remove(text.buf.data);
-        g_fxNameList->RemoveAll(key);
-        entry = 0;
-    }
-    if (--value->referenceCount == 0)
-    {
-        unsigned int size = value->vf00()->GetSize();
-        value->~FxRefString();
-        FxFree(value, size);
-    }
 }
 
 // FUNCTION: 0x00A09900
@@ -609,9 +513,9 @@ void FUN_00A09B50()
         g_fxNameList = static_cast<FxList<FxRefString *> *>(FxAlloc(sizeof(*g_fxNameList)));
         if (g_fxNameList)
             new (g_fxNameList) FxList<FxRefString *>;
-        FxName::NullName.operator=("");
-        FxAnimGroup::Default.operator=("Default");
-        FxActor::defaultActorName.operator=("NewActor");
+        FxName::NullName = "";
+        FxAnimGroup::Default = "Default";
+        FxActor::defaultActorName = "NewActor";
     }
 }
 
@@ -668,7 +572,7 @@ FxUnknown_00A09060::~FxUnknown_00A09060()
     Clear();
 }
 
+FxName FxName::NullName(FxName::kNullName);
+
 } // namespace Face
 } // namespace OC3Ent
-
-OC3Ent::Face::FxName OC3Ent::Face::FxName::NullName(OC3Ent::Face::FxName::kNullName);

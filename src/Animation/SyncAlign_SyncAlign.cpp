@@ -7,20 +7,9 @@
 #include "CClientExoApp.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "ECMemory/ECMemory.h"
 #include "Math/Math.h"
 
-inline void *operator new(unsigned int, Quaternion *p)
-{
-    return p;
-}
-
 extern CRules *g_rules;
-
-namespace Math
-{
-
-}
 
 static inline const ECBase::ECString *AddressOf(const ECBase::ECString &s)
 {
@@ -29,37 +18,13 @@ static inline const ECBase::ECString *AddressOf(const ECBase::ECString &s)
 
 static inline GraphicsStructures::Object *GraphicsObjectOf(CCCreature *creature)
 {
-    Graphics::IBaseObject *c = creature->GetAnimation()->modelLods->currentModel;
-    return static_cast<GraphicsStructures::Object *>(c);
+    Graphics::IBaseObject *model = creature->GetAnimation()->modelLods->currentModel;
+    return static_cast<GraphicsStructures::Object *>(model);
 }
 
 static inline RootMotion *GetRootMotion(AnimBase *anim)
 {
     return &anim->rootMotion;
-}
-
-static inline void RebaseRootMotion(CCCreature *creature, Math::Vector4f *a, Math::Vector4f *b)
-{
-    GetRootMotion(creature->GetAnimation())->Rebase(a, b);
-}
-
-static inline void CopyVector(Math::Vector4f &dst, const Math::Vector4f &src)
-{
-    if (&dst != &src)
-        dst = src;
-}
-
-static inline void SetIdentity(Math::Vector4f &value)
-{
-    value.x = 0.0f;
-    value.y = 0.0f;
-    value.z = 0.0f;
-    value.w = 1.0f;
-}
-
-namespace ECMemory
-{
-
 }
 
 // From src/Animation/0x007C1550_SyncAlign_SyncAlign.cpp
@@ -88,9 +53,9 @@ SyncRecord *SyncAlign::GetRecord()
 void SyncAlign::SetDwarfOffset(float value)
 {
     SyncRecord *rec = GetRecord();
-    float d = s_dwarfOffset - 1.0;
-    d = fabs(d);
-    if (d < Math::EPSILON)
+    float difference = s_dwarfOffset - 1.0;
+    difference = fabs(difference);
+    if (difference < Math::EPSILON)
     {
         rec->dwarfOffset = value;
     }
@@ -108,9 +73,9 @@ void SyncAlign::SetDwarfOffsetFromTable(unsigned int tableId, int rowId, unsigne
     if (creature != 0)
     {
         GdaStore *store = g_rules->gdaStore;
-        CAppearance *obj = creature->appearance;
+        CAppearance *appearance = creature->appearance;
         C2DASource *table = store->FindTable(tableId);
-        if (table != 0 && obj != 0 && obj->appearanceType == 3)
+        if (table != 0 && appearance != 0 && appearance->appearanceType == 3)
         {
             float value = 1.0f;
             if (table->GetFloatByRowId(rowId, 0xe639a8c5, &value) && value > Math::EPSILON)
@@ -141,7 +106,10 @@ void SyncAlign::SetRate(float rate)
             if (rate < 0.0f)
             {
                 rec->atGoal = 0;
-                RebaseRootMotion(owner, &owner->position, &owner->orientation);
+                Math::Vector4f *orientation = &owner->orientation;
+                Math::Vector4f *position = &owner->position;
+                RootMotion *motion = GetRootMotion(owner->GetAnimation());
+                motion->Rebase(position, orientation);
                 rec->rate = rate;
                 return;
             }
@@ -165,10 +133,10 @@ void SyncAlign::SetRate(float rate)
             record->ownRootNode = 0;
             record->atGoal = 0;
             record->rate = 0.0f;
-            RootMotion *rm = &owner->GetAnimation()->rootMotion;
-            rm->hasTargetPosition = 0;
-            rm->hasTargetYaw = 0;
-            rm->runWithoutClip = 0;
+            RootMotion *motion = GetRootMotion(owner->GetAnimation());
+            motion->hasTargetPosition = 0;
+            motion->hasTargetYaw = 0;
+            motion->runWithoutClip = 0;
         }
     }
 }
@@ -179,8 +147,7 @@ void SyncAlign::UpdateRecord()
 {
     if (record != 0 && record->partner != 0)
     {
-        record->partnerNode =
-            record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
+        record->partnerNode = record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
         record->ownRootNode = GraphicsObjectOf(owner)->FindRootNodeByName(AddressOf("root"));
     }
 }
@@ -192,47 +159,30 @@ unsigned char SyncAlign::StepToGoal(float dt, Math::Vector4f *pos, Quaternion *r
 {
     float speed = record->rate * rateScale;
     Math::Vector4f diff, normalized;
-    Quaternion r;
     Math::Vector4f::SubHomogeneous(&diff, goalPos, pos);
-    r.x = goalRot->x;
-    r.y = goalRot->y;
-    r.z = goalRot->z;
-    r.w = goalRot->w;
+    Quaternion nextRotation(*goalRot);
     float length = Math::HomogeneousLength(&diff.x);
     unsigned char done = 1;
-    float step = 0;
-    if (0.10000000149011612 < length)
+    float step = 0.0f;
+    if (length > 0.1f)
     {
         step = speed * dt < length ? speed * dt : length;
-        float t = 1.0f < step / length ? 1.0f : step / length;
+        float fraction = 1.0f < step / length ? 1.0f : step / length;
         Quaternion tmp;
-        Quaternion *q = Quaternion::Slerp(&tmp, rot, goalRot, t);
-        r.x = q->x;
-        r.y = q->y;
+        nextRotation = *Quaternion::Slerp(&tmp, rot, goalRot, fraction);
         done = 0;
-        r.z = q->z;
-        r.w = q->w;
     }
-    float *n = Math::Vector4f::NormalizedXYZ(&normalized.x, &diff.x);
+    const float *n = Math::Vector4f::NormalizedXYZ(&normalized.x, &diff.x);
     Math::Vector4f norm;
     norm.x = n[0];
     norm.y = n[1];
     norm.z = n[2];
     norm.w = n[3];
-    Math::Vector4f scale;
-    scale.x = step;
-    scale.y = step;
-    scale.z = step;
-    scale.w = 1.0f;
+    Math::Vector4f scale(step, step, step, 1.0f);
     norm.v = _mm_mul_ps(norm.v, scale.v);
     Math::Vector4f tmp;
-    Math::Vector4f *p = Math::Vector4f::AddHomogeneous(&tmp, pos, &norm);
-    if (outPos != p)
-        *outPos = *p;
-    outRot->x = r.x;
-    outRot->y = r.y;
-    outRot->z = r.z;
-    outRot->w = r.w;
+    *outPos = *Math::Vector4f::AddHomogeneous(&tmp, pos, &norm);
+    *outRot = nextRotation;
     return done;
 }
 
@@ -254,10 +204,10 @@ void SyncAlign::RefreshWithPartner()
 {
     if (followerId != -1)
     {
-        CCCreature *c = g_clientExoApp->GetCreatureById(followerId);
-        if (c != 0 && c->syncAlign.record != 0 && c->syncAlign.record->partner == owner)
+        CCCreature *follower = g_clientExoApp->GetCreatureById(followerId);
+        if (follower != 0 && follower->syncAlign.record != 0 && follower->syncAlign.record->partner == owner)
         {
-            c->syncAlign.UpdateRecord();
+            follower->syncAlign.UpdateRecord();
         }
     }
     UpdateRecord();
@@ -270,116 +220,89 @@ int SyncAlign::AreBothRatesStopped()
     bool recordStopped = true;
     if (record != 0)
     {
-        recordStopped = record->rate <= Math::EPSILON ? true : false;
+        recordStopped = record->rate <= Math::EPSILON;
     }
     bool partnerStopped = true;
-    CCCreature *c = g_clientExoApp->GetCreatureById(followerId);
-    if (c != 0)
+    CCCreature *follower = g_clientExoApp->GetCreatureById(followerId);
+    if (follower != 0)
     {
-        SyncRecord *r = c->syncAlign.record;
-        if (r != 0 && r->partner == owner)
+        SyncRecord *rec = follower->syncAlign.record;
+        if (rec != 0 && rec->partner == owner)
         {
-            partnerStopped = r->rate <= Math::EPSILON ? true : false;
+            partnerStopped = rec->rate <= Math::EPSILON;
         }
     }
-    if (recordStopped && partnerStopped)
-    {
-        return true;
-    }
-    return false;
+    return recordStopped && partnerStopped;
 }
 
 // From src/Animation/0x007C1B20_SyncAlign_AttachRecord.cpp
 // FUNCTION: 0x007C1B20
-void SyncAlign::AttachRecord(unsigned char flag)
+void SyncAlign::AttachRecord(unsigned char useNodes)
 {
-    SyncRecord *piVar1 = GetRecord();
-    CCCreature *iVar2 = g_clientExoApp->GetCreatureById(partnerId);
-    piVar1->partner = iVar2;
-    piVar1->partnerNode = 0;
-    piVar1->atGoal = 0;
-    if (iVar2 != 0)
+    SyncRecord *rec = GetRecord();
+    CCCreature *partner = g_clientExoApp->GetCreatureById(partnerId);
+    rec->partner = partner;
+    rec->partnerNode = 0;
+    rec->atGoal = 0;
+    if (partner != 0)
     {
-        piVar1->useNodes = flag;
-        int v = owner->CGameObject_data.Get();
-        iVar2->syncAlign.followerId = v;
+        rec->useNodes = useNodes;
+        partner->syncAlign.followerId = owner->CGameObject_data.Get();
         UpdateRecord();
     }
 }
 
 // From src/Animation/0x007C1B70_SyncAlign_AdjustRootMotion.cpp
 // FUNCTION: 0x007C1B70
-void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *pos, Quaternion *inputRotation, Math::Vector4f *outPos,
-                                 Quaternion *outputRotation)
+void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *position, Quaternion *rotation, Math::Vector4f *outPosition,
+                                 Quaternion *outRotation)
 {
-    Quaternion *outRotation = outputRotation;
-    Quaternion *rotation = inputRotation;
-    Math::Vector4f *position = pos;
-    Math::Vector4f *outPosition = outPos;
-    record->partnerNode =
-        record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
+    record->partnerNode = record->partner->GetAnimation()->modelLods->currentModel->FindCrustHookNode(3);
 
-    __declspec(align(16)) Math::Vector4f work;
-    __declspec(align(16)) Math::Vector4f nodeTransform;
-    Math::Vector4f difference;
-    Math::Vector4f partnerPos;
     Quaternion goalRot(0.0f, 0.0f, 0.0f, 1.0f);
-    SyncRecord *rec = record;
-
-    if (!rec->useNodes)
+    if (!record->useNodes)
     {
-        // Partner's orientation (Math::Vector4f) read as a 3D forward vector.
-        const Vector3 &forward = *(const Vector3 *)&rec->partner->orientation;
-        work.x = forward.x;
-        work.y = forward.y;
-        work.z = forward.z;
-        difference.x = -work.x;
-        difference.y = -work.y;
-        difference.z = -work.z;
-        goalRot = *new (reinterpret_cast<Quaternion *>(&partnerPos))
-                      Quaternion(Quaternion::FromYawPitchRoll(Vector3::ToAngle(difference), 0.0f, 0.0f));
+        const Math::Vector4f &orientation = record->partner->orientation;
+        Math::Vector4f forward(orientation.x, orientation.y, orientation.z);
+        Math::Vector4f facing(-forward.x, -forward.y, -forward.z);
+        goalRot = Quaternion::FromYawPitchRoll(Vector3::ToAngle(facing), 0.0f, 0.0f);
     }
     else
     {
-        SetIdentity(nodeTransform);
-        record->partnerNode->GetWorldRotation(&nodeTransform.x);
-        SetIdentity(work);
-        record->ownRootNode->GetWorldRotation(&work.x);
+        Quaternion partnerRotation(0.0f, 0.0f, 0.0f, 1.0f);
+        record->partnerNode->GetWorldRotation(&partnerRotation.x);
+        Quaternion rootRotation(0.0f, 0.0f, 0.0f, 1.0f);
+        record->ownRootNode->GetWorldRotation(&rootRotation.x);
 
-        float ownYaw = Quaternion::Yaw(reinterpret_cast<Quaternion *>(&work));
-        float delta = (ownYaw) - Quaternion::Yaw(rotation);
-        float yaw = Quaternion::Yaw(reinterpret_cast<Quaternion *>(&nodeTransform)) - delta;
-        goalRot = *new (reinterpret_cast<Quaternion *>(&difference))
-                      Quaternion(Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));
+        float ownYaw = Quaternion::Yaw(&rootRotation);
+        float delta = ownYaw - Quaternion::Yaw(rotation);
+        float yaw = Quaternion::Yaw(&partnerRotation) - delta;
+        goalRot = Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f);
     }
 
-    Math::Vector4f goalPos;
-    SetIdentity(goalPos);
-    SetIdentity(partnerPos);
-    record->partnerNode->GetWorldTranslation(&partnerPos.x);
-    SetIdentity(nodeTransform);
-    record->ownRootNode->GetWorldTranslation(&nodeTransform.x);
-
-    Math::Vector4f::SubHomogeneous(&difference, &nodeTransform, position);
-    float offset = record->dwarfOffset;
-    work.x = difference.x;
-    work.y = difference.y;
-    work.z = difference.z;
-    work.w = difference.w;
-
+    // The position calculation reuses the stack slots of the rotations above.
+    Math::Vector4f goalPos(0.0f, 0.0f, 0.0f, 1.0f);
     {
-        __declspec(align(16)) Math::Vector4f scale;
-        scale.x = offset;
-        scale.y = offset;
-        scale.z = offset;
-        scale.w = 1.0f;
-        work.v = _mm_mul_ps(work.v, scale.v);
-        CopyVector(goalPos, *Math::Vector4f::SubHomogeneous(&scale, &partnerPos, &work));
+        Math::Vector4f partnerPos(0.0f, 0.0f, 0.0f, 1.0f);
+        record->partnerNode->GetWorldTranslation(&partnerPos.x);
+        Math::Vector4f rootPos(0.0f, 0.0f, 0.0f, 1.0f);
+        record->ownRootNode->GetWorldTranslation(&rootPos.x);
+
+        Math::Vector4f difference;
+        Math::Vector4f::SubHomogeneous(&difference, &rootPos, position);
+        float offset = record->dwarfOffset;
+        Math::Vector4f rootOffset(difference);
+
+        {
+            Math::Vector4f scale(offset, offset, offset, 1.0f);
+            rootOffset.v = _mm_mul_ps(rootOffset.v, scale.v);
+            goalPos = *Math::Vector4f::SubHomogeneous(&scale, &partnerPos, &rootOffset);
+        }
     }
 
     if (record->atGoal)
     {
-        CopyVector(*outPosition, goalPos);
+        *outPosition = goalPos;
         *outRotation = goalRot;
         return;
     }
@@ -392,13 +315,13 @@ void SyncAlign::StopPartnerRate()
 {
     if (followerId != -1)
     {
-        CCCreature *c = g_clientExoApp->GetCreatureById(followerId);
-        if (c != 0)
+        CCCreature *follower = g_clientExoApp->GetCreatureById(followerId);
+        if (follower != 0)
         {
-            SyncRecord *p = c->syncAlign.record;
-            if (p != 0 && p->partner == owner)
+            SyncRecord *rec = follower->syncAlign.record;
+            if (rec != 0 && rec->partner == owner)
             {
-                c->syncAlign.SetRate(0.0f);
+                follower->syncAlign.SetRate(0.0f);
             }
         }
     }
@@ -411,7 +334,7 @@ SyncAlign::~SyncAlign()
     StopPartnerRate();
     if (record != 0)
     {
-        ::operator delete(record);
+        delete record;
         record = 0;
     }
 }

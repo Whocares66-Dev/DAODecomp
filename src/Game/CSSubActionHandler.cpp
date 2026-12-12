@@ -1280,7 +1280,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             CCCreature *pc = target->GetCreature();
             if (pc && pc->IsControlled() && creature->InPartyByte())
             {
-                creature->PlaceInPartyFormation(pc, &v.pos.x);
+                creature->PlaceInPartyFormation(pc, &v.pos);
                 fv = creature->orientation.v;
                 goto StoreLocation;
             }
@@ -1387,7 +1387,7 @@ int CSSubActionHandler::JumpToLocation(SubAction *subAction, CCObject *owner)
                 offset.v = _mm_sub_ps(position.v, controlled->position.v);
                 if (Vector3::LengthSquared2D(&offset.x) < 0.01f)
                 {
-                    c->PlaceInPartyFormation(controlled, &position.x);
+                    c->PlaceInPartyFormation(controlled, &position);
                 }
             }
         }

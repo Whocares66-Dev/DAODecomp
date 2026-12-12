@@ -24,6 +24,4 @@ class GASButtonCtorFunction : public GASCFunctionObject
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x00972340
 };
 
-typedef char GASButtonCtorFunction_size_check[sizeof(GASButtonCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

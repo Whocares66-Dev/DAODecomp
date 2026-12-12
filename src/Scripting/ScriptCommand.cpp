@@ -4571,7 +4571,7 @@ int ScriptCommand::SETPOSITION(int, int)
                     Math::Vector4f diff;
                     _mm_store_ps(&diff.x, _mm_sub_ps(_mm_load_ps(&pos.x), _mm_load_ps(&controlled->position.x)));
                     if (Vector3::LengthSquared2D(&diff.x) < 0.01f)
-                        c->PlaceInPartyFormation(controlled, &pos.x);
+                        c->PlaceInPartyFormation(controlled, &pos);
                 }
             }
         }

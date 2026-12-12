@@ -6,6 +6,7 @@
 #include "GRenderer.h"
 
 #include "GFxLog.h"
+#include "GFxString.h"
 
 #include "GFxTags.h"
 

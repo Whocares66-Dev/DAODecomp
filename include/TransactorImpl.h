@@ -4,7 +4,7 @@
 #include "ErrorQueue.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/TransactionTransport.h"
-#include "Fesl/FeslUnknown_00420960.h"
+#include "Fesl/LegacyCommand.h"
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/Transactor.h"
 #include "Fesl/AriesConnection.h"
@@ -36,7 +36,8 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     virtual void SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, void *), void *context,
                          unsigned timeout);                                          // 0x00424EC0
     virtual int SendResponse(Fesl::TxnPacket *request);                              // 0x00430A30
-    virtual void RegisterHandler(Fesl::HandlerKey *key, const int *data, int value); // 0x00424FC0
+    virtual void RegisterHandler(const Fesl::LegacyCommand *key, const Fesl::MemberCallback &callback,
+                                 void *context); // 0x00424FC0
     virtual void RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
                                         void *context); // 0x00424F80
     virtual void FUN_0042E340(int value);               // 0x0042E340
@@ -92,23 +93,19 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     struct Slot
     {
         // The inline construction in 0x0042FA30.
-        __forceinline Slot() : used(false)
+        __forceinline Slot() : used(false), context(0)
         {
-            key.name = "";
-            key.qualifier = 0;
-            key.id = 0;
-            context = 0;
             callback.Reset();
         }
 
         bool used;                     // +0x00
-        Fesl::HandlerKey key;          // +0x04
+        Fesl::LegacyCommand key;       // +0x04
         Fesl::MemberCallback callback; // +0x10
-        int context;                   // +0x28
+        void *context;                 // +0x28
     };
 
     Slot *FUN_00420960();                                                 // 0x00420960
-    Slot *FUN_004209A0(Fesl::HandlerKey *key);                            // 0x004209A0
+    Slot *FUN_004209A0(const Fesl::LegacyCommand *key);                   // 0x004209A0
     Slot *FUN_00424A80(const char *name);                                 // 0x00424A80
     bool FUN_00424B90(Fesl::TxnPacket *fields);                           // 0x00424B90
     Fesl::PendingTransaction *FUN_00425020(int id);                       // 0x00425020

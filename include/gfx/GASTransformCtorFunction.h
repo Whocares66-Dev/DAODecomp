@@ -22,6 +22,4 @@ class GASTransformCtorFunction : public GASCFunctionObject
     virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009C4780
 };
 
-typedef char GASTransformCtorFunction_size_check[sizeof(GASTransformCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

@@ -1,18 +1,52 @@
 #include "PCH/ResourcesPCH.h"
 #include "G2DA.h"
-#include "Gff4/StructReader.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
-#include "Gff4/Field.h"
-namespace ECBase { class ECString; }
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
+#include <string.h>
 
-static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
+// The string reader keeps the two offsets separate until it binds the list.
+static inline void SetList(Gff4::ListReader &list, unsigned int dataOffset, unsigned int offset,
                                   Gff4::FileHeader *image, unsigned int size, unsigned int type)
 {
-    list.base = reinterpret_cast<char *>(image) + firstOffset + secondOffset;
+    list.base = reinterpret_cast<char *>(image) + dataOffset + offset;
     list.image = image;
     list.imageSize = size;
     list.elementType = type;
+}
+
+static inline void ClearList(Gff4::ListReader &list)
+{
+    list.base = 0;
+    list.image = 0;
+    list.imageSize = 0;
+    list.elementType = 0xffffffff;
+}
+
+// Table fields contain a byte offset relative to the GFF data. A missing field
+// and a null offset both produce an empty list with no element template.
+static inline void ReadTableList(Gff4::ListReader &list, const Gff4::StructReader &root,
+                                        const Gff4::Field *field)
+{
+    if (field)
+    {
+        unsigned int offset;
+        memcpy(&offset, root.dataPtr + field->offset, sizeof(offset));
+        if (offset != 0xffffffff)
+        {
+            unsigned int type = static_cast<unsigned short>(field->typeWord);
+            Gff4::FileHeader *image = root.image;
+            list.base = image->Data() + offset;
+            list.image = image;
+            list.imageSize = root.imageSize;
+            list.elementType = type;
+            return;
+        }
+    }
+    ClearList(list);
 }
 
 extern const unsigned int DAT_00AF046C;
@@ -82,64 +116,52 @@ int G2DA::vf14()
     return rowCount;
 }
 
-// From src/Resources/0x004ECDD0_G2DA_FreeImage.cpp
 // FUNCTION: 0x004ECDD0
 void G2DA::FreeImage()
 {
-    void *p = imageData;
-    loaded = 0;
-    if (p != 0)
-    {
-        ::operator delete(p);
-    }
+    Gff4::ImageView *view = imageData;
+    loaded = false;
+    if (view)
+        delete view;
     imageData = 0;
     rowCount = 0;
     columnCount = 0;
 }
 
-// From src/Resources/0x004ECE00_G2DA_Release.cpp
 // FUNCTION: 0x004ECE00
 void G2DA::Release()
 {
-    void *p = imageData;
-    if (p != 0)
+    if (imageData)
     {
-        ::operator delete(p);
+        delete imageData;
         imageData = 0;
     }
-    res24.Release();
-    loaded = 0;
+    tableResource.Release();
+    loaded = false;
     rowCount = 0;
     columnCount = 0;
 }
 
-// From src/Resources/0x004ECE30_G2DA_FindRowAndColumn.cpp
 // FUNCTION: 0x004ECE30
-int G2DA::FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, unsigned int *outColumn)
+bool G2DA::FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, unsigned int *outColumn)
 {
     *outRow = FindRow(rowId);
     *outColumn = FindColumn(columnHash);
-    if (*outRow != -1 && *outColumn != -1)
-    {
-        return 1;
-    }
-    return 0;
+    return *outRow != -1 && *outColumn != -1;
 }
 
-// From src/Resources/0x004ECE80_G2DA_GetCellTypeByRowId.cpp
 // FUNCTION: 0x004ECE80
 bool G2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
 {
     int row;
-    unsigned int col;
-    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &row, &col))
+    unsigned int column;
+    if (FindRowAndColumn(rowId, columnHash, &row, &column))
     {
-        return GetCellTypeByIndices(row, col, out);
+        return GetCellTypeByIndices(row, column, out);
     }
     return false;
 }
 
-// From src/Resources/0x004ECED0_G2DA_G2DA.cpp
 // FUNCTION: 0x004ECED0
 G2DA::G2DA(const ECBase::ECString &name)
 {
@@ -148,28 +170,24 @@ G2DA::G2DA(const ECBase::ECString &name)
     this->name = name;
 }
 
-// From src/Resources/0x004ECF60_G2DA_IsLoaded.cpp
 // FUNCTION: 0x004ECF60
 bool G2DA::IsLoaded()
 {
     return loaded;
 }
 
-// From src/Resources/0x004ECF70_G2DA_GetColumnCount.cpp
 // FUNCTION: 0x004ECF70
 unsigned int G2DA::GetColumnCount()
 {
     return columnCount;
 }
 
-// From src/Resources/0x004ECF80_G2DA_G2DA.cpp
 // FUNCTION: 0x004ECF80
 G2DA::~G2DA()
 {
     Release();
 }
 
-// From src/Resources/0x004ECFF0_G2DA_Reset.cpp
 // FUNCTION: 0x004ECFF0
 bool G2DA::Reset()
 {
@@ -177,341 +195,212 @@ bool G2DA::Reset()
     return true;
 }
 
-// From src/Resources/0x004ED000_G2DA_GetStringByRowId.cpp
 // FUNCTION: 0x004ED000
 bool G2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString *out)
 {
-    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
+    if (FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
-        return (this)->GetStringByIndices(rowId, (int)columnHash, out);
+        return GetStringByIndices(rowId, columnHash, out);
     }
     return false;
 }
 
-// From src/Resources/0x004ED050_G2DA_GetFloatByRowId.cpp
 // FUNCTION: 0x004ED050
 bool G2DA::GetFloatByRowId(int rowId, unsigned int columnHash, float *out)
 {
-    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
+    if (FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
-        return GetFloatByIndices(rowId, (int)columnHash, out);
+        return GetFloatByIndices(rowId, columnHash, out);
     }
     return false;
 }
 
-// From src/Resources/0x004ED0A0_G2DA_GetIntByRowId.cpp
 // FUNCTION: 0x004ED0A0
 bool G2DA::GetIntByRowId(int rowId, unsigned int columnHash, int *out)
 {
-    if ((unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
+    if (FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
         return GetIntByIndices(rowId, columnHash, out);
     }
     return false;
 }
 
-// From src/Resources/0x004ED0F0_G2DA_GetBoolByRowId.cpp
 // FUNCTION: 0x004ED0F0
 bool G2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out)
 {
-    bool found = (unsigned char)FindRowAndColumn(rowId, columnHash, &rowId, &columnHash);
-    if (found)
+    if (FindRowAndColumn(rowId, columnHash, &rowId, &columnHash))
     {
-        return GetBoolByIndices(rowId, (int)columnHash, out);
+        return GetBoolByIndices(rowId, columnHash, out);
     }
     return false;
 }
 
-// From src/Resources/0x004ED160_G2DA_FindColumn.cpp
+static __forceinline int FindTableEntry(Gff4::ListReader &entries, unsigned int fieldId, unsigned int key)
+{
+    unsigned int count = ListCount(entries);
+    unsigned int i = 0;
+    if (i < count)
+    {
+        unsigned int defaultValue = 0;
+        for (; i < count; ++i)
+        {
+            Gff4::StructReader row = entries.GetStructElement(i);
+            Gff4::TemplateView layout;
+            Gff4::Field *keyField = row.GetTemplateView(&layout)->FindFieldById(fieldId);
+            if (row.ReadDword(keyField, &defaultValue) == key)
+                return i;
+        }
+    }
+    return -1;
+}
+
 // FUNCTION: 0x004ED160
 int G2DA::FindColumn(unsigned int columnHash)
 {
-    Gff4::ListReader lr;
-    Gff4::StructReader sr;
-    imageData->GetRootStructReader(&sr);
-    Gff4::Field *f;
-    {
-        Gff4::TemplateView buf;
-        f = sr.GetTemplateView(&buf)->FindFieldById(0x2712);
-    }
-    int off;
-    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
-    {
-        SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
-    }
-    else
-    {
-        lr.base = 0;
-        lr.image = 0;
-        lr.imageSize = 0;
-        lr.elementType = 0xffffffff;
-    }
-    unsigned int count = ListCount(lr);
-    unsigned int i = 0;
-    if (i < count)
-    {
-        unsigned int value = 0;
-        for (; i < count; i++)
-        {
-            Gff4::StructReader row = lr.GetStructElement(i);
-            Gff4::TemplateView buf2;
-            Gff4::Field *f2 = row.GetTemplateView(&buf2)->FindFieldById(0x2711);
-            if (row.ReadDword(f2, &value) == columnHash)
-                return i;
-        }
-    }
-    return -1;
+    Gff4::ListReader entries;
+    Gff4::StructReader root;
+    imageData->GetRootStructReader(&root);
+    ReadTableList(entries, root, FindField(root, Gff4::FieldId::G2DAColumnList));
+    return FindTableEntry(entries, Gff4::FieldId::G2DAColumnHash, columnHash);
 }
 
-// From src/Resources/0x004ED250_G2DA_FindRow.cpp
 // FUNCTION: 0x004ED250
 int G2DA::FindRow(int rowId)
 {
-    Gff4::ListReader lr;
-    Gff4::StructReader sr;
-    imageData->GetRootStructReader(&sr);
-    Gff4::Field *f;
-    {
-        Gff4::TemplateView buf;
-        f = sr.GetTemplateView(&buf)->FindFieldById(0x2713);
-    }
-    int off;
-    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
-    {
-        SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
-    }
-    else
-    {
-        lr.base = 0;
-        lr.image = 0;
-        lr.imageSize = 0;
-        lr.elementType = 0xffffffff;
-    }
-    unsigned int count = ListCount(lr);
-    unsigned int i = 0;
-    if (i < count)
-    {
-        unsigned int value = 0;
-        for (; i < count; i++)
-        {
-            Gff4::StructReader row = lr.GetStructElement(i);
-            Gff4::TemplateView buf2;
-            Gff4::Field *f2 = row.GetTemplateView(&buf2)->FindFieldById(0x2715);
-            if ((int)row.ReadDword(f2, &value) == rowId)
-                return i;
-        }
-    }
-    return -1;
+    Gff4::ListReader entries;
+    Gff4::StructReader root;
+    imageData->GetRootStructReader(&root);
+    ReadTableList(entries, root, FindField(root, Gff4::FieldId::G2DARowList));
+    return FindTableEntry(entries, Gff4::FieldId::G2DAColumn1, rowId);
 }
 
-// From src/Resources/0x004ED340_G2DA_Load.cpp
 // FUNCTION: 0x004ED340
 bool G2DA::Load()
 {
     Gff4::StructReader root;
     Gff4::ImageView *view;
-    Gff4::ListReader list2;
-    Gff4::ListReader list1;
-    if (loaded == 1)
+    Gff4::ListReader columns;
+    Gff4::ListReader rows;
+    if (loaded == true)
         return true;
+    if (tableResource.resource == 0)
     {
-        if (res24.resource == 0)
+        tableResource = Resources::Find(name, DAT_00AF046C);
+        if (tableResource.resource == 0)
         {
-            res24 = Resources::Find(name, DAT_00AF046C);
-            if (res24.resource == 0)
-            {
-                return false;
-            }
-        }
-        view = new Gff4::ImageView(res24.Data(), res24.Size());
-        imageData = view;
-        if (view == 0 || !view->IsValid())
-        {
-            res24.Release();
             return false;
         }
-        view->GetRootStructReader(&root);
-        root.ReadListById(&list1, 0x2713);
-        root.ReadListById(&list2, 0x2712);
-        rowCount = list1.elements ? *list1.elements : 0;
-        columnCount = list2.elements ? *list2.elements : 0;
-        loaded = 1;
-        return true;
     }
+    view = new Gff4::ImageView(tableResource.Data(), tableResource.Size());
+    imageData = view;
+    if (view == 0 || !view->IsValid())
+    {
+        tableResource.Release();
+        return false;
+    }
+    view->GetRootStructReader(&root);
+    root.ReadListById(&rows, Gff4::FieldId::G2DARowList);
+    root.ReadListById(&columns, Gff4::FieldId::G2DAColumnList);
+    rowCount = ListCount(rows);
+    columnCount = ListCount(columns);
+    loaded = true;
     return true;
 }
 
-// From src/Resources/0x004ED4E0_G2DA_GetStringByIndices.cpp
 // FUNCTION: 0x004ED4E0
 bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, ECBase::ECString *out)
 {
     unsigned int listOffset;
-    unsigned int fieldOffset;
     Gff4::StructReader root;
     imageData->GetRootStructReader(&root);
-    const Gff4::Field *field = root.GetTemplateView().FindFieldById(0x2713);
+    const Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::G2DARowList);
     Gff4::ListReader list;
     const char *data = root.dataPtr;
-    if (field == 0 || (fieldOffset = field->offset,
-                       listOffset = *reinterpret_cast<const unsigned int *>(fieldOffset + data)) == 0xffffffffu)
+    if (field)
     {
-        list.base = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = 0xffffffff;
+        unsigned int fieldOffset = field->offset;
+        memcpy(&listOffset, fieldOffset + data, sizeof(listOffset));
     }
+    if (field == 0 || listOffset == 0xffffffff)
+        ClearList(list);
     else
-    {
         SetList(list, root.image->dataOffset, listOffset, root.image, root.imageSize,
                 static_cast<unsigned short>(field->typeWord));
-    }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
-    *out = row.ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
+    *out = row.ReadWStringById(columnIndex + Gff4::FieldId::G2DAColumn1, ECBase::ECString());
     return true;
 }
 
-// From src/Resources/0x004ED620_G2DA_GetFloatByIndices.cpp
 // FUNCTION: 0x004ED620
 bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
 {
     Gff4::ListReader list;
     Gff4::StructReader root;
     imageData->GetRootStructReader(&root);
-    Gff4::TemplateView tv;
-    Gff4::Field *field = root.GetTemplateView(&tv)->FindFieldById(0x2713);
-    int v = 0;
-    if (field != 0)
-    {
-        int off = field->offset;
-        char *base = root.dataPtr;
-        v = *(int *)(base + off);
-    }
-    if (field == 0 || v == -1)
-    {
-        list.base = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = 0xffffffff;
-    }
-    else
-    {
-        SetList(list, v, root.image->dataOffset, root.image, root.imageSize,
-                static_cast<unsigned short>(field->typeWord));
-    }
+    Gff4::TemplateView layout;
+    Gff4::Field *field = root.GetTemplateView(&layout)->FindFieldById(Gff4::FieldId::G2DARowList);
+    ReadTableList(list, root, field);
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     {
         float defaultValue = 0.0f;
-        Gff4::Field *f2 = row.GetTemplateView(&tv)->FindFieldById(columnIndex + 0x2715);
-        *out = row.ReadFloat(f2, &defaultValue);
+        Gff4::Field *cell = row.GetTemplateView(&layout)->FindFieldById(columnIndex + Gff4::FieldId::G2DAColumn1);
+        *out = row.ReadFloat(cell, &defaultValue);
     }
     return true;
 }
 
-// From src/Resources/0x004ED6F0_G2DA_GetIntByIndices.cpp
 // FUNCTION: 0x004ED6F0
 bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
 {
     Gff4::StructReader root;
-    Gff4::TemplateView tv;
+    Gff4::TemplateView layout;
     imageData->GetRootStructReader(&root);
-    Gff4::Field *f = root.GetTemplateView(&tv)->FindFieldById(0x2713);
+    Gff4::Field *rows = root.GetTemplateView(&layout)->FindFieldById(Gff4::FieldId::G2DARowList);
     Gff4::ListReader list;
-    int value;
-    if (f == 0 || (value = *(int *)(root.dataPtr + f->offset)) == -1)
-    {
-        list.base = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = 0xffffffff;
-    }
-    else
-    {
-        SetList(list, value, root.image->dataOffset, root.image, root.imageSize,
-                static_cast<unsigned short>(f->typeWord));
-    }
-    Gff4::StructReader item = list.GetStructElement(rowIndex);
-    unsigned int col = columnIndex + 0x2715;
-    rowIndex = 0;
-    Gff4::Field *f2 = item.GetTemplateView(&tv)->FindFieldById(col);
-    int v = item.ReadDword(f2, (unsigned int *)&rowIndex);
-    *out = v;
+    ReadTableList(list, root, rows);
+    Gff4::StructReader row = list.GetStructElement(rowIndex);
+    unsigned int column = columnIndex + Gff4::FieldId::G2DAColumn1;
+    unsigned int defaultValue = 0;
+    Gff4::Field *cell = row.GetTemplateView(&layout)->FindFieldById(column);
+    *out = row.ReadDword(cell, &defaultValue);
     return true;
 }
 
-// From src/Resources/0x004ED7C0_G2DA_GetBoolByIndices.cpp
 // FUNCTION: 0x004ED7C0
 bool G2DA::GetBoolByIndices(int rowIndex, int columnIndex, unsigned char *out)
 {
     Gff4::ListReader list;
     Gff4::StructReader root;
-    Gff4::TemplateView tmp;
-    int iVar1;
-
+    Gff4::TemplateView layout;
     imageData->GetRootStructReader(&root);
-    Gff4::Field *fv = root.GetTemplateView(&tmp)->FindFieldById(0x2713);
-    if (fv == 0 || (iVar1 = *(int *)(root.dataPtr + fv->offset)) == -1)
-    {
-        list.base = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = 0xffffffff;
-    }
-    else
-    {
-        unsigned int f = static_cast<unsigned short>(fv->typeWord);
-        int img = (int)root.image;
-        int ds = img + iVar1 + root.image->dataOffset;
-        list.base = (char *)ds;
-        list.image = root.image;
-        list.imageSize = root.imageSize;
-        list.elementType = f;
-    }
+    Gff4::Field *rows = root.GetTemplateView(&layout)->FindFieldById(Gff4::FieldId::G2DARowList);
+    ReadTableList(list, root, rows);
     Gff4::StructReader row = list.GetStructElement(rowIndex);
-    unsigned int col = columnIndex + 0x2715;
+    unsigned int column = columnIndex + Gff4::FieldId::G2DAColumn1;
     {
         unsigned char defaultValue = 0;
-        Gff4::Field *fv2 = row.GetTemplateView(&tmp)->FindFieldById(col);
-        unsigned char v = row.ReadByte(fv2, &defaultValue);
-        *out = v != 0;
+        Gff4::Field *cell = row.GetTemplateView(&layout)->FindFieldById(column);
+        *out = row.ReadByte(cell, &defaultValue) != 0;
     }
     return true;
 }
 
-// From src/Resources/0x004ED8A0_G2DA_GetRowStruct.cpp
 // FUNCTION: 0x004ED8A0
 bool G2DA::GetRowStruct(int rowIndex, Gff4::StructReader *out)
 {
-    Gff4::ListReader lr;
-    Gff4::StructReader sr;
-    imageData->GetRootStructReader(&sr);
-    Gff4::Field *f;
-    {
-        Gff4::TemplateView buf;
-        f = sr.GetTemplateView(&buf)->FindFieldById(0x2713);
-    }
-    int off;
-    int count;
-    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
-    {
-        SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
-    }
-    else
-    {
-        lr.base = 0;
-        lr.image = 0;
-        lr.imageSize = 0;
-        lr.elementType = 0xffffffff;
-    }
-    count = ListCount(lr);
+    Gff4::ListReader rows;
+    Gff4::StructReader root;
+    imageData->GetRootStructReader(&root);
+    ReadTableList(rows, root, FindField(root, Gff4::FieldId::G2DARowList));
+    int count = ListCount(rows);
     if (count > rowIndex)
     {
-        *out = lr.GetStructElement(rowIndex);
+        *out = rows.GetStructElement(rowIndex);
         return true;
     }
     return false;
 }
 
-// From src/Resources/0x004ED970_G2DA_GetCellTypeByIndices.cpp
 // FUNCTION: 0x004ED970
 bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
 {
@@ -519,71 +408,47 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
     Gff4::StructReader root;
     imageData->GetRootStructReader(&root);
     const Gff4::FileHeader *hdr = imageData->data;
+    // V0.2 records the column type explicitly. Earlier files use the cell's GFF type.
     if (hdr->fileVersion == 0x322e3056)
     {
-        Gff4::Field *field = root.GetTemplateView().FindFieldById(0x2712);
-        int idx;
-        if (field == 0 || (idx = *(int *)(root.dataPtr + field->offset)) == -1)
-        {
-            list.base = 0;
-            list.image = 0;
-            list.imageSize = 0;
-            list.elementType = 0xffffffff;
-        }
-        else
-        {
-            SetList(list, idx, root.image->dataOffset, root.image, root.imageSize,
-                    static_cast<unsigned short>(field->typeWord));
-        }
-        Gff4::StructReader row = list.GetStructElement(columnIndex);
+        Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::G2DAColumnList);
+        ReadTableList(list, root, field);
+        Gff4::StructReader column = list.GetStructElement(columnIndex);
         {
             unsigned char defaultValue = 0;
-            Gff4::Field *f2 = row.GetTemplateView().FindFieldById(0x2af7);
-            unsigned char b = row.ReadByte(f2, &defaultValue);
-            *out = b;
+            Gff4::Field *type = column.GetTemplateView().FindFieldById(Gff4::FieldId::G2DAColumnType);
+            *out = column.ReadByte(type, &defaultValue);
         }
         return true;
     }
     else
     {
-        Gff4::Field *field3 = root.GetTemplateView().FindFieldById(0x2713);
-        int idx3;
-        if (field3 == 0 || (idx3 = *(int *)(root.dataPtr + field3->offset)) == -1)
-        {
-            list.base = 0;
-            list.image = 0;
-            list.imageSize = 0;
-            list.elementType = 0xffffffff;
-        }
-        else
-        {
-            SetList(list, idx3, root.image->dataOffset, root.image, root.imageSize,
-                    static_cast<unsigned short>(field3->typeWord));
-        }
+        Gff4::Field *rows = root.GetTemplateView().FindFieldById(Gff4::FieldId::G2DARowList);
+        ReadTableList(list, root, rows);
         Gff4::StructReader row = list.GetStructElement(rowIndex);
-        Gff4::Field *f4;
-        if (row.dataPtr == 0)
-            goto fail;
-        f4 = row.GetTemplateView().FindFieldById(columnIndex + 0x2715);
-        if (f4 == 0)
+        Gff4::Field *cell;
+        if (!row.dataPtr)
+            goto missingCell;
+        cell = row.GetTemplateView().FindFieldById(columnIndex + Gff4::FieldId::G2DAColumn1);
+        if (!cell)
         {
-        fail:
+        missingCell:
             return false;
         }
         {
             bool result = true;
-            switch (f4->typeWord)
+            switch (cell->typeWord)
             {
-            case 0xe:
+            case 0xe: // string
                 *out = 0;
                 break;
-            case 5:
+            case 5: // signed 32-bit integer
                 *out = 1;
                 break;
-            case 8:
+            case 8: // float
                 *out = 2;
                 break;
-            case 0:
+            case 0: // byte
                 *out = 3;
                 break;
             default:
@@ -595,46 +460,26 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
     }
 }
 
-// From src/Resources/0x004EDBA0_G2DA_NumberRows.cpp
 // FUNCTION: 0x004EDBA0
 bool G2DA::NumberRows(unsigned int first)
 {
-    unsigned int next;
-    Gff4::ListReader lr;
-    Gff4::StructReader sr;
-    imageData->GetRootStructReader(&sr);
-    Gff4::Field *f;
+    Gff4::ListReader rows;
+    Gff4::StructReader root;
+    imageData->GetRootStructReader(&root);
+    ReadTableList(rows, root, FindField(root, Gff4::FieldId::G2DARowList));
+    unsigned int count = ListCount(rows);
+    unsigned int next = first;
+    for (unsigned int i = 0; i < count; ++i)
     {
-        Gff4::TemplateView buf;
-        f = sr.GetTemplateView(&buf)->FindFieldById(0x2713);
-    }
-    int off;
-    if (f != 0 && (off = *(int *)(sr.dataPtr + f->offset)) != -1)
-    {
-        SetList(lr, off, sr.image->dataOffset, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
-    }
-    else
-    {
-        lr.base = 0;
-        lr.image = 0;
-        lr.imageSize = 0;
-        lr.elementType = 0xffffffff;
-    }
-    unsigned int count = ListCount(lr);
-    next = first;
-    unsigned int i = 0;
-    for (; i < count; i++)
-    {
-        Gff4::StructReader row = lr.GetStructElement(i);
-        Gff4::TemplateView buf2;
-        Gff4::Field *f2 = row.GetTemplateView(&buf2)->FindFieldById(0x2715);
-        if (f2 != 0)
+        Gff4::StructReader row = rows.GetStructElement(i);
+        Gff4::Field *field = FindField(row, Gff4::FieldId::G2DAColumn1);
+        if (field)
         {
-            unsigned int *p = (unsigned int *)(f2->offset + row.dataPtr);
-            if (p != 0)
+            char *address = row.dataPtr + field->offset;
+            if (address)
             {
-                *p = next;
-                next++;
+                memcpy(address, &next, sizeof(next));
+                ++next;
             }
         }
     }

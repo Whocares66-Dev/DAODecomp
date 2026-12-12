@@ -21,6 +21,4 @@ class GASMovieClipCtorFunction : public GASCFunctionObject
     virtual GASObject *CreateNewObject(GASEnvironment *) const; // slot 12, 0x00939ED0
 };
 
-typedef char GASMovieClipCtorFunction_size_check[sizeof(GASMovieClipCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

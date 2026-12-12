@@ -12,21 +12,7 @@
 namespace DirtySDK
 {
 static const char s_requestNames[4][6] = {"HEAD", "GET", "POST", "PUT"};
-
-unsigned char *TagFieldReserve(unsigned int, unsigned int, unsigned int, unsigned int);
-
-extern const unsigned char g_hexDigitChars[16];
-
-extern int g_tagFieldSeparatorEnabled;
-
-extern unsigned char g_tagFieldSeparator;
-
-
 } // namespace DirtySDK
-
-namespace DirtySDK
-{
-}
 
 // URL-encoding byte classification table (0x00BF1EA8..0x00BF1FA7) and hex digit string (0x00BF1FA8..0x00BF1FB8).
 char g_protoHttpRequestNames[256] = {

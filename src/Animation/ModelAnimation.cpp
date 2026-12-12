@@ -317,11 +317,6 @@ int Animation::ModelAnimation::FindEventIndex(double t)
     return result;
 }
 
-static __forceinline char *ImageDataAt(Gff4::FileHeader *image, unsigned int raw)
-{
-    return reinterpret_cast<char *>(image) + image->dataOffset + raw;
-}
-
 // Points list at the list a struct field names, or empties it.
 static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::StructReader &reader,
                                       const Gff4::Field *field)
@@ -331,7 +326,7 @@ static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::Struct
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         Gff4::FileHeader *image = reader.image;
-        list.base = ImageDataAt(image, raw);
+        list.base = image->Data() + raw;
         list.image = image;
         list.imageSize = reader.imageSize;
         list.elementType = type;
@@ -353,7 +348,7 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
     {
         Gff4::FileHeader *image = reader.image;
         list.elementType = static_cast<unsigned short>(field->typeWord);
-        list.base = ImageDataAt(image, raw);
+        list.base = image->Data() + raw;
         list.image = image;
         list.imageSize = reader.imageSize;
     }

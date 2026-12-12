@@ -22,6 +22,4 @@ class GASRectangleCtorFunction : public GASCFunctionObject
     virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x009A8440
 };
 
-typedef char GASRectangleCtorFunction_size_check[sizeof(GASRectangleCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

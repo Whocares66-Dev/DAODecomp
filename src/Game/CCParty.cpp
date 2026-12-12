@@ -151,11 +151,6 @@ struct FocusMessageScope
     }
 };
 
-struct __declspec(align(16)) WouldBeVec4
-{
-    float f[4];
-};
-
 // These callers use the folded, out-of-line array accessor. Keeping the body
 // opaque preserves the separate reads of attributes across calls.
 template <class T, template <class> class Lookup>
@@ -1044,10 +1039,10 @@ bool CCParty::FindMemberWithinRange2D(float *pos, float rangeSquared, unsigned i
         CCCreature *c = g_clientExoApp->GetCreatureById(activePartyIds[i]);
         if (c != 0)
         {
-            WouldBeVec4 d;
-            *(__m128 *)&d = _mm_sub_ps(*(__m128 *)pos, c->position.v);
+            Math::Vector4f d;
+            d.v = _mm_sub_ps(*(__m128 *)pos, c->position.v);
             float zero = 0.0f;
-            float sum = d.f[0] * d.f[0] + d.f[1] * d.f[1] + zero * zero;
+            float sum = d.x * d.x + d.y * d.y + zero * zero;
             if (sum < rangeSquared)
             {
                 *outId = activePartyIds[i];
@@ -1814,9 +1809,7 @@ bool CCParty::GetFollowerWouldBeLocation(unsigned int a, unsigned int b, float *
         unsigned int slot = GetFollowerSlot(a, b);
         CCCreature *follower = g_clientExoApp->GetCreatureById(a);
         CCCreature *leader = g_clientExoApp->GetCreatureById(b);
-        WouldBeVec4 local;
-        float *r = this->partyFollow->WouldBeLocation(local.f, follower, leader, slot, 0);
-        *(__m128 *)out = *(__m128 *)r;
+        *(__m128 *)out = partyFollow->WouldBeLocation(follower, leader, slot, 0).v;
         return true;
     }
     return false;
@@ -3584,8 +3577,7 @@ void CCParty::MoveGroupTo(Math::Vector4f *point, bool run)
         Math::Vector4f destination(0.0f, 0.0f, 0.0f);
         unsigned int followerId = creature->CGameObject_data.Get();
         int slot = GetFollowerSlot(followerId, leaderId);
-        PartyFollow::SlotLocation(leaderId, &point->x, &direction.x, slot, creature, creature->GetArea(), &destination.x,
-                                  0);
+        PartyFollow::SlotLocation(leaderId, *point, direction, slot, creature, creature->GetArea(), &destination, 0);
         int order = slot + 1 < count ? slot + 1 : count;
         int wait = order * 300 + delay;
         if (inCombat)

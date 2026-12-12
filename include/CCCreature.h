@@ -477,7 +477,7 @@ class CCCreature : public CCObject, public ItemPossessor
     int PathBlocker();                                              // 0x006A7E10
     int PickPauseTwitchAnimation();                                 // 0x006A01E0 (library name; its body is a
                                                                     // free function: no this)
-    bool PlaceInPartyFormation(CCCreature *controlled, float *arg); // 0x006AA440
+    bool PlaceInPartyFormation(CCCreature *controlled, Math::Vector4f *position); // 0x006AA440
     void PlaceObstacle();                                           // 0x006A3BC0
     int PlayAttackAnimationRow(int row);                            // 0x006A41A0
     bool PlayMissEvadeReaction(AnimEvent *event, AttackRecord *handRecord);      // 0x006AAE20

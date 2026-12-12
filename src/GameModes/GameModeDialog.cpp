@@ -5,9 +5,6 @@
 
 #include "MapWithDescriptor.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
-#include "dao_vc8_intrin.h"
-#include <windows.h>
-#undef FindResource
 #include "GameModeDialog.h"
 #include "AnimBase.h"
 #include "C2DASource.h"
@@ -87,7 +84,6 @@
 #include "ConversationFile.h"
 #include "AIMaster.h"
 #include "MovementController.h"
-#include "SEffectsHolder.h"
 #include <string>
 #include <cstring>
 #include "Response.h"
@@ -109,9 +105,7 @@ extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
 
-typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
-
-template __declspec(noinline) HostileCursor::pair();
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair(); // 0x005389F0
 
 MapWithDescriptor DAT_00c34e18((LocString()));
 MapWithDescriptor DAT_00c34e50((LocString()));
@@ -424,7 +418,7 @@ static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a
 
 static __forceinline float DialogueNudgeScale()
 {
-    return 0.0006091594696044922f;
+    return 0.00060915947f;
 }
 
 // FUNCTION: 0x0068D4B0
@@ -442,7 +436,7 @@ void GameModeDialog::PlaceDialogueCamera()
     CCCreature *creature = obj->GetCreature();
     CCObject *partner = GetCameraPartner();
     Math::Vector4f eye(0.0f, 0.0f, 0.0f);
-    Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.8999999761581421);
+    Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.9f);
     Math::Vector4f delta, planar;
     if (partner)
     {
@@ -481,13 +475,13 @@ void GameModeDialog::PlaceDialogueCamera()
         }
         else
         {
-            offset.v = MultiplyVectorDouble(delta, 0.8999999761581421).v;
+            offset.v = MultiplyVectorDouble(delta, 0.9f).v;
         }
     }
-    Math::Vector4f look(eye.x, eye.y, (float)(eye.z - 0.05999999865889549));
+    Math::Vector4f look(eye.x, eye.y, eye.z - 0.06f);
     __m128 base = _mm_add_ps(obj->position.v, eye.v);
-    planar.x = (float)(offset.x * 0.9659258127212524 - offset.y * 0.258819043636322);
-    planar.y = (float)(offset.x * 0.258819043636322 + offset.y * 0.9659258127212524);
+    planar.x = offset.x * 0.9659258f - offset.y * 0.25881904f;
+    planar.y = offset.x * 0.25881904f + offset.y * 0.9659258f;
     delta.x = planar.x;
     delta.y = planar.y;
     delta.z = offset.z;
@@ -504,8 +498,8 @@ void GameModeDialog::PlaceDialogueCamera()
             area->chunkManager_658->streamPoint.v = position.v;
     }
     static float s_nudgeScale = DialogueNudgeScale();
-    look.x += planar.x * s_nudgeScale + planar.y * 0.03489949554204941;
-    look.y += planar.y * s_nudgeScale - planar.x * 0.03489949554204941;
+    look.x += planar.x * s_nudgeScale + planar.y * 0.034899496f;
+    look.y += planar.y * s_nudgeScale - planar.x * 0.034899496f;
     cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, focus);
 }
 
@@ -551,36 +545,6 @@ bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
     return v != 0;
 }
 
-class CCArea;
-
-class Conversation;
-
-class Resource;
-
-namespace Gff4
-{
-class StructReader;
-
-}
-
-namespace Graphics
-{
-class ISceneInstance;
-
-}
-
-namespace EC
-{
-namespace Cutscene
-{
-class Actor;
-
-class Curve;
-
-} // namespace Cutscene
-
-} // namespace EC
-
 // FUNCTION: 0x0068D8F0
 bool GameModeDialog::TakeReply(int index)
 {
@@ -594,7 +558,7 @@ bool GameModeDialog::TakeReply(int index)
             CCObject *speaker = gameObject->AsObject();
             if (speaker)
             {
-                static_cast<SEffectsHolder *>(speaker)->GetAnimation()->StopVoice(true, cancelFade);
+                speaker->GetAnimation()->StopVoice(true, cancelFade);
                 if (revertAnim)
                     speaker->Play(1, 1.0f, -2.0f, 1);
             }
@@ -696,7 +660,7 @@ static __forceinline bool IsSpeakerVoiceFinished(GameModeDialog *d)
         CCObject *speaker = gameObject->AsObject();
         if (speaker)
         {
-            AnimBase *anim = static_cast<SEffectsHolder *>(speaker)->GetAnimation();
+            AnimBase *anim = speaker->GetAnimation();
             return anim->HasVoice() && anim->IsVoiceFinished();
         }
     }
@@ -819,7 +783,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
         {
             CCObject *previous = gameObject->AsObject();
             if (previous)
-                static_cast<SEffectsHolder *>(previous)->GetAnimation()->StopVoice(true, cancelFade);
+                previous->GetAnimation()->StopVoice(true, cancelFade);
         }
     }
     LocString name;
@@ -1441,9 +1405,7 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
             }
             else
             {
-                const int dataBase = root.image->dataOffset;
-                entries = Gff4::StructReader::ListPointer::HeaderAt(reinterpret_cast<const char *>(root.image),
-                                                                    dataBase + ofs);
+                entries = Gff4::StructReader::ListPointer::HeaderAt(root.image->Data(), ofs);
                 gImage = root.image;
                 gSize = root.imageSize;
             }

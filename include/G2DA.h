@@ -1,13 +1,13 @@
 #pragma once
+#include "ECBase/ECString.h"
+#include "C2DASource.h"
+#include "Resources.h"
+
 namespace Gff4
 {
 class StructReader;
 class ImageView;
 } // namespace Gff4
-#include "ECBase/ECString.h"
-#include "C2DASource.h"
-
-#include "Resources.h"
 
 class G2DA : public C2DASource
 {
@@ -37,7 +37,7 @@ class G2DA : public C2DASource
     virtual bool GetCellTypeByIndices(int rowIndex, int columnIndex, int *out);
     void FreeImage();
     void Release();
-    int FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, unsigned int *outColumn);
+    bool FindRowAndColumn(int rowId, unsigned int columnHash, int *outRow, unsigned int *outColumn);
     G2DA(const ECBase::ECString &name);
     bool GetRowStruct(int rowIndex, Gff4::StructReader *out);
     bool NumberRows(unsigned int first);
@@ -45,11 +45,10 @@ class G2DA : public C2DASource
     {
         return vf14();
     }
-    bool loaded;
-    char pad5[3];
-    ECBase::ECString name;
-    Resources res24;
-    Gff4::ImageView *imageData;
-    unsigned int columnCount;
-    int rowCount;
+    bool loaded;                // +0x04
+    ECBase::ECString name;      // +0x08
+    Resources tableResource;    // +0x24
+    Gff4::ImageView *imageData; // +0x28
+    unsigned int columnCount;   // +0x2C
+    int rowCount;               // +0x30
 };

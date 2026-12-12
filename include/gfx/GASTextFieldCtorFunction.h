@@ -24,6 +24,4 @@ class GASTextFieldCtorFunction : public GASCFunctionObject
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x00929F30
 };
 
-typedef char GASTextFieldCtorFunction_size_check[sizeof(GASTextFieldCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

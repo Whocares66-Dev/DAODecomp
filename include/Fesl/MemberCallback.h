@@ -13,14 +13,12 @@ void __cdecl FUN_00431FA0(MemberCallback *, int, int); // 0x00431FA0
 struct MemberCallback
 {
     typedef void(__cdecl *Dispatch)(MemberCallback *, int, int);
-    typedef void(__cdecl *PacketDispatch)(MemberCallback *, TxnPacket *, int);
     typedef void(__cdecl *StatusDispatch)(MemberCallback *, TxnPacket *, const void *, unsigned);
     typedef void(__thiscall *Method)(void *, int, int);
     typedef void(__cdecl *PlainCallback)(int, int);
-    typedef void(__cdecl *PacketPlainCallback)(TxnPacket *, int);
     typedef void(__cdecl *StatusPlainCallback)(TxnPacket *, const void *, unsigned);
 
-    void Invoke(TxnPacket *fields, int status); // 0x004213E0
+    void Invoke(TxnPacket *fields, void *context); // 0x004213E0
 
     MemberCallback()
     {
@@ -83,26 +81,18 @@ struct MemberCallback
     }
 
     union {
-        struct
-        {
-            union {
-                Dispatch dispatch;
-                PacketDispatch packetDispatch;
-                void(__cdecl *contextDispatch)(MemberCallback *, TxnPacket *, void *);
-                StatusDispatch statusDispatch;
-            };
-            void *receiver;
-            union {
-                Method method;
-                PlainCallback plain;
-                PacketPlainCallback packetPlain;
-                void(__cdecl *contextPlain)(TxnPacket *, void *);
-                StatusPlainCallback statusPlain;
-                unsigned words[4];
-            } storage;
-        };
-        int rawWords[6];
+        Dispatch dispatch;
+        void(__cdecl *contextDispatch)(MemberCallback *, TxnPacket *, void *);
+        StatusDispatch statusDispatch;
     };
+    void *receiver;
+    union {
+        Method method;
+        PlainCallback plain;
+        void(__cdecl *contextPlain)(TxnPacket *, void *);
+        StatusPlainCallback statusPlain;
+        unsigned words[4];
+    } storage;
 };
 
 } // namespace Fesl

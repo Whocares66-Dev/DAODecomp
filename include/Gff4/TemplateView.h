@@ -14,12 +14,12 @@ typedef TemplateHeader TemplateRecord;
 class TemplateView
 {
   public:
-    int imageBase;
-    int imageSize;
-    TemplateRecord *record;
-    Field *fields;
+    char *imageBase;        // +0x00 file start, null for a writer's in-memory template
+    unsigned int imageSize; // +0x04
+    TemplateRecord *record; // +0x08
+    Field *fields;          // +0x0C
     // 0x004D5070: sets the four words; all four are cleared when the record or the fields lie outside the image
-    TemplateView *Init(unsigned int base, unsigned int size, unsigned int recordAddress, unsigned int fieldsAddress);
+    TemplateView *Init(char *base, unsigned int size, TemplateRecord *recordAddress, Field *fieldsAddress);
     int GetLabel();
     int GetFieldCount() const;
     int GetStructSize();

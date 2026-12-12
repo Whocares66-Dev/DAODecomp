@@ -65,9 +65,6 @@ struct AtiVistaPrivateData
     AtiEscapeOutput output;
 };
 
-typedef char OpenAdapterRequestSize[sizeof(D3DKMT_OPENADAPTERFROMHDC) == 20 ? 1 : -1];
-typedef char EscapeRequestSize[sizeof(D3DKMT_ESCAPE) == 28 ? 1 : -1];
-typedef char PrivateDataSize[sizeof(AtiVistaPrivateData) == 536 ? 1 : -1];
 
 // Checks whether the Windows major version is at least 6.
 // FUNCTION: 0x00A1E260

@@ -678,7 +678,7 @@ static inline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructR
     {
         const int offset = MorphListOffset(reader, *field);
         const unsigned type = static_cast<unsigned short>(field->typeWord);
-        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataOffset;
+        list.base = reader.image->Data() + offset;
         list.image = reader.image;
         list.imageSize = reader.imageSize;
         list.elementType = type;

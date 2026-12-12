@@ -55,5 +55,3 @@ GFXLOG_MESSAGE_FUNC_COND(LogParseShape, IsVerboseParseShape, Log_ParseShape)
 GFXLOG_MESSAGE_FUNC_COND(LogParseMorphShape, IsVerboseParseMorphShape, Log_ParseMorphShape)
 GFXLOG_MESSAGE_FUNC_COND(LogParseAction, IsVerboseParseAction, Log_ParseAction)
 GFXLOG_MESSAGE_FUNC_COND(LogAction, IsVerboseAction, Log_Action)
-
-#include "GFxSharedState.h"

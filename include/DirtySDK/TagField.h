@@ -1,18 +1,13 @@
 #pragma once
-// DirtySDK tag lists: "name=value name=value" strings (case-insensitive names,
-// value escapes with %XX, "$" prefix = hexadecimal). Every function is __cdecl;
-// the separator is read from the globals 0x00BF1E98 / 0x00BF1E9C. Read from the
-// exe; the signatures were read from the instructions and the call sites
-// (parameter names are descriptive). Functions that take values in registers
-// (custom register conventions) cannot be declared in C++; they are listed at the
-// end.
+// DirtySDK tag lists use case-insensitive names, %XX value escapes and a '$' prefix for hexadecimal data.
+// The record separator and its enable flag are stored at 0x00BF1E98 and 0x00BF1E9C.
 
 namespace DirtySDK
 {
 
-unsigned char *__cdecl TagFieldReserve(unsigned char *record, int size, const unsigned char *name,
-                                       int length); // 0x00443FC0; removes an old entry, returns where
-                                                    // the new value goes
+// Remove any existing entry and return the start of the new value.
+char *__cdecl TagFieldReserve(char *record, int size, const char *name,
+                              int length); // 0x00443FC0
 const char *__cdecl TagFieldFind(const char *record,
                                  const char *name); // 0x004441A0
 int __cdecl TagFieldGetDelim(unsigned char *value, unsigned char *dest, int maxLen,

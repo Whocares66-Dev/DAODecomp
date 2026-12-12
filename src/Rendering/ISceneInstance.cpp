@@ -29,6 +29,7 @@
 #include "Graphics/MaterialStateEntry.h"
 #include <windows.h>
 #include <vector>
+#include <string.h>
 #include "Math/Float4.h"
 #include "Renderer/RenderContext.h"
 #include "Renderer/FBFloat32Resource.h"
@@ -49,9 +50,7 @@
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "GraphicsStructures/Morph.h"
 
-// out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
-// list clear)
-
+// The executable calls resize, push_back (0x0054B3E0) and clear out of line.
 template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type count);
 
 template __declspec(noinline) void std::list<GraphicsStructures::Object *>::push_back(
@@ -88,226 +87,6 @@ bool g_fogOverrideEnabled;
 } // namespace Graphics
 
 extern Math::Vector4f g_treeColorLevelTint;
-
-namespace Renderer { class FrameBufferResource; }
-
-extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-
-extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
-
-extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
-
-void __cdecl _invalid_parameter_noinfo();
-
-extern float g_sceneFocalPlane;
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-struct ShaderBuffer;
-
-extern ShaderBuffer s_shaderBuffer;
-
-} // namespace ShadowMaps
-
-} // namespace Renderer
-
-namespace GraphicsStructures
-{
-class SpeedTreeInstance;
-
-}
-
-namespace SpeedTree
-{
-
-void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *instance, void **outData, unsigned int *outSize);
-
-} // namespace SpeedTree
-
-extern unsigned char g_depthPassColorWrite;
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-} // namespace ShadowMaps
-
-void *__cdecl GetColorCurveTextureRef();
-
-} // namespace Renderer
-
-extern bool g_forceSimplePixelShader;
-
-extern bool g_materialGlobalFlag;
-
-namespace Multithreading
-{
-
-}
-
-extern unsigned int g_graphicsThreadId;
-
-extern bool g_multiProcessorMode;
-
-extern __m128 g_fogOverrideColor;
-
-extern float g_fogOverrideIntensity;
-
-extern float g_fogOverrideCap;
-
-extern float g_fogOverrideZenith;
-
-// Out of line in the exe for this element (0x004F8DC0), defined after
-// ProvideVector4Parameter, its caller.
-
-// Device state ids returned by Graphics::ParseDeviceStateName.
-enum DeviceStateId
-{
-    DS_ZENABLE = 0,
-    DS_FILLMODE = 1,
-    DS_SHADEMODE = 2,
-    DS_ZWRITEENABLE = 3,
-    DS_ALPHATESTENABLE = 4,
-    DS_SRCBLEND = 5,
-    DS_DESTBLEND = 6,
-    DS_CULLMODE = 7,
-    DS_ZFUNC = 8,
-    DS_ALPHAREF = 9,
-    DS_ALPHAFUNC = 10,
-    DS_ALPHABLENDENABLE = 11,
-    DS_FOGENABLE = 12,
-    DS_FOGCOLOR = 13,
-    DS_FOGTABLEMODE = 14,
-    DS_FOGSTART = 15,
-    DS_FOGEND = 16,
-    DS_FOGDENSITY = 17,
-    DS_RANGEFOGENABLE = 18,
-    DS_STENCILENABLE = 19,
-    DS_STENCILFAIL = 20,
-    DS_STENCILZFAIL = 21,
-    DS_STENCILPASS = 22,
-    DS_STENCILFUNC = 23,
-    DS_STENCILREF = 24,
-    DS_STENCILMASK = 25,
-    DS_STENCILWRITEMASK = 26,
-    DS_CLIPPING = 27,
-    DS_FOGVERTEXMODE = 28,
-    DS_CLIPPLANEENABLE = 29,
-    DS_MULTISAMPLEANTIALIAS = 30,
-    DS_MULTISAMPLEMASK = 31,
-    DS_COLORWRITEMASK = 32,
-    DS_BLENDOP = 33,
-    DS_SCISSORTESTENABLE = 34,
-    DS_SLOPESCALEDEPTHBIAS = 35,
-    DS_TWOSIDEDSTENCILMODE = 36,
-    DS_CCW_STENCILFAIL = 37,
-    DS_CCW_STENCILZFAIL = 38,
-    DS_CCW_STENCILPASS = 39,
-    DS_CCW_STENCILFUNC = 40,
-    DS_COLORWRITEMASK1 = 41,
-    DS_COLORWRITEMASK2 = 42,
-    DS_COLORWRITEMASK3 = 43,
-    DS_BLENDFACTOR = 44,
-    DS_SRGBWRITEENABLE = 45,
-    DS_DEPTHBIAS = 46,
-    DS_SEPARATEALPHABLENDENABLE = 47,
-    DS_SRCBLENDALPHA = 48,
-    DS_DESTBLENDALPHA = 49,
-    DS_BLENDOPALPHA = 50,
-};
-
-// Device state value tokens returned by Graphics::ParseDeviceStateValue.
-enum DeviceStateValueId
-{
-    ZBUFFERENABLE_FALSE = 0,
-    ZBUFFERENABLE_TRUE = 1,
-    ZBUFFER_USEW = 2,
-    FILL_POINT = 3,
-    FILL_WIREFRAME = 4,
-    FILL_SOLID = 5,
-    SHADE_FLAT = 6,
-    SHADE_GOURAUD = 7,
-    BLEND_ZERO = 8,
-    BLEND_ONE = 9,
-    BLEND_SRCCOLOR = 10,
-    BLEND_INVSRCCOLOR = 11,
-    BLEND_SRCALPHA = 12,
-    BLEND_INVSRCALPHA = 13,
-    BLEND_DESTALPHA = 14,
-    BLEND_INVDESTALPHA = 15,
-    BLEND_DESTCOLOR = 16,
-    BLEND_INVDESTCOLOR = 17,
-    BLEND_SRCALPHASAT = 18,
-    BLEND_BLENDFACTOR = 21,
-    BLEND_INVBLENDFACTOR = 22,
-    CULL_NONE = 23,
-    CULL_CW = 24,
-    CULL_CCW = 25,
-    CMP_NEVER = 26,
-    CMP_LESS = 27,
-    CMP_EQUAL = 28,
-    CMP_LESSEQUAL = 29,
-    CMP_GREATER = 30,
-    CMP_NOTEQUAL = 31,
-    CMP_GREATEREQUAL = 32,
-    CMP_ALWAYS = 33,
-    FOG_NONE = 34,
-    FOG_EXP = 35,
-    FOG_EXP2 = 36,
-    FOG_LINEAR = 37,
-    STENCILOP_KEEP = 38,
-    STENCILOP_ZERO = 39,
-    STENCILOP_REPLACE = 40,
-    STENCILOP_INCRSAT = 41,
-    STENCILOP_DECRSAT = 42,
-    STENCILOP_INVERT = 43,
-    STENCILOP_INCR = 44,
-    STENCILOP_DECR = 45,
-    BLENDOP_ADD = 46,
-    BLENDOP_SUBTRACT = 47,
-    BLENDOP_REVSUBTRACT = 48,
-    BLENDOP_MIN = 49,
-    BLENDOP_MAX = 50,
-};
-
-// Sampler state ids returned by Graphics::ParseSamplerStateName.
-enum SamplerStateId
-{
-    SAMP_ADDRESSU = 0,
-    SAMP_ADDRESSV = 1,
-    SAMP_ADDRESSW = 2,
-    SAMP_MAGFILTER = 3,
-    SAMP_MINFILTER = 4,
-    SAMP_MIPFILTER = 5,
-    SAMP_MIPMAPLODBIAS = 6,
-    SAMP_MAXMIPLEVEL = 7,
-    SAMP_SRGBTEXTURE = 9,
-    SAMP_ELEMENTINDEX = 10,
-    SAMP_BORDERCOLOR = 11,
-};
-
-// Sampler state value tokens returned by Graphics::ParseSamplerStateValue.
-enum SamplerStateValueId
-{
-    TEXADD_WRAP = 0,
-    TEXADD_MIRROR = 1,
-    TEXADD_CLAMP = 2,
-    TEXADD_BORDER = 3,
-    TEXADD_MIRRORONCE = 4,
-    TEXFILT_NONE = 5,
-    TEXFILT_POINT = 6,
-    TEXFILT_LINEAR = 7,
-    TEXFILT_ANISOTROPIC = 8,
-    TEXFILT_PYRAMIDALQUAD = 9,
-    TEXFILT_GAUSSIANQUAD = 10,
-};
-
-class IRoomLayout;
-namespace EC { class ChunkManager; }
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(ICamera *camera, bool ownsCamera, unsigned char setOwnership)
@@ -470,7 +249,7 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 }
 
 // FUNCTION: 0x00537F70
-void Graphics::ISceneInstance::SetFocusObject(IRoomLayout * object)
+void Graphics::ISceneInstance::SetFocusObject(IRoomLayout *object)
 {
     focusObject = object;
 }
@@ -490,19 +269,9 @@ void GameModeLoadingState::SetGameLoadStep(int step)
 // FUNCTION: 0x00537F90
 bool Graphics::ISceneInstance::ObjectLacksFlag0x100(Graphics::IBaseObject *object, void *blueprint)
 {
-    unsigned int flags = object->GetFlags();
-    unsigned char hi = (unsigned char)(flags >> 8);
-    unsigned char r = (unsigned char)(~hi & 1);
-    return r;
-}
-
-// The flags through the Object the interface belongs to (non-null there), as
-// the old view's Object::ReadFlags
-static inline unsigned ReadObjectFlags(Graphics::IBaseObject *objectInterface)
-{
-    GraphicsStructures::Object *o = static_cast<GraphicsStructures::Object *>(objectInterface);
-    __assume(o != 0);
-    return static_cast<Graphics::IBaseObject *>(o)->GetFlags();
+    unsigned char high = static_cast<unsigned char>(object->GetFlags() >> 8);
+    unsigned char clear = static_cast<unsigned char>(~high & 1);
+    return clear;
 }
 
 // FUNCTION: 0x00537FB0
@@ -513,7 +282,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
         switch (mode)
         {
         case 2:
-            if ((ReadObjectFlags(objectInterface) & 2) != 0)
+            if ((static_cast<GraphicsStructures::Object *>(objectInterface)->GetFlags() & 2) != 0)
             {
                 this->HandleObjectEvent(objectInterface, 2);
                 objectInterface->ClearFlagBits(2);
@@ -526,7 +295,7 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
             }
             break;
         case 1:
-            if ((ReadObjectFlags(objectInterface) & 2) == 0)
+            if ((static_cast<GraphicsStructures::Object *>(objectInterface)->GetFlags() & 2) == 0)
             {
                 objectInterface->SetFlagBits(2);
                 this->HandleObjectEvent(objectInterface, 1);
@@ -572,27 +341,22 @@ Math::CollisionOutputParameter &dao_emit_CollisionOutputParameter_assign(Math::C
     return *dst = *src;
 }
 
-namespace Graphics
+#pragma inline_depth()
+
+// Taking the returned positions by reference keeps both virtual GetPlace results in registers.
+static inline bool HasLowerZ(const Math::Vector4f &first, const Math::Vector4f &second)
 {
-class IRenderable;
-
-
-} // namespace Graphics
+    if (second.z > first.z)
+        return true;
+    return false;
+}
 
 // From src/Rendering/0x005382E0_Graphics_CompareRenderablesByZDescending.cpp
 // FUNCTION: 0x005382E0
 bool __cdecl Graphics::CompareRenderablesByZDescending(IRenderable *a, IRenderable *b)
 {
-    Graphics::Vec3 pa;
-    Graphics::Vec3 pb;
-    Graphics::Vec3 *ra = ((Graphics::Renderable *)a)->GetPosition(&pa);
-    Graphics::Vec3 *rb = ((Graphics::Renderable *)b)->GetPosition(&pb);
-    if (ra->z > rb->z)
-        return true;
-    return false;
+    return HasLowerZ(b->GetPlace(), a->GetPlace());
 }
-
-#pragma inline_depth()
 
 // From src/Core/0x00538330_Math_CollisionOutputParameter_Reset.cpp
 // FUNCTION: 0x00538330
@@ -693,12 +457,7 @@ void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 {
     if (layout != 0)
     {
-        Math::Vector4f *src = &layout->v90;
-        Math::Vector4f tmp;
-        tmp.x = src->x;
-        tmp.y = src->y;
-        tmp.z = src->z;
-        tmp.w = src->w;
+        Math::Vector4f tmp(layout->v90);
         g_treeColorLevelTint = tmp;
     }
 }
@@ -706,14 +465,13 @@ void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 // FUNCTION: 0x005387B0
 void Graphics::ISceneInstance::SetPlayerPosition(const Math::Vector4f *position)
 {
-    __m128 tmp = position->v;
-    *(__m128 *)&playerPosition = tmp;
+    _mm_store_ps(&playerPosition.x, position->v);
 }
 
 // FUNCTION: 0x005387D0
 void Graphics::ISceneInstance::GetPlayerPosition(Math::Vector4f *outPosition)
 {
-    outPosition->v = *(__m128 *)&playerPosition;
+    outPosition->v = _mm_load_ps(&playerPosition.x);
 }
 
 // FUNCTION: 0x005387F0
@@ -977,18 +735,18 @@ void Graphics::ISceneInstance::UpdateSky()
     Math::Float4 *fog = fogParameters.Begin();
     Math::Float4 *sky = skyParameters.Begin();
     Math::Float4 *cloud = cloudParameters.Begin();
-    ((Math::VectorUA4f *)&sky[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v90);
-    ((Math::VectorUA4f *)&sky[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->va0);
-    ((Math::VectorUA4f *)&sky[2])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vb0);
-    ((Math::VectorUA4f *)&sky[3])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vc0);
-    ((Math::VectorUA4f *)&sky[4])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v110);
+    ((Math::VectorUA4f *)&sky[0])->Math::VectorUA4f::VectorUA4f(atmosphere->v90);
+    ((Math::VectorUA4f *)&sky[1])->Math::VectorUA4f::VectorUA4f(atmosphere->va0);
+    ((Math::VectorUA4f *)&sky[2])->Math::VectorUA4f::VectorUA4f(atmosphere->vb0);
+    ((Math::VectorUA4f *)&sky[3])->Math::VectorUA4f::VectorUA4f(atmosphere->vc0);
+    ((Math::VectorUA4f *)&sky[4])->Math::VectorUA4f::VectorUA4f(atmosphere->v110);
     memcpy(&sky[5], &atmosphere->v120, 4 * sizeof(__m128)); // the sky matrix, rows v120..v150
-    ((Math::VectorUA4f *)&cloud[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vd0);
-    ((Math::VectorUA4f *)&cloud[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->ve0);
-    ((Math::VectorUA4f *)&cloud[2])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v160);
+    ((Math::VectorUA4f *)&cloud[0])->Math::VectorUA4f::VectorUA4f(atmosphere->vd0);
+    ((Math::VectorUA4f *)&cloud[1])->Math::VectorUA4f::VectorUA4f(atmosphere->ve0);
+    ((Math::VectorUA4f *)&cloud[2])->Math::VectorUA4f::VectorUA4f(atmosphere->v160);
     waterFogParameters.Set(atmosphere->v110);
-    ((Math::VectorUA4f *)&fog[0])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vf0);
-    ((Math::VectorUA4f *)&fog[1])->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v100);
+    ((Math::VectorUA4f *)&fog[0])->Math::VectorUA4f::VectorUA4f(atmosphere->vf0);
+    ((Math::VectorUA4f *)&fog[1])->Math::VectorUA4f::VectorUA4f(atmosphere->v100);
 }
 
 // FUNCTION: 0x005395B0
@@ -1099,7 +857,7 @@ Graphics::ISceneInstance::~ISceneInstance()
     {
         delete camera;
     }
-    ::operator delete(atmosphere);
+    delete atmosphere;
 }
 
 // FUNCTION: 0x00539D30
@@ -1111,7 +869,6 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
         return false;
     }
 
-    unsigned int count;
     ECBase::ECList<GraphicsStructures::Object *> *objectList = GetObjects();
     ECBase::ECList<GraphicsStructures::Object *>::Cursor position;
     GraphicsStructures::Object *object = *objectList->GetFirst(&position);
@@ -1123,42 +880,19 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
 
     queue = target->GetSubmissionQueue(0);
     queue->Clear();
-    IRenderable **first = pendingObjects.RawFirst();
-    if (first != 0)
+    unsigned int count = pendingObjects.InlineSize();
+    if (count != 0)
     {
-        count = ((char *)pendingObjects.RawLast() - (char *)first) >> 2;
-        if (count != 0)
+        std::sort(pendingObjects.begin()._Myptr, pendingObjects.end()._Myptr, CompareRenderablesByZDescending);
+
+        IRenderable *const *renderables = pendingObjects.GetData();
+        for (unsigned int i = 0; i < count; ++i)
         {
-            std::sort(pendingObjects.begin()._Myptr, pendingObjects.end()._Myptr, CompareRenderablesByZDescending);
-
-            IRenderable **renderables;
-            first = pendingObjects.RawFirst();
-            if (first != 0 && (unsigned)(pendingObjects.RawLast() - first) > 0)
+            IRenderable *renderable = renderables[i];
+            GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(renderable->GetAnimatable());
+            if (object->GetFlags() & 1)
             {
-                if (first > pendingObjects.RawLast())
-                {
-                    _invalid_parameter_noinfo();
-                }
-                if (first >= pendingObjects.RawLast())
-                {
-                    _invalid_parameter_noinfo();
-                }
-                renderables = first;
-            }
-            else
-            {
-                renderables = 0;
-            }
-
-            for (unsigned int i = 0; i < count; ++i)
-            {
-                IRenderable *renderable = renderables[i];
-                GraphicsStructures::Object *object =
-                    static_cast<GraphicsStructures::Object *>(renderable->GetAnimatable());
-                if (object->GetFlags() & 1)
-                {
-                    queue->AddAll(object->GetRenderableNodes());
-                }
+                queue->AddAll(object->GetRenderableNodes());
             }
         }
     }
@@ -1168,11 +902,7 @@ bool Graphics::ISceneInstance::SubmitOverlayRenderables(ICamera *target)
 // FUNCTION: 0x00539F30
 void __cdecl Graphics::ISceneInstance::Destroy(Graphics::ISceneInstance *scene)
 {
-    if (scene != 0)
-    {
-        scene->~ISceneInstance();
-        ::operator delete(scene);
-    }
+    delete scene;
 }
 
 // FUNCTION: 0x00539FE0
@@ -1209,14 +939,12 @@ void Graphics::ISceneInstance::AddObject(IBaseObject *obj, bool flag)
         if (p != 0)
         {
             objects.push_back(p);
-            __assume(p != 0);
             IBaseObject *orig = &static_cast<IBaseObject &>(*p);
             OnObjectAdded(orig);
             p->SetScene(this);
             if (flag && physicsWorld != 0)
             {
-                if (!physicsScene->IsStaticPhysicsLoaded() ||
-                    (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10))
+                if (!physicsScene->IsStaticPhysicsLoaded() || (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10))
                 {
                     static_cast<IRenderable &>(*p).UpdateTransforms(0);
                     physicsWorld->vfunction5(physicsScene, &static_cast<Physics::ISimulatable &>(*p));
@@ -1286,39 +1014,33 @@ Graphics::ISceneInstance *__cdecl Graphics::ISceneInstance::Create(bool deferrin
 // FUNCTION: 0x0053A510
 void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout *parent, EC::ModelPlacement *placement)
 {
-    float *p = (float *)parent;
-    Math::Vector4f pos;
-    pos.x = p[8];
-    pos.y = p[9];
-    pos.z = p[10];
-    Quaternion rot;
-    rot.x = p[12];
-    rot.y = p[13];
-    rot.z = p[14];
-    rot.w = p[15];
-    __declspec(align(16)) Vector3 rv;
-    Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)&placement->position);
-    pos.v = _mm_add_ps(*(__m128 *)r, pos.v);
-    Math::Vector4f dest;
-    dest.x = pos.x;
-    dest.y = pos.y;
-    dest.z = pos.z;
-    dest.w = 1.0f;
-    object->SetPlaceTeleport(&dest);
-    object->SetOrientation(Quaternion::Multiply((Quaternion *)&rv, rot,
-                                                placement->orientation)); // the exe reuses rv's slot as Multiply's out
+    Vector3f position(parent->position);
+    Quaternion rotation(parent->rotation);
+    Math::Vector4f transformed;
+    {
+        Math::Vector4f offset;
+        // RotateVector reads only xyz from the aligned Vector3f stored in the placement.
+        Math::Vector4f *rotated = Quaternion::RotateVector(&offset, &rotation, (const Vector3 *)&placement->position);
+        transformed.v = _mm_add_ps(rotated->v, position.simd);
+    }
+    Math::Vector4f destination(transformed.x, transformed.y, transformed.z, 1.0f);
+    object->SetPlaceTeleport(&destination);
+    {
+        Quaternion orientation;
+        object->SetOrientation(Quaternion::Multiply(&orientation, rotation, placement->orientation));
+    }
     if (placement->scale > 0.0f)
         object->SetUniformScale(placement->scale);
-    bool lacks = ObjectLacksFlag0x100(object, placement);
-    bool has = !placement->defaultAnimation.empty();
-    if (lacks && !has)
+    bool canBake = ObjectLacksFlag0x100(object, placement);
+    bool hasAnimation = !placement->defaultAnimation.empty();
+    if (canBake && !hasAnimation)
         object->BakeStatic();
-    else if (has)
+    else if (hasAnimation)
     {
         Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
         Multithreading::SynchSafePointer<Animation::AnimationTree> tree =
             mgr->GetTree(placement->blendTreeName + L".anb");
-        if (tree.target && object->AsAnimatable()->AddAnimationTree(tree) &&
+        if (tree.IsValid() && object->AsAnimatable()->AddAnimationTree(tree) &&
             object->AsAnimatable()->PlayAnimationNode(&placement->blendTreeName, &placement->defaultAnimation, 1.0f,
                                                       0.0f))
             object->AsAnimatable()->SetAnimationNodeWeight(&placement->blendTreeName, placement->defaultAnimation, 1.0f,

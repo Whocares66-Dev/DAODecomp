@@ -1238,8 +1238,7 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
     else
     {
         unsigned int type = field->typeWord & 0xffff;
-        char *image = reinterpret_cast<char *>(root.image);
-        list.base = image + root.image->dataOffset + offset;
+        list.base = root.image->Data() + offset;
         list.image = root.image;
         list.imageSize = root.imageSize;
         list.elementType = type;

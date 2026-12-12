@@ -3,8 +3,8 @@
 namespace Fesl
 {
 
-// An entry in the 51-element four-character command table initialized at
-// 0x004238B0.
+// A transactor slot and the service command tables use the same three-word key.
+// Text commands match by context and name, four-character commands by context and code.
 struct LegacyCommand
 {
     const char *context;
@@ -17,6 +17,8 @@ struct LegacyCommand
     LegacyCommand(const char *ctx, const char *nm) : context(ctx), name(nm), code(0)
     {
     }
+
+    bool Matches(const LegacyCommand &other) const; // 0x00420780
 };
 
 } // namespace Fesl

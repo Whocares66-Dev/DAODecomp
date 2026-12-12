@@ -5,19 +5,17 @@
 #include "Endian.h"
 #include "Gff4/Field.h"
 #include "Gff4/FlatFile.h"
-#include "Gff4/FlatRef.h"
 #include "Gff4/FlatListRef.h"
-#include <wchar.h>
-#include "Gff4/TypeWord.h"
-#include "Math/Matrix4x4f.h"
-#include <algorithm>
-#include <new>
-#include <string.h>
-#include <vector>
-#include <utility>
+#include "Gff4/FlatRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
+#include "Math/Matrix4x4f.h"
+#include <algorithm>
+#include <string.h>
+#include <utility>
+#include <vector>
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -48,12 +46,11 @@ enum FieldTypeCode
 
 namespace Gff4
 {
-
-} // namespace Gff4
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Gff4
+static inline TypeWord ReadFieldTypeWord(const Field &field)
 {
+    return TypeWord(field.typeWord);
+}
+
 static inline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
@@ -62,10 +59,6 @@ static inline void InitializeField(Field &field, unsigned int id, unsigned int t
     field.offset = offset;
 }
 
-} // namespace Gff4
-
-namespace Gff4
-{
 unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 
 void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count);
@@ -80,16 +73,19 @@ namespace
 {
 inline unsigned int *FieldAt(const Gff4::ImageView &image, unsigned int offset)
 {
-    return reinterpret_cast<unsigned int *>((unsigned int)image.data + image.data->dataOffset + offset);
+    return reinterpret_cast<unsigned int *>(image.data->Data() + offset);
 }
 
+// List and string payloads follow the same data base as fields. VC8 loads the
+// header offset separately on these two paths in SwapStructEndian.
 inline unsigned int *DataAt(const Gff4::ImageView &image, unsigned int offset)
 {
-    int dataBase = image.data->dataOffset;
-    return reinterpret_cast<unsigned int *>((unsigned int)image.data + dataBase + offset);
+    unsigned int dataBase = image.data->dataOffset;
+    return reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(image.data) + dataBase + offset);
 }
 
 } // namespace
+
 // FUNCTION: 0x00A2A3F0
 void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset)
 {
@@ -162,6 +158,7 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
 }
 
 } // namespace Gff4
+
 // FUNCTION: 0x00A2A5B0
 void Gff4::Field::SwapEndian()
 {
@@ -175,19 +172,12 @@ void Gff4::Field::SwapEndian()
     } while (n != 0);
 }
 
-template <>
-inline std::pair<Gff4::FlatFile *, unsigned int>::pair(Gff4::FlatFile *const &_Val1, const unsigned int &_Val2)
-    : first(_Val1), second(_Val2)
-{
-}
-
 // FUNCTION: 0x00A2A5E0
 std::pair<Gff4::FlatFile *, unsigned> Gff4::FlatFile::GetBlockRef(unsigned offset)
 {
     return std::pair<FlatFile *, unsigned>(this, offset);
 }
 
-// From src/Resources/0x00A2A5F0_Gff4_FlatRef_GetFieldRef.cpp
 // FUNCTION: 0x00A2A5F0
 Gff4::FlatRef *Gff4::FlatRef::GetFieldRef(FlatRef *out, Field *field)
 {
@@ -209,50 +199,46 @@ bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b)
     return alignB < alignA;
 }
 
-// From src/Resources/0x00A2A9C0_Gff4_FlatRef_GetDataPtr.cpp
 // FUNCTION: 0x00A2A9C0
 void *Gff4::FlatRef::GetDataPtr()
 {
-    return dataOffsetPtr + (unsigned int)file->data.GetData();
+    return const_cast<unsigned char *>(file->data.GetData()) + dataOffset;
 }
 
-// From src/Resources/0x00A2AA10_Gff4_FlatRef_GetFieldPtr.cpp
 // FUNCTION: 0x00A2AA10
 void *Gff4::FlatRef::GetFieldPtr(Field *field)
 {
     int off = field->offset;
-    return (char *)GetDataPtr() + off;
+    return static_cast<unsigned char *>(GetDataPtr()) + off;
 }
 
-// From src/Resources/0x00A2AA30_Gff4_FlatRef_SetOffsetField.cpp
 // FUNCTION: 0x00A2AA30
 void Gff4::FlatRef::SetOffsetField(Field *field, unsigned int value)
 {
     if (field)
     {
         unsigned int flags = field->typeWord;
-        bool a = ((flags >> 0x1d) & 1) != 0;
-        if (!a)
+        bool isOffset = ((flags >> 0x1d) & 1) != 0;
+        if (!isOffset)
         {
-            a = ((flags >> 0x1f) & 1) != 0;
-            if (!a)
+            isOffset = ((flags >> 0x1f) & 1) != 0;
+            if (!isOffset)
             {
-                if ((flags & 0xffff) != 0xe)
+                if ((flags & 0xffff) != kFieldTypeString)
                     return;
             }
         }
         if ((flags & 0xffff) == 0xffff)
         {
-            unsigned char s = (unsigned char)((flags >> 0x1f) & 1);
-            if (!s)
+            unsigned char isList = (unsigned char)((flags >> 0x1f) & 1);
+            if (!isList)
                 return;
         }
-        unsigned int *p = (unsigned int *)GetFieldPtr(field);
+        unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
         *p = value;
     }
 }
 
-// From src/Resources/0x00A2AA80_Gff4_FlatRef_SetGenericRef.cpp
 // FUNCTION: 0x00A2AA80
 void Gff4::FlatRef::SetGenericRef(Field *field, TypeWord type, unsigned int offset)
 {
@@ -264,7 +250,7 @@ void Gff4::FlatRef::SetGenericRef(Field *field, TypeWord type, unsigned int offs
         {
             if ((flags & 0xffff) == 0xffff)
             {
-                unsigned int *p = (unsigned int *)GetFieldPtr(field);
+                unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
                 p[0] = type.value;
                 p[1] = offset;
             }
@@ -283,45 +269,28 @@ static inline bool IsStruct(unsigned int typeWord)
     return ((typeWord >> 30) & 1) != 0;
 }
 
-// From src/Resources/0x00A2AAC0_Gff4_FlatRef_SetStructRefField.cpp
 // FUNCTION: 0x00A2AAC0
 void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
 {
     if (field != 0 && IsReference(field->typeWord))
     {
         FlatFile *f = this->file;
-        unsigned int base = (unsigned int)f->data.RawFirst();
-        if (base == 0 || (unsigned int)f->data.RawLast() - base == 0)
-        {
-            base = 0;
-        }
-        else
-        {
-            if (base > (unsigned int)f->data.RawLast())
-            {
-                _invalid_parameter_noinfo();
-            }
-            if (!(base < (unsigned int)f->data.RawLast()))
-            {
-                _invalid_parameter_noinfo();
-            }
-        }
-        unsigned int off = (unsigned int)target->GetDataPtr() - base;
+        const unsigned char *base = f->data.GetData();
+        unsigned int off = static_cast<unsigned char *>(target->GetDataPtr()) - base;
         unsigned int w = field->typeWord;
         if (((w << 16) >> 16) == 0xffff)
         {
-            TypeWord t(target->offset | 0x40000000);
+            TypeWord t(target->index | 0x40000000);
             this->SetGenericRef(field, t, off);
             return;
         }
-        if (IsStruct(w) && (unsigned int)(unsigned short)w == target->offset)
+        if (IsStruct(w) && static_cast<unsigned short>(w) == target->index)
         {
             this->SetOffsetField(field, off);
         }
     }
 }
 
-// From src/Resources/0x00A2AE90_Gff4_FlatRef_GetTemplateView.cpp
 // FUNCTION: 0x00A2AE90
 Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(Gff4::TemplateView *out)
 {
@@ -337,23 +306,21 @@ Gff4::TemplateView Gff4::FlatRef::GetTemplateView()
     return view;
 }
 
-// From src/Resources/0x00A2AEB0_Gff4_FlatFile_GetRefAtOffset.cpp
 // FUNCTION: 0x00A2AEB0
 Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
 {
     // the block's template index is the low word of the type word recorded when
     // it was appended
-    out->Set(this, *(unsigned short *)refs.Find(offset), offset);
+    out->Set(this, static_cast<unsigned short>(*refs.Find(offset)), offset);
     return out;
 }
 
-// From src/Resources/0x00A2AEE0_Gff4_FlatFile_GetOffsetFirstRefAt.cpp
 // FUNCTION: 0x00A2AEE0
 void *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int offset)
 {
     unsigned int key = offset;
     unsigned int *p = refs.Find(key);
-    unsigned int value = *(unsigned short *)p;
+    unsigned int value = static_cast<unsigned short>(*p);
     FlatListRef *list = static_cast<FlatListRef *>(out);
     list->offset = offset;
     list->file = this;
@@ -434,9 +401,9 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             targetType.value &= 0xdfffffff;
             value = field;
         }
-        if (!static_cast<bool>((targetType.value >> 30) & 1) && (targetType.value & 0xffff) == 0xe)
+        if (!static_cast<bool>((targetType.value >> 30) & 1) && (targetType.value & 0xffff) == kFieldTypeString)
         {
-            SwapStructEndian(image, TypeWord(0xe), valueOffset, visited);
+            SwapStructEndian(image, TypeWord(kFieldTypeString), valueOffset, visited);
         }
         else
         {
@@ -457,7 +424,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             SwapStructEndian(image, TypeWord(member->typeWord), memberOffset, visited);
         }
     }
-    else if ((type.value & 0xffff) == 0xe)
+    else if ((type.value & 0xffff) == kFieldTypeString)
     {
         target = *field;
         Endian::SwapUInt32Array(field, 1);
@@ -469,11 +436,11 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             visited[target] = true;
         }
     }
-    else if ((type.value & 0xffff) == 0x11)
+    else if ((type.value & 0xffff) == kFieldTypeTlkString)
     {
         Endian::SwapUInt32Array(field, 1);
         if (field[1] != 0)
-            SwapStructEndian(image, TypeWord(0xe), offset + 4, visited);
+            SwapStructEndian(image, TypeWord(kFieldTypeString), offset + 4, visited);
     }
     else if (GetPrimitiveSize(type.value) > 1)
     {
@@ -578,10 +545,10 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
         do
         {
             Field &field = value.fields[i];
-            unsigned alignment = GetTypeAlignment(reinterpret_cast<const TypeWord &>(field.typeWord));
+            unsigned alignment = GetTypeAlignment(ReadFieldTypeWord(field));
             total += (alignment - total % alignment) % alignment;
             field.offset = total;
-            total += GetTypeSize(reinterpret_cast<const TypeWord &>(field.typeWord));
+            total += GetTypeSize(ReadFieldTypeWord(field));
             ++i;
         } while (i < value.fieldCount);
     }
@@ -589,7 +556,7 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
     if (value.fieldCount)
     {
         Field &firstField = value.fields[0];
-        unsigned alignment = GetTypeAlignment(reinterpret_cast<const TypeWord &>(firstField.typeWord));
+        unsigned alignment = GetTypeAlignment(ReadFieldTypeWord(firstField));
         total += (alignment - total % alignment) % alignment;
     }
 
@@ -615,7 +582,6 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
     return result;
 }
 
-// From src/Resources/0x00A2BD90_Gff4_File_AllocStruct.cpp
 // FUNCTION: 0x00A2BD90
 unsigned int Gff4::FlatFile::AllocStruct(unsigned int templateIndex, const void *data)
 {
@@ -628,7 +594,6 @@ unsigned int Gff4::FlatFile::AllocStruct(unsigned int templateIndex, const void 
     return r;
 }
 
-// From src/Resources/0x00A2BE00_Gff4_File_AllocStructArray.cpp
 // FUNCTION: 0x00A2BE00
 unsigned int Gff4::FlatFile::AllocStructArray(unsigned int templateIndex, int count, const void *data)
 {
@@ -645,7 +610,6 @@ unsigned int Gff4::FlatFile::AllocStructArray(unsigned int templateIndex, int co
     return r;
 }
 
-// From src/Resources/0x00A2BE90_Gff4_File_AddDwordArray.cpp
 // FUNCTION: 0x00A2BE90
 int Gff4::FlatFile::AddDwordArray(unsigned int typeId, unsigned int count, void *data)
 {
@@ -658,7 +622,6 @@ int Gff4::FlatFile::AddDwordArray(unsigned int typeId, unsigned int count, void 
     return r;
 }
 
-// From src/Resources/0x00A2BEF0_Gff4_File_AddCountedBlock.cpp
 // FUNCTION: 0x00A2BEF0
 int Gff4::FlatFile::AddCountedBlock(int count, const void *data)
 {

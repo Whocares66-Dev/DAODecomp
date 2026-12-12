@@ -13,7 +13,6 @@
 // because LookAt must hold three of them by value (their complete type) before
 // LookAt::PartConfig can be named. Every offset: structs.csv rows for LookAt,
 // each with its exe witness.
-#include <new>
 #include <string.h>
 #include "PartLookAtController.h"
 #include "Quaternion.h"
@@ -24,10 +23,9 @@ class CCCreature;
 class CCObject;
 class C2DASource;
 
-class LookAt;
-__forceinline void *operator new(size_t, LookAt *location)
+namespace Graphics
 {
-    return location;
+class IBaseObject;
 }
 
 class LookAt
@@ -59,36 +57,32 @@ class LookAt
         float fastCos;                                       // +0x30
     };
 
-    LookAt(CCCreature *creature); // 0x006CA690 (the creature; LookAt_FromModel
-                                  // 0x006CA800 is the overload for a model)
-    LookAt(AnimBase *model);      // 0x006CA800
-    __forceinline LookAt *LookAt_FromModel(void *model)
-    {
-        return ::new (this) LookAt(static_cast<AnimBase *>(model));
-    }
+    LookAt(CCCreature *creature);                  // 0x006CA690
+    LookAt(AnimBase *model);                       // 0x006CA800
     void Disable();                                // 0x006C9E60
     void StartPartClips();                         // 0x006C9EF0
     void SetTurnSpeedMultiplier(float multiplier); // 0x006C9F10
     void InitState();                              // 0x006C9F80
     void SetNeutralOffset(float yaw, float pitch); // 0x006C9FE0
     void SetEyePlacement(const Math::Vector4f *eyePosition, const Quaternion *rotation,
-                         const Quaternion *offset);                                                          // 0x006CA040
-    void SetTargetPosition(unsigned char hasTarget, const Math::Vector4f *position);                             // 0x006CA100
-    void ClearEyeOffsetRotation();                                                               // 0x006CA130
+                         const Quaternion *offset);                                                   // 0x006CA040
+    void SetTargetPosition(unsigned char hasTarget, const Math::Vector4f *position);                  // 0x006CA100
+    void ClearEyeOffsetRotation();                                                                    // 0x006CA130
     void ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Quaternion *q, bool force); // 0x006CA150
-    void RecomputeTargetRotation();                                                              // 0x006CA250
-    static bool __cdecl GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outPos, Quaternion *outRot,
-                                             Quaternion *outUp,
+    void RecomputeTargetRotation();                                                                   // 0x006CA250
+    static bool __cdecl GetModelEyePlacement(LookAt *cfg, Graphics::IBaseObject *model, Math::Vector4f *outPos,
+                                             Quaternion *outRot, Quaternion *outUp,
                                              AimInfo *aimInfo); // 0x006CA450 (cfg: GetModelEyePlacementThiscall passes
                                                                 // this)
     void SetTargetSlot(int objectId, int slot);                 // 0x006CA950
     void Apply(float dt, bool force);                           // 0x006CA990
-    unsigned char GetModelEyePlacementThiscall(void *model, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp, AimInfo *aimInfo); // 0x006CAAD0
-    void Enable();                                                                                // 0x006CAB00
-    void ResetToNeutralNoRestart();                                                               // 0x006CAB40
-    void ResetToNeutral();                                                                        // 0x006CAB90
+    bool GetModelEyePlacementThiscall(Graphics::IBaseObject *model, Math::Vector4f *outPos, Quaternion *outRot,
+                                      Quaternion *outUp, AimInfo *aimInfo); // 0x006CAAD0
+    void Enable();                                                          // 0x006CAB00
+    void ResetToNeutralNoRestart();                                         // 0x006CAB40
+    void ResetToNeutral();                                                  // 0x006CAB90
     void GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp,
-                               AimInfo *aimInfo);           // 0x006CABF0
+                               AimInfo *aimInfo);        // 0x006CABF0
     unsigned int FillAttackTargetSlot(AimInfo *aimInfo); // 0x006CACD0
     void Update(float dt);                               // 0x006CAD80
     static void __cdecl ApplyDegreeTuning();             // 0x007F5FB0
@@ -105,7 +99,7 @@ class LookAt
     static Quaternion s_modelEyeRotation;       // library: LookAt::s_modelEyeRotation
 
     CCCreature *owner;                   // +0x00 0x006CA6C0 mov [esi],eax in the constructor
-    AnimBase *model;                     // +0x04 0x006CA836 in LookAt_FromModel
+    AnimBase *model;                     // +0x04 0x006CA836 in the model constructor
     unsigned char followEyes;            // +0x08 InitState 0x006C9FA8 (1)
     unsigned char followHead;            // +0x09 (1)
     unsigned char followBody;            // +0x0A (0)

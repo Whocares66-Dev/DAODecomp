@@ -15,8 +15,8 @@ class ListReader
     ListReader()
     {
     }
-    ListReader(unsigned int listAddress, FileHeader *image, unsigned int imageSize, unsigned int elementType)
-        : listAddress(listAddress), image(image), imageSize(imageSize), elementType(elementType)
+    ListReader(void *base, FileHeader *image, unsigned int imageSize, unsigned int elementType)
+        : base(base), image(image), imageSize(imageSize), elementType(elementType)
     {
     }
     unsigned int GetCount();

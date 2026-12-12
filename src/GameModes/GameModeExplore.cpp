@@ -151,8 +151,6 @@ extern const float kExploreColorFadeHoldSeconds = 2.0f;      // 0x00B1614C
 extern const float kExploreColorFadeDurationSeconds = 2.0f;  // 0x00B16150
 extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Enter, Update)
 
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMessageFactoryMap;
-
 Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -161,25 +159,22 @@ template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<u
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 extern CClientOptions *g_ClientOptions;
-
 extern CRules *g_rules;
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 unsigned char g_objectGlowEnabled;
 
 unsigned int g_selectedTarget = 0xffffffff;
 
-class WorldObject;
-
 static inline bool InputIsDown(Input *input, int key)
 {
     return input->IsDown(&key);
 }
 
-#define INPUT_IS_DOWN(inputPtr, keyVal) ((inputPtr)->IsDown(&const_cast<int &>(static_cast<const int &>(keyVal))))
-#define INPUT_AXIS_PAIR(inputPtr, outPtr, keyVal)                                                                      \
-    ((inputPtr)->AxisPair((outPtr), &const_cast<int &>(static_cast<const int &>(keyVal))))
+static inline bool IsActionHeld(const int &key)
+{
+    return Input::Get()->IsDown(&key);
+}
 
 static inline bool IsCursorOverGUI(IGUISystem *gui)
 {
@@ -193,8 +188,8 @@ static inline bool IsCameraAboveRoofCutoffBool(CameraControllerExplore *cam)
 
 static __forceinline bool IsObjectActive(CCObject *obj)
 {
-    SEffectsHolder *eh = static_cast<SEffectsHolder *>(obj);
-    return eh->IsActive() != 0;
+    SEffectsHolder *effects = obj;
+    return effects->IsActive() != 0;
 }
 
 static inline bool IsObjectPickable(CCObject *obj)
@@ -221,17 +216,9 @@ static inline void SetGuiCursor(IGUISystem *gui, const ECBase::ECString &name)
     gui->SetCursor(const_cast<ECBase::ECString *>(&name));
 }
 
-static inline void DisplayGuiStatus(IGUISystem *gui, const ECBase::ECString &msg, unsigned int colour)
+static __forceinline void DisplayGuiStatus(IGUISystem *gui, ECBase::ECString message, unsigned int colour)
 {
-    gui->DisplayStatusMessage(const_cast<ECBase::ECString *>(&msg), colour);
-}
-
-template <class O> static inline void RegisterTokenObject(const ECBase::ECString &name, O *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
-    tm->SetObject(h, object);
-    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(&name, h);
+    gui->DisplayStatusMessage(&message, colour);
 }
 
 // The name as the caller's temporary, the slot as this call's.
@@ -256,9 +243,6 @@ static inline int MaxInt(int a, int b)
     return a > b ? a : b;
 }
 
-// Local parameter wrapper for UpdateAim (0x00710F80)
-
-// Local flag wrapper for UpdateInteractionMarkers (0x0070D340)
 struct InteractionFlag
 {
     bool value;
@@ -274,9 +258,6 @@ struct InteractionFlag
 
 struct DragPoint : Input::AxisPoint
 {
-    DragPoint()
-    {
-    }
     DragPoint(int a, int b)
     {
         x = a;
@@ -284,24 +265,10 @@ struct DragPoint : Input::AxisPoint
     }
 };
 
-// Handler_0x0070D9A0 specialization (FocusCameraOnObject)
-#undef GameModeData
-
 extern LodManager g_lodManager;
-
-int Stub_ReturnTrue_4();
-
-class GameModeController;
-
-class CameraRig;
-
-extern CClientExoApp *g_clientExoApp;
 
 // the exe calls the import thunk 0x0041E870 directly (no dllimport)
 extern "C" DWORD __stdcall GetTickCount();
-
-// The token manager's object is cleared by name: the name is the caller's
-// temporary.
 
 extern const unsigned char DAT_00B593FC;
 
@@ -605,10 +572,10 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
         position.z = 0.0f;
         camera->GetPosition(&position.x);
         Math::Vector4f delta1;
-        delta1.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(a)->v, position.v);
+        delta1.v = _mm_sub_ps(static_cast<const World::RaycastHit *>(a)->position.v, position.v);
         float d1 = delta1.y * delta1.y + delta1.x * delta1.x + delta1.z * delta1.z;
         Math::Vector4f delta2;
-        delta2.v = _mm_sub_ps(static_cast<const Math::Vector4f *>(b)->v, position.v);
+        delta2.v = _mm_sub_ps(static_cast<const World::RaycastHit *>(b)->position.v, position.v);
         float d2 = delta2.y * delta2.y + delta2.x * delta2.x + delta2.z * delta2.z;
         if (d1 < d2)
         {
@@ -625,13 +592,12 @@ int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
 // FUNCTION: 0x0070B280
 GameModeExplore::~GameModeExplore()
 {
-    SmartData::IAttribute *selfAttr = static_cast<SmartData::IAttribute *>(this);
-    RemoveNamedMember(selfAttr, L"GUITargetedPlayer");
-    RemoveNamedMember(selfAttr, L"InTargetingMode");
-    RemoveNamedMember(selfAttr, L"TargetRadius");
-    RemoveNamedMember(selfAttr, L"CrossHairPosX");
-    RemoveNamedMember(selfAttr, L"CrossHairPosY");
-    RemoveNamedMember(selfAttr, L"PendingTargetID");
+    RemoveNamedMember(this, L"GUITargetedPlayer");
+    RemoveNamedMember(this, L"InTargetingMode");
+    RemoveNamedMember(this, L"TargetRadius");
+    RemoveNamedMember(this, L"CrossHairPosX");
+    RemoveNamedMember(this, L"CrossHairPosY");
+    RemoveNamedMember(this, L"PendingTargetID");
     ClearToken(L"GameModeExplore");
 }
 
@@ -698,7 +664,7 @@ void GameModeExplore::CastCursorRay()
     hitCount = 0;
     World *world = g_clientExoApp->world;
     Input::AxisPoint pos;
-    INPUT_AXIS_PAIR(Input::Get(), &pos, 0x2b);
+    InputAxisPair(&pos, 0x2b);
     if (pos.x <= -1 || pos.y <= -1)
     {
         hitCount = 0;
@@ -723,7 +689,7 @@ void GameModeExplore::CastCursorRay()
         direction.v = Vector3::Normalized(&normalized, &direction)->v;
         int n = world->Raycast(hits, 0x20, &from, &direction, 0x2607, true, 0);
         hitCount = n;
-        qsort(hits, n, 0x30, World::CompareHitsByCameraDistance);
+        qsort(hits, n, sizeof(*hits), World::CompareHitsByCameraDistance);
     }
 }
 
@@ -1019,14 +985,14 @@ void GameModeExplore::UpdatePlayerSteering(float dt)
 }
 
 // FUNCTION: 0x0070BE80
-int GameModeExplore::MoveTo(int id, const Math::Vector4f *dest, int mode)
+int GameModeExplore::MoveTo(int id, Math::Vector4f *dest, int mode)
 {
     lastMoveDestination.simd = dest->v;
     int result = 0;
     CCCreature *c = g_clientExoApp->GetCreatureById(id);
     if (c != 0 && c->IsDead() == 0 && c->playerSteering != 0)
     {
-        result = c->playerSteering->MoveToPoint(const_cast<Math::Vector4f *>(dest), mode);
+        result = c->playerSteering->MoveToPoint(dest, mode);
         Orders::OrderReceived(c, mode);
     }
     return result;
@@ -1286,7 +1252,7 @@ bool GameModeExplore::CanMoveTo(World::RaycastHit *req)
                     MovementParameters *p = path->parameters;
                     int saved = p->moverId;
                     p->moverId = creature->CGameObject_data.Get();
-                    int safe = area->IsLocationSafe((Math::Vector4f *)req, path, false);
+                    int safe = area->IsLocationSafe(&req->position, path, false);
                     path->parameters->moverId = saved;
                     if (safe)
                         return true;
@@ -1339,7 +1305,7 @@ bool GameModeExplore::HandleMessage(const MoveCharacterToLocationMessage &messag
     {
         if (cursorHit != 0)
         {
-            MoveTo(creature->CGameObject_data.Get(), (const Math::Vector4f *)cursorHit, -1);
+            MoveTo(creature->CGameObject_data.Get(), &cursorHit->position, -1);
             if (g_clientExoApp->GetModule() != 0)
             {
                 if (g_clientExoApp->GetModule()->tutorialControl != 0)
@@ -1515,7 +1481,7 @@ void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
     {
         CCObject *object = obj;
         CCCreature *creature = object->GetCreature();
-        bool down = INPUT_IS_DOWN(Input::Get(), 0x32);
+        bool down = IsActionHeld(0x32);
         int action;
         if (!down)
         {
@@ -1581,7 +1547,7 @@ void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
         if (p->interactive != 0)
         {
             unsigned short a = (unsigned short)p->GetAction(0);
-            bool down = INPUT_IS_DOWN(Input::Get(), 0x32);
+            bool down = IsActionHeld(0x32);
             C2DASource *table;
             unsigned columnHash;
             unsigned short act;
@@ -1614,7 +1580,7 @@ void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
     }
     if (*out != L"standard")
     {
-        if (INPUT_IS_DOWN(Input::Get(), 0x49))
+        if (IsActionHeld(0x49))
         {
             *out = *out + L"_pressed";
         }
@@ -1624,7 +1590,7 @@ void GameModeExplore::GetObjectCursorName(CCObject *obj, ECBase::ECString *out)
 // FUNCTION: 0x0070D030
 void GameModeExplore::SelectTarget(int param_1)
 {
-    if (INPUT_IS_DOWN(Input::Get(), 0x46) || INPUT_IS_DOWN(Input::Get(), 0x3d))
+    if (IsActionHeld(0x46) || IsActionHeld(0x3d))
     {
         unk6EC = param_1;
     }
@@ -1709,13 +1675,13 @@ void GameModeExplore::UpdateInteractionMarkers()
         if (area != 0)
         {
             ECBase::ECDynArray<unsigned int> *ids = &area->objectIds;
-            bool d1 = INPUT_IS_DOWN(Input::Get(), 0x2d);
-            InteractionFlag d2 = INPUT_IS_DOWN(Input::Get(), 0x2d);
+            bool force = IsActionHeld(0x2d);
+            InteractionFlag highlightHeld = IsActionHeld(0x2d);
             for (unsigned int i = 0; i < ids->size(); ++i)
             {
                 CCObject *o = g_clientExoApp->GetObjectById((*ids)[i]);
                 if (o != 0)
-                    o->UpdateInteractionMarker(d1, d2);
+                    o->UpdateInteractionMarker(force, highlightHeld);
             }
         }
     }
@@ -1789,7 +1755,7 @@ bool GameModeExplore::ValidTarget(CCObject *t, unsigned char flags)
     int kind = target->objectType;
     if (kind == 6)
     {
-        if ((void *)target == g_clientExoApp->GetControlledCreature())
+        if (target == g_clientExoApp->GetControlledCreature())
         {
             if ((flags & 1) == 0)
                 return false;
@@ -2037,8 +2003,8 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
         World::RaycastHit *hit = &hits[i];
         if (hit->type == 1)
         {
-            int *room = (int *)area->RoomAt(&hit->position);
-            if (room && room[0x40] == 0)
+            IRoomLayout *room = area->RoomAt(&hit->position);
+            if (room && room->seenState == 0)
             {
                 if (above && !hit->isWalkable)
                 {
@@ -2341,7 +2307,7 @@ bool GameModeExplore::HandleMessage(const SelectPreviousUsableObjectMessage &mes
 // FUNCTION: 0x0070F600
 void GameModeExplore::UpdateCursorShape(float dt)
 {
-    if (INPUT_IS_DOWN(Input::Get(), 0x10) && g_clientExoApp->GetGameModeController()->cameraController->vf44())
+    if (IsActionHeld(0x10) && g_clientExoApp->GetGameModeController()->cameraController->vf44())
     {
         if (g_clientExoApp->GetGameModeController()->cameraController->IsPanDragging())
         {
@@ -2368,7 +2334,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
         return;
     }
     World::RaycastHit *record = cursorHit;
-    if (INPUT_IS_DOWN(Input::Get(), 0x4b))
+    if (IsActionHeld(0x4b))
     {
         SetGuiCursor(g_clientExoApp->guiSystem, L"standard_pressed");
         return;
@@ -2380,7 +2346,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             switch (g_abilityTargeting.shape)
             {
             case 0:
-                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                if (IsActionHeld(0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_pressed");
                 }
@@ -2390,7 +2356,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 1:
-                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                if (IsActionHeld(0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_pressed");
                 }
@@ -2402,7 +2368,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             case 2:
                 if (obj == 0xffffffff)
                 {
-                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                    if (IsActionHeld(0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_pressed");
                     }
@@ -2413,7 +2379,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 else
                 {
-                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                    if (IsActionHeld(0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_pressed");
                     }
@@ -2430,7 +2396,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             switch (g_abilityTargeting.shape)
             {
             case 0:
-                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                if (IsActionHeld(0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                 }
@@ -2440,7 +2406,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 1:
-                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                if (IsActionHeld(0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                 }
@@ -2452,7 +2418,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             case 2:
                 if (obj == 0xffffffff)
                 {
-                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                    if (IsActionHeld(0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                     }
@@ -2463,7 +2429,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 else
                 {
-                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                    if (IsActionHeld(0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                     }
@@ -2480,7 +2446,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             switch (g_abilityTargeting.shape)
             {
             case 0:
-                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                if (IsActionHeld(0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_invalid_pressed");
                 }
@@ -2490,7 +2456,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 1:
-                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                if (IsActionHeld(0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_invalid_pressed");
                 }
@@ -2500,7 +2466,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 2:
-                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
+                if (IsActionHeld(0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_invalid_pressed");
                 }
@@ -2638,7 +2604,7 @@ void GameModeExplore::UpdateInputContext()
         switch (object->objectType)
         {
         case 6:
-            if ((void *)object == g_clientExoApp->GetControlledCreature())
+            if (object == g_clientExoApp->GetControlledCreature())
             {
                 if (!IsCursorOverGUI(g_clientExoApp->guiSystem))
                     ActivateInputModeLocal(L"CursorOverPartyMember");
@@ -2741,7 +2707,7 @@ void GameModeExplore::MarkAimedArea()
     float radius = g_abilityTargeting.size;
     if (g_abilityTargeting.shape == 2)
         radius = g_abilityTargeting.length;
-    float expanded = static_cast<float>(radius + 5.0);
+    float expanded = radius + 5.0f;
     Math::Sphere sphere(g_abilityTargeting.center, expanded);
     IRoomLayout *room = area->RoomAt(&g_abilityTargeting.center);
     if (!room)
@@ -2815,10 +2781,9 @@ void GameModeExplore::UpdateAim()
                 }
                 g_abilityTargeting.center.v = creature->position.v;
                 pos.z = g_abilityTargeting.center.z;
-                __declspec(align(16)) Math::Vector4f difference;
+                Math::Vector4f difference;
                 difference.v = _mm_sub_ps(g_abilityTargeting.center.v, pos.v);
-                g_abilityTargeting.direction.v =
-                    *(__m128 *)Vector3::Normalized((Vector3 *)&pos, (const Vector3 *)&difference);
+                g_abilityTargeting.direction.v = Vector3::Normalized(&pos, &difference)->v;
             }
         }
         int effect = AimRingEffect(g_abilityTargeting.shape, outOfReach);
@@ -2888,7 +2853,7 @@ void GameModeExplore::UpdateAim()
         }
         else if (visual)
         {
-            ((CCObject *)visual)->SetPosition(&g_abilityTargeting.center, false);
+            visual->CCObject::SetPosition(&g_abilityTargeting.center, false);
             if (g_abilityTargeting.shape == 2)
             {
                 visual->SetOrientation(&g_abilityTargeting.direction);
@@ -3060,11 +3025,12 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
             if (Math::Vector4f::Distance2D(&point, p) > values.radius)
             {
                 diff.v = _mm_sub_ps(point.v, p->v);
-                __declspec(align(16)) Vector3 norm;
-                point.v =
-                    _mm_add_ps(_mm_load_ps(&p->x),
-                               _mm_load_ps((const float *)((Math::Vector4f *)Vector3::Scale3(
-                                   &diff, &Vector3::Normalized(&norm, (const Vector3 *)&diff)->x, values.radius))));
+                Math::Vector4f norm;
+                point.v = _mm_add_ps(
+                    _mm_load_ps(&p->x),
+                    _mm_load_ps(&static_cast<Math::Vector4f *>(
+                                     Vector3::Scale3(&diff, &Vector3::Normalized(&norm, &diff)->x, values.radius))
+                                     ->x));
             }
         }
     }
@@ -3304,10 +3270,10 @@ check: {
 void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list)
 {
     int a, b;
-    bool down = INPUT_IS_DOWN(Input::Get(), 0x31);
+    bool down = IsActionHeld(0x31);
     list->Clear(false);
     Input::AxisPoint axis;
-    INPUT_AXIS_PAIR(Input::Get(), &axis, 0x2b);
+    InputAxisPair(&axis, 0x2b);
 
     DragPoint minimum(MinInt(axis.x, s_dragSelectStart.x), MinInt(axis.y, s_dragSelectStart.y));
     DragPoint maximum(MaxInt(axis.x, s_dragSelectStart.x), MaxInt(axis.y, s_dragSelectStart.y));
@@ -3648,7 +3614,7 @@ void GameModeExplore::Update(float dt)
         UpdateHighlightedObject();
     }
     Input::AxisPoint axis;
-    INPUT_AXIS_PAIR(Input::Get(), &axis, 0x2b);
+    InputAxisPair(&axis, 0x2b);
     if (axis.x == -1 && axis.y == -1)
         pickTimer = -1.0f;
     UpdatePartyFollowers();
@@ -3656,7 +3622,7 @@ void GameModeExplore::Update(float dt)
     if (AttackTargetById(g_clientExoApp->GetControlledCreatureId()) != -1)
         controlledAttackTarget = AttackTargetById(g_clientExoApp->GetControlledCreatureId());
     UpdateInteractionMarkers();
-    if (INPUT_IS_DOWN(Input::Get(), 0x3d) || INPUT_IS_DOWN(Input::Get(), 0x46))
+    if (IsActionHeld(0x3d) || IsActionHeld(0x46))
         g_clientExoApp->SetPaused(true, false);
     UpdateDragSelect();
     UpdateHoverObject();
@@ -3936,19 +3902,18 @@ GameModeExplore::GameModeExplore(GameModeController *a, CameraRig *b)
 {
     unkB4 = 99999.0f;
     unkB8 = 0;
-    RegisterTokenObject(L"GameModeExplore", this);
-    SmartData::IAttribute *selfAttr = static_cast<SmartData::IAttribute *>(this);
-    RegisterNamedMember(selfAttr, L"GUITargetedPlayer", &s_guiTargetedPlayer);
-    RegisterNamedMember(selfAttr, L"InTargetingMode", &g_abilityTargeting.attr);
-    RegisterNamedMember(selfAttr, L"TargetRadius", &s_targetRadius);
-    RegisterNamedMember(selfAttr, L"CrossHairPosX", &s_crossHairPosX);
-    RegisterNamedMember(selfAttr, L"CrossHairPosY", &s_crossHairPosY);
-    RegisterNamedMember(selfAttr, L"PendingTargetID", &s_pendingTargetId);
-    RegisterNamedMember(selfAttr, L"CameraPositionX", &s_cameraPositionX);
-    RegisterNamedMember(selfAttr, L"CameraPositionY", &s_cameraPositionY);
-    RegisterNamedMember(selfAttr, L"CameraOrientationY", &s_cameraOrientationY);
-    RegisterNamedMember(selfAttr, L"CameraPivotPositionX", &s_cameraPivotPositionX);
-    RegisterNamedMember(selfAttr, L"CameraPivotPositionY", &s_cameraPivotPositionY);
+    SmartData::TokenManager::Get()->RegisterToken(L"GameModeExplore", this);
+    RegisterNamedMember(this, L"GUITargetedPlayer", &s_guiTargetedPlayer);
+    RegisterNamedMember(this, L"InTargetingMode", &g_abilityTargeting.attr);
+    RegisterNamedMember(this, L"TargetRadius", &s_targetRadius);
+    RegisterNamedMember(this, L"CrossHairPosX", &s_crossHairPosX);
+    RegisterNamedMember(this, L"CrossHairPosY", &s_crossHairPosY);
+    RegisterNamedMember(this, L"PendingTargetID", &s_pendingTargetId);
+    RegisterNamedMember(this, L"CameraPositionX", &s_cameraPositionX);
+    RegisterNamedMember(this, L"CameraPositionY", &s_cameraPositionY);
+    RegisterNamedMember(this, L"CameraOrientationY", &s_cameraOrientationY);
+    RegisterNamedMember(this, L"CameraPivotPositionX", &s_cameraPivotPositionX);
+    RegisterNamedMember(this, L"CameraPivotPositionY", &s_cameraPivotPositionY);
     disablesSaving = 0;
     enablesSaving = 1;
     modeNumber = 0;

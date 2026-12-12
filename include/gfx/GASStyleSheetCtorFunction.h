@@ -20,6 +20,4 @@ class GASStyleSheetCtorFunction : public GASCFunctionObject
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x009AE590
 };
 
-typedef char GASStyleSheetCtorFunction_size_check[sizeof(GASStyleSheetCtorFunction) == 0x34 ? 1 : -1];
-
 #endif

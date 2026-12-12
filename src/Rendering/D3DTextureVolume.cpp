@@ -8,8 +8,6 @@
 #include "Graphics/MemoryFootprintTally.h"
 #include "D3DDriver/D3DTextureVolume.h"
 #include "D3DDriver/D3DTexture2D.h"
-#include "M2DA.h"
-#include "Gff4/StructReader.h"
 #include "D3DDriver/ScratchTextureKey.h"
 #include <map>
 
@@ -46,19 +44,6 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
 {
     stateCache->SetTexture(stage, GetBaseTexture(), false);
 }
-
-template std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
-// The StructReader overload Clear (below) resizes through: StructReader has no default constructor.
-namespace ECBase
-{
-template <class T> inline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
-{
-    v.resize(n, Gff4::StructReader(0, 0, 0));
-}
-} // namespace ECBase
-
-template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
 
 using namespace D3DDriver;
 
@@ -520,8 +505,7 @@ IDirect3DBaseTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
 
 // From src/Rendering/0x008761A0_D3DDriver_GetScratchTexture.cpp
 
-template IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
-    const D3DDriver::ScratchTextureKey &key);
+template IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](const D3DDriver::ScratchTextureKey &key);
 
 // FUNCTION: 0x008761A0
 IDirect3DTexture9 *D3DDriver::GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device)
@@ -588,7 +572,8 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, const void *rect, Graphics::L
 
 // From src/Rendering/0x00876350_D3DDriver_D3DTextureCubeMap_LockFace.cpp
 // FUNCTION: 0x00876350
-void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, const tagRECT *a3, Graphics::LockedRect *a4, unsigned a5)
+void D3DDriver::D3DTextureCubeMap::LockFace(unsigned a1, unsigned a2, const tagRECT *a3, Graphics::LockedRect *a4,
+                                            unsigned a5)
 {
     if (pool == 0)
     {

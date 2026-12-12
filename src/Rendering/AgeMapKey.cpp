@@ -2,13 +2,13 @@
 // the file-static g_randomState is here (dev/translation-units.md, "File statics").
 
 #include "PCH/GraphicsPCH.h"
-#include "Graphics/MemoryFootprintTally.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #ifndef WIN32
 #define WIN32
 #endif
+#include "Graphics/MemoryFootprintTally.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include <limits>
 #include <windows.h>
@@ -97,6 +97,15 @@ static unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
+namespace
+{
+inline int Random15()
+{
+    g_randomState = g_randomState * 0x343fd + 0x269ec3;
+    return (g_randomState >> 16) & 0x7fff;
+}
+} // namespace
+
 namespace GraphicsStructures
 {
 inline bool IsExpired(const Splat &splat)
@@ -119,24 +128,21 @@ unsigned int VertexElementSizeOf(int);
 // FUNCTION: 0x0053DEF0
 inline float RandomUnitFloat(void)
 {
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    int sample = (g_randomState >> 16) & 0x7fff;
+    int sample = Random15();
     return static_cast<float>(sample) * 3.0518509447574615e-05;
 }
 
 // FUNCTION: 0x0053DF30
 float __cdecl RandomSignedUnitFloat(void)
 {
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    int sample = (g_randomState >> 16) & 0x7fff;
+    int sample = Random15();
     return static_cast<float>(sample) * 6.103701889514923e-05 - 1.0;
 }
 
 // FUNCTION: 0x0053DF70
 unsigned int RandomBelow(unsigned int limit)
 {
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return ((g_randomState >> 0x10) & 0x7fff) % limit;
+    return Random15() % limit;
 }
 
 // FUNCTION: 0x0053DFA0
@@ -146,11 +152,11 @@ Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, con
     float s;
     DAO_SinCos(angle, &s, &c);
     float t = 1.0f - c;
-    double xyt = (double)(axis->y * (t * axis->x));
-    double zs = (double)(axis->z * s);
+    double xyt = axis->y * (t * axis->x);
+    double zs = axis->z * s;
     double x = axis->x;
-    double xzt = (double)(axis->z * (t * axis->x));
-    double ys = (double)(axis->y * s);
+    double xzt = axis->z * (t * axis->x);
+    double ys = axis->y * s;
     Vector3 r;
     r.x = ((x * x - 1.0f) * t + 1.0f) * v->x + (xyt - zs) * v->y + (ys + xzt) * v->z;
     r.y = (xyt + zs) * v->x + ((axis->y * axis->y - 1.0f) * t + 1.0f) * v->y +
@@ -329,13 +335,13 @@ void GraphicsStructures::SpawnVolumeBox::Sample(Vector3 *outPosition, Vector3 *o
 {
     Vector3f &normal = AlignedVector(outNormal);
     unsigned s1 = g_randomState * 0x343fd + 0x269ec3;
-    float rx = (float)(int)(s1 >> 16 & 0x7fff) * 3.0518509447574615e-05f;
+    float rx = static_cast<int>((s1 >> 16) & 0x7fff) * 3.0518509447574615e-05f;
     outPosition->x = (maxX - minX) * rx + minX;
     unsigned s2 = s1 * 0x343fd + 0x269ec3;
-    float ry = (float)(int)(s2 >> 16 & 0x7fff) * 3.0518509447574615e-05f;
+    float ry = static_cast<int>((s2 >> 16) & 0x7fff) * 3.0518509447574615e-05f;
     outPosition->y = (maxY - minY) * ry + minY;
     unsigned s3 = s2 * 0x343fd + 0x269ec3;
-    float rz = (float)(int)(s3 >> 16 & 0x7fff) * 3.0518509447574615e-05f;
+    float rz = static_cast<int>((s3 >> 16) & 0x7fff) * 3.0518509447574615e-05f;
     outPosition->z = (maxZ - minZ) * rz + minZ;
     unsigned s4 = s3 * 0x343fd + 0x269ec3;
     unsigned r = s4 >> 16 & 0x7fff;
@@ -411,7 +417,6 @@ bool GraphicsStructures::SpawnVolume::vf04()
     return false;
 }
 
-// Preserve the executable's out-of-line library calls.
 // FUNCTION: 0x0053EB80
 void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::MemoryFootprintTally *context)
 {
@@ -425,15 +430,20 @@ void GraphicsStructures::ObjectNodeEmitter::CollectResourceFootprint(Graphics::M
     context->flags = saved;
 }
 
+static inline const __m128 &AlignedVector(const float *v)
+{
+    return *reinterpret_cast<const __m128 *>(v);
+}
+
 // FUNCTION: 0x0053EBC0
 void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateContext *ctx, const float *position,
                                                                const float *forward, const float *cameraUp,
                                                                const float *cameraRight)
 {
-    ctx->vectors[1].v = *reinterpret_cast<const __m128 *>(forward);
-    ctx->vectors[3].v = *reinterpret_cast<const __m128 *>(cameraRight);
-    ctx->vectors[2].v = *reinterpret_cast<const __m128 *>(cameraUp);
-    ctx->vectors[0].v = *reinterpret_cast<const __m128 *>(position);
+    ctx->vectors[1].v = AlignedVector(forward);
+    ctx->vectors[3].v = AlignedVector(cameraRight);
+    ctx->vectors[2].v = AlignedVector(cameraUp);
+    ctx->vectors[0].v = AlignedVector(position);
     if (params.alignmentMode != 0 && (params.flags1 & 8) == 0)
     {
         ctx->inheritsMotion = 1;
@@ -468,7 +478,7 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
                 if (rate > 0.0f)
                 {
                     count = DAO_FloatToInt(accumulator * rate);
-                    accumulator -= (unsigned)count / rate;
+                    accumulator -= static_cast<unsigned>(count) / rate;
                 }
             }
             else
@@ -489,7 +499,7 @@ int GraphicsStructures::ObjectNodeEmitter::ComputeSpawnCount(const float *moveme
                 {
                     accumulator += dt;
                     count = DAO_FloatToInt(accumulator * params.birthrate);
-                    if ((unsigned)count > 0)
+                    if (static_cast<unsigned>(count) > 0)
                     {
                         accumulator = 0.0f;
                     }
@@ -607,8 +617,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 
 // FUNCTION: 0x0053F250 GraphicsStructures::Array<Vector3>::SetSize
 
-// Preserve the out-of-line axis vector accessors used by InitOrientation.
-
 static inline Vector3f ScaleSpawnVector(const Vector3f *v, const float &s)
 {
     Vector3f r;
@@ -618,7 +626,7 @@ static inline Vector3f ScaleSpawnVector(const Vector3f *v, const float &s)
     return r;
 }
 
-static inline unsigned Rand15Spawn(unsigned &s)
+static inline int Rand15Spawn(unsigned &s)
 {
     s = s * 0x343fd + 0x269ec3;
     return (s >> 16) & 0x7fff;
@@ -649,12 +657,11 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         Vector3f *b = &verts[ib];
         Vector3f *c = &verts[ic];
         unsigned st = g_randomState;
-        w1 = (float)(int)Rand15Spawn(st) * 3.0518509447574615e-05;
-        unsigned r2 = Rand15Spawn(st);
-        w2 = (float)(int)r2 * 3.0518509447574615e-05;
-        st = st * 0x343fd + 0x269ec3;
+        w1 = static_cast<float>(Rand15Spawn(st)) * 3.0518509447574615e-05;
+        w2 = static_cast<float>(Rand15Spawn(st)) * 3.0518509447574615e-05;
+        int third = Rand15Spawn(st);
         g_randomState = st;
-        w3 = (float)(int)((st >> 16) & 0x7fff) * 3.0518509447574615e-05;
+        w3 = static_cast<float>(third) * 3.0518509447574615e-05;
         float inv = 1.0f / (w1 + w2 + w3);
         w1 = inv * w1;
         w2 = inv * w2;
@@ -687,9 +694,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         Vector3f sb, sa;
         a = &verts[Rand15Spawn(st) % (cnt - 1)];
         b = &verts[Rand15Spawn(st) % (cnt - 1)];
-        st = st * 0x343fd + 0x269ec3;
+        int sample = Rand15Spawn(st);
         g_randomState = st;
-        k = (float)(int)((st >> 16) & 0x7fff) * 3.0518509447574615e-05;
+        k = static_cast<float>(sample) * 3.0518509447574615e-05;
         float ik = 1.0f - k;
         sb = ScaleSpawnVector(b, ik);
         sa = ScaleSpawnVector(a, k);
@@ -720,10 +727,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     Math::Vector4f pos;
     Math::Vector4f vel;
     Vector3 *velocity = reinterpret_cast<Vector3 *>(&vel);
-    struct
-    {
-        Math::Vector4f mat, tmp;
-    } work;
+    Math::Vector4f transformed, homogeneous;
     Math::Vector4f scratch;
     pos.x = 0.0;
     pos.y = 0.0;
@@ -740,14 +744,14 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         scratch.y = pos.y;
         scratch.z = pos.z;
         scratch.w = 1.0;
-        float *r = Math::Matrix4x4f::MultiplyVector4(&work.mat.x, worldMatrix.m, &scratch.x);
-        work.tmp.x = r[0];
-        work.tmp.y = r[1];
-        work.tmp.z = r[2];
-        work.tmp.w = r[3];
-        work.tmp.NormalizeW();
-        pos.v = work.tmp.v;
-        vel.v = Quaternion::RotateVector(&work.mat, &worldRotation, velocity)->v;
+        float *r = Math::Matrix4x4f::MultiplyVector4(&transformed.x, worldMatrix.m, &scratch.x);
+        homogeneous.x = r[0];
+        homogeneous.y = r[1];
+        homogeneous.z = r[2];
+        homogeneous.w = r[3];
+        homogeneous.NormalizeW();
+        pos.v = homogeneous.v;
+        vel.v = Quaternion::RotateVector(&transformed, &worldRotation, velocity)->v;
     }
     else
     {
@@ -758,7 +762,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         }
         else
         {
-            float *r = Math::Matrix4x4f::MultiplyVector4(&work.mat.x, worldMatrix.m,
+            float *r = Math::Matrix4x4f::MultiplyVector4(&transformed.x, worldMatrix.m,
                                                          const_cast<float *>(&Math::Vector4f::UnitZW()->x));
             vel.NormalizedW(r);
         }
@@ -766,15 +770,14 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)
     {
         scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
-        vel.v = Vector3::Normalized(&work.mat, &scratch)->v;
+        vel.v = Vector3::Normalized(&transformed, &scratch)->v;
     }
     // RotateAboutAxis works on xyz. Keep each result in its aligned vector for the SIMD copy.
     Vector3 *rotated = reinterpret_cast<Vector3 *>(&scratch);
-    Vector3 *rotationAxis = reinterpret_cast<Vector3 *>(&work.mat);
+    Vector3 *rotationAxis = reinterpret_cast<Vector3 *>(&transformed);
     if (this->params.spawnSpreadX != 0.0)
     {
-        g_randomState = g_randomState * 0x343fd + 0x269ec3;
-        int sample = (g_randomState >> 16) & 0x7fff;
+        int sample = Random15();
         const Vector3 *axis = reinterpret_cast<const Vector3 *>(&Vector3f::UnitX());
         float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
         Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
@@ -783,17 +786,15 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     }
     if (this->params.spawnSpreadY != 0.0)
     {
-        g_randomState = g_randomState * 0x343fd + 0x269ec3;
-        int sample = (g_randomState >> 16) & 0x7fff;
+        int sample = Random15();
         const Vector3 *axis = Vector3::UnitY();
         float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
         Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
                                                    Quaternion::RotateVector(rotationAxis, &worldRotation, axis), scale);
         vel.v = _mm_load_ps(&result->x);
     }
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
     {
-        int sample = (g_randomState >> 16) & 0x7fff;
+        int sample = Random15();
         float speed = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.initialSpeedRange +
                       this->params.initialSpeed;
         scratch.x = speed;
@@ -805,7 +806,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     {
         float dt = g_graphics->frameSeconds;
         scratch.v = _mm_sub_ps(this->inheritPosition.v, this->previousInheritPosition.v);
-        const Math::Vector4f *dv = Vector3::DivideScalar(&work.mat, &scratch, dt);
+        const Math::Vector4f *dv = Vector3::DivideScalar(&transformed, &scratch, dt);
         __m128 result = _mm_add_ps(dv->v, vel.v);
         _mm_store_ps(outPositionAndVelocity[0].m128_f32, pos.v);
         _mm_store_ps(outPositionAndVelocity[1].m128_f32, result);
@@ -943,7 +944,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
 
 // FUNCTION: 0x00540450 GraphicsStructures::Array<GraphicsStructures::Splat>::Array
 
-// From src/Core/0x005404E0_ECBase_ECDynArray_RemoveAt.cpp
 // FUNCTION: 0x005404E0
 void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
                                                      GraphicsStructures::Array<GraphicsStructures::Splat> *array)
@@ -958,12 +958,6 @@ void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
 
 namespace
 {
-inline int Random15()
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (g_randomState >> 16) & 0x7fff;
-}
-
 inline Vector3f Negated(const Vector3f &a)
 {
     float x = -a.x;
@@ -993,7 +987,7 @@ inline Vector3f RayPoint(float x, float py, float pz)
 
 inline Vector3f RayPoint(const Vector3f &point, double dz)
 {
-    return RayPoint(point.x, point.y, (float)(point.z + dz));
+    return RayPoint(point.x, point.y, static_cast<float>(point.z + dz));
 }
 
 inline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
@@ -1017,15 +1011,15 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
 
     float sine, cosine;
-    float angle = (float)(Random15() * 6.103701889514923e-05 - 1.0) * blueprint->splat.rotationRange;
+    float angle = static_cast<float>(Random15() * 6.103701889514923e-05 - 1.0) * blueprint->splat.rotationRange;
     DAO_SinCos(angle, &sine, &cosine);
     float negSine = -sine;
     Vector3f columnAxis(cosine, negSine, 0.0f);
     Vector3f rowAxis(negSine, -cosine, 0.0f);
-    float columnStep = blueprint->splat.width / (unsigned)(blueprint->splat.gridColumns - 1);
-    float rowStep = blueprint->splat.height / (unsigned)(blueprint->splat.gridRows - 1);
-    Vector3f columnOrigin = Scaled(Negated(columnAxis), (float)(blueprint->splat.width * 0.5));
-    Vector3f rowOrigin = Scaled(Negated(rowAxis), (float)(blueprint->splat.height * 0.5));
+    float columnStep = blueprint->splat.width / static_cast<unsigned>(blueprint->splat.gridColumns - 1);
+    float rowStep = blueprint->splat.height / static_cast<unsigned>(blueprint->splat.gridRows - 1);
+    Vector3f columnOrigin = Scaled(Negated(columnAxis), static_cast<float>(blueprint->splat.width * 0.5));
+    Vector3f rowOrigin = Scaled(Negated(rowAxis), static_cast<float>(blueprint->splat.height * 0.5));
 
     Array<Vector3f> points(0);
     points.SetSize(blueprint->splat.gridColumns * blueprint->splat.gridRows);
@@ -1042,26 +1036,26 @@ void GraphicsStructures::ObjectNodeEmitter::SpawnSplat(SpriteParticle *particle)
     // time (cosine 5 > sine 4), which puts cosine at esp+0x48 and sine at esp+0x50 as in the original.
     if (reinterpret_cast<int &>(cosine)) // HACK(0x005405E0): phantom test, removed with the merged arms
     {
-        if (y >= (unsigned)blueprint->splat.gridRows)
+        if (y >= static_cast<unsigned>(blueprint->splat.gridRows))
             goto gridDone;
     }
     else
     {
-        if (y >= (unsigned)blueprint->splat.gridRows)
+        if (y >= static_cast<unsigned>(blueprint->splat.gridRows))
             goto gridDone;
     }
     do
     {
-        Vector3f scaled = Scaled(rowAxis, (float)y);
+        Vector3f scaled = Scaled(rowAxis, static_cast<float>(y));
         Vector3f row;
         row = scaled + (rowOrigin + Vector3f(particle->position));
-        for (unsigned x = 0; x < (unsigned)blueprint->splat.gridColumns; ++x, ++index)
+        for (unsigned x = 0; x < static_cast<unsigned>(blueprint->splat.gridColumns); ++x, ++index)
         {
             Vector3f point;
-            point = (columnOrigin + Scaled(columnAxis, (float)x)) + row;
+            point = (columnOrigin + Scaled(columnAxis, static_cast<float>(x))) + row;
             points[index].simd = point.simd;
         }
-    } while (++y < (unsigned)blueprint->splat.gridRows);
+    } while (++y < static_cast<unsigned>(blueprint->splat.gridRows));
 gridDone:
 
     unsigned i = 0;
@@ -1107,7 +1101,7 @@ gridDone:
         // c2's stack-symbol list, so columnStep keeps the step slot with the compare written in the original's order.
         unsigned &y = reinterpret_cast<unsigned &>(rowStep);
         y = 0;
-        float threshold = (float)(step * 0.75);
+        float threshold = step * 0.75;
         for (; y < rows; ++y)
         {
             for (unsigned x = 0; x < columns; ++x, ++index)
@@ -1165,10 +1159,10 @@ gridDone:
         Splat &splat = splats[splats.size - 1];
         splat.position.simd = particle->position;
         splat.poolSlot = slot;
-        splat.inverseLife = (float)(1.0 / blueprint->splat.lifetime);
+        splat.inverseLife = 1.0 / blueprint->splat.lifetime;
         splat.age = 0.0f;
         if (blueprint->splat.flip.flag3)
-            splat.flipbookPosition = (float)(Random15() * 3.0518509447574615e-05);
+            splat.flipbookPosition = Random15() * 3.0518509447574615e-05;
         else
             splat.flipbookPosition = 0.0f;
     }
@@ -1192,9 +1186,9 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateSplats(float dt)
             holdLastFrame = blueprint->splat.flip.flag8;
             unsigned int numFrames =
                 (unsigned int)blueprint->splat.flip.flag2 * (unsigned int)blueprint->splat.flip.flag1;
-            float frames = (float)numFrames;
+            float frames = numFrames;
             delta = blueprint->splat.flip.framesPerSecond * dt / frames;
-            lastFrame = frames / (float)(numFrames + 1);
+            lastFrame = frames / (numFrames + 1);
         }
 
         unsigned int i = 0;
@@ -1275,7 +1269,6 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
     colourMultiplier = Math::PointUA4f::GetOne();
 }
 
-// From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp
 // FUNCTION: 0x00541BD0
 GraphicsStructures::SplatObject::SplatObject(const ECBase::ECString *unused, unsigned int w, unsigned int h,
                                              unsigned int d, const Math::PointUA4f *colourMul)

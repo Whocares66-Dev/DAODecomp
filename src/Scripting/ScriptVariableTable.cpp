@@ -459,7 +459,7 @@ namespace Gff4
 unsigned int ValueRef::ReadDword()
 {
     unsigned int value;
-    memcpy(&value, (const char *)image + image->dataOffset + offset, sizeof(value));
+    memcpy(&value, image->Data() + offset, sizeof(value));
     return value;
 }
 
@@ -467,7 +467,7 @@ unsigned int ValueRef::ReadDword()
 // FUNCTION: 0x00702E30
 ECBase::ECString ValueRef::ReadString()
 {
-    return ReadStringAt((char *)image + image->dataOffset, offset);
+    return ReadStringAt(image->Data(), offset);
 }
 } // namespace Gff4
 

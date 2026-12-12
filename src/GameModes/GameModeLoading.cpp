@@ -1354,8 +1354,7 @@ void GameModeLoading::PlaceParty()
                 {
                     unsigned follower = creature->CGameObject_data.Get();
                     int slot = party->GetFollowerSlot(follower, controlled);
-                    PartyFollow::SlotLocation(controlled, &arrivalPos.x, &arrivalDir.x, slot, creature, area,
-                                              &position.x, 1);
+                    PartyFollow::SlotLocation(controlled, arrivalPos, arrivalDir, slot, creature, area, &position, 1);
                 }
                 else
                 {

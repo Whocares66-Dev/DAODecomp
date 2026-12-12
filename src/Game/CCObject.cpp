@@ -104,17 +104,13 @@ template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Attribute(const ECBase::ECString &value) throw();
 
-static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
-                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
+static inline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+                                           const ECBase::ECList<Command *>::Cursor *position)
 {
-    if (position->second)
-    {
-        return *position->first;
-    }
-    return queue.defaultValue;
+    return position->second ? *position->first : queue.defaultValue;
 }
 
-template <class T> __forceinline void DeleteAndClear(T *&ptr)
+template <class T> inline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
     {
@@ -123,7 +119,7 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
     }
 }
 
-static __forceinline void AssignXYZ(Math::Vector4f &dst, float x, float y, float z)
+static inline void AssignXYZ(Math::Vector4f &dst, float x, float y, float z)
 {
     Math::Vector4f v(x, y, z);
     _mm_store_ps(&dst.x, v.v);
@@ -498,16 +494,16 @@ int CCObject::ForScript_IsDead()
 // FUNCTION: 0x00695320
 float CCObject::PersonalSpaces(CCObject *first, CCObject *second)
 {
-    float local = 0.0f;
+    float total = 0.0f;
     if (first != 0)
     {
-        local = first->PersonalSpace() + 0.0;
+        total = first->PersonalSpace() + total;
     }
     if (second != 0)
     {
-        local = second->PersonalSpace() + local;
+        total = second->PersonalSpace() + total;
     }
-    return local;
+    return total;
 }
 
 // From src/Game/0x00695360_CCObject_RemoveVfx.cpp
@@ -616,12 +612,12 @@ void CCObject::RefreshGroundCache()
 }
 
 // These Vector3 routines read or write xyz in place, leaving the fourth lane unchanged.
-static __forceinline const Vector3 *AsVector3(const Math::Vector4f *v)
+static inline const Vector3 *AsVector3(const Math::Vector4f *v)
 {
     return reinterpret_cast<const Vector3 *>(v);
 }
 
-static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
+static inline Vector3 *AsVector3(Math::Vector4f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
 }
@@ -701,12 +697,12 @@ int CCObject::GetAnimBaseField_0xBC()
     return 0;
 }
 
-static __forceinline bool TagEquals(ECBase::ECString &tag, const ECBase::ECString &other)
+static inline bool TagEquals(ECBase::ECString &tag, const ECBase::ECString &other)
 {
     return tag == other;
 }
 
-static __forceinline bool ObjectIsInArea(CCObject *object, CCArea *area)
+static inline bool ObjectIsInArea(CCObject *object, CCArea *area)
 {
     unsigned int objectArea = object->areaId;
     return objectArea == area->CGameObject_data.Get();
@@ -867,10 +863,10 @@ Graphics::IBaseObject *CCObject::GetCurrentModel()
 
 // From src/Game/0x006958F0_CCObject_PlayOnAnimBase.cpp
 // FUNCTION: 0x006958F0
-void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, ECBase::ECString *name1,
-                              ECBase::ECString *name2, bool rootMotion)
+void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString *name,
+                              const ECBase::ECString *treeName, bool rootMotion)
 {
-    GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, name1, name2, rootMotion);
+    GetAnimation()->SetCurrentAnimation(anim, speed, blend, zero, name, treeName, rootMotion);
     if (rootMotion)
     {
         AnimBase *b = GetAnimation();
@@ -945,28 +941,28 @@ void CCObject::UpdateFade()
 {
     if (visibilityState == visibilityTarget)
         return;
-    float local = GetAppliedFade();
+    float alpha = GetAppliedFade();
     EclipseGame *game = EclipseGame::Get();
     EC::ITimer *t = game->timerB8;
     unsigned int dt = t->GetDeltaMilliseconds();
     if (visibilityTarget == 1)
     {
-        if (local >= GetFadeTargetAlpha())
+        if (alpha >= GetFadeTargetAlpha())
         {
-            local = GetFadeTargetAlpha();
+            alpha = GetFadeTargetAlpha();
             visibilityState = 1;
         }
         else
         {
-            local = static_cast<float>(dt) / 500.0 + local;
+            alpha = static_cast<float>(dt) / 500.0 + alpha;
             visibilityState = 2;
         }
     }
     else if (visibilityTarget == 0)
     {
-        if (local <= GetFadeTargetAlpha())
+        if (alpha <= GetFadeTargetAlpha())
         {
-            local = GetFadeTargetAlpha();
+            alpha = GetFadeTargetAlpha();
             visibilityState = 0;
             if (registeredInWorld)
             {
@@ -977,12 +973,12 @@ void CCObject::UpdateFade()
         }
         else
         {
-            local = local - static_cast<float>(dt) / 500.0;
+            alpha = alpha - static_cast<float>(dt) / 500.0;
             visibilityState = 3;
         }
     }
-    local = FADE_MIN(FADE_MAX(local));
-    SetFade(local, fadeFlag);
+    alpha = FADE_MIN(FADE_MAX(alpha));
+    SetFade(alpha, fadeFlag);
 }
 
 // From src/Game/0x00695C00_CCObject_SetVisibilityTarget.cpp
@@ -2024,11 +2020,6 @@ void CCObject::OnPositionChanged(const Math::Vector4f *newPosition, int flag)
     worldPositionY.Set(this->position.y);
 }
 
-static __forceinline const Math::Vector4f *ReadYAxis(const Quaternion &rotation, Math::Vector4f *axis)
-{
-    return rotation.GetYAxis(axis);
-}
-
 // From src/Game/0x00697B50_CCObject_LoadPlacementFromStruct.cpp
 // FUNCTION: 0x00697B50
 unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int b)
@@ -2051,7 +2042,7 @@ unsigned char CCObject::LoadPlacementFromStruct(Gff4::StructReader *reader, int 
     }
     {
         Math::Vector4f yAxis;
-        SetOrientation(ReadYAxis(*rot, &yAxis));
+        SetOrientation(rot->GetYAxis(&yAxis));
     }
     return 1;
 }
@@ -2342,20 +2333,11 @@ template <> unsigned int Core::ListQueue<unsigned int>::PopFront()
 
 // From src/Game/0x00698490_CCObject_IsEventEnabled.cpp
 // FUNCTION: 0x00698490
-int CCObject::IsEventEnabled(unsigned int key)
+int CCObject::IsEventEnabled(int key)
 {
-    return disabledEvents.count(reinterpret_cast<const int &>(key)) == 0;
+    return disabledEvents.count(key) == 0;
 }
 
-namespace
-{
-// The implicit constructor passes the default fallback of zero. GetProjectileQueue
-// keeps the allocated pointer in esi across the base constructor at 0x004C5C60.
-struct ProjectileQueue : Core::ListQueue<unsigned int>
-{
-};
-
-} // namespace
 // FUNCTION: 0x006984F0
 Core::ListQueue<unsigned int> *CCObject::GetProjectileQueue()
 {
@@ -2381,11 +2363,6 @@ bool CCObject::RaiseProjectileLaunched(AnimationEvent *eventRecord)
         }
     }
     return 1;
-}
-
-static __forceinline void PushLodTailId(unsigned int &id)
-{
-    g_lodManager.tail.push_back(id);
 }
 
 // From src/Game/0x006985F0_CCObject_DeliverEventScript.cpp
@@ -2715,7 +2692,7 @@ lab:
             int idx = g_lodManager.tail.IndexOf(id);
             if (idx == -1)
             {
-                PushLodTailId(id);
+                g_lodManager.tail.push_back(id);
             }
             g_lodManager.bandPassTimer = -1.0f;
         }
@@ -2756,7 +2733,7 @@ void CCObject::SetSceneControlled(unsigned int scene)
         {
             return;
         }
-        PushLodTailId(scene);
+        g_lodManager.tail.push_back(scene);
         return;
     }
     scene = CGameObject_data.Get();
@@ -2764,7 +2741,7 @@ void CCObject::SetSceneControlled(unsigned int scene)
 }
 
 // Here GOG passes the address of a single zero word as the string fallback.
-static __forceinline const ECBase::ECString &AsNullDefaultString(void *const &d)
+static inline const ECBase::ECString &AsNullDefaultString(void *const &d)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&d);
 }
@@ -2772,94 +2749,94 @@ static __forceinline const ECBase::ECString &AsNullDefaultString(void *const &d)
 // FUNCTION: 0x00698ED0
 int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *s = saveStruct;
-    if (s->block)
+    if (saveStruct->block)
     {
-        SetPosition(s->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::Position, position), false);
-        if (s->HasField(Gff4::FieldId::Orientation))
+        SetPosition(saveStruct->ReadVector3ById(&Math::Vector4f(), Gff4::FieldId::Position, position), false);
+        if (saveStruct->HasField(Gff4::FieldId::Orientation))
         {
-            placementRotation = s->GetQuaternion(Gff4::FieldId::Orientation, placementRotation);
-            SetOrientation(ReadYAxis(placementRotation, &Math::Vector4f()));
+            placementRotation = saveStruct->GetQuaternion(Gff4::FieldId::Orientation, placementRotation);
+            SetOrientation(placementRotation.GetYAxis(&Math::Vector4f()));
         }
-        if (s->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
+        if (saveStruct->HasField(Gff4::FieldId::SavegameObjectLoopingAnimation) && GetAnimation())
         {
             unsigned int def = 0;
-            unsigned int id = s->GetRawDword(Gff4::FieldId::SavegameObjectLoopingAnimation, def);
+            unsigned int id = saveStruct->GetRawDword(Gff4::FieldId::SavegameObjectLoopingAnimation, def);
             GetAnimation()->nextAnimId = id;
             ECBase::ECString tree(L"");
             ECBase::ECString name(L"");
             GetAnimation()->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, &name, &tree, true);
         }
-        if (EffectsHolder::HasEffectList(s))
-            SEffectsHolder::ReadFromSave(0, 0, s);
-        if (s->HasField(Gff4::FieldId::SavegameObjectActive))
+        if (EffectsHolder::HasEffectList(saveStruct))
+            SEffectsHolder::ReadFromSave(0, 0, saveStruct);
+        if (saveStruct->HasField(Gff4::FieldId::SavegameObjectActive))
         {
             unsigned char d = active;
-            active = s->GetUInt8(Gff4::FieldId::SavegameObjectActive, d) != 0;
+            active = saveStruct->GetUInt8(Gff4::FieldId::SavegameObjectActive, d) != 0;
         }
-        if (s->HasField(Gff4::FieldId::SavegameObjectImmortal))
+        if (saveStruct->HasField(Gff4::FieldId::SavegameObjectImmortal))
         {
             unsigned char d = static_cast<unsigned char>(immortal);
-            immortal = s->GetUInt8(Gff4::FieldId::SavegameObjectImmortal, d) != 0;
+            immortal = saveStruct->GetUInt8(Gff4::FieldId::SavegameObjectImmortal, d) != 0;
         }
-        if (s->HasField(Gff4::FieldId::SavegameObjectPlot))
+        if (saveStruct->HasField(Gff4::FieldId::SavegameObjectPlot))
         {
             unsigned char d = plot;
-            plot = s->GetUInt8(Gff4::FieldId::SavegameObjectPlot, d) != 0;
+            plot = saveStruct->GetUInt8(Gff4::FieldId::SavegameObjectPlot, d) != 0;
         }
-        if (ScriptVariableTable::SaveStructHasList(s))
-            scriptVariables.ReadFromSave(s, 0, true);
-        if (s->HasField(Gff4::FieldId::SavegameObjectEventScript))
+        if (ScriptVariableTable::SaveStructHasList(saveStruct))
+            scriptVariables.ReadFromSave(saveStruct, 0, true);
+        if (saveStruct->HasField(Gff4::FieldId::SavegameObjectEventScript))
         {
             void *const d = 0;
-            ECBase::ECString v = s->GetStringById(Gff4::FieldId::SavegameObjectEventScript, AsNullDefaultString(d));
+            ECBase::ECString v =
+                saveStruct->GetStringById(Gff4::FieldId::SavegameObjectEventScript, AsNullDefaultString(d));
             if (!v.empty() && v != &eventScriptName)
             {
                 eventScriptName = v;
                 eventScriptSet = 1;
             }
         }
-        if (s->HasField(Gff4::FieldId::SavegameObjectName))
+        if (saveStruct->HasField(Gff4::FieldId::SavegameObjectName))
         {
-            Gff4::Field *field = s->GetField(Gff4::FieldId::SavegameObjectName);
+            Gff4::Field *field = saveStruct->GetField(Gff4::FieldId::SavegameObjectName);
             if (field)
             {
                 if (field->typeWord == 14)
                 {
-                    ECBase::ECString v = s->GetStringById(Gff4::FieldId::SavegameObjectName, L"");
+                    ECBase::ECString v = saveStruct->GetStringById(Gff4::FieldId::SavegameObjectName, L"");
                     if (!v.empty())
                         SetNameText(&v);
                 }
                 else
                 {
                     LocString v;
-                    v = s->GetTlkString(Gff4::FieldId::SavegameObjectName, v);
+                    v = saveStruct->GetTlkString(Gff4::FieldId::SavegameObjectName, v);
                     ForScript_SetLocName(v);
                 }
             }
         }
         ECBase::ECString res;
-        if (s->HasField(Gff4::FieldId::TemplateResRef))
+        if (saveStruct->HasField(Gff4::FieldId::TemplateResRef))
         {
             void *const d = 0;
-            res = s->GetStringById(Gff4::FieldId::TemplateResRef, AsNullDefaultString(d));
+            res = saveStruct->GetStringById(Gff4::FieldId::TemplateResRef, AsNullDefaultString(d));
         }
         wsA = res;
         void *const d = 0;
-        ECBase::ECString tag = s->GetStringById(Gff4::FieldId::SavegameObjectTag, AsNullDefaultString(d));
+        ECBase::ECString tag = saveStruct->GetStringById(Gff4::FieldId::SavegameObjectTag, AsNullDefaultString(d));
         if (tag.empty())
             tag = res;
         if (tag != &tagText)
             SetTag(&tag);
-        teamId = s->GetRawDword(Gff4::FieldId::SavegameTeamID, reinterpret_cast<const unsigned int &>(teamId));
-        if (s->HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
-            interactionRadius = s->GetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, interactionRadius);
+        teamId = saveStruct->GetRawDword(Gff4::FieldId::SavegameTeamID, reinterpret_cast<const unsigned int &>(teamId));
+        if (saveStruct->HasField(Gff4::FieldId::SavegameObjectInteractionRadius))
+            interactionRadius = saveStruct->GetFloat(Gff4::FieldId::SavegameObjectInteractionRadius, interactionRadius);
         if (g_clientExoApp->GetLoadingData()->loadedFromSave)
         {
-            if (s->HasField(Gff4::FieldId::SavegameCommandList))
+            if (saveStruct->HasField(Gff4::FieldId::SavegameCommandList))
             {
                 Gff4::BlockRef list;
-                s->GetStructListField(&list, Gff4::FieldId::SavegameCommandList);
+                saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameCommandList);
                 if (list.block && list.GetListCount() > 0)
                 {
                     AIMaster *ai = g_clientExoApp->aiMaster;
@@ -2879,9 +2856,9 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
                     }
                 }
             }
-            if (s->HasField(Gff4::FieldId::SavegameCurrentActionQueue) && currentActionQueue)
+            if (saveStruct->HasField(Gff4::FieldId::SavegameCurrentActionQueue) && currentActionQueue)
             {
-                Gff4::BlockRef item = s->GetStructField(Gff4::FieldId::SavegameCurrentActionQueue);
+                Gff4::BlockRef item = saveStruct->GetStructField(Gff4::FieldId::SavegameCurrentActionQueue);
                 if (item.block)
                     currentActionQueue->Read(&item);
             }
@@ -3080,7 +3057,7 @@ CCObject::~CCObject()
     }
     if (projectileQueue != 0)
     {
-        delete static_cast<ProjectileQueue *>(projectileQueue);
+        delete projectileQueue;
         projectileQueue = 0;
     }
     if (attachedToId != 0xffffffff)
@@ -3171,11 +3148,6 @@ void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, fl
 }
 
 // From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
-static __forceinline Graphics::IBaseObject *CurrentModelOf(AnimModelLods *lods)
-{
-    return lods->currentModel;
-}
-
 // FUNCTION: 0x0069A7A0
 void CCObject::ApplyShownInRoomFlag()
 {
@@ -3190,11 +3162,11 @@ void CCObject::ApplyShownInRoomFlag()
         CCVisualEffect *effect = effects[i];
         if (effect != 0)
         {
-            SEffectsHolder *holder = effect;
-            AnimBase *anim = holder->GetAnimation();
+            AnimBase *anim = effect->GetAnimation();
             if (anim != 0)
             {
-                models.push_back(CurrentModelOf(anim->modelLods));
+                Graphics::IBaseObject *model = anim->modelLods->currentModel;
+                models.push_back(model);
             }
         }
     }
@@ -3315,7 +3287,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     result &= success;
     {
         Math::Vector4f axis;
-        SetOrientation(ReadYAxis(placementRotation, &axis));
+        SetOrientation(placementRotation.GetYAxis(&axis));
     }
     ForScript_SetLocName(gff->ReadFieldCExoLocString(handle, "LocName", &success, *nameAttribute.GetValueAddress()));
     result &= success;
@@ -3418,10 +3390,9 @@ void CCObject::RegisterEventListener(unsigned int listenerId, int eventType)
 
 // From src/Game/0x0069B3D0_CCObject_Play.cpp
 static __forceinline void PlayNamed(CCObject *self, unsigned int anim, float speed, float blend,
-                                    const ECBase::ECString &name1, const ECBase::ECString &name2)
+                                    const ECBase::ECString &name, const ECBase::ECString &treeName)
 {
-    self->PlayOnAnimBase(anim, speed, blend, 0.0f, const_cast<ECBase::ECString *>(&name1),
-                         const_cast<ECBase::ECString *>(&name2), 1);
+    self->PlayOnAnimBase(anim, speed, blend, 0.0f, &name, &treeName, true);
 }
 
 // FUNCTION: 0x0069B3D0

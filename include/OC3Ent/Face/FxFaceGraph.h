@@ -1,11 +1,7 @@
 #pragma once
-#include <stddef.h>
 #include "OC3Ent/Face/FxObject.h"
-#include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxHashTable.h"
-
-#include "OC3Ent/Face/FxFaceGraphHashEntries.h"
 
 namespace OC3Ent
 {
@@ -16,32 +12,19 @@ class FxArchive;
 
 struct FxFaceGraphNodeGroup
 {
-    explicit __forceinline FxFaceGraphNodeGroup(FxClass *type = 0, unsigned reserve = 0) : nodeType(type)
+    explicit FxFaceGraphNodeGroup(FxClass *type = 0, unsigned reserve = 0) : nodeType(type)
     {
         if (reserve)
         {
-            nodes.data = static_cast<FxFaceGraphNode **>(FxAlloc(reserve * sizeof(*nodes.data)));
+            nodes.data = AllocateArrayStorage<FxFaceGraphNode *>(reserve);
             nodes.capacity = reserve;
         }
     }
 
-    FxClass *nodeType;
-    FxFaceGraphNodeGroup(const FxFaceGraphNodeGroup &);
-    FxArray<FxFaceGraphNode *> nodes;
+    FxClass *nodeType;                   // +0x00
+    FxArray<FxFaceGraphNode *> nodes;    // +0x04
     void Clear();                        // 0x00A15730
     bool AddNode(FxFaceGraphNode *node); // 0x00A15760
-};
-
-struct FxFaceGraphNodeHash : public FxHashTable
-{
-    unsigned count;
-    unsigned removed;
-    unsigned collisions;
-    unsigned hits;
-    FxArray<FxFaceGraphNodeHashEntry> buckets[2048];
-    ~FxFaceGraphNodeHash();                        // 0x00A1B900
-    FxFaceGraphNodeHash();                         // 0x00A16270
-    bool Insert(const char *, FxFaceGraphNode **); // 0x00A16010
 };
 
 // FaceFX RTTI class inheriting OC3Ent::Face::FxObject (size 0x20, 4 vftable
@@ -67,7 +50,7 @@ class FxFaceGraph : public FxObject
     FxArray<FxFaceGraphNodeGroup> entries; // +0x14
 
   private:
-    __forceinline unsigned FindNodeType(const FxClass *type) const
+    unsigned FindNodeType(const FxClass *type) const
     {
         if (type)
         {
@@ -76,7 +59,7 @@ class FxFaceGraph : public FxObject
                 if (entries.data[i].nodeType == type)
                     return i;
         }
-        return -1;
+        return ~0u;
     }
 };
 } // namespace Face

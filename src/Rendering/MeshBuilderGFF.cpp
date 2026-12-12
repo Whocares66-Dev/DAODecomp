@@ -24,11 +24,6 @@ namespace
 {
 using namespace Gff4;
 
-inline char *ImageData(FileHeader *image)
-{
-    return reinterpret_cast<char *>(image) + image->dataOffset;
-}
-
 inline unsigned ListOffset(const StructReader &reader, const Field &field)
 {
     // The list offset is stored as a four-byte field in the packed struct.
@@ -43,8 +38,8 @@ inline ListReader ReadMeshList(const StructReader &reader, const Field *field, u
     if (field && (offset = ListOffset(reader, *field)) != ~0u)
     {
         unsigned int type = field->typeWord & 0xffff;
-        char *address = ImageData(reader.image) + offset;
-        return ListReader(reinterpret_cast<unsigned int>(address), reader.image, reader.imageSize, type);
+        char *address = reader.image->Data() + offset;
+        return ListReader(address, reader.image, reader.imageSize, type);
     }
     return ListReader(0, 0, 0, invalidType);
 }
@@ -96,7 +91,7 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
     {
         ImageView buf;
         FileHeader *image = GetQword_0x0(&buf)->data;
-        char *data = ImageData(image);
+        char *data = image->Data();
         int offset = field->offset + (dataPtr - data);
         CopyFloatVector4At(out, data, offset);
         return out;

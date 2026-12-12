@@ -199,7 +199,7 @@ LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const
     if (descriptor != 0)
     {
         FileHeader *obj = GetQword_0x0(&local)->data;
-        char *base = (char *)obj + obj->dataOffset;
+        char *base = obj->Data();
         int offset = descriptor->offset + (int)dataPtr - (int)base;
         return LocalisedString::ReadGFF4(base, offset);
     }
@@ -233,7 +233,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     else
     {
         unsigned int word = static_cast<unsigned short>(fd->typeWord);
-        list.listAddress = (unsigned int)((char *)root.image + root.image->dataOffset + off);
+        list.base = root.image->Data() + off;
         list.image = root.image;
         list.imageSize = root.imageSize;
         list.elementType = word;

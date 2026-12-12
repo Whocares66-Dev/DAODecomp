@@ -291,8 +291,7 @@ static __forceinline void ReadStageList(Gff4::ListReader &list, Gff4::StructRead
     {
         unsigned type = static_cast<unsigned short>(field->typeWord);
         Gff4::FileHeader *image = reader.image;
-        unsigned base = reinterpret_cast<unsigned>(image) + image->dataOffset;
-        list.listAddress = base + offset;
+        list.base = image->Data() + offset;
         list.image = image;
         list.imageSize = reader.imageSize;
         list.elementType = type;
@@ -421,7 +420,9 @@ static __forceinline unsigned PreloadCount(const char *data, unsigned offset)
     return 0;
 }
 
-template <bool SplitAdd> static __forceinline Gff4::ListReader ReadListImpl(StructReader *reader, unsigned id)
+// VC8 keeps the image in eax for the curve list when its data base has a name.
+// The actor list at the preceding call computes the address in one expression.
+template <bool SplitAdd> static __forceinline Gff4::ListReader ReadList(StructReader *reader, unsigned id)
 {
     Gff4::Field *field = FieldById(reader, id);
     if (field)
@@ -434,31 +435,15 @@ template <bool SplitAdd> static __forceinline Gff4::ListReader ReadListImpl(Stru
             unsigned type = static_cast<unsigned short>(field->typeWord);
             Gff4::FileHeader *image = reader->image;
             unsigned size = reader->imageSize;
-            unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned address;
             if (SplitAdd)
             {
-                unsigned data = base + image->dataOffset;
-                address = data + offset;
+                char *base = image->Data();
+                return Gff4::ListReader(base + offset, image, size, type);
             }
-            else
-            {
-                address = base + image->dataOffset + offset;
-            }
-            return Gff4::ListReader(address, image, size, type);
+            return Gff4::ListReader(image->Data() + offset, image, size, type);
         }
     }
     return Gff4::ListReader(0, 0, 0, ~0u);
-}
-
-static __forceinline Gff4::ListReader ReadList(StructReader *reader, unsigned id)
-{
-    return ReadListImpl<false>(reader, id);
-}
-
-static __forceinline Gff4::ListReader ReadCurveList(StructReader *reader, unsigned id)
-{
-    return ReadListImpl<true>(reader, id);
 }
 
 static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned id)
@@ -474,8 +459,7 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
         {
             Gff4::FileHeader *image = reader->image;
             result.imageSize = reader->imageSize;
-            result.list =
-                Gff4::StructReader::ListPointer::HeaderAt(reinterpret_cast<char *>(image), image->dataOffset + offset);
+            result.list = Gff4::StructReader::ListPointer::HeaderAt(image->Data(), offset);
             result.image = image;
             return result;
         }
@@ -1497,8 +1481,7 @@ double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
     {
         Gff4::ImageView view;
         Gff4::FileHeader *header = GetQword_0x0(&view)->data;
-        int rel = header->dataOffset;
-        char *base = (char *)header + rel;
+        char *base = header->Data();
         return GetDoubleAtOffset(base, field->offset + (int)dataPtr - (int)base);
     }
     return *default_;
@@ -4821,8 +4804,7 @@ static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
         if (offset != ~0u)
         {
             unsigned type = static_cast<unsigned short>(field->typeWord);
-            unsigned image = reinterpret_cast<unsigned>(reader.image);
-            unsigned base = reader.image->dataOffset + image;
+            char *base = reader.image->Data();
             return Gff4::ListReader(base + offset, reader.image, reader.imageSize, type);
         }
     }
@@ -6141,7 +6123,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         }
     }
 
-    Gff4::ListReader actorList = ReadList(reader, 0x1450);
+    Gff4::ListReader actorList = ReadList<false>(reader, 0x1450);
     for (unsigned i = 0; i < (actorList.first ? *actorList.first : 0); ++i)
     {
         StructReader actor = actorList.GetStructElement(i);
@@ -6149,7 +6131,7 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
             AddActor(&actor);
     }
     {
-        Gff4::ListReader curves = ReadCurveList(reader, 0x1393);
+        Gff4::ListReader curves = ReadList<true>(reader, 0x1393);
         lodCurves.resize(curves.first ? *curves.first : 0);
         for (unsigned i = 0; i < (curves.first ? *curves.first : 0); ++i)
             lodCurves[i] = new EC::Cutscene::Curve(&curves.GetStructElement(i));

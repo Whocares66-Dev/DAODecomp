@@ -34,6 +34,11 @@
 #include "GFxPreprocessParams.h"
 #include "GFxTextClipboard.h"
 #include "GFxTextKeyMap.h"
+#include "GFxLog.h"
+#include "GFxZlibSupport.h"
+#include "GFxJpegSupport.h"
+
+class GFxExtensionState;
 
 class GFxSharedState : public GFxFileConstants
 {
@@ -53,6 +58,8 @@ class GFxSharedState : public GFxFileConstants
     virtual GFxState *GetStateAddRef(GFxState::StateType stateArg) const;
 
     virtual void GetStatesAddRef(GFxState **stateListArg, const GFxState::StateType *statesArg, UInt countArg) const;
+
+    inline GFxExtensionState *GetExtensionStateAddRef() const;
 
     inline void SetRenderConfig(GFxRenderConfig *pri);
     inline GPtr<GFxRenderConfig> GetRenderConfig() const;
@@ -258,12 +265,6 @@ class GFxSharedState : public GFxFileConstants
     inline void SetIMEManager(GFxIMEManager *ptr);
     inline GPtr<GFxIMEManager> GetIMEManager() const;
 };
-
-// The typed setters the class declares inline are defined once the states they
-// name are complete.
-#include "GFxLog.h"
-#include "GFxZlibSupport.h"
-#include "GFxJpegSupport.h"
 
 inline void GFxSharedState::SetLog(GFxLog *logArg)
 {

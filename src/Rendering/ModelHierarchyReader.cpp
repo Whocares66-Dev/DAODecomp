@@ -2893,7 +2893,7 @@ static __forceinline void ReadChildList(Gff4::StructReader *reader, Gff4::Templa
         {
             Gff4::FileHeader *image = reader->image;
             unsigned size = reader->imageSize;
-            const char *list = reinterpret_cast<const char *>(image) + image->dataOffset + offset;
+            const char *list = image->Data() + offset;
             Gff4::ListPtr *out = result;
             out->list = Gff4::StructReader::ListPointer::HeaderAt(list, 0);
             out->image = image;

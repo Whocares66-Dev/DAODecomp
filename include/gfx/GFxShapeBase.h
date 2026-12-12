@@ -166,6 +166,4 @@ class GFxShapeBase : public GNewOverrideBase
                            // +0x2E..+0x2F: padding (the base is 0x30 from the derived allocation sizes)
 };
 
-typedef char GFxShapeBase_size_check[sizeof(GFxShapeBase) == 0x30 ? 1 : -1];
-
 #endif

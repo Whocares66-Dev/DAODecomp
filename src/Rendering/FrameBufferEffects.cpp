@@ -638,14 +638,14 @@ namespace Gff4
 // FUNCTION: 0x00456B80
 float ValueRef::ReadFloat()
 {
-    const char *data = (const char *)image + image->dataOffset;
+    const char *data = image->Data();
     return *(const float *)(data + offset);
 }
 
 // FUNCTION: 0x00456B90
 Math::Vector4f ValueRef::ReadVector4()
 {
-    const char *data = (const char *)image + image->dataOffset;
+    const char *data = image->Data();
     return *(const Math::Vector4f *)(data + offset);
 }
 } // namespace Gff4

@@ -67,7 +67,7 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4(Math::Vector4f *out, Field 
     {
         Gff4::ImageView buf;
         Gff4::FileHeader *p = GetQword_0x0(&buf)->data;
-        char *data = reinterpret_cast<char *>(p) + p->dataOffset;
+        char *data = p->Data();
         int offset = field->offset + (dataPtr - data);
         ReadFloatVector4At(out, data, offset);
         return out;
@@ -582,7 +582,7 @@ Gff4::ListPtr *Gff4::StructReader::GetListPtrById(Gff4::ListPtr *__restrict out,
         if (idx != -1)
         {
             FileHeader *h = image;
-            const char *data = reinterpret_cast<const char *>(h) + h->dataOffset;
+            const char *data = h->Data();
             out->list = ListPointer::HeaderAt(data, idx);
             out->image = h;
             out->imageSize = imageSize;

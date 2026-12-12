@@ -3,7 +3,6 @@
 
 namespace Gff4
 {
-
 class StructReader;
 class TemplateView;
 class ImageView
@@ -23,9 +22,15 @@ class ImageView
     }
     bool IsValid() const
     {
-        return data && size > 0x1c && data->magic == 0x20464647 && data->version == 0x302e3456;
+        return data && size > sizeof(FileHeader) && data->magic == 0x20464647 && data->version == 0x302e3456;
     }
-    FileHeader *data;
-    unsigned int size;
+    // The readers accept the one-past-end address but reject the header address.
+    static bool ContainsAddress(const void *base, unsigned int length, const void *address)
+    {
+        return address <= static_cast<const char *>(base) + length && address > base;
+    }
+
+    FileHeader *data;  // +0x00
+    unsigned int size; // +0x04
 };
 } // namespace Gff4

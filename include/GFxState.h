@@ -39,12 +39,14 @@ class GFxState : public GRefCountBase<GFxState>
         State_TextKeyMap,
         State_PreprocessParams,
         State_IMEManager,
+        State_Extension = 0x1B,
 
         // The game's list is longer than the SDK copy's: the jpeg and zlib support
         // states (GFxJpegSupportBase, GFxZlibSupportBase constructors pass 0x1C and
         // 0x1D).
         State_JpegSupport = 0x1C,
-        State_ZlibSupport = 0x1D
+        State_ZlibSupport = 0x1D,
+        State_TestStream = 0x20
     };
 
   protected:

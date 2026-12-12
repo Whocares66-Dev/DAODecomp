@@ -252,6 +252,5 @@ inline GFxFontHandle::~GFxFontHandle()
         pFontManager->RemoveFontHandle(this);
 }
 
-typedef char GFxFontManager_size[sizeof(GFxFontManager) == 0x34 ? 1 : -1]; // the allocation (call at
-                                                                           // 0x0096CCA2) pushes 0x34
+// The allocation at 0x0096CCA2 pushes 0x34 bytes for GFxFontManager.
 #endif

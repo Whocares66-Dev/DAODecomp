@@ -80,8 +80,9 @@ float PartyFollow::GetSlotLength(int slot)
 }
 
 // FUNCTION: 0x007605B0
-void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, float *leaderDir, int slot,
-                                       CCCreature *follower, CCArea *movement, float *out, char arrival)
+void __cdecl PartyFollow::SlotLocation(unsigned int objectId, const Math::Vector4f &leaderPos,
+                                       const Math::Vector4f &leaderDir, int slot, CCCreature *follower, CCArea *area,
+                                       Math::Vector4f *out, char arrival)
 {
     CCParty *party = g_clientExoApp->GetParty();
     if (party->formationSide == 0)
@@ -106,53 +107,50 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
             }
         }
     }
-    Math::Vector4f &leaderPosV = *reinterpret_cast<Math::Vector4f *>(leaderPos);
-    Math::Vector4f &leaderDirV = *reinterpret_cast<Math::Vector4f *>(leaderDir);
-    Math::Vector4f *outV = reinterpret_cast<Math::Vector4f *>(out);
     if (arrival == 0)
     {
         switch (g_debugPartyFollowFormation)
         {
         case 1:
-            *(Pathfinding::Vector4f *)out = s_formationTight1[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            out->v = s_formationTight1[slot].SlotOffsetLocation(leaderPos, leaderDir).v;
             break;
         case 2:
-            *(Pathfinding::Vector4f *)out = s_formationTight2[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            out->v = s_formationTight2[slot].SlotOffsetLocation(leaderPos, leaderDir).v;
             break;
         case 3:
-            *(Pathfinding::Vector4f *)out = s_formationTight3[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            out->v = s_formationTight3[slot].SlotOffsetLocation(leaderPos, leaderDir).v;
             break;
         case 4:
-            *(Pathfinding::Vector4f *)out = s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            out->v = s_arrivalFormation[slot].SlotOffsetLocation(leaderPos, leaderDir).v;
             break;
         default:
-            *(Pathfinding::Vector4f *)out = s_walkFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+            out->v = s_walkFormation[slot].SlotOffsetLocation(leaderPos, leaderDir).v;
             break;
         }
     }
     else
     {
-        *(Pathfinding::Vector4f *)out = s_arrivalFormation[slot].SlotOffsetLocation(leaderPosV, leaderDirV);
+        out->v = s_arrivalFormation[slot].SlotOffsetLocation(leaderPos, leaderDir).v;
     }
 
-    if (movement != 0)
+    if (area != 0)
     {
         CCCreature *f = follower;
         MovementPath *path = f->Movement();
-        if (!path->IsFree(outV, FollowerArea(*f), 0, 0))
+        if (!path->IsFree(out, FollowerArea(*f), 0, 0))
         {
-            Math::Vector4f local60;
-            Math::Vector4f local50;
-            local60.x = out[0];
-            local60.y = out[1];
-            local60.z = out[2];
-            local50.v = SubtractVector(leaderPosV.v, outV->v);
-            movement->NearestFree(&local60, &local50, 2.0f, path, 0, outV);
+            Math::Vector4f position;
+            Math::Vector4f direction;
+            position.x = out->x;
+            position.y = out->y;
+            position.z = out->z;
+            direction.v = SubtractVector(leaderPos.v, out->v);
+            area->NearestFree(&position, &direction, 2.0f, path, 0, out);
         }
         if (arrival != 0)
         {
-            path->SetStart(movement->CGameObject_data.Get(), *outV, leaderDirV);
-            path->SetGoal(movement->CGameObject_data.Get(), (Vector4f *)leaderPos, (Vector4f *)leaderDir);
+            path->SetStart(area->CGameObject_data.Get(), *out, leaderDir);
+            path->SetGoal(area->CGameObject_data.Get(), &leaderPos, &leaderDir);
             path->parameters->moverId = follower->CGameObject_data.Get();
             path->targetId = objectId;
             if (!path->Direct(1, 1))
@@ -165,7 +163,7 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
                     double a2 = f->PersonalSpace();
                     fd = (float)(a2 + a1);
                 }
-                movement->GetSafeLocation(&leaderPosV, 5.0f, path, 1, outV, false, 1, fd);
+                area->GetSafeLocation(&leaderPos, 5.0f, path, 1, out, false, 1, fd);
             }
         }
     }
@@ -179,14 +177,12 @@ PartyFollow::PartyFollow()
 }
 
 // FUNCTION: 0x00760810
-float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCreature *leaderObject, unsigned int slot,
-                                    int arrival)
+Math::Vector4f PartyFollow::WouldBeLocation(CCCreature *follower, CCCreature *leader, unsigned int slot, int arrival)
 {
-    CCCreature *follower = followerObject;
-    CCCreature *leader = leaderObject;
-    out[0] = leader->position.x;
-    out[1] = leader->position.y;
-    out[2] = leader->position.z;
+    Math::Vector4f out;
+    out.x = leader->position.x;
+    out.y = leader->position.y;
+    out.z = leader->position.z;
     if (slot <= 10)
     {
         Math::Vector4f dir;
@@ -203,11 +199,10 @@ float *PartyFollow::WouldBeLocation(float *out, CCCreature *followerObject, CCCr
             dir.v = leader->orientation.v;
         }
         unsigned int objectId = leader->CGameObject_data.Get();
-        PartyFollow::SlotLocation(objectId, &pos.x, &dir.x, slot, follower, follower->GetArea(), out, arrival);
+        PartyFollow::SlotLocation(objectId, pos, dir, slot, follower, follower->GetArea(), &out, arrival);
         return out;
     }
-    leader->GetArea()->GetSafeLocation((const Math::Vector4f *)(out), 4.0f, follower->Movement(), 1,
-                                       (Math::Vector4f *)(out), false, 1, 0.0f);
+    leader->GetArea()->GetSafeLocation(&out, 4.0f, follower->Movement(), 1, &out, false, 1, 0.0f);
     return out;
 }
 
@@ -429,11 +424,9 @@ void PartyFollow::Update(CCParty *partyObject)
                                 !party->holdPositions.Get() && this->ShouldMove(follower, leader, slot) && slot < 0xb)
                             {
                                 CCCreature *movingLeader = leader;
-                                    Math::Vector4f pos;
                                 Math::Vector4f dir;
-                                    Math::Vector4f jumpPosition;
                                 Math::Vector4f facing;
-                                WouldBeLocation(&pos.x, follower, movingLeader, slot, 0);
+                                Math::Vector4f pos = WouldBeLocation(follower, movingLeader, slot, 0);
                                 dir.x = movingLeader->orientation.x;
                                 dir.y = movingLeader->orientation.y;
                                 dir.z = movingLeader->orientation.z;
@@ -468,8 +461,7 @@ void PartyFollow::Update(CCParty *partyObject)
                                     else
                                     {
                                         int jumpArea = movingLeader->areaId;
-                                        pos.v = *reinterpret_cast<__m128 *>(
-                                            WouldBeLocation(&jumpPosition.x, follower, movingLeader, slot, 1));
+                                        pos.v = WouldBeLocation(follower, movingLeader, slot, 1).v;
                                         follower->ForScript_ClearAllCommands(1, 0);
                                         follower->SetOrientation(Vector3::Normalized(&facing, &dir));
                                         follower->QueueJumpToLocation(&pos, static_cast<volatile int &>(jumpArea), 1, 1,

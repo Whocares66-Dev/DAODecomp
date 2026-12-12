@@ -46,7 +46,7 @@ class Pool
     char pad1[2];
     Multithreading::Mutex mutex;
 
-    bool Initialize(int id, const wchar_t *name, void *a, unsigned int size, unsigned int c,
+    bool Initialize(int id, const wchar_t *name, void *memory, unsigned int size, unsigned int alignmentShift,
                     unsigned int allocationFallbackPolicy);
     Block *FindFit(Block *block, unsigned int size,
                   unsigned int align);                               // 0x004B9770
@@ -62,7 +62,8 @@ class Pool
     void PrintBlock(Block *block, const wchar_t *label);
     Block *AlignBlock(Block *block, unsigned int shift);
     Block *SplitBlock(Block *block, unsigned int newSize);
-    unsigned int AlignedBlockSize(unsigned int address, unsigned int shift);
+    // 0x004B9820 returns the aligned payload address, used by Reallocate to compute the header overhead.
+    void *AlignedBlockSize(Block *block, unsigned int shift);
     Block::Footer *GetFooter(Block *block);                                // 0x004B97F0
     unsigned int GetFooterTag(Block *block);                               // 0x004B9880
     bool TryMerge(Block *a, Block *b);                                     // 0x004B9A00

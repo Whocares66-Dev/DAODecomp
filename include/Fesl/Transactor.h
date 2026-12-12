@@ -4,7 +4,6 @@ namespace Fesl
 {
 
 class TxnPacket;
-struct HandlerKey;
 struct MemberCallback;
 struct LegacyCommand;
 
@@ -22,7 +21,7 @@ class Transactor
     virtual void SendRaw(TxnPacket *request, void(__cdecl *callback)(void *, void *), void *context,
                          unsigned timeout) = 0;
     virtual int SendResponse(TxnPacket *request) = 0;
-    virtual void RegisterHandler(HandlerKey *key, const int *data, int value) = 0;
+    virtual void RegisterHandler(const LegacyCommand *key, const MemberCallback &callback, void *context) = 0;
     virtual void RegisterCommandHandler(const LegacyCommand *command, void(__cdecl *callback)(void *, void *),
                                         void *context) = 0;
     virtual void FUN_0042E340(int value) = 0;

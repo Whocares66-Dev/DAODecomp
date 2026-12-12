@@ -1,8 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 // The action object of GFx 2.2.61 (exe 0x0092F920..0x009431C0), functions in exe order: the global context and
 // its ActionScript globals, the disassembler and action logger, the key and super objects, the function-call
-// frame, the header-inline COMDATs the object emits first, and GASActionBuffer::Execute. including GASEnvironment and
-// GASActionBuffer.
+// frame, the header-inline COMDATs the object emits first, GASEnvironment and GASActionBuffer.
 #include "gfx/GFxASString.h"
 #include "gfx/GASUnknown_00930C00.h"
 #include "gfx/GASGlobalObject.h"
@@ -15,6 +14,7 @@
 #include "gfx/GFxLog.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxRandom.h"
+#include "gfx/GFxMovieStates.h"
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxText.h"
@@ -54,12 +54,6 @@
 #include "gfx/GASRectangleCtorFunction.h"
 #include "gfx/GASColorTransformCtorFunction.h"
 #include "gfx/GASImeCtorFunction.h"
-#ifdef GFC_XML_EXPOSED
-#ifdef GFC_USE_XML
-#include "GFxASXmlNode.h"
-#include "GFxASXml.h"
-#endif
-#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include "gfx/GFxObjectProto.h"
@@ -74,14 +68,15 @@
 #include <float.h>
 #include "gfx/GRefCount.h"
 
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
+
 // The Button and Sound constructor objects both use the same empty native callback.
 // Shared ICF stub folded to 0x005BDCF0.
 // FUNCTION: 0x005BDCF0
 void EmptyNativeConstructor(const GASFnCall &)
 {
 }
-
-// Instantiate the delegate's inline virtual methods for byte comparison.
 
 // FUNCTION: 0x0090B0D0 gfc_sprintf
 
@@ -205,13 +200,6 @@ MATH_WRAP_FUNC1(tan);
 // FUNCTION: 0x00930380
 MATH_WRAP_FUNC2_EXP(atan2, (atan2(arg0Var, arg1Var)));
 
-#ifdef GFC_OS_WIN32
-#define snprintf _snprintf
-#endif
-#ifdef GFC_OS_WII
-#pragma opt_usedef_mem_limit 250
-#endif
-
 // FUNCTION: 0x009303F0
 MATH_WRAP_FUNC2_EXP(max, (arg0Var > arg1Var ? arg0Var : arg1Var));
 
@@ -293,7 +281,7 @@ void GAS_Math_round(const GASFnCall &fnArg)
 // FUNCTION: 0x009305A0
 void GASKeyAsObject::KeyGetAscii(const GASFnCall &fnArg)
 {
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
     GASSERT(koVar);
 
     fnArg.Result->SetInt(koVar->GetLastAsciiCode());
@@ -302,7 +290,7 @@ void GASKeyAsObject::KeyGetAscii(const GASFnCall &fnArg)
 // FUNCTION: 0x009305D0
 void GASKeyAsObject::KeyGetCode(const GASFnCall &fnArg)
 {
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
     GASSERT(koVar);
 
     fnArg.Result->SetInt(koVar->GetLastKeyCode());
@@ -387,9 +375,9 @@ void GAS_GlobalIfFrameLoaded(const GASFnCall &fnArg)
 
     GFxSprite *spriteVar = NULL;
     if (fnArg.ThisPtr == NULL)
-        spriteVar = (GFxSprite *)fnArg.Env->GetTarget();
+        spriteVar = static_cast<GFxSprite *>(fnArg.Env->GetTarget());
     else if (fnArg.ThisPtr->IsSprite())
-        spriteVar = (GFxSprite *)fnArg.ThisPtr;
+        spriteVar = static_cast<GFxSprite *>(fnArg.ThisPtr);
 
     if (spriteVar)
     {
@@ -527,7 +515,6 @@ void GASGlobalContext::InitStandardMembers()
     GFxASCharacter::InitStandardMembers(this);
 }
 
-// === FROM GASActionBuffer.cpp ===
 // FUNCTION: 0x00930C00
 GASUnknown_00930C00::GASUnknown_00930C00(GASEnvironment *env, GFxActionLogger *logger)
     : pEnv(env), pOldLogger(env->GetASLogger())
@@ -558,7 +545,6 @@ void GASEnvironment::SetInvalidTarget(GFxASCharacter *targetArg)
     StringContext.UpdateVersion(targetArg->GetVersion());
 }
 
-// === FROM GASEnvironment.cpp ===
 // FUNCTION: 0x00930C90
 void GASEnvironment::SetTargetOnConstruct(GFxASCharacter *target)
 {
@@ -1200,43 +1186,32 @@ GASFunctionRef GASObjectInterface::Get_constructor(GASStringContext *context)
 
 // FUNCTION: 0x00931880 GFxSprite::GetFrameCount
 
+static GINLINE UInt32 GAS_ReplayRandomNumber(GFxTestStreamState *stream)
+{
+    GFxString value;
+    stream->GetParameter("random", &value);
+    return strtoul(value.ToCStr(), NULL, 10);
+}
+
 // FUNCTION: 0x00931890
 UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
 {
-    struct StringData
+    GFxTestStreamState *stream = static_cast<GFxTestStreamState *>(proot->GetStateAddRef(GFxState::State_TestStream));
+    if (stream)
     {
-        UPInt Size;
-        UPInt BuffSize;
-        SInt32 RefCount;
-        char Data[1];
-    };
-    struct TestStream : public GFxState
-    {
-        UInt32 TestStatus;
-        virtual void GetParameter(const char *paramName, GFxString *pstr) = 0;
-        virtual void SetParameter(const char *paramName, const char *pstr) = 0;
-    };
-    char buf[64];
-    TestStream *ts = static_cast<TestStream *>(proot->GetStateAddRef(static_cast<GFxState::StateType>(32)));
-    if (ts)
-    {
-        ts->Release();
-        if (!ts->TestStatus)
+        stream->Release();
+        UInt32 result;
+        if (!stream->TestStatus)
         {
-            UInt32 res = GFxRandom::NextRandom();
-            gfc_sprintf(buf, sizeof(buf), "%d", res);
-            ts->SetParameter("random", buf);
-            return res;
+            char buf[64];
+            UInt32 random = GFxRandom::NextRandom();
+            gfc_sprintf(buf, sizeof(buf), "%d", random);
+            stream->SetParameter("random", buf);
+            result = random;
         }
-        StringData *strData;
-        ::new (&strData) GFxString();
-        ts->GetParameter("random", reinterpret_cast<GFxString *>(&strData));
-        UInt32 res = strtoul(strData->Data, NULL, 10);
-        StringData *ptr = strData;
-        if (GAtomicOps<SInt32>::ExchangeAdd_NoSync(&ptr->RefCount, -1) - 1)
-            return res;
-        GFREE(ptr);
-        return res;
+        else
+            result = GAS_ReplayRandomNumber(stream);
+        return result;
     }
     return GFxRandom::NextRandom();
 }
@@ -1649,8 +1624,8 @@ GFxASCharacter *GASWithStackEntry::GetCharacter() const
 // FUNCTION: 0x009333B0
 GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
 {
-    return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
-                    : (GASObjectInterface *)static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
+    return IsObject ? static_cast<GASObjectInterface *>(static_cast<GASObject *>(pObjectOrChar.GetPtr()))
+                    : static_cast<GASObjectInterface *>(static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr()));
 }
 
 // FUNCTION: 0x00933510
@@ -1719,9 +1694,9 @@ bool GASEnvironment::FindOwnerOfMember(const GASString &varnameArg, GASValue *re
             {
 
                 if (objVar->IsASCharacter())
-                    resultArg->SetAsCharacter((GFxASCharacter *)objVar);
+                    resultArg->SetAsCharacter(static_cast<GFxASCharacter *>(objVar));
                 else
-                    resultArg->SetAsObject((GASObject *)objVar);
+                    resultArg->SetAsObject(static_cast<GASObject *>(objVar));
                 return true;
             }
         }
@@ -1914,7 +1889,7 @@ void GASKeyAsObject::KeyIsDown(const GASFnCall &fnArg)
 
     int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
 
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
     GASSERT(koVar);
 
     fnArg.Result->SetBool(koVar->IsKeyDown(codeVar));
@@ -1931,7 +1906,7 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg)
 
     int codeVar = fnArg.Arg(0).ToInt32(fnArg.Env);
 
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
     GASSERT(koVar);
 
     fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
@@ -2119,7 +2094,6 @@ GASValue *GASEnvironment::LocalRegisterPtr(UInt regArg)
 
 // FUNCTION: 0x00934B50 std::garray<GASUnknown_00934B50>::resize_impl
 
-// From src/ThirdParty_Scaleform/0x00934BF0_FUN_00934BF0.cpp
 // FUNCTION: 0x00934BF0 std::garray<GASWithStackEntry>::resize_impl
 
 // FUNCTION: 0x00934CD0 std::garray_cc<GASAsFunctionObject::ArgSpec>::resize_impl
@@ -2135,7 +2109,6 @@ void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
     va_end(argListVar);
 }
 
-// From src/ThirdParty_Scaleform/0x00934DA0_GArrayDataBase_Resize.cpp
 // FUNCTION: 0x00934DA0 std::garray<int>::resize_impl
 template void GTL::garray<int>::resize_impl(UPInt);
 
@@ -2179,9 +2152,9 @@ bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resul
                 {
 
                     if (objVar->IsASCharacter())
-                        ownerArg->SetAsCharacter((GFxASCharacter *)objVar);
+                        ownerArg->SetAsCharacter(static_cast<GFxASCharacter *>(objVar));
                     else
-                        ownerArg->SetAsObject((GASObject *)objVar);
+                        ownerArg->SetAsObject(static_cast<GASObject *>(objVar));
                 }
                 return true;
             }
@@ -2539,7 +2512,6 @@ void GASLocalFrame::ReleaseFramesForLocalFuncs()
 
 // FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
 
-// From src/ThirdParty_Scaleform/0x00935C50_FUN_00935C50.cpp
 // FUNCTION: 0x00935C50 std::ghash_set::find_index_core
 
 // FUNCTION: 0x00935CC0
@@ -2596,7 +2568,6 @@ GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterfa
 }
 
 // Reads the constant pool (ActionConstantPool) at startPc into Dictionary, once per buffer.
-// From src/ThirdParty_Scaleform/0x00935F40_FUN_00935F40.cpp
 // FUNCTION: 0x00935F40
 void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt stopPc, GFxActionLogger &logger)
 {
@@ -2664,7 +2635,6 @@ GASUnknown_00934B50 GASEnvironment::PopTryBlock()
 
 // FUNCTION: 0x00936220 GASPagedStack<GPtr<GASFunctionObject> >::PopPage
 
-// From src/ThirdParty_Scaleform/0x009362A0_FUN_009362A0.cpp
 // FUNCTION: 0x009362A0 std::garray_base<unsigned int,std::garray<unsigned int> >::garray_base
 template GTL::garray_base<unsigned int, GTL::garray<unsigned int> >::garray_base(
     const GTL::garray_base<unsigned int, GTL::garray<unsigned int> > &);
@@ -2672,12 +2642,6 @@ template GTL::garray_base<unsigned int, GTL::garray<unsigned int> >::garray_base
 // FUNCTION: 0x009362F0 std::garray_base<GASObjectInterface *,std::garray<GASObjectInterface *> >::clear
 
 // FUNCTION: 0x00936340 std::ghash_set<GASFunctionRef>::set_raw_capacity
-
-// GASEnvironment::RecursionGuardHash's container::remove_alt<const void *>. Written on the real template
-// (`template void GASEnvironment::RecursionGuardHash::container::remove_alt<const void *>(const void *const &);`)
-// it compiles to the same bytes, but its entry copy (ghashset_entry's copy constructor) is folded into
-// 0x00933D70, which the address library names only Math::Vector4f's copy constructor; the local form below
-// keeps that name until the library records the fold.
 
 // FUNCTION: 0x009364A0 std::ghash_set::remove_alt
 
@@ -2738,7 +2702,6 @@ void GASActionBufferData::Read(GFxStream *inArg)
     GASSERT(Buffer[Buffer.size() - 1] == 0);
 }
 
-// From src/ThirdParty_Scaleform/0x00936C90_FUN_00936C90.cpp
 // FUNCTION: 0x00936C90
 void GASEnvironment::PushTryBlock(const GASUnknown_00934B50 &block)
 {
@@ -2779,10 +2742,8 @@ void GASEnvironment::PushTryBlock(const GASUnknown_00934B50 &block)
 
 // FUNCTION: 0x00937660 GASActionBuffer::GASActionBuffer
 
-
 // Parses invocation arguments, reverses them on the stack, invokes the target,
 // and pops them.
-// From src/ThirdParty_Scaleform/0x009376C0_FUN_009376C0.cpp
 // FUNCTION: 0x009376C0
 bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
                       const char *pmethodArgFmt, va_list args, const char *pmethodName)
@@ -2955,7 +2916,7 @@ void GASKeyAsObject::KeyAddListener(const GASFnCall &fnArg)
         return;
     }
 
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
     GASSERT(koVar);
 
     koVar->AddListener(listenerRefVar, listenerVar);
@@ -2992,7 +2953,7 @@ void GASKeyAsObject::KeyRemoveListener(const GASFnCall &fnArg)
         return;
     }
 
-    GASKeyAsObject *koVar = (GASKeyAsObject *)fnArg.ThisPtr;
+    GASKeyAsObject *koVar = static_cast<GASKeyAsObject *>(fnArg.ThisPtr);
     GASSERT(koVar);
 
     koVar->RemoveListener(listenerRefVar, listenerVar);
@@ -3176,7 +3137,6 @@ void GASEnvironment::RecursionGuardEnd(RecursionType typeArg, const void *trArg)
         GASSERT(0);
 }
 
-// From src/ThirdParty_Scaleform/0x00938D10_FUN_00938D10.cpp
 // FUNCTION: 0x00938D10
 void __fastcall FUN_00938D10(GASLocalFrame *self)
 {
@@ -3206,7 +3166,6 @@ GASLocalFrame::~GASLocalFrame()
 
 // FUNCTION: 0x00938FE0 GASKeyAsObject::KeyListener::OnKeyUp
 
-// From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
 // FUNCTION: 0x00939590
 GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) const
 {
@@ -3224,7 +3183,6 @@ GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) con
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x00939010_FUN_00939010.cpp
 // FUNCTION: 0x00939010
 GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
 {
@@ -3418,7 +3376,6 @@ bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &c
     return true;
 }
 
-// Same-TU partners from GFxAction.cpp (VC8 c2.dll compiles whole TU bottom-up)
 bool GASEnvironment::ParsePath(GASStringContext *scArg, const GASString &varPathArg, GASString *pathArg,
                                GASString *varArg)
 {
@@ -3871,20 +3828,6 @@ GFxLog *GASEnvironment::GetLog() const
 
 // FUNCTION: 0x0093B960 GASGlobalContext::AddBuiltinClassRegistry<GASRectangleCtorFunction>
 
-#ifdef GFC_XML_EXPOSED
-#ifdef GFC_USE_XML
-#endif
-#endif
-#ifdef GFC_OS_WIN32
-#define snprintf _snprintf
-#endif
-#ifdef GFC_OS_WII
-#pragma opt_usedef_mem_limit 250
-#endif
-
-// The two-argument local lookup: copies the value when both it and the
-// destination exist.
-
 // FUNCTION: 0x0093BA00 GASGlobalContext::AddBuiltinClassRegistry<GASColorTransformCtorFunction>
 
 // FUNCTION: 0x0093BAA0 GASGlobalContext::AddBuiltinClassRegistry<GASCapabilitiesCtorFunction>
@@ -4048,7 +3991,6 @@ void GASEnvironment::SetLocal(const GASString &name, const GASValue &value)
 }
 
 // Looks up a stack value and constructs the corresponding object value.
-// From src/ThirdParty_Scaleform/0x0093CC80_FUN_0093CC80.cpp
 // FUNCTION: 0x0093CC80
 GASValue GASEnvironment::PrimitiveToTempObject(int index)
 {
@@ -4108,9 +4050,9 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
                 if (pparams->pOwner)
                 {
                     if (obj->IsASCharacter())
-                        pparams->pOwner->SetAsCharacter((GFxASCharacter *)obj);
+                        pparams->pOwner->SetAsCharacter(static_cast<GFxASCharacter *>(obj));
                     else
-                        pparams->pOwner->SetAsObject((GASObject *)obj);
+                        pparams->pOwner->SetAsObject(static_cast<GASObject *>(obj));
                 }
                 return true;
             }
@@ -4601,8 +4543,6 @@ bool GAS_InvokeParsed(const char *methodName, GASValue *result, GASObjectInterfa
     return GAS_InvokeParsed(method, result, pthis, penv, methodArgFmt, args, methodName);
 }
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x0093DDF0
 bool GAS_Invoke(const char *methodName, GASValue *result, GASObjectInterface *pthis, GASEnvironment *penv, int numArgs,
                 int firstArgBottomIndex)
@@ -4697,23 +4637,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
     const bool verboseAction = log.IsVerboseAction();
     const bool verboseActionErrors = log.IsVerboseActionErrors();
 
-    class ASLoggerHelper
-    {
-        GASEnvironment *pEnv;
-        GFxActionLogger *pOldLogger;
-
-      public:
-        ASLoggerHelper(GASEnvironment *penv, GFxActionLogger *plog)
-        {
-            pEnv = penv;
-            pOldLogger = penv->GetASLogger();
-            penv->SetASLogger(plog);
-        }
-        ~ASLoggerHelper()
-        {
-            pEnv->SetASLogger(pOldLogger);
-        }
-    } logHelper(env, &log);
+    GASUnknown_00930C00 logHelper(env, &log);
 
     if (verboseAction)
         log.LogAction("\n");
@@ -5550,7 +5474,9 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 }
 
                 if (verboseAction)
+                {
                     log.LogAction("---enumerate - Push: NULL\n");
+                }
 
                 struct EnumerateOpVisitor : public GASObjectInterface::MemberVisitor
                 {
@@ -6684,10 +6610,6 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
         log.LogAction("\n");
 }
 
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
 namespace
 {
 struct TryData
@@ -6762,7 +6684,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
             if (topIdx > (UInt)tb.StackTop)
                 Drop(topIdx - (UInt)tb.StackTop);
 
-            TryData td((const UByte *)tb.pActionData);
+            TryData td(tb.pActionData);
             int tryStart;
             if (td.HasCatch())
             {

@@ -26,10 +26,7 @@ class FlatRef
         int offset;
         unsigned int index;
     };
-    union {
-        unsigned int dataOffset;
-        unsigned char *dataOffsetPtr;
-    };
+    unsigned int dataOffset;
     void *GetFieldPtr(Field *field);
     // Two setters the exe keeps apart by the value's type: 0x00569170 copies an aligned 16-byte vector with movaps (and
     // aligns its frame), 0x0057F720 assigns a Math::Vector4f (its operator=: a copy behind a self check).

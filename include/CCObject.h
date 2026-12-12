@@ -203,7 +203,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                                                // 0x0049D170
     void SetModelRoom();                                       // 0x006951A0
     void UpdateGlow();                                         // 0x006965E0
-    int IsEventEnabled(unsigned int key);                      // 0x00698490: int (xor eax,eax; sete
+    int IsEventEnabled(int key);                               // 0x00698490: int (xor eax,eax; sete
                                                                // al; RaiseEnterOrExitEvent 0x006988AF
                                                                // compares eax with 1)
     void QueuePlayerCommand(int, CDataArrays *, int);
@@ -288,7 +288,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                                              // (AddSubAction 0x0073D4D0 passes the new SubAction)
     void MoveLinkedObjects();                                // 0x006969F0
     static float PersonalSpaces(CCObject *first, CCObject *second); // 0x00695320
-    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, ECBase::ECString *name1, ECBase::ECString *name2,
+    void PlayOnAnimBase(unsigned int anim, float speed, float blend, float zero, const ECBase::ECString *name,
+                        const ECBase::ECString *treeName,
                         bool rootMotion); // 0x006958F0 (pushes rootMotion unchanged as
                                           // SetCurrentAnimation's bool, tests bl)
     void PlayOverlayAnimation(int animId, unsigned char force,
@@ -358,7 +359,12 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int roomId;                                     // +0x150
     AnimBase *animBase;                             // +0x154
     EffectList *effectList;                         // +0x158
-    Core::ListQueue<unsigned int> *projectileQueue; // +0x15C
+    // GetProjectileQueue (0x006984F0) retains the allocated object in esi
+    // across the ListQueue base constructor (0x004C5C60).
+    struct ProjectileQueue : Core::ListQueue<unsigned int>
+    {
+    };
+    ProjectileQueue *projectileQueue; // +0x15C
     int reserved160;
     int visualStateLocked;
     ECBase::ECDynArray<AnimationRequest *> animationRequestsOnce;    // +0x168

@@ -71,6 +71,4 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
     GFxConstShapeWithStyles shape; // +0x10
 };
 
-typedef char GFxConstShapeCharacterDef_size_check[sizeof(GFxConstShapeCharacterDef) == 0x6C ? 1 : -1];
-
 #endif

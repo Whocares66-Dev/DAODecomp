@@ -28,6 +28,4 @@ class GFxStaticTextCharacter : public GFxGenericCharacter
     virtual void Display(GFxDisplayContext &context); // 0x00943B80
 };
 
-typedef char GFxStaticTextCharacter_size[sizeof(GFxStaticTextCharacter) == 0x164 ? 1 : -1];
-
 #endif

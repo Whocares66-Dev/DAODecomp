@@ -3,14 +3,13 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
-
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
+#include "CameraRig.h"
 #include "CCItem.h"
+#include "CClientExoApp.h"
 #include "CCModule.h"
 #include "CCWayPoint.h"
-#include "CClientExoApp.h"
-#include "CameraRig.h"
 #include "CharGen.h"
 #include "CharGenAssignAbilityMessage.h"
 #include "CharGenAssignAttributeMessage.h"
@@ -20,14 +19,9 @@
 #include "CharGenSelectRaceMessage.h"
 #include "CreatureProperty.h"
 #include "ECFileAccess/DirectoryEntry.h"
-#include "ECResMan/ReadRequest.h"
 #include "EclipseGame.h"
+#include "ECResMan/ReadRequest.h"
 #include "EquipmentChangedMessage.h"
-#include "GUI/CharGenMorphConfig.h"
-#include "GUI/ComposeMorphTask.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
 #include "GameModeController.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FlatListRef.h"
@@ -37,6 +31,11 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SceneCamera.h"
+#include "GUI/CharGenMorphConfig.h"
+#include "GUI/ComposeMorphTask.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
 #include "GuiMovie.h"
 #include "ItemIteratorHandle.h"
 #include "LoadSeededCharactersMessage.h"
@@ -1356,14 +1355,14 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
     if (field)
     {
         int fieldOffset = field->offset;
-        int offset = *reinterpret_cast<const int *>(reader.dataPtr + fieldOffset);
+        int offset;
+        memcpy(&offset, reader.dataPtr + fieldOffset, sizeof(offset));
         if (offset != -1)
         {
             unsigned type = static_cast<unsigned short>(field->typeWord);
             Gff4::FileHeader *image = reader.image;
             unsigned size = reader.imageSize;
-            unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned address = base + image->dataOffset + offset;
+            char *address = image->Data() + offset;
             return Gff4::ListReader(address, image, size, type);
         }
     }
