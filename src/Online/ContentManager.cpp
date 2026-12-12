@@ -1156,7 +1156,7 @@ void ContentManager::UpdateOfferList()
 {
     bool added = false;
     bool removed = false;
-    AddInsManager *records = EclipseGame::Get()->GetAddInManager();
+    AddInsManager *records = GetEclipseGame()->GetAddInManager();
     AttrOffer *offersAttr = &offersList;
     ECBase::ECDynArray<PRCOffer *> *offers = offersAttr->GetValueAddress();
 
@@ -1261,7 +1261,7 @@ void ContentManager::UpdateInstalledContentList()
     typedef SmartData::Attribute<bool> AttrBool;
     bool added = false;
     bool removed = false;
-    AddInsManager *records = EclipseGame::Get()->GetAddInManager();
+    AddInsManager *records = GetEclipseGame()->GetAddInManager();
     ECBase::ECDynArray<PRCInstalledContent *> *list = installedContentList.GetValueAddress();
 
     for (unsigned int i = 0; i < records->GetCount(); ++i)
@@ -1453,7 +1453,7 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                     unsigned j;
                     if (i != (unsigned)-1)
                     {
-                        AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+                        AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
                         AddInItem *a = arr->At(i);
                         int n = (int)a->v1c0.InlineSize();
                         j = 0;
@@ -1527,7 +1527,7 @@ int ContentManager::ValidatePurchase()
     ECDynArray<AddInItem> *items = offerManager->GetAddInItems();
     if (!items || items->GetCount() <= 0u)
         return 7;
-    AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+    AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
     ECDynArray<int> productIds(0);
     __declspec(align(8)) AddInItem item;
     bool foundItem = false;

@@ -58,7 +58,7 @@ ListDefault Core::ListQueue<ListDefault>::PopFront()
         erase(begin());
         return value;
     }
-    return fallback;
+    return defaultValue;
 }
 
 // FUNCTION: 0x004E2900
@@ -67,8 +67,8 @@ void IniFile::Clear()
     while (!sections.empty())
     {
         ListDefault section = sections.PopFront();
-        section.second.clear();
+        section.second.Clear();
     }
-    sections.clear();
+    sections.Clear();
     path.Assign(L"");
 }

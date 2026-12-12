@@ -223,13 +223,13 @@ static __forceinline void UploadScreenshot(const ECBase::ECString &name, int kin
     request.directory.Assign(L"");
     request.overwrite = 1;
     request.silent = 1;
-    EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(request);
+    GetEclipseGame()->GetOnlineFeatures()->QueueLockerUpload(request);
 }
 
 // FUNCTION: 0x004E3030
 void ECFileAccess::JPGFileAccess::PostScreenshotToOnlineFeatures(ImageTextInfo *info)
 {
-    if (!g_ClientOptions || !info || !g_ClientOptions->autoUploadScreenshot.Get() || !EclipseGame::Get())
+    if (!g_ClientOptions || !info || !g_ClientOptions->autoUploadScreenshot.Get() || !GetEclipseGame())
         return;
 
     bool found;

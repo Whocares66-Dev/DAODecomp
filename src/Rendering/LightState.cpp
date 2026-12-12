@@ -584,9 +584,8 @@ ECBase::ECDynArray<Math::Float4> g_lightStateVec4Array13(0), g_lightStateVec4Arr
 // FUNCTION: 0x00AD5510 `dynamic atexit destructor for 'g_lightStateVec4Array14''
 
 // FUNCTION: 0x0046BAE0
-void Renderer::LightState::Teardown()
+Renderer::LightStateOwner::~LightStateOwner()
 {
-    this->~LightState();
 }
 
 // From src/Rendering/0x0046BAF0_Renderer_LightState_ProvideLightParams.cpp

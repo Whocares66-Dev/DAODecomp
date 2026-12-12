@@ -64,7 +64,7 @@ float __cdecl FastSin(float x)
 // FUNCTION: 0x004CB480
 void Endian::SwapVector4()
 {
-    SwapUInt32Array(this, 4);
+    SwapDWordArray(this, 4);
 }
 
 // FUNCTION: 0x004CB490

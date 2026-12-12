@@ -21,7 +21,7 @@ class CCAreaOfEffectObject : public CCObject
     virtual void RestoreState();        // override slot 86, matched, 0x007E6410
     virtual void Update();              // override slot 87, matched, 0x007E4AF0
     virtual void AIUpdate(float arg);   // override slot 88, matched, 0x007E4780
-    virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject,
+    virtual void RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int targetId, int abilityId,
                                        unsigned char runNow); // override slot 95, matched, 0x007E4A30
     virtual int ContainsPoint(const float *point);            // override slot 96, matched, 0x007E4810
     // matched methods not in the vtable listing above (exact signatures)

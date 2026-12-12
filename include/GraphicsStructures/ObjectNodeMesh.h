@@ -1,19 +1,24 @@
 #pragma once
+#include "ECBase/ECDynArray.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/IObjectNodeMesh.h"
+#include "Multithreading/SynchSafePointer.h"
+
 namespace Graphics
 {
 class MemoryFootprintTally;
 class VertexRenderStream;
 }
-#include "ECBase/ECDynArray.h"
 // GraphicsStructures::ObjectNodeMesh, from the exe: ObjectNode (+0), the
 // renderable-node interface at +0x180 and the mesh interface IObjectNodeMesh at
 // +0x1AC (the constructor 0x0055B8E5 stores its vftable 0x00AF8E04 there; the
 // scalar deleting destructor's adjustors are {384}, {4}, {8}, {12}). Members:
 // DAOAddressLibrary data/structs.csv.
-#include "GraphicsStructures/ObjectNode.h"
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/IObjectNodeMesh.h"
-#include "Multithreading/SynchSafePointer.h"
+namespace Renderer
+{
+class LightStateOwner;
+}
 namespace Math { class AABB; }
 namespace Math { class Matrix4x4f; }
 namespace GraphicsStructures { class ObjectNodeBlueprint; }
@@ -118,7 +123,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
                                                   // 0x0055B180; zeroed in ctor 0x0055B860)
     Graphics::VertexRenderStream *ptr1B8;         // +0x1B8 (RebuildRenderMesh 0x0055B680 creates it;
                                                   // CollectResourceFootprint 0x0055A900 calls its slot 5)
-    Renderer::LightState *lightState1BC;                          // +0x1BC (released through
+    Renderer::LightStateOwner *lightState1BC;     // +0x1BC (released through
                                                   // GraphicsStructuresManager::ReleaseLightState)
     Multithreading::SynchSafePointer<Mesh> sp1C0; // +0x1C0 (released by the destructor: 0x00538F30)
     unsigned char byte1C8;                        // +0x1C8 (ctor 0x0055B860 stores blueprint slot 41)

@@ -14,6 +14,9 @@ class CD3DEnumeration; // global, no namespace (address library:
 
 namespace D3DDriver
 {
+// The framebuffer calls have no manager receiver (e.g. 0x00455E4F after a
+// virtual call). Their accessor folds with the manager's slot 7 at 0x008653B0.
+Graphics::GraphicsDriver *GetCurrentDriver();
 
 class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
 {

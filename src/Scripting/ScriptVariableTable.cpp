@@ -171,7 +171,7 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
         if (location != 0)
         {
             location->~CScriptLocation();
-            ECMemory::Free(location);
+            ::operator delete(location);
             return;
         }
         break;
@@ -181,7 +181,7 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
         if (command != 0)
         {
             command->~Command();
-            ECMemory::Free(command);
+            ::operator delete(command);
             return;
         }
         break;
@@ -211,7 +211,7 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
         if (text != 0)
         {
             text->~ECString();
-            ECMemory::Free(text);
+            ::operator delete(text);
         }
         break;
     }

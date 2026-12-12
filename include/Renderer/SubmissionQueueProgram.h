@@ -6,6 +6,10 @@
 
 #include "ECBase/ECDynArray.h"
 #include "Renderer/SubmissionGroup.h"
+#include "Resources.h"
+#include "XMLParser2/IXMLParser.h"
+#include "Renderer/SQProgramBuilderXML2.h"
+
 namespace Graphics { class IRenderableNode; }
 namespace Renderer
 {
@@ -88,13 +92,9 @@ IAffinityDirective *CreateAffinityDirective(int a, void *b);
 
 extern const unsigned int DAT_00AF046C;
 
-#include "Resources.h"
-#include "XMLParser2/IXMLParser.h"
 
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
-
-#include "Renderer/SQProgramBuilderXML2.h"

@@ -22,7 +22,7 @@ struct FeslCallback
 struct ErrorCase
 {
     int code;
-    int statusCallbackContext;
+    void *statusCallbackContext;
     char payload[16];
     Fesl::MemberCallback statusCallback;
     FeslCallback callback;

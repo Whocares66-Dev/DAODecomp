@@ -998,9 +998,9 @@ void OfferManager::BuildPresentationLists()
 
 static __forceinline void AuthorizeInstalledAddIn(ECBase::ECString &contentId)
 {
-    if (EclipseGame::Get())
+    if (GetEclipseGame())
     {
-        ECBase::ECDynArray<AddInRecord> *addins = EclipseGame::Get()->GetAddInManager();
+        ECBase::ECDynArray<AddInRecord> *addins = GetEclipseGame()->GetAddInManager();
         for (unsigned j = 0; j < addins->GetCount(); ++j)
         {
             if ((*addins)[j].w1c.EqualsNoCase(contentId))

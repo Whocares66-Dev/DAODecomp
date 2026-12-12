@@ -75,7 +75,7 @@
 #include "FreeLODMemoryTask.h"
 #include "IAreaLayout.h"
 #include "Renderer/FrameBufferEffects.h"
-#include "ECMemory/Pools.h"
+#include "ECMemory/PoolScope.h"
 #include "Quaternion.h"
 #include "Map.h"
 #include "WStringMap.h"
@@ -418,7 +418,7 @@ Graphics::IBaseObject *EC::ModelPlacement::CreateObject(ModelPlacement *self)
     Graphics::IBaseObject *result = 0;
     if (self->objectParams.name.size() != 0)
     {
-        GraphicsStructures::GraphicsStructuresManager *m = GraphicsStructures::GraphicsStructuresManager::Get();
+        GraphicsStructures::GraphicsStructuresManager *m = GraphicsStructures::GetManager();
         result = m->CreateObject(&self->objectParams);
     }
     return result;
@@ -431,8 +431,8 @@ void __cdecl ChunkTile::ReplaceModelResource(Graphics::IBaseObject *model, Model
 {
     if (rec->objectParams.name.size() != 0)
     {
-        GraphicsStructures::GraphicsStructuresManager::Get()->ApplyLightmapToExistingModel(
-            model, &rec->objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
+        GraphicsStructures::GetManager()->ApplyLightmapToExistingModel(model, &rec->objectParams, GetMaxInt(),
+                                                                       PoolIdTop());
     }
 }
 
@@ -678,8 +678,8 @@ void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
             PlaceModel(oldModel, layout, 0);
             return;
         }
-        task = new GraphicsStructures::ConstructLightmapForExistingModelTask(
-            &waitEvent, &records[d].objectParams, oldModel, GetMaxInt(), ECMemory::GetCurrentPoolId());
+        task = new GraphicsStructures::ConstructLightmapForExistingModelTask(&waitEvent, &records[d].objectParams,
+                                                                             oldModel, GetMaxInt(), PoolIdTop());
         if (!(Multithreading::ThreadManager::Get())->IsShuttingDown())
             (Multithreading::ThreadManager::Get())->QueueTask(task, 0);
         return;
@@ -693,8 +693,8 @@ void ChunkTile::SetDetail(int d, ChunkManager *layout, bool block)
             PlaceModel(m, layout, 0);
             return;
         }
-        task = new GraphicsStructures::ConstructObjectTask(&waitEvent, &records[d].objectParams, GetMaxInt(),
-                                                           ECMemory::GetCurrentPoolId());
+        task =
+            new GraphicsStructures::ConstructObjectTask(&waitEvent, &records[d].objectParams, GetMaxInt(), PoolIdTop());
     }
     if ((Multithreading::ThreadManager::Get())->IsShuttingDown())
     {
@@ -1487,7 +1487,7 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
                 if (placement.objectParams.name.empty())
                 {
                     Graphics::IBaseObject *object =
-                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams);
+                        GraphicsStructures::GetManager()->CreateObject(&placement.objectParams);
                     if (object != 0)
                     {
                         {

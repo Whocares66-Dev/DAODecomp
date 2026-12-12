@@ -102,7 +102,7 @@ void init_destination(void *cinfo)
 
 extern "C" int __cdecl _setjmp3(void *, int, ...);
 
-extern "C" void jpeg_destroy(GJPEGDecompressStruct *);
+extern "C" void jpeg_destroy_decompress(GJPEGDecompressStruct *);
 
 extern "C" int jpeg_read_header(GJPEGDecompressStruct *, int);
 
@@ -122,7 +122,7 @@ __declspec(noinline) int JpegCreateDecompress(GJPEGDecompressStruct *cinfo, GJPE
 {
     if (_setjmp3(*jerr->pjmp_buf, 0) != 0)
     {
-        jpeg_destroy(cinfo);
+        jpeg_destroy_decompress(cinfo);
         return 0;
     }
     jpeg_CreateDecompress(cinfo, 62, sizeof(*cinfo));
@@ -134,7 +134,7 @@ __declspec(noinline) int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGError
 {
     if (_setjmp3(*jerr->pjmp_buf, 0) != 0)
     {
-        jpeg_destroy(cinfo);
+        jpeg_destroy_decompress(cinfo);
         return 0;
     }
     jpeg_read_header(cinfo, require_image);
@@ -168,7 +168,7 @@ int GJPEGInputImpl_jpeglib::StartImage()
     {
         if (setjmp(*JErr.pjmp_buf))
         {
-            jpeg_destroy(&CInfo);
+            jpeg_destroy_decompress(&CInfo);
             CompressorOpened = false;
             ErrorOccurred = true;
             return 0;
@@ -282,7 +282,7 @@ int GJPEGInputImpl_jpeglib::StartRawImage()
     {
         if (setjmp(*JErr.pjmp_buf))
         {
-            jpeg_destroy(&CInfo);
+            jpeg_destroy_decompress(&CInfo);
             CompressorOpened = false;
             ErrorOccurred = true;
             return 0;
@@ -305,7 +305,7 @@ int GJPEGInputImpl_jpeglib::FinishImage()
     {
         if (setjmp(*JErr.pjmp_buf))
         {
-            jpeg_destroy(&CInfo);
+            jpeg_destroy_decompress(&CInfo);
             CompressorOpened = 0;
             ErrorOccurred = 1;
             return 0;
@@ -335,7 +335,7 @@ int GJPEGInputImpl_jpeglib::ReadScanline(unsigned char *row)
     {
         if (setjmp(*JErr.pjmp_buf))
         {
-            jpeg_destroy(&CInfo);
+            jpeg_destroy_decompress(&CInfo);
             CompressorOpened = 0;
             ErrorOccurred = 1;
         }
@@ -355,7 +355,7 @@ int GJPEGInputImpl_jpeglib::ReadRawData(void **out)
     {
         if (setjmp(*JErr.pjmp_buf))
         {
-            jpeg_destroy(&CInfo);
+            jpeg_destroy_decompress(&CInfo);
             CompressorOpened = 0;
             ErrorOccurred = 1;
         }
@@ -480,7 +480,7 @@ GJPEGInputImpl_jpeglib::~GJPEGInputImpl_jpeglib()
     GJPEGInputImpl_jpeglib::FinishImage();
     delete static_cast<GJPEGRwSource *>(CInfo.src);
     CInfo.src = 0;
-    jpeg_destroy(&CInfo);
+    jpeg_destroy_decompress(&CInfo);
     GMemory::FreeAligned(JErr.pjmp_buf);
 }
 

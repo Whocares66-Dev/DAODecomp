@@ -15,6 +15,8 @@ STL/template instances, deleting destructors, and vftable slots — against DAOr
    - Unannotated COMDATs / callees whose bytes or callee behavior diverge from DAOrigins.exe
      (especially severe size/callee divergences such as ODR-poisoned COMDATs).
    - Vftable slot mismatches (wrong target, size divergence, or _purecall mismatch).
+   - Forwarders present on just one side, with the direct call and jump sites that
+     reach them. Comparing through a thunk can hide a different source-level call.
 
 usage: python tools/link/pure_diff.py [--exe build/pure-exe/DAOrigins.exe]
                                       [--map build/pure-exe/DAOrigins.map]
@@ -379,12 +381,11 @@ def _compare_pair(
     paired_calls = []
     paired_rdata = []
     if status == "identical":
-        p_call_by_idx = {c[0]: c[3] for c in p_calls}
-        o_call_by_idx = {c[0]: c[3] for c in o_calls}
-        for idx, pt in p_call_by_idx.items():
-            ot = o_call_by_idx.get(idx)
-            if ot is not None:
-                paired_calls.append((pt, ot))
+        o_call_by_idx = {idx: (off, tgt) for idx, off, _, tgt in o_calls}
+        for idx, off, _, pt in p_calls:
+            if idx in o_call_by_idx:
+                orig_off, ot = o_call_by_idx[idx]
+                paired_calls.append((pt, ot, pure_va + off, orig_va + orig_off))
         p_rd_by_idx = {r[0]: r[2] for r in p_rdata}
         o_rd_by_idx = {r[0]: r[2] for r in o_rdata}
         for idx, pr in p_rd_by_idx.items():
@@ -568,6 +569,8 @@ def main():
     diffs_comdat = []
     diffs_vftable = []
     pure_to_orig_identical = {}  # pure_va -> set(orig_va)
+    call_sites = defaultdict(list)
+    thunk_diffs = []
 
     while queue:
         pure_va, orig_va, src = queue.popleft()
@@ -582,6 +585,7 @@ def main():
         # Follow transparent 5-byte rel32 JMP forwarder thunks on non-annotated pairs when
         # only one side goes through a thunk (e.g. exe JMP thunk -> real function body).
         if not is_ann:
+            entry = (pure_va, orig_va)
             unwrapped = False
             for _ in range(2):
                 pt = _jmp_thunk_target(pure_secs, pure_va, pure_raw)
@@ -602,6 +606,17 @@ def main():
                 continue
             if unwrapped:
                 counts["thunk_unwrapped"] += 1
+                # Keep the live list. More callers can reach this pair later in the walk.
+                thunk_diffs.append(
+                    dict(
+                        source=src,
+                        pure_entry=f"0x{entry[0]:08X}",
+                        orig_entry=f"0x{entry[1]:08X}",
+                        pure_target=f"0x{pure_va:08X}",
+                        orig_target=f"0x{orig_va:08X}",
+                        sites=call_sites[entry],
+                    )
+                )
                 if (pure_va, orig_va) in seen_pairs:
                     counts["identical_vfslot" if is_vf else "identical_callee"] += (
                         1 if orig_va in pure_to_orig_identical.get(pure_va, ()) else 0
@@ -642,8 +657,9 @@ def main():
                 else ("identical_vfslot" if is_vf else "identical_callee")
             ] += 1
             pure_to_orig_identical.setdefault(pure_va, set()).add(orig_va)
-            for pt, ot in p_calls:
+            for pt, ot, p_site, o_site in p_calls:
                 key = (pt, ot)
+                call_sites[key].append((p_site, o_site))
                 if key not in seen_pairs:
                     seen_pairs[key] = f"callee_of:0x{orig_va:08X}"
                     queue.append((pt, ot, f"callee_of:0x{orig_va:08X}"))
@@ -730,12 +746,18 @@ def main():
     ours_vf.sort(key=_severity, reverse=True)
     diffs_annotated.sort(key=_severity, reverse=True)
 
+    for diff in thunk_diffs:
+        diff["sites"] = [
+            dict(pure=f"0x{p:08X}", orig=f"0x{o:08X}")
+            for p, o in sorted(set(diff["sites"]), key=lambda pair: pair[1])
+        ]
     report = dict(
         seconds=round(time.time() - t0, 1),
         counts=dict(counts),
         vftables_checked=len(checked_vftables),
         vftable_slot_count_mismatches=len(vf_slot_issues),
         annotated_diffs=len(diffs_annotated),
+        thunk_diffs=thunk_diffs,
         ours_comdat_diffs=len(ours_comdat),
         ours_vfslot_diffs=len(ours_vf),
         vf_slot_issues=vf_slot_issues,
@@ -752,6 +774,7 @@ def main():
         flush=True,
     )
     print(f"  annotated diffs: {len(diffs_annotated)}")
+    print(f"  asymmetric thunks: {len(thunk_diffs)} pairs, {sum(len(d['sites']) for d in thunk_diffs)} direct sites")
     for r in diffs_annotated[:15]:
         print(
             f"    ANN {r['orig_va']} {r['pure_sym'][:70]} ({r['pure_len']}B vs {r['orig_len']}B) [{r['pure_obj']}] {r['first_diff']}"

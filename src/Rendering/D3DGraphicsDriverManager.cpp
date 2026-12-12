@@ -65,6 +65,11 @@ void D3DGraphicsDriverManager::Shutdown()
     }
 }
 
+Graphics::GraphicsDriver *GetCurrentDriver()
+{
+    return Graphics::GetCurrentDriver();
+}
+
 // FUNCTION: 0x008653B0
 Graphics::GraphicsDriver *D3DGraphicsDriverManager::GetCurrentDriver()
 {

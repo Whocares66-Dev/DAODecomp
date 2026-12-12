@@ -110,7 +110,7 @@ GFxString::DataDesc *GFxString::AllocNewNode(UPInt allocBytes, int refCount, UPI
 // FUNCTION: 0x0090F000
 int GFxString::CompareNoCase(const char *a, const char *b)
 {
-    return _stricmp(a, b);
+    return gfc_stricmp(a, b);
 }
 
 // Case-insensitive comparison of at most count characters of a with b.

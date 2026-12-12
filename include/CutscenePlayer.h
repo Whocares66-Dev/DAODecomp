@@ -8,6 +8,8 @@
 #include "Conversation.h"
 #include "Stage.h"
 
+#include "Gff4/ListPtr.h"
+
 namespace ECBase
 {
 class ECString;
@@ -25,7 +27,6 @@ namespace Gff4
 class Block;
 class StructReader;
 } // namespace Gff4
-#include "Gff4/ListPtr.h"
 namespace Graphics
 {
 class ISceneInstance;

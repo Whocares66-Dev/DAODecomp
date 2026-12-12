@@ -159,7 +159,7 @@ void GameModeController::DestroyModes()
             delete modes[i];
         ++i;
     } while (i < 13);
-    ECMemory::Free(modes);
+    ::operator delete(modes);
     modes = 0;
 }
 
@@ -292,9 +292,9 @@ bool GameModeController::HandleMessage(const ::SelectPreviousCharacterMessage &m
 // FUNCTION: 0x006401A0
 bool GameModeController::HandleMessage(const OpenConsoleMessage &message)
 {
-    if (EclipseGame::Get() != 0)
+    if (GetEclipseGame() != 0)
     {
-        if (EclipseGame::Get()->IsConsoleEnabled() == false)
+        if (GetEclipseGame()->IsConsoleEnabled() == false)
         {
             return true;
         }

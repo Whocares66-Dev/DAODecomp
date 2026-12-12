@@ -121,14 +121,16 @@ unsigned int VertexElementSizeOf(int);
 inline float RandomUnitFloat(void)
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (float)(int)((g_randomState >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
+    int sample = (g_randomState >> 16) & 0x7fff;
+    return static_cast<float>(sample) * 3.0518509447574615e-05;
 }
 
 // FUNCTION: 0x0053DF30
 float __cdecl RandomSignedUnitFloat(void)
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (float)(int)((g_randomState >> 0x10) & 0x7fff) * 6.103701889514923e-05 - 1.0;
+    int sample = (g_randomState >> 16) & 0x7fff;
+    return static_cast<float>(sample) * 6.103701889514923e-05 - 1.0;
 }
 
 // FUNCTION: 0x0053DF70
@@ -228,8 +230,8 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *n
     float r = this->radius;
     if (within)
         r *= RandomUnitFloat();
-    float yaw = (float)(RandomUnitFloat() * 360.0);
-    float pitch = (float)(RandomUnitFloat() * 180.0);
+    float yaw = static_cast<float>(RandomUnitFloat() * 360.0);
+    float pitch = static_cast<float>(RandomUnitFloat() * 180.0);
     Math::Vector4f rv, n;
     Vector3 *directionResult = Vector3::Normalized(
         reinterpret_cast<Vector3 *>(&n),
@@ -438,14 +440,8 @@ void GraphicsStructures::ObjectNodeEmitter::BuildUpdateContext(EmitterUpdateCont
         ctx->inheritsMotion = 1;
         ctx->inheritPosition.v = inheritPosition.v;
         ctx->previousInheritPosition.v = previousInheritPosition.v;
-        ctx->inheritRotation.x = inheritRotation.x;
-        ctx->inheritRotation.y = inheritRotation.y;
-        ctx->inheritRotation.z = inheritRotation.z;
-        ctx->inheritRotation.w = inheritRotation.w;
-        ctx->previousInheritRotationConjugate.x = previousInheritRotationConjugate.x;
-        ctx->previousInheritRotationConjugate.y = previousInheritRotationConjugate.y;
-        ctx->previousInheritRotationConjugate.z = previousInheritRotationConjugate.z;
-        ctx->previousInheritRotationConjugate.w = previousInheritRotationConjugate.w;
+        ctx->inheritRotation = inheritRotation;
+        ctx->previousInheritRotationConjugate = previousInheritRotationConjugate;
         return;
     }
     ctx->inheritsMotion = 0;
@@ -779,27 +775,27 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     if (this->params.spawnSpreadX != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
-        int r = (g_randomState >> 0x10) & 0x7fff;
+        int sample = (g_randomState >> 16) & 0x7fff;
         const Vector3 *axis = reinterpret_cast<const Vector3 *>(&Vector3f::UnitX());
-        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
+        float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
         Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
                                                    Quaternion::RotateVector(rotationAxis, &worldRotation, axis), scale);
-        vel.v = AlignedVector(result).simd;
+        vel.v = _mm_load_ps(&result->x);
     }
     if (this->params.spawnSpreadY != 0.0)
     {
         g_randomState = g_randomState * 0x343fd + 0x269ec3;
-        int r = (g_randomState >> 0x10) & 0x7fff;
+        int sample = (g_randomState >> 16) & 0x7fff;
         const Vector3 *axis = Vector3::UnitY();
-        float scale = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
+        float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
         Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
                                                    Quaternion::RotateVector(rotationAxis, &worldRotation, axis), scale);
-        vel.v = AlignedVector(result).simd;
+        vel.v = _mm_load_ps(&result->x);
     }
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     {
-        int r = (g_randomState >> 0x10) & 0x7fff;
-        float speed = (float)((double)r * 6.103701889514923e-05 - 1.0) * this->params.initialSpeedRange +
+        int sample = (g_randomState >> 16) & 0x7fff;
+        float speed = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.initialSpeedRange +
                       this->params.initialSpeed;
         scratch.x = speed;
         scratch.y = speed;

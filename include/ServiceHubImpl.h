@@ -44,7 +44,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
     void InitializeTransport(); // 0x00430000: creates the lookup manager, the FESL connection and its transactor
     void FUN_00430100();        // 0x00430100: creates the theater connection, its transactor and services[18]
     void StartTheaterLookup();  // 0x00430210: starts the theater lookup
-    void FUN_0041E3B0(int status, void *context); // 0x0041E3B0: the lookup completion callback
+    void FUN_0041E3B0(int port, unsigned address); // 0x0041E3B0: the lookup completion callback
     void FUN_00423460(short port, int ip);        // 0x00423460: the FESL lookup completion callback
 
     // Registers listener in the first free slot (inlined by its callers, e.g. 0x004281D0).
@@ -83,7 +83,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
     virtual void *GetManager5();                             // slot 18, 0x0042FA00
     virtual void *GetManager8();                             // slot 19, 0x0042FA10
     virtual void *GetManager2();                             // slot 20, 0x0086E0F0
-    virtual unsigned int vf54();                             // slot 21, 0x0041E2B0
+    virtual Fesl::DomainPartition *vf54();                   // slot 21, 0x0041E2B0
     virtual Fesl::TitleParametersImpl *GetTitleParameters(); // slot 22, 0x0042F920
     virtual void RemoveRegistrations(int value);             // slot 23, 0x00430B70
     virtual void *GetService1();                             // slot 24 (folded getter of +0x70)

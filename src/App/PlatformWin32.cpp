@@ -25,7 +25,6 @@
 #include "MessageRegistry.h"
 #include "Gff4/FlatFile.h"
 #include "ECMemory/ECMemory.h"
-#include "EclipseGame_Main.h"
 struct HWND__;
 struct HINSTANCE__;
 struct HICON__;
@@ -91,7 +90,7 @@ void Eclipse::SplashScreen::Destroy()
         DeleteObject(this->dibSection);
         this->dibSection = 0;
     }
-    ECMemory::Free(this->pixels);
+    ::operator delete(this->pixels);
     this->pixels = 0;
 }
 

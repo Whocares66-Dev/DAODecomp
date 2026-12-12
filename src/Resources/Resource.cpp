@@ -366,7 +366,7 @@ bool Resource::ReplaceBuffer(unsigned int length, unsigned int fileSize, unsigne
             this->fileSize = fileSize;
             this->length = length;
             markedForRemoval = 0;
-            ECMemory::Free(bytes);
+            ::operator delete(bytes);
             bytes = newBytes;
             if (newBytes != 0)
             {

@@ -17,6 +17,8 @@
 #include "CCCreature.h"
 #include "PartyMemberApproval.h"
 #include "PartyPickerEntry.h"
+#include "FollowerInfo.h"
+
 #ifdef GetClassInfo
 #undef GetClassInfo // windows.h macros: they would rename the
                     // GetClassInfo/RegisterClass overrides (to ...A) and add
@@ -33,7 +35,6 @@ class Inventory;
 class PlotManager;
 class PartyFollow;
 class CCPlaceable;
-#include "FollowerInfo.h"
 class CCObject;
 namespace Gff4 { class BlockRef; }
 class LocString;

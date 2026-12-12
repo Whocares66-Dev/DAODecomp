@@ -5,6 +5,8 @@
 #include "ECBase/ECDynArray.h"
 #include "LocString.h"
 #include "ItemLocationKey.h"
+#include "ItemLocation.h"
+
 class CCItem;
 class ItemLocation;
 class ItemMove
@@ -25,4 +27,3 @@ class ItemMove
     void DestroyDisplacedItems();               // 0x007621E0
     void MoveItemsTo(ItemLocation *holder);     // 0x00762FB0
 };
-#include "ItemLocation.h"

@@ -97,12 +97,7 @@ NameRegistry::EntryBC::~EntryBC()
 // FUNCTION: 0x00A32510
 NameRegistry::Node::~Node()
 {
-    Resources *r = res;
-    if (r != 0)
-    {
-        r->Release();
-        ::operator delete(r);
-    }
+    delete res;
 }
 
 // From src/Core/0x00A32580_NameRegistry_HashName.cpp
@@ -238,17 +233,17 @@ NameRegistry::~NameRegistry()
     FreeTables();
     if (ptrFF4 != 0)
     {
-        ECMemory::Free(ptrFF4);
+        ::operator delete(ptrFF4);
         ptrFF4 = 0;
     }
     if (ptrFF0 != 0)
     {
-        ECMemory::Free(ptrFF0);
+        ::operator delete(ptrFF0);
         ptrFF0 = 0;
     }
     if (ptr9dc8 != 0)
     {
-        ECMemory::Free(ptr9dc8);
+        ::operator delete(ptr9dc8);
         ptr9dc8 = 0;
     }
     Block *p = blocks;
@@ -257,6 +252,6 @@ NameRegistry::~NameRegistry()
         Block *cur = p;
         p = cur->next;
         cur->~Block();
-        ECMemory::Free(cur);
+        ::operator delete(cur);
     }
 }

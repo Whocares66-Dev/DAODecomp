@@ -774,7 +774,7 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
         delete boundSphere;
         boundSphere = 0;
     }
-    Renderer::LightStateOwner *ls = static_cast<Renderer::LightStateOwner *>(lightState1BC);
+    Renderer::LightStateOwner *ls = lightState1BC;
     if (ls != 0 && !ls->useOwnerBounds)
     {
         GraphicsStructuresManager::Get()->ReleaseLightState(ls);

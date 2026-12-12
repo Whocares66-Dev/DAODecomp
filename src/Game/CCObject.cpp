@@ -1119,7 +1119,7 @@ int CCObject::GetModelLodLevel()
 unsigned char CCObject::SetModelLodLevel(int level)
 {
     unsigned char result = 0;
-    if (EclipseGame::Get()->f258)
+    if (GetEclipseGame()->f258)
         level = 0;
     AnimBase *anim = GetAnimation();
     if (anim)
@@ -2168,7 +2168,7 @@ void CCObject::SaveToStruct(Gff4::BlockRef *p)
         unsigned n = GetAnimation()->nextAnimId;
         out->SetUInt32(Gff4::FieldId::SavegameObjectLoopingAnimation, n);
     }
-    if (EffectsHolder::HasEffectListField(p))
+    if (EffectsHolder::HasEffectList(p))
     {
         SEffectsHolder::WriteToSave(out);
     }
@@ -2489,7 +2489,8 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
 
 // From src/Game/0x00698850_CCObject_RaiseEnterOrExitEvent.cpp
 // FUNCTION: 0x00698850
-void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject, unsigned char runNow)
+void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int targetId, int abilityId,
+                                     unsigned char runNow)
 {
     CCArea *area = GetArea();
     if (area == 0 || area->loadingFromSave == 0)
@@ -2500,14 +2501,14 @@ void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *ot
         {
             CScriptEvent *ev = new CScriptEvent();
             ev->type = key;
-            ev->creator = a;
-            ev->target = b;
-            ev->SetInteger(0, reinterpret_cast<int>(otherObject));
+            ev->creator = creatorId;
+            ev->target = targetId;
+            ev->SetInteger(0, abilityId);
             ev->SetObject(0, obj);
             if (!runNow)
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, b, obj, 10, ev);
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, targetId, obj, 10, ev);
             else
-                EventHandler(10, b, ev, 0, 0);
+                EventHandler(10, targetId, ev, 0, 0);
         }
     }
 }
@@ -2789,7 +2790,7 @@ int CCObject::LoadFromStruct(Gff4::BlockRef *saveStruct)
             ECBase::ECString name(L"");
             GetAnimation()->SetCurrentAnimation(id, 1.0f, 2.5f, 0.0f, &name, &tree, true);
         }
-        if (EffectsHolder::HasEffectListField(s))
+        if (EffectsHolder::HasEffectList(s))
             SEffectsHolder::ReadFromSave(0, 0, s);
         if (s->HasField(Gff4::FieldId::SavegameObjectActive))
         {

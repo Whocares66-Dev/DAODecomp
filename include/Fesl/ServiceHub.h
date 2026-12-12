@@ -6,6 +6,7 @@ namespace Fesl
 {
 
 class TitleParametersImpl;
+struct DomainPartition;
 
 // Abstract base of ::ServiceHubImpl, vftable 0x00AE1710 (24 slots). The destructor is
 // the only concrete slot.
@@ -37,7 +38,7 @@ class ServiceHub
     virtual void *GetManager5() = 0;
     virtual void *GetManager8() = 0;
     virtual void *GetManager2() = 0;
-    virtual unsigned int vf54() = 0;
+    virtual DomainPartition *vf54() = 0;
     virtual TitleParametersImpl *GetTitleParameters() = 0;
     virtual void RemoveRegistrations(int value) = 0; // slot 23 (::ServiceHubImpl: 0x00430B70)
 };

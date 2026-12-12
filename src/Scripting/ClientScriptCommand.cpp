@@ -1321,8 +1321,8 @@ int ClientScriptCommand::EXIT(int commandId, int argumentCount)
         g_clientExoApp->ReturnToStartMenu(0);
         return 0;
     }
-    EclipseGame::Get()->RequestExit(local_4);
-    EclipseGame::Get()->Shutdown();
+    GetEclipseGame()->RequestExit(local_4);
+    GetEclipseGame()->Shutdown();
     return 0;
 }
 

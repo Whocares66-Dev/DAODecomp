@@ -134,7 +134,7 @@ bool ListItemLocation::CanRemove(CCItem *)
 // FUNCTION: 0x00722AF0
 bool GUI::GUIContentManager::HandleMessage(const AddInStatusMessage &message)
 {
-    EclipseGame::Get()->GetAddInManager()->IsEnabled(&message.name);
+    GetEclipseGame()->GetAddInManager()->IsEnabled(&message.name);
     return true;
 }
 
@@ -380,9 +380,9 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
             PRCInstalledContent *content = cm->ContentIdAt(message.contentIndex);
             if (content != 0)
             {
-                if (EclipseGame::Get() != 0)
+                if (GetEclipseGame() != 0)
                 {
-                    if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
+                    if (GetEclipseGame()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
@@ -402,9 +402,9 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
                         return true;
                     }
                 }
-                EclipseGame::Get()->GetAddInManager()->EnableAddIn(*content->microContentId.GetValueAddress(), true,
-                                                                   false);
-                EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
+                GetEclipseGame()->GetAddInManager()->EnableAddIn(*content->microContentId.GetValueAddress(), true,
+                                                                 false);
+                GetEclipseGame()->GetAddInManager()->MarkAddInsXmlDirty();
                 RefreshData();
                 cm->MarkStatusDirty();
             }
@@ -425,9 +425,9 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
             PRCInstalledContent *content = cm->ContentIdAt(message.contentIndex);
             if (content != 0)
             {
-                if (EclipseGame::Get() != 0)
+                if (GetEclipseGame() != 0)
                 {
-                    if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
+                    if (GetEclipseGame()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 2 ");
@@ -447,8 +447,8 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
                         return true;
                     }
                 }
-                EclipseGame::Get()->GetAddInManager()->Disable(*content->microContentId.GetValueAddress(), true, false);
-                EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
+                GetEclipseGame()->GetAddInManager()->Disable(*content->microContentId.GetValueAddress(), true, false);
+                GetEclipseGame()->GetAddInManager()->MarkAddInsXmlDirty();
                 RefreshData();
                 cm->MarkStatusDirty();
             }
@@ -484,15 +484,14 @@ bool GUI::GUIContentManager::HandleMessage(const ::GUIPRCDialogResultMessage &me
             choice = choice - 1;
             if (choice == 0)
             {
-                EclipseGame::Get()->GetAddInManager()->Disable(*content->aD0.GetValueAddress(), 1,
-                                                               (unsigned char)choice);
+                GetEclipseGame()->GetAddInManager()->Disable(*content->aD0.GetValueAddress(), 1, (unsigned char)choice);
             }
         }
         else
         {
-            EclipseGame::Get()->GetAddInManager()->EnableAddIn(*content->aD0.GetValueAddress(), 1, 0);
+            GetEclipseGame()->GetAddInManager()->EnableAddIn(*content->aD0.GetValueAddress(), 1, 0);
         }
-        EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
+        GetEclipseGame()->GetAddInManager()->MarkAddInsXmlDirty();
         RefreshData();
     }
     return true;

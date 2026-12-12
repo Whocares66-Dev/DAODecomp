@@ -19,12 +19,17 @@ template <> ECBase::ECList<IniSectionEntry>::~ECList();
 // Each section pairs its name with a list of values and its default value.
 typedef std::pair<ECBase::ECString, ECBase::ECList<IniSectionEntry> > ListDefault;
 
+template <> __forceinline ECBase::ECList<ListDefault>::~ECList()
+{
+}
+
 namespace Core
 {
 // This instantiation copies its fallback at +0xC when the list is empty.
-template <> class ListQueue<ListDefault> : public std::list<ListDefault>
+template <> class ListQueue<ListDefault> : public ECBase::ECList<ListDefault>
 {
   public:
+    using std::list<ListDefault>::front;
     __forceinline ~ListQueue()
     {
     }
@@ -32,11 +37,9 @@ template <> class ListQueue<ListDefault> : public std::list<ListDefault>
     ListDefault PopFront(); // 0x004E2830
 
   protected:
-    __forceinline explicit ListQueue(const ListDefault &value) : fallback(value)
+    __forceinline explicit ListQueue(const ListDefault &value) : ECBase::ECList<ListDefault>(CopyFallback(), value)
     {
     }
-
-    ListDefault fallback;
 };
 } // namespace Core
 

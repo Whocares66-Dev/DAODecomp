@@ -250,7 +250,7 @@ void GdaStore::Load()
             {
                 if ((unsigned int)(id - 0x2711) <= 0x3e6)
                 {
-                    one.clear();
+                    one.Clear();
                     one.push_front(worksheet + L".gda");
                     BuildTable(i, worksheet, one);
                 }

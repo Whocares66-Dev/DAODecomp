@@ -25,7 +25,7 @@ namespace Gff4
 // FUNCTION: 0x004D3380
 void __fastcall SwapMatrix4x4f(void *data)
 {
-    Endian::SwapUInt32Array(data, 0x10);
+    Endian::SwapDWordArray(data, 0x10);
 }
 
 // FUNCTION: 0x004D3390

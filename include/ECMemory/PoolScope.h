@@ -2,6 +2,7 @@
 
 #include "ECMemory/Pools.h"
 
+unsigned int __cdecl PoolIdTop(); // 0x00413670
 void __cdecl PoolIdPush(unsigned int id);
 void __cdecl PoolIdPop(unsigned int id) throw();
 

@@ -52,7 +52,7 @@ void XMLParser3000::TextBuffer::Release()
 {
     capacity = 0;
     length = 0;
-    ECMemory::Free(buffer);
+    ::operator delete(buffer);
     buffer = 0;
 }
 

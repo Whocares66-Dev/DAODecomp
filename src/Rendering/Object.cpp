@@ -534,7 +534,7 @@ Physics::PhysicsObject *GraphicsStructures::Object::DetachPhysicsObject()
 // FUNCTION: 0x005427B0
 bool GraphicsStructures::Object::AttachToObjectNodeByHandle(ECBase::ECString *handle, const ECBase::ECString *nodeName)
 {
-    Object *object = static_cast<Object *>(GraphicsStructuresManager::Get()->GetObject(handle));
+    Object *object = static_cast<Object *>(GraphicsStructures::GetManager()->GetObject(handle));
     if (object == 0)
     {
         return false;
@@ -553,7 +553,7 @@ bool GraphicsStructures::Object::AttachToObjectNodeByHandle(ECBase::ECString *ha
 bool GraphicsStructures::Object::DetachFromObjectNodeByHandle(ECBase::ECString *handle,
                                                               const ECBase::ECString *nodeName)
 {
-    GraphicsStructuresManager *manager = GraphicsStructuresManager::Get();
+    GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
     Object *target = static_cast<Object *>(manager->GetObject(handle));
     if (target == 0)
         return false;
@@ -568,7 +568,7 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::E
                                                                  ECBase::ECString *targetHandle,
                                                                  const ECBase::ECString *targetNodeName)
 {
-    GraphicsStructuresManager *manager = GraphicsStructuresManager::Get();
+    GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
     Object *target = static_cast<Object *>(manager->GetObject(targetHandle));
     if (target == 0)
     {
@@ -735,7 +735,7 @@ bool GraphicsStructures::Object::TakeNewOrSwappedFlag()
 
 // From src/Rendering/0x00542AA0_GraphicsStructures_Object_SetLightState.cpp
 // FUNCTION: 0x00542AA0
-void GraphicsStructures::Object::SetLightState(Renderer::LightState *lightState)
+void GraphicsStructures::Object::SetLightState(Renderer::LightStateOwner *lightState)
 {
     this->lightState = lightState;
 }
@@ -5273,7 +5273,7 @@ GraphicsStructures::Object::~Object()
         GraphicsStructuresManager::Get()->ReleaseLightState(lightState);
         lightState = 0;
     }
-    GraphicsStructuresManager *g = GraphicsStructuresManager::Get();
+    GraphicsStructuresManager *g = GraphicsStructures::GetManager();
     g->UnregisterObject(static_cast<Graphics::IBaseObject *>(this));
 }
 
@@ -5579,7 +5579,7 @@ GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a,
     }
     else
     {
-        GraphicsStructuresManager::Get()->RegisterObject(static_cast<Graphics::IBaseObject *>(this));
+        GraphicsStructures::GetManager()->RegisterObject(static_cast<Graphics::IBaseObject *>(this));
     }
 }
 

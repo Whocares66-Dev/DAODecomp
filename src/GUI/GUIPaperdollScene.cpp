@@ -1863,7 +1863,7 @@ void GUI::GUIPaperdoll::Teardown()
     if (p84 != 0 && paperdollMode != 1)
     {
         g_graphics->RemoveOffscreenScene(p84);
-        EclipseGame::Get()->DestroyScene(p84);
+        GetEclipseGame()->DestroyScene(p84);
     }
     p84 = 0;
     if (p80 != 0)

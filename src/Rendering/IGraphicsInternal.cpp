@@ -8,7 +8,7 @@
 #include "Console/Console.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "EC/WorldTimer.h"
-#include "ECMemory/Pools.h"
+#include "ECMemory/PoolScope.h"
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
 #include "EclipseGame.h"
 #include "FacialAnimation/FacialAnimationManager.h"
@@ -546,24 +546,23 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBas
     Graphics::IBaseObject *result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            name, a2, a3, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(name, a2, a3, GetMaxInt(), PoolIdTop(), a4,
+                                                                           a5, a6);
     }
     else
     {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(name, a2, a3, a4, a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObject(name, a2, a3, a4, a5, a6);
     }
     if (result != 0)
         return result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObjectDirect(
-            &(*name + L".mmh"), a2, a3, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(&(*name + L".mmh"), a2, a3, GetMaxInt(),
+                                                                           PoolIdTop(), a4, a5, a6);
     }
     else
     {
-        result = GraphicsStructures::GraphicsStructuresManager::Get()->CreateCrustObject(&(*name + L".mmh"), a2, a3, a4,
-                                                                                         a5, a6);
+        result = GraphicsStructures::GetManager()->CreateCrustObject(&(*name + L".mmh"), a2, a3, a4, a5, a6);
     }
     return result;
 }
@@ -864,8 +863,8 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     }
     if (renderer != 0)
         Renderer::Renderer::Destroy(renderer);
-    if (GraphicsStructures::GraphicsStructuresManager::Get() != 0)
-        GraphicsStructures::GraphicsStructuresManager::Get()->ReleaseDeviceResources();
+    if (GraphicsStructures::GetManager() != 0)
+        GraphicsStructures::GetManager()->ReleaseDeviceResources();
     Graphics::MaterialManager::Get()->ReleaseAll();
     Renderer::FrameBufferEffects::Shutdown();
     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
@@ -877,7 +876,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     if (threadedDriver != 0)
         delete threadedDriver;
     Renderer::ReleaseDriverManagerObject();
-    GraphicsStructures::GraphicsStructuresManager::Destroy();
+    GraphicsStructures::DestroyManager();
     D3DDriver::D3DGraphicsDriverManager::Get()->Shutdown();
     Graphics::MaterialObjectManager::Get()->Clear();
     return true;
@@ -942,12 +941,11 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase:
     {
         if (Multithreading::GetCurrentThreadId() == g_streamingThreadId)
         {
-            return GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectDirect(
-                &model, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5, &g_emptyString, &g_emptyString,
-                0);
+            return GraphicsStructures::GetManager()->CreateObjectDirect(&model, &name, GetMaxInt(), PoolIdTop(), a3, a4,
+                                                                        a5, &g_emptyString, &g_emptyString, 0);
         }
     }
-    GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
+    GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
     return manager->CreateObjectFromArgs(&model, &name, a3, a4, a5, &g_emptyString, &g_emptyString);
 }
 
@@ -1034,12 +1032,12 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(
     Graphics::IBaseObject *result;
     if (g_streamingThreadId != (unsigned int)-1 && Multithreading::GetCurrentThreadId() == g_streamingThreadId)
     {
-        GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = mgr->CreateMergeObjectDirect(nameList, a2, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5);
+        GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GetManager();
+        result = mgr->CreateMergeObjectDirect(nameList, a2, GetMaxInt(), PoolIdTop(), a3, a4, a5);
     }
     else
     {
-        GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
+        GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GetManager();
         result = mgr->CreateMergeObject(nameList, *a2, a3, a4, a5);
     }
     return result;

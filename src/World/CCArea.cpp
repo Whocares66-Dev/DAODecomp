@@ -1542,11 +1542,11 @@ void CCArea::SetSceneActive(bool active)
 {
     if (active)
     {
-        EclipseGame::Get()->SetCurrentScene(scene);
+        GetEclipseGame()->SetCurrentScene(scene);
     }
     else
     {
-        EclipseGame::Get()->SetCurrentScene(0);
+        GetEclipseGame()->SetCurrentScene(0);
     }
     SetCurrentFrameEffects(active);
     sceneActive = active;
@@ -4276,7 +4276,7 @@ int __cdecl CCArea::BuildSaveTemplate(Gff4::RootedFile *definition_arg)
     Gff4::AddField(local, Gff4::FieldId::Tag, 0xe);
     Gff4::AddField(local, Gff4::FieldId::ObjectID, 4);
     ScriptVariableTable::DefineSaveStruct(&local, definition_arg);
-    EffectsHolder::AddEffectListField(&local, definition_arg);
+    EffectsHolder::AddEffectList(&local, definition_arg);
     Gff4::AddField(local, Gff4::FieldId::SavegameAreaCreatures,
                    SaveSchema::MakeCRE1Template(definition_arg) | 0xc0000000);
     Gff4::AddField(local, Gff4::FieldId::SavegameAreaMinCreatureImportance, 5);
@@ -5114,7 +5114,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     sceneActive = 0;
     exploredMap = 0;
     areaId = 0;
-    scene = EclipseGame::Get()->CreateScene(false, false);
+    scene = GetEclipseGame()->CreateScene(false, false);
     if (scene)
     {
         scene->SetPhysicsSimulationEnabled(true);
@@ -5307,7 +5307,7 @@ CCArea::~CCArea()
     }
     {
         Graphics::ISceneInstance *areaScene = scene;
-        EclipseGame::Get()->DestroyScene(areaScene);
+        GetEclipseGame()->DestroyScene(areaScene);
     }
     if (physicsTriggerReport)
         delete physicsTriggerReport;

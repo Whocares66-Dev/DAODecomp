@@ -676,7 +676,7 @@ void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, 
         ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : files.defaultValue;
         if (dirEntry.isDirectory)
         {
-            innerFiles.clear();
+            innerFiles.Clear();
             ECBase::ECString::Format(&folder, L"%ls\\%ls", dir.c_str(), dirEntry.name.c_str());
             ECFileAccess::FindFiles(folder, L"*.das", innerFiles, true);
             ECFileAccess::DirectoryEntry &fileEntry = innerFiles.front();
@@ -1171,7 +1171,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
         ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : dirs.defaultValue;
         if (dirEntry.isDirectory)
         {
-            files.clear();
+            files.Clear();
             ECBase::ECString::Format(&subFolder, L"%ls%ls", folder.c_str(), dirEntry.name.c_str());
             ECFileAccess::FindFiles(subFolder, L"*.das", files, true);
             ECFileAccess::DirectoryEntry &fileEntry = files.front();

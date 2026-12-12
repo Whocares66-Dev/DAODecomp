@@ -312,7 +312,7 @@ void Renderer::SetRenderTarget(Graphics::RenderTarget *view, unsigned int slot)
             {
                 (*s_boundTargets.At(slot))->MarkUnbound();
             }
-            Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
+            Graphics::GraphicsDriver *drv = D3DDriver::GetCurrentDriver();
             Graphics::RenderTarget **w;
             if (slot >= s_boundTargets.count)
             {
@@ -717,7 +717,7 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
     FBRenderTargetResource **begin;
     FBRenderTargetResource **end;
     g_autoClearResources.GetRange(&begin, &end);
-    Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
+    Graphics::GraphicsDriver *drv = D3DDriver::GetCurrentDriver();
     ::Renderer::ClearColor c;
     c.r = 0.0f;
     c.g = 0.0f;

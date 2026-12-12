@@ -1,31 +1,24 @@
 #include "PCH/WorldPCH.h"
 #include "IAreaLayout.h"
 #include "IRoomLayout.h"
+#include "CRoom.h"
 #include "TreeInstanceArray.h"
 #include "TreeInstance.h"
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
-#include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
-#include "CResRef.h"
-#include "CRoom.h"
 #include "EC/ModelPlacement.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECMemory/Pools.h"
 #include "Gff4/Field.h"
-#include "Gff4/FieldIds.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
-#include "IntLimits.h"
 #include "Quaternion.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "RoomMask.h"
-#include <math.h>
-#include <string.h>
-#include <xmmintrin.h>
 
 float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 {
@@ -39,7 +32,7 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 // FUNCTION: 0x00423E70
 void *IRoomLayout::GetName()
 {
-    return (void *)(&fogColor);
+    return &fogColor;
 }
 
 // FUNCTION: 0x00A28550
@@ -64,8 +57,6 @@ bool CRoom::SeesRoom(CRoom *otherRoom)
         return masks.Intersects(&otherRoom->masks.own[0]);
     return false;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // FUNCTION: 0x00A28600
 bool __cdecl ECMemory::AllocateSubPools(int a, int b, int *idA, int *idB, void *extra)

@@ -398,11 +398,12 @@ int CCTrigger::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned int
 }
 
 // FUNCTION: 0x00799850
-void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject, unsigned char runNow)
+void CCTrigger::RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int targetId, int abilityId,
+                                      unsigned char runNow)
 {
-    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
+    CCObject::RaiseEnterOrExitEvent(enter, creatorId, targetId, abilityId, runNow);
     bool controlled = false;
-    CCCreature *c = g_clientExoApp->GetCreatureById(b);
+    CCCreature *c = g_clientExoApp->GetCreatureById(targetId);
     if (c != 0)
     {
         controlled = c->IsControlled();

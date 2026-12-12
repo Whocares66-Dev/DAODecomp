@@ -1087,10 +1087,10 @@ int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
 void CCModule::PreloadCifResources(const ECBase::ECString *name)
 {
     ECBase::ECDynArray<ECBase::ECString> unused;
-    if (EclipseGame::Get())
+    if (GetEclipseGame())
     {
         ECBase::ECDynArray<ECBase::ECString> names;
-        EclipseGame::Get()->GetAddInManager()->CollectEnabledAddInNames(*name, 1, names);
+        GetEclipseGame()->GetAddInManager()->CollectEnabledAddInNames(*name, 1, names);
         unsigned i = 0;
         while (i < names.size())
         {
@@ -1104,10 +1104,10 @@ void CCModule::PreloadCifResources(const ECBase::ECString *name)
             }
             ++i;
         }
-        if (EclipseGame::Get()->GetOnlineFeatures()->offerMgr)
+        if (GetEclipseGame()->GetOnlineFeatures()->offerMgr)
         {
             ECBase::ECDynArray<ECBase::ECString> offers;
-            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
+            OnlineFeatures *online = GetEclipseGame()->GetOnlineFeatures();
             OfferManager *manager = online->offerMgr;
             manager->GetAddInUidsForModule(name, true, &offers);
             for (unsigned i = 0; i < offers.size(); ++i)
@@ -1136,7 +1136,7 @@ bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBas
 unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
 {
     ECBase::ECDynArray<Graphics::IBaseObject *> ids(0);
-    if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ids))
+    if (!GraphicsStructures::GetManager()->FindObjectsByModelName(resource, &ids))
     {
         return 0;
     }
@@ -1161,9 +1161,9 @@ unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
         name = *(obj->slot02());
         if (scene)
             scene->RemoveObject(obj, false);
-        GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
+        GraphicsStructures::GetManager()->UnregisterObject(obj);
         delete obj;
-        Graphics::IBaseObject *n = GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(
+        Graphics::IBaseObject *n = GraphicsStructures::GetManager()->CreateObjectFromArgs(
             resource, &name, -1, -1, 0, &g_emptyString, &g_emptyString);
         if (n)
         {
@@ -1233,7 +1233,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
     names.push_back(L"PATCH:");
     names.push_back(L"ADDINS:");
     names.push_back(L"BUILD_ADDINS:");
-    EclipseGame::Get()->LoadAddInsXml(flag);
+    GetEclipseGame()->LoadAddInsXml(flag);
     if (flag && EclipseGame::Get())
     {
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();

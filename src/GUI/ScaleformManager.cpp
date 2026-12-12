@@ -389,7 +389,7 @@ void GUI::ScaleformManager::ResizeView(GFxMovieView *view)
     int h = rect.bottom;
     float drv;
     float s = 1.0f;
-    if (EclipseGame::Get() == 0 || EclipseGame::Get()->f259)
+    if (GetEclipseGame() == 0 || GetEclipseGame()->f259)
     {
         drv = 1.0f;
     }

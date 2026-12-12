@@ -194,14 +194,14 @@ void ModuleResourceManager::UnloadModuleResources()
         }
     }
 
-    AddInsManager *addInMgr = EclipseGame::Get()->GetAddInManager();
+    AddInsManager *addInMgr = GetEclipseGame()->GetAddInManager();
     OfferManager *offerMgr = 0;
-    if (EclipseGame::Get() != 0)
+    if (GetEclipseGame() != 0)
     {
-        EclipseGame::Get();
+        GetEclipseGame();
         if (EclipseGame::Get() != 0)
         {
-            EclipseGame::Get();
+            GetEclipseGame();
             offerMgr = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
         }
     }
@@ -418,14 +418,14 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
             res.Release();
         }
 
-        AddInsManager *addInMgr = EclipseGame::Get()->GetAddInManager();
+        AddInsManager *addInMgr = GetEclipseGame()->GetAddInManager();
         addInMgr->MountResources(moduleName, true);
-        if (EclipseGame::Get() != 0)
+        if (GetEclipseGame() != 0)
         {
-            EclipseGame::Get();
+            GetEclipseGame();
             if (EclipseGame::Get() != 0)
             {
-                EclipseGame::Get();
+                GetEclipseGame();
                 OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
                 if (online->offerMgr != 0)
                 {

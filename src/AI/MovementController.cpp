@@ -77,15 +77,13 @@ MovementController::~MovementController()
     MovementPath *p = primaryPath;
     if (p != 0)
     {
-        p->Free();
-        ::operator delete(p);
+        delete p;
         primaryPath = 0;
     }
     MovementPath *a = alternatePath;
     if (a != 0)
     {
-        a->Free();
-        ::operator delete(a);
+        delete a;
         alternatePath = 0;
     }
     MovementAnimController *c = animationController;

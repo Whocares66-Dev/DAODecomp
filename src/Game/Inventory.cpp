@@ -148,7 +148,7 @@ template <> ECBase::ECString *SmartData::IndexedPointerMemberLookup<Backpack *>:
 // FUNCTION: 0x0073F8F0
 template <> bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
 {
-    return index >= 0 && index < location->CountItems();
+    return index >= 0 && index < view->CountItems();
 }
 
 // FUNCTION: 0x0073F920 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -471,26 +471,26 @@ namespace SmartData
 {
 template <> bool PointerArrayMemberIteratorImpl<Backpack>::IsValid()
 {
-    return index >= 0 && index < location->CountItems();
+    return index >= 0 && index < view->CountItems();
 }
 template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<Backpack>::GetValue()
 {
-    return location->GetItemAttributeByIndex(index);
+    return view->GetItemAttributeByIndex(index);
 }
 template <> bool PointerArrayMemberIteratorImpl<Inventory>::IsValid()
 {
-    return index >= 0 && index < location->CountItems();
+    return index >= 0 && index < view->CountItems();
 }
 template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
 {
-    return location->GetItemAttributeByIndex(index);
+    return view->GetItemAttributeByIndex(index);
 }
 template <> bool PointerArrayMemberIteratorImpl<PlotItems>::IsValid()
 {
-    return index >= 0 && index < location->CountItems();
+    return index >= 0 && index < view->CountItems();
 }
 template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
 {
-    return location->GetItemAttributeByIndex(index);
+    return view->GetItemAttributeByIndex(index);
 }
 } // namespace SmartData

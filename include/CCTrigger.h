@@ -1,5 +1,4 @@
 #pragma once
-class ResRef;
 // CCTrigger: the area trigger, 0x510 bytes (CCTrigger::Create 0x0067A690: push
 // 0x510 before operator new), on CCObject. RTTI CCTrigger (typeinfo
 // 0x00C0F520), vftable 0x00B1FEF4 (123 slots: CCObject's 112, then CCTrigger's
@@ -11,6 +10,8 @@ class ResRef;
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
+
+class ResRef;
 namespace Gff4 { class RootedFile; }
 
 class CCArea;
@@ -35,7 +36,7 @@ class CCTrigger : public CCObject
     virtual void RemoveFromArea();      // slot 63, 0x0079ACF0
     virtual void RestoreState();        // slot 86, folded Stub::NoOp 0x005BDCF0
     virtual void Update();              // slot 87, 0x00798DB0
-    virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject,
+    virtual void RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int targetId, int abilityId,
                                        unsigned char runNow); // slot 95, 0x00799850
     virtual int ContainsPoint(const float *point);            // slot 96, 0x00799130
     // CCTrigger's own slots

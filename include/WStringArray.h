@@ -8,10 +8,7 @@ class WStringArray
     ECBase::ECString *items;
     unsigned int count;
     WStringArray(unsigned int count = 0);
-    ~WStringArray()
-    {
-        Clear();
-    }
+    ~WStringArray(); // 0x007CEFB0
     void Clear();
     void Resize(unsigned int count);
 };

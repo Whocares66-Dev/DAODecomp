@@ -176,7 +176,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void ForScript_SetGroupId(int param_1);
     virtual SubActionProgress *GetOrCreateSubActionProgress();
     virtual void EndManualPlacement();
-    virtual void RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject, unsigned char runNow);
+    virtual void RaiseEnterOrExitEvent(unsigned char enter, int creatorId, int targetId, int abilityId,
+                                       unsigned char runNow);
     virtual int ContainsPoint(const float *point); // slot 96
     virtual void SetPlotDestination(bool value);
     virtual void SetPlotGiver(bool flag);

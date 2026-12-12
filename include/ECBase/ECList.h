@@ -35,6 +35,7 @@ template <class T> class ECList : public std::list<T>
     }
 
   public:
+    void Clear();                // 0x00645A50 for DirectoryEntry, ECString and IniSectionEntry
     T *GetNext(Cursor *cursor);  // 0x00406030
     T *GetPrev(Cursor *cursor);  // 0x006AD400
     T *GetFirst(Cursor *cursor); // 0x004DF670 (folded: Stub::ListFrontOrDefault)
@@ -77,6 +78,11 @@ template <class T> class ECList : public std::list<T>
 // directly.
 template <class T> inline ECList<T>::~ECList()
 {
+}
+
+template <class T> void ECList<T>::Clear()
+{
+    std::list<T>::clear();
 }
 
 template <class T> inline T *ECList<T>::GetNext(Cursor *cursor)

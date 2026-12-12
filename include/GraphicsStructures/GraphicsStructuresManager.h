@@ -1,6 +1,4 @@
 #pragma once
-namespace GUI { class HeadPreset; }
-class WideStringStream;
 // GraphicsStructures::GraphicsStructuresManager, read from the exe.
 // Size 0xF4: Create 0x0057B250 allocates `push 0xF4; call 0x00413660` and runs
 // the constructor 0x0057B150; the one instance is s_instance 0x00C31D88 (Get
@@ -17,6 +15,12 @@ class WideStringStream;
 #include "Renderer/LightState.h"
 #include <stddef.h>
 #include <iosfwd>
+
+namespace GUI
+{
+class HeadPreset;
+}
+class WideStringStream;
 namespace Math { class Vector4f; }
 namespace Graphics { class ISceneInstance; }
 namespace Graphics { class Batch; }
@@ -28,10 +32,6 @@ namespace Graphics { class GraphicsDriver; }
 #undef GetObject
 #endif
 
-namespace Renderer
-{
-class LightState;
-}
 namespace Graphics
 {
 class IBaseObject;
@@ -159,9 +159,9 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     static void Destroy();                                    // 0x00572510
     static GraphicsStructuresManager *Get();                  // 0x00572500: the s_instance pointer
     void ReplaceFirstMeshNode(Graphics::IBaseObject *objectIface, ECBase::ECString *mesh); // 0x005725D0
-    Renderer::LightState *AcquireLightState();                // 0x005794E0 (folded adjustor thunk to
-                                                              // LightStatePool::AcquireConstructed)
-    void ReleaseLightState(Renderer::LightState *lightState);                 // 0x005752D0 (ret 4)
+    Renderer::LightStateOwner *AcquireLightState();                // 0x005794E0 (folded adjustor thunk to
+                                                                   // LightStatePool::AcquireConstructed)
+    void ReleaseLightState(Renderer::LightStateOwner *lightState); // 0x005752D0 (ret 4)
 
     static GraphicsStructuresManager *s_instance; // 0x00C31D88
 

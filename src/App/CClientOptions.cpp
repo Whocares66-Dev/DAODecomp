@@ -1086,7 +1086,7 @@ void CClientOptions::LoadFromDragonAgeIni()
     Renderer::SetMultisampleRequest(level);
     const bool &vsync = useVSync.Get();
     g_useVSync = vsync;
-    if (EclipseGame::Get()->f251)
+    if (GetEclipseGame()->f251)
     {
         debugOptions.skipCharGen.Set(true);
     }
@@ -1393,13 +1393,13 @@ void __cdecl CClientOptions::CreateGlobals(void)
     g_ClientOptionsSaved = new CClientOptions();
     g_ClientOptionsDefaults = new CClientOptions();
     g_ClientOptions->LoadFromDragonAgeIni();
-    if (IsDifferent(EclipseGame::Get()->GetVOLanguageOverride(), ""))
+    if (IsDifferent(GetEclipseGame()->GetVOLanguageOverride(), ""))
     {
-        g_ClientOptions->attr140.Set(EclipseGame::Get()->GetVOLanguageOverride());
+        g_ClientOptions->attr140.Set(GetEclipseGame()->GetVOLanguageOverride());
     }
-    if (IsDifferent(EclipseGame::Get()->GetLocaleOverride(), ""))
+    if (IsDifferent(GetEclipseGame()->GetLocaleOverride(), ""))
     {
-        g_ClientOptions->attr118.Set(EclipseGame::Get()->GetLocaleOverride());
+        g_ClientOptions->attr118.Set(GetEclipseGame()->GetLocaleOverride());
     }
     g_ClientOptions->CopyToSaved(false);
 }

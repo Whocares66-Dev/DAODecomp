@@ -158,35 +158,35 @@ void GraphicsStructures::ObjectNodeCloth::ReleaseMeshData(Physics::MeshFootprint
     {
         if (meshData->verticesPosBegin != 0)
         {
-            ECMemory::Free(meshData->verticesPosBegin);
+            ::operator delete(meshData->verticesPosBegin);
             meshData->verticesPosBegin = 0;
         }
         if (meshData->numVerticesPtr != 0)
         {
-            ECMemory::Free(meshData->numVerticesPtr);
+            ::operator delete(meshData->numVerticesPtr);
             meshData->numVerticesPtr = 0;
         }
         if (meshData->indicesBegin != 0)
         {
-            ECMemory::Free(meshData->indicesBegin);
+            ::operator delete(meshData->indicesBegin);
             meshData->indicesBegin = 0;
         }
         if (meshData->numIndicesPtr != 0)
         {
-            ECMemory::Free(meshData->numIndicesPtr);
+            ::operator delete(meshData->numIndicesPtr);
             meshData->numIndicesPtr = 0;
         }
         if (meshData->parentIndicesBegin != 0)
         {
-            ECMemory::Free(meshData->parentIndicesBegin);
+            ::operator delete(meshData->parentIndicesBegin);
             meshData->parentIndicesBegin = 0;
         }
         if (meshData->numParentIndicesPtr != 0)
         {
-            ECMemory::Free(meshData->numParentIndicesPtr);
+            ::operator delete(meshData->numParentIndicesPtr);
             meshData->numParentIndicesPtr = 0;
         }
-        ECMemory::Free(meshData);
+        ::operator delete(meshData);
         workingVertices = 0;
         hasUploadedSimulationResults = false;
     }
@@ -645,9 +645,9 @@ GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(Object *owner, ObjectNodeBl
       windWorldMatrix(Math::Matrix4x4f::GetIdentity()->m), unk5B0(false),
       beyondUpdateDistance(false), windDeltaTime(0.0f)
 {
-    if (EclipseGame::Get() != 0)
+    if (GetEclipseGame() != 0)
     {
-        if (EclipseGame::Get()->f258 != 0)
+        if (GetEclipseGame()->f258 != 0)
         {
             s_updateDistanceSq = 2147483648.0f;
         }

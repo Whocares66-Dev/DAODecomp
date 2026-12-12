@@ -1114,7 +1114,7 @@ bool CameraControllerExplore::IsHostileTargetInCentre(CCCreature *leader, PartyM
             }
         }
         Rect rect;
-        EclipseGame::Get()->GetClientRect(&rect);
+        GetEclipseGame()->GetClientRect(&rect);
         int marginX = (int)(rect.w * s_hostileInCentreMarginFraction);
         int marginY = (int)(rect.h * s_hostileInCentreMarginFraction);
         for (unsigned int k = 0; k < ids.InlineSize(); ++k)
@@ -1153,7 +1153,7 @@ void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *party
     if (IsHostileTargetInCentre(leader, partyList))
     {
         Rect rect;
-        EclipseGame::Get()->GetClientRect(&rect);
+        GetEclipseGame()->GetClientRect(&rect);
         int marginX = 0;
         Math::Vector4f p;
         Vector3::ProjectOnto(&p, &delta, &flatRight);

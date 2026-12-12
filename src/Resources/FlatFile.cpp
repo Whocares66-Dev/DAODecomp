@@ -464,7 +464,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
         if (target != 0xffffffff && !visited[target])
         {
             unsigned int *text = DataAt(image, target);
-            Endian::SwapUInt16Array(text + 1, *text);
+            Endian::SwapWordArray(text + 1, *text);
             Endian::SwapUInt32Array(text, 1);
             visited[target] = true;
         }
@@ -509,7 +509,7 @@ unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int e
 
     padding += (elementAlignment - (start + countSize + padding) % elementAlignment) % elementAlignment;
     alignment = alignment > elementAlignment ? alignment : elementAlignment;
-    bytes.resize(bytes.size() + payloadSize + countSize + padding, 0xff);
+    bytes.Resize(bytes.size() + payloadSize + countSize + padding, 0xff);
 
     unsigned int offset = start + padding;
     unsigned char *destination = bytes.Begin() + offset;
@@ -709,7 +709,7 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
     unsigned int alignPad = (alignment - headerSize % alignment) % alignment;
     unsigned int alignedHeaderSize = alignPad + headerSize;
 
-    image.resize(data.size() + alignPad + headerSize, 0xff);
+    image.Resize(data.size() + alignPad + headerSize, 0xff);
     unsigned char *imgPtr = const_cast<unsigned char *>(image.GetData());
 
     head.structCount = templates.size();

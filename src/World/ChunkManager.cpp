@@ -100,7 +100,7 @@ template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
                                                           const ECBase::ECString &objectName)
 {
-    GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
+    GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
     return manager->CreateObjectFromArgs(
         const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
         &g_emptyString, &g_emptyString);
@@ -693,7 +693,7 @@ void EC::ChunkManager::RemovePendingRoom(IRoomLayout *room)
 // FUNCTION: 0x005C9690
 void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
 {
-    EclipseGame *game = EclipseGame::Get();
+    EclipseGame *game = GetEclipseGame();
     unsigned char enabled = game->f258;
     f561 = enabled;
     this->scene = scene;
@@ -910,9 +910,9 @@ void EC::ChunkManager::Update()
         f534->UpdateModels();
         if (!g_clientExoApp->pausedFlag.Get())
         {
-            if (EclipseGame::Get())
+            if (GetEclipseGame())
             {
-                f534->UpdateWinds(GetGameTimer(EclipseGame::Get())->GetDeltaSeconds());
+                f534->UpdateWinds(GetGameTimer(GetEclipseGame())->GetDeltaSeconds());
             }
             else
             {

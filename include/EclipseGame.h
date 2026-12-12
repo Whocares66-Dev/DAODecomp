@@ -85,6 +85,10 @@ class EclipseGame
     void SetUpFileAliases();                        // 0x0040F000
     ECBase::ECString GetLocaleOverride();           // 0x005DD800
     ECBase::ECString GetVOLanguageOverride();       // 0x005DD7D0
+    ECBase::ECString &GetAutoLoginModule()
+    {
+        return autoLoginModule;
+    }
     ECBase::ECString GetStartupScript();            // 0x006C5370
     void SetStartupScript(ECBase::ECString script); // 0x006C5310
 
@@ -148,7 +152,7 @@ class EclipseGame
     unsigned char unkCF;                 // +0xCF
     unsigned int tickCount;              // +0xD0: 0x0040DF48 GetTickCount
     ECBase::ECString strD4;              // +0xD4: 0x0040DDA4
-    ECBase::ECString strF0;              // +0xF0: 0x0040DDB4
+    ECBase::ECString autoLoginModule;    // +0xF0, command-line autologin value
     ECBase::ECString str10C;             // +0x10C: 0x0040DDC4
     ECBase::ECString startupScript;      // +0x128: 0x0040DDD4
     ECBase::ECString str144;             // +0x144: 0x0040DDE4
@@ -213,3 +217,5 @@ class EclipseGame
     bool ShutdownConsole();     // 0x004137C0 (folded with Stub::ReturnTrue)
     bool ShutdownInput();       // 0x004137C0 (folded with Stub::ReturnTrue)
 };
+
+EclipseGame *GetEclipseGame(); // 0x00402CA0

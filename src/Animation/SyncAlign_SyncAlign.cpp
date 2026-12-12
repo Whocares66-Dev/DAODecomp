@@ -411,7 +411,7 @@ SyncAlign::~SyncAlign()
     StopPartnerRate();
     if (record != 0)
     {
-        ECMemory::Free(record);
+        ::operator delete(record);
         record = 0;
     }
 }

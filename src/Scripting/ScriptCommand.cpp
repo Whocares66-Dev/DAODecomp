@@ -3746,7 +3746,7 @@ int CVirtualMachineCommands::ConnectDebugger()
 {
     ECBase::ECString host("127.0.0.1");
     int result = g_clientExoApp->netLayer->ConnectTcpSocket(0, &host, 0x1402);
-    EclipseGame *game = EclipseGame::Get();
+    EclipseGame *game = GetEclipseGame();
     if (result != 0)
     {
         game->InitDebugHooks();
@@ -3755,7 +3755,7 @@ int CVirtualMachineCommands::ConnectDebugger()
     {
         result = g_clientExoApp->netLayer->ConnectTcpSocket(result, &host, 0x1402);
         if (result != 0)
-            EclipseGame::Get()->InitDebugHooks();
+            GetEclipseGame()->InitDebugHooks();
     }
     return result;
 }
@@ -3798,7 +3798,7 @@ void ShowPartyPickerMessage::vf20(int, int, int, int)
 void CVirtualMachineCommands::DisconnectDebugger()
 {
     g_clientExoApp->netLayer->CloseTcpSocket(0);
-    EclipseGame::Get()->InitDebugHooks();
+    GetEclipseGame()->InitDebugHooks();
 }
 
 // From src/Scripting/0x006535C0_CVirtualMachineCommands_SendToDebugger.cpp
@@ -14522,8 +14522,8 @@ int ScriptCommand::STARTCHARGEN(int, int)
         return Scripting::VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopInteger(&show) == 0)
         return Scripting::VMError::StackUnderflow;
-    if (mode != 0 || (EclipseGame::Get()->f250 == 0 && !g_ClientOptions->debugOptions.skipCharGen.Get() &&
-                      EclipseGame::Get()->f251 == 0))
+    if (mode != 0 || (GetEclipseGame()->f250 == 0 && !g_ClientOptions->debugOptions.skipCharGen.Get() &&
+                      GetEclipseGame()->f251 == 0))
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
         if (creature != 0)
@@ -14541,7 +14541,7 @@ int ScriptCommand::STARTCHARGEN(int, int)
                     if (obj == g_clientExoApp->GetParty()->GetHero())
                     {
                         ECBase::ECString value("1");
-                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &value, 0);
+                        GetEclipseGame()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &value, 0);
                         SaveGame *saveGame = g_clientExoApp->saveGame;
                         if (saveGame != 0)
                             saveGame->RecordStorySoFarLevelUp();
@@ -15573,7 +15573,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
         view.size = size;
         if (view.IsValid())
         {
-            if (EclipseGame::Get()->f208 != 0)
+            if (GetEclipseGame()->f208 != 0)
             {
                 view.GetRootStructReader(&root);
                 const wchar_t *dflt = 0;
@@ -15667,7 +15667,7 @@ int ScriptCommand::GETPRCENABLED(int, int)
     ECBase::ECString name;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return Scripting::VMError::StackUnderflow;
-    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+    AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
     unsigned int i = 0;
     if (i < mgr->GetCount())
     {
@@ -15703,11 +15703,11 @@ int ScriptCommand::GETPRCENABLED(int, int)
 int ScriptCommand::ISPRCAVAILABLE(int, int)
 {
     int available = 0;
-    if (EclipseGame::Get() != 0)
+    if (GetEclipseGame() != 0)
     {
         if (EclipseGame::Get() != 0)
         {
-            EclipseGame *g = EclipseGame::Get();
+            EclipseGame *g = GetEclipseGame();
             AddInsManager *mgr = g->GetAddInManager();
             int addCount = mgr->InlineSize();
             bool hasAddIns = addCount > 0;
@@ -18580,7 +18580,7 @@ int ScriptCommand::READINIENTRY(int, int)
         }
         static ECBase::ECString g_debugOptionsKey(L"DebugOptions");
         static ECBase::ECString g_skipCharGenKey(L"SkipCharGen");
-        if (EclipseGame::Get()->f251 != 0 && section.EqualsNoCase(g_debugOptionsKey) &&
+        if (GetEclipseGame()->f251 != 0 && section.EqualsNoCase(g_debugOptionsKey) &&
             key.EqualsNoCase(g_skipCharGenKey))
         {
             value.Assign(L"1");

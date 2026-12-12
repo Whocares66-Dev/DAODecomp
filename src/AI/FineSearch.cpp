@@ -381,7 +381,7 @@ void FineSearch::BuildPath(SearchEnvironment *environment, unsigned endNode, std
     outPath->push_back(endNode);
     {
         unsigned node = endNode;
-        unsigned *w = &NodeWordRef(node);
+        unsigned *w = &WordAt(node);
         unsigned dc = (*w >> 26) & 15;
         unsigned q = dc / 3;
         endNode = (((q * 3 - dc) + 1 + node) & 0xffff) + (1 - q) * 0x10000 + (node & 0xffff0000);
@@ -392,7 +392,7 @@ void FineSearch::BuildPath(SearchEnvironment *environment, unsigned endNode, std
             outPath->push_back(endNode);
             if (NodeState(endNode) != 1)
                 break;
-            w = &NodeWordRef(endNode);
+            w = &WordAt(endNode);
             dc = (*w >> 26) & 15;
             q = dc / 3;
             endNode = (endNode & 0xffff0000) + ((((q * 3 - dc) + 1 + endNode) & 0xffff) + (1 - q) * 0x10000);
@@ -459,8 +459,8 @@ void Pathfinding::FineSearch::PushOpenNode(unsigned parent, unsigned node, Searc
 {
     unsigned n = node;
     FineSearch *self = this;
-    unsigned *parentW = &self->NodeWordRef(parent);
-    unsigned *w = &self->NodeWordRef(n);
+    unsigned *parentW = &self->WordAt(parent);
+    unsigned *w = &self->WordAt(n);
     float h = cost->Cost(n, goal, goal);
     unsigned code = ((((n >> 16) - (parent >> 16)) * 3 - (parent & 0xffff)) + 4 + n) << 26;
     *w = (*w & 0xc3ffffff) | (code & 0x3c000000);
@@ -501,9 +501,9 @@ void Pathfinding::FineSearch::PushOpenNode(unsigned parent, unsigned node, Searc
 void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvironment *env, unsigned p4)
 {
     NodeRef a;
-    a.w = &NodeWordRef(p1);
+    a.w = &WordAt(p1);
     NodeRef b;
-    b.w = &NodeWordRef(p2);
+    b.w = &WordAt(p2);
     float half = a.G();
     float fVar1 = half + env->Cost(p1, p2, p4);
     float bhalf = b.G();

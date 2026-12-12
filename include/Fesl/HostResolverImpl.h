@@ -31,7 +31,7 @@ class HostResolverImpl : public HostResolver, public IdleListener
                               const Callbacks &callbacks); // 0x00427F60
     virtual void vf0C(int first, int second, int port,
                       const Callbacks &callbacks); // 0x004280D0
-    virtual void vf10(int first, int second, int port,
+    virtual void vf10(const char *client, const char *locale, int port,
                       const Callbacks &callbacks);            // 0x00428100
     virtual void SetDefaultHost(const char *host, int port);  // 0x00428130
     virtual void SetOverrideHost(const char *host, int port); // 0x00428160

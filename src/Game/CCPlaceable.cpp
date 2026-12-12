@@ -988,7 +988,7 @@ template <> void FixedArray<Pathfinding::AreaGridEntry *>::DeleteElements()
         if (e != 0)
         {
             e->~AreaGridEntry();
-            ECMemory::Free(e);
+            ::operator delete(e);
         }
         Data()[i] = 0;
     }
@@ -2800,7 +2800,7 @@ int CCPlaceable::LoadModel(ECBase::ECString *param_1, int param_2)
         }
         ReleaseAnimationState();
     }
-    if (EclipseGame::Get()->f258 == 0)
+    if (GetEclipseGame()->f258 == 0)
     {
         SetSceneControlled(1);
         SetModelLodLevel(g_lodManager.BandOfObject(this, g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING));
@@ -2931,10 +2931,10 @@ namespace SmartData
 {
 template <> bool PointerArrayMemberIteratorImpl<ItemRepository>::IsValid()
 {
-    return index >= 0 && index < location->CountItems();
+    return index >= 0 && index < view->CountItems();
 }
 template <> SmartData::IAttribute *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
 {
-    return location->GetItemAttributeByIndex(index);
+    return view->GetItemAttributeByIndex(index);
 }
 } // namespace SmartData

@@ -45,7 +45,7 @@ void *Vector3f::FromVector4Homogeneous(void *v)
 // FUNCTION: 0x004D45E0
 void Endian::SwapVector3()
 {
-    SwapUInt32Array(this, 3);
+    SwapDWordArray(this, 3);
 }
 
 // From src/Resources/0x004D45F0_Endian_SwapVector3Array.cpp

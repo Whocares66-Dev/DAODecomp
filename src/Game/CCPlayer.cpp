@@ -68,7 +68,7 @@ CCParty *CCPlayer::CreateParty(unsigned int arg)
 void CCPlayer::ResetPlayTime()
 {
     secondsPlayed = 0;
-    EclipseGame *game = EclipseGame::Get();
+    EclipseGame *game = GetEclipseGame();
     playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
 }
 
@@ -99,7 +99,7 @@ unsigned int CCPlayer::GetControlledCreatureAreaId()
 // FUNCTION: 0x0069D340
 int CCPlayer::ForScript_GetPlayTime()
 {
-    EclipseGame *game = EclipseGame::Get();
+    EclipseGame *game = GetEclipseGame();
     EC::ITimer *timer = game->timerB4;
     int now = static_cast<int>(timer->GetTotalSeconds());
     int delta = now - playTime;
@@ -328,7 +328,7 @@ int CCPlayer::LoadFromSavegame(bool async)
             {
                 secondsPlayed = zero;
             }
-            EclipseGame *game = EclipseGame::Get();
+            EclipseGame *game = GetEclipseGame();
             playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
         }
     }

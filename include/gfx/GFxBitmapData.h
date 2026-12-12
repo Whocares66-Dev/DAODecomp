@@ -51,6 +51,9 @@ class GASBitmapData : public GASObject
     static GASBitmapData *LoadBitmap(GASEnvironment *penv, const GASString &linkageId); // 0x009A5920
 };
 
+// GFxEditTextCharacter::ProcessImageTags calls this entry at 0x009238E7.
+GASBitmapData *LoadBitmapForImageTag(GASEnvironment *penv, const GFxString &linkageId); // 0x009A5C40
+
 class GASBitmapDataProto : public GASPrototype<GASBitmapData>
 {
   public:

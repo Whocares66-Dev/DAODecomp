@@ -387,7 +387,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     case CmdSetGammaRamp: {
         unsigned short *a0 = Read<unsigned short *>(ring);
         wrappedDriver->SetGammaRamp(a0, a0 + 0x100, a0 + 0x200);
-        ECMemory::Free(a0);
+        ::operator delete(a0);
         break;
     }
     case CmdSaveToFile: {

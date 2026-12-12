@@ -186,12 +186,12 @@ extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 const char *FUN_0041E700();
 
-static inline void Dispatch(Fesl::MemberCallback *callback, int value, int context)
+static inline void Dispatch(Fesl::MemberCallback *callback, Fesl::TxnPacket *response, void *context)
 {
-    if (callback->dispatch)
-        callback->dispatch(callback, value, context);
-    else if (callback->storage.plain)
-        callback->storage.plain(value, context);
+    if (callback->contextDispatch)
+        callback->contextDispatch(callback, response, context);
+    else if (callback->storage.contextPlain)
+        callback->storage.contextPlain(response, context);
 }
 
 static inline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, const void *bytes, unsigned size)
@@ -204,12 +204,12 @@ static inline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, const void *
         mcb.storage.statusPlain(data, bytes, size);
 }
 
-static inline void Dispatch(Fesl::MemberCallback mcb, Fesl::TxnPacket *data, int arg)
+static inline void Dispatch(Fesl::MemberCallback callback, Fesl::TxnPacket *response, void *context)
 {
-    if (mcb.packetDispatch)
-        mcb.packetDispatch(&mcb, data, arg);
-    else if (mcb.storage.packetPlain)
-        mcb.storage.packetPlain(data, arg);
+    if (callback.contextDispatch)
+        callback.contextDispatch(&callback, response, context);
+    else if (callback.storage.contextPlain)
+        callback.storage.contextPlain(response, context);
 }
 
 static inline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *value, void *data, int extra)
@@ -783,15 +783,6 @@ typedef eastl::VectorBase<Fesl::PendingTransaction, eastl::fixed_vector_allocato
 void FUN_00422CF0(Fesl::DomainPartition *, Fesl::TxnPacket *);
 
 void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask);
-
-static inline Fesl::HostResolver::Callbacks MakeLookupCallback(void *target, const void *method, unsigned size)
-{
-    Fesl::HostResolver::Callbacks result;
-    result.callback = reinterpret_cast<Fesl::HostResolver::Callback>(&Fesl::FUN_00431FA0);
-    result.payload.context = target;
-    memcpy(result.payload.bytes, method, size);
-    return result;
-}
 
 inline const char *Environment(int mode)
 {
@@ -1891,10 +1882,10 @@ Fesl::TransactionTransport::~TransactionTransport()
 }
 
 // FUNCTION: 0x0041E2B0
-unsigned int ServiceHubImpl::vf54()
+Fesl::DomainPartition *ServiceHubImpl::vf54()
 {
     if (hostResolver != 0)
-        return reinterpret_cast<unsigned int>(hostResolver->GetDomainPartition());
+        return hostResolver->GetDomainPartition();
     return 0;
 }
 
@@ -1939,13 +1930,13 @@ void ServiceHubImpl::ShutdownTransport()
 // Starts an operation or reports an error when its argument is null.
 // From src/ThirdParty_Fesl/0x0041E3B0_FUN_0041E3B0.cpp
 // FUNCTION: 0x0041E3B0
-void ServiceHubImpl::FUN_0041E3B0(int value, void *arg)
+void ServiceHubImpl::FUN_0041E3B0(int port, unsigned address)
 {
-    if (arg)
+    if (address)
     {
         theaterTransactor->stateNotifier->NotifyStateChange(2, 0);
-        theaterFields.port = value;
-        theaterFields.address = reinterpret_cast<unsigned>(arg);
+        theaterFields.port = port;
+        theaterFields.address = address;
         theaterConnection->Connect(&theaterFields, false);
     }
     else
@@ -4034,7 +4025,7 @@ bool ErrorQueue::AddNewErrorCase(int code, Fesl::MemberCallback callback, void *
     }
     cases[count].code = code;
     cases[count].statusCallback = callback;
-    cases[count].statusCallbackContext = reinterpret_cast<int>(context);
+    cases[count].statusCallbackContext = context;
     ++count;
     return true;
 }
@@ -4793,7 +4784,7 @@ bool TagFieldReader::FUN_004225A0(const char *key, char fallback, char raw)
 // FUNCTION: 0x00422640
 inline void Fesl::PendingTransaction::Invoke(TxnPacket *response)
 {
-    Dispatch(&callback, reinterpret_cast<int>(response), reinterpret_cast<int>(context));
+    Dispatch(&callback, response, context);
 }
 
 // Invokes the registered callback, or its fallback, with the object's data.
@@ -6317,8 +6308,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
         printf("no FESL allocator defined\n");
     unsigned capacity = msg->capacity;
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
-    unsigned &capRef = msg->capacity;
-    capacity = capRef;
+    capacity = msg->capacity;
     const char *field = msg->Find("data");
     if (field)
         DirtySDK::TagFieldGetString(field, text, capacity, "");
@@ -6345,7 +6335,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
 void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, void *), void *context,
                              unsigned timeout)
 {
-    Fesl::MemberCallback cb(0, 0, &callback, sizeof(callback));
+    Fesl::MemberCallback cb(callback);
     SendWithCallback(request, cb, context, timeout);
 }
 
@@ -6368,7 +6358,7 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 void TransactorImpl::RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
                                             void *context)
 {
-    Fesl::MemberCallback descriptor(0, 0, &callback, sizeof(callback));
+    Fesl::MemberCallback descriptor(callback);
     RegisterHandler(reinterpret_cast<Fesl::HandlerKey *>(const_cast<Fesl::LegacyCommand *>(command)),
                     descriptor.rawWords, reinterpret_cast<int>(context));
 }
@@ -6444,7 +6434,7 @@ void TransactorImpl::FUN_004250D0()
                 p->state = 2;
                 return;
             }
-            if (p->callback.dispatch ? 1 : (int)p->callback.storage.words[0])
+            if (p->callback.dispatch ? 1 : p->callback.storage.words[0])
             {
                 char buffer[256];
                 Fesl::TxnPacket fields(buffer, 256);
@@ -8810,7 +8800,7 @@ void HostResolverImpl::vf0C(int, int, int port, const Callbacks &callbacks)
 }
 
 // FUNCTION: 0x00428100
-void HostResolverImpl::vf10(int, int, int port, const Callbacks &callbacks)
+void HostResolverImpl::vf10(const char *, const char *, int port, const Callbacks &callbacks)
 {
     if (port <= 0)
         port = defaultPort;
@@ -8843,7 +8833,7 @@ inline int HostResolverImpl::FindAvailableEntry()
     Entry *entry = entries;
     do
     {
-        if (!entry->callbacks.callback && !entry->callbacks.payload.fallback)
+        if (!entry->callbacks.dispatch && !entry->callbacks.storage.plain)
             return index;
         ++index;
         ++entry;
@@ -8885,7 +8875,7 @@ void Fesl::HostResolverImpl::Idle(int)
     for (int i = 0; i < 4; ++i)
     {
         Entry &entry = entries[i];
-        if ((entry.callbacks.callback || entry.callbacks.payload.fallback) && entry.lookup &&
+        if ((entry.callbacks.dispatch || entry.callbacks.storage.plain) && entry.lookup &&
             entry.lookup->done(entry.lookup))
         {
             --count;
@@ -8893,10 +8883,10 @@ void Fesl::HostResolverImpl::Idle(int)
                 hub->RemoveListener(this);
             unsigned address = entry.lookup->address;
             int port = entry.port;
-            if (entry.callbacks.callback)
-                entry.callbacks.callback(&entry.callbacks, port, address);
-            else if (entry.callbacks.payload.fallback)
-                entry.callbacks.payload.fallback(port, address);
+            if (entry.callbacks.dispatch)
+                entry.callbacks.dispatch(&entry.callbacks, port, address);
+            else if (entry.callbacks.storage.plain)
+                entry.callbacks.storage.plain(port, address);
             Fesl::Debug *logger = DAT_00C1D9E8;
             logger->Printf(0x100, "name: %s,port: %d,address: %d\n", entry.lookup->name, entry.port,
                            entry.lookup->address);
@@ -9099,19 +9089,15 @@ void ServiceHubImpl::ConnectFesl()
     const char *host = serverInfo->GetFeslHostOverride();
     int port = serverInfo->GetFeslPort();
 
-    typedef void (ServiceHubImpl::*Method)(short, int);
-    Method method;
     if (*host)
     {
-        method = &ServiceHubImpl::FUN_00423460;
-        hostResolver->Lookup(host, port, MakeLookupCallback(this, &method, sizeof(method)));
+        hostResolver->Lookup(host, port, Fesl::HostResolver::Callbacks(this, &ServiceHubImpl::FUN_00423460));
         return;
     }
 
     const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
-    method = &ServiceHubImpl::FUN_00423460;
     hostResolver->LookupService(serverInfo->GetClientString(), locale, Environment(serverInfo->environment), port,
-                                MakeLookupCallback(this, &method, sizeof(method)));
+                                Fesl::HostResolver::Callbacks(this, &ServiceHubImpl::FUN_00423460));
 }
 
 // FUNCTION: 0x00428A90
@@ -9757,7 +9743,7 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
             transaction->state = 2;
             return;
         }
-        if (transaction->callback.dispatch ? 1 : (int)transaction->callback.storage.words[0])
+        if (transaction->callback.dispatch ? 1 : transaction->callback.storage.words[0])
         {
             {
                 char buffer[0x100];
@@ -10045,7 +10031,7 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042A710
 void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 {
-    char *value = const_cast<char *>(g_acctCmdNuAddPersona.name);
+    const char *value = g_acctCmdNuAddPersona.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -10055,7 +10041,7 @@ void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 // FUNCTION: 0x0042A750
 void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
 {
-    char *p = const_cast<char *>(g_acctCmdNuDisablePersona.name);
+    const char *p = g_acctCmdNuDisablePersona.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", p);
@@ -10065,16 +10051,16 @@ void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
 // FUNCTION: 0x0042A790
 void Fesl::AccountService::vf5C(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(g_acctCmdGetCountryList.name);
+    const char *txn = g_acctCmdGetCountryList.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString("TXN", pcVar1);
+    fields->SetString("TXN", txn);
 }
 
 // FUNCTION: 0x0042A7C0
 void Fesl::AccountService::vf1C(TxnPacket *fields, const char *countryCode)
 {
-    char *value = const_cast<char *>(g_acctCmdNuGetTos.name);
+    const char *value = g_acctCmdNuGetTos.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -10088,7 +10074,7 @@ void Fesl::AccountService::vf1C(TxnPacket *fields, const char *countryCode)
 void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attributes, unsigned count)
 {
     char local_30[48];
-    char *txn = const_cast<char *>(g_acctCmdNuCreateEncryptedToken.name);
+    const char *txn = g_acctCmdNuCreateEncryptedToken.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -10108,7 +10094,7 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
                                 int maxSuggestions)
 {
     char key[32];
-    char *txn = const_cast<char *>(g_acctCmdNuSuggestPersonas.name);
+    const char *txn = g_acctCmdNuSuggestPersonas.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -10125,7 +10111,7 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
 // FUNCTION: 0x0042A980
 void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const char *newPassword, char encrypted)
 {
-    char *txn = const_cast<char *>(g_acctCmdNuUpdatePassword.name);
+    const char *txn = g_acctCmdNuUpdatePassword.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -10147,16 +10133,16 @@ void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
 // FUNCTION: 0x0042AA30
 void Fesl::AccountService::vf80(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(g_acctCmdNuGetAccount.name);
+    const char *txn = g_acctCmdNuGetAccount.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString("TXN", pcVar1);
+    fields->SetString("TXN", txn);
 }
 
 // FUNCTION: 0x0042AA60
 void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 {
-    char *txn = const_cast<char *>(g_acctCmdNuGetAccountByNuid.name);
+    const char *txn = g_acctCmdNuGetAccountByNuid.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -10167,7 +10153,7 @@ void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 // FUNCTION: 0x0042AAB0
 void Fesl::AccountService::vf18(TxnPacket *fields, char *param2)
 {
-    char *p = const_cast<char *>(g_acctCmdNuGetPersonas.name);
+    const char *p = g_acctCmdNuGetPersonas.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", p);
@@ -10223,16 +10209,16 @@ void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042ACA0
 void Fesl::AccountService::vf38(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(g_acctCmdGameSpyPreAuth.name);
+    const char *txn = g_acctCmdGameSpyPreAuth.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString("TXN", pcVar1);
+    fields->SetString("TXN", txn);
 }
 
 // FUNCTION: 0x0042ACD0
 void Fesl::AccountService::vf68(TxnPacket *fields, const char *unused, const char *tosVersion, const char *macAddr)
 {
-    char *value = const_cast<char *>(g_acctCmdNuXBL360Login.name);
+    const char *value = g_acctCmdNuXBL360Login.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -10317,7 +10303,7 @@ void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid,
 // FUNCTION: 0x0042AF00
 void Fesl::AccountService::vf70(TxnPacket *fields, const unsigned char *a, int b, const char *c, const char *d)
 {
-    char *value = const_cast<char *>(g_acctCmdNuPS3Login.name);
+    const char *value = g_acctCmdNuPS3Login.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -10378,7 +10364,7 @@ void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int co
 // FUNCTION: 0x0042B160
 void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b)
 {
-    char *value = const_cast<char *>(g_acctCmdNuGetAccountByPS3Ticket.name);
+    const char *value = g_acctCmdNuGetAccountByPS3Ticket.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -10422,7 +10408,7 @@ void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042B2D0
 void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *productId)
 {
-    char *txn = const_cast<char *>(g_acctCmdNuEntitleUser.name);
+    const char *txn = g_acctCmdNuEntitleUser.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -10436,7 +10422,7 @@ void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *
 // FUNCTION: 0x0042B330
 void Fesl::AccountService::vf34(TxnPacket *fields)
 {
-    char *value = const_cast<char *>(g_acctCmdGetTelemetryToken.name);
+    const char *value = g_acctCmdGetTelemetryToken.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -10445,10 +10431,10 @@ void Fesl::AccountService::vf34(TxnPacket *fields)
 // FUNCTION: 0x0042B360
 void Fesl::AccountService::vf2C(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(g_acctCmdGetLockerURL.name);
+    const char *txn = g_acctCmdGetLockerURL.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString("TXN", pcVar1);
+    fields->SetString("TXN", txn);
 }
 
 // FUNCTION: 0x0042B390
@@ -12442,16 +12428,6 @@ Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
-typedef void (ServiceHubImpl::*TheaterLookupCallback)(int, void *);
-
-static inline void MakeTheaterLookupCallbacks(Fesl::HostResolver::Callbacks &callbacks, ServiceHubImpl *receiver,
-                                                     const void *member, unsigned size)
-{
-    callbacks.payload.context = receiver;
-    callbacks.callback = reinterpret_cast<Fesl::HostResolver::Callback>(&Fesl::FUN_00431FA0);
-    memcpy(callbacks.payload.bytes, member, size);
-}
-
 // FUNCTION: 0x0042FE80
 ServiceHubImpl::ServiceHubImpl()
 {
@@ -12556,19 +12532,15 @@ void ServiceHubImpl::StartTheaterLookup()
     {
         if (port <= 0)
             port = 14300;
-        TheaterLookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
-        Fesl::HostResolver::Callbacks callbacks;
-        MakeTheaterLookupCallbacks(callbacks, this, &method, sizeof(method));
+        Fesl::HostResolver::Callbacks callbacks(this, &ServiceHubImpl::FUN_0041E3B0);
         hostResolver->Lookup(host, port, callbacks);
     }
     else
     {
         Fesl::SessionSettings *settings = DAT_00C1DA20->GetSessionSettings();
-        TheaterLookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
-        Fesl::HostResolver::Callbacks callbacks;
-        MakeTheaterLookupCallbacks(callbacks, this, &method, sizeof(method));
+        Fesl::HostResolver::Callbacks callbacks(this, &ServiceHubImpl::FUN_0041E3B0);
         Fesl::HostResolverImpl *lookup = hostResolver;
-        lookup->vf10((int)source->GetClientString(), (int)settings->locale, port, callbacks);
+        lookup->vf10(source->GetClientString(), settings->locale, port, callbacks);
     }
 }
 
@@ -12726,12 +12698,13 @@ int TransactorImpl::Send(TxnPacket *request)
     transactionTransport->vf04(request, transaction->id);
     request->SetUnk24(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
-    volatile int result = 0;
+    int result = 0;
     NullLogger *log = NullLogger::GetInstance();
     transaction->debugError = log->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!transaction->debugError)
-        return FUN_0042FB90(request, "->O");
-    ++submittedTransactionCount;
+        result = FUN_0042FB90(request, "->O");
+    else
+        ++submittedTransactionCount;
     return result;
 }
 
@@ -12802,10 +12775,8 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;
-    Fesl::ConnectionStateNotifier *a = stateNotifier;
-    Fesl::TxnPacket *r = request;
-    int id = r->GetUnk28();
-    int actual = a->GetValue();
+    int id = request->GetUnk28();
+    int actual = stateNotifier->GetValue();
     if (id != actual)
         return -105;
     transactionTransport->vf04(request, request->GetUnk24());

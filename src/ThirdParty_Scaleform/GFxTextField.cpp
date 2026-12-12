@@ -1499,7 +1499,7 @@ void GFxEditTextCharacter::ProcessImageTags(GFxStyledText::HTMLImageTagInfoArray
             }
             if (loadImg)
             {
-                GPtr<GASBitmapData> bmpData = *GASBitmapData::LoadBitmap(env, imgTagInfo.Url);
+                GPtr<GASBitmapData> bmpData = *LoadBitmapForImageTag(env, imgTagInfo.Url);
                 if (!bmpData)
                 {
                     env->LogScriptWarning("ProcessImageTags: can't load the image '%s'\n", imgTagInfo.Url.ToCStr());

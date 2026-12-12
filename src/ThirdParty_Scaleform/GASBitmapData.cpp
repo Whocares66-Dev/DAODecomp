@@ -208,7 +208,7 @@ GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GASString &
 }
 
 // FUNCTION: 0x009A5C40
-GASBitmapData *FUN_009A5C40(GASEnvironment *penv, const GFxString &linkageId)
+GASBitmapData *LoadBitmapForImageTag(GASEnvironment *penv, const GFxString &linkageId)
 {
     return GASBitmapData::LoadBitmap(penv, linkageId);
 }

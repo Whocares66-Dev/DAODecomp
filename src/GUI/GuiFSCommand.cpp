@@ -273,7 +273,7 @@ void GuiFSCommand::LoadModule(GuiMovie *movie, const char *text)
 // FUNCTION: 0x0051BB50
 void GuiFSCommand::QuitGame()
 {
-    EclipseGame::Get()->Shutdown();
+    GetEclipseGame()->Shutdown();
 }
 
 // FUNCTION: 0x0051BB60

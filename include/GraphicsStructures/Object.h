@@ -1,4 +1,17 @@
 #pragma once
+#include "Animation/ModelAnimationTree.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "Quaternion.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IBaseObject.h"
+#include "Physics/ISimulatable.h"
+#include "FacialAnimation/IFaceAnimatable.h"
+
 namespace Graphics
 {
 class MemoryFootprintTally;
@@ -19,22 +32,10 @@ class MemoryFootprintTally;
 // - Members and offsets: DAOAddressLibrary data/structs.csv (instruction
 // evidence per member). Bytes no evidence
 //   names stay padding.
-#include "Animation/ModelAnimationTree.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include "Quaternion.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointer.h"
 namespace GraphicsStructures
 {
 class Object;
 }
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-#include "Graphics/IBaseObject.h"
-#include "Physics/ISimulatable.h"
-#include "FacialAnimation/IFaceAnimatable.h"
 class IRoomLayout;
 namespace Physics
 {
@@ -46,7 +47,7 @@ class HeadPreset;
 }
 namespace Renderer
 {
-class LightState;
+class LightStateOwner;
 }
 
 namespace Animation
@@ -438,7 +439,7 @@ class Object : public Graphics::IAnimatable,
     void SetClothSimulationInTree(bool enable, GraphicsStructures::ObjectNode *node); // 0x005429E0
     void SetCrustFollowedObject(Object *target);                                      // 0x00543D70
     void SetForceUpdate(bool force);                                                  // 0x00542960
-    void SetLightState(Renderer::LightState *lightState);                             // 0x00542AA0
+    void SetLightState(Renderer::LightStateOwner *lightState);                        // 0x00542AA0
     void SetPhysicsObject(Physics::PhysicsObject *physicsObject);                     // 0x00542720
     void SyncUmbraProxyVisibility();                                                  // 0x00543B40
     void TakeOverFrom(Object *source, bool takePhysics,
@@ -552,7 +553,7 @@ class Object : public Graphics::IAnimatable,
     void *umbraProxy;                 // +0x300
     int roomId1;                      // +0x304
     int roomId2;                      // +0x308
-    Renderer::LightState *lightState; // +0x30C
+    Renderer::LightStateOwner *lightState; // +0x30C
 };
 } // namespace GraphicsStructures
 

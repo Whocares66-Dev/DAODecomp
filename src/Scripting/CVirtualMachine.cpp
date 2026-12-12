@@ -1308,7 +1308,13 @@ ScriptStackValue::~ScriptStackValue()
     }
 }
 
-// The stack's destructor (a jump to Clear), emitted out of line.
+// GOG folds Reset on live stacks (SaveStack 0x00A2FB96, RunScript 0x00A31ED0)
+// with destruction (0x00A2FE9F before operator delete, and unwind at 0x00ACA9A3).
+void CVirtualMachineStack::Reset()
+{
+    Clear();
+}
+
 // FUNCTION: 0x00A2F7E0
 CVirtualMachineStack::~CVirtualMachineStack()
 {
@@ -1429,7 +1435,7 @@ void CVirtualMachineStack::SaveStack(CVirtualMachineStack *source, int localsByt
     int *piVar3;
     int iVar1;
 
-    this->Clear();
+    Reset();
     localsBytes = localsBytes >> 2;
     globalsBytes = globalsBytes >> 2;
     this->tags = 0;
@@ -1529,8 +1535,7 @@ void CVirtualMachineScript::Clear()
     CVirtualMachineStack *stack = savedStack;
     if (stack != 0)
     {
-        stack->Clear();
-        ::operator delete(stack);
+        delete stack;
         savedStack = 0;
     }
     if (resourceHandle.resource != 0)
@@ -1563,7 +1568,7 @@ CVirtualMachine::CVirtualMachine(ECBase::ECString *scriptPath, ECBase::ECString 
     compiledExtension = *scriptPath;
     sourceExtension = *secondName;
     debugExtension = *thirdName;
-    stack.Clear();
+    stack.Reset();
     stack.owner = this;
     debuggerBreakRequested = 0;
     profiling = 0;
@@ -2880,7 +2885,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
             ProfileLoadTag(8);
             if (nestingLevel == initialLevel)
             {
-                stack.Clear();
+                stack.Reset();
                 stack.owner = this;
                 instructionCount = zero;
                 returnDepth = zero;
@@ -2932,7 +2937,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
                     stack.Truncate(count);
                     if (nestingLevel == -1)
                     {
-                        stack.Clear();
+                        stack.Reset();
                     }
                     return 1;
                 }
@@ -2940,7 +2945,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
                 {
                     if (nestingLevel == -1)
                     {
-                        stack.Clear();
+                        stack.Reset();
                     }
                     return 1;
                 }
@@ -2949,7 +2954,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
                     stack.Truncate(count);
                     if (nestingLevel == -1)
                     {
-                        stack.Clear();
+                        stack.Reset();
                     }
                     return 0;
                 }
@@ -2964,7 +2969,7 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
 int CVirtualMachine::RunScriptSituation(CVirtualMachineScript *savedScript, int a, int b)
 {
     CVirtualMachineScript *script = savedScript;
-    stack.Clear();
+    stack.Reset();
     stack.sp = script->savedStack->sp;
     stack.capacity = script->savedStack->capacity;
     stack.owner = this;
@@ -2972,8 +2977,7 @@ int CVirtualMachine::RunScriptSituation(CVirtualMachineScript *savedScript, int 
     CVirtualMachineStack *old = script->savedStack;
     if (old != 0)
     {
-        old->Clear();
-        ::operator delete(old);
+        delete old;
         script->savedStack = 0;
     }
     returnDepth = 0;

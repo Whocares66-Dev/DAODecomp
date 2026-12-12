@@ -794,7 +794,7 @@ bool DADM::IsOfferAvailable(Offer *offer)
 
     if (available)
     {
-        AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+        AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
         for (unsigned int i = 0; i < addIns->GetCount(); ++i)
         {
             if ((*addIns)[i].w1c == offer->contentId && (*addIns)[i].wfc == offer->version)
@@ -1184,8 +1184,8 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
         {
             om->SnapshotAddInItems();
         }
-        if (EclipseGame::Get() != 0 && EclipseGame::Get()->restartRequested == 0 &&
-            EclipseGame::Get()->autosavingForRestart == 0)
+        if (GetEclipseGame() != 0 && GetEclipseGame()->restartRequested == 0 &&
+            GetEclipseGame()->autosavingForRestart == 0)
         {
             ECBase::ECDynArray<ECBase::ECString> names(0);
             names.push_back(L"WRITE_OVERRIDE:");
@@ -1202,9 +1202,9 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
         }
         else
         {
-            if (!addInWarningShown && EclipseGame::Get() != 0 && EclipseGame::Get() != 0)
+            if (!addInWarningShown && EclipseGame::Get() != 0 && GetEclipseGame() != 0)
             {
-                AddInsManager *arr = EclipseGame::Get()->GetAddInManager();
+                AddInsManager *arr = GetEclipseGame()->GetAddInManager();
                 unsigned int index = 0;
                 unsigned int count = arr->GetCount();
                 if (count > 0)
@@ -1832,7 +1832,7 @@ bool __fastcall IsDadmReady(void *)
 // FUNCTION: 0x004A8C30
 void DADM::AddRequestsForStoreOffers()
 {
-    if (!EclipseGame::Get() || !EclipseGame::Get())
+    if (!EclipseGame::Get() || !GetEclipseGame())
         return;
     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
     if (!features->offerMgr)

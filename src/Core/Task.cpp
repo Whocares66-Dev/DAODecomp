@@ -3,7 +3,7 @@
 #include "PCH/CorePCH.h"
 #include "Multithreading/Task.h"
 #include "Multithreading/TaskQueue.h"
-#include "ECMemory/Pools.h"
+#include "ECMemory/PoolScope.h"
 #include "ECResMan/ReadRequest.h"
 #include "IntLimits.h"
 class Resource;
@@ -14,7 +14,7 @@ Multithreading::Task::Task(int kind)
     queuePriority = 100;
     statusTask = 0;
     priority = kind;
-    unk10[0] = ECMemory::GetCurrentPoolId();
+    unk10[0] = PoolIdTop();
     unk10[1] = GetMaxInt();
 }
 

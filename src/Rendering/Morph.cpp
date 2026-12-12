@@ -463,7 +463,7 @@ void Morph::NodeInfo::Release(Graphics::GraphicsDriver *manager)
 {
     if (vertexDeclaration)
     {
-        ECMemory::Free(vertexDeclaration);
+        ::operator delete(vertexDeclaration);
         vertexDeclaration = 0;
     }
     if (vertexStream && manager)

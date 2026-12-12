@@ -931,7 +931,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                 faceAnim = faceGroup;
                 if (!conversation->IsLineNoVOIngame(line))
                 {
-                    int nonZero = (EclipseGame::Get()->captureFrameRate != 0.0f) ? 1 : 0;
+                    int nonZero = (GetEclipseGame()->captureFrameRate != 0.0f) ? 1 : 0;
                     object->GetAnimation()->PlayVoice(faceAnim, faceGroup, eventPath, (unsigned char)nonZero == 0,
                                                       false, 0);
                 }

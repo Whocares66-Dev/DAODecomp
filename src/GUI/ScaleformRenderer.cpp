@@ -462,7 +462,7 @@ void Renderer::ScaleformRenderer::ReleaseCachedData(CachedData *data, CachedData
                     drv->DestroyStream((Graphics::RenderStream *)*p);
                     *p = 0;
                 }
-                ECMemory::Free(p);
+                ::operator delete(p);
                 data->SetRendererData(0);
             }
         }

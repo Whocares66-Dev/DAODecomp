@@ -6,7 +6,7 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Gff4/StructReader.h"
-#include "ECMemory/Pools.h"
+#include "ECMemory/PoolScope.h"
 #include "IntLimits.h"
 
 extern const unsigned int DAT_00AF0468;
@@ -218,9 +218,9 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, co
         slot = first;
     }
     *slot = entry;
-    constructTask = new GraphicsStructures::ConstructObjectTask(
-        &taskFinishedEvent, &name, d, GetMaxInt(), (int)ECMemory::GetCurrentPoolId(), a,
-        (void *)b, (void *)c, &g_emptyString, &g_emptyString);
+    constructTask =
+        new GraphicsStructures::ConstructObjectTask(&taskFinishedEvent, &name, d, GetMaxInt(), PoolIdTop(), a,
+                                                    (void *)b, (void *)c, &g_emptyString, &g_emptyString);
 }
 
 // From src/Animation/0x00A6DB20_AnimModelLod_AnimModelLod.cpp
@@ -240,15 +240,13 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
     }
     if (morph.target == 0)
     {
-        constructTask =
-            new GraphicsStructures::ConstructMergeObjectTask(&taskFinishedEvent, *models, *p8,
-                                                             GetMaxInt(), ECMemory::GetCurrentPoolId(), p5, p6, p7);
+        constructTask = new GraphicsStructures::ConstructMergeObjectTask(&taskFinishedEvent, *models, *p8, GetMaxInt(),
+                                                                         PoolIdTop(), p5, p6, p7);
     }
     else
     {
         constructTask = new GraphicsStructures::ConstructMorphMergeObjectTask(
-            &taskFinishedEvent, models, morph, (unsigned char)p4, *p8, GetMaxInt(),
-            ECMemory::GetCurrentPoolId(), p5, p6, p7);
+            &taskFinishedEvent, models, morph, (unsigned char)p4, *p8, GetMaxInt(), PoolIdTop(), p5, p6, p7);
     }
 }
 

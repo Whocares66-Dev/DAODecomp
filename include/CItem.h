@@ -5,17 +5,10 @@
 // 0x00B59728 has two slots; in a CCItem the word holds the CCItem's own table
 // 0x00B1C4E4.
 
-#ifndef CITEM_EXTERNAL_TYPES
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 #include "ItemLocationKey.h"
 #include "ItemLocation.h"
-typedef ItemLocationKey CItemLocationKey;
-typedef ECBase::ECString CItemString;
-#endif
-// A unit that still carries private copies of CCObject/CCItem and their string
-// and location types defines CITEM_EXTERNAL_TYPES and supplies CItemLocationKey
-// and CItemString itself (they go with the unit's private copies).
 
 class CItem
 {
@@ -38,7 +31,7 @@ class CItem
     char pad_0005[0x3];         // +0x5 unproven
     unsigned int ownerId;       // +0x8: the possessor's id (ItemPossessor::OnItemAdded
                                 // sets it, OnItemRemoved sets -1)
-    CItemLocationKey location;  // +0xC: where the item sits in its holder; the constructor
+    ItemLocationKey location;   // +0xC: where the item sits in its holder; the constructor
                                 // copies ItemLocation::s_invalidLocation
     unsigned short baseItemRow; // +0x24
     unsigned char variation;    // +0x26
@@ -46,10 +39,6 @@ class CItem
     unsigned int tintOverride;  // +0x28
     unsigned char heraldry;     // +0x2C
     char pad_002D[0x3];         // +0x2D unproven
-    CItemString modelName;      // +0x30
-    CItemString iconName;       // +0x4C
+    ECBase::ECString modelName; // +0x30
+    ECBase::ECString iconName;  // +0x4C
 };
-
-#ifndef CITEM_EXTERNAL_TYPES
-#include <stddef.h>
-#endif

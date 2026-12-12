@@ -1364,20 +1364,20 @@ ECBase::ECString __stdcall SaveGame::MakeNewHeroFolderName()
         files.front(&it);
         if (!it.second)
             return name;
-        files.clear();
+        files.Clear();
         {
             ECBase::ECString path = folder + name;
             ECFileAccess::FindFiles(path, "Saves", files, true);
             files.front(&it);
             if (!it.second)
             {
-                files.clear();
+                files.Clear();
                 ECFileAccess::FindFiles(path, "*.gff", files, true);
                 files.front(&it);
                 if (!it.second)
                     return name;
             }
-            files.clear();
+            files.Clear();
             ECBase::ECString::Format(&name, L"%ls%d", hero.c_str(), counter);
             ++counter;
         }
@@ -2012,23 +2012,23 @@ bool SaveGame::PrepareTemplates()
         }
         else
         {
-            SaveGame::s_areaTemplate = saveFile->FindTemplateByLabel(0x31455241);
-            CreaturePropertySimple::s_saveTemplate = saveFile->FindTemplateByLabel(0x4c504d53);
-            CreaturePropertyAttribute::s_saveTemplate = saveFile->FindTemplateByLabel(0x52545441);
-            CreaturePropertyDepletable::s_saveTemplate = saveFile->FindTemplateByLabel(0x544c5044);
-            CAIEvent::s_saveTemplateBase = saveFile->FindTemplateByLabel(0x53414245);
-            CAIEvent::s_saveTemplateScript = saveFile->FindTemplateByLabel(0x52435345);
-            CCTrigger::s_saveTemplate = saveFile->FindTemplateByLabel(0x52475254);
-            CCTriggerTrap::s_saveTemplate = saveFile->FindTemplateByLabel(0x50545254);
-            CCTriggerAreaTransition::s_saveTemplate = saveFile->FindTemplateByLabel(0x54415254);
-            CCTriggerAudioReverb::s_dataClass = saveFile->FindTemplateByLabel(0x52415254);
-            CCTriggerAudioVolume::s_dataClass = saveFile->FindTemplateByLabel(0x56415254);
-            CCTriggerAudioMusicVolume::s_dataClass = saveFile->FindTemplateByLabel(0x4d415254);
-            g_scriptVarTemplateSVI1 = saveFile->FindTemplateByLabel(0x31495653);
-            g_scriptVarTemplateSVF1 = saveFile->FindTemplateByLabel(0x31465653);
-            g_scriptVarTemplateSVS1 = saveFile->FindTemplateByLabel(0x31535653);
-            g_scriptVarTemplateSVO1 = saveFile->FindTemplateByLabel(0x314f5653);
-            g_scriptVarTemplateSVR1 = saveFile->FindTemplateByLabel(0x31525653);
+            SaveGame::s_areaTemplate = saveFile->FindTemplate(0x31455241);
+            CreaturePropertySimple::s_saveTemplate = saveFile->FindTemplate(0x4c504d53);
+            CreaturePropertyAttribute::s_saveTemplate = saveFile->FindTemplate(0x52545441);
+            CreaturePropertyDepletable::s_saveTemplate = saveFile->FindTemplate(0x544c5044);
+            CAIEvent::s_saveTemplateBase = saveFile->FindTemplate(0x53414245);
+            CAIEvent::s_saveTemplateScript = saveFile->FindTemplate(0x52435345);
+            CCTrigger::s_saveTemplate = saveFile->FindTemplate(0x52475254);
+            CCTriggerTrap::s_saveTemplate = saveFile->FindTemplate(0x50545254);
+            CCTriggerAreaTransition::s_saveTemplate = saveFile->FindTemplate(0x54415254);
+            CCTriggerAudioReverb::s_dataClass = saveFile->FindTemplate(0x52415254);
+            CCTriggerAudioVolume::s_dataClass = saveFile->FindTemplate(0x56415254);
+            CCTriggerAudioMusicVolume::s_dataClass = saveFile->FindTemplate(0x4d415254);
+            g_scriptVarTemplateSVI1 = saveFile->FindTemplate(0x31495653);
+            g_scriptVarTemplateSVF1 = saveFile->FindTemplate(0x31465653);
+            g_scriptVarTemplateSVS1 = saveFile->FindTemplate(0x31535653);
+            g_scriptVarTemplateSVO1 = saveFile->FindTemplate(0x314f5653);
+            g_scriptVarTemplateSVR1 = saveFile->FindTemplate(0x31525653);
         }
     }
     return ok;

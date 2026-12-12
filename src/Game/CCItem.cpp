@@ -63,19 +63,6 @@ extern const unsigned int DAT_00AF046C;
 
 extern const unsigned char DAT_00B593FD;
 
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<SmartData::Attribute<int> > *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
-namespace SaveSchema
-{
-
-
-} // namespace SaveSchema
-
 namespace
 {
 __forceinline void GetWearer(unsigned int id, CCCreature *&out)
@@ -114,22 +101,6 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
     matchers.push_back(m);
 }
 
-typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::NoMemberLookup> PropAttrOpaque;
-
-typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup> RuneAttrOpaque;
-
-__forceinline ECBase::ECDynArray<SmartData::Attribute<int> > *GetPropArrayOpaque(
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> &attr)
-{
-    return reinterpret_cast<PropAttrOpaque *>(&attr)->GetValueAddress();
-}
-
-__forceinline ECBase::ECDynArray<unsigned int> *GetRuneArrayOpaque(
-    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> &attr)
-{
-    return reinterpret_cast<RuneAttrOpaque *>(&attr)->GetValueAddress();
-}
-
 __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
 {
     if (v.InlineSize() < v.capacity())
@@ -147,11 +118,6 @@ __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
 } // namespace
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PropertyArray;
-
-struct PropertyArrayReserve : PropertyArray
-{
-    void ReserveIfLarger(unsigned int count);
-};
 
 __forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
 {
@@ -1309,14 +1275,7 @@ void CCItem::RemoveProperty(int propertyId)
     }
 }
 
-// FUNCTION: 0x00756510
-void PropertyArrayReserve::ReserveIfLarger(unsigned int count)
-{
-    if (count > InlineSize())
-    {
-        reserve(count);
-    }
-}
+// FUNCTION: 0x00756510 ECBase::ECDynArray<SmartData::Attribute<int> >::ReserveIfAboveSize
 
 // FUNCTION: 0x00756540
 void CCItem::SetMaterialType(int type)
@@ -1360,7 +1319,7 @@ void CCItem::SetMaterialType(int type)
                 }
             }
         }
-        GetRuneArrayOpaque(runeSlots)->Resize(newCount, ~0u);
+        runeSlots.GetValueAddressForChange()->Resize(newCount, ~0u);
         runeSlots.NotifyObservers();
     }
     if (location)
@@ -1541,8 +1500,8 @@ int CCItem::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags
             propertyEffectIds.Clear(false);
             propertyVfxIds.Clear(false);
             unsigned int count = gff->GetListCount(list) + hasOnHit;
-            static_cast<PropertyArrayReserve *>(ids)->ReserveIfLarger(count);
-            static_cast<PropertyArrayReserve *>(powers)->ReserveIfLarger(count);
+            ids->ReserveIfAboveSize(count);
+            powers->ReserveIfAboveSize(count);
             propertyEffectIds.ReserveIfAboveSize(count);
             propertyVfxIds.ReserveIfAboveSize(count);
             for (unsigned int i = 0; i < count; ++i)
@@ -1840,8 +1799,8 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
                 propertyVfxIds.Clear(false);
 
                 unsigned count = propertyList.GetListCount();
-                static_cast<PropertyArrayReserve *>(ids)->ReserveIfLarger(count);
-                static_cast<PropertyArrayReserve *>(powers)->ReserveIfLarger(count);
+                ids->ReserveIfAboveSize(count);
+                powers->ReserveIfAboveSize(count);
                 propertyEffectIds.ReserveIfAboveSize(count);
                 propertyVfxIds.ReserveIfAboveSize(count);
                 for (unsigned i = 0; i < propertyList.GetListCount(); ++i)
@@ -1917,7 +1876,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *sourceArg)
                 }
                 if (count > size)
                 {
-                    slots->resize(count, -1);
+                    slots->Resize(count, ~0u);
                 }
                 for (unsigned i = 0; i < count; ++i)
                 {
@@ -2006,7 +1965,7 @@ int CCItem::CopyFrom(CCItem *src, int flag)
     this->invSubgroup = src->invSubgroup;
     this->properties = src->properties;
     this->propertyPowers = src->propertyPowers;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *props = GetPropArrayOpaque(this->properties);
+    ECBase::ECDynArray<SmartData::Attribute<int> > *props = properties.GetValueAddress();
     unsigned int n = props->InlineSize();
     ECBase::ECDynArray<int> &effs = this->propertyEffectIds;
     effs.Clear(false);

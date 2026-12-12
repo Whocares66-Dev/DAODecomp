@@ -176,11 +176,6 @@ extern CTlkTable *g_tlkTable;
 
 extern CRules *g_rules;
 
-inline ECBase::ECString &StrF0(EclipseGame *g)
-{
-    return g->strF0;
-}
-
 inline void UnloadTlkFile(const ECBase::ECString &name)
 {
     g_tlkTable->UnloadFile(name);
@@ -331,7 +326,7 @@ int CClientExoApp::DeliverFrame(int, void *, unsigned int, int)
 ECBase::ECString CClientExoApp::BuildModulePath(const ECBase::ECString &name, unsigned char forWrite)
 {
     ECBase::ECString result;
-    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+    AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
     if (mgr->IsModuleAddInEnabled(name) == true)
     {
         bool a, b, flag;
@@ -2182,7 +2177,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
     {
         if (!addInWarningAccepted)
         {
-            if (EclipseGame::Get()->GetAddInManager()->ClassifyAddInFiles(&v278, &v258, &v268, &v288) == 0)
+            if (GetEclipseGame()->GetAddInManager()->ClassifyAddInFiles(&v278, &v258, &v268, &v288) == 0)
             {
                 PopupData popup;
                 ECBase::ECString text;
@@ -2244,7 +2239,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         if (!field_0x299)
         {
             ECBase::ECString unauthList;
-            AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+            AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
             for (unsigned int i = 0; i < addIns->GetCount(); ++i)
             {
                 if (addIns->At(i)->w00.ToLowerAscii() == name.ToLowerAscii() && addIns->At(i)->b15e != 0 &&
@@ -2417,9 +2412,9 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
     {
     case 1:
         for (unsigned int i = 0; i < v268.size(); ++i)
-            EclipseGame::Get()->GetAddInManager()->EnableAddIn(v268[i], true, false);
-        EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
-        EclipseGame::Get()->GetAddInManager()->ApplyChanges();
+            GetEclipseGame()->GetAddInManager()->EnableAddIn(v268[i], true, false);
+        GetEclipseGame()->GetAddInManager()->MarkAddInsXmlDirty();
+        GetEclipseGame()->GetAddInManager()->ApplyChanges();
         if (str218.size() == 0)
             LoadSelectedSlot(str234, pendingLoadSlot, pendingLoadSlotKind);
         else
@@ -2761,7 +2756,7 @@ void CClientExoApp::RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modu
         }
     }
 
-    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
+    ECBase::ECDynArray<AddInRecord> records(*GetEclipseGame()->GetAddInManager());
     const int count = records.size();
     for (int i = 0; i < count; ++i)
     {
@@ -2787,23 +2782,22 @@ SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::
 // FUNCTION: 0x005DD310
 void CClientExoApp::ReturnToStartMenu(int showCredits)
 {
+    bool ok = false;
     SetPaused(0, 0);
-    if (EclipseGame::Get()->f1E8 != 0)
+    if (GetEclipseGame()->f1E8 != 0)
     {
         ECBase::ECDynArray<ModuleInfo *> *arr = moduleInfos.GetValueAddress();
         arr->DeleteAll(false);
         RefreshModuleInfoList(arr);
         moduleInfos.NotifyObservers();
     }
-    bool ok = false;
-    unsigned n104 = *reinterpret_cast<unsigned *>(reinterpret_cast<char *>(EclipseGame::Get()) + 0x104);
-    if (n104 > 0)
+    if (GetEclipseGame()->GetAutoLoginModule().size() > 0)
     {
-        EclipseGame *g = EclipseGame::Get();
+        EclipseGame *g = GetEclipseGame();
         GameModeLoadingState *ld = GetLoadingData();
-        ld->moduleName = g->strF0;
-        ok = LoadModule(EclipseGame::Get()->strF0, 0) == 1;
-        StrF0(EclipseGame::Get()) = g_emptyString;
+        ld->moduleName = g->GetAutoLoginModule();
+        ok = LoadModule(GetEclipseGame()->GetAutoLoginModule(), 0) == 1;
+        GetEclipseGame()->GetAutoLoginModule() = g_emptyString;
     }
     if (!ok)
     {
@@ -2851,7 +2845,7 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
     char b = EngineServices::Get()->GetByte_0xE4();
     if (b != 1 && movie != 0)
     {
-        EclipseGame *g = EclipseGame::Get();
+        EclipseGame *g = GetEclipseGame();
         if (!(g->str144.size() > 0) && playStartupMovies != 0)
         {
             if (movie->PlayStartupMovies() != 0)

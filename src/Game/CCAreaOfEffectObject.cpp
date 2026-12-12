@@ -2,7 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "CRules.h"
-#include "CCParty.h"
+#include "CCCreature.h"
+#include "Game/ScriptConstants.h"
 #include "CCAreaOfEffectObject.h"
 #include "StateAnimator.h"
 #include "AIMaster.h"
@@ -35,11 +36,6 @@ static inline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &ids, con
     reinterpret_cast<std::vector<void *> *>(&ids)->push_back(reinterpret_cast<void *const &>(id));
 }
 
-static inline void SetAreaEffectTag(CCAreaOfEffectObject &object, const ECBase::ECString &tag)
-{
-    object.SetTag(const_cast<ECBase::ECString *>(&tag));
-}
-
 static inline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int id, CGameObject *&raw)
 {
     if (objects->GetGameObject(id, &raw) == DAT_00B59409 && raw)
@@ -52,16 +48,9 @@ static inline const Vector3 &AsVector3(const Math::Vector4f &v)
     return *reinterpret_cast<const Vector3 *>(&v);
 }
 
-static inline void *AsAbilityArg(int abilityId)
-{
-    return reinterpret_cast<void *>(abilityId);
-}
-
 static inline Math::Vector4f Difference(const __m128 &a, const __m128 &b)
 {
-    Math::Vector4f result;
-    result.v = _mm_sub_ps(a, b);
-    return result;
+    return Math::Vector4f(_mm_sub_ps(a, b));
 }
 
 // FUNCTION: 0x007E45E0
@@ -69,27 +58,27 @@ void CCAreaOfEffectObject::FreeStateBuffers()
 {
     if (this->stateFlags != 0)
     {
-        ECMemory::Free(this->stateFlags);
+        ::operator delete(this->stateFlags);
         this->stateFlags = 0;
     }
     if (this->stateAnimIds != 0)
     {
-        ECMemory::Free(this->stateAnimIds);
+        ::operator delete(this->stateAnimIds);
         this->stateAnimIds = 0;
     }
     if (this->stateBuffer2 != 0)
     {
-        ECMemory::Free(this->stateBuffer2);
+        ::operator delete(this->stateBuffer2);
         this->stateBuffer2 = 0;
     }
     if (this->stateBuffer1 != 0)
     {
-        ECMemory::Free(this->stateBuffer1);
+        ::operator delete(this->stateBuffer1);
         this->stateBuffer1 = 0;
     }
     if (this->stateBuffer0 != 0)
     {
-        ECMemory::Free(this->stateBuffer0);
+        ::operator delete(this->stateBuffer0);
         this->stateBuffer0 = 0;
     }
     if (this->stateAnimator != 0)
@@ -104,7 +93,7 @@ int CCAreaOfEffectObject::SetStateAnimation(unsigned short state, unsigned char 
 {
     ECBase::ECString name;
     this->stateAnimIds[index] = state;
-    ECBase::ECString::Format(&name, L"anim_%2.2d", (unsigned int)state);
+    ECBase::ECString::Format(&name, L"anim_%2.2d", state);
     return 0;
 }
 
@@ -128,7 +117,7 @@ void CCAreaOfEffectObject::AIUpdate(float arg)
     unsigned char index = 0;
     if (0 < this->stateCount)
     {
-        unsigned int i = 0;
+        int i = 0;
         do
         {
             if (this->stateFlags[i] > 0)
@@ -141,7 +130,7 @@ void CCAreaOfEffectObject::AIUpdate(float arg)
             }
             index = index + 1;
             i = index;
-        } while ((int)i < this->stateCount);
+        } while (i < this->stateCount);
     }
     if (this->stateAnimator != 0 && this->stateAnimatorReady == 0)
     {
@@ -190,7 +179,7 @@ int CCAreaOfEffectObject::ContainsPoint(const float *point)
 void CCAreaOfEffectObject::SetShape(char shape, float a, float b)
 {
     this->shape = shape;
-    switch ((unsigned char)shape)
+    switch (static_cast<unsigned char>(shape))
     {
     case 'R':
         this->width = a;
@@ -198,7 +187,7 @@ void CCAreaOfEffectObject::SetShape(char shape, float a, float b)
         {
             float ha = a * 0.5f;
             float hb = b * 0.5f;
-            this->radius = sqrtf((float)(ha * ha) + (float)(hb * hb));
+            this->radius = sqrtf(static_cast<float>(ha * ha) + static_cast<float>(hb * hb));
         }
         this->corners = new Vector3f[4];
         break;
@@ -209,12 +198,9 @@ void CCAreaOfEffectObject::SetShape(char shape, float a, float b)
 }
 
 // FUNCTION: 0x007E4A30
-void CCAreaOfEffectObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject,
-                                                 unsigned char runNow)
+void CCAreaOfEffectObject::RaiseEnterOrExitEvent(unsigned char enter, int, int targetId, int, unsigned char runNow)
 {
-    a = this->creatorId;
-    otherObject = AsAbilityArg(abilityId);
-    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
+    CCObject::RaiseEnterOrExitEvent(enter, creatorId, targetId, abilityId, runNow);
 }
 
 // FUNCTION: 0x007E4A50
@@ -256,24 +242,23 @@ void CCAreaOfEffectObject::Update()
     {
         this->heartbeatPending = false;
         CScriptEvent *ev = new CScriptEvent();
-        ev->type = 0x4a;
-        unsigned int creator = (creatorId);
-        ev->creator = creator;
+        ev->type = ScriptConst::EVENT_TYPE_AOE_HEARTBEAT;
+        ev->creator = creatorId;
         ev->SetObject(0, CGameObject_data.Get());
         ev->SetInteger(0, this->abilityId);
         RunEventScript(ev);
     }
     unsigned __int64 t = Clock::Microseconds();
     this->objectTimer->Update();
-    if (this->durationType == 2)
+    if (this->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
     {
-        unsigned int r = this->objectTimer->deltaMilliseconds;
-        if (this->durationMs <= r)
+        unsigned int elapsed = objectTimer->deltaMilliseconds;
+        if (durationMs <= elapsed)
         {
             ForScript_DestroyObject(0);
             return;
         }
-        this->durationMs = this->durationMs - r;
+        durationMs -= elapsed;
     }
     UpdateEffects();
     StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
@@ -317,36 +302,28 @@ void CCAreaOfEffectObject::SetAreaEffectId(int areaEffectId)
     C2DASource *table = g_rules->gdaStore->FindTable(0x60);
     ECBase::ECString rowName;
     table->GetStringByRowId(this->areaEffectId, 0x4de70e62, &rowName);
-    bool isS = rowName == "C";
-    if (isS)
+    if (rowName == "C")
     {
-        float v;
-        table->GetFloatByRowId(this->areaEffectId, 0xae283c02, &v);
-        this->SetShape('S', v, 0.0f);
+        float shapeRadius;
+        table->GetFloatByRowId(this->areaEffectId, 0xae283c02, &shapeRadius);
+        this->SetShape('S', shapeRadius, 0.0f);
     }
-    else
+    else if (rowName == "R")
     {
-        bool isR = rowName == "R";
-        if (isR)
-        {
-            float fa;
-            float fb;
-            table->GetFloatByRowId(this->areaEffectId, 0xe2a7d62f, &fa);
-            table->GetFloatByRowId(this->areaEffectId, 0xf8aa73dd, &fb);
-            this->SetShape('R', fa, fb);
-        }
+        float shapeWidth;
+        float shapeLength;
+        table->GetFloatByRowId(this->areaEffectId, 0xe2a7d62f, &shapeWidth);
+        table->GetFloatByRowId(this->areaEffectId, 0xf8aa73dd, &shapeLength);
+        this->SetShape('R', shapeWidth, shapeLength);
     }
     ECBase::ECString tagStr;
     table->GetStringByRowId(this->areaEffectId, 0xb49ca166, &tagStr);
-    SetAreaEffectTag(*this, tagStr.ToIdentifier());
-    int b = CGameObject_data.Get();
-    ECBase::ECString *tagTextPtr = &this->tagText;
-    g_clientExoApp->GetModule()->SetNamedSlot(tagTextPtr, b);
+    SetTag(&tagStr.ToIdentifier());
+    int objectId = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, objectId);
     ECBase::ECString text;
-    const wchar_t *p = tagTextPtr->c_str();
-    ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(), p);
-    const wchar_t *q = text.c_str();
-    this->vf70(q);
+    ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
+    vf70(text.c_str());
     this->vf64();
 }
 
@@ -387,8 +364,8 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
     if (gff4Struct->block != 0)
     {
         result = CCObject::LoadFromStruct(gff4Struct);
-        this->areaEffectId = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEID,
-                                                     reinterpret_cast<const unsigned int &>(this->areaEffectId));
+        this->areaEffectId =
+            gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEID, reinterpret_cast<const unsigned int &>(areaEffectId));
         byteValue = this->shape;
         this->shape = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEShape, byteValue);
         this->radius = gff4Struct->GetFloat(Gff4::FieldId::SavegameAOERadius, this->radius);
@@ -399,7 +376,7 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
         unsigned int duration = this->durationMs;
         this->durationMs = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEDuration, duration);
         this->durationType = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEDurationType, this->durationType);
-        byteValue = (unsigned char)this->placeAtOwnerPending;
+        byteValue = this->placeAtOwnerPending;
         this->placeAtOwnerPending = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOELinked, byteValue);
         const unsigned int &ability = reinterpret_cast<const unsigned int &>(abilityId);
         abilityId = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEAbilityID, ability);
@@ -407,7 +384,7 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
         this->flags = gff4Struct->GetRawDword(Gff4::FieldId::SavegameAOEFlags, ability);
         if (gff4Struct->HasField(Gff4::FieldId::SavegameAOEStationary))
         {
-            byteValue = (unsigned char)this->stationary;
+            byteValue = this->stationary;
             this->stationary = gff4Struct->GetUInt8(Gff4::FieldId::SavegameAOEStationary, byteValue);
         }
         switch (this->shape)
@@ -427,7 +404,7 @@ int CCAreaOfEffectObject::ReadFields(CResGFF *gff3Struct, unsigned int *resGff, 
         this->vf68();
         ECBase::ECString tagName;
         table->GetStringByRowId(this->areaEffectId, 0xb49ca166, &tagName);
-        SetAreaEffectTag(*this, tagName.ToIdentifier());
+        SetTag(&tagName.ToIdentifier());
         int objectId = CGameObject_data.Get();
         g_clientExoApp->GetModule()->SetNamedSlot(&tagText, objectId);
         ECBase::ECString text;
@@ -451,8 +428,7 @@ void CCAreaOfEffectObject::ExitListedCreatures(int unused)
             {
                 unsigned int key = CGameObject_data.Get();
                 creature->triggerSet.RemoveValue(key);
-                CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(), AsAbilityArg(abilityId),
-                                                1);
+                CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(), abilityId, 1);
             }
         }
     }
@@ -481,26 +457,21 @@ void CCAreaOfEffectObject::RemoveFromArea()
                 if (grid != 0)
                 {
                     ECBase::ECDynArray<unsigned int> *cells = &this->stampedGridCells;
-                    for (;;)
+                    while (cells->InlineSize())
                     {
-                        if (!cells->InlineSize())
-                            break;
                         unsigned int v = cells->Back();
-                        if (cells->InlineSize())
-                        {
-                            cells->RawLastRef() = cells->RawLast() - 1;
-                        }
-                        grid->RemovePlaceableCounter((int)v >> 16, v & 0xffff);
+                        cells->pop_back();
+                        grid->RemovePlaceableCounter(static_cast<int>(v) >> 16, v & 0xffff);
                     }
-                    this->areaId = (unsigned int)-1;
+                    this->areaId = 0xffffffff;
                     return;
                 }
             }
         }
-        this->areaId = (unsigned int)-1;
+        this->areaId = 0xffffffff;
         return;
     }
-    this->areaId = (unsigned int)-1;
+    this->areaId = 0xffffffff;
 }
 
 // FUNCTION: 0x007E5770
@@ -529,10 +500,8 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
         }
     }
     this->RemoveFromArea();
-    if (this->corners != 0)
-    {
-        ::operator delete(this->corners);
-    }
+    if (corners)
+        ::operator delete(corners);
     g_clientExoApp->aiMaster->ClearAILevel(this);
     CCModule *module = g_clientExoApp->GetModule();
     if (module != 0)
@@ -586,7 +555,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
     for (unsigned int i = start; i < list->size(); ++i)
     {
         if (objects->GetGameObject((*list)[i], &scan.object) == DAT_00B59409 && scan.object->AsObject() &&
-            (unsigned char)scan.object->AsObject()->IsActive() && !scan.object->AsObject()->ForScript_IsDead())
+            scan.object->AsObject()->IsActive() && !scan.object->AsObject()->ForScript_IsDead())
         {
             if (scan.object->typeId == 6)
             {
@@ -615,7 +584,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                                 scan.effectId = CGameObject_data.Get();
                                 creature->triggerSet.FindOrAppend(scan.effectId);
                                 CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(),
-                                                                AsAbilityArg(abilityId), 0);
+                                                                abilityId, 0);
                             }
                         }
                         currentOffset.v = _mm_sub_ps(creature->position.v, from->v);
@@ -640,8 +609,8 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                         scan.effectId = CGameObject_data.Get();
                         creature->triggerSet.FindOrAppend(scan.effectId);
                         if (!creature->IsInConversation())
-                            CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(),
-                                                            AsAbilityArg(abilityId), 0);
+                            CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(), abilityId,
+                                                            0);
                     }
                     continue;
                 }
@@ -649,8 +618,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                 {
                     scan.effectId = CGameObject_data.Get();
                     creature->triggerSet.RemoveValue(scan.effectId);
-                    CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(),
-                                                    AsAbilityArg(abilityId), 0);
+                    CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(), abilityId, 0);
                 }
             }
             if (scan.object->AsObject()->position.x - maxX > radius)
@@ -668,8 +636,7 @@ void CCAreaOfEffectObject::ReattachToOwner(CCArea *area, const Math::Vector4f *p
     if (!owner || GetArea() != area)
         return;
 
-    if (owner->triggerSet.VectorContains(CGameObject_data.Get()) || !(unsigned char)owner->IsActive() ||
-        owner->IsDead())
+    if (owner->triggerSet.VectorContains(CGameObject_data.Get()) || !owner->IsActive() || owner->IsDead())
     {
         owner->triggerSet.RemoveValue(CGameObject_data.Get());
     }
@@ -714,17 +681,17 @@ CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
     width = 0.0f;
     length = 0.0f;
     {
-        unsigned char *pb = unk480;
-        int *pd = unk44C;
+        unsigned char *state = unk480;
+        int *values = unk44C;
         int n = 3;
         do
         {
-            *pb = 0;
-            pd[3] = 0;
-            *pd = 0;
-            pd = pd + 1;
-            pb = pb + 1;
-            n = n - 1;
+            *state = 0;
+            values[3] = 0;
+            *values = 0;
+            ++values;
+            ++state;
+            --n;
         } while (n != 0);
     }
     stateBuffer0 = 0;
@@ -866,7 +833,7 @@ void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
         if (owner->ownedAreasOfEffect.IndexOf(key) == -1)
             AppendAreaEffectId(owner->ownedAreasOfEffect, key);
         owner->AddAttachedObject(CGameObject_data.Get());
-        if (g_clientExoApp->GetGameMode() == 9)
+        if (g_clientExoApp->GetGameMode() == ScriptConst::GM_LOADING)
         {
             owner->triggerSet.FindOrAppend(CGameObject_data.Get());
         }

@@ -46,6 +46,7 @@ class CVirtualMachineStack
                        CVirtualMachineStack *sourceStack); // 0x00A2D610
     void ClearCell(int index);             // 0x00A2F300
     void Clear();                          // 0x00A2F330
+    void Reset();                          // 0x00A2F7E0, folded with the destructor
     void Truncate(int count);              // 0x00A2F390
     void SaveStack(CVirtualMachineStack *source, int localsBytes,
                    int globalsBytes);                         // 0x00A2FB90

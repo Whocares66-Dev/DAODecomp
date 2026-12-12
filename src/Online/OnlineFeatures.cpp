@@ -187,15 +187,15 @@ struct SaveprofileFileArg
     RootedFile *file;
 };
 
-int __fastcall DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg);
+int __fastcall DefineSaveprofileProfileStruct(OnlineFeatures *context, SaveprofileFileArg arg);
 
-int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
+int __fastcall DefineSaveprofileAchievementStruct(OnlineFeatures *context, SaveprofileFileArg arg);
 
-int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg);
+int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures *context, SaveprofileFileArg arg);
 
-int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
+int __fastcall DefineSaveprofileAddinTokenStruct(OnlineFeatures *context, SaveprofileFileArg arg);
 
-int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg);
+int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures *context, SaveprofileFileArg arg);
 
 } // namespace Gff4
 
@@ -296,14 +296,6 @@ enum TelemetryEvent
 
 static inline OnlineFeatures::Achievement *AchievementAtInline(ECBase::ECDynArray<OnlineFeatures::Achievement> &arr,
                                                                unsigned int i);
-
-static inline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr, unsigned int i)
-{
-    if (!arr.RawFirst() || i >= arr.InlineSize())
-        return ECBase::ECDynArray<AddInRecord>::s_default;
-    AddInRecord **p = &arr.RawFirstRef();
-    return (*p)[i];
-}
 
 } // namespace
 // FUNCTION: 0x00474290
@@ -667,7 +659,7 @@ ECBase::ECString OnlineFeatures::GetOnlineToken()
 // FUNCTION: 0x00474DD0
 void OnlineFeatures::ApplyAddInChanges(int unused)
 {
-    EclipseGame *game = EclipseGame::Get();
+    EclipseGame *game = GetEclipseGame();
     AddInsManager *mgr = game->GetAddInManager();
     mgr->ApplyChanges();
 }
@@ -1528,10 +1520,9 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a
     {
         if (response->GetStatus() == FeslSuccess)
         {
-            Fesl::TxnPacket *volatile packet;
-            unsigned char hasVersion = static_cast<unsigned char>(
-                response->GetString("version", version, (packet = response, sizeof(version))));
-            if (hasVersion == 0)
+            Fesl::TxnPacket *volatile packet = response;
+            bool hasVersion = response->GetString("version", version, sizeof(version));
+            if (!hasVersion)
             {
                 version[0] = 0;
             }
@@ -1902,9 +1893,9 @@ void OnlineFeatures::ClearAchievementStatus(int index)
     }
 }
 
-static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
+static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, ECBase::ECString &to)
 {
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), &to);
 }
 
 // FUNCTION: 0x0047A2B0
@@ -2379,9 +2370,9 @@ class WriteEmptyFields
 // FUNCTION: 0x0047BF60
 void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
 {
-    if (EclipseGame::Get())
+    if (GetEclipseGame())
     {
-        AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+        AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
         Gff4::BlockRef list;
         root->GetStructListField(&list, Gff4::FieldId::SaveprofileAddinList);
         if (list.block)
@@ -2394,13 +2385,13 @@ void OnlineFeatures::SaveProfileAddinList(Gff4::BlockRef *root)
                 list.GetStructListElement(&rec, i);
                 if (rec.block)
                 {
-                    rec.SetStringById(Gff4::FieldId::SaveprofileContentName, &UncheckedRecord(*mgr, i).w1c);
+                    rec.SetStringById(Gff4::FieldId::SaveprofileContentName, &(*mgr)[i].w1c);
                     {
                         WriteEmptyFields fields(rec);
                     }
-                    unsigned char a = static_cast<unsigned char>(UncheckedRecord(*mgr, i).enabled);
+                    unsigned char a = static_cast<unsigned char>((*mgr)[i].enabled);
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentEnabled, a);
-                    a = UncheckedRecord(*mgr, i).b174;
+                    a = (*mgr)[i].b174;
                     rec.SetUInt8(Gff4::FieldId::SaveprofileContentShown, a);
                 }
             }
@@ -2466,7 +2457,7 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
                                 elem.GetStringById(Gff4::FieldId::SaveprofileAccountName, ECBase::ECString());
                             if (str.EqualsNoCase(L"default"))
                             {
-                                EclipseGame *game = EclipseGame::Get();
+                                EclipseGame *game = GetEclipseGame();
                                 AddInsManager *mgr = game->GetAddInManager();
                                 mgr->ApplyChanges();
                                 elem.SetStringById(Gff4::FieldId::SaveprofileAccountName, name);
@@ -2511,8 +2502,9 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                         if (FUN_0041E250() && GetProfileAchievementManager())
                         {
                             unsigned n = GetProfileAchievementManager()->PrimarySlot1C();
-                            unsigned char *bytes = (unsigned char *)::operator new(n);
-                            GetProfileAchievementManager()->PrimarySlot18(reinterpret_cast<char *>(bytes), n);
+                            void *buffer = ::operator new(n);
+                            GetProfileAchievementManager()->PrimarySlot18(static_cast<char *>(buffer), n);
+                            unsigned char *bytes = static_cast<unsigned char *>(buffer);
                             if (n > 0)
                             {
                                 item.GetStructFieldRef(&data, Gff4::FieldId::SaveprofileLocalAchievementData);
@@ -2631,7 +2623,7 @@ static __forceinline void CopyNarrow(char (&buffer)[32], const ECBase::PoolCharS
 // FUNCTION: 0x0047D4D0
 void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECString *text, int part)
 {
-    if (EclipseGame::Get() && EclipseGame::Get()->IsConsoleEnabled())
+    if (GetEclipseGame() && GetEclipseGame()->IsConsoleEnabled())
         return;
     if (!g_ClientOptions || !g_ClientOptions->attr260.Get() || !storeAvailable || !isConnected)
         return;
@@ -3110,7 +3102,7 @@ void OnlineFeatures::LoadProfileAddinList()
     if (!file6F10)
         return;
 
-    AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+    AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
     Gff4::BlockRef root = file6F10->GetRootRef();
     Gff4::BlockRef list;
     root.GetStructListField(&list, Gff4::FieldId::SaveprofileAddinList);
@@ -3206,7 +3198,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         if (type != 5)
         {
             stat.value = value;
-            stat.text = text.size() ? (char *)narrowText : 0;
+            stat.text = text.size() ? static_cast<char *>(narrowText) : 0;
         }
         else
         {
@@ -4244,15 +4236,15 @@ void OnlineFeatures::InitializeOfflineAchievements()
 
 namespace Gff4
 {
-void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileAddinStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                    SaveprofileFileArg file);
-void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileAddinTokenStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                         SaveprofileFileArg file);
-void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileOfferStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                    SaveprofileFileArg file);
-int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
+int __fastcall DefineSaveprofileProfileStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                     SaveprofileFileArg file);
-void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileAchievementStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                          SaveprofileFileArg file);
 } // namespace Gff4
 
@@ -4339,9 +4331,9 @@ void OnlineFeatures::Update()
     if (g_clientExoApp)
     {
         GameModeController *mode = g_clientExoApp->gameModeController;
-        if (mode && addInChangesPending && mode->currentMode == 8 && EclipseGame::Get())
+        if (mode && addInChangesPending && mode->currentMode == 8 && GetEclipseGame())
         {
-            AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+            AddInsManager *mgr = GetEclipseGame()->GetAddInManager();
             for (unsigned int i = 0; i < mgr->GetCount(); ++i)
                 if ((mgr->At(i))->b15e)
                     (mgr->At(i))->b16c = true;
@@ -4349,7 +4341,7 @@ void OnlineFeatures::Update()
             ModuleResourceManager *resources = g_clientExoApp->moduleResourceManager;
             if (resources)
                 resources->UnloadModuleResources();
-            EclipseGame::Get()->GetAddInManager()->ApplyChanges();
+            GetEclipseGame()->GetAddInManager()->ApplyChanges();
             addInChangesPending = false;
             if (prcRebootFlag)
             {
@@ -4956,14 +4948,14 @@ bool OnlineFeatures::LoadOrCreateProfile()
                     if (EngineServices::GetBuildVersion())
                         buildNumber = EngineServices::GetBuildVersion()->GetBuildNumber();
                     strB = name;
-                    root.SetStringById(0x6592, &name);
-                    root.SetInt32(0x6590, buildNumber);
-                    root.SetInt32(0x6591, buildNumber);
+                    root.SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, &name);
+                    root.SetInt32(Gff4::FieldId::SaveprofileBuildNumber, buildNumber);
+                    root.SetInt32(Gff4::FieldId::SaveprofileInitialBuildNumber, buildNumber);
                 }
                 SaveProfileAddinList(&root);
                 SaveProfileOfferList(&root);
                 Gff4::BlockRef list;
-                root.GetStructListField(&list, 0x6593);
+                root.GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
                 if (list.block)
                 {
                     list.ResizeList(1);
@@ -4971,7 +4963,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                     list.GetStructListElement(&item, 0);
                     if (item.block)
                     {
-                        item.SetStringById(0x6594, &name);
+                        item.SetStringById(Gff4::FieldId::SaveprofileAccountName, &name);
                         if (FUN_0041E250() && GetProfileAchievementManager())
                         {
                             unsigned size = GetProfileAchievementManager()->PrimarySlot1C();
@@ -4980,7 +4972,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                             if (size > 0)
                             {
                                 Gff4::BlockRef bytes;
-                                item.GetStructFieldRef(&bytes, 0x6595);
+                                item.GetStructFieldRef(&bytes, Gff4::FieldId::SaveprofileLocalAchievementData);
                                 if (bytes.block)
                                 {
                                     bytes.ResizeList(size);
@@ -4992,7 +4984,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                                 delete[] data;
                         }
                         Gff4::BlockRef achievements;
-                        item.GetStructListField(&achievements, 0x6596);
+                        item.GetStructListField(&achievements, Gff4::FieldId::SaveprofileAchievementList);
                         if (achievements.block)
                         {
                             achievements.ResizeList(vec6EF0.GetCount());
@@ -5003,14 +4995,15 @@ bool OnlineFeatures::LoadOrCreateProfile()
                                 achievements.GetStructListElement(&entry, i);
                                 if (entry.block)
                                 {
-                                    entry.SetUInt32(0x6597, value);
+                                    entry.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, value);
                                     value = vec6EF0.At(i)->isNew;
-                                    entry.SetUInt32(0x6598, value);
+                                    entry.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, value);
                                     value = vec6EF0.At(i)->isOnline;
-                                    entry.SetUInt32(0x6599, value);
+                                    entry.SetUInt32(Gff4::FieldId::SaveprofileAchievementOnline, value);
                                     value = vec6EF0.At(i)->currentCount;
-                                    entry.SetUInt32(0x659a, value);
-                                    entry.SetStringById(0x659b, &vec6EF0.At(i)->strD4);
+                                    entry.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, value);
+                                    entry.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
+                                                        &vec6EF0.At(i)->strD4);
                                 }
                             }
                         }
@@ -5032,7 +5025,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
             return false;
         Gff4::BlockRef root = file6F10->GetRootRef();
         // Older profiles can lack the list fields from the current profile schema.
-        if (!root.HasField(0x65f4) || !root.HasField(0x65f5))
+        if (!root.HasField(Gff4::FieldId::SaveprofileAddinList) || !root.HasField(Gff4::FieldId::SaveprofileOfferList))
         {
             DefineProfileFields(file6F10);
             root = file6F10->GetRootRef();
@@ -5040,7 +5033,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
         if (root.block)
         {
             Gff4::BlockRef list;
-            root.GetStructListField(&list, 0x6593);
+            root.GetStructListField(&list, Gff4::FieldId::SaveprofileProfileList);
             if (list.block)
             {
                 for (unsigned i = 0; i < list.GetListCount(); ++i)
@@ -5050,7 +5043,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                     if (item.block)
                     {
                         Gff4::BlockRef sub;
-                        item.GetStructListField(&sub, 0x65ff);
+                        item.GetStructListField(&sub, Gff4::FieldId::SaveprofileAddinTokenList);
                         if (!sub.block)
                         {
                             DefineProfileFields(file6F10);
@@ -5067,7 +5060,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
         ECBase::ECDynArray<unsigned char> bytes(0);
         if (!file6F10->Write(bytes))
             return false;
-        file.Write(const_cast<unsigned char *>(bytes.GetData()), bytes.size(), 1);
+        file.Write(bytes.Begin(), bytes.size(), 1);
     }
     profileLoaded = true;
     return true;
@@ -5122,7 +5115,7 @@ bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
 }
 
 // FUNCTION: 0x00489AE0
-int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg)
+int __fastcall Gff4::DefineSaveprofileProfileStruct(OnlineFeatures *context, SaveprofileFileArg arg)
 {
     unsigned int token = DefineSaveprofileAddinTokenStruct(context, arg);
     unsigned int achievement = DefineSaveprofileAchievementStruct(context, arg);
@@ -5229,7 +5222,7 @@ namespace Gff4
 // Retain the original nontrivial value-copy calling convention.
 
 // FUNCTION: 0x00488F80
-int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg)
+int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures *context, SaveprofileFileArg arg)
 {
     Template t(0x4e494441);
     SaveprofileTemplateArg builderArg = {&t};
@@ -5238,7 +5231,7 @@ int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg ar
 }
 
 // FUNCTION: 0x00489020
-int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg)
+int __fastcall DefineSaveprofileAddinTokenStruct(OnlineFeatures *context, SaveprofileFileArg arg)
 {
     Template t(0x54444441);
     SaveprofileTemplateArg builderArg = {&t};
@@ -5247,7 +5240,7 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileA
 }
 
 // FUNCTION: 0x004890C0
-int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg)
+int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures *context, SaveprofileFileArg arg)
 {
     Template t(0x5246464f);
     SaveprofileTemplateArg builderArg = {&t};
@@ -5255,14 +5248,8 @@ int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg ar
     return arg.file->AddTemplate(&t);
 }
 
-namespace
-{
-// Preserve the original argument construction ABI using the verified field
-// value.
-
-}
 // FUNCTION: 0x00489160
-int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg)
+int __fastcall DefineSaveprofileAchievementStruct(OnlineFeatures *context, SaveprofileFileArg arg)
 {
     Template t(0x56484341);
     SaveprofileTemplateArg builderArg = {&t};
@@ -5274,7 +5261,7 @@ int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFile
 namespace Gff4
 {
 // FUNCTION: 0x00487570
-void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileAddinStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                    SaveprofileFileArg file)
 {
     builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
@@ -5285,7 +5272,7 @@ void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTem
 }
 
 // FUNCTION: 0x004875F0
-void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileAddinTokenStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                         SaveprofileFileArg file)
 {
     Gff4::FieldType a(kFieldTypeString);
@@ -5295,7 +5282,7 @@ void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, Saveprofi
 }
 
 // FUNCTION: 0x00487630
-void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileOfferStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                    SaveprofileFileArg file)
 {
     builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, FieldType(kFieldTypeString));
@@ -5303,7 +5290,7 @@ void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTem
 }
 
 // FUNCTION: 0x00487670
-int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
+int __fastcall DefineSaveprofileProfileStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                     SaveprofileFileArg file)
 {
     builder.builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
@@ -5312,7 +5299,7 @@ int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTe
 }
 
 // FUNCTION: 0x004876B0
-void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
+void __fastcall DefineSaveprofileAchievementStructFields(OnlineFeatures *context, SaveprofileTemplateArg builder,
                                                          SaveprofileFileArg file)
 {
     builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));

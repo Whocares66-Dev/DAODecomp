@@ -546,13 +546,12 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructCrustObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.SetParameters(&s_doneEvent, *name, *name2, target, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5,
-                             a6);
+        s_task.SetParameters(&s_doneEvent, *name, *name2, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
         Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
-    return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
+    return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), PoolIdTop(), a4, a5, a6);
 }
 
 // The legacy signature uses an opaque global type. The implementation uses the engine class.
@@ -767,9 +766,9 @@ void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(Graphics::I
 }
 
 // FUNCTION: 0x005752D0
-void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(Renderer::LightState *lightState)
+void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(Renderer::LightStateOwner *lightState)
 {
-    lightStatePool.Release(reinterpret_cast<Renderer::LightStateOwner **>(&lightState));
+    lightStatePool.Release(&lightState);
 }
 
 static inline void LoadDependencies(GraphicsStructures::DependencyList &dependencies, const ECBase::ECString &file)
@@ -876,12 +875,12 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
+        s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(), PoolIdTop(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
-    return this->CreateMergeObjectDirect(a, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
+    return this->CreateMergeObjectDirect(a, &name, GetMaxInt(), PoolIdTop(), c, d, e);
 }
 
 // From
@@ -1108,14 +1107,14 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
         static Multithreading::Event s_doneEvent(0, 0);
         static ConstructObjectTask s_task;
         s_doneEvent.Reset();
-        s_task.Reset(&s_doneEvent, objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
+        s_task.Reset(&s_doneEvent, objectParams, GetMaxInt(), PoolIdTop());
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
     ObjectParams *o = objectParams;
-    return this->CreateObjectDirect(&o->name, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->objectId,
-                                    o->detailParam, o->groupsMask, &o->word, &o->pool, &o->meshes);
+    return this->CreateObjectDirect(&o->name, &o->name2, GetMaxInt(), PoolIdTop(), o->objectId, o->detailParam,
+                                    o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
 // FUNCTION: 0x005784A0
@@ -1347,7 +1346,7 @@ void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(std::wofstream 
 // The entry at 0x005794E0 receives the manager and tail-calls its embedded
 // pool.
 // FUNCTION: 0x005794E0
-Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
+Renderer::LightStateOwner *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
 {
     return lightStatePool.AcquireAndInit();
 }

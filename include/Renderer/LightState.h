@@ -1,15 +1,16 @@
 #pragma once
 #include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "Math/Vector4f.h"
+#include <vector>
+#include "ECBase/ECDynArray.h"
+#include "Renderer/LightGroup.h"
+
 namespace Graphics
 {
 class Texture;
 class MaterialObjectInstance;
 }
-#include "Math/Vector4f.h"
-#include <vector>
-#include "ECBase/ECDynArray.h"
-#include "Renderer/LightGroup.h"
 namespace GraphicsStructures
 {
 class ObjectNodeLightProbe;
@@ -39,7 +40,6 @@ class LightState
     ~LightState();
     void Reset(int value);
     void SetMode(int value); // 0x0046BB70: Reset(value)
-    void Teardown();         // 0x0046BAE0: the destructor out of line
     void EaseSun(float target, char snap);
     void SetDefaultProbeCube();
     void Fill(float *ambient);
@@ -53,7 +53,8 @@ class LightState
 class LightStateOwner : public LightState
 {
   public:
-    LightStateOwner(); // 0x0046C440
+    LightStateOwner();  // 0x0046C440
+    ~LightStateOwner(); // 0x0046BAE0
     int lightsStamp, layoutStamp, frameStamp;
     bool useOwnerBounds;
 };

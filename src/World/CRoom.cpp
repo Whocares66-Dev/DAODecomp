@@ -14,7 +14,7 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "RoomLoadingTask.h"
 #include "ECBase/ECString.h"
-#include "ECMemory/Pools.h"
+#include "ECMemory/PoolScope.h"
 #include "CClientExoApp.h"
 #include "Math/SineFade.h"
 #include "IRoomLayout.h"
@@ -373,8 +373,7 @@ void CRoom::QueueObjectTasks()
             if (i == n - 1)
                 ev = &pendingEvent;
             GraphicsStructures::ConstructObjectTask *task = 0;
-            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->objectParams, GetMaxInt(),
-                                                               ECMemory::GetCurrentPoolId());
+            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->objectParams, GetMaxInt(), PoolIdTop());
             Multithreading::ThreadManager::Get()->QueueTask(task, 0);
             vec->push_back(task);
             ++i;
@@ -512,8 +511,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
             for (int i = 0; i < count; ++i)
             {
                 EC::ModelPlacement *placement = GetModelPlacements()->GetAt(i);
-                GraphicsStructures::GraphicsStructuresManager *gsm =
-                    GraphicsStructures::GraphicsStructuresManager::Get();
+                GraphicsStructures::GraphicsStructuresManager *gsm = GraphicsStructures::GetManager();
                 if (modelHandles[i] == 0)
                 {
                     modelHandles[i] = gsm->CreateObject(&placement->objectParams);

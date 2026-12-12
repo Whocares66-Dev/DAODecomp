@@ -563,7 +563,10 @@ void Renderer::Renderer::RemoveFrameBufferEffect(FrameBufferEffect *effect)
 
 // FUNCTION: 0x00459E20 std::vector<Renderer::ShaderParameter>::_Tidy
 
-// FUNCTION: 0x00459E70 std::vector<Renderer::ShaderParameter>::~vector
+// FUNCTION: 0x00459E70
+Renderer::ShaderParameterList::~ShaderParameterList()
+{
+}
 
 // FUNCTION: 0x0045A2D0 std::vector<Renderer::ShaderParameter>::resize
 

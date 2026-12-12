@@ -394,8 +394,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
     }
     if (object->GetFlags() & 0x100)
     {
-        Renderer::LightStateOwner *state =
-            static_cast<Renderer::LightStateOwner *>(GraphicsStructuresManager::Get()->AcquireLightState());
+        Renderer::LightStateOwner *state = GraphicsStructuresManager::Get()->AcquireLightState();
         state->useOwnerBounds = true;
         state->SetMode(1);
         object->SetLightState(state);

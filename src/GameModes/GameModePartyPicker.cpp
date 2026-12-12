@@ -420,7 +420,7 @@ void GameModePartyPicker::SelectEntry(StageEntry *entry)
             g_clientExoApp->GetCreatureById(creatureId)->UpdatePortrait();
         }
         entry->clone->Play(entry->addAnimation, 1.0f, -2.0f, true);
-        EclipseGame *game = EclipseGame::Get();
+        EclipseGame *game = GetEclipseGame();
         double now = game->timerB4->GetTotalSeconds();
         if (now - lastSoundTime > s_selectSoundCooldownSeconds)
         {
@@ -451,7 +451,7 @@ void GameModePartyPicker::DeselectEntry(StageEntry *entry)
     {
         entry->state = 2;
         entry->clone->Play(entry->removeAnimation, 1.0f, -2.0f, true);
-        EclipseGame *game = EclipseGame::Get();
+        EclipseGame *game = GetEclipseGame();
         double t = game->timerB4->GetTotalSeconds();
         if (t - lastSoundTime > s_selectSoundCooldownSeconds)
         {
@@ -1432,7 +1432,7 @@ void GameModePartyPicker::Update(float dt)
         {
             if (hoveredEntry)
             {
-                hoveredEntry->RefreshTint();
+                hoveredEntry->Refresh();
                 mouseOverName.GetValueAddress()->Assign(L"");
                 mouseOverName.NotifyObservers();
                 mouseOverDescription.GetValueAddress()->Assign(L"");

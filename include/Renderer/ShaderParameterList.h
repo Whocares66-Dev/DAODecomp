@@ -17,6 +17,7 @@ class ShaderParameterList : public std::vector<ShaderParameter>
     ShaderParameterList()
     {
     }
+    ~ShaderParameterList();                           // 0x00459E70
     explicit ShaderParameterList(unsigned int count); // 0x0045A3B0, ret 4: resizes to count when it is not 0
 
     void Clear(bool releaseMemory); // 0x0045A410, ret 4: true erases everything

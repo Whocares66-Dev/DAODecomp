@@ -211,7 +211,7 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
 
         if (cd.DefaultValue != 0)
         {
-            param->v2c.resize(param->registerCount << 4, 0);
+            param->v2c.Resize(param->registerCount << 4, 0);
             const void *src = cd.DefaultValue;
             unsigned int bytes = param->registerCount << 4;
             memcpy(param->v2c.DataOrNull(), src, bytes);

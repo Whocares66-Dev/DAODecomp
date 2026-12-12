@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string.h>
+#include "Fesl/MemberCallback.h"
 
 namespace Fesl
 {
@@ -11,36 +11,17 @@ struct DomainPartition;
 class HostResolver
 {
   public:
-    struct Callbacks;
-    typedef void(__cdecl *Callback)(Callbacks *, int, int);
-
-    struct Payload
+    struct Callbacks : MemberCallback
     {
-        void *context;
-        union {
-            unsigned char bytes[16];
-            void(__cdecl *fallback)(int, int);
-        };
-
-        __forceinline Payload() throw()
+        __forceinline Callbacks() throw()
         {
-            memset(bytes, 0, sizeof(bytes));
+            memset(storage.words, 0, sizeof(storage.words));
         }
-    };
 
-    struct Callbacks
-    {
-        Callbacks()
+        template <class Receiver, class Port, class Address>
+        __forceinline Callbacks(Receiver *owner, void (Receiver::*method)(Port, Address))
+            : MemberCallback(FUN_00431FA0, owner, &method, sizeof(method))
         {
-        }
-        Callback callback;
-        Payload payload;
-
-        __forceinline void Clear()
-        {
-            callback = 0;
-            payload.context = 0;
-            memset(payload.bytes, 0, sizeof(payload.bytes));
         }
     };
 
@@ -50,7 +31,7 @@ class HostResolver
     virtual int LookupService(const char *name, const char *unused, const char *suffix, int port,
                               const Callbacks &callbacks) = 0;
     virtual void vf0C(int first, int second, int port, const Callbacks &callbacks) = 0;
-    virtual void vf10(int first, int second, int port, const Callbacks &callbacks) = 0;
+    virtual void vf10(const char *client, const char *locale, int port, const Callbacks &callbacks) = 0;
     virtual void SetDefaultHost(const char *host, int port) = 0;
     virtual void SetOverrideHost(const char *host, int port) = 0;
     virtual const char *GetOverrideHost() const = 0;

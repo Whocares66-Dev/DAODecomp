@@ -1,66 +1,25 @@
 #pragma once
 #include "SmartData/MemberIteratorImpl.h"
-#include "GUI/GUICommunityFeatures.h" // GUICommunityFeatures::tagFilterData is nested
-#include "ItemLocation.h"
-#include "GUI/GUIPaperdoll.h" // GUIPaperdoll::CharData is nested
 
-class AbilityGUIInfo;
-class AbilityInstance;
-class Alert;
-class ArmyInfo;
-class CCCreature;
-class CCObject;
-class CCWayPoint;
-class CCreatureAttribute;
-class ChanterEntry;
-class ClassRank;
-class CodexEntry;
-class CodexGroup;
-class ConversationLine;
-class ConversationRecord;
-class EffectGUIInfo;
-class GUIISOEntry;
-class HeroInfo;
-class JournalEntry;
-class MapLocation;
-class MapTravelPoint;
-class ModuleInfo;
-class PRCDownloadingContent;
-class PRCInstalledContent;
-class PRCOffer;
-class PartyMemberApproval;
-class PartyPickerEntry;
-class PartyTacticEntry;
-class PlotGroup;
-class PlotTip;
-class Response;
-class SaveFileInfo;
-class Tutorial;
-
-namespace GUI
+namespace SmartData
 {
-template <class T> class AppearanceSlider;
-class AppearanceSliderGroup;
-class ChampionshipScoreboardEntry;
-class GUIScreenshotInfo;
-class GeneralScoreboardEntry;
-class HighlightInfo;
-class Ingredient;
-class Recipe;
-class TournamentScoreboardEntry;
-
-} // namespace GUI
-
-#include "FilteredGroupedItemView.h"
-class Equipment;
-class Backpack;
-class Inventory;
-class ItemRepository;
-class PlotItems;
-
-namespace ECBase
+template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl
 {
-template <class T> class ECDynArray;
-}
-
-#include "SmartData/IndexedPointerMemberLookup.h"
+  public:
+    PointerArrayMemberIteratorImpl()
+    {
+    }
+    virtual void MoveNext()
+    {
+        ++index;
+    }
+    virtual bool IsValid();
+    virtual unsigned int GetKey()
+    {
+        return index;
+    }
+    virtual IAttribute *GetValue();
+    T *view;   // +4
+    int index; // +8
+};
+} // namespace SmartData

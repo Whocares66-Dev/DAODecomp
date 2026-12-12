@@ -567,9 +567,9 @@ bool ECResMan::RIMSource::ReadBlock()
         {
             if (word114 != -1)
             {
-                ECMemory::PushPoolId(word114);
+                PoolIdPush(word114);
                 ptrEC = ::operator new(packedSize);
-                ECMemory::PopPoolId(word114);
+                PoolIdPop(word114);
             }
             else
             {
@@ -580,9 +580,9 @@ bool ECResMan::RIMSource::ReadBlock()
         {
             if (word118 != -1)
             {
-                ECMemory::PushPoolId(word118);
+                PoolIdPush(word118);
                 ptrEC = ::operator new(packedSize);
-                ECMemory::PopPoolId(word118);
+                PoolIdPop(word118);
             }
             else
             {

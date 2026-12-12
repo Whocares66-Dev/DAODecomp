@@ -98,9 +98,9 @@ Renderer::PerspectiveCamera::PerspectiveCamera(const ECBase::ECString &name, boo
     : ICameraInternal(name, queueType), fieldOfView(1.5707963705062866f)
 {
     this->aspectRatio = 1.0f;
-    if (EclipseGame::Get() != 0)
+    if (GetEclipseGame() != 0)
     {
-        if (EclipseGame::Get()->f259 == 0)
+        if (GetEclipseGame()->f259 == 0)
         {
             this->useDriverAspect = applyAspectCorrection;
             return;

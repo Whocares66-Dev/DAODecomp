@@ -1,35 +1,12 @@
 #pragma once
 #include "ECBase/ECString.h"
 #include "SmartData/IAttribute.h"
-#include "SmartData/MemberIteratorImpl.h"
-class ItemLocation;
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
+
 namespace SmartData
 {
 class NullAttribute;
 extern NullAttribute g_nullAttribute;
-
-template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl
-{
-  public:
-    PointerArrayMemberIteratorImpl()
-    {
-    }
-    virtual void MoveNext()
-    {
-        ++index;
-    }
-    virtual bool IsValid();
-    virtual unsigned int GetKey()
-    {
-        return index;
-    }
-    virtual IAttribute *GetValue();
-    union {
-        T *view;
-        ItemLocation *location;
-    }; // +4
-    int index; // +8
-};
 
 template <class A> struct IndexedPointerObjectTraits
 {

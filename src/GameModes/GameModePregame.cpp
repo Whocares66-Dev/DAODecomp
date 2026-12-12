@@ -147,7 +147,7 @@ void GameModePregame::Enter()
     GameMode::Enter();
     ActivateInputMode(0, L"GameModePregame");
 
-    if (EclipseGame::Get()->f1E8 != 0)
+    if (GetEclipseGame()->f1E8 != 0)
     {
         g_clientExoApp->guiSystem->ShowStartMenu();
     }
@@ -234,7 +234,7 @@ void GameModePregame::Leave(int nextMode)
     player = g_graphics->GetMoviePlayer();
     player->SetCropToFill(false);
 
-    if (EclipseGame::Get()->f1E8 != 0)
+    if (GetEclipseGame()->f1E8 != 0)
     {
         g_clientExoApp->guiSystem->CloseStartMenu();
         g_clientExoApp->guiSystem->PopAllFullScreens();
@@ -391,7 +391,7 @@ bool GameModePregame::HandleMessage(const RefreshCreditEntriesMessage &)
     AppendCredit(entries, *LocString(0x63788).GetText());
     AppendCreditsFile(files, L"dao");
 
-    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
+    ECBase::ECDynArray<AddInRecord> records(*GetEclipseGame()->GetAddInManager());
     int count = records.size();
     for (int i = 0; i < count; ++i)
     {

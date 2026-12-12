@@ -10,6 +10,8 @@
 #include "ECBase/ECString.h"
 #include "General/Token.h"
 
+#include "Graphics/Shader.h"
+
 namespace D3DDriver
 {
 class D3DGraphicsDriver;
@@ -24,7 +26,6 @@ struct ID3DXBuffer : IUnknown
 };
 #endif
 
-#include "Graphics/Shader.h"
 namespace Graphics
 {
 class VertexShader : public Shader

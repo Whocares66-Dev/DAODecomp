@@ -31,5 +31,3 @@ struct SCtrlDesc
                                // stack local no /GS buffer)
 };
 } // namespace Physics
-
-#include <stddef.h>

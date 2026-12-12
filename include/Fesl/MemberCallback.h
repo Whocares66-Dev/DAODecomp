@@ -88,6 +88,7 @@ struct MemberCallback
             union {
                 Dispatch dispatch;
                 PacketDispatch packetDispatch;
+                void(__cdecl *contextDispatch)(MemberCallback *, TxnPacket *, void *);
                 StatusDispatch statusDispatch;
             };
             void *receiver;
@@ -95,6 +96,7 @@ struct MemberCallback
                 Method method;
                 PlainCallback plain;
                 PacketPlainCallback packetPlain;
+                void(__cdecl *contextPlain)(TxnPacket *, void *);
                 StatusPlainCallback statusPlain;
                 unsigned words[4];
             } storage;

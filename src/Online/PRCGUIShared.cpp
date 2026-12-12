@@ -719,9 +719,9 @@ bool PRCGUIShared::HandleMessage(const SetOfferSeenMessage &message)
 bool PRCGUIShared::HandleMessage(const SetAddInSeenMessage &message)
 {
     const SetAddInSeenMessage *request = &message;
-    if (EclipseGame::Get() != 0 && EclipseGame::Get() != 0)
+    if (GetEclipseGame() != 0 && EclipseGame::Get() != 0)
     {
-        AddInsManager *manager = EclipseGame::Get()->GetAddInManager();
+        AddInsManager *manager = GetEclipseGame()->GetAddInManager();
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
         ContentManager *content = online->contentManager;
         ECBase::ECString name(L"");

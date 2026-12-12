@@ -303,7 +303,7 @@ void *ECResMan::ReadRequestTask::CreateForFile(ECFileAccess::FileAccess *file, i
     ReadRequestTask *self = s_taskPool.NewReadRequestTask();
     if (self != 0)
     {
-        self->Init(file, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());
+        self->Init(file, a, b, c, PoolIdTop(), GetMaxInt());
     }
     return self;
 }
@@ -315,7 +315,7 @@ Multithreading::Task *__cdecl ECResMan::ReadRequestTask::CreateForPath(ECBase::E
     ReadRequestTask *task = s_taskPool.NewReadRequestTask();
     if (task != 0)
     {
-        task->InitWithPath(*path, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());
+        task->InitWithPath(*path, a, b, c, PoolIdTop(), GetMaxInt());
     }
     return task;
 }

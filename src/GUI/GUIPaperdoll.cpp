@@ -1449,7 +1449,7 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
     {
         changed = true;
     }
-    GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
+    GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GetManager();
     if (changed)
     {
         delete *model;
@@ -1748,7 +1748,7 @@ bool GUI::CharGenMorphConfig::Load(const ECBase::ECString &resourceName)
         EnsureOne(list70[i]);
         if (listD0[i].size() != list70[i].size())
         {
-            listD0[i].resize(list70[i].size(), 0);
+            listD0[i].Resize(list70[i].size(), 0);
         }
     }
     EnsureOne(hairColors);
@@ -1854,7 +1854,7 @@ int GUI::ComposeMorphTask::Execute(float unused)
     s_counter = s_counter + 1;
     ss.stream.clear();
     ss.stream << (unsigned int)value;
-    GraphicsStructures::GraphicsStructuresManager *g = GraphicsStructures::GraphicsStructuresManager::Get();
+    GraphicsStructures::GraphicsStructuresManager *g = GraphicsStructures::GetManager();
     Graphics::IBaseObject *object = *model;
     g->AddObjectMorphTargets(object, ss.str(), &headPreset);
     morph = *(*model)->GetMorphSafePointer();

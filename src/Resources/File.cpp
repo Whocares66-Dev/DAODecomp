@@ -1064,7 +1064,7 @@ bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
     unsigned int start;
     unsigned int end = 0;
     AssignBlockOffsets(rootBlock, &start, &end);
-    output.resize(end + headerSize, 0xff);
+    output.Resize(end + headerSize, 0xff);
     WriteHeader(output.Begin());
     WriteBlock(rootBlock, 0, output.Begin() + headerSize, end);
     return true;

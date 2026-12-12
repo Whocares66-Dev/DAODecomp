@@ -6,9 +6,6 @@
 #include "GJPEGSystem.h"
 struct GJPEGRwDest;
 
-extern "C" void jpeg_finish_compress(void *);
-extern "C" void jpeg_destroy_compress(void *);
-
 struct GJPEGErrorMgr
 {
     void (*error_exit)(void *);             // +0x00 libjpeg's jpeg_error_mgr (0x84 bytes)
@@ -79,6 +76,9 @@ struct __declspec(align(8)) GJPEGCompressStruct
     int in_color_space;   // +0x28
     char pad2C[0x13C];
 };
+
+extern "C" void jpeg_finish_compress(GJPEGCompressStruct *);
+extern "C" void jpeg_destroy_compress(GJPEGCompressStruct *);
 
 // libjpeg's error manager for the compressor (0x84 bytes).
 struct GJPEGCompressErrorMgr

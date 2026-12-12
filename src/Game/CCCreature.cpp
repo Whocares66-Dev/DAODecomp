@@ -1411,7 +1411,7 @@ void CCCreature::PlaySoundSetVoice(int strId, unsigned char force)
             {
                 anim->StopVoice(false, true);
             }
-            EclipseGame *game = EclipseGame::Get();
+            EclipseGame *game = GetEclipseGame();
             int nonZero = (game->captureFrameRate != 0.0f) ? 1 : 0;
             anim->PlayVoice(local_2c, local_0c, local_28, ((unsigned char)nonZero == 0), true,
                             &soundEmitter.reverbPreset);
@@ -1477,7 +1477,7 @@ void CCCreature::OnCommandStarted(int commandType)
 // FUNCTION: 0x006A00D0
 void CCCreature::SetEquippedItemsEffectsActive(bool active)
 {
-    unsigned int count = equipment.Get()->ItemLocation::GetItemCount();
+    unsigned int count = equipment.Get()->CountItems();
     unsigned int i = 0;
     if (active)
     {
@@ -3736,7 +3736,7 @@ ECBase::ECString *SmartData::IndexedPointerMemberLookup<Equipment *>::GetMemberN
 // FUNCTION: 0x006A4750
 template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<Equipment>::GetValue()
 {
-    return location->GetItemAttributeByIndex(index);
+    return view->GetItemAttributeByIndex(index);
 }
 
 // FUNCTION: 0x006A4770
@@ -4415,7 +4415,7 @@ CCItem *CCCreature::FindAbilityItem(int abilityId, ECBase::ECString *tag, bool a
 {
     CCItem *fallback = 0;
     ItemLocation *loc = inventory.Get()->backpack.Get();
-    unsigned int count = loc->ItemLocation::GetItemCount();
+    unsigned int count = loc->CountItems();
     for (unsigned int i = 0; i < count; ++i)
     {
         CCItem *item = loc->GetItemByIndex(i);
@@ -6803,7 +6803,7 @@ void CCCreature::CreateMeleeRings()
     CCCreature *self = this;
     unsigned int i;
     MeleeRings *rings = &meleeRings;
-    rings->DestroyRings();
+    rings->Destroy();
     unsigned int appearanceType = appearance->appearanceType;
     float lo;
     float fc = PersonalSpace();
@@ -12288,7 +12288,7 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
             if (g_clientExoApp->GetGameMode() != 9)
             {
                 ApplyAllEffects(false);
-                unsigned int count = equipment.Get()->ItemLocation::GetItemCount();
+                unsigned int count = equipment.Get()->CountItems();
                 for (unsigned int i = 0; i < count; ++i)
                 {
                     CCItem *item = equipment.Get()->GetItemByIndex(i);

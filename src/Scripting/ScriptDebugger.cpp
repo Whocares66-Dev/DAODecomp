@@ -312,13 +312,13 @@ int ScriptDebugger::AllocVariableSlot()
         w4[i].Assign(L"");
     }
     if (flagsA)
-        ECMemory::Free(flagsA);
+        ::operator delete(flagsA);
     if (seenInFrame)
-        ECMemory::Free(seenInFrame);
+        ::operator delete(seenInFrame);
     if (flagsB)
-        ECMemory::Free(flagsB);
+        ::operator delete(flagsB);
     if (slots)
-        ECMemory::Free(slots);
+        ::operator delete(slots);
     if (names90)
         delete[] names90;
     if (types)

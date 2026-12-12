@@ -2282,7 +2282,7 @@ bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
 {
     bool bVar1 = GUISystem::Initialize(arg);
     GuiCommands::RegisterDragonAgeCommands(&scaleformManager->commands);
-    EclipseGame *game = EclipseGame::Get();
+    EclipseGame *game = GetEclipseGame();
     if (game->f1E8 != 0)
         CacheScene(ScriptConst::GUI_START_MENU);
     return bVar1;
@@ -4173,7 +4173,7 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     AddNamedMember(L"GuiHighlights", &attr1b4);
 
     ECBase::ECDynArray<HighlightInfo *> *highlights = attr1b4.GetValueAddress();
-    highlights->resize(0x20, 0);
+    highlights->Resize(0x20, 0);
     for (unsigned int i = 0; i < 0x20; ++i)
     {
         *highlights->GetOrDefault(i) = new HighlightInfo();

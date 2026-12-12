@@ -565,7 +565,7 @@ void LockerManager::ClearQueues()
         {
             if (FirstUpload(uploadQueue).buffer)
             {
-                ECMemory::Free(FirstUpload(uploadQueue).buffer);
+                ::operator delete(FirstUpload(uploadQueue).buffer);
                 FirstUpload(uploadQueue).buffer = 0;
             }
             uploadQueue.RemoveAt(0);
@@ -583,7 +583,7 @@ void LockerManager::ClearQueues()
 bool LockerManager::QueueUpload(LockerUploadRequest req)
 {
     unsigned count = 0;
-    if (EclipseGame::Get() != 0 && EclipseGame::Get()->IsConsoleEnabled())
+    if (GetEclipseGame() != 0 && GetEclipseGame()->IsConsoleEnabled())
         return true;
 
     {
@@ -1416,7 +1416,7 @@ bool LockerManager::Connect()
     }
     const char *name = static_cast<Fesl::UserInfo *>(
         static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())->GetUnk04();
-    reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->Format(buf);
+    FUN_0041E250()->vf54()->Format(buf);
     strncpy(transfer.host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(transfer.name24, name, 0x40);
     void *pv;
