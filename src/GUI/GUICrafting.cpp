@@ -7,11 +7,6 @@
 #include "CraftItemMessage.h"
 #include "Messages/DataStream.h"
 #include "CharGen.h"
-
-Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
-
-Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
-
 #include "GUI/Ingredient.h"
 #include "CResRef.h"
 #include "ItemTemplate.h"
@@ -51,6 +46,10 @@ Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
 #include "GUI/HighlightInfo.h"
 #include "GUI/TournamentScoreboardEntry.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+
+Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
 

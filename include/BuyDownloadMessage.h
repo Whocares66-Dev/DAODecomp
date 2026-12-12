@@ -1,7 +1,9 @@
 #pragma once
 #include "Messages/Message.h"
-using Messages::ClassInfo;
 #include "ECBase/ECString.h"
+
+using Messages::ClassInfo;
+
 class BuyDownloadMessage : public Messages::Message
 {
   public:

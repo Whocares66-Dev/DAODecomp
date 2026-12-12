@@ -8,9 +8,6 @@
 #include "Messages/DataStream.h"
 #include "StopMovieMessage.h"
 #include "PushGUIScreenMessage.h"
-
-Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
-
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
@@ -32,6 +29,8 @@ Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
 #include "GUI/DragonAgeGUISystem.h"
 #include "GuiExternal.h"
 #include "Endian.h"
+
+Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
 
 // <windows.h> names these as macros; the class methods keep their own names
 #undef SendMessage

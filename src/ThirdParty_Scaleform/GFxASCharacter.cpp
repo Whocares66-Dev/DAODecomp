@@ -10,12 +10,11 @@
 #include "gfx/GMemory.h"
 #include "gfx/GFxEvent.h"
 #include "gfx/GFxCharacterDef.h"
+#include "gfx/GFxPlayerImpl.h"
 
 const char *g_gfxBlendModeNames[15] = {"normal",  "normal", "layer",      "multiply", "screen",
                                        "lighten", "darken", "difference", "add",      "subtract",
                                        "invert",  "alpha",  "erase",      "overlay",  "hardlight"};
-
-#include "gfx/GFxPlayerImpl.h"
 
 // FUNCTION: 0x0097AFA0 GFxASCharacter::SetEnabledFlag
 

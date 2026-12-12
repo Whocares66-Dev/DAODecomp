@@ -2,9 +2,6 @@
 #include "PCH/GUIPCH.h"
 #include "AddInDetailsMessage.h"
 #include "AddInStatusMessage.h"
-
-Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
-
 #include "GUI/GUIContentManager.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/DialogBoxClosedMessage.h"
@@ -23,6 +20,8 @@ Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
 #include "AddInEnableMessage.h"
 #include "GoToRedeemCodeMessage.h"
 #include "GUIPRCDialogResultMessage.h"
+
+Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
 
 extern CClientExoApp *g_clientExoApp;
 

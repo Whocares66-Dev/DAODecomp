@@ -10,12 +10,6 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/Vector3.h"
-
-// VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1EF38 (X), 0x00C1EF3C (Y)
-int g_lastProjectedScreenY;
-
-int g_lastProjectedScreenX;
-
 #include <math.h>
 #include <ostream>
 #include "Math/Vector4f.h"
@@ -23,6 +17,10 @@ int g_lastProjectedScreenX;
 #include <dao_x87.h>
 #include <xmmintrin.h>
 
+// VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1EF38 (X), 0x00C1EF3C (Y)
+int g_lastProjectedScreenY;
+
+int g_lastProjectedScreenX;
 
 // FUNCTION: 0x004655A0
 const ECBase::ECString *Renderer::ICameraInternal::GetName()

@@ -1,12 +1,8 @@
 #include "PCH/CorePCH.h"
-
-void __cdecl operator delete(void *) throw();
-
 #include "RandomGenerator.h"
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
 #include <stddef.h>
+#include <new>
+#include <cstring>
 
 // From src/Core/0x004E7030_RandomGenerator_RandomGenerator.cpp
 // FUNCTION: 0x004E7030

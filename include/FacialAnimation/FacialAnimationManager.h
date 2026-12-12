@@ -11,6 +11,7 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include <stddef.h>
 
 class Resources;
 namespace OC3Ent
@@ -78,4 +79,3 @@ class FacialAnimationManager : public IFacialAnimationManager
     char pad_00C9[0x3];                                                 // +0xC9 to the end, nothing proves a field
 };
 } // namespace FacialAnimation
-#include <stddef.h>

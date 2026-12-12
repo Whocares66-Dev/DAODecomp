@@ -4,11 +4,8 @@
 #include "PCH/GraphicsPCH.h"
 #include "Math/Vector3Normalized.h"
 #include "FixedArray.h"
-template <> FixedArray<unsigned>::~FixedArray() throw();
-
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
-#include "GraphicsStructures/CSpeedTreeWind/ClothParameters.h"
 #include "GraphicsStructures/ClothWind.h"
 #include "Graphics/IWindInstance.h"
 #include "Graphics/IWindInstanceContainer.h"

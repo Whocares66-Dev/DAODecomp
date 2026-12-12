@@ -1,16 +1,9 @@
 #include "PCH/CorePCH.h"
 #include "Clock.h"
-
-void __cdecl operator delete(void *) throw();
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 #include <stddef.h>
-
-void __cdecl _invalid_parameter_noinfo();
-
-namespace Clock
-{
-}
+#include <new>
 
 // From
 // src/Core/0x004CAA00_Multithreading_SynchSafeDeleteQueue_IsStillReferenced.cpp

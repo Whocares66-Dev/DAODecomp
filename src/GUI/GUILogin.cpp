@@ -4,9 +4,6 @@
 #include "PCH/GUIPCH.h"
 #include "ErrorResultMessage.h"
 #include "SetForwardingIdMessage.h"
-
-Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
-
 #include "GUI/GUILogin.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "CClientExoApp.h"
@@ -50,6 +47,8 @@ extern CClientOptions *g_ClientOptions;
 extern CClientExoApp *g_clientExoApp;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
+
+Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
 

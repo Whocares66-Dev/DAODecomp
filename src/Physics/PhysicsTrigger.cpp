@@ -7,10 +7,8 @@
 #ifndef WIN32
 #define WIN32
 #endif
+#include <new>
 #include "Physics/PhysicsTrigger.h"
-
-void __cdecl operator delete(void *) throw();
-
 #include "Physics/TriggerEventObjImp.h"
 #pragma push_macro("min")
 #pragma push_macro("max")
@@ -19,7 +17,6 @@ void __cdecl operator delete(void *) throw();
 #include <NxPhysics.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
-
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Physics/PhysicsControllerCapsule.h"
