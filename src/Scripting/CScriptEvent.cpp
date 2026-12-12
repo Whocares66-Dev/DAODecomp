@@ -18,8 +18,6 @@
 #include <string.h>
 #include <vector>
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int index);
 

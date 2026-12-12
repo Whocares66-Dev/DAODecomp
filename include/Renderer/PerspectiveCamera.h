@@ -1,7 +1,7 @@
 #pragma once
 // Renderer::PerspectiveCamera: ICameraInternal with a perspective projection.
-// 0x150 bytes (structs.csv), vftable 0x00B2xxxx: ICameraInternal's slots with
-// 3, 7, 17, 20, 21, 33 and 40 overridden, SetProjectionParameters new at 41.
+// 0x150 bytes (structs.csv), vftable 0x00B58604: ICameraInternal's slots with
+// 0, 2, 3, 7, 17, 20, 21, 26, 29, 30, 33 and 40 overridden, SetProjectionParameters new at 41.
 #include <stddef.h>
 #include "Renderer/ICameraInternal.h"
 namespace Math { class Plane; }
@@ -32,7 +32,7 @@ class PerspectiveCamera : public ICameraInternal
     virtual float GetAspectRatio();                 // slot 7, 0x00A25A00
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint,
                                       Math::Vector4f *farPoint); // slot 17, 0x00A262D0
-    virtual void GetFrustumCorners(Math::Vector4f *outCorners);  // slot 20
+    virtual void GetFrustumCorners(Vector3f *outCorners);        // slot 20, 0x00A25C00
     virtual void GetFrustumPlanes(Math::Plane *planesOut);              // slot 21, 0x00A25FF0
     virtual float GetFieldOfView();                              // slot 33, 0x00A259F0
     virtual void BuildProjection();                              // slot 40, 0x00A25AD0

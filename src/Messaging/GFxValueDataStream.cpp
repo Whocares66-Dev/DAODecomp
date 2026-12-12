@@ -2,12 +2,6 @@
 #include "Messages/GFxValueDataStream.h"
 #include "ECBase/ECString.h"
 
-namespace ECBase
-{
-}
-
-int _ftol2_sse();
-
 // From src/Messaging/0x00527080_Messages_GFxValueDataStream_SetValues.cpp
 // FUNCTION: 0x00527080
 void Messages::GFxValueDataStream::SetValues(void *values, unsigned int count)

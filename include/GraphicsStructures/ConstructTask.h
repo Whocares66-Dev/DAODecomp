@@ -6,7 +6,7 @@
 // its own (an abstract base: Execute stays pure).
 //
 // Size 0x1C: every derived class starts its own members at +0x1C
-// (ConstructObjectTask::unk1C, ConstructMergeObjectTask +0x1C,
+// (ConstructObjectTask::completionEvent, ConstructMergeObjectTask +0x1C,
 // ConstructMorphMergeObjectTask +0x1C: structs.csv
 // ConstructMorphMergeObjectTask.field1C, the event stored by its constructor
 // 0x005794F0). Constructor: inline in every derived constructor, `push 5; call

@@ -7,6 +7,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Core/ListQueue.h"
+#include "Destroyer.h"
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 #include "Multithreading/Mutex.h"
@@ -200,13 +201,7 @@ class EclipseGame
     unsigned char unk25A;                                    // +0x25A
     unsigned char shutdownStarted;                           // +0x25B: 0x0040DF18
     int frameCount;                                          // +0x25C: 0x0040DF1E
-    // +0x260: the queue inside a struct with a compiler-made constructor: the
-    // constructor 0x0040DCB0 schedules its ListQueue call (0x0040DF24) so only
-    // through the wrapper; Shutdown ExecuteAndDeleteAll()s it
-    struct PendingQueue
-    {
-        Core::ListQueue<void *> list260;
-    } pending;
+    Destroyer pending; // +0x260: 0x0040DF24 constructs its queue, 0x0062CFEA adds an ability instance.
     bool f270;  // +0x270: 0x00404F56 in ProcessCommandLineOption
     int unk274; // +0x274
     int unk278; // +0x278

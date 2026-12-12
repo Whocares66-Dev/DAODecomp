@@ -12,6 +12,25 @@ class PathBase
     {
     }
     PathBase();
+
+    // Also inlined in MovementPath::Reset.
+    inline void Reset()
+    {
+        tailLength = -1.0f;
+        hasValidSearch = false;
+        routeSearchDone = false;
+        smoothedThroughIndex = 0;
+        collapseEndIndex = 0;
+        abstractRouteIndex = 0;
+        legStartCell = 0;
+        cornerPassCount = 0;
+        cornersCutThroughIndex = 0;
+        stepCount = 0;
+        incompleteLegCount = 0;
+        abstractRoute.resize(0);
+        superRoute.resize(0);
+    }
+
     bool hasValidSearch;                     // +0x0
     bool routeSearchDone;                    // +0x1
     char pad_0002[0x2];                      // +0x2 unproven

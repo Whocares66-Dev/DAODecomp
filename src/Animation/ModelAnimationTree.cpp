@@ -285,21 +285,21 @@ bool ModelAnimationTree::IsLooping(const wchar_t *name, bool *looping)
 }
 
 // FUNCTION: 0x00813CF0
-unsigned char ModelAnimationTree::GetNodesWithClips(ECBase::ECDynArray<unsigned int> *outVector)
+unsigned char ModelAnimationTree::GetNodesWithClips(ECBase::ECDynArray<const wchar_t *> *outVector)
 {
-    return treeDefinition.Get()->GetNodesWithClips(*(outVector));
+    return treeDefinition.Get()->GetNodesWithClips(*outVector);
 }
 
 // FUNCTION: 0x00813D10
-bool ModelAnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *out)
+bool ModelAnimationTree::GetClipNames(ECBase::ECDynArray<const wchar_t *> *out)
 {
-    return treeDefinition.Get()->GetClipNames((out));
+    return treeDefinition.Get()->GetClipNames(out);
 }
 
 // FUNCTION: 0x00813D30
-void ModelAnimationTree::GetNodeNames(void *outVector)
+void ModelAnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> *outVector)
 {
-    treeDefinition.Get()->GetNodeNames(static_cast<ECBase::ECDynArray<const wchar_t *> *>(outVector));
+    treeDefinition.Get()->GetNodeNames(outVector);
 }
 
 // FUNCTION: 0x00813D50

@@ -17,13 +17,6 @@ std::wistream *StreamReadInt4(std::wistream *stream, int *values);
 
 std::wistream *StreamReadFloat4(std::wistream *stream, float *value);
 
-} // namespace Messages
-extern unsigned int __security_cookie;
-
-void __fastcall __security_check_cookie(unsigned int cookie);
-
-namespace Messages
-{
 // Messages::DataStream's virtual destructor is the header's inline empty body;
 // this unit emits its out-of-line copy for DataStream's vftable, which the
 // constructor below needs.

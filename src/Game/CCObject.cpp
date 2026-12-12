@@ -1209,7 +1209,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
     // GetFrustumCorners writes eight aligned vectors. Their default constructors
     // initialize xyz before the camera fills them.
     Vector3f corners[8];
-    camera->GetFrustumCorners(reinterpret_cast<Math::Vector4f *>(corners));
+    camera->GetFrustumCorners(corners);
     SetFrustumPlane(planes[0], corners[3], corners[1], corners[7]);
     SetFrustumPlane(planes[1], corners[0], corners[2], corners[4]);
     SetFrustumPlane(planes[2], corners[0], corners[1], corners[4]);

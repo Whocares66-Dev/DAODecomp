@@ -13,6 +13,7 @@
 #include "Gff4/TypeWord.h"
 #include "Math/Matrix4x4f.h"
 #include <algorithm>
+#include <new>
 #include <string.h>
 #include <utility>
 #include <vector>
@@ -71,17 +72,23 @@ void SwapImageEndian(void *image, unsigned int size);
 
 namespace
 {
-inline unsigned int *FieldAt(const Gff4::ImageView &image, unsigned int offset)
+inline unsigned int ReadDword(const char *source)
 {
-    return reinterpret_cast<unsigned int *>(image.data->Data() + offset);
+    unsigned int value;
+    memcpy(&value, source, sizeof(value));
+    return value;
 }
 
-// List and string payloads follow the same data base as fields. VC8 loads the
-// header offset separately on these two paths in SwapStructEndian.
-inline unsigned int *DataAt(const Gff4::ImageView &image, unsigned int offset)
+inline char *FieldAt(const Gff4::ImageView &image, unsigned int offset)
+{
+    return image.data->Data() + offset;
+}
+
+// VC8 loads the header offset separately for list and string payloads in SwapStructEndian.
+inline char *DataAt(const Gff4::ImageView &image, unsigned int offset)
 {
     unsigned int dataBase = image.data->dataOffset;
-    return reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(image.data) + dataBase + offset);
+    return reinterpret_cast<char *>(image.data) + dataBase + offset;
 }
 
 } // namespace
@@ -202,7 +209,7 @@ bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b)
 // FUNCTION: 0x00A2A9C0
 void *Gff4::FlatRef::GetDataPtr()
 {
-    return const_cast<unsigned char *>(file->data.GetData()) + dataOffset;
+    return file->data.Begin() + dataOffset;
 }
 
 // FUNCTION: 0x00A2AA10
@@ -234,8 +241,7 @@ void Gff4::FlatRef::SetOffsetField(Field *field, unsigned int value)
             if (!isList)
                 return;
         }
-        unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
-        *p = value;
+        memcpy(GetFieldPtr(field), &value, sizeof(value));
     }
 }
 
@@ -334,18 +340,18 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
     if (visited[offset])
         return;
 
-    unsigned int *field = FieldAt(image, offset);
+    char *field = FieldAt(image, offset);
     unsigned int target;
 
     if (static_cast<bool>((type.value >> 31) & 1))
     {
-        target = *field;
+        target = ReadDword(field);
         TypeWord elementType(type.value & 0x7fffffff);
         Endian::SwapUInt32Array(field, 1);
         if (target != 0xffffffff)
         {
-            unsigned int *list = DataAt(image, target);
-            unsigned int count = *list;
+            char *list = DataAt(image, target);
+            unsigned int count = ReadDword(list);
             if (visited[target])
                 return;
             Endian::SwapUInt32Array(list, 1);
@@ -386,12 +392,12 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
     else if (static_cast<bool>((type.value >> 29) & 1))
     {
         TypeWord targetType(type);
-        unsigned int *value;
+        char *value;
         unsigned int valueOffset;
         if ((type.value & 0xffff) == 0xffff)
         {
-            targetType.value = *field;
-            value = field + 1;
+            targetType.value = ReadDword(field);
+            value = field + sizeof(unsigned int);
             valueOffset = offset + 4;
             Endian::SwapUInt32Array(field, 1);
         }
@@ -407,7 +413,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
         }
         else
         {
-            unsigned int targetOffset = *value;
+            unsigned int targetOffset = ReadDword(value);
             Endian::SwapUInt32Array(value, 1);
             if (targetOffset != 0xffffffff)
                 SwapStructEndian(image, targetType, targetOffset, visited);
@@ -426,12 +432,13 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
     }
     else if ((type.value & 0xffff) == kFieldTypeString)
     {
-        target = *field;
+        target = ReadDword(field);
         Endian::SwapUInt32Array(field, 1);
         if (target != 0xffffffff && !visited[target])
         {
-            unsigned int *text = DataAt(image, target);
-            Endian::SwapWordArray(text + 1, *text);
+            char *text = DataAt(image, target);
+            const unsigned int count = ReadDword(text);
+            Endian::SwapWordArray(text + sizeof(unsigned int), count);
             Endian::SwapUInt32Array(text, 1);
             visited[target] = true;
         }
@@ -439,7 +446,8 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
     else if ((type.value & 0xffff) == kFieldTypeTlkString)
     {
         Endian::SwapUInt32Array(field, 1);
-        if (field[1] != 0)
+        unsigned int textOffset = ReadDword(field + sizeof(unsigned int));
+        if (textOffset != 0)
             SwapStructEndian(image, TypeWord(kFieldTypeString), offset + 4, visited);
     }
     else if (GetPrimitiveSize(type.value) > 1)
@@ -560,12 +568,12 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
         total += (alignment - total % alignment) % alignment;
     }
 
-    const Field *data = value.fields.GetData();
+    Field *data = value.fields.Begin();
     TemplateView view;
     view.imageBase = 0;
     view.imageSize = 0;
     view.record = &value;
-    view.fields = const_cast<Field *>(data);
+    view.fields = data;
 
     Template result;
     ECBase::ECDynArray<Field> &fields = result.fields;
@@ -673,26 +681,26 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
     unsigned int alignedHeaderSize = alignPad + headerSize;
 
     image.Resize(data.size() + alignPad + headerSize, 0xff);
-    unsigned char *imgPtr = const_cast<unsigned char *>(image.GetData());
+    unsigned char *imgPtr = image.Begin();
 
     head.structCount = templates.size();
     head.dataOffset = alignedHeaderSize;
     head.platform = platform;
     memcpy(imgPtr, &head, sizeof(head));
 
-    TemplateRecord *tmplOut = (TemplateRecord *)(imgPtr + sizeof(FileHeader));
-    Field *fieldOut = (Field *)(imgPtr + sizeof(FileHeader) + numTemplates * sizeof(TemplateRecord));
+    TemplateRecord *tmplOut = new (imgPtr + sizeof(FileHeader)) TemplateRecord[numTemplates];
+    unsigned char *fieldOut = imgPtr + sizeof(FileHeader) + numTemplates * sizeof(TemplateRecord);
     for (unsigned int i = 0; i < numTemplates; ++i)
     {
         TemplateView view;
         GetTemplateView(&view, i);
         *tmplOut = *view.record;
-        tmplOut->fieldOffset = (unsigned int)((unsigned char *)fieldOut - imgPtr);
-        unsigned int fc = (unsigned int)view.GetFieldCount();
+        tmplOut->fieldOffset = fieldOut - imgPtr;
+        unsigned int fc = view.GetFieldCount();
         for (unsigned int j = 0; j < fc; ++j)
         {
-            *fieldOut = *view.GetFieldByIndex(j);
-            ++fieldOut;
+            memcpy(fieldOut, view.GetFieldByIndex(j), sizeof(Field));
+            fieldOut += sizeof(Field);
         }
         ++tmplOut;
     }
@@ -703,11 +711,11 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
     if (needSwap)
     {
         unsigned int imageSize = image.size();
-        SwapImageEndian(const_cast<unsigned char *>(image.GetData()), imageSize);
+        SwapImageEndian(image.Begin(), imageSize);
     }
 
-    *outData = const_cast<unsigned char *>(image.GetData());
-    *outSize = (int)image.size();
+    *outData = image.Begin();
+    *outSize = image.size();
 }
 
 // FUNCTION: 0x00A2C240

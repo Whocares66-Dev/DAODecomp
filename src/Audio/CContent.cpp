@@ -257,7 +257,7 @@ bool EclipsePrivate::CContent::GetPositionMs(unsigned int *)
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
-bool EclipsePrivate::CContent::IsAmbientVO(ECBase::ECString *)
+bool EclipsePrivate::CContent::IsAmbientVO(const ECBase::ECString *)
 {
     return 0;
 }

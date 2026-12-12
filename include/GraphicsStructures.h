@@ -1,109 +1,50 @@
 #pragma once
 
-// Free functions defined in GraphicsStructures.cpp, declared here once for all users.
+#include "Math/Vector3f.h"
+#include <vector>
+
 namespace ECBase
 {
-class ECString;
+template <class T> class ECDynArray;
 } // namespace ECBase
+
 namespace Graphics
 {
 class Batch;
-} // namespace Graphics
-namespace Graphics
-{
 class GraphicsDriver;
-} // namespace Graphics
-namespace Graphics
-{
 class IBaseObject;
 } // namespace Graphics
-namespace GraphicsStructures
-{
-class Font;
-} // namespace GraphicsStructures
-namespace GraphicsStructures
-{
-class ObjectNode;
-} // namespace GraphicsStructures
-namespace GraphicsStructures
-{
-class ObjectNodeBlueprint;
-} // namespace GraphicsStructures
+
 namespace Math
 {
 class Vector4f;
-} // namespace Math
-namespace Math
-{
 class VectorUA4f;
 } // namespace Math
 
 namespace GraphicsStructures
 {
-void AddNodeTreeRenderFlags(ObjectNode *, unsigned int);
-} // namespace GraphicsStructures
+class Font;
 
-namespace GraphicsStructures
-{
-::Graphics::Batch * CreateBoxDeviceMesh(float *, float *);
-} // namespace GraphicsStructures
+void SetPrimitiveColor(const ::Math::VectorUA4f *colour);                        // 0x00555890
+void SetPrimitiveMaterialFlags(bool wireframe, bool isDynamic);                  // 0x00556050
+void SetColor(::Graphics::IBaseObject *object, const ::Math::VectorUA4f *color); // 0x00556170
 
-namespace GraphicsStructures
-{
-void SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ::ECBase::ECString &);
-} // namespace GraphicsStructures
+::Graphics::Batch *CreateSphereDeviceMesh(const ::Math::Vector4f *centre, float radius, int segments); // 0x005568C0
+::Graphics::Batch *CreateBoxDeviceMesh(float *corner0, float *corner1);                                // 0x00556A40
 
-namespace GraphicsStructures
-{
-void SetColor(::Graphics::IBaseObject *, const ::Math::VectorUA4f *);
-} // namespace GraphicsStructures
+void ShutdownPrimitives();                                                               // 0x00556C50
+void InitializePrimitives(::Graphics::GraphicsDriver *device, Font *font, int segments); // 0x005590E0
 
-namespace GraphicsStructures
-{
-void SetPrimitiveMaterial(::Graphics::IBaseObject *, bool, bool);
-} // namespace GraphicsStructures
+::Graphics::IBaseObject *CreateBoxPrimitive(const ::Math::Vector4f *corner, const ::Math::Vector4f *size, bool physics,
+                                            int collisionMask, bool collisionResponse, bool isDynamic,
+                                            float density); // 0x00559260
+::Graphics::IBaseObject *CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
+                                                     ::ECBase::ECDynArray<unsigned int> *colours,
+                                                     bool physics); // 0x00559620
+::Graphics::IBaseObject *CreatePolygonPrimitive(const Vector3f *lines, unsigned int lineCount,
+                                                const Vector3f *triangles, int triangleCount,
+                                                const ::Math::Vector4f *triangleColor,
+                                                const ::Math::Vector4f *lineColor); // 0x00559BE0
 
-namespace GraphicsStructures
-{
-void BuildCircleVertices(const float *, float, int, float *);
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void SetNodeTreeFloatParameter(ObjectNode *, const ::ECBase::ECString &, float);
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void SetNodeTreeParameter(ObjectNode *, const ::ECBase::ECString *, const ::Math::VectorUA4f *);
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void AdvanceFrameStamp();
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void ShutdownPrimitives();
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void InitializePrimitives(::Graphics::GraphicsDriver *, Font *, int);
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-::Graphics::IBaseObject * CreateBoxPrimitive(const ::Math::Vector4f *, const ::Math::Vector4f *, bool, int, bool, bool, float);
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void SetPrimitiveColor(const ::Math::VectorUA4f *);
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-void SetPrimitiveMaterialFlags(bool, bool);
+void AdvanceFrameStamp(); // 0x00559D40
 } // namespace GraphicsStructures

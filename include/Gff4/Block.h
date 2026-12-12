@@ -54,7 +54,7 @@ class Block
     }
     inline __declspec(noinline) void WriteUint32(unsigned int offset, const unsigned int *value) // 0x00474E10
     {
-        *(unsigned int *)(data + offset) = *value;
+        memcpy(data + offset, value, sizeof(*value));
     }
     void WriteVector4AlignedAt(unsigned int offset, const __m128 *source); // 0x005FE3E0
     void WriteByte(unsigned int offset, const unsigned char *value);   // 0x0062A040

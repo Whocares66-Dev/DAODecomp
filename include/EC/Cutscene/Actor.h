@@ -179,7 +179,7 @@ class __declspec(align(16)) Actor
     Quaternion GetStageLocalOrientation();                  // 0x007CF6F0
     float *GetStageLocalOrientation(float *out);            // 0x007CF6F0
     Math::Vector4f *GetStageLocalPosition(Math::Vector4f *out); // 0x007CF640
-    void *GetStagePlacePosition(void *out, ECBase::ECString *placeTag); // 0x007D3600
+    Math::Vector4f *GetStagePlacePosition(Math::Vector4f *out, ECBase::ECString *placeTag); // 0x007D3600
     bool HasHeadtrackingAction();                           // 0x007D09C0
     bool HasRealignContAt(float time);                      // 0x007D0A50
     void PlayOrUpdateAnimation(bool *playing, ECBase::ECString *treeName, ECBase::ECString *clipName, float clipTime,

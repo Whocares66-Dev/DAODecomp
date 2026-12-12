@@ -2200,11 +2200,11 @@ void AnimBase::StopTreeAnimations(const ECBase::ECString &tree)
     Multithreading::SynchSafePointer<Animation::AnimationTree> found = mgr->FindTree(treeName);
     if (found.target != 0)
     {
-        ECBase::ECDynArray<unsigned int> nodes(0);
+        ECBase::ECDynArray<const wchar_t *> nodes(0);
         found.Get()->GetNodesWithClips(nodes);
         for (unsigned int i = 0; i < nodes.size(); ++i)
         {
-            StopAnimation((const wchar_t *)nodes[i], &tree);
+            StopAnimation(nodes[i], &tree);
         }
     }
 }

@@ -35,9 +35,9 @@ class PlatformWin32 : public IPlatform
     virtual void UnclipCursor();                                     // 0x004139A0
     virtual void HoldCursor();                                       // 0x00414630
     virtual void ReleaseCursor();                                    // 0x00414700
-    virtual void SetCursorByName(ECBase::ECString *name);            // 0x00415490
+    virtual void SetCursorByName(const ECBase::ECString *name);      // 0x00415490
     virtual bool GetCursorEdge(int *out);                            // 0x004139C0
-    virtual void SetCursorClientPosition(int x, int y);              // 0x00414750
+    virtual void SetCursorClientPosition(POINT point);               // 0x00414750
     virtual void ApplyPendingDisplayMode();                          // 0x00413CB0
     virtual Rect *GetClientRect(Rect *out);                           // 0x00413DD0
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed); // 0x00413D70
@@ -71,8 +71,7 @@ class PlatformWin32 : public IPlatform
     bool windowActive;          // +0x61
     WStringMap<HICON__ *> cursors; // +0x64
     HICON__ *currentCursor;        // +0x90
-    int lastMouseX;             // +0x94
-    int lastMouseY;             // +0x98
+    POINT lastMousePosition;       // +0x94
     bool cursorInside;          // +0x9C
 };
 } // namespace Eclipse

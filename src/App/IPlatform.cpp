@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AppPCH.h"
+#include <windows.h>
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 #include <new>
@@ -158,7 +159,7 @@ bool Eclipse::IPlatform::SetPendingDisplayMode(int, int, bool)
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void Eclipse::IPlatform::SetCursorClientPosition(int, int)
+void Eclipse::IPlatform::SetCursorClientPosition(POINT)
 {
 }
 
@@ -181,7 +182,7 @@ ECBase::ECString Eclipse::IPlatform::GetExecutableVersion()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Eclipse::IPlatform::SetCursorByName(ECBase::ECString *)
+void Eclipse::IPlatform::SetCursorByName(const ECBase::ECString *)
 {
 }
 

@@ -1,26 +1,31 @@
 #pragma once
-#include "Multithreading/Task.h"
-#include "ECBase/ECString.h"
+
 #include "GraphicsStructures/ConstructTask.h"
 #include "GraphicsStructures/ObjectParams.h"
+
 namespace Multithreading
 {
 class Event;
 }
+
 namespace GraphicsStructures
 {
 class ConstructObjectTask : public ConstructTask
 {
   public:
-    virtual ~ConstructObjectTask();
-    virtual int Execute(float);
-    ConstructObjectTask(Multithreading::Event *, const ObjectParams *, int, int);
-    void Reset(Multithreading::Event *, const ObjectParams *, int, int);
-    ConstructObjectTask();
-    ConstructObjectTask(Multithreading::Event *, const ECBase::ECString *, const ECBase::ECString *, int, int, int, void *, void *, const ECBase::ECString *, const ECBase::ECString *);
-    Multithreading::Event *unk1C;
-    ObjectParams unk20;
-    int unkAC;
-    int unkB0;
+    virtual ~ConstructObjectTask();     // 0x00576AE0
+    virtual int Execute(float timeout); // 0x00572C40
+
+    ConstructObjectTask(Multithreading::Event *event, const ObjectParams *params, int limit, int pool); // 0x005774A0
+    void Reset(Multithreading::Event *event, const ObjectParams *params, int limit, int pool);          // 0x00577520
+    ConstructObjectTask();                                                                              // 0x00578200
+    ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name, const ECBase::ECString *objectName,
+                        int limit, int pool, int objectId, int detailParam, int groupsMask,
+                        const ECBase::ECString *replaceNode, const ECBase::ECString *variant); // 0x00578260
+
+    Multithreading::Event *completionEvent; // +0x1C
+    ObjectParams objectParams;              // +0x20
+    int limit;                              // +0xAC
+    int memoryPoolId;                       // +0xB0
 };
 } // namespace GraphicsStructures

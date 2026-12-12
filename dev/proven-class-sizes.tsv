@@ -2353,9 +2353,7 @@ class	sizeof	files	other_sizes
 ?$VectorOps@PAX	1	18	
 ?$VectorOwner@I	1	1	
 ?$VectorStandIn@H	1	1	16(1)
-?$VectorStorage@E	16	1	
 ?$VectorStorage@UBinding@Input@@	16	1	
-?$VectorStorage@UBlock@Pathfinding@@	16	9	
 ?$VectorStub@PAX	1	1	
 ?$VectorUInt@I	1	1	
 ?$VectorView@I	1	1	
@@ -2671,7 +2669,6 @@ class	sizeof	files	other_sizes
 ?$_Allocator_base@UFieldEntry@Gff4@@	1	3	
 ?$_Allocator_base@UGuiMovieEntry@@	1	2	
 ?$_Allocator_base@ULightmapAtlas@ModelPlacement@EC@@	1	1	
-?$_Allocator_base@ULightmapRecord@GraphicsStructures@@	1	1	
 ?$_Allocator_base@UMapping@GroupedInputMappings@Eclipse@@	1	1	
 ?$_Allocator_base@UMaterialParam@HeadPreset@GUI@@	1	1	
 ?$_Allocator_base@UMaterialTextureRequest@Graphics@@	1	1	
@@ -4584,7 +4581,6 @@ class	sizeof	files	other_sizes
 ?$_Ranit@UElem8@@HPBU1@ABU1@	4	1	
 ?$_Ranit@UElem8@Core@@HPBU12@ABU12@	4	1	
 ?$_Ranit@UFieldEntry@Gff4@@HPBU12@ABU12@	4	3	
-?$_Ranit@ULightmapRecord@GraphicsStructures@@HPBU12@ABU12@	4	1	
 ?$_Ranit@UModelWeight@HeadPreset@GUI@@HPBU123@ABU123@	4	1	
 ?$_Ranit@UNode@AnimationTreeBuilder@Animation@@HPBU123@ABU123@	4	1	
 ?$_Ranit@UOfferTag@@HPBU1@ABU1@	4	1	
@@ -5096,7 +5092,6 @@ class	sizeof	files	other_sizes
 ?$_Vector_const_iterator@UElem8@@V?$allocator@UElem8@@@std@@	8	1	
 ?$_Vector_const_iterator@UElem8@Core@@V?$allocator@UElem8@Core@@@std@@	8	1	
 ?$_Vector_const_iterator@UFieldEntry@Gff4@@V?$allocator@UFieldEntry@Gff4@@@std@@	8	3	
-?$_Vector_const_iterator@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	8	1	
 ?$_Vector_const_iterator@UModelWeight@HeadPreset@GUI@@V?$allocator@UModelWeight@HeadPreset@GUI@@@std@@	8	1	
 ?$_Vector_const_iterator@UNode@AnimationTreeBuilder@Animation@@V?$allocator@UNode@AnimationTreeBuilder@Animation@@@std@@	8	1	
 ?$_Vector_const_iterator@UOfferTag@@V?$allocator@UOfferTag@@@std@@	8	1	
@@ -5206,7 +5201,6 @@ class	sizeof	files	other_sizes
 ?$_Vector_iterator@UElem12A@@V?$allocator@UElem12A@@@std@@	8	2	
 ?$_Vector_iterator@UElem8@@V?$allocator@UElem8@@@std@@	8	1	
 ?$_Vector_iterator@UElem8@Core@@V?$allocator@UElem8@Core@@@std@@	8	1	
-?$_Vector_iterator@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	8	1	
 ?$_Vector_iterator@UModelWeight@HeadPreset@GUI@@V?$allocator@UModelWeight@HeadPreset@GUI@@@std@@	8	1	
 ?$_Vector_iterator@UNode@AnimationTreeBuilder@Animation@@V?$allocator@UNode@AnimationTreeBuilder@Animation@@@std@@	8	1	
 ?$_Vector_iterator@UOfferTag@@V?$allocator@UOfferTag@@@std@@	8	1	
@@ -5383,7 +5377,6 @@ class	sizeof	files	other_sizes
 ?$_Vector_val@UEntitlementInfo@Online@@V?$allocator@UEntitlementInfo@Online@@@std@@	1	2	
 ?$_Vector_val@UFieldEntry@Gff4@@V?$allocator@UFieldEntry@Gff4@@@std@@	1	3	
 ?$_Vector_val@ULightmapAtlas@ModelPlacement@EC@@V?$allocator@ULightmapAtlas@ModelPlacement@EC@@@std@@	1	1	
-?$_Vector_val@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	1	1	
 ?$_Vector_val@UMapping@GroupedInputMappings@Eclipse@@V?$allocator@UMapping@GroupedInputMappings@Eclipse@@@std@@	1	1	
 ?$_Vector_val@UMaterialParam@HeadPreset@GUI@@V?$allocator@UMaterialParam@HeadPreset@GUI@@@std@@	1	1	
 ?$_Vector_val@UMaterialTextureRequest@Graphics@@V?$allocator@UMaterialTextureRequest@Graphics@@@std@@	1	1	
@@ -5808,7 +5801,6 @@ class	sizeof	files	other_sizes
 ?$allocator@UFieldEntry@Gff4@@	1	3	
 ?$allocator@UGuiMovieEntry@@	1	2	
 ?$allocator@ULightmapAtlas@ModelPlacement@EC@@	1	1	
-?$allocator@ULightmapRecord@GraphicsStructures@@	1	1	
 ?$allocator@UMapping@GroupedInputMappings@Eclipse@@	1	1	
 ?$allocator@UMaterialParam@HeadPreset@GUI@@	1	1	
 ?$allocator@UMaterialTextureRequest@Graphics@@	1	1	
@@ -7103,7 +7095,6 @@ class	sizeof	files	other_sizes
 ?$rebind@UFieldEntry@Gff4@@	1	3	
 ?$rebind@UGuiMovieEntry@@	1	2	
 ?$rebind@ULightmapAtlas@ModelPlacement@EC@@	1	1	
-?$rebind@ULightmapRecord@GraphicsStructures@@	1	1	
 ?$rebind@UMapping@GroupedInputMappings@Eclipse@@	1	1	
 ?$rebind@UMaterialParam@HeadPreset@GUI@@	1	1	
 ?$rebind@UMaterialTextureRequest@Graphics@@	1	1	
@@ -7784,7 +7775,6 @@ class	sizeof	files	other_sizes
 ?$vector@UGuiMovieEntry@@	16	1	
 ?$vector@UItemId@@	16	1	
 ?$vector@ULightmapAtlas@ModelPlacement@EC@@V?$allocator@ULightmapAtlas@ModelPlacement@EC@@@std@@	16	1	
-?$vector@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	16	1	
 ?$vector@UMapping@GroupedInputMappings@Eclipse@@	16	3	
 ?$vector@UMapping@GroupedInputMappings@Eclipse@@V?$allocator@UMapping@GroupedInputMappings@Eclipse@@@std@@	16	1	
 ?$vector@UMaterialParam@HeadPreset@GUI@@V?$allocator@UMaterialParam@HeadPreset@GUI@@@std@@	16	1	
@@ -12774,7 +12764,6 @@ GraphicsStructures::IfaceAt8	4	3
 GraphicsStructures::IfaceAtC	4	2	
 GraphicsStructures::IfaceB180	4	1	
 GraphicsStructures::KindGeometry	448	1	
-GraphicsStructures::LightmapRecord	72	1	
 GraphicsStructures::ListHolder	16	1	
 GraphicsStructures::Manager	4	1	
 GraphicsStructures::MapBank	24	1	
@@ -14872,6 +14861,7 @@ MeshChunkXMLBuilder	136	3
 MeshFrustumCullerBase	352	1	
 MeshHeaderShapePrototype	224	1	
 MeshIface	4	1	
+MeshLightmapRecord	72	1	""
 MeshName	28	1	
 MeshNode	4	1	44(1) 344(1)
 MeshObj	48	1	

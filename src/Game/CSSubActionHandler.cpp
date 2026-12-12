@@ -2078,8 +2078,8 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
                     q = Quaternion::FromYawPitchRoll(-angleTarget, 0.0f, 0.0f);
                     turn = angleAttack;
                 }
-                Math::Vector4f rotated;
-                Quaternion::RotateVector(&rotated, &q, reinterpret_cast<const Vector3 *>(&facing));
+                Vector3f rotated(Vector3f::Uninitialized);
+                Quaternion::RotateVector(&rotated, &q, &facing);
                 Vector3f scaled(rotated.x * distance, rotated.y * distance, rotated.z * distance);
                 outPos = Vector3f(_mm_add_ps(pos.simd, scaled.simd));
                 out->hasTargetPosition = true;

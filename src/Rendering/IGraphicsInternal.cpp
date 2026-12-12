@@ -124,10 +124,6 @@ void InitUmbra(bool toolset);
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
-
-Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
-                                                           ECBase::ECDynArray<unsigned int> *colours, bool physics);
-
 } // namespace GraphicsStructures
 
 static inline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,

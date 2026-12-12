@@ -8,6 +8,7 @@
 #include "Graphics/IMemoryFootprint.h"
 
 class IRoomLayout;
+struct MeshLightmapRecord;
 class Quaternion;
 struct Vector3;
 
@@ -45,7 +46,6 @@ class Morph;
 class Object;
 class ObjectNode;
 class ObjectNodeCrust;
-struct LightmapRecord;
 } // namespace GraphicsStructures
 
 namespace Graphics
@@ -70,8 +70,7 @@ class IBaseObject : public IMemoryFootprint
                                       unsigned int capacity) = 0; // slot  9, 0x00547AE0
     virtual void SetLightmapOnMeshNodes(wchar_t *textures, const Math::VectorUA4f *offsetScale,
                                         const wchar_t *meshName) = 0; // slot 10, 0x00545A90
-    virtual void ApplyLightmapRecords(
-        ECBase::ECDynArray<GraphicsStructures::LightmapRecord> *records) = 0; // slot 11, 0x00548860
+    virtual void ApplyLightmapRecords(ECBase::ECDynArray<MeshLightmapRecord> *records) = 0; // slot 11, 0x00548860
     virtual void vfunction12(int value) = 0;                                  // slot 12, 0x00545C20
     virtual Math::Vector4f GetPlace() = 0;   // slot 13, 0x0054F8C0 (adjustor{4} to IRenderable slot 3, Object
                                              // 0x0054F6F0; by value)

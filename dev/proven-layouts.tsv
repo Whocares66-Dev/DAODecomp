@@ -5928,21 +5928,10 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$VectorLayout@UBinding@Input@@	0x4	4	?	first	1	1	src/Resources/Template.cpp	used
 ?$VectorLayout@UBinding@Input@@	0x8	4	?	last	1	1	src/Resources/Template.cpp	used
 ?$VectorLayout@UBinding@Input@@	0xC	4	?	end	1	0	src/Resources/Template.cpp	used
-?$VectorStorage@E	0x0	4	?	allocator	1	0	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@E	0x4	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@E	0x8	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@E	0xC	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBinding@Input@@	0x0	4	?	allocator	1	0	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBinding@Input@@	0x4	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBinding@Input@@	0x8	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
 ?$VectorStorage@UBinding@Input@@	0xC	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0x0	4	?	allocator	9	1	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0x4	4	?	first	7	3	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0x4	4	int*	first	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0x8	4	?	last	7	2	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0x8	4	int*	last	1	1	src/AI/MapAbstraction.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0xC	4	?	end	7	1	src/AI/0x00A4D8E0_Pathfinding_Pathfinder_Setup.cpp	used
-?$VectorStorage@UBlock@Pathfinding@@	0xC	4	int*	end	1	1	src/AI/MapAbstraction.cpp	used
 ?$WStringMap@PAUTreeRecord@@	0x0	40	MapType	map	1	0	src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp	used
 ?$WStringMap@PAUTreeRecord@@	0x28	4	T	defaultValue	1	0	src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp	used
 ?$WStringMap@PAX	0x0	4	?	entries	1	1	src/Audio/0x005C4980_EclipsePrivate_CContentRenderer_FMOD_AddCategory.cpp	used
@@ -6710,7 +6699,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$_Vector_const_iterator@UElem8@@V?$allocator@UElem8@@@std@@	0x4	4	?	_Myptr	1	0	src/Core/0x005E3720_ECBase_ECDynArray_Clear.cpp	used
 ?$_Vector_const_iterator@UElem8@Core@@V?$allocator@UElem8@Core@@@std@@	0x4	4	?	_Myptr	1	0	src/Core/0x004F3BA0_Core_VectorClear.cpp	used
 ?$_Vector_const_iterator@UFieldEntry@Gff4@@V?$allocator@UFieldEntry@Gff4@@@std@@	0x4	4	?	_Myptr	1	0	src/Resources/Template.cpp	used
-?$_Vector_const_iterator@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	0x4	4	?	_Myptr	1	1	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
 ?$_Vector_const_iterator@UModelWeight@HeadPreset@GUI@@V?$allocator@UModelWeight@HeadPreset@GUI@@@std@@	0x4	4	?	_Myptr	1	0	src/Core/0x00A478E0_ECBase_ECDynArray_RemoveAt.cpp	used
 ?$_Vector_const_iterator@UNode@AnimationTreeBuilder@Animation@@V?$allocator@UNode@AnimationTreeBuilder@Animation@@@std@@	0x4	4	?	_Myptr	1	0	src/Animation/0x00817960_Animation_AnimationTreeBuilder_NodeVector_PushBack.cpp	used
 ?$_Vector_const_iterator@UOfferTag@@V?$allocator@UOfferTag@@@std@@	0x4	4	?	_Myptr	1	0	src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp	used
@@ -6880,7 +6868,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$_Vector_val@UElem8@Core@@V?$allocator@UElem8@Core@@@std@@	0x0	1	?	_Alval	1	0	src/Core/0x004F3BA0_Core_VectorClear.cpp	used
 ?$_Vector_val@UFieldEntry@Gff4@@V?$allocator@UFieldEntry@Gff4@@@std@@	0x0	1	?	_Alval	1	0	src/Resources/Template.cpp	used
 ?$_Vector_val@ULightmapAtlas@ModelPlacement@EC@@V?$allocator@ULightmapAtlas@ModelPlacement@EC@@@std@@	0x0	1	?	_Alval	1	0	src/World/ModelPlacement.cpp	used
-?$_Vector_val@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	0x0	1	?	_Alval	1	0	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
 ?$_Vector_val@UMapping@GroupedInputMappings@Eclipse@@V?$allocator@UMapping@GroupedInputMappings@Eclipse@@@std@@	0x0	1	?	_Alval	1	0	src/Input/0x00894140_Eclipse_GroupedInputMappings_GroupedInputs_GroupedInputs.cpp	used
 ?$_Vector_val@UMaterialParam@HeadPreset@GUI@@V?$allocator@UMaterialParam@HeadPreset@GUI@@@std@@	0x0	1	?	_Alval	1	0	src/GUI/0x007FF760_GUI_GUIPaperdoll_FindMorphMaterialParam.cpp	used
 ?$_Vector_val@UMaterialTextureRequest@Graphics@@V?$allocator@UMaterialTextureRequest@Graphics@@@std@@	0x0	1	?	_Alval	1	0	src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp	used
@@ -10036,9 +10023,6 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$vector@ULightmapAtlas@ModelPlacement@EC@@V?$allocator@ULightmapAtlas@ModelPlacement@EC@@@std@@	0x4	4	?	_Myfirst	1	0	src/World/ModelPlacement.cpp	used
 ?$vector@ULightmapAtlas@ModelPlacement@EC@@V?$allocator@ULightmapAtlas@ModelPlacement@EC@@@std@@	0x8	4	?	_Mylast	1	0	src/World/ModelPlacement.cpp	used
 ?$vector@ULightmapAtlas@ModelPlacement@EC@@V?$allocator@ULightmapAtlas@ModelPlacement@EC@@@std@@	0xC	4	?	_Myend	1	0	src/World/ModelPlacement.cpp	used
-?$vector@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	0x4	4	?	_Myfirst	1	0	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
-?$vector@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	0x8	4	?	_Mylast	1	0	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
-?$vector@ULightmapRecord@GraphicsStructures@@V?$allocator@ULightmapRecord@GraphicsStructures@@@std@@	0xC	4	?	_Myend	1	0	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
 ?$vector@UMapping@GroupedInputMappings@Eclipse@@	0x0	4	int	unk0	1	0	src/Input/0x00893840_Eclipse_GroupedInputMappings_GroupedInputs_IsKeyValid.cpp	used
 ?$vector@UMapping@GroupedInputMappings@Eclipse@@	0x0	16	int[4]	unk	2	0	src/Input/0x00894490_Eclipse_GroupedInputMappings_GroupedInputs_AddMapperEntries.cpp	used
 ?$vector@UMapping@GroupedInputMappings@Eclipse@@	0x4	4	T*	first	1	0	src/Input/0x00893840_Eclipse_GroupedInputMappings_GroupedInputs_IsKeyValid.cpp	used
@@ -20639,14 +20623,14 @@ ConstructMorphMergeObjectTask	0x50	4	?	field50	1	1	src/Rendering/ConstructMorphM
 ConstructMorphMergeObjectTask	0x54	4	?	field54	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
 ConstructMorphMergeObjectTask	0x58	4	?	field58	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
 ConstructMorphMergeObjectTask	0x5C	4	?	field5C	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
-ConstructObjectTask	0x1C	4	?	unk1C	3	1	src/Animation/AnimModelLod.cpp	used
-ConstructObjectTask	0x1C	4	?	unk1C	1	1	src/Rendering/ConstructObjectTask.cpp	own
-ConstructObjectTask	0x20	140	?	unk20	1	1	src/Rendering/ConstructObjectTask.cpp	own
-ConstructObjectTask	0x20	140	?	unk20	3	0	src/Animation/AnimModelLod.cpp	used
-ConstructObjectTask	0xAC	4	?	unkAC	1	1	src/Rendering/ConstructObjectTask.cpp	own
-ConstructObjectTask	0xAC	4	?	unkAC	3	0	src/Animation/AnimModelLod.cpp	used
-ConstructObjectTask	0xB0	4	?	unkB0	1	1	src/Rendering/ConstructObjectTask.cpp	own
-ConstructObjectTask	0xB0	4	?	unkB0	3	0	src/Animation/AnimModelLod.cpp	used
+ConstructObjectTask	0x1C	4	?	completionEvent	3	1	src/Animation/AnimModelLod.cpp	used
+ConstructObjectTask	0x1C	4	?	completionEvent	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructObjectTask	0x20	140	?	objectParams	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructObjectTask	0x20	140	?	objectParams	3	0	src/Animation/AnimModelLod.cpp	used
+ConstructObjectTask	0xAC	4	?	limit	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructObjectTask	0xAC	4	?	limit	3	0	src/Animation/AnimModelLod.cpp	used
+ConstructObjectTask	0xB0	4	?	memoryPoolId	1	1	src/Rendering/ConstructMorphMergeObjectTask.cpp	own
+ConstructObjectTask	0xB0	4	?	memoryPoolId	3	0	src/Animation/AnimModelLod.cpp	used
 ConstructTask	0x4	20	?	unk4	1	0	src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp	used
 ConstructTask	0x4	20	?	unk4	2	0	src/Rendering/ConstructCrustObjectTask.cpp	base-of-matched
 ConstructTask	0x18	4	?	unk18	5	3	src/Animation/AnimModelLod.cpp	used
@@ -24335,8 +24319,7 @@ Eclipse::PlatformWin32	0x61	3	bool	windowActive	1	0	src/App/0x00413CB0_Eclipse_P
 Eclipse::PlatformWin32	0x64	44	NamedWStringMap	cursors	3	3	src/App/0x00415490_Eclipse_PlatformWin32_SetCursorByName.cpp	own
 Eclipse::PlatformWin32	0x64	44	?	cursors	1	1	src/App/0x00415740_Eclipse_PlatformWin32_LoadCursorFile.cpp	own
 Eclipse::PlatformWin32	0x90	4	void*	currentCursor	3	2	src/App/0x00415490_Eclipse_PlatformWin32_SetCursorByName.cpp	own
-Eclipse::PlatformWin32	0x94	4	int	lastMouseX	3	2	src/App/0x00414700_Eclipse_PlatformWin32_ReleaseCursor.cpp	own
-Eclipse::PlatformWin32	0x98	4	int	lastMouseY	2	1	src/App/0x004168F0_Eclipse_PlatformWin32_PlatformWin32.cpp	own
+Eclipse::PlatformWin32	0x94	8	POINT	lastMousePosition	3	2	src/App/PlatformWin32.cpp	own
 Eclipse::PlatformWin32	0x9C	4	bool	cursorInside	3	1	src/App/0x00415490_Eclipse_PlatformWin32_SetCursorByName.cpp	own
 EclipseGame	0x0	4	?	level	1	1	src/App/0x00402E30_EclipseGame_SetTextureQuality.cpp	own
 EclipseGame	0x0	4	int	level	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
@@ -38947,9 +38930,6 @@ GraphicsStructures::IMemoryFootprintData	0x8	4	float	field2_0x8	3	1	src/Renderin
 GraphicsStructures::IMemoryFootprintData	0xC	4	float	field3_0xc	3	1	src/Rendering/0x005718A0_GraphicsStructures_ObjectNodeBlueprint_ComputeBindMatrices.cpp	used
 GraphicsStructures::KindGeometry	0x0	40	int[0x28 / 4]	head	1	0	src/Rendering/0x005359F0_GraphicsStructures_SpeedTreeModel_FillVertexBuffer.cpp	used
 GraphicsStructures::KindGeometry	0x28	408	int[(0x1c0 - 0x28) / 4]	sdkGeometry	1	1	src/Rendering/0x005359F0_GraphicsStructures_SpeedTreeModel_FillVertexBuffer.cpp	used
-GraphicsStructures::LightmapRecord	0x4	4	void*	ptr4	1	1	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
-GraphicsStructures::LightmapRecord	0x18	4	unsigned int	cap	1	1	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
-GraphicsStructures::LightmapRecord	0x2C	28	ECBase::ECString	name	1	1	src/Rendering/0x00548860_GraphicsStructures_Object_ApplyLightmapRecords.cpp	used
 GraphicsStructures::MapBank	0x0	4	const char**	branch	1	0	src/Rendering/0x0052F6D0_GraphicsStructures_SpeedTreeModel_SetFrondMaterialMaps.cpp	used
 GraphicsStructures::MapBank	0x4	4	unsigned int	leafCount	1	1	src/Rendering/0x0052F6D0_GraphicsStructures_SpeedTreeModel_SetFrondMaterialMaps.cpp	used
 GraphicsStructures::MapBank	0x8	4	const char***	leaves	1	1	src/Rendering/0x0052F6D0_GraphicsStructures_SpeedTreeModel_SetFrondMaterialMaps.cpp	used

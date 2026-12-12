@@ -19,7 +19,7 @@ static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");
 
 inline float DecibelToLinear(float v)
 {
-    return pow(10.0f, (float)(v / 20.0));
+    return pow(10.0f, static_cast<float>(v / 20.0));
 }
 
 // FUNCTION: 0x007C1F10
@@ -149,24 +149,22 @@ void CCSoundObject::SetActive(bool active)
 // FUNCTION: 0x007C21C0
 int CCSoundObject::ReadFields(CResGFF *reader, unsigned int *structRef, unsigned int mode)
 {
-    CCObject::ReadFields(reader, structRef, mode);
-    __declspec(align(16)) int unused = mode;
+    // The original aligns this stack frame to 16 bytes before installing the exception handler.
+    __declspec(align(16)) unsigned int flags = mode;
+    CCObject::ReadFields(reader, structRef, flags);
     int success;
-    CResGFF *gff = reader;
-    SetActive(gff->ReadFieldINT(structRef, "Active", &success, active) != 0);
-    {
-        sound = gff->ReadFieldCExoString(structRef, "Sound", &success, L"");
-    }
-    volume = gff->ReadFieldFLOAT(structRef, "Volume", &success, 0.0f);
-    pitch = gff->ReadFieldFLOAT(structRef, "Pitch", &success, 0.0f);
-    fadeInMs = gff->ReadFieldINT(structRef, "FadeIn", &success, 0);
-    fadeOutMs = gff->ReadFieldINT(structRef, "FadeOut", &success, 0);
-    maxDistanceMult = gff->ReadFieldFLOAT(structRef, "MaxDistanceMult", &success, 0.0f);
-    coneInside = gff->ReadFieldFLOAT(structRef, "ConeInside", &success, 0.0f);
-    coneOutside = gff->ReadFieldFLOAT(structRef, "ConeOutside", &success, 0.0f);
-    coneVolume = gff->ReadFieldFLOAT(structRef, "ConeVolume", &success, 0.0f);
-    priority = gff->ReadFieldINT(structRef, "Priority", &success, 0);
-    occludable = gff->ReadFieldINT(structRef, "Occludable", &success, 0) != 0;
+    SetActive(reader->ReadFieldINT(structRef, "Active", &success, active) != 0);
+    sound = reader->ReadFieldCExoString(structRef, "Sound", &success, L"");
+    volume = reader->ReadFieldFLOAT(structRef, "Volume", &success, 0.0f);
+    pitch = reader->ReadFieldFLOAT(structRef, "Pitch", &success, 0.0f);
+    fadeInMs = reader->ReadFieldINT(structRef, "FadeIn", &success, 0);
+    fadeOutMs = reader->ReadFieldINT(structRef, "FadeOut", &success, 0);
+    maxDistanceMult = reader->ReadFieldFLOAT(structRef, "MaxDistanceMult", &success, 0.0f);
+    coneInside = reader->ReadFieldFLOAT(structRef, "ConeInside", &success, 0.0f);
+    coneOutside = reader->ReadFieldFLOAT(structRef, "ConeOutside", &success, 0.0f);
+    coneVolume = reader->ReadFieldFLOAT(structRef, "ConeVolume", &success, 0.0f);
+    priority = reader->ReadFieldINT(structRef, "Priority", &success, 0);
+    occludable = reader->ReadFieldINT(structRef, "Occludable", &success, 0) != 0;
     return 1;
 }
 
@@ -177,7 +175,7 @@ int CCSoundObject::CreateEventInstance()
     {
         eventInstance = new SoundEventInstance();
         bool flag = true;
-        int n = (int)sound.find_first_of(L"/", 0);
+        int n = static_cast<int>(sound.find_first_of(L"/", 0));
         if (n > 0)
         {
             ECBase::ECString lower = sound.Left(n).ToLowerAscii();
@@ -281,12 +279,12 @@ CCSoundObject::~CCSoundObject()
 int CCSoundObject::LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct)
 {
     ResRef res;
-    int r = ReadFields(gff, gffStruct, 2);
-    int b = CGameObject_data.Get();
-    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, b);
+    int result = ReadFields(gff, gffStruct, 2);
+    int id = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, id);
     ECBase::ECString text;
     ECBase::ECString::Format(&text, L"(%u)%ls", CGameObject_data.Get(), tagText.c_str());
-    return r;
+    return result;
 }
 
 // From src/Audio/0x007C2970_CCSoundObject_SaveToStruct.cpp

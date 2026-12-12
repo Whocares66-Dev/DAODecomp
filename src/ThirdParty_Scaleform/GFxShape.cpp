@@ -763,7 +763,7 @@ void GFxPathData::EdgesIterator::GetEdge(Edge *edgeArg, bool doLines2CurveConvAr
         {
             GASSERT(pVertices32);
 
-            if ((CurEdgesInfoMask & 0xFFFFFFFFu) == 0)
+            if (CurEdgesInfoMask == 0)
             {
                 CurEdgesInfo = *pVertices32++;
                 CurEdgesInfoMask = 1;
@@ -842,7 +842,7 @@ void GFxPathData::EdgesIterator::GetPlainEdge(PlainEdge *edgeArg)
         {
             GASSERT(pVertices32);
 
-            if ((CurEdgesInfoMask & 0xFFFFFFFFu) == 0)
+            if (CurEdgesInfoMask == 0)
             {
                 CurEdgesInfo = *pVertices32++;
                 CurEdgesInfoMask = 1;
@@ -1112,7 +1112,7 @@ void GFxPathPacker::Pack(GFxPathAllocator *allocatorArg, GFxPathData::PathsInfo 
         UInt bytesToAllocateVar = 0;
 
         UInt edgesSizeFactorVar;
-        if (EdgesNumBits > 16 || EdgesIndex > 65535)
+        if (EdgesNumBits > 16 || EdgesIndex > GFC_MAX_UINT16)
         {
             flagsVar |= GFxPathConsts::PathEdgeSizeMask;
             edgesSizeFactorVar = 4;
@@ -1462,8 +1462,9 @@ void GFxPathData::PathsIterator::SkipComplex()
         GASSERT(vertices32Var);
         for (UInt iVar = 0; iVar < edgesCountVar; ++iVar)
         {
-            if ((curEdgesInfoMaskVar & 0xFFFFFFFFu) == 0)
+            if (curEdgesInfoMaskVar == 0)
             {
+                // The 32-bit path also reads the next mask through the 16-bit cursor (0x00946E05).
                 curEdgesInfoVar = *vertices16Var++;
                 curEdgesInfoMaskVar = 1;
             }
@@ -1511,13 +1512,13 @@ void GFxShapeBase::ResetCache()
             delete p;
         CachedMeshes[i] = 0;
     }
-    PreTessellatedScaleKey = 0x7fffffff;
+    PreTessellatedScaleKey = GFC_MAX_SINT32;
 }
 
 static GINLINE void InitPathStream(GFxStreamContext &stream, const UByte *data)
 {
     stream.pData = data;
-    stream.DataSize = -1;
+    stream.DataSize = GFC_MAX_UPINT;
     stream.CurByteIndex = 0;
     stream.CurBitIndex = 0;
 }
@@ -2015,8 +2016,6 @@ UInt32 GFxShapeCharacterDef::vf13_00948CE0() const
     return shape.ComputeGeometryHash();
 }
 
-typedef GTL::garray<GFxMeshSet *> MeshSetPtrArray;
-
 static GINLINE UInt GFx_GetFloatExponent(Float scaleArg)
 {
     union {
@@ -2178,7 +2177,7 @@ void GFxConstShapeNoStyles::ComputeBoundImpl(GRectF *out) const
 }
 
 // FUNCTION: 0x009494E0
-static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
+static int GFx_ReadFillStyles(GFxFillStyleArray *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 {
     UInt fillStyleCountVar = pArg->ReadU8();
     if (tagTypeArg > GFxTag_DefineShape)
@@ -2192,7 +2191,7 @@ static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProce
     {
         pArg->LogParse("  GFx_ReadFillStyles: count = %d\n", fillStyleCountVar);
 
-        UInt baseIndexVar = (UInt)stylesArg->size();
+        UPInt baseIndexVar = stylesArg->size();
         if (fillStyleCountVar)
             stylesArg->resize(baseIndexVar + fillStyleCountVar);
         for (UInt iVar = 0; iVar < fillStyleCountVar; iVar++)
@@ -2211,7 +2210,7 @@ static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProce
 }
 
 // FUNCTION: 0x009495E0
-static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
+static int GFx_ReadLineStyles(GFxLineStyleArray *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 {
     UInt lineStyleCountVar = pArg->ReadU8();
 
@@ -2227,7 +2226,7 @@ static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle> *stylesArg, GFxLoadProce
 
     if (stylesArg)
     {
-        UInt baseIndexVar = (UInt)stylesArg->size();
+        UPInt baseIndexVar = stylesArg->size();
         stylesArg->resize(baseIndexVar + lineStyleCountVar);
 
         for (UInt iVar = 0; iVar < lineStyleCountVar; iVar++)
@@ -2336,14 +2335,14 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
     if (athFlagsVar & GFxSwfPathData::Flags_HasFillStyles)
     {
         UPInt fnVar = fillStylesArg->size();
-        GASSERT(fnVar <= 65535);
+        GASSERT(fnVar <= GFC_MAX_UINT16);
         *trVar++ = UInt8(fnVar & 0xFF);
         *trVar++ = UInt8((fnVar >> 8) & 0x7F);
     }
     if (athFlagsVar & GFxSwfPathData::Flags_HasLineStyles)
     {
         UPInt fnVar = lineStylesArg->size();
-        GASSERT(fnVar <= 65535);
+        GASSERT(fnVar <= GFC_MAX_UINT16);
         *trVar++ = UInt8(fnVar & 0xFF);
         *trVar++ = UInt8((fnVar >> 8) & 0x7F);
     }
@@ -2787,7 +2786,7 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
     Float scale9GridKey[GFxScale9GridInfo::KeySize];
     UInt s9gIdx = ~0U;
 
-    MeshSetPtrArray *cachedMeshesS9g = NULL;
+    GTL::garray<GFxMeshSet *> *cachedMeshesS9g = NULL;
     if ((Flags2C & Flags_S9GSupport) && s9g.GetPtr() && (cachedMeshesS9g = vf09_004137B0()) != NULL)
     {
         for (int m = CachedMeshes.GetLowerBound(); m <= CachedMeshes.GetUpperBound(); m++)
@@ -3293,7 +3292,7 @@ void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt l
         pFillStyles = static_cast<GFxFillStyle *>(GALLOC(FillStylesNum * sizeof(GFxFillStyle)));
         GFxFillStyle *dst = pFillStyles;
         for (UInt i = 0; i < FillStylesNum; ++i)
-            ::new (dst + i) GFxFillStyle(fillStyles[i]);
+            GTL::gconstruct(dst + i, fillStyles[i]);
     }
     if (lineStyles.size())
     {
@@ -3301,15 +3300,15 @@ void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt l
         pLineStyles = static_cast<GFxLineStyle *>(GALLOC(LineStylesNum * sizeof(GFxLineStyle)));
         GFxLineStyle *dst = pLineStyles;
         for (UInt i = 0; i < LineStylesNum; ++i)
-            ::new (dst + i) GFxLineStyle(lineStyles[i]);
+            GTL::gconstruct(dst + i, lineStyles[i]);
     }
 }
 
 // FUNCTION: 0x0094CD30
 GFxShapeWithStyles::GFxShapeWithStyles(UInt pageSize)
-    : GFxShapeNoStyles(pageSize), StyleAllocator(0x1FE2), MaxStrokeExtent(100.0f)
+    : GFxShapeNoStyles(pageSize), StyleAllocator(GFxPathAllocator::Default_PageBufferSize), MaxStrokeExtent(100.0f)
 {
-    Flags2C |= 0xC0;
+    Flags2C |= Flags_StylesSupport | Flags_S9GSupport;
     pCachedMeshesS9g = 0;
     RectBound.SetRect(0, 0, 0, 0);
 }
@@ -3925,7 +3924,7 @@ bool GFxShapeNoStyles::PointTestLocalImpl(GFxPathData::PathsIterator &it, const 
 
 // Destroys the entries and frees their array and its storage.
 // FUNCTION: 0x0094D0E0
-static void ClearCachedMeshesS9g(MeshSetPtrArray *&array)
+static void ClearCachedMeshesS9g(GTL::garray<GFxMeshSet *> *&array)
 {
     if (array)
     {

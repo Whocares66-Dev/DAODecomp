@@ -1385,7 +1385,7 @@ static inline int ResetTimers(EclipseGame &game, double gameTime, double renderT
 }
 
 // Constructs game state and creates the engine, graphics, and client services.
-// Placed before ~EclipseGame so PendingQueue::~PendingQueue is instantiated first,
+// Placed before ~EclipseGame so Destroyer::~Destroyer is instantiated first,
 // allowing ~EclipseGame (0x00406E10) and Destroy (0x00407E00) to emit in GOG order.
 // FUNCTION: 0x0040DCB0
 EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
@@ -2258,7 +2258,7 @@ skip:
                 gui->ShowScene(0x31);
         }
     }
-    pending.list260.ExecuteAndDeleteAll();
+    pending.helpers.ExecuteAndDeleteAll();
     frameCount = frameCount + 1;
     return pumped == false;
 quit:

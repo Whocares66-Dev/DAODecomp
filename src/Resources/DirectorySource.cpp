@@ -206,6 +206,10 @@ inline int DirectorySource::GetSortRank()
 
 // FUNCTION: 0x004CF500 ECResMan::DirectorySource::`scalar deleting destructor'
 
+// FUNCTION: 0x004CF520 std::vector<ECResMan::ResourceType>::insert
+
+// FUNCTION: 0x004CF5E0 std::vector<ECResMan::ResourceType>::push_back
+
 // FUNCTION: 0x004CF690
 bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
 {
@@ -495,7 +499,7 @@ bool DirectorySource::Add(ECBase::ECString *resName, unsigned int size)
                 newRes->source = this;
                 map.Insert(&newRes->name, newRes);
                 result = true;
-                reinterpret_cast<TypeList *>(&list)->AddUnique(&resName->Right(3).ToLowerAscii());
+                list.AddUnique(&resName->Right(3).ToLowerAscii());
             }
         }
     }

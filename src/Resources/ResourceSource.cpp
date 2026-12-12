@@ -138,6 +138,13 @@ Resource *ECResMan::ResourceSource::Find(ECBase::ECString *name)
     return result;
 }
 
+template __forceinline ECBase::ECDynArray<ECResMan::ResourceType>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x004E69F0
+ECResMan::TypeList::TypeList(unsigned int count) : ECDynArray<ResourceType>(count)
+{
+}
+
 // FUNCTION: 0x004E6A60
 void ECResMan::NameList::Splice(NameList *other)
 {

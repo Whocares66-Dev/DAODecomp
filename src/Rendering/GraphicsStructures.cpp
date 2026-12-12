@@ -22,6 +22,8 @@
 #include <string.h>
 #include <dao_x87.h>
 
+extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
 bool g_primitiveMaterialNoD;
@@ -52,8 +54,6 @@ GraphicsStructures::Font *g_primitiveDebugScene;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
-
-template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 
 namespace GraphicsStructures
 {
@@ -971,7 +971,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateSphereMesh()
     return result;
 }
 // FUNCTION: 0x005590E0
-void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *a, int segments)
+void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, int segments)
 {
     g_primitiveGraphicsDriver = device;
     g_primitiveSegments = segments;
@@ -986,7 +986,7 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *a, int
     g_primitiveMaterialText = 0;
     g_primitiveMaterialNoD = 1;
     g_primitiveMaterialW = 0;
-    g_primitiveDebugScene = a;
+    g_primitiveDebugScene = font;
 }
 
 } // namespace GraphicsStructures

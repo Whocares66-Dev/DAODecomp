@@ -50,10 +50,10 @@ class RawInputWin32 : public IRawInput
         pendingEventSet = true;
     }
     void RefreshDeviceStates();
-    bool IsScancodeDown(const unsigned int &scancode);
+    bool IsScancodeDown(const DWORD &scancode);
     void QueryAxisState(InputWord *word, Input::StateAnswer *answer);
-    void SetHeldCursorPoint(void *point);
-    bool IsModifierScancode(const unsigned int &scancode);
+    void SetHeldCursorPoint(const POINT &point);
+    bool IsModifierScancode(const DWORD &scancode);
     unsigned int GetModifierMask();
     bool IsKeyDown(InputWord *word);
     void IsKeyDownWithModifiers(InputWord *word, Input::StateAnswer *answer);
@@ -87,7 +87,7 @@ class RawInputWin32 : public IRawInput
     bool pendingEventSet;
     Event pendingEvent;
     bool keyboardOk;
-    unsigned char keyboardState[0x100];
+    char keyboardState[0x100];
     char pad13D[3];
     ECBase::ECDynArray<TypedCharacter> typedCharacters; // +0x140
     ECBase::ECDynArray<WindowKeyEvent> windowKeyEvents; // +0x150
@@ -96,14 +96,7 @@ class RawInputWin32 : public IRawInput
     bool cursorInside;
     bool mouseOk;
     char pad17A[2];
-    union {
-        unsigned char mouseState[0x14];
-        struct
-        {
-            int mouseStateX, mouseStateY, mouseStateZ;
-            unsigned char mouseButtons[8];
-        };
-    };
+    DIMOUSESTATE2 mouseState;
 };
 
 } // namespace ECInput

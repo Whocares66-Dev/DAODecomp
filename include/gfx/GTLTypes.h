@@ -247,7 +247,7 @@ template <class C, class Base> class garray_base
         {
             Buffer[index].~C();
 
-            memmove((void *)(Buffer + index), Buffer + index + 1, sizeof(C) * (Size_ - 1 - index));
+            memmove(Buffer + index, Buffer + index + 1, sizeof(C) * (Size_ - 1 - index));
             Size_--;
         }
     }
@@ -261,7 +261,7 @@ template <class C, class Base> class garray_base
         if (index < Size_ - 1)
         {
 
-            memmove((void *)(Buffer + index + 1), Buffer + index, sizeof(C) * (Size_ - 1 - index));
+            memmove(Buffer + index + 1, Buffer + index, sizeof(C) * (Size_ - 1 - index));
         }
 
         new (Buffer + index) C(val);
@@ -340,7 +340,7 @@ template <class C, class Base> class garray_base
             else
             {
                 Buffer = (C *)GALLOC(sizeof(C) * rsize);
-                memset((void *)Buffer, 0, (sizeof(C) * rsize));
+                memset(Buffer, 0, (sizeof(C) * rsize));
             }
         }
     }

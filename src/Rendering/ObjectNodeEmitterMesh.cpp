@@ -286,7 +286,7 @@ static inline const Physics::ShapeRef *CheckedFirstShape(const Physics::ShapeRef
     return &ECBase::ECDynArray<Physics::ShapeRef>::s_default;
 }
 
-// NONMATCHING: 68 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
+// NONMATCHING: 65 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
 // FUNCTION: 0x00583F80
 template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(bool presimulate, float presimulateTime)
 {
@@ -373,7 +373,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                 framePosition += flipRate;
             }
         }
-        Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));
+        Vector3f movement(_mm_sub_ps(worldPosition.v, _mm_load_ps(&previousWorldPosition.x)));
         unsigned int spawnCount = ComputeSpawnCount(&movement.x, dt);
         if (particles.GetCapacity() < 0x100)
             particles.SetCapacity(0x100);

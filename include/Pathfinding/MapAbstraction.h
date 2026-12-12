@@ -17,30 +17,7 @@ struct SavedPlace
     int entrance;
     unsigned char place;
 };
-} // namespace Pathfinding
-// Inspect VC8 vector storage where the matched routines operate on its
-// pointers. The allocator occupies the first word; elements follow at +4.
-namespace Pathfinding
-{
-template <class T> struct VectorStorage
-{
-    void *allocator;
-    T *first;
-    T *last;
-    T *end;
-};
-template <class T> inline VectorStorage<T> &Storage(std::vector<T> &v)
-{
-    return reinterpret_cast<VectorStorage<T> &>(v);
-}
-template <class T> inline const VectorStorage<T> &Storage(const std::vector<T> &v)
-{
-    return reinterpret_cast<const VectorStorage<T> &>(v);
-}
-} // namespace Pathfinding
-namespace Pathfinding
-{
-class MapAbstraction;
+
 struct Block
 {
     unsigned short offset;
@@ -62,8 +39,7 @@ class MapAbstraction
     int HasSecondLevel();
     inline bool IsRoot()
     {
-        return (Storage(blocks).first == 0 ? 0 : Storage(blocks).last - Storage(blocks).first) ==
-               blockRows * blockColumns;
+        return static_cast<int>(blocks.size()) == blockRows * blockColumns;
     }
     int BlockOfCell(int column, int row);
     int SuperBlockCells();

@@ -65,9 +65,9 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual void SetSoundDefIndex(int index,
                                   const ECBase::ECString &name); // override slot 41, matched, 0x005BEFA0
     virtual void GetSoundDefIndex(int *index,
-                                  ECBase::ECString &name); // override slot 42, matched, 0x005BEFC0
-    virtual bool IsAmbientVO(ECBase::ECString *param);     // override slot 43, matched, 0x005C32D0
-    virtual FMOD::Event *GetEvent();                       // override slot 44, matched, 0x005BEFF0
+                                  ECBase::ECString &name);   // override slot 42, matched, 0x005BEFC0
+    virtual bool IsAmbientVO(const ECBase::ECString *param); // override slot 43, matched, 0x005C32D0
+    virtual FMOD::Event *GetEvent();                         // override slot 44, matched, 0x005BEFF0
     virtual bool SetEventProperties(const EventProperties *a);
     CContent_FMOD();
     bool SetCallback(bool enable);

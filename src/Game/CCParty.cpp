@@ -153,20 +153,10 @@ static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, Follo
 
 extern const unsigned char DAT_00B59405;
 
-static inline bool IteratorValidByte(const ItemIteratorHandle &it)
+static inline bool IteratorValid(const ItemIteratorHandle &it)
 {
-    if (it.handle)
-    {
-        if ((unsigned char)it.handle->IsValid())
-            return true;
-    }
-    return false;
+    return it.handle && it.handle->IsValid();
 }
-
-union RestoreEntry {
-    unsigned int id;
-    CCItem *item;
-};
 
 // RestoreFollowerInventory's gathering walk: the found iterator and the saved
 // flags share one slot.
@@ -178,7 +168,7 @@ struct RestoreFlagsGuard
         unsigned int saved;
     };
     __forceinline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
-                                    ECBase::ECDynArray<CCItem *> &list, RestoreEntry &currentEntry);
+                                    ECBase::ECDynArray<CCItem *> &list);
     __forceinline ~RestoreFlagsGuard()
     {
         g_inventoryFlags = saved;
@@ -186,24 +176,24 @@ struct RestoreFlagsGuard
 };
 
 __forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
-                                                   ECBase::ECDynArray<CCItem *> &list, RestoreEntry &currentEntry)
+                                                   ECBase::ECDynArray<CCItem *> &list)
 {
     {
         ItemIteratorHandle it(container);
-        while (IteratorValidByte(it))
+        while (IteratorValid(it))
         {
-            currentEntry.id = IteratorCurrentId(it);
+            unsigned int currentId = IteratorCurrentId(it);
             std::map<unsigned int, PartyStoredItem> *m = &party->storedItems.entries;
             Found last = m->end();
-            if (*::new (static_cast<void *>(foundSlot)) Found(m->find(currentEntry.id)) != last)
+            if (*::new (static_cast<void *>(foundSlot)) Found(m->find(currentId)) != last)
             {
-                currentEntry.id = IteratorCurrentId(it);
-                PartyStoredItem *item = &(*m)[currentEntry.id];
+                currentId = IteratorCurrentId(it);
+                PartyStoredItem *item = &(*m)[currentId];
                 unsigned int attr = follower->CGameObject_data.Get();
                 if (item->ownerId == attr)
                 {
-                    currentEntry.item = IteratorCurrent(it);
-                    list.push_back(currentEntry.item);
+                    CCItem *current = IteratorCurrent(it);
+                    list.push_back(current);
                 }
             }
             IteratorNext(it);
@@ -403,6 +393,10 @@ ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
     return dst;
 }
 
+// FUNCTION: 0x0062EEB0 InventoryFlagsGuard::~InventoryFlagsGuard
+
+// FUNCTION: 0x0062EEC0 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::_Min
+
 // From src/Messaging/0x0062EEE0_HideAlertMessage_GetType.cpp
 // FUNCTION: 0x0062EEE0
 Messages::ClassInfo *HideAlertMessage::GetType() const
@@ -597,6 +591,8 @@ ECBase::ECString *HideUberAlertMessage::GetName()
 // FUNCTION: 0x0062F5C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
 // FUNCTION: 0x0062F5E0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
+// FUNCTION: 0x0062F600 [thunk]:SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x0062F610
 void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
 {
@@ -621,6 +617,8 @@ void Gff4::BlockRef::SetFloat(unsigned int fieldId, const float &value)
     }
 }
 
+// FUNCTION: 0x0062F6B0 std::_Tree<std::_Tset_traits<unsigned long,std::less<unsigned long>,std::allocator<unsigned long>,1> >::_Lrotate
+
 // FUNCTION: 0x0062F700
 LocString Gff4::Block::ReadTlkStringAt(unsigned int offset, TypeWord typeWord)
 {
@@ -643,6 +641,8 @@ float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset)
     return *reinterpret_cast<const float *>(buffer->data + offset);
 }
 } // namespace Data
+
+// FUNCTION: 0x0062F800 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x0062F820
 void CCParty::SendInventoryFullTelemetry(const ItemMove *move)
@@ -1020,6 +1020,12 @@ int CCCreature::GetLevel()
     return static_cast<int>((*attributes.GetValueAddress())[15]->total.Get());
 }
 
+// FUNCTION: 0x006304B0 std::list<std::pair<unsigned int const ,FollowerInfo>,std::allocator<std::pair<unsigned int const ,FollowerInfo> > >::_Buynode
+
+// FUNCTION: 0x00630500 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::_Erase
+
+// FUNCTION: 0x00630540 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::_Buynode
+
 // FUNCTION: 0x00630580
 PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(LocString())
 {
@@ -1027,6 +1033,12 @@ PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(Loc
     AddNamedMember(L"Approval", &approval);
     AddNamedMember(L"Desc", &desc);
 }
+
+// FUNCTION: 0x00630760 [thunk]:PartyMemberApproval::`vector deleting destructor'
+
+// FUNCTION: 0x00630770 [thunk]:PartyMemberApproval::`vector deleting destructor'
+
+// FUNCTION: 0x00630780 [thunk]:PartyMemberApproval::`vector deleting destructor'
 
 // FUNCTION: 0x00630790 PartyMemberApproval::~PartyMemberApproval
 
@@ -1068,6 +1080,14 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
     return defaultValue;
 }
 
+// FUNCTION: 0x00630920 MessageRegistry::RegisterHandler<CCParty,ToggleHoldPartyMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x006309A0 MessageRegistry::RegisterHandler<CCParty,HideAlertMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00630A00 MessageRegistry::RegisterHandler<CCParty,HideUberAlertMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00630A60 MessageRegistry::RegisterHandler<CCParty,ToggleRunWalkMessage,{CCParty::HandleMessage,0}>
+
 // FUNCTION: 0x00630AE0
 float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
 {
@@ -1080,6 +1100,10 @@ float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
 
 // PartyPickerEntry declares no destructor: the compiler-generated one (no
 // vftable stores, as in the exe) is emitted here.
+// FUNCTION: 0x00630B00 std::_Distance2<std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::iterator,unsigned int>
+
+// FUNCTION: 0x00630B40 std::_Uninit_copy<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
 // From src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp
 // FUNCTION: 0x00630B80
 PartyPickerEntry::PartyPickerEntry() : id(0), tag(ECBase::ECString()), wantState(0), name(LocString()), creature(0)
@@ -1091,7 +1115,15 @@ PartyPickerEntry::PartyPickerEntry() : id(0), tag(ECBase::ECString()), wantState
     AddNamedMember(L"Creature", &creature);
 }
 
+// FUNCTION: 0x00630E70 [thunk]:PartyPickerEntry::`vector deleting destructor'
+
+// FUNCTION: 0x00630E80 [thunk]:PartyPickerEntry::`vector deleting destructor'
+
+// FUNCTION: 0x00630E90 [thunk]:PartyPickerEntry::`vector deleting destructor'
+
 // FUNCTION: 0x00630EA0 PartyPickerEntry::~PartyPickerEntry
+
+// FUNCTION: 0x00630F40 PartyPickerEntry::`scalar deleting destructor'
 
 // FUNCTION: 0x00630F60
 void CCParty::Update(float dt)
@@ -1251,6 +1283,12 @@ void CCParty::OnItemRemoved(CCItem *item)
     }
 }
 
+// FUNCTION: 0x006314D0 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::find
+
+// FUNCTION: 0x00631540 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::equal_range
+
+// FUNCTION: 0x006315A0 PartyMemberApproval::`scalar deleting destructor'
+
 // FUNCTION: 0x006315C0
 float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
 {
@@ -1263,6 +1301,12 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
     }
     return defaultValue;
 }
+
+// FUNCTION: 0x00631620 std::_Uninit_fill_n<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,unsigned int,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x00631650 std::_Copy_opt<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::forward_iterator_tag>
+
+// FUNCTION: 0x00631690 std::_Copy_backward_opt<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::forward_iterator_tag>
 
 // From src/Scripting/0x006316D0_CCParty_IsSelected.cpp
 // FUNCTION: 0x006316D0
@@ -1354,6 +1398,8 @@ int CCParty::IsNonPartyFollower(unsigned int id)
 
 // FUNCTION: 0x00631910 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x00631980 [thunk]:SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x00631990
 template <>
 inline ECBase::ECString *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
@@ -1429,6 +1475,8 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
 
 // FUNCTION: 0x00631B30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x00631BA0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x00631BB0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName
 
 // FUNCTION: 0x00631C30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -1438,6 +1486,12 @@ inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArra
 // FUNCTION: 0x00631C80 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue
 
 // FUNCTION: 0x00631CC0 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
+
+// FUNCTION: 0x00631D10 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x00631D30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x00631D50 std::_Fill<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
 // FUNCTION: 0x00631D90
 int CCParty::GetFollowerSlot(unsigned int followerId, unsigned int leaderId)
@@ -1600,7 +1654,11 @@ void CCParty::UpdateSurvival()
     survival.survivalRangeScaled = (float)(range / 100.0);
 }
 
+// FUNCTION: 0x00632250 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::_Ufill
+
 // FUNCTION: 0x006322E0 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x00632350 [thunk]:SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
 // FUNCTION: 0x00632360 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName
 
@@ -1612,6 +1670,8 @@ void CCParty::UpdateSurvival()
 
 // FUNCTION: 0x00632470 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x006324E0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x006324F0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName
 
 // FUNCTION: 0x00632570 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
@@ -1619,6 +1679,10 @@ void CCParty::UpdateSurvival()
 // FUNCTION: 0x00632590 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x006325C0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue
+
+// FUNCTION: 0x00632600 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x00632620 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x00632640
 bool CCParty::GetFollowerWouldBeLocation(unsigned int followerId, unsigned int leaderId, Math::Vector4f *out)
@@ -1827,9 +1891,17 @@ bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId,
     return this->GetFollowerWouldBeLocation(followerId, id, outPosition);
 }
 
+// FUNCTION: 0x00632C00 std::list<std::pair<unsigned int const ,FollowerInfo>,std::allocator<std::pair<unsigned int const ,FollowerInfo> > >::_Incsize
+
+// FUNCTION: 0x00632CA0 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::erase
+
+// FUNCTION: 0x00632F60 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::_Insert
+
 // FUNCTION: 0x00633160 ECBase::ECDynArray<unsigned int>::operator!=
 
 // FUNCTION: 0x00633450 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006334C0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
 // FUNCTION: 0x006334D0 SmartData::operator==<bool>
 
@@ -1839,13 +1911,27 @@ bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId,
 
 // FUNCTION: 0x00633590 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
+// FUNCTION: 0x006335C0 std::_Mismatch<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,std::forward_iterator_tag>
+
 // FUNCTION: 0x00633600 SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetValue
+
+// FUNCTION: 0x00633630 std::_Equal<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,std::_Vector_const_iterator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > > >
 
 // FUNCTION: 0x006336A0 std::operator==<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 // FUNCTION: 0x00633730 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
 
 // FUNCTION: 0x00633750 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
+
+// FUNCTION: 0x00633770 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x00633860 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::insert
+
+// FUNCTION: 0x00633920 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::operator=
+
+// FUNCTION: 0x00633A70 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::resize
+
+// FUNCTION: 0x00633BD0 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::insert
 
 // FUNCTION: 0x00633D90 ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
 
@@ -1977,7 +2063,7 @@ int CCParty::ForScript_AddNonPartyFollower(unsigned int id)
             nonPartyFollowerIds.push_back(id);
             creature->UpdateAILevel();
             creature->lodClass = 0;
-            if (!static_cast<unsigned char>(creature->IsActive()))
+            if (!creature->IsActive())
             {
                 creature->SetActive(1);
             }
@@ -2197,6 +2283,10 @@ void CCParty::WriteToSave()
 
 // FUNCTION: 0x00634DB0 SmartData::ArrayFromText<ECBase::ECDynArray<unsigned int> >
 
+// FUNCTION: 0x00634E10 std::map<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> > >::operator[]
+
+// FUNCTION: 0x00634EA0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,FollowerInfo,ECBase::ECHashParams<unsigned int>,std::allocator<std::pair<unsigned int const ,FollowerInfo> >,0> >::_Hash<stdext::_Hmap_traits<unsigned int,FollowerInfo,ECBase::ECHashParams<unsigned int>,std::allocator<std::pair<unsigned int const ,FollowerInfo> >,0> >
+
 // FUNCTION: 0x00634F20 ECBase::ECDynArray<CCCreature *>::Clear
 
 // FUNCTION: 0x00635000 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -2412,7 +2502,7 @@ void CCParty::RebuildBar()
         CCCreature *creature = g_clientExoApp->GetCreatureById(activePartyIds[i]);
         if (creature)
         {
-            alive += (static_cast<unsigned char>(creature->IsPickable()) && !creature->IsDead()) ? 1 : 0;
+            alive += (creature->IsPickable() && !creature->IsDead()) ? 1 : 0;
             if (!creature->isSummonedCreature.Get())
             {
                 ids[used] = activePartyIds[i];
@@ -2514,9 +2604,13 @@ void CCParty::ForgetStoredItem(unsigned int itemId)
 
 // FUNCTION: 0x006362E0 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
+// FUNCTION: 0x00636350 stdext::_Hash<stdext::_Hmap_traits<unsigned int,FollowerInfo,ECBase::ECHashParams<unsigned int>,std::allocator<std::pair<unsigned int const ,FollowerInfo> >,0> >::insert
+
 // FUNCTION: 0x006367D0 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x00636850 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x006368E0 CCParty::Survival::~Survival
 
 // FUNCTION: 0x006368F0
 unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int arg)
@@ -3418,7 +3512,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
         ItemLocation *local88 = *target->inventory.GetValueAddress();
         {
             ItemIteratorHandle it(container);
-            while (IteratorValidByte(it))
+            while (IteratorValid(it))
             {
                 CCItem *r = IteratorCurrent(it);
                 if (r != 0)
@@ -3516,14 +3610,13 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
         ItemLocation *container = *source->GetValueAddress();
         SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *target = &follower->equipment;
         ItemLocation *destination = *target->GetValueAddress();
-        RestoreEntry currentEntry;
         ECBase::ECDynArray<CCItem *> list(0);
-        RestoreFlagsGuard guard(this, follower, container, list, currentEntry);
+        RestoreFlagsGuard guard(this, follower, container, list);
         for (unsigned int u = 0; u < list.size(); ++u)
         {
             CCItem *current = list[u];
-            currentEntry.id = current->CGameObject_data.Get();
-            PartyStoredItem *item = &storedItems.entries[currentEntry.id];
+            unsigned int currentId = current->CGameObject_data.Get();
+            PartyStoredItem *item = &storedItems.entries[currentId];
             ItemLocationKey position;
             position.slot = item->slot;
             position.set = item->weaponSet;
@@ -3537,6 +3630,14 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
 // FUNCTION: 0x00639530 MessageFactoryRegistry::RegisterText<HideAlertMessage>
 
 // FUNCTION: 0x006395F0 MessageFactoryRegistry::RegisterText<HideUberAlertMessage>
+
+// FUNCTION: 0x006396B0 MessageRegistry::RegisterHandler<CCParty,SelectNextCharacterMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00639730 MessageRegistry::RegisterHandler<CCParty,SelectPreviousCharacterMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x006397B0 MessageRegistry::RegisterHandler<CCParty,ToggleFullPartySelectMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x00639830 MessageRegistry::RegisterHandler<CCParty,ApplyPartyPickerChangesMessage,{CCParty::HandleMessage,0}>
 
 // FUNCTION: 0x006398B0
 CCParty::CCParty(const CCParty &)
@@ -3557,6 +3658,16 @@ CCParty::CCParty(const CCParty &)
 // Header-defined in-class virtuals of CCParty (emitted after CCParty::CCParty(const CCParty&)).
 // FUNCTION: 0x00639D30 CCParty::GetClassInfo
 // FUNCTION: 0x00639D40 CCParty::GetItemContainer
+// FUNCTION: 0x00639D50 [thunk]:CCParty::`vector deleting destructor'
+
+// FUNCTION: 0x00639D60 [thunk]:CCParty::`vector deleting destructor'
+
+// FUNCTION: 0x00639D70 [thunk]:CCParty::`vector deleting destructor'
+
+// FUNCTION: 0x00639D80 [thunk]:CCParty::`vector deleting destructor'
+
+// FUNCTION: 0x00639D90 [thunk]:CCParty::`vector deleting destructor'
+
 // FUNCTION: 0x00639DA0
 inline unsigned int CCParty::GetOwnerId()
 {
@@ -3712,6 +3823,10 @@ CCParty *CCParty::Clone()
     return new CCParty(*this);
 }
 
+// FUNCTION: 0x0063A2B0 MessageRegistry::RegisterHandler<CCParty,SelectCharacterMessage,{CCParty::HandleMessage,0}>
+
+// FUNCTION: 0x0063A330 MessageRegistry::RegisterHandler<CCParty,SelectPartyMemberIndexMessage,{CCParty::HandleMessage,0}>
+
 // FUNCTION: 0x0063A3B0 CCParty::Clone
 
 static inline void RegisterRootToken(const ECBase::ECString &name, SmartData::IAttribute *attr)
@@ -3820,26 +3935,6 @@ CCParty::CCParty(int playerId, unsigned int objectId)
 
     g_clientExoApp->keyboard.ShowLoading();
 }
-
-// FUNCTION: 0x00630920 MessageRegistry::RegisterHandler<CCParty,ToggleHoldPartyMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x006309A0 MessageRegistry::RegisterHandler<CCParty,HideAlertMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x00630A00 MessageRegistry::RegisterHandler<CCParty,HideUberAlertMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x00630A60 MessageRegistry::RegisterHandler<CCParty,ToggleRunWalkMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x006396B0 MessageRegistry::RegisterHandler<CCParty,SelectNextCharacterMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x00639730 MessageRegistry::RegisterHandler<CCParty,SelectPreviousCharacterMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x006397B0 MessageRegistry::RegisterHandler<CCParty,ToggleFullPartySelectMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x00639830 MessageRegistry::RegisterHandler<CCParty,ApplyPartyPickerChangesMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x0063A2B0 MessageRegistry::RegisterHandler<CCParty,SelectCharacterMessage,{CCParty::HandleMessage,0}>
-
-// FUNCTION: 0x0063A330 MessageRegistry::RegisterHandler<CCParty,SelectPartyMemberIndexMessage,{CCParty::HandleMessage,0}>
 
 // FUNCTION: 0x0063B830
 void CCParty::RegisterMessageHandlers()
@@ -3965,6 +4060,8 @@ CCParty::~CCParty()
     objects->RemoveObject(CGameObject_data.Get());
     ClearPartyPickerList();
 }
+
+// FUNCTION: 0x0063BF40 CCParty::`scalar deleting destructor'
 
 MapWithDescriptor DAT_00c342dc((LocString()));
 

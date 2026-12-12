@@ -49,6 +49,6 @@ class Stage : public Gff4::ImageView
     unsigned int GetPlaceCount();                                             // 0x007D18A0
     void *GetPlaceDefaultCamera(void *out, void *placeTag);                   // 0x007D1E10
     ECBase::ECString GetPlaceDefaultCamera(const ECBase::ECString &placeTag); // 0x007D1E10
-    char GetPlacePose(ECBase::ECString *tag, float *position,
-                      float *orientation); // 0x007D1D40
+    char GetPlacePose(ECBase::ECString *tag, Math::Vector4f *position,
+                      Quaternion *orientation); // 0x007D1D40
 };

@@ -1,25 +1,24 @@
 #pragma once
-// Drafted by tools/gen_headers.py for Pathfinding::MapAbstractionBuilder:
-// verify and fix; every line is from what matched files prove. sizeof 0x48
-// (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+#include <utility>
 #include <vector>
-#include <stddef.h>
-namespace ECBase
-{
-template <class T> class ECDynArray;
-}
+
 namespace Pathfinding
 {
 class Grid;
 class MapAbstraction;
 struct Block;
-} // namespace Pathfinding
 
-namespace Pathfinding
-{
 class MapAbstractionBuilder
 {
   public:
+    struct EdgeRecord
+    {
+        unsigned int fromBlock;
+        int fromRegion;
+        unsigned int toBlock;
+        int toRegion;
+    };
+
     int AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int a4, int a5, int a6,
                     int a7);                                                                        // 0x00A4F500
     void AddEdgeRecord(unsigned int fromBlock, unsigned int toBlock, int fromRegion, int toRegion); // 0x00A4FE30
@@ -37,13 +36,13 @@ class MapAbstractionBuilder
     int CountConnectedEntrances(MapAbstraction *abstraction, unsigned int block, unsigned int entrance,
                                 std::vector<unsigned int> *visited); // 0x00A4F3C0
     void CountEntrancesPerBlock();                                            // 0x00A50400
-    unsigned char EncodeEdgeByte(int *record);                                // 0x00A4E420
+    unsigned char EncodeEdgeByte(const EdgeRecord &record);                   // 0x00A4E420
     unsigned char EncodeEdgeByte(int blockA, int blockB,
                                  unsigned int lowBits);   // 0x00A4E4B0
-    void EncodeFirstLevel(void *blockTable, std::vector<unsigned char> *bytes); // 0x00A4EFB0
+    void EncodeFirstLevel(std::vector<Block> *table, std::vector<unsigned char> *bytes); // 0x00A4EFB0
     int EncodeSuperEntrance(MapAbstraction *map, std::vector<Block> *offsets, std::vector<unsigned char> *bytes,
                             int offset, int start, int superBlock, int index); // 0x00A4FF50
-    void EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts, ECBase::ECDynArray<Block> *table,
+    void EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts, std::vector<Block> *__restrict table,
                           std::vector<unsigned char> *bytes); // 0x00A50AC0
     int FindRegionCentreCell(int block, int label);           // 0x00A4E890
     int Half() const
@@ -55,7 +54,7 @@ class MapAbstractionBuilder
     int LabelBlockRegions(int blockColumn, int blockRow); // 0x00A4EAC0
     MapAbstractionBuilder(Grid *grid, int blockSize);     // 0x00A51B40
     int ParentBlock(int block);                           // 0x00A4E5B0
-    int ParentEntrance(void *offsets, std::vector<unsigned char> *bytes, unsigned int block,
+    int ParentEntrance(const std::vector<Block> &offsets, std::vector<unsigned char> *bytes, unsigned int block,
                        int k);                            // 0x00A4EBD0: __thiscall (EncodeSuperEntrance 0x00A4FF50+0xEF
                                                           // loads ecx = this before the call; ret 0x10)
     int RemoveInteriorRegions(unsigned int col, int row); // 0x00A4F9A0
@@ -66,14 +65,6 @@ class MapAbstractionBuilder
                    std::vector<unsigned char> *bytes); // 0x00A4EC30: __thiscall (SetParentEntrance 0x00A4ECA0
                                  // loads ecx = this before the call; ret 0xC)
     ~MapAbstractionBuilder();    // 0x00A48870
-
-    struct EdgeRecord
-    {
-        unsigned int fromBlock;
-        int fromRegion;
-        unsigned int toBlock;
-        int toRegion;
-    };
 
     std::vector<int> counts;                     // +0x0
     std::vector<std::vector<int> > listB;        // +0x10

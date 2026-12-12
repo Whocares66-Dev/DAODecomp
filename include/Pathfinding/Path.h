@@ -19,34 +19,16 @@ class Path : public PathBase
     bool wide; // copied into the search environment's bool (Setup 0x00A4D8E0)
     int GetPointCount();
     Vector3 *GetWaypoint(int);
-    void SetWaypoint(float *, int);
+    void SetWaypoint(const Waypoint &point, int index);
     Math::Vector4f *GetBarredPosition();
     void RemoveWaypoint(int);
     void RemoveWaypoints(int, int);
     Path();
     ~Path();
     void AddWaypoint(const Waypoint &);
-    void InsertWaypoint(float *, int);
-    void SetWaypointAndTruncate(float *, int);
+    void InsertWaypoint(const Waypoint &point, int index);
+    void SetWaypointAndTruncate(const Waypoint &point, int index);
     void ClearWaypoints();
     void Free();
-    // inline in the engine (MovementPath::Reset): the route and search state back
-    // to their start
-    inline void Reset()
-    {
-        tailLength = -1.0f;
-        hasValidSearch = false;
-        routeSearchDone = false;
-        smoothedThroughIndex = 0;
-        collapseEndIndex = 0;
-        abstractRouteIndex = 0;
-        legStartCell = 0;
-        cornerPassCount = 0;
-        cornersCutThroughIndex = 0;
-        stepCount = 0;
-        incompleteLegCount = 0;
-        abstractRoute.resize(0, 0);
-        superRoute.resize(0, 0);
-    }
 };
 } // namespace Pathfinding

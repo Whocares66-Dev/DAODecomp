@@ -14,7 +14,7 @@
 extern CClientOptions *g_ClientOptions;
 
 #define BTN(n)                                                                                                         \
-    if ((mouseButtons[n] & 0x80) && w->GetModifiers() == mask)                                                         \
+    if ((mouseState.rgbButtons[n] & 0x80) && w->GetModifiers() == mask)                                                \
         a->SetBool(true);                                                                                              \
     else                                                                                                               \
         a->SetBool(false);
@@ -39,14 +39,14 @@ inline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 // FUNCTION: 0x0087DDC0
 void ECInput::RawInputWin32::RefreshDeviceStates()
 {
-    HRESULT hr = keyboard->GetDeviceState(0x100, keyboardState);
+    HRESULT hr = keyboard->GetDeviceState(sizeof(keyboardState), keyboardState);
     bool ok = hr >= 0;
     keyboardOk = ok;
     if (!ok && (hr == DIERR_NOTACQUIRED || hr == DIERR_INPUTLOST))
     {
         keyboard->Acquire();
     }
-    hr = mouse->GetDeviceState(0x14, mouseState);
+    hr = mouse->GetDeviceState(sizeof(mouseState), &mouseState);
     ok = hr >= 0;
     mouseOk = ok;
     if (!ok && (hr == DIERR_NOTACQUIRED || hr == DIERR_INPUTLOST))
@@ -72,9 +72,9 @@ const ECBase::ECDynArray<ECInput::WindowKeyEvent> &ECInput::RawInputWin32::GetWi
 }
 
 // FUNCTION: 0x0087DE50
-bool ECInput::RawInputWin32::IsScancodeDown(const unsigned int &scancode)
+bool ECInput::RawInputWin32::IsScancodeDown(const DWORD &scancode)
 {
-    unsigned int v = static_cast<signed char>(keyboardState[scancode]);
+    unsigned int v = keyboardState[scancode];
     return (v >> 7) & 1;
 }
 
@@ -96,11 +96,10 @@ void ECInput::RawInputWin32::QueryAxisState(InputWord *word, Input::StateAnswer 
 }
 
 // FUNCTION: 0x0087DF00
-void ECInput::RawInputWin32::SetHeldCursorPoint(void *point)
+void ECInput::RawInputWin32::SetHeldCursorPoint(const POINT &point)
 {
-    int *p = static_cast<int *>(point);
-    cursorX = p[0];
-    cursorY = p[1];
+    cursorX = point.x;
+    cursorY = point.y;
 }
 
 // FUNCTION: 0x0087DF20
@@ -125,7 +124,7 @@ bool ECInput::RawInputWin32::Acquire()
 }
 
 // FUNCTION: 0x0087DF60
-bool ECInput::RawInputWin32::IsModifierScancode(const unsigned int &scancode)
+bool ECInput::RawInputWin32::IsModifierScancode(const DWORD &scancode)
 {
     return scancode == DIK_RSHIFT || scancode == DIK_LSHIFT || scancode == DIK_RMENU || scancode == DIK_LMENU ||
            scancode == DIK_RCONTROL || scancode == DIK_LCONTROL;
@@ -134,7 +133,7 @@ bool ECInput::RawInputWin32::IsModifierScancode(const unsigned int &scancode)
 // FUNCTION: 0x0087DFA0
 unsigned int ECInput::RawInputWin32::GetModifierMask()
 {
-    unsigned int sc = DIK_RSHIFT;
+    DWORD sc = DIK_RSHIFT;
     unsigned int shiftMask;
     unsigned int altMask;
     unsigned int controlMask;
@@ -170,10 +169,12 @@ unsigned int ECInput::RawInputWin32::GetModifierMask()
 // FUNCTION: 0x0087E050
 bool ECInput::RawInputWin32::IsKeyDown(InputWord *word)
 {
-    InputWord w;
-    w.value = word->value;
-    w.value = w.GetCode();
-    return IsScancodeDown(w.value);
+    DWORD scancode;
+    {
+        InputWord key = *word;
+        scancode = key.GetCode();
+    }
+    return IsScancodeDown(scancode);
 }
 
 // FUNCTION: 0x0087E080
@@ -209,36 +210,36 @@ void ECInput::RawInputWin32::QueryMouseState(InputWord *word, Input::StateAnswer
         a->SetInt(mouseY);
     }
     unsigned int c1 = w->GetCode();
-    if (c1 == (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc)
+    if (c1 == (g_ClientOptions->swapMouseButtons.Get() != 0) + DIMOFS_BUTTON0)
     {
         BTN(0)
     }
     unsigned int c2 = w->GetCode();
-    if (c2 == (g_ClientOptions->swapMouseButtons.Get() ? 0xc : 0xd))
+    if (c2 == (g_ClientOptions->swapMouseButtons.Get() ? DIMOFS_BUTTON0 : DIMOFS_BUTTON1))
     {
         BTN(1)
     }
-    if (w->GetCode() == 0xe)
+    if (w->GetCode() == DIMOFS_BUTTON2)
     {
         BTN(2)
     }
-    if (w->GetCode() == 0xf)
+    if (w->GetCode() == DIMOFS_BUTTON3)
     {
         BTN(3)
     }
-    if (w->GetCode() == 0x10)
+    if (w->GetCode() == DIMOFS_BUTTON4)
     {
         BTN(4)
     }
-    if (w->GetCode() == 0x11)
+    if (w->GetCode() == DIMOFS_BUTTON5)
     {
         BTN(5)
     }
-    if (w->GetCode() == 0x12)
+    if (w->GetCode() == DIMOFS_BUTTON6)
     {
         BTN(6)
     }
-    if (w->GetCode() == 0x13)
+    if (w->GetCode() == DIMOFS_BUTTON7)
     {
         BTN(7)
     }
@@ -291,7 +292,7 @@ void ECInput::RawInputWin32::ReleaseHeldKeys(ECBase::ECDynArray<Event> *events)
 {
     unsigned int mask = GetModifierMask();
     unsigned int cur = 0;
-    unsigned int code = cur;
+    DWORD code = cur;
     unsigned int state;
     do
     {
@@ -317,63 +318,63 @@ void ECInput::RawInputWin32::ReleaseHeldMouseButtons(ECBase::ECDynArray<ECInput:
 {
     unsigned int mods = GetModifierMask();
     ECBase::ECDynArray<ECInput::Event> *vec = events;
-    if (mouseButtons[0] & 0x80)
+    if (mouseState.rgbButtons[0] & 0x80)
     {
         unsigned int state = 0x10000;
         char c = g_ClientOptions->swapMouseButtons.Get();
-        unsigned int code = (c != 0) + 0xc;
+        unsigned int code = (c != 0) + DIMOFS_BUTTON0;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[0] = 0;
+        mouseState.rgbButtons[0] = 0;
     }
-    if (mouseButtons[1] & 0x80)
+    if (mouseState.rgbButtons[1] & 0x80)
     {
         unsigned int state = 0x10000;
         char c = g_ClientOptions->swapMouseButtons.Get();
-        unsigned int code = (c == 0) + 0xc;
+        unsigned int code = (c == 0) + DIMOFS_BUTTON0;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[1] = 0;
+        mouseState.rgbButtons[1] = 0;
     }
-    if (mouseButtons[2] & 0x80)
+    if (mouseState.rgbButtons[2] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int code = 0xe;
+        unsigned int code = DIMOFS_BUTTON2;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[2] = 0;
+        mouseState.rgbButtons[2] = 0;
     }
-    if (mouseButtons[3] & 0x80)
+    if (mouseState.rgbButtons[3] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int code = 0xf;
+        unsigned int code = DIMOFS_BUTTON3;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[3] = 0;
+        mouseState.rgbButtons[3] = 0;
     }
-    if (mouseButtons[4] & 0x80)
+    if (mouseState.rgbButtons[4] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int code = 0x10;
+        unsigned int code = DIMOFS_BUTTON4;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[4] = 0;
+        mouseState.rgbButtons[4] = 0;
     }
-    if (mouseButtons[5] & 0x80)
+    if (mouseState.rgbButtons[5] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int code = 0x11;
+        unsigned int code = DIMOFS_BUTTON5;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[5] = 0;
+        mouseState.rgbButtons[5] = 0;
     }
-    if (mouseButtons[6] & 0x80)
+    if (mouseState.rgbButtons[6] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int code = 0x12;
+        unsigned int code = DIMOFS_BUTTON6;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[6] = 0;
+        mouseState.rgbButtons[6] = 0;
     }
-    if (mouseButtons[7] & 0x80)
+    if (mouseState.rgbButtons[7] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int code = 0x13;
+        unsigned int code = DIMOFS_BUTTON7;
         vec->push_back(ECInput::Event(InputWord().MakeMouse(code, mods), InputWord().SetMouse(state), 0, 0));
-        mouseButtons[7] = 0;
+        mouseState.rgbButtons[7] = 0;
     }
 }
 
@@ -382,7 +383,7 @@ void ECInput::RawInputWin32::EmitKeyReleases(unsigned int mask, ECBase::ECDynArr
 {
     unsigned int state;
     unsigned int i = 0;
-    unsigned int scancode = i;
+    DWORD scancode = i;
     do
     {
         if (!IsModifierScancode(scancode))
@@ -406,7 +407,7 @@ void ECInput::RawInputWin32::EmitKeyPresses(unsigned int mask, ECBase::ECDynArra
 {
     unsigned int state;
     unsigned int i = 0;
-    unsigned int scancode = i;
+    DWORD scancode = i;
     do
     {
         if (!IsModifierScancode(scancode))
@@ -428,59 +429,59 @@ void ECInput::RawInputWin32::EmitKeyPresses(unsigned int mask, ECBase::ECDynArra
 // FUNCTION: 0x0087F330
 void ECInput::RawInputWin32::EmitMouseButtonReleases(unsigned int mask, ECBase::ECDynArray<Event> *events)
 {
-    if (mouseButtons[0] & 0x80)
+    if (mouseState.rgbButtons[0] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
+        unsigned int buttonCode = (g_ClientOptions->swapMouseButtons.Get() != 0) + DIMOFS_BUTTON0;
         InputWord a, b;
         AppendEvent(events, Event(b.MakeMouse(buttonCode, mask), a.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[1] & 0x80)
+    if (mouseState.rgbButtons[1] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
+        unsigned int buttonCode = DIMOFS_BUTTON0 + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[2] & 0x80)
+    if (mouseState.rgbButtons[2] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = 0xe;
+        unsigned int buttonCode = DIMOFS_BUTTON2;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[3] & 0x80)
+    if (mouseState.rgbButtons[3] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = 0xf;
+        unsigned int buttonCode = DIMOFS_BUTTON3;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[4] & 0x80)
+    if (mouseState.rgbButtons[4] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = 0x10;
+        unsigned int buttonCode = DIMOFS_BUTTON4;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[5] & 0x80)
+    if (mouseState.rgbButtons[5] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = 0x11;
+        unsigned int buttonCode = DIMOFS_BUTTON5;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[6] & 0x80)
+    if (mouseState.rgbButtons[6] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = 0x12;
+        unsigned int buttonCode = DIMOFS_BUTTON6;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[7] & 0x80)
+    if (mouseState.rgbButtons[7] & 0x80)
     {
         unsigned int state = 0x10000;
-        unsigned int buttonCode = 0x13;
+        unsigned int buttonCode = DIMOFS_BUTTON7;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
@@ -489,59 +490,59 @@ void ECInput::RawInputWin32::EmitMouseButtonReleases(unsigned int mask, ECBase::
 // FUNCTION: 0x0087F5E0
 void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int mask, ECBase::ECDynArray<Event> *events)
 {
-    if (mouseButtons[0] & 0x80)
+    if (mouseState.rgbButtons[0] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = (g_ClientOptions->swapMouseButtons.Get() != 0) + 0xc;
+        unsigned int buttonCode = (g_ClientOptions->swapMouseButtons.Get() != 0) + DIMOFS_BUTTON0;
         InputWord a, b;
         AppendEvent(events, Event(b.MakeMouse(buttonCode, mask), a.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[1] & 0x80)
+    if (mouseState.rgbButtons[1] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = 0xc + (g_ClientOptions->swapMouseButtons.Get() == 0);
+        unsigned int buttonCode = DIMOFS_BUTTON0 + (g_ClientOptions->swapMouseButtons.Get() == 0);
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[2] & 0x80)
+    if (mouseState.rgbButtons[2] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = 0xe;
+        unsigned int buttonCode = DIMOFS_BUTTON2;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[3] & 0x80)
+    if (mouseState.rgbButtons[3] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = 0xf;
+        unsigned int buttonCode = DIMOFS_BUTTON3;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[4] & 0x80)
+    if (mouseState.rgbButtons[4] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = 0x10;
+        unsigned int buttonCode = DIMOFS_BUTTON4;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[5] & 0x80)
+    if (mouseState.rgbButtons[5] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = 0x11;
+        unsigned int buttonCode = DIMOFS_BUTTON5;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[6] & 0x80)
+    if (mouseState.rgbButtons[6] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = 0x12;
+        unsigned int buttonCode = DIMOFS_BUTTON6;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
-    if (mouseButtons[7] & 0x80)
+    if (mouseState.rgbButtons[7] & 0x80)
     {
         unsigned int state = 0x20000;
-        unsigned int buttonCode = 0x13;
+        unsigned int buttonCode = DIMOFS_BUTTON7;
         InputWord a, b;
         AppendEvent(events, Event(a.MakeMouse(buttonCode, mask), b.SetMouse(state), 0, 0));
     }
@@ -621,17 +622,17 @@ ECInput::RawInputWin32::RawInputWin32()
 
     RefreshDeviceStates();
     DWORD key;
-    lastPressTime.entries[key = 0xc] = 0;
-    lastPressTime.entries[key = 0xd] = 0;
-    lastPressTime.entries[key = 0xe] = 0;
-    lastPressTime.entries[key = 0xf] = 0;
-    lastPressTime.entries[key = 0x10] = 0;
-    lastPressTime.entries[key = 0x11] = 0;
-    lastPressTime.entries[key = 0x12] = 0;
-    lastPressTime.entries[key = 0x13] = 0;
-    lastPressTime.entries[key = 0] = 0;
-    lastPressTime.entries[key = 4] = 0;
-    lastPressTime.entries[key = 8] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON0] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON1] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON2] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON3] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON4] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON5] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON6] = 0;
+    lastPressTime.entries[key = DIMOFS_BUTTON7] = 0;
+    lastPressTime.entries[key = DIMOFS_X] = 0;
+    lastPressTime.entries[key = DIMOFS_Y] = 0;
+    lastPressTime.entries[key = DIMOFS_Z] = 0;
 }
 
 // FUNCTION: 0x0087FC00
@@ -681,11 +682,11 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *events)
                     unsigned int i = 0;
                     if (count > 0)
                     {
-                        unsigned char *state = keyboardState;
+                        char *state = keyboardState;
                         DIDEVICEOBJECTDATA *scan = p;
                         do
                         {
-                            if (!IsModifierScancode(reinterpret_cast<const unsigned int &>(scan->dwOfs)))
+                            if (!IsModifierScancode(scan->dwOfs))
                             {
                                 if ((scan->dwData & 0x80) != 0)
                                 {
@@ -795,17 +796,17 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                     for (; i < count; ++i)
                     {
                         DIDEVICEOBJECTDATA &record = data[i];
-                        if (record.dwOfs == 0)
+                        if (record.dwOfs == DIMOFS_X)
                         {
                             const_cast<int &>(mouseX) += record.dwData;
                             sawX = true;
                         }
-                        else if (record.dwOfs == 4)
+                        else if (record.dwOfs == DIMOFS_Y)
                         {
                             mouseY += record.dwData;
                             sawY = true;
                         }
-                        else if (record.dwOfs == 8)
+                        else if (record.dwOfs == DIMOFS_Z)
                         {
                             int clicks = static_cast<int>(record.dwData) / WHEEL_DELTA;
                             if (clicks > 0)
@@ -833,10 +834,10 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                             unsigned buttonCode = record.dwOfs;
                             if (g_ClientOptions->swapMouseButtons.Get())
                             {
-                                if (buttonCode == 12)
-                                    buttonCode = 13;
-                                else if (buttonCode == 13)
-                                    buttonCode = 12;
+                                if (buttonCode == DIMOFS_BUTTON0)
+                                    buttonCode = DIMOFS_BUTTON1;
+                                else if (buttonCode == DIMOFS_BUTTON1)
+                                    buttonCode = DIMOFS_BUTTON0;
                             }
                             if (record.dwData & 0x80)
                             {
@@ -884,7 +885,7 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
         else
         {
             ReleaseHeldMouseButtons(events);
-            if ((hr == (HRESULT)0x8007000c || hr == (HRESULT)0x8007001e) && mouse->Acquire() == 0)
+            if ((hr == DIERR_NOTACQUIRED || hr == DIERR_INPUTLOST) && mouse->Acquire() == 0)
             {
                 count = -1;
                 mouse->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), 0, &count, 0);

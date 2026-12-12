@@ -361,16 +361,14 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
         EC::ITimer *timer = world->timer;
         timer->Update(0.0f);
         int index = NextWaypoint();
-        ECBase::ECDynArray<Pathfinding::Waypoint> *wl = &path->waypoints;
-        ::Vector3 *first = wl->RawFirst();
         int stopIdx = -1;
-        int count = first == 0 ? 0 : (wl->RawLast() - first);
+        int count = path->waypoints.InlineSize();
         int i = count - 1;
         if (i >= index)
         {
-            Math::Vector4f wp;
             do
             {
+                Math::Vector4f wp;
                 GetWaypoint(&wp, i);
                 bool ok = world->CanWalkStraightInArea(this->start.areaId, &wp.x, target, 1, 1);
                 if (!ok)
@@ -389,18 +387,10 @@ bool MovementPath::LookAheadApproach(float *start, float *target, float budget)
             {
                 if (stopIdx == index && world->CanWalkStraightInArea(this->start.areaId, start, target, 1, 1))
                 {
-                    ::Vector3 *t = (::Vector3 *)target;
-                    wp.x = t->x;
-                    wp.y = t->y;
-                    wp.z = t->z;
-                    path->SetWaypointAndTruncate(&wp.x, index);
+                    path->SetWaypointAndTruncate(Pathfinding::Waypoint(target[0], target[1], target[2]), index);
                     return true;
                 }
-                ::Vector3 *t = (::Vector3 *)target;
-                wp.x = t->x;
-                wp.y = t->y;
-                wp.z = t->z;
-                path->SetWaypointAndTruncate(&wp.x, stopIdx + 1);
+                path->SetWaypointAndTruncate(Pathfinding::Waypoint(target[0], target[1], target[2]), stopIdx + 1);
                 return true;
             }
         }

@@ -212,12 +212,12 @@ int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
 // FUNCTION: 0x00812710 std::vector<Animation::ModelAnimationTree::Entry>::resize
 
 // FUNCTION: 0x00812830
-bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *outVector)
+bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<const wchar_t *> *outVector)
 {
     outVector->ReserveIfAboveSize(nodeCount);
     for (unsigned int index = 0; index < nodeCount; ++index)
     {
-        unsigned int name = (unsigned int)GetNodeClipName(index);
+        const wchar_t *name = GetNodeClipName(index);
         if (name != 0)
         {
             outVector->push_back(name);
@@ -227,7 +227,7 @@ bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *ou
 }
 
 // FUNCTION: 0x00812880
-unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<unsigned int> &outVector)
+unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<const wchar_t *> &outVector)
 {
     if (nodeCount > 0)
         outVector.ReserveIfAboveSize(nodeCount);
@@ -235,7 +235,7 @@ unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<uns
     {
         if (GetNodeClipName(i))
         {
-            unsigned int name = (unsigned int)GetNodeName(i);
+            const wchar_t *name = GetNodeName(i);
             outVector.push_back(name);
         }
     }

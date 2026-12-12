@@ -113,12 +113,12 @@ class CContent
                                   const ECBase::ECString &name); /* new slot 41, not yet matched, named after
                                                                     EclipsePrivate::CContent_FMOD::SetSoundDefIndex */
     virtual void GetSoundDefIndex(int *index,
-                                  ECBase::ECString &name); /* new slot 42, not yet matched, named after
-                                                              EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
-    virtual bool IsAmbientVO(ECBase::ECString *param);     /* new slot 43, not yet matched, named after
-                                                              EclipsePrivate::CContent_FMOD::IsAmbientVO */
-    virtual FMOD::Event * GetEvent();                                /* new slot 44, not yet matched, named after
-                                                              EclipsePrivate::CContent_FMOD::GetEvent */
+                                  ECBase::ECString &name);   /* new slot 42, not yet matched, named after
+                                                                EclipsePrivate::CContent_FMOD::GetSoundDefIndex */
+    virtual bool IsAmbientVO(const ECBase::ECString *param); /* new slot 43, not yet matched, named after
+                                                          EclipsePrivate::CContent_FMOD::IsAmbientVO */
+    virtual FMOD::Event *GetEvent();                         /* new slot 44, not yet matched, named after
+                                                      EclipsePrivate::CContent_FMOD::GetEvent */
     CContent();
     float directOcclusion;      // +0x10
     float reverbOcclusion;      // +0x14

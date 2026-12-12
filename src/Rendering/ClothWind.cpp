@@ -14,7 +14,6 @@
 #include "dao_vc8_intrin.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
-#include "GraphicsStructures.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
 #include "Graphics/MaterialObjectManager.h"

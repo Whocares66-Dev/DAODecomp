@@ -31,10 +31,7 @@ class Quaternion : public Math::VectorUA4f
     template <class V> static V *RotateVector(V *out, const Quaternion *q, const V *v); // 0x004CB6D0, xyz only
     // The same function, its result in a 16-aligned vector read back with movaps
     // (SoundEmitter::SetFromRotation 0x007CD400).
-    static __forceinline Math::Vector4f *RotateVector(Math::Vector4f *out, const Quaternion *q, const Vector3 *v)
-    {
-        return reinterpret_cast<Math::Vector4f *>(RotateVector(reinterpret_cast<Vector3 *>(out), q, v));
-    }
+    static Math::Vector4f *RotateVector(Math::Vector4f *out, const Quaternion *q, const Vector3 *v);
     // 0x004CB800: x87 member reads, the result built in a local and stored with a
     // plain (integer) copy: a trivially assigned, 4-aligned 4-float, Math::Float4
     // (not Vector4f, whose operator= is out of line)

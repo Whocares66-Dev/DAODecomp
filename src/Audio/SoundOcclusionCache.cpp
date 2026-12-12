@@ -24,12 +24,6 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
     hits.Reserve(48);
 }
 
-// Vector3::Equals compares only the xyz components of the aligned endpoints.
-static inline bool SamePosition(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return Vector3::Equals(reinterpret_cast<const Vector3 *>(&a), reinterpret_cast<const Vector3 *>(&b));
-}
-
 // FUNCTION: 0x00A2C700
 unsigned char SoundOcclusionCache::Query(const Math::Vector4f *from, const Math::Vector4f *to, float *outOcclusion,
                                          float *outReverb)
@@ -48,7 +42,8 @@ unsigned char SoundOcclusionCache::Query(const Math::Vector4f *from, const Math:
     float value = -1.0f;
     for (unsigned i = 0; i < 8; ++i)
     {
-        if (entries[i].occlusion >= 0.0f && SamePosition(entries[i].from, *from) && SamePosition(entries[i].to, *to))
+        if (entries[i].occlusion >= 0.0f && Vector3::Equals(&entries[i].from, from) &&
+            Vector3::Equals(&entries[i].to, to))
         {
             value = entries[i].occlusion;
             break;

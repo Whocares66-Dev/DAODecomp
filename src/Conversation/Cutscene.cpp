@@ -2606,14 +2606,9 @@ void Stage::FindCameraByTag(Gff4::StructReader *out, const wchar_t *tag)
 
 // From src/Conversation/0x007D1D40_Stage_GetPlacePose.cpp
 // FUNCTION: 0x007D1D40
-char Stage::GetPlacePose(ECBase::ECString *tag, float *position, float *orientation)
+char Stage::GetPlacePose(ECBase::ECString *tag, Math::Vector4f *position, Quaternion *orientation)
 {
     Gff4::StructReader local;
-    // The view and the orientation result share one slot; a union cannot hold Math::Vector4f (user constructors).
-    union {
-        Gff4::TemplateView tmp;
-        float rotation[4];
-    };
     Math::Vector4f def;
     Math::Vector4f outv;
     FindPlaceByTag(&local, tag->c_str());
@@ -2622,17 +2617,21 @@ char Stage::GetPlacePose(ECBase::ECString *tag, float *position, float *orientat
         def.x = 0.0f;
         def.y = 0.0f;
         def.z = 0.0f;
-        local.ReadFloatVector3(&outv, local.GetTemplateView(&tmp)->FindFieldById(4), &def.x);
+        {
+            Gff4::TemplateView tmp;
+            local.ReadFloatVector3(&outv, local.GetTemplateView(&tmp)->FindFieldById(4), &def.x);
+        }
         def.x = 0.0f;
         def.y = 0.0f;
         def.z = 0.0f;
         def.w = 1.0f;
-        _mm_store_ps(position, outv.v);
-        Math::Vector4f *p = local.ReadFloatVector4ById(rotation, 5, &def);
-        orientation[0] = p->x;
-        orientation[1] = p->y;
-        orientation[2] = p->z;
-        orientation[3] = p->w;
+        position->v = outv.v;
+        Math::Vector4f rotation;
+        Math::Vector4f *p = local.ReadFloatVector4ById(&rotation, 5, &def);
+        orientation->x = p->x;
+        orientation->y = p->y;
+        orientation->z = p->z;
+        orientation->w = p->w;
         return 1;
     }
     return 0;
@@ -3357,15 +3356,14 @@ void Actor::ActionLinkToActor::Reset()
 } // namespace EC
 
 // FUNCTION: 0x007D3600
-void *EC::Cutscene::Actor::GetStagePlacePosition(void *out, ECBase::ECString *placeTag)
+Math::Vector4f *EC::Cutscene::Actor::GetStagePlacePosition(Math::Vector4f *out, ECBase::ECString *placeTag)
 {
-    Vector3 *position = static_cast<Vector3 *>(out);
     __declspec(align(16)) Quaternion orientation;
     CutscenePlayer *p = player;
-    position->x = 0.0f;
-    position->y = 0.0f;
-    position->z = 0.0f;
-    p->stage.GetPlacePose(placeTag, &position->x, &orientation.x);
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    p->stage.GetPlacePose(placeTag, out, &orientation);
     return out;
 }
 
@@ -5434,33 +5432,37 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
         {
             Math::Vector4f &position = placedPosition;
             Quaternion &orientation = placedOrientation;
-            Math::Vector4f direction;
-            __declspec(align(16)) Quaternion rotation;
-            if (stage.GetPlacePose(&placeTag, &position.x, &orientation.x) && !lookAtTag.empty())
+            __m128 targetPosition;
+            if (stage.GetPlacePose(&placeTag, &position, &orientation) && !lookAtTag.empty())
             {
                 bool gotTarget = false;
                 {
                     Math::Vector4f target(0.0f, 0.0f, 0.0f);
-                    if (actor->player->stage.GetPlacePose(&lookAtTag, &target.x, &direction.x))
+                    Quaternion targetOrientation;
+                    if (actor->player->stage.GetPlacePose(&lookAtTag, &target, &targetOrientation))
                     {
-                        direction.v = _mm_sub_ps(target.v, position.v);
+                        targetPosition = target.v;
                         gotTarget = true;
                     }
                 }
                 if (gotTarget)
                 {
+                    Math::Vector4f direction;
+                    direction.v = _mm_sub_ps(targetPosition, position.v);
                     Math::Vector4f axis(0.0f, 0.0f, 1.0f);
                     const float angle = static_cast<float>(Vector3::ToAngle(direction) * 0.017453279346227646);
+                    __declspec(align(16)) Quaternion rotation;
                     Quaternion *facing = rotation.FromAxisAngle(&axis.x, angle);
                     orientation.Math::VectorUA4f::VectorUA4f(*reinterpret_cast<const Math::Vector4f *>(facing));
                 }
             }
 
             CutscenePlayer *current = actor->player;
-            Vector3 *rotated =
-                Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotation), &current->stageOrientation,
-                                         reinterpret_cast<const Vector3 *>(&position));
-            position.v = _mm_add_ps(_mm_load_ps(&rotated->x), current->stagePosition.v);
+            {
+                Math::Vector4f rotated;
+                Math::Vector4f *result = Quaternion::RotateVector(&rotated, &current->stageOrientation, &position);
+                position.v = _mm_add_ps(_mm_load_ps(&result->x), current->stagePosition.v);
+            }
             actor->SnapToWalkmesh(&position.x);
         }
         resolved = 1;
@@ -5475,7 +5477,7 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(ECBase::ECString *placePositio
 {
     Math::Vector4f *sp = &actor->player->stagePosition;
     Math::Vector4f place, rot;
-    Math::Vector4f *pp = static_cast<Math::Vector4f *>(actor->GetStagePlacePosition(&place, placePosition));
+    Math::Vector4f *pp = actor->GetStagePlacePosition(&place, placePosition);
     Math::Vector4f *r = Quaternion::RotateVector(&rot, &actor->player->stageOrientation, pp);
     place.v = _mm_add_ps(_mm_load_ps(&r->x), sp->v);
     rot.x = place.x;
@@ -5880,23 +5882,6 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtHeight(ECBase::ECString
     position.v = _mm_add_ps(current, delta.v);
 }
 
-namespace
-{
-struct LookAtPitchWork
-{
-    Quaternion temp;
-    __declspec(align(16)) Vector3 targetPlace;
-    __declspec(align(16)) Quaternion pitch;
-    __declspec(align(16)) Vector3 sourcePlace;
-    LookAtPitchWork()
-    {
-    }
-    ~LookAtPitchWork()
-    {
-    }
-};
-} // namespace
-
 // FUNCTION: 0x007DE220
 void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString &placeA, ECBase::ECString &placeB,
                                                                ECBase::ECDynArray<ECBase::ECString> &secondaryPlaces)
@@ -5912,14 +5897,15 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
 
         Math::Vector4f sourceWorld;
         __m128 targetWorld;
-        LookAtPitchWork work;
-        actor->GetStagePlacePosition(&work.targetPlace, &placeB);
-        actor->GetStagePlacePosition(&work.sourcePlace, &placeA);
+        Math::Vector4f targetPlace;
+        Math::Vector4f sourcePlace;
+        actor->GetStagePlacePosition(&targetPlace, &placeB);
+        actor->GetStagePlacePosition(&sourcePlace, &placeA);
 
         CutscenePlayer *p = actor->player;
         {
             Math::Vector4f sum;
-            F32vec4 rotated(Quaternion::RotateVector(&Math::Vector4f(), &p->stageOrientation, &work.targetPlace)->v);
+            F32vec4 rotated(Quaternion::RotateVector(&Math::Vector4f(), &p->stageOrientation, &targetPlace)->v);
             __m128 offset = p->stagePosition.v;
             _ReadBarrier();
             p = actor->player;
@@ -5927,7 +5913,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
             targetWorld = sum.v;
         }
         sourceWorld.v = _mm_add_ps(p->stagePosition.v,
-                                   Quaternion::RotateVector(&sourceWorld, &p->stageOrientation, &work.sourcePlace)->v);
+                                   Quaternion::RotateVector(&sourceWorld, &p->stageOrientation, &sourcePlace)->v);
 
         float dz = position.z - sourceWorld.z;
         {
@@ -5946,17 +5932,24 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
                 dz = diff + sourceGround;
             else
                 dz = diff + sourceGround;
-            Vector3::ProjectOnto(&sourceWorld, &toTarget,
-                                 orientation.GetYAxis(reinterpret_cast<Math::Vector4f *>(&work.temp)));
+            Math::Vector4f yAxis;
+            Vector3::ProjectOnto(&sourceWorld, &toTarget, orientation.GetYAxis(&yAxis));
         }
         double delta = static_cast<float>(targetHeight - 1.75 + targetGround) - static_cast<double>(dz);
         float zero = 0;
         float sum = sourceWorld.x * sourceWorld.x + sourceWorld.y * sourceWorld.y + zero * zero;
         float distance = sqrtf(sum);
         double angle = atan(static_cast<double>(static_cast<float>(delta / distance)));
-        work.pitch.FromAxisAngle(&orientation.GetXAxis(reinterpret_cast<Vector3 *>(&work.temp))->x, angle);
+        Quaternion pitch;
+        {
+            Math::Vector4f xAxis;
+            pitch.FromAxisAngle(&orientation.GetXAxis(&xAxis)->x, angle);
+        }
         position.z += dz;
-        orientation = *Quaternion::Multiply(&work.temp, work.pitch, orientation);
+        {
+            Quaternion result;
+            orientation = *Quaternion::Multiply(&result, pitch, orientation);
+        }
     }
 }
 
@@ -6108,8 +6101,12 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         lodOriginPos.v = position.v;
         // A 4-aligned slot (Math::Vector4f would be 16-aligned and move the frame).
         Quaternion ori;
-        lodOriginOri = *reinterpret_cast<Quaternion *>(
-            reader->ReadFloatVector4ById(&ori, 0x1397, const_cast<Quaternion *>(Quaternion::UnitW())));
+        Math::Vector4f *__restrict q =
+            reader->ReadFloatVector4ById(&ori, 0x1397, const_cast<Quaternion *>(Quaternion::UnitW()));
+        lodOriginOri.x = q->x;
+        lodOriginOri.y = q->y;
+        lodOriginOri.z = q->z;
+        lodOriginOri.w = q->w;
     }
     henchmanActions = ReadActionList(reader, 0x13bb);
     henchmanTag = reader->ReadWStringById(0x13ba, ECString());

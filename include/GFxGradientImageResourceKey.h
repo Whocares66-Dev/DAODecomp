@@ -1,12 +1,6 @@
 #pragma once
-#include "GFxResourceKey/KeyInterface.h"
+#include "gfx/GFxResource.h"
 
-class GFxGradientImageResourceKey;
-struct GFxGradientImageResourceKeyPair
-{
-    GFxGradientImageResourceKey *key;
-    int value;
-};
 class GFxGradientImageResourceKey : public GFxResourceKey::KeyInterface
 {
   public:

@@ -26,7 +26,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include "Multithreading/ThreadManager.h"
-#include <hash_map>
 #include "CResRef.h"
 #include "ResRef.h"
 #include "Gff4/ImageView.h"
@@ -61,6 +60,15 @@ extern const float DAT_00B58750;
 
 extern CClientExoApp *g_clientExoApp;
 
+extern const unsigned int DAT_00AF046C;
+
+// The exe calls these out of line.
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+template __declspec(noinline) void std::vector<int>::resize(size_type); // 0x005AE960
+
+template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
+
 template __declspec(noinline) bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
 
 static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
@@ -78,18 +86,9 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     return available;
 }
 
-// Keep indexed access inline when Unload calls vector::size out of line.
-static __forceinline Graphics::IBaseObject *&RoomObjectAt(ECBase::ECDynArray<Graphics::IBaseObject *> &objects,
-                                                              unsigned int index)
-{
-    if (objects.RawFirst() != 0 && index < objects.InlineSize())
-        return objects.CheckedAt(index);
-    return ECBase::ECDynArray<Graphics::IBaseObject *>::s_default;
-}
-
 static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
 {
-    return list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+    return list.data && list.offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset) : 0;
 }
 
 static __forceinline void ResetDarkness(Math::SineFade &fade)
@@ -155,7 +154,6 @@ void CRoom::SetFadeEnabled(bool lit)
     appliedDarkness = -1.0f;
 }
 
-// From src/World/0x005D2120_EC_ModelPlacementArray_Data.cpp
 // FUNCTION: 0x005D2120
 inline __declspec(noinline) EC::ModelPlacement *EC::ModelPlacementArray::Data()
 {
@@ -166,7 +164,6 @@ inline __declspec(noinline) EC::ModelPlacement *EC::ModelPlacementArray::Data()
     return base;
 }
 
-// From src/World/0x005D2130_RoomLoadingTask_RoomLoadingTask.cpp
 // FUNCTION: 0x005D2130
 RoomLoadingTask::RoomLoadingTask(CRoom *room) : Multithreading::Task(1)
 {
@@ -176,15 +173,15 @@ RoomLoadingTask::RoomLoadingTask(CRoom *room) : Multithreading::Task(1)
 // FUNCTION: 0x005D2150
 void CRoom::StartDarknessFade(int seen, int immediate)
 {
-    float fVar1 = darknessFade.current;
-    float local_8 = 0.0f;
+    float from = darknessFade.current;
+    float target = 0.0f;
     switch (seen)
     {
     case 0:
-        local_8 = 1.0f;
+        target = 1.0f;
         break;
     case 2:
-        local_8 = DAT_00B58750;
+        target = DAT_00B58750;
         break;
     }
     float dur = kRoomDarknessFadeDuration;
@@ -192,18 +189,18 @@ void CRoom::StartDarknessFade(int seen, int immediate)
     {
         dur = 0.0f;
     }
-    darknessFade.from = fVar1;
-    darknessFade.to = local_8;
+    darknessFade.from = from;
+    darknessFade.to = target;
     darknessFade.duration = dur;
     darknessFade.elapsed = 0.0f;
     if (dur > 0.0f)
     {
-        darknessFade.current = fVar1;
+        darknessFade.current = from;
         darknessFade.active = true;
     }
     else
     {
-        darknessFade.current = local_8;
+        darknessFade.current = target;
         darknessFade.active = false;
     }
     darknessLevel = darknessFade.current;
@@ -255,29 +252,33 @@ void CRoom::Show(bool shown)
     unsigned int count = objects.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (RoomObjectAt(objects, i) != 0)
+        if (objects[i] != 0)
         {
-            RoomObjectAt(objects, i)->SetTintAlpha(&darknessLevel);
+            objects[i]->SetTintAlpha(&darknessLevel);
             if (shown)
-                RoomObjectAt(objects, i)->SetFlagBits(1);
+                objects[i]->SetFlagBits(1);
             else
-                RoomObjectAt(objects, i)->ClearFlagBits(1);
+                objects[i]->ClearFlagBits(1);
         }
     }
     NoOp();
     this->shown = shown;
 }
 
-// FUNCTION: 0x005D2480 ECBase::ECDynArray<int >::GetRange
-template void ECBase::ECDynArray<int>::GetRange(int **, int **);
+// FUNCTION: 0x005D2480 ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *>::GetRange
+
+// FUNCTION: 0x005D2520 std::vector<GraphicsStructures::ConstructObjectTask *>::_Insert_n
+// FUNCTION: 0x005D26E0 std::vector<GraphicsStructures::ConstructObjectTask *>::resize(unsigned int,GraphicsStructures::ConstructObjectTask *)
+
+// FUNCTION: 0x005D27A0 ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x005D2800
 void CRoom::ApplyDarknessLevel(float level)
 {
     ECBase::ECDynArray<unsigned int> objects(0);
     darknessLevel = level;
-    bool eq = (level == 1.0f);
-    Show(!eq);
+    bool atFullDarkness = level == 1.0f;
+    Show(!atFullDarkness);
 }
 
 // FUNCTION: 0x005D2880
@@ -300,25 +301,16 @@ void CRoom::TakeInObjects(EC::ChunkManager *layout)
 {
     EC::ModelPlacementArray *mpa = GetModelPlacements();
     unsigned int count = mpa->count;
-    EC::ModelPlacement *placement = mpa->Data();
+    EC::ModelPlacement *placements = mpa->Data();
     Graphics::IBaseObject **scene = GetSceneObjectsBegin();
     int placed = 0;
-    unsigned int i = 0;
-    if (i < count)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        EC::ModelPlacement *volatile savedPlacement = placement;
-        do
+        if (TakeObject(this, i, scene))
         {
-            if (TakeObject(this, i, scene))
-            {
-                placement = savedPlacement;
-                ++placed;
-                layout->scene->PlaceModelObject(scene[i], this, placement);
-            }
-            ++i;
-            ++placement;
-            savedPlacement = placement;
-        } while (i < count);
+            ++placed;
+            layout->scene->PlaceModelObject(scene[i], this, &placements[i]);
+        }
     }
     NoOp();
     if (placed <= 0 && count != 0)
@@ -349,7 +341,6 @@ void CRoom::DeleteObjectTasks()
     objectTasks.Clear(false);
 }
 
-
 // FUNCTION: 0x005D2B80
 void CRoom::QueueObjectTasks()
 {
@@ -361,23 +352,15 @@ void CRoom::QueueObjectTasks()
     ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> *vec = &objectTasks;
     vec->ReserveIfAboveSize(n);
     ProfileLoadTag(10);
-    unsigned int i = 0;
-    EC::ModelPlacement *entry;
-    if (n > 0)
+    for (unsigned int i = 0; i < n; ++i)
     {
-        entry = data;
-        do
-        {
-            Multithreading::Event *ev = 0;
-            if (i == n - 1)
-                ev = &pendingEvent;
-            GraphicsStructures::ConstructObjectTask *task = 0;
-            task = new GraphicsStructures::ConstructObjectTask(ev, &entry->objectParams, GetMaxInt(), PoolIdTop());
-            Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-            vec->push_back(task);
-            ++i;
-            ++entry;
-        } while (i < n);
+        Multithreading::Event *ev = 0;
+        if (i == n - 1)
+            ev = &pendingEvent;
+        GraphicsStructures::ConstructObjectTask *task =
+            new GraphicsStructures::ConstructObjectTask(ev, &data[i].objectParams, GetMaxInt(), PoolIdTop());
+        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+        vec->push_back(task);
     }
     ProfileLoadTag(10);
     if (!vec->empty())
@@ -386,15 +369,12 @@ void CRoom::QueueObjectTasks()
         loadState = 1;
 }
 
-// From src/World/0x005D2D30_RoomLoadingTask_Execute.cpp
 // FUNCTION: 0x005D2D30
 int RoomLoadingTask::Execute(float arg1)
 {
-    this->roomField->QueueObjectTasks();
-    this->roomField->loadingInBackground = 0;
-    typedef void(__thiscall * DelFn)(void *, int);
-    DelFn del = (DelFn)(*(void ***)this)[0];
-    del(this, 1);
+    roomField->QueueObjectTasks();
+    roomField->loadingInBackground = 0;
+    delete this;
     return 3;
 }
 
@@ -517,7 +497,7 @@ void CRoom::Load(int index, IAreaLayout *layout, bool background)
                 }
             }
             modelHandles = 0;
-            TakeInObjects((EC::ChunkManager *)layout);
+            TakeInObjects(static_cast<EC::ChunkManager *>(layout));
         }
     }
 }
@@ -528,10 +508,10 @@ void CRoom::Unload(IAreaLayout *layout, int arg2)
     ECBase::ECDynArray<Graphics::IBaseObject *> *objects = GetSceneObjectVector();
     for (unsigned int i = 0; i < objects->size(); ++i)
     {
-        if (RoomObjectAt(*objects, i))
+        if ((*objects)[i])
         {
-            delete RoomObjectAt(*objects, i);
-            RoomObjectAt(*objects, i) = 0;
+            delete (*objects)[i];
+            (*objects)[i] = 0;
         }
     }
     loadState = 2;
@@ -639,6 +619,8 @@ inline int CRoom::GetModelPlacementCount()
     return modelPlacements.count;
 }
 
+// FUNCTION: 0x005D3410 CRoom::`scalar deleting destructor'
+
 // FUNCTION: 0x005D3430
 void CRoom::CountModelUses(void *counts)
 {
@@ -654,8 +636,7 @@ void CRoom::CountModelUses(void *counts)
             ECBase::ECString &name = params->name;
             if (!name.empty())
             {
-                Graphics::IBaseObject *object =
-                    GraphicsStructures::GetManager()->CreateObject(params);
+                Graphics::IBaseObject *object = GraphicsStructures::GetManager()->CreateObject(params);
                 if (object != 0)
                 {
                     {
@@ -678,7 +659,6 @@ void CRoom::CountModelUses(void *counts)
     }
 }
 
-// From src/World/0x005D3560_EC_ModelPlacementArray_SetSize.cpp
 // FUNCTION: 0x005D3560
 void EC::ModelPlacementArray::SetSize(unsigned int count)
 {
@@ -718,26 +698,15 @@ CRoom::CRoom(int index, int roomNumber)
     rimName = "";
 }
 
-extern const unsigned int DAT_00AF046C;
-
-// The exe calls these out of line.
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
-
-template __declspec(noinline) void std::vector<int>::resize(size_type); // 0x005AE960
-
-template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
-
 // FUNCTION: 0x005D3750
 bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
 {
-    EC::ChunkManager *chunks = owner;
     if (rmlLoaded)
         return true;
     if (!filename.IsNotEmpty())
         return false;
-    const ResRef *fileName = &filename;
     Gff4::ListReader placements;
-    Resources res = Resources::Find(ECBase::ECString(fileName->ToCString()), DAT_00AF046C);
+    Resources res = Resources::Find(ECBase::ECString(filename.ToCString()), DAT_00AF046C);
     if (!res.resource)
         return false;
     unsigned int size = res.Size();
@@ -758,11 +727,11 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
         rotation.z = rot->z;
         rotation.w = rot->w;
     }
-    if (chunks)
+    if (owner)
     {
         Math::Vector4f lo, hi;
-        chunks->GetRoomBoundsMin(&lo, roomId);
-        chunks->GetRoomBoundsMax(&hi, roomId);
+        owner->GetRoomBoundsMin(&lo, roomId);
+        owner->GetRoomBoundsMax(&hi, roomId);
         SetBounds(&lo, &hi);
         Math::Vector4f sum;
         sum.v = _mm_add_ps(lo.v, hi.v);
@@ -782,7 +751,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     else
     {
         root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomDynShadowDirection);
-        const Vector3 *unit = (Vector3 *)&Vector3f::UnitZ();
+        const Vector3f *unit = &Vector3f::UnitZ();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z);
         Math::Vector4f direction;
         root.ReadFloatVector3ById(&direction, Gff4::FieldId::EnvRoomDynShadowDirection, &fallback.x);
@@ -790,7 +759,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     }
     {
         root.ReadListById(&placements, Gff4::FieldId::EnvRoomModelList);
-        unsigned int count = placements.first ? *placements.first : 0;
+        unsigned int count = Gff4::ListCount(placements);
         modelPlacements.SetSize(count);
         for (unsigned int i = 0; i < count; ++i)
         {
@@ -813,7 +782,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
         visibilityList.resize(count);
         if (count > 0)
         {
-            const void *src = list.data + list.offset + sizeof(unsigned int);
+            const unsigned int *src = Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(list.data, list.offset);
             memcpy(visibilityList.Begin(), src, count * sizeof(unsigned int));
         }
     }
@@ -828,7 +797,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
         connectivityList.resize(count);
         if (count > 0)
         {
-            const void *src = list.data + list.offset + sizeof(unsigned int);
+            const unsigned int *src = Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(list.data, list.offset);
             memcpy(connectivityList.Begin(), src, count * sizeof(unsigned int));
         }
     }
@@ -843,7 +812,7 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
         lightVisList.resize(count);
         if (count > 0)
         {
-            const void *src = list.data + list.offset + sizeof(int);
+            const int *src = Gff4::StructReader::ListPointer::EntriesAt<int>(list.data, list.offset);
             memcpy(lightVisList.Begin(), src, count * sizeof(int));
         }
     }

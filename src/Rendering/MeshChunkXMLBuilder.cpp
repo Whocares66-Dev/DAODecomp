@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0057F410..0x005832B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#define XMLBUILDER_OUT_OF_LINE
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/MeshXMLBuilder.h"
 #include "GraphicsStructures/Mesh.h"
@@ -10,6 +9,7 @@
 #include "Math/Math.h"
 #include "Math_FloatsToHalfFloats.h"
 #include "Gff4/FlatListRef.h"
+#include "Gff4/FieldIds.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "Online/NameValueMap.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
@@ -286,10 +286,7 @@ void Gff4::FlatRef::SetVector4Field(Field *field, const Math::Vector4f &value)
     }
 }
 
-// FUNCTION: 0x0057F750
-inline GraphicsStructures::XMLBuilder::~XMLBuilder()
-{
-}
+// FUNCTION: 0x0057F750 GraphicsStructures::XMLBuilder::~XMLBuilder
 
 // FUNCTION: 0x0057F780
 void GraphicsStructures::MeshXMLBuilder::ReadAttributes(const wchar_t **attributes)
@@ -379,11 +376,11 @@ Gff4::FlatRef Gff4::FlatRef::GetFieldRefById(unsigned int id)
 void GraphicsStructures::MeshChunkXMLBuilder::WriteBounds(const Math::Vector4f &boxMin, const Math::Vector4f &boxMax,
                                                           const Math::Vector4f &sphere)
 {
-    Gff4::FlatRef bounds = flatRef.GetFieldRefById(0x1f54);
+    Gff4::FlatRef bounds = flatRef.GetFieldRefById(Gff4::FieldId::MeshChunkBounds);
     Gff4::TemplateView view;
-    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(0x1f51), boxMin);
-    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(0x1f52), boxMax);
-    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(0x1f53), sphere);
+    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshBoundsBoxMin), boxMin);
+    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshBoundsBoxMax), boxMax);
+    bounds.SetVector4Field(bounds.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshBoundsSphere), sphere);
 }
 
 // FUNCTION: 0x0057FAB0
@@ -432,16 +429,28 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
         const VertexElement &element = declarators[i];
         Gff4::FlatRef &ref = work.ref;
         unsigned int &value = work.value;
-        ref.SetDwordField(ref.GetTemplateView(&views[StreamView])->FindFieldById(0x1f5a), &element.stream);
-        ref.SetDwordField(ref.GetTemplateView(&views[OffsetView])->FindFieldById(0x1f5b), &element.offset);
+        ref.SetDwordField(
+            ref.GetTemplateView(&views[StreamView])->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorStream),
+            &element.stream);
+        ref.SetDwordField(
+            ref.GetTemplateView(&views[OffsetView])->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorOffset),
+            &element.offset);
         value = element.type;
-        ref.SetDwordField(ref.GetTemplateView(&views[TypeView])->FindFieldById(0x1f5c), &value);
+        ref.SetDwordField(
+            ref.GetTemplateView(&views[TypeView])->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorDatatype), &value);
         value = element.usage;
-        ref.SetDwordField(ref.GetTemplateView(&views[UsageView])->FindFieldById(0x1f5d), &value);
-        ref.SetDwordField(ref.GetTemplateView(&views[UsageIndexView])->FindFieldById(0x1f5e), &element.usageIndex);
-        ref.SetDwordField(ref.GetTemplateView(&views[MethodView])->FindFieldById(0x1f5f), &element.method);
+        ref.SetDwordField(
+            ref.GetTemplateView(&views[UsageView])->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsage), &value);
+        ref.SetDwordField(
+            ref.GetTemplateView(&views[UsageIndexView])->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorUsageIndex),
+            &element.usageIndex);
+        ref.SetDwordField(
+            ref.GetTemplateView(&views[MethodView])->FindFieldById(Gff4::FieldId::MeshVertexDeclaratorMethod),
+            &element.method);
     }
-    flatRef.SetOffsetField(flatRef.GetTemplateView(&views[MethodView])->FindFieldById(0x1f59), output.offset);
+    flatRef.SetOffsetField(
+        flatRef.GetTemplateView(&views[MethodView])->FindFieldById(Gff4::FieldId::MeshChunkVertexDeclarator),
+        output.offset);
 }
 
 // FUNCTION: 0x0057FE60
@@ -534,6 +543,8 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out)
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
+    unsigned short *const indices16 = static_cast<unsigned short *>(out);
+    unsigned int *const indices32 = static_cast<unsigned int *>(out);
     int n = 0;
 
     for (;;)
@@ -556,27 +567,24 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out)
         }
         if (indexType == 0)
         {
-            unsigned short v;
-            ss.stream >> v;
-            static_cast<unsigned short *>(out)[n] = v;
-            n = n + 1;
+            unsigned short value;
+            ss.stream >> value;
+            indices16[n] = value;
         }
-        else
+        else if (indexType == 1)
         {
-            if (indexType == 1)
-            {
-                unsigned int u;
-                ss.stream >> u;
-                static_cast<unsigned int *>(out)[n] = u;
-            }
-            n = n + 1;
+            unsigned int value;
+            ss.stream >> value;
+            indices32[n] = value;
         }
+        ++n;
     }
 }
 
 // FUNCTION: 0x00580410
 int __cdecl ParseVertexD3DColor(const wchar_t *text, void *out)
 {
+    D3DCOLOR *const colors = static_cast<D3DCOLOR *>(out);
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
@@ -606,7 +614,7 @@ int __cdecl ParseVertexD3DColor(const wchar_t *text, void *out)
         unsigned int ir = DAO_FloatToInt(r);
         unsigned int ig = DAO_FloatToInt(g);
         unsigned int ib = DAO_FloatToInt(b);
-        static_cast<unsigned int *>(out)[count] = (((((ir & 0xff) | (ia << 8)) << 8) | (ig & 0xff)) << 8) | (ib & 0xff);
+        colors[count] = D3DCOLOR_ARGB(ia, ir, ig, ib);
         count++;
     }
 }
@@ -614,6 +622,7 @@ int __cdecl ParseVertexD3DColor(const wchar_t *text, void *out)
 // FUNCTION: 0x005805A0
 int __cdecl ParseVertexUDec3(const wchar_t *text, void *out)
 {
+    int *const packed = static_cast<int *>(out);
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
@@ -638,7 +647,7 @@ int __cdecl ParseVertexUDec3(const wchar_t *text, void *out)
         ss.stream >> p;
         ss.stream >> q;
         ss.stream >> r;
-        static_cast<int *>(out)[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
+        packed[count] = ((((r & 0x3ff) << 10) | (q & 0x3ff)) << 10) | (p & 0x3ff);
         count++;
     }
 }
@@ -646,6 +655,7 @@ int __cdecl ParseVertexUDec3(const wchar_t *text, void *out)
 // FUNCTION: 0x00580720
 int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
 {
+    unsigned short *const halves = static_cast<unsigned short *>(out);
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
@@ -669,7 +679,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
         {
             float value;
             ss.stream >> value;
-            Math::FloatsToHalfFloats(&static_cast<unsigned short *>(out)[n * count + i], &value, 1);
+            Math::FloatsToHalfFloats(&halves[n * count + i], &value, 1);
         }
         ++n;
     }
@@ -678,6 +688,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
 // FUNCTION: 0x00580890
 int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
 {
+    short *const components = static_cast<short *>(out);
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
@@ -701,7 +712,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
         {
             short value;
             ss.stream >> value;
-            static_cast<short *>(out)[n * count + i] = value;
+            components[n * count + i] = value;
         }
         ++n;
     }
@@ -710,6 +721,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
 // FUNCTION: 0x005809F0
 int __cdecl ParseVertexByte4(const wchar_t *text, void *out)
 {
+    unsigned char *const bytes = static_cast<unsigned char *>(out);
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << text;
@@ -730,7 +742,7 @@ int __cdecl ParseVertexByte4(const wchar_t *text, void *out)
         {
             unsigned short v;
             ss.stream >> v;
-            static_cast<unsigned char *>(out)[count * 4 + i] = static_cast<unsigned char>(v);
+            bytes[count * 4 + i] = static_cast<unsigned char>(v);
             i++;
         } while (i < 4);
         count++;
@@ -746,13 +758,13 @@ void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(const void *ver
     Gff4::TemplateView tv;
     Gff4::FlatRef *r = &flatRef40;
     Gff4::FlatFile *file = r->file;
-    SetOffsetById(*r, tv, 0x1f56, file->AppendByteArray(vertexBytes, vertices));
-    SetByteById(*r, tv, 0x1f61, flag);
+    SetOffsetById(*r, tv, Gff4::FieldId::MeshVertexData, file->AppendByteArray(vertexBytes, vertices));
+    SetByteById(*r, tv, Gff4::FieldId::MeshInstancedStream, flag);
     unsigned int indexBytes = indexByteCount;
     if (indexBytes > 0)
     {
         Gff4::FlatFile *file2 = r->file;
-        SetOffsetById(*r, tv, 0x1f57, file2->AppendByteArray(indexBytes, indices));
+        SetOffsetById(*r, tv, Gff4::FieldId::MeshIndexData, file2->AppendByteArray(indexBytes, indices));
     }
 }
 
@@ -786,7 +798,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(const wchar_t *name)
         Gff4::FlatRef rootBuffer;
         Gff4::FlatRef *root = mesh.GetRootRef(&rootBuffer);
         Gff4::TemplateView viewBuffer;
-        root->SetOffsetField(root->GetTemplateView(&viewBuffer)->FindFieldById(0x1f55), offset);
+        root->SetOffsetField(root->GetTemplateView(&viewBuffer)->FindFieldById(Gff4::FieldId::MeshChunks), offset);
         field14 = true;
         delete builder;
     }
@@ -951,7 +963,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
     flatRef40.SetStringField(2, &name);
     unsigned int format = model.Get()->indexFormat;
     Gff4::TemplateView view;
-    flatRef40.SetDwordField(flatRef40.GetTemplateView(&view)->FindFieldById(0x1f60), &format);
+    flatRef40.SetDwordField(flatRef40.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MeshIndexFormat), &format);
 }
 
 // Even an aligned record advances to the following 16-byte boundary.
@@ -1045,26 +1057,26 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteChunkHeader()
 
     unsigned int value;
 
-    WriteDwordField(fr, 0x1f40, &meshChunk->vertexSize);
-    WriteDwordField(fr, 0x1f41, &vertexCount);
-    WriteDwordField(fr, 0x1f42, &indexCount);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkVertexSize, &meshChunk->vertexSize);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkVertexCount, &vertexCount);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkIndexCount, &indexCount);
 
     value = primitiveType;
-    WriteDwordField(fr, 0x1f43, &value);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkPrimitiveType, &value);
 
     value = streams.indexFormat;
-    WriteDwordField(fr, 0x1f44, &value);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkIndexFormat, &value);
 
     value = 0;
-    WriteDwordField(fr, 0x1f45, &value);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkBaseVertexIndex, &value);
 
-    WriteDwordField(fr, 0x1f46, &meshChunk->vertexByteOffset);
-    WriteDwordField(fr, 0x1f47, &meshChunk->minVertexIndex);
-    WriteDwordField(fr, 0x1f48, &meshChunk->vertexCount);
-    WriteDwordField(fr, 0x1f49, &meshChunk->startIndex);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkVertexOffset, &meshChunk->vertexByteOffset);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkMinIndex, &meshChunk->minVertexIndex);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkVerticesReferenced, &meshChunk->vertexCount);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkStartIndex, &meshChunk->startIndex);
 
     value = meshChunk->instanceCount;
-    WriteDwordField(fr, 0x1f62, &value);
+    WriteDwordField(fr, Gff4::FieldId::MeshChunkInstancesCount, &value);
 }
 
 // FUNCTION: 0x00581BE0
@@ -1388,54 +1400,54 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 {
     Gff4::Template decl(0x6c636564);
-    AddField(decl, 0x1f5a, 5);
-    AddField(decl, 0x1f5b, 5);
-    AddField(decl, 0x1f5c, 4);
-    AddField(decl, 0x1f5d, 4);
-    AddField(decl, 0x1f5e, 4);
-    AddField(decl, 0x1f5f, 4);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorStream, 5);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorOffset, 5);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorDatatype, 4);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorUsage, 4);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorUsageIndex, 4);
+    AddField(decl, Gff4::FieldId::MeshVertexDeclaratorMethod, 4);
     g_meshVertexDeclaratorTemplate = mesh.AddAlignedTemplate(&decl);
 
     Gff4::Template bnds(0x73646e62);
-    AddField(bnds, 0x1f51, 0xc);
-    AddField(bnds, 0x1f52, 0xc);
-    AddField(bnds, 0x1f53, 0xc);
+    AddField(bnds, Gff4::FieldId::MeshBoundsBoxMin, 0xc);
+    AddField(bnds, Gff4::FieldId::MeshBoundsBoxMax, 0xc);
+    AddField(bnds, Gff4::FieldId::MeshBoundsSphere, 0xc);
     g_meshChunkBoundsTemplate = mesh.AddAlignedTemplate(&bnds);
 
     Gff4::Template strm(0x6d727473);
-    AddField(strm, 0x1f58, 0x80000000);
-    AddField(strm, 0x1f4c, 4);
-    AddField(strm, 0x1f4d, 4);
-    AddField(strm, 0x1f4e, 4);
-    AddField(strm, 0x1f4f, 0);
-    AddField(strm, 0x1f50, 0);
+    AddField(strm, Gff4::FieldId::MeshStreamVertexData, 0x80000000);
+    AddField(strm, Gff4::FieldId::MeshStreamVertexSize, 4);
+    AddField(strm, Gff4::FieldId::MeshStreamVertexCount, 4);
+    AddField(strm, Gff4::FieldId::MeshStreamFrequency, 4);
+    AddField(strm, Gff4::FieldId::MeshStreamLooping, 0);
+    AddField(strm, Gff4::FieldId::MeshStreamInstanced, 0);
     s_additionalStreamTemplate = mesh.AddAlignedTemplate(&strm);
 
     Gff4::Template chnk(0x6b6e6863);
-    AddField(chnk, 2, 0xe);
-    AddField(chnk, 8000, 4);
-    AddField(chnk, 0x1f41, 4);
-    AddField(chnk, 0x1f42, 4);
-    AddField(chnk, 0x1f43, 4);
-    AddField(chnk, 0x1f44, 4);
-    AddField(chnk, 0x1f45, 4);
-    AddField(chnk, 0x1f46, 4);
-    AddField(chnk, 0x1f47, 4);
-    AddField(chnk, 0x1f48, 4);
-    AddField(chnk, 0x1f49, 4);
-    AddField(chnk, 0x1f54, g_meshChunkBoundsTemplate | 0x40000000);
-    AddField(chnk, 0x1f4b, s_additionalStreamTemplate | 0xc0000000);
-    AddField(chnk, 0x1f59, g_meshVertexDeclaratorTemplate | 0xc0000000);
-    AddField(chnk, 0x1f62, 4);
+    AddField(chnk, Gff4::FieldId::Name, 0xe);
+    AddField(chnk, Gff4::FieldId::MeshChunkVertexSize, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkVertexCount, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkIndexCount, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkPrimitiveType, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkIndexFormat, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkBaseVertexIndex, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkVertexOffset, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkMinIndex, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkVerticesReferenced, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkStartIndex, 4);
+    AddField(chnk, Gff4::FieldId::MeshChunkBounds, g_meshChunkBoundsTemplate | 0x40000000);
+    AddField(chnk, Gff4::FieldId::MeshChunkAdditionalStreams, s_additionalStreamTemplate | 0xc0000000);
+    AddField(chnk, Gff4::FieldId::MeshChunkVertexDeclarator, g_meshVertexDeclaratorTemplate | 0xc0000000);
+    AddField(chnk, Gff4::FieldId::MeshChunkInstancesCount, 4);
     g_meshChunkTemplate = mesh.AddAlignedTemplate(&chnk);
 
     Gff4::Template root(0x6873656d);
-    AddField(root, 2, 0xe);
-    AddField(root, 0x1f60, 4);
-    AddField(root, 0x1f55, g_meshChunkTemplate | 0xe0000000);
-    AddField(root, 0x1f56, 0x80000000);
-    AddField(root, 0x1f61, 0);
-    AddField(root, 0x1f57, 0x80000000);
+    AddField(root, Gff4::FieldId::Name, 0xe);
+    AddField(root, Gff4::FieldId::MeshIndexFormat, 4);
+    AddField(root, Gff4::FieldId::MeshChunks, g_meshChunkTemplate | 0xe0000000);
+    AddField(root, Gff4::FieldId::MeshVertexData, 0x80000000);
+    AddField(root, Gff4::FieldId::MeshInstancedStream, 0);
+    AddField(root, Gff4::FieldId::MeshIndexData, 0x80000000);
     mesh.SetRootTemplate(&root);
 }
 

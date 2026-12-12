@@ -1,18 +1,18 @@
 // Quaternion and vector operations, GOG 0x004CB340..0x004CC0A0.
 #include "PCH/CorePCH.h"
-#include "Math/VectorUA4f.h"
-#include "Math/Vector4f.h"
-#include "Math/Point4f.h"
 #include "Quaternion.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include <string.h>
 #include "Endian.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <dao_x87.h>
 #include "Math/Float4.h"
 #include "Math/Math.h"
+#include "Math/Point4f.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <dao_x87.h>
+#include <math.h>
+#include <string.h>
+#include <xmmintrin.h>
 
 // FUNCTION: 0x004CB340
 int __cdecl Math::VectorUA4f::Equals4(const float *a, const float *b)
@@ -119,8 +119,7 @@ Quaternion *Quaternion::Multiply(Quaternion *out, const Quaternion &a, const Qua
     return out;
 }
 
-// FUNCTION: 0x004CB6D0
-template <class V> V *Quaternion::RotateVector(V *out, const Quaternion *q, const V *v)
+template <class R, class V> static __forceinline void RotateXYZ(R &r, const Quaternion *q, const V *v)
 {
     float xx = q->x * q->x;
     float yy = q->y * q->y;
@@ -131,10 +130,16 @@ template <class V> V *Quaternion::RotateVector(V *out, const Quaternion *q, cons
     float zy = q->z * q->y;
     float wy = q->w * q->y;
     float zw = q->z * q->w;
-    Vector3 r;
     r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
     r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
     r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
+}
+
+// FUNCTION: 0x004CB6D0
+template <class V> V *Quaternion::RotateVector(V *out, const Quaternion *q, const V *v)
+{
+    Vector3 r;
+    RotateXYZ(r, q, v);
     memcpy(out, &r, sizeof(r));
     return out;
 }
@@ -143,22 +148,19 @@ template Vector3 *Quaternion::RotateVector(Vector3 *, const Quaternion *, const 
 template Vector3f *Quaternion::RotateVector(Vector3f *, const Quaternion *, const Vector3f *);
 template Math::Vector4f *Quaternion::RotateVector(Math::Vector4f *, const Quaternion *, const Math::Vector4f *);
 
+Math::Vector4f *Quaternion::RotateVector(Math::Vector4f *out, const Quaternion *q, const Vector3 *v)
+{
+    Vector3 r;
+    RotateXYZ(r, q, v);
+    memcpy(out, &r, sizeof(r));
+    return out;
+}
+
 // FUNCTION: 0x004CB800
 Math::Float4 *Quaternion::RotateVector4(Math::Float4 *out, const Quaternion *q, const Math::Float4 *v)
 {
-    float xx = q->x * q->x;
-    float yy = q->y * q->y;
-    float zz = q->z * q->z;
-    float yx = q->y * q->x;
-    float zx = q->z * q->x;
-    float wx = q->w * q->x;
-    float zy = q->z * q->y;
-    float wy = q->w * q->y;
-    float zw = q->z * q->w;
     Math::Float4 r;
-    r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
-    r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
-    r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
+    RotateXYZ(r, q, v);
     r.w = v->w;
     memcpy(out, &r, sizeof(r));
     return out;

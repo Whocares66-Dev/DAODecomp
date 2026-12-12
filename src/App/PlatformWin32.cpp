@@ -577,7 +577,7 @@ void Eclipse::PlatformWin32::HoldCursor()
         POINT point;
         point.x = -1;
         point.y = -1;
-        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(&point);
+        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(point);
         ShowCursor(0);
         cursorHeld = true;
     }
@@ -596,22 +596,20 @@ void Eclipse::PlatformWin32::ReleaseCursor()
         {
             ClipCursor(0);
         }
-        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(&lastMouseX);
+        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(lastMousePosition);
         ShowCursor(1);
         cursorHeld = false;
     }
 }
 
 // FUNCTION: 0x00414750
-void Eclipse::PlatformWin32::SetCursorClientPosition(int x, int y)
+void Eclipse::PlatformWin32::SetCursorClientPosition(POINT point)
 {
-    POINT pt;
-    pt.x = x;
-    pt.y = y;
+    POINT pt = point;
     if (ClientToScreen(mainWindow, &pt))
     {
         SetCursorPos(pt.x, pt.y);
-        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(&x);
+        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(point);
     }
 }
 
@@ -678,7 +676,7 @@ extern const unsigned short DAT_00AF02C0;
 
 static inline void SetNamedCursor(Eclipse::PlatformWin32 *window, const ECBase::ECString &name)
 {
-    window->SetCursorByName(const_cast<ECBase::ECString *>(&name));
+    window->SetCursorByName(&name);
 }
 
 // FUNCTION: 0x00414970
@@ -835,19 +833,19 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         result = DefWindowProcW(hwnd, msg, wp, lp);
         goto done;
     case WM_MOUSEMOVE: {
-        self->lastMouseX = GET_X_LPARAM(lp);
-        self->lastMouseY = GET_Y_LPARAM(lp);
+        self->lastMousePosition.x = GET_X_LPARAM(lp);
+        self->lastMousePosition.y = GET_Y_LPARAM(lp);
         if (self->cursorHeld)
         {
             heldPoint.x = -1;
             heldPoint.y = -1;
-            DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(&heldPoint);
+            DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(heldPoint);
         }
         else
         {
             clientPoint.x = GET_X_LPARAM(lp);
             clientPoint.y = GET_Y_LPARAM(lp);
-            DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(&clientPoint);
+            DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(clientPoint);
         }
         break;
     }
@@ -863,7 +861,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         self->cursorInside = false;
         leavePoint.x = -1;
         leavePoint.y = -1;
-        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(&leavePoint);
+        DeviceStates::Get()->GetRawInputDevice()->SetHeldCursorPoint(leavePoint);
         DeviceStates::Get()->GetRawInputDevice()->cursorInside = false;
         break;
     }
@@ -903,7 +901,7 @@ LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM 
 }
 
 // FUNCTION: 0x00415490
-void Eclipse::PlatformWin32::SetCursorByName(ECBase::ECString *name)
+void Eclipse::PlatformWin32::SetCursorByName(const ECBase::ECString *name)
 {
     if (cursorInside && !cursorHeld)
     {
@@ -1054,7 +1052,7 @@ bool Eclipse::PlatformWin32::CreateMainWindow()
 Eclipse::PlatformWin32::PlatformWin32(HINSTANCE__ *hInstance, HICON__ *arg2, int nCmdShow)
     : instanceHandle(hInstance), windowIcon(arg2), mainWindow(0), displayWidth(0xdeadbeef), displayHeight(0xdeadbeef),
       showCommand(nCmdShow), windowClassRegistered(false), cursorClipped(false), cursorHeld(false), fullscreen(false),
-      displayModePending(false), windowActive(true), cursors(0), currentCursor(0), lastMouseX(0), lastMouseY(0)
+      displayModePending(false), windowActive(true), cursors(0), currentCursor(0), lastMousePosition()
 {
 }
 

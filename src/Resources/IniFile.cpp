@@ -47,8 +47,6 @@ bool IniFile::WriteIniString(const ECBase::ECString &value, const ECBase::ECStri
     return WritePrivateProfileStringW(section.c_str(), key.c_str(), text, file.c_str()) != 0;
 }
 
-template __declspec(noinline) void std::list<IniSectionEntry>::clear();
-
 // FUNCTION: 0x004E2830
 ListDefault Core::ListQueue<ListDefault>::PopFront()
 {

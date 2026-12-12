@@ -444,7 +444,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                         if (entries != 0)
                             entries[written++] = resources[i].name;
                         manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
-                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                        list.AddUnique(&name.Right(3).ToLowerAscii());
                     }
                 }
             }
@@ -475,7 +475,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                         if (entries != 0)
                             entries[written++] = resources[i].name;
                         manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
-                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                        list.AddUnique(&name.Right(3).ToLowerAscii());
                     }
                 }
             }
@@ -545,7 +545,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                     (*vec)[index].source = this;
                     map.Insert(&(*vec)[index].name, &(*vec)[index]);
                     flag = true;
-                    reinterpret_cast<TypeList *>(&list)->AddUnique(&lowered.Right(3).ToLowerAscii());
+                    list.AddUnique(&lowered.Right(3).ToLowerAscii());
                 }
                 else
                 {

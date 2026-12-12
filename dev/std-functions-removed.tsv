@@ -1138,7 +1138,6 @@ address	name	former_file
 0x00542B70	std::vector<?>::size	src/ThirdParty_STL/0x00542B70_std_vector_size.cpp
 0x00542B90	std::_Allocate<?>	src/ThirdParty_STL/0x00542B90_std__Allocate.cpp
 0x00542BF0	std::_Fill<?*,?>	src/ThirdParty_STL/0x00542BF0_std__Fill.cpp
-0x00543F80	std::vector<?>::empty	src/ThirdParty_STL/0x00543F80_std_vector_empty.cpp
 0x00544CE0	std::_Construct<std::pair<std::wstring,?>,std::pair<std::wstring,?>>	src/ThirdParty_STL/0x00544CE0_std__Construct.cpp
 0x00544D40	std::_Copy_opt<?*,?*>	src/ThirdParty_STL/0x00544D40_std__Copy_opt.cpp
 0x00544D90	std::_Copy_backward_opt<?*,?*>	src/ThirdParty_STL/0x00544D90_std__Copy_backward_opt.cpp
@@ -1289,49 +1288,32 @@ address	name	former_file
 0x00572720	std::_Tree<?>::_Min	src/ThirdParty_STL/0x00572720_std__Tree__Min.cpp
 0x00572740	std::_Tree<?>::_Rrotate	src/ThirdParty_STL/0x00572740_std__Tree__Rrotate.cpp
 0x005727A0	std::_Tree_const_iterator<?>::_Inc	src/ThirdParty_STL/0x005727A0_std__Tree_const_iterator__Inc.cpp
-0x00572BA0	std::_Copy_opt<MeshLightmapRecord *>	src/ThirdParty_STL/0x00572BA0_std__Copy_opt.cpp
-0x00572BF0	std::_Copy_backward_opt<MeshLightmapRecord *>	src/ThirdParty_STL/0x00572BF0_std__Copy_backward_opt.cpp
 0x00573150	std::_String_const_iterator<char>::_String_const_iterator	src/ThirdParty_STL/0x00573150_std__String_const_iterator__String_const_iterator.cpp
 0x005731B0	std::_Tree<?>::_Lrotate	src/ThirdParty_STL/0x005731B0_std__Tree__Lrotate.cpp
-0x005732B0	std::_Fill<MeshLightmapRecord *>	src/ThirdParty_STL/0x005732B0_std__Fill.cpp
-0x00573320	std::copy_backward<MeshLightmapRecord *>	src/ThirdParty_STL/0x00573320_std_copy_backward.cpp
 0x00573570	std::list<?>::_Buynode	src/ThirdParty_STL/0x00573570_std_list__Buynode.cpp
-0x00573590	std::copy<MeshLightmapRecord *>	src/ThirdParty_STL/0x00573590_std_copy.cpp
 0x005736D0	std::_Copy_opt<Multithreading::SynchSafePointer<?> *>	src/ThirdParty_STL/0x005736D0_std__Copy_opt.cpp
 0x00573710	std::_Fill<Multithreading::SynchSafePointer<?> *>	src/ThirdParty_STL/0x00573710_std__Fill.cpp
-0x00573740	std::_Uninit_copy<MeshLightmapRecord *>	src/ThirdParty_STL/0x00573740_std__Uninit_copy.cpp
 0x005737E0	std::_Uninit_copy<Multithreading::SynchSafePointer<?> *>	src/ThirdParty_STL/0x005737E0_std__Uninit_copy.cpp
 0x00573CC0	std::basic_string<char>::begin	src/ThirdParty_STL/0x00573CC0_std_basic_string_begin.cpp
 0x00573D00	std::_Fputc	src/ThirdParty_STL/0x00573D00_std__Fputc.cpp
 0x00573ED0	std::list<?>::_Tidy	src/ThirdParty_STL/0x00573ED0_std_list__Tidy.cpp
 0x005744E0	std::list<?>::~list	src/ThirdParty_STL/0x005744E0_std_list_list.cpp
 0x005748F0	std::basic_filebuf<wchar_t>::_Endwrite	src/ThirdParty_STL/0x005748F0_std_basic_filebuf__Endwrite.cpp
-0x00574C10	std::vector<?>::_Destroy	src/ThirdParty_STL/0x00574C10_std_vector__Destroy.cpp
-0x00574C30	std::vector<?>::_Ufill	src/ThirdParty_STL/0x00574C30_std__Uninit_fill_n.cpp
 0x00574C70	std::_Tree<?>::_Erase	src/ThirdParty_STL/0x00574C70_std__Tree__Erase.cpp
 0x00574F40	std::vector<?>::_Destroy	src/ThirdParty_STL/0x00574F40_std_vector__Destroy.cpp
 0x00574F70	std::vector<Resources>::_Ufill	src/ThirdParty_STL/0x00574F70_std__Uninit_fill_n.cpp
 0x00574FB0	std::basic_string<char>::_Construct<std::_String_const_iterator<wchar_t>>	src/ThirdParty_STL/0x00574FB0_std_basic_string__Construct.cpp
 0x005754B0	std::basic_filebuf<wchar_t>::close	src/ThirdParty_STL/0x005754B0_std_basic_filebuf_close.cpp
-0x00575500	std::vector<MeshLightmapRecord>::erase	src/ThirdParty_STL/0x00575500_std_vector_erase.cpp
-0x00575610	std::vector<?>::clear	src/ThirdParty_STL/0x00575610_std_vector_clear.cpp
 0x00575650	std::vector<?>::_Tidy	src/ThirdParty_STL/0x00575650_std_vector__Tidy.cpp
 0x005756A0	std::vector<Multithreading::SynchSafePointer<?>>::erase	src/ThirdParty_STL/0x005756A0_std_vector_erase.cpp
 0x00575740	std::vector<MeshLightmapRecord>::~vector	src/ThirdParty_STL/0x00575740_std_vector_vector.cpp
 0x00575780	std::basic_filebuf<wchar_t,std::char_traits<wchar_t>>::~basic_filebuf	src/ThirdParty_STL/0x00575780_std_basic_filebuf_basic_filebuf.cpp
 0x00575810	std::codecvt<wchar_t,char,int>::codecvt	src/ThirdParty_STL/0x00575810_std_codecvt_codecvt.cpp
 0x00575C60	std::map<std::wstring,?>::erase	src/ThirdParty_STL/0x00575C60_std_map_erase.cpp
-0x00576100	std::vector<?>::_Buy	src/ThirdParty_STL/0x00576100_std_vector__Buy.cpp
 0x00576150	std::basic_filebuf<wchar_t>::open	src/ThirdParty_STL/0x00576150_std_basic_filebuf_open.cpp
 0x00576560	std::_Tree<?>::erase	src/ThirdParty_STL/0x00576560_std__Tree_erase.cpp
-0x00576640	std::vector<MeshLightmapRecord>::operator=	src/ThirdParty_STL/0x00576640_std_vector_operator.cpp
 0x005767C0	std::vector<Resources>::_Insert_n	src/ThirdParty_STL/0x005767C0_std_vector__Insert_n.cpp
-0x00576C00	std::vector<MeshLightmapRecord>::resize	src/ThirdParty_STL/0x00576C00_std_vector_resize.cpp
-0x00576D20	std::vector<MeshLightmapRecord>::vector(const std::vector<MeshLightmapRecord>&)	src/ThirdParty_STL/0x00576D20_std_vector_vector_conststd_vector.cpp
-0x00576D80	std::vector<MeshLightmapRecord>::operator=	src/ThirdParty_STL/0x00576D80_std_vector_operator.cpp
 0x00576DA0	std::vector<Multithreading::SynchSafePointer<?>>::resize	src/ThirdParty_STL/0x00576DA0_std_vector_resize.cpp
-0x00577310	std::vector<MeshLightmapRecord>::_Tidy	src/ThirdParty_STL/0x00577310_std_vector__Tidy.cpp
-0x00577430	std::vector<MeshLightmapRecord>::vector	src/ThirdParty_STL/0x00577430_std_vector_vector.cpp
 0x00577E90	std::_Tree<?>::_Tidy	src/ThirdParty_STL/0x00577E90_std__Tree__Tidy.cpp
 0x00577F50	std::vector<?>::vector	src/ThirdParty_STL/0x00577F50_std_vector_vector.cpp
 0x0057A680	std::vector<?>::erase	src/ThirdParty_STL/0x0057A680_std_vector_erase.cpp
@@ -1470,8 +1452,6 @@ address	name	former_file
 0x005D11B0	std::vector<Math::CollisionOutputParameter>::resize(n,val)	src/ThirdParty_STL/0x005D11B0_std_vector_resize_n_val.cpp
 0x005D1D40	std::vector<Math::CollisionOutputParameter>::resize	src/ThirdParty_STL/0x005D1D40_std_vector_resize.cpp
 0x005D1DA0	std::vector<Math::CollisionOutputParameter>::vector	src/ThirdParty_STL/0x005D1DA0_std_vector_vector.cpp
-0x005D26E0	std::vector<?>::resize	src/ThirdParty_STL/0x005D26E0_std_vector_resize.cpp
-0x005D27A0	std::vector<?>::vector	src/ThirdParty_STL/0x005D27A0_std_vector_vector.cpp
 0x005D4B90	std::pair<std::wstring,std::wstring>::~pair	src/ThirdParty_STL/0x005D4B90_std_pair_pair.cpp
 0x005D4BF0	std::pair<std::wstring,std::wstring>::pair(const std::pair<std::wstring,std::wstring>&)	src/ThirdParty_STL/0x005D4BF0_std_pair_pair_conststd_pair.cpp
 0x005D4C50	std::_Allocate<Record_0x2A4>	src/ThirdParty_STL/0x005D4C50_std__Allocate.cpp
@@ -2953,8 +2933,6 @@ address	name	former_file
 0x008993F0	std::vector<?>::push_back	src/ThirdParty_STL/0x008993F0_std_vector_push_back.cpp
 0x0089A0D0	std::list<?>::erase	src/ThirdParty_STL/0x0089A0D0_std_list_erase.cpp
 0x008E03F2	std::_Mutex::_Lock	src/ThirdParty_STL/0x008E03F2_std__Mutex__Lock.cpp
-0x00A292B0	std::vector<EC::ModelPlacement::LightmapAtlas>::insert	src/ThirdParty_STL/0x00A292B0_std_vector_insert.cpp
-0x00A29360	std::vector<EC::ModelPlacement::LightmapAtlas>::push_back	src/ThirdParty_STL/0x00A29360_std_vector_push_back.cpp
 0x00A2A670	std::_Insertion_sort<Gff4::Field *,Gff4::FlatFile::FieldAlignmentGreater>	src/ThirdParty_STL/0x00A2A670_std__Insertion_sort.cpp
 0x00A2A710	std::_Med3<Gff4::Field *,Gff4::FlatFile::FieldAlignmentGreater>	src/ThirdParty_STL/0x00A2A710_std__Med3.cpp
 0x00A2A7C0	std::_Push_heap<Gff4::Field *,int,Gff4::Field,Gff4::FlatFile::FieldAlignmentGreater>	src/ThirdParty_STL/0x00A2A7C0_std__Push_heap.cpp
@@ -3597,12 +3575,8 @@ address	name	former_file
 0x00573DD0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573DD0_FUN_00573DD0.cpp
 0x00573E20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573E20_FUN_00573E20.cpp
 0x00573E60	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573E60_FUN_00573E60.cpp
-0x00573F50	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x00573F50_stdext__Unchecked_move_backward.cpp
-0x00573F80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573F80_FUN_00573F80.cpp
-0x00573FF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00573FF0_FUN_00573FF0.cpp
 0x00574090	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00574090_FUN_00574090.cpp
 0x005740D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005740D0_FUN_005740D0.cpp
-0x005744F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005744F0_FUN_005744F0.cpp
 0x00574520	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00574520_FUN_00574520.cpp
 0x005752F0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005752F0_FUN_005752F0.cpp
 0x005753D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005753D0_FUN_005753D0.cpp
@@ -3614,7 +3588,6 @@ address	name	former_file
 0x00575BF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575BF0_FUN_00575BF0.cpp
 0x00575F30	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00575F30_FUN_00575F30.cpp
 0x005760C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x005760C0_FUN_005760C0.cpp
-0x00576250	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00576250_FUN_00576250.cpp
 0x00577140	stdext::_Hash<?>::~_Hash	src/ThirdParty_STL/0x00577140_stdext__Hash__Hash.cpp
 0x00577ED0	stdext::_Hash<?>::_Hash	src/ThirdParty_STL/0x00577ED0_stdext__Hash__Hash.cpp
 0x0058CDF0	stdext::_Unchecked_move_backward<GraphicsStructures::TriangleIndices16*,GraphicsStructures::TriangleIndices16*>	src/ThirdParty_STL/0x0058CDF0_std__Copy_backward.cpp
@@ -3796,8 +3769,6 @@ address	name	former_file
 0x008E0D70	_Mtxlock	src/ThirdParty_STL/0x008E0D70_Mtxlock.cpp
 0x008E0D7B	_Mtxunlock	src/ThirdParty_STL/0x008E0D7B_Mtxunlock.cpp
 0x008E0D86	_Atexit	src/ThirdParty_STL/0x008E0D86_Atexit.cpp
-0x00A28B50	stdext::hash_map<std::wstring,?>::lower_bound	src/ThirdParty_STL/0x00A28B50_stdext_hash_map_lower_bound.cpp
-0x00A299B0	stdext::hash_map<std::wstring,Math::Vector4f>::operator[]	src/ThirdParty_STL/0x00A299B0_stdext_hash_map_operator.cpp
 0x00A2B6A0	stdext::hash_map<unsigned int,unsigned int>::hash_map	src/ThirdParty_STL/0x00A2B6A0_stdext_hash_map_hash_map.cpp
 0x00A47750	stdext::_Unchecked_move_backward<?*,?*>	src/ThirdParty_STL/0x00A47750_std_copy_backward.cpp
 0x00A47AE0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00A47AE0_FUN_00A47AE0.cpp

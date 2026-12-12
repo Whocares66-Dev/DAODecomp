@@ -215,9 +215,8 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, co
         slot = first;
     }
     *slot = entry;
-    constructTask =
-        new GraphicsStructures::ConstructObjectTask(&taskFinishedEvent, &name, d, GetMaxInt(), PoolIdTop(), a,
-                                                    (void *)b, (void *)c, &g_emptyString, &g_emptyString);
+    constructTask = new GraphicsStructures::ConstructObjectTask(&taskFinishedEvent, &name, d, GetMaxInt(), PoolIdTop(),
+                                                                a, b, c, &g_emptyString, &g_emptyString);
 }
 
 // From src/Animation/0x00A6DB20_AnimModelLod_AnimModelLod.cpp

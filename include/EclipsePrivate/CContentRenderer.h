@@ -65,13 +65,14 @@ class CContentRenderer
     virtual bool SetCategoryPaused(const ECBase::ECString &categoryName,
                                    bool paused); // slot 13 (CContentRenderer_FMOD 0x005C1A70)
     virtual bool SetReverb(const ECBase::ECString *nameWString, float unused,
-                           float time);         /* new slot 14, not yet matched, named after
-                                                   EclipsePrivate::CContentRenderer_FMOD::SetReverb */
-    virtual void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names); /* new slot 15, not yet matched, named after
-                                                   EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets */
-    virtual bool GetProjectEventNames(ECBase::ECString *projectName,
-                                      std::vector<ECBase::ECString> *out); // slot 16, 0x005C4260: two stack arguments (ret 8), result in
-                                                  // al; the argument types are not read
+                           float time); /* new slot 14, not yet matched, named after
+                                           EclipsePrivate::CContentRenderer_FMOD::SetReverb */
+    virtual void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names); /* new slot 15, not yet matched, named
+                                                   after EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets */
+    virtual bool GetProjectEventNames(
+        const ECBase::ECString *projectName,
+        std::vector<ECBase::ECString> *out); // slot 16, 0x005C4260: two stack arguments (ret 8), result in
+                                             // al; the argument types are not read
     virtual bool GetReverbPresetNames(
         std::vector<ECBase::ECString> *out); /* new slot 17, not yet matched, named after
                                                 EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames

@@ -364,7 +364,7 @@ template <class T> ECDynArray<T> &ECDynArray<T>::operator=(const ECDynArray &oth
     return *this;
 }
 
-// Out of line (e.g. ECDynArray<unsigned int> 0x00634F20,
+// Out of line (e.g. ECDynArray<unsigned int> 0x005198D0,
 // ECDynArray<Math::Float4> 0x00507F00).
 template <class T> void ECDynArray<T>::Clear(bool release)
 {

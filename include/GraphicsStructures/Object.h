@@ -223,7 +223,7 @@ class Object : public Graphics::IAnimatable,
                                       unsigned int capacity); // slot  9, 0x00547AE0
     virtual void SetLightmapOnMeshNodes(wchar_t *textures, const Math::VectorUA4f *offsetScale,
                                         const wchar_t *meshName);                   // slot 10, 0x00545A90
-    virtual void ApplyLightmapRecords(ECBase::ECDynArray<LightmapRecord> *records); // slot 11, 0x00548860
+    virtual void ApplyLightmapRecords(ECBase::ECDynArray<MeshLightmapRecord> *records); // slot 11, 0x00548860
     virtual void vfunction12(int value);                                            // slot 12, 0x00545C20
     virtual Math::Vector4f GetPlace();                                              // slot 13, 0x0054F8C0 (adjustor{4};
                                        // IRenderable slot 3 0x0054F6F0, by value)

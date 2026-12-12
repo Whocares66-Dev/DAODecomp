@@ -79,10 +79,10 @@
 #include "ATL/CW2AEX.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/SessionSettings.h"
-#include "Fesl/UserManagerImpl.h"
+#include "Fesl/UserManager.h"
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/AchievementService.h"
-#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/FrameworkParameters.h"
 #include "Fesl/AchievementManager.h"
 #include "Fesl/TxnService.h"
 #include "Fesl/LegacyCommand.h"
@@ -405,7 +405,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
             else
             {
                 ServiceHubImpl *t = FUN_0041E250();
-                Fesl::UserManagerImpl *r = static_cast<Fesl::UserManagerImpl *>(t->GetManager5());
+                Fesl::UserManager *r = static_cast<Fesl::UserManager *>(t->GetManager5());
                 if (r != 0)
                 {
                     Fesl::UserInfo *s = static_cast<Fesl::UserInfo *>(r->GetCurrentUser());
@@ -413,7 +413,7 @@ unsigned char OnlineFeatures::SendOnlineRecords(const char **names, int count)
                     {
                         Fesl::AchievementService::Owner local[1];
                         ServiceHubImpl *t2 = FUN_0041E250();
-                        Fesl::UserManagerImpl *r2 = static_cast<Fesl::UserManagerImpl *>(t2->GetManager5());
+                        Fesl::UserManager *r2 = static_cast<Fesl::UserManager *>(t2->GetManager5());
                         Fesl::UserInfo *s2 = static_cast<Fesl::UserInfo *>(r2->GetCurrentUser());
                         local[0].id = s2->GetUnk88();
                         local[0].type = 1;
@@ -3059,7 +3059,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         }
         update.owner =
             Fesl::StatOwner(static_cast<Fesl::UserInfo *>(
-                                static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
+                                static_cast<Fesl::UserManager *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
                                 ->GetUnk88(),
                             1);
         update.count = 1;
@@ -3468,7 +3468,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         const char *keys = buf;
         Fesl::StatOwner owner;
         owner.persona = static_cast<Fesl::UserInfo *>(
-                            static_cast<Fesl::UserManagerImpl *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
+                            static_cast<Fesl::UserManager *>(FUN_0041E250()->GetManager5())->GetCurrentUser())
                             ->GetUnk88();
         owner.type = 1;
         strcpy(buf, name.ToNarrow().c_str());
@@ -4021,8 +4021,9 @@ void OnlineFeatures::InitializeOfflineAchievements()
         list.Clear(false);
         ECBase::ECDynArray<Achievement> &items = vec6EF0;
         unsigned achievementCount = items.InlineSize();
-        if (achievementCount < (unsigned)(maxid + 1))
-            items.resize(maxid + 1);
+        const unsigned requiredCount = maxid + 1;
+        if (achievementCount < requiredCount)
+            items.resize(requiredCount);
         ECBase::ECString name, group, extra;
         int a = -1, b = -1, c = -1, d = -1, e = -1, f = 0, g = 0, h = 1, j = 0, k = -1;
         for (int i = 0; i < count; i++)
@@ -4160,7 +4161,8 @@ void OnlineFeatures::Update()
         if ((int)httpManager->records.size() > 0)
             ProcessHttpResponses();
     }
-    if (vec11C.size() && CanShowOnlineScreen(static_cast<const ECBase::ECDynArray<int> &>(vec11C)[0]) && g_clientExoApp)
+    const ECBase::ECDynArray<int> &screens = vec11C;
+    if (vec11C.size() && CanShowOnlineScreen(screens[0]) && g_clientExoApp)
     {
         GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gui)
@@ -4207,16 +4209,6 @@ void OnlineFeatures::Update()
 Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
 
 using ECBase::ECString;
-
-static inline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
-{
-    return static_cast<Fesl::ServiceRegistrar *>(title->GetSubobject1D8());
-}
-
-static inline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParametersImpl *title)
-{
-    return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
-}
 
 static inline Fesl::TxnService *SummaryService()
 {
@@ -4319,30 +4311,30 @@ bool OnlineFeatures::Initialize(char *locale)
             str6C74 = sku;
     }
 
-    Fesl::TitleParametersImpl *title =
+    Fesl::TitleParameters *title =
         FUN_0042ECA0("134835", "1.0", "dragonage-pc", 0x46a1, textTable.entries[1].WideToLongSigned());
-    Registrar(title)->RegisterTelemetryManager();
+    title->GetSubobject1D8()->RegisterTelemetryManager();
     if (achievementsEnabled)
     {
-        Registrar(title)->RegisterAchievementManager();
+        title->GetSubobject1D8()->RegisterAchievementManager();
         InitializeOfflineAchievements();
         LoadAchievementDefinitions(title->GetAchievementManagerParameters());
     }
     if (gameRecordsEnabled)
     {
-        Registrar(title)->RegisterGameSummaryService();
+        title->GetSubobject1D8()->RegisterGameSummaryService();
         p6CE0 = new Fesl::TxnPacket;
         p6CE4 = new Fesl::TxnPacket;
     }
     if (statsEnabled)
     {
-        Registrar(title)->RegisterRankingService();
+        title->GetSubobject1D8()->RegisterRankingService();
         p6D0C = new Fesl::TxnPacket;
         p6D10 = new Fesl::TxnPacket;
     }
     p6D14 = new Fesl::TxnPacket;
-    unsigned settings = Framework(title)->GetOptions();
-    Framework(title)->SetOptions(settings);
+    unsigned settings = title->GetFrameworkParameters()->GetOptions();
+    title->GetFrameworkParameters()->SetOptions(settings);
     if (!p6EE8)
     {
         Fesl::SessionSettings *config = new Fesl::SessionSettings(locale, 2, 0, 0);

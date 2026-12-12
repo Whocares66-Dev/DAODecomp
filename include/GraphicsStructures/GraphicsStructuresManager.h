@@ -21,6 +21,7 @@ namespace GUI
 class HeadPreset;
 }
 class WideStringStream;
+struct MeshLightmapRecord;
 namespace Math { class Vector4f; }
 namespace Graphics { class ISceneInstance; }
 namespace Graphics { class Batch; }
@@ -68,9 +69,10 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
     virtual Graphics::IBaseObject *CreateObjectFromArgs(const ECBase::ECString *name, const ECBase::ECString *name2, int a, int b, int c, ECBase::ECString *name3,
                                        ECBase::ECString *variant); // slot 2, 0x005784A0 (ret 0x1C)
     virtual Graphics::IBaseObject *CreateObject(ObjectParams *objectParams);    // slot 3, 0x00578340 (ret 4)
-    virtual Graphics::IBaseObject *CreateObjectDirect(const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
-                                     ECBase::ECString *replaceNode, ECBase::ECString *variant,
-                                     void *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
+    virtual Graphics::IBaseObject *CreateObjectDirect(
+        const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
+        ECBase::ECString *replaceNode, ECBase::ECString *variant,
+        ECBase::ECDynArray<MeshLightmapRecord> *lightmaps); // slot 4, 0x0057B370 (ret 0x28)
     virtual Graphics::IBaseObject *CreateCrustObject(ECBase::ECString *name, ECBase::ECString *name2, Graphics::IBaseObject * a3, int a4, int a5,
                                     int a6); // slot 5, 0x005733C0 (ret 0x18)
     virtual Graphics::IBaseObject *CreateCrustObjectDirect(ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int a4, int pool,
@@ -92,8 +94,8 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                           int w3); // slot 12, 0x0057B5A0 (ret 0x1C)
     virtual void *CreateMergeObjectWithMorph(ECBase::ECString *name, ECBase::ECString * a, int b, int c,
                                              int d); // slot 13, 0x00575170 (ret 0x14)
-    virtual void ApplyLightmapToExistingModel(Graphics::IBaseObject *object, void *block, int a3,
-                                              int pool);                  // slot 14, 0x00573880 (ret 0x10)
+    virtual void ApplyLightmapToExistingModel(Graphics::IBaseObject *object, ObjectParams *params, int a3,
+                                              int pool);                              // slot 14, 0x00573880 (ret 0x10)
     virtual Multithreading::SynchSafePointer<Morph> GetMorph(ECBase::ECString *name); // slot 15, 0x00579A30 (ret 8): a morph by
                                                                           // name through slot 36
     virtual unsigned char AddObjectMorphTargets(Graphics::IBaseObject *object8, const ECBase::ECString &name,

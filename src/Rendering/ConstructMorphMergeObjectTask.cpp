@@ -85,25 +85,18 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 // FUNCTION: 0x00ACFA60 `dynamic initializer for 's_phyExtension''
 // FUNCTION: 0x00AD5F70 `dynamic atexit destructor for 's_phyExtension''
 
+extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
 // WStringMap<Gff4::FlatRef> is destroyed out of line.
 template <> WStringMap<Gff4::FlatRef>::~WStringMap();
 
-extern Eclipse::IGraphicsInternal *g_graphics;
+extern template bool std::vector<MeshLightmapRecord>::empty() const;
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
 
 template <> GraphicsStructures::Array<Vector3f>::~Array() throw();
-
-namespace GraphicsStructures
-{
-Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
-Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, unsigned int lineCount,
-                                                      const Vector3f *triangles, int triangleCount,
-                                                      const Math::Vector4f *triangleColor,
-                                                      const Math::Vector4f *lineColor);
-} // namespace GraphicsStructures
 
 extern ECBase::ECString g_emptyString;
 
@@ -127,8 +120,6 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Ma
     }
 }
 
-// From
-// src/Rendering/0x00572C40_GraphicsStructures_ConstructObjectTask_Execute.cpp
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00572830 GraphicsStructures::Array<Vector3f>::PushBack
@@ -198,40 +189,42 @@ GraphicsStructures::ConstructCrustObjectTask::~ConstructCrustObjectTask()
 {
 }
 
+// FUNCTION: 0x00572BA0 std::_Copy_opt<MeshLightmapRecord *,MeshLightmapRecord *,std::forward_iterator_tag>
+
+// FUNCTION: 0x00572BF0 std::_Copy_backward_opt<MeshLightmapRecord *,MeshLightmapRecord *,std::forward_iterator_tag>
+
 // FUNCTION: 0x00572C40
 int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
 {
-    ECMemory::PoolScope scope(unkB0);
+    ECMemory::PoolScope scope(memoryPoolId);
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    constructedObject =
-        mgr->CreateObjectDirect(&unk20.name, &unk20.name2, unkAC, unkB0, unk20.objectId, unk20.detailParam,
-                                unk20.groupsMask, &unk20.word, &unk20.pool, &unk20.meshes);
+    constructedObject = mgr->CreateObjectDirect(
+        &objectParams.name, &objectParams.name2, limit, memoryPoolId, objectParams.objectId, objectParams.detailParam,
+        objectParams.groupsMask, &objectParams.word, &objectParams.pool, &objectParams.meshes);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
-    if (unk1C != 0)
+    if (completionEvent != 0)
     {
-        unk1C->Set();
+        completionEvent->Set();
     }
     return 3;
 }
 
-// From
-// src/Rendering/0x00572D10_GraphicsStructures_ConstructLightmapForExistingModelTask_Execute.cpp
 // FUNCTION: 0x00572D10
 int GraphicsStructures::ConstructLightmapForExistingModelTask::Execute(float timeout)
 {
-    ECMemory::PoolScope scope(unkB0);
+    ECMemory::PoolScope scope(memoryPoolId);
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    mgr->ApplyLightmapToExistingModel(constructedObject, &unk20, unkAC, unkB0);
+    mgr->ApplyLightmapToExistingModel(constructedObject, &objectParams, limit, memoryPoolId);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
-    if (unk1C != 0)
+    if (completionEvent != 0)
     {
-        unk1C->Set();
+        completionEvent->Set();
     }
     return 3;
 }
@@ -329,13 +322,9 @@ Graphics::Batch *GraphicsStructures::GraphicsStructuresManager::GetUnitBoxDevice
     return unitBoxDeviceMesh;
 }
 
-// FUNCTION: 0x00573200 GraphicsStructures::Array<Math::Point4f>::Array
+// FUNCTION: 0x005730C0 MeshLightmapRecord::MeshLightmapRecord()
 
-static inline bool LightmapRecordsEmpty(const std::vector<GraphicsStructures::LightmapRecord> *v)
-{
-    __pragma(inline_depth(0)) bool b = v->empty();
-    __pragma(inline_depth()) return b;
-}
+// FUNCTION: 0x00573200 GraphicsStructures::Array<Math::Point4f>::Array
 
 namespace GraphicsStructures
 {
@@ -357,19 +346,21 @@ template <> Array<Math::Point4f>::Array(unsigned int n)
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x005732B0 std::_Fill<MeshLightmapRecord *,MeshLightmapRecord>
+
+// FUNCTION: 0x00573320 std::_Copy_backward_opt<MeshLightmapRecord *,MeshLightmapRecord *>
+
 // FUNCTION: 0x00573380
-void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, void *lightmaps, ECBase::ECString *variant)
+void ApplyLightmapsOrTextureVariant(Graphics::IBaseObject *object, ECBase::ECDynArray<MeshLightmapRecord> *lightmaps,
+                                    ECBase::ECString *variant)
 {
-    Graphics::IBaseObject *target = object;
-    ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
-    if (records && !LightmapRecordsEmpty(records))
+    if (lightmaps && !lightmaps->empty())
     {
-        target->ApplyLightmapRecords(records);
+        object->ApplyLightmapRecords(lightmaps);
         return;
     }
-    ECBase::ECString *name = variant;
-    if (!name->empty())
-        target->SetTextureVariant(name);
+    if (!variant->empty())
+        object->SetTextureVariant(variant);
 }
 
 } // namespace GraphicsStructures
@@ -402,6 +393,8 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateCrus
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x00573590 stdext::unchecked_copy<MeshLightmapRecord *,MeshLightmapRecord *>
+
 // FUNCTION: 0x005735F0
 template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n)
 {
@@ -420,12 +413,13 @@ template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n)
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x00573740 std::_Uninit_copy<MeshLightmapRecord *,MeshLightmapRecord *,std::allocator<MeshLightmapRecord> >
+
 // FUNCTION: 0x00573880
 void GraphicsStructures::GraphicsStructuresManager::ApplyLightmapToExistingModel(Graphics::IBaseObject *object,
-                                                                                 void *block, int a3, int pool)
+                                                                                 ObjectParams *params, int a3, int pool)
 {
     ECMemory::PoolScope scope(pool);
-    ObjectParams *params = static_cast<ObjectParams *>(block);
     ::GraphicsStructures::ApplyLightmapsOrTextureVariant(object, &params->meshes, &params->pool);
 }
 
@@ -521,6 +515,18 @@ template <> Array<Array<Math::Point4f> >::Array(unsigned int n)
 }
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x00573F50 stdext::_Unchecked_move_backward<MeshLightmapRecord *,MeshLightmapRecord *>
+
+// FUNCTION: 0x00573F80 std::_Destroy_range<MeshLightmapRecord,std::allocator<MeshLightmapRecord> >
+
+// FUNCTION: 0x00573FF0 std::_Uninit_fill_n<MeshLightmapRecord *,unsigned int,MeshLightmapRecord,std::allocator<MeshLightmapRecord> >
+
+// FUNCTION: 0x005744F0 std::vector<MeshLightmapRecord>::_Ucopy<MeshLightmapRecord *>
+
+// FUNCTION: 0x00574C10 std::vector<MeshLightmapRecord>::_Destroy
+
+// FUNCTION: 0x00574C30 std::vector<MeshLightmapRecord>::_Ufill
+
 // FUNCTION: 0x00574CB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh>>::Back
 // FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
 // FUNCTION: 0x00574D70 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::Back
@@ -588,8 +594,11 @@ static inline void LoadDependencies(GraphicsStructures::DependencyList &dependen
     dependencies.Load(file);
 }
 
-// From src/Rendering/0x00575560_Renderer_LightStatePool_LightStatePool.cpp
+// FUNCTION: 0x00575500 std::vector<MeshLightmapRecord>::erase
+
 // FUNCTION: 0x00575560 ChunkPool<Renderer::LightStateOwner>::~ChunkPool
+
+// FUNCTION: 0x00575610 std::vector<MeshLightmapRecord>::clear
 
 // The lightmap atlas array's destructor: the header's out-of-line ~ECDynArray with the vector's destructor inline
 // (ObjectParams' destructor calls it); Clear(true) inlines the swapped-out vector's own destructor.
@@ -599,6 +608,12 @@ static inline void LoadDependencies(GraphicsStructures::DependencyList &dependen
 GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
 {
 }
+
+// FUNCTION: 0x00576100 std::vector<MeshLightmapRecord>::_Buy
+
+// FUNCTION: 0x00576250 std::vector<MeshLightmapRecord>::_Insert_n
+
+// FUNCTION: 0x00576640 std::vector<MeshLightmapRecord>::operator=
 
 // FUNCTION: 0x00576A60
 GraphicsStructures::ObjectParams::~ObjectParams()
@@ -610,6 +625,8 @@ GraphicsStructures::ConstructObjectTask::~ConstructObjectTask()
 {
 }
 
+// FUNCTION: 0x00576B40 GraphicsStructures::ConstructObjectTask::`scalar deleting destructor'
+
 // FUNCTION: 0x00576B60
 GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
 {
@@ -619,6 +636,12 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
         mergePartNames = 0;
     }
 }
+
+// FUNCTION: 0x00576C00 std::vector<MeshLightmapRecord>::resize
+
+// FUNCTION: 0x00576D20 ECBase::ECDynArray<MeshLightmapRecord>::ECDynArray(const ECBase::ECDynArray<MeshLightmapRecord> &)
+
+// FUNCTION: 0x00576D80 ECBase::ECDynArray<MeshLightmapRecord>::operator=
 
 // FUNCTION: 0x00576E90 GraphicsStructures::ObjectParams::ObjectParams
 // FUNCTION: 0x00576F40 GraphicsStructures::ObjectParams::operator=
@@ -677,38 +700,36 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateMerg
         static ConstructMergeObjectTask s_task;
         s_doneEvent.Reset();
         s_task.Reset(&s_doneEvent, *a, name, GetMaxInt(), PoolIdTop(), c, d, e);
-        Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
+        Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
     return this->CreateMergeObjectDirect(a, &name, GetMaxInt(), PoolIdTop(), c, d, e);
 }
 
-// From
-// src/Rendering/0x005774A0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
+// FUNCTION: 0x00577310 ECBase::ECDynArray<MeshLightmapRecord>::Clear
+
+// FUNCTION: 0x00577430 ECBase::ECDynArray<MeshLightmapRecord>::ECDynArray(unsigned int)
+
 // FUNCTION: 0x005774A0
 GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ObjectParams *params,
-                                                             int word, int pool)
-    : ConstructTask(), unk1C(event), unk20(*params)
+                                                             int limit, int pool)
+    : ConstructTask(), completionEvent(event), objectParams(*params)
 {
-    unkAC = word;
-    unkB0 = pool;
+    this->limit = limit;
+    memoryPoolId = pool;
 }
 
-// From
-// src/Rendering/0x00577520_GraphicsStructures_ConstructObjectTask_Reset.cpp
 // FUNCTION: 0x00577520
-void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, const ObjectParams *params, int word,
+void GraphicsStructures::ConstructObjectTask::Reset(Multithreading::Event *event, const ObjectParams *params, int limit,
                                                     int pool)
 {
-    unk1C = event;
-    unkAC = word;
-    unkB0 = pool;
-    unk20.operator=(*params);
+    completionEvent = event;
+    this->limit = limit;
+    memoryPoolId = pool;
+    objectParams = *params;
 }
 
-// From
-// src/Rendering/0x00577550_GraphicsStructures_ConstructLightmapForExistingModelTask_ConstructLightmapForExi.cpp
 // FUNCTION: 0x00577550
 GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(
     Multithreading::Event *event, const ObjectParams *params, Graphics::IBaseObject *existingObject, int word, int pool)
@@ -716,6 +737,8 @@ GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForE
 {
     constructedObject = existingObject;
 }
+
+// FUNCTION: 0x00577590 GraphicsStructures::ConstructLightmapForExistingModelTask::`scalar deleting destructor'
 
 namespace GraphicsStructures
 {
@@ -871,32 +894,29 @@ GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), detailParam(-1)
 {
 }
 
-// From
-// src/Rendering/0x00578200_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x00578200
 GraphicsStructures::ConstructObjectTask::ConstructObjectTask()
 {
 }
 
-// From
-// src/Rendering/0x00578260_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x00578260
 GraphicsStructures::ConstructObjectTask::ConstructObjectTask(Multithreading::Event *event, const ECBase::ECString *name,
-                                                             const ECBase::ECString *name2, int a, int b, int c,
-                                                             void *name3, void *variant, const ECBase::ECString *word,
-                                                             const ECBase::ECString *pool)
-    : ConstructTask(), unk1C(event)
+                                                             const ECBase::ECString *objectName, int limit, int pool,
+                                                             int objectId, int detailParam, int groupsMask,
+                                                             const ECBase::ECString *replaceNode,
+                                                             const ECBase::ECString *variant)
+    : ConstructTask(), completionEvent(event)
 {
-    unkAC = a;
-    unkB0 = b;
-    unk20.name = *name;
-    unk20.name2 = *name2;
-    unk20.objectId = c;
-    unk20.detailParam = (int)name3;
-    unk20.groupsMask = (int)variant;
-    unk20.word = *word;
-    unk20.pool = *pool;
-    unk20.meshes.Clear(false);
+    this->limit = limit;
+    memoryPoolId = pool;
+    objectParams.name = *name;
+    objectParams.name2 = *objectName;
+    objectParams.objectId = objectId;
+    objectParams.detailParam = detailParam;
+    objectParams.groupsMask = groupsMask;
+    objectParams.word = *replaceNode;
+    objectParams.pool = *variant;
+    objectParams.meshes.Clear(false);
 }
 
 // FUNCTION: 0x00578340
@@ -908,7 +928,7 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
         static ConstructObjectTask s_task;
         s_doneEvent.Reset();
         s_task.Reset(&s_doneEvent, objectParams, GetMaxInt(), PoolIdTop());
-        Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
+        Multithreading::ThreadManager::Get()->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
         return s_task.constructedObject;
     }
@@ -1665,7 +1685,7 @@ void GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint(
 // FUNCTION: 0x0057B370
 Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect(
     const ECBase::ECString *name, const ECBase::ECString *objectName, int a3, int pool, int w1, int w2, int w3,
-    ECBase::ECString *replaceNode, ECBase::ECString *variant, void *lightmaps)
+    ECBase::ECString *replaceNode, ECBase::ECString *variant, ECBase::ECDynArray<MeshLightmapRecord> *lightmaps)
 {
     ECMemory::PoolScope scope(pool);
     ECBase::ECString lowered = name->ToLowerAscii();

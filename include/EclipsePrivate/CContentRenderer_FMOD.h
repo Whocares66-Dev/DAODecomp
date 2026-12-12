@@ -48,8 +48,8 @@ class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer
     virtual bool SetReverb(const ECBase::ECString *nameWString, float unused,
                            float time);         // override slot 14, 0x005C35F0
     virtual void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names); // override slot 15, 0x005C37F0
-    virtual bool GetProjectEventNames(ECBase::ECString *projectName,
-                                      std::vector<ECBase::ECString> *out);                          // override slot 16, 0x005C4260
+    virtual bool GetProjectEventNames(const ECBase::ECString *projectName,
+                                      std::vector<ECBase::ECString> *out); // override slot 16, 0x005C4260
     virtual bool GetReverbPresetNames(std::vector<ECBase::ECString> *out); // override slot 17, 0x005C45C0
     virtual bool GetCPUUsage(float *dsp, float *stream, float *update,
                              float *total);                  // override slot 18, 0x005BE740

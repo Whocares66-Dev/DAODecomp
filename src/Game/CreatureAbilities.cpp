@@ -17,8 +17,6 @@
 
 using ECBase::ECString;
 
-extern ECString g_emptyString;
-
 extern CRules *g_rules;
 
 extern const unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 16316};
@@ -49,29 +47,6 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 
 typedef DeletingMap<unsigned int, Ability *>::Tree::_Mybase AbilityMapTree;
-
-// 0x0062BC20: the same find, delete and erase as the team maps' instance (0x00680DE0)
-template <> void QuickbarMap::MapEraseDeleteVector(const int &key)
-{
-    Tree::iterator it;
-    it = entries.find(key);
-    if (it != entries.end())
-    {
-        delete it->second;
-        entries.erase(it);
-    }
-}
-
-// 0x0062BCA0 deletes the entry owned by this quickbar before invalidating the cursor.
-template <> void QuickbarMap::Erase(Iterator &cursor)
-{
-    if (cursor.valid)
-    {
-        delete cursor.it->second;
-        entries.erase(cursor.it);
-        cursor.valid = false;
-    }
-}
 
 template __declspec(noinline) void AbilityMapTree::_Erase(_Nodeptr);
 
@@ -112,7 +87,7 @@ QuickslotEntry::QuickslotEntry() : abilityId(0), resRef("")
 // FUNCTION: 0x0062A040
 void Gff4::Block::WriteByte(unsigned int offset, const unsigned char *value)
 {
-    ((unsigned char *)data)[offset] = *value;
+    data[offset] = *value;
 }
 
 // FUNCTION: 0x0062A060
@@ -162,14 +137,11 @@ static inline std::vector<AbilityInstance *>::size_type AbilityInstanceVectorSiz
 template __declspec(noinline) void std::list<Destroyer::DestroyerHelperBase *>::push_back(
     Destroyer::DestroyerHelperBase *const &);
 
-namespace Destroyer
-{
 // FUNCTION: 0x0062A100
-template <class T> void DestroyerHelper<T>::Destroy()
+template <class T> void Destroyer::DestroyerHelper<T>::Destroy()
 {
     delete instance;
 }
-} // namespace Destroyer
 
 template class Destroyer::DestroyerHelper<AbilityInstance>;
 
@@ -190,8 +162,7 @@ wchar_t *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord
 // FUNCTION: 0x0062A1A0
 unsigned char Gff4::Block::ReadByte(Gff4::Block *file, unsigned int offset)
 {
-    Gff4::Block *block = file;
-    return ((unsigned char *)block->data)[offset];
+    return file->data[offset];
 }
 
 // FUNCTION: 0x0062A1B0
@@ -216,6 +187,8 @@ const wchar_t *Gff4::BlockRef::GetWideStringPointer(unsigned int fieldId, const 
     }
     return defaultValue;
 }
+
+// FUNCTION: 0x0062A2C0 std::_Uninit_copy<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::allocator<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
 
 // FUNCTION: 0x0062A300
 AbilityInstance *CreatureAbilities::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
@@ -376,6 +349,8 @@ bool CreatureAbilities::CanUseItem(int abilityId, CCCreature *creature, ECString
     return result;
 }
 
+// FUNCTION: 0x0062AAF0 std::_Tree<std::_Tmap_traits<int,QuickslotEntry *,std::less<int>,std::allocator<std::pair<int const ,QuickslotEntry *> >,0> >::find
+
 // FUNCTION: 0x0062AB60
 unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const unsigned char &defaultValue)
 {
@@ -390,6 +365,10 @@ unsigned char Gff4::BlockRef::GetUInt8(unsigned int fieldId, const unsigned char
 }
 
 // FUNCTION: 0x0062ABC0 ECBase::ECList<Ability *>::erase
+
+// FUNCTION: 0x0062AC30 std::_Uninit_fill_n<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,unsigned int,SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x0062AC60 std::_Copy_opt<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> *,std::forward_iterator_tag>
 
 // FUNCTION: 0x0062ACA0
 bool CreatureAbilities::HasQuickslotFor(int abilityId, ECBase::ECString *itemTag)
@@ -482,6 +461,7 @@ void CreatureAbilities::SetInstanceError(int abilityId, int errorStrRef, ECStrin
 typedef QuickbarMap::Tree::_Mybase QuickbarTree;
 
 template __declspec(noinline) void QuickbarTree::const_iterator::_Inc();
+template __declspec(noinline) void QuickbarTree::_Erase(_Nodeptr);
 
 // FUNCTION: 0x0062B020
 template <>
@@ -569,7 +549,28 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
 // The out-of-line DeleteAll AbilityChains::Clear (0x0062DA80) calls on g_guiAbilityRecords.
 // FUNCTION: 0x0062B530 DeletingMap<unsigned int,Ability *>::DeleteAll
 
+namespace SmartData
+{
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+template <>
+bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<AbilityInstance *, PointerMemberLookup> > >::IsValid()
+{
+    return index >= 0 && index < (int)container->size();
+}
+} // namespace SmartData
+
+// FUNCTION: 0x0062B5C0 std::vector<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::_Ufill
+
 // FUNCTION: 0x0062B630 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0062B6A0 [thunk]:SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
 // FUNCTION: 0x0062B6B0
 template <>
@@ -595,6 +596,8 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECB
 // FUNCTION: 0x0062B790 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x0062B7C0 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x0062B830 [thunk]:SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x0062B840
 template <>
 ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<AbilityGUIInfo *> >::GetMemberName(
@@ -617,9 +620,17 @@ template <> SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECB
     return 0;
 }
 
+// FUNCTION: 0x0062B950 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x0062B970 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
 // FUNCTION: 0x0062B9E0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
+// FUNCTION: 0x0062BA70 [thunk]:SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x0062BA80 SmartData::IndexedMemberLookup<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetMemberName
+
+// FUNCTION: 0x0062BB00 std::_Mismatch<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const *,std::forward_iterator_tag>
 
 // FUNCTION: 0x0062BB40 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x0062BB60 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
@@ -630,6 +641,31 @@ SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> > >::GetValue()
 {
     return &(*container)[index];
+}
+
+// FUNCTION: 0x0062BC00 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x0062BC20
+template <> void QuickbarMap::MapEraseDeleteVector(const int &key)
+{
+    Tree::iterator it;
+    it = entries.find(key);
+    if (it != entries.end())
+    {
+        delete it->second;
+        entries.erase(it);
+    }
+}
+
+// FUNCTION: 0x0062BCA0
+template <> void QuickbarMap::Erase(Iterator &cursor)
+{
+    if (cursor.valid)
+    {
+        delete cursor.it->second;
+        entries.erase(cursor.it);
+        cursor.valid = false;
+    }
 }
 
 // FUNCTION: 0x0062BFA0
@@ -666,6 +702,10 @@ void CreatureAbilities::ClearQuickslot(int slot)
     (*slots)[index].Set(0);
     bar->MapEraseDeleteVector(slot);
 }
+
+// FUNCTION: 0x0062C190 std::vector<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::operator=
+
+// FUNCTION: 0x0062C2E0 std::vector<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::resize
 
 // FUNCTION: 0x0062C3D0
 void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
@@ -918,19 +958,11 @@ void AbilityTreeNode::FreeChildren(char keepBuffer)
     }
 }
 
-namespace Destroyer
-{
-inline void Add(std::list<DestroyerHelperBase *> *helpers, DestroyerHelperBase *helper)
-{
-    helpers->push_back(helper);
-}
-
 // FUNCTION: 0x0062CF10
-void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, void *, AbilityInstance *instance)
+void Destroyer::AddAbilityInstance(AbilityInstance *instance)
 {
-    Add(helpers, new DestroyerHelper<AbilityInstance>(instance));
+    helpers.push_back(new DestroyerHelper<AbilityInstance>(instance));
 }
-} // namespace Destroyer
 
 // FUNCTION: 0x0062CF60
 void CreatureAbilities::RemoveAbility(int abilityId, int type, ECString *itemTag)
@@ -948,10 +980,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, ECString *itemTag
         list->GetValueAddressForChange()->RemoveValue(instance);
         list->NotifyObservers();
         EclipseGame *game = EclipseGame::Get();
-        // The helper takes the queue in ECX and the ability on the stack.
-        typedef void(__thiscall * QueueAbility)(std::list<Destroyer::DestroyerHelperBase *> *, AbilityInstance *);
-        QueueAbility enqueue = reinterpret_cast<QueueAbility>(&Destroyer::AddAbilityInstance);
-        enqueue(reinterpret_cast<std::list<Destroyer::DestroyerHelperBase *> *>(&game->pending.list260), instance);
+        game->pending.AddAbilityInstance(instance);
     }
 }
 
@@ -974,6 +1003,8 @@ void AbilityTreeNode::DestroyChildren()
 // FUNCTION: 0x0062D220 SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x0062D2A0 ECBase::ECDynArray<QueuedAbility>::ECDynArray<QueuedAbility>
 // FUNCTION: 0x0062D310 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
+
+// FUNCTION: 0x0062D350 Map<int,QuickslotEntry *>::`default constructor closure'
 
 // FUNCTION: 0x0062D380
 CreatureAbilities::~CreatureAbilities()
@@ -1367,8 +1398,6 @@ CreatureAbilities::CreatureAbilities()
     quickSlots.NotifyObservers();
 }
 
-template __declspec(noinline) void QuickbarTree::_Erase(_Nodeptr);
-
 // FUNCTION: 0x0062E680
 void CreatureAbilities::RebuildMovieQuickSlots()
 {
@@ -1466,20 +1495,3 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
 }
 
 unsigned char AbilityChains::s_built;
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityGUIInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<AbilityInstance *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <>
-bool ArrayMemberIteratorImpl<ECBase::ECDynArray<Attribute<AbilityInstance *, PointerMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}
-} // namespace SmartData

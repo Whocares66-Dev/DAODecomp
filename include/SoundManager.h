@@ -77,7 +77,7 @@ class SoundManager
     unsigned int GetMaterialLabelHash(int tableId, int row); // 0x005B6F60
     void AppendTableCellPath(unsigned int table, unsigned int row, unsigned int column,
                              ECBase::ECDynArray<ECBase::ECString> *paths); // 0x005B8BB0
-    bool LookupSoundEventPaths(unsigned int id, std::vector<ECBase::ECString> *paths,
+    bool LookupSoundEventPaths(unsigned int id, ECBase::ECDynArray<ECBase::ECString> *paths,
                                const unsigned int *key); // 0x005B8C60
     // The project's content bank property (CContentBank slot 5), or false when
     // the project is not loaded.
@@ -109,7 +109,7 @@ class SoundManager
     void *GetOutputHandle();                         // 0x005B60F0
     float VolumeSliderToDecibels(float slider);      // 0x005B61B0
     float DecibelsToGain(float decibels);            // 0x005B6110
-    bool SetCategory(ECBase::ECString *name, float *gain, float *volume,
+    bool SetCategory(const ECBase::ECString *name, float *gain, float *volume,
                      float *pitch);                                                       // 0x005B6210
     bool SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player); // 0x005B6390
     bool FlushListenerPosition();                                                         // 0x005B6440

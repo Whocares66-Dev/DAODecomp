@@ -5693,7 +5693,7 @@ address	name	where	decompiled
 0x0057B150	GraphicsStructures::GraphicsStructuresManager::GraphicsStructuresManager	cpp	yes
 0x0057B250	GraphicsStructures::GraphicsStructuresManager::Create	cpp	yes
 0x0057B2D0	GraphicsStructures::GraphicsStructuresManager::AddObjectBlueprint	cpp	yes
-0x0057B370	GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect	rename	yes
+0x0057B370	GraphicsStructures::GraphicsStructuresManager::CreateObjectDirect	cpp	yes
 0x0057B5A0	GraphicsStructures::GraphicsStructuresManager::CreateMergeObjectDirect	cpp	yes
 0x0057B820	GraphicsStructures::ObjectNodeCrust::ObjectNodeCrust	cpp	yes
 0x0057B8B0	GraphicsStructures::ObjectNodeCrust::~ObjectNodeCrust	cpp	yes

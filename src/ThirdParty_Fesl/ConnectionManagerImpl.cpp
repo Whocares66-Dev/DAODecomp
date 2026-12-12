@@ -595,7 +595,7 @@ namespace Fesl
 // FUNCTION: 0x00431C80
 void ConnectionState1::OnActivate(const void *arg)
 {
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeServices();
+    DAT_00C1DA08->GetSubobject1D8()->InitializeServices();
     dispatcher->EnterState(3, arg);
 }
 
@@ -603,7 +603,7 @@ void ConnectionState1::OnActivate(const void *arg)
 // FUNCTION: 0x00431CB0
 void ConnectionState2::OnActivate(const void *)
 {
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeServices();
+    DAT_00C1DA08->GetSubobject1D8()->InitializeServices();
     dispatcher->EnterState(4, 0);
 }
 
@@ -1532,7 +1532,7 @@ void ConnectionManagerImpl::vf06(const SessionSettings *settings)
 // FUNCTION: 0x00433370
 int Fesl::ConnectionStateMachine::StartSession()
 {
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeInitTimeServices();
+    DAT_00C1DA08->GetSubobject1D8()->InitializeInitTimeServices();
     ListenerList *list = DAT_00C1DA20->GetStateListeners();
     list->Notify(&ConnectionLifecycleListener::vf04);
     for (unsigned i = 0; i < list->GetCount(); ++i)
@@ -1617,7 +1617,7 @@ void ConnectionState18::vf0C()
         }
         if (!static_cast<ConnectionStateMachine *>(dispatcher)->keepNetworkUp)
             DirtySDK::NetConnDisconnect();
-        static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->ShutdownConnectTimeServices();
+        DAT_00C1DA08->GetSubobject1D8()->ShutdownConnectTimeServices();
         if (!activation.action)
         {
             if (!activation.operation)
@@ -1969,7 +1969,7 @@ void ConnectionStateMachine::EndSession()
             handler->vf0C();
     }
     DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf1C);
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->ShutdownInitTimeServices();
+    DAT_00C1DA08->GetSubobject1D8()->ShutdownInitTimeServices();
 }
 
 // Sends a state message through the dispatcher unless it is busy.

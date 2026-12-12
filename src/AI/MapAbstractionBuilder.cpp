@@ -30,40 +30,39 @@ static inline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
     return grid->CellKind(c.row, c.column);
 }
 
-typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 typedef std::pair<unsigned short, unsigned short> EdgeRef;
 
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
 
-// FUNCTION: 0x00474F20 ECBase::ECDynArray<unsigned char>::GetCount
+// FUNCTION: 0x00474F20 std::vector<unsigned char>::size
 
 // FUNCTION: 0x00A4E420
-unsigned char MapAbstractionBuilder::EncodeEdgeByte(int *record)
+unsigned char MapAbstractionBuilder::EncodeEdgeByte(const EdgeRecord &record)
 {
-    int d = record[0] - record[2];
+    int d = record.fromBlock - record.toBlock;
     if (d == 1)
-        return (unsigned char)(record[3] | 0x60);
+        return (unsigned char)(record.toRegion | 0x60);
     if (d == -1)
-        return (unsigned char)(record[3] | 0x20);
+        return (unsigned char)(record.toRegion | 0x20);
     if (d == blocksX)
-        return (unsigned char)record[3];
+        return (unsigned char)record.toRegion;
     if (d == -blocksX)
-        return (unsigned char)(record[3] | 0x40);
+        return (unsigned char)(record.toRegion | 0x40);
     if (d == blocksX + 1)
-        return (unsigned char)(record[3] | 0xe0);
+        return (unsigned char)(record.toRegion | 0xe0);
     if (d == blocksX - 1)
-        return (unsigned char)(record[3] | 0x80);
+        return (unsigned char)(record.toRegion | 0x80);
     if (d == 1 - blocksX)
-        return (unsigned char)(record[3] | 0xc0);
+        return (unsigned char)(record.toRegion | 0xc0);
     if (d == -1 - blocksX)
-        return (unsigned char)(record[3] | 0xa0);
+        return (unsigned char)(record.toRegion | 0xa0);
     return 0;
 }
 
 // FUNCTION: 0x00A4E4B0
 unsigned char MapAbstractionBuilder::EncodeEdgeByte(int blockA, int blockB, unsigned int lowBits)
 {
-    int half = (blocksX + 1) / 2;
+    int half = Half();
     int d = blockA - blockB;
     if (d == 1)
         return (unsigned char)(lowBits | 0x60);
@@ -95,7 +94,7 @@ int MapAbstractionBuilder::FirstChildBlock(int superBlock)
 // FUNCTION: 0x00A4E580
 int Pathfinding::MapAbstractionBuilder::SuperBlockCount()
 {
-    return ((blocksY - 1) / 2) * ((blocksX + 1) / 2) + 1 + (blocksX - 1) / 2;
+    return ((blocksY - 1) / 2) * Half() + 1 + (blocksX - 1) / 2;
 }
 
 // FUNCTION: 0x00A4E5B0
@@ -103,7 +102,7 @@ inline __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
 {
     int col = block % blocksX;
     int row = block / blocksX;
-    return col / 2 + ((blocksX + 1) / 2) * (row / 2);
+    return col / 2 + Half() * (row / 2);
 }
 
 // FUNCTION: 0x00A4E620
@@ -262,10 +261,10 @@ int MapAbstractionBuilder::LabelBlockRegions(int blockColumn, int blockRow)
 }
 
 // FUNCTION: 0x00A4EBD0
-int MapAbstractionBuilder::ParentEntrance(void *offsets, std::vector<unsigned char> *bytes, unsigned int block, int k)
+int MapAbstractionBuilder::ParentEntrance(const std::vector<Block> &offsets, std::vector<unsigned char> *bytes,
+                                          unsigned int block, int k)
 {
-    std::vector<Block> &table = *static_cast<std::vector<Block> *>(offsets);
-    unsigned int idx = table[block].offset - k - 1;
+    unsigned int idx = offsets[block].offset - k - 1;
     return (*bytes)[idx];
 }
 
@@ -284,35 +283,17 @@ void MapAbstractionBuilder::SetParentEntrance(const std::vector<Block> &offsets,
 }
 
 // FUNCTION: 0x00A4EFB0
-void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, std::vector<unsigned char> *bytes)
+void MapAbstractionBuilder::EncodeFirstLevel(std::vector<Block> *table, std::vector<unsigned char> *bytes)
 {
-    std::vector<Block> *table = static_cast<std::vector<Block> *>(blockTable);
-    std::vector<unsigned char> *data = bytes;
-    table->erase(table->begin(), table->end());
-    VectorStorage<unsigned char> &raw = Storage(*data);
-    unsigned char *byteEnd = raw.last;
-    if (raw.first > byteEnd)
-        _invalid_parameter_noinfo();
-    unsigned char *byteBegin = raw.first;
-    if (byteBegin > raw.last)
-        _invalid_parameter_noinfo();
-    if (byteBegin != byteEnd)
-    {
-        int remaining = raw.last - byteEnd;
-        unsigned char *newEnd = byteBegin + remaining;
-        if (remaining > 0)
-            memmove_s(byteBegin, remaining, byteEnd, remaining);
-        raw.last = newEnd;
-    }
+    table->clear();
+    bytes->clear();
 
     table->resize(listB.size());
     unsigned offset = 0;
     for (unsigned block = 0; block < listB.size(); ++block)
     {
         unsigned edgeTotal = edges[block].size();
-        data->resize(((ECBase::ECDynArray<unsigned char> *)bytes)->GetCount() + counts[block] * 2 + edgeTotal +
-                         counts[block],
-                     0);
+        bytes->resize(bytes->size() + counts[block] * 2 + edgeTotal + counts[block], 0);
 
         unsigned edgeCount = 0;
         (*table)[block].entranceCount = (unsigned char)counts[block];
@@ -329,8 +310,7 @@ void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, std::vector<unsig
             {
                 if (edges[block][j].fromRegion == region)
                 {
-                    EdgeRecord *edge = &edges[block][j];
-                    WriteByte(offset + counts[block] * 2 + edgeCount, EncodeEdgeByte((int *)edge), bytes);
+                    WriteByte(offset + counts[block] * 2 + edgeCount, EncodeEdgeByte(edges[block][j]), bytes);
                     ++edgeCount;
                 }
             }
@@ -346,18 +326,16 @@ void MapAbstractionBuilder::EncodeFirstLevel(void *blockTable, std::vector<unsig
 int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, unsigned int block,
                                                    unsigned int entrance, std::vector<unsigned int> *visited)
 {
-    std::vector<unsigned int> *set = visited;
-    if (((*set)[block] >> entrance) & 1)
+    if (((*visited)[block] >> entrance) & 1)
         return 0;
 
-    (*set)[block] |= 1u << entrance;
+    (*visited)[block] |= 1u << entrance;
     int count = 1;
     std::vector<EdgeRef> neighbours;
     abstraction->Neighbours(block, entrance, &neighbours);
     for (unsigned int i = 0; i < neighbours.size(); ++i)
     {
-        const EdgeRef &next = neighbours[i];
-        count += CountConnectedEntrances(abstraction, neighbours[i].first, next.second, set);
+        count += CountConnectedEntrances(abstraction, neighbours[i].first, neighbours[i].second, visited);
     }
     return count;
 }
@@ -366,21 +344,20 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, 
 int MapAbstractionBuilder::AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int a4, int a5, int a6,
                                        int a7)
 {
-    std::vector<unsigned char> *vec = bytes;
     unsigned char enc = EncodeEdgeByte(a4, a6, a7);
     int index = start + count;
     if (start < index)
     {
         do
         {
-            if ((int)(*vec)[start] == (int)(signed char)enc)
+            if ((*bytes)[start] == static_cast<signed char>(enc))
             {
                 return 0;
             }
             start = start + 1;
         } while (start < index);
     }
-    vec->resize(index + 1);
+    bytes->resize(index + 1);
     WriteByte(index, enc, bytes);
     return 1;
 }
@@ -456,7 +433,7 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
         for (int entrance = 0; entrance < map->EntranceCount(childOffsets[i] + firstChild); ++entrance)
         {
             int block = childOffsets[i] + firstChild;
-            if (ParentEntrance(offsets, bytes, block, entrance) != index)
+            if (ParentEntrance(*offsets, bytes, block, entrance) != index)
                 continue;
             int column, row;
             map->EntranceCell(block, entrance, &column, &row);
@@ -471,7 +448,7 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
                 if (ParentBlock(neighbours[j].first) == superBlock)
                     continue;
                 edgeCount += AddEdgeByte(bytes, start, edgeCount, superBlock, index, ParentBlock(neighbours[j].first),
-                                         ParentEntrance(offsets, bytes, neighbours[j].first, neighbours[j].second));
+                                         ParentEntrance(*offsets, bytes, neighbours[j].first, neighbours[j].second));
             }
         }
     }
@@ -588,31 +565,27 @@ void MapAbstractionBuilder::ConnectBlockCorner(unsigned blockA, unsigned blockB,
 
 // FUNCTION: 0x00A50AC0
 void MapAbstractionBuilder::EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts,
-                                             ECBase::ECDynArray<Block> *table, std::vector<unsigned char> *bytes)
+                                             std::vector<Block> *__restrict table, std::vector<unsigned char> *bytes)
 {
-    std::vector<Block> *blocks = table;
-    Block *const first = table->RawFirst();
-    int tableCount = first == 0 ? 0 : table->RawLast() - first;
+    int tableCount = table->size();
     int cursor;
     static_cast<volatile int &>(cursor) = bytes->size();
-    MapAbstractionBuilder *self = this;
 
-    int oldSize = first == 0 ? 0 : table->RawLast() - first;
-    blocks->resize(self->SuperBlockCount() + oldSize);
-    counts->resize(self->SuperBlockCount(), 0);
+    table->resize(SuperBlockCount() + table->size());
+    counts->resize(SuperBlockCount(), 0);
 
-    for (unsigned int block = 0; (int)block < self->SuperBlockCount(); ++block)
+    for (int block = 0; block < SuperBlockCount(); ++block)
     {
         int start = cursor;
         int count = (*counts)[block];
         cursor += count * 2;
-        (*blocks)[block + tableCount].offset = (unsigned short)start;
-        (*blocks)[block + tableCount].entranceCount = (unsigned char)(*counts)[block];
+        (*table)[block + tableCount].offset = (unsigned short)start;
+        (*table)[block + tableCount].entranceCount = (unsigned char)(*counts)[block];
 
         int pos = start;
         for (int i = 0; i < (*counts)[block]; ++i, pos += 2)
         {
-            cursor += self->EncodeSuperEntrance(map, blocks, bytes, pos, cursor, block, i);
+            cursor += EncodeSuperEntrance(map, table, bytes, pos, cursor, block, i);
         }
     }
 }
@@ -658,12 +631,6 @@ void MapAbstractionBuilder::ConnectBlockToNeighbours(int col, int row)
         ConnectBlockCorner(blocksX * row + col, blocksX * (row + 1) + col + 1, 5);
 }
 
-template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> &v)
-{
-    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v.size();
-    __pragma(inline_depth()) return n;
-}
-
 // FUNCTION: 0x00A50FC0
 void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::vector<Block> *table,
                                             std::vector<unsigned char> *bytes, std::vector<EdgeRef> *entrances)
@@ -671,16 +638,16 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::ve
     std::vector<int> counts;
     std::vector<EdgeRef> pending;
     std::vector<EdgeRef> component;
-    for (unsigned i = 0; i < (__pragma(inline_depth(0)) entrances->size()); ++i)
+    for (unsigned i = 0; i < entrances->size(); ++i)
     {
-        __pragma(inline_depth()) EdgeRef seed;
+        EdgeRef seed;
         seed.first = (*entrances)[i].first;
         seed.second = (*entrances)[i].second;
         pending.push_back(seed);
 
         while (!pending.empty())
         {
-            int parent = ParentEntrance(table, bytes, pending.back().first, pending.back().second);
+            int parent = ParentEntrance(*table, bytes, pending.back().first, pending.back().second);
             int block = ParentBlock(pending.back().first);
             if (parent != 255)
             {
@@ -701,9 +668,9 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::ve
                                   counts[block] - 1);
                 abstraction->Neighbours(component.back().first, component.back().second, &neighbours);
                 component.pop_back();
-                for (unsigned j = 0; j < CallVectorSize(neighbours); ++j)
+                for (unsigned j = 0; j < neighbours.size(); ++j)
                 {
-                    if (ParentEntrance(table, bytes, neighbours[j].first, neighbours[j].second) != 255)
+                    if (ParentEntrance(*table, bytes, neighbours[j].first, neighbours[j].second) != 255)
                         continue;
                     if (ParentBlock(neighbours[j].first) == block)
                         component.push_back(neighbours[j]);
@@ -713,7 +680,7 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::ve
             }
         }
     }
-    EncodeSuperLevel(abstraction, &counts, (ECBase::ECDynArray<Block> *)table, bytes);
+    EncodeSuperLevel(abstraction, &counts, table, bytes);
 }
 
 // FUNCTION: 0x00A51B40

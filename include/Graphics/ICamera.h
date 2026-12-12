@@ -1,6 +1,8 @@
 #pragma once
 namespace Math { class Plane; }
 
+struct Vector3f;
+
 namespace ECBase
 {
 class ECString;
@@ -48,7 +50,8 @@ class ICamera
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint, Math::Vector4f *farPoint) = 0;
     virtual void ProjectToScreenInt(const Math::Vector4f &world, int *x, int *y, char *inFront) = 0;
     virtual void ProjectToScreen(const Math::Vector4f &world, float *x, float *y, char *inFront) = 0;
-    virtual void GetFrustumCorners(Math::Vector4f *outCorners) = 0;
+    // CCObject::GetOffscreenIndicatorPosition constructs eight Vector3f elements before calling slot 20 (0x0069621E).
+    virtual void GetFrustumCorners(Vector3f *outCorners) = 0;
     virtual void GetFrustumPlanes(Math::Plane *planesOut) = 0;
     virtual ISceneInstance *GetScene();                               // 0x004137B0: returns 0
     virtual ISceneInstance *CreateGuiScene();                         // 0x004137B0

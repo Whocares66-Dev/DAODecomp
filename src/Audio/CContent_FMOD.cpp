@@ -49,7 +49,7 @@ double DAT_00c32548 = std::numeric_limits<double>::infinity();
 // FUNCTION: 0x005BE190 EclipsePrivate::CMusicThemeContent::~CMusicThemeContent
 
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
-bool EclipsePrivate::CMusicThemeContent::SetTrack(ECBase::ECString *, bool, bool)
+bool EclipsePrivate::CMusicThemeContent::SetTrack(const ECBase::ECString *, bool, bool)
 {
     return 0;
 }
@@ -1298,7 +1298,7 @@ bool ReverbChannelGroup::ApplyToDSP(FMOD_REVERB_PROPERTIES *props, float dryLeve
 
 // From src/Audio/0x005BFDF0_EclipsePrivate_CMusicThemeContent_FMOD_SetTrack.cpp
 // FUNCTION: 0x005BFDF0
-bool EclipsePrivate::CMusicThemeContent_FMOD::SetTrack(ECBase::ECString *name, bool p2, bool p3)
+bool EclipsePrivate::CMusicThemeContent_FMOD::SetTrack(const ECBase::ECString *name, bool p2, bool p3)
 {
     if (pendingTrack == L"" && currentTrack == *name && playState == 8)
         return true;
@@ -2701,11 +2701,11 @@ void EclipsePrivate::CContentRenderer_FMOD::GetCategoryDebugText(ECBase::ECStrin
 
 // From src/Audio/0x005C32D0_EclipsePrivate_CContent_FMOD_IsAmbientVO.cpp
 // FUNCTION: 0x005C32D0
-bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
+bool EclipsePrivate::CContent_FMOD::IsAmbientVO(const ECBase::ECString *param)
 {
     if (!g_fmodUp)
         return false;
-    ECBase::ECString *path = param;
+    const ECBase::ECString *path = param;
     char *name;
     if (path->Find(L"/VO/", 0) > 0)
     {
@@ -3098,7 +3098,7 @@ EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBas
 WStringMap<EclipsePrivate::CategoryData *> g_audioCategoryTable(0);
 
 // FUNCTION: 0x005C4260
-bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(ECBase::ECString *project,
+bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(const ECBase::ECString *project,
                                                                  std::vector<ECBase::ECString> *names)
 {
     FMOD::EventSystem *es = g_fmodEventSystem;
@@ -3681,7 +3681,7 @@ void *EclipsePrivate::CContentRenderer::GetOutputHandle()
     return 0;
 }
 
-bool EclipsePrivate::CContentRenderer::GetProjectEventNames(ECBase::ECString *, std::vector<ECBase::ECString> *)
+bool EclipsePrivate::CContentRenderer::GetProjectEventNames(const ECBase::ECString *, std::vector<ECBase::ECString> *)
 {
     return false;
 }

@@ -44,12 +44,6 @@ enum FieldTypeCode
 };
 } // namespace
 
-namespace Gff4
-{
-unsigned int __cdecl GetPrimitiveAlignment(unsigned int type);
-unsigned int __cdecl GetPrimitiveSize(unsigned int type);
-} // namespace Gff4
-
 extern const unsigned int DAT_00AF0F9C = 0xFFFFFFFFU;
 
 typedef Map<unsigned int, Gff4::Block *> BlockMap;
@@ -129,8 +123,10 @@ static inline Gff4::TypeWord ElementType(const Gff4::TypeWord &list)
     return Gff4::TypeWord(list.value & 0x7fffffff);
 }
 
+namespace Gff4
+{
 // FUNCTION: 0x004D92C0
-unsigned int __cdecl Gff4::GetPrimitiveSize(unsigned int type)
+unsigned int __cdecl GetPrimitiveSize(unsigned int type)
 {
     switch (type)
     {
@@ -165,8 +161,6 @@ unsigned int __cdecl Gff4::GetPrimitiveSize(unsigned int type)
     }
 }
 
-namespace Gff4
-{
 // FUNCTION: 0x004D9340
 unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 {
@@ -309,8 +303,7 @@ template <> inline __declspec(noinline) void Map<unsigned int, Gff4::Block *>::B
 // FUNCTION: 0x004D9CF0
 Gff4::TemplateView Gff4::Template::GetView()
 {
-    std::vector<Field> &v = fields;
-    Field *start = v.size() != 0 ? &*v.begin() : 0;
+    Field *start = fields.Begin();
     TemplateView view;
     view.record = this;
     view.fields = start;
@@ -527,9 +520,8 @@ Gff4::GenericBlockRef Gff4::BlockRef::GetGenericListElement(unsigned int index)
 static inline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
 {
     Gff4::TemplateView view;
-    std::vector<Gff4::Field> &v = entry.fields;
     view.record = &entry;
-    view.fields = v.size() != 0 ? &*v.begin() : 0;
+    view.fields = entry.fields.Begin();
     view.imageBase = 0;
     view.imageSize = 0;
     return view;
@@ -1541,7 +1533,7 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
                     do
                     {
                         const Field &from = *srcView.GetFieldByIndex(i);
-                        const Field *__restrict to = FindCorrespondingField(dstView, from);
+                        const Field *to = FindCorrespondingField(dstView, from);
                         if (to)
                         {
                             unsigned fromType = from.typeWord, toType = to->typeWord;

@@ -1,6 +1,7 @@
 #pragma once
 #include "ECBase/ECString.h"
 struct HWND__;
+struct tagPOINT;
 class Rect;
 
 namespace Eclipse
@@ -25,9 +26,9 @@ class IPlatform
     virtual void UnclipCursor();
     virtual void HoldCursor();
     virtual void ReleaseCursor();
-    virtual void SetCursorByName(ECBase::ECString *name);
+    virtual void SetCursorByName(const ECBase::ECString *name);
     virtual bool GetCursorEdge(int *out);
-    virtual void SetCursorClientPosition(int x, int y);
+    virtual void SetCursorClientPosition(tagPOINT point);
     virtual void ApplyPendingDisplayMode();
     virtual Rect *GetClientRect(Rect *out) = 0;
     virtual bool SetPendingDisplayMode(int a, int b, bool windowed);

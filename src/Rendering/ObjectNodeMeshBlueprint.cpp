@@ -625,8 +625,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
                 continue;
         }
         unsigned offset = mesh->boundingShape->vertexByteOffset;
-        Multithreading::SynchSafePointer<Mesh> *first = blueprint.Get()->GetMesh(0);
-        Mesh *firstMesh = first->Get();
+        Mesh *firstMesh = blueprint.Get()->GetMesh(0)->Get();
         Graphics::RenderStream *buffer = firstMesh->deviceBuffer0;
         void *morphSource = driver->LockBuffer(buffer, offset, mesh->boundingShape->GetVertexDataSize(), 2);
         if (!morphSource)

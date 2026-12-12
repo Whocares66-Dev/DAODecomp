@@ -129,7 +129,7 @@ void GraphicsStructures::SceneCamera::UnprojectScreenPoint(int x, int y, Math::V
 // From
 // src/Rendering/0x00537880_GraphicsStructures_SceneCamera_GetFrustumCorners.cpp
 // FUNCTION: 0x00537880
-void GraphicsStructures::SceneCamera::GetFrustumCorners(Math::Vector4f *outCorners)
+void GraphicsStructures::SceneCamera::GetFrustumCorners(Vector3f *outCorners)
 {
     this->innerCamera->GetFrustumCorners(outCorners);
 }

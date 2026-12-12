@@ -64,7 +64,7 @@ class ResourceSource
 
     ECBase::ECString name;                 // +0x04
     ResourceMap map;                       // +0x20
-    ECBase::ECDynArray<ResourceType> list; // +0x50 (s_default 0x00C2BE34)
+    TypeList list;                         // +0x50 (s_default 0x00C2BE34)
     unsigned int priority;                 // +0x60
     int refCount;                          // +0x64
     bool closed;                           // +0x68

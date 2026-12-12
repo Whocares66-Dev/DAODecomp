@@ -15,6 +15,7 @@ struct ResourceType : public ECBase::ECString
 class TypeList : public ECBase::ECDynArray<ResourceType>
 {
   public:
+    explicit TypeList(unsigned int count);          // 0x004E69F0
     unsigned int AddUnique(ECBase::ECString *type); // 0x004D0060
 };
 } // namespace ECResMan

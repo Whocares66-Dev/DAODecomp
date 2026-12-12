@@ -19,7 +19,7 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     virtual ~CMusicThemeContent_FMOD(); // slot 0, 0x005C3E40
     virtual bool SetTheme(const ECBase::ECString &name,
                           int delay); // override slot 1, matched, 0x005C0E20
-    virtual bool SetTrack(ECBase::ECString *name, bool p2,
+    virtual bool SetTrack(const ECBase::ECString *name, bool p2,
                           bool p3);                          // override slot 2, matched, 0x005BFDF0
     virtual void Update(float dt, bool mode);                // override slot 3, 0x005C4B10
     virtual void Restart();                                  // override slot 4, matched, 0x005C4060

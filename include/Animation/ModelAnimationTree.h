@@ -90,9 +90,9 @@ class ModelAnimationTree : public IModelAnimationTree
     virtual bool IsLooping(const wchar_t *name, bool *looping);        // slot 20, 0x00813CA0
     virtual bool HasNode(const wchar_t *nameKey);                // slot 21, 0x00813650
     virtual int CountClips();                                 // slot 22, 0x00814000
-    virtual bool GetClipNames(ECBase::ECDynArray<unsigned int> *out);                     // slot 23, 0x00813D10
-    virtual unsigned char GetNodesWithClips(ECBase::ECDynArray<unsigned int> *outVector); // slot 24, 0x00813CF0
-    virtual void GetNodeNames(void *outVector);               // slot 25, 0x00813D30
+    virtual bool GetClipNames(ECBase::ECDynArray<const wchar_t *> *out);                     // slot 23, 0x00813D10
+    virtual unsigned char GetNodesWithClips(ECBase::ECDynArray<const wchar_t *> *outVector); // slot 24, 0x00813CF0
+    virtual void GetNodeNames(ECBase::ECDynArray<const wchar_t *> *outVector);               // slot 25, 0x00813D30
     virtual bool BindClip(void *clipHandle, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes,
                           void *out);          // slot 26, 0x00813D50
     virtual void ClearClipIds();               // slot 27, 0x008140E0

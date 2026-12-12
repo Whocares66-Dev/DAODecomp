@@ -24,9 +24,9 @@
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 extern const wchar_t *g_voiceCategoryNames[4];
 
-static inline ECBase::ECString *StringArgument(const ECBase::ECString &value)
+static inline const ECBase::ECString *StringArgument(const ECBase::ECString &value)
 {
-    return const_cast<ECBase::ECString *>(&value);
+    return &value;
 }
 
 extern CRules *g_rules;
@@ -248,7 +248,7 @@ float SoundManager::VolumeSliderToDecibels(float slider)
 
 // From src/Audio/0x005B6210_SoundManager_SetCategory.cpp
 // FUNCTION: 0x005B6210
-bool SoundManager::SetCategory(ECBase::ECString *name, float *gain, float *volume, float *pitch)
+bool SoundManager::SetCategory(const ECBase::ECString *name, float *gain, float *volume, float *pitch)
 {
     if (renderer)
     {
@@ -349,8 +349,7 @@ bool SoundManager::SetListenerPosition(const Math::Vector4f *camera, const Math:
         s.z = dd.z * b;
         _mm_store_ps(&pos.x, _mm_add_ps(player->v, s.v));
     }
-    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&pos),
-                           reinterpret_cast<const Vector3 *>(&listenerPosition)))
+    if (Vector3::NotEquals(&pos, &listenerPosition))
     {
         listenerPosition.v = pos.v;
         result = true;
@@ -365,11 +364,11 @@ bool SoundManager::FlushListenerPosition()
     EclipsePrivate::CContentRenderer *r = renderer;
     if (r != 0)
     {
-        __declspec(align(16)) Vector3 p;
+        Math::Vector4f p;
         p.x = r->listenerPosition.x;
         p.y = r->listenerPosition.y;
         p.z = r->listenerPosition.z;
-        if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&listenerPosition), &p))
+        if (Vector3::NotEquals(&listenerPosition, &p))
         {
             renderer->SetListenerPosition(&listenerPosition.x);
             return true;
@@ -752,7 +751,7 @@ bool SoundManager::GetProjectEventNames(const ECBase::ECString &project, ECBase:
 {
     if (renderer != 0)
     {
-        return renderer->GetProjectEventNames(const_cast<ECBase::ECString *>(&project), names);
+        return renderer->GetProjectEventNames(&project, names);
     }
     return false;
 }
@@ -844,7 +843,7 @@ bool MusicThemeWrapper::SetTheme(const ECBase::ECString &name, int delay)
 
 // From src/Audio/0x005B6D40_MusicThemeWrapper_SetTrack.cpp
 // FUNCTION: 0x005B6D40
-bool MusicThemeWrapper::SetTrack(ECBase::ECString *track, bool flag, bool force)
+bool MusicThemeWrapper::SetTrack(const ECBase::ECString *track, bool flag, bool force)
 {
     if (content != 0)
         return content->SetTrack(track, flag, force);
@@ -1029,11 +1028,11 @@ bool MusicController::PlayTrack(SoundEventInstance::MusicTrack *trackInfo)
 }
 
 // FUNCTION: 0x005B7110
-bool MusicController::SetTrack(ECBase::ECString *track, bool flag, bool force)
+bool MusicController::SetTrack(const ECBase::ECString *track, bool flag, bool force)
 {
     if (this->theme != 0)
     {
-        return this->theme->SetTrack((track), flag, force);
+        return this->theme->SetTrack(track, flag, force);
     }
     return false;
 }
@@ -1478,9 +1477,9 @@ void SoundManager::AppendTableCellPath(unsigned int table, unsigned int row, uns
 }
 
 // FUNCTION: 0x005B8C60
-bool SoundManager::LookupSoundEventPaths(unsigned int, std::vector<ECBase::ECString> *paths, const unsigned int *key)
+bool SoundManager::LookupSoundEventPaths(unsigned int, ECBase::ECDynArray<ECBase::ECString> *output,
+                                         const unsigned int *key)
 {
-    ECBase::ECDynArray<ECBase::ECString> *output = static_cast<ECBase::ECDynArray<ECBase::ECString> *>(paths);
     ECBase::ECString path;
     switch (key[0])
     {
@@ -1979,7 +1978,7 @@ static __forceinline const char *VoiceCStr(const ECBase::PoolCharString &s)
 }
 
 #pragma inline_depth(0)
-static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase::ECString *name, bool mode,
+static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, const ECBase::ECString *name, bool mode,
                                                bool &resolved)
 {
     ECBase::ECString prefix;
@@ -2042,7 +2041,8 @@ static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase:
 }
 #pragma inline_depth()
 
-static __forceinline void LoadResolvedEvent(SoundEventInstance *self, ECBase::ECString *name, bool mode, bool &resolved)
+static __forceinline void LoadResolvedEvent(SoundEventInstance *self, const ECBase::ECString *name, bool mode,
+                                            bool &resolved)
 {
     resolved = self->content->LoadEvent(name, mode, false);
     if (!resolved)
@@ -2051,7 +2051,7 @@ static __forceinline void LoadResolvedEvent(SoundEventInstance *self, ECBase::EC
     }
 }
 
-static __forceinline void ApplyPlaybackLimit(SoundEventInstance *self, ECBase::ECString *name, bool hasProperties,
+static __forceinline void ApplyPlaybackLimit(SoundEventInstance *self, const ECBase::ECString *name, bool hasProperties,
                                              EventProperties &props)
 {
     if (!self->useMaxPlaybacksFix)
@@ -2094,7 +2094,7 @@ static __forceinline void ApplyPlaybackLimit(SoundEventInstance *self, ECBase::E
 // FUNCTION: 0x005BA530
 bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject, bool precache, bool mode)
 {
-    ECBase::ECString *name = const_cast<ECBase::ECString *>(&path);
+    const ECBase::ECString *name = &path;
     if (name->empty())
         return false;
     timeSinceStart = -1.0f;
@@ -2392,7 +2392,7 @@ bool SoundManager::SyncProjects()
 
 // From src/Audio/0x005BB510_MusicController_SetTheme.cpp
 // FUNCTION: 0x005BB510
-bool MusicController::SetTheme(ECBase::ECString &name, bool oneShot)
+bool MusicController::SetTheme(const ECBase::ECString &name, bool oneShot)
 {
     if (!initialised || musicDisabled || name.size() == 0)
     {
@@ -2514,17 +2514,12 @@ void MusicController::Update(float dt)
     theme->Update(dt, mode == 5 || mode == 4);
 }
 
-static inline bool SetThemeNamed(MusicController *controller, const ECBase::ECString &name)
-{
-    return controller->SetTheme(*StringArgument(name), false);
-}
-
 // FUNCTION: 0x005BBA20
 void MusicController::StartCreditsMusic()
 {
     if (endOfGameCredits != 0)
     {
-        SetThemeNamed(this, L"music/_EndOfGameCredits");
+        SetTheme(L"music/_EndOfGameCredits", false);
     }
     else
     {
@@ -2547,7 +2542,7 @@ void MusicController::EndCreditsMusic()
     if (endOfGameCredits != 0)
     {
         {
-            SetThemeNamed(this, L"music/_menu");
+            SetTheme(L"music/_menu", false);
         }
         endOfGameCredits = 0;
     }

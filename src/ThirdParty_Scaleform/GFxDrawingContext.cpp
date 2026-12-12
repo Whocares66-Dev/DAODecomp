@@ -48,7 +48,7 @@ void GFxDrawingContext::CurveTo(Float cx, Float cy, Float ax, Float ay)
 void GFxDrawingContext::Clear()
 {
     PathPacker.Reset();
-    Shapes = *new GFxShapeWithStyles(0x1fe2);
+    Shapes = *new GFxShapeWithStyles(GFxPathAllocator::Default_PageBufferSize);
     NewShapeFlag = false;
 }
 
@@ -61,7 +61,7 @@ bool GFxDrawingContext::SameLineStyle(Float lineWidth, UInt rgba, bool hinting, 
         return false;
     if (PathPacker.GetLine() == 0)
         return false;
-    GFxLineStyle &style = Shapes->LineStyles[Shapes->LineStyles.size() - 1];
+    GFxLineStyle &style = Shapes->LineStyles.back();
     if (style.HasComplexFill())
         return false;
     return style.GetColor().Raw == rgba && style.GetWidth() == UInt(lineWidth) && style.GetStrokeHinting() == hinting &&
@@ -76,7 +76,6 @@ bool GFxDrawingContext::HasNoLine() const
     return Shapes->LineStyles.size() == 0 || PathPacker.GetLine() == 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009DB950_FUN_009DB950.cpp
 // FUNCTION: 0x009DB950
 void GFxDrawingContext::SetNonZeroFill(bool fill)
 {
@@ -156,7 +155,8 @@ void GFxDrawingContext::SetBitmapFill(GFxFillType fillType, GFxImageResource *pi
 
 // FUNCTION: 0x009DBBD0
 GFxDrawingContext::GFxDrawingContext()
-    : Shapes(*new GFxShapeWithStyles(0x1fe2)), NewShapeFlag(false), FreshLineStyle(false)
+    : Shapes(*new GFxShapeWithStyles(GFxPathAllocator::Default_PageBufferSize)), NewShapeFlag(false),
+      FreshLineStyle(false)
 {
 }
 

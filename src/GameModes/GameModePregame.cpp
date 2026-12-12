@@ -73,11 +73,10 @@ inline Messages::ClassInfo *GameMode::StaticClassInfo() throw()
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
-// MusicController::SetTheme takes a mutable reference but only reads the name.
 static inline void SetMenuTheme(const ECBase::ECString &name)
 {
     MusicController *music = SoundManager::Get()->music;
-    music->SetTheme(const_cast<ECBase::ECString &>(name), false);
+    music->SetTheme(name, false);
 }
 
 // FUNCTION: 0x0064CB50

@@ -1,16 +1,7 @@
 #pragma once
+#include "Destroyer.h"
 
-class AbilityInstance;
-
-namespace Destroyer
-{
-struct DestroyerHelperBase
-{
-  public:
-    virtual void Destroy() = 0;
-};
-
-template <class T> struct DestroyerHelper : public Destroyer::DestroyerHelperBase
+template <class T> struct Destroyer::DestroyerHelper : public Destroyer::DestroyerHelperBase
 {
   public:
     DestroyerHelper(T *value) : instance(value)
@@ -19,4 +10,3 @@ template <class T> struct DestroyerHelper : public Destroyer::DestroyerHelperBas
     virtual void Destroy();
     T *instance;
 };
-} // namespace Destroyer

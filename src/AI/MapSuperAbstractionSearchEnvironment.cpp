@@ -275,17 +275,7 @@ using namespace Pathfinding;
 // FUNCTION: 0x00A45CD0
 int Pathfinding::MapAbstraction::HasSecondLevel()
 {
-    int *first = ((int *)Storage(blocks).first);
-    int size;
-    if (first == 0)
-    {
-        size = 0;
-    }
-    else
-    {
-        size = (((int *)Storage(blocks).last) - first);
-    }
-    return (size != blockRows * blockColumns) ? 1 : 0;
+    return !IsRoot();
 }
 
 // FUNCTION: 0x00A45D10

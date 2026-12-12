@@ -19,6 +19,7 @@
 #include "Math/Vector4f.h"
 #include "Quaternion.h"
 
+// FUNCTION: 0x006C5280
 float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 {
     float *__restrict dst = out;
@@ -65,7 +66,6 @@ bool __cdecl ECMemory::AllocateSubPools(int a, int b, int *idA, int *idB, void *
     return true;
 }
 
-// From src/World/0x00A28620_TreeInstance_TreeInstance.cpp
 // FUNCTION: 0x00A28620
 inline TreeInstance::TreeInstance() : orientation(0.0f, 0.0f, 0.0f, 1.0f)
 {
@@ -81,16 +81,14 @@ TreeInstance TreeInstanceArray::s_default;
 // FUNCTION: 0x00A28650
 void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *second)
 {
-    const Math::Vector4f *pa = first;
-    const Math::Vector4f *pb = second;
     Math::Vector4f hi;
-    hi.x = (pa->x > pb->x) ? pa->x : pb->x;
-    hi.y = (pa->y > pb->y) ? pa->y : pb->y;
-    hi.z = (pa->z > pb->z) ? pa->z : pb->z;
+    hi.x = (first->x > second->x) ? first->x : second->x;
+    hi.y = (first->y > second->y) ? first->y : second->y;
+    hi.z = (first->z > second->z) ? first->z : second->z;
     Math::Vector4f lo;
-    lo.x = (pa->x < pb->x) ? pa->x : pb->x;
-    lo.y = (pa->y < pb->y) ? pa->y : pb->y;
-    lo.z = (pa->z < pb->z) ? pa->z : pb->z;
+    lo.x = (first->x < second->x) ? first->x : second->x;
+    lo.y = (first->y < second->y) ? first->y : second->y;
+    lo.z = (first->z < second->z) ? first->z : second->z;
     __m128 vhi = hi.v;
     __m128 vlo = lo.v;
     bounds.max.v = vhi;
@@ -98,8 +96,7 @@ void IRoomLayout::SetBounds(const Math::Vector4f *first, const Math::Vector4f *s
     Math::Vector4f sum;
     _mm_store_ps(&sum.x, _mm_add_ps(vlo, vhi));
     Math::Vector4f c;
-    Math::Vector4f *cp = (Math::Vector4f *)Vector3::DivideScalar(&c, &sum, 2.0f);
-    boundsCenter.v = cp->v;
+    boundsCenter.v = Vector3::DivideScalar(&c, &sum, 2.0f)->v;
     Math::Vector4f extent;
     extent.v = _mm_sub_ps(vhi, vlo);
     float lenSq = extent.x * extent.x + extent.y * extent.y + extent.z * extent.z;
@@ -193,6 +190,8 @@ unsigned int IRoomLayout::GetSceneObjectCount()
     return sceneObjects.InlineSize();
 }
 
+// FUNCTION: 0x00A28B50 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Math::VectorUA4f> >::lower_bound
+
 // FUNCTION: 0x00A28D50
 void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
 {
@@ -201,8 +200,8 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
         Gff4::TemplateView listTemplate;
         reader->ReadList(&list, reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a));
     }
-    unsigned int n = 0;
-    if (list.first != 0 && (n = *list.first) != 0 && treeInstances.count == 0)
+    unsigned int n = Gff4::ListCount(list);
+    if (n != 0 && treeInstances.count == 0)
     {
         TreeInstanceArray *arr = &treeInstances;
         arr->Resize(n);
@@ -231,7 +230,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
 
                 Math::Vector4f position;
                 elem.ReadFloatVector3(&position, elem.GetTemplateView(&positionTemplate)->FindFieldById(4),
-                                      &static_cast<const Vector3f &>(Vector3f()).x);
+                                      Vector3f().simd.m128_f32);
                 p->position = position.v;
 
                 Math::Vector4f rotation;
@@ -310,11 +309,9 @@ IRoomLayout::~IRoomLayout()
         delete plainTreeForest;
         plainTreeForest = 0;
     }
-    Renderer::FrameBufferEffects *fbe = frameBufferEffects;
-    if (fbe != 0)
+    if (frameBufferEffects)
     {
-        fbe->~FrameBufferEffects();
-        ::operator delete(fbe);
+        delete frameBufferEffects;
         frameBufferEffects = 0;
     }
     int *p = &poolIds[2];
@@ -359,6 +356,10 @@ Graphics::IBaseObject **IRoomLayout::GetSceneObjectsBegin()
     }
     return 0;
 }
+
+// FUNCTION: 0x00A29290 IRoomLayout::`scalar deleting destructor'
+// FUNCTION: 0x00A292B0 std::vector<MeshLightmapRecord>::insert
+// FUNCTION: 0x00A29360 std::vector<MeshLightmapRecord>::push_back
 
 // The direction with x, y and z negated.
 static __forceinline Math::Vector4f NegatedXYZ(const Math::Vector4f *v)
@@ -410,7 +411,6 @@ void IRoomLayout::NoOp()
 {
 }
 
-// From src/World/0x00A29690_EC_ModelPlacement_ReadLightmapAtlases.cpp
 // FUNCTION: 0x00A29690
 void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
 {
@@ -439,15 +439,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     objectParams.name2.Assign(L"");
     Gff4::ListReader list;
     reader->ReadList(&list, reader->GetTemplateView(&tv.view)->FindFieldById(0xcfe));
-    unsigned int *p = list.first;
-    if (p != 0)
-    {
-        *(volatile unsigned int *)&count = *p;
-    }
-    else
-    {
-        count = 0;
-    }
+    count = Gff4::ListCount(list);
     unsigned int i = 0;
     if (i < count)
     {
@@ -478,79 +470,77 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     }
 }
 
-// From src/World/0x00A29A80_EC_ReadModelPlacement.cpp
+// FUNCTION: 0x00A299B0 stdext::hash_map<ECBase::ECString,Math::VectorUA4f>::operator[]
+
 // FUNCTION: 0x00A29A80
 void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record)
 {
-    EC::ModelPlacement *rec = record;
-    Gff4::StructReader *rd = reader;
     Math::Vector4f defaults;
     const wchar_t *stringDefault;
-    Math::Vector4f v80;
+    Math::Vector4f position;
 
     defaults.x = 0.0f;
     defaults.y = 0.0f;
     defaults.z = 0.0f;
 
     Gff4::Field *fld;
-    rd->ReadFloatVector3(&v80, rd->GetTemplateView().FindFieldById(4), &defaults.x);
+    reader->ReadFloatVector3(&position, reader->GetTemplateView().FindFieldById(4), &defaults.x);
     defaults.x = 0.0f;
     defaults.y = 0.0f;
     defaults.z = 0.0f;
     defaults.w = 1.0f;
-    rec->position.simd = v80.v;
+    record->position.simd = position.v;
 
     Math::VectorUA4f rotation;
-    const Math::Vector4f *q = rd->ReadFloatVector4ById(&rotation, 5, &defaults);
-    Quaternion &orientation = rec->orientation;
+    const Math::Vector4f *q = reader->ReadFloatVector4ById(&rotation, 5, &defaults);
+    Quaternion &orientation = record->orientation;
     orientation.x = q->x;
     orientation.y = q->y;
     orientation.z = q->z;
     orientation.w = q->w;
 
-    rec->isProp =
-        (rec->objectParams.name.size() > 4 && rec->objectParams.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_"))
-            ? 1
-            : 0;
+    record->isProp = (record->objectParams.name.size() > 4 &&
+                      record->objectParams.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_"))
+                         ? 1
+                         : 0;
 
-    rec->scale = 1.0f;
-    fld = rd->GetTemplateView().FindFieldById(0xbf3);
+    record->scale = 1.0f;
+    fld = reader->GetTemplateView().FindFieldById(0xbf3);
     if (fld != 0)
     {
         float d8 = 0.0f;
-        fld = rd->GetTemplateView().FindFieldById(0xbf3);
-        rec->scale = rd->ReadFloat(fld, &d8);
+        fld = reader->GetTemplateView().FindFieldById(0xbf3);
+        record->scale = reader->ReadFloat(fld, &d8);
     }
 
-    fld = rd->GetTemplateView().FindFieldById(0xdb0);
+    fld = reader->GetTemplateView().FindFieldById(0xdb0);
     if (fld != 0)
     {
         const wchar_t *def = 0;
-        fld = rd->GetTemplateView().FindFieldById(0xdb0);
-        rec->defaultAnimation.Assign(rd->ReadStringPtr(fld, &def));
+        fld = reader->GetTemplateView().FindFieldById(0xdb0);
+        record->defaultAnimation.Assign(reader->ReadStringPtr(fld, &def));
     }
 
-    fld = rd->GetTemplateView().FindFieldById(0xdb1);
+    fld = reader->GetTemplateView().FindFieldById(0xdb1);
     if (fld != 0)
     {
         const wchar_t *def = 0;
-        fld = rd->GetTemplateView().FindFieldById(0xdb1);
-        rec->blendTreeName.Assign(rd->ReadStringPtr(fld, &def));
+        fld = reader->GetTemplateView().FindFieldById(0xdb1);
+        record->blendTreeName.Assign(reader->ReadStringPtr(fld, &def));
     }
 
-    fld = rd->GetTemplateView().FindFieldById(0xc25);
+    fld = reader->GetTemplateView().FindFieldById(0xc25);
     if (fld != 0)
     {
         unsigned char d1 = 0;
-        fld = rd->GetTemplateView().FindFieldById(0xc25);
-        rec->cutAwayOverride = rd->ReadByte(fld, &d1);
+        fld = reader->GetTemplateView().FindFieldById(0xc25);
+        record->cutAwayOverride = reader->ReadByte(fld, &d1);
     }
 
-    fld = rd->GetTemplateView().FindFieldById(0xdb2);
+    fld = reader->GetTemplateView().FindFieldById(0xdb2);
     Gff4::ListReader list;
-    rd->ReadList(&list, fld);
-    unsigned int count;
-    count = list.first ? *list.first : 0;
+    reader->ReadList(&list, fld);
+    unsigned int count = Gff4::ListCount(list);
 
     unsigned int i = 0;
     if (i < count)
@@ -570,11 +560,11 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
                 Math::Vector4f value;
                 elem.ReadFloatVector4(&value, elem.GetTemplateView().FindFieldById(0xdb4), &defaults.x);
                 Math::VectorUA4f src(&value);
-                rec->overrides.parameters[key] = src;
+                record->overrides.parameters[key] = src;
             }
             ++i;
         } while (i < count);
     }
 
-    rec->ReadLightmapAtlases(rd);
+    record->ReadLightmapAtlases(reader);
 }

@@ -269,11 +269,8 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
     {
         return 0;
     }
-    Math::Vector4f lastPoint;
-    Math::Vector4f firstPoint;
-    lastPoint.CopyXYZ(p->GetWaypoint(last));
-    firstPoint.CopyXYZ(p->GetWaypoint(first));
-    bool canWalk = this->CanWalkStraight(&firstPoint.x, &lastPoint.x, 0, 0);
+    bool canWalk = CanWalkStraight(Coordinates(AlignedWaypoint(*p->GetWaypoint(first))),
+                                   Coordinates(AlignedWaypoint(*p->GetWaypoint(last))), 0, 0);
     if (canWalk)
     {
         if (n - 1 > 0)
@@ -298,10 +295,11 @@ int Pathfinding::Pathfinder::Collapse(Path *path, int first, int last)
                 int c = cnt;
                 do
                 {
-                    lastPoint.x = w1->x - (i * (w1->x - w0->x)) / denom;
-                    lastPoint.y = w1->y - ((w1->y - w0->y) * i) / denom;
-                    lastPoint.z = w1->z - ((w1->z - w0->z) * i) / denom;
-                    p->InsertWaypoint(&lastPoint.x, first + 1);
+                    Waypoint point;
+                    point.x = w1->x - (i * (w1->x - w0->x)) / denom;
+                    point.y = w1->y - ((w1->y - w0->y) * i) / denom;
+                    point.z = w1->z - ((w1->z - w0->z) * i) / denom;
+                    p->InsertWaypoint(point, first + 1);
                     i = i + 1;
                     c = c - 1;
                 } while (c != 0);
@@ -469,7 +467,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
     int skipC = 0;
     *outAdded = 0;
 
-    Vector3 na, nc, c, a, b;
+    Waypoint na, nc, c, a, b;
     Vector3 *p = path->GetWaypoint(i0);
     a.x = p->x;
     a.y = p->y;
@@ -518,9 +516,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         na.x = a.x - (a.x - b.x) * 0.5;
         na.y = a.y - (a.y - b.y) * 0.5;
         na.z = a.z - (a.z - b.z) * 0.5;
-        a.x = na.x;
-        a.y = na.y;
-        a.z = na.z;
+        a = na;
     }
     else
     {
@@ -532,9 +528,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         nc.x = c.x - (c.x - b.x) * 0.5;
         nc.y = c.y - (c.y - b.y) * 0.5;
         nc.z = c.z - (c.z - b.z) * 0.5;
-        c.x = nc.x;
-        c.y = nc.y;
-        c.z = nc.z;
+        c = nc;
     }
     else
     {
@@ -545,7 +539,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
     {
         if (!static_cast<char>(IsObtuseTurn(&a.x, &b.x, &c.x)))
         {
-            Vector3 p1 = b;
+            Waypoint p1 = b;
             float d = Distance2D(&a, &b);
             if (!(d < 0.55f))
             {
@@ -564,8 +558,8 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
                     }
                     b.x = b.x + (c.x - b.x) * d;
                     b.y = b.y + (c.y - b.y) * d;
-                    path->SetWaypoint(&b.x, i1);
-                    path->InsertWaypoint(&p1.x, i1);
+                    path->SetWaypoint(b, i1);
+                    path->InsertWaypoint(p1, i1);
                     *outAdded = 1;
                 }
             }
@@ -577,7 +571,7 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         *outChanged = 1;
         if (!skipA)
         {
-            path->SetWaypoint(&na.x, i1);
+            path->SetWaypoint(na, i1);
             *outAdded = *outAdded + 1;
             changed = true;
         }
@@ -585,12 +579,12 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
         {
             if (!changed)
             {
-                path->SetWaypoint(&nc.x, i1);
+                path->SetWaypoint(nc, i1);
                 changed = true;
             }
             else
             {
-                path->InsertWaypoint(&nc.x, *outAdded + i2 - 1);
+                path->InsertWaypoint(nc, *outAdded + i2 - 1);
             }
             *outAdded = *outAdded + 1;
         }

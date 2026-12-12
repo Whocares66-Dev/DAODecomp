@@ -65,8 +65,8 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     virtual ~AnimationTree();                                               // 0x00813030
     wchar_t *GetNodeName(unsigned int index);                                  // 0x00811F70
     wchar_t *GetNodeClipName(unsigned int index);                              // 0x00811FA0
-    bool GetClipNames(ECBase::ECDynArray<unsigned int> *out);               // 0x00812830
-    unsigned char GetNodesWithClips(ECBase::ECDynArray<unsigned int> &out); // 0x00812880
+    bool GetClipNames(ECBase::ECDynArray<const wchar_t *> *out);               // 0x00812830
+    unsigned char GetNodesWithClips(ECBase::ECDynArray<const wchar_t *> &out); // 0x00812880
     bool GetNodeNames(ECBase::ECDynArray<const wchar_t *> *out);            // 0x008128E0
     void Load(Gff4::StructReader *gff);                                                   // 0x00813140
     // The node's index, or -1 when no node has this name.

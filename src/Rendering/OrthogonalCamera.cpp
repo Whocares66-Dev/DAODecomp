@@ -165,7 +165,7 @@ float Renderer::OrthogonalCamera::GetFieldOfView()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Renderer::OrthogonalCamera::GetFrustumCorners(Math::Vector4f *)
+void Renderer::OrthogonalCamera::GetFrustumCorners(Vector3f *)
 {
 }
 

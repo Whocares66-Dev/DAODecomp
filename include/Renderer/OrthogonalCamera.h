@@ -23,7 +23,7 @@ class OrthogonalCamera : public ICameraInternal
     }
     virtual void SetFieldOfView(float);
     virtual void UnprojectScreenPoint(int, int, Math::Vector4f *, Math::Vector4f *);
-    virtual void GetFrustumCorners(Math::Vector4f *);
+    virtual void GetFrustumCorners(Vector3f *); // slot 20, folded with Stub::NoOp_4 (0x00455850)
     virtual void GetFrustumPlanes(Math::Plane *);
     virtual float GetFieldOfView();
     virtual void BuildProjection();
