@@ -603,8 +603,8 @@ void GameModeLoading::FailLoad(int code)
 // Facing straight down marks an arrival without an explicit direction.
 static __forceinline bool IsDownDirection(const Math::Vector4f &direction)
 {
-    __declspec(align(16)) Vector3 down(0.0f, 0.0f, -1.0f);
-    return Vector3::Equals(reinterpret_cast<const Vector3 *>(&direction), &down);
+    Math::Vector4f down(0.0f, 0.0f, -1.0f);
+    return Vector3::Equals(&direction, &down);
 }
 
 // FUNCTION: 0x006C5C50

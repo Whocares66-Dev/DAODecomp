@@ -131,19 +131,18 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(float *contactPoint, f
     scratch.x = particleNormal.y * surfaceNormal.z - particleNormal.z * surfaceNormal.y;
     scratch.y = surfaceNormal.x * particleNormal.z - particleNormal.x * surfaceNormal.z;
     scratch.z = surfaceNormal.y * particleNormal.x - particleNormal.y * surfaceNormal.x;
-    __declspec(align(16)) Vector3 axis;
-    Vector3 *rotation = reinterpret_cast<Vector3 *>(&scratch);
-    Vector3::Normalized(&axis, rotation);
+    Math::Vector4f axis;
+    Vector3::Normalized(&axis, &scratch);
     float dot =
         surfaceNormal.y * particleNormal.y + surfaceNormal.x * particleNormal.x + surfaceNormal.z * particleNormal.z;
     float angle = static_cast<float>(acos(static_cast<double>(dot)));
     Quaternion q;
     q.FromAxisAngle(&axis.x, angle);
     normal = surfaceNormal.v;
-    Vector3 *rotated = Quaternion::RotateVector(rotation, &q, a);
-    axisA = _mm_load_ps(&rotated->x);
-    rotated = Quaternion::RotateVector(rotation, &q, b);
-    axisB = _mm_load_ps(&rotated->x);
+    Math::Vector4f *rotated = Quaternion::RotateVector(&scratch, &q, a);
+    axisA = rotated->v;
+    rotated = Quaternion::RotateVector(&scratch, &q, b);
+    axisB = rotated->v;
     particleNormal.CopyXYZ(contactPoint);
     const double offset = 0.01f;
     scratch.x = surfaceNormal.x * offset;

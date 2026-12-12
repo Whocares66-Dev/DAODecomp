@@ -113,8 +113,7 @@ class SoundManager
                      float *pitch);                                                       // 0x005B6210
     bool SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player); // 0x005B6390
     bool FlushListenerPosition();                                                         // 0x005B6440
-    void SetListenerOrientation(const float *forward,
-                                const float *up);                // 0x005B64A0
+    void SetListenerOrientation(const Math::Vector4f *forward, const Math::Vector4f *up); // 0x005B64A0
     void SetListenerOrientationFromQuat(const Quaternion *quat); // 0x005B64C0
     bool GetProjectEventNames(const ECBase::ECString &project,
                               ECBase::ECDynArray<ECBase::ECString> *names); // 0x005B6B60

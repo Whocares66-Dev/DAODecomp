@@ -413,10 +413,10 @@ void Physics::PhysicsParticleActor::SetSphereRadius(float value)
 // FUNCTION: 0x0081A7E0 NxActorDesc_Template<Physics::PhysicsAllocator>::~NxActorDesc_Template
 
 // FUNCTION: 0x0081A850
-float *Physics::PhysicsParticleActor::GetRandomPointInside(float *out)
+Vector3f *Physics::PhysicsParticleActor::GetRandomPointInside(Vector3f *out)
 {
     NxShape *const *shape = nxActor->getShapes();
-    GetRandomPointInShape(reinterpret_cast<Vector3f *>(out), *shape);
+    GetRandomPointInShape(out, *shape);
     return out;
 }
 

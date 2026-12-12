@@ -119,8 +119,8 @@ bool Geometry::PointInPolygon2D(float *point, FixedArray<Math::Vector4f> *polygo
         return false;
 
     float sum = 0.0f;
-    __declspec(align(16)) Vector3 a(0.0f, 0.0f, 0.0f);
-    __declspec(align(16)) Vector3 b(0.0f, 0.0f, 0.0f);
+    Math::Vector4f a(0.0f, 0.0f, 0.0f);
+    Math::Vector4f b(0.0f, 0.0f, 0.0f);
     for (unsigned i = 0; i < n; ++i)
     {
         a.x = (*polygon)[i].x - point[0];

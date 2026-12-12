@@ -17,7 +17,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
-#include "VC8VectorAccess.h"
 #include "HttpManager.h"
 #include "Online/HttpRequest.h"
 #include "OfferManager.h"
@@ -79,9 +78,10 @@ void DADM::PacketBuffer::Free()
 // FUNCTION: 0x004A49E0
 unsigned int DADM::PacketBuffer::ReadDword()
 {
-    unsigned int v = *dwordCursor;
-    consumed += 4;
-    dwordCursor += 1;
+    unsigned int v;
+    memcpy(&v, cursor, sizeof(v));
+    consumed += sizeof(v);
+    cursor += sizeof(v);
     return v;
 }
 
@@ -90,16 +90,16 @@ unsigned int DADM::PacketBuffer::ReadDword()
 unsigned char DADM::PacketBuffer::ReadByte()
 {
     unsigned char b = *this->cursor;
-    this->count = this->count + 1;
-    this->cursor = this->cursor + 1;
+    ++consumed;
+    ++cursor;
     return b;
 }
 
 // From src/Online/0x004A4A00_DADM_PacketBuffer_ReadWChars.cpp
 // FUNCTION: 0x004A4A00
-void DADM::PacketBuffer::ReadWChars(void *dest, unsigned int count)
+void DADM::PacketBuffer::ReadWChars(wchar_t *dest, unsigned int count)
 {
-    unsigned int bytes = count * 2;
+    unsigned int bytes = count * sizeof(wchar_t);
     memcpy(dest, cursor, bytes);
     cursor += bytes;
     consumed += bytes;
@@ -108,9 +108,9 @@ void DADM::PacketBuffer::ReadWChars(void *dest, unsigned int count)
 // FUNCTION: 0x004A4A30
 void DADM::PacketBuffer::WriteDword(unsigned int value)
 {
-    *dwordCursor = value;
-    dwordCursor += 1;
-    consumed += 4;
+    memcpy(cursor, &value, sizeof(value));
+    cursor += sizeof(value);
+    consumed += sizeof(value);
 }
 
 // FUNCTION: 0x004A4A50
@@ -123,7 +123,7 @@ void DADM::PacketBuffer::WriteByte(unsigned char value)
 
 // From src/Online/0x004A4A70_DADM_PacketBuffer_WriteBytes.cpp
 // FUNCTION: 0x004A4A70
-void DADM::PacketBuffer::WriteBytes(void *src, unsigned int length)
+void DADM::PacketBuffer::WriteBytes(const char *src, unsigned int length)
 {
     memcpy(cursor, src, length);
     cursor += length;
@@ -132,9 +132,9 @@ void DADM::PacketBuffer::WriteBytes(void *src, unsigned int length)
 
 // From src/Online/0x004A4AA0_DADM_PacketBuffer_WriteWChars.cpp
 // FUNCTION: 0x004A4AA0
-void DADM::PacketBuffer::WriteWChars(void *src, unsigned int count)
+void DADM::PacketBuffer::WriteWChars(const wchar_t *src, unsigned int count)
 {
-    unsigned int n = count * 2;
+    unsigned int n = count * sizeof(wchar_t);
     memcpy(cursor, src, n);
     cursor += n;
     consumed += n;
@@ -213,12 +213,12 @@ DADM::ContentEntry::ContentEntry()
 
 // From src/Online/0x004A4CD0_DADM_SendToControlSocket.cpp
 // FUNCTION: 0x004A4CD0
-bool DADM::SendToControlSocket(void *data, unsigned int length)
+bool DADM::SendToControlSocket(const char *data, unsigned int length)
 {
     bool result = false;
     if (state == 4 && controlSocket != INVALID_SOCKET)
     {
-        int n = send(controlSocket, (const char *)data, length, 0);
+        int n = send(controlSocket, data, length, 0);
         if (n != -1)
         {
             result = true;
@@ -482,10 +482,10 @@ DADM::PacketBuffer::~PacketBuffer() throw()
 bool DADM::PacketBuffer::Allocate(unsigned int size)
 {
     Free();
-    void *dst = ::operator new(size);
+    char *dst = static_cast<char *>(::operator new(size));
     data = dst;
     this->size = size;
-    cursor = static_cast<unsigned char *>(dst);
+    cursor = dst;
     consumed = 0;
     if (dst == 0)
     {
@@ -497,14 +497,14 @@ bool DADM::PacketBuffer::Allocate(unsigned int size)
 
 // From src/Online/0x004A55F0_DADM_PacketBuffer_Append.cpp
 // FUNCTION: 0x004A55F0
-DADM::PacketBuffer *DADM::PacketBuffer::Append(void *appendData, unsigned int length)
+DADM::PacketBuffer *DADM::PacketBuffer::Append(const char *appendData, unsigned int length)
 {
     PacketBuffer *r = new PacketBuffer();
     if (data != 0)
     {
         r->Allocate(size + length);
         memcpy(r->data, data, size);
-        memcpy(static_cast<char *>(r->data) + size, appendData, length);
+        memcpy(r->data + size, appendData, length);
     }
     return r;
 }
@@ -514,8 +514,7 @@ DADM::PacketBuffer *DADM::PacketBuffer::Append(void *appendData, unsigned int le
 ECBase::ECString DADM::PacketBuffer::ReadWString()
 {
     unsigned int bytes = ReadDword();
-    unsigned int count = bytes >> 1;
-    __assume(count <= 0x7fffffffu);
+    unsigned int count = bytes / sizeof(wchar_t);
     wchar_t *buffer = new wchar_t[count + 1];
     ReadWChars(buffer, count);
     ECBase::ECString result(buffer, count);
@@ -543,8 +542,8 @@ int StartDADMServiceTask::Execute(float arg)
 void DADM::PacketBuffer::WriteWString(const ECBase::PoolString &str)
 {
     unsigned int count = str.size();
-    WriteDword(count * 2);
-    WriteWChars((void *)str.c_str(), count);
+    WriteDword(count * sizeof(wchar_t));
+    WriteWChars(str.c_str(), count);
 }
 
 // From src/Online/0x004A5790_DADM_Initialize.cpp
@@ -638,7 +637,7 @@ void DADM::UpdateContentProgress(bool isNew, int index)
 bool DADM::SendConfiguration(const ECBase::PoolString &idString)
 {
     PacketBuffer *a = new PacketBuffer();
-    unsigned int len = idString.size() * 2 + 5;
+    unsigned int len = idString.size() * sizeof(wchar_t) + 5;
     a->Allocate(len);
     a->WriteByte(0x0c);
     a->WriteWString(idString);
@@ -647,7 +646,7 @@ bool DADM::SendConfiguration(const ECBase::PoolString &idString)
     b->WriteDword(a->size);
     b->WriteBytes(a->data, a->size);
     unsigned int n = b->size;
-    void *data = b->data;
+    const char *data = b->data;
     return SendToControlSocket(data, n);
 }
 
@@ -766,14 +765,14 @@ void DADM::ApplyPendingInstall()
 }
 
 // FUNCTION: 0x004A5FF0
-bool DADM::IsOfferAvailable(Offer *offer)
+bool DADM::IsOfferAvailable(const Offer &offer)
 {
     bool available = true;
 
     for (unsigned int i = 0; i < messages.InlineSize(); ++i)
     {
-        if (messages[i]->name4 == L"dragonage_na" && messages[i]->name20 == offer->contentId &&
-            messages[i]->name3c == offer->version)
+        if (messages[i]->name4 == L"dragonage_na" && messages[i]->name20 == offer.contentId &&
+            messages[i]->name3c == offer.version)
         {
             available = false;
             break;
@@ -785,7 +784,7 @@ bool DADM::IsOfferAvailable(Offer *offer)
         AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
         for (unsigned int i = 0; i < addIns->GetCount(); ++i)
         {
-            if ((*addIns)[i].w1c == offer->contentId && (*addIns)[i].wfc == offer->version)
+            if ((*addIns)[i].w1c == offer.contentId && (*addIns)[i].wfc == offer.version)
             {
                 available = false;
                 break;
@@ -962,18 +961,15 @@ void DADM::HandleDisconnect()
 
 // From src/Online/0x004A6C70_DADM_QueueDownloadRequest.cpp
 // FUNCTION: 0x004A6C70
-bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4, bool flag)
+bool DADM::QueueDownloadRequest(const ECBase::ECString &region, const ECBase::ECString &contentId,
+                                const ECBase::ECString &version, const ECBase::ECString &name, bool flag)
 {
     PacketBuffer *a = new PacketBuffer();
-    const ECBase::ECString &parentContentId = *static_cast<ECBase::ECString *>(s1);
-    const ECBase::ECString &contentId = *static_cast<ECBase::ECString *>(s2);
-    const ECBase::ECString &version = *static_cast<ECBase::ECString *>(s3);
-    const ECBase::ECString &name = *static_cast<ECBase::ECString *>(s4);
-    unsigned int total = parentContentId.size() + contentId.size() + version.size() + name.size();
+    unsigned int total = region.size() + contentId.size() + version.size() + name.size();
     unsigned int size = total * sizeof(wchar_t) + 0x12;
     a->Allocate(size);
     a->WriteByte(1);
-    a->WriteWString(parentContentId);
+    a->WriteWString(region);
     a->WriteWString(contentId);
     a->WriteWString(version);
     a->WriteWString(name);
@@ -1240,20 +1236,16 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
 
 // From src/Online/0x004A78A0_DADM_AddMessageEntry.cpp
 // FUNCTION: 0x004A78A0
-DADM::MessageEntry *DADM::AddMessageEntry(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3, int kind)
+DADM::MessageEntry *DADM::AddMessageEntry(int requestId, const ECBase::ECString &region,
+                                          const ECBase::ECString &contentId, const ECBase::ECString &version, int kind)
 {
-    DADM::MessageEntry *entry;
-    {
-        entry = NewMessageEntry();
-    }
-    {
-        entry->requestId = requestId;
-        entry->name4 = *s1;
-        entry->name20 = *s2;
-        entry->name3c = *s3;
-        entry->state = kind;
-        messages.push_back(entry);
-    }
+    MessageEntry *entry = NewMessageEntry();
+    entry->requestId = requestId;
+    entry->name4 = region;
+    entry->name20 = contentId;
+    entry->name3c = version;
+    entry->state = kind;
+    messages.push_back(entry);
     return entry;
 }
 
@@ -1494,7 +1486,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
         if (message)
             message->state = kind;
         else
-            AddMessageEntry(requestId, s1, s2, s3, kind);
+            AddMessageEntry(requestId, *s1, *s2, *s3, kind);
         if (checkPrompt && !IsGameModePregame() && !IsOfferKnown(*s1, *s2, *s3) && installPromptInGame)
         {
             int waiting = CountMessagesOfKind(12, true);
@@ -1577,10 +1569,11 @@ bool DADM::RequestFullStatus()
 
 // From src/Online/0x004A83F0_DADM_AddOfferRequest.cpp
 // FUNCTION: 0x004A83F0
-bool DADM::AddOfferRequest(ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3, void *s4, bool flag)
+bool DADM::AddOfferRequest(const ECBase::ECString &region, const ECBase::ECString &contentId,
+                           const ECBase::ECString &version, const ECBase::ECString &name, bool flag)
 {
-    AddMessageEntry(-1, s1, s2, s3, flag ? 3 : 1);
-    return QueueDownloadRequest(s1, s2, s3, s4, flag);
+    AddMessageEntry(-1, region, contentId, version, flag ? 3 : 1);
+    return QueueDownloadRequest(region, contentId, version, name, flag);
 }
 
 // From src/Online/0x004A8440_DADM_StartQueuedDownloads.cpp
@@ -1641,17 +1634,6 @@ void DADM::RetryInstall(int contentId)
             context->ShowDialogBoxOk(0x61daf);
         }
     }
-}
-
-// A by-value inline parameter gives the region string its own temporary
-// lifetime.
-static __forceinline void QueueStoreOffer(DADM *manager, ECBase::ECString region,
-                                          const ECBase::ECDynArray<Offer> *offers, unsigned index,
-                                          ECBase::ECString &name, bool flag)
-{
-    manager->AddOfferRequest(
-        &region, const_cast<ECBase::ECString *>(&offers->At(index)->contentId),
-        const_cast<ECBase::ECString *>(&offers->At(index)->version), &name, flag);
 }
 
 // From src/Online/0x004A8610_DADM_RetryDownload.cpp
@@ -1790,7 +1772,7 @@ void DADM::AddRequestsForOfferEntries()
     {
         OfferEntry *e = offers[i];
         if (e != 0)
-            AddOfferRequest(&e->first, &e->second, &e->third, &e->fourth, true);
+            AddOfferRequest(e->first, e->second, e->third, e->fourth, true);
     }
 }
 
@@ -1820,21 +1802,21 @@ void DADM::AddRequestsForStoreOffers()
         if ((available && !autoDownloadOldEntitlements) || (notAvailable && !autoDownloadNewEntitlements))
             flag = false;
 
-        if (IsOfferAvailable(const_cast<Offer *>(offersList->At(index))))
+        if (IsOfferAvailable(*offersList->At(index)))
         {
             ECBase::ECDynArray<ECBase::ECString> parts(0);
-            const_cast<Offer *>(offersList->At(index))
-                ->downloadUrl.Split(L"##", &parts);
+            offersList->At(index)->downloadUrl.Split(L"##", &parts);
             if (parts.RawFirst())
             {
-                int count = parts.RawLast() - parts.RawFirst();
-                if ((unsigned int)count >= 1)
+                unsigned int count = parts.InlineSize();
+                if (count >= 1)
                 {
                     ECBase::ECString name(*parts.At(count - 1));
                     parts.Clear(false);
                     name.Split(L"?", &parts);
                     name = *parts.At(0);
-                    QueueStoreOffer(this, L"dragonage_na", offersList, index, name, flag);
+                    AddOfferRequest(L"dragonage_na", offersList->At(index)->contentId, offersList->At(index)->version,
+                                    name, flag);
                 }
             }
         }
@@ -1913,15 +1895,7 @@ void DADM::HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses)
 {
     if (responses != 0)
     {
-        int count;
-        if (VC8VectorFirst(*(responses)) == 0)
-        {
-            count = 0;
-        }
-        else
-        {
-            count = VC8VectorLast(*(responses)) - VC8VectorFirst(*(responses));
-        }
+        int count = responses->InlineSize();
         for (int i = count - 1; i >= 0; i--)
         {
             if (responses->GetOrDefault(i)->id == 0xb)

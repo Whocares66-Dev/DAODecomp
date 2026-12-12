@@ -52,7 +52,7 @@ Math::Vector4f *Pathfinding::Path::GetBarredPosition()
     return barredPosition;
 }
 
-// FUNCTION: 0x00A476F0 std::_Fill<Pathfinding::Waypoint *,Pathfinding::Waypoint>
+// FUNCTION: 0x00A476F0 std::fill<Pathfinding::Waypoint *,Pathfinding::Waypoint>
 // FUNCTION: 0x00A47720 std::_Uninit_copy<Pathfinding::Waypoint *,Pathfinding::Waypoint *,std::allocator<Pathfinding::Waypoint>>
 // FUNCTION: 0x00A47750 stdext::_Unchecked_move_backward<Pathfinding::Waypoint *,Pathfinding::Waypoint *>
 // FUNCTION: 0x00A47780 std::_Uninit_fill_n<Pathfinding::Waypoint *,unsigned int,Pathfinding::Waypoint,std::allocator<Pathfinding::Waypoint>>

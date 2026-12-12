@@ -67,7 +67,5 @@ template <> inline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
 template <>
 __declspec(noalias) void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &entry);
 
-void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);
-
 } // namespace Face
 } // namespace OC3Ent

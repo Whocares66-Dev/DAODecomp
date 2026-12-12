@@ -409,8 +409,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                             else
                             {
                                 NxShape *target = shape->ptr;
-                                Math::Vector4f point;
-                                spawnPosition.simd = _mm_load_ps(actor->GetRandomPointInShape(&point.x, target));
+                                Vector3f point(Vector3f::Uninitialized);
+                                spawnPosition.simd = actor->GetRandomPointInShape(&point, target)->simd;
                             }
                             SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                         }

@@ -1605,16 +1605,16 @@ void GAS_GetInputLanguage(const GASFnCall &fnArg)
 // FUNCTION: 0x00933330
 GASWithStackEntry::GASWithStackEntry(GASObject *objArg, int endArg)
 {
-    pObjectOrChar = static_cast<GRefCountBase<GASObject> *>(objArg);
-    IsObject = 1;
+    pObjectOrChar = objArg;
+    IsObject = true;
     BlockEndPc = endArg;
 }
 
 // FUNCTION: 0x00933370
 GASWithStackEntry::GASWithStackEntry(GFxASCharacter *characterArg, int endArg)
 {
-    pObjectOrChar = static_cast<GRefCountBase<GFxCharacter> *>(characterArg);
-    IsObject = 0;
+    pObjectOrChar = characterArg;
+    IsObject = false;
     BlockEndPc = endArg;
 }
 
@@ -1631,8 +1631,9 @@ GFxASCharacter *GASWithStackEntry::GetCharacter() const
 // FUNCTION: 0x009333B0
 GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
 {
-    return IsObject ? static_cast<GASObjectInterface *>(static_cast<GASObject *>(pObjectOrChar.GetPtr()))
-                    : static_cast<GASObjectInterface *>(static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr()));
+    if (IsObject)
+        return static_cast<GASObject *>(pObjectOrChar.GetPtr());
+    return static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
 }
 
 // FUNCTION: 0x00933510
@@ -4275,8 +4276,7 @@ bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
         }
         else
             pthisChar = Target;
-        presult->GetPropertyValue(env, pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj,
-                                  presult);
+        presult->GetPropertyValue(env, pthisChar ? pthisChar.GetPtr() : pthisObj, presult);
     }
     else if (presult->IsResolveHandler())
     {
@@ -4294,8 +4294,7 @@ bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
         env->Push(varname);
         presult->SetUndefined();
         {
-            GASFnCall fn(presult, pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj, env, 1,
-                         env->GetTopIndex());
+            GASFnCall fn(presult, pthisChar ? pthisChar.GetPtr() : pthisObj, env, 1, env->GetTopIndex());
             resolveHandler.Invoke(fn);
         }
         env->Drop1();
@@ -4369,7 +4368,7 @@ bool GAS_InvokeParsed(const char *methodName, GASValue *result, GASObjectInterfa
     if (owner.IsCharacter() || owner.IsObject())
         pthis = owner.ToObjectInterface(penv);
     else if (newTarget)
-        pthis = static_cast<GASObjectInterface *>(newTarget);
+        pthis = newTarget;
 
     return GAS_InvokeParsed(method, result, pthis, penv, methodArgFmt, args, methodName);
 }
@@ -4399,7 +4398,7 @@ bool GAS_Invoke(const char *methodName, GASValue *result, GASObjectInterface *pt
     if (owner.IsCharacter() || owner.IsObject())
         pthis = owner.ToObjectInterface(penv);
     else if (newTarget)
-        pthis = static_cast<GASObjectInterface *>(newTarget);
+        pthis = newTarget;
 
     return GAS_Invoke(method, result, pthis, penv, numArgs, firstArgBottomIndex, methodName);
 }

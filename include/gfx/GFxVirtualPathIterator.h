@@ -18,4 +18,59 @@ template <class ShapeDef, class PathData> class GFxVirtualPathIterator : public 
     virtual bool GetNext(StateInfo *pinfo);
 };
 
+template <class ShapeDef, class PathData>
+GFxVirtualPathIterator<ShapeDef, PathData>::GFxVirtualPathIterator(const GFxShapeBase *pdef) : PathIter(pdef)
+{
+    if (PathIter.IsFinished())
+    {
+        State.State = (StateInfo::StateType)4;
+        return;
+    }
+    State.State = StateInfo::St_Setup;
+    PathIter.GetStyles(&State.Setup.Fill0, &State.Setup.Fill1, &State.Setup.Line);
+    EdgeIter = PathIter.GetEdgesIterator();
+    EdgeIter.GetMoveXY(&State.Setup.MoveX, &State.Setup.MoveY);
+}
+
+template <class ShapeDef, class PathData> bool GFxVirtualPathIterator<ShapeDef, PathData>::GetNext(StateInfo *pinfo)
+{
+    *pinfo = State;
+    switch (State.State)
+    {
+    case StateInfo::St_Setup:
+    case StateInfo::St_Edge:
+        if (EdgeIter.IsFinished())
+        {
+            State.State = StateInfo::St_NewShape;
+            PathIter.AdvanceBy(EdgeIter);
+        }
+        else
+        {
+            typename PathData::EdgesIterator::Edge edge;
+            EdgeIter.GetEdge(&edge);
+            State.Edge.Cx = edge.Cx;
+            State.State = StateInfo::St_Edge;
+            State.Edge.Cy = edge.Cy;
+            State.Edge.Curve = edge.Curve;
+            State.Edge.Ax = edge.Ax;
+            State.Edge.Ay = edge.Ay;
+        }
+        break;
+    case StateInfo::St_NewShape:
+        if (PathIter.IsFinished())
+        {
+            State.State = (StateInfo::StateType)4;
+            break;
+        }
+        if (PathIter.IsNewShape())
+            PathIter.Skip();
+        State.State = StateInfo::St_Setup;
+        PathIter.GetStyles(&State.Setup.Fill0, &State.Setup.Fill1, &State.Setup.Line);
+        EdgeIter = typename PathData::EdgesIterator(PathIter);
+        EdgeIter.GetMoveXY(&State.Setup.MoveX, &State.Setup.MoveY);
+        break;
+    }
+    return pinfo->State != 4;
+}
+
 #endif

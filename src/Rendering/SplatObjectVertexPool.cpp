@@ -7,16 +7,12 @@
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include <map>
-#include <xtree>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include <xmemory>
 #include "GraphicsStructures/VertexPool.h"
 #include "dao_x87.h"
 #include <string.h>
 
 typedef std::map<unsigned int, unsigned int> SplatSlotMap;
-
-typedef SplatSlotMap::_Mybase SplatSlotTree;
 
 // From
 // src/Rendering/0x00562640_GraphicsStructures_SplatObjectVertexPool_Unlock.cpp
@@ -68,7 +64,7 @@ unsigned int GraphicsStructures::SplatObjectVertexPool::GetIndexCount()
 
 static inline unsigned short GridIndex(unsigned row, unsigned column, unsigned rowOffset, unsigned columnOffset)
 {
-    return (unsigned short)row + rowOffset + (unsigned short)column + columnOffset;
+    return row + rowOffset + column + columnOffset;
 }
 
 // FUNCTION: 0x00562760
@@ -78,7 +74,7 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
     unsigned capacity = slots;
     slotCapacity = capacity;
 
-    vertexStride = 0x20;
+    vertexStride = sizeof(SplatVertex);
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     verticesPerSlot = columns * rows;
     indicesPerSlot = (rows - 1) * (columns - 1) * 6;
@@ -117,8 +113,8 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
         }
     }
     unsigned total = verticesPerSlot * slots;
-    sourceVertices = reinterpret_cast<unsigned char *>(new SplatVertex[total]);
-    SplatVertex *v = reinterpret_cast<SplatVertex *>(sourceVertices);
+    SplatVertex *v = new SplatVertex[total];
+    sourceVertices = reinterpret_cast<unsigned char *>(v);
     for (unsigned s = 0; s < slots; ++s)
     {
         for (unsigned y = 0; y < rows; y++)
@@ -228,10 +224,10 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     for (unsigned int i = 0; i < verticesPerSlot; ++i)
     {
         float scaledAlpha = verts[i].v2 * alpha;
-        unsigned int a = (unsigned int)DAO_FloatToInt(scaledAlpha);
-        unsigned int r = (unsigned int)DAO_FloatToInt(red);
-        unsigned int g = (unsigned int)DAO_FloatToInt(green);
-        unsigned int b = (unsigned int)DAO_FloatToInt(blue);
+        unsigned int a = DAO_FloatToInt(scaledAlpha);
+        unsigned int r = DAO_FloatToInt(red);
+        unsigned int g = DAO_FloatToInt(green);
+        unsigned int b = DAO_FloatToInt(blue);
         verts[i].color = (((((a << 8) | (r & 0xFF)) << 8) | (g & 0xFF)) << 8) | (b & 0xFF);
         verts[i].u2 = frame;
     }
@@ -245,6 +241,8 @@ void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
     usedSlotCount = usedSlotCount - 1;
     slotById.entries.erase(id);
 }
+
+// FUNCTION: 0x00562DE0 GraphicsStructures::SplatObjectVertexPool::`scalar deleting destructor'
 
 // folded in the exe with GraphicsStructures::ParticleVertexPool::Lock (0x005624D0)
 void GraphicsStructures::SplatObjectVertexPool::Lock()

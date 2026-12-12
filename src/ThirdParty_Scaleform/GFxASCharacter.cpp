@@ -49,7 +49,6 @@ void GFxCharacter::GetWorldMatrix(Matrix *matrix) const
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0097B090_FUN_0097B090.cpp
 // FUNCTION: 0x0097B090
 void GFxCharacter::GetLevelMatrix(Matrix *pm) const
 {
@@ -79,7 +78,6 @@ void GFxCharacter::GetWorldCxform(Cxform *pcxform) const
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0097B140_FUN_0097B140.cpp
 // FUNCTION: 0x0097B140
 GRenderer::BlendType GFxCharacter::GetActiveBlendMode() const
 {
@@ -144,7 +142,6 @@ void GFxCharacter::OnEventUnload()
     OnEvent(GFxEventId::Event_Unload);
 }
 
-// From src/ThirdParty_Scaleform/0x0097B2A0_FUN_0097B2A0.cpp
 // FUNCTION: 0x0097B2A0
 int GFxCharacter::CheckPointTestCache(Float x, Float y) const
 {
@@ -172,8 +169,6 @@ void GFxCharacter::InvalidatePointTestCache()
 GFxCharacterHandle::~GFxCharacterHandle()
 {
 }
-
-typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container EventHandlersContainer;
 
 // Shared ICF stub (0x0097B350).
 // FUNCTION: 0x0097B350
@@ -253,9 +248,6 @@ void GFxASCharacter::RemoveDisplayObject()
     }
 }
 
-extern const char *g_gfxBlendModeNames[15];
-
-// Appends a handler to the event's list, starting the list when there is none.
 // FUNCTION: 0x0097F960 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor> >::set
 // FUNCTION: 0x0097B5D0
 void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
@@ -285,8 +277,6 @@ bool GFxGenericCharacter::PointTestLocal(const GPointF &point, UInt8 hitTestMask
 }
 
 // FUNCTION: 0x0097B6A0 GBitsUtil::Cardinality<unsigned long>
-
-typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor> EventHandlersHash;
 
 // FUNCTION: 0x0097B700
 GFxCharacter::GFxCharacter(GFxASCharacter *parent, GFxResourceId id)
@@ -400,7 +390,6 @@ bool GFxASCharacter::IsStandardMember(const GASString &memberName, GASString *pc
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x0097BAB0_FUN_0097BAB0.cpp
 // FUNCTION: 0x0097BAB0
 GFxASCharacter::GeomDataType &GFxASCharacter::GetGeomData(GeomDataType &geomData) const
 {
@@ -516,14 +505,7 @@ inline void GFxGenericCharacter::Display(GFxDisplayContext &context)
     pDef->Display(context, this);
 }
 
-// === FROM GFxGenericCharacter.cpp ===
-
-static inline GFxSprite *GetHitAreaHolder(GFxSprite *sprite)
-{
-    return reinterpret_cast<GFxSprite *const *>(sprite)[0x1C0 / sizeof(GFxSprite *)];
-}
-
-// From src/ThirdParty_Scaleform/0x0097BEE0_FUN_0097BEE0.cpp
+// Transforms a point and searches the character's parent chain.
 // FUNCTION: 0x0097BEE0
 GFxASCharacter *GFxGenericCharacter::GetTopMostMouseEntity(const GPointF &pt, bool testAll,
                                                            const GFxASCharacter *ignoreMC)
@@ -542,7 +524,7 @@ GFxASCharacter *GFxGenericCharacter::GetTopMostMouseEntity(const GPointF &pt, bo
                 return 0;
             GFxSprite *sprite = static_cast<GFxSprite *>(cur);
             if ((testAll || sprite->ActsAsButton() ||
-                 (GetHitAreaHolder(sprite) && GetHitAreaHolder(sprite)->ActsAsButton())) &&
+                 (sprite->GetHitAreaHolder() && sprite->GetHitAreaHolder()->ActsAsButton())) &&
                 (!ignoreMC || ignoreMC != cur))
                 return cur;
             cur = cur->GetParent();
@@ -583,7 +565,6 @@ void GFxASCharacter::SetGeomData(const GeomDataType &gd)
         pGeomData = new GeomDataType(gd);
 }
 
-// From src/ThirdParty_Scaleform/0x0097C2A0_FUN_0097C2A0.cpp
 // FUNCTION: 0x0097C2A0
 void GFxASCharacter::SetAcceptAnimMoves(bool accept)
 {
@@ -846,7 +827,6 @@ bool GFxASCharacter::SetStandardMember(StandardMember member, const GASValue &va
 
 // Retrieves a standard ActionScript character property, including paths and
 // local mouse coordinates.
-// From src/ThirdParty_Scaleform/0x0097D1E0_FUN_0097D1E0.cpp
 // FUNCTION: 0x0097D1E0
 bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, bool opcodeFlag) const
 {
@@ -1020,8 +1000,6 @@ bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, boo
 
 // FUNCTION: 0x0097DB20 GFxMovieRoot::GetDragState
 
-// Transforms a point and searches the character's parent chain.
-
 // FUNCTION: 0x0097DBA0
 void GFxASCharacter::SetName(const GASString &name)
 {
@@ -1061,8 +1039,6 @@ GFxCharacterHandle *GFxASCharacter::GetCharacterHandle() const
     }
     return pNameHandle;
 }
-
-// === FROM GFxCharacter.cpp ===
 
 // FUNCTION: 0x0097DD20
 void GFxASCharacter::DoMouseDrag()
@@ -1109,29 +1085,10 @@ bool GFxASCharacter::HasEventHandler(const GFxEventId &id) const
 }
 
 // Looks up the event's handlers and invokes each one with the character as its receiver.
-// From src/ThirdParty_Scaleform/0x0097E030_FUN_0097E030.cpp
 // FUNCTION: 0x0097E030
 bool GFxASCharacter::InvokeEventHandler(GASEnvironment *penv, const GFxEventId &id)
 {
-    UInt32 keyBuf[sizeof(GFxEventId) / sizeof(UInt32)];
-    GFxEventId &key = *reinterpret_cast<GFxEventId *>(keyBuf);
-    UInt32 type = id.Id;
-    if (type == GFxEventId::Event_KeyDown || type == GFxEventId::Event_KeyUp)
-    {
-        key.Id = type;
-        key.WcharCode = 0;
-        key.KeyCode = GFxKey::VoidSymbol;
-        key.AsciiCode = 0;
-        key.MouseIndex = 0xFF;
-        key.RollOverCnt = 0;
-        key.SpecialKeysState.States = 0;
-    }
-    else
-    {
-        key = id;
-    }
-
-    EventsArray *pevents = EventHandlers.get(key);
+    EventsArray *pevents = EventHandlers.get(HandlerKey(id));
     if (pevents)
     {
         UPInt n = pevents->size();
@@ -1151,7 +1108,6 @@ bool GFxASCharacter::InvokeEventHandler(GASEnvironment *penv, const GFxEventId &
 
 // FUNCTION: 0x0097E300 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::check_expand
 
-// From src/ThirdParty_Scaleform/0x0097E340_FUN_0097E340.cpp
 // FUNCTION: 0x0097E340
 bool GFxASCharacter::ExecuteEvent(const GFxEventId &id)
 {
@@ -1274,7 +1230,6 @@ bool GFxASCharacter::ExecuteCFunction(const GASCFunctionPtr function, const GASV
 }
 
 // Calls the character's onSetFocus / onKillFocus handler with the other character (or null).
-// From src/ThirdParty_Scaleform/0x0097E910_FUN_0097E910.cpp
 // FUNCTION: 0x0097E910
 void GFxASCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocusCh, GFxFocusMovedType)
 {
@@ -1299,7 +1254,6 @@ void GFxASCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocus
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0097EAA0_FUN_0097EAA0.cpp
 // FUNCTION: 0x0097EAA0 GASStringHash<char>::get_CaseCheck
 
 // GASStringHash<SByte> (GASGlobalContext::StandardMemberMap's type): inserts a
@@ -1323,7 +1277,6 @@ GFxASCharacter::StandardMember GFxASCharacter::GetStandardMemberConstant(const G
     return static_cast<StandardMember>(member);
 }
 
-// From src/ThirdParty_Scaleform/0x0097ED80_FUN_0097ED80.cpp
 // FUNCTION: 0x0097ED80
 GFxASCharacter *GFxASCharacter::CloneDisplayObject(const GASString &newname, SInt depth, GASObjectInterface *psource)
 {
@@ -1339,7 +1292,6 @@ GFxASCharacter *GFxASCharacter::CloneDisplayObject(const GASString &newname, SIn
     return 0;
 }
 
-// From src/ThirdParty_Scaleform/0x0097EE60_FUN_0097EE60.cpp
 // FUNCTION: 0x0097EE60
 bool GFxASCharacter::DeleteMember(GASStringContext *psc, const GASString &name)
 {
@@ -1436,8 +1388,6 @@ bool GFxASCharacter::HasMember(GASStringContext *psc, const GASString &name, boo
     }
     return false;
 }
-
-// === FROM GFxCharacterHandle.cpp ===
 
 // FUNCTION: 0x0097F2A0 std::ghash_set<GFxEventId>::clear
 
@@ -1595,10 +1545,6 @@ GFxASCharacter::~GFxASCharacter()
 
 // FUNCTION: 0x0097F8D0 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>,std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor>::node_hashf> >::operator=
 
-// Forwards the stored value pair to its enclosing sprite when the embedded
-// object resolves.
-// From src/ThirdParty_Scaleform/0x0097B5A0_FUN_0097B5A0.cpp
-
 // FUNCTION: 0x0097FA10
 void GFxASCharacter::CloneInternalData(const GFxASCharacter *src)
 {
@@ -1608,7 +1554,6 @@ void GFxASCharacter::CloneInternalData(const GFxASCharacter *src)
 }
 
 // Copies state and transfers the referenced object from the source.
-// From src/ThirdParty_Scaleform/0x0097FA40_FUN_0097FA40.cpp
 // FUNCTION: 0x0097FA40
 void GFxASCharacter::CopyPhysicalProperties(GFxASCharacter *poldChar)
 {
@@ -1624,6 +1569,7 @@ void GFxASCharacter::CopyPhysicalProperties(GFxASCharacter *poldChar)
         pNameHandle->pCharacter = this;
 }
 
+// Appends a handler to the event's list, starting the list when there is none.
 // FUNCTION: 0x0097FB10
 void GFxASCharacter::SetSingleEventHandler(const GFxEventId &id, const GASValue &method)
 {

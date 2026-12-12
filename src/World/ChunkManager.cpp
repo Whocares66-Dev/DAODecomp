@@ -50,7 +50,6 @@
 #include "Physics/IPhysicsScene.h"
 #include "Core/PointerArrayOps.h"
 #include "IRoomLayout.h"
-#include "PtrVector.h"
 #include <vector>
 #include "Map.h"
 #include "WStringMap.h"

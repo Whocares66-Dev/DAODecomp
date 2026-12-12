@@ -31,11 +31,8 @@ FxArrayStorage<FxMasterBonePose>::~FxArrayStorage()
     FxMasterBonePose *end = data + count;
     for (FxMasterBonePose *pose = data; pose != end; ++pose)
         if (pose)
-            pose->bone.FxBone::~FxBone();
-    FxFree(data, capacity * sizeof(FxMasterBonePose));
-    data = 0;
-    count = 0;
-    capacity = 0;
+            pose->~FxMasterBonePose();
+    ReleaseStorage();
 }
 
 // FUNCTION: 0x00A187F0
@@ -43,7 +40,7 @@ template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
 {
     if (n > capacity)
     {
-        FxArrayStorage<FxMasterBonePose> temp(n, FxArrayStorage<FxMasterBonePose>::storeImmediately);
+        FxArrayStorage<FxMasterBonePose> temp(n);
         while (temp.count < count)
         {
             const FxMasterBonePose *source = data + temp.count;
@@ -51,24 +48,8 @@ template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
             new (dest) FxMasterBonePose(source);
             ++temp.count;
         }
-        FxSwap(data, temp.data);
-        FxSwap(capacity, temp.capacity);
-        FxSwap(count, temp.count);
+        Swap(temp);
     }
-}
-
-static inline void SwapPosePtr(FxMasterBonePose *&a, FxMasterBonePose *&b)
-{
-    FxMasterBonePose *tmp = a;
-    a = b;
-    b = tmp;
-}
-
-static inline void SwapUint(unsigned &a, unsigned &b)
-{
-    unsigned tmp = a;
-    a = b;
-    b = tmp;
 }
 
 // Appends a bone pose, growing and copying the backing storage when full.
@@ -88,9 +69,7 @@ template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &val
         }
         ConstructMasterBonePose(replacement.data + replacement.count, &value);
         ++replacement.count;
-        SwapPosePtr(data, replacement.data);
-        SwapUint(capacity, replacement.capacity);
-        SwapUint(count, replacement.count);
+        Swap(replacement);
     }
     else
     {
@@ -132,9 +111,7 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
             pose->bone.Serialize(stream);
         }
         replacement.count = length;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
+        Swap(replacement);
     }
     return archive;
 }
@@ -263,7 +240,7 @@ static inline bool PoseNameMatches(const FxBone &posedBone, const FxName &other)
     if (posedBone.name.entry)
         return *posedBone.name.entry == *other.entry;
     posedBone.name.entry = FxName::NullName.entry;
-    return *static_cast<FxRefString **&>(posedBone.name.entry) == *other.entry;
+    return *posedBone.name.entry == *other.entry;
 }
 
 // Rebuilds this bone's poses, storing translation and scale relative to the base pose.
@@ -272,9 +249,7 @@ void FxMasterBoneListEntry::LinkToFaceGraph(FxFaceGraph *graph, FxCompiledFaceGr
 {
     {
         FxArray<FxMasterBonePose> old;
-        FxSwap(old.data, poses.data);
-        FxSwap(old.capacity, poses.capacity);
-        FxSwap(old.count, poses.count);
+        old.Swap(poses);
     }
 
     unsigned int count = 0;
@@ -326,12 +301,11 @@ void FUN_00A192E0(FxArchive &archive, FxMasterBoneListEntry &entry)
 {
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
-        int version = 2;
-        archive.operator<<(reinterpret_cast<unsigned short &>(version));
+        unsigned short version = 2;
+        archive << version;
     }
-    FxBone *bone = &entry.bone;
-    bone->Serialize(archive);
-    entry.poses.Serialize((archive << entry.inverseRotation).operator<<(entry.index).operator<<(entry.defaultWeight));
+    entry.bone.Serialize(archive);
+    entry.poses.Serialize(archive << entry.inverseRotation << entry.index << entry.defaultWeight);
 }
 
 // FUNCTION: 0x00A19360
@@ -361,15 +335,8 @@ void FUN_00A193F0(FxMasterBoneListEntry *storage)
     new (storage) FxMasterBoneListEntry;
 }
 
-// FUNCTION: 0x00A19440
-void DestroyMasterBoneEntries(FxMasterBoneListEntry *first, FxMasterBoneListEntry *end)
-{
-    for (; first != end; ++first)
-    {
-        if (first)
-            first->FxMasterBoneListEntry::~FxMasterBoneListEntry();
-    }
-}
+// FUNCTION: 0x00A19440 OC3Ent::Face::FxArray<OC3Ent::Face::FxMasterBoneListEntry>::DestroyRange
+template void FxArray<FxMasterBoneListEntry>::DestroyRange(FxMasterBoneListEntry *, FxMasterBoneListEntry *);
 
 // FUNCTION: 0x00A194B0 OC3Ent::Face::FxArray<OC3Ent::Face::FxMasterBoneListEntry>::~FxArray
 
@@ -386,9 +353,7 @@ template <> void FxArray<FxMasterBoneListEntry>::Reserve(unsigned int n)
             new (destination) FxMasterBoneListEntry(*source);
             ++pending.count;
         }
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
+        Swap(pending);
     }
 }
 
@@ -408,9 +373,7 @@ template <> void FxArray<FxMasterBoneListEntry>::PushBack(const FxMasterBoneList
         }
         CopyConstructMasterBoneEntry(pending.data + pending.count, &value);
         ++pending.count;
-        FxSwap(data, pending.data);
-        FxSwap(capacity, pending.capacity);
-        FxSwap(count, pending.count);
+        Swap(pending);
     }
     else
     {
@@ -441,6 +404,8 @@ FxMasterBoneList::~FxMasterBoneList()
 FxMasterBoneList::FxMasterBoneList()
 {
 }
+// FUNCTION: 0x00A198D0 OC3Ent::Face::FxMasterBoneList::`scalar deleting destructor'
+
 // FUNCTION: 0x00A19920
 FxArchive &operator<<(FxArchive &archive, FxMasterBoneList &list)
 {
@@ -450,30 +415,25 @@ FxArchive &operator<<(FxArchive &archive, FxMasterBoneList &list)
         if (archive.IsLoading())
         {
             FxArray<FxMasterBoneListEntry> &bones = list.bones;
-            FxArrayStorage<FxMasterBoneListEntry> old;
-            old.data = 0;
-            old.capacity = 0;
-            old.count = 0;
-            FxSwap(bones.data, old.data);
-            FxSwap(bones.capacity, old.capacity);
-            FxSwap(bones.count, old.count);
-            DestroyMasterBoneEntries(old.data, old.data + old.count);
-            FxFree(old.data, old.capacity * sizeof(FxMasterBoneListEntry));
+            {
+                FxArray<FxMasterBoneListEntry> old;
+                bones.Swap(old);
+            }
             unsigned int length = 0;
-            archive.operator<<(length);
+            archive << length;
             bones.Reserve(length);
             for (unsigned int i = 0; i < length; ++i)
             {
                 FxBone bone;
-                static_cast<FxNamedObject &>(bone).Serialize(archive);
+                archive << bone;
                 FxMasterBoneListEntry entry(bone);
                 unsigned int index;
-                archive.operator<<(index);
+                archive << index;
                 entry.index = index;
                 if (version >= 1)
                 {
                     float weight;
-                    archive.operator<<(weight);
+                    archive << weight;
                     entry.defaultWeight = weight;
                 }
                 bones.PushBack(entry);

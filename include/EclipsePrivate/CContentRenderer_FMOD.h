@@ -35,9 +35,9 @@ class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer
     virtual void Update(float dt);                           // override slot 3, 0x005C19A0
     virtual void Pause();                                    // override slot 4, 0x005C1BC0
     virtual void Resume();                                   // override slot 5, 0x005C1BF0
-    virtual void SetListenerPosition(const float *position); // override slot 6, 0x005BE790
-    virtual void SetListenerOrientation(const float *forward,
-                                        const float *up);                       // override slot 7, 0x005BE7F0
+    virtual void SetListenerPosition(const Math::Vector4f *position); // override slot 6, 0x005BE790
+    virtual void SetListenerOrientation(const Math::Vector4f *forward,
+                                        const Math::Vector4f *up);              // override slot 7, 0x005BE7F0
     virtual EclipsePrivate::CContentBank *CreateContentBank();                  // override slot 9, 0x005BE4B0
     virtual EclipsePrivate::CContent *CreateContent();                                              // override slot 10, 0x005C0260
     virtual EclipsePrivate::CMusicThemeContent_FMOD *CreateMusicThemeContent(); // override slot 11, 0x005C4910

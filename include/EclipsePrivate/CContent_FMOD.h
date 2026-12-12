@@ -49,7 +49,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
     virtual void Set3DVelocity(const float *v);                      // override slot 27, matched, 0x005BF740
     virtual bool SetCustomRolloffMaxDistance(float maxDistance);     // override slot 28, matched, 0x005C0790
     virtual bool GetParameterInfoByIndex(int index, ParamInfo *out); // override slot 29, matched, 0x005BF7A0
-    virtual bool SetParameterByIndex(int index, const void *param);  // override slot 30, matched, 0x005BF820
+    virtual bool SetParameterByIndex(int index, const ParamInfo *param); // override slot 30, matched, 0x005BF820
     virtual bool SetParameter(const ECBase::ECString *name, float value,
                               bool seek);                  // override slot 31, matched, 0x005C3530
     virtual int GetParameterIndex(ECBase::ECString *name); // override slot 32, matched, 0x005C35B0
@@ -68,7 +68,7 @@ class CContent_FMOD : public EclipsePrivate::CContent
                                   ECBase::ECString &name);   // override slot 42, matched, 0x005BEFC0
     virtual bool IsAmbientVO(const ECBase::ECString *param); // override slot 43, matched, 0x005C32D0
     virtual FMOD::Event *GetEvent();                         // override slot 44, matched, 0x005BEFF0
-    virtual bool SetEventProperties(const EventProperties *a);
+    virtual bool SetEventProperties(EventProperties *a);
     CContent_FMOD();
     bool SetCallback(bool enable);
     void RemoveCallbackAndStop();

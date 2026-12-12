@@ -723,8 +723,11 @@ bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &a
         GPtr<GFxASCharacter> pthisChar;
         if (alias.ThisChar)
             pthisChar = alias.ThisChar->ResolveCharacter(this);
-        GASObjectInterface *pthis = pthisObj ? static_cast<GASObjectInterface *>(pthisObj.GetPtr())
-                                             : static_cast<GASObjectInterface *>(pthisChar.GetPtr());
+        GASObjectInterface *pthis;
+        if (pthisObj)
+            pthis = pthisObj.GetPtr();
+        else
+            pthis = pthisChar.GetPtr();
         GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
         GASValue method(alias.Function);
         return GAS_InvokeParsed(method, presult, pthis, penv, pargFmt, args, pmethodName);
@@ -1531,8 +1534,11 @@ bool GFxMovieRoot::InvokeAlias(const char *pmethodName, const InvokeAliasInfo &a
         GPtr<GFxASCharacter> pthisChar;
         if (alias.ThisChar)
             pthisChar = alias.ThisChar->ResolveCharacter(this);
-        GASObjectInterface *pthis = pthisObj ? static_cast<GASObjectInterface *>(pthisObj.GetPtr())
-                                             : static_cast<GASObjectInterface *>(pthisChar.GetPtr());
+        GASObjectInterface *pthis;
+        if (pthisObj)
+            pthis = pthisObj.GetPtr();
+        else
+            pthis = pthisChar.GetPtr();
         GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
         GASValue method(alias.Function);
         return GAS_Invoke(method, presult, pthis, penv, numArgs, penv->GetTopIndex(), pmethodName);

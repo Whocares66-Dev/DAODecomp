@@ -17,7 +17,6 @@
 #pragma intrinsic(fabs, sqrt)
 #include "Core/PointerArrayOps.h"
 #include "IRoomLayout.h"
-#include "PtrVector.h"
 #include <vector>
 
 extern template void std::list<unsigned int>::push_back(const unsigned int &);

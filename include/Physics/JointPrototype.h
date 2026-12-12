@@ -56,8 +56,7 @@ struct JointPrototype : public Graphics::IMemoryFootprint
     JointPrototype(const ECBase::ECString &name);
     JointPrototype(const std::wstring &name);
     virtual ~JointPrototype();
-    virtual void GetMemoryFootprint(int *size,
-                                    int *other) = 0; // 0x005AF290 (out-of-line body)
+    virtual void GetMemoryFootprint(int *size, int *other) = 0;
     virtual Joint *CreateJoint(PhysicsActor *, PhysicsActor *) = 0;
     virtual JointPrototype *Clone() = 0;
     void CopyCommonFieldsTo(JointPrototype *dest);

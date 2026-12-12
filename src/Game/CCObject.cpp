@@ -592,14 +592,14 @@ void CCObject::RefreshGroundCache()
         CCArea *area = GetArea();
         if (area != 0)
         {
-            groundHeight = area->GroundHeight(&position, 0, &groundVector);
+            groundHeight = area->GroundHeight(&position, 0, &groundVector.v);
             groundCacheValid = 1;
         }
     }
 }
 
 // These Vector3 routines read or write xyz in place, leaving the fourth lane unchanged.
-static inline Vector3 *AsVector3(Math::Vector4f *v)
+static inline Vector3 *AsVector3(Vector3f *v)
 {
     return reinterpret_cast<Vector3 *>(v);
 }
@@ -908,7 +908,7 @@ void CCObject::UpdateFade()
         }
         else
         {
-            alpha = static_cast<float>(dt) / 500.0 + alpha;
+            alpha = dt / 500.0f + alpha;
             visibilityState = 2;
         }
     }
@@ -927,7 +927,7 @@ void CCObject::UpdateFade()
         }
         else
         {
-            alpha = alpha - static_cast<float>(dt) / 500.0;
+            alpha -= dt / 500.0f;
             visibilityState = 3;
         }
     }
@@ -1160,11 +1160,9 @@ inline bool HasActiveCamera()
 __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, const Vector3f &next,
                                    const Vector3f &last)
 {
-    Math::Vector4f first;
-    Math::Vector4f normal;
-    Math::Vector4f second;
-    second.v = _mm_sub_ps(last.simd, corner.simd);
-    first.v = _mm_sub_ps(next.simd, corner.simd);
+    Vector3f second = last - corner;
+    Vector3f first = next - corner;
+    Vector3f normal(Vector3f::Uninitialized);
     plane.SetFromPointNormal(&corner, Vector3::Cross(AsVector3(&normal), AsVector3(&first), AsVector3(&second)));
 }
 

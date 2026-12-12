@@ -55,7 +55,7 @@ void M2DA::ClearCounts()
 }
 
 // FUNCTION: 0x004EBB70
-bool C2DASource::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
+bool M2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
@@ -66,7 +66,7 @@ bool C2DASource::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnH
 }
 
 // FUNCTION: 0x004EBBB0
-bool C2DASource::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, float *out)
+bool M2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, float *out)
 {
     int columnIndex = FindColumn(columnHash);
     if (columnIndex != -1)
@@ -556,27 +556,6 @@ int M2DA::vf14()
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool M2DA::Load()
 {
-    return false;
-}
-
-// Folded by /OPT:ICF with C2DASource::Get*ByRowIndex.
-bool M2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetStringByIndices(rowIndex, columnIndex, out);
-    }
-    return false;
-}
-
-bool M2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, float *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetFloatByIndices(rowIndex, columnIndex, out);
-    }
     return false;
 }
 

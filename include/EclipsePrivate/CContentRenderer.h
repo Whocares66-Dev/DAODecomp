@@ -44,9 +44,9 @@ class CContentRenderer
                                        EclipsePrivate::CContentRenderer_FMOD::Pause */
     virtual void Resume();          /* new slot 5, not yet matched, named after
                                        EclipsePrivate::CContentRenderer_FMOD::Resume */
-    virtual void SetListenerPosition(const float *position); // new slot 6, matched, 0x005BDD00
-    virtual void SetListenerOrientation(const float *forward,
-                                        const float *up); // new slot 7, matched, 0x005BDD20
+    virtual void SetListenerPosition(const Math::Vector4f *position); // new slot 6, matched, 0x005BDD00
+    virtual void SetListenerOrientation(const Math::Vector4f *forward,
+                                        const Math::Vector4f *up); // new slot 7, matched, 0x005BDD20
     virtual void vf20(int a, int b);                      /* new slot 8: two stack arguments (ret 8), does nothing */
     virtual EclipsePrivate::CContentBank *
     CreateContentBank();           /* new slot 9, not yet matched, named after

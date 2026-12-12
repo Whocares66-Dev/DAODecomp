@@ -2133,7 +2133,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(CCObject *actor, Deathblow
     }
     if (clip->reserved10 != 0)
     {
-        out->pos.z = self->GetArea()->GetGroundHeight(&out->pos.x);
+        out->pos.z = self->GetArea()->GetGroundHeight(&out->pos);
         out->hasTargetPosition = true;
     }
 }

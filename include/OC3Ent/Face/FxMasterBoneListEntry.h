@@ -65,22 +65,6 @@ template <> struct FxArrayStorage<FxMasterBonePose> : public FxArrayFields<FxMas
         count = 0;
     }
 
-    enum StoreMode
-    {
-        storeImmediately
-    };
-
-    __forceinline FxArrayStorage(unsigned length, StoreMode)
-    {
-        if (!length)
-            data = 0;
-        else
-            data =
-                static_cast<FxMasterBonePose *>(FxAlloc(length * sizeof(*data)));
-        capacity = length;
-        count = 0;
-    }
-
     ~FxArrayStorage(); // 0x00A187A0
 };
 
@@ -112,15 +96,10 @@ struct FxMasterBoneListEntry
     FxArray<FxMasterBonePose> poses;
 };
 
-void DestroyMasterBoneEntries(FxMasterBoneListEntry *first, FxMasterBoneListEntry *end);
-
 template <> __forceinline FxArray<FxMasterBoneListEntry>::~FxArray()
 {
-    DestroyMasterBoneEntries(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    DestroyRange(data, data + count);
+    ReleaseStorage();
 }
 
 } // namespace Face

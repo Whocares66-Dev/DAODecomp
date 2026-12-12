@@ -230,10 +230,7 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-// The creature-pool constructor folds with another ECHashMap instantiation's (0x005CB3F0).
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
-
-typedef ECBase::ECHashMap<ECBase::ECString, AreaIdList *> PoolStringMap;
 
 template <> Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
 
@@ -255,11 +252,6 @@ template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 {
 }
 
-template <> inline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
-{
-    std::vector<PooledVfx>::operator=(other);
-}
-
 extern int g_graphicsDetailLevel;
 
 extern Renderer::FBRenderTargetResource *g_pendingFBBind;
@@ -271,11 +263,6 @@ typedef ResourceMap::_Mybase ResourceTree;
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
-
-template <> inline ECBase::ECDynArray<MinimapLink>::ECDynArray(const ECDynArray &other)
-{
-    std::vector<MinimapLink>::operator=(other);
-}
 
 extern const bool DAT_00B59409;
 
@@ -502,16 +489,16 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
     return &dir;
 }
 
-template __declspec(noinline) void PoolStringMap::Base::_Mylist::clear();
+template __declspec(noinline) void CCArea::CreaturePoolMap::Base::_Mylist::clear();
 
-template __declspec(noinline) void PoolStringMap::Base::_Myvec::_Assign_n(
-    PoolStringMap::Base::_Myvec::size_type, const PoolStringMap::Base::_Myvec_value_type &);
+template __declspec(noinline) void CCArea::CreaturePoolMap::Base::_Myvec::_Assign_n(
+    CCArea::CreaturePoolMap::Base::_Myvec::size_type, const CCArea::CreaturePoolMap::Base::_Myvec_value_type &);
 
 template <> MinimapLink *ECBase::ECDynArray<MinimapLink>::At(unsigned int index);
 
 typedef WStringMap<float> PresetWeights;
 
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
+extern template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
 template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
 
@@ -682,8 +669,8 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
 
 // FUNCTION: 0x0067A390 std::vector<AreaEntry>::size
 
-// From src/Game/0x00689AA0_SEffectsHolder_CreateVisual.cpp
-// FUNCTION: 0x0067A3B0 EffectsHolder::~EffectsHolder
+// FUNCTION: 0x0067A3B0 SEffectsHolder::~SEffectsHolder
+
 // From src/World/0x0067A3C0_RoomMask_Intersects.cpp
 // FUNCTION: 0x0067A3C0
 bool RoomMask::Intersects(unsigned __int64 *other)
@@ -3882,7 +3869,7 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
 }
 
 // FUNCTION: 0x00685430
-float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *outPoint)
+float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, __m128 *outNormal)
 {
     const Math::Vector4f &pos = *position;
     bool *hasGround = found;
@@ -3959,10 +3946,10 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, void *ou
                 result = hit.point.z;
                 if (hasGround)
                     *hasGround = true;
-                if (outPoint)
+                if (outNormal)
                 {
                     CopyHitNormal(aligned, hit);
-                    static_cast<Math::Vector4f *>(outPoint)->v = aligned.v;
+                    *outNormal = aligned.v;
                 }
             }
         }
@@ -4866,7 +4853,7 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
 }
 
 // FUNCTION: 0x00687F20
-template <> void PoolStringMap::ClearAndDeleteValues()
+template <> void CCArea::CreaturePoolMap::ClearAndDeleteValues()
 {
     iterator it;
     for (it = begin(); it != end(); ++it)
@@ -5353,20 +5340,9 @@ inline void CCArea::RegisterClass()
 
 // The script bucket array takes this constructor by address.
 // FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
-template <> inline ECBase::ECDynArray<ScriptVariable>::ECDynArray(const ECBase::ECDynArray<ScriptVariable> &other)
-{
-    std::vector<ScriptVariable>::operator=(other);
-}
-
 // FUNCTION: 0x0068A420 ECBase::ECDynArray<CreatureTreeEntry>::ECDynArray
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<AreaEntry>::ECDynArray
-template <>
-inline ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(const ECBase::ECDynArray<CCArea::StageEntry> &other)
-{
-    std::vector<CCArea::StageEntry>::operator=(other);
-}
-
 // FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
 // FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
@@ -5386,7 +5362,6 @@ void SEffectsHolder::SetAnimationPaused(unsigned char)
 }
 
 // FUNCTION: 0x0068A5B0 ECBase::ECHashMap<ECBase::ECString,ECBase::ECDynArray<unsigned int> *>::ECHashMap
-template PoolStringMap::ECHashMap(const PoolStringMap &);
 
 // FUNCTION: 0x0068A610 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Copy
 

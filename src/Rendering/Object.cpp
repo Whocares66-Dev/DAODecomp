@@ -23,7 +23,6 @@
 #include "GraphicsStructures/Morph.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/IMemoryFootprint.h"
-#include <new>
 #include "Math/VectorUA4f.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Math/AABB.h"
@@ -240,22 +239,6 @@ __forceinline float Midpoint(float a, float b)
     return a + (b / 2.0);
 }
 
-// Storage stays with the caller if construction throws. VC8 otherwise emits
-// an unwind handler for the standard placement delete.
-
-namespace
-{
-enum InPlace
-{
-    inPlace
-};
-
-} // namespace
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
-{
-    return storage;
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 __forceinline void SetVec3(float *out, float x, float y, float z)
@@ -269,9 +252,6 @@ namespace GraphicsStructures
 {
 typedef ECBase::ECDynArray<ObjectNodeCrust *> CrustNodes;
 
-} // namespace GraphicsStructures
-namespace GraphicsStructures
-{
 __forceinline void GetExportFootprint(ExportValue &value, int *system, int *other)
 {
     Graphics::MaterialArtVector4f *material = reinterpret_cast<Graphics::MaterialArtVector4f *>(&value);
@@ -918,7 +898,7 @@ static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delt
     return Vector3::Normalized(input);
 }
 
-__forceinline void LoadVector3(Math::Vector4f &v, const void *p)
+__forceinline void LoadVector3(Math::Vector4f &v, const Vector3f *p)
 {
     if (!p)
         memset(&v, 0, sizeof(Vector3));
@@ -1918,12 +1898,12 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
             {
                 boundsBox->SetFlagBits(0x1000);
             }
-            scene->AddObject(static_cast<Graphics::IBaseObject *>(boundsBox), true);
+            scene->AddObject(boundsBox, true);
         }
     }
     else if (boundsBox != 0)
     {
-        scene->RemoveObject(static_cast<Graphics::IBaseObject *>(boundsBox), false);
+        scene->RemoveObject(boundsBox, false);
         Object *box = boundsBox;
         if (box != 0)
         {
@@ -1940,15 +1920,7 @@ void GraphicsStructures::Object::SetTextureVariant(ECBase::ECString *variantName
     if (textureVariant.operator!=(variantName))
     {
         textureVariant = *variantName;
-        int count;
-        if (renderableNodes.RawFirst() == 0)
-        {
-            count = 0;
-        }
-        else
-        {
-            count = ((int)renderableNodes.RawLast() - (int)renderableNodes.RawFirst()) >> 2;
-        }
+        int count = renderableNodes.InlineSize();
         for (int i = 0; i < count; ++i)
         {
             Graphics::IRenderableNode *node = renderableNodes[i];
@@ -2046,7 +2018,7 @@ bool GraphicsStructures::Object::HasNodeOfKind(int kind)
 // FUNCTION: 0x00545D90
 Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(const ECBase::ECString *name)
 {
-    int count = (int)renderableNodes.size();
+    int count = renderableNodes.size();
     for (int i = 0; i < count; ++i)
     {
         if (renderableNodes[i]->GetName()->EqualsNoCase(*name) == true)
@@ -2377,7 +2349,7 @@ int GraphicsStructures::Object::CountPlayingAnimationEntries()
     {
         Animation::ModelAnimationTree *tree = animationTrees[i];
         int n = tree->entries.InlineSize();
-        for (unsigned j = 0; (int)j < n; ++j)
+        for (int j = 0; j < n; ++j)
         {
             Animation::ModelAnimationTree::Entry *e = &tree->entries[j];
             if (e && e->tween.currentWeight > 0.0f && e->alive && e->GetClipLength() > -1.0f)
@@ -2480,7 +2452,7 @@ void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
         }
     }
 done:
-    if (index != -1 && (unsigned)index < boneNodes.size())
+    if (index != -1 && static_cast<unsigned int>(index) < boneNodes.size())
         boneNodes[index] = node;
 }
 
@@ -2840,7 +2812,7 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *
     while (attachedObjects.InlineSize() != 0)
     {
         Object *e = FirstAttachedObject(attachedObjects);
-        UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
+        UnbindEmittersFromPhysics(e);
     }
     for (; i < emitters.InlineSize(); ++i)
     {
@@ -2862,7 +2834,7 @@ void GraphicsStructures::Object::ReleaseNodePhysicsActor(Physics::PhysicsActor *
     while (HasAttachedObjects(attachedObjects))
     {
         Object *e = FirstAttachedObject(attachedObjects);
-        UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(e));
+        UnbindEmittersFromPhysics(e);
     }
 }
 
@@ -2981,7 +2953,7 @@ Graphics::IAnimatableNode *GraphicsStructures::Object::FindCrustHookNode(int hoo
     if (crustMap != 0)
     {
         CrustHookMap::NodeList *arr = *crustMap->FindSlot(hookId);
-        if (arr != 0 && arr->RawFirst() != 0 && (unsigned)(arr->RawLast() - arr->RawFirst()) > 0)
+        if (arr != 0 && arr->InlineSize() != 0)
         {
             return *arr->At(0);
         }
@@ -3596,7 +3568,7 @@ void GraphicsStructures::Object::ComputeBoundsFromMeshNodes(float *minOut, float
             if (objNode->GetMeshChunkFlag_0x1D0())
             {
                 objNode->GetBounds(&sphere, &aabb);
-                const float *m = static_cast<Graphics::IRenderableNode *>(objNode)->GetWorldMatrix()->m;
+                const float *m = objNode->GetWorldMatrix()->m;
                 Math::Vector4f pos(m[3], m[7], m[11]);
                 if (first)
                 {
@@ -3916,7 +3888,7 @@ void GraphicsStructures::Object::UpdateAnimationControllers(double)
 bool GraphicsStructures::Object::DetachFromNode(ObjectNode *node)
 {
     if (node)
-        node->owner->UnbindEmittersFromPhysics(static_cast<Graphics::IBaseObject *>(this));
+        node->owner->UnbindEmittersFromPhysics(this);
 
     ECBase::ECDynArray<Dependency *> &deps = dependencies;
     bool found = false;
@@ -4295,17 +4267,7 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
         CollectNodes(&functor, &physicsNodes);
         physicsNodesBuilt = true;
     }
-    ObjectNode **first = physicsNodes.RawFirst();
-    int count;
-    if (first == 0)
-    {
-        count = 0;
-    }
-    else
-    {
-        count = ((int)physicsNodes.RawLast() - (int)first) >> 2;
-    }
-    return count != 0;
+    return physicsNodes.InlineSize() != 0;
 }
 
 // The world translation is the matrix's last column; the orientation comes
@@ -4400,16 +4362,13 @@ bool GraphicsStructures::Object::AddAnimationTree(
     return true;
 }
 
-static inline void RemoveAnimationTreeAtSwap(ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees,
-                                             unsigned int index);
-
 // From
 // src/Rendering/0x0054D320_GraphicsStructures_Object_RemoveAnimationTree.cpp
 // FUNCTION: 0x0054D320
 bool GraphicsStructures::Object::RemoveAnimationTree(const void *name)
 {
-    unsigned int index = FindAnimationTreeIndex(static_cast<ECBase::ECString *>(const_cast<void *>(name)));
-    if ((int)index < 0)
+    int index = FindAnimationTreeIndex(static_cast<ECBase::ECString *>(const_cast<void *>(name)));
+    if (index < 0)
     {
         return false;
     }
@@ -4418,7 +4377,7 @@ bool GraphicsStructures::Object::RemoveAnimationTree(const void *name)
     {
         delete tree;
     }
-    RemoveAnimationTreeAtSwap(animationTrees, index);
+    animationTrees.RemoveAtSwap(index);
     return true;
 }
 
@@ -4430,8 +4389,8 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
     if (count != 0)
     {
         int key = 0;
-        unsigned int idx = trackRowsInUse.IndexOf(key);
-        if (idx == (unsigned int)-1)
+        int idx = trackRowsInUse.IndexOf(key);
+        if (idx == -1)
         {
             idx = trackRowsInUse.InlineSize();
             trackRowsInUse.resize(trackRowsInUse.InlineSize() + 1);
@@ -4742,11 +4701,11 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     Graphics::ISceneInstance *sourceScene = source->GetScene();
     if (sourceScene != 0)
     {
-        sourceScene->RemoveObject(static_cast<Graphics::IBaseObject *>(source), false);
+        sourceScene->RemoveObject(source, false);
         sourceScene->AddObject(this, !takePhysics);
     }
-    Math::Vector4f sourcePlace = static_cast<Graphics::IRenderable *>(source)->GetPlace();
-    Quaternion sourceOrientation = static_cast<Graphics::IRenderable *>(source)->GetOrientation();
+    Math::Vector4f sourcePlace = source->GetPlace();
+    Quaternion sourceOrientation = source->GetOrientation();
     SetPlace(&sourcePlace);
     SetOrientation(&sourceOrientation);
     _mm_store_ps(&animationScale.x, source->animationScale.v);
@@ -4990,7 +4949,6 @@ bool GraphicsStructures::Object::ClearMorph()
 // FUNCTION: 0x0054EE40
 bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *preset)
 {
-    typedef ECBase::ECDynArray<ECBase::ECString> ParameterArray;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     int existing = 1;
     if (morphRef.target == 0)
@@ -5050,7 +5008,7 @@ GraphicsStructures::Object::~Object()
 {
     if (scene)
     {
-        scene->RemoveObject(static_cast<Graphics::IBaseObject *>(this), 0);
+        scene->RemoveObject(this, 0);
         scene = 0;
     }
     ObjectUmbraProxy *p = static_cast<ObjectUmbraProxy *>(umbraProxy);
@@ -5082,7 +5040,7 @@ GraphicsStructures::Object::~Object()
     {
         if (boundsBox->GetScene())
         {
-            boundsBox->GetScene()->RemoveObject(static_cast<Graphics::IBaseObject *>(boundsBox), 0);
+            boundsBox->GetScene()->RemoveObject(boundsBox, 0);
             boundsBox->SetScene(0);
         }
         delete boundsBox;
@@ -5140,7 +5098,7 @@ GraphicsStructures::Object::~Object()
         lightState = 0;
     }
     GraphicsStructuresManager *g = GraphicsStructures::GetManager();
-    g->UnregisterObject(static_cast<Graphics::IBaseObject *>(this));
+    g->UnregisterObject(this);
 }
 
 // From
@@ -5445,7 +5403,7 @@ GraphicsStructures::Object::Object(const ECBase::ECString &name, unsigned int a,
     }
     else
     {
-        GraphicsStructures::GetManager()->RegisterObject(static_cast<Graphics::IBaseObject *>(this));
+        GraphicsStructures::GetManager()->RegisterObject(this);
     }
 }
 
@@ -5536,12 +5494,6 @@ static inline void PushObjectNode(Core::ListQueue<GraphicsStructures::ObjectNode
                                   GraphicsStructures::ObjectNode *const &node)
 {
     queue.push_back(node);
-}
-
-static inline void RemoveAnimationTreeAtSwap(ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees,
-                                             unsigned int index)
-{
-    trees.RemoveAtSwap(index);
 }
 
 const float GraphicsStructures::Object::s_triggerSegmentTolerance = 0.5f;

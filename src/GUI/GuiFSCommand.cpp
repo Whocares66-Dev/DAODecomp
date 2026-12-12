@@ -2,41 +2,61 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "Math/Vector3f.h"
-#include "PlayMovieMessage.h"
-#include "MapWithDescriptor.h"
-#include "Messages/DataStream.h"
-#include "StopMovieMessage.h"
-#include "PushGUIScreenMessage.h"
-#include "CCModule.h"
-#include "CClientExoApp.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
 #include "GuiFSCommand.h"
-#include "GUI/ScaleformManager.h"
+#include "GuiCommands.h"
+#include "GuiExternal.h"
+
+#include "CClientExoApp.h"
+#include "CCModule.h"
+#include "DateTimeLocalization.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include "EclipseGame.h"
+#include "Endian.h"
+#include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUIManager.h"
-#include "InputModes.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiAbilityRecords.h"
 #include "GuiMovie.h"
 #include "Input/InputNameTable.h"
-#include "WideStringStream.h"
-#include "GuiAbilityRecords.h"
-#include "SmartData/TokenManager.h"
-#include "SmartData/NullAttribute.h"
-#include "SmartData/MemberIterator.h"
-#include "DateTimeLocalization.h"
+#include "InputModes.h"
+#include "MapWithDescriptor.h"
+#include "Math/Vector3f.h"
 #include "MessageRegistry.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GuiExternal.h"
-#include "Endian.h"
+#include "Messages/DataStream.h"
+#include "OnlineFeatures.h"
+#include "PlayMovieMessage.h"
+#include "PushGUIScreenMessage.h"
+#include "SmartData/MemberIterator.h"
+#include "SmartData/NullAttribute.h"
+#include "SmartData/TokenManager.h"
+#include "StopMovieMessage.h"
+#include "WideStringStream.h"
 
 Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
+
+MapWithDescriptor DAT_00c314a4((LocString()));
+MapWithDescriptor DAT_00c314dc((LocString()));
+MapWithDescriptor DAT_00c31514((LocString()));
+MapWithDescriptor DAT_00c3154c((LocString()));
+ECBase::ECString DAT_00c31584(L"paperdoll");
+ECBase::ECString DAT_00c315a0(L"player");
+ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
+ECBase::ECString DAT_00c315cc;
 
 // <windows.h> names these as macros; the class methods keep their own names
 #undef SendMessage
 #undef PostMessage
 
 extern CRules *g_rules;
+extern GUI::ScaleformManager *g_scaleformManager;
+extern CClientOptions *g_ClientOptions;
+extern AddInsManager g_addInsManager;
+
+// SetValueUnicode calls the shared string resize at 0x0051F7E2 (0x004C3F90).
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
+// out of line in the exe (0x0051D2C0; ListMemberNames)
+template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
 // the column name's hash, inline: Crc32Wide over the lowered copy's characters
 inline unsigned int Hash(const ECBase::ECString &s)
@@ -44,24 +64,10 @@ inline unsigned int Hash(const ECBase::ECString &s)
     return Crc32Wide(s.c_str(), s.size());
 }
 
-extern GUI::ScaleformManager *g_scaleformManager;
-
-// External COMDAT owned by AnimModelLods.cpp.
-extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
-
-// out of line in the exe (0x0051D2C0; ListMemberNames)
-template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
-
-extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
-
 inline void PlayEvent(const ECBase::ECString &eventName)
 {
     GUI::GUIManager::Get()->PlaySound(&eventName);
 }
-
-extern CClientOptions *g_ClientOptions;
-
-extern AddInsManager g_addInsManager;
 
 static __forceinline SmartData::IAttribute *FindAttribute(const char *name)
 {
@@ -79,6 +85,22 @@ static inline unsigned int HashName(const ECBase::PoolCharString &narrow, const 
 {
     unsigned int length = name.length();
     return Crc32((const unsigned char *)narrow.c_str(), length);
+}
+
+// LoadModule builds a temporary ECString for the add-in check.
+inline bool LoadModule_IsAddInEnabled(const ECBase::ECString &name)
+{
+    return g_addInsManager.IsEnabled(&name);
+}
+
+static __forceinline bool TrySetModuleName(GuiMovie *movie)
+{
+    if (g_clientExoApp && g_clientExoApp->GetModule())
+    {
+        SetReturnValue(movie, GFxValue(g_clientExoApp->GetModule()->ForScript_GetName().c_str()));
+        return true;
+    }
+    return false;
 }
 
 static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
@@ -209,13 +231,6 @@ void GuiFSCommand::HideGuiScene(GuiMovie *, const char *name)
 {
     ECBase::ECString label(name);
     g_clientExoApp->GetGUISystem()->CloseScreen(label);
-}
-
-// LoadModule's add-in test and telemetry call take their strings by reference
-// (temporaries built at the call)
-inline bool LoadModule_IsAddInEnabled(const ECBase::ECString &name)
-{
-    return g_addInsManager.IsEnabled(&name);
 }
 
 // FUNCTION: 0x0051B8D0
@@ -660,16 +675,6 @@ void GuiFSCommand::FormatFloat(GuiMovie *movie, const char *text)
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
-inline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
-{
-    return s->find(L'>', i);
-}
-
-static inline bool GetSwapMouseButtons()
-{
-    return g_ClientOptions->swapMouseButtons.Get();
-}
-
 // FUNCTION: 0x0051D620
 ECBase::ECString __cdecl ExpandDesignerTag(ECBase::ECString &tag)
 {
@@ -679,7 +684,7 @@ ECBase::ECString __cdecl ExpandDesignerTag(ECBase::ECString &tag)
         return tag;
     }
 
-    bool swapMouse = GetSwapMouseButtons();
+    bool swapMouse = g_ClientOptions->swapMouseButtons.Get();
 
     // CRC-32 of the UTF-16LE designer tag with brackets (e.g. L"<CameraLeft/>").
     enum DesignerTagHash
@@ -876,16 +881,6 @@ void GuiExternal::GetString(GuiMovie *movie, const GFxValue *args, unsigned int 
     GetValue(movie, args, mode);
 }
 
-static __forceinline bool TrySetModuleName(GuiMovie *movie)
-{
-    if (g_clientExoApp && g_clientExoApp->GetModule())
-    {
-        SetReturnValue(movie, GFxValue(g_clientExoApp->GetModule()->ForScript_GetName().c_str()));
-        return true;
-    }
-    return false;
-}
-
 // FUNCTION: 0x0051EE10
 void GuiExternal::GetCurrentModuleName(GuiMovie *movie, const GFxValue *, unsigned int)
 {
@@ -955,7 +950,7 @@ void ReplaceDesignerTags(ECBase::ECString *param_1)
             }
             if (*ch == L'<')
             {
-                unsigned j = FindTagEnd(s, i);
+                unsigned j = s->find(L'>', i);
                 if (j == (unsigned)-1)
                     break;
                 ECBase::ECString tag = s->CheckedSubstring(i, j - i + 1);
@@ -999,9 +994,9 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
 void GuiCommands::DispatchFSCommand(GuiMovie *movie, const char *name, const char *arg)
 {
     unsigned int key = Crc32((const unsigned char *)name, strlen(name));
-    FSCommandFn *slot = &fsCommands.FindValue(key);
-    if (*slot != 0)
-        (*slot)(movie, arg);
+    FSCommandFn handler = fsCommands.FindValue(key);
+    if (handler)
+        handler(movie, arg);
 }
 
 // From src/GUI/0x0051F640_GuiCommands_DispatchExternalInterface.cpp
@@ -1009,11 +1004,9 @@ void GuiCommands::DispatchFSCommand(GuiMovie *movie, const char *name, const cha
 void GuiCommands::DispatchExternalInterface(GuiMovie *movie, const char *name, const GFxValue *args, unsigned int count)
 {
     unsigned int key = Crc32((const unsigned char *)name, strlen(name));
-    ExternalInterfaceFn *slot = &externalInterfaceCommands.FindValue(key);
-    if (*slot != 0)
-    {
-        (*slot)(movie, args, count);
-    }
+    ExternalInterfaceFn handler = externalInterfaceCommands.FindValue(key);
+    if (handler)
+        handler(movie, args, count);
 }
 
 // FUNCTION: 0x0051F6E0
@@ -1579,15 +1572,6 @@ GuiCommands::GuiCommands()
     RegisterExternalInterface(L"GetMainModuleName", GuiExternal::GetMainModuleName);
     RegisterExternalInterface(L"AbilityExists", GuiExternal::AbilityExists);
 }
-
-MapWithDescriptor DAT_00c314a4((LocString()));
-MapWithDescriptor DAT_00c314dc((LocString()));
-MapWithDescriptor DAT_00c31514((LocString()));
-MapWithDescriptor DAT_00c3154c((LocString()));
-ECBase::ECString DAT_00c31584(L"paperdoll");
-ECBase::ECString DAT_00c315a0(L"player");
-ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
-ECBase::ECString DAT_00c315cc;
 
 // FUNCTION: 0x00ACF3B0 `dynamic initializer for 'DAT_00c314a4''
 // FUNCTION: 0x00ACF3E0 `dynamic initializer for 'DAT_00c314dc''

@@ -25,7 +25,7 @@ void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString *outWString)
 {
     BSTR local;
     HRESULT hr = xmlDocument->get_xml(&local);
-    if (hr >= 0)
+    if (SUCCEEDED(hr))
     {
         if (SysStringLen(local))
             outWString->Assign(local);
@@ -45,7 +45,7 @@ bool GraphicsStructures::PHYToXMLBuilder::CreateElement(IXMLDOMDocument *documen
     IXMLDOMElement *elem = 0;
     HRESULT hr = document->createElement(bstr, &elem);
     SysFreeString(bstr);
-    if (hr < 0)
+    if (FAILED(hr))
     {
         return false;
     }
@@ -57,7 +57,7 @@ bool GraphicsStructures::PHYToXMLBuilder::CreateElement(IXMLDOMDocument *documen
     {
         hr = document->putref_documentElement(elem);
     }
-    if (hr >= 0)
+    if (SUCCEEDED(hr))
     {
         *outElement = elem;
         return true;
@@ -78,7 +78,7 @@ bool GraphicsStructures::PHYToXMLBuilder::SetAttribute(IXMLDOMElement *element, 
     HRESULT hr = element->setAttribute(bstrName, v);
     SysFreeString(bstrName);
     SysFreeString(bstrValue);
-    return hr >= 0;
+    return SUCCEEDED(hr);
 }
 
 // The inline destructor of the builder interface: its out-of-line copy is

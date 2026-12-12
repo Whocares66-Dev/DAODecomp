@@ -115,6 +115,17 @@ template <class T> __declspec(noinline) unsigned int ObjectNodeEmitterSpriteLink
     return (index + 1) & 0xff;
 }
 
+// FUNCTION: 0x00584930 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::`scalar deleting destructor'
+// FUNCTION: 0x00584950 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::`scalar deleting destructor'
+// FUNCTION: 0x00584970 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00584980 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x00584990 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x005849A0 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x005849B0 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x005849C0 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x005849D0 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+// FUNCTION: 0x005849E0 [thunk]:GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::`vector deleting destructor'
+
 // FUNCTION: 0x005849F0
 template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(Physics::IPhysicsScene *physicsWorld)
 {

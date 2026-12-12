@@ -3,6 +3,9 @@
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GContainers.h"
 
+template __declspec(noinline) void GTL::garray_base<GFxTextHighlightDesc, GTL::garray<GFxTextHighlightDesc> >::insert(
+    UPInt, const GFxTextHighlightDesc &);
+
 // Orders highlighters by id for the sorted insertion in CreateNewHighlighter/CreateHighlighter.
 struct GFxTextHighlighterIdComparator
 {
@@ -243,8 +246,6 @@ GFxTextHighlighterRangeIterator GFxTextHighlighter::GetRangeIterator(UPInt start
 }
 
 // FUNCTION: 0x009DC4E0 std::garray_base<GFxTextHighlightDesc,std::garray<GFxTextHighlightDesc> >::insert
-template __declspec(noinline) void GTL::garray_base<GFxTextHighlightDesc, GTL::garray<GFxTextHighlightDesc> >::insert(
-    UPInt, const GFxTextHighlightDesc &);
 
 // FUNCTION: 0x009DC580
 GFxTextHighlightDesc *GFxTextHighlighter::CreateNewHighlighter(GFxTextHighlightDesc *highlight)

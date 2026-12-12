@@ -5,8 +5,6 @@
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include <new>
 
-void ConstructAtFxString(OC3Ent::Face::FxString *storage, const OC3Ent::Face::FxString &source);
-
 namespace OC3Ent
 {
 namespace Face
@@ -21,7 +19,6 @@ template <> inline FxArray<FxString>::~FxArray()
 }
 
 extern FxClass *g_fxNamedObjectClass;
-FxObject *FUN_00A13C70();
 
 FxClass *g_fxFaceGraphNodeUserPropertyClass;
 
@@ -32,19 +29,11 @@ void FxFaceGraphNodeUserProperty::SetIntegerProperty(unsigned int value)
         integerProperty = value;
 }
 
-} // namespace Face
-} // namespace OC3Ent
-
 // FUNCTION: 0x00A13300
-void ConstructAtFxString(OC3Ent::Face::FxString *storage, const OC3Ent::Face::FxString &source)
+void ConstructAtFxString(FxString *storage, const FxString &source)
 {
-    new (&storage->buf) OC3Ent::Face::FxArrayBase<char>(source.buf);
+    new (storage) FxString(source, FxString::CopyBuffer());
 }
-
-namespace OC3Ent
-{
-namespace Face
-{
 
 // FUNCTION: 0x00A13350
 void FxFaceGraphNodeUserProperty::SetStringProperty(const FxString &value)
@@ -67,7 +56,7 @@ template <> FxArray<FxString>::FxArray(const FxArray &other) : FxArrayStorage<Fx
     {
         const FxString *source = other.data + count;
         FxString *destination = data + count;
-        ::new (destination) FxString(*source);
+        new (destination) FxString(*source);
         ++count;
     }
 }
@@ -103,13 +92,13 @@ template <> void FxArray<FxString>::PushBack(const FxString &value)
             new (destination) FxString(*source);
             ++replacement.count;
         }
-        ::ConstructAtFxString(replacement.data + replacement.count, value);
+        ConstructAtFxString(replacement.data + replacement.count, value);
         ++replacement.count;
         Swap(replacement);
     }
     else
     {
-        ::ConstructAtFxString(data + count, value);
+        ConstructAtFxString(data + count, value);
         ++count;
     }
 }
@@ -200,7 +189,7 @@ void FxFaceGraphNodeUserProperty::Serialize(FxArchive &arc)
     FxNamedObject::Serialize(arc);
     arc.SerializeClassVersion("FxFaceGraphNodeUserProperty", 0, 0);
     unsigned int type = propertyType;
-    strings.Serialize(arc.operator<<(type).operator<<(integerProperty).operator<<(realProperty));
+    strings.Serialize(arc << type << integerProperty << realProperty);
     propertyType = type;
 }
 

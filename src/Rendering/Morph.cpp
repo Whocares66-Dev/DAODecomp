@@ -889,7 +889,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         Math::Point4f *buffer = new Math::Point4f[vectorValues[i]->InlineSize()];
         for (unsigned j = 0; j < vectorValues[i]->InlineSize(); ++j)
         {
-            const Math::VectorUA4f value(&(*vectorValues[i])[j]);
+            const Math::VectorUA4f value = (*vectorValues[i])[j];
             buffer[j].x = value.x;
             buffer[j].y = value.y;
             buffer[j].z = value.z;
@@ -1145,7 +1145,7 @@ template NodeParameters::~ECHashMap();
 // FUNCTION: 0x00570B30
 void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *preset)
 {
-    NodeParameters values(static_cast<const ParameterMap &>(ParameterMap(ParameterArray(0u))));
+    NodeParameters values(ParameterMap(ParameterArray(0u)));
 
     for (unsigned i = 0; i < preset->values.size(); ++i)
     {

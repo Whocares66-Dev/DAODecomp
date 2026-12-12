@@ -126,7 +126,7 @@ int CCTrigger::GetNearestPointOnOutline(const Math::Vector4f *point, Math::Vecto
     float bestDistance = 10000.0f;
     // Exe quirk: compares against cachedQuery, which GetNearestPointOnOutline never writes
     // (only cachedNearest is updated at 0x00798FF4).
-    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&cachedQuery)))
+    if (Vector3::Equals(point, &cachedQuery))
     {
         result->v = _mm_load_ps(&cachedNearest.x);
         return true;
@@ -1156,11 +1156,7 @@ void CCTrigger::SetLocation(CCArea *area, const Math::Vector4f *position, int fl
         {
             if (this->AsTriggerAudioVolume() == 0)
             {
-                void *id = (void *)this->CGameObject_data.Get();
-                // pushed through the pointer vector's push_back (0x006F1340, emitted
-                // here): ChunkPool.h's out-of-line vector<unsigned int>::push_back
-                // declaration changes this frame
-                reinterpret_cast<std::vector<CCArea *> *>(&area->triggerAndAreaOfEffectIds)->push_back((CCArea *)id);
+                area->triggerAndAreaOfEffectIds.push_back(CGameObject_data.Get());
             }
         }
         int handled = this->spawnHandled;

@@ -4467,6 +4467,7 @@ MapWithDescriptor DAT_00c338f0((LocString()));
 // FUNCTION: 0x00AD65D0 `GUI::GoToItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD65E0 `GUI::GoToLevelUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD65F0 `GUI::GoToGuiWithFollowerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6600 `GUI::GoToStoreMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6610 `GUI::GoToForumsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6620 `GUI::GoToOnlineProfileMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD6630 `GUI::GoToForgotPasswordMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

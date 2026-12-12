@@ -175,6 +175,8 @@ template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, co
                                                   float);
 template Math::Vector4f *Vector3::RotateAboutAxis(Math::Vector4f *__restrict, const Math::Vector4f *, const Vector3f *,
                                                   float);
+// SpriteParticle and MeshParticle pass three Vector3 pointers.
+template Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict, const Vector3 *, const Vector3 *, float);
 
 // FUNCTION: 0x0053E280
 GraphicsStructures::EmitterParameters::EmitterParameters()
@@ -241,8 +243,7 @@ static inline unsigned NextRandom(unsigned state)
     return value;
 }
 
-// RotateVector, Normalized and RotateAboutAxis use only xyz. Keep the aligned
-// storage so their results can also be loaded by the SIMD operations below.
+// SampleSpawnVolume and the Vector3 input to Quaternion::RotateVector use the xyz components.
 static inline Vector3 *AsVector3(__m128 &v)
 {
     return reinterpret_cast<Vector3 *>(&v);
@@ -264,11 +265,9 @@ void GraphicsStructures::SpawnVolumeSphere::Sample(Vector3 *position, Vector3 *n
         r *= RandomUnitFloat();
     float yaw = static_cast<float>(RandomUnitFloat() * 360.0);
     float pitch = static_cast<float>(RandomUnitFloat() * 180.0);
-    Math::Vector4f rv, n;
-    Vector3 *directionResult = Vector3::Normalized(
-        AsVector3(n.v), Quaternion::RotateVector(AsVector3(rv.v), &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f),
-                                                 AsVector3(Vector3f::UnitZ().simd)));
-    outNormal = AlignedVector(directionResult);
+    Vector3f direction(Vector3f::Uninitialized);
+    outNormal = Vector3::Normalized(
+        *Quaternion::RotateVector(&direction, &Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f), &Vector3f::UnitZ()));
     Math::Vector4f pos;
     pos.x = r * outNormal.x;
     pos.y = outNormal.y * r;
@@ -321,7 +320,7 @@ void GraphicsStructures::SpawnVolumeCylinder::Sample(Vector3 *outPosition, Vecto
     {
         Quaternion rotation;
         rotation.FromAxisAngle(&cylinderAxis.x, angle);
-        direction = Quaternion::RotateVector(&rotatedTangent, &rotation, AsVector3(tangent.v));
+        direction = Quaternion::RotateVector(&rotatedTangent, &rotation, &tangent);
     }
 
     Math::Vector4f unitDirection;
@@ -640,15 +639,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
 
 // FUNCTION: 0x0053F250 GraphicsStructures::Array<Vector3>::SetSize
 
-static inline Vector3f ScaleSpawnVector(const Vector3f *v, const float &s)
-{
-    Vector3f r;
-    r.x = s * v->x;
-    r.y = v->y * s;
-    r.z = s * v->z;
-    return r;
-}
-
 // FUNCTION: 0x0053F290 ECBase::ECDynArray<GraphicsStructures::Dependency*>::operator[]
 
 // FUNCTION: 0x0053F440
@@ -672,9 +662,9 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         unsigned ia = tris[idx].i0;
         unsigned ib = tris[idx].i1;
         unsigned ic = tris[idx].i2;
-        Vector3f *a = &verts[ia];
-        Vector3f *b = &verts[ib];
-        Vector3f *c = &verts[ic];
+        const Vector3f &a = verts[ia];
+        const Vector3f &b = verts[ib];
+        const Vector3f &c = verts[ic];
         unsigned st = g_randomState;
         w1 = static_cast<float>(Rand15Spawn(st)) * 3.0518509447574615e-05;
         w2 = static_cast<float>(Rand15Spawn(st)) * 3.0518509447574615e-05;
@@ -685,18 +675,18 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         w1 = inv * w1;
         w2 = inv * w2;
         w3 = w3 * inv;
-        sc = ScaleSpawnVector(c, w3);
-        sb = ScaleSpawnVector(b, w2);
-        sa = ScaleSpawnVector(a, w1);
+        sc = c * w3;
+        sb = b * w2;
+        sa = a * w1;
         outPosition = sb + sa + sc;
         if (normalsAsDirection)
         {
-            Vector3f *na = &normals[ia];
-            Vector3f *nb = &normals[ib];
-            Vector3f *nc = &normals[ic];
-            sc = ScaleSpawnVector(nc, w3);
-            sb = ScaleSpawnVector(nb, w2);
-            sa = ScaleSpawnVector(na, w1);
+            const Vector3f &na = normals[ia];
+            const Vector3f &nb = normals[ib];
+            const Vector3f &nc = normals[ic];
+            sc = nc * w3;
+            sb = nb * w2;
+            sa = na * w1;
             outNormal = sb + sa + sc;
             if (invertNormals)
                 outNormal = -outNormal;
@@ -717,8 +707,8 @@ void GraphicsStructures::SpawnVolumeMesh::Sample(Vector3 *position, Vector3 *nor
         g_randomState = st;
         k = static_cast<float>(sample) * 3.0518509447574615e-05;
         float ik = 1.0f - k;
-        sb = ScaleSpawnVector(b, ik);
-        sa = ScaleSpawnVector(a, k);
+        sb = *b * ik;
+        sa = *a * k;
         outPosition = sb + sa;
         if (normalsAsDirection)
         {
@@ -745,7 +735,6 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
 {
     Math::Vector4f pos;
     Math::Vector4f vel;
-    Vector3 *velocity = AsVector3(vel.v);
     Math::Vector4f transformed, homogeneous;
     Math::Vector4f scratch;
     pos.x = 0.0;
@@ -757,7 +746,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
     vel.z = 0.0;
     if ((this->emitterBlueprint->flags130 & 0x40) != 0)
     {
-        this->emitterBlueprint->SampleSpawnVolume(AsVector3(pos.v), velocity);
+        this->emitterBlueprint->SampleSpawnVolume(AsVector3(pos.v), AsVector3(vel.v));
 
         scratch.x = pos.x;
         scratch.y = pos.y;
@@ -770,7 +759,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         homogeneous.w = r->w;
         homogeneous.NormalizeW();
         pos.v = homogeneous.v;
-        vel.v = Quaternion::RotateVector(&transformed, &worldRotation, velocity)->v;
+        vel.v = Quaternion::RotateVector(&transformed, &worldRotation, &vel)->v;
     }
     else
     {
@@ -790,26 +779,23 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         scratch.v = _mm_sub_ps(this->params.v50.v, pos.v);
         vel.v = Vector3::Normalized(&transformed, &scratch)->v;
     }
-    // RotateAboutAxis works on xyz. Keep each result in its aligned vector for the SIMD copy.
-    Vector3 *rotated = AsVector3(scratch.v);
-    Vector3 *rotationAxis = AsVector3(transformed.v);
     if (this->params.spawnSpreadX != 0.0)
     {
         int sample = Random15();
         const Vector3 *axis = AsVector3(Vector3f::UnitX().simd);
         float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadX;
-        Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
-                                                   Quaternion::RotateVector(rotationAxis, &worldRotation, axis), scale);
-        vel.v = _mm_load_ps(&result->x);
+        Math::Vector4f *result = Vector3::RotateAboutAxis(
+            &scratch, &vel, Quaternion::RotateVector(&transformed, &worldRotation, axis), scale);
+        vel.v = result->v;
     }
     if (this->params.spawnSpreadY != 0.0)
     {
         int sample = Random15();
         const Vector3 *axis = Vector3::UnitY();
         float scale = static_cast<float>(sample * 6.103701889514923e-05 - 1.0) * this->params.spawnSpreadY;
-        Vector3 *result = Vector3::RotateAboutAxis(rotated, velocity,
-                                                   Quaternion::RotateVector(rotationAxis, &worldRotation, axis), scale);
-        vel.v = _mm_load_ps(&result->x);
+        Math::Vector4f *result = Vector3::RotateAboutAxis(
+            &scratch, &vel, Quaternion::RotateVector(&transformed, &worldRotation, axis), scale);
+        vel.v = result->v;
     }
     {
         int sample = Random15();

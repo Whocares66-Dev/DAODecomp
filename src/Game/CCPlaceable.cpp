@@ -247,7 +247,7 @@ inline int LoadModelByRef(CCPlaceable *placeable, const ECBase::ECString &name, 
 
 inline bool IteratorValid(ItemIteratorHandle &it)
 {
-    return it.handle && (unsigned char)it.handle->IsValid();
+    return it.handle && it.handle->IsValid();
 }
 
 } // namespace
@@ -567,12 +567,12 @@ bool CCPlaceable::OnAnimationEvent(AnimationEvent *event, bool skip)
 }
 
 // FUNCTION: 0x0074C720
-short CCPlaceable::GetAction(unsigned int param_1)
+short CCPlaceable::GetAction(unsigned int index)
 {
     unsigned short result = ScriptConst::PLACEABLE_ACTION_INVALID;
     if (stateTable != 0)
     {
-        result = stateTable->GetAction(state, param_1);
+        result = stateTable->GetAction(state, index);
         if (result == ScriptConst::PLACEABLE_ACTION_DESTROY && plot != 0)
             return ScriptConst::PLACEABLE_ACTION_INVALID;
     }
@@ -588,8 +588,8 @@ void CCPlaceable::RefreshActionLabels(bool enabled)
         int labelA = 0;
         ECBase::ECString secondaryText(L"");
         int labelB = 0;
-        unsigned short primaryId = (unsigned short)GetAction(0);
-        unsigned short secondaryId = (unsigned short)GetAction(1);
+        unsigned short primaryId = GetAction(0);
+        unsigned short secondaryId = GetAction(1);
         if (primaryId != 0)
         {
             g_rules->GetInt(100, primaryId, enabled ? 0x406341be : 0x7dfddc63, &labelA);
@@ -654,8 +654,7 @@ bool CCPlaceable::IsRoomInView()
 void CCPlaceable::UpdateInteractionMarker(bool force, bool highlightHeld)
 {
     if ((highlightHeld || highlighted != 0) && CanGlow() && IsWithinCameraRange() && interactive != 0 &&
-        baseType != ScriptConst::PLACEABLE_TYPE_DOOR && (unsigned char)IsActive() && deactivationPending == 0 &&
-        visible != 0)
+        baseType != ScriptConst::PLACEABLE_TYPE_DOOR && IsActive() && deactivationPending == 0 && visible != 0)
     {
         if (interactionMarker != 0)
             return;
@@ -999,7 +998,7 @@ void CCPlaceable::UpdateAILevel()
     unsigned int id = CGameObject_data.Get();
     if (g_clientExoApp->GetPlaceableById(id) == this)
     {
-        if ((unsigned char)IsActive())
+        if (IsActive())
         {
             level = 0;
             if (ForScript_IsDead() == 0)
@@ -1135,7 +1134,7 @@ void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
 static inline Math::Vector4f *RotatePatchPoint(Math::Vector4f &rotated, const Quaternion &rotation,
                                                const Math::Vector4f &point)
 {
-    return Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(&point));
+    return Quaternion::RotateVector(&rotated, &rotation, &point);
 }
 
 // FUNCTION: 0x0074DC40
@@ -1493,16 +1492,13 @@ void CCPlaceable::SetCurrentHealth(int value, bool playEffects)
 bool CCPlaceable::ShouldShowInteractiveEffect()
 {
     bool result = false;
-    if (interactive != (unsigned char)result)
+    if (interactive)
     {
         ItemLocation *loc = inventory.Get();
         if (loc->ItemLocation::GetItemCount() != 0)
         {
-            int act = (unsigned short)GetAction(0);
-            if (act == ScriptConst::PLACEABLE_ACTION_OPEN_INVENTORY || act == ScriptConst::PLACEABLE_ACTION_UNLOCK)
-                result = true;
-            else
-                result = false;
+            int act = static_cast<unsigned short>(GetAction(0));
+            result = act == ScriptConst::PLACEABLE_ACTION_OPEN_INVENTORY || act == ScriptConst::PLACEABLE_ACTION_UNLOCK;
         }
     }
     return result;
@@ -1870,31 +1866,31 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
 }
 
 // FUNCTION: 0x0074F9D0
-void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
+void CCPlaceable::ForScript_SetPlaceableState(int stateId, int immediate)
 {
-    if (stateTable != 0 && (state != (unsigned short)param_1 || param_2 != 0))
+    if (stateTable != 0 && (state != static_cast<unsigned short>(stateId) || immediate != 0))
     {
         if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
             doorMoving = 1;
-        unsigned int animId = stateTable->GetTransitionAnimation(state, (unsigned short)param_1);
-        unsigned int animId_00 = stateTable->GetTransitionAnimation((unsigned short)param_1, 0xffff);
-        if (param_2 == 0)
+        unsigned int transitionAnimation = stateTable->GetTransitionAnimation(state, stateId);
+        unsigned int stateAnimation = stateTable->GetTransitionAnimation(stateId, 0xffff);
+        if (immediate == 0)
         {
-            if (animId != 0)
+            if (transitionAnimation != 0)
             {
-                Play(animId, 1.0f, -1.0f, 1);
-                if (IsAnimationLooping(animId) == 0)
+                Play(transitionAnimation, 1.0f, -1.0f, 1);
+                if (IsAnimationLooping(transitionAnimation) == 0)
                     stateAnimationPlaying = 1;
                 else if (stateAnimationPlaying != 0)
                     stateAnimationPlaying = 0;
             }
-            if (animId_00 != 0)
-                SetNextAnimation(animId_00);
+            if (stateAnimation != 0)
+                SetNextAnimation(stateAnimation);
         }
         else
         {
-            if (animId_00 != 0)
-                Play(animId_00, 1.0f, -2.0f, 1);
+            if (stateAnimation != 0)
+                Play(stateAnimation, 1.0f, -2.0f, 1);
             if (health <= 0 && IsRemovedWhenDead())
                 ForScript_DestroyObject(0);
         }
@@ -1905,14 +1901,14 @@ void CCPlaceable::ForScript_SetPlaceableState(int param_1, int param_2)
                 area->roomsSeenDirty = 1;
         }
         unsigned short oldState = state;
-        state = (unsigned short)((int)(unsigned short)param_1 < stateTable->stateCount ? param_1 : 0);
+        state = static_cast<unsigned short>(stateId) < stateTable->stateCount ? stateId : 0;
         ApplyWalkPatch(oldState, 1);
         CCArea *a2 = Area();
         if (a2 != 0)
         {
             UpdateDoorCollision(false);
             ApplyWalkPatch(state, 0);
-            if (param_2 == 0)
+            if (immediate == 0)
                 a2->VisitCreatures_NoOp();
         }
         unsigned short act0 = stateTable->GetAction(state, 0);
@@ -1946,14 +1942,14 @@ void CCPlaceable::ForScript_SetTrapDetected(int value, bool flag)
 }
 
 // FUNCTION: 0x0074FC10
-void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int param_1, bool param_2, bool param_3)
+void CCPlaceable::ForScript_SetPlaceableActionResult(unsigned int actionId, bool updateState, bool variation)
 {
-    if (stateTable != 0 && param_2)
+    if (stateTable != 0 && updateState)
     {
-        unsigned int r = stateTable->GetActionResult(state, param_1, param_3);
-        if ((unsigned short)r != 0xffff)
+        unsigned int nextState = stateTable->GetActionResult(state, actionId, variation);
+        if (static_cast<unsigned short>(nextState) != 0xffff)
         {
-            ForScript_SetPlaceableState(r, 0);
+            ForScript_SetPlaceableState(nextState, 0);
         }
     }
     action = ScriptConst::PLACEABLE_ACTION_INVALID;
@@ -2735,12 +2731,7 @@ void CCPlaceable::FinishLoad(unsigned int flags)
     }
     LocString *src = nameAttribute.GetValueAddress();
     LocString *dst = placeableName.GetValueAddress();
-    dst->resolved = src->resolved;
-    dst->stringId = src->stringId;
-    dst->text = src->text;
-    dst->tlkFlag = src->tlkFlag;
-    dst->hasText = src->hasText;
-    dst->isLiteral = src->isLiteral;
+    AssignLocString(*dst, *src);
     placeableName.NotifyObservers();
     RefreshActionLabels(true);
     int objectId = CGameObject_data.Get();

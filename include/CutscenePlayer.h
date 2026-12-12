@@ -44,9 +44,7 @@ class CutscenePlayer
 {
   public:
     // One object bound to a cutscene actor. Size 0x4C (operator new in
-    // BindObjectToActor 0x007E3133). The copy constructor and the byte-wise
-    // assignment are the out-of-line members src/Conversation/BindRecord.cpp
-    // defines.
+    // BindObjectToActor 0x007E3133).
     struct BindRecord
     {
         // The record's three vectors are copied float by float (fld/fstp,
@@ -76,9 +74,7 @@ class CutscenePlayer
         BindRecord() : finalOri(0.0f, 0.0f, 0.0f, 1.0f)
         {
         }
-        BindRecord(const BindRecord *src);                       // 0x007D7080
-        BindRecord &operator=(const BindRecord &src);            // 0x007D7100: assigns from the raw record at
-                                                                 // src (the names last)
+        BindRecord &operator=(const BindRecord &src);            // 0x007D7100
         unsigned int objectId;                                   // +0x00
         Float3 position;                                         // +0x04
         Float3 facing;                                           // +0x10

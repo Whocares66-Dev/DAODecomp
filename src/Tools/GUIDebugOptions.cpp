@@ -98,12 +98,7 @@ template <> inline __declspec(noinline) const int *SmartData::Attribute<float>::
 
 // FUNCTION: 0x0072A530 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// From src/Data/0x0072A590_SmartData_IAttribute_RemoveMember.cpp
-// FUNCTION: 0x0072A590
-void SmartData::IAttribute::RemoveMember(unsigned int key)
-{
-    this->NotifyObservers();
-}
+// FUNCTION: 0x0072A590 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RemoveMember
 
 // FUNCTION: 0x0072A5C0
 void GUI::GUIDebugOptions::OnShow()

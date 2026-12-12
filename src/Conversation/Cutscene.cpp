@@ -3855,12 +3855,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
 
 // FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray
 
-// FUNCTION: 0x007D7080
-CutscenePlayer::BindRecord::BindRecord(const BindRecord *src)
-    : objectId(src->objectId), position(src->position), facing(src->facing), finalPos(src->finalPos),
-      finalOri(src->finalOri), putBack(src->putBack), animationTreeNames(src->animationTreeNames)
-{
-}
+// FUNCTION: 0x007D7080 CutscenePlayer::BindRecord::BindRecord
 
 // From src/Conversation/0x007D7100_CutscenePlayer_BindRecord_operator.cpp
 // FUNCTION: 0x007D7100

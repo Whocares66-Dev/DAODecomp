@@ -2,7 +2,7 @@
 // Pathfinding::Waypoint: the element of Path::waypoints, a 12-byte 3-vector with
 // its own member-wise assignment. INFERRED (name and type):
 // - Path's unit (0x00A474A0..0x00A48570) instantiates _Copy_backward_opt
-//   0x00A475C0, _Fill 0x00A476F0 and _Unchecked_move_backward 0x00A47750 for its
+//   0x00A475C0, std::fill 0x00A476F0 and _Unchecked_move_backward 0x00A47750 for its
 //   element, all copying x, y, z with fld/fstp: the element's operator= is
 //   user-defined.
 // - ::Vector3's assignment is the implicit one (dword moves): the integer

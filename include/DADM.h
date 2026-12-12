@@ -39,30 +39,24 @@ class DADM
         ~PacketBuffer() throw();
         unsigned int Size() const
         {
-            return size - static_cast<unsigned int>(cursor - static_cast<const unsigned char *>(data));
+            return size - static_cast<unsigned int>(cursor - data);
         }
         void Free();
         unsigned int ReadDword();
         unsigned char ReadByte();
-        void ReadWChars(void *dest, unsigned int count);
+        void ReadWChars(wchar_t *dest, unsigned int count);
         void WriteDword(unsigned int value);
         void WriteByte(unsigned char value);
-        void WriteBytes(void *src, unsigned int length);
-        void WriteWChars(void *src, unsigned int count);
+        void WriteBytes(const char *src, unsigned int length);
+        void WriteWChars(const wchar_t *src, unsigned int count);
         bool Allocate(unsigned int size);
-        PacketBuffer *Append(void *data, unsigned int length);
+        PacketBuffer *Append(const char *data, unsigned int length);
         ECBase::ECString ReadWString();
         void WriteWString(const ECBase::PoolString &str);
-        void *data;
-        union {
-            unsigned char *cursor;
-            unsigned int *dwordCursor;
-        };
-        unsigned int size;
-        union {
-            int consumed;
-            int count;
-        };
+        char *data;        // +0x00
+        char *cursor;      // +0x04
+        unsigned int size; // +0x08
+        int consumed;      // +0x0C
     };
     // 0x6C bytes: operator new(0x6C) at 0x004A878A before the constructor
     // 0x004A4C70 (its one allocation site), which builds the strings at
@@ -156,21 +150,19 @@ class DADM
     void ProcessReceivedData();                              // 0x004A8E60
     void RequestStoreOffersIfEnabled();                      // 0x004A8F50
 
-    // The pointer parameters below are what the exe's argument reads show (a
-    // pointer, ret N); the class each points to is not shown by the exe, so they
-    // stay void* (the address library's own signatures say void* too).
-    bool SendToControlSocket(void *data,
+    bool SendToControlSocket(const char *data,
                              unsigned int length);              // 0x004A4CD0, ret 8
     bool QueueStartServiceTask();                               // 0x004A4D00
     void BeginContentEvent(bool installed);                     // 0x004A5500, ret 4
     bool SendConfiguration(const ECBase::PoolString &idString); // 0x004A5B00, ret 4
     MessageEntry *FindMessageByRequestId(int id); // 0x004A5BA0, ret 4: the entry whose requestId (+0) matches
-    bool QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4,
+    bool QueueDownloadRequest(const ECBase::ECString &region, const ECBase::ECString &contentId,
+                              const ECBase::ECString &version, const ECBase::ECString &name,
                               bool flag); // 0x004A6C70, ret 0x14
     // ret 0x14: a new message entry for the request, returned in eax
     // (AddOfferRequest 0x004A8419)
-    MessageEntry *AddMessageEntry(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3,
-                                  int kind); // 0x004A78A0
+    MessageEntry *AddMessageEntry(int requestId, const ECBase::ECString &region, const ECBase::ECString &contentId,
+                                  const ECBase::ECString &version, int kind); // 0x004A78A0
     void ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3,
                               int kind);   // 0x004A7B80
     void Shutdown();                       // 0x004A7950
@@ -178,13 +170,14 @@ class DADM
     void RequestInstall(MessageEntry *message);    // 0x004A7B20, ret 4
     void RetryInstall(int contentId);      // 0x004A8590, ret 4
     void RetryDownload(int contentId);     // 0x004A8610, ret 4
-    bool AddOfferRequest(ECBase::ECString *s1, ECBase::ECString *s2, ECBase::ECString *s3, void *s4,
+    bool AddOfferRequest(const ECBase::ECString &region, const ECBase::ECString &contentId,
+                         const ECBase::ECString &version, const ECBase::ECString &name,
                          bool flag); // 0x004A83F0, ret 0x14
     bool ConnectControlSocket();     // 0x004A4AF0
     bool IsIdle();                   // 0x004A52E0
     bool IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &key,
                       const ECBase::ECString &unused);                     // 0x004A5DF0
-    bool IsOfferAvailable(Offer *offer);                                   // 0x004A5FF0, ret 4
+    bool IsOfferAvailable(const Offer &offer);                             // 0x004A5FF0, ret 4
     void AddRequestsForStoreOffers();                                      // 0x004A8C30
     bool ParseOfferXmlQueryResponse(ECBase::ECString *xmlText);            // 0x004A71E0, ret 4
     void HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses); // 0x004A8F70, ret 4

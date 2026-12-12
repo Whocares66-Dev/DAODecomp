@@ -1239,7 +1239,8 @@ bool GFxParagraphFormatter::HandleCustomWordWrap()
         Float widthsVar[256], *widthsPtrVar = widthsVar;
         if (descVar.NumCharsInLine + 1 > sizeof(widthsVar) / sizeof(widthsVar[0]))
         {
-            widthsPtrVar = (Float *)pDocView->GetAllocator()->AllocRaw(sizeof(Float) * (descVar.NumCharsInLine + 1));
+            widthsPtrVar =
+                static_cast<Float *>(pDocView->GetAllocator()->AllocRaw(sizeof(Float) * (descVar.NumCharsInLine + 1)));
         }
         UInt iVar = 0;
         UInt numGlyphsVar;
@@ -1473,7 +1474,8 @@ GFxTextHighlightDesc *GFxTextDocView::GetSelectionHighlighterDesc()
 {
     if (!pHighlight)
         pHighlight = new HighlightDesc;
-    return const_cast<const GFxTextDocView *>(this)->GetSelectionHighlighterDesc();
+    const GFxTextDocView *view = this;
+    return view->GetSelectionHighlighterDesc();
 }
 
 // FUNCTION: 0x00994170

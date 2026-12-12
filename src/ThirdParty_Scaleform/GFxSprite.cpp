@@ -190,7 +190,7 @@ void GFxSprite::SetLevel(SInt level)
 
 void GFxSprite::ExecuteRemoveTags(UInt frameArg)
 {
-    GASSERT(frameArg != UInt(~0));
+    GASSERT(frameArg != GFC_MAX_UINT);
     GASSERT(frameArg < GetLoadingFrame());
 
     const Frame playlistVar = pDef->GetPlaylist(frameArg);
@@ -676,7 +676,7 @@ void GFx_SpriteLoadVariables(const GASFnCall &fnArg)
 void GASMovieClipObject::commonInit()
 {
     DynButtonHandlerCount = 0;
-    HasButtonHandlers = 0;
+    HasButtonHandlers = false;
 }
 
 // FUNCTION: 0x00965B10
@@ -822,7 +822,7 @@ void GFxSprite::ExecuteFrameTagsReverse(UInt frameArg)
 
     GPtr<GFxSprite> thisPtrVar(this);
 
-    GASSERT(frameArg != UInt(~0));
+    GASSERT(frameArg != GFC_MAX_UINT);
     GASSERT(frameArg < GetLoadingFrame());
 
     const Frame playlistVar = pDef->GetPlaylist(frameArg);
@@ -945,12 +945,12 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GA
                 return NULL;
             }
 
-            replaceIfDepthIsOccupiedArg = 1;
+            replaceIfDepthIsOccupiedArg = true;
         }
     }
     else
     {
-        replaceIfDepthIsOccupiedArg = 1;
+        replaceIfDepthIsOccupiedArg = true;
     }
     SetDirtyFlag();
 
@@ -958,7 +958,7 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GA
         *ccinfoVar.pCharDef->CreateCharacterInstance(this, posArg.CharacterId, ccinfoVar.pBindDefImpl);
     GFxASCharacter *scriptChVar = chVar->ToASCharacter();
     GFxSprite *spriteChVar = scriptChVar ? scriptChVar->ToSprite() : 0;
-    bool nameSetVar = 0;
+    bool nameSetVar = false;
 
     chVar->SetScale9GridExists(false);
 
@@ -979,7 +979,7 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GA
         if (!nameArg.IsEmpty())
         {
             chVar->SetName(nameArg);
-            nameSetVar = 1;
+            nameSetVar = true;
         }
 
         if (origCharArg)
@@ -1888,7 +1888,7 @@ bool GFxSprite::GetStandardMember(StandardMember memberArg, GASValue *valArg, bo
 // FUNCTION: 0x00967AB0
 void GFxSprite::CallFrameActions(UInt frameNumberArg)
 {
-    if (frameNumberArg == UInt(~0) || frameNumberArg >= GetLoadingFrame())
+    if (frameNumberArg == GFC_MAX_UINT || frameNumberArg >= GetLoadingFrame())
     {
 
         LogError("Error: CallFrame('%d') - unknown frame\n", frameNumberArg);
@@ -1927,14 +1927,7 @@ bool GFxSprite::OnKeyEvent(const GFxEventId &idArg, int *keyMaskArg)
             int kcVar = idArg.ConvertToButtonKeyCode();
             if (kcVar)
             {
-                GFxEventId keyPress;
-                keyPress.KeyCode = short(kcVar);
-                keyPress.Id = GFxEventId::Event_KeyPress;
-                keyPress.WcharCode = 0;
-                keyPress.AsciiCode = 0;
-                keyPress.MouseIndex = 0;
-                keyPress.RollOverCnt = 0;
-                keyPress.SpecialKeysState.Reset();
+                GFxEventId keyPress(GFxEventId::Event_KeyPress, short(kcVar));
                 if ((rvVar = OnEvent(keyPress)) != 0)
                     *keyMaskArg |= GFxCharacter::KeyMask_KeyPress;
             }
@@ -3830,6 +3823,9 @@ static const GASNameFunction MovieClipFunctionTable[] = {{"play", &GFx_SpritePla
 
                                                          {0, 0}};
 
+// FUNCTION: 0x0096CDD0 [thunk]:GFxSprite::`vector deleting destructor'
+// FUNCTION: 0x0096CDE0 [thunk]:GFxSprite::`vector deleting destructor'
+
 // FUNCTION: 0x0096CDF0 [thunk]:GFxSprite::GetObjectType`adjustor{108}'
 
 // FUNCTION: 0x0096CE00 GFxSprite::GetLabeledFrame
@@ -3889,6 +3885,8 @@ GASObject *GFxSprite::GetASObject() const
 
 // FUNCTION: 0x0096D020 GASPrototype<GASMovieClipObject,GASEnvironment>::GASPrototype
 
+// FUNCTION: 0x0096D120 [thunk]:GASPrototype<GASMovieClipObject,GASEnvironment>::`vector deleting destructor'
+
 // FUNCTION: 0x0096D130 GASPrototype<GASMovieClipObject,GASEnvironment>::GetMemberRaw
 
 // The exe's slot 54 holds the const slot's body (0x0096D010): the same code.
@@ -3900,6 +3898,10 @@ GASObject *GFxSprite::GetASObject()
 // FUNCTION: 0x0096D2F0 GASPrototype<GASMovieClipObject,GASEnvironment>::DoesImplement
 
 // FUNCTION: 0x0096D3C0 GASPrototype<GASMovieClipObject,GASEnvironment>::AddInterface
+
+// FUNCTION: 0x0096D4D0 GASPrototype<GASMovieClipObject,GASEnvironment>::`scalar deleting destructor'
+
+// FUNCTION: 0x0096D590 GFxSprite::`scalar deleting destructor'
 
 // FUNCTION: 0x0096D660
 GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *prototypeArg,

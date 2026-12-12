@@ -26,6 +26,7 @@ ECBase::ECString g_TagPlayer(L"player");
 
 bool SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
+// Render passes this float for each setting that PlaceCamera should read from the portrait table.
 static const float s_unsetCameraValue = 65505.0f;
 
 static inline const CAppearance &GetAppearance(const CCCreature *c)
@@ -130,21 +131,21 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
             }
         }
 
-        if (pitch == 65505.0 || changed)
+        if (pitch == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0x5b84aec7, &pitch);
-        if (facing == 65505.0 || changed)
+        if (facing == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0x97a92b07, &facing);
-        if (distance == 65505.0 || changed)
+        if (distance == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0xefbefd6c, &distance);
-        if (verticalOffset == 65505.0 || changed)
+        if (verticalOffset == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0xdb253899, &verticalOffset);
-        if (horizontalOffset == 65505.0 || changed)
+        if (horizontalOffset == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0x3a4bfc34, &horizontalOffset);
-        if (lightX == 65505.0 || changed)
+        if (lightX == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0x8327ea19, &lightX);
-        if (lightY == 65505.0 || changed)
+        if (lightY == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0x1e280b6f, &lightY);
-        if (lightZ == 65505.0 || changed)
+        if (lightZ == s_unsetCameraValue || changed)
             table->GetFloatByRowIndex(row, 0x62492eb4, &lightZ);
     }
 
@@ -153,7 +154,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         Vector3f position;
         position.x = 0.0;
         position.z = 0.0;
-        position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
+        position.y = (s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0;
         {
             Vector3f rotated(Vector3f::Uninitialized);
             position = *Quaternion::RotateVector(&rotated, &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f), &position);
@@ -178,7 +179,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         }
 
         Math::Vector4f head(0.0f, 0.0f, 0.0f, 1.0f);
-        float angle = static_cast<float>(-facing * 0.017453279346227646);
+        float angle = -facing * 0.017453279346227646;
         DAO_SinCos(angle, &sine, &cosine);
         Math::Vector4f orientation(sine, cosine, 0.0f);
         creature.SetOrientation(&orientation);
@@ -198,7 +199,7 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
 
         if (camera)
         {
-            float fov = static_cast<float>(s_fovDegrees * 0.017453279346227646);
+            float fov = s_fovDegrees * 0.017453279346227646;
             camera->SetPositionOrientation(&position.x, &q.x);
             camera->SetFieldOfView(fov);
             camera->SetNearFar(0.15f, 40.0f);
@@ -247,7 +248,7 @@ void PortraitRenderer::ReadPortraitRow()
             table->GetFloatByRowIndex(cameraRow, 0x39950924, &fval);
         }
     }
-    sourceCreature->portraitProperties.Get()->portraitTint.Set((float)ival);
+    sourceCreature->portraitProperties.Get()->portraitTint.Set(ival);
     sourceCreature->portraitProperties.Get()->expressionTime = fval;
     sourceCreature->portraitProperties.NotifyObservers();
 }
@@ -526,8 +527,8 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
             CCCreature *cameraCreature = sourceCreature;
             PlaceCamera(cameraCreature->portraitProperties.Get()->f58, cameraCreature->portraitProperties.Get()->f5c,
                         cameraCreature->portraitProperties.Get()->f60, cameraCreature->portraitProperties.Get()->f68,
-                        (float)(cameraCreature->portraitProperties.Get()->f64 * -1.0), s_unsetCameraValue,
-                        s_unsetCameraValue, s_unsetCameraValue);
+                        cameraCreature->portraitProperties.Get()->f64 * -1.0, s_unsetCameraValue, s_unsetCameraValue,
+                        s_unsetCameraValue);
         }
         else
         {

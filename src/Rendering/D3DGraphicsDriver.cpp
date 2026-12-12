@@ -1511,11 +1511,11 @@ void D3DDriver::D3DGraphicsDriver::UnregisterResetable(D3DResetable *resetable)
     resetablesMutex.Unlock();
 }
 
-// From src/Rendering/0x0086B360_D3DDriver_D3DStateCache_D3DStateCache.cpp
-// FUNCTION: 0x0086B360
 inline D3DDriver::D3DStateCache::~D3DStateCache()
 {
 }
+
+// FUNCTION: 0x0086B360 D3DDriver::D3DDeviceStateCache::~D3DDeviceStateCache
 
 // FUNCTION: 0x0086B370
 D3DDriver::D3DGraphicsDriver::~D3DGraphicsDriver()

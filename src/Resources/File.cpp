@@ -418,8 +418,7 @@ Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
     if (field)
     {
         fieldId = field->typeWord;
-        unsigned char isStruct = static_cast<unsigned char>(fieldId >> 30);
-        if (isStruct & 1)
+        if (TypeFlag(fieldId, StructBit))
         {
             unsigned int fieldOffset = GetFieldOffset(field);
             fieldId &= 0xbfffffff;
@@ -438,9 +437,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int i
     if (field != 0)
     {
         unsigned int flags = field->typeWord;
-        bool hi = ((flags >> 31) & 1) != 0;
-        bool mid = ((flags >> 30) & 1) != 0;
-        if (hi && mid)
+        if (TypeFlag(flags, ListBit) && TypeFlag(flags, StructBit))
         {
             (out)->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset,
                                       TypeWord(field->typeWord & 0x7fffffff));
@@ -461,8 +458,7 @@ Gff4::GenericBlockRef Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
     Gff4::Field *field = file->GetTemplateViewRef(&view, offset)->FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned char hi = static_cast<unsigned char>(field->typeWord >> 29);
-        if ((hi & 1) != 0 && (field->typeWord & 0xffff) == 0xffff)
+        if (IsGenericValue(field->typeWord))
         {
             return Gff4::GenericBlockRef(GetFieldOffset(field) + blockOffset, block);
         }
@@ -619,6 +615,7 @@ int Gff4::File::FindTemplateByLabel(unsigned int label)
     return -1;
 }
 
+// FUNCTION: 0x004DA7A0 std::operator==<Gff4::Field,std::allocator<Gff4::Field> >
 // FUNCTION: 0x004DA850 ECBase::ECDynArray<Gff4::Field>::operator==
 
 // FUNCTION: 0x004DA870
@@ -1003,6 +1000,10 @@ unsigned int *Gff4::GenericBlockRef::ReadDword(unsigned int *out)
     return out;
 }
 
+// FUNCTION: 0x004DB3D0 std::_Insertion_sort<Gff4::Field *,Gff4::File::FieldLess>
+// FUNCTION: 0x004DB470 std::_Med3<Gff4::Field *,Gff4::File::FieldLess>
+// FUNCTION: 0x004DB520 std::_Push_heap<Gff4::Field *,int,Gff4::Field,Gff4::File::FieldLess>
+
 // FUNCTION: 0x004DB5B0
 bool Gff4::RootedFile::IsRootBlockValid()
 {
@@ -1064,6 +1065,8 @@ bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
     WriteUint32(offset, &DAT_00AF0F9C);
     return true;
 }
+
+// FUNCTION: 0x004DC300 std::vector<Gff4::Template>::_Tidy
 
 // FUNCTION: 0x004DC430
 void Gff4::Block::Clear()
@@ -1652,7 +1655,7 @@ bool Gff4::File::ReadBlockFromImage(const char *source, unsigned int limit, unsi
             memset(base, 0xff, total);
             memcpy(data, image + pos, copySize);
             block = new Block(this, tw, data, copySize, base);
-            if (static_cast<unsigned char>(tw.value >> 31) & 1)
+            if (TypeFlag(tw, ListBit))
             {
                 unsigned elemType = tw.value & 0x7fffffff;
                 unsigned stride = GetTypeSizeFwd(elemType);
@@ -1862,7 +1865,13 @@ void Gff4::GenericBlockRef::NewStructBlock(unsigned int structType)
     block->WriteUint32(offset, &structType);
 }
 
+// FUNCTION: 0x004DD990 std::vector<Gff4::Template>::erase
+// FUNCTION: 0x004DDA50 std::_Sort<Gff4::Field *,int,Gff4::File::FieldLess>
+// FUNCTION: 0x004DDB90 std::_Uninit_fill_n<Gff4::Template *,unsigned int,Gff4::Template,std::allocator<Gff4::Template>>
+// FUNCTION: 0x004DDC30 std::vector<Gff4::Template>::clear
 // FUNCTION: 0x004DDC70 Gff4::File::~File
+// FUNCTION: 0x004DDC80 std::vector<Gff4::Template>::operator=
+// FUNCTION: 0x004DDDD0 std::vector<Gff4::Template>::_Ufill
 
 // FUNCTION: 0x004DDE40
 Gff4::Template Gff4::File::BuildTemplate(Template value)
@@ -1957,6 +1966,7 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
 // FUNCTION: 0x004DE340 ECBase::ECDynArray<Gff4::Template>::ECDynArray
 // FUNCTION: 0x004DE3A0 ECBase::ECDynArray<Gff4::Template>::operator=
 // FUNCTION: 0x004DE3C0 std::vector<Gff4::Template>::reserve
+// FUNCTION: 0x004DE4E0 std::vector<Gff4::Template>::_Insert_n
 
 // FUNCTION: 0x004DE780
 int Gff4::File::SetRootTemplate(const Template &value)
@@ -1967,6 +1977,8 @@ int Gff4::File::SetRootTemplate(const Template &value)
 }
 
 // FUNCTION: 0x004DE870 ECBase::ECDynArray<Gff4::Template>::ReserveIfAboveSize
+// FUNCTION: 0x004DE8A0 std::vector<Gff4::Template>::resize
+// FUNCTION: 0x004DE990 std::vector<Gff4::Template>::insert
 
 // FUNCTION: 0x004DEA20
 int Gff4::File::DefineRootTemplate(const Template &value)

@@ -404,13 +404,6 @@ Physics::FixedJointPrototype::FixedJointPrototype()
 }
 
 // FUNCTION: 0x005AF290
-void JointPrototype::GetMemoryFootprint(int *size, int *second)
-{
-    *size = sizeof(*this);
-    *second = 0;
-}
-
-// The executable folds these overrides into JointPrototype::GetMemoryFootprint.
 void FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
 {
     *size = sizeof(*this);

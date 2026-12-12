@@ -93,14 +93,14 @@ static inline void ReadExifStatus(GUI::GUIScreenshotInfo *info, ECFileAccess::Im
                                   LocString &localized, const ECBase::ECString &key)
 {
     ECBase::ECString &value = imageText.map[key];
-    info->a1a8.Set(value == *localized.GetText());
+    info->online.Set(value == *localized.GetText());
 }
 
 static inline void ReadExifAspect(GUI::GUIScreenshotInfo *info, ECFileAccess::ImageTextInfo &imageText,
                                   const ECBase::ECString &key)
 {
     ECBase::ECString &value = imageText.map[key];
-    info->a198.Set(value.WideToFloat());
+    info->aspect.Set(value.WideToFloat());
 }
 
 static __forceinline void AssignExif(ECFileAccess::ImageTextInfo &imageText, const ECBase::ECString &key,
@@ -129,19 +129,6 @@ static inline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBase::ECS
 {
     return exif[key];
 }
-
-namespace
-{
-inline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
-                      const ECBase::ECString &title, const ECBase::ECString &description, const ECBase::ECString &date,
-                      const ECBase::ECString &hero, const ECBase::ECString &heroClassID, const ECBase::ECString &status,
-                      const ECBase::ECString &type)
-{
-    screenshot->Init(&filename, &title, &description, &date, &hero, &heroClassID, &status, &type, false, false, true,
-                     false);
-}
-
-} // namespace
 
 Messages::ClassInfo RetrieveAchievementInfoMessage::s_classInfo = {-1, 0};
 
@@ -794,36 +781,38 @@ void GUI::GUICommunityFeatures::UpdateAchievementText()
 }
 
 // FUNCTION: 0x00622350
-void GUI::GUIScreenshotInfo::Init(const ECBase::ECString *a, const ECBase::ECString *b, const ECBase::ECString *c,
-                                  const ECBase::ECString *d, const ECBase::ECString *e, const ECBase::ECString *f,
-                                  const ECBase::ECString *g, const ECBase::ECString *h, bool i, bool j, bool k, bool l)
+void GUI::GUIScreenshotInfo::Init(const ECBase::ECString &filenameValue, const ECBase::ECString &titleValue,
+                                  const ECBase::ECString &descriptionValue, const ECBase::ECString &dateValue,
+                                  const ECBase::ECString &heroValue, const ECBase::ECString &heroClassIDValue,
+                                  const ECBase::ECString &statusValue, const ECBase::ECString &typeValue,
+                                  bool onlineValue, bool selectedValue, bool displayValue, bool infoChangedValue)
 {
-    AddNamedMember(L"Filename", &a58);
-    AddNamedMember(L"Title", &a80);
-    AddNamedMember(L"Description", &aa8);
-    AddNamedMember(L"Date", &ad0);
-    AddNamedMember(L"Hero", &af8);
-    AddNamedMember(L"HeroClassID", &a120);
-    AddNamedMember(L"Status", &a148);
-    AddNamedMember(L"Type", &a170);
-    AddNamedMember(L"Online", &a1a8);
-    AddNamedMember(L"Selected", &attr1b8);
-    AddNamedMember(L"Display", &a1c8);
-    AddNamedMember(L"InfoChanged", &a1d8);
-    AddNamedMember(L"Aspect", &a198);
-    a58.Set(*a);
-    a80.Set(*b);
-    aa8.Set(*c);
-    ad0.Set(*d);
-    af8.Set(*e);
-    a120.Set(*f);
-    a148.Set(*g);
-    a170.Set(*h);
-    a1a8.Set(i);
-    attr1b8.Set(j);
-    a1c8.Set(k);
-    a1d8.Set(l);
-    a198.Set(0.0f);
+    AddNamedMember(L"Filename", &filename);
+    AddNamedMember(L"Title", &title);
+    AddNamedMember(L"Description", &description);
+    AddNamedMember(L"Date", &date);
+    AddNamedMember(L"Hero", &hero);
+    AddNamedMember(L"HeroClassID", &heroClassID);
+    AddNamedMember(L"Status", &status);
+    AddNamedMember(L"Type", &type);
+    AddNamedMember(L"Online", &online);
+    AddNamedMember(L"Selected", &selected);
+    AddNamedMember(L"Display", &display);
+    AddNamedMember(L"InfoChanged", &infoChanged);
+    AddNamedMember(L"Aspect", &aspect);
+    filename.Set(filenameValue);
+    title.Set(titleValue);
+    description.Set(descriptionValue);
+    date.Set(dateValue);
+    hero.Set(heroValue);
+    heroClassID.Set(heroClassIDValue);
+    status.Set(statusValue);
+    type.Set(typeValue);
+    online.Set(onlineValue);
+    selected.Set(selectedValue);
+    display.Set(displayValue);
+    infoChanged.Set(infoChangedValue);
+    aspect.Set(0.0f);
     loaded = false;
     category = 0;
 }
@@ -883,9 +872,9 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &m
     if (message.screenshotIndex >= 0 &&
         message.screenshotIndex < static_cast<int>(attr128.GetValueAddress()->InlineSize()) &&
         (*attr128.GetValueAddress())[message.screenshotIndex] != 0 &&
-        (*attr128.GetValueAddress()->At(message.screenshotIndex))->attr1b8.Get() != message.isSelected)
+        (*attr128.GetValueAddress()->At(message.screenshotIndex))->selected.Get() != message.isSelected)
     {
-        (*attr128.GetValueAddressForChange()->At(message.screenshotIndex))->attr1b8.Set(message.isSelected);
+        (*attr128.GetValueAddressForChange()->At(message.screenshotIndex))->selected.Set(message.isSelected);
         selectedScreenshotCount += (message.isSelected == 1) ? 1 : -1;
         return true;
     }
@@ -902,7 +891,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMess
     for (; i < screenshots->InlineSize(); ++i)
     {
         GUIScreenshotInfo *info = (*attr128.GetValueAddressForChange())[i];
-        info->attr1b8.Set(false);
+        info->selected.Set(false);
     }
     attr128.NotifyObservers();
     selectedScreenshotCount = 0;
@@ -935,7 +924,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
                     for (unsigned int i = 0; i < v->size(); ++i)
                     {
                         GUIScreenshotInfo *info = (*v)[i];
-                        if (info && info->attr1b8.Get() == true)
+                        if (info && info->selected.Get() == true)
                         {
                             count = count + 1;
                         }
@@ -951,11 +940,11 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
         for (unsigned int j = 0; j < v->size(); ++j)
         {
             GUIScreenshotInfo *info = (*v)[j];
-            if (info && info->attr1b8.Get() == true)
+            if (info && info->selected.Get() == true)
             {
-                req.fileName = *info->a58.GetValueAddress();
+                req.fileName = *info->filename.GetValueAddress();
                 req.category = UploadCategoryOf(info->category);
-                req.description = *info->aa8.GetValueAddress();
+                req.description = *info->description.GetValueAddress();
                 req.overwrite = true;
                 if (EclipseGame::Get())
                 {
@@ -985,9 +974,9 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::GUICanDeleteSSMessage &mes
         for (unsigned int i = 0; i < attr128.GetValueAddress()->InlineSize(); ++i)
         {
             GUIScreenshotInfo *info = (*attr128.GetValueAddress())[i];
-            if (info && info->attr1b8.Get() == true)
+            if (info && info->selected.Get() == true)
             {
-                ECFileAccess::DeleteFile(*info->a58.GetValueAddress());
+                ECFileAccess::DeleteFile(*info->filename.GetValueAddress());
             }
         }
         RefreshData();
@@ -1017,8 +1006,8 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
         if (shot)
         {
             ShotFilter fn = predicate;
-            shot->a1c8.Set(fn(shot));
-            shot->attr1b8.Set(false);
+            shot->display.Set(fn(shot));
+            shot->selected.Set(false);
             screenshots = savedScreenshots;
             predicate = savedPredicate;
         }
@@ -1028,29 +1017,33 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
 
 // FUNCTION: 0x00623BC0
 GUI::GUIScreenshotInfo::GUIScreenshotInfo()
-    : a58(ECBase::ECString()), a80(ECBase::ECString()), aa8(ECBase::ECString()), ad0(ECBase::ECString()),
-      af8(ECBase::ECString()), a120(ECBase::ECString()), a148(ECBase::ECString()), a170(ECBase::ECString()), a198(0.0f),
-      a1a8(false), attr1b8(false), a1c8(false), a1d8(false)
 {
-    InitEmpty(this, L"", L"", L"", L"", L"", L"", L"", L"");
+    Init(L"", L"", L"", L"", L"", L"", L"", L"", false, false, true, false);
 }
+
+// FUNCTION: 0x00623FB0 [thunk]:GUI::GUIScreenshotInfo::`vector deleting destructor'
+// FUNCTION: 0x00623FC0 [thunk]:GUI::GUIScreenshotInfo::`vector deleting destructor'
+// FUNCTION: 0x00623FD0 [thunk]:GUI::GUIScreenshotInfo::`vector deleting destructor'
 
 // FUNCTION: 0x00623FE0
 inline GUI::GUIScreenshotInfo::~GUIScreenshotInfo()
 {
 }
 
+// FUNCTION: 0x00624120 GUI::GUIScreenshotInfo::`scalar deleting destructor'
+
 // From
 // src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp
 // FUNCTION: 0x00624140
 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo()
-    : id(0), points(0), title(ECBase::ECString()), description(ECBase::ECString()), requirements(ECBase::ECString()),
-      howToUnlock(ECBase::ECString()), icon(ECBase::ECString()), unlockedDate(ECBase::ECString()), isUnlocked(false),
-      isOnline(false), isNew(false), isSecret(false)
 {
     OnlineFeatures::Achievement a;
     Init(&a);
 }
+
+// FUNCTION: 0x006243A0 [thunk]:GUI::GUICommunityFeatures::GUIAchievementInfo::`vector deleting destructor'
+// FUNCTION: 0x006243B0 [thunk]:GUI::GUICommunityFeatures::GUIAchievementInfo::`vector deleting destructor'
+// FUNCTION: 0x006243C0 [thunk]:GUI::GUICommunityFeatures::GUIAchievementInfo::`vector deleting destructor'
 
 // From
 // src/GUI/0x006243D0_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp
@@ -1059,13 +1052,12 @@ inline GUI::GUICommunityFeatures::GUIAchievementInfo::~GUIAchievementInfo()
 {
 }
 
+// FUNCTION: 0x006244F0 GUI::GUICommunityFeatures::GUIAchievementInfo::`scalar deleting destructor'
+
 // From
 // src/GUI/0x00624510_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp
 // FUNCTION: 0x00624510
 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo(OnlineFeatures::Achievement *record)
-    : id(0), points(0), title(ECBase::ECString()), description(ECBase::ECString()), requirements(ECBase::ECString()),
-      howToUnlock(ECBase::ECString()), icon(ECBase::ECString()), unlockedDate(ECBase::ECString()), isUnlocked(false),
-      isOnline(false), isNew(false), isSecret(false)
 {
     Init(record);
 }
@@ -1286,10 +1278,10 @@ void GUI::GUICommunityFeatures::RefreshData()
             GUIScreenshotInfo *info = new GUIScreenshotInfo();
             if (info != 0)
             {
-                info->a58.Set(folder + entry.name);
-                info->attr1b8.Set(false);
-                info->a1d8.Set(false);
-                info->a1c8.Set(true);
+                info->filename.Set(folder + entry.name);
+                info->selected.Set(false);
+                info->infoChanged.Set(false);
+                info->display.Set(true);
                 info->category = (int)i;
                 screenshots->push_back(info);
             }
@@ -1330,23 +1322,23 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
     {
         return;
     }
-    if (info->a1d8.Get() != true)
+    if (info->infoChanged.Get() != true)
     {
         return;
     }
-    ECFileAccess::JPGFileAccess jpg(*info->a58.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
+    ECFileAccess::JPGFileAccess jpg(*info->filename.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
     if (jpg.handle != INVALID_HANDLE_VALUE && jpg.isDragonAgeImage == 1)
     {
         ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
-        AssignExif(imageText, L"Hero", info->af8);
-        AssignExif(imageText, L"HeroClassID", info->a120);
-        AssignExif(imageText, L"Date", info->ad0);
-        AssignExif(imageText, L"Description", info->aa8);
-        AssignExif(imageText, L"Title", info->a80);
-        AssignExif(imageText, L"Type", info->a170);
-        AssignExif(imageText, L"Status", info->a148);
+        AssignExif(imageText, L"Hero", info->hero);
+        AssignExif(imageText, L"HeroClassID", info->heroClassID);
+        AssignExif(imageText, L"Date", info->date);
+        AssignExif(imageText, L"Description", info->description);
+        AssignExif(imageText, L"Title", info->title);
+        AssignExif(imageText, L"Type", info->type);
+        AssignExif(imageText, L"Status", info->status);
         jpg.WriteExifIfAny(&imageText);
-        info->a1d8.Set(false);
+        info->infoChanged.Set(false);
     }
 }
 
@@ -1387,23 +1379,23 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
             GUIScreenshotInfo *info = (*arr)[idx];
             if (info != 0 && !info->loaded)
             {
-                ECFileAccess::JPGFileAccess f(*info->a58.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
+                ECFileAccess::JPGFileAccess f(*info->filename.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
                 if (f.handle != INVALID_HANDLE_VALUE && f.isDragonAgeImage)
                 {
-                    info->af8.Set(ExifValue(f.imageText.map, L"Hero"));
-                    info->a120.Set(ExifValue(f.imageText.map, L"HeroClassID"));
-                    info->ad0.Set(ExifValue(f.imageText.map, L"Date"));
+                    info->hero.Set(ExifValue(f.imageText.map, L"Hero"));
+                    info->heroClassID.Set(ExifValue(f.imageText.map, L"HeroClassID"));
+                    info->date.Set(ExifValue(f.imageText.map, L"Date"));
                     ReadExifStatus(info, f.imageText, LocString(0x5c000), L"Status");
-                    info->a80.Set(ExifValue(f.imageText.map, L"Title"));
-                    info->aa8.Set(ExifValue(f.imageText.map, L"Description"));
-                    info->a170.Set(ExifValue(f.imageText.map, L"Type"));
-                    info->a148.Set(ExifValue(f.imageText.map, L"Status"));
+                    info->title.Set(ExifValue(f.imageText.map, L"Title"));
+                    info->description.Set(ExifValue(f.imageText.map, L"Description"));
+                    info->type.Set(ExifValue(f.imageText.map, L"Type"));
+                    info->status.Set(ExifValue(f.imageText.map, L"Status"));
                     ReadExifAspect(info, f.imageText, L"Aspect");
                     info->loaded = true;
                 }
                 else
                 {
-                    info->a58.Set(L"");
+                    info->filename.Set(L"");
                 }
             }
         }
@@ -1422,7 +1414,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
         element = (*attr128.GetValueAddress())[i];
         if (element != 0)
         {
-            if (element->a58.GetValueAddress()->EqualsNoCase(pendingUploadFileName))
+            if (element->filename.GetValueAddress()->EqualsNoCase(pendingUploadFileName))
             {
                 found = element;
                 break;
@@ -1441,17 +1433,17 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
         }
         if (found != 0)
         {
-            found->af8.Set(ExifValue(file.imageText.map, L"Hero"));
-            found->a120.Set(ExifValue(file.imageText.map, L"HeroClassID"));
-            found->ad0.Set(ExifValue(file.imageText.map, L"Date"));
-            found->a80.Set(ExifValue(file.imageText.map, L"Title"));
-            found->aa8.Set(ExifValue(file.imageText.map, L"Description"));
-            found->a170.Set(ExifValue(file.imageText.map, L"Type"));
-            found->a148.Set(*LocString(0x5c000).GetText());
-            found->a198.Set(ExifValue(file.imageText.map, L"Aspect").WideToFloat());
-            found->a1a8.Set(true);
+            found->hero.Set(ExifValue(file.imageText.map, L"Hero"));
+            found->heroClassID.Set(ExifValue(file.imageText.map, L"HeroClassID"));
+            found->date.Set(ExifValue(file.imageText.map, L"Date"));
+            found->title.Set(ExifValue(file.imageText.map, L"Title"));
+            found->description.Set(ExifValue(file.imageText.map, L"Description"));
+            found->type.Set(ExifValue(file.imageText.map, L"Type"));
+            found->status.Set(*LocString(0x5c000).GetText());
+            found->aspect.Set(ExifValue(file.imageText.map, L"Aspect").WideToFloat());
+            found->online.Set(true);
             found->loaded = true;
-            found->a1d8.Set(true);
+            found->infoChanged.Set(true);
             attr128.NotifyObservers();
         }
         else

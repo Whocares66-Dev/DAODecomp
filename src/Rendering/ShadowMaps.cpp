@@ -325,7 +325,7 @@ Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f
 
 // FUNCTION: 0x00451C10 Math::AABB::AABB
 
-// FUNCTION: 0x00451C60 Math::CollisionObject::~CollisionObject
+// FUNCTION: 0x00451C60 Math::AABB::~AABB
 
 // FUNCTION: 0x00451C70 Math::Sphere::~Sphere
 // FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'

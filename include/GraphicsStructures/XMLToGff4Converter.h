@@ -8,8 +8,10 @@
 #include "Gff4/FlatRef.h"
 #include "WStringMap.h"
 #include <string>
+#include <utility>
 #include <vector>
 #include <stddef.h>
+struct Vector3;
 class XML_Document_Node;
 class WideStringStream;
 namespace Physics
@@ -31,10 +33,10 @@ enum XMLNodeType
 };
 int __stdcall ParseNodeType(const ECBase::ECString &name);  // 0x00597530
 int __cdecl GetExportValueId(ECBase::ECString *name);       // 0x0055D770
-int __cdecl ParseVertexSemantic(ECBase::ECString *name);    // 0x005B3AF0
-int __cdecl ParseVertexElementType(ECBase::ECString *name); // 0x005B3C40
-int __cdecl ParsePrimitiveType(ECBase::ECString *name);     // 0x005B3DD0
-int __cdecl ParseIndexType(ECBase::ECString *name);         // 0x005B3DF0
+int __cdecl ParseVertexSemantic(const ECBase::ECString &name);    // 0x005B3AF0
+int __cdecl ParseVertexElementType(const ECBase::ECString &name); // 0x005B3C40
+int __cdecl ParsePrimitiveType(const ECBase::ECString &name);     // 0x005B3DD0
+int __cdecl ParseIndexType(const ECBase::ECString &name);         // 0x005B3DF0
 class XMLToGff4Converter
 {
   public:
@@ -47,8 +49,8 @@ class XMLToGff4Converter
     int ParseShapeType(ECBase::ECString *name);                           // 0x00596C60
     int ParseJointType(ECBase::ECString *name);                           // 0x00596CF0
     int ParseEmitterAttachmentType(ECBase::ECString *name);               // 0x00597000
-    void ReadIntListFromStream(WideStringStream *stream, void *list);     // 0x005B4160
-    void ReadFloatListFromStream(WideStringStream *stream, void *list);   // 0x005B4200
+    void ReadIntListFromStream(WideStringStream *stream, std::vector<unsigned int> *list);       // 0x005B4160
+    void ReadFloatListFromStream(WideStringStream *stream, std::vector<float> *list);            // 0x005B4200
     void ReadUShortListFromStream(WideStringStream *stream, std::vector<unsigned short> *list);  // 0x005B42A0
     int GetCurrentNodeType();                                             // 0x00599E80
     void PopNodeType();                                                   // 0x00599F00
@@ -70,8 +72,8 @@ class XMLToGff4Converter
     void ReadXMLCollisionObject(XML_Document_Node *xmlNode,
                                 Gff4::FlatRef *flatRef);         // 0x00598CB0
     void ReadFloatFromStream(std::wistream *stream, float *out); // 0x005B4340
-    void *ReadByteFromStream(std::wistream &stream,
-                             unsigned char &out); // 0x005B3E30
+    std::wistream &ReadByteFromStream(std::wistream &stream,
+                                      unsigned char &out); // 0x005B3E30
     void ReadXMLJointPulley(XML_Document_Node *node,
                             Gff4::FlatRef *ref); // 0x0059BB60
     void ReadXMLJointD6(XML_Document_Node *xmlNode,
@@ -87,8 +89,8 @@ class XMLToGff4Converter
     int ParseParticleInheritance(ECBase::ECString *name);                       // 0x00596B80
     void ReadVector4FromStream(WideStringStream *stream, float *out);           // 0x005B40A0
     void ReadVector3FromStream(WideStringStream *stream, float *out);           // 0x005B4060
-    void ReadIntAndVector3FromStream(void *stream, void *out);      // 0x005B4120
-    void ReadFloatsFromStream(void *stream, int count, float *out); // 0x005B47C0
+    void ReadIntAndVector3FromStream(WideStringStream *stream, std::pair<unsigned int, Vector3> *drive); // 0x005B4120
+    void ReadFloatsFromStream(WideStringStream *stream, int count, float *out);                          // 0x005B47C0
     int ParseClothAttachmentType(ECBase::ECString *typeName);                   // 0x00596DF0
     // ret 0xC; the library calls it ObjectNodeClothBlueprint::CookClothMesh, but
     // its only caller ReadXMLNodeCloth (0x005A3F95) passes the converter in ecx
@@ -99,8 +101,7 @@ class XMLToGff4Converter
                                             float extent);           // 0x005996E0
     void ParseVector3Text(const ECBase::ECString &text, float *out); // 0x005B4360
     void ParseVector4Text(const ECBase::ECString &text, float *out); // 0x005B4400
-    void ParseIntAndVector3Text(const ECBase::ECString &text,
-                                void *out); // 0x005B4720
+    void ParseIntAndVector3Text(const ECBase::ECString &text, std::pair<unsigned int, Vector3> *out); // 0x005B4720
     void ParseFloatsText(const ECBase::ECString &text, int count,
                          float *out); // 0x005B47F0
 

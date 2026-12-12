@@ -41,7 +41,7 @@ class SoundEventInstance
     int GetParameterIndex(ECBase::ECString *name);                                 // 0x005B66E0
     bool GetProperty(ECBase::ECString *name, void *out);               // 0x005B6700
     bool GetParameterInfoByIndex(int index, EclipsePrivate::ParamInfo *info);               // 0x005B6720
-    unsigned char SetParameterByIndex(int index, const void *info);    // 0x005B6740
+    unsigned char SetParameterByIndex(int index, const EclipsePrivate::ParamInfo *info);    // 0x005B6740
     bool GetGroupName(ECBase::ECString *out);                                      // 0x005B6760
     void Set3DVelocity(const Math::Vector4f *velocity);                // 0x005B6780
     void Set3DPosition(const Math::Vector4f *position);                // 0x005B67D0

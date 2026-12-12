@@ -51,27 +51,6 @@ static inline void ReadTableList(Gff4::ListReader &list, const Gff4::StructReade
 
 extern const unsigned int DAT_00AF046C;
 
-// FUNCTION: 0x004ECD50
-bool C2DASource::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-        return GetIntByIndices(rowIndex, columnIndex, out);
-    return false;
-}
-
-// FUNCTION: 0x004ECD90
-bool C2DASource::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
-{
-    int columnIndex = FindColumn(columnHash);
-    if (columnIndex != -1)
-    {
-        return GetBoolByIndices(rowIndex, columnIndex, out);
-    }
-    return false;
-}
-
-// Folded by /OPT:ICF with C2DASource::Get*ByRowIndex.
 bool G2DA::GetStringByRowIndex(unsigned int rowIndex, unsigned int columnHash, ECBase::ECString *out)
 {
     int columnIndex = FindColumn(columnHash);
@@ -92,6 +71,7 @@ bool G2DA::GetFloatByRowIndex(unsigned int rowIndex, unsigned int columnHash, fl
     return false;
 }
 
+// FUNCTION: 0x004ECD50
 bool G2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
 {
     int columnIndex = FindColumn(columnHash);
@@ -100,6 +80,7 @@ bool G2DA::GetIntByRowIndex(int rowIndex, unsigned int columnHash, int *out)
     return false;
 }
 
+// FUNCTION: 0x004ECD90
 bool G2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned char *out)
 {
     int columnIndex = FindColumn(columnHash);

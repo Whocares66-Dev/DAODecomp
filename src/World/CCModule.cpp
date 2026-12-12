@@ -113,11 +113,6 @@ extern int g_timeBeforeDecay;
 
 extern ECBase::ECString g_emptyString;
 
-template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
-{
-    return arr.RawFirst() != 0 && i < arr.InlineSize();
-}
-
 namespace
 {
 enum FieldTypeCode
@@ -151,14 +146,6 @@ unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames;
-
-static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
-{
-    out.x = orientation.x;
-    out.y = orientation.y;
-    out.z = orientation.z;
-    out.w = orientation.w;
-}
 
 // FUNCTION: 0x005FE060
 inline ArrivalPoint::~ArrivalPoint()
@@ -343,14 +330,13 @@ void CCModule::RunEventScript(CScriptEvent *ev, ECBase::ECString *script, bool f
 // FUNCTION: 0x005FE8A0
 EventListener *CCModule::FindEventListener(unsigned int eventId)
 {
-    for (unsigned int i = 0;; ++i)
+    for (unsigned int i = 0; i < eventListeners.size(); ++i)
     {
-        if (!(i < eventListeners.size()))
-            return 0;
-        EventListener *e = (*eventListeners.GetOrDefault(i));
-        if (e && e->eventType == (int)eventId)
-            return e;
+        EventListener *entry = eventListeners[i];
+        if (entry && entry->eventType == static_cast<int>(eventId))
+            return entry;
     }
+    return 0;
 }
 
 // FUNCTION: 0x005FE900
@@ -604,7 +590,7 @@ int CCModule::ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset)
     const wchar_t *p = s.c_str();
     unsigned idx = FindTagIndex(p);
     idx += offset;
-    if (DynArrayIsValid(tagIndex, idx))
+    if (idx < tagIndex.InlineSize())
     {
         if (s == tagIndex[idx].name)
         {
@@ -619,11 +605,11 @@ int CCModule::ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset)
 int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsigned skip)
 {
     ECBase::ECString s = tag->Left(0x40);
-    CGameObjectArray *objects = 0;
     const wchar_t *p = s.c_str();
     unsigned index = FindTagIndex(p);
-    volatile unsigned skipLeft = skip;
-    for (; DynArrayIsValid(tagIndex, index); ++index)
+    CGameObjectArray *objects = 0;
+    unsigned skipLeft = skip;
+    for (; index < tagIndex.InlineSize(); ++index)
     {
         if (!s.EqualsNoCase(tagIndex[index].name))
             break;
@@ -632,9 +618,9 @@ int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsig
         CGameObject *obj;
         if (objects->GetGameObject(tagIndex[index].objectId, &obj) == DAT_00B59409 && objectType == obj->objectType)
         {
-            if (!(unsigned &)skipLeft)
+            if (!skipLeft)
                 return (tagIndex.At(index))->objectId;
-            --(unsigned &)skipLeft;
+            --skipLeft;
         }
     }
     return -1;
@@ -878,6 +864,8 @@ void CCModule::SetEventEnabled(int eventId, int bEnable)
 
 #pragma inline_depth(2)
 
+// FUNCTION: 0x006017D0 std::_Tree<std::_Tmap_traits<ECBase::ECString,int> >::_Tree
+
 // From src/World/0x00601860_CCModule_GetObjectsInAreaByTag.cpp
 // FUNCTION: 0x00601860
 void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::vector<unsigned int> *out)
@@ -1116,22 +1104,14 @@ unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
     }
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     int count = ids.InlineSize();
-    Quaternion col;
-    col.x = 0.0f;
-    col.y = 0.0f;
-    col.z = 0.0f;
-    col.w = 1.0f;
-    Math::Vector4f pos;
-    pos.w = 1.0f;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
+    Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f, 1.0f);
     ECBase::ECString name;
     for (int i = 0; i < count; ++i)
     {
         Graphics::IBaseObject *obj = ids[i];
         pos = obj->GetPlace();
-        CopyOrientation(col, obj->GetOrientation());
+        orientation = obj->GetOrientation();
         name = *(obj->slot02());
         if (scene)
             scene->RemoveObject(obj, false);
@@ -1142,7 +1122,7 @@ unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
         if (n)
         {
             n->SetPlace(&pos);
-            n->SetOrientation(&col);
+            n->SetOrientation(&orientation);
             scene->AddObject(n, true);
         }
     }

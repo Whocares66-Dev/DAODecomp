@@ -175,7 +175,8 @@ void D3DDriver::D3DIndexStreamDriver::GetMemoryFootprint(int *size, int *extra)
     *extra += length;
 }
 
-// FUNCTION: 0x00870240 Graphics::RenderStream::~RenderStream
+// FUNCTION: 0x00870240 D3DDriver::D3DVertexStream::~D3DVertexStream
+
 // FUNCTION: 0x00870260
 D3DDriver::D3DVertexStreamDriver::~D3DVertexStreamDriver()
 {

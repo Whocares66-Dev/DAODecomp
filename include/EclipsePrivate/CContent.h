@@ -83,9 +83,7 @@ class CContent
     virtual bool GetParameterInfoByIndex(int index,
                                          ParamInfo *out); /* new slot 29, not yet matched, named after
                                                              EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex */
-    virtual bool SetParameterByIndex(int index,
-                                     const void *param);           /* new slot 30, not yet matched, named after
-                                                                      EclipsePrivate::CContent_FMOD::SetParameterByIndex */
+    virtual bool SetParameterByIndex(int index, const ParamInfo *param); // slot 30, 0x00A1C470
     virtual bool SetParameter(const ECBase::ECString *name, float value,
                               bool seek);                                      // slot 31, folded at 0x004137D0
     virtual int GetParameterIndex(ECBase::ECString *name);                     /* new slot 32, not yet matched, named after
@@ -100,8 +98,7 @@ class CContent
                                                                       EclipsePrivate::CContent_FMOD::SetReverbPresetName */
     virtual bool GetEventProperties(EventProperties *out, bool flag);          /* new slot 36, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetEventProperties */
-    virtual bool SetEventProperties(const EventProperties *a);            /* new slot 37, not yet matched, named after
-                                                                      EclipsePrivate::CContent_FMOD::SetEventProperties */
+    virtual bool SetEventProperties(EventProperties *a);                       // slot 37, 0x0091FC50
     virtual bool GetGroupName(ECBase::ECString *outName);                      /* new slot 38, not yet matched, named after
                                                                       EclipsePrivate::CContent_FMOD::GetGroupName */
     virtual void GetCategoryName(ECBase::ECString &outName) const; /* new slot 39, not yet matched, named after

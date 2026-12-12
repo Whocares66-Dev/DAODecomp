@@ -46,7 +46,7 @@ class ModelAnimationTree : public IModelAnimationTree
         void Advance(double dt, unsigned int flags);            // 0x00811BE0
         void RetireIfFinished(GraphicsStructures::Object *model, unsigned int flags); // 0x00811C70
         float GetClipLength();                                  // 0x00811CE0
-        void FireEvents(void *sink, wchar_t *nodeName, unsigned int flags,
+        void FireEvents(unsigned int owner, const wchar_t *nodeName, unsigned int flags,
                         double dt);           // 0x00811D10
         void SetTime(float *seconds);         // 0x00813670
         void SetPreviousTime(float *seconds); // 0x008136C0

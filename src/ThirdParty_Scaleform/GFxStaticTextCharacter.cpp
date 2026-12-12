@@ -56,7 +56,7 @@ GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef *pdef, 
     {
         GFxStaticTextRecord *prec = pdef->TextRecords.Records[i];
         GFxResourceBindData fontData = pbindingDefImpl->GetResourceBinding().GetResourceData(prec->pFont);
-        GFxFontResource *pfont = (GFxFontResource *)fontData.pResource.GetPtr();
+        GFxFontResource *pfont = static_cast<GFxFontResource *>(fontData.pResource.GetPtr());
         if (!pfont)
         {
             GFxLog *plog = pbindingDefImpl->GetLog();

@@ -7,7 +7,6 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include <new>
-namespace GraphicsStructures { class ObjectNode; }
 
 // FUNCTION: 0x005B3260
 GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ObjectNodeEmitterGroupBlueprint()
@@ -22,7 +21,7 @@ GraphicsStructures::ObjectNodeEmitterGroupBlueprint::~ObjectNodeEmitterGroupBlue
 // FUNCTION: 0x005B3330
 unsigned GraphicsStructures::ObjectNodeEmitterGroupBlueprint::GetNodeSize()
 {
-    return 592;
+    return sizeof(ObjectNodeEmitterGroup);
 }
 
 // FUNCTION: 0x005B3340
@@ -32,27 +31,29 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::GetMemoryFootprint(int
     int b;
     *size = 0;
     *extra = 0;
-    *size += 0x150;
+    *size += sizeof(*this);
     ObjectNodeBlueprint::GetMemoryFootprint(&a, &b);
     *size += a;
     *extra += b;
 }
 
 // FUNCTION: 0x005B3380
-void *__cdecl GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ConstructNode(void *memory, GraphicsStructures::Object *a, GraphicsStructures::ObjectNodeBlueprint *b)
+void *__cdecl GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ConstructNode(
+    void *memory, GraphicsStructures::Object *a, GraphicsStructures::ObjectNodeBlueprint *b)
 {
-    return new (memory)
-        ObjectNodeEmitterGroup((a), (b));
+    return new (memory) ObjectNodeEmitterGroup(a, b);
 }
 
+// FUNCTION: 0x005B33E0 GraphicsStructures::ObjectNodeEmitterGroupBlueprint::`scalar deleting destructor'
+
 // FUNCTION: 0x005B3400
-void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object *a1, GraphicsStructures::ObjectNode *groupNode)
+void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(Object *a1,
+                                                                         GraphicsStructures::ObjectNode *groupNode)
 {
-    GraphicsStructures::ObjectNode *node = groupNode;
-    unsigned int count = node->GetChildCount();
+    unsigned int count = groupNode->GetChildCount();
     for (unsigned int index = 0; index < count; ++index)
     {
-        GraphicsStructures::ObjectNode *child = node->GetChild(index);
+        GraphicsStructures::ObjectNode *child = groupNode->GetChild(index);
         Graphics::IRenderableNode *n = child->vf2C();
         if (n != 0 && ((n->GetKind() & 6) != 0 || (n->GetKind() & 7) != 0 || (n->GetKind() & 0x13) != 0 ||
                        (n->GetKind() & 0x14) != 0))
@@ -87,6 +88,6 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterGroupBluepr
             node->AddChild(child);
         }
     }
-    owner->AddRenderableNode(&static_cast<Graphics::IRenderableNode &>(*node));
+    owner->AddRenderableNode(node);
     return node;
 }

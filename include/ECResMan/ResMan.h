@@ -36,6 +36,7 @@ bool IsGpuRimName(const ECBase::ECString *name); // 0x004CC2F0
 class ResMan
 {
   public:
+    typedef void(__stdcall *SourceListener)(int event, ResourceSource *source);
     typedef ResourceSource *(__stdcall *SourceMakerFn)(const ECBase::ECString *, int, void *, int, int);
 
     ResMan();                                 // 0x004C7880
@@ -45,7 +46,7 @@ class ResMan
     bool ListNames(NameList *names, const ECBase::ECString &name, const ECBase::ECString &type, unsigned char loaded,
                    const ECBase::ECString &filter);                                                    // 0x004C56B0
     bool ResolveFilePath(ECBase::ECString *inOutName);                                                 // 0x004C5950
-    void NotifySourceListeners(int event, void *source);                                               // 0x004C57A0
+    void NotifySourceListeners(int event, ResourceSource *source);                                     // 0x004C57A0
     void LoadRimTextures();                                                                            // 0x004C5AB0
     ResourceSource *MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d, int e); // 0x004C5BA0
     Resource *FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3,
@@ -98,8 +99,7 @@ class ResMan
                                                       // 0x004C6965 tests it
     Multithreading::Mutex mutex;                      // +0x10C: constructor 0x004CB280 (0x004C7965);
                                                       // RescanDirectorySources 0x004C6948
-    ECBase::ECDynArray<void(__stdcall *)(int, void *)> dynArray; // +0x12C: ECBase::ECDynArray<?>(0), constructor
-                                                                 // 0x005D27A0 (0x004C7976); ends at 0x13C
+    ECBase::ECDynArray<SourceListener> sourceListeners; // +0x12C, default listener at 0x00C2BE2C
 };
 
 ResMan *Manager(); // 0x004C7990: creates the singleton on first use

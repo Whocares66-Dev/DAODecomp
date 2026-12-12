@@ -24,17 +24,16 @@ EclipsePrivate::CContentRenderer::~CContentRenderer()
 }
 
 // FUNCTION: 0x005BDD00
-void EclipsePrivate::CContentRenderer::SetListenerPosition(const float *position)
+void EclipsePrivate::CContentRenderer::SetListenerPosition(const Math::Vector4f *position)
 {
-    __m128 v = _mm_load_ps(position);
-    this->listenerPosition.v = v;
+    listenerPosition.v = position->v;
 }
 
 // FUNCTION: 0x005BDD20
-void EclipsePrivate::CContentRenderer::SetListenerOrientation(const float *forward, const float *up)
+void EclipsePrivate::CContentRenderer::SetListenerOrientation(const Math::Vector4f *forward, const Math::Vector4f *up)
 {
-    this->listenerUp.v = *(const __m128 *)up;
-    this->listenerForward.v = *(const __m128 *)forward;
+    listenerUp.v = up->v;
+    listenerForward.v = forward->v;
 }
 
 // The exe shares this with other identical functions (0x00738C90).
@@ -281,7 +280,7 @@ bool EclipsePrivate::CContent::SetCustomRolloffMaxDistance(float)
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
-bool EclipsePrivate::CContent::SetEventProperties(EventProperties const *)
+bool EclipsePrivate::CContent::SetEventProperties(EventProperties *)
 {
     return 0;
 }
@@ -340,7 +339,7 @@ bool EclipsePrivate::CContent::SetPlaybackPositionMs(unsigned long long)
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::SetParameterByIndex(int, void const *)
+bool EclipsePrivate::CContent::SetParameterByIndex(int, const EclipsePrivate::ParamInfo *)
 {
     return 0;
 }

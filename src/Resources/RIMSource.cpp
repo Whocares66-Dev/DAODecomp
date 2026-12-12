@@ -14,7 +14,6 @@
 #include "TexManager.h"
 #include <limits>
 #include "Diagnostics.h"
-#include "ResourceArray.h"
 #include "Renderer/SOSemanticOverride.h"
 
 extern const unsigned char DAT_00AF0460;
@@ -149,32 +148,9 @@ bool ECResMan::RIMSource::Inflate()
 
 // FUNCTION: 0x004CC430 Resource::Resource
 
-// FUNCTION: 0x004CC4A0
-ResourceArray::Entry *ResourceArray::Copy(Entry *first, Entry *last, Entry *dest)
-{
-    while (first != last)
-    {
-        *dest = *first;
-        ++first;
-        ++dest;
-    }
-    return dest;
-}
+// FUNCTION: 0x004CC4A0 std::_Copy_opt<Resource *,Resource *,std::forward_iterator_tag>
 
-// FUNCTION: 0x004CC520
-ResourceArray::Entry *ResourceArray::CopyBackward(Entry *first, Entry *last, Entry *dest)
-{
-    if (first != last)
-    {
-        do
-        {
-            --last;
-            --dest;
-            *dest = *last;
-        } while (last != first);
-    }
-    return dest;
-}
+// FUNCTION: 0x004CC520 std::_Copy_backward_opt<Resource *,Resource *,std::forward_iterator_tag>
 
 // FUNCTION: 0x004CC5A0
 bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *continuationTask, ReadRequest *continuationStatus)
@@ -305,14 +281,7 @@ bool ECResMan::RIMSource::TryBeginRun(unsigned int *status)
     return ok;
 }
 
-// FUNCTION: 0x004CC920
-void ResourceArray::Fill(Entry *first, Entry *last, Entry *src)
-{
-    for (; first != last; ++first)
-    {
-        *first = *src;
-    }
-}
+// FUNCTION: 0x004CC920 std::_Fill<Resource *,Resource>
 
 // FUNCTION: 0x004CC9A0
 ECResMan::RIMSource::~RIMSource()
@@ -430,30 +399,7 @@ bool ECResMan::RIMSource::FinishLoad()
     return done;
 }
 
-// FUNCTION: 0x004CCDF0
-ResourceArray::Entry *ResourceArray::CopyToNew(Entry *first, Entry *last, Entry *dest)
-{
-    ResourceArray::Entry *start = dest;
-    try
-    {
-        for (; first != last; ++first)
-        {
-            Entry *cur = dest;
-            new (cur) Entry(*first);
-            ++dest;
-        }
-    }
-    catch (...)
-    {
-        while (start != dest)
-        {
-            start->~Entry();
-            ++start;
-        }
-        throw;
-    }
-    return dest;
-}
+// FUNCTION: 0x004CCDF0 std::_Uninit_copy<Resource *,Resource *,std::allocator<Resource> >
 
 // FUNCTION: 0x004CCEE0 ECResMan::RIMSource::`scalar deleting destructor'
 

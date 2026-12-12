@@ -212,14 +212,14 @@ ECBase::ECString *Physics::PhysicsActor::GetName()
 }
 
 // FUNCTION: 0x0081CE60
-float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
+Vector3f *Physics::PhysicsActor::GetRandomPointInShape(Vector3f *out, NxShape *shape)
 {
     if (!shape)
     {
         const Vector3f &z = Vector3f::Zero();
-        out[0] = z.x;
-        out[1] = z.y;
-        out[2] = z.z;
+        out->x = z.x;
+        out->y = z.y;
+        out->z = z.z;
         return out;
     }
     if (shape->isBox())
@@ -230,9 +230,9 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         unsigned int s1 = s_randomSeed * 0x343fd + 0x269ec3, s2 = s1 * 0x343fd + 0x269ec3, s3 = s2 * 0x343fd + 0x269ec3;
         s_randomSeed = s3;
         int x = (s3 >> 16) & 0x7fff, y = (s2 >> 16) & 0x7fff, z = (s1 >> 16) & 0x7fff;
-        out[0] = (float)(x * 6.103701889514923e-05 - 1.0) * hi.x + lo.x;
-        out[1] = (float)(y * 6.103701889514923e-05 - 1.0) * hi.y + lo.y;
-        out[2] = (float)((float)z * 6.103701889514923e-05 - 1.0) * hi.z + lo.z;
+        out->x = (float)(x * 6.103701889514923e-05 - 1.0) * hi.x + lo.x;
+        out->y = (float)(y * 6.103701889514923e-05 - 1.0) * hi.y + lo.y;
+        out->z = (float)((float)z * 6.103701889514923e-05 - 1.0) * hi.z + lo.z;
         return out;
     }
     if (shape->isCapsule())
@@ -249,7 +249,7 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         Math::Vector4f weightedStart = Scale(lo, t);
         const Vector3f *direction = GetGeodesicSphere()->GetRandomVertex();
         Math::Vector4f radialOffset = Scale(*direction, radius);
-        _mm_store_ps(out, _mm_add_ps(_mm_add_ps(weightedStart.v, weightedEnd.v), radialOffset.v));
+        out->simd = _mm_add_ps(_mm_add_ps(weightedStart.v, weightedEnd.v), radialOffset.v);
         return out;
     }
     if (shape->isSphere())
@@ -263,13 +263,13 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         float t = a * radius;
         Math::Vector4f vec;
         ScaleInto(vec, *direction, t);
-        _mm_store_ps(out, _mm_add_ps(center.simd, vec.v));
+        out->simd = _mm_add_ps(center.simd, vec.v);
         return out;
     }
     const Vector3f &z = Vector3f::Zero();
-    out[0] = z.x;
-    out[1] = z.y;
-    out[2] = z.z;
+    out->x = z.x;
+    out->y = z.y;
+    out->z = z.z;
     return out;
 }
 
@@ -665,7 +665,7 @@ NxActor *Physics::PhysicsActor::GetNxActor(unsigned int index)
 }
 
 // FUNCTION: 0x0081E970
-float *Physics::PhysicsActor::GetRandomPointInside(float *out)
+Vector3f *Physics::PhysicsActor::GetRandomPointInside(Vector3f *out)
 {
     unsigned int count = nxActors.size();
     unsigned int r = Random15() % count;

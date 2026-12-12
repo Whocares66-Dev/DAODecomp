@@ -370,16 +370,15 @@ bool SoundManager::FlushListenerPosition()
         p.z = r->listenerPosition.z;
         if (Vector3::NotEquals(&listenerPosition, &p))
         {
-            renderer->SetListenerPosition(&listenerPosition.x);
+            renderer->SetListenerPosition(&listenerPosition);
             return true;
         }
     }
     return false;
 }
 
-// From src/Audio/0x005B64A0_SoundManager_SetListenerOrientation.cpp
 // FUNCTION: 0x005B64A0
-void SoundManager::SetListenerOrientation(const float *forward, const float *up)
+void SoundManager::SetListenerOrientation(const Math::Vector4f *forward, const Math::Vector4f *up)
 {
     if (renderer)
     {
@@ -387,13 +386,12 @@ void SoundManager::SetListenerOrientation(const float *forward, const float *up)
     }
 }
 
-// From src/Audio/0x005B64C0_SoundManager_SetListenerOrientationFromQuat.cpp
 // FUNCTION: 0x005B64C0
 void SoundManager::SetListenerOrientationFromQuat(const Quaternion *quat)
 {
     __declspec(align(16)) Vector3 v;
-    __declspec(align(16)) Vector3 fwd;
-    __declspec(align(16)) Vector3 up;
+    Math::Vector4f fwd;
+    Math::Vector4f up;
 
     v.x = 0.0f;
     v.y = 1.0f;
@@ -405,7 +403,7 @@ void SoundManager::SetListenerOrientationFromQuat(const Quaternion *quat)
     v.z = -1.0f;
     Quaternion::RotateVector(&fwd, quat, &v);
 
-    SetListenerOrientation(&up.x, &fwd.x);
+    SetListenerOrientation(&up, &fwd);
 }
 
 // FUNCTION: 0x005B6530
@@ -549,9 +547,8 @@ bool SoundEventInstance::GetParameterInfoByIndex(int index, EclipsePrivate::Para
     return false;
 }
 
-// From src/Audio/0x005B6740_SoundEventInstance_SetParameterByIndex.cpp
 // FUNCTION: 0x005B6740
-unsigned char SoundEventInstance::SetParameterByIndex(int index, const void *info)
+unsigned char SoundEventInstance::SetParameterByIndex(int index, const EclipsePrivate::ParamInfo *info)
 {
     unsigned char r = 0;
     if (content != 0)

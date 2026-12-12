@@ -1102,11 +1102,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
             if (params.flags1 & 0x20)
             {
                 Math::Vector4f rotated;
-                const Vector3 *accel = reinterpret_cast<const Vector3 *>(&params.worldAxisAcceleration);
-                Vector3 *world =
-                    Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated),
-                                             &static_cast<const Quaternion &>(owner->GetOrientation()), accel);
-                acceleration = _mm_load_ps(&world->x);
+                const Math::Vector4f *accel = &params.worldAxisAcceleration;
+                Math::Vector4f *world = Quaternion::RotateVector(
+                    &rotated, &static_cast<const Quaternion &>(owner->GetOrientation()), accel);
+                acceleration = world->v;
             }
             else
             {
@@ -1156,8 +1155,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                                 else
                                 {
                                     NxShape *target = shape->ptr;
-                                    Math::Vector4f point;
-                                    spawnPosition.simd = _mm_load_ps(actor->GetRandomPointInShape(&point.x, target));
+                                    Vector3f point(Vector3f::Uninitialized);
+                                    spawnPosition.simd = actor->GetRandomPointInShape(&point, target)->simd;
                                 }
                                 SpawnParticle(&spawnPosition.x, &spawnDirection.x, &context, it->useNormalForVelocity);
                             }

@@ -169,7 +169,7 @@ void GFxTextParagraphFormat::InitByDefaultValues()
 void GFxTextParagraphFormat::AllocTabStops(UInt num)
 {
     FreeTabStops();
-    pTabStops = (UInt *)GALLOC((num + 1) * sizeof(UInt));
+    pTabStops = static_cast<UInt *>(GALLOC((num + 1) * sizeof(UInt)));
     pTabStops[0] = num;
 }
 

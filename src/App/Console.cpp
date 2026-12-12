@@ -8,7 +8,6 @@
 #include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
-#include "PtrVector.h"
 #include <limits>
 #include "ECResMan.h"
 
@@ -571,26 +570,7 @@ bool Console::Console::AddFunction(ConsoleFunc *func, const ECBase::ECString &na
     return nameMap.Insert(key, func);
 }
 
-// FUNCTION: 0x00843090
-void PtrVector::DeleteAll(unsigned char release)
-{
-    size_t count = items.size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        void *item = items[i];
-        ::operator delete(item);
-    }
-    if (release)
-    {
-        items.clear();
-        std::vector<void *> empty;
-        empty.swap(items);
-    }
-    else
-    {
-        items.resize(0, 0);
-    }
-}
+// FUNCTION: 0x00843090 ECBase::ECDynArray<Console::MessagePosition *>::DeleteAll
 
 // FUNCTION: 0x008431A0
 int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, float seconds)

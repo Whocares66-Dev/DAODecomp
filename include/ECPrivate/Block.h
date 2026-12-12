@@ -59,10 +59,10 @@ struct Block
     }
     // Explicit alignment uses the full mask. Reallocation uses the stored shift
     // and narrows the mask to the address width before rounding.
-    template <class Mask> static void *AlignAddress(void *address, Mask mask)
+    template <class Mask> static char *AlignAddress(char *address, Mask mask)
     {
         const uintptr_t value = reinterpret_cast<uintptr_t>(address);
-        return reinterpret_cast<void *>((value + mask) & ~mask);
+        return reinterpret_cast<char *>((value + mask) & ~mask);
     }
     void *AlignedPayload(unsigned int shift)
     {
@@ -101,13 +101,14 @@ struct Block
     {
         return reinterpret_cast<Block *>(Bytes() - bytes);
     }
-    Footer *PrecedingFooter()
+    // The boundary can be the start of another block or the end of the arena.
+    Footer *FooterBefore(unsigned int boundary)
     {
-        return reinterpret_cast<Footer *>(this) - 1;
+        return reinterpret_cast<Footer *>(Bytes() + boundary - sizeof(Footer));
     }
     Footer *EndFooter()
     {
-        return Plus(size)->PrecedingFooter();
+        return FooterBefore(size);
     }
     ptrdiff_t OffsetTo(const void *p)
     {

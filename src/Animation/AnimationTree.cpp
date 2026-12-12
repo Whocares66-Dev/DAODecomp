@@ -99,7 +99,8 @@ float ModelAnimationTree::Entry::GetClipLength()
 }
 
 // FUNCTION: 0x00811D10
-void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeName, unsigned int flags, double dt)
+void Animation::ModelAnimationTree::Entry::FireEvents(unsigned int owner, const wchar_t *nodeName, unsigned int flags,
+                                                      double dt)
 {
     if (!IsValid())
         return;
@@ -120,7 +121,7 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeN
         position -= cycleTicks;
     }
 
-    eventIndex = Get()->SweepEvents((unsigned int)sink, nodeName, dt, (GetClipLength() / 65535.0f) * position,
+    eventIndex = Get()->SweepEvents(owner, nodeName, dt, (GetClipLength() / 65535.0f) * position,
                                     (GetClipLength() / 65535.0f) * previousTime, notifyTime, eventIndex,
                                     (flags & 1) == 0, tween.currentWeight > 0.0f);
 }
@@ -152,14 +153,14 @@ ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafe
 }
 
 // FUNCTION: 0x00811F70
-wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
+const wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
 {
     const int offset = nodes[index].nameOffset;
     if (offset == -1)
     {
         return 0;
     }
-    return const_cast<wchar_t *>(Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(nameBase, offset));
+    return Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(nameBase, offset);
 }
 
 // FUNCTION: 0x00811FA0
@@ -295,7 +296,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
     Gff4::ListReader list;
     gff->ReadList(&list, FindField(*gff, 0xfb5));
     const char *data = static_cast<const char *>(list.base);
-    nodes = const_cast<Node *>(Gff4::StructReader::ListPointer::EntriesAt<Node>(data, 0));
+    nodes = Gff4::StructReader::ListPointer::EntriesAt<Node>(data, 0);
     nodeCount = Gff4::ListCount(list);
 
     clips = new Multithreading::SynchSafePointer<ModelAnimation>[nodeCount];

@@ -5,6 +5,7 @@
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECPrivate/Block.h"
+#include <new>
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>
@@ -108,7 +109,8 @@ bool ECPrivate::Pool::ContainsAddress(void *ptr)
 {
     if (firstBlock != 0)
     {
-        return ptr >= firstBlock && ptr < firstBlock->Plus(usableSize);
+        const char *begin = firstBlock->Bytes();
+        return ptr >= begin && ptr < begin + usableSize;
     }
     return false;
 }
@@ -281,7 +283,7 @@ ECPrivate::Block *ECPrivate::Pool::GetPreviousBlock(Block *block)
 {
     if (block == 0)
     {
-        Block::Footer *ftr = firstBlock->Plus(usableSize)->PrecedingFooter();
+        Block::Footer *ftr = firstBlock->FooterBefore(usableSize);
         if (ContainsAddress(ftr))
         {
             Block *p = firstBlock->Plus(usableSize - ftr->size);
@@ -293,7 +295,7 @@ ECPrivate::Block *ECPrivate::Pool::GetPreviousBlock(Block *block)
     }
     else
     {
-        Block::Footer *ftr = block->PrecedingFooter();
+        Block::Footer *ftr = block->FooterBefore(0);
         if (ContainsAddress(ftr))
         {
             Block *p = block->Minus(ftr->size);
@@ -550,20 +552,20 @@ bool ECPrivate::Pool::FormatArena()
 {
     bool result = false;
     memset(freeLists, 0, sizeof(freeLists));
-    Block *base = static_cast<Block *>(arena);
-    Block *block = Block::FromPayload(base->AlignedPayload(16));
-    unsigned int offset = base->OffsetTo(block);
+    char *base = static_cast<char *>(arena);
+    char *start = Block::AlignAddress(base + sizeof(Block), Block::AlignmentMask(16)) - sizeof(Block);
+    unsigned int offset = start - base;
     usableSize = 0;
     firstBlock = 0;
     unkF8 = 1;
     if (offset < arenaSize)
     {
-        unsigned int size = block->OffsetTo(base->Plus(arenaSize));
+        unsigned int size = base + arenaSize - start;
         usableSize = size;
         if (size >= granule)
         {
-            firstBlock = block;
-            InitBlock(block, size, 8, 0, 0, 0, -1);
+            firstBlock = new (start) Block;
+            InitBlock(firstBlock, size, 8, 0, 0, 0, -1);
             AddFreeBlock(firstBlock);
             result = true;
         }
@@ -770,7 +772,7 @@ ECPrivate::Block *ECPrivate::Pool::SplitBlock(Block *block, unsigned int newSize
 {
     if (block != 0)
     {
-        Block *rem = block->Plus(newSize);
+        Block *rem = new (block->Bytes() + newSize) Block;
         InitBlock(rem, block->size - newSize, 0, 0, 0, 0, -1);
         block->size = newSize;
         SetFooter(block, newSize, 0);

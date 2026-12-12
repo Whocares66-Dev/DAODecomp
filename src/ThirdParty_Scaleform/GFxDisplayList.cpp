@@ -7,7 +7,9 @@
 #include "gfx/GFxFilterDesc.h"
 #include "gfx/GFxCharacter.h"
 
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+template __declspec(noinline) void GTL::garray_base<
+    GFxDisplayList::DisplayEntry,
+    GTL::garray<GFxDisplayList::DisplayEntry> >::insert(UPInt, const GFxDisplayList::DisplayEntry &);
 
 // FUNCTION: 0x009DABB0
 int GFxDisplayList::FindDisplayIndex(int depthArg)
@@ -274,9 +276,6 @@ void GFxDisplayList::VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, U
 // FUNCTION: 0x009DB1A0 std::garray_base<GFxDisplayList::DisplayEntry>::remove
 
 // FUNCTION: 0x009DB200 std::garray_base<GFxDisplayList::DisplayEntry>::insert
-template __declspec(noinline) void GTL::garray_base<
-    GFxDisplayList::DisplayEntry,
-    GTL::garray<GFxDisplayList::DisplayEntry> >::insert(UPInt, const GFxDisplayList::DisplayEntry &);
 
 // FUNCTION: 0x009DB280
 bool GFxDisplayList::SwapDepths(int depth1, int depth2)

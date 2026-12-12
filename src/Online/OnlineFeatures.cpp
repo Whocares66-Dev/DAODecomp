@@ -722,7 +722,7 @@ void Gff4::Block::SetStringPtr(unsigned int offset, const wchar_t **str)
     const wchar_t *data = *str;
     File *f = this->file;
     int len = wcslen(data) + 1;
-    void *blk = f->NewBlockFwd(TypeWord(kFieldTypeString), len, data);
+    Block *blk = f->NewBlockFwd(TypeWord(kFieldTypeString), len, data);
     this->SetChild(offset, blk);
 }
 
@@ -4179,8 +4179,8 @@ void OnlineFeatures::Update()
             vec11C.RemoveAt(0);
         }
     }
-    if (vec6B80.size() && CanShowOnlineScreen(0x37) && g_clientExoApp && g_clientExoApp->guiSystem &&
-        *vec6B80.At(0) >= 0 && *vec6B80.At(0) < (int)vec6EF0.GetCount())
+    if (vec6B80.size() && CanShowOnlineScreen(OnlineSceneAchievementUnlocked) && g_clientExoApp &&
+        g_clientExoApp->guiSystem && *vec6B80.At(0) >= 0 && *vec6B80.At(0) < (int)vec6EF0.GetCount())
     {
         ECBase::ECString title(*LocString(0x5b89b).GetText());
         ECBase::ECString name((vec6EF0.At(*vec6B80.At(0)))->str48);

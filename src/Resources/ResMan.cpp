@@ -147,14 +147,12 @@ bool ECResMan::ResMan::ListNames(NameList *names, const ECBase::ECString &name, 
 
 // From src/Resources/0x004C57A0_ECResMan_ResMan_NotifySourceListeners.cpp
 // FUNCTION: 0x004C57A0
-void ECResMan::ResMan::NotifySourceListeners(int event, void *source)
+void ECResMan::ResMan::NotifySourceListeners(int event, ResourceSource *source)
 {
-    typedef void(__stdcall * ListenerFn)(int, void *);
-    unsigned count = dynArray.InlineSize();
+    unsigned count = sourceListeners.InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        ListenerFn &fn = dynArray[i];
-        fn(event, source);
+        sourceListeners[i](event, source);
     }
 }
 
@@ -577,7 +575,7 @@ ECResMan::RimMap::RimMap(RimEntry fallback) : ECBase::ECHashMap<ECBase::ECString
 // FUNCTION: 0x004C7880
 ECResMan::ResMan::ResMan()
     : sweepSuspendCount(0), sourceList(0), typeMap(0), lockMutex(true, 0), makerMap(), rimMap(RimEntry()),
-      rimMutex(true, 0), sourcesOut(0), mutex(true, 0), dynArray(0)
+      rimMutex(true, 0), sourcesOut(0), mutex(true, 0), sourceListeners(0)
 {
 }
 
@@ -642,8 +640,7 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
         {
             const RimEntry &existing = cur.first->second;
             // NOTE: ComesBefore (0x004E6660) is inverted and means "sorts after".
-            if (static_cast<unsigned char>(source->ComesBefore(existing.source)) != 0 || existing.state == 2 ||
-                existing.state == 1)
+            if (source->ComesBefore(existing.source) || existing.state == 2 || existing.state == 1)
             {
                 replace = false;
             }
@@ -705,7 +702,7 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *source)
                     if (current->name == source->name)
                         goto nextType;
                     // ComesBefore (0x004E6660) means "sorts after": insert `source` before `current`.
-                    if (static_cast<char>(current->ComesBefore(source)))
+                    if (current->ComesBefore(source))
                     {
                         position.first = cursor.first;
                         position.second = valid;
@@ -792,7 +789,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                             goto done;
                         }
                         // ComesBefore (0x004E6660) means "sorts after": insert `source` before `cur`.
-                        if (static_cast<char>(cur->ComesBefore(source)))
+                        if (cur->ComesBefore(source))
                         {
                             insertAt.first = pr.first;
                             insertAt.second = pr.second;

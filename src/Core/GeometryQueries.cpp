@@ -21,19 +21,9 @@ static inline Math::Vector4f LineDifference(const Math::Vector4f &a, const Math:
     return Math::Vector4f(_mm_sub_ps(a.v, b.v));
 }
 
-static inline float SquareLineComponent(float value)
-{
-    return value * value;
-}
-
 static inline float LineDot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.y * b.y + a.x * b.x + a.z * b.z;
-}
-
-static inline float LineLengthSquared(const Math::Vector4f &v)
-{
-    return SquareLineComponent(v.y) + SquareLineComponent(v.x) + SquareLineComponent(v.z);
 }
 
 static inline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
@@ -46,7 +36,7 @@ static inline float Square(float v)
     return v * v;
 }
 
-static __forceinline float LengthSquared(const Vector3f &v)
+template <class V> static __forceinline float LengthSquared(const V &v)
 {
     return Square(v.y) + Square(v.x) + Square(v.z);
 }
@@ -54,9 +44,9 @@ static __forceinline float LengthSquared(const Vector3f &v)
 static inline float Range(float &t, const double &hi, const double &lo)
 {
     if (hi < t)
-        t = (hi);
+        t = hi;
     if (lo > t)
-        t = (lo);
+        t = lo;
     return t;
 }
 
@@ -75,7 +65,7 @@ Math::Vector4f Geometry::ProjectOnLine(const Math::Vector4f *a, const Math::Vect
 {
     static Math::Vector4f s_lineDir(0.0f, 0.0f, 0.0f);
     s_lineDir.v = LineDifference(*b, *a).v;
-    float len2 = LineLengthSquared(s_lineDir);
+    float len2 = LengthSquared(s_lineDir);
     if (len2 != 0.0f)
     {
         len2 = LineDot(LineDifference(*p, *a), s_lineDir) / len2;

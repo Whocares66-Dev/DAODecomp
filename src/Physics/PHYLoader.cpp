@@ -90,6 +90,18 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int
     return result;
 }
 
+static inline void ReadPhyStruct(Gff4::StructReader *reader, unsigned id, Gff4::StructReader &out)
+{
+    Gff4::GenericRef value;
+    reader->GetValueRefById(&value, id);
+    Gff4::GenericRef ref;
+    ref.image = value.image;
+    ref.imageSize = value.imageSize;
+    ref.typeIndex = value.typeIndex & 0xffff;
+    ref.a = value.a;
+    ref.GetStructReader(&out);
+}
+
 static inline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)
 {
     unsigned offset;
@@ -97,7 +109,7 @@ static inline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &
     ref.image = list.image;
     ref.imageSize = list.imageSize;
     ref.a = offset;
-    ref.typeIndex = static_cast<unsigned short>(entry[0]);
+    ref.typeIndex = entry[0] & 0xffff;
 }
 
 static inline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
@@ -189,16 +201,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     part->SetShapeFadeable(fadeable);
 
     Gff4::StructReader shape;
-    {
-        Gff4::GenericRef value;
-        reader->GetValueRefById(&value, Gff4::FieldId::MMHShapeTypeStruct);
-        Gff4::GenericRef ref;
-        ref.image = value.image;
-        ref.imageSize = value.imageSize;
-        ref.typeIndex = static_cast<unsigned short>(value.typeIndex);
-        ref.a = value.a;
-        ref.GetStructReader(&shape);
-    }
+    ReadPhyStruct(reader, Gff4::FieldId::MMHShapeTypeStruct, shape);
     switch (type)
     {
     case 2: {
@@ -267,7 +270,6 @@ inline float ReadFloatById(Gff4::StructReader &r, unsigned int id, float def)
 
 } // namespace
 
-// The GFF reader takes a mutable default pointer and only reads its components.
 static __forceinline const Math::Vector4f &ReadJointLimit(Gff4::StructReader &reader, Math::Vector4f &out, unsigned id,
                                                           const Math::Vector4f *fallback)
 {
@@ -338,16 +340,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         part->SetJointCollisionEnabled(collide != 0);
     }
 
-    {
-        Gff4::GenericRef tmpRef;
-        reader->GetValueRefById(&tmpRef, Gff4::FieldId::MMHJointTypeStruct);
-        Gff4::GenericRef jointRef;
-        jointRef.image = tmpRef.image;
-        jointRef.imageSize = tmpRef.imageSize;
-        jointRef.typeIndex = static_cast<unsigned short>(tmpRef.typeIndex);
-        jointRef.a = tmpRef.a;
-        jointRef.GetStructReader(&jointData);
-    }
+    ReadPhyStruct(reader, Gff4::FieldId::MMHJointTypeStruct, jointData);
 
     // Scratch values shared by the joint-type cases below (drive, motor and projection settings).
     unsigned int driveType;
@@ -381,8 +374,8 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         }
 
         Math::Vector4f tmp1;
-        part->SetD6LinearLimit(*jointData.ReadFloatVector4ById(&tmp1, Gff4::FieldId::MMHJoint6dofLinearLimit,
-                                                               const_cast<float *>(&GetZeroVector4()->x)));
+        part->SetD6LinearLimit(
+            *jointData.ReadFloatVector4ById(&tmp1, Gff4::FieldId::MMHJoint6dofLinearLimit, &GetZeroVector4()->x));
 
         Math::Vector4f tmp2;
         limitA = ReadJointLimit(jointData, tmp2, Gff4::FieldId::MMHJoint6dofSwing1Limit, GetZeroVector4());

@@ -18,7 +18,8 @@ unsigned char MemoryReadStream::readByte() const
 // FUNCTION: 0x0083A590
 unsigned short MemoryReadStream::readWord() const
 {
-    const NxU16 value = *reinterpret_cast<const NxU16 *>(cursor);
+    NxU16 value;
+    memcpy(&value, cursor, sizeof(value));
     cursor += sizeof(value);
     return value;
 }
@@ -26,7 +27,8 @@ unsigned short MemoryReadStream::readWord() const
 // FUNCTION: 0x0083A5A0
 unsigned int MemoryReadStream::readDword() const
 {
-    const NxU32 value = *reinterpret_cast<const NxU32 *>(cursor);
+    NxU32 value;
+    memcpy(&value, cursor, sizeof(value));
     cursor += sizeof(value);
     return value;
 }

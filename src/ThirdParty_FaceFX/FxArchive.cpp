@@ -7,6 +7,7 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "FxSDK.h"
 #include "OC3Ent/Face/FxName.h"
+#include "OC3Ent/Face/FxHashBucket.h"
 #include "OC3Ent/Face/FxHashTable.h"
 
 namespace OC3Ent
@@ -59,13 +60,6 @@ template <> inline FxArray<FxObject *>::~FxArray()
 template <> inline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
 {
     ReleaseStorage();
-}
-
-template <> inline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
-{
-    data = AllocateArrayStorage<FxArchive::ClassVersion>(length);
-    capacity = length;
-    count = 0;
 }
 
 // Folds into FxArray<FxUnknown_00A09060::Entry>::~FxArray (0x00A09450, FxName's object).
@@ -356,11 +350,8 @@ void ConstructArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchiv
     new (destination) FxArchive::NameEntry(source);
 }
 
-// FUNCTION: 0x00A0E970
-void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion *source)
-{
-    new (destination) FxArchive::ClassVersion(*source);
-}
+// FUNCTION: 0x00A0E970 OC3Ent::Face::ConstructInternedNameEntry<OC3Ent::Face::FxArchive::ClassVersion>
+template void ConstructInternedNameEntry(FxArchive::ClassVersion *, const FxArchive::ClassVersion *);
 
 static inline void ReadNameVersion(FxArchive &archive)
 {
@@ -443,9 +434,7 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
         FxArray tmp(length);
         for (; tmp.count < count; ++tmp.count)
         {
-            const FxArchive::NameEntry &source = data[tmp.count];
-            FxArchive::NameEntry *destination = tmp.data + tmp.count;
-            new (destination) FxArchive::NameEntry(&source);
+            ConstructInline(tmp.data + tmp.count, data[tmp.count]);
         }
         ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
         ++tmp.count;
@@ -504,29 +493,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
 // FUNCTION: 0x00A0EE60
 template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::ClassVersion &entry)
 {
-    if (count >= capacity)
-    {
-        unsigned int length;
-        if (capacity == 0)
-            length = 1;
-        else
-            length = capacity * 2;
-        FxArray replacement(length, reserveStorage);
-        for (; replacement.count < count; ++replacement.count)
-        {
-            const FxArchive::ClassVersion &source = data[replacement.count];
-            FxArchive::ClassVersion *destination = replacement.data + replacement.count;
-            new (destination) FxArchive::ClassVersion(&source);
-        }
-        ConstructClassVersion(replacement.data + replacement.count, &entry);
-        ++replacement.count;
-        Swap(replacement);
-    }
-    else
-    {
-        ConstructClassVersion(data + count, &entry);
-        ++count;
-    }
+    PushBackHashEntry(*this, entry);
 }
 
 // FUNCTION: 0x00A0F000 OC3Ent::Face::FxArray<OC3Ent::Face::FxArchive::NameEntry>::~FxArray

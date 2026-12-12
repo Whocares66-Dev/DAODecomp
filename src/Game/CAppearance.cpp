@@ -997,13 +997,13 @@ bool CAppearance::LoadTint(TintBlock *block, ECBase::ECString *name)
                 view.GetRootStructReader(&reader);
                 {
                     Math::Vector4f value;
-                    block->Colour(0).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(
-                        &value, 0x36b8, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+                    block->Colour(0).Math::VectorUA4f::VectorUA4f(
+                        *reader.ReadFloatVector4ById(&value, 0x36b8, &GraphicsStructures::GetZeroVector4()->x));
                 }
                 {
                     Math::Vector4f value;
-                    block->Colour(1).Math::VectorUA4f::VectorUA4f(*reader.ReadFloatVector4ById(
-                        &value, 0x36b9, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+                    block->Colour(1).Math::VectorUA4f::VectorUA4f(
+                        *reader.ReadFloatVector4ById(&value, 0x36b9, &GraphicsStructures::GetZeroVector4()->x));
                 }
                 {
                     Math::Vector4f one(1.0f, 1.0f, 1.0f, 1.0f);

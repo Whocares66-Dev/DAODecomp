@@ -3,6 +3,7 @@
 #include "GraphicsStructures/LoadMorph.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/MeshChunk.h"
+#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
@@ -17,6 +18,7 @@
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/RigidBodyPrototype.h"
+#include "Physics/ShapePrototype.h"
 #include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
 #include <dao_x87.h>
@@ -24,6 +26,12 @@
 #include <string.h>
 
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+namespace Physics
+{
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Quaternion *rotation);
+} // namespace Physics
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -989,12 +997,6 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, Font *font, 
 
 } // namespace GraphicsStructures
 
-namespace Physics
-{
-RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
-                                                 const Quaternion *rotation);
-} // namespace Physics
-
 // Round each scaled coordinate to float before passing it to the physics
 // prototype.
 static inline Vector3f HalfOf(__m128 v)
@@ -1003,11 +1005,6 @@ static inline Vector3f HalfOf(__m128 v)
     float b = v.m128_f32[1] * 0.5;
     float c = v.m128_f32[2] * 0.5;
     return Vector3f(a, b, c);
-}
-
-static inline void __fastcall SetShapeCollisionMask(Physics::ShapePrototype *shape, int collisionMask)
-{
-    shape->collisionMask = collisionMask;
 }
 
 // the vector's first element or 0, with the checked iterator's tests inline
@@ -1029,9 +1026,9 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
     Object *obj;
     if (physics)
     {
-        __m128 diff = _mm_sub_ps(size->v, corner->v);
+        const Math::Vector4f diff(_mm_sub_ps(size->v, corner->v));
         Physics::RigidBodyPrototype *rb =
-            Physics::MakeBoxBodyPrototype(&HalfOf(diff), &HalfOf(diff), &Quaternion(true));
+            Physics::MakeBoxBodyPrototype(&HalfOf(diff.v), &HalfOf(diff.v), &Quaternion(true));
         rb->density = density;
         rb->bodyType = (isDynamic == false);
         rb->collisionResponseEnabled = collisionResponse;
@@ -1040,7 +1037,10 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
         Physics::ShapePrototype **first, **last;
         shapes.GetRange(&first, &last);
         for (Physics::ShapePrototype **p = first; p != last; ++p)
-            SetShapeCollisionMask(*p, collisionMask);
+        {
+            Physics::ShapePrototype *shape = *p;
+            shape->collisionMask = collisionMask;
+        }
         Multithreading::SynchSafePointer<ObjectBlueprint> mesh = CreateBoxMesh();
         mesh.Get()->rootNodeBlueprint->physicsDescription = rb;
         ECBase::ECString matName(GetPrimitiveMaterial(g_primitiveMaterialW, g_primitiveMaterialNoD, false));
@@ -1053,18 +1053,13 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
         obj = g_primitiveBoxMesh.Get()->Instantiate(
             L"Box", -1, -1, 0, ECBase::ECDynArray<Multithreading::SynchSafePointer<ObjectBlueprint> >(0));
     }
-    __m128 extents = _mm_sub_ps(size->v, corner->v);
-    obj->rootNode->localScale.v = extents;
+    const Math::Vector4f extents(_mm_sub_ps(size->v, corner->v));
+    obj->rootNode->localScale.v = extents.v;
     obj->rootNode->restTranslation.v = corner->v;
     SetColor(obj, &g_primitiveColor);
     SetScreenSpace(obj, g_primitiveMaterialText);
     SetPrimitiveMaterial(obj, g_primitiveMaterialW, g_primitiveMaterialNoD);
     return obj;
-}
-
-static inline Physics::RigidBodyPrototype *RigidBodyOf(Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
-{
-    return blueprint.Get()->rootNodeBlueprint->physicsDescription;
 }
 
 // FUNCTION: 0x00559620
@@ -1124,15 +1119,16 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         blueprint.Get()->rootNodeBlueprint->physicsDescription = new Physics::RigidBodyPrototype;
         blueprint.Get()->rootNodeBlueprint->physicsDescription->AddShape(mesh);
         {
-            Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
+            Physics::RigidBodyPrototype *body = blueprint.Get()->rootNodeBlueprint->physicsDescription;
             body->bodyType = 2;
         }
         {
-            Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
+            Physics::RigidBodyPrototype *body = blueprint.Get()->rootNodeBlueprint->physicsDescription;
             body->collisionResponseEnabled = false;
         }
+        // GOG 0x00559A47 reacquires the body and repeats the store at 0x00559A5E.
         {
-            Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
+            Physics::RigidBodyPrototype *body = blueprint.Get()->rootNodeBlueprint->physicsDescription;
             body->collisionResponseEnabled = false;
         }
         blueprint.Get()->rootNodeBlueprint->physicsDescription->SetName(L"TriangleMeshPrimitive");

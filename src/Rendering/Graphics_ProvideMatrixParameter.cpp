@@ -205,10 +205,8 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     switch (usage)
     {
     case 0x12:
-        *outData = static_cast<GraphicsStructures::ObjectNodeMesh *>(
-                       renderContext->drawnObject)
-                       ->ptr1B0;
-        *outSize = static_cast<GraphicsStructures::ObjectNodeMesh *>(renderContext->drawnObject)->word1B4 *
+        *outData = static_cast<GraphicsStructures::ObjectNodeMesh *>(renderContext->drawnObject)->bonePalette;
+        *outSize = static_cast<GraphicsStructures::ObjectNodeMesh *>(renderContext->drawnObject)->bonePaletteRowCount *
                    sizeof(Math::Float4);
         return true;
     case 0x2c: {

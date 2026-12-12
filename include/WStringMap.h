@@ -188,8 +188,9 @@ template <class T> WStringMap<T>::~WStringMap()
 
 template <class T> T &WStringMap<T>::GetOrDefault(const ECBase::ECString &key)
 {
-    typename Map::const_iterator found = map.find(key);
-    return found != map.end() ? const_cast<T &>(found->second) : defaultValue;
+    typename Map::iterator found;
+    found = map.find(key);
+    return found != map.end() ? found->second : defaultValue;
 }
 
 template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const T &value)

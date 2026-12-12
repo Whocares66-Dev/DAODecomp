@@ -921,22 +921,22 @@ float GUI::GUIPaperdoll::SliderValueFromWeight(int id, float weight, bool invert
         {
             if (invert)
                 weight = lo - weight;
-            return (float)(weight / lo < -1.0 ? -1.0 : weight / lo);
+            return weight / lo < -1.0 ? -1.0 : weight / lo;
         }
         if (weight > s_morphWeightThreshold)
         {
             if (invert)
                 weight = hi - weight;
-            return (float)(weight / hi > 1.0 ? 1.0 : weight / hi);
+            return weight / hi > 1.0 ? 1.0 : weight / hi;
         }
         return invert ? 1.0f : 0.0f;
     }
-    if (lo + hi < 0.0010000000474974513)
+    if (lo + hi < s_morphWeightThreshold)
     {
         return invert ? 1.0f : 0.0f;
     }
     double q = (weight + lo) / (lo + hi);
-    float v = invert ? (float)(1.0 - (q + q)) : (float)((q + q) - 1.0);
+    float v = invert ? 1.0 - (q + q) : (q + q) - 1.0;
     float c = -1.0 > v ? -1.0f : v;
     float r;
     if (1.0 < c)
@@ -969,10 +969,10 @@ void GUI::GUIPaperdoll::SliderWeightFromValue(int id, float *value, bool invert,
     }
     if (invert)
     {
-        *value = (float)(hi - (*value + 1.0) * 0.5 * (lo + hi));
+        *value = hi - (*value + 1.0) * 0.5 * (lo + hi);
         return;
     }
-    *value = (float)((*value + 1.0) * 0.5 * (lo + hi) - lo);
+    *value = (*value + 1.0) * 0.5 * (lo + hi) - lo;
 }
 
 // FUNCTION: 0x007FEC70
@@ -1310,7 +1310,7 @@ int GUI::GUIPaperdoll::FindMorphTarget(const ECBase::ECString &name)
     {
         ECBase::ECString &target = morphRecipe->weights[i].handle.Get()->name;
         if (target.EqualsNoCase(name))
-            return static_cast<int>(i);
+            return i;
     }
     return -1;
 }
@@ -1322,7 +1322,7 @@ float GUI::GUIPaperdoll::GetMorphTargetWeight(const ECBase::ECString &name)
     if (idx < 0)
         return 0.0f;
     HeadPreset *h = morphRecipe;
-    return h->weights[(unsigned)idx].weight;
+    return h->weights[idx].weight;
 }
 
 // FUNCTION: 0x007FF680
@@ -1332,7 +1332,7 @@ int GUI::GUIPaperdoll::FindMorphTexture(const ECBase::ECString &part, const ECBa
     {
         if (morphRecipe->textures[i].part.EqualsNoCase(part) &&
             morphRecipe->textures[i].parameter.EqualsNoCase(parameter))
-            return (int)i;
+            return i;
     }
     return -1;
 }
@@ -1345,7 +1345,7 @@ int GUI::GUIPaperdoll::FindMorphMaterialParam(const ECBase::ECString &material, 
     {
         if (morphRecipe->values[i].name.EqualsNoCase(material) &&
             morphRecipe->values[i].value.EqualsNoCase(parameter) && morphRecipe->values[i].component == index)
-            return (int)i;
+            return i;
     }
     return -1;
 }
@@ -1358,7 +1358,7 @@ int GUI::GUIPaperdoll::FindMorphMaterialVectorParam(const ECBase::ECString &mate
     {
         if (morphRecipe->materials[i].material.EqualsNoCase(material) &&
             morphRecipe->materials[i].parameter.EqualsNoCase(parameter) && morphRecipe->materials[i].component == index)
-            return (int)i;
+            return i;
     }
     return -1;
 }
@@ -1366,7 +1366,7 @@ int GUI::GUIPaperdoll::FindMorphMaterialVectorParam(const ECBase::ECString &mate
 // FUNCTION: 0x007FF970
 int GUI::GUIPaperdoll::GetTattooCount()
 {
-    return (int)tattoos.size();
+    return tattoos.size();
 }
 
 // FUNCTION: 0x007FF990
@@ -1389,12 +1389,12 @@ void __cdecl GUI::CharGenMorphConfig::EndElementCallback(void *userData, const w
 // FUNCTION: 0x007FFB70
 float GUI::GUIPaperdoll::GetListIndex(const ECBase::ECString &name, ECBase::ECDynArray<ECBase::ECString> list)
 {
-    unsigned int idx = (unsigned int)list.IndexOf(name);
+    unsigned int idx = list.IndexOf(name);
     if (idx == 0xffffffff)
     {
         return 0.0f;
     }
-    return (float)idx;
+    return idx;
 }
 
 // FUNCTION: 0x007FFC10
@@ -1783,9 +1783,9 @@ void GUI::GUIPaperdoll::SetMorphTexture(const ECBase::ECString &part, const ECBa
         HeadPreset::Texture t;
         t.part = part;
         t.parameter = parameter;
-        idx = static_cast<int>(AppendMorphEntry(morphRecipe->textures, t));
+        idx = AppendMorphEntry(morphRecipe->textures, t);
     }
-    morphRecipe->textures[(unsigned)idx].texture = texture;
+    morphRecipe->textures[idx].texture = texture;
 }
 
 // FUNCTION: 0x008029A0
@@ -1800,10 +1800,10 @@ void GUI::GUIPaperdoll::SetMorphMaterialFloat(const ECBase::ECString &part, cons
         mv.value = parameter;
         mv.component = component;
         HeadPreset *d = morphRecipe;
-        idx = (int)d->values.InlineSize();
+        idx = d->values.InlineSize();
         d->values.push_back(mv);
     }
-    morphRecipe->values[static_cast<unsigned>(idx)].weight = value;
+    morphRecipe->values[idx].weight = value;
 }
 
 // FUNCTION: 0x00802AB0
@@ -1818,9 +1818,9 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString &part, con
         entry.parameter = parameter;
         entry.component = component;
         HeadPreset *data = morphRecipe;
-        idx = static_cast<int>(AppendMorphEntry(data->materials, entry));
+        idx = AppendMorphEntry(data->materials, entry);
     }
-    morphRecipe->materials[static_cast<unsigned>(idx)].vector = vector4;
+    morphRecipe->materials[idx].vector = vector4;
 }
 
 // FUNCTION: 0x00802BF0
@@ -1845,16 +1845,15 @@ GUI::CharGenMorphConfig::CharGenMorphConfig()
 // FUNCTION: 0x00802E60
 int GUI::ComposeMorphTask::Execute(float unused)
 {
-    static int s_counter;
+    static unsigned int s_counter;
     morph = 0;
     ComposeMorphTask::ReloadPartModel(model, &headPreset.names, storedPartNames);
     WideStringStream ss;
     ss.stream.clear();
     ss.stream << L"Head_Morph";
-    int value = s_counter;
-    s_counter = s_counter + 1;
+    unsigned int value = s_counter++;
     ss.stream.clear();
-    ss.stream << (unsigned int)value;
+    ss.stream << value;
     GraphicsStructures::GraphicsStructuresManager *g = GraphicsStructures::GetManager();
     Graphics::IBaseObject *object = *model;
     g->AddObjectMorphTargets(object, ss.str(), &headPreset);
@@ -2264,16 +2263,16 @@ void GUI::GUIPaperdoll::SetEyebrows(float value)
 void GUI::GUIPaperdoll::SetStubble(float value)
 {
     stubble = value;
-    unsigned int bits = (unsigned int)value;
+    unsigned int bits = value;
     for (unsigned int i = 0; i < 4; ++i)
     {
         if (bits & (1 << i))
         {
-            SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", (int)(i + 4), 1.0f);
+            SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", i + 4, 1.0f);
         }
         else
         {
-            SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", (int)(i + 4), 0.0f);
+            SetMorphMaterialFloat(L"FaceM1", L"g_vFacialHairWeights", i + 4, 0.0f);
         }
     }
     QueueMorphUpdate();
@@ -2401,7 +2400,7 @@ void GUI::GUIPaperdoll::SetEyeColor(float value)
 {
     eyeColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = (unsigned)eyeColor;
+    unsigned idx = eyeColor;
     morphRecipe->names2[2] = cfg->eyeColors[idx];
     QueueMorphUpdate();
 }
@@ -2411,7 +2410,7 @@ void GUI::GUIPaperdoll::SetEyeShadowColor(float value)
 {
     eyeShadowColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = (unsigned)eyeShadowColor;
+    unsigned idx = eyeShadowColor;
     morphRecipe->names2[4] = cfg->eyeShadowColors[idx];
     if (!morphRecipe->names2[4].empty())
     {
@@ -2428,7 +2427,7 @@ void GUI::GUIPaperdoll::SetEyeShadowColor(float value)
 void GUI::GUIPaperdoll::SetTattooColor(float value)
 {
     tattooColor = value;
-    unsigned idx = (unsigned)(int)value;
+    unsigned idx = (int)value;
     morphRecipe->names2[6] = CharGenMorphConfig::Get()->tattooColors[idx];
     morphRecipe->names2[7] = CharGenMorphConfig::Get()->tattooColors[idx];
     morphRecipe->names2[8] = CharGenMorphConfig::Get()->tattooColors[idx];
@@ -2441,7 +2440,7 @@ void GUI::GUIPaperdoll::SetEyebrowColor(float value)
 {
     eyebrowColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = (unsigned)eyebrowColor;
+    unsigned idx = eyebrowColor;
     morphRecipe->names2[10] = cfg->eyebrowColors[idx];
     QueueMorphUpdate();
 }
@@ -2482,7 +2481,7 @@ void GUI::GUIPaperdoll::SetHair(float value)
 void GUI::GUIPaperdoll::SetBeard(float value)
 {
     beard = value;
-    unsigned int idx = static_cast<unsigned>(beard);
+    unsigned int idx = beard;
     int hr = GetHeroRaceGenderIndex();
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
     if (cfg->beards[hr].Count() != 0)
@@ -2501,7 +2500,7 @@ void GUI::GUIPaperdoll::SetBeard(float value)
 void GUI::GUIPaperdoll::SetHairColor(float value)
 {
     hairColor = value;
-    unsigned index = static_cast<unsigned>(value);
+    unsigned index = value;
     morphRecipe->names2[3] = CharGenMorphConfig::Get()->hairColors[index];
     morphRecipe->names2[11] = CharGenMorphConfig::Get()->beardColors[index];
     QueueMorphUpdate();
@@ -2519,7 +2518,7 @@ void GUI::GUIPaperdoll::SetSkinComplexion(float value)
 {
     skinComplexion = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned int idx = (unsigned int)skinComplexion;
+    unsigned int idx = skinComplexion;
     ECBase::ECString copy(cfg->skinComplexions[idx]);
     SetMorphTexture(L"FaceM1", L"mml_tDiffuse", copy);
     if (copy.size() > 0)
@@ -2535,7 +2534,7 @@ void GUI::GUIPaperdoll::SetSkinTone(float value)
 {
     skinTone = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = (unsigned)skinTone;
+    unsigned idx = skinTone;
     morphRecipe->names2[0] = cfg->skinTones[idx];
     QueueMorphUpdate();
 }
@@ -2545,7 +2544,7 @@ void GUI::GUIPaperdoll::SetBlushColor(float value)
 {
     blushColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = (unsigned)blushColor;
+    unsigned idx = blushColor;
     morphRecipe->names2[5] = cfg->blushColors[idx];
     if (morphRecipe->names2[5].size())
     {
@@ -2563,7 +2562,7 @@ void GUI::GUIPaperdoll::SetLipColor(float value)
 {
     lipColor = value;
     CharGenMorphConfig *cfg = CharGenMorphConfig::Get();
-    unsigned idx = (unsigned)lipColor;
+    unsigned idx = lipColor;
     morphRecipe->names2[1] = cfg->lipColors[idx];
     if (morphRecipe->names2[1].size())
     {
@@ -2628,7 +2627,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         GetEyeShapeTargets(i, &eyeTarget, &eyeLashes, &shapeWeight);
         if (GetMorphTargetWeight(eyeTarget) > s_morphWeightThreshold)
         {
-            eyeShape = (float)(i + 1);
+            eyeShape = i + 1;
             break;
         }
     }
@@ -2664,7 +2663,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         GetNoseShapeTarget(i, &noseName, &shapeWeight);
         if (GetMorphTargetWeight(noseName) > s_morphWeightThreshold)
         {
-            noseShape = (float)(i + 1);
+            noseShape = i + 1;
             break;
         }
     }
@@ -2691,7 +2690,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         {
             if (morphRecipe->textures[index].texture == tattoos[j].name && tattooChannel == tattoos[j].component)
             {
-                tattoo = (float)j;
+                tattoo = j;
             }
         }
     }
@@ -2710,7 +2709,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         index = FindMorphMaterialParam(L"FaceM1", L"g_vFacialHairWeights", k);
         if (index >= 0 && morphRecipe->values[index].weight > 1e-6f)
         {
-            eyebrows = (float)k;
+            eyebrows = k;
             break;
         }
     }
@@ -2727,7 +2726,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
             }
         }
     }
-    stubble = (float)stubbleMask;
+    stubble = stubbleMask;
 
     eyebrowColor = GetListIndex(morphRecipe->names2[10], CharGenMorphConfig::Get()->eyebrowColors);
 
@@ -2747,7 +2746,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         if (GetHairModels(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex())[i] == morphRecipe->names[2] &&
             GetHairSubIndices(CharGenMorphConfig::Get(), GetHeroRaceGenderIndex())[i] == hairComponent)
         {
-            hair = (float)i;
+            hair = i;
             break;
         }
     }
@@ -2848,7 +2847,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
                     return;
             }
             HeadPreset *data = morphRecipe;
-            index = (int)data->weights.InlineSize();
+            index = data->weights.InlineSize();
             data->weights.push_back(mw);
         }
         if (add)
@@ -2990,7 +2989,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
         SetSliderTargetWeight(lashes, 0.0f, true, 2, false);
     }
 
-    unsigned int selectedEye = static_cast<unsigned int>(eyeShape);
+    unsigned int selectedEye = eyeShape;
     if (selectedEye > 0)
     {
         ECBase::ECString face;
@@ -3064,7 +3063,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(float *values, bool keep)
         SetSliderTargetWeight(name, 0.0f, true, 0, false);
     }
 
-    unsigned int selectedNose = static_cast<unsigned int>(noseShape);
+    unsigned int selectedNose = noseShape;
     if (selectedNose > 0)
     {
         ECBase::ECString name;
@@ -3163,18 +3162,17 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     GraphicsStructures::Object **model = &headMorphModel;
     flagD8 = 0;
     ComposeMorphTask::ReloadPartModel(model, &preset.names, &vec1D4);
-    GetGraphicsStructures()->AddObjectMorphTargets(static_cast<Graphics::IBaseObject *>(*model), L"Head_Morph",
-                                                   &preset);
+    GetGraphicsStructures()->AddObjectMorphTargets(*model, L"Head_Morph", &preset);
     CCCreature *o1 = paperCreature.Get();
     CAppearance *app = o1->appearance;
-    app->morphRef.operator=(*(*model)->GetMorphSafePointer());
+    app->morphRef = *(*model)->GetMorphSafePointer();
     CCCreature *o2 = paperCreature.Get();
     RefreshPaperCreature(o2->appearance);
     {
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> tmp(0);
         CCCreature *o3 = paperCreature.Get();
         CAppearance *app3 = o3->appearance;
-        app3->morphRef.operator=(tmp);
+        app3->morphRef = tmp;
     }
     (*model)->ClearMorph();
     if (paperdollMode == 1)
@@ -3326,7 +3324,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
     if (name.resource == 0)
         return;
     {
-        unsigned size = (unsigned)name.Size();
+        unsigned size = name.Size();
         Gff4::ImageView view(name.Data(), size);
         if (view.IsValid())
         {

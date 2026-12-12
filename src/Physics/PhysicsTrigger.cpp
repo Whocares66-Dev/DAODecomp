@@ -1,7 +1,7 @@
 // The original translation unit of the object 0x00838CF0..0x00838E60 (tools/tu_map.py; one object with
 // 0x00838E60..0x00838FF0: GetActorUserData, the deleting destructors and onTrigger, whose only out-of-line helper
-// ~TriggerEventObj 0x00838DD0 and TriggerEventObjImp's vftable 0x00B27780 sit in this object), functions in exe order
-// (tools/tu_restore.py).
+// ~TriggerEventObjImp 0x00838DD0 and TriggerEventObjImp's vftable 0x00B27780 sit in this object), functions in exe
+// order (tools/tu_restore.py).
 
 #include "PCH/PhysicsPCH.h"
 #ifndef WIN32
@@ -52,7 +52,7 @@ Physics::PhysicsTriggerReport::PhysicsTriggerReport()
 }
 
 // The evA/evB unwind funclets of onTrigger (0x00838EB0) call it out of line.
-// FUNCTION: 0x00838DD0 Physics::TriggerEventObj::~TriggerEventObj
+// FUNCTION: 0x00838DD0 Physics::TriggerEventObjImp::~TriggerEventObjImp
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
 void Physics::PhysicsTriggerReport::SetHandler(IPhysicsTriggerReport *h)

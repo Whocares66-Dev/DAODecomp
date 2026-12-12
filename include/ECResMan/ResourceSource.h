@@ -58,7 +58,7 @@ class ResourceSource
     // priority number, higher sort rank, or lexicographically smaller name than
     // `other`. Callers insert a new source before the first existing source for
     // which this returns true.
-    int ComesBefore(ResourceSource *other); // 0x004E6660
+    bool ComesBefore(ResourceSource *other); // 0x004E6660
     bool ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
                               unsigned char *c); // 0x004E6550
 

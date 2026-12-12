@@ -629,7 +629,7 @@ void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
                 static_cast<ObjectNodeMeshBlueprint *>(blueprint)->boneIndices;
             unsigned int boneCount = boneIndices.InlineSize();
             unsigned int *bones = boneIndices.Begin();
-            Math::Float4 *palette = ptr1B0;
+            Math::Float4 *palette = bonePalette;
             ECBase::ECDynArray<Graphics::IAnimatableNode *> &nodes = owner->boneNodes;
             Graphics::IAnimatableNode **nodeData = nodes.Begin();
             unsigned int nodeCount = nodes.InlineSize();
@@ -665,20 +665,20 @@ void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
 // FUNCTION: 0x0055B280
 GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
 {
-    if (ptr1B0 != 0)
+    if (bonePalette != 0)
     {
         Eclipse::IGraphicsInternal *gfx = g_graphics;
         if (gfx != 0 && EclipseGame::Get() != 0 && EclipseGame::Get()->shutdownStarted == 0)
         {
-            gfx->DeferDelete(ptr1B0);
+            gfx->DeferDelete(bonePalette);
         }
         else
         {
-            Math::Float4 *palette = ptr1B0;
+            Math::Float4 *palette = bonePalette;
             ::operator delete(palette);
         }
-        ptr1B0 = 0;
-        word1B4 = 0;
+        bonePalette = 0;
+        bonePaletteRowCount = 0;
     }
     if (boundSphere != 0)
     {
@@ -858,7 +858,8 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
 } // namespace GraphicsStructures
 // FUNCTION: 0x0055B860
 GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(Object *owner, GraphicsStructures::ObjectNodeBlueprint *blueprint)
-    : ObjectNode(owner, blueprint), ptr1B0(0), word1B4(0), word1B6(0), ptr1B8(0), lightState1BC(0), sp1C0(0)
+    : ObjectNode(owner, blueprint), bonePalette(0), bonePaletteRowCount(0), word1B6(0), ptr1B8(0), lightState1BC(0),
+      sp1C0(0)
 {
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     byte1C8 = meshBlueprint->GetByte_0x1A4();

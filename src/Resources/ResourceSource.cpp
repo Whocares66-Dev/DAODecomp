@@ -78,7 +78,7 @@ int ECResMan::ResourceSource::GetReferenceCount()
 // this source sorts after `other` (higher priority number, higher sort rank, or
 // lexicographically smaller name).
 // FUNCTION: 0x004E6660
-int ECResMan::ResourceSource::ComesBefore(ResourceSource *other)
+bool ECResMan::ResourceSource::ComesBefore(ResourceSource *other)
 {
     unsigned int otherPriority = other->priority;
     return (priority > otherPriority) || (priority == other->priority && GetSortRank() > other->GetSortRank()) ||

@@ -258,11 +258,8 @@ bool FxUnknown_00A09060::Find(const char *text, FxRefString **&out)
     return false;
 }
 
-// FUNCTION: 0x00A09100
-void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source)
-{
-    new (storage) FxUnknown_00A09060::Entry(*source);
-}
+// FUNCTION: 0x00A09100 OC3Ent::Face::ConstructInternedNameEntry<OC3Ent::Face::FxUnknown_00A09060::Entry>
+template void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *, const FxUnknown_00A09060::Entry *);
 
 // FUNCTION: 0x00A09160
 template <> void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)

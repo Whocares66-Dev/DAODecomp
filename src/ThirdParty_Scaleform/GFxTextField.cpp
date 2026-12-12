@@ -310,6 +310,8 @@ struct KeyCodeComparator
 
 // FUNCTION: 0x009205B0 GFxTextParagraphFormat::~GFxTextParagraphFormat
 
+// FUNCTION: 0x009205D0 GFxTextParagraphFormat::`scalar deleting destructor'
+
 // FUNCTION: 0x00920600 GFxStyledText::HTMLImageTagInfo::HTMLImageTagInfo
 
 // FUNCTION: 0x00920640 GFxTextDocView::DocumentListener::Editor_OnKey
@@ -1220,6 +1222,8 @@ void GFxTextLineBuffer::SetHScrollOffset(UInt offsetArg)
 
 // FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor
 
+// FUNCTION: 0x00923040 GFxTextImageDesc::`scalar deleting destructor'
+
 // FUNCTION: 0x00923080 GFxEditTextCharacterDef::`scalar deleting destructor'
 
 // FUNCTION: 0x009230A0
@@ -1616,6 +1620,8 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
     }
 }
 
+// FUNCTION: 0x00924300 GFxTextClipboard::`scalar deleting destructor'
+
 // FUNCTION: 0x00924320 std::garray<GASValue>::resize_impl
 
 // FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
@@ -1778,6 +1784,8 @@ void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
 // FUNCTION: 0x009255F0 GFxTextFormat::GFxTextFormat
 
 // FUNCTION: 0x00925640 GFxTextFormat::~GFxTextFormat
+
+// FUNCTION: 0x009256B0 GFxTextFormat::`scalar deleting destructor'
 
 // FUNCTION: 0x009256D0
 void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextParagraphFormat *pparaFmt)
@@ -1962,13 +1970,12 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
     switch (action)
     {
     case Activate: {
-        unsigned slot = index;
-        if (s->MouseSlots[slot].Index > 0)
+        if (s->MouseSlots[index].Index > 0)
         {
-            if (s->MouseSlots[slot].Active)
+            if (s->MouseSlots[index].Active)
                 return;
-            s->MouseSlots[slot].Active = true;
-            range = &pCSS->UrlZones.Ranges[pCSS->MouseSlots[slot].Index - 1];
+            s->MouseSlots[index].Active = true;
+            range = &pCSS->UrlZones.Ranges[pCSS->MouseSlots[index].Index - 1];
             if (range->GetData().ActiveCount > 0)
             {
                 ++range->GetData().ActiveCount;
@@ -1983,10 +1990,9 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
                 return;
             if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
                 return;
-            GRangeData<CSSHolder::UrlZone> *base = &pCSS->UrlZones.Ranges[0];
-            range = base + i;
-            pCSS->MouseSlots[slot].Index = ++i;
-            pCSS->MouseSlots[slot].Active = true;
+            range = &pCSS->UrlZones.Ranges[i];
+            pCSS->MouseSlots[index].Index = ++i;
+            pCSS->MouseSlots[index].Active = true;
         }
 
         if (!range)
@@ -2018,13 +2024,12 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
         break;
     }
     case Hover: {
-        unsigned slot = index;
-        if (s->MouseSlots[slot].Index > 0)
+        if (s->MouseSlots[index].Index > 0)
         {
-            if (s->MouseSlots[slot].Hover)
+            if (s->MouseSlots[index].Hover)
                 return;
-            s->MouseSlots[slot].Hover = true;
-            range = &pCSS->UrlZones.Ranges[pCSS->MouseSlots[slot].Index - 1];
+            s->MouseSlots[index].Hover = true;
+            range = &pCSS->UrlZones.Ranges[pCSS->MouseSlots[index].Index - 1];
             if (range->GetData().HoverCount > 0)
             {
                 ++range->GetData().HoverCount;
@@ -2039,10 +2044,9 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
                 return;
             if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
                 return;
-            GRangeData<CSSHolder::UrlZone> *base = &pCSS->UrlZones.Ranges[0];
-            range = base + i;
-            pCSS->MouseSlots[slot].Index = ++i;
-            pCSS->MouseSlots[slot].Hover = true;
+            range = &pCSS->UrlZones.Ranges[i];
+            pCSS->MouseSlots[index].Index = ++i;
+            pCSS->MouseSlots[index].Hover = true;
         }
 
         if (!range || range->GetData().ActiveCount)
@@ -2322,6 +2326,8 @@ void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorK
     GFxEditTextCharacter *owner = GetOwner();
     owner->NotifyChanged();
 }
+
+// FUNCTION: 0x00928210 GFxTextKeyMap::`scalar deleting destructor'
 
 // FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
 
@@ -2726,6 +2732,8 @@ void GASTextFieldProto::GlobalCtor(const GASFnCall &)
 {
 }
 
+// FUNCTION: 0x00929810 [thunk]:GASTextFieldObject::`vector deleting destructor'
+
 // FUNCTION: 0x00929820 GASTextFieldObject::GetASCharacter
 
 // FUNCTION: 0x00929890
@@ -2785,6 +2793,8 @@ bool GFxEditTextCharacter::UpdateTextFromVariable()
     }
     return true;
 }
+
+// FUNCTION: 0x00929C60 GASTextFieldObject::`scalar deleting destructor'
 
 // FUNCTION: 0x00929C80
 GASTextFieldProto::GASTextFieldProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)

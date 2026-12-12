@@ -67,7 +67,7 @@ template <class K, class V> class Map
         return entries.find(key) != entries.end();
     }
     bool Insert(const K &key, const V &value); // 0x00533880
-    V &operator[](const K &key);               // 0x00502610 (unsigned int, ECDynArray<Math::Float4>)
+    V &operator[](const K &key);
     V &ValueOrDefault(const Iterator &i);      // 0x0050B4D0
     // Erase (0x005B8130 <int,?>, ret 4; the library's WStringMap<?>::Erase,
     // INFERRED): when the iterator is valid, the tree's erase(iterator)
@@ -134,7 +134,7 @@ template <class K, class V> class Map
         if (i.valid)
         {
             ++i.it;
-            if (i.it == const_cast<Tree &>(entries).end())
+            if (i.it == entries.end())
                 i.valid = false;
         }
     }
@@ -142,7 +142,7 @@ template <class K, class V> class Map
     // and its siblings): the checked iterator read
     __forceinline V *ValuePtr(const Iterator &i)
     {
-        return &const_cast<V &>(i.it->second);
+        return &i.it->second;
     }
     Tree entries;   // +0x00
     K key;          // +0x0C
@@ -201,7 +201,7 @@ template <class K, class V> V &Map<K, V>::ValueOrDefault(const Iterator &i)
 {
     if (i.valid)
     {
-        return const_cast<V &>(i.it->second);
+        return i.it->second;
     }
     return defaultValue;
 }

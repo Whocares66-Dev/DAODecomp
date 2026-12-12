@@ -35474,30 +35474,18 @@ GUI::GUICommunityFeatures	0x1BC	16	std::vector<unsigned int>	field1bc	3	2	src/GU
 GUI::GUICommunityFeatures	0x1BC	12	ECBase::ECDynArray<int>	arr1bc	1	1	src/GUI/0x00622010_GUI_GUICommunityFeatures_HandleMessage_ClearAchievementStatusMessage.cpp	own
 GUI::GUICommunityFeatures	0x1BC	12	ECBase::ECDynArray<unsigned int>	field1bc	1	1	src/GUI/0x006246F0_GUI_GUICommunityFeatures_HandleMessage_RetrieveAchievementInfoMessage.cpp	own
 GUI::GUICommunityFeatures	0x1BC	12	std::vector<unsigned int>	field1bc	1	1	src/GUI/0x00625270_GUI_GUICommunityFeatures_HandleMessage_RetrieveAchievementListMessage.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x58	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m58	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x58	16	?	m58	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m68	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x68	16	SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> m58,	m68	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x78	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m78	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x78	40	?	m78	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0xA0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	mA0	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0xA0	40	?	mA0	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0xC8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	mC8	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0xC8	40	?	mC8	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0xF0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	mF0	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0xF0	40	?	mF0	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x118	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m118	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x118	40	?	m118	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x140	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m140	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x140	40	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> m78,mA0,mC8,mF0,m118,	m140	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x168	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m168	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x168	16	?	m168	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x178	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m178	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x178	16	?	m178	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x188	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m188	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x188	16	?	m188	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x198	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	m198	3	2	src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp	own
-GUI::GUICommunityFeatures::GUIAchievementInfo	0x198	16	SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> m168,m178,m188,	m198	1	1	src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x58	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	id	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	points	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x78	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	title	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0xA0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	description	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0xC8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	requirements	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0xF0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	howToUnlock	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x118	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	icon	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x140	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	unlockedDate	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x168	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	isUnlocked	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x178	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	isOnline	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x188	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	isNew	4	3	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUICommunityFeatures::GUIAchievementInfo	0x198	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	isSecret	4	3	src/GUI/GUICommunityFeatures.cpp	own
 GUI::GUICommunityFeatures::tagFilterData	0x58	40	?	sFilterName	1	1	src/GUI/0x00623060_GUI_GUICommunityFeatures_tagFilterData_tagFilterData.cpp	own
 GUI::GUICommunityFeatures::tagFilterData	0x58	4	?	attr58	1	0	src/GUI/0x006231C0_GUI_GUICommunityFeatures_tagFilterData_tagFilterData.cpp	own
 GUI::GUICommunityFeatures::tagFilterData	0x80	4	ShotFilter	filter	1	1	src/GUI/0x00623060_GUI_GUICommunityFeatures_tagFilterData_tagFilterData.cpp	own
@@ -36132,96 +36120,21 @@ GUI::GUIScene	0x22C	4	GUIChild	child22C	1	1	src/GUI/0x0060C530_GUI_DragonAgeGUIS
 GUI::GUIScene	0x24C	4	GUIChild	child24C	1	1	src/GUI/0x0060C530_GUI_DragonAgeGUISystem_HandleMessage_ShowInventoryGUIMessage.cpp	used
 GUI::GUIScreen	0xBC	1	unsigned char	visible	1	1	src/GameModes/0x00719490_GameModeCharGen_RefreshPaperdoll.cpp	used
 GUI::GUIScreen	0x110	4	GUIPaperdoll*	paperdoll	1	1	src/GameModes/0x00719490_GameModeCharGen_RefreshPaperdoll.cpp	used
-GUI::GUIScreenshotInfo	0x58	40	?	a58	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x58	16	SmartData::Attribute<std::wstring,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	attr58	1	1	src/GUI/0x006233B0_GUI_GUICommunityFeatures_HandleMessage_UploadSelectedScreenshotsMessage.cpp	used
-GUI::GUIScreenshotInfo	0x58	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr58	1	1	src/GUI/0x00623780_GUI_GUICommunityFeatures_HandleMessage_GUICanDeleteSSMessage.cpp	used
-GUI::GUIScreenshotInfo	0x58	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a58	2	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x58	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a58	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0x58	4	AttrP	path	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x58	40	?	a58	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x64	28	?	p58	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x80	40	?	a80	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x80	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a80	2	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x80	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a80	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0x80	4	AttrP	a80	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x80	40	?	a80	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x8C	28	?	p80	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0xA8	40	?	aa8	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0xA8	16	SmartData::Attribute<std::wstring,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	attrA8	1	1	src/GUI/0x006233B0_GUI_GUICommunityFeatures_HandleMessage_UploadSelectedScreenshotsMessage.cpp	used
-GUI::GUIScreenshotInfo	0xA8	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	aa8	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0xA8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	aa8	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0xA8	4	AttrP	aa8	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0xA8	40	?	aA8	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0xA8	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a8c	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0xB4	28	?	pa8	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0xD0	40	?	ad0	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0xD0	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	ad0	2	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0xD0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	ad0	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0xD0	4	AttrP	ad0	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0xD0	40	?	aD0	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0xDC	28	?	pd0	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0xF8	40	?	af8	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0xF8	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	af8	2	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0xF8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	af8	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0xF8	4	AttrP	af8	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0xF8	40	?	aF8	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x104	28	?	pf8	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x120	40	?	a120	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x120	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a120	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x120	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a120	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0x120	4	AttrP	a120	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x120	40	?	a120	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x120	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	b20	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x12C	28	?	p120	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x148	40	?	a148	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x148	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a148	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x148	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a148	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0x148	4	AttrP	a148	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x148	40	?	a148	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x148	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	b48	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x154	28	?	p148	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x170	40	StrAttr a58,a80,aa8,ad0,af8,a120,a148,	a170	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x170	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a170	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x170	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a170	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0x170	4	AttrP	a170	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x170	40	AttrStr a58, a80, aA8, aD0, aF8, a120, a148,	a170	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x170	12	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	b70	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x17C	28	?	p170	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x198	16	?	a198	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x198	12	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a198	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x198	4	AttrF	a198	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x198	16	AttrFloat	a198	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x198	12	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	b98	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1A4	4	?	p198	2	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1A8	16	?	a1a8	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x1A8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1a8	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1A8	4	AttrB	a1a8	1	1	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x1A8	16	AttrBool	a1A8	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x1A8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	ba8	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1B4	4	?	p1a8	1	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1B4	4	?	pa8b	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1B8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	attr1b8	3	3	src/GUI/0x00623240_GUI_GUICommunityFeatures_HandleMessage_SelectScreenshotMessage.cpp	used
-GUI::GUIScreenshotInfo	0x1B8	16	?	a1b8	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x1B8	16	?	attr1b8	1	1	src/GUI/0x006233B0_GUI_GUICommunityFeatures_HandleMessage_UploadSelectedScreenshotsMessage.cpp	used
-GUI::GUIScreenshotInfo	0x1B8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1b8	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1B8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	bb8	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1C4	4	?	p1b8	1	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1C4	4	?	pb8	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1C8	16	?	a1c8	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x1C8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1c8	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1C8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	bc8	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1D4	4	?	p1c8	1	0	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1D4	4	?	pc8	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1D8	16	?	a1d8	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x1D8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1d8	1	1	src/GUI/0x00623BC0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1D8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	a1d8	1	1	src/GUI/0x006264D0_GUI_GUICommunityFeatures_ReadScreenshotInfoAt.cpp	used
-GUI::GUIScreenshotInfo	0x1D8	16	AttrBool	a1D8	1	1	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x1D8	12	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	bd8	1	0	src/GUI/0x00623FE0_GUI_GUIScreenshotInfo_GUIScreenshotInfo.cpp	own
-GUI::GUIScreenshotInfo	0x1E8	4	?	unk1e8	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
-GUI::GUIScreenshotInfo	0x1E8	4	?	field1e8	1	1	src/GUI/0x006233B0_GUI_GUICommunityFeatures_HandleMessage_UploadSelectedScreenshotsMessage.cpp	used
-GUI::GUIScreenshotInfo	0x1E8	4	int	unk1E8	1	0	src/GUI/0x00626D00_GUI_GUICommunityFeatures_ReadPendingScreenshot.cpp	used
-GUI::GUIScreenshotInfo	0x1EC	4	bool	loaded	2	2	src/GUI/0x006268B0_GUI_GUICommunityFeatures_HandleMessage_LoadScreenshotInfoMessage.cpp	used
-GUI::GUIScreenshotInfo	0x1EC	4	?	loaded	1	1	src/GUI/0x00622350_GUI_GUIScreenshotInfo_Init.cpp	own
+GUI::GUIScreenshotInfo	0x58	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	filename	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x80	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	title	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0xA8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	description	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0xD0	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	date	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0xF8	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	hero	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x120	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	heroClassID	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x148	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	status	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x170	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	type	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x198	16	SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	aspect	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x1A8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	online	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x1B8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	selected	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x1C8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	display	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x1D8	16	SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	infoChanged	3	2	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x1E8	4	int	category	1	1	src/GUI/GUICommunityFeatures.cpp	own
+GUI::GUIScreenshotInfo	0x1EC	1	bool	loaded	1	1	src/GUI/GUICommunityFeatures.cpp	own
 GUI::GUIScreenshots	0x1C	4	SmartData::RefreshHolder	holder	1	1	src/GUI/0x00720790_GUI_GUIScreenshots_OnShow.cpp	own
 GUI::GUIScreenshots	0xC0	28	StrList	listA	1	1	src/GUI/0x007210E0_GUI_GUIScreenshots_HandleMessage_UploadScreenshotsMessage.cpp	own
 GUI::GUIScreenshots	0xC0	28	SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	listA	1	1	src/GUI/0x00721A20_GUI_GUIScreenshots_GUIScreenshots_constGUIScreenshots.cpp	own
@@ -51985,41 +51898,23 @@ Physics::OwnerRef	0x24	4	SceneRef*	ref	1	1	src/Physics/0x0081E120_Physics_Physic
 Physics::Physics	0x0	4	int	unk0	1	0	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
 Physics::Physics	0x4	4	int	unk4	1	1	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
 Physics::Physics	0x8	4	int	unk8	1	1	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
-Physics::PhysicsActor	0x4	4	IMemoryFootprint*	memoryFootprint	3	3	src/Physics/0x0081CD90_Physics_PhysicsActor_RemoveFromScene.cpp	own
-Physics::PhysicsActor	0x4	4	?	memFoot	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x8	4	Holder24*	owner	4	4	src/Physics/0x0081E280_Physics_PhysicsActor_AddLocalTorque.cpp	own
-Physics::PhysicsActor	0x8	4	?	memoryOwner	3	3	src/Physics/0x0081E070_Physics_PhysicsActor_AddForce.cpp	own
-Physics::PhysicsActor	0x8	4	PhysicsScene*	scene	1	1	src/Physics/0x0081E330_Physics_PhysicsActor_SetKinematic.cpp	own
-Physics::PhysicsActor	0x8	4	?	unk8	2	1	src/Physics/0x0081EA30_Physics_PhysicsActor_SetRoomId.cpp	own
-Physics::PhysicsActor	0xC	16	ECBase::ECDynArray<NxActor*>	actors	2	2	src/Physics/0x0081EA30_Physics_PhysicsActor_SetRoomId.cpp	own
-Physics::PhysicsActor	0xC	12	?	nxActors	1	1	src/Physics/0x0081ED60_Physics_PhysicsActor_ReleaseNxActor.cpp	own
-Physics::PhysicsActor	0xC	16	std::vector<unsigned int>	v0C	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x10	4	NxActor**	actorFirst	4	4	src/Physics/0x0081E120_Physics_PhysicsActor_AddLocalForce.cpp	own
-Physics::PhysicsActor	0x10	4	?	actorFirst	2	2	src/Physics/0x0081DD10_Physics_PhysicsActor_GetGlobalPose.cpp	own
-Physics::PhysicsActor	0x10	12	ECBase::ECDynArray<NxActor*>	actors	1	1	src/Physics/0x0081E920_Physics_PhysicsActor_GetNxActor.cpp	own
-Physics::PhysicsActor	0x14	4	NxActor**	actorLast	6	6	src/Physics/0x0081DD10_Physics_PhysicsActor_GetGlobalPose.cpp	own
-Physics::PhysicsActor	0x1C	4	?	memoryOwner	2	2	src/Physics/0x0081CD70_Physics_PhysicsActor_ReleaseOwner.cpp	own
-Physics::PhysicsActor	0x1C	4	IMemoryFootprint*	memoryOwner	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x20	4	bool	unk20	2	2	src/Physics/0x0081CDB0_Physics_PhysicsActor_GetOwnerSimulatable.cpp	own
-Physics::PhysicsActor	0x24	28	std::wstring	name	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x38	4	?	unk38	1	1	src/Physics/0x0081E3F0_Physics_PhysicsActor_GetMemoryFootprint.cpp	own
-Physics::PhysicsActor	0x40	4	?	unk40	4	4	src/Physics/0x0081CE50_Physics_PhysicsActor_IsDynamic.cpp	own
-Physics::PhysicsActor	0x40	4	int	unk40	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x44	4	int	unk44	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x4C	16	?	v4C	1	1	src/Physics/0x0081EBB0_Physics_PhysicsActor_FindShapeByName.cpp	own
-Physics::PhysicsActor	0x4C	16	std::vector<NxShape*>	v4C	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x4C	4	?	nxActors	1	1	src/Physics/0x0081FD90_Physics_PhysicsActor_AddShapesOf.cpp	own
-Physics::PhysicsActor	0x5C	16	std::vector<NxShape*>	v5C	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x6C	16	std::vector<unsigned int>	v6C	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x7C	16	std::vector<unsigned int>	v7C	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x8C	16	std::vector<unsigned int>	v8C	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x8C	12	ECBase::ECDynArray<JointPrototype*>	joints	1	1	src/Physics/0x0081FDF0_Physics_PhysicsActor_CreateJoints.cpp	own
-Physics::PhysicsActor	0x9C	16	std::vector<unsigned int>	v9C	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0x9C	12	ECBase::ECDynArray<LinkedObjectPrototype*>	linkedObjects	1	1	src/Physics/0x0081FF00_Physics_PhysicsActor_CreateLinkedObjects.cpp	own
-Physics::PhysicsActor	0xAC	16	std::vector<unsigned int>	vAC	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0xAC	16	std::vector<unsigned int>	jointIds	1	1	src/Physics/0x0081FDF0_Physics_PhysicsActor_CreateJoints.cpp	own
-Physics::PhysicsActor	0xBC	16	std::vector<unsigned int>	vBC	1	1	src/Physics/0x0081EFC0_Physics_PhysicsActor_PhysicsActor.cpp	own
-Physics::PhysicsActor	0xBC	16	std::vector<unsigned int>	linkedObjectIds	1	1	src/Physics/0x0081FF00_Physics_PhysicsActor_CreateLinkedObjects.cpp	own
+Physics::PhysicsActor	0x4	4	PhysicsObject*	object	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x8	4	PhysicsScene*	scene	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0xC	16	ECBase::ECDynArray<NxActor*>	nxActors	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x1C	4	ISimulatableNode*	node	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x20	4	bool	forceStatic	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x24	28	ECBase::ECString	name	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x40	4	int	bodyType	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x44	4	int	unk44	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x48	4	int	actorGroup	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x4C	16	ECBase::ECDynArray<ShapeRef>	shapes	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x5C	16	ECBase::ECDynArray<ShapeRef>	triggerShapes	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x6C	16	ECBase::ECDynArray<NxConvexMesh*>	convexMeshes	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x7C	16	ECBase::ECDynArray<NxTriangleMesh*>	triangleMeshes	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x8C	16	ECBase::ECDynArray<JointPrototype*>	jointPrototypes	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0x9C	16	ECBase::ECDynArray<LinkedObjectPrototype*>	linkedObjectPrototypes	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0xAC	16	ECBase::ECDynArray<Joint*>	joints	1	1	src/Physics/PhysicsActor.cpp	own
+Physics::PhysicsActor	0xBC	16	ECBase::ECDynArray<void*>	linkedObjects	1	1	src/Physics/PhysicsActor.cpp	own
 Physics::PhysicsActor::ShapeRef	0x0	4	?	ptr	1	0	src/Physics/0x0081EBB0_Physics_PhysicsActor_FindShapeByName.cpp	used
 Physics::PhysicsContactReport	0x4	12	std::vector<void*>	contacts	2	0	src/Physics/0x0083A0D0_Physics_PhysicsContactReport_PhysicsContactReport.cpp	own
 Physics::PhysicsFlags	0x130	1	unsigned char	bit130	1	1	src/Rendering/0x00550370_GraphicsStructures_ObjectNodeEmitterSprite_RegisterPhysics.cpp	used
@@ -52066,26 +51961,11 @@ Physics::PhysicsNxActorVariableSet	0x14	1	bool	unk14	1	0	src/Physics/0x0082C070_
 Physics::PhysicsNxActorVariableSet	0x15	3	bool	unk15	1	0	src/Physics/0x0082C070_Physics_PhysicsNxActorVariableSet_PhysicsNxActorVariableSet.cpp	used
 Physics::PhysicsNxActorVariableSet	0x38	1	bool	unk38	1	1	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
 Physics::PhysicsNxActorVariableSet	0x39	3	bool	muteErrors	1	1	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
-Physics::PhysicsParticleActor	0x0	4	?	unk0	1	0	src/Physics/0x00819B90_Physics_PhysicsParticleActor_SetGlobalPose.cpp	own
-Physics::PhysicsParticleActor	0x4	4	PhysicsScene*	unk4	11	11	src/Physics/0x00819B90_Physics_PhysicsParticleActor_SetGlobalPose.cpp	own
-Physics::PhysicsParticleActor	0x4	4	int	unk4	1	1	src/Physics/0x00819950_Physics_PhysicsParticleActor_PhysicsParticleActor.cpp	own
-Physics::PhysicsParticleActor	0x4	4	void*	unk4	2	1	src/Physics/0x008199B0_Physics_PhysicsParticleActor_PhysicsParticleActor.cpp	own
-Physics::PhysicsParticleActor	0x8	4	void*	unk8	9	9	src/Physics/0x008197B0_Physics_PhysicsParticleActor_GetNxActor.cpp	own
-Physics::PhysicsParticleActor	0x8	4	KinematicTarget*	unk8	2	2	src/Physics/0x00819770_Physics_PhysicsParticleActor_SetKinematic.cpp	own
-Physics::PhysicsParticleActor	0x8	4	int	unk8	1	1	src/Physics/0x00819950_Physics_PhysicsParticleActor_PhysicsParticleActor.cpp	own
-Physics::PhysicsParticleActor	0x8	4	ActorHolder*	unk8	1	1	src/Physics/0x00819A40_Physics_PhysicsParticleActor_SetGroupsMaskBits.cpp	own
-Physics::PhysicsParticleActor	0x8	4	GroupMaskOwner*	unk8	1	1	src/Physics/0x00819AC0_Physics_PhysicsParticleActor_HasGroupsMaskBits.cpp	own
-Physics::PhysicsParticleActor	0x8	4	MaskSource*	unk8	1	1	src/Physics/0x00819AF0_Physics_PhysicsParticleActor_SetGroupsMask.cpp	own
-Physics::PhysicsParticleActor	0x8	4	X*	unk8	1	1	src/Physics/0x00819B30_Physics_PhysicsParticleActor_GetGroupsMask.cpp	own
-Physics::PhysicsParticleActor	0x8	4	NxActorStandIn*	unk8	1	1	src/Physics/0x00819B60_Physics_PhysicsParticleActor_GetGlobalPose.cpp	own
-Physics::PhysicsParticleActor	0x8	4	NxActorLike*	unk8	1	1	src/Physics/0x00819E30_Physics_PhysicsParticleActor_AddForce.cpp	own
-Physics::PhysicsParticleActor	0x8	4	PhysicsShape*	unk8	1	1	src/Physics/0x00819EB0_Physics_PhysicsParticleActor_AddLocalForce.cpp	own
-Physics::PhysicsParticleActor	0x8	4	PhysicsActorProxy*	unk8	1	1	src/Physics/0x00819F30_Physics_PhysicsParticleActor_AddTorque.cpp	own
-Physics::PhysicsParticleActor	0x8	4	ParticleShapeSource*	unk8	1	1	src/Physics/0x0081A850_Physics_PhysicsParticleActor_GetRandomPoint.cpp	own
-Physics::PhysicsParticleActor	0xC	4	int	unk0C	3	3	src/Physics/0x00819980_Physics_PhysicsParticleActor_IsDynamic.cpp	own
-Physics::PhysicsParticleActor	0xC	4	int	unkC	4	2	src/Physics/0x00819770_Physics_PhysicsParticleActor_SetKinematic.cpp	own
-Physics::PhysicsParticleActor	0x10	4	int	unk10	3	0	src/Physics/0x00819950_Physics_PhysicsParticleActor_PhysicsParticleActor.cpp	own
-Physics::PhysicsParticleActor	0x14	4	int	unk14	5	3	src/Physics/0x008197D0_Physics_PhysicsParticleActor_ClearEmitter.cpp	own
+Physics::PhysicsParticleActor	0x4	4	PhysicsScene*	scene	1	1	src/Physics/PhysicsParticleActor.cpp	own
+Physics::PhysicsParticleActor	0x8	4	NxActor*	nxActor	1	1	src/Physics/PhysicsParticleActor.cpp	own
+Physics::PhysicsParticleActor	0xC	4	int	mode	1	1	src/Physics/PhysicsParticleActor.cpp	own
+Physics::PhysicsParticleActor	0x10	4	int	actorGroup	1	1	src/Physics/PhysicsParticleActor.cpp	own
+Physics::PhysicsParticleActor	0x14	4	GraphicsStructures::PhysicsSpriteParticle*	owner	1	1	src/Physics/PhysicsParticleActor.cpp	own
 Physics::PhysicsScene	0x0	4	?	unk0	2	0	src/Physics/0x00819EB0_Physics_PhysicsParticleActor_AddLocalForce.cpp	used
 Physics::PhysicsScene	0x0	4	int	unk0	1	0	src/Physics/0x00829E10_Physics_PhysicsScene_QueueControllerRelease.cpp	own
 Physics::PhysicsScene	0x0	4	?	unk0	1	0	src/Physics/0x0082C2F0_Physics_PhysicsScene_FlushDeferred.cpp	own

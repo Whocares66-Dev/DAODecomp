@@ -16,6 +16,7 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Multithreading/SynchSafePointerListBase.h"
+#include <cstring>
 #include <vector>
 
 // The accessors below survive ICF in other objects' ranges (0x00423DF0, 0x00844A80, 0x00424060).
@@ -101,110 +102,109 @@ enum DeviceStateId
 
 // From src/Rendering/0x004F93B0_Graphics_ParseDeviceStateName.cpp
 // FUNCTION: 0x004F93B0
-int Graphics::MaterialState::ParseDeviceStateName(const ECBase::ECString &nameRef)
+int Graphics::MaterialState::ParseDeviceStateName(const ECBase::ECString &name)
 {
-    ECBase::ECString *name = const_cast<ECBase::ECString *>(&nameRef);
-    if (*name == L"DS_ZENABLE")
+    if (name == L"DS_ZENABLE")
         return DS_ZENABLE;
-    if (*name == L"DS_FILLMODE")
+    if (name == L"DS_FILLMODE")
         return DS_FILLMODE;
-    if (*name == L"DS_SHADEMODE")
+    if (name == L"DS_SHADEMODE")
         return DS_SHADEMODE;
-    if (*name == L"DS_ZWRITEENABLE")
+    if (name == L"DS_ZWRITEENABLE")
         return DS_ZWRITEENABLE;
-    if (*name == L"DS_ALPHATESTENABLE")
+    if (name == L"DS_ALPHATESTENABLE")
         return DS_ALPHATESTENABLE;
-    if (*name == L"DS_SRCBLEND")
+    if (name == L"DS_SRCBLEND")
         return DS_SRCBLEND;
-    if (*name == L"DS_DESTBLEND")
+    if (name == L"DS_DESTBLEND")
         return DS_DESTBLEND;
-    if (*name == L"DS_CULLMODE")
+    if (name == L"DS_CULLMODE")
         return DS_CULLMODE;
-    if (*name == L"DS_ZFUNC")
+    if (name == L"DS_ZFUNC")
         return DS_ZFUNC;
-    if (*name == L"DS_ALPHAREF")
+    if (name == L"DS_ALPHAREF")
         return DS_ALPHAREF;
-    if (*name == L"DS_ALPHAFUNC")
+    if (name == L"DS_ALPHAFUNC")
         return DS_ALPHAFUNC;
-    if (*name == L"DS_ALPHABLENDENABLE")
+    if (name == L"DS_ALPHABLENDENABLE")
         return DS_ALPHABLENDENABLE;
-    if (*name == L"DS_FOGENABLE")
+    if (name == L"DS_FOGENABLE")
         return DS_FOGENABLE;
-    if (*name == L"DS_FOGCOLOR")
+    if (name == L"DS_FOGCOLOR")
         return DS_FOGCOLOR;
-    if (*name == L"DS_FOGTABLEMODE")
+    if (name == L"DS_FOGTABLEMODE")
         return DS_FOGTABLEMODE;
-    if (*name == L"DS_FOGSTART")
+    if (name == L"DS_FOGSTART")
         return DS_FOGSTART;
-    if (*name == L"DS_FOGEND")
+    if (name == L"DS_FOGEND")
         return DS_FOGEND;
-    if (*name == L"DS_FOGDENSITY")
+    if (name == L"DS_FOGDENSITY")
         return DS_FOGDENSITY;
-    if (*name == L"DS_RANGEFOGENABLE")
+    if (name == L"DS_RANGEFOGENABLE")
         return DS_RANGEFOGENABLE;
-    if (*name == L"DS_STENCILENABLE")
+    if (name == L"DS_STENCILENABLE")
         return DS_STENCILENABLE;
-    if (*name == L"DS_STENCILFAIL")
+    if (name == L"DS_STENCILFAIL")
         return DS_STENCILFAIL;
-    if (*name == L"DS_STENCILZFAIL")
+    if (name == L"DS_STENCILZFAIL")
         return DS_STENCILZFAIL;
-    if (*name == L"DS_STENCILPASS")
+    if (name == L"DS_STENCILPASS")
         return DS_STENCILPASS;
-    if (*name == L"DS_STENCILFUNC")
+    if (name == L"DS_STENCILFUNC")
         return DS_STENCILFUNC;
-    if (*name == L"DS_STENCILREF")
+    if (name == L"DS_STENCILREF")
         return DS_STENCILREF;
-    if (*name == L"DS_STENCILMASK")
+    if (name == L"DS_STENCILMASK")
         return DS_STENCILMASK;
-    if (*name == L"DS_STENCILWRITEMASK")
+    if (name == L"DS_STENCILWRITEMASK")
         return DS_STENCILWRITEMASK;
-    if (*name == L"DS_CLIPPING")
+    if (name == L"DS_CLIPPING")
         return DS_CLIPPING;
-    if (*name == L"DS_FOGVERTEXMODE")
+    if (name == L"DS_FOGVERTEXMODE")
         return DS_FOGVERTEXMODE;
-    if (*name == L"DS_CLIPPLANEENABLE")
+    if (name == L"DS_CLIPPLANEENABLE")
         return DS_CLIPPLANEENABLE;
-    if (*name == L"DS_MULTISAMPLEANTIALIAS")
+    if (name == L"DS_MULTISAMPLEANTIALIAS")
         return DS_MULTISAMPLEANTIALIAS;
-    if (*name == L"DS_MULTISAMPLEMASK")
+    if (name == L"DS_MULTISAMPLEMASK")
         return DS_MULTISAMPLEMASK;
-    if (*name == L"DS_COLORWRITEMASK")
+    if (name == L"DS_COLORWRITEMASK")
         return DS_COLORWRITEMASK;
-    if (*name == L"DS_BLENDOP")
+    if (name == L"DS_BLENDOP")
         return DS_BLENDOP;
-    if (*name == L"DS_SCISSORTESTENABLE")
+    if (name == L"DS_SCISSORTESTENABLE")
         return DS_SCISSORTESTENABLE;
-    if (*name == L"DS_SLOPESCALEDEPTHBIAS")
+    if (name == L"DS_SLOPESCALEDEPTHBIAS")
         return DS_SLOPESCALEDEPTHBIAS;
-    if (*name == L"DS_TWOSIDEDSTENCILMODE")
+    if (name == L"DS_TWOSIDEDSTENCILMODE")
         return DS_TWOSIDEDSTENCILMODE;
-    if (*name == L"DS_CCW_STENCILFAIL")
+    if (name == L"DS_CCW_STENCILFAIL")
         return DS_CCW_STENCILFAIL;
-    if (*name == L"DS_CCW_STENCILZFAIL")
+    if (name == L"DS_CCW_STENCILZFAIL")
         return DS_CCW_STENCILZFAIL;
-    if (*name == L"DS_CCW_STENCILPASS")
+    if (name == L"DS_CCW_STENCILPASS")
         return DS_CCW_STENCILPASS;
-    if (*name == L"DS_CCW_STENCILFUNC")
+    if (name == L"DS_CCW_STENCILFUNC")
         return DS_CCW_STENCILFUNC;
-    if (*name == L"DS_COLORWRITEMASK1")
+    if (name == L"DS_COLORWRITEMASK1")
         return DS_COLORWRITEMASK1;
-    if (*name == L"DS_COLORWRITEMASK2")
+    if (name == L"DS_COLORWRITEMASK2")
         return DS_COLORWRITEMASK2;
-    if (*name == L"DS_COLORWRITEMASK3")
+    if (name == L"DS_COLORWRITEMASK3")
         return DS_COLORWRITEMASK3;
-    if (*name == L"DS_BLENDFACTOR")
+    if (name == L"DS_BLENDFACTOR")
         return DS_BLENDFACTOR;
-    if (*name == L"DS_SRGBWRITEENABLE")
+    if (name == L"DS_SRGBWRITEENABLE")
         return DS_SRGBWRITEENABLE;
-    if (*name == L"DS_DEPTHBIAS")
+    if (name == L"DS_DEPTHBIAS")
         return DS_DEPTHBIAS;
-    if (*name == L"DS_SEPARATEALPHABLENDENABLE")
+    if (name == L"DS_SEPARATEALPHABLENDENABLE")
         return DS_SEPARATEALPHABLENDENABLE;
-    if (*name == L"DS_SRCBLENDALPHA")
+    if (name == L"DS_SRCBLENDALPHA")
         return DS_SRCBLENDALPHA;
-    if (*name == L"DS_DESTBLENDALPHA")
+    if (name == L"DS_DESTBLENDALPHA")
         return DS_DESTBLENDALPHA;
-    return (*name == L"DS_BLENDOPALPHA") ? DS_BLENDOPALPHA : -1;
+    return (name == L"DS_BLENDOPALPHA") ? DS_BLENDOPALPHA : -1;
 }
 
 // Device state value tokens returned by Graphics::ParseDeviceStateValue.
@@ -297,184 +297,150 @@ enum SamplerStateValueId
 // FUNCTION: 0x004F98B0
 unsigned int Graphics::MaterialState::ParseDeviceStateValue(const ECBase::ECString &value)
 {
-    ECBase::ECString *s = const_cast<ECBase::ECString *>(&value);
-    if (*s == L"ZBUFFERENABLE_FALSE")
+    if (value == L"ZBUFFERENABLE_FALSE")
         return ZBUFFERENABLE_FALSE;
-    if (*s == L"ZBUFFERENABLE_TRUE")
+    if (value == L"ZBUFFERENABLE_TRUE")
         return ZBUFFERENABLE_TRUE;
-    if (*s == L"ZBUFFER_USEW")
+    if (value == L"ZBUFFER_USEW")
         return ZBUFFER_USEW;
-    if (*s == L"FILL_POINT")
+    if (value == L"FILL_POINT")
         return FILL_POINT;
-    if (*s == L"FILL_WIREFRAME")
+    if (value == L"FILL_WIREFRAME")
         return FILL_WIREFRAME;
-    if (*s == L"FILL_SOLID")
+    if (value == L"FILL_SOLID")
         return FILL_SOLID;
-    if (*s == L"SHADE_FLAT")
+    if (value == L"SHADE_FLAT")
         return SHADE_FLAT;
-    if (*s == L"SHADE_GOURAUD")
+    if (value == L"SHADE_GOURAUD")
         return SHADE_GOURAUD;
-    if (*s == L"BLEND_ZERO")
+    if (value == L"BLEND_ZERO")
         return BLEND_ZERO;
-    if (*s == L"BLEND_ONE")
+    if (value == L"BLEND_ONE")
         return BLEND_ONE;
-    if (*s == L"BLEND_SRCCOLOR")
+    if (value == L"BLEND_SRCCOLOR")
         return BLEND_SRCCOLOR;
-    if (*s == L"BLEND_INVSRCCOLOR")
+    if (value == L"BLEND_INVSRCCOLOR")
         return BLEND_INVSRCCOLOR;
-    if (*s == L"BLEND_SRCALPHA")
+    if (value == L"BLEND_SRCALPHA")
         return BLEND_SRCALPHA;
-    if (*s == L"BLEND_INVSRCALPHA")
+    if (value == L"BLEND_INVSRCALPHA")
         return BLEND_INVSRCALPHA;
-    if (*s == L"BLEND_DESTALPHA")
+    if (value == L"BLEND_DESTALPHA")
         return BLEND_DESTALPHA;
-    if (*s == L"BLEND_INVDESTALPHA")
+    if (value == L"BLEND_INVDESTALPHA")
         return BLEND_INVDESTALPHA;
-    if (*s == L"BLEND_DESTCOLOR")
+    if (value == L"BLEND_DESTCOLOR")
         return BLEND_DESTCOLOR;
-    if (*s == L"BLEND_INVDESTCOLOR")
+    if (value == L"BLEND_INVDESTCOLOR")
         return BLEND_INVDESTCOLOR;
-    if (*s == L"BLEND_SRCALPHASAT")
+    if (value == L"BLEND_SRCALPHASAT")
         return BLEND_SRCALPHASAT;
-    if (*s == L"BLEND_BLENDFACTOR")
+    if (value == L"BLEND_BLENDFACTOR")
         return BLEND_BLENDFACTOR;
-    if (*s == L"BLEND_INVBLENDFACTOR")
+    if (value == L"BLEND_INVBLENDFACTOR")
         return BLEND_INVBLENDFACTOR;
-    if (*s == L"CULL_NONE")
+    if (value == L"CULL_NONE")
         return CULL_NONE;
-    if (*s == L"CULL_CW")
+    if (value == L"CULL_CW")
         return CULL_CW;
-    if (*s == L"CULL_CCW")
+    if (value == L"CULL_CCW")
         return CULL_CCW;
-    if (*s == L"CMP_NEVER")
+    if (value == L"CMP_NEVER")
         return CMP_NEVER;
-    if (*s == L"CMP_LESS")
+    if (value == L"CMP_LESS")
         return CMP_LESS;
-    if (*s == L"CMP_EQUAL")
+    if (value == L"CMP_EQUAL")
         return CMP_EQUAL;
-    if (*s == L"CMP_LESSEQUAL")
+    if (value == L"CMP_LESSEQUAL")
         return CMP_LESSEQUAL;
-    if (*s == L"CMP_GREATER")
+    if (value == L"CMP_GREATER")
         return CMP_GREATER;
-    if (*s == L"CMP_NOTEQUAL")
+    if (value == L"CMP_NOTEQUAL")
         return CMP_NOTEQUAL;
-    if (*s == L"CMP_GREATEREQUAL")
+    if (value == L"CMP_GREATEREQUAL")
         return CMP_GREATEREQUAL;
-    if (*s == L"CMP_ALWAYS")
+    if (value == L"CMP_ALWAYS")
         return CMP_ALWAYS;
-    if (*s == L"FOG_NONE")
+    if (value == L"FOG_NONE")
         return FOG_NONE;
-    if (*s == L"FOG_EXP")
+    if (value == L"FOG_EXP")
         return FOG_EXP;
-    if (*s == L"FOG_EXP2")
+    if (value == L"FOG_EXP2")
         return FOG_EXP2;
-    if (*s == L"FOG_LINEAR")
+    if (value == L"FOG_LINEAR")
         return FOG_LINEAR;
-    if (*s == L"STENCILOP_KEEP")
+    if (value == L"STENCILOP_KEEP")
         return STENCILOP_KEEP;
-    if (*s == L"STENCILOP_ZERO")
+    if (value == L"STENCILOP_ZERO")
         return STENCILOP_ZERO;
-    if (*s == L"STENCILOP_REPLACE")
+    if (value == L"STENCILOP_REPLACE")
         return STENCILOP_REPLACE;
-    if (*s == L"STENCILOP_INCRSAT")
+    if (value == L"STENCILOP_INCRSAT")
         return STENCILOP_INCRSAT;
-    if (*s == L"STENCILOP_DECRSAT")
+    if (value == L"STENCILOP_DECRSAT")
         return STENCILOP_DECRSAT;
-    if (*s == L"STENCILOP_INVERT")
+    if (value == L"STENCILOP_INVERT")
         return STENCILOP_INVERT;
-    if (*s == L"STENCILOP_INCR")
+    if (value == L"STENCILOP_INCR")
         return STENCILOP_INCR;
-    if (*s == L"STENCILOP_DECR")
+    if (value == L"STENCILOP_DECR")
         return STENCILOP_DECR;
-    if (*s == L"BLENDOP_ADD")
+    if (value == L"BLENDOP_ADD")
         return BLENDOP_ADD;
-    if (*s == L"BLENDOP_SUBTRACT")
+    if (value == L"BLENDOP_SUBTRACT")
         return BLENDOP_SUBTRACT;
-    if (*s == L"BLENDOP_REVSUBTRACT")
+    if (value == L"BLENDOP_REVSUBTRACT")
         return BLENDOP_REVSUBTRACT;
-    if (*s == L"BLENDOP_MIN")
+    if (value == L"BLENDOP_MIN")
         return BLENDOP_MIN;
-    if (*s == L"BLENDOP_MAX")
+    if (value == L"BLENDOP_MAX")
         return BLENDOP_MAX;
-    if (*s == L"TRUE")
+    if (value == L"TRUE")
         return 1;
-    if (*s == L"FALSE")
+    if (value == L"FALSE")
         return 0;
-    int result = s->WideToLong();
+    int result = value.WideToLong();
     if (result == 0)
     {
-        float f = s->WideToFloat();
+        float f = value.WideToFloat();
         if (f != 0.0f)
-            return *(unsigned int *)&f;
+        {
+            unsigned int bits;
+            std::memcpy(&bits, &f, sizeof(bits));
+            return bits;
+        }
     }
     return result;
 }
 
 // From src/Rendering/0x004F9DE0_Graphics_ParseSamplerStateName.cpp
 // FUNCTION: 0x004F9DE0
-int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &nameRef)
+int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &name)
 {
-    ECBase::ECString *name = const_cast<ECBase::ECString *>(&nameRef);
-    bool bVar1;
-
-    bVar1 = name->operator==(L"SAMP_ADDRESSU");
-    if (bVar1)
-    {
+    if (name == L"SAMP_ADDRESSU")
         return SAMP_ADDRESSU;
-    }
-    bVar1 = (name)->operator==(L"SAMP_ADDRESSV");
-    if (bVar1)
-    {
+    if (name == L"SAMP_ADDRESSV")
         return SAMP_ADDRESSV;
-    }
-    bVar1 = (name)->operator==(L"SAMP_ADDRESSW");
-    if (bVar1)
-    {
+    if (name == L"SAMP_ADDRESSW")
         return SAMP_ADDRESSW;
-    }
-    bVar1 = (name)->operator==(L"SAMP_MAGFILTER");
-    if (bVar1)
-    {
+    if (name == L"SAMP_MAGFILTER")
         return SAMP_MAGFILTER;
-    }
-    bVar1 = (name)->operator==(L"SAMP_MINFILTER");
-    if (bVar1)
-    {
+    if (name == L"SAMP_MINFILTER")
         return SAMP_MINFILTER;
-    }
-    bVar1 = (name)->operator==(L"SAMP_MIPFILTER");
-    if (bVar1)
-    {
+    if (name == L"SAMP_MIPFILTER")
         return SAMP_MIPFILTER;
-    }
-    bVar1 = (name)->operator==(L"SAMP_MIPMAPLODBIAS");
-    if (bVar1)
-    {
+    if (name == L"SAMP_MIPMAPLODBIAS")
         return SAMP_MIPMAPLODBIAS;
-    }
-    bVar1 = (name)->operator==(L"SAMP_MAXMIPLEVEL");
-    if (bVar1)
-    {
+    if (name == L"SAMP_MAXMIPLEVEL")
         return SAMP_MAXMIPLEVEL;
-    }
-    bVar1 = (name)->operator==(L"SAMP_MAXANISOTROPY");
-    if (!bVar1)
+    if (!(name == L"SAMP_MAXANISOTROPY"))
     {
-        bVar1 = (name)->operator==(L"SAMP_SRGBTEXTURE");
-        if (bVar1)
-        {
+        if (name == L"SAMP_SRGBTEXTURE")
             return SAMP_SRGBTEXTURE;
-        }
-        bVar1 = (name)->operator==(L"SAMP_ELEMENTINDEX");
-        if (bVar1)
-        {
+        if (name == L"SAMP_ELEMENTINDEX")
             return SAMP_ELEMENTINDEX;
-        }
-        bVar1 = (name)->operator==(L"SAMP_BORDERCOLOR");
-        if (bVar1)
-        {
+        if (name == L"SAMP_BORDERCOLOR")
             return SAMP_BORDERCOLOR;
-        }
     }
     return -1;
 }
@@ -483,37 +449,40 @@ int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &nameR
 // FUNCTION: 0x004F9F10
 unsigned int Graphics::MaterialState::ParseSamplerStateValue(const ECBase::ECString &value)
 {
-    ECBase::ECString *s = const_cast<ECBase::ECString *>(&value);
-    if (s->operator==(L"TEXADD_WRAP"))
+    if (value == L"TEXADD_WRAP")
         return TEXADD_WRAP;
-    if (s->operator==(L"TEXADD_MIRROR"))
+    if (value == L"TEXADD_MIRROR")
         return TEXADD_MIRROR;
-    if (s->operator==(L"TEXADD_CLAMP"))
+    if (value == L"TEXADD_CLAMP")
         return TEXADD_CLAMP;
-    if (s->operator==(L"TEXADD_BORDER"))
+    if (value == L"TEXADD_BORDER")
         return TEXADD_BORDER;
-    if (s->operator==(L"TEXADD_MIRRORONCE"))
+    if (value == L"TEXADD_MIRRORONCE")
         return TEXADD_MIRRORONCE;
-    if (s->operator==(L"TEXFILT_NONE"))
+    if (value == L"TEXFILT_NONE")
         return TEXFILT_NONE;
-    if (s->operator==(L"TEXFILT_POINT"))
+    if (value == L"TEXFILT_POINT")
         return TEXFILT_POINT;
-    if (s->operator==(L"TEXFILT_LINEAR"))
+    if (value == L"TEXFILT_LINEAR")
         return TEXFILT_LINEAR;
-    if (s->operator==(L"TEXFILT_ANISOTROPIC"))
+    if (value == L"TEXFILT_ANISOTROPIC")
         return TEXFILT_ANISOTROPIC;
-    if (s->operator==(L"TEXFILT_PYRAMIDALQUAD"))
+    if (value == L"TEXFILT_PYRAMIDALQUAD")
         return TEXFILT_PYRAMIDALQUAD;
-    if (s->operator==(L"TEXFILT_GAUSSIANQUAD"))
+    if (value == L"TEXFILT_GAUSSIANQUAD")
         return TEXFILT_GAUSSIANQUAD;
-    int result = s->WideToLong();
+    int result = value.WideToLong();
     if (result == 0)
     {
-        float f = s->WideToFloat();
+        float f = value.WideToFloat();
         if (f != 0.0f)
-            return *(unsigned int *)&f;
+        {
+            unsigned int bits;
+            std::memcpy(&bits, &f, sizeof(bits));
+            return bits;
+        }
     }
-    return (unsigned int)result;
+    return result;
 }
 
 // FUNCTION: 0x004FA060 std::vector<Graphics::MaterialStateEntry>::size
@@ -653,8 +622,9 @@ void Graphics::MaterialState::CreateDeviceStates(Multithreading::SynchSafePointe
                 index = driver->vfunction69(deviceShader, entry.samplerName);
             }
             entry.samplerIndex = entry.samplerIndicesByShader.values[serial];
-            if (static_cast<unsigned short>(entry.samplerIndex) != 0xffff)
-                mask |= 1u << static_cast<unsigned short>(entry.samplerIndex);
+            unsigned short samplerIndex = static_cast<unsigned short>(entry.samplerIndex);
+            if (samplerIndex != 0xffff)
+                mask |= 1u << samplerIndex;
         }
         else
         {

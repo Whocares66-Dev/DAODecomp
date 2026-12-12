@@ -123,8 +123,7 @@ class FxArchive
         {
         }
 
-        explicit __forceinline ClassVersion(const ClassVersion *source)
-            : name(&source->name, FxArrayBase<char>::copyInline), version(source->version)
+        explicit __forceinline ClassVersion(const ClassVersion *source) : name(source->name), version(source->version)
         {
         }
 

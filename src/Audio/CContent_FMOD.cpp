@@ -3,6 +3,7 @@
 
 #include "PCH/AudioPCH.h"
 #include "Math/MathEpsilon.h"
+#include "Math/Vector3Normalized.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -402,40 +403,25 @@ void EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *current, int *ma
 }
 
 // FUNCTION: 0x005BE790
-void EclipsePrivate::CContentRenderer_FMOD::SetListenerPosition(const float *position)
+void EclipsePrivate::CContentRenderer_FMOD::SetListenerPosition(const Math::Vector4f *position)
 {
-    __m128 v = _mm_load_ps(position);
-    this->listenerPosition.v = v;
+    listenerPosition.v = position->v;
     if (g_fmodUp != 0 && g_fmodEventSystem != 0)
     {
         FMOD_VECTOR p;
-        p.x = position[0];
-        p.y = position[1];
-        p.z = position[2];
+        p.x = position->x;
+        p.y = position->y;
+        p.z = position->z;
         g_fmodEventSystem->set3DListenerAttributes(0, &p, 0, 0, 0);
     }
 }
 
-struct ListenerOrientationLocals
-{
-    Math::Vector4f forward;
-    float padding;
-    FMOD_VECTOR fmodForward;
-    Math::Vector4f up;
-    ListenerOrientationLocals()
-    {
-    }
-};
-
 // FUNCTION: 0x005BE7F0
-void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float *forwardXYZ, const float *upXYZ)
+void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const Math::Vector4f *forward,
+                                                                   const Math::Vector4f *up)
 {
-    const Math::Vector4f *forward = reinterpret_cast<const Math::Vector4f *>(forwardXYZ);
-    const Math::Vector4f *up = reinterpret_cast<const Math::Vector4f *>(upXYZ);
-    ListenerOrientationLocals locals;
-    Math::Vector4f &forwardVector = locals.forward;
-    Math::Vector4f &upVector = locals.up;
-    FMOD_VECTOR &fmodForward = locals.fmodForward;
+    Math::Vector4f forwardVector;
+    Math::Vector4f upVector;
     float dot = forward->y * up->y + forward->x * up->x + forward->z * up->z;
     if (!(dot > 0.001f) && !(dot < -0.001f))
     {
@@ -445,16 +431,18 @@ void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float *
         listenerForward.v = forwardVector.v;
         if (g_fmodUp)
         {
+            FMOD_VECTOR fmodForward;
+            FMOD_VECTOR fmodUp;
             fmodForward.x = forwardVector.x;
             fmodForward.y = forwardVector.y;
             fmodForward.z = forwardVector.z;
-            forwardVector.x = upVector.x;
-            forwardVector.y = upVector.y;
-            forwardVector.z = upVector.z;
+            fmodUp.x = upVector.x;
+            fmodUp.y = upVector.y;
+            fmodUp.z = upVector.z;
             FMOD::EventSystem *sys = g_fmodEventSystem;
             if (sys != 0)
             {
-                sys->set3DListenerAttributes(0, 0, 0, &fmodForward, reinterpret_cast<FMOD_VECTOR *>(&forwardVector));
+                sys->set3DListenerAttributes(0, 0, 0, &fmodForward, &fmodUp);
             }
         }
     }
@@ -569,12 +557,9 @@ bool EclipsePrivate::CContent_FMOD::GetEventProperties(EventProperties *out, boo
     return false;
 }
 
-// From src/Audio/0x005BEC30_EclipsePrivate_CContent_FMOD_SetEventProperties.cpp
 // FUNCTION: 0x005BEC30
-bool EclipsePrivate::CContent_FMOD::SetEventProperties(const EventProperties *properties)
+bool EclipsePrivate::CContent_FMOD::SetEventProperties(EventProperties *a)
 {
-    // FMOD Ex takes a mutable void* even for input property values.
-    EventProperties *a = const_cast<EventProperties *>(properties);
     int count = 0;
     if (event != 0 && event->getNumProperties(&count) == FMOD_OK)
     {
@@ -1084,20 +1069,17 @@ bool EclipsePrivate::CContent_FMOD::GetParameterInfoByIndex(int index, ParamInfo
     return false;
 }
 
-// From
-// src/Audio/0x005BF820_EclipsePrivate_CContent_FMOD_SetParameterByIndex.cpp
 // FUNCTION: 0x005BF820
-bool EclipsePrivate::CContent_FMOD::SetParameterByIndex(int index, const void *param)
+bool EclipsePrivate::CContent_FMOD::SetParameterByIndex(int index, const ParamInfo *param)
 {
     if (event != 0)
     {
         FMOD::EventParameter *p = 0;
         if (event->getParameterByIndex(index, &p) == FMOD_OK)
         {
-            const ParamInfo *rec = static_cast<const ParamInfo *>(param);
-            p->setSeekSpeed(rec->seekSpeed);
-            p->setVelocity(rec->velocity);
-            p->setValue(rec->value);
+            p->setSeekSpeed(param->seekSpeed);
+            p->setVelocity(param->velocity);
+            p->setValue(param->value);
             return true;
         }
     }

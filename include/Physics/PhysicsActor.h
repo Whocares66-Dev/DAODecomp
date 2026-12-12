@@ -19,7 +19,6 @@ class NxShapeDesc;
 class NxConvexMesh;
 class NxTriangleMesh;
 class Quaternion;
-struct Vector3f;
 namespace Math
 {
 class Matrix4x4f;
@@ -87,7 +86,7 @@ class PhysicsActor : public IPhysicsActor
     virtual void SetGroupsMask(unsigned int mask);                   // 24 0x0081E5F0
     virtual unsigned int GetGroupsMask();                            // 25 0x0081E6C0
     virtual int GetUnk48();                                          // 26 folded getter of +0x48 (0x0081F0F0)
-    virtual float *GetRandomPointInside(float *out);                 // 27 0x0081E970
+    virtual Vector3f *GetRandomPointInside(Vector3f *out);           // 27 0x0081E970
     virtual NxActor *GetNxActor(unsigned int index);                 // 28 0x0081E920
     virtual void ReleaseOwner();                                     // 29 0x0081CD70
     virtual void RemoveFromScene();                                  // 30 0x0081CD90
@@ -121,7 +120,7 @@ class PhysicsActor : public IPhysicsActor
     // index, collision mask and group set on the last description
     bool CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,
                          ShapePrototype *prototype);                                              // 0x00820300
-    float *GetRandomPointInShape(float *out, NxShape *shape);                                     // 0x0081CE60
+    Vector3f *GetRandomPointInShape(Vector3f *out, NxShape *shape);                               // 0x0081CE60
     void GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal); // 0x0081D190
 
     // the constructor's first argument; RemoveFromScene 0x0081CD90 hands it this

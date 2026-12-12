@@ -376,16 +376,6 @@ static inline void WriteOffset(Resource *resource, unsigned int value)
     resource->offset = value;
 }
 
-static inline void WriteLength(Resource *resource, unsigned int value)
-{
-    resource->length = value;
-}
-
-static inline void WriteFileSize(Resource *resource, unsigned int value)
-{
-    resource->fileSize = value;
-}
-
 // FUNCTION: 0x004D1040
 bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *entries)
 {
@@ -408,8 +398,8 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                     ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
                     resources.GetOrDefault(i)->SetName(&name);
                     WriteOffset(resources.GetOrDefault(i), cursor->offset);
-                    WriteLength(resources.GetOrDefault(i), cursor->storedSize);
-                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
+                    SetLength(resources.GetOrDefault(i), cursor->storedSize);
+                    SetFileSize(resources.GetOrDefault(i), cursor->storedSize);
                     resources.GetOrDefault(i)->source = this;
                     if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
                     {
@@ -439,8 +429,8 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                     ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
                     resources.GetOrDefault(i)->SetName(&name);
                     WriteOffset(resources.GetOrDefault(i), cursor->offset);
-                    WriteLength(resources.GetOrDefault(i), cursor->unpackedSize);
-                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
+                    SetLength(resources.GetOrDefault(i), cursor->unpackedSize);
+                    SetFileSize(resources.GetOrDefault(i), cursor->storedSize);
                     resources.GetOrDefault(i)->source = this;
                     if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
                     {
@@ -507,15 +497,14 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                 Resource *found = *map.Find(&lowered);
                 if (found == 0)
                 {
-                    ECBase::ECDynArray<Resource> *vec = &resources;
-                    unsigned int index = vec->InlineSize();
-                    vec->resize(index + 1);
-                    (*vec)[index].SetName(&lowered);
-                    (*vec)[index].offset = UINT_MAX;
-                    SetLength(&(*vec)[index], resource->length);
-                    SetFileSize(&(*vec)[index], resource->fileSize);
-                    (*vec)[index].source = this;
-                    map.Insert(&(*vec)[index].name, &(*vec)[index]);
+                    unsigned int index = resources.InlineSize();
+                    resources.resize(index + 1);
+                    resources[index].SetName(&lowered);
+                    resources[index].offset = UINT_MAX;
+                    SetLength(&resources[index], resource->length);
+                    SetFileSize(&resources[index], resource->fileSize);
+                    resources[index].source = this;
+                    map.Insert(&resources[index].name, &resources[index]);
                     flag = true;
                     list.FindOrAppend(lowered.Right(3).ToLowerAscii());
                 }

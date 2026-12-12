@@ -32,8 +32,6 @@
 #include "Gff4/Field.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/FlatFile.h"
 #include "Gff4/TemplateView.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
@@ -4850,14 +4848,14 @@ void CCCreature::UpdateTerrainTilt()
         Vector3f normal1(Vector3f::UnitZ());
         {
             Math::Vector4f probe = AddVectors(offset, front);
-            area->GroundHeight(&probe, &found, &normal1);
+            area->GroundHeight(&probe, &found, &normal1.simd);
         }
         if (found)
         {
             Vector3f normal2(Vector3f::UnitZ());
             {
                 Math::Vector4f probe = AddVectors(offset, back);
-                area->GroundHeight(&probe, &found, &normal2);
+                area->GroundHeight(&probe, &found, &normal2.simd);
             }
             if (found)
             {

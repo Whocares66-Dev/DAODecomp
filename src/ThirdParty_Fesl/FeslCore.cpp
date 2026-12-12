@@ -6041,9 +6041,7 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
     Fesl::TxnPacket *copy = static_cast<Fesl::TxnPacket *>(memory);
     *copy = other;
     char *text = static_cast<char *>(memory) + sizeof(Fesl::TxnPacket);
-    copy->Reset();
-    copy->data = text;
-    copy->chunkCount = 1;
+    copy->AttachBuffer(text);
     strncpy(text, other.GetData(), length);
     return 0;
 }
@@ -9359,10 +9357,7 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
-    fragment.Reset();
-    fragment.data = text;
-    fragment.capacity = size;
-    fragment.chunkCount = 1;
+    fragment.AttachBuffer(text, size);
     unsigned pos = 0;
     unsigned limit = size - 32;
     encoded = ((length + 2) / 3) * 4;
@@ -9376,15 +9371,7 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
         *text = 0;
         fragment.SetNumber("size", encoded);
         fragment.SetString("data", part);
-        unsigned len = strlen(fragment.GetData()) + 1;
-        void *mem = list.Append(len + sizeof(fragment));
-        TxnPacket *queued = static_cast<TxnPacket *>(mem);
-        *queued = fragment;
-        char *data = static_cast<char *>(mem) + sizeof(TxnPacket);
-        queued->Reset();
-        queued->data = data;
-        queued->chunkCount = 1;
-        strncpy(data, fragment.GetData(), len);
+        FUN_00424F10(fragment);
         part[n] = saved;
         pos += n;
     }
@@ -12403,9 +12390,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
 {
     char *payload = packet->payload;
     TxnPacket data;
-    data.Reset();
-    data.data = payload;
-    data.chunkCount = 1;
+    data.AttachBuffer(payload);
     data.capacity = packet->size;
     data.flags = packet->subtype;
     data.messageType = packet->type;

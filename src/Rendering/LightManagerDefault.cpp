@@ -419,6 +419,8 @@ void Renderer::LightManagerDefault::BeginUpdate(Graphics::ISceneInstance *unused
 
 template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
 
+// FUNCTION: 0x00462840 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> *>::Back
+
 // FUNCTION: 0x004628A0
 template <>
 void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReference(LightPointer *ref,
@@ -455,6 +457,10 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReferen
 
 // FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
 
+// FUNCTION: 0x00462940 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::_Destroy
+
+// FUNCTION: 0x00462970 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::_Tidy
+
 // FUNCTION: 0x004629C0
 template <>
 void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(LightPointer *ref, unsigned char weak)
@@ -470,9 +476,27 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(
 
 // FUNCTION: 0x00462A10 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
 
+// FUNCTION: 0x00462A50 std::swap<General::SafePointer<Renderer::ObjectNodeLightReference> >
+
+// FUNCTION: 0x00462AD0 std::_Push_heap<General::SafePointer<Renderer::ObjectNodeLightReference> *,int,General::SafePointer<Renderer::ObjectNodeLightReference>,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x00462BA0 std::_Rotate<General::SafePointer<Renderer::ObjectNodeLightReference> *,int,General::SafePointer<Renderer::ObjectNodeLightReference> >
+
 // FUNCTION: 0x00462CC0 General::SafePointer<Renderer::ObjectNodeLightReference>::SafePointer
 
 // FUNCTION: 0x00462CE0 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
+
+// FUNCTION: 0x00462D10 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::~ECDynArray
+
+// FUNCTION: 0x00462D20 std::fill<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference> >
+
+// FUNCTION: 0x00462D50 std::_Med3<General::SafePointer<Renderer::ObjectNodeLightReference> *,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x00462DF0 std::_Adjust_heap<General::SafePointer<Renderer::ObjectNodeLightReference> *,int,General::SafePointer<Renderer::ObjectNodeLightReference>,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x00462EE0 std::_Uninit_copy<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference> * >
+
+// FUNCTION: 0x00462F80 std::_Pop_heap<General::SafePointer<Renderer::ObjectNodeLightReference> *,int,General::SafePointer<Renderer::ObjectNodeLightReference>,Renderer::LightList::LightBefore>
 
 // FUNCTION: 0x00463010
 template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafePointerList()
@@ -495,6 +519,14 @@ int Renderer::LightManagerDefault::pointLights;
 
 namespace Renderer
 {
+// FUNCTION: 0x004630A0 stdext::unchecked_copy<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference> *>
+
+// FUNCTION: 0x004630E0 std::_Uninit_fill_n<General::SafePointer<Renderer::ObjectNodeLightReference> *,unsigned int,General::SafePointer<Renderer::ObjectNodeLightReference> >
+
+// FUNCTION: 0x00463180 std::_Median<General::SafePointer<Renderer::ObjectNodeLightReference> *,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x00463230 std::_Make_heap<General::SafePointer<Renderer::ObjectNodeLightReference> *,int,General::SafePointer<Renderer::ObjectNodeLightReference>,Renderer::LightList::LightBefore>
+
 // FUNCTION: 0x00463280
 ObjectNodeLightReference::ObjectNodeLightReference(GraphicsStructures::ObjectNodeLight *p)
 {
@@ -520,6 +552,34 @@ Renderer::LightList::~LightList()
 Renderer::LightManagerDefault::~LightManagerDefault()
 {
 }
+
+// FUNCTION: 0x004633A0 General::SafePointerList<Renderer::ObjectNodeLightReference>::`scalar deleting destructor'
+
+// FUNCTION: 0x004633C0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::erase
+
+// FUNCTION: 0x00463430 stdext::_Unchecked_move_backward<General::SafePointer<Renderer::ObjectNodeLightReference> *,General::SafePointer<Renderer::ObjectNodeLightReference> *>
+
+// FUNCTION: 0x00463470 std::_Unguarded_partition<General::SafePointer<Renderer::ObjectNodeLightReference> *,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x004636B0 std::_Insertion_sort<General::SafePointer<Renderer::ObjectNodeLightReference> *,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x00463790 Renderer::ObjectNodeLightReference::`scalar deleting destructor'
+
+// FUNCTION: 0x004637B0 Renderer::LightManagerDefault::`scalar deleting destructor'
+
+// FUNCTION: 0x004637D0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::_Ufill
+
+// FUNCTION: 0x00463810 std::_Sort_heap<General::SafePointer<Renderer::ObjectNodeLightReference> *,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x00463870 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::_Umove<General::SafePointer<Renderer::ObjectNodeLightReference> *>
+
+// FUNCTION: 0x004638A0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::_Insert_n
+
+// FUNCTION: 0x00463B40 std::_Sort<General::SafePointer<Renderer::ObjectNodeLightReference> *,int,Renderer::LightList::LightBefore>
+
+// FUNCTION: 0x00463C30 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::resize
+
+// FUNCTION: 0x00463D20 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> >::insert
 
 // FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back
 
@@ -879,6 +939,8 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     state->lightsStamp = lightsStamp;
     state->layoutStamp = layoutStamp;
 }
+
+// FUNCTION: 0x004648F0 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::ECDynArray
 
 // FUNCTION: 0x00464960 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::RemoveAtSwap
 template <> void ECBase::ECDynArray<LightPointer>::RemoveAtSwap(unsigned int index)

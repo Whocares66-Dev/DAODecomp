@@ -55,9 +55,9 @@ static inline int RandomRange(int low, int high)
 }
 
 // FUNCTION: 0x0073D520
-float CCArea::GetGroundHeight(const float *position)
+float CCArea::GetGroundHeight(const Math::Vector4f *position)
 {
-    return GroundHeight((const Math::Vector4f *)position, 0, 0);
+    return GroundHeight(position, 0, 0);
 }
 
 // FUNCTION: 0x0073D540
@@ -429,7 +429,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
     p.y = position->y;
     p.z = position->z;
     if (snap)
-        p.z = GetGroundHeight(&p.x);
+        p.z = GetGroundHeight(&p);
     if (minRadius == 0.0f && IsLocationSafe(&p, path, creatureCheck))
     {
         out->v = p.v;
@@ -555,7 +555,7 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
     float halfCell = GetGridCellSize() * 0.5;
     Vector3f delta = heading * halfCell;
     candidate.v = _mm_add_ps(pos->v, delta.simd);
-    candidate.z = GetGroundHeight(&candidate.x);
+    candidate.z = GetGroundHeight(&candidate);
     if (IsLocationSafe(&candidate, path, false) == 1)
     {
         destination->v = candidate.v;

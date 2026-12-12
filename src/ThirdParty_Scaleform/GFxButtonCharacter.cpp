@@ -13,11 +13,6 @@
 #include "gfx/GFxLog.h"
 #include "gfx/GASButtonCtorFunction.h"
 
-// === FROM GFxButtonCharacter.cpp ===
-
-// Returns pASButtonObj at +0xB8 (GFxButtonCharacter vftable slot 53,
-// GetASObject). Returns pDef at +0x98
-// (GFxButtonCharacter/GFxEditTextCharacter/GFxSprite vftable slot 17).
 // FUNCTION: 0x0042F980
 GFxCharacterDef *GFxButtonCharacter::GetCharacterDef() const
 {
@@ -514,13 +509,6 @@ inline void GFxButtonCharacter::AdvanceFrame(bool nextFrame, Float framePos)
     }
 }
 
-// Frees the chain of blocks linked through +0x9ec, starting at self[0], then
-// resets the four words. (Owner class unknown: the function takes its object in
-// ecx, so it is a __fastcall helper.)
-
-// Inserts a hashed entry, moving the displaced entry and fixing its chain when
-// the home slot is occupied.
-
 // FUNCTION: 0x00970630
 inline void GFxButtonCharacter::Display(GFxDisplayContext &context)
 {
@@ -545,8 +533,6 @@ inline void GFxButtonCharacter::Display(GFxDisplayContext &context)
         DoDisplayCallback();
     }
 }
-
-// === FROM GFxButtonCharacterDef.cpp ===
 
 // FUNCTION: 0x00970730
 inline GFxASCharacter *GFxButtonCharacter::GetTopMostMouseEntity(const GPointF &point, bool testAll,
@@ -1002,7 +988,6 @@ inline GFxButtonCharacter::~GFxButtonCharacter()
     delete pScale9Grid;
 }
 
-// From src/ThirdParty_Scaleform/0x00971A90_GFxButtonCharacter_OnButtonEvent.cpp
 // FUNCTION: 0x00971A90
 inline bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
 {
@@ -1110,8 +1095,6 @@ GFxCharacter *GFxButtonCharacterDef::CreateCharacterInstance(GFxASCharacter *par
     return new GFxButtonCharacter(this, binding, parent, id);
 }
 
-// === FROM GASButtonObject.cpp ===
-
 // FUNCTION: 0x00972210
 GFxButtonCharacterDef::GFxButtonCharacterDef() : Sound(0), pScale9Grid(0)
 {
@@ -1126,8 +1109,6 @@ GFxButtonCharacterDef::~GFxButtonCharacterDef()
     delete pScale9Grid;
 }
 
-extern const GASNameFunction g_gasButtonFunctionTable[];
-
 // FUNCTION: 0x0096EE10 GASPrototype<GASButtonObject,GASEnvironment>::SetConstructor
 
 // FUNCTION: 0x00971EE0 GASPrototype<GASButtonObject,GASEnvironment>::GASPrototype
@@ -1138,6 +1119,8 @@ extern const GASNameFunction g_gasButtonFunctionTable[];
 void GASButtonProto::GlobalCtor(const GASFnCall &)
 {
 }
+
+extern const GASNameFunction g_gasButtonFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};
 
 // FUNCTION: 0x009722C0
 GASButtonProto::GASButtonProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
@@ -1160,7 +1143,5 @@ GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
 }
 
 // FUNCTION: 0x0096F340 std::garray<GFxButtonCharacterDef::GFxSoundEnvelope>::resize_impl
-
-const GASNameFunction g_gasButtonFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};
 
 // FUNCTION: 0x009724B0 GFxButtonCharacterDef::`scalar deleting destructor'

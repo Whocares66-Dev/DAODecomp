@@ -214,9 +214,9 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     float GetGridCellSize();                                  // 0x0073DE50
     float GetGridClearance(const Math::Vector4f *position);   // 0x0067C950
     float GetGridHeightAt(const Math::Vector4f *position);                    // 0x0073DE20
-    float GetGroundHeight(const float *position);             // 0x0073D520
+    float GetGroundHeight(const Math::Vector4f *position);                    // 0x0073D520
     float GroundHeight(const Math::Vector4f *position, bool *found,
-                       void *outPoint);       // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
+                       __m128 *outNormal);    // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
                                               // arguments, ret 0xC, the height in st0)
     int GetNextObjectId(unsigned int *outId); // 0x0067CC80
     IRoomLayout *GetRoomById(int id);                // 0x0067B430

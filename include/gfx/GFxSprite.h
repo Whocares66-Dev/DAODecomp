@@ -306,7 +306,7 @@ class GFxSprite : public GFxASCharacter
         return &ASEnvironment;
     }
     GASMovieClipObject *CreateASObject(); // 0x0096CFA0: the movie clip object, built on first use
-    GASObject *GetASObject();    // slots 53 and 54 hold the one body (0x0096D010)
+    GASObject *GetASObject();             // slots 53 and 54 hold the one body (0x0096D010)
     GASObject *GetASObject() const;
     GINLINE GASMovieClipObject *GetMovieClipObject()
     {
@@ -525,6 +525,10 @@ class GFxSprite : public GFxASCharacter
     GFxSprite *GetMaskOwner() const;
 
     void SetHitArea(GFxASCharacter *phitArea); // 0x0096BB70
+    GFxSprite *GetHitAreaHolder() const
+    {
+        return pHitAreaHolder;
+    }
 
     void SetScale9Grid(const GFxScale9Grid *gr);
     virtual void SetVisible(bool visible);
