@@ -43,11 +43,11 @@ static inline Vector3f LoadAlignedXYZ(const Vector3 *v)
     return Vector3f(_mm_load_ps(&v->x));
 }
 
-static inline const Vector3 &Negate(Vector3 &out, const Vector3 &v)
+static inline const Vector3 &Negate(Vector3 &out, const __m128 &v)
 {
-    out.x = -v.x;
-    out.y = -v.y;
-    out.z = -v.z;
+    out.x = -v.m128_f32[0];
+    out.y = -v.m128_f32[1];
+    out.z = -v.m128_f32[2];
     return out;
 }
 
@@ -116,8 +116,7 @@ void GraphicsStructures::SpriteParticle::GetNormal(Vector3f &out)
 }
 
 // FUNCTION: 0x0057BDF0
-inline __declspec(noinline) void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA,
-                                                                 float *outB)
+inline void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB)
 {
     const float lengthSqA = a.Dot(a);
     const float lengthSqB = b.Dot(b);
@@ -145,9 +144,9 @@ inline __declspec(noinline) void __cdecl Vector3::NormalizedPair(const Vector3 &
 }
 
 // FUNCTION: 0x0057BEC0
-inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
+inline Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
 {
-    float len2 = in.x * in.x + in.y * in.y + in.z * in.z;
+    float len2 = in.Dot(in);
     float r = FastInvSqrt(len2);
     float ty = in.y * r;
     float tz = in.z * r;
@@ -407,10 +406,10 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         break;
     }
     case 3: {
-        Vector3::NormalizedPair(Negate(vectors.neg, AsVector3(velocity)),
-                                *Vector3::Cross(&vectors.velocityAxis, &Negate(vectors.tmp, AsVector3(velocity)),
-                                                &AsVector3(context->vectors[1].v)),
-                                axisA.m128_f32, axisB.m128_f32);
+        Vector3::NormalizedPair(
+            Negate(vectors.neg, velocity),
+            *Vector3::Cross(&vectors.velocityAxis, &Negate(vectors.tmp, velocity), &AsVector3(context->vectors[1].v)),
+            axisA.m128_f32, axisB.m128_f32);
         orientationNormal.v =
             LoadAlignedXYZ(Vector3::Cross(&vectors.velocityNormal, &AsVector3(axisA), &AsVector3(axisB))).simd;
         break;
@@ -419,8 +418,8 @@ void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *c
         Math::Vector4f &diff = vectors.diff;
         const __m128 origin = _mm_load_ps(&context->vectors[0].x);
         diff.v = _mm_sub_ps(position, origin);
-        const Vector3 &nz = Negate(vectors.neg, AsVector3(Vector3f::UnitZ().simd));
-        Vector3::NormalizedPair(Negate(vectors.tmp, AsVector3(Vector3f::UnitZ().simd)),
+        const Vector3 &nz = Negate(vectors.neg, Vector3f::UnitZ().simd);
+        Vector3::NormalizedPair(Negate(vectors.tmp, Vector3f::UnitZ().simd),
                                 *Vector3::Cross(&vectors.originAxis, &nz, &AsVector3(diff.v)), axisA.m128_f32,
                                 axisB.m128_f32);
         orientationNormal.v =

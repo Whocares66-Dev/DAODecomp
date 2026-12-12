@@ -17,6 +17,7 @@ namespace Fesl
 class AriesConnection;
 class SystemService;
 class HostResolverImpl;
+class ManagerBase;
 } // namespace Fesl
 
 class ServiceHubImpl : public Fesl::ServiceHub
@@ -100,7 +101,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
     char macAddress[0x20];                 // +0x048
     unsigned lastIdleTick;                 // +0x068, GetTickCount() of the last Idle
     void *services[19];                    // +0x06C..+0x0B7
-    void *managers[9];                     // +0x0B8..+0x0DB
+    Fesl::ManagerBase *managers[9];        // +0x0B8..+0x0DB
     Fesl::AriesConnection *feslConnection; // +0x0DC
     TransactorImpl *feslTransactor;        // +0x0E0
     struct RegistrationTarget

@@ -1677,7 +1677,6 @@ address	name	former_file
 0x00601740	std::vector<Gff4::StructReader>::push_back	src/ThirdParty_STL/0x00601740_std_vector_push_back.cpp
 0x006017D0	std::map<int,std::wstring>::map	src/ThirdParty_STL/0x006017D0_std_map_map.cpp
 0x00601A70	std::map<int,std::wstring>::~map	src/ThirdParty_STL/0x00601A70_std_map_map.cpp
-0x00601AB0	std::vector<CCModule::TagIndexEntry>::vector	src/ThirdParty_STL/0x00601AB0_std_vector_vector.cpp
 0x00601BA0	std::vector<Gff4::StructReader>::vector	src/ThirdParty_STL/0x00601BA0_std_vector_vector.cpp
 0x00601C20	std::_Copy_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C20_std__Copy_opt.cpp
 0x00601C90	std::_Copy_backward_opt<CCModule::AreaListEntry*,CCModule::AreaListEntry*>	src/ThirdParty_STL/0x00601C90_std__Copy_backward_opt.cpp
@@ -1760,7 +1759,6 @@ address	name	former_file
 0x00632C00	std::list<?>::_Incsize	src/ThirdParty_STL/0x00632C00_std_list__Incsize.cpp
 0x00632CA0	std::map<?,?>::erase	src/ThirdParty_STL/0x00632CA0_std_map_erase.cpp
 0x00632F60	std::map<?,?>::_Insert	src/ThirdParty_STL/0x00632F60_std_map__Insert.cpp
-0x00633160	std::vector<unsigned int>::operator!=	src/ThirdParty_STL/0x00633160_std_vector_operator.cpp
 0x00633180	std::vector<?>::clear	src/ThirdParty_STL/0x00633180_std_vector_clear.cpp
 0x006331C0	std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::_Insert_n	src/ThirdParty_STL/0x006331C0_std_vector__Insert_n.cpp
 0x006335C0	std::_Mismatch<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const*,SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> const*>	src/ThirdParty_STL/0x006335C0_std__Mismatch.cpp
@@ -1784,8 +1782,6 @@ address	name	former_file
 0x00647250	std::vector<AddInInfo>::resize	src/ThirdParty_STL/0x00647250_std_vector_resize.cpp
 0x00648C30	std::vector<Math::CollisionOutputParameter>::empty	src/ThirdParty_STL/0x00648C30_std_vector_empty.cpp
 0x00648E70	std::vector<?>::reserve	src/ThirdParty_STL/0x00648E70_std_vector_reserve.cpp
-0x00648F90	std::vector<Math::CollisionOutputParameter>::resize	src/ThirdParty_STL/0x00648F90_std_vector_resize.cpp
-0x006496C0	std::vector<Math::CollisionOutputParameter>::_Tidy	src/ThirdParty_STL/0x006496C0_std_vector__Tidy.cpp
 0x006499B0	std::list<void *>::_Buynode	src/ThirdParty_STL/0x006499B0_std_list__Buynode.cpp
 0x00649AD0	std::list<void *>::insert	src/ThirdParty_STL/0x00649AD0_std_list_insert.cpp
 0x0064B580	std::vector<HostilityRow*>::operator[]	src/ThirdParty_STL/0x0064B580_std_vector_operator.cpp
@@ -2067,7 +2063,6 @@ address	name	former_file
 0x00706A30	std::map<std::wstring,int>::operator[]	src/ThirdParty_STL/0x00706A30_std_map_operator.cpp
 0x00706B10	std::vector<KeyedEntryList::Entry>::_Tidy	src/ThirdParty_STL/0x00706B10_std_vector__Tidy.cpp
 0x0071C210	std::find<ECBase::ECList::iterator,void *>	src/ThirdParty_STL/0x0071C210_std_find.cpp
-0x0071D410	std::vector<unsigned int>::append	src/ThirdParty_STL/0x0071D410_std_vector_append.cpp
 0x00721780	std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::insert	src/ThirdParty_STL/0x00721780_std_vector_insert.cpp
 0x00721830	std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::push_back	src/ThirdParty_STL/0x00721830_std_vector_push_back.cpp
 0x0072BB00	std::vector<?>::operator=	src/ThirdParty_STL/0x0072BB00_std_vector_operator.cpp
@@ -3004,7 +2999,6 @@ address	name	former_file
 0x00A3A540	std::map<?,?>::_Insert	src/ThirdParty_STL/0x00A3A540_std_map__Insert.cpp
 0x00A3A980	std::map<?,?>::insert	src/ThirdParty_STL/0x00A3A980_std_map_insert.cpp
 0x00A3AA40	std::map<?,?>::insert	src/ThirdParty_STL/0x00A3AA40_std_map_insert.cpp
-0x00A3AC00	std::vector<unsigned int>::append	src/ThirdParty_STL/0x00A3AC00_std_vector_append.cpp
 0x00A3AC90	std::map<unsigned int,std::pair<unsigned int,unsigned int>>::operator[]	src/ThirdParty_STL/0x00A3AC90_std_map_operator.cpp
 0x00A3C070	std::_Pow_int<float>	src/ThirdParty_STL/0x00A3C070_std__Pow_int.cpp
 0x00A3CCF0	std::vector<unsigned int>::vector	src/ThirdParty_STL/0x00A3CCF0_std_vector_vector.cpp
@@ -3699,7 +3693,6 @@ address	name	former_file
 0x0068A540	stdext::hash_map<unk_key,?>::hash_map	src/ThirdParty_STL/0x0068A540_stdext_hash_map_hash_map.cpp
 0x00690730	stdext::_Hash::_Hash(const stdext::_Hash&)	src/ThirdParty_STL/0x00690730_stdext__Hash__Hash_conststdext__Hash.cpp
 0x006AD6F0	stdext::_Unchecked_move_backward<TintBlock*,TintBlock*>	src/ThirdParty_STL/0x006AD6F0_stdext__Unchecked_move_backward.cpp
-0x006AFF70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006AFF70_FUN_006AFF70.cpp
 0x006B0330	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x006B0330_FUN_006B0330.cpp
 0x006B0A40	stdext::hash_map<std::wstring,Resources>::~hash_map	src/ThirdParty_STL/0x006B0A40_stdext_hash_map_hash_map.cpp
 0x006B0FB0	stdext::hash_map<std::wstring,Resources>::hash_map	src/ThirdParty_STL/0x006B0FB0_stdext_hash_map_hash_map.cpp

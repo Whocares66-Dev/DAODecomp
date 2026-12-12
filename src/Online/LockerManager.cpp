@@ -99,10 +99,6 @@ static inline bool NotEqualString(ECBase::ECString &lhs, const ECBase::ECString 
 
 extern const unsigned char DAT_00AF0460;
 
-// Natural COMDAT instantiated by LockerManager::Connect (true GOG winner is OnlineFeatures.cpp at 0x00479760;
-// kept annotated here until tools/daodb.py allows CW2AEX vs DAOAddressLibrary typo CA2WEX at 0x00479760).
-// FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
-
 // FUNCTION: 0x004911E0
 LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &other)
     : buffer(other.buffer), bufferSize(other.bufferSize), fileName(other.fileName), directory(other.directory),

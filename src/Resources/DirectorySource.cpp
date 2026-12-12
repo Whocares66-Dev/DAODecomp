@@ -41,9 +41,7 @@ static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, Resource
     ResourceMap::Cursor old(pos.first, pos.second);
     if (pos.second)
     {
-        ++pos.first;
-        if (pos.first == map.end())
-            pos.second = false;
+        map.Next(pos);
         return old.first->first;
     }
     return map.defaultKey;
@@ -64,7 +62,8 @@ void Resource::SetName(ECBase::ECString *n)
 
 // From src/Resources/0x004CEC00_ECResMan_DirectorySource_RequestRead.cpp
 // FUNCTION: 0x004CEC00
-bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task *b, bool wait)
+bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int queuePriority,
+                                            Multithreading::Task *waiter, bool wait)
 {
     bool result = false;
     const bool locked = Lock(false);
@@ -75,8 +74,7 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
             ECBase::ECString path = folder + resource->name;
             if (!closed && open)
             {
-                Multithreading::Task *task = b;
-                task = ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, task);
+                Multithreading::Task *task = ReadRequestTask::CreateForPath(&path, queuePriority, 0, waiter);
                 ECResMan::ReadRequest *req = resource->GetReadRequest();
                 if (wait)
                 {
@@ -102,15 +100,12 @@ namespace ECResMan
 bool DirectorySource::ListNames(NameList *out, const ECBase::ECString &type, unsigned char loaded, bool named)
 {
     bool ok = true;
-    if (named == ok && field0xC0 == ok)
+    if (named == true && includeSubfolders == 1)
     {
-        unsigned int count =
-            children.RawFirst() == 0 ? 0 : static_cast<unsigned int>(children.RawLast() - children.RawFirst());
-        unsigned int i = 0;
-        for (; ok == true && i < count;)
+        const unsigned int count = children.size();
+        for (unsigned int i = 0; ok == true && i < count; ++i)
         {
             ok &= Manager()->ListNames(out, children[i], type, loaded, g_emptyString);
-            ++i;
         }
     }
     if (ok == true)
@@ -123,12 +118,10 @@ bool DirectorySource::ListNames(NameList *out, const ECBase::ECString &type, uns
 // FUNCTION: 0x004CEDF0
 void DirectorySource::ReleaseChildren()
 {
-    unsigned int count =
-        children.RawFirst() == 0 ? 0 : static_cast<unsigned int>(children.RawLast() - children.RawFirst());
+    const unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        ECBase::ECString *child = &children[i];
-        Manager()->ReleaseSource(*((child)));
+        Manager()->ReleaseSource(children[i]);
     }
     Manager()->UnregisterRimsOfSource(this);
 }
@@ -157,11 +150,7 @@ void ECResMan::ResourceMap::Remove(ECBase::ECString *const &key)
         {
             Resource *p = it->second;
             erase(it);
-            if (p)
-            {
-                p->~Resource();
-                ::operator delete(p);
-            }
+            delete p;
         }
     }
 }
@@ -172,11 +161,8 @@ namespace ECResMan
 Resource *DirectorySource::Find(ECBase::ECString *name)
 {
     ECBase::ECString lowerName;
-    ECBase::ECString *key;
     name->ToLowerAscii(lowerName);
-    key = &lowerName;
-    Resource **slot = map.Find(key);
-    Resource *result = *slot;
+    Resource *result = *map.Find(&lowerName);
     if (result != 0 && result->markedForRemoval != 0)
     {
         result = 0;
@@ -206,17 +192,17 @@ bool DirectorySource::Remove(ECBase::ECString *name)
 DirectorySource::~DirectorySource()
 {
     ReleaseChildren();
-    if (child90 != 0)
+    if (watcher != 0)
     {
-        delete child90;
-        child90 = 0;
+        delete watcher;
+        watcher = 0;
     }
 }
 
 // FUNCTION: 0x004CF1B0
 inline int DirectorySource::GetSortRank()
 {
-    return field0xC0 != 0;
+    return includeSubfolders != 0;
 }
 
 // FUNCTION: 0x004CF690
@@ -224,7 +210,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
 {
     bool result = false;
     ResMan *manager = Manager();
-    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    ECBase::ECList<ECFileAccess::DirectoryEntry> files;
     ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor pos;
     ECFileAccess::DirectoryEntry item;
     unsigned int count = 0;
@@ -246,15 +232,14 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                     unsigned int dot = item.name.rfind(L'.');
                     for (unsigned int i = 0; i < count && skipped == false; ++i)
                     {
-                        ECBase::ECString *name = &(*skip)[i];
-                        skipped = item.name.PrefixEqualsNoCase(name, dot);
+                        skipped = item.name.PrefixEqualsNoCase(&(*skip)[i], dot);
                     }
                 }
                 if (!skipped)
                 {
                     if (item.isDirectory == 1)
                     {
-                        if (field0xC0 == 1)
+                        if (includeSubfolders == 1)
                         {
                             ECBase::ECString path = name + item.name + L"\\";
                             if (manager->AddSource(&path, 1, priority, 0, 0, watchFlag, 0))
@@ -266,7 +251,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                     }
                     else if (item.name.EndsWithNoCase(L".erf", 4) == true)
                     {
-                        if (field0xC0 == 1)
+                        if (includeSubfolders == 1)
                         {
                             ECBase::ECString path = name + item.name;
                             if (manager->AddSource(&path, 3, priority, 0, 0, 0, 0))
@@ -278,7 +263,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                     }
                     else if (item.name.EndsWithNoCase(L".rim", 4) == true)
                     {
-                        if (field0xC0 == 1)
+                        if (includeSubfolders == 1)
                         {
                             unsigned int bytes = item.fileSize;
                             unsigned int rank = priority;
@@ -299,18 +284,18 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
             }
             if (watchFlag)
             {
-                child90 = new ECFileAccess::FileAccess(folder, DAT_00AF044C, DAT_00AF0458, 2);
-                if (child90)
+                watcher = new ECFileAccess::FileAccess(folder, DAT_00AF044C, DAT_00AF0458, 2);
+                if (watcher)
                 {
-                    if (child90->handle != INVALID_HANDLE_VALUE)
+                    if (watcher->handle != INVALID_HANDLE_VALUE)
                     {
                         result = true;
-                        child90->BeginDirectoryWatch(0x1000);
+                        watcher->BeginDirectoryWatch(0x1000);
                     }
                     else
                     {
-                        delete child90;
-                        child90 = 0;
+                        delete watcher;
+                        watcher = 0;
                         open = false;
                     }
                 }
@@ -344,12 +329,12 @@ void DirectorySource::Rescan()
 
 // FUNCTION: 0x004CFC40
 DirectorySource::DirectorySource(const ECBase::ECString &name, unsigned char subfolders, int priority,
-                                 ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, int baseArg)
-    : ResourceSource(name, priority, static_cast<unsigned char>(baseArg)), children(0)
+                                 ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, unsigned char flag)
+    : ResourceSource(name, priority, flag), children(0)
 {
     pendingChanges = 0;
-    child90 = 0;
-    field0xC0 = subfolders;
+    watcher = 0;
+    includeSubfolders = subfolders;
     watchFlag = watch;
     open = false;
     this->priority = priority;
@@ -378,31 +363,31 @@ void DirectorySource::Reindex(unsigned int unused)
 }
 
 // FUNCTION: 0x004CFDD0
-bool DirectorySource::Empty(bool a, bool b)
+bool DirectorySource::Empty(bool skipDiscovery, bool sweepAll)
 {
     bool result = true;
-    bool isOpen = open;
+    const bool isOpen = open;
     if (isOpen)
     {
-        if (b == true && watchFlag == true)
+        if (sweepAll == true && watchFlag == true)
         {
             if (Lock(true))
             {
                 unsigned int changes = 0;
-                if (child90)
+                if (watcher)
                 {
-                    pendingChanges = child90->PollDirectoryChanges(&changes);
+                    pendingChanges = watcher->PollDirectoryChanges(&changes);
                     if (pendingChanges)
                         Reindex(changes);
                 }
-                if (!a)
+                if (!skipDiscovery)
                 {
-                    pendingChanges = child90->PollDirectoryChanges(&changes);
+                    pendingChanges = watcher->PollDirectoryChanges(&changes);
                     if (pendingChanges)
                         Reindex(changes);
-                    if (field0xC0 == true)
+                    if (includeSubfolders == true)
                     {
-                        ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+                        ECBase::ECList<ECFileAccess::DirectoryEntry> files;
                         if (ECFileAccess::FindAllFiles(&folder, &files, false) == true)
                         {
                             ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
@@ -415,7 +400,7 @@ bool DirectorySource::Empty(bool a, bool b)
                                     path.append(L"\\");
                                     if (!children.Contains(path))
                                     {
-                                        Manager()->AddSource(&path, true, (int)priority, 0, 0, 0, 0);
+                                        Manager()->AddSource(&path, 1, priority, 0, 0, 0, 0);
                                         children.push_back(path);
                                     }
                                 }
@@ -446,15 +431,14 @@ template bool ECBase::ECHashMap<ECBase::ECString *, Resource *>::Insert(ECBase::
 // FUNCTION: 0x004D0060
 unsigned int ECResMan::TypeList::AddUnique(ECBase::ECString *type)
 {
-    ECBase::ECDynArray<ResourceType> *items = reinterpret_cast<ECBase::ECDynArray<ResourceType> *>(this);
     ResourceType *resourceType = static_cast<ResourceType *>(type);
-    unsigned int index = items->IndexOf(*resourceType);
-    if (index != static_cast<unsigned int>(-1))
+    const int index = IndexOf(*resourceType);
+    if (index != -1)
     {
         return index;
     }
-    unsigned int count = items->InlineSize();
-    items->push_back(*resourceType);
+    unsigned int count = InlineSize();
+    push_back(*resourceType);
     return count;
 }
 
@@ -477,9 +461,8 @@ DirectorySource *__stdcall DirectorySource::CreateTree(const ECBase::ECString &n
 }
 
 // FUNCTION: 0x004D01E0
-bool DirectorySource::Add(ECBase::ECString *name, unsigned int size)
+bool DirectorySource::Add(ECBase::ECString *resName, unsigned int size)
 {
-    ECBase::ECString *resName = name;
     if (!IsValidResourceName(*resName, false))
     {
         return false;
@@ -526,5 +509,5 @@ bool DirectorySource::Add(ECBase::ECString *name, unsigned int size)
 // the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
 bool ECResMan::DirectorySource::Decrypt(unsigned char *, unsigned int)
 {
-    return 1;
+    return true;
 }

@@ -20,7 +20,7 @@ extern const char *g_gfxFontStyleItalicDevice;
 extern const char *g_gfxFontStyleBoldItalicDevice;
 
 // FUNCTION: 0x0099DE20
-static __declspec(noinline) const char *GetFontFlagsStr(UInt flags)
+static const char *GetFontFlagsStr(UInt flags)
 {
     if (flags != 0)
     {
@@ -124,7 +124,7 @@ UByte __thiscall GFxFontManager::UpdateFontStates(GFxFontManagerStates *states, 
 
 // Appends an indented line to the font search log.
 // FUNCTION: 0x0099E1B0
-static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const GFxString &line)
+static void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const GFxString &line)
 {
     if (pinfo)
     {
@@ -136,14 +136,13 @@ static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo
 }
 
 // FUNCTION: 0x0099E250
-static __declspec(noinline) void TraceCString(GFxFontManager::FontSearchPathInfo *pinfo, const char *line)
+static void TraceCString(GFxFontManager::FontSearchPathInfo *pinfo, const char *line)
 {
     Trace(pinfo, GFxString(line));
 }
 
 // FUNCTION: 0x0099E290
-static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2,
-                                       const char *s3)
+static void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3)
 {
     if (pinfo)
         Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3));
@@ -166,17 +165,16 @@ const char *g_gfxFontStyleItalicDevice = "[Italic,Device]";
 const char *g_gfxFontStyleBoldItalicDevice = "[Bold,Italic,Device]";
 
 // FUNCTION: 0x0099E380
-static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2,
-                                       const char *s3, UInt flags, const char *s4)
+static void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3, UInt flags,
+                  const char *s4)
 {
     if (pinfo)
         Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3) + GFxString(GetFontFlagsStr(flags)) + GFxString(s4));
 }
 
 // FUNCTION: 0x0099E510
-static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2,
-                                       const char *s3, UInt flags1, const char *s4, const char *s5, const char *s6,
-                                       UInt flags2)
+static void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3,
+                  UInt flags1, const char *s4, const char *s5, const char *s6, UInt flags2)
 {
     if (pinfo)
         Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3) + GFxString(GetFontFlagsStr(flags1)) +
@@ -186,8 +184,8 @@ static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo
 // Formats and appends a 6-part font search trace message ending with font
 // flags.
 // FUNCTION: 0x0099E780
-static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2,
-                                       const char *s3, const char *s4, const char *s5, UInt flags)
+static void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3,
+                  const char *s4, const char *s5, UInt flags)
 {
     if (pinfo)
         Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3) + GFxString(s4) + GFxString(s5) +
@@ -205,16 +203,8 @@ GFxFontHandle *GFxFontManager::GetEmptyFont()
 // FUNCTION: 0x0099E960 std::ghash_set<NodePtr>::clear
 
 // FUNCTION: 0x0099E9A0 std::ghash_set::const_iterator::operator++
-template void GTL::ghash_set<GFxFontManager::NodePtr, GFxFontManager::NodePtrHashOp>::const_iterator::operator++();
 
 // FUNCTION: 0x0099E9F0 std::ghash_set::remove_alt
-template void GTL::ghash_set<GFxFontManager::NodePtr, GFxFontManager::NodePtrHashOp>::remove_alt<GFxFontHandle *>(
-    GFxFontHandle *const &);
-
-template <> GINLINE bool GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::const_iterator::is_end() const
-{
-    return (pHash == NULL) || (pHash->pTable == NULL) || (Index > pHash->pTable->SizeMask);
-}
 
 // FUNCTION: 0x0099EAD0 std::ghash_set<NodePtr>::find_index_core<FontKey>
 
@@ -244,9 +234,8 @@ void GFxFontManager::CleanCache()
 
 // Formats and traces the result of a movie-definition font search.
 // FUNCTION: 0x0099EF40
-static __declspec(noinline) void TraceMovieDefSearch(GFxFontManager::FontSearchPathInfo *pinfo, const char *pfontName,
-                                                     UInt matchFontFlags, bool hasFontLib,
-                                                     const GFxMovieDefImpl::SearchInfo &resSearchInfo)
+static void TraceMovieDefSearch(GFxFontManager::FontSearchPathInfo *pinfo, const char *pfontName, UInt matchFontFlags,
+                                bool hasFontLib, const GFxMovieDefImpl::SearchInfo &resSearchInfo)
 {
     if (!pinfo)
         return;
@@ -294,7 +283,7 @@ static __declspec(noinline) void TraceMovieDefSearch(GFxFontManager::FontSearchP
             GFxString str;
             for (GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::const_iterator it =
                      resSearchInfo.ImportSearchUrls.begin();
-                 !it.is_end(); ++it)
+                 it != resSearchInfo.ImportSearchUrls.end(); ++it)
             {
                 if (it != resSearchInfo.ImportSearchUrls.begin())
                     str += ", ";
@@ -372,7 +361,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         GFxFontResource *pfont = pDefImpl ? pDefImpl->GetFontResource(pfontName, matchFontFlags, presSearchInfo) : 0;
         TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags, pFontStates->pFontLib.GetPtr() != 0, resSearchInfo);
 
-        if (pfont && ((((UByte) ~(pfont->GetFont()->GetFontFlags() >> 6)) & 1) != 0))
+        if (pfont && (UByte(~(pfont->GetFont()->GetFontFlags() >> 6)) & 1))
         {
             if ((matchFontFlags & GFxFont::FF_BoldItalic) && !pfont->GetFont()->HasVectorOrRasterGlyphs())
             {
@@ -460,8 +449,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         if (!pfontHandle && pfontProvider)
         {
             GPtr<GFxFontResource> pfont = *GFxFontResource::CreateFontResource(
-                plookupFontName, lookupFlags, pfontProvider,
-                pDefImpl ? pDefImpl->GetWeakLib() : pUnk18);
+                plookupFontName, lookupFlags, pfontProvider, pDefImpl ? pDefImpl->GetWeakLib() : pUnk18);
             if (pfont)
             {
                 Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags, " found.");

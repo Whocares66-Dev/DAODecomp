@@ -15,15 +15,12 @@
 #include "GameModeController.h"
 #include "CreatureProperty.h"
 #include "World.h"
-
 #include "OffscreenIndicatorFloaty.h"
 #include "CCCreature.h"
 #include "SubActionProgress.h"
 #include "Game/ScriptConstants.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern CClientExoApp *g_clientExoApp;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
@@ -76,19 +73,14 @@ ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs(0);
 
 ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 
-// Non-GUI COMDAT stray (GOG copy lives in src/Rendering/ObjectNodeLight.cpp):
 // FUNCTION: 0x0053CC40 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::Get
 
 // FUNCTION: 0x00764500
 bool Vector3::NotEquals3(void *other)
 {
     Vector3 *o = static_cast<Vector3 *>(other);
-    int eq;
-    if (x == o->x && y == o->y && z == o->z)
-        eq = 1;
-    else
-        eq = 0;
-    return !(unsigned char)eq;
+    const int equal = x == o->x && y == o->y && z == o->z;
+    return !static_cast<unsigned char>(equal);
 }
 
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
@@ -270,10 +262,7 @@ void Floaty::Update(float dt)
             return;
         }
     }
-    Math::Vector4f pos;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f);
     if (useFixedWorldPosition)
     {
         pos.v = fixedWorldPosition.simd;
@@ -282,7 +271,7 @@ void Floaty::Update(float dt)
     {
         CCObject *obj = static_cast<CCObject *>(targetObject);
         pos.v = obj->position.v;
-        pos.z = (float)(obj->GetHeight(false) + 0.10000000149011612 + pos.z);
+        pos.z = float(obj->GetHeight(false) + 0.10000000149011612 + pos.z);
     }
     Vector3 stage;
     stage.x = 0.0f;
@@ -305,10 +294,7 @@ void Floaty::Update(float dt)
                 CRoom *room = static_cast<CCObject *>(targetObject)->room;
                 if (room == 0 || room->seenState == 1)
                 {
-                    Math::Vector4f cameraPosition;
-                    cameraPosition.x = 0.0f;
-                    cameraPosition.y = 0.0f;
-                    cameraPosition.z = 0.0f;
+                    Math::Vector4f cameraPosition(0.0f, 0.0f, 0.0f);
                     camera->GetPosition(&cameraPosition.x);
                     World *world = g_clientExoApp->world;
                     if (world != 0 && world->IsRayClear(&cameraPosition.x, &pos.x, 0x3024, 0.0f))
@@ -344,10 +330,7 @@ hide:
 visible:
     if (visible)
     {
-        Math::Vector4f cameraPosition;
-        cameraPosition.x = 0.0f;
-        cameraPosition.y = 0.0f;
-        cameraPosition.z = 0.0f;
+        Math::Vector4f cameraPosition(0.0f, 0.0f, 0.0f);
         camera->GetPosition(&cameraPosition.x);
         stage.z = Math::Vector4f::Distance(pos, cameraPosition);
         if (stage.NotEquals3(&stagePositionAndDistance))
@@ -406,13 +389,18 @@ void ActionBarFloaty::Init(bool announce, void *obj, unsigned int id)
     }
 }
 
+static inline CCCreature *GetTargetCreature(const Floaty &floaty)
+{
+    return static_cast<CCObject *>(floaty.targetObject)->GetCreature();
+}
+
 // From src/GUI/0x00764B20_ActionBarFloaty_Update.cpp
 // FUNCTION: 0x00764B20
 void ActionBarFloaty::Update(float dt)
 {
     Floaty::Update(dt);
-    CCCreature *creature = static_cast<CCObject *>(targetObject)->GetCreature();
-    if (creature == 0)
+    CCCreature *creature = GetTargetCreature(*this);
+    if (!creature)
         return;
     GuiMovie *movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
     if (movie == 0)
@@ -470,15 +458,12 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
         else
             Hide();
 
-        if (visible != 0)
+        if (visible)
         {
             GuiMovie *movie;
             {
                 float distance;
-                Math::Vector4f position;
-                position.x = 0.0f;
-                position.y = 0.0f;
-                position.z = 0.0f;
+                Math::Vector4f position(0.0f, 0.0f, 0.0f);
                 camera->GetPosition(&position.x);
                 distance = Math::Vector4f::Distance(worldPosition, position);
                 movie = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
@@ -487,11 +472,11 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
                     {
                         GFxValue result;
                         GFxValue args[4];
-                        double id = (double)floatyId;
-                        args[0].SetNumber(id);
-                        args[1].SetNumber((double)x);
-                        args[2].SetNumber((double)y);
-                        args[3].SetNumber((double)distance);
+
+                        args[0].SetNumber(floatyId);
+                        args[1].SetNumber(x);
+                        args[2].SetNumber(y);
+                        args[3].SetNumber(distance);
                         movie->Invoke("FloatyLayer.SetFloatyPosition", &result, args, 4);
                     }
                 }
@@ -500,8 +485,8 @@ void DebugWorldSpaceTextFloaty::Update(float dt)
             if (movie != 0)
             {
                 GFxValue args[2];
-                double id = (double)floatyId;
-                args[0].SetNumber(id);
+
+                args[0].SetNumber(floatyId);
                 args[1].SetStringW(text.c_str());
                 movie->Invoke("FloatyLayer.UpdateDebugWorldSpaceTextFloatyData", 0, args, 2);
             }
@@ -542,13 +527,12 @@ void StatsFloaty::Update(float dt)
 {
     Floaty::Update(dt);
     ECBase::ECString name(*static_cast<CCObject *>(targetObject)->nameAttribute.GetValueAddress()->GetText());
-    CCObject *object = static_cast<CCObject *>(targetObject);
     StatsSnapshot s = {1, 0, 0, 0};
-    CCCreature *c = object->GetCreature();
+    CCCreature *c = GetTargetCreature(*this);
     if (c)
     {
-        s.currentHealth = (int)PropCurrent(c->stats.Get(), ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
-        s.totalHealth = (int)PropTotal(c->stats.Get(), ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
+        s.currentHealth = int(PropCurrent(c->stats.Get(), ScriptConst::PROPERTY_DEPLETABLE_HEALTH));
+        s.totalHealth = int(PropTotal(c->stats.Get(), ScriptConst::PROPERTY_DEPLETABLE_HEALTH));
 
         if (c->isHostile.Get() || c->isInParty.Get() || c->IsInCombat())
             s.flags = 3;
@@ -559,7 +543,7 @@ void StatsFloaty::Update(float dt)
         s.flags = combined + partyBits;
         s.rank = c->rank.Get();
     }
-    if (name.size() == 0)
+    if (name.empty())
         name = *static_cast<CCObject *>(targetObject)->tagAttribute.Get();
     bool changed = !(s == lastStats);
     if (changed)
@@ -582,9 +566,9 @@ void StatsFloaty::Update(float dt)
 void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration)
 {
     messageStyle = style;
-    if ((unsigned int)style > ScriptConst::FLOATY_MESSAGE)
+    if (static_cast<unsigned int>(style) > ScriptConst::FLOATY_MESSAGE)
     {
-        if ((unsigned int)style > ScriptConst::FLOATY_CRITICAL_HIT)
+        if (static_cast<unsigned int>(style) > ScriptConst::FLOATY_CRITICAL_HIT)
         {
             if (style == 3)
             {
@@ -598,15 +582,15 @@ void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int c
             secondsRemaining = 1.25f;
             if (CCObject *object = static_cast<CCObject *>(targetObject))
             {
-                _mm_store_ps(&fixedWorldPosition.x, object->position.v);
+                fixedWorldPosition = Vector3f(object->position.v);
                 double t = static_cast<CCObject *>(targetObject)->GetHeight(false) + 0.10000000149011612;
                 useFixedWorldPosition = true;
-                fixedWorldPosition.z = (float)(t + fixedWorldPosition.z);
+                fixedWorldPosition.z = float(t + fixedWorldPosition.z);
             }
             goto done;
         }
     }
-    secondsRemaining = (float)(duration + 2.0);
+    secondsRemaining = float(duration + 2.0);
 done:
     g_floatyBatchUpdateMessageIDs.push_back(floatyId);
     g_floatyBatchUpdateMessageStrings.push_back(*text);
@@ -634,12 +618,12 @@ void OffscreenIndicatorFloaty::Update(float dt)
         secondsRemaining = dt;
         if (dt < 0.0f)
         {
-            pendingRemoval = 1;
+            pendingRemoval = true;
             return;
         }
     }
-    CCCreature *creature = static_cast<CCObject *>(targetObject)->GetCreature();
-    if (creature == 0)
+    CCCreature *creature = GetTargetCreature(*this);
+    if (!creature)
     {
         return;
     }
@@ -650,7 +634,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
     bool inParty = creature->isInParty.Get();
     long indicatorType;
     bool show;
-    if (inParty != 0)
+    if (inParty)
     {
         indicatorType = 0;
         show = gameMode == ScriptConst::GM_COMBAT && g_clientExoApp->gameModeController->cameraController->vf3C();

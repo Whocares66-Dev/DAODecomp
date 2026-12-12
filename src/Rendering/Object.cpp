@@ -4968,7 +4968,8 @@ ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameter
 } // namespace EC
 
 // FUNCTION: 0x0054E7E0
-Animation::ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchSafePointer<int>(0)
+Animation::ModelAnimationTree::Entry::Entry(bool flag, float time)
+    : Multithreading::SynchSafePointer<Animation::ModelAnimation>(0)
 {
     alive = flag;
     double t = time * 65535.0;

@@ -13,9 +13,7 @@
 // (push 0xF4) at 0x0092F870 before the constructor 0x0092A0B0. vftables: +0x00
 // 0x00B49FCC (95 slots: the 73 of GFxASCharacter plus the 22 abstract slots of
 // GASTextField), +0x10 0x00B49FBC (GFxLogBase), +0x6C 0x00B49F5C
-// (GASObjectInterface); the constructor stores all three. Member offsets are
-// those the constructor stores or its readers use; ranges no code identified
-// stay pad_XXXX.
+// (GASObjectInterface). The constructor stores all three.
 class GFxEditTextCharacter : public GASTextField
 {
   public:
@@ -28,8 +26,8 @@ class GFxEditTextCharacter : public GASTextField
         TextDocumentListener(); // 0x00920870
         GFxEditTextCharacter *GetOwner();
 
-        void FUN_00927F90(GFxTextDocView &view); // 0x00927F90
-        void UpdateLineFormatHandler();          // 0x0092AC10
+        void QueueScrollerEvent(GFxTextDocView &view); // 0x00927F90
+        void UpdateLineFormatHandler();                // 0x0092AC10
         virtual bool View_OnLineFormat(GFxTextDocView &view,
                                        GFxTextDocView::LineFormatDesc &desc); // 0x009208F0 slot 1
         virtual GFxString GetCharacterPath();                                 // 0x00920A10 slot 9
@@ -73,8 +71,7 @@ class GFxEditTextCharacter : public GASTextField
                                                   // at +0xC incremented)
     GASValue VariableVal;                         // +0xB4..+0xC3 (16 bytes)
     UInt16 Flags;                                 // +0xC4 bit tests and or/and masks 0x01..0x2000
-    UInt8 pad_00C6[2];
-    GFxString unkC8; // +0xC8 4-byte GFxString (ctor 0x0090F280)
+    GFxString OriginalText;                       // +0xC8 original input before translation
     // The style-sheet holder: SetMember 0x0092E340 allocates 0x30 bytes, zeroes
     // +0x04..+0x0C and stores the style sheet at +0x00 with AddRef/Release.
     struct CSSHolder : public GNewOverrideBase
@@ -102,8 +99,8 @@ class GFxEditTextCharacter : public GASTextField
             bool Hover;  // +0x04
             bool Active; // +0x05
         };
-        GPtr<GASStyleSheetObject> pASStyleSheet; // +0x00
-        GRangeDataArray<UrlZone> UrlZones;       // +0x04..+0x0F zeroed on construction
+        GPtr<GASStyleSheetObject> pASStyleSheet;                // +0x00
+        GRangeDataArray<UrlZone> UrlZones;                      // +0x04..+0x0F zeroed on construction
         LinkMouseSlot MouseSlots[GFxMovieRoot::MaxMouseStates]; // +0x10..+0x2F
     };
     // Owning pointer: the holder at +0xCC (zeroed by the ctor), the owner flag at
@@ -301,14 +298,21 @@ class GFxEditTextCharacter : public GASTextField
 
     GFxTextEditorKit *CreateEditorKit(); // 0x00920760
     void GetInitialFormats(GFxTextFormat *text,
-                           GFxTextParagraphFormat *paragraph);                        // 0x009256D0
-    void SetInitialFormatsAsDefault();                                                // 0x009267E0
-    void SetTextValue(const char *pnewText, bool html);                               // 0x00928BB0
-    void UpdateVariable();                                                            // 0x00920A60
-    bool UpdateTextFromVariable();                                                    // 0x00929B70
+                           GFxTextParagraphFormat *paragraph); // 0x009256D0
+    void SetInitialFormatsAsDefault();                         // 0x009267E0
+    void SetTextValue(const char *pnewText, bool html);        // 0x00928BB0
+    void UpdateVariable();                                     // 0x00920A60
+    bool UpdateTextFromVariable();                             // 0x00929B70
+    enum LinkAction
+    {
+        Activate,
+        Deactivate,
+        Hover,
+        Leave
+    };
     void ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw(); // 0x00925E10
     void NotifyChanged();                                                             // 0x00927440
-    void FUN_009287F0(); // 0x009287F0 (groups the text's link ranges into the style sheet holder)
+    void RebuildUrlZones(); // 0x009287F0 (groups the text's link ranges into the style sheet holder)
     bool IsUrlUnderMouseCursor(UInt mouseIndex, GPointF *ppnt = NULL,
                                GRange *purlRangePos = NULL); // 0x0092BCE0
 

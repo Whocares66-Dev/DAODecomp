@@ -255,9 +255,6 @@ class GFxPathData
         void SkipComplex();
         void CheckPage();
 
-        friend bool __fastcall FUN_0094B2E0(const class GFxShapeBase *self, void *, PathsIterator &it,
-                                            const class GFxScale9GridInfo *s9g, Float x, Float y);
-
         PathsIterator(const GFxShapeBase *pdef);
 
       public:
@@ -448,7 +445,7 @@ class GFxSwfPathData
                                       UInt *ppathsCnt); // 0x00945A70
 };
 
-inline bool GFxSwfPathData::EdgesIterator::IsFinished() const
+GINLINE bool GFxSwfPathData::EdgesIterator::IsFinished() const
 {
     return pPathIter->IsFinished() || !(pPathIter->Record & PathsIterator::Rec_EdgeMask);
 }

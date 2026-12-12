@@ -35,8 +35,6 @@ template <class Elem, class List> inline void PushToList(List &list, const Elem 
     values->push_back(value);
 }
 
-template void std::vector<BoolAttr>::push_back(const BoolAttr &);
-
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace ECFileAccess
@@ -62,13 +60,8 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 
 }
 
-typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                SmartData::ObserverNotification> >
-    StringArray;
-
-typedef ECBase::ECDynArray<
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >
-    BoolArray;
+typedef ECBase::ECDynArray<StrAttr> StringArray;
+typedef ECBase::ECDynArray<BoolAttr> BoolArray;
 
 Messages::ClassInfo GUI::GUIScreenshots::s_classInfo = {-1, 0};
 

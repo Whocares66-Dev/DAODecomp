@@ -1,109 +1,22 @@
-// The functions 0x0053DAB0..0x0053DD70 in exe order; which original object they belong to is not proven (the
-// emitter unit from 0x0053DEF0 on is src/Rendering/AgeMapKey.cpp).
+// The original object for 0x0053DAB0..0x0053DD70 is uncertain. AgeMapKey.cpp contains the emitter code
+// starting at 0x0053DEF0.
 
-#include "Math/MathEpsilon.h"
-#include "Math/MathPi.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#ifndef WIN32
-#define WIN32
-#endif
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-// From src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp
-// Candidate for 0x00458EB0 SetGraphicsDetailLevel.
 
+#include "Math/MathEpsilon.h"
+#include "Math/MathPi.h"
 #include "GraphicsStructures/EmitterFlipbook.h"
-#include "GraphicsStructures/EmitterUpdateTask.h"
-#include <windows.h>
-#include "dao_x87.h"
-#include "Graphics/Batch.h"
-#include "GraphicsStructures/AgeMapKey.h"
+#include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SplatObject.h"
-#include "GraphicsStructures/SplatObjectVertexPool.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GraphicsStructures/ParticleVertexPool.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "ECBase/ECStringHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECString.h"
 #include "Math/PointUA4f.h"
-#include "Math/VectorUA4f.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/Dependency.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Physics/PhysicsActor.h"
-#include "GraphicsStructures/SpriteParticle.h"
-#include "Physics/IPhysicsScene.h"
-#include "Graphics/ISceneInstance.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <math.h>
 #include "Math/Vector4f.h"
-#include <xmmintrin.h>
-#include "ECMemory/ECMemory.h"
-#include "ECMemory/Pools.h"
-#include <new>
-#include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialManager.h"
-#include "Math/Matrix4x4f.h"
-#include <ostream>
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Rect.h"
-#include "GraphicsStructures.h"
-#include "Math/Math.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/ShadowMaps.h"
 
-// 0x0046C760, instantiated in Object.cpp.
-extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-namespace Physics
-{
-unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
-
-float __cdecl GetShapeVolume(NxShape *shape);
-
-} // namespace Physics
-
-namespace Math
-{
-
-}
-
-extern const double DAT_00ADE210;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-// Preserve the executable's out-of-line library calls.
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-} // namespace ShadowMaps
-
-class RenderContext;
-
-} // namespace Renderer
-
-extern bool g_lowEndHardwareMode;
-
-extern int g_graphicsDetailLevel;
-
-extern float g_emitterLodDistance0[3];
-
-extern float g_treeLodFactor;
-
-extern float g_creatureShowDistance;
-
-// From
-// src/Rendering/0x0053DAB0_GraphicsStructures_EmitterFlipbook_EmitterFlipbook.cpp
 // FUNCTION: 0x0053DAB0
 GraphicsStructures::EmitterFlipbook::EmitterFlipbook()
 {
@@ -125,55 +38,55 @@ void *GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned ch
     switch (tag)
     {
     case 6:
-        return &this->params.life;
+        return &params.life;
     case 7:
-        return &this->params.lifeRange;
+        return &params.lifeRange;
     case 8:
-        return &this->params.birthrate;
+        return &params.birthrate;
     case 9:
-        return &this->params.birthrateRange;
+        return &params.birthrateRange;
     case 10:
-        return &this->params.initialSpeed;
+        return &params.initialSpeed;
     case 11:
-        return &this->params.initialSpeedRange;
+        return &params.initialSpeedRange;
     case 12:
-        return &this->params.acceleration;
+        return &params.acceleration;
     case 13:
-        return &this->params.gravityMultiplier;
+        return &params.gravityMultiplier;
     case 14:
-        return &this->params.initialRotationSpeed;
+        return &params.initialRotationSpeed;
     case 15:
-        return &this->params.initialRotationSpeedRange;
+        return &params.initialRotationSpeedRange;
     case 0x1f:
-        return &this->params.rotationalAcceleration;
+        return &params.rotationalAcceleration;
     case 16:
-        return &this->params.spawnSpreadX;
+        return &params.spawnSpreadX;
     case 17:
-        return &this->params.spawnSpreadY;
+        return &params.spawnSpreadY;
     case 18:
-        return &this->params.movementSpreadX;
+        return &params.movementSpreadX;
     case 19:
-        return &this->params.movementSpreadY;
+        return &params.movementSpreadY;
     case 20:
-        return &this->params.invMovementSpreadUpdateDelay;
+        return &params.invMovementSpreadUpdateDelay;
     case 21:
-        return &this->params.scaleRange;
+        return &params.scaleRange;
     case 22:
-        return &this->params.targetAttraction;
+        return &params.targetAttraction;
     case 23:
-        return &this->params.targetRadius;
+        return &params.targetRadius;
     case 0x1c:
         return &params.ageMapColorMultiplier;
     case 0x1d:
-        return &this->params.ageMapScaleXMultiplier;
+        return &params.ageMapScaleXMultiplier;
     case 0x1e:
-        return &this->params.ageMapScaleYMultiplier;
+        return &params.ageMapScaleYMultiplier;
     case 0x20:
-        return &this->params.worldAxisAcceleration.v;
+        return &params.worldAxisAcceleration;
     case 0x25:
-        if (this->splatObject != 0)
+        if (splatObject != 0)
         {
-            return &this->splatObject->colourMultiplier.x;
+            return &splatObject->colourMultiplier;
         }
         return 0;
     default:
@@ -184,7 +97,7 @@ void *GraphicsStructures::ObjectNodeEmitter::GetExportValue(int tag, unsigned ch
 // FUNCTION: 0x0053DC80
 void GraphicsStructures::ObjectNodeEmitter::LockSplatBuffer()
 {
-    return splatObject->vertexPool->Lock();
+    splatObject->vertexPool->Lock();
 }
 
 // FUNCTION: 0x0053DC90
@@ -230,7 +143,7 @@ void Math::PointUA4f::Saturate()
     w = MAX(0.0f, MIN(1.0f, w));
 }
 
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+// The emitter and both sprite vftables share the no-op at 0x005BDCF0 in slot 37.
 void GraphicsStructures::ObjectNodeEmitter::vf94()
 {
 }

@@ -434,8 +434,7 @@ GFxFontCacheManager::GFxFontCacheManager(bool enableDynamicCacheArg)
 }
 
 // FUNCTION: 0x009747A0
-static __declspec(noinline) bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc *bdArg,
-                                                    const GRectF &visibleRectArg)
+static bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc *bdArg, const GRectF &visibleRectArg)
 {
     GRectF clippedVar = bdArg->Coords;
     clippedVar.Intersect(visibleRectArg);

@@ -175,8 +175,6 @@ static inline void AssignCursor(ListCursor &dst, const ListCursor &src)
 
 template __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index);
 
-// FUNCTION: 0x00538ED0 ECBase::ECList<CooldownEntry *>::Contains
-
 // FUNCTION: 0x00719990
 int GetAbilityType(unsigned int ability, int hint)
 {
@@ -1599,6 +1597,8 @@ void CCCreatureStats::PublishQuickslotReasons()
         bar.Next(cursor);
     }
 }
+
+// FUNCTION: 0x0071D410 ECBase::ECDynArray<unsigned int>::append
 
 // FUNCTION: 0x0071D4A0
 void CCCreatureStats::UpdateQuickbarUsable()

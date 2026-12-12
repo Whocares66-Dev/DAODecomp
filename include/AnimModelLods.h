@@ -30,7 +30,8 @@ class AnimModelLods
     // 0x00A68C60: the second argument is a name, like LoadModel's
     // (AnimBase::LoadModels 0x00A5D012 pushes the address of its ECString local
     // filled by FormatModelKey)
-    bool LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b, int c, int d, int async, Graphics::IBaseObject *readyModel);
+    bool LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b, int c, int d,
+                    bool async, Graphics::IBaseObject *readyModel);
     int ModelFileForLevel(ECBase::ECString *name, unsigned int level,
                           ECBase::ECString *out);          // 0x00A67BE0
     void ReleaseCurrentLod();                              // 0x00A67960

@@ -560,6 +560,8 @@ void Graphics::ISceneInstance::UpdateObjects()
         (*begin)->UpdateTransforms(0);
 }
 
+// FUNCTION: 0x00538ED0 ECBase::ECList<GraphicsStructures::Object *>::Contains
+
 // FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
 template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release()
 {

@@ -1942,6 +1942,8 @@ bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId,
     return this->GetFollowerWouldBeLocation(followerId, (unsigned int)id, outPosition);
 }
 
+// FUNCTION: 0x00633160 ECBase::ECDynArray<unsigned int>::operator!=
+
 // FUNCTION: 0x00633450 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x006334D0 SmartData::operator==<bool>

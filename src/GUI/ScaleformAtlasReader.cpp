@@ -4,21 +4,13 @@
 #include "PCH/GUIPCH.h"
 #include "ScaleformAtlasReader.h"
 #include "GUI/ScaleformAtlas.h"
-#include "ECBase/ECStringHashParams.h"
-#include "ECBase/ECHashMap.h"
+#include "ECBase/ECDynArray.h"
 #include "WideStringStream.h"
-#include "Online/NameValueMap.h"
-#include "ECBase/ECString.h"
-#include <hash_map>
-namespace ECBase { template <class T> class ECDynArray; }
-
-// The atlas table is a stdext::hash_map<ECString, AtlasEntry>; its insert is out of line
-// (0x00526830).
-typedef ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry> AtlasRecordMap;
 
 // From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0
-ScaleformAtlasReader::ScaleformAtlasReader(ECBase::ECString *xmlName, GUI::ScaleformAtlas *atlas, ECBase::ECDynArray<ECBase::ECString> *textureNames)
+ScaleformAtlasReader::ScaleformAtlasReader(ECBase::ECString *xmlName, GUI::ScaleformAtlas *atlas,
+                                           ECBase::ECDynArray<ECBase::ECString> *textureNames)
     : XMLParser2::SimpleXMLBuilder(xmlName, true, 0)
 {
     this->atlas = atlas;
@@ -32,9 +24,6 @@ ScaleformAtlasReader::~ScaleformAtlasReader()
 }
 
 // FUNCTION: 0x00526830 stdext::_Hash::insert
-template std::pair<AtlasRecordMap::Base::iterator, bool> AtlasRecordMap::Base::_Mybase::insert(
-    const AtlasRecordMap::Base::value_type &);
-
 // From src/GUI/0x00526DE0_ScaleformAtlasMap_Insert.cpp
 // FUNCTION: 0x00526DE0 ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::Insert
 
@@ -56,12 +45,12 @@ void ScaleformAtlasReader::StartElement(const ECBase::ECString &elementName, Onl
         rec.index = -1;
         rec.u1 = 0.0f;
         rec.v1 = 0.0f;
-        rec.index = (int)textureNames->InlineSize() - 1;
-        std::wistream *is = &ss.stream;
-        is->operator>>(rec.u0);
-        is->operator>>(rec.v0);
-        is->operator>>(rec.u1);
-        is->operator>>(rec.v1);
+        rec.index = int(textureNames->InlineSize()) - 1;
+        std::wistream &is = ss.stream;
+        is >> rec.u0;
+        is >> rec.v0;
+        is >> rec.u1;
+        is >> rec.v1;
         atlas->entries.Insert(*attributes.Find(L"Name"), rec);
     }
 }

@@ -7,40 +7,20 @@ namespace OC3Ent
 namespace Face
 {
 
-FxClass *FUN_00A150F0();
-
 extern FxClass *g_fxFaceGraphNodeClass;
-FxObject *FUN_00A15080();
 
 FxClass *g_fxBonePoseNodeClass;
-FxClass *CreateFxBonePoseNodeClass();
 
 // FUNCTION: 0x00A14EC0
 FxBonePoseNode::~FxBonePoseNode()
 {
 }
 
-static inline void SwapBonePtr(FxBone *&a, FxBone *&b)
-{
-    FxBone *tmp = a;
-    a = b;
-    b = tmp;
-}
-
-static inline void SwapBonePoseUint(unsigned &a, unsigned &b)
-{
-    unsigned tmp = a;
-    a = b;
-    b = tmp;
-}
-
 // FUNCTION: 0x00A14F20
 template <> FxArray<FxBone> &FxArray<FxBone>::operator=(const FxArray &other)
 {
     FxArray temporary(other);
-    SwapBonePtr(data, temporary.data);
-    SwapBonePoseUint(capacity, temporary.capacity);
-    SwapBonePoseUint(count, temporary.count);
+    Swap(temporary);
     return *this;
 }
 

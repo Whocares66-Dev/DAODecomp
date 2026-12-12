@@ -4,8 +4,6 @@
 #include "gfx/GFxLoaderImpl.h"
 #include "gfx/GFxFontResource.h"
 
-typedef GTL::garray_base<GPtr<GFxMovieDataDef>, GTL::garray<GPtr<GFxMovieDataDef> > > GFxMovieDataDefPtrArrayBase;
-
 class GFxFontLibImpl : public GNewOverrideBase
 {
   public:
@@ -43,11 +41,11 @@ bool GFxFontLib::FindFont(FontResult *presult, const char *name, UInt fontFlags,
     fontFlags &= GFxFont::FF_CreateFont_Mask | GFxFont::FF_DeviceFont;
 
     if (!pImpl)
-        return 0;
+        return false;
 
     GFxMovieDataDef *pdef = 0;
     UInt fontBindIndex = 0;
-    bool fontFound = 0;
+    bool fontFound = false;
 
     for (UInt i = 0; (i < pImpl->FontMovies.size()) && !fontFound; i++)
     {
@@ -60,7 +58,7 @@ bool GFxFontLib::FindFont(FontResult *presult, const char *name, UInt fontFlags,
             if (pfont->pFontData->MatchFont(name, fontFlags))
             {
                 fontBindIndex = pfont->BindIndex;
-                fontFound = 1;
+                fontFound = true;
                 break;
             }
             pfont = pfont->pNext;
@@ -68,7 +66,7 @@ bool GFxFontLib::FindFont(FontResult *presult, const char *name, UInt fontFlags,
     }
 
     if (!fontFound)
-        return 0;
+        return false;
 
     GFxMovieDefImpl *puserDefImpl = static_cast<GFxMovieDefImpl *>(puserDef);
     GPtr<GFxLoadStates> pls = *new GFxLoadStates(puserDefImpl->pLoaderImpl, psharedStates, puserDefImpl->pBindStates);
@@ -76,22 +74,20 @@ bool GFxFontLib::FindFont(FontResult *presult, const char *name, UInt fontFlags,
         *GFxLoaderImpl::CreateMovie_LoadState(pls, pdef, puserDefImpl->GetLoadFlags() | GFxLoader::LoadWaitCompletion);
 
     if (!pfontMovieDef)
-        return 0;
+        return false;
 
     GFxResourceBindData rbd;
     pfontMovieDef->GetResourceBinding().GetResourceData(&rbd, fontBindIndex);
     if (rbd.pResource)
     {
         presult->SetResult(pfontMovieDef, static_cast<GFxFontResource *>(rbd.pResource.GetPtr()));
-        return 1;
+        return true;
     }
 
-    return 0;
+    return false;
 }
 
-// From src/ThirdParty_Scaleform/0x0090D8C0_FUN_0090D8C0.cpp
 // FUNCTION: 0x0090D8C0 std::garray_base::push_back
-template void GFxMovieDataDefPtrArrayBase::push_back(const GPtr<GFxMovieDataDef> &);
 
 // FUNCTION: 0x0090D910
 void GFxFontLib::AddFontsFrom(GFxMovieDef *movie, bool pinFonts)

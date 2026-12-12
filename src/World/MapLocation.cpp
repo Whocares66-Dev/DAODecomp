@@ -67,37 +67,27 @@ void MapLocation::RegisterObject(int ownerMapId)
 }
 
 // FUNCTION: 0x007F6B60
-void MapLocation::SaveToStruct(Gff4::BlockRef *saveStruct)
+void MapLocation::SaveToStruct(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = saveStruct;
     if (block->block)
     {
         CGameObject::SaveToStruct(block);
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinName))
             block->SetTlkString(Gff4::FieldId::SavegameWorldmapMapPinName, name.GetValueAddress());
         block->SetStringById(Gff4::FieldId::SavegameWorldmapMapPinTag, tag.GetValueAddress());
-        char value = static_cast<char>(state.Get());
-        block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinState, value);
+        block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinState, state.Get());
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinLastState))
-        {
-            value = static_cast<char>(lastState.Get());
-            block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, value);
-        }
-        value = static_cast<char>(recentlyActivated.Get());
-        block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, value);
+            block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinLastState, lastState.Get());
+        block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, recentlyActivated.Get());
         if (block->HasField(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously))
-        {
-            value = static_cast<char>(activatedOnce);
-            block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, value);
-        }
+            block->SetInt8(Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, activatedOnce);
     }
 }
 
 // FUNCTION: 0x007F6C60
-bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *outConnection)
+bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *out)
 {
     bool result = false;
-    MapLocationConnection *out = outConnection;
     if (out && index < connections.Count())
     {
         *out = connections[index];
@@ -107,10 +97,8 @@ bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *outCo
 }
 
 // FUNCTION: 0x007F6CE0
-void MapLocation::LoadFromResource(Gff4::StructReader *resourceStruct)
+void MapLocation::LoadFromResource(Gff4::StructReader *reader)
 {
-    Gff4::StructReader *reader = resourceStruct;
-
     unsigned char byte = 0;
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinState);
     unsigned char initialState = reader->ReadByte(field, &byte);
@@ -121,11 +109,13 @@ void MapLocation::LoadFromResource(Gff4::StructReader *resourceStruct)
     unsigned int value = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosX);
     value = reader->ReadDword(field, &value);
-    x.Set(static_cast<float>(static_cast<int>(value)));
+    int positionX = value;
+    x.Set(positionX);
     value = 0;
     field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinPosY);
     value = reader->ReadDword(field, &value);
-    y.Set(static_cast<float>(static_cast<int>(value)));
+    int positionY = value;
+    y.Set(positionY);
 
     name.Set(reader->GetLocalisedString(Gff4::FieldId::MapPinName, LocString()));
     tooltip.Set(reader->GetLocalisedString(Gff4::FieldId::MapPinTooltip, LocString()));
@@ -145,9 +135,8 @@ void MapLocation::LoadFromResource(Gff4::StructReader *resourceStruct)
 }
 
 // FUNCTION: 0x007F7090
-void MapLocation::LoadFromSave(Gff4::BlockRef *saveStruct)
+void MapLocation::LoadFromSave(Gff4::BlockRef *block)
 {
-    Gff4::BlockRef *block = saveStruct;
     unsigned int value;
     if (block->block)
     {

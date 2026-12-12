@@ -1,5 +1,6 @@
-// The original translation unit of the object 0x0068CBD0..0x00691CE0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// 0x0068CAE0..0x00691CE0, in executable order. The first calls to Conversation::GetResRef and
+// Quaternion::Normalize are in this unit (0x0068DA1B and 0x0068D576). tools/tu_map.py groups both
+// with the preceding CCArea object and starts this one at 0x0068CBD0.
 
 #include "PCH/GamePCH.h"
 
@@ -103,10 +104,6 @@
 
 extern CRules *g_rules;
 
-extern ECBase::ECString g_emptyString;
-
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair(); // 0x005389F0
-
 MapWithDescriptor DAT_00c34e18((LocString()));
 MapWithDescriptor DAT_00c34e50((LocString()));
 MapWithDescriptor DAT_00c34e88((LocString()));
@@ -124,12 +121,6 @@ static __forceinline void SendToGUISystem(GUI::InvokeCallbackMessage &message, I
 {
     Messages::Send(&message, system);
 }
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern unsigned char g_captureMovie;
-
-extern const unsigned int DAT_00AF046C;
 
 Messages::ClassInfo ConversationData::s_classInfo = {-1, 0};
 
@@ -160,7 +151,7 @@ void Quaternion::Normalize()
     }
     float inv;
     _mm_store_ss(&inv, _mm_rsqrt_ss(_mm_load_ss(&squaredLength)));
-    float scale = (float)((3.0 - inv * inv * squaredLength) * 0.5 * inv);
+    float scale = static_cast<float>((3.0 - inv * inv * squaredLength) * 0.5 * inv);
     x *= scale;
     y = y * scale;
     z = z * scale;
@@ -186,13 +177,13 @@ void GameModeDialogData::FreeContents()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-GameModeDialogData * GameModeData::vf0C()
+GameModeDialogData *GameModeData::vf0C()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-GameModeDialogData * GameModeDialogData::vf0C()
+GameModeDialogData *GameModeDialogData::vf0C()
 {
     return this;
 }
@@ -218,8 +209,6 @@ int GameModeDialog::vf78(int)
 {
     return 1;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // folded in the exe with Stub::GetByte_0x2BC (0x00561A60)
 bool GameModeDialog::IsFinished()
@@ -276,19 +265,17 @@ bool GameMode::IsFinished()
 // FUNCTION: 0x0068CD80
 ECBase::ECString GameModeDialog::GetReplyIconLabel(int icon)
 {
-    int buf[1];
-
     C2DASource *table = g_rules->gdaStore->FindTable(0xca);
     if (table == 0)
     {
         return ECBase::ECString(L"???");
     }
     ECBase::ECString label;
-    buf[0] = 0;
-    table->GetIntByRowId(icon, 0x406341be, &buf[0]);
-    if (buf[0] != 0)
+    int stringId = 0;
+    table->GetIntByRowId(icon, 0x406341be, &stringId);
+    if (stringId != 0)
     {
-        label = *LocString(buf[0]).GetText();
+        label = *LocString(stringId).GetText();
     }
     else
     {
@@ -306,7 +293,7 @@ void GameModeDialog::SetNPCLine(const ECBase::ECString &text, bool hasVO)
 
 // FUNCTION: 0x0068CEE0
 GameModeData *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name,
-                                 unsigned char force)
+                                         unsigned char force)
 {
     Conversation *c = new Conversation();
     if (c != 0)
@@ -359,17 +346,16 @@ bool GameModeDialog::HandleMessage(const ::SelectResponseMessage &message)
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
-    bool take =
-        offeredReplies.size() > (unsigned)message.responseIndex && !continueWaitsForClick &&
-        (*offeredReplies.At(message.responseIndex) == -1 ||
-         conversation->GetLineLocString(*offeredReplies.At(message.responseIndex)).GetText()->empty());
+    bool take = offeredReplies.size() > static_cast<unsigned>(message.responseIndex) && !continueWaitsForClick &&
+                (*offeredReplies.At(message.responseIndex) == -1 ||
+                 conversation->GetLineLocString(*offeredReplies.At(message.responseIndex)).GetText()->empty());
     if (!take)
     {
         bool ok = QueueReply(message.responseIndex);
         if (ok)
         {
             GUI::InvokeCallbackMessage cb(L"conversation", L"Conversation.HandleResponseSelection",
-                                          ECBase::ECString((long)message.responseIndex, (const wchar_t *)0));
+                                          ECBase::ECString(static_cast<long>(message.responseIndex), 0));
             SendToGUISystem(cb, g_clientExoApp->guiSystem);
         }
         return ok;
@@ -413,7 +399,7 @@ Response::Response(const ECBase::ECString &text, int icon) : attrStr(text), attr
 
 static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
 {
-    return Math::Vector4f((float)(a.x * b), (float)(a.y * b), (float)(a.z * b));
+    return Math::Vector4f(static_cast<float>(a.x * b), static_cast<float>(a.y * b), static_cast<float>(a.z * b));
 }
 
 static __forceinline float DialogueNudgeScale()
@@ -488,9 +474,8 @@ void GameModeDialog::PlaceDialogueCamera()
     Math::Vector4f position;
     position.v = _mm_add_ps(base, delta.v);
     cameraRig->SetPosition(&position, seconds, easeKind);
-    cameraRig->SetFOV(
-        (float)(40.0 / g_graphics->GetCurrentScene()->GetCamera()->GetAspectRatio()),
-        seconds, easeKind);
+    cameraRig->SetFOV(static_cast<float>(40.0 / g_graphics->GetCurrentScene()->GetCamera()->GetAspectRatio()), seconds,
+                      easeKind);
     if (g_clientExoApp)
     {
         CCArea *area = g_clientExoApp->GetControlledCreatureArea();
@@ -523,7 +508,8 @@ Gff4::StructReader *ConversationFile::GetLine(Gff4::StructReader *out, unsigned 
     Gff4::ListPtr *list = root.GetListPtrById(&buf, Gff4::FieldId::ConversationLineList);
     Gff4::GenericRef ref;
     Gff4::ImageView source(list->image, list->imageSize);
-    const unsigned int *item = list->list + index * 2;
+    // The count precedes the entries, so the type and offset are one and two words past this position.
+    const unsigned int *item = list->list + index * (sizeof(Gff4::GenericListEntry) / sizeof(unsigned));
     int offset = item[2];
     ref.image = source.data;
     ref.typeIndex = static_cast<unsigned short>(item[1]);
@@ -569,17 +555,16 @@ bool GameModeDialog::TakeReply(int index)
         if (offeredReplies[index] == -1)
         {
             if (IsLogSuppressed())
-                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x307, 0x2b,
-                           L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(), L"");
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x307, 0x2b, L"RESREF: %ls CHOSE: %ls",
+                           conversation->GetResRef().c_str(), L"");
         }
         else
         {
             if (IsLogSuppressed())
             {
-                ECLog::Log(
-                    EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x310, 0x2b,
-                    L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(),
-                    conversation->GetLineLocString(*offeredReplies.At(index)).GetText()->c_str());
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x310, 0x2b, L"RESREF: %ls CHOSE: %ls",
+                           conversation->GetResRef().c_str(),
+                           conversation->GetLineLocString(*offeredReplies.At(index)).GetText()->c_str());
             }
             LocString line = conversation->GetLineLocString(offeredReplies[index]);
             if (line.GetText()->size() > 0)
@@ -605,7 +590,7 @@ bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
     {
         Conversation *conv = conversation;
         lineSkippedOnce = true;
-        if (conv && (unsigned int)shownLine < (unsigned int)conv->GetLineCount())
+        if (conv && static_cast<unsigned>(shownLine) < static_cast<unsigned>(conv->GetLineCount()))
             ++skippedCount;
     }
     if (lineCutscene && lineCutscene->state == 3)
@@ -622,9 +607,8 @@ bool GameModeDialog::HandleMessage(const ::SkipDialogMessage &message)
         conv->OfferReplies(line);
     }
     ECBase::ECDynArray<unsigned int> *replies = &offeredReplies;
-    bool take =
-        replies->size() && (*replies->At(0) == -1 ||
-                            conversation->GetLineLocString(*replies->At(0)).GetText()->size() == 0);
+    bool take = replies->size() &&
+                (*replies->At(0) == -1 || conversation->GetLineLocString(*replies->At(0)).GetText()->size() == 0);
     if (take)
         return TakeReply(0);
     cancelFade = false;
@@ -689,9 +673,7 @@ void GameModeDialog::Update(float dt)
                 {
                     if (CanTakeFinishedCutReply(this) && offeredReplies.size() == 1 && !continueWaitsForClick &&
                         (*offeredReplies.At(0) == -1 ||
-                         conversation->GetLineLocString(*offeredReplies.At(0))
-                                 .GetText()
-                                 ->size() == 0))
+                         conversation->GetLineLocString(*offeredReplies.At(0)).GetText()->size() == 0))
                     {
                         TakeReply(0);
                         inputLockout = 1.0f;
@@ -703,10 +685,9 @@ void GameModeDialog::Update(float dt)
         }
         else
         {
-            bool empty =
-                offeredReplies.Count() == 1 &&
-                (*offeredReplies.At(0) == -1 ||
-                 conversation->GetLineLocString(*offeredReplies.At(0)).GetText()->size() == 0);
+            bool empty = offeredReplies.Count() == 1 &&
+                         (*offeredReplies.At(0) == -1 ||
+                          conversation->GetLineLocString(*offeredReplies.At(0)).GetText()->size() == 0);
             if (empty)
             {
                 if (IsSpeakerVoiceFinished(this))
@@ -894,9 +875,9 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
                 faceAnim = faceGroup;
                 if (!conversation->IsLineNoVOIngame(line))
                 {
-                    int nonZero = (GetEclipseGame()->captureFrameRate != 0.0f) ? 1 : 0;
-                    object->GetAnimation()->PlayVoice(faceAnim, faceGroup, eventPath, (unsigned char)nonZero == 0,
-                                                      false, 0);
+                    const int capturingMovie = GetEclipseGame()->captureFrameRate != 0.0f;
+                    object->GetAnimation()->PlayVoice(faceAnim, faceGroup, eventPath,
+                                                      static_cast<unsigned char>(capturingMovie) == 0, false, 0);
                 }
                 hasVoice = object->GetAnimation()->HasVoice();
                 if (conversation->IsLineNoVOIngame(line))
@@ -930,8 +911,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             }
             else
             {
-                ECBase::ECString::Format(&speakerName, L"Missing - %ls",
-                                         conversation->GetLineSpeakerTag(line));
+                ECBase::ECString::Format(&speakerName, L"Missing - %ls", conversation->GetLineSpeakerTag(line));
                 conversation->OnMissingSpeaker(line);
             }
             ECBase::ECString display;
@@ -1005,7 +985,8 @@ inline void GameModeDialog::RegisterClass()
             SmartData::SmartObject::RegisterClass();
             GameMode::RegisterMessageHandlers();
         }
-        MessageRegistry::Get()->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
+        MessageRegistry::Get()
+            ->RegisterHandler<GameModeDialog, SelectResponseMessage, &GameModeDialog::HandleMessage>();
         MessageRegistry::Get()->RegisterHandler<GameModeDialog, SkipDialogMessage, &GameModeDialog::HandleMessage>();
     }
 }
@@ -1075,6 +1056,9 @@ void GameModeDialog::EndConversation(Conversation *conversation)
     MarkFinished();
 }
 
+// DeactivateHostiles constructs its ECList cursor out of line (0x005389F0).
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+
 // FUNCTION: 0x0068F6B0
 void GameModeDialog::DeactivateHostiles()
 {
@@ -1088,7 +1072,7 @@ void GameModeDialog::DeactivateHostiles()
         if (obj != 0 && obj->GetCreature() != 0 && obj->GetCreature()->IsDead() == 0)
         {
             CCCreature *creature = obj->GetCreature();
-            if (creature->isHostile.Get() && (unsigned char)obj->IsActive())
+            if (creature->isHostile.Get() && obj->IsActive())
             {
                 obj->SetActive(false);
                 deactivatedHostiles.push_back(obj->CGameObject_data.Get());
@@ -1125,59 +1109,45 @@ void GameModeDialog::AddKeptCreature(unsigned int creatureId)
 
 // FUNCTION: 0x0068F9D0 SmartData::Attribute<ECBase::ECDynArray<Response*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-namespace
-{
-struct DepthOfFieldSetup
-{
-    ECBase::ECDynArray<Renderer::FrameBufferEffect *> effects;
-    float value;
-    GameModeDialog *owner;
-    inline DepthOfFieldSetup(GameModeDialog *p) : effects((owner = p, 0))
-    {
-    }
-};
-} // namespace
-
 // FUNCTION: 0x0068FA70
 void GameModeDialog::InitDepthOfField()
 {
-    DepthOfFieldSetup setup(this);
-    if (Renderer::LoadFrameBufferEffects(s_depthOfFieldEffectName, &setup.effects) != 0)
+    ECBase::ECDynArray<Renderer::FrameBufferEffect *> effects(0);
+    if (Renderer::LoadFrameBufferEffects(s_depthOfFieldEffectName, &effects) == 0)
+        return;
+    depthOfFieldEffect = effects[0];
+    effects.RemoveAt(0);
+    effects.DeleteAll(false);
+    if (depthOfFieldEffect != 0)
     {
-        depthOfFieldEffect = setup.effects[0];
-        setup.effects.RemoveAt(0);
-        setup.effects.DeleteAll(false);
-        if (depthOfFieldEffect != 0)
+        depthOfFieldEffect->SetEnabled(true);
+        int focusRow = -1;
+        C2DASource *focus = g_rules->gdaStore->FindTable(0xcb);
+        int focusColumn = focus->FindColumn(ECBase::ECString(L"FocusDistance").ToLowerAscii().Crc32());
+        for (int row = 0; row < focus->vf14(); ++row)
         {
-            depthOfFieldEffect->SetEnabled(true);
-            int focusRow = -1;
-            C2DASource *focus = g_rules->gdaStore->FindTable(0xcb);
-            int focusColumn = focus->FindColumn(ECBase::ECString(L"FocusDistance").ToLowerAscii().Crc32());
-            for (int row = 0; row < focus->vf14(); ++row)
+            float distance;
+            if (focus->GetFloatByIndices(row, focusColumn, &distance) && distance < 0.0f)
             {
-                float distance;
-                if (focus->GetFloatByIndices(row, focusColumn, &distance) && distance < 0.0f)
-                {
-                    focusRow = row;
-                    break;
-                }
+                focusRow = row;
+                break;
             }
-            C2DASource *params = g_rules->gdaStore->FindTable(0xcc);
-            int paramColumn = params->FindColumn(ECBase::ECString(L"Parameter").ToLowerAscii().Crc32());
-            ECBase::ECString name;
-            for (int row = 0; row < params->vf14(); ++row)
+        }
+        C2DASource *params = g_rules->gdaStore->FindTable(0xcc);
+        int paramColumn = params->FindColumn(ECBase::ECString(L"Parameter").ToLowerAscii().Crc32());
+        ECBase::ECString name;
+        for (int row = 0; row < params->vf14(); ++row)
+        {
+            if (params->GetStringByIndices(row, paramColumn, &name))
             {
-                if (params->GetStringByIndices(row, paramColumn, &name))
+                float value;
+                bool found = focus->GetFloatByIndices(focusRow, focus->FindColumn(name.ToLowerAscii().Crc32()), &value);
+                if (found)
                 {
-                    bool found = focus->GetFloatByIndices(focusRow, focus->FindColumn(name.ToLowerAscii().Crc32()),
-                                                          &setup.value);
-                    if (found)
+                    Renderer::FrameBufferResource *res = depthOfFieldEffect->FindResource(&name);
+                    if (res != 0)
                     {
-                        Renderer::FrameBufferResource *res = setup.owner->depthOfFieldEffect->FindResource(&name);
-                        if (res != 0)
-                        {
-                            dynamic_cast<Renderer::FBFloat32Resource *>(res)->SetValue(setup.value);
-                        }
+                        dynamic_cast<Renderer::FBFloat32Resource *>(res)->SetValue(value);
                     }
                 }
             }
@@ -1281,7 +1251,8 @@ inline Messages::ClassInfo *ConversationData::GetClassInfo()
 // FUNCTION: 0x00690390
 inline void ConversationData::RegisterMessageHandlers()
 {
-    MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
+    MessageRegistry::Get()
+        ->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
 }
 
 // FUNCTION: 0x006903A0
@@ -1290,7 +1261,8 @@ inline void ConversationData::RegisterClass()
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
-        MessageRegistry::Get()->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
+        MessageRegistry::Get()
+            ->RegisterHandler<ConversationData, SelectResponseMessage, &ConversationData::HandleMessage>();
     }
 }
 
@@ -1341,8 +1313,8 @@ void GameModeDialog::AddResponse(int reply_index)
         ss.ResetWideStringStream(*text.GetText());
         conversationData.AddResponse(ss.str(), icon);
         if (IsLogSuppressed())
-            ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
-                       L"RESREF: %ls REPLY: %ls", conversation->GetResRef().c_str(), ss.str().c_str());
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b, L"RESREF: %ls REPLY: %ls",
+                       conversation->GetResRef().c_str(), ss.str().c_str());
     }
     else if (continueWaitsForClick)
     {
@@ -1394,26 +1366,24 @@ void GameModeDialog::ShowResponses(ECBase::ECDynArray<unsigned int> *replies, bo
             Gff4::TemplateView lineView;
             Gff4::Field *field = root.GetTemplateView(&lineView)->FindFieldById(Gff4::FieldId::ConversationLineList);
             int ofs;
-            const unsigned int *entries;
-            Gff4::FileHeader *gImage;
-            unsigned int gSize;
+            Gff4::ListPtr list;
             if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
             {
-                entries = 0;
-                gImage = 0;
-                gSize = 0;
+                list.list = 0;
+                list.image = 0;
+                list.imageSize = 0;
             }
             else
             {
-                entries = Gff4::StructReader::ListPointer::HeaderAt(root.image->Data(), ofs);
-                gImage = root.image;
-                gSize = root.imageSize;
+                list.list = Gff4::StructReader::ListPointer::HeaderAt(root.image->Data(), ofs);
+                list.image = root.image;
+                list.imageSize = root.imageSize;
             }
-            const Gff4::GenericListEntry &entry = reinterpret_cast<const Gff4::GenericListEntry *>(entries + 1)[id];
+            const Gff4::GenericListEntry &entry = reinterpret_cast<const Gff4::GenericListEntry *>(list.list + 1)[id];
             const int offset = entry.offset;
             _ReadBarrier();
             Gff4::StructReader sub;
-            ReadListStruct(&sub, gImage, gSize, offset, entry.type);
+            ReadListStruct(&sub, list.image, list.imageSize, offset, entry.type);
             Gff4::TemplateView replyView;
             Gff4::Field *fastPath =
                 sub.GetTemplateView(&replyView)->FindFieldById(Gff4::FieldId::ConversationLineFastPath);
@@ -1625,7 +1595,7 @@ bool GameModeDialog::BeginConversation()
     g_clientExoApp->gameModeController->ShowRoofsForScene(false);
     soundProjectName = conversationName;
     unsigned int dot2 = conversationName.rfind(L'.');
-    if (dot2 != (unsigned int)-1)
+    if (dot2 != ECBase::ECString::npos)
     {
         soundProjectName = soundProjectName.CheckedSubstring(0, dot2);
     }

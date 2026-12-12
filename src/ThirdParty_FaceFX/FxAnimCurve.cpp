@@ -1,4 +1,3 @@
-#include "dao_vc8_intrin.h"
 #include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxArchive.h"
@@ -10,9 +9,7 @@ namespace OC3Ent
 namespace Face
 {
 
-
 extern FxClass *g_fxNamedObjectClass;
-FxObject *FUN_00A171C0();
 
 FxClass *g_fxAnimCurveClass;
 
@@ -27,11 +24,6 @@ void FUN_00A16840(FxAnimCurve::Key *p)
     new (p) FxAnimCurve::Key;
 }
 
-static inline FxAnimCurve::Key &BackKey(FxArray<FxAnimCurve::Key> &arr)
-{
-    return arr.data[arr.count - 1];
-}
-
 // Evaluates a keyed curve at a given time.
 // FUNCTION: 0x00A16890
 float FxAnimCurve::EvaluateAt(float time)
@@ -43,8 +35,8 @@ float FxAnimCurve::EvaluateAt(float time)
         Key *k = keys.data;
         if (time <= k[0].GetTime())
             result = k[0].value;
-        else if (time >= BackKey(keys).GetTime())
-            result = BackKey(keys).value;
+        else if (time >= keys.Back().GetTime())
+            result = keys.Back().value;
         else if (num == 1)
             result = k[0].value;
         else
@@ -123,10 +115,7 @@ template <> __declspec(noinline) FxArrayStorage<FxAnimCurve::Key>::~FxArrayStora
         if (key)
             key->~Key();
     }
-    FxFree(data, capacity * sizeof(FxAnimCurve::Key));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ReleaseStorage();
 }
 
 // FUNCTION: 0x00A16CB0
@@ -146,36 +135,27 @@ template <> FxArchive &FxArray<FxAnimCurve::Key>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned int version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        unsigned short version = 0;
+        arc << version;
     }
     unsigned int length = count;
-    arc.operator<<(length);
-    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
-    if (saving)
+    arc << length;
+    if (arc.IsSaving())
     {
         for (unsigned int i = 0; i < length; ++i)
             FUN_00A1C620(arc, &data[i].time);
     }
-    if (!saving)
+    else
     {
         FxArray temporary(length);
-        if (length > 0)
+        for (unsigned int i = 0; i < length; ++i)
         {
-            FxAnimCurve::Key *current = temporary.data;
-            unsigned int i = 0;
-            do
-            {
-                FUN_00A16840(current);
-                FUN_00A1C620(arc, &current->time);
-                ++i;
-                ++current;
-            } while (i < length);
+            FxAnimCurve::Key *current = temporary.data + i;
+            FUN_00A16840(current);
+            FUN_00A1C620(arc, &current->time);
         }
         temporary.count = length;
-        FxSwap(data, temporary.data);
-        FxSwap(capacity, temporary.capacity);
-        FxSwap(count, temporary.count);
+        Swap(temporary);
     }
     return arc;
 }
@@ -211,9 +191,7 @@ void FxAnimCurve::InsertKeys(float *values, unsigned keyCount)
                 float outSlope = *values++;
                 new (&temporary.data[index]) Key(time, value, inSlope, outSlope);
             } while (++index < keyCount);
-        FxSwap(keys.data, temporary.data);
-        FxSwap(keys.capacity, temporary.capacity);
-        FxSwap(keys.count, temporary.count);
+        keys.Swap(temporary);
         cachedKeyIndex = -1;
     }
 }
@@ -231,7 +209,7 @@ void FxAnimCurve::Serialize(FxArchive &arc)
     FxNamedObject::Serialize(arc);
     unsigned short version = arc.SerializeClassVersion("FxAnimCurve", 0, 0);
     unsigned int mode = interpolationType;
-    arc.operator<<(mode);
+    arc << mode;
     interpolationType = mode;
     if (arc.IsLoading() && version < 1)
         keys.Serialize(arc);

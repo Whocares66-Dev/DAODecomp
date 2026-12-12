@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x00813710..0x008150F0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The GOG 1.05 code range [0x00813630, 0x008150F0) starts with ModelAnimationTree::GetWeightByName.
+// The ModelAnimationTree constructor precedes WeightTween::WeightTween.
 
 #include "PCH/AnimationPCH.h"
 #include "dao_vc8_intrin.h"
@@ -305,9 +305,7 @@ void ModelAnimationTree::GetNodeNames(void *outVector)
 // FUNCTION: 0x00813D50
 bool ModelAnimationTree::BindClip(void *clipHandle, ECBase::ECDynArray<GraphicsStructures::ExportValue> *nodes, void *out)
 {
-    AsModelAnimation(static_cast<Entry *>(clipHandle)->Get())
-        ->BindTracks(*(nodes),
-                     static_cast<TrackCursor *>(out));
+    static_cast<Entry *>(clipHandle)->Get()->BindTracks(*nodes, static_cast<TrackCursor *>(out));
     return true;
 }
 
@@ -335,7 +333,7 @@ bool ModelAnimationTree::PlayNode(const wchar_t *node, float speed, float startT
             e->SetPreviousTime(&startTime);
             if (e->target != 0)
             {
-                e->eventIndex = reinterpret_cast<ModelAnimation *>(e->Get())->FindEventIndex(startTime);
+                e->eventIndex = e->Get()->FindEventIndex(startTime);
             }
             else
             {
@@ -377,7 +375,7 @@ static inline bool ReadClipAdditive(ModelAnimationTree::Entry *entry)
 {
     if (entry->target)
     {
-        ModelAnimation *animation = AsModelAnimation(entry->Get());
+        ModelAnimation *animation = entry->Get();
         animation->Load();
         return animation->isAdditive;
     }
@@ -404,7 +402,7 @@ static inline bool ReadClipOverride(ModelAnimationTree::Entry *entry)
 {
     if (entry->target)
     {
-        ModelAnimation *animation = AsModelAnimation(entry->Get());
+        ModelAnimation *animation = entry->Get();
         animation->Load();
         return animation->isOverride;
     }
@@ -632,7 +630,7 @@ static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution
 
 static inline ModelAnimation &LoadedClip(ModelAnimationTree::Entry &entry)
 {
-    ModelAnimation *clip = AsModelAnimation(entry.Get());
+    ModelAnimation *clip = entry.Get();
     clip->Load();
     return *clip;
 }

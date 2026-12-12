@@ -25,17 +25,14 @@
 #include "Math/Matrix4x4fArray.h"
 #include "AnimTbi.h"
 #include "AnimBase/TreeClipCache.h"
-#include "Vec4Vector.h"
 namespace Graphics { class IBaseObject; }
 namespace FMOD { class Event; }
 
 extern ECBase::ECString g_emptyString;
 
 // Externally defined container specializations (reduces redundant COMDATs and fixes COFF wave order).
-namespace std
-{
-template <> void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
-}
+template <>
+void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 template <> int ECBase::ECDynArray<ECBase::ECString>::IndexOf(const ECBase::ECString &);
 template <> bool ECBase::ECDynArray<ECBase::ECString>::Contains(const ECBase::ECString &);
 template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
@@ -441,11 +438,12 @@ bool AnimBase::LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, M
 
 // From src/Animation/0x00A5CF90_AnimBase_LoadModels.cpp
 // FUNCTION: 0x00A5CF90
-bool AnimBase::LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d, const Quaternion *e, int f, Graphics::IBaseObject *g)
+bool AnimBase::LoadModels(ECBase::ECDynArray<ECBase::ECString> *a, unsigned int b, int name, int c, Math::Vector4f *d,
+                          const Quaternion *e, bool async, Graphics::IBaseObject *g)
 {
     ECBase::ECString key;
     FormatModelKey(b, &key);
-    bool ok = modelLods->LoadModels(a, key, b, name, c, f, g);
+    bool ok = modelLods->LoadModels(a, key, b, name, c, async, g);
     if (ok)
     {
         SetPosition(d);
@@ -1370,7 +1368,7 @@ bool AnimBase::IsAnimationLooping(unsigned int animId)
     return result;
 }
 
-// FUNCTION: 0x00A5E9F0 WStringMap<?>::Find
+// FUNCTION: 0x00A5E9F0 WStringMap<AnimBase::TreeClipCache *>::Find
 
 // From src/Animation/0x00A5EE50_AnimBase_GetNodeLengthByName.cpp
 // FUNCTION: 0x00A5EE50
@@ -1878,17 +1876,9 @@ void AnimBase::ReapplyCurrentAnimation()
     SetNamedAnimation(this, animId, -1.0f, L"", L"");
 }
 
-// FUNCTION: 0x00A5FEE0 WStringMap<?>::Insert
+// FUNCTION: 0x00A5FEE0 WStringMap<AnimBase::TreeClipCache *>::Insert
 
-// From src/Animation/0x00A5FFE0_Vec4Vector_Reserve.cpp
-// FUNCTION: 0x00A5FFE0
-void Vec4Vector::Reserve(unsigned int n)
-{
-    if (n > size())
-    {
-        reserve(n);
-    }
-}
+// FUNCTION: 0x00A5FFE0 ECBase::ECDynArray<Math::VectorUA4f>::Reserve
 
 // FUNCTION: 0x00A60010
 bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString &clip, unsigned int hash)
@@ -2007,7 +1997,7 @@ bool AnimBase::SetTintMaskColors(Graphics::IRenderableNode *node, TintBlock *tin
     if (node != 0)
     {
         ECBase::ECDynArray<Math::VectorUA4f> values(0);
-        static_cast<Vec4Vector *>(static_cast<std::vector<Math::VectorUA4f> *>(&values))->Reserve(10);
+        values.Reserve(10);
         values.push_back(block->Colour(0));
         values.push_back(block->Colour(1));
         values.push_back(block->Colour(3));

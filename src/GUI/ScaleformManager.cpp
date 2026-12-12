@@ -1,5 +1,7 @@
 #include "PCH/GUIPCH.h"
+#include "DefaultSetOps.h"
 #include "Diagnostics.h"
+#include "ECMemory/Pools.h"
 #include "GUI/ScaleformManager.h"
 #include "GUI/ScaleformMemoryAllocator.h"
 #include "GUI/ScaleformDebugMemoryAllocator.h"
@@ -53,35 +55,20 @@
 #include "gfx/GJPEGUtil.h"
 #include "GJPEGSystem_jpeglib.h"
 #include <vector>
-#include "DefaultSetOps.h"
-class GFxMovieView;
 
 namespace GUI
 {
-class __single_inheritance ScaleformManager;
-
 extern ScaleformMemoryAllocator g_scaleformAllocator;
 
 extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 } // namespace GUI
 
-namespace ECMemory
-{
-void *__cdecl AllocateSwapped(int poolId, unsigned int size);
-
-void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
-
-} // namespace ECMemory
 extern GUI::ScaleformManager *g_scaleformManager;
 
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern CClientExoApp *g_clientExoApp;
-
-extern ECBase::ECString g_emptyString;
 
 // The jpeglib-based system GFxJpegSupport installs (defined in GJPEGUtil.cpp).
 extern GJPEGSystem_jpeglib g_jpegSystemInstance;
@@ -92,36 +79,21 @@ ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
 
-template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
+extern template bool std::vector<GuiMovie *>::empty() const;
 
 // Out of line in the exe: the result pairs' constructor (0x005389F0).
 template __declspec(noinline) std::pair<DefaultSet<GuiMovie *, LayerLess>::Set::const_iterator, bool>::pair();
 
-struct GuiMovieTreeAccess : DefaultSet<GuiMovie *, LayerLess>::Set::_Mybase
-{
-    typedef _Nodeptr NodePointer;
-};
-
-template
-    __declspec(noinline) void DefaultSet<GuiMovie *, LayerLess>::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
+typedef DefaultSet<GuiMovie *, LayerLess>::Set::_Mybase MovieTree;
+template __declspec(noinline) void MovieTree::_Erase(_Nodeptr);
 
 // out of line in the exe (0x004C3F90)
-template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
-template <>
-inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
-{
-}
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 
-static inline void InsertMovie(DefaultSet<GuiMovie *, LayerLess> &movies, GuiMovie *movie)
-{
-    movies.Insert(movie);
-}
-
-static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLess> &s,
-                                                   const DefaultSet<GuiMovie *, LayerLess>::Iterator &it)
+template <class Iterator>
+static inline GuiMovie *const &CurrentMovie(const DefaultSet<GuiMovie *, LayerLess> &s, const Iterator &it)
 {
     if (it.second)
     {
@@ -467,17 +439,16 @@ bool GUI::ScaleformManager::MouseOverInterface()
 // FUNCTION: 0x00511730
 GuiMovie *GUI::ScaleformManager::FindMovie(const ECBase::ECString &name)
 {
-    std::pair<std::set<GuiMovie *>::const_iterator, bool> it;
-    DefaultSet<GuiMovie *, LayerLess>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&it);
-    movies.Begin(dit);
+    DefaultSet<GuiMovie *, LayerLess>::MutableIterator it;
+    movies.Begin(it);
     while (it.second)
     {
-        GuiMovie *movie = CurrentMovie(movies, dit);
+        GuiMovie *movie = CurrentMovie(movies, it);
         if (movie->name == name)
         {
             return movie;
         }
-        movies.Next(dit);
+        movies.Next(it);
     }
     return 0;
 }
@@ -940,17 +911,9 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
     }
 }
 
-// FUNCTION: 0x005143E0
-template <> bool WStringMap<GPtr<GFxMovieDef> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieDef> &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
+// FUNCTION: 0x005143E0 WStringMap<GPtr<GFxMovieDef>>::Insert
 
-// FUNCTION: 0x00514460
-template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieView> &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
+// FUNCTION: 0x00514460 WStringMap<GPtr<GFxMovieView>>::Insert
 
 // FUNCTION: 0x005145C0 DefaultSet<GuiMovie *, LayerLess>::Insert
 
@@ -1035,7 +998,7 @@ void GUI::ScaleformManager::OpenMovie(int sceneId, const ECBase::ECString &name,
             else
                 movie = 0;
             created->layer = layer;
-            InsertMovie(movies, movie);
+            movies.Insert(movie);
         }
     }
     if (movie)
@@ -1064,7 +1027,7 @@ static inline ECInput::RawInputWin32 *GetKeyboard()
 }
 
 static inline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::TypedCharacter> &characters,
-                                                          unsigned index, ECInput::TypedCharacter &fallback)
+                                                   unsigned index, ECInput::TypedCharacter &fallback)
 {
     if (index < characters.InlineSize())
         return characters.ElementAt(index);
@@ -1111,7 +1074,6 @@ void GUI::ScaleformManager::SendKeysAndText()
     }
 }
 
-// From src/GUI/0x00515560_GUI_ScaleformManager_MoviesUnderPoint.cpp
 static inline int ReadPointX(const Input::AxisPoint *p)
 {
     return p->x;
@@ -1225,22 +1187,22 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
 // FUNCTION: 0x00515560
 void GUI::ScaleformManager::MoviesUnderPoint(const Input::AxisPoint *point, std::vector<GuiMovie *> &outVector)
 {
-        std::pair<std::set<GuiMovie *>::const_iterator, bool> it;
-    DefaultSet<GuiMovie *, LayerLess>::Iterator &dit = *reinterpret_cast<DefaultSet<GuiMovie *, LayerLess>::Iterator *>(&it);
-    movies.Begin(dit);
+    DefaultSet<GuiMovie *, LayerLess>::MutableIterator it;
+    movies.Begin(it);
     while (it.second)
     {
-        GuiMovie *movie = CurrentMovie(movies, dit);
+        GuiMovie *movie = CurrentMovie(movies, it);
         if (movie->active)
         {
-            bool hit = movie->GetMovieView()->HitTest((float)ReadPointX(point), (float)ReadPointY(point),
-                                                            GFxMovieView::HitTest_ShapesNoInvisible);
+            bool hit = movie->GetMovieView()->HitTest(static_cast<float>(ReadPointX(point)),
+                                                      static_cast<float>(ReadPointY(point)),
+                                                      GFxMovieView::HitTest_ShapesNoInvisible);
             if (hit)
             {
                 outVector.push_back(movie);
             }
         }
-        movies.Next(dit);
+        movies.Next(it);
     }
 }
 

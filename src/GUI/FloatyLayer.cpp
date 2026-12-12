@@ -17,12 +17,6 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace Math
-{
-
-
-} // namespace Math
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern GUI::ScaleformManager *g_scaleformManager;
@@ -79,22 +73,7 @@ typedef Map<unsigned int, Floaty *> FloatyMap;
 
 typedef FloatyMap::Tree FloatyTree;
 
-
-template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
-{
-    return size() == 0;
-}
-
-template <> inline __declspec(noinline) bool std::vector<long>::empty() const
-{
-    return size() == 0;
-}
-
-template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
-{
-    return size() == 0;
-}
-
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
     const unsigned int &_Keyval);
@@ -424,7 +403,7 @@ bool FloatyLayer::HasDescriptionFloaty(CCObject *owner)
 }
 
 // FUNCTION: 0x0063C3F0
-unsigned int FloatyLayer::CountFloatiesOfKind(CCObject * objectId, int type)
+unsigned int FloatyLayer::CountFloatiesOfKind(CCObject *objectId, int type)
 {
     unsigned int count = 0;
     FloatyMap::Iterator i;
@@ -743,12 +722,14 @@ void FloatyLayer::Update()
     }
     if (!batchUpdateIds.empty())
     {
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIDs", 0, VecData(batchUpdateIds),
-                                                batchUpdateIds.size(), GFxMovie::SV_Sticky);
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateIDs", 0,
+                                                VecData(batchUpdateIds), batchUpdateIds.size(), GFxMovie::SV_Sticky);
         movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Float, "FloatyLayer.BatchUpdatePositionsScalesAlphas", 0,
-                                                batchUpdatePositionsScalesAlphas.GetData(), batchUpdatePositionsScalesAlphas.size(), GFxMovie::SV_Sticky);
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffsets", 0, VecData(batchUpdateOffsets),
-                                                batchUpdateOffsets.size(), GFxMovie::SV_Sticky);
+                                                batchUpdatePositionsScalesAlphas.GetData(),
+                                                batchUpdatePositionsScalesAlphas.size(), GFxMovie::SV_Sticky);
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "FloatyLayer.BatchUpdateOffsets", 0,
+                                                VecData(batchUpdateOffsets), batchUpdateOffsets.size(),
+                                                GFxMovie::SV_Sticky);
         anyUpdates = true;
     }
     if (!g_floatyBatchUpdateMessageIDs.empty())
@@ -864,7 +845,8 @@ void FloatyLayer::Update()
 }
 
 // FUNCTION: 0x0063FAF0
-int FloatyLayer::AddMessageFloaty(CCObject *object, ECBase::ECString *text, int style, unsigned int colour, float duration)
+int FloatyLayer::AddMessageFloaty(CCObject *object, ECBase::ECString *text, int style, unsigned int colour,
+                                  float duration)
 {
     if (style == 4 && HasDescriptionFloaty(object))
     {

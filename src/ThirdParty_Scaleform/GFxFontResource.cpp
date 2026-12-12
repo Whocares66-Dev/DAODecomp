@@ -157,39 +157,6 @@ template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadRawEd
 
 // FUNCTION: 0x0095E350 GFxFont::GetCharRanges
 
-static GFxString GFx_FormatCharRanges(const GTL::garray<GFxCharRange> &ranges);
-
-template <class FontType> static GFxString GFx_GetCompactedFontCharRanges(const FontType *pfont)
-{
-    GTL::garray<GFxCharRange> ranges;
-    UInt16 first = 0;
-    UInt16 last = 0;
-    bool started = false;
-    UInt i = 0;
-    while (i < pfont->GetGlyphShapeCount())
-    {
-        if (!started)
-        {
-            first = pfont->GetGlyphCode(i);
-            started = true;
-        }
-        else if (last != pfont->GetGlyphCode(i) - 1)
-        {
-            ranges.push_back(GFxCharRange(first, last));
-            started = false;
-            continue;
-        }
-        last = pfont->GetGlyphCode(i);
-        ++i;
-    }
-    if (started)
-    {
-        ranges.push_back(GFxCharRange(first, last));
-    }
-    GAlg::QuickSort(ranges, GFxCharRangeLess());
-    return GFx_FormatCharRanges(ranges);
-}
-
 // FUNCTION: 0x0095E3A0
 GFxShapeBase *GFxFontData::GetGlyphShape(UInt indexArg, UInt)
 {
@@ -1274,6 +1241,37 @@ GRectF &GFxFontDataCompactedGfx::GetGlyphBounds(UInt glyphIndex, GRectF *prect) 
 // FUNCTION: 0x00961DC0 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxResourcePtr<GFxImageResource>,std::gfixed_size_hash<GFxResourceId> >::node_hashf> >::set_raw_capacity
 
 // FUNCTION: 0x00961F30 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >
+
+template <class FontType> static GFxString GFx_GetCompactedFontCharRanges(const FontType *pfont)
+{
+    GTL::garray<GFxCharRange> ranges;
+    UInt16 first = 0;
+    UInt16 last = 0;
+    bool started = false;
+    UInt i = 0;
+    while (i < pfont->GetGlyphShapeCount())
+    {
+        if (!started)
+        {
+            first = pfont->GetGlyphCode(i);
+            started = true;
+        }
+        else if (last != pfont->GetGlyphCode(i) - 1)
+        {
+            ranges.push_back(GFxCharRange(first, last));
+            started = false;
+            continue;
+        }
+        last = pfont->GetGlyphCode(i);
+        ++i;
+    }
+    if (started)
+    {
+        ranges.push_back(GFxCharRange(first, last));
+    }
+    GAlg::QuickSort(ranges, GFxCharRangeLess());
+    return GFx_FormatCharRanges(ranges);
+}
 
 // FUNCTION: 0x00962080 GFx_GetCompactedFontCharRanges<GFxFontDataCompactedSwf>
 

@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x00694CD0..0x0069BAA0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// 0x00694C40..0x0069BAA0. The animation event and request helpers precede the CCObject methods.
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -682,11 +681,6 @@ int CCObject::GetAnimBaseField_0xBC()
     return 0;
 }
 
-static inline bool TagEquals(ECBase::ECString &tag, const ECBase::ECString &other)
-{
-    return tag == other;
-}
-
 static inline bool ObjectIsInArea(CCObject *object, CCArea *area)
 {
     unsigned int objectArea = object->areaId;
@@ -759,67 +753,53 @@ void CCCreature::SetRootMotionEndTime(int value)
     }
 }
 
-// Helper for 0x006957A0 AnimationStepLength
-static __forceinline void MeasureStep(CCCreature *creature, unsigned int animId, int &total)
-{
-    if (creature->IsAnimationLooping(animId))
-    {
-        total = creature->animBase->GetNodeLengthById(animId);
-        return;
-    }
-    AnimBase::ClipEventsEntry *node = creature->animBase->FindNodeByAnimationId(animId);
-    int stepKind = 0;
-    if (node != 0)
-    {
-        if (node->GetEventTimeMs(0x1f) != -1)
-            stepKind = 1;
-        else if (node->GetEventTimeMs(0x20) != -1)
-            stepKind = 2;
-    }
-    int id;
-    CCCreature *self;
-    if (stepKind == 0)
-    {
-        int counter = 0;
-        do
-        {
-            total += creature->animBase->GetNodeLengthById(animId);
-            animId = GdaTables::GetAnimTransitionTo(animId);
-            ++counter;
-            if (creature->IsAnimationLooping(animId))
-                return;
-        } while (counter < 5);
-        return;
-    }
-    else if (stepKind == 1)
-    {
-        total = creature->animBase->GetNodeLengthById(animId);
-        self = creature->GetCreature();
-        if (self != 0)
-        {
-            id = self->GetDeathblowAttackAnimationId();
-            total += creature->animBase->GetNodeLengthById(id);
-        }
-        return;
-    }
-    else
-    {
-        total = creature->animBase->GetNodeLengthById(animId);
-        self = creature->GetCreature();
-        if (self != 0)
-        {
-            id = self->GetKillerDeathAnimation();
-            total += creature->animBase->GetNodeLengthById(id);
-        }
-    }
-}
-
 // FUNCTION: 0x006957A0
 int CCCreature::AnimationStepLength(unsigned int animId)
 {
     int total = 0;
     if (animBase)
-        MeasureStep(this, animId, total);
+    {
+        if (IsAnimationLooping(animId))
+            total = animBase->GetNodeLengthById(animId);
+        else
+        {
+            AnimBase::ClipEventsEntry *node = animBase->FindNodeByAnimationId(animId);
+            int stepKind = 0;
+            if (node)
+            {
+                if (node->GetEventTimeMs(0x1f) != -1)
+                    stepKind = 1;
+                else if (node->GetEventTimeMs(0x20) != -1)
+                    stepKind = 2;
+            }
+            if (stepKind == 0)
+            {
+                int counter = 0;
+                do
+                {
+                    total += animBase->GetNodeLengthById(animId);
+                    animId = GdaTables::GetAnimTransitionTo(animId);
+                    ++counter;
+                    if (IsAnimationLooping(animId))
+                        break;
+                } while (counter < 5);
+            }
+            else if (stepKind == 1)
+            {
+                total = animBase->GetNodeLengthById(animId);
+                CCCreature *self = GetCreature();
+                if (self)
+                    total += animBase->GetNodeLengthById(self->GetDeathblowAttackAnimationId());
+            }
+            else
+            {
+                total = animBase->GetNodeLengthById(animId);
+                CCCreature *self = GetCreature();
+                if (self)
+                    total += animBase->GetNodeLengthById(self->GetKillerDeathAnimation());
+            }
+        }
+    }
     return total;
 }
 
@@ -1186,9 +1166,9 @@ inline bool HasActiveCamera()
 __forceinline void SetFrustumPlane(Math::Plane &plane, const Vector3f &corner, const Vector3f &next,
                                    const Vector3f &last)
 {
-    Math::Vector4f first(0.0f, 0.0f, 0.0f);
+    Math::Vector4f first;
     Math::Vector4f normal;
-    Math::Vector4f second(0.0f, 0.0f, 0.0f);
+    Math::Vector4f second;
     second.v = _mm_sub_ps(last.simd, corner.simd);
     first.v = _mm_sub_ps(next.simd, corner.simd);
     plane.SetFromPointNormal(&corner, Vector3::Cross(AsVector3(&normal), AsVector3(&first), AsVector3(&second)));
@@ -1387,17 +1367,16 @@ void Gff4::BlockRef::SetQuaternion(unsigned int label, float *value)
     Gff4::Field *field = view.FindFieldById(label);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
+        const FieldType type(field->typeWord);
+        const bool isList = ((type.value >> 31) & 1) != 0;
+        if (isList)
             return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
+        if (type.Flag())
             return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
+        const bool isStruct = ((type.value >> 30) & 1) != 0;
+        if (isStruct)
             return;
-        if ((t & 0xffff) != 0xd)
+        if (type.lo != 0xd)
             return;
         block->WriteVector4At(GetFieldOffset(field) + blockOffset, value);
     }
@@ -1417,7 +1396,6 @@ float *__cdecl Gff4::Block::ReadQuaternion(float *out, Gff4::Block *file, int of
 void CCObject::MoveLinkedObjects()
 {
     unsigned int i = 0;
-    unsigned int *p;
     while (i < attachedIds.size())
     {
         unsigned int id = attachedIds[i];
@@ -1537,7 +1515,7 @@ bool CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
 {
     static float s_rampSeconds = 0.1f;
     ECBase::ECString name(eventRecord->value);
-    float scale = ((&name))->WideToFloat();
+    float scale = name.WideToFloat();
     if (scale > 0.0f)
     {
         unsigned int id = CGameObject_data.Get();
@@ -1551,7 +1529,7 @@ bool CCObject::OnAnimEventGameSpeed(AnimationEvent *eventRecord)
 bool CCObject::OnAnimEventVFXInstant(AnimationEvent *eventRecord)
 {
     ECBase::ECString s(eventRecord->value);
-    int value = ((&s))->WideToLongSigned();
+    int value = s.WideToLongSigned();
     if (value != 0)
     {
         if (Lod::IsModelLevelAtMost2(this))
@@ -1754,7 +1732,7 @@ int CCObject::FindNearestByTag(ECBase::ECString *tag, unsigned char includeInact
     int haveBest = maxDistance != 0.0f;
     float bestDistance = maxDistance;
     CCArea *area = Area();
-    if (!area || TagEquals(*tag, ""))
+    if (!area || *tag == "")
         return -1;
 
     Math::Vector4f origin;
@@ -3030,16 +3008,8 @@ CCObject::~CCObject()
     DeleteAndClear(redirectedEvent);
     DeleteAndClear(animBase);
     SEffectsHolder::RemoveAllEffectsAndDropQuiet();
-    if (effectList != 0)
-    {
-        delete effectList;
-        effectList = 0;
-    }
-    if (projectileQueue != 0)
-    {
-        delete projectileQueue;
-        projectileQueue = 0;
-    }
+    DeleteAndClear(effectList);
+    DeleteAndClear(projectileQueue);
     if (attachedToId != 0xffffffff)
     {
         CCObject *o = GetObjectById(attachedToId);
@@ -3393,7 +3363,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
                 if (animId == 1)
                 {
                     int r = rand();
-                    float jitter = (r % (90 * animId)) / 100.0 - 0.44999998807907104;
+                    float jitter = (r % (90 * animId)) / 100.0 - 0.45f;
                     speed = jitter + speed;
                 }
                 PlayNamed(this, animId, speed, blend, L"", L"");
@@ -3493,7 +3463,7 @@ void CCObject::SaveSchema_IsPlotGiver(Gff4::Template *builder, Gff4::RootedFile 
 // FUNCTION: 0x0069B780
 void SaveSchema::AddObjectEventScriptField(Gff4::Template *builder, Gff4::RootedFile *)
 {
-    AddField(*builder, 0x3f5d, 0xe);
+    builder->AddField(Gff4::FieldId::SavegameObjectEventScript, Gff4::FieldType(0xe));
 }
 
 EffectList *CCObject::GetEffectList()
@@ -3585,20 +3555,22 @@ MapWithDescriptor DAT_00c35308((LocString()));
 // FUNCTION: 0x0069B7A0
 void SaveSchema::AddCommandListAndActionQueueFields(Gff4::Template *builder, Gff4::RootedFile *arg)
 {
-    AddField(*builder, 0x4151, Command::BuildSaveTemplate(arg) | 0xc0000000);
-    AddField(*builder, 0x4164, CurrentActionQueue::BuildSaveTemplate(arg) | 0x40000000);
+    builder->AddField(Gff4::FieldId::SavegameCommandList,
+                      Gff4::FieldType(Command::BuildSaveTemplate(arg) | 0xc0000000));
+    builder->AddField(Gff4::FieldId::SavegameCurrentActionQueue,
+                      Gff4::FieldType(CurrentActionQueue::BuildSaveTemplate(arg) | 0x40000000));
 }
 
 // FUNCTION: 0x0069B7F0
 void SaveSchema::AddObjectNameField(Gff4::Template *builder, Gff4::RootedFile *)
 {
-    AddField(*builder, 0x3f7f, 0x11);
+    builder->AddField(Gff4::FieldId::SavegameObjectName, Gff4::FieldType(0x11));
 }
 
 // FUNCTION: 0x0069B810
 void SaveSchema::AddObjectLoopingAnimationField(Gff4::Template *builder, Gff4::RootedFile *)
 {
-    AddField(*builder, 0x3f80, 4);
+    builder->AddField(Gff4::FieldId::SavegameObjectLoopingAnimation, Gff4::FieldType(4));
 }
 
 // From src/Game/0x0069B830_CCObject_RemoveInteractiveEffect.cpp
@@ -3606,19 +3578,9 @@ void SaveSchema::AddObjectLoopingAnimationField(Gff4::Template *builder, Gff4::R
 void CCObject::RemoveInteractiveEffect()
 {
     EffectMatcherVector v(0);
-    EffectMatcher m;
-    m.fn = &EffectMatcherVector::TypeIs;
-    m.arg = 2;
-    m.flag = 0;
-    v.push_back(m);
-    m.fn = &EffectMatcherVector::DurationTypeIs;
-    m.arg = 5;
-    m.flag = 0;
-    v.push_back(m);
-    m.fn = &EffectMatcherVector::InvalidWordIs;
-    m.arg = 0;
-    m.flag = 0;
-    v.push_back(m);
+    v.push_back(EffectMatcher(&EffectMatcherVector::TypeIs, 2, false));
+    v.push_back(EffectMatcher(&EffectMatcherVector::DurationTypeIs, 5, false));
+    v.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
     RemoveMatchingEffects(&v, true);
 }
 
@@ -3630,14 +3592,8 @@ void CCObject::AddInteractiveEffect()
     {
         EffectMatcher m;
         EffectMatcherVector matchers(m, &EffectMatcherVector::TypeIs, 2, false);
-        m.fn = &EffectMatcherVector::DurationTypeIs;
-        m.arg = 5;
-        m.flag = false;
-        matchers.push_back(m);
-        m.fn = &EffectMatcherVector::InvalidWordIs;
-        m.arg = 0;
-        m.flag = false;
-        matchers.push_back(m);
+        matchers.push_back(EffectMatcher(&EffectMatcherVector::DurationTypeIs, 5, false));
+        matchers.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
         SEffectsHolder *holder = this;
         EffectList *list = holder->GetEffectList();
         ECBase::ECDynArray<CGameEffect *> found(0);

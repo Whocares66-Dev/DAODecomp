@@ -8,11 +8,13 @@
 #include "ECBase/ECListDirectoryEntry.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/JPGFileAccess.h"
+#include "ECFileAccess/ImageTextInfo.h"
 #include "SmartData/TokenManager.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
 #include "EclipseGame.h"
 #include "LockerManager.h"
+#include "LocString.h"
 #include "PopupData.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
@@ -37,10 +39,6 @@ Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 #undef DeleteFile
 #endif
 
-extern "C" void _ReadBarrier();
-
-#pragma intrinsic(_ReadBarrier)
-
 extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
@@ -59,61 +57,11 @@ bool __cdecl IsAnyShot(GUI::GUIScreenshotInfo *)
 
 extern template class std::map<ECBase::ECString, ECBase::ECString>;
 
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CommMessageFactoryMap;
-
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetValueAddress()
-{
-    return &this->value;
-}
-
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>, SmartData::IndexedPointerMemberLookup,
-    SmartData::InternalStorage, SmartData::ObserverNotification>::GetValueAddress()
-{
-    return &this->value;
-}
-
 template <>
 ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
-    SmartData::ObserverNotification>::GetValueAddressForChange();
+    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>::GetValueAddressForChange();
 
-// Word-aligned storage keeps VC8's original local frame layout while
-// constructing and destroying a real ECBase::ECString through its public API.
-class ScopedECString
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-    ScopedECString(const ScopedECString &);
-    ScopedECString &operator=(const ScopedECString &);
-
-  public:
-    inline ScopedECString(const wchar_t *text)
-    {
-        ptr()->ECBase::ECString::ECString(text);
-    }
-    inline ScopedECString(ECBase::ECString &source, unsigned int count)
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(source.Left(count));
-    }
-    inline ~ScopedECString()
-    {
-        ptr()->ECBase::ECString::~ECString();
-    }
-    inline ECBase::ECString &get()
-    {
-        return *ptr();
-    }
-    inline ECBase::ECString *ptr()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
-static __forceinline const bool &AsBoolRef(const unsigned char &flag)
+static inline const bool &AsBoolRef(const unsigned char &flag)
 {
     return reinterpret_cast<const bool &>(flag);
 }
@@ -132,8 +80,8 @@ static __forceinline void ShowUploadPopup(unsigned int id)
     }
 }
 
-static __forceinline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *filters,
-                                             GUI::GUICommunityFeatures::tagFilterData *entry)
+static inline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *filters,
+                                      GUI::GUICommunityFeatures::tagFilterData *entry)
 {
     if (filters->IndexOf(entry) == -1)
     {
@@ -141,30 +89,43 @@ static __forceinline void AddFilterIfMissing(ECBase::ECDynArray<GUI::GUICommunit
     }
 }
 
-static __forceinline void SetStatusFromLoc(
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        &attr,
-    ECBase::ECString &value, const LocString &localized)
+static inline void ReadExifStatus(GUI::GUIScreenshotInfo *info, ECFileAccess::ImageTextInfo &imageText,
+                                  LocString &localized, const ECBase::ECString &key)
 {
-    attr.Set(value == *const_cast<LocString &>(localized).GetText());
+    ECBase::ECString &value = imageText.map[key];
+    info->a1a8.Set(value == *localized.GetText());
 }
 
-static __forceinline void AssignLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
-                                              const ECBase::ECString &key)
+static inline void ReadExifAspect(GUI::GUIScreenshotInfo *info, ECFileAccess::ImageTextInfo &imageText,
+                                  const ECBase::ECString &key)
+{
+    ECBase::ECString &value = imageText.map[key];
+    info->a198.Set(value.WideToFloat());
+}
+
+static __forceinline void AssignExif(ECFileAccess::ImageTextInfo &imageText, const ECBase::ECString &key,
+                                     SmartData::Attribute<ECBase::ECString> &source)
+{
+    ECBase::ECString &dst = imageText.map[key];
+    dst = *source.GetValueAddress();
+}
+
+static inline void AssignLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
+                                       const ECBase::ECString &key)
 {
     ECBase::ECString &dst = exif[key];
     dst = *loc.GetText();
 }
 
-static __forceinline bool EqualsLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
-                                              const ECBase::ECString &key)
+static inline bool EqualsLocalizedExif(std::map<ECBase::ECString, ECBase::ECString> &exif, LocString &loc,
+                                       const ECBase::ECString &key)
 {
     ECBase::ECString &cur = exif[key];
     return cur.operator==(*loc.GetText());
 }
 
-static __forceinline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBase::ECString> &exif,
-                                                 const ECBase::ECString &key)
+static inline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBase::ECString> &exif,
+                                          const ECBase::ECString &key)
 {
     return exif[key];
 }
@@ -230,18 +191,18 @@ int GUI::GUICommunityFeatures::UploadCategoryOf(int type)
 
 // From src/GUI/0x00620940_GUI_GUICommunityFeatures_ScreenshotFolderOf.cpp
 // FUNCTION: 0x00620940
-wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
+const wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
 {
     switch (type)
     {
     case 0:
-        return (wchar_t *)L"SCREENSHOTS_USER";
+        return L"SCREENSHOTS_USER";
     case 1:
-        return (wchar_t *)L"SCREENSHOTS_ACHIEVEMENT";
+        return L"SCREENSHOTS_ACHIEVEMENT";
     case 2:
-        return (wchar_t *)L"SCREENSHOTS_STORY";
+        return L"SCREENSHOTS_STORY";
     default:
-        return (wchar_t *)L"";
+        return L"";
     }
 }
 
@@ -805,7 +766,7 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::ClearAchievementStatusMess
                 EclipseGame::Get()->GetOnlineFeatures()->ClearAchievementStatus(
                     static_cast<unsigned int>(*arr->At(index)));
                 GUIAchievementInfo *obj = *attr0e8.GetValueAddress();
-                obj->m188.Set(false);
+                obj->isNew.Set(false);
                 return true;
             }
         }
@@ -869,32 +830,32 @@ void GUI::GUIScreenshotInfo::Init(const ECBase::ECString *a, const ECBase::ECStr
 
 // From src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp
 // FUNCTION: 0x00622A00
-void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achievement *a)
+void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achievement *record)
 {
-    AddNamedMember(L"ID", &m58);
-    AddNamedMember(L"Points", &m68);
-    AddNamedMember(L"Title", &m78);
-    AddNamedMember(L"Description", &mA0);
-    AddNamedMember(L"Requires", &mC8);
-    AddNamedMember(L"HowToUnlock", &mF0);
-    AddNamedMember(L"Icon", &m118);
-    AddNamedMember(L"UnlockedDate", &m140);
-    AddNamedMember(L"Unlocked", &m168);
-    AddNamedMember(L"Online", &m178);
-    AddNamedMember(L"New", &m188);
-    AddNamedMember(L"Secret", &m198);
-    m58.Set(a->id);
-    m68.Set(static_cast<int>(a->points));
-    m78.Set(a->str48);
-    mA0.Set(a->str64);
-    mC8.Set(a->str80);
-    mF0.Set(a->str9C);
-    m118.Set(a->strF0);
-    m140.Set(a->strD4);
-    m168.Set(AsBoolRef(a->isUnlocked));
-    m178.Set(AsBoolRef(a->isOnline));
-    m188.Set(AsBoolRef(a->isNew));
-    m198.Set(AsBoolRef(a->isSecret));
+    AddNamedMember(L"ID", &id);
+    AddNamedMember(L"Points", &points);
+    AddNamedMember(L"Title", &title);
+    AddNamedMember(L"Description", &description);
+    AddNamedMember(L"Requires", &requirements);
+    AddNamedMember(L"HowToUnlock", &howToUnlock);
+    AddNamedMember(L"Icon", &icon);
+    AddNamedMember(L"UnlockedDate", &unlockedDate);
+    AddNamedMember(L"Unlocked", &isUnlocked);
+    AddNamedMember(L"Online", &isOnline);
+    AddNamedMember(L"New", &isNew);
+    AddNamedMember(L"Secret", &isSecret);
+    id.Set(record->id);
+    points.Set(static_cast<int>(record->points));
+    title.Set(record->str48);
+    description.Set(record->str64);
+    requirements.Set(record->str80);
+    howToUnlock.Set(record->str9C);
+    icon.Set(record->strF0);
+    unlockedDate.Set(record->strD4);
+    isUnlocked.Set(AsBoolRef(record->isUnlocked));
+    isOnline.Set(AsBoolRef(record->isOnline));
+    isNew.Set(AsBoolRef(record->isNew));
+    isSecret.Set(AsBoolRef(record->isSecret));
 }
 
 // From
@@ -936,16 +897,15 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::SelectScreenshotMessage &m
 // FUNCTION: 0x00623310
 bool GUI::GUICommunityFeatures::HandleMessage(const ::UnselectAllScreenshotsMessage &message)
 {
-    GUICommunityFeatures *self = this;
     unsigned int i = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *a = attr128.GetValueAddressForChange();
-    for (; i < a->InlineSize(); ++i)
+    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddressForChange();
+    for (; i < screenshots->InlineSize(); ++i)
     {
         GUIScreenshotInfo *info = (*attr128.GetValueAddressForChange())[i];
         info->attr1b8.Set(false);
     }
     attr128.NotifyObservers();
-    self->selectedScreenshotCount = 0;
+    selectedScreenshotCount = 0;
     return true;
 }
 
@@ -999,8 +959,8 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::UploadSelectedScreenshotsM
                 req.overwrite = true;
                 if (EclipseGame::Get())
                 {
-                    ScopedECString tag(req.fileName, 15);
-                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50534352, tag.ptr(), 0);
+                    ECBase::ECString tag = req.fileName.Left(15);
+                    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'PSCR', &tag, 0);
                     EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
                 }
             }
@@ -1084,9 +1044,9 @@ inline GUI::GUIScreenshotInfo::~GUIScreenshotInfo()
 // src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp
 // FUNCTION: 0x00624140
 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo()
-    : m58(0), m68(0), m78(ECBase::ECString()), mA0(ECBase::ECString()), mC8(ECBase::ECString()),
-      mF0(ECBase::ECString()), m118(ECBase::ECString()), m140(ECBase::ECString()), m168(false), m178(false),
-      m188(false), m198(false)
+    : id(0), points(0), title(ECBase::ECString()), description(ECBase::ECString()), requirements(ECBase::ECString()),
+      howToUnlock(ECBase::ECString()), icon(ECBase::ECString()), unlockedDate(ECBase::ECString()), isUnlocked(false),
+      isOnline(false), isNew(false), isSecret(false)
 {
     OnlineFeatures::Achievement a;
     Init(&a);
@@ -1103,9 +1063,9 @@ inline GUI::GUICommunityFeatures::GUIAchievementInfo::~GUIAchievementInfo()
 // src/GUI/0x00624510_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp
 // FUNCTION: 0x00624510
 GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo(OnlineFeatures::Achievement *record)
-    : m58(0), m68(0), m78(ECBase::ECString()), mA0(ECBase::ECString()), mC8(ECBase::ECString()),
-      mF0(ECBase::ECString()), m118(ECBase::ECString()), m140(ECBase::ECString()), m168(false), m178(false),
-      m188(false), m198(false)
+    : id(0), points(0), title(ECBase::ECString()), description(ECBase::ECString()), requirements(ECBase::ECString()),
+      howToUnlock(ECBase::ECString()), icon(ECBase::ECString()), unlockedDate(ECBase::ECString()), isUnlocked(false),
+      isOnline(false), isNew(false), isSecret(false)
 {
     Init(record);
 }
@@ -1310,8 +1270,7 @@ void GUI::GUICommunityFeatures::RefreshData()
     for (unsigned int i = 0; i < 3; ++i)
     {
         const wchar_t *folder = ScreenshotFolderOf(i);
-        ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(folder)),
-                                L"*.jpg", lists[i], true);
+        ECFileAccess::FindFiles(ECFileAccess::Aliases::Get()->Find(folder), L"*.jpg", lists[i], true);
         attr118 += (int)lists[i].size();
     }
     ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddress();
@@ -1319,8 +1278,7 @@ void GUI::GUICommunityFeatures::RefreshData()
     ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
     for (unsigned int i = 0; i < 3; ++i)
     {
-        ECBase::ECString folder =
-            ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(ScreenshotFolderOf(i)));
+        ECBase::ECString folder = ECFileAccess::Aliases::Get()->Find(ScreenshotFolderOf(i));
         lists[i].front(&cursor);
         while (cursor.second)
         {
@@ -1377,44 +1335,16 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
         return;
     }
     ECFileAccess::JPGFileAccess jpg(*info->a58.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
-    if (jpg.handle != (HANDLE)-1 && jpg.isDragonAgeImage == 1)
+    if (jpg.handle != INVALID_HANDLE_VALUE && jpg.isDragonAgeImage == 1)
     {
         ECFileAccess::ImageTextInfo imageText((ECBase::ECString()));
-        {
-            ScopedECString key(L"Hero");
-            ECBase::ECString &v = imageText.map[key.get()];
-            v = *info->af8.GetValueAddress();
-        }
-        {
-            ScopedECString key(L"HeroClassID");
-            ECBase::ECString &v = imageText.map[key.get()];
-            v = *info->a120.GetValueAddress();
-        }
-        {
-            ScopedECString key(L"Date");
-            ECBase::ECString &v = imageText.map[key.get()];
-            v = *info->ad0.GetValueAddress();
-        }
-        {
-            ScopedECString key(L"Description");
-            ECBase::ECString &v = imageText.map[key.get()];
-            v = *info->aa8.GetValueAddress();
-        }
-        {
-            ScopedECString key(L"Title");
-            ECBase::ECString &v = imageText.map[key.get()];
-            v = *info->a80.GetValueAddress();
-        }
-        {
-            ScopedECString key(L"Type");
-            ECBase::ECString &v = imageText.map[key.get()];
-            v = *info->a170.GetValueAddress();
-        }
-        {
-            ScopedECString key(L"Status");
-            ECBase::ECString &v = imageText.map[key.get()];
-            v = *info->a148.GetValueAddress();
-        }
+        AssignExif(imageText, L"Hero", info->af8);
+        AssignExif(imageText, L"HeroClassID", info->a120);
+        AssignExif(imageText, L"Date", info->ad0);
+        AssignExif(imageText, L"Description", info->aa8);
+        AssignExif(imageText, L"Title", info->a80);
+        AssignExif(imageText, L"Type", info->a170);
+        AssignExif(imageText, L"Status", info->a148);
         jpg.WriteExifIfAny(&imageText);
         info->a1d8.Set(false);
     }
@@ -1458,58 +1388,22 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::LoadScreenshotInfoMessage 
             if (info != 0 && !info->loaded)
             {
                 ECFileAccess::JPGFileAccess f(*info->a58.GetValueAddress(), DAT_00AF0448, DAT_00AF0458, 2);
-                if (f.handle != (void *)-1 && f.isDragonAgeImage)
+                if (f.handle != INVALID_HANDLE_VALUE && f.isDragonAgeImage)
                 {
-                    {
-                        ScopedECString key(L"Hero");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->af8.Set(v);
-                    }
-                    {
-                        ScopedECString key(L"HeroClassID");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->a120.Set(v);
-                    }
-                    {
-                        ScopedECString key(L"Date");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->ad0.Set(v);
-                    }
-                    {
-                        ScopedECString key(L"Status");
-                        SetStatusFromLoc(info->a1a8, f.imageText.map[key.get()], LocString(0x5c000));
-                    }
-                    {
-                        ScopedECString key(L"Title");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->a80.Set(v);
-                    }
-                    {
-                        ScopedECString key(L"Description");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->aa8.Set(v);
-                    }
-                    {
-                        ScopedECString key(L"Type");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->a170.Set(v);
-                    }
-                    {
-                        ScopedECString key(L"Status");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->a148.Set(v);
-                    }
-                    {
-                        ScopedECString key(L"Aspect");
-                        ECBase::ECString &v = f.imageText.map[key.get()];
-                        info->a198.Set(v.WideToFloat());
-                    }
+                    info->af8.Set(ExifValue(f.imageText.map, L"Hero"));
+                    info->a120.Set(ExifValue(f.imageText.map, L"HeroClassID"));
+                    info->ad0.Set(ExifValue(f.imageText.map, L"Date"));
+                    ReadExifStatus(info, f.imageText, LocString(0x5c000), L"Status");
+                    info->a80.Set(ExifValue(f.imageText.map, L"Title"));
+                    info->aa8.Set(ExifValue(f.imageText.map, L"Description"));
+                    info->a170.Set(ExifValue(f.imageText.map, L"Type"));
+                    info->a148.Set(ExifValue(f.imageText.map, L"Status"));
+                    ReadExifAspect(info, f.imageText, L"Aspect");
                     info->loaded = true;
                 }
                 else
                 {
-                    ScopedECString empty(L"");
-                    info->a58.Set(empty.get());
+                    info->a58.Set(L"");
                 }
             }
         }
@@ -1536,7 +1430,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
         }
     }
     ECFileAccess::JPGFileAccess file(pendingUploadFileName, DAT_00AF0448, DAT_00AF0458, 2);
-    if (file.handle != (void *)-1 && file.isDragonAgeImage)
+    if (file.handle != INVALID_HANDLE_VALUE && file.isDragonAgeImage)
     {
         AssignLocalizedExif(file.imageText.map, LocString(0x5c000), L"Status");
         bool isType;

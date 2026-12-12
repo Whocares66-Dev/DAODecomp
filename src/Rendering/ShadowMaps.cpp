@@ -134,7 +134,7 @@ static inline ECBase::ECString *EffectName(const ECBase::ECString &name)
 }
 
 // folded in the exe with Stub::ClearDword_0x0 (0x00451780)
-__declspec(noinline) Graphics::IRenderableNode::Head::Head() : partitionMask(0)
+Graphics::IRenderableNode::Head::Head() : partitionMask(0)
 {
 }
 
@@ -374,7 +374,8 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
     Vector3f right(0.0f, 0.0f, 0.0f);
 
     float aspect = camera->GetAspectRatio();
-    float halfTan = (float)tan((double)(float)(camera->GetFieldOfView() * 0.5));
+    float halfFov = camera->GetFieldOfView() * 0.5f;
+    float halfTan = (float)tan((double)halfFov);
     float nearHeight, nearWidth, farHeight, farWidth;
     nearHeight = halfTan * sliceStart;
     nearWidth = aspect * nearHeight;
@@ -427,7 +428,7 @@ void Renderer::ShadowMaps::Partition::BuildShadowMatrices()
     projectionView = *Math::Matrix4x4f::Multiply(&m, &projection, &s_lightViewMatrix);
 
     float f = static_cast<unsigned int>(shadowTarget->width);
-    float a = (float)(0.5 / f + 0.5);
+    float a = 0.5f / f + 0.5f;
     float d[16] = {0.5f, 0.0f, 0.0f, a, 0.0f, -0.5f, 0.0f, a, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
     Math::Matrix4x4f r;
@@ -439,44 +440,36 @@ void __cdecl Math::Matrix4x4f::OrthographicOffCenter(Matrix4x4f *out, float left
                                                      float zNear, float zFar)
 {
     *out = *GetIdentity();
-    out->m00 = (float)(2.0 / (right - left));
-    out->m11 = (float)(2.0 / (bottom - top));
-    out->m22 = (float)(1.0 / (zFar - zNear));
+    out->m00 = 2.0f / (right - left);
+    out->m11 = 2.0f / (bottom - top);
+    out->m22 = 1.0f / (zFar - zNear);
     out->m03 = (-((left + right) / (right - left)));
     out->m13 = (-((top + bottom) / (bottom - top)));
     out->m23 = (-zNear / (zFar - zNear));
     out->m33 = 1.0f;
 }
 
-#define PARTITION_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define PARTITION_MAX(a, b) ((a) > (b) ? (a) : (b))
-#define PARTITION_MIN_FLOAT(a, b) ((float)PARTITION_MIN(a, b))
-#define PARTITION_MAX_FLOAT(a, b) ((float)PARTITION_MAX(a, b))
-
 // FUNCTION: 0x00452570
 void Renderer::ShadowMaps::Partition::AddSphere(const Math::Vector4f &center, float radius)
 {
-    float v;
-    v = center.x - radius;
-    casterBounds.min.x = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.x, v), sliceBounds.min.x);
+    float v = center.x - radius;
+    casterBounds.min.x = max(min(casterBounds.min.x, v), sliceBounds.min.x);
     v = center.x + radius;
-    casterBounds.max.x = PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.x, v), sliceBounds.max.x);
+    casterBounds.max.x = min(max(casterBounds.max.x, v), sliceBounds.max.x);
     v = center.y - radius;
-    casterBounds.min.y = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.min.y, v), sliceBounds.min.y);
-    casterBounds.max.y =
-        PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.max.y, (float)(center.y + radius)), sliceBounds.max.y);
-    v = (double)radius + center.z;
-    casterBounds.min.z =
-        PARTITION_MIN_FLOAT(PARTITION_MAX_FLOAT(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
+    casterBounds.min.y = max(min(casterBounds.min.y, v), sliceBounds.min.y);
+    casterBounds.max.y = min(max(casterBounds.max.y, (float)(center.y + radius)), sliceBounds.max.y);
+    v = radius + center.z;
+    casterBounds.min.z = min(max(casterBounds.min.z, v), (float)(depthReach + sliceBounds.min.z));
     v = center.z - radius;
-    casterBounds.max.z = PARTITION_MAX_FLOAT(PARTITION_MIN_FLOAT(casterBounds.max.z, v), sliceBounds.max.z);
+    casterBounds.max.z = max(min(casterBounds.max.z, v), sliceBounds.max.z);
     Math::AABB *bounds = &casterBounds;
-    bounds->min.x = PARTITION_MIN(bounds->min.x, bounds->max.x - 1.0f);
-    bounds->max.x = PARTITION_MAX(bounds->max.x, bounds->min.x + 1.0f);
-    bounds->min.y = PARTITION_MIN(bounds->min.y, bounds->max.y - 1.0f);
-    bounds->max.y = PARTITION_MAX(bounds->max.y, bounds->min.y + 1.0f);
-    bounds->min.z = PARTITION_MIN(bounds->min.z, bounds->min.z + 1.0f);
-    bounds->max.z = PARTITION_MAX(bounds->max.z, bounds->max.z - 1.0f);
+    bounds->min.x = min(bounds->min.x, bounds->max.x - 1.0f);
+    bounds->max.x = max(bounds->max.x, bounds->min.x + 1.0f);
+    bounds->min.y = min(bounds->min.y, bounds->max.y - 1.0f);
+    bounds->max.y = max(bounds->max.y, bounds->min.y + 1.0f);
+    bounds->min.z = min(bounds->min.z, bounds->min.z + 1.0f);
+    bounds->max.z = max(bounds->max.z, bounds->max.z - 1.0f);
     ++casterCount;
 }
 
@@ -713,7 +706,7 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
     locals.up.y = 0.0f;
     locals.up.z = 1.0f;
     float ad = fabsf(light.x * 0.0f + light.y * 0.0f + light.z);
-    if ((double)ad - 1.0 < (double)0.001f)
+    if (ad - 1.0 < 0.001f)
     {
         locals.up.y = 1.0f;
         locals.up.z = 0.0f;
@@ -752,7 +745,7 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
     m.row3.y = pos.y;
     m.row3.z = pos.z;
     m.row3.w = 1.0f;
-    memcpy(&copy, &m, sizeof(m));
+    copy = m;
     umbraCamera->setCameraToCellMatrix(copy);
     new (locals.frustumStorage) Umbra::Frustum;
     Umbra::Frustum &fr = *reinterpret_cast<Umbra::Frustum *>(locals.frustumStorage);
@@ -766,21 +759,6 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(float *arg)
     umbraCamera->setFrustum(fr);
     ResolveCasterVisibility(this);
     return true;
-}
-
-#undef PARTITION_MIN_FLOAT
-#undef PARTITION_MAX_FLOAT
-#undef PARTITION_MIN
-#undef PARTITION_MAX
-
-static inline float RoundUp(float x)
-{
-    return ceil(x);
-}
-
-static inline float RoundDown(float x)
-{
-    return floor(x);
 }
 
 // FUNCTION: 0x00453240
@@ -812,12 +790,12 @@ void Renderer::ShadowMaps::Partition::FitProjection(float *params)
     if (casterCount > 0)
     {
         float a = casterBounds.min.y;
-        float b = RoundUp(casterBounds.max.y);
-        float c = RoundUp(casterBounds.max.x);
+        float b = ceil(casterBounds.max.y);
+        float c = ceil(casterBounds.max.x);
         float d = casterBounds.min.z;
         float e = casterBounds.max.z;
-        float f = RoundDown(a);
-        float g = RoundDown(casterBounds.min.x);
+        float f = floor(a);
+        float g = floor(casterBounds.min.x);
         Math::Matrix4x4f::OrthographicOffCenter(&projection, g, c, b, f, d, e);
     }
     else
@@ -1002,8 +980,7 @@ void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
             direction.z = -1.0f;
             direction.w = 0.0f;
         }
-        float zero = 0.0f;
-        if (s_speedTreeLightSwitch > zero)
+        if (s_speedTreeLightSwitch > 0.0f)
         {
             direction.x = s_speedTreeLightDirection[0];
             direction.y = s_speedTreeLightDirection[1];

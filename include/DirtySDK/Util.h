@@ -16,8 +16,7 @@ int __cdecl Base64Decode(int length, const char *input,
                          char *output); // 0x00445E80
 int __cdecl ds_snzprintf(char *buffer, int count, const char *format,
                          ...); // 0x0044B820
-unsigned char *__cdecl ds_stristr(unsigned char *haystack,
-                                  unsigned char *needle); // 0x0044B860
+char *__cdecl ds_stristr(char *haystack, const char *needle); // 0x0044B860
 int __cdecl ds_stricmp(const char *a, const char *b);     // 0x0044B900
 int __cdecl ds_strnicmp(const char *a, const char *b,
                         unsigned int count); // 0x0044B950

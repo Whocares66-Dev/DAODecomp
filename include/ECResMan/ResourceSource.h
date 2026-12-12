@@ -10,7 +10,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECStringHashParams.h"
-#include "ECBase/ECDynArray.h"
+#include "ECResMan/TypeList.h"
 #include "Multithreading/Mutex.h"
 #include "Resource.h"
 namespace Multithreading { class Task; }
@@ -24,11 +24,6 @@ namespace ECResMan
 {
 
 class NameList;
-
-struct ResourceType : public ECBase::ECString
-{
-    using ECBase::ECString::operator=;
-};
 
 // the source's resources by name: the map's own GetFirst 0x004CD5E0, Find 0x004CEF10 and Insert 0x004D0030 (out of
 // line), and Remove 0x004CEF80

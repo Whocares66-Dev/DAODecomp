@@ -7,42 +7,28 @@
 #include <string.h>
 #include "FreeFunctions.h"
 
-// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
-// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
-
-int __cdecl rand();
-
 static inline void Accumulate(float *dest, double value)
 {
     value += *dest;
     *dest = static_cast<float>(value);
 }
 
+// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
 // FUNCTION: 0x00A3C030
 void __cdecl CutsceneShake_FillRandom(float *out, int count)
 {
-    int i = 0;
-    if (0 < count)
-    {
-        do
-        {
-            int r = rand();
-            int next = i + 1;
-            out[i] = (float)((double)r / 16383.5 - 1.0);
-            i = next;
-        } while (i < count);
-    }
+    for (int i = 0; i < count; ++i)
+        out[i] = static_cast<float>(rand() / 16383.5 - 1.0);
 }
 
 // From src/Conversation/0x00A3C0C0_CutsceneShake_CosineInterpolate.cpp
-// Candidate for 0x00A3C0C0 CutsceneShake_CosineInterpolate.
-
 // FUNCTION: 0x00A3C0C0
 float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
 {
-    x = (float)cos((double)(float)(x * 3.1415927410125732));
+    float radians = x * 3.14159265f;
+    x = static_cast<float>(cos(static_cast<double>(radians)));
     double f = (1.0 - x) * 0.5;
-    return (float)(f * b + a * (1.0 - f));
+    return static_cast<float>(f * b + a * (1.0 - f));
 }
 
 // From src/Conversation/0x00A3C110_CutsceneShake_GaussianSmooth.cpp
@@ -50,12 +36,12 @@ float __cdecl CutsceneShake_CosineInterpolate(float a, float b, float x)
 void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise, float *out)
 {
     int i = 0;
-    float fw = (float)((double)width * 0.009999999776482582);
+    float fw = width * 0.01f;
     if (count > 0)
     {
         int n = width;
         n += width;
-        float fn = (float)(width + width);
+        float fn = static_cast<float>(width + width);
         do
         {
             float sum = 0.0f;
@@ -65,10 +51,10 @@ void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise, fl
                 int k = width;
                 do
                 {
-                    float t = (float)((double)k * 0.009999999776482582);
+                    float t = k * 0.01f;
                     t = t / fw;
                     t = -(t * t);
-                    float e = (float)exp((double)t);
+                    float e = static_cast<float>(exp(static_cast<double>(t)));
                     sum = e * noise[j] + sum;
                     --k;
                     ++j;
@@ -80,13 +66,6 @@ void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise, fl
         } while (i < count);
     }
 }
-
-// From src/Conversation/0x00A3C530_CutsceneShake_MakeNoise.cpp
-void CutsceneShake_FillRandom(float *, int);
-
-void CutsceneShake_GaussianSmooth(int, int, float *, float *);
-
-void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float *, int);
 
 // FUNCTION: 0x00A3C1E0
 void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, bool correlated, float persistence,
@@ -100,10 +79,10 @@ void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, b
     for (int k = 0; k <= octaves; ++k)
     {
         srand(seeds[k]);
-        float freq = frequency * (float)pow(2.0, k);
+        float freq = frequency * static_cast<float>(pow(2.0, k));
         float amp = pow(persistence, k);
         float step = 1.0f / freq;
-        int n = (int)(duration / step) + 2;
+        int n = static_cast<int>(duration / step) + 2;
         float *out = new float[n];
         CutsceneShake_FillRandom(out, n);
         if (correlated)
@@ -123,10 +102,9 @@ void __cdecl CutsceneShake_MakeOctaveNoise(unsigned int seed, float frequency, b
         }
         for (int j = 0; j < count; ++j)
         {
-            float t = (float)(j * 0.009999999776482582);
-            int idx = (int)(t / step);
-            float value =
-                amp * CutsceneShake_CosineInterpolate(out[idx], out[idx + 1], (t - idx * step) / step);
+            float t = j * 0.01f;
+            int idx = static_cast<int>(t / step);
+            float value = amp * CutsceneShake_CosineInterpolate(out[idx], out[idx + 1], (t - idx * step) / step);
             Accumulate(table + j, value);
         }
         delete[] out;
@@ -140,7 +118,7 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
                              unsigned int *count)
 {
     float duration = stop - start;
-    int n = 1 - (int)(duration / -0.009999999776482582);
+    int n = 1 - static_cast<int>(duration / -0.01f);
     float *out = new float[n];
     switch (noiseType)
     {
@@ -150,7 +128,7 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
             CutsceneShake_FillRandom(out, n);
         else
         {
-            int width = (int)(1.0 / (frequency * 0.009999999776482582));
+            int width = static_cast<int>(1.0 / (frequency * 0.01f));
             if (width <= 1)
                 width = 1;
             int total = n + width * 2;
@@ -164,10 +142,10 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
         CutsceneShake_MakeOctaveNoise(seed, frequency, correlated, 0.0f, 0, duration, out, n);
         break;
     case 2:
-        float a = (float)(1.0 / (frequency * 0.009999999776482582));
+        float a = static_cast<float>(1.0 / (frequency * 0.01f));
         float b = log(a);
-        float c = (float)log(2.0);
-        int octaves = (int)(b / c) + 1;
+        float c = static_cast<float>(log(2.0));
+        int octaves = static_cast<int>(b / c) + 1;
         if (octaves >= 100)
             octaves = 100;
         else if (octaves <= 3)
@@ -177,13 +155,13 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
     }
     if (rampIn > 0.001)
     {
-        for (int i = 0; i < n && i * 0.009999999776482582 < rampIn; ++i)
-            out[i] *= (float)((float)(i * 0.009999999776482582) / rampIn);
+        for (int i = 0; i < n && i * 0.01f < rampIn; ++i)
+            out[i] *= static_cast<float>(static_cast<float>(i * 0.01f) / rampIn);
     }
     if (rampOut > 0.001)
     {
-        for (int i = n - 1; i >= 0 && i * 0.009999999776482582 > duration - rampOut; --i)
-            out[i] *= (float)((duration - (float)(i * 0.009999999776482582)) / rampOut);
+        for (int i = n - 1; i >= 0 && i * 0.01f > duration - rampOut; --i)
+            out[i] *= static_cast<float>((duration - static_cast<float>(i * 0.01f)) / rampOut);
     }
     *count = n;
     *table = out;

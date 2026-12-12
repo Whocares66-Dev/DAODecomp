@@ -1,7 +1,4 @@
-// The original translation unit of the object 0x0073C5E0..0x0073D4E0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
-// CCObject command queue methods (0x0073C5E0..0x0073D4D0) plus CCCreature::ForScript_IsConjuring (0x0073C7B0).
+// 0x0073C5E0..0x0073D520. AddSubAction ends with ret 0x14 at 0x0073D512, before CCArea pathing.
 #include "PCH/GamePCH.h"
 #include "CCObject.h"
 #include "CCCreature.h"
@@ -312,6 +309,9 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
     } while (cursor.second == true);
     return result;
 }
+
+// AddCommand and LinkSubAction call the same folded push_front at 0x0073CEA2 and 0x0073CF35.
+// FUNCTION: 0x0073CCD0 std::list<Command *>::push_front
 
 // FUNCTION: 0x0073CD10
 int CCObject::AddCommand(Command *command, int where, int mode)

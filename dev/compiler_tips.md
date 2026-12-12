@@ -1754,8 +1754,8 @@ annotated function changed status, unit_vs_exe's differing bodies 57 -> 57.
   in the EA build. As an in-class body in Math/Vector4f.h (also `__declspec(noinline)`), CCPlaceable::GetPatchUseSpot
   0x0074DFB0 changes: with the body visible VC8 knows the two calls are pure, passes a register for the second call's
   argument where the exe reloads it from its slot and inverts the following test (4 bytes shorter); the exe's caller did not see the body. LookAt::Update 0x006CAD80 needs it (3 bytes off
-  without). So the original's body was in a header SaveLoadLookAt's unit included and CCPlaceable's did not; it
-  stays in its two units until that header is known.
+  without). The shared body lives in `Math/Vector4fDistance.h`, included by the LookAt and EclipseUmbraCommander
+  units. CCPlaceable only sees the declaration.
 - **A small inline the exe calls everywhere can still be expanded by VC8 once visible.** Vector3::Magnitude 0x00451990
   as a plain `inline` body in Math/Vector3f.h is expanded in CAmbientDialogManager::Arm 0x006FF190 (1018 bytes for
   191) and CCArea::IsSegmentClearOfCreatures 0x0073D780 (1734 for 633); all 24 exe call sites call it, and every

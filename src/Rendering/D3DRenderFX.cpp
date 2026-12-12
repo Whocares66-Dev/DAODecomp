@@ -7,19 +7,18 @@
 #include <d3d9.h>
 #include <d3dx9effect.h>
 
-// From src/Rendering/0x00873FB0_Graphics_RenderFX_RenderFX.cpp
 // FUNCTION: 0x00873FB0 Graphics::RenderFX::~RenderFX
-
-// From src/Rendering/0x00873FE0_D3DDriver_D3DRenderFX_D3DRenderFX.cpp
+// FUNCTION: 0x00873FC0 Graphics::RenderFX::`scalar deleting destructor'
 // FUNCTION: 0x00873FE0
 D3DDriver::D3DRenderFX::D3DRenderFX(const void *data, IDirect3DDevice9 *device, unsigned int size)
 {
     D3DXCreateEffect(device, data, size, 0, 0, 0, 0, &this->D3DRenderFX_data, 0);
 }
 
-// From src/Rendering/0x00874020_D3DDriver_D3DRenderFX_D3DRenderFX.cpp
 // FUNCTION: 0x00874020
 D3DDriver::D3DRenderFX::~D3DRenderFX()
 {
     this->D3DRenderFX_data->Release();
 }
+
+// FUNCTION: 0x00874080 D3DDriver::D3DRenderFX::`scalar deleting destructor'

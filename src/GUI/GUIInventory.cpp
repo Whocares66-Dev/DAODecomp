@@ -58,11 +58,6 @@ SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage
     Attribute(const SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                          SmartData::ObserverNotification> &);
 
-template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttribute::GetValueAddress()
-{
-    return &value;
-}
-
 static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
@@ -382,13 +377,6 @@ void GUI::GUIInventory::OnShow()
             paperdoll->SetMode(0);
         }
     }
-}
-
-template <> inline unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int n)
-{
-    if (n < InlineSize())
-        return CheckedAt(n);
-    return s_default;
 }
 
 // FUNCTION: 0x007315E0

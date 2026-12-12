@@ -201,16 +201,11 @@ static void FUN_00A1CAA0(LockerFile *file, const char *xml, int idx)
 {
     file->id = idx;
     file->date = XmlAttribGetInteger(xml, "date", 0);
-    XmlAttribGetString(xml, "name", (unsigned char *)file->info.fileName, sizeof(file->info.fileName),
-                       (const unsigned char *)"");
-    XmlAttribGetString(xml, "desc", (unsigned char *)file->info.description, sizeof(file->info.description),
-                       (const unsigned char *)"");
-    XmlAttribGetString(xml, "game", (unsigned char *)file->info.gameName, sizeof(file->info.gameName),
-                       (const unsigned char *)"");
-    XmlAttribGetString(xml, "type", (unsigned char *)file->info.fileType, sizeof(file->info.fileType),
-                       (const unsigned char *)"");
-    XmlAttribGetString(xml, "idnt", (unsigned char *)file->info.identifier, sizeof(file->info.identifier),
-                       (const unsigned char *)"");
+    XmlAttribGetString(xml, "name", file->info.fileName, sizeof(file->info.fileName), "");
+    XmlAttribGetString(xml, "desc", file->info.description, sizeof(file->info.description), "");
+    XmlAttribGetString(xml, "game", file->info.gameName, sizeof(file->info.gameName), "");
+    XmlAttribGetString(xml, "type", file->info.fileType, sizeof(file->info.fileType), "");
+    XmlAttribGetString(xml, "idnt", file->info.identifier, sizeof(file->info.identifier), "");
     file->info.version = XmlAttribGetInteger(xml, "vers", 0);
     file->info.attributes = XmlAttribGetInteger(xml, "attr", 0);
     file->info.fileSize = XmlAttribGetInteger(xml, "size", 0);
@@ -252,8 +247,8 @@ static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
     int maxFiles = XmlAttribGetInteger(xml, "maxFiles", 0);
     int numBytes = XmlAttribGetInteger(xml, "numBytes", 0);
     int maxBytes = XmlAttribGetInteger(xml, "maxBytes", 0);
-    XmlAttribGetString(xml, "game", (unsigned char *)gameBuf, 32, (const unsigned char *)"");
-    XmlAttribGetString(xml, "pers", (unsigned char *)persBuf, 32, (const unsigned char *)"");
+    XmlAttribGetString(xml, "game", (char *)gameBuf, sizeof(gameBuf), "");
+    XmlAttribGetString(xml, "pers", (char *)persBuf, sizeof(persBuf), "");
     if (numFiles > 500)
     {
         numFiles = 500;
@@ -275,7 +270,7 @@ static int FUN_00A1CBA0(LockerDirectory *dir, LockerApiRef *api)
         for (i = 0; i < numFiles; ++i)
         {
             FUN_00A1CAA0(&dir->files[i], fileXml, i);
-            fileXml = (const char *)XmlNext((unsigned char *)fileXml);
+            fileXml = XmlNext(fileXml);
             if (fileXml == 0)
             {
                 break;

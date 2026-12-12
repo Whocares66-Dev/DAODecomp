@@ -10,7 +10,6 @@ namespace Fesl
 class GameManagerParametersImpl : public GameManagerParameters
 {
   public:
-    GameManagerParametersImpl();
     virtual void SetTunnelingDisabled(bool enabled);               // 0x0041F0F0
     virtual bool IsTunnelingDisabled() const;                      // 0x00423FE0
     virtual void SetUnsafeGamePacketDeliveryEnabled(bool enabled); // 0x0041F110

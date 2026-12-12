@@ -46,7 +46,7 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     void Insert(const T &value);                // 0x00870780 (<unsigned int>)
     Iterator Find(const T &key);                // 0x00823190 (<Physics::PhysicsActor*>)
     Iterator Erase(Iterator &it);               // 0x00824B30 (<Physics::PhysicsActor*>)
-    MutableIterator Erase(MutableIterator &it); // 0x006AFF70 (<int>)
+    MutableIterator Erase(MutableIterator &it); // 0x006AFF70 (<unsigned long>)
     // Written per element type in the owner's unit, where the exe has them among
     // its ordinary functions: DeleteAll deletes every element, then empties the
     // set (0x00512000, <GuiMovie *, LayerLess>); Find(key) is the first element

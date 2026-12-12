@@ -248,7 +248,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                 g_rules->GetFloat(6, weaponItem, 0x15a045b8, &attachment.weaponOffset);
                                 offset = attachment.baseOffset + offset + attachment.weaponOffset;
                             }
-                            Math::Vector4f translation;
+                            Math::VectorUA4f translation;
                             translation.x = 0.0f;
                             translation.y = 0.0f;
                             translation.z = 0.0f;
@@ -273,9 +273,8 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                 translation.w = 1.0f;
                             }
                             attachment.object->ReleaseDependencies();
-                            attachment.object->AttachToObjectNode(
-                                static_cast<GraphicsStructures::Object *>(animatable), target, &name,
-                                reinterpret_cast<const Math::VectorUA4f *>(&translation), 0);
+                            attachment.object->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(animatable),
+                                                                  target, &name, &translation, 0);
                             weaponAttachIndex[slot - 3] = attachmentRow;
                             return true;
                         }

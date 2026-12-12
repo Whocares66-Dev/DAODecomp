@@ -6,6 +6,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "Renderer/ISubmissionOperation.h"
 #include "GraphicsStructures/EmitterParameters.h"
+#include "GraphicsStructures/EmitterUpdateTask.h"
 #include "Renderer/RenderContext.h"
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
@@ -28,9 +29,7 @@
 #include "Graphics/MaterialArtTexture.h"
 
 // FUNCTION: 0x005832B0
-template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetMemoryFootprint(int *total,
-                                                                                                     int *other)
+template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::GetMemoryFootprint(int *total, int *other)
 {
     *total = 0;
     *other = 0;
@@ -42,13 +41,13 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
 }
 
 // folded with 0x00550300
-template <> unsigned int GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetParticleCount()
+template <class T> unsigned int GraphicsStructures::ObjectNodeEmitterMesh<T>::GetParticleCount()
 {
     return particles.size;
 }
 
 // FUNCTION: 0x005832F0
-template <> int GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetKind()
+template <class T> int GraphicsStructures::ObjectNodeEmitterMesh<T>::GetKind()
 {
     return 0x13;
 }
@@ -57,12 +56,12 @@ template <> int GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::Me
 // FUNCTION: 0x00583310 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::~Array
 
 // FUNCTION: 0x00583340
-template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::~ObjectNodeEmitterMesh()
+template <class T> GraphicsStructures::ObjectNodeEmitterMesh<T>::~ObjectNodeEmitterMesh()
 {
 }
 
 // FUNCTION: 0x00583420
-template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::InitializeDrawBatch()
+template <class T> bool GraphicsStructures::ObjectNodeEmitterMesh<T>::InitializeDrawBatch()
 {
     queue.Reset();
     const wchar_t *semantic = emitterBlueprint->GetSemanticName()->c_str();
@@ -80,9 +79,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
 
 // Draws every particle: the model is placed at the particle and submitted to the queue.
 // FUNCTION: 0x00583640
-template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(
-    Renderer::RenderContext *context)
+template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Render(Renderer::RenderContext *context)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -95,44 +92,43 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             float scaleX, scaleY;
             Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
             Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
-            MeshParticle particle;
-            Renderer::RenderContext *renderContext = context;
+            T particle;
             for (unsigned int i = 0; i < particles.size; ++i)
             {
                 particle = particles[i];
-                double p;
+                double elapsed;
                 if (particle.inverseLife == -1.0f)
                     percent = 0.0f;
                 else if (particle.age < 0.0f)
                     goto one;
-                else if ((p = particle.age * particle.inverseLife) >= 1.0f)
+                else if ((elapsed = particle.age * particle.inverseLife) >= 1.0f)
                 {
                 one:
                     percent = 1.0f;
                 }
                 else
-                    percent = (float)p;
+                    percent = static_cast<float>(elapsed);
                 emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
                                                  params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
                                                  params.ageMapScaleYMultiplier, particle.scale);
                 colour.w = colour.w * opacity;
                 if (emitterBlueprint->GetUseVariationTint())
                 {
-                    const float *tint = &owner->variationTint.x;
-                    colour.x *= tint[0];
-                    colour.y *= tint[1];
-                    colour.z *= tint[2];
-                    colour.w *= tint[3];
+                    const Math::VectorUA4f &tint = owner->variationTint;
+                    colour.x *= tint.x;
+                    colour.y *= tint.y;
+                    colour.z *= tint.z;
+                    colour.w *= tint.w;
                 }
-                memcpy(&renderContext->externalColor, &colour, sizeof(colour));
+                memcpy(&context->externalColor, &colour, sizeof(colour));
                 if (emitterBlueprint->flip.flag0)
-                    renderContext->flipbookCoord = particle.flipbookPosition;
+                    context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
                 particle.GetOrientation(&orientation, &params.vD0);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
-                queue.Render(renderContext);
+                queue.Render(context);
             }
         }
     }
@@ -140,9 +136,9 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
 
 // The same drawing as Render, written out again (the exe holds two copies of the code).
 // FUNCTION: 0x00583960
-template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses(
-    Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index)
+template <class T>
+void GraphicsStructures::ObjectNodeEmitterMesh<T>::RenderPasses(Renderer::RenderContext *context,
+                                                                Graphics::MaterialPass *pass, unsigned int index)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -155,33 +151,33 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             float scaleX, scaleY;
             Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
             Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
-            MeshParticle particle;
+            T particle;
             for (unsigned int i = 0; i < particles.size; ++i)
             {
                 particle = particles[i];
-                double p;
+                double elapsed;
                 if (particle.inverseLife == -1.0f)
                     percent = 0.0f;
                 else if (particle.age < 0.0f)
                     goto one;
-                else if ((p = particle.age * particle.inverseLife) >= 1.0f)
+                else if ((elapsed = particle.age * particle.inverseLife) >= 1.0f)
                 {
                 one:
                     percent = 1.0f;
                 }
                 else
-                    percent = (float)p;
+                    percent = static_cast<float>(elapsed);
                 emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
                                                  params.ageMapColorMultiplier, params.ageMapScaleXMultiplier,
                                                  params.ageMapScaleYMultiplier, particle.scale);
                 colour.w = colour.w * opacity;
                 if (emitterBlueprint->GetUseVariationTint())
                 {
-                    const float *tint = &owner->variationTint.x;
-                    colour.x *= tint[0];
-                    colour.y *= tint[1];
-                    colour.z *= tint[2];
-                    colour.w *= tint[3];
+                    const Math::VectorUA4f &tint = owner->variationTint;
+                    colour.x *= tint.x;
+                    colour.y *= tint.y;
+                    colour.z *= tint.z;
+                    colour.w *= tint.w;
                 }
                 memcpy(&context->externalColor, &colour, sizeof(colour));
                 if (emitterBlueprint->flip.flag0)
@@ -201,9 +197,8 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
 // FUNCTION: 0x00583CB0 GraphicsStructures::Array<GraphicsStructures::MeshParticle>::SetSize
 
 // FUNCTION: 0x00583D10
-template <>
-GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::ObjectNodeEmitterMesh(
-    Object *owner, ObjectNodeBlueprint *blueprint)
+template <class T>
+GraphicsStructures::ObjectNodeEmitterMesh<T>::ObjectNodeEmitterMesh(Object *owner, ObjectNodeBlueprint *blueprint)
     : ObjectNodeEmitter(owner, blueprint), particles(0x100), queue(), unk564(0)
 {
 }
@@ -211,41 +206,48 @@ GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Obj
 namespace GraphicsStructures
 {
 unsigned ParticleRandomSeedMesh;
-
 } // namespace GraphicsStructures
+
 // FUNCTION: 0x00583DC0
-template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(
-    float *position, float *direction, EmitterUpdateContext *updateContext, bool directionGiven)
+template <class T>
+void GraphicsStructures::ObjectNodeEmitterMesh<T>::SpawnParticle(float *position, float *direction,
+                                                                 EmitterUpdateContext *updateContext,
+                                                                 bool directionGiven)
 {
     if (particles.size < 0x100)
     {
         particles.SetSize(particles.size + 1);
-        MeshParticle *p = &particles[particles.size - 1];
-        ObjectNodeEmitterMesh *__restrict self = this;
-        unsigned s1 = ParticleRandomSeedMesh * 0x343fd + 0x269ec3;
-        float t = (float)((double)(int)((s1 >> 16) & 0x7fff) * 6.103701889514923e-05 - 1.0);
-        float life = t * params.lifeRange + params.life;
-        float zero = 0.0f;
-        if (life <= zero)
+        T *p = &particles[particles.size - 1];
+        unsigned seed = ParticleRandomSeedMesh * 0x343fd + 0x269ec3;
+        const double signedScale = 2.0f / 32767.0f;
+        const int lifeSample = (seed >> 16) & 0x7fff;
+        float lifeFactor = static_cast<float>(lifeSample * signedScale - 1.0);
+        float life = lifeFactor * params.lifeRange + params.life;
+        if (life <= 0.0f)
             life = params.life;
-        s1 = s1 * 0x343fd + 0x269ec3;
+        seed = seed * 0x343fd + 0x269ec3;
         p->inverseLife = 1.0f / life;
         p->age = 0.0f;
-        int v2 = (int)((s1 >> 16) & 0x7fff);
-        s1 = s1 * 0x343fd + 0x269ec3;
-        ParticleRandomSeedMesh = s1;
-        MeshParticle *__restrict spinParticle = p;
-        float t2 = (float)((double)v2 * 6.103701889514923e-05 - 1.0);
-        spinParticle->rotationSpeed = t2 * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
-        int v3 = (int)((s1 >> 16) & 0x7fff);
-        float t3 = (float)((double)v3 * 6.103701889514923e-05 - 1.0);
-        p->scale = t3 * self->params.scaleRange + 1.0f;
+        const int spinSample = (seed >> 16) & 0x7fff;
+        seed = seed * 0x343fd + 0x269ec3;
+        ParticleRandomSeedMesh = seed;
+        float spinFactor = static_cast<float>(spinSample * signedScale - 1.0);
+        {
+            const ObjectNodeEmitterMesh *__restrict emitter = this;
+            T *__restrict particle = p;
+            particle->rotationSpeed =
+                spinFactor * emitter->params.initialRotationSpeedRange + emitter->params.initialRotationSpeed;
+        }
+        const int scaleSample = (seed >> 16) & 0x7fff;
+        float scaleFactor = static_cast<float>(scaleSample * signedScale - 1.0);
+        p->scale = scaleFactor * params.scaleRange + 1.0f;
         if (emitterBlueprint->flip.flag3 != 0)
         {
-            unsigned s4 = s1 * 0x343fd + 0x269ec3;
-            ParticleRandomSeedMesh = s4;
-            p->flipbookPosition = (float)((double)(int)((s4 >> 16) & 0x7fff) * 3.0518509447574615e-05);
+            unsigned frameSeed = seed * 0x343fd + 0x269ec3;
+            ParticleRandomSeedMesh = frameSeed;
+            const double unitScale = 1.0f / 32767.0f;
+            const int frameSample = (frameSeed >> 16) & 0x7fff;
+            p->flipbookPosition = static_cast<float>(frameSample * unitScale);
         }
         else
         {
@@ -261,12 +263,10 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
 namespace Physics
 {
 float __cdecl GetShapeVolume(NxShape *shape);
-
 } // namespace Physics
+
 extern Eclipse::IGraphicsInternal *g_graphics;
-
 extern const double g_particleSubstepDivisor;
-
 extern const float g_particleSubstepSeconds;
 
 // The caller skips empty arrays. Keep the array's own bounds check and fallback
@@ -278,11 +278,9 @@ static inline const Physics::ShapeRef *CheckedFirstShape(const Physics::ShapeRef
     return &ECBase::ECDynArray<Physics::ShapeRef>::s_default;
 }
 
-// NONMATCHING: 78 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
+// NONMATCHING: 70 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
 // FUNCTION: 0x00583F80
-template <>
-void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
-                                                                                         float presimulateTime)
+template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(bool presimulate, float presimulateTime)
 {
     if (clearRequested)
     {
@@ -298,13 +296,14 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     {
         if (presimulateTime < 0.0f)
             presimulateTime = owner->slot43()->Get()->presimulateTime;
-        steps = (unsigned int)(presimulateTime / g_particleSubstepDivisor);
+        steps = static_cast<unsigned int>(presimulateTime / g_particleSubstepDivisor);
         dt = g_particleSubstepSeconds;
     }
     else
     {
-        Object *o = owner;
-        dt = (float)(Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed);
+        Object *emitterOwner = owner;
+        dt = Animation::AnimationManager::Get()->GetFrameDelta((emitterOwner->flags & 0x2000) == 0) *
+             emitterOwner->animationSpeed;
         steps = 1;
     }
     Vector3f forward(*Vector3::UnitY());
@@ -331,29 +330,30 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         float flipRate = 0.0f;
         if (emitterBlueprint->flip.flag0)
         {
-            flipRate = (emitterBlueprint->flip.framesPerSecond * g_graphics->frameSeconds) /
-                       (float)(unsigned)(emitterBlueprint->flip.flag2 * emitterBlueprint->flip.flag1);
+            const unsigned frameCount = emitterBlueprint->flip.flag2 * emitterBlueprint->flip.flag1;
+            flipRate = (emitterBlueprint->flip.framesPerSecond * g_graphics->frameSeconds) / frameCount;
         }
+        Array<T> &activeParticles = particles;
         for (unsigned int i = 0; i < count; ++i)
         {
-            Array<MeshParticle> *arr = &particles;
-            MeshParticle *p = &(*arr)[i];
+            T *p = &activeParticles[i];
             if (p->age >= 0.0f)
-                p->age += dt;
+            {
+                const float previousAge = p->age;
+                p->age = previousAge + dt;
+            }
             bool dead = true;
             if (!(p->age < 0.0f))
                 dead = 1.0 <= p->inverseLife * p->age;
             if (dead)
             {
-                unsigned int last = arr->size - 1;
+                const unsigned int last = activeParticles.size - 1;
                 if (i != last)
                 {
-                    MeshParticle *from = &(*arr)[last];
-                    MeshParticle *to = &(*arr)[i];
-                    memcpy(to, from, sizeof(MeshParticle));
+                    memcpy(&activeParticles[i], &activeParticles[last], sizeof(T));
                 }
-                particles[i].~MeshParticle();
-                particles.SetSize(last);
+                activeParticles[i].~T();
+                activeParticles.SetSize(last);
                 --i;
                 --count;
             }
@@ -361,7 +361,8 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             {
                 p->Update(&context, &params, dt);
                 p->UpdateSpinAndMovementSpread(&context, &params, dt);
-                p->flipbookPosition += flipRate;
+                const float framePosition = p->flipbookPosition;
+                p->flipbookPosition = framePosition + flipRate;
             }
         }
         Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));
@@ -388,12 +389,11 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     if (shape == 0)
                         continue;
                     float volume = Physics::GetShapeVolume(shape->ptr);
-                    float accumulated = (float)spawnCount * (volume / attachmentTotalVolume) + it->spawnAccumulator;
-                    it->spawnAccumulator = accumulated;
-                    if (accumulated > 1.0f)
+                    it->spawnAccumulator += spawnCount * (volume / attachmentTotalVolume);
+                    if (it->spawnAccumulator > 1.0f)
                     {
                         unsigned int n = DAO_FloatToInt(it->spawnAccumulator);
-                        it->spawnAccumulator = it->spawnAccumulator - (float)n;
+                        it->spawnAccumulator -= n;
                         for (unsigned int k = n; k > 0; --k)
                         {
                             if (it->spawnOnSurface)
@@ -416,12 +416,10 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             for (unsigned int i = 0; i < spawnCount; ++i)
             {
                 ParticleRandomSeedMesh = ParticleRandomSeedMesh * 0x343fd + 0x269ec3;
-                emitPosition.simd =
-                    _mm_add_ps(movement
-                                   .ScaledDirection(
-                                       (float)((int)((ParticleRandomSeedMesh >> 16) & 0x7fff) * 3.0518509447574615e-05))
-                                   .simd,
-                               previousWorldPosition.v);
+                const double unitScale = 1.0f / 32767.0f;
+                const int sample = (ParticleRandomSeedMesh >> 16) & 0x7fff;
+                float fraction = static_cast<float>(sample * unitScale);
+                emitPosition.simd = _mm_add_ps(movement.ScaledDirection(fraction).simd, previousWorldPosition.v);
                 SpawnParticle(&emitPosition.x, &spawnDirection.x, &context, false);
             }
         }
@@ -576,16 +574,18 @@ Math::Matrix4x4f *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
 }
 
 // the exe folds these trivial emitter virtuals with Stub::NoOp (0x005BDCF0) / Stub::NoOp_4 (0x00455850)
-template <> void ObjectNodeEmitterMesh<MeshParticle>::UpdateBonePalette()
+template <class T> void ObjectNodeEmitterMesh<T>::UpdateBonePalette()
 {
 }
 
-template <> void ObjectNodeEmitterMesh<MeshParticle>::RegisterPhysics(Physics::IPhysicsScene *)
+template <class T> void ObjectNodeEmitterMesh<T>::RegisterPhysics(Physics::IPhysicsScene *)
 {
 }
 
-template <> void ObjectNodeEmitterMesh<MeshParticle>::UnregisterPhysics(Physics::IPhysicsScene *)
+template <class T> void ObjectNodeEmitterMesh<T>::UnregisterPhysics(Physics::IPhysicsScene *)
 {
 }
 
 } // namespace GraphicsStructures
+
+template class GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>;

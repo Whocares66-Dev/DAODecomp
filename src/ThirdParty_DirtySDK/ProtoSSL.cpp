@@ -81,11 +81,6 @@ struct MacHeader
     unsigned char lenLo;
 };
 
-struct Work
-{
-    int a[28];
-};
-
 struct OidEntry
 {
     int id;
@@ -94,10 +89,6 @@ struct OidEntry
 };
 
 unsigned int g_protoSslPrngSeed[4];
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 
 extern const unsigned char g_ssl3MacPad1[48] = {
     0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36,
@@ -286,6 +277,19 @@ static unsigned int ProtoSSLReset(ProtoSSLRef *ref, int secure)
     return 0;
 }
 
+// Finish the outer hash with the inner digest. The receive path reuses its digest buffer for the result.
+static inline void ProtoSSLFinishMD5Mac(CryptMD5 &md5, const unsigned int *digest, void *out)
+{
+    CryptMD5Update(&md5, digest, 16);
+    CryptMD5Final(&md5, out, 16);
+}
+
+static inline void ProtoSSLFinishSha1Mac(CryptSha1 &sha1, const unsigned int *digest, void *out)
+{
+    CryptSha1Update(&sha1, digest, 20);
+    CryptSha1Final(&sha1, out, 20);
+}
+
 // FUNCTION: 0x0044C420
 static int ProtoSSLBuildRecord(ProtoSSLRef *ssl, int type, const unsigned char *hdr, int hdrLen, const void *payload,
                                int payloadLen)
@@ -331,8 +335,7 @@ static int ProtoSSLBuildRecord(ProtoSSLRef *ssl, int type, const unsigned char *
             CryptMD5Init(&md5);
             CryptMD5Update(&md5, s->writeMac, 16);
             CryptMD5Update(&md5, g_ssl3MacPad2, 48);
-            CryptMD5Update(&md5, digest, 16);
-            CryptMD5Final(&md5, dst + total, 16);
+            ProtoSSLFinishMD5Mac(md5, digest, dst + total);
             total += 16;
         }
         if (s->suite->mac == 20)
@@ -347,8 +350,7 @@ static int ProtoSSLBuildRecord(ProtoSSLRef *ssl, int type, const unsigned char *
             CryptSha1Init(&sha1);
             CryptSha1Update(&sha1, s->writeMac, 20);
             CryptSha1Update(&sha1, g_ssl3MacPad2, 40);
-            CryptSha1Update(&sha1, digest, 20);
-            CryptSha1Final(&sha1, dst + total, 20);
+            ProtoSSLFinishSha1Mac(sha1, digest, dst + total);
             total += 20;
         }
         if (s->suite->cipher == 1)
@@ -357,8 +359,8 @@ static int ProtoSSLBuildRecord(ProtoSSLRef *ssl, int type, const unsigned char *
         }
     }
     s->writeSeq += 1;
-    s->sendData[3] = (unsigned char)(total >> 8);
-    s->sendData[4] = (unsigned char)total;
+    s->sendData[3] = total >> 8;
+    s->sendData[4] = total;
     s->sendLen = total + 5;
     s->sendOff = 0;
     return 0;
@@ -389,51 +391,49 @@ unsigned int ProtoSSLProcessRecord(ProtoSSLRef *ssl)
         n -= s->suite->mac;
         s->recvLen = s->recvOff + n;
         s->recvDone = s->recvLen;
-        MacHeader h;
-        h.seq4 = s->readSeqBytes[3];
-        h.seq5 = s->readSeqBytes[2];
-        h.seq6 = s->readSeqBytes[1];
-        h.seq7 = s->readSeqBytes[0];
-        h.type = s->recvData[0];
-        h.seq0 = 0;
-        h.seq1 = 0;
-        h.seq2 = 0;
-        h.seq3 = 0;
-        h.lenHi = n >> 8;
-        h.lenLo = n;
-        Work w;
-        unsigned char *digest = (unsigned char *)&w;
-        CryptMD5 *md = (CryptMD5 *)(digest + 20);
-        CryptSha1 *sh = (CryptSha1 *)(digest + 20);
+        MacHeader macHdr;
+        unsigned int digest[5];
+        const unsigned char *seq = s->readSeqBytes;
+        macHdr.seq4 = seq[3];
+        macHdr.seq5 = seq[2];
+        macHdr.seq6 = seq[1];
+        macHdr.seq7 = seq[0];
+        macHdr.type = s->recvData[0];
+        macHdr.seq0 = 0;
+        macHdr.seq1 = 0;
+        macHdr.seq2 = 0;
+        macHdr.seq3 = 0;
+        macHdr.lenHi = n >> 8;
+        macHdr.lenLo = n;
         if (s->suite->mac == 16)
         {
-            CryptMD5Init(md);
-            CryptMD5Update(md, s->readMac, 16);
-            CryptMD5Update(md, g_ssl3MacPad1, 48);
-            CryptMD5Update(md, &h, 11);
-            CryptMD5Update(md, s->recvData + s->recvOff, s->recvLen - s->recvOff);
-            CryptMD5Final(md, digest, 16);
-            CryptMD5Init(md);
-            CryptMD5Update(md, s->readMac, 16);
-            CryptMD5Update(md, g_ssl3MacPad2, 48);
-            CryptMD5Update(md, digest, 16);
-            CryptMD5Final(md, digest, 16);
+            CryptMD5 md5;
+            CryptMD5Init(&md5);
+            CryptMD5Update(&md5, s->readMac, 16);
+            CryptMD5Update(&md5, g_ssl3MacPad1, 48);
+            CryptMD5Update(&md5, &macHdr, sizeof(macHdr));
+            CryptMD5Update(&md5, s->recvData + s->recvOff, s->recvLen - s->recvOff);
+            CryptMD5Final(&md5, digest, 16);
+            CryptMD5Init(&md5);
+            CryptMD5Update(&md5, s->readMac, 16);
+            CryptMD5Update(&md5, g_ssl3MacPad2, 48);
+            ProtoSSLFinishMD5Mac(md5, digest, digest);
             if (memcmp(digest, s->recvData + s->recvLen, 16) != 0)
                 return -5;
         }
         if (s->suite->mac == 20)
         {
-            CryptSha1Init(sh);
-            CryptSha1Update(sh, s->readMac, 20);
-            CryptSha1Update(sh, g_ssl3MacPad1, 40);
-            CryptSha1Update(sh, &h, 11);
-            CryptSha1Update(sh, s->recvData + s->recvOff, s->recvLen - s->recvOff);
-            CryptSha1Final(sh, digest, 20);
-            CryptSha1Init(sh);
-            CryptSha1Update(sh, s->readMac, 20);
-            CryptSha1Update(sh, g_ssl3MacPad2, 40);
-            CryptSha1Update(sh, digest, 20);
-            CryptSha1Final(sh, digest, 20);
+            CryptSha1 sha1;
+            CryptSha1Init(&sha1);
+            CryptSha1Update(&sha1, s->readMac, 20);
+            CryptSha1Update(&sha1, g_ssl3MacPad1, 40);
+            CryptSha1Update(&sha1, &macHdr, sizeof(macHdr));
+            CryptSha1Update(&sha1, s->recvData + s->recvOff, s->recvLen - s->recvOff);
+            CryptSha1Final(&sha1, digest, 20);
+            CryptSha1Init(&sha1);
+            CryptSha1Update(&sha1, s->readMac, 20);
+            CryptSha1Update(&sha1, g_ssl3MacPad2, 40);
+            ProtoSSLFinishSha1Mac(sha1, digest, digest);
             if (memcmp(digest, s->recvData + s->recvLen, 20) != 0)
                 return -6;
         }
@@ -1049,9 +1049,9 @@ int ProtoSSLSendClientHello(ProtoSSLRef *ssl)
     hdr[0] = 1;
     hdr[1] = 0;
     hdr[2] = 0;
-    hdr[3] = (unsigned char)(p - buf);
+    hdr[3] = p - buf;
 
-    ProtoSSLBuildRecord(ssl, 0x16, hdr, 4, buf, (int)(p - buf));
+    ProtoSSLBuildRecord(ssl, 0x16, hdr, sizeof(hdr), buf, p - buf);
     return 0x15;
 }
 
@@ -1555,9 +1555,9 @@ int ProtoSSLStat(ProtoSSLRef *ref, int select, void *buffer, int length)
     int result = -1;
     if (select == 'sock')
     {
-        if (buffer && length == 4)
+        if (buffer && length == sizeof(ref->sock))
         {
-            *(SocketRec **)buffer = ref->sock;
+            memcpy(buffer, &ref->sock, sizeof(ref->sock));
             return 0;
         }
         return -1;

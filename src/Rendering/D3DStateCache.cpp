@@ -2,14 +2,7 @@
 #include "D3DDriver/D3DDeviceStateCache.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"
-#include <stddef.h>
-struct IDirect3DPixelShader9;
-struct IDirect3DVertexShader9;
-struct IDirect3DBaseTexture9;
-struct IDirect3DVertexDeclaration9;
-struct IDirect3DIndexBuffer9;
-
-void __cdecl _invalid_parameter_noinfo();
+#include <string.h>
 
 static inline D3DDriver::D3DStateChange DefaultStateChange(const D3DDriver::D3DStateChange &value)
 {
@@ -20,15 +13,6 @@ static inline D3DDriver::D3DStateChange DefaultStateChange(const D3DDriver::D3DS
 template <>
 D3DDriver::D3DStateChange ECBase::ECDynArray<D3DDriver::D3DStateChange>::s_default =
     DefaultStateChange(D3DDriver::D3DStateChange());
-
-// This element type's copy of the folded body at 0x0087EA20.
-template <> void ECBase::ECDynArray<D3DDriver::D3DStateChange>::ReserveIfAboveSize(unsigned int n)
-{
-    if (n > this->InlineSize())
-    {
-        this->reserve(n);
-    }
-}
 
 // FUNCTION: 0x0086E490
 void D3DDriver::D3DDeviceStateBlock::Reset()
@@ -65,7 +49,6 @@ void D3DDriver::D3DStateStamps::Reset()
     serial = 0;
 }
 
-// From src/Rendering/0x0086E610_D3DDriver_D3DStateCache_SetDevice.cpp
 // FUNCTION: 0x0086E610
 void D3DDriver::D3DStateCache::SetDevice(IDirect3DDevice9 *dev, const D3DCAPS9 *caps)
 {
@@ -82,11 +65,9 @@ void D3DDriver::D3DStateCache::SetDevice(IDirect3DDevice9 *dev, const D3DCAPS9 *
     {
         n = 0x10;
     }
-    streamCount = (int)n;
+    streamCount = n;
 }
 
-// From
-// src/Rendering/0x0086E660_D3DDriver_D3DStateCache_SetVertexShaderConstantB.cpp
 // FUNCTION: 0x0086E660
 void D3DDriver::D3DStateCache::SetVertexShaderConstantB(unsigned int start_register, const void *data,
                                                         unsigned int count, int unused)
@@ -94,20 +75,13 @@ void D3DDriver::D3DStateCache::SetVertexShaderConstantB(unsigned int start_regis
     device->SetVertexShaderConstantB(start_register, static_cast<const BOOL *>(data), count);
 }
 
-// From
-// src/Rendering/0x0086E690_D3DDriver_D3DStateCache_SetVertexShaderConstantF.cpp
 // FUNCTION: 0x0086E690
 void D3DDriver::D3DStateCache::SetVertexShaderConstantF(unsigned int start_register, const void *data,
                                                         unsigned int count, int unused)
 {
-    const float *d = (const float *)data;
-    unsigned int c = count;
-    IDirect3DDevice9 *dev = device;
-    dev->SetVertexShaderConstantF(start_register, d, c);
+    device->SetVertexShaderConstantF(start_register, static_cast<const float *>(data), count);
 }
 
-// From
-// src/Rendering/0x0086E6C0_D3DDriver_D3DStateCache_SetVertexShaderConstantI.cpp
 // FUNCTION: 0x0086E6C0
 void D3DDriver::D3DStateCache::SetVertexShaderConstantI(unsigned int start_register, const void *data,
                                                         unsigned int count, int unused)
@@ -115,20 +89,13 @@ void D3DDriver::D3DStateCache::SetVertexShaderConstantI(unsigned int start_regis
     device->SetVertexShaderConstantI(start_register, static_cast<const int *>(data), count);
 }
 
-// From
-// src/Rendering/0x0086E6F0_D3DDriver_D3DStateCache_SetPixelShaderConstantF.cpp
 // FUNCTION: 0x0086E6F0
 void D3DDriver::D3DStateCache::SetPixelShaderConstantF(unsigned int start_register, const void *data,
                                                        unsigned int count, int unused)
 {
-    const float *d = (const float *)data;
-    unsigned int c = count;
-    IDirect3DDevice9 *dev = device;
-    dev->SetPixelShaderConstantF(start_register, d, c);
+    device->SetPixelShaderConstantF(start_register, static_cast<const float *>(data), count);
 }
 
-// From
-// src/Rendering/0x0086E720_D3DDriver_D3DStateCache_SetPixelShaderConstantI.cpp
 // FUNCTION: 0x0086E720
 void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_register, const void *data,
                                                        unsigned int count, int unused)
@@ -136,10 +103,12 @@ void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_regist
     device->SetPixelShaderConstantI(start_register, static_cast<const int *>(data), count);
 }
 
-// FUNCTION: 0x0086E8E0 std::vector<D3DDriver::D3DStateChange>::resize
+// FUNCTION: 0x0086E750 ECBase::ECDynArray<D3DDriver::D3DStateChange>::Back
+// FUNCTION: 0x0086E7B0 std::vector<D3DDriver::D3DStateChange>::resize(unsigned int,D3DDriver::D3DStateChange)
+// FUNCTION: 0x0086E860 ECBase::ECDynArray<D3DDriver::D3DStateChange>::ECDynArray
+// FUNCTION: 0x0086E8E0 std::vector<D3DDriver::D3DStateChange>::resize(unsigned int)
 template __declspec(noinline) void std::vector<D3DDriver::D3DStateChange>::resize(size_type);
 
-// From src/Rendering/0x0086E920_D3DDriver_D3DStateCache_D3DStateCache.cpp
 // FUNCTION: 0x0086E920
 D3DDriver::D3DStateCache::D3DStateCache() : device(0), first(0), second(0), stateChanges(0)
 {
@@ -147,7 +116,6 @@ D3DDriver::D3DStateCache::D3DStateCache() : device(0), first(0), second(0), stat
     stateChanges.ReserveIfAboveSize(0x400);
 }
 
-// From src/Rendering/0x0086E9E0_D3DDriver_D3DStateCache_SetVertexShader.cpp
 // FUNCTION: 0x0086E9E0
 void D3DDriver::D3DStateCache::SetVertexShader(IDirect3DVertexShader9 *vertex_shader, bool force)
 {
@@ -172,7 +140,6 @@ void D3DDriver::D3DStateCache::SetVertexShader(IDirect3DVertexShader9 *vertex_sh
     }
 }
 
-// From src/Rendering/0x0086EA70_D3DDriver_D3DStateCache_SetPixelShader.cpp
 // FUNCTION: 0x0086EA70
 void D3DDriver::D3DStateCache::SetPixelShader(IDirect3DPixelShader9 *pixel_shader, bool force)
 {
@@ -193,11 +160,10 @@ void D3DDriver::D3DStateCache::SetPixelShader(IDirect3DPixelShader9 *pixel_shade
         D3DStateChange *p = &vec->Back();
         p->a = v;
         p->type = 4;
-        p->pixelShader = static_cast<IDirect3DPixelShader9 *>(pixel_shader);
+        p->pixelShader = pixel_shader;
     }
 }
 
-// From src/Rendering/0x0086EB00_D3DDriver_D3DStateCache_SetRenderState.cpp
 // FUNCTION: 0x0086EB00
 void D3DDriver::D3DStateCache::SetRenderState(int state, int value, bool force)
 {
@@ -223,7 +189,6 @@ void D3DDriver::D3DStateCache::SetRenderState(int state, int value, bool force)
     }
 }
 
-// From src/Rendering/0x0086EB90_D3DDriver_D3DStateCache_SetTexture.cpp
 // FUNCTION: 0x0086EB90
 void D3DDriver::D3DStateCache::SetTexture(int stage, IDirect3DBaseTexture9 *texture, bool force)
 {
@@ -248,8 +213,6 @@ void D3DDriver::D3DStateCache::SetTexture(int stage, IDirect3DBaseTexture9 *text
     }
 }
 
-// From
-// src/Rendering/0x0086EC20_D3DDriver_D3DStateCache_SetTextureStageState.cpp
 // FUNCTION: 0x0086EC20
 void D3DDriver::D3DStateCache::SetTextureStageState(int stage, int type, int value, bool force)
 {
@@ -275,7 +238,6 @@ void D3DDriver::D3DStateCache::SetTextureStageState(int stage, int type, int val
     }
 }
 
-// From src/Rendering/0x0086ECD0_D3DDriver_D3DStateCache_SetSamplerState.cpp
 // FUNCTION: 0x0086ECD0
 void D3DDriver::D3DStateCache::SetSamplerState(int sampler, int type, int value, bool force)
 {
@@ -300,8 +262,6 @@ void D3DDriver::D3DStateCache::SetSamplerState(int sampler, int type, int value,
     }
 }
 
-// From
-// src/Rendering/0x0086ED90_D3DDriver_D3DStateCache_SetVertexDeclaration.cpp
 // FUNCTION: 0x0086ED90
 void D3DDriver::D3DStateCache::SetVertexDeclaration(IDirect3DVertexDeclaration9 *declaration, bool force)
 {
@@ -325,7 +285,6 @@ void D3DDriver::D3DStateCache::SetVertexDeclaration(IDirect3DVertexDeclaration9 
     }
 }
 
-// From src/Rendering/0x0086EE20_D3DDriver_D3DStateCache_SetStreamSource.cpp
 // FUNCTION: 0x0086EE20
 void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, void *vertex_buffer, int offset, int stride,
                                                bool force)
@@ -366,7 +325,6 @@ void D3DDriver::D3DStateCache::SetStreamSource(unsigned int stream, void *vertex
     }
 }
 
-// From src/Rendering/0x0086EF10_D3DDriver_D3DStateCache_SetStreamSourceFreq.cpp
 // FUNCTION: 0x0086EF10
 void D3DDriver::D3DStateCache::SetStreamSourceFreq(int stream, int setting, bool force)
 {
@@ -391,7 +349,6 @@ void D3DDriver::D3DStateCache::SetStreamSourceFreq(int stream, int setting, bool
     }
 }
 
-// From src/Rendering/0x0086EFA0_D3DDriver_D3DStateCache_SetIndices.cpp
 // FUNCTION: 0x0086EFA0
 void D3DDriver::D3DStateCache::SetIndices(IDirect3DIndexBuffer9 *index_buffer, bool force)
 {
@@ -415,11 +372,10 @@ void D3DDriver::D3DStateCache::SetIndices(IDirect3DIndexBuffer9 *index_buffer, b
     }
 }
 
-// From src/Rendering/0x0086F030_D3DDriver_D3DStateCache_Flush.cpp
 // FUNCTION: 0x0086F030
 void D3DDriver::D3DStateCache::Flush(int unused)
 {
-    D3DStateChange *p = const_cast<D3DStateChange *>(stateChanges.GetData());
+    const D3DStateChange *p = stateChanges.GetData();
     for (;;)
     {
         ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
@@ -473,10 +429,10 @@ void D3DDriver::D3DStateCache::Flush(int unused)
             break;
         }
         case 10: {
-            if (p->a == stamps.tss[p->b * 0x21 + p->c])
+            if (p->a == stamps.tss[p->b * 33 + p->c])
             {
-                int stage = ((volatile D3DStateChange *)p)->b;
-                int type = (p)->c;
+                int stage = static_cast<const volatile D3DStateChange *>(p)->b;
+                int type = p->c;
                 ApplyTextureStageState(device, stage, type);
                 SetTextureStageShadow(p->b, p->c, GetTextureStage(p->b, p->c));
                 p = p + 1;
@@ -485,13 +441,13 @@ void D3DDriver::D3DStateCache::Flush(int unused)
             break;
         }
         case 0xb: {
-            if (p->a == stamps.ss[p->c + p->b * 0xe])
+            if (p->a == stamps.ss[p->c + p->b * 14])
             {
-                int stage = ((volatile D3DStateChange *)p)->b;
-                int type = (p)->c;
+                int stage = static_cast<const volatile D3DStateChange *>(p)->b;
+                int type = p->c;
                 ApplySamplerState(device, stage, type);
-                int iVar3 = p->c + p->b * 0xe;
-                first.ss[iVar3] = second.ss[iVar3];
+                int index = p->c + p->b * 14;
+                first.ss[index] = second.ss[index];
                 p = p + 1;
                 continue;
             }
@@ -548,16 +504,13 @@ void D3DDriver::D3DStateCache::UnbindTextures()
         SetTexture(stage, 0, false);
 }
 
-// From src/Rendering/0x0086F440_D3DDriver_D3DStateCache_DrawPrimitive.cpp
 // FUNCTION: 0x0086F440
 void D3DDriver::D3DStateCache::DrawPrimitive(int primitiveType, unsigned int startVertex, unsigned int primitiveCount)
 {
     Flush(0);
-    device->DrawPrimitive((D3DPRIMITIVETYPE)primitiveType, startVertex, primitiveCount);
+    device->DrawPrimitive(static_cast<D3DPRIMITIVETYPE>(primitiveType), startVertex, primitiveCount);
 }
 
-// From
-// src/Rendering/0x0086F470_D3DDriver_D3DStateCache_DrawIndexedPrimitive.cpp
 // FUNCTION: 0x0086F470
 void D3DDriver::D3DStateCache::DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex,
                                                     UINT numVertices, UINT startIndex, UINT primCount)
@@ -571,7 +524,7 @@ void D3DDriver::D3DDeviceStateCache::DrawPrimitiveUP(unsigned int primitiveType,
                                                      const void *vertexData, unsigned int stride)
 {
     this->Flush(0);
-    device->DrawPrimitiveUP((D3DPRIMITIVETYPE)primitiveType, primitiveCount, vertexData, stride);
+    device->DrawPrimitiveUP(static_cast<D3DPRIMITIVETYPE>(primitiveType), primitiveCount, vertexData, stride);
 }
 
 // FUNCTION: 0x0086F4E0
@@ -581,159 +534,163 @@ void D3DDriver::D3DDeviceStateCache::DrawIndexedPrimitiveUP(unsigned int primiti
                                                             const void *vertexData, unsigned int stride)
 {
     this->Flush(0);
-    device->DrawIndexedPrimitiveUP((D3DPRIMITIVETYPE)primitiveType, minVertexIndex, numVertices, primitiveCount,
-                                   indexData, (D3DFORMAT)indexFormat, vertexData, stride);
+    device->DrawIndexedPrimitiveUP(static_cast<D3DPRIMITIVETYPE>(primitiveType), minVertexIndex, numVertices,
+                                   primitiveCount, indexData, static_cast<D3DFORMAT>(indexFormat), vertexData, stride);
     this->SetStreamSource(0, first.slots[0].vertexBuffer, first.slots[0].offset, first.slots[0].stride, true);
 }
 
 // FUNCTION: 0x0086F550
 void D3DDriver::D3DStateCache::Reset(Graphics::GraphicsDriver *param)
 {
-    float zero = 0.0f, one = 1.0f, sixtyfour = 64.0f;
+    float zero = 0.0f, one = 1.0f, sixtyFour = 64.0f;
+    int zeroBits, oneBits, sixtyFourBits;
+    memcpy(&zeroBits, &zero, sizeof(zero));
+    memcpy(&oneBits, &one, sizeof(one));
+    memcpy(&sixtyFourBits, &sixtyFour, sizeof(sixtyFour));
     SetVertexShader(0, true);
     SetPixelShader(0, true);
-    SetRenderState(7, 1, true);
-    SetRenderState(8, 3, true);
-    SetRenderState(9, 2, true);
-    SetRenderState(0xe, 1, true);
-    SetRenderState(0xf, 0, true);
-    SetRenderState(0x10, 1, true);
-    SetRenderState(0x13, 2, true);
-    SetRenderState(0x14, 1, true);
-    SetRenderState(0x16, 3, true);
-    SetRenderState(0x17, 4, true);
-    SetRenderState(0x18, 0, true);
-    SetRenderState(0x19, 8, true);
-    SetRenderState(0x1a, 0, true);
-    SetRenderState(0x1b, 0, true);
-    SetRenderState(0x1c, 0, true);
-    SetRenderState(0x1d, 0, true);
-    SetRenderState(0x22, 0, true);
-    SetRenderState(0x23, 0, true);
-    SetRenderState(0x24, *(int *)&zero, true);
-    SetRenderState(0x25, *(int *)&one, true);
-    SetRenderState(0x26, *(int *)&zero, true);
-    SetRenderState(0x30, 0, true);
-    SetRenderState(0x34, 0, true);
-    SetRenderState(0x35, 1, true);
-    SetRenderState(0x36, 1, true);
-    SetRenderState(0x37, 1, true);
-    SetRenderState(0x38, 8, true);
-    SetRenderState(0x39, 0, true);
-    SetRenderState(0x3a, -1, true);
-    SetRenderState(0x3b, -1, true);
-    SetRenderState(0x3c, -1, true);
-    SetRenderState(0x80, 0, true);
-    SetRenderState(0x81, 0, true);
-    SetRenderState(0x82, 0, true);
-    SetRenderState(0x83, 0, true);
-    SetRenderState(0x84, 0, true);
-    SetRenderState(0x85, 0, true);
-    SetRenderState(0x86, 0, true);
-    SetRenderState(0x87, 0, true);
-    SetRenderState(0x88, 1, true);
-    SetRenderState(0x89, 1, true);
-    SetRenderState(0x8b, 0, true);
-    SetRenderState(0x8c, 0, true);
-    SetRenderState(0x8d, 1, true);
-    SetRenderState(0x8e, 1, true);
-    SetRenderState(0x8f, 0, true);
-    SetRenderState(0x91, 1, true);
-    SetRenderState(0x92, 2, true);
-    SetRenderState(0x93, 0, true);
-    SetRenderState(0x94, 0, true);
-    SetRenderState(0x97, 0, true);
-    SetRenderState(0x98, 0, true);
-    SetRenderState(0x9a, *(int *)&sixtyfour, true);
-    SetRenderState(0x9b, *(int *)&one, true);
-    SetRenderState(0x9c, 0, true);
-    SetRenderState(0x9d, 0, true);
-    SetRenderState(0x9e, *(int *)&zero, true);
-    SetRenderState(0x9f, *(int *)&zero, true);
-    SetRenderState(0xa0, *(int *)&zero, true);
-    SetRenderState(0xa1, 1, true);
-    SetRenderState(0xa2, -1, true);
-    SetRenderState(0xa3, 0, true);
-    SetRenderState(0xa5, 0, true);
-    SetRenderState(0xa6, *(int *)&sixtyfour, true);
-    SetRenderState(0xa7, 0, true);
-    SetRenderState(0xa8, 0xf, true);
-    SetRenderState(0xaa, *(int *)&zero, true);
-    SetRenderState(0xab, 1, true);
-    SetRenderState(0xac, 3, true);
-    SetRenderState(0xad, 1, true);
-    SetRenderState(0xae, 0, true);
-    SetRenderState(0xaf, 0, true);
-    SetRenderState(0xb0, 0, true);
-    SetRenderState(0xb2, *(int *)&one, true);
-    SetRenderState(0xb3, *(int *)&one, true);
-    SetRenderState(0xb4, *(int *)&zero, true);
-    SetRenderState(0xb5, *(int *)&zero, true);
-    SetRenderState(0xb6, *(int *)&one, true);
-    SetRenderState(0xb7, *(int *)&zero, true);
-    SetRenderState(0xb8, 0, true);
-    SetRenderState(0xb9, 0, true);
-    SetRenderState(0xba, 1, true);
-    SetRenderState(0xbb, 1, true);
-    SetRenderState(0xbc, 1, true);
-    SetRenderState(0xbd, 8, true);
-    SetRenderState(0xbe, 0xf, true);
-    SetRenderState(0xbf, 0xf, true);
-    SetRenderState(0xc0, 0xf, true);
-    SetRenderState(0xc1, -1, true);
-    SetRenderState(0xc2, 0, true);
-    SetRenderState(0xc3, 0, true);
-    SetRenderState(0xc6, 0, true);
-    SetRenderState(199, 0, true);
-    SetRenderState(200, 0, true);
-    SetRenderState(0xc9, 0, true);
-    SetRenderState(0xca, 0, true);
-    SetRenderState(0xcb, 0, true);
-    SetRenderState(0xcc, 0, true);
-    SetRenderState(0xcd, 0, true);
-    SetRenderState(0xce, 0, true);
-    SetRenderState(0xcf, 2, true);
-    SetRenderState(0xd0, 1, true);
-    SetRenderState(0xd1, 1, true);
+    SetRenderState(D3DRS_ZENABLE, 1, true);
+    SetRenderState(D3DRS_FILLMODE, 3, true);
+    SetRenderState(D3DRS_SHADEMODE, 2, true);
+    SetRenderState(D3DRS_ZWRITEENABLE, 1, true);
+    SetRenderState(D3DRS_ALPHATESTENABLE, 0, true);
+    SetRenderState(D3DRS_LASTPIXEL, 1, true);
+    SetRenderState(D3DRS_SRCBLEND, 2, true);
+    SetRenderState(D3DRS_DESTBLEND, 1, true);
+    SetRenderState(D3DRS_CULLMODE, 3, true);
+    SetRenderState(D3DRS_ZFUNC, 4, true);
+    SetRenderState(D3DRS_ALPHAREF, 0, true);
+    SetRenderState(D3DRS_ALPHAFUNC, 8, true);
+    SetRenderState(D3DRS_DITHERENABLE, 0, true);
+    SetRenderState(D3DRS_ALPHABLENDENABLE, 0, true);
+    SetRenderState(D3DRS_FOGENABLE, 0, true);
+    SetRenderState(D3DRS_SPECULARENABLE, 0, true);
+    SetRenderState(D3DRS_FOGCOLOR, 0, true);
+    SetRenderState(D3DRS_FOGTABLEMODE, 0, true);
+    SetRenderState(D3DRS_FOGSTART, zeroBits, true);
+    SetRenderState(D3DRS_FOGEND, oneBits, true);
+    SetRenderState(D3DRS_FOGDENSITY, zeroBits, true);
+    SetRenderState(D3DRS_RANGEFOGENABLE, 0, true);
+    SetRenderState(D3DRS_STENCILENABLE, 0, true);
+    SetRenderState(D3DRS_STENCILFAIL, 1, true);
+    SetRenderState(D3DRS_STENCILZFAIL, 1, true);
+    SetRenderState(D3DRS_STENCILPASS, 1, true);
+    SetRenderState(D3DRS_STENCILFUNC, 8, true);
+    SetRenderState(D3DRS_STENCILREF, 0, true);
+    SetRenderState(D3DRS_STENCILMASK, -1, true);
+    SetRenderState(D3DRS_STENCILWRITEMASK, -1, true);
+    SetRenderState(D3DRS_TEXTUREFACTOR, -1, true);
+    SetRenderState(D3DRS_WRAP0, 0, true);
+    SetRenderState(D3DRS_WRAP1, 0, true);
+    SetRenderState(D3DRS_WRAP2, 0, true);
+    SetRenderState(D3DRS_WRAP3, 0, true);
+    SetRenderState(D3DRS_WRAP4, 0, true);
+    SetRenderState(D3DRS_WRAP5, 0, true);
+    SetRenderState(D3DRS_WRAP6, 0, true);
+    SetRenderState(D3DRS_WRAP7, 0, true);
+    SetRenderState(D3DRS_CLIPPING, 1, true);
+    SetRenderState(D3DRS_LIGHTING, 1, true);
+    SetRenderState(D3DRS_AMBIENT, 0, true);
+    SetRenderState(D3DRS_FOGVERTEXMODE, 0, true);
+    SetRenderState(D3DRS_COLORVERTEX, 1, true);
+    SetRenderState(D3DRS_LOCALVIEWER, 1, true);
+    SetRenderState(D3DRS_NORMALIZENORMALS, 0, true);
+    SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, 1, true);
+    SetRenderState(D3DRS_SPECULARMATERIALSOURCE, 2, true);
+    SetRenderState(D3DRS_AMBIENTMATERIALSOURCE, 0, true);
+    SetRenderState(D3DRS_EMISSIVEMATERIALSOURCE, 0, true);
+    SetRenderState(D3DRS_VERTEXBLEND, 0, true);
+    SetRenderState(D3DRS_CLIPPLANEENABLE, 0, true);
+    SetRenderState(D3DRS_POINTSIZE, sixtyFourBits, true);
+    SetRenderState(D3DRS_POINTSIZE_MIN, oneBits, true);
+    SetRenderState(D3DRS_POINTSPRITEENABLE, 0, true);
+    SetRenderState(D3DRS_POINTSCALEENABLE, 0, true);
+    SetRenderState(D3DRS_POINTSCALE_A, zeroBits, true);
+    SetRenderState(D3DRS_POINTSCALE_B, zeroBits, true);
+    SetRenderState(D3DRS_POINTSCALE_C, zeroBits, true);
+    SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, 1, true);
+    SetRenderState(D3DRS_MULTISAMPLEMASK, -1, true);
+    SetRenderState(D3DRS_PATCHEDGESTYLE, 0, true);
+    SetRenderState(D3DRS_DEBUGMONITORTOKEN, 0, true);
+    SetRenderState(D3DRS_POINTSIZE_MAX, sixtyFourBits, true);
+    SetRenderState(D3DRS_INDEXEDVERTEXBLENDENABLE, 0, true);
+    SetRenderState(D3DRS_COLORWRITEENABLE, 0xf, true);
+    SetRenderState(D3DRS_TWEENFACTOR, zeroBits, true);
+    SetRenderState(D3DRS_BLENDOP, 1, true);
+    SetRenderState(D3DRS_POSITIONDEGREE, 3, true);
+    SetRenderState(D3DRS_NORMALDEGREE, 1, true);
+    SetRenderState(D3DRS_SCISSORTESTENABLE, 0, true);
+    SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, 0, true);
+    SetRenderState(D3DRS_ANTIALIASEDLINEENABLE, 0, true);
+    SetRenderState(D3DRS_MINTESSELLATIONLEVEL, oneBits, true);
+    SetRenderState(D3DRS_MAXTESSELLATIONLEVEL, oneBits, true);
+    SetRenderState(D3DRS_ADAPTIVETESS_X, zeroBits, true);
+    SetRenderState(D3DRS_ADAPTIVETESS_Y, zeroBits, true);
+    SetRenderState(D3DRS_ADAPTIVETESS_Z, oneBits, true);
+    SetRenderState(D3DRS_ADAPTIVETESS_W, zeroBits, true);
+    SetRenderState(D3DRS_ENABLEADAPTIVETESSELLATION, 0, true);
+    SetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 0, true);
+    SetRenderState(D3DRS_CCW_STENCILFAIL, 1, true);
+    SetRenderState(D3DRS_CCW_STENCILZFAIL, 1, true);
+    SetRenderState(D3DRS_CCW_STENCILPASS, 1, true);
+    SetRenderState(D3DRS_CCW_STENCILFUNC, 8, true);
+    SetRenderState(D3DRS_COLORWRITEENABLE1, 0xf, true);
+    SetRenderState(D3DRS_COLORWRITEENABLE2, 0xf, true);
+    SetRenderState(D3DRS_COLORWRITEENABLE3, 0xf, true);
+    SetRenderState(D3DRS_BLENDFACTOR, -1, true);
+    SetRenderState(D3DRS_SRGBWRITEENABLE, 0, true);
+    SetRenderState(D3DRS_DEPTHBIAS, 0, true);
+    SetRenderState(D3DRS_WRAP8, 0, true);
+    SetRenderState(D3DRS_WRAP9, 0, true);
+    SetRenderState(D3DRS_WRAP10, 0, true);
+    SetRenderState(D3DRS_WRAP11, 0, true);
+    SetRenderState(D3DRS_WRAP12, 0, true);
+    SetRenderState(D3DRS_WRAP13, 0, true);
+    SetRenderState(D3DRS_WRAP14, 0, true);
+    SetRenderState(D3DRS_WRAP15, 0, true);
+    SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, 0, true);
+    SetRenderState(D3DRS_SRCBLENDALPHA, 2, true);
+    SetRenderState(D3DRS_DESTBLENDALPHA, 1, true);
+    SetRenderState(D3DRS_BLENDOPALPHA, 1, true);
     unsigned int i;
     for (i = 0; i < samplerCount; ++i)
         SetTexture(i, 0, true);
     for (i = 0; i < textureStageCount; ++i)
     {
-        SetTextureStageState(i, 1, 1, true);
-        SetTextureStageState(i, 2, 2, true);
-        SetTextureStageState(i, 3, 1, true);
-        SetTextureStageState(i, 4, 1, true);
-        SetTextureStageState(i, 5, 2, true);
-        SetTextureStageState(i, 6, 1, true);
-        SetTextureStageState(i, 7, *(int *)&zero, true);
-        SetTextureStageState(i, 8, *(int *)&zero, true);
-        SetTextureStageState(i, 9, *(int *)&zero, true);
-        SetTextureStageState(i, 10, *(int *)&zero, true);
-        SetTextureStageState(i, 0xb, i, true);
-        SetTextureStageState(i, 0x16, *(int *)&zero, true);
-        SetTextureStageState(i, 0x17, *(int *)&zero, true);
-        SetTextureStageState(i, 0x18, 0, true);
-        SetTextureStageState(i, 0x1a, 1, true);
-        SetTextureStageState(i, 0x1b, 1, true);
-        SetTextureStageState(i, 0x1c, 1, true);
-        SetTextureStageState(i, 0x20, 0, true);
+        SetTextureStageState(i, D3DTSS_COLOROP, 1, true);
+        SetTextureStageState(i, D3DTSS_COLORARG1, 2, true);
+        SetTextureStageState(i, D3DTSS_COLORARG2, 1, true);
+        SetTextureStageState(i, D3DTSS_ALPHAOP, 1, true);
+        SetTextureStageState(i, D3DTSS_ALPHAARG1, 2, true);
+        SetTextureStageState(i, D3DTSS_ALPHAARG2, 1, true);
+        SetTextureStageState(i, D3DTSS_BUMPENVMAT00, zeroBits, true);
+        SetTextureStageState(i, D3DTSS_BUMPENVMAT01, zeroBits, true);
+        SetTextureStageState(i, D3DTSS_BUMPENVMAT10, zeroBits, true);
+        SetTextureStageState(i, D3DTSS_BUMPENVMAT11, zeroBits, true);
+        SetTextureStageState(i, D3DTSS_TEXCOORDINDEX, i, true);
+        SetTextureStageState(i, D3DTSS_BUMPENVLSCALE, zeroBits, true);
+        SetTextureStageState(i, D3DTSS_BUMPENVLOFFSET, zeroBits, true);
+        SetTextureStageState(i, D3DTSS_TEXTURETRANSFORMFLAGS, 0, true);
+        SetTextureStageState(i, D3DTSS_COLORARG0, 1, true);
+        SetTextureStageState(i, D3DTSS_ALPHAARG0, 1, true);
+        SetTextureStageState(i, D3DTSS_RESULTARG, 1, true);
+        SetTextureStageState(i, D3DTSS_CONSTANT, 0, true);
     }
     for (i = 0; i < samplerCount; ++i)
     {
-        SetSamplerState(i, 1, 1, true);
-        SetSamplerState(i, 2, 1, true);
-        SetSamplerState(i, 3, 1, true);
-        SetSamplerState(i, 4, 0, true);
-        SetSamplerState(i, 5, 1, true);
-        SetSamplerState(i, 6, 1, true);
-        SetSamplerState(i, 7, 0, true);
-        SetSamplerState(i, 8, 0, true);
-        SetSamplerState(i, 9, 0, true);
-        SetSamplerState(i, 10, param->GetMaxAnisotropy(), true);
-        SetSamplerState(i, 11, 0, true);
-        SetSamplerState(i, 12, 0, true);
-        SetSamplerState(i, 13, 0, true);
+        SetSamplerState(i, D3DSAMP_ADDRESSU, 1, true);
+        SetSamplerState(i, D3DSAMP_ADDRESSV, 1, true);
+        SetSamplerState(i, D3DSAMP_ADDRESSW, 1, true);
+        SetSamplerState(i, D3DSAMP_BORDERCOLOR, 0, true);
+        SetSamplerState(i, D3DSAMP_MAGFILTER, 1, true);
+        SetSamplerState(i, D3DSAMP_MINFILTER, 1, true);
+        SetSamplerState(i, D3DSAMP_MIPFILTER, 0, true);
+        SetSamplerState(i, D3DSAMP_MIPMAPLODBIAS, 0, true);
+        SetSamplerState(i, D3DSAMP_MAXMIPLEVEL, 0, true);
+        SetSamplerState(i, D3DSAMP_MAXANISOTROPY, param->GetMaxAnisotropy(), true);
+        SetSamplerState(i, D3DSAMP_SRGBTEXTURE, 0, true);
+        SetSamplerState(i, D3DSAMP_ELEMENTINDEX, 0, true);
+        SetSamplerState(i, D3DSAMP_DMAPOFFSET, 0, true);
     }
     SetVertexDeclaration(0, true);
     for (i = 0; i < streamCount; ++i)

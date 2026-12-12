@@ -173,10 +173,7 @@ class GFxFillStyle : public GNewOverrideBase
     {
         return (Type & GFxFill_Image_TestBit) != 0;
     }
-    bool IsClippedImageFill() const
-    {
-        return Type == GFxFill_ClippedSmoothImage || Type == GFxFill_ClippedImage;
-    }
+    bool IsClippedImageFill() const; // 0x00944420
     bool IsTiledImageFill() const
     {
         return Type == GFxFill_TiledSmoothImage || Type == GFxFill_TiledImage;

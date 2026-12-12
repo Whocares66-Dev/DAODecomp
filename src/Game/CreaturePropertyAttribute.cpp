@@ -20,6 +20,11 @@
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
+// VC8 emits these save template IDs in reverse order in .bss.
+int CreaturePropertyDepletable::s_saveTemplate;
+int CreaturePropertyAttribute::s_saveTemplate;
+int CreaturePropertySimple::s_saveTemplate;
+
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
 
@@ -706,8 +711,6 @@ void CreatureProperty::SetBase(float)
 void CreatureProperty::WriteToSave(Gff4::BlockRef *)
 {
 }
-
-int CreaturePropertyAttribute::s_saveTemplate;
 
 // the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
 int CreaturePropertyDepletable::vf00()

@@ -161,7 +161,7 @@ static int ProtoHttpFormatRequestHeader(ProtoHttpRef *ref, const char *url, cons
     {
         off += ds_snzprintf(ref->inpBuf + off, ref->inpMax - off, "Connection: Close\r\n");
     }
-    if (ds_stristr((unsigned char *)ref->appendHdr, (unsigned char *)"User-Agent:") == 0)
+    if (ds_stristr(ref->appendHdr, "User-Agent:") == 0)
     {
         off += ds_snzprintf(ref->inpBuf + off, ref->inpMax - off, "User-Agent: ProtoHttp %d.%d/DS %d.%d.%d.%d\r\n", 1,
                             2, 6, 3, 6, 0);
@@ -314,7 +314,7 @@ static unsigned int ProtoHttpParseHeader(ProtoHttpRef *ref)
         ref->hdrCode = ref->hdrCode * 10 + (*p++ & 0xf);
     }
     ref->bodySize = -1;
-    p = (char *)ds_stristr((unsigned char *)ref->inpBuf, (unsigned char *)"\nContent-Length:");
+    p = ds_stristr(ref->inpBuf, "\nContent-Length:");
     if (p != 0)
     {
         for (++p; *p >= ' ' && (*p < '0' || *p > '9'); ++p)
@@ -327,19 +327,19 @@ static unsigned int ProtoHttpParseHeader(ProtoHttpRef *ref)
         }
     }
     ref->lastModified = 0;
-    p = (char *)ds_stristr((unsigned char *)ref->inpBuf, (unsigned char *)"\nLast-Modified:");
+    p = ds_stristr(ref->inpBuf, "\nLast-Modified:");
     if (p != 0)
     {
         ref->lastModified = ds_strtotime(p + 15);
     }
-    if (ds_stristr((unsigned char *)ref->inpBuf, (unsigned char *)"\nTransfer-Encoding: chunked") != 0)
+    if (ds_stristr(ref->inpBuf, "\nTransfer-Encoding: chunked") != 0)
     {
         ref->chunked = 1;
     }
-    ref->locHdr = (char *)ds_stristr((unsigned char *)ref->inpBuf, (unsigned char *)"\nLocation:");
+    ref->locHdr = ds_stristr(ref->inpBuf, "\nLocation:");
     if (ref->closeConn == 0)
     {
-        ref->closeConn = (ds_stristr((unsigned char *)ref->inpBuf, (unsigned char *)"\nConnection: close") != 0);
+        ref->closeConn = (ds_stristr(ref->inpBuf, "\nConnection: close") != 0);
     }
     ds_strnzcpy(ref->hdrBuf, ref->inpBuf, sizeof(ref->hdrBuf));
     ref->infoResp = (((ref->hdrCode / 100) * 100) == 100);

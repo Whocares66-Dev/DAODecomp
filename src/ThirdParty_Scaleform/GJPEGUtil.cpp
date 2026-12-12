@@ -253,7 +253,7 @@ GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, const UByte *pbuffer, UPInt 
     CInfo.err = setup_jpeg_err(&JErr);
     if (JpegCreateDecompress(&CInfo, &JErr))
     {
-        CInfo.src = (jpeg_source_mgr *)new GJPEGRwSource(src);
+        CInfo.src = new GJPEGRwSource(src);
         JpegReadHeader(&CInfo, &JErr, 0);
     }
 }
@@ -267,11 +267,11 @@ bool GJPEGInputImpl_jpeglib::IsErrorOccurred() const
 // FUNCTION: 0x0090A940
 void GJPEGInputImpl_jpeglib::DiscardPartialBuffer()
 {
-    jpeg_source_mgr *source = static_cast<jpeg_source_mgr *>(CInfo.src);
+    GJPEGRwSource *source = static_cast<GJPEGRwSource *>(CInfo.src);
     if (source)
     {
-        source->bytes_in_buffer = 0;
-        source->next_input_byte = 0;
+        source->pub.bytes_in_buffer = 0;
+        source->pub.next_input_byte = 0;
     }
 }
 

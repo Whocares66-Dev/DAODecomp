@@ -3,10 +3,6 @@
 #include "OC3Ent/Face/FxObject.h"
 #include <stdlib.h>
 #include <new>
-#include "dao_vc8_intrin.h"
-
-void *__cdecl FUN_0041CDD0(unsigned int size, const char *, int);
-void __cdecl FUN_0041CDE0(void *p, int);
 
 namespace OC3Ent
 {
@@ -17,12 +13,17 @@ namespace Face
 FxMemoryAllocationPolicy gAllocationPolicy(0, 0, 0, 0, 0);
 FxUnknown_00A084E0 gMemoryPools[16];
 
+static inline void AllocateBlock(FxUnknown_00A08540 *&block)
+{
+    block = new (gAllocationPolicy.userAllocate(sizeof(FxUnknown_00A08540))) FxUnknown_00A08540;
+    block->next = 0;
+}
+
 static inline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int stride, unsigned char count)
 {
     pool.stride = stride;
     pool.count = count;
-    pool.head = static_cast<FxUnknown_00A08540 *>(gAllocationPolicy.userAllocate(sizeof(FxUnknown_00A08540)));
-    pool.head->next = 0;
+    AllocateBlock(pool.head);
     pool.head->Initialize(pool.stride, pool.count);
 }
 
@@ -43,14 +44,11 @@ static __forceinline void *AllocateFromPool(FxUnknown_00A084E0 &pool)
     while (p)
     {
         if (p->freeCount)
-        {
             return AllocateFromBlock(p, pool.stride);
-        }
         last = p;
         p = p->next;
     }
-    p = (FxUnknown_00A08540 *)gAllocationPolicy.userAllocate(16);
-    p->next = 0;
+    AllocateBlock(p);
     last->next = p;
     p->Initialize(pool.stride, pool.count);
     return AllocateFromBlock(p, pool.stride);
@@ -58,14 +56,11 @@ static __forceinline void *AllocateFromPool(FxUnknown_00A084E0 &pool)
 
 static inline void LinkFreeElements(unsigned char *entry, unsigned int stride, unsigned char count)
 {
-    unsigned char i = 0;
-    if (count)
-        do
-        {
-            ++i;
-            *entry = i;
-            entry += stride;
-        } while (i != count);
+    for (unsigned char i = 0; i != count; ++i)
+    {
+        *entry = i + 1;
+        entry += stride;
+    }
 }
 
 // FUNCTION: 0x00A08470
@@ -85,6 +80,18 @@ FxMemoryAllocationPolicy::~FxMemoryAllocationPolicy()
 void *__cdecl FUN_00A084A0(size_t size)
 {
     return malloc(size);
+}
+
+// Folded with the Fesl malloc and free callbacks at 0x0041CDD0 and 0x0041CDE0.
+// FaceFX passes a system name on allocation and an unsigned size on release.
+void *__cdecl AllocateDebugWithCRT(size_t size, const char *)
+{
+    return malloc(size);
+}
+
+void __cdecl FreeWithCRT(void *p, size_t)
+{
+    free(p);
 }
 
 // FUNCTION: 0x00A084B0
@@ -123,7 +130,7 @@ void FxUnknown_00A084E0::Clear()
         node->freeCount = 0;
         FxUnknown_00A08540 *old = node;
         node = node->next;
-        gAllocationPolicy.userFree(old, 16);
+        gAllocationPolicy.userFree(old, sizeof(*old));
     }
     head = 0;
     stride = 0;
@@ -145,67 +152,52 @@ void FUN_00A08590()
 {
     if (gAllocationPolicy.useMemoryPools)
     {
-        FxUnknown_00A084E0 *pool = gMemoryPools;
-        for (int i = 16; i != 0; --i)
-        {
-            pool->Clear();
-            ++pool;
-        }
+        for (unsigned i = 0; i < _countof(gMemoryPools); ++i)
+            gMemoryPools[i].Clear();
     }
+}
+
+static inline FxUnknown_00A08540 *FindBlock(const FxUnknown_00A084E0 &pool, const unsigned char *entry)
+{
+    unsigned span = pool.count * pool.stride;
+    for (FxUnknown_00A08540 *node = pool.head; node; node = node->next)
+        if (entry >= node->data && entry < node->data + span)
+            return node;
+    return 0;
 }
 
 // FUNCTION: 0x00A085C0
 void __cdecl FxFree(void *p, unsigned size)
 {
-    if (p)
+    if (!p)
+        return;
+
+    if (gAllocationPolicy.useMemoryPools)
     {
-        if (gAllocationPolicy.useMemoryPools)
+        for (unsigned i = 0; i < _countof(gMemoryPools); ++i)
         {
-            unsigned i;
-            i = 0;
-            do
-            {
-                if (gMemoryPools[i].stride >= size)
-                    goto found;
-                ++i;
-            } while (i < 16);
-            goto fallback;
-        found: {
-            FxUnknown_00A084E0 *pool = &gMemoryPools[i];
-            unsigned unit = pool->stride;
-            unsigned span = pool->count * unit;
-            FxUnknown_00A08540 *node = pool->head;
-            while (node)
-            {
-                if ((unsigned char *)p >= node->data && (unsigned char *)p < node->data + span)
-                    goto foundnode;
-                node = node->next;
-            }
-            node = 0;
-        foundnode:
-            *(unsigned char *)p = node->first;
-            unsigned index = ((unsigned char *)p - node->data) / unit;
+            if (gMemoryPools[i].stride < size)
+                continue;
+
+            const FxUnknown_00A084E0 &pool = gMemoryPools[i];
+            unsigned char *entry = static_cast<unsigned char *>(p);
+            unsigned stride = pool.stride;
+            // A pooled allocation must belong to one block of this size class.
+            FxUnknown_00A08540 *node = FindBlock(pool, entry);
+            *entry = node->first;
+            unsigned index = (entry - node->data) / stride;
             ++node->freeCount;
             node->first = index;
             return;
         }
-        }
-    fallback:
-        gAllocationPolicy.userFree(p, size);
     }
+    gAllocationPolicy.userFree(p, size);
 }
 
 // FUNCTION: 0x00A08650
 void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
 {
-    if (policy != &gAllocationPolicy)
-    {
-        gAllocationPolicy.allocationType = policy->allocationType;
-        gAllocationPolicy.useMemoryPools = policy->useMemoryPools;
-        gAllocationPolicy.userAllocate = policy->userAllocate;
-        gAllocationPolicy.userAllocateDebug = policy->userAllocateDebug;
-        gAllocationPolicy.userFree = policy->userFree;
-    }
+    gAllocationPolicy = *policy;
     switch (gAllocationPolicy.allocationType)
     {
     case 0:
@@ -215,9 +207,8 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
         break;
     case 1:
         gAllocationPolicy.userAllocate = FUN_00A084A0;
-        gAllocationPolicy.userAllocateDebug =
-            reinterpret_cast<FxMemoryAllocationPolicy::AllocateDebug>(&::FUN_0041CDD0);
-        gAllocationPolicy.userFree = reinterpret_cast<FxMemoryAllocationPolicy::Free>(&::FUN_0041CDE0);
+        gAllocationPolicy.userAllocateDebug = AllocateDebugWithCRT;
+        gAllocationPolicy.userFree = FreeWithCRT;
         break;
     }
     if (gAllocationPolicy.useMemoryPools)
@@ -246,12 +237,10 @@ void *__cdecl FxAlloc(unsigned int size)
 {
     if (gAllocationPolicy.useMemoryPools)
     {
-        for (unsigned int i = 0; i < 16; ++i)
+        for (unsigned int i = 0; i < _countof(gMemoryPools); ++i)
         {
             if (gMemoryPools[i].stride >= size)
-            {
                 return AllocateFromPool(gMemoryPools[i]);
-            }
         }
     }
     return gAllocationPolicy.userAllocate(size);

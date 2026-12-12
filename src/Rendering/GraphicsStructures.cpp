@@ -19,6 +19,7 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
+#include <stddef.h>
 #include <string.h>
 
 int g_primitiveSegments;
@@ -433,6 +434,13 @@ void __cdecl ShutdownPrimitives()
     g_primitiveDebugScene = 0;
 }
 
+// The primitive meshes use a FLOAT3 position followed by a packed D3DCOLOR.
+struct PrimitiveVertex
+{
+    Vector3 pos;
+    D3DCOLOR color;
+};
+
 static __forceinline void SetPrimitiveVertexElements(MeshChunk *chunk)
 {
     chunk->vertexElements = new VertexElement[3];
@@ -443,7 +451,7 @@ static __forceinline void SetPrimitiveVertexElements(MeshChunk *chunk)
     chunk->vertexElements[0].usageIndex = 0;
     chunk->vertexElements[0].method = D3DDECLMETHOD_DEFAULT;
     chunk->vertexElements[1].stream = 0;
-    chunk->vertexElements[1].offset = sizeof(Vector3);
+    chunk->vertexElements[1].offset = offsetof(PrimitiveVertex, color);
     chunk->vertexElements[1].type = D3DDECLTYPE_D3DCOLOR;
     chunk->vertexElements[1].usage = D3DDECLUSAGE_COLOR;
     chunk->vertexElements[1].usageIndex = 0;
@@ -456,14 +464,9 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     const Vector3f *lineVerts, unsigned int lineVertCount, const Vector3f *triVerts, int triVertCount,
     const Math::Vector4f *triColor, const Math::Vector4f *lineColor)
 {
-    struct Vertex
-    {
-        Vector3 pos;
-        unsigned int color;
-    };
     unsigned int triCount = triVertCount / 3u;
-    unsigned int vbSize = (lineVertCount + triVertCount) * sizeof(Vertex);
-    Vertex *verts = static_cast<Vertex *>(_alloca(vbSize));
+    unsigned int vbSize = (lineVertCount + triVertCount) * sizeof(PrimitiveVertex);
+    PrimitiveVertex *verts = static_cast<PrimitiveVertex *>(_alloca(vbSize));
     if (verts == 0)
     {
         return Multithreading::SynchSafePointer<ObjectBlueprint>(0);
@@ -509,7 +512,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
 
     MeshChunk *fillChunk = new MeshChunk;
     fillChunk->name = mesh.Get()->name + L"Fill";
-    fillChunk->vertexSize = sizeof(Vertex);
+    fillChunk->vertexSize = sizeof(PrimitiveVertex);
     fillChunk->storedVertexCount = triCount;
     fillChunk->indexCount = triCount * 3;
     fillChunk->primitiveType = 0;
@@ -523,7 +526,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
 
     MeshChunk *lineChunk = new MeshChunk;
     lineChunk->name = mesh.Get()->name + L"Line";
-    lineChunk->vertexSize = sizeof(Vertex);
+    lineChunk->vertexSize = sizeof(PrimitiveVertex);
     lineChunk->storedVertexCount = lineVertCount;
     lineChunk->indexCount = lineVertCount;
     lineChunk->primitiveType = 4;
@@ -566,7 +569,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
 }
 
 // The fourth float in the primitive vertex stream carries the packed ARGB bits.
-static __forceinline float PackedColor(const unsigned int &color)
+static inline float PackedColor(const unsigned int &color)
 {
     return reinterpret_cast<const float &>(color);
 }
@@ -656,7 +659,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = 0;
-    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(packed, vertexCount * 16, 2, 1, 0, 0);
+    mesh.Get()->deviceBuffer0 =
+        g_primitiveGraphicsDriver->CreateVertexStream(packed, vertexCount * sizeof(PrimitiveVertex), 2, 1, 0, 0);
     mesh.Get()->deviceBuffer1 =
         g_primitiveGraphicsDriver->CreateIndexStream(indices, triangleCount * 6, 2, mesh.Get()->indexFormat);
     delete[] vertices;
@@ -668,7 +672,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
 
     MeshChunk *bottomChunk = new MeshChunk;
     bottomChunk->name = mesh.Get()->name;
-    bottomChunk->vertexSize = 16;
+    bottomChunk->vertexSize = sizeof(PrimitiveVertex);
     bottomChunk->storedVertexCount = g_primitiveSegments * rings;
     bottomChunk->indexCount = g_primitiveSegments * rings * 3;
     bottomChunk->primitiveType = 0;
@@ -684,7 +688,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         topChunk = new MeshChunk;
 
         topChunk->name = mesh.Get()->name;
-        topChunk->vertexSize = 16;
+        topChunk->vertexSize = sizeof(PrimitiveVertex);
         topChunk->storedVertexCount = g_primitiveSegments * rings;
         topChunk->indexCount = g_primitiveSegments * rings * 3;
         topChunk->primitiveType = 0;
@@ -702,7 +706,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         tubeChunk = new MeshChunk;
 
         tubeChunk->name = mesh.Get()->name;
-        tubeChunk->vertexSize = 16;
+        tubeChunk->vertexSize = sizeof(PrimitiveVertex);
         tubeChunk->storedVertexCount = g_primitiveSegments * 2;
         tubeChunk->indexCount = g_primitiveSegments * 6;
         tubeChunk->primitiveType = 0;
@@ -792,7 +796,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
     mesh.Get()->indexFormat = 0;
-    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * 16, 2, 1, 0, 0);
+    mesh.Get()->deviceBuffer0 =
+        g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * sizeof(PrimitiveVertex), 2, 1, 0, 0);
     if (indices && indexCount > 0)
         mesh.Get()->deviceBuffer1 =
             g_primitiveGraphicsDriver->CreateIndexStream(indices, indexCount * 2, 2, mesh.Get()->indexFormat);
@@ -802,10 +807,10 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     mesh.Get()->name.Assign(L"Primitive");
     mesh.Get()->version = 1;
     mesh.Get()->driver = g_primitiveGraphicsDriver;
-    mesh.Get()->vertexByteSize = count * 16;
+    mesh.Get()->vertexByteSize = count * sizeof(PrimitiveVertex);
     MeshChunk *chunk = new MeshChunk;
     chunk->name = mesh.Get()->name;
-    chunk->vertexSize = 16;
+    chunk->vertexSize = sizeof(PrimitiveVertex);
     chunk->storedVertexCount = primitiveCount;
     chunk->indexCount = indexCount;
     chunk->primitiveType = type;

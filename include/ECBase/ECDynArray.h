@@ -205,10 +205,9 @@ template <class T> class ECDynArray : public std::vector<T>
     // IndexOf, else the count (null start tested first) and push_back; returns
     // the element's index
     int FindOrAppend(const T &value);
-    // 0x0071D410 (one folded body; the library calls it std::vector<unsigned
-    // int>::append): __thiscall, ret 4, the other array by address; appends its
-    // elements (ItemLocation::MoveItemList adds a move's displaced items to its
-    // own).
+    // At 0x0071D410 GOG folds the unsigned ability list and the CCItem * displaced-item list.
+    // CombatAnimTable's int list and MaterialPass's parameter pointers share 0x00A3AC00.
+    // Both bodies take the other array by address (__thiscall, ret 4).
     void append(const ECDynArray *other);
     // 0x00541AA0 (<GraphicsStructures::EmitterAttachmentShape>,
     // ObjectNodeEmitter::BindToPhysicsShapes 0x005420F0):

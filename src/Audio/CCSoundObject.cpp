@@ -7,6 +7,7 @@
 #include "SoundManager.h"
 #include "CCArea.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "CClientExoApp.h"
 #include "Gff4/RootedFile.h"
 #include "CCModule.h"
@@ -21,17 +22,15 @@ inline float DecibelToLinear(float v)
     return pow(10.0f, (float)(v / 20.0));
 }
 
-void RemoveFromArea();
-
 // FUNCTION: 0x007C1F10
 CCSoundObject::CCSoundObject(int objectId) : CCObject(DAT_00B59404, objectId)
 {
     maxDistanceMult = 0.0f;
     eventInstance = 0;
-    active = 1;
-    playingAsked = 0;
-    occludable = 1;
-    field_0x4a4 = 0;
+    active = true;
+    playingAsked = false;
+    occludable = true;
+    addToArea = false;
     inWorld = 0;
     SetVisible(true);
 }
@@ -41,7 +40,7 @@ void CCSoundObject::Stop()
 {
     if (eventInstance != 0)
     {
-        playingAsked = 0;
+        playingAsked = false;
         eventInstance->Stop(0);
     }
 }
@@ -71,7 +70,7 @@ void CCSoundObject::OnOrientationChanged()
 // FUNCTION: 0x007C2060
 void CCSoundObject::SetAddToAreaFlag(bool flag)
 {
-    field_0x4a4 = flag;
+    addToArea = flag;
 }
 
 // From src/Audio/0x007C2090_CCSoundObject_SetActive.cpp
@@ -105,7 +104,7 @@ void CCSoundObject::Play()
 {
     if (eventInstance != 0)
     {
-        playingAsked = 1;
+        playingAsked = true;
         CCArea *area = GetArea();
         if (area != 0)
         {
@@ -120,7 +119,7 @@ void CCSoundObject::Play()
 // FUNCTION: 0x007C2150
 void CCSoundObject::AIUpdate(float dt)
 {
-    if (active != 0 && playingAsked == 0 && inWorld != 0)
+    if (active && !playingAsked && inWorld != 0)
     {
         SoundManager *sm = SoundManager::Get();
         if (sm->gameMode != 9)
@@ -196,14 +195,8 @@ int CCSoundObject::CreateEventInstance()
         }
         eventInstance->occludable = occludable;
     }
-    Math::Vector4f orient;
-    Math::Vector4f pos;
-    pos.x = position.x;
-    pos.y = position.y;
-    pos.z = position.z;
-    orient.x = orientation.x;
-    orient.y = orientation.y;
-    orient.z = orientation.z;
+    Math::Vector4f pos(position.x, position.y, position.z);
+    Math::Vector4f orient(orientation.x, orientation.y, orientation.z);
     SetPosition(&pos, true);
     SetOrientation(&orient);
     if (maxDistanceMult > 0.0f)
@@ -276,11 +269,9 @@ CCSoundObject::~CCSoundObject()
     if (eventInstance != 0)
     {
         eventInstance->Stop(0);
-        SoundEventInstance *p = eventInstance;
-        if (p != 0)
+        if (eventInstance)
         {
-            p->~SoundEventInstance();
-            ::operator delete(p);
+            delete eventInstance;
             eventInstance = 0;
         }
     }
@@ -300,30 +291,29 @@ int CCSoundObject::LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct)
 
 // From src/Audio/0x007C2970_CCSoundObject_SaveToStruct.cpp
 // FUNCTION: 0x007C2970
-void CCSoundObject::SaveToStruct(Gff4::BlockRef *saveStruct)
+void CCSoundObject::SaveToStruct(Gff4::BlockRef *blk)
 {
-    Gff4::BlockRef *blk = saveStruct;
-    CCObject::SaveToStruct(saveStruct);
-    blk->SetStringById(0x4204, &tagText);
-    blk->SetInt32(0x4205, active);
-    blk->SetStringById(0x4206, &sound);
-    blk->SetFloat(0x4207, position.x);
-    blk->SetFloat(0x4208, position.y);
-    blk->SetFloat(0x4209, position.z);
-    blk->SetFloat(0x420a, orientation.x);
-    blk->SetFloat(0x420b, orientation.y);
-    blk->SetFloat(0x420c, orientation.z);
-    blk->SetFloat(0x420d, 1.0f);
-    blk->SetFloat(0x420e, volume);
-    blk->SetFloat(0x420f, pitch);
-    blk->SetInt32(0x4210, fadeInMs);
-    blk->SetInt32(0x4211, fadeOutMs);
-    blk->SetFloat(0x4212, maxDistanceMult);
-    blk->SetFloat(0x4213, coneInside);
-    blk->SetFloat(0x4214, coneOutside);
-    blk->SetFloat(0x4215, coneVolume);
-    blk->SetInt32(0x4216, priority);
-    blk->SetInt32(0x4217, occludable);
+    CCObject::SaveToStruct(blk);
+    blk->SetStringById(Gff4::FieldId::SavegameSoundTag, &tagText);
+    blk->SetInt32(Gff4::FieldId::SavegameSoundActive, active);
+    blk->SetStringById(Gff4::FieldId::SavegameSoundName, &sound);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundXPosition, position.x);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundYPosition, position.y);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundZPosition, position.z);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundXOrientation, orientation.x);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundYOrientation, orientation.y);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundZOrientation, orientation.z);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundWOrientation, 1.0f);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundVolume, volume);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundPitch, pitch);
+    blk->SetInt32(Gff4::FieldId::SavegameSoundFadeIn, fadeInMs);
+    blk->SetInt32(Gff4::FieldId::SavegameSoundFadeOut, fadeOutMs);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundMaxDistanceMult, maxDistanceMult);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundConeInside, coneInside);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundConeOutside, coneOutside);
+    blk->SetFloat(Gff4::FieldId::SavegameSoundConeVolume, coneVolume);
+    blk->SetInt32(Gff4::FieldId::SavegameSoundPriority, priority);
+    blk->SetInt32(Gff4::FieldId::SavegameSoundOccludable, occludable);
 }
 
 // FUNCTION: 0x007C2B20
@@ -332,58 +322,51 @@ CCSoundObjectPannable::CCSoundObjectPannable(CCTriggerAudioVolume *owner, int ob
     ownerVolume = owner;
     unk4B4 = 1.0f;
     unk4B0 = 1.0f;
-    Vector3f zero;
-    _mm_store_ps(&lastListenerPosition.x, _mm_load_ps(&zero.x));
+    lastListenerPosition = Vector3f();
     positionUpdateTimer = 0.0f;
 }
 
-static inline const ECBase::ECString &ZeroStringRef(void *&zeroSlot)
+// The two string lookups pass a single zero word in the GOG executable.
+// SaveTemplate includes both fields, so GetStringById does not copy this fallback for those saves.
+static inline const ECBase::ECString &ZeroStringRef(const unsigned int &value)
 {
-    zeroSlot = 0;
-    return *reinterpret_cast<const ECBase::ECString *>(&zeroSlot);
+    return reinterpret_cast<const ECBase::ECString &>(value);
 }
 
-static inline unsigned int ReadSaveDword(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
+static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id)
 {
-    zeroSlot = 0;
-    return blk->GetRawDword(id, reinterpret_cast<const unsigned int &>(zeroSlot));
-}
-
-static inline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
-{
-    zeroSlot = 0;
-    return blk->GetFloat(id, *reinterpret_cast<const float *>(&zeroSlot));
+    float value;
+    memset(&value, 0, sizeof(value));
+    return blk->GetFloat(id, value);
 }
 
 // FUNCTION: 0x007C2BE0
-int CCSoundObject::LoadFromSaveStruct(void *saveStruct)
+int CCSoundObject::LoadFromSaveStruct(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *blk = static_cast<Gff4::BlockRef *>(saveStruct);
-    int ok = CCObject::LoadFromStruct(blk);
-
+    int ok = CCObject::LoadFromStruct(saveStruct);
     ok |= 1;
-    tagText = blk->GetStringById(0x4204, ZeroStringRef(saveStruct));
-    active = ReadSaveDword(blk, 0x4205, saveStruct) != 0;
-    sound = blk->GetStringById(0x4206, ZeroStringRef(saveStruct));
-    position.x = ReadSaveFloat(blk, 0x4207, saveStruct);
-    position.y = ReadSaveFloat(blk, 0x4208, saveStruct);
-    position.z = ReadSaveFloat(blk, 0x4209, saveStruct);
-    orientation.x = ReadSaveFloat(blk, 0x420a, saveStruct);
-    orientation.y = ReadSaveFloat(blk, 0x420b, saveStruct);
-    orientation.z = ReadSaveFloat(blk, 0x420c, saveStruct);
-    orientation.w = ReadSaveFloat(blk, 0x420d, saveStruct);
-    volume = ReadSaveFloat(blk, 0x420e, saveStruct);
-    pitch = ReadSaveFloat(blk, 0x420f, saveStruct);
-    fadeInMs = ReadSaveDword(blk, 0x4210, saveStruct);
-    fadeOutMs = ReadSaveDword(blk, 0x4211, saveStruct);
-    maxDistanceMult = ReadSaveFloat(blk, 0x4212, saveStruct);
-    coneInside = ReadSaveFloat(blk, 0x4213, saveStruct);
-    coneOutside = ReadSaveFloat(blk, 0x4214, saveStruct);
-    coneVolume = ReadSaveFloat(blk, 0x4215, saveStruct);
-    priority = ReadSaveDword(blk, 0x4216, saveStruct);
-    occludable = ReadSaveDword(blk, 0x4217, saveStruct) != 0;
-    int g = CGameObject_data.Get();
-    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, g);
+    tagText = saveStruct->GetStringById(Gff4::FieldId::SavegameSoundTag, ZeroStringRef(0));
+    active = saveStruct->GetRawDword(Gff4::FieldId::SavegameSoundActive, 0) != 0;
+    sound = saveStruct->GetStringById(Gff4::FieldId::SavegameSoundName, ZeroStringRef(0));
+    position.x = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundXPosition);
+    position.y = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundYPosition);
+    position.z = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundZPosition);
+    orientation.x = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundXOrientation);
+    orientation.y = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundYOrientation);
+    orientation.z = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundZOrientation);
+    orientation.w = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundWOrientation);
+    volume = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundVolume);
+    pitch = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundPitch);
+    fadeInMs = saveStruct->GetRawDword(Gff4::FieldId::SavegameSoundFadeIn, 0);
+    fadeOutMs = saveStruct->GetRawDword(Gff4::FieldId::SavegameSoundFadeOut, 0);
+    maxDistanceMult = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundMaxDistanceMult);
+    coneInside = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundConeInside);
+    coneOutside = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundConeOutside);
+    coneVolume = ReadSaveFloat(saveStruct, Gff4::FieldId::SavegameSoundConeVolume);
+    priority = saveStruct->GetRawDword(Gff4::FieldId::SavegameSoundPriority, 0);
+    occludable = saveStruct->GetRawDword(Gff4::FieldId::SavegameSoundOccludable, 0) != 0;
+    int id = CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, id);
     return ok;
 }
 
@@ -416,11 +399,8 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                 eventInstance->Set3DPosition(&listener);
                 return;
             }
-            __m128 previous = _mm_load_ps(&lastListenerPosition.x);
-            __m128 current = _mm_load_ps(&listener.x);
-            _ReadBarrier();
-            _mm_store_ps(&d.x, _mm_sub_ps(current, previous));
-            dist = Vector3::Magnitude(*(Vector3 *)&d);
+            d.v = _mm_sub_ps(listener.v, lastListenerPosition.simd);
+            dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(d));
             float four = 4.0f;
             if (positionUpdateTimer >= (double)s_placedRearmSeconds || dist > four)
             {
@@ -438,9 +418,8 @@ void CCSoundObjectPannable::AIUpdate(float seconds)
                     eventInstance->Set3DPosition(&d);
                     Math::Vector4f n;
                     Math::Vector4f diff;
-                    _mm_store_ps(&diff.x, _mm_sub_ps(listener.v, _mm_load_ps(&d.x)));
-                    eventInstance->Set3DOrientation(
-                        (const Math::Vector4f *)Vector3::Normalized(&n, &diff));
+                    diff.v = _mm_sub_ps(listener.v, d.v);
+                    eventInstance->Set3DOrientation(Vector3::Normalized(&n, &diff));
                     positionUpdateTimer = s_placedRearmSeconds;
                 }
             }
@@ -458,7 +437,7 @@ void CCSoundObject::AddToArea(CCArea *area)
     {
         list.push_back(id);
     }
-    if (field_0x4a4 != 0)
+    if (addToArea)
     {
         SetAddToAreaFlag(true);
     }
@@ -468,29 +447,29 @@ void CCSoundObject::AddToArea(CCArea *area)
 // FUNCTION: 0x007C3170
 unsigned int CCSoundObject::SaveTemplate(Gff4::RootedFile *schema)
 {
-    Gff4::Template local(0x31444e53);
+    Gff4::Template local(0x31444e53); // SND1
     CCObject::SaveSchema_IdTagPosition(&local, schema);
-    AddField(local, 0x4204, 0xe);
-    AddField(local, 0x4205, 5);
-    AddField(local, 0x4206, 0xe);
-    AddField(local, 0x4207, 8);
-    AddField(local, 0x4208, 8);
-    AddField(local, 0x4209, 8);
-    AddField(local, 0x420a, 8);
-    AddField(local, 0x420b, 8);
-    AddField(local, 0x420c, 8);
-    AddField(local, 0x420d, 8);
-    AddField(local, 0x420e, 8);
-    AddField(local, 0x420f, 8);
-    AddField(local, 0x4210, 5);
-    AddField(local, 0x4211, 5);
-    AddField(local, 0x4212, 8);
-    AddField(local, 0x4213, 8);
-    AddField(local, 0x4214, 8);
-    AddField(local, 0x4215, 8);
-    AddField(local, 0x4216, 5);
-    AddField(local, 0x4217, 5);
-    return ((Gff4::RootedFile *)schema)->AddTemplate(&local);
+    AddField(local, Gff4::FieldId::SavegameSoundTag, 0xe);
+    AddField(local, Gff4::FieldId::SavegameSoundActive, 5);
+    AddField(local, Gff4::FieldId::SavegameSoundName, 0xe);
+    AddField(local, Gff4::FieldId::SavegameSoundXPosition, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundYPosition, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundZPosition, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundXOrientation, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundYOrientation, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundZOrientation, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundWOrientation, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundVolume, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundPitch, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundFadeIn, 5);
+    AddField(local, Gff4::FieldId::SavegameSoundFadeOut, 5);
+    AddField(local, Gff4::FieldId::SavegameSoundMaxDistanceMult, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundConeInside, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundConeOutside, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundConeVolume, 8);
+    AddField(local, Gff4::FieldId::SavegameSoundPriority, 5);
+    AddField(local, Gff4::FieldId::SavegameSoundOccludable, 5);
+    return schema->AddTemplate(&local);
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)

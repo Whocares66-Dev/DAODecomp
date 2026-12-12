@@ -154,13 +154,6 @@ extern const unsigned int DAT_00AF0444;
 extern const int DAT_00AF0454;
 extern const unsigned int DAT_00AF0458;
 
-// FUNCTION: 0x00899700
-void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
-{
-    fileType = type;
-    fileVersion = version;
-}
-
 // FUNCTION: 0x00642BA0
 SaveGame::SaveGame() : timestamp(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
 {
@@ -886,12 +879,6 @@ unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, const unsigned long lo
     return defaultValue;
 }
 
-// folded in the exe with Stub::SetDword_0x8 (0x0041CD70)
-void Gff4::FileHeader::SetPlatform(int value)
-{
-    platform = value;
-}
-
 static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
@@ -1223,12 +1210,6 @@ tail:
 }
 
 int SaveGame::s_areaTemplate;
-
-int CCTrigger::s_saveTemplate;
-
-int CreaturePropertySimple::s_saveTemplate;
-
-int CreaturePropertyDepletable::s_saveTemplate;
 
 // The executable's front() of the directory list is the ECList cursor operation behind a default cursor.
 // FUNCTION: 0x00645630 ECBase::ECList<ECFileAccess::DirectoryEntry>::front

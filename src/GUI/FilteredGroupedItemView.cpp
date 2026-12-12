@@ -17,10 +17,7 @@
 #include "CCParty.h"
 #include "ItemIteratorHandle.h"
 
-
 extern CClientOptions *g_ClientOptions;
-
-typedef FilteredGroupedItemView::Entry ItemViewEntry;
 
 typedef Map<unsigned int, ItemFilter *>::Tree FilterEntries;
 
@@ -28,11 +25,10 @@ typedef FilterEntries::_Mybase FilterTree;
 
 template __declspec(noinline) void FilterTree::_Erase(FilterTree::_Nodeptr);
 
-
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
 static inline void RegisterEntryMember(FilteredGroupedItemView::MemberTable *table, const ECBase::ECString &name,
-                                              SmartData::IAttribute *member)
+                                       SmartData::IAttribute *member)
 {
     unsigned int key = Crc32Wide(name.c_str(), name.size());
     table->AddMember(key, member);
@@ -161,10 +157,8 @@ bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry &a, const En
 }
 
 // FUNCTION: 0x007F8E70 std::vector<FilteredGroupedItemView::Entry>::_Destroy
-template void std::vector<ItemViewEntry>::_Destroy(pointer, pointer);
 
 // FUNCTION: 0x007F8EA0 std::vector<FilteredGroupedItemView::Entry>::_Tidy
-template void std::vector<ItemViewEntry>::_Tidy();
 
 // FUNCTION: 0x007F93A0
 template <> void Map<unsigned int, ItemFilter *>::DeleteValues()
@@ -175,50 +169,32 @@ template <> void Map<unsigned int, ItemFilter *>::DeleteValues()
 }
 
 // FUNCTION: 0x007F9430 std::vector<FilteredGroupedItemView::Entry>::~vector
-template std::vector<ItemViewEntry>::~vector();
 
 // FUNCTION: 0x007F9910 std::vector<FilteredGroupedItemView::Entry>::erase
-template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::erase(iterator, iterator);
 
 // FUNCTION: 0x007F9FD0 std::vector<FilteredGroupedItemView::Entry>::clear
-template void std::vector<ItemViewEntry>::clear();
 
 // FUNCTION: 0x007FA010 std::vector<FilteredGroupedItemView::Entry>::_Ufill
-template ItemViewEntry *std::vector<ItemViewEntry>::_Ufill(pointer, size_type, const ItemViewEntry &);
 
 // FUNCTION: 0x007FA110 std::vector<FilteredGroupedItemView::Entry>::reserve
-template void std::vector<ItemViewEntry>::reserve(size_type);
 
 // FUNCTION: 0x007FA250 std::vector<FilteredGroupedItemView::Entry>::_Buy
-template bool std::vector<ItemViewEntry>::_Buy(size_type);
 
 // FUNCTION: 0x007FA2A0 std::vector<FilteredGroupedItemView::Entry>::_Insert_n
-template void std::vector<ItemViewEntry>::_Insert_n(iterator, size_type, const ItemViewEntry &);
 
-// FUNCTION: 0x007FA640
-template <> void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ReserveIfAboveSize(unsigned int count)
-{
-    if (count > size())
-        reserve(count);
-}
+// FUNCTION: 0x007FA640 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ReserveIfAboveSize
 
 // FUNCTION: 0x007FA680 std::vector<FilteredGroupedItemView::Entry>::operator=
-template std::vector<ItemViewEntry> &std::vector<ItemViewEntry>::operator=(const std::vector<ItemViewEntry> &);
 
 // FUNCTION: 0x007FA810 std::vector<FilteredGroupedItemView::Entry>::resize
-template void std::vector<ItemViewEntry>::resize(size_type, ItemViewEntry);
 
 // FUNCTION: 0x007FA930 std::vector<FilteredGroupedItemView::Entry>::insert
-template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::insert(iterator, const ItemViewEntry &);
 
 // FUNCTION: 0x007FAB30 std::vector<FilteredGroupedItemView::Entry>::push_back
-template void std::vector<ItemViewEntry>::push_back(const ItemViewEntry &);
 
 // FUNCTION: 0x007FAD30 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
-template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x007FADB0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear
-template void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear(bool);
 
 // FUNCTION: 0x007FAEB0
 FilteredGroupedItemView::FilteredGroupedItemView(ItemLocation *itemSource)
@@ -254,7 +230,6 @@ inline void FilteredGroupedItemView::RegisterClass()
 }
 
 // FUNCTION: 0x007FB3A0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
-template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(const ECBase::ECDynArray<ItemViewEntry> &);
 
 // FUNCTION: 0x007FB400
 FilteredGroupedItemView::FilteredGroupedItemView(const FilteredGroupedItemView &other)
@@ -333,8 +308,7 @@ void FilteredGroupedItemView::Refresh(ItemLocation *loc)
             SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> &destination =
                 entries[entries.InlineSize() - 1].abilityInstance;
             int ability = item->abilityId.Get();
-            destination.Set((
-                stats->GetAbilityGuiInfo(ability, &item->tagText)));
+            destination.Set((stats->GetAbilityGuiInfo(ability, &item->tagText)));
         }
         else
         {

@@ -10,19 +10,9 @@
 #include "ECMemory/ECMemory.h"
 #include "Console/ConsoleString.h"
 #include "ECBase/ECString.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <string>
 #include "Graphics/MemoryFootprintTally.h"
+#include <string.h>
 
-void *__cdecl memset(void *dst, int value, unsigned int count);
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
-// From src/App/0x008449A0_Console_ConsoleString_SetText.cpp
-
-// From
-// src/Rendering/0x0086FED0_D3DDriver_D3DVertexStreamDriver_OnDeviceReset.cpp
 // FUNCTION: 0x0086FED0
 void D3DDriver::D3DVertexStreamDriver::OnDeviceReset(IDirect3DDevice9 *device)
 {
@@ -57,8 +47,6 @@ void D3DDriver::D3DVertexStreamDriver::OnDeviceLost(IDirect3DDevice9 *)
     vertexBuffer = 0;
 }
 
-// From
-// src/Rendering/0x0086FF90_D3DDriver_D3DIndexStreamDriver_OnDeviceReset.cpp
 // FUNCTION: 0x0086FF90
 void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
 {
@@ -79,7 +67,6 @@ void D3DDriver::D3DIndexStreamDriver::OnDeviceReset(IDirect3DDevice9 *target)
     }
 }
 
-// From src/Rendering/0x00870020_D3DDriver_D3DVertexStreamDriver_Lock.cpp
 // FUNCTION: 0x00870020
 void *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, unsigned flags)
 {
@@ -102,7 +89,6 @@ void *D3DDriver::D3DVertexStreamDriver::Lock(unsigned offset, unsigned size, uns
     return data;
 }
 
-// From src/Rendering/0x008700A0_D3DDriver_D3DVertexStreamDriver_Unlock.cpp
 // FUNCTION: 0x008700A0
 void D3DDriver::D3DVertexStreamDriver::Unlock()
 {
@@ -114,7 +100,6 @@ void D3DDriver::D3DVertexStreamDriver::Unlock()
     }
 }
 
-// From src/Rendering/0x008700C0_D3DDriver_D3DIndexStreamDriver_Lock.cpp
 // FUNCTION: 0x008700C0
 void *D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int size, unsigned int flags)
 {
@@ -131,7 +116,6 @@ void *D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int si
     return data;
 }
 
-// From src/Rendering/0x00870130_D3DDriver_D3DIndexStreamDriver_Unlock.cpp
 // FUNCTION: 0x00870130
 void D3DDriver::D3DIndexStreamDriver::Unlock()
 {
@@ -143,7 +127,6 @@ void D3DDriver::D3DIndexStreamDriver::Unlock()
     }
 }
 
-// From src/Rendering/0x00870150_D3DDriver_D3DVertexStreamDriver_BindStream.cpp
 // FUNCTION: 0x00870150
 bool D3DDriver::D3DVertexStreamDriver::BindStream(D3DStateCache *cache, unsigned int stream, int offset, int stride,
                                                   unsigned int flags, bool force)
@@ -166,40 +149,32 @@ bool D3DDriver::D3DVertexStreamDriver::BindStream(D3DStateCache *cache, unsigned
     return true;
 }
 
-// From
-// src/Rendering/0x008701C0_D3DDriver_D3DVertexStreamDriver_ResetFrequency.cpp
 // FUNCTION: 0x008701C0
 void D3DDriver::D3DVertexStreamDriver::ResetFrequency(D3DStateCache *cache, int stream)
 {
     cache->SetStreamSourceFreq(stream, 1, false);
 }
 
-// From
-// src/Rendering/0x008701E0_D3DDriver_D3DVertexStreamDriver_GetMemoryFootprint.cpp
 // FUNCTION: 0x008701E0
 void D3DDriver::D3DVertexStreamDriver::GetMemoryFootprint(int *objectBytes, int *bufferBytes)
 {
     *objectBytes = 0;
     *bufferBytes = 0;
-    *objectBytes += 0x50;
+    *objectBytes += sizeof(*this);
     *objectBytes = bufferSize + *objectBytes;
     *bufferBytes += bufferSize;
 }
 
-// From
-// src/Rendering/0x00870210_D3DDriver_D3DIndexStreamDriver_GetMemoryFootprint.cpp
 // FUNCTION: 0x00870210
 void D3DDriver::D3DIndexStreamDriver::GetMemoryFootprint(int *size, int *extra)
 {
     *size = 0;
     *extra = 0;
-    *size += 0x4c;
+    *size += sizeof(*this);
     *size = *size + length;
     *extra += length;
 }
 
-// From
-// src/Rendering/0x00870260_D3DDriver_D3DVertexStreamDriver_D3DVertexStreamDriver.cpp
 // FUNCTION: 0x00870240 Graphics::RenderStream::~RenderStream
 // FUNCTION: 0x00870260
 D3DDriver::D3DVertexStreamDriver::~D3DVertexStreamDriver()
@@ -221,8 +196,8 @@ ECBase::ECString *Console::ConsoleString::GetText()
     return &str;
 }
 
-// From
-// src/Rendering/0x00870330_D3DDriver_D3DVertexStreamDriver_D3DVertexStreamDriver.cpp
+// FUNCTION: 0x00870310 [thunk]:D3DDriver::D3DVertexStreamDriver::`vector deleting destructor'
+// FUNCTION: 0x00870320 [thunk]:D3DDriver::D3DVertexStreamDriver::`vector deleting destructor'
 // FUNCTION: 0x00870330
 D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *vb, unsigned int size,
                                                         unsigned int usage, const void *init, int p5, bool p6, bool p7,
@@ -255,19 +230,17 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
     unk4 = 9;
 }
 
+// FUNCTION: 0x00870440 D3DDriver::D3DVertexStreamDriver::`scalar deleting destructor'
+// FUNCTION: 0x00870460 std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,1> >::find
 // FUNCTION: 0x008704D0
 template <> bool DefaultSet<unsigned int>::Contains(const unsigned int *key)
 {
     return set.find(*key) != set.end();
 }
 
-// FUNCTION: 0x00870780
-template <> void DefaultSet<unsigned int>::Insert(const unsigned int &value)
-{
-    set.insert(value);
-}
-
-// From src/Rendering/0x008707A0_Graphics_MemoryFootprintTally_Add.cpp
+// FUNCTION: 0x00870510 std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,1> >::_Insert
+// FUNCTION: 0x00870710 std::_Tree<std::_Tset_traits<unsigned int,std::less<unsigned int>,std::allocator<unsigned int>,1> >::insert
+// FUNCTION: 0x00870780 DefaultSet<unsigned int>::Insert
 // FUNCTION: 0x008707A0
 void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
 {
@@ -291,8 +264,6 @@ void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
     }
 }
 
-// From
-// src/Rendering/0x00870810_D3DDriver_D3DVertexStreamDriver_CollectResourceFootprint.cpp
 // FUNCTION: 0x00870810
 void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
@@ -311,8 +282,6 @@ IDirect3DVertexBuffer9 *D3DDriver::D3DVertexStreamDriver::GetVertexBuffer()
     return vertexBuffer;
 }
 
-// From
-// src/Rendering/0x00870830_D3DDriver_D3DIndexStreamDriver_CollectResourceFootprint.cpp
 // FUNCTION: 0x00870830
 void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {

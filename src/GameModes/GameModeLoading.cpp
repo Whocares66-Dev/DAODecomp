@@ -108,7 +108,6 @@
 // Worker copies the slot folder through the string copy at 0x004C2510 (call at 0x006C6A24).
 template __declspec(noinline) std::basic_string<
     wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(const ECBase::PoolString &);
-class GameModeData;
 
 namespace
 {
@@ -231,12 +230,11 @@ enum SaveKind
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-class CProjectileManager;
-
 CClientExoApp *g_clientExoApp;
 
 extern ECBase::ECString g_emptyString;
 
+// The executable uses a direct call to the GetTickCount thunk.
 extern "C" DWORD __stdcall GetTickCount();
 
 extern CTlkTable *g_tlkTable;
@@ -347,8 +345,8 @@ ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
     areaTag = src.areaTag;
     waypointTag = src.waypointTag;
     flags7C = src.flags7C;
-    position.v = src.position.v;
-    facing.v = src.facing.v;
+    position = src.position;
+    facing = src.facing;
     return *this;
 }
 
@@ -450,7 +448,8 @@ void GameModeLoadingState::SetSaveStep(int value)
 
 // From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
 // FUNCTION: 0x006C57C0
-GameModeLoading::GameModeLoading(GameModeController *a, CameraRig *b) : GameMode(a, b), loadKind(LoadIdle), loadingResources()
+GameModeLoading::GameModeLoading(GameModeController *a, CameraRig *b)
+    : GameMode(a, b), loadKind(LoadIdle), loadingResources()
 {
     guardArg = a;
     interruptible = false;
@@ -461,8 +460,7 @@ GameModeLoading::GameModeLoading(GameModeController *a, CameraRig *b) : GameMode
     loadEndTick = 0;
     disablesSaving = 1;
     enablesSaving = 0;
-    GameModeLoadingState *p = new GameModeLoadingState();
-    state = p;
+    state = new GameModeLoadingState();
 }
 
 // From src/GameModes/0x006C58C0_GameModeLoading_IsInterruptible.cpp
@@ -602,7 +600,13 @@ void GameModeLoading::FailLoad(int code)
     g_clientExoApp->SetGameMode(ScriptConst::GM_PREGAME, 0, data);
 }
 
-// From src/GameModes/0x006C5C50_GameModeLoading_SwitchToArrivalArea.cpp
+// Facing straight down marks an arrival without an explicit direction.
+static __forceinline bool IsDownDirection(const Math::Vector4f &direction)
+{
+    __declspec(align(16)) Vector3 down(0.0f, 0.0f, -1.0f);
+    return Vector3::Equals(reinterpret_cast<const Vector3 *>(&direction), &down);
+}
+
 // FUNCTION: 0x006C5C50
 void GameModeLoading::SwitchToArrivalArea()
 {
@@ -640,35 +644,21 @@ void GameModeLoading::SwitchToArrivalArea()
                     CCWayPoint *wp = g_clientExoApp->GetWayPointById(id);
                     if (wp != 0)
                     {
-                        arrivalPoint.position.v = wp->position.v;
-                        arrivalPoint.facing.v = wp->orientation.v;
+                        arrivalPoint.position = wp->position;
+                        arrivalPoint.facing = wp->orientation;
                     }
                 }
-                __declspec(align(16)) struct ArrivalVec4
-                {
-                    float x, y, z, w;
-                };
-                ArrivalVec4 fac;
-                ArrivalVec4 arrPos;
-                ArrivalVec4 zneg;
-                ArrivalVec4 creaturePos;
-                arrPos.x = arrivalPoint.position.x;
-                arrPos.y = arrivalPoint.position.y;
-                arrPos.z = arrivalPoint.position.z;
-
-                fac.x = arrivalPoint.facing.x;
-                fac.y = arrivalPoint.facing.y;
-                fac.z = arrivalPoint.facing.z;
+                Math::Vector4f arrivalPosition(arrivalPoint.position.x, arrivalPoint.position.y,
+                                               arrivalPoint.position.z);
+                Math::Vector4f facing(arrivalPoint.facing.x, arrivalPoint.facing.y, arrivalPoint.facing.z);
+                Math::Vector4f creaturePosition;
                 CCCreature *creature = player->GetControlledCreature();
 
-                Math::Vector4f *cp = &creature->position;
-                creaturePos.x = cp->x;
-                creaturePos.y = cp->y;
-                creaturePos.z = cp->z;
-                zneg.x = 0.0f;
-                zneg.y = 0.0f;
-                zneg.z = -1.0f;
-                if ((char)Vector3::Equals((Vector3 *)&fac, (Vector3 *)&zneg))
+                const Math::Vector4f &position = creature->position;
+                creaturePosition.x = position.x;
+                creaturePosition.y = position.y;
+                creaturePosition.z = position.z;
+                if (IsDownDirection(facing))
                 {
                     EC::ChunkManager *cm = arrival->chunkManager_658;
                     if (cm != 0)
@@ -676,22 +666,21 @@ void GameModeLoading::SwitchToArrivalArea()
                         IRoomLayout *room = cm->GetRoomAtIndex(0);
                         if (room != 0)
                         {
-                            // Reuses zneg's 16-byte stack slot as the output buffer (matching original layout).
-                            float *p = room->GetLayoutBoundsCenter(&zneg.x);
-                            *(__m128 *)&arrPos = *(__m128 *)p;
+                            Math::Vector4f center;
+                            arrivalPosition.v = _mm_load_ps(room->GetLayoutBoundsCenter(&center.x));
                         }
                     }
-                    arrivalPoint.position.v = *(__m128 *)&arrPos;
-                    fac.y = 1.0f;
-                    fac.z = 0.0f;
-                    arrivalPoint.facing.v = *(__m128 *)&fac;
+                    arrivalPoint.position = arrivalPosition;
+                    facing.y = 1.0f;
+                    facing.z = 0.0f;
+                    arrivalPoint.facing = facing;
                 }
-                float *position = &creaturePos.x;
+                float *loadPosition = &creaturePosition.x;
                 if (state->loadedFromSave == 0)
                 {
-                    position = &arrPos.x;
+                    loadPosition = &arrivalPosition.x;
                 }
-                arrival->LoadStaticPhysicsFile(position);
+                arrival->LoadStaticPhysicsFile(loadPosition);
             }
         }
     }
@@ -824,11 +813,9 @@ GameModeLoading::GameModeLoading(const GameModeLoading &other)
 // FUNCTION: 0x006C6330
 GameModeLoading::~GameModeLoading()
 {
-    GameModeLoadingState *s = state;
-    if (s != 0)
+    if (state != 0)
     {
-        s->~GameModeLoadingState();
-        ::operator delete(s);
+        delete state;
         state = 0;
     }
 }
@@ -918,11 +905,6 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 
 }
 
-namespace Online
-{
-
-}
-
 // FUNCTION: 0x006C6520
 void GameModeLoading::Worker(float dt)
 {
@@ -951,8 +933,7 @@ void GameModeLoading::Worker(float dt)
         }
         if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
-                       L"Saving - Start");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x4cd, 0x16, L"Saving - Start");
         }
         g_clientExoApp->GetModule()->WriteToSave();
         g_clientExoApp->GetModule()->areaList->PrepareSaveStructs();
@@ -1057,8 +1038,7 @@ void GameModeLoading::Worker(float dt)
             g_clientExoApp->saveLoadProxy->ChooseHero();
             {
                 SaveGame *save = g_clientExoApp->saveGame;
-                ECBase::ECString folder(static_cast<const ECBase::PoolString &>(
-                    SaveGame::SlotFolder(save->characterFolderName, slot, kind)));
+                ECBase::ECString folder(SaveGame::SlotFolder(save->characterFolderName, slot, kind).textref());
                 if (!ECFileAccess::DeleteTree(folder + L"\\", true, false, true, true))
                 {
                     g_clientExoApp->SetPaused(false, false);
@@ -1095,8 +1075,7 @@ void GameModeLoading::Worker(float dt)
         }
         if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x586, 0x16,
-                       L"Saving - End");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x586, 0x16, L"Saving - End");
         }
         g_clientExoApp->SetPaused(false, false);
         SetLoadKind(LoadIdle);
@@ -1118,11 +1097,10 @@ SmartData::SmartObject *GameModeLoading::Clone()
 // FUNCTION: 0x006C6D90
 bool GameModeLoading::AcceptData(GameModeData *data)
 {
-    GameModeData *src = data;
-    GameModeLoadingData *r = src->vf14();
+    GameModeLoadingData *r = data->vf14();
     if (r == 0)
     {
-        src->FreeContents();
+        data->FreeContents();
         return false;
     }
     unsigned short kind = (unsigned short)r->kind4;
@@ -1139,33 +1117,33 @@ bool GameModeLoading::AcceptData(GameModeData *data)
             return false;
         }
     }
-    GameModeLoadingState *volatile &vst =
-        *(&this->state); // the exe re-reads state at each use
+    // Both string destinations reload the current state pointer.
+    GameModeLoadingState *volatile &currentState = state;
     switch (kind)
     {
     case LoadFromSave:
     case LoadNewGame:
-        this->SetLoadKind(kind);
-        vst->loadedFromSave = r->flag8;
+        SetLoadKind(kind);
+        state->loadedFromSave = r->flag8;
         {
-            ECBase::ECString *dst = &vst->moduleName;
-            dst->operator=(r->moduleName);
+            ECBase::ECString &dst = currentState->moduleName;
+            dst = r->moduleName;
         }
         return true;
     case LoadAreaListSwap:
     case LoadLightAreaTransition:
     case LoadResolveArrival:
-        this->SetLoadKind(kind);
-        this->arrivalPoint.operator=(r->arrivalPoint);
+        SetLoadKind(kind);
+        arrivalPoint = r->arrivalPoint;
         return true;
     case LoadWriteSave:
-        this->SetLoadKind(kind);
-        vst->saveSlot = r->saveSlot;
-        this->state->saveKind = r->saveKind;
-        vst->copyToPath = r->copyToPath;
+        SetLoadKind(kind);
+        state->saveSlot = r->saveSlot;
+        state->saveKind = r->saveKind;
+        state->copyToPath = r->copyToPath;
         {
-            ECBase::ECString *dst = &vst->saveName;
-            dst->operator=(r->saveName);
+            ECBase::ECString &dst = currentState->saveName;
+            dst = r->saveName;
         }
         return true;
     }
@@ -1211,7 +1189,7 @@ void GameModeLoading::RegisterAreaToken()
         CCArea *area = c->GetArea();
         if (area != 0)
         {
-            SmartData::TokenManager::Get()->RegisterToken(L"Area", static_cast<SmartData::SmartObject *>(area));
+            SmartData::TokenManager::Get()->RegisterToken(L"Area", area);
         }
     }
     Journal *j = g_clientExoApp->GetJournal();
@@ -1263,28 +1241,12 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
                     }
                     else
                     {
-                        __declspec(align(16)) Vector3 down(0.0f, 0.0f, -1.0f);
-                        bool isDown = Vector3::Equals(reinterpret_cast<const Vector3 *>(&ap->facing), &down);
-                        // Reuses v's stack temporary for both position and facing (matching original layout).
-                        Pathfinding::Vector4f v;
-                        v.x = 0.0f;
-                        v.y = 0.0f;
-                        v.z = 0.0f;
-                        ap->position = v;
+                        bool isDown = IsDownDirection(ap->facing);
+                        ap->position = Pathfinding::Vector4f(0.0f, 0.0f, 0.0f);
                         if (isDown)
-                        {
-                            v.x = 0.0f;
-                            v.y = 0.0f;
-                            v.z = -1.0f;
-                            ap->facing = v;
-                        }
+                            ap->facing = Pathfinding::Vector4f(0.0f, 0.0f, -1.0f);
                         else
-                        {
-                            v.x = 0.0f;
-                            v.y = 1.0f;
-                            v.z = 0.0f;
-                            ap->facing = v;
-                        }
+                            ap->facing = Pathfinding::Vector4f(0.0f, 1.0f, 0.0f);
                     }
                     SetLoadKind(LoadLightAreaTransition);
                     result = true;
@@ -1399,11 +1361,6 @@ inline EC::ITimer *GetGameClock(EclipseGame *g)
     return g->timerB4;
 }
 
-inline bool SetCurrentTreeStr(ModuleResourceManager *m, ECBase::ECString *s)
-{
-    return m->SetCurrentTree(s);
-}
-
 inline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
 {
     return a->objectIds;
@@ -1424,10 +1381,9 @@ static inline const ECBase::ECString &ModuleName(const GameModeLoadingState *s)
     return s->moduleName;
 }
 
-// The flag is read as a bool (mov al / test al): the header types it as a byte.
-static inline bool IsLoadedFromSave(const GameModeLoadingState *s)
+static inline unsigned char IsLoadedFromSave(const GameModeLoadingState *s)
 {
-    return reinterpret_cast<const bool &>(s->loadedFromSave);
+    return s->loadedFromSave;
 }
 
 // From src/GameModes/0x006C76F0_GameModeLoading_UpdateGameLoad.cpp
@@ -1508,7 +1464,7 @@ void GameModeLoading::UpdateGameLoad()
             g_clientExoApp->saveGame->GetGameStateStruct(&game);
             if (game.block)
             {
-                __declspec(align(16)) Gff4::BlockRef timer = game.GetStructField(Gff4::FieldId::SavegameWorldTimer);
+                Gff4::BlockRef timer = game.GetStructField(Gff4::FieldId::SavegameWorldTimer);
                 if (game.block)
                 {
                     g_clientExoApp->worldTimer->Load(&timer);
@@ -1611,7 +1567,7 @@ void GameModeLoading::UpdateGameLoad()
             if (StartAreaLength(*GetEclipseGame()) != 0)
             {
                 ECBase::ECString tag(GetEclipseGame()->str17C);
-                __declspec(align(16)) Gff4::StructReader row = module->GetAreaRowByTag(tag);
+                Gff4::StructReader row = module->GetAreaRowByTag(tag);
                 ECBase::ECString res = row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
                 if (res.size())
                 {
@@ -1632,7 +1588,7 @@ void GameModeLoading::UpdateGameLoad()
         unsigned int id = -1;
         if (s->loadedFromSave)
         {
-            __declspec(align(16)) Gff4::BlockRef party;
+            Gff4::BlockRef party;
             g_clientExoApp->saveGame->GetPartyListStruct(&party);
             unsigned int def = 0;
             id = party.GetRawDword(Gff4::FieldId::ObjectID, def);
@@ -1669,7 +1625,7 @@ void GameModeLoading::UpdateGameLoad()
         {
             SetScreen(ScriptConst::GUI_LOADING);
         }
-        __declspec(align(16)) Gff4::StructReader row = module->GetAreaRowByTag(arrivalPoint.areaTag);
+        Gff4::StructReader row = module->GetAreaRowByTag(arrivalPoint.areaTag);
         if (row.dataPtr)
         {
             {
@@ -1905,8 +1861,7 @@ void GameModeLoading::UpdateLightLoading()
             SetLoadKind(LoadFinishArea);
             if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
-                ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16,
-                           L"Area Transition - End");
+                ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16, L"Area Transition - End");
             }
             break;
         }
@@ -1957,8 +1912,7 @@ void GameModeLoading::UpdateAreaListSwap()
     case ListSwapPrepare: {
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16,
-                       L"Area List Swap - Start");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16, L"Area List Swap - Start");
         }
         loadPhase = 4;
         phaseStartTick = GetTickCount();
@@ -2067,7 +2021,7 @@ void GameModeLoading::UpdateAreaListSwap()
         ModuleResourceManager *m = g_clientExoApp->moduleResourceManager;
         if (m->rootTree)
         {
-            SetCurrentTreeStr(m, &LoadingTreeName(arrivalPoint.areaTag.c_str()));
+            m->SetCurrentTree(&LoadingTreeName(arrivalPoint.areaTag.c_str()));
             loadingState->SetListSwapStep(ListSwapUpdateResourceTree);
         }
         else
@@ -2146,8 +2100,7 @@ void GameModeLoading::UpdateAreaListSwap()
         SetLoadKind(LoadFinishArea);
         if (!IsLogSuppressed() && EngineServices::Get())
         {
-            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16,
-                       L"Area List Swap - End");
+            ECLog::Log(EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16, L"Area List Swap - End");
         }
         break;
     }

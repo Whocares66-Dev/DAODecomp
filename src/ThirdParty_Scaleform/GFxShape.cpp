@@ -42,23 +42,14 @@ extern "C" void _ReadWriteBarrier();
 
 // FUNCTION: 0x00944410 GRenderer::FillTexture::FillTexture
 
-// From src/ThirdParty_Scaleform/0x00944420_FUN_00944420.cpp
 // FUNCTION: 0x00944420
-int __fastcall FUN_00944420(const char *value)
+bool GFxFillStyle::IsClippedImageFill() const
 {
-    if (*value != 'A' && *value != 'C')
-    {
-        return 0;
-    }
-    return 1;
+    return Type == GFxFill_ClippedSmoothImage || Type == GFxFill_ClippedImage;
 }
 
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381);
 
-// === FROM GFxShape.cpp ===
-#ifdef GFC_BUILD_DEBUG
-
-#endif
 #ifdef GFX_SHAPE_MEM_TRACKING
 UInt GFx_MT_SwfGeomMem = 0;
 UInt GFx_MT_PathsCount = 0;
@@ -128,11 +119,11 @@ bool FUN_00944630(float x1, float y1, float x2, float y2, float x3, float y3, fl
 
     determinant = (y1 - y2 * 2.0) + y3;
     float t = -1.0f;
-    if (const_cast<float &>(determinant) == 0.0f)
+    if (determinant == 0.0f)
     {
-        const_cast<float &>(determinant) = float(height);
-        if (const_cast<float &>(determinant) != 0.0f)
-            t = (y - y1) / const_cast<float &>(determinant);
+        determinant = float(height);
+        if (determinant != 0.0f)
+            t = (y - y1) / determinant;
     }
     else
     {
@@ -140,10 +131,6 @@ bool FUN_00944630(float x1, float y1, float x2, float y2, float x3, float y3, fl
     }
     return FUN_009445E0(x1, x2, x3, t) < x;
 }
-
-// The two helpers above are used by the set-aside bodies below; these two
-// callers keep them compiled (as separate functions, as in the exe) until those
-// return.
 
 // FUNCTION: 0x00944840
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg)
@@ -698,8 +685,6 @@ void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)
     pPathIter->ReadNext();
 }
 
-// === FROM GFxSwfPathData.cpp ===
-
 static inline int HasShapeEdge(UByte record, UByte endOfShape, UByte edgeMask)
 {
     if (record == endOfShape)
@@ -927,7 +912,6 @@ void GFxPathData::EdgesIterator::GetPlainEdge(PlainEdge *edgeArg)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x00945E10_FUN_00945E10.cpp
 // FUNCTION: 0x00945E10
 GFxPathData::PathsIterator::PathsIterator(const GFxShapeBase *pdef)
     : pShapeDef(static_cast<const GFxShapeNoStyles *>(pdef)), CurPathsPtr(pShapeDef->Paths.pPaths),
@@ -956,8 +940,6 @@ void *GFxConstShapeCharacterDef::vf17_00945EB0() const
 {
     return shape.GetPathsIterator();
 }
-
-// === FROM GFxConstShapeNoStyles.cpp ===
 
 // Splits a quadratic Bezier into two three-point curves.
 // FUNCTION: 0x00945EC0
@@ -1002,9 +984,7 @@ GFxShapeBase::~GFxShapeBase()
     ResetCache();
 }
 
-int __fastcall FUN_00944420(const char *value);
-
-static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundShape *&cs, int &result)
+static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundShape *cs, int &result)
 {
     const GCompoundShape::SPath &path = cs->GetPath(0);
     int b = path.GetRightStyle();
@@ -1013,9 +993,9 @@ static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundSh
     {
         if (a < 0)
             a = b;
-        cs = 0;
-        const GFxFillStyle *pfillStyles = self->vf10_00944580((UInt *)&cs);
-        if (a < (int)cs && !(char)FUN_00944420((const char *)&pfillStyles[a]))
+        UInt fillStylesNum = 0;
+        const GFxFillStyle *pfillStyles = self->vf10_00944580(&fillStylesNum);
+        if (a < (int)fillStylesNum && !pfillStyles[a].IsClippedImageFill())
         {
             result = -1;
             return;
@@ -1060,7 +1040,6 @@ bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, fl
 }
 
 // Selects a nonnegative fill index when a shape has a single textured fill path.
-// From src/ThirdParty_Scaleform/0x009461D0_FUN_009461D0.cpp
 // FUNCTION: 0x009461D0
 int GFxShapeBase::SelectSingleTexturedFill(const GCompoundShape *cs) const
 {
@@ -1330,7 +1309,7 @@ UInt32 GFxConstShapeNoStyles::vf07() const
 }
 
 // The exe shares these two with other identical functions (0x004431A0, 0x004137B0).
-const UByte *GFxConstShapeNoStyles::vf16() const
+inline const UByte *GFxConstShapeNoStyles::vf16() const
 {
     return pPaths;
 }
@@ -1581,7 +1560,6 @@ void GFxShapeBase::AddRef()
     RefCount.ExchangeAdd_NoSync(1);
 }
 
-// From src/ThirdParty_Scaleform/0x009471D0_FUN_009471D0.cpp
 // FUNCTION: 0x009471D0
 void GFxShapeBase::ResetCache()
 {
@@ -1595,27 +1573,25 @@ void GFxShapeBase::ResetCache()
     PreTessellatedScaleKey = 0x7fffffff;
 }
 
-extern "C" void _ReadWriteBarrier();
-
 static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned startBit)
 {
     unsigned value;
     switch (startBit)
     {
     case 0:
-        value = stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 4;
+        value = stream.pData[stream.CurByteIndex] >> 4;
         stream.CurBitIndex = 4;
         break;
     case 1:
-        value = (stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 3) & 15;
+        value = (stream.pData[stream.CurByteIndex] >> 3) & 15;
         stream.CurBitIndex = 5;
         break;
     case 2:
-        value = (stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 2) & 15;
+        value = (stream.pData[stream.CurByteIndex] >> 2) & 15;
         stream.CurBitIndex = 6;
         break;
     case 3:
-        value = (stream.pData[static_cast<UPInt &>(stream.CurByteIndex)] >> 1) & 15;
+        value = (stream.pData[stream.CurByteIndex] >> 1) & 15;
         stream.CurBitIndex = 7;
         break;
     case 4:
@@ -1647,16 +1623,8 @@ static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned 
 // FUNCTION: 0x00947220
 GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
 {
-    // A pointer to the protected member lets the reader access the native path buffer.
-    struct PathAccess : GFxConstShapeNoStyles
-    {
-        static __forceinline const UByte *ReadPaths(const GFxConstShapeNoStyles *shape)
-        {
-            return shape->*(&PathAccess::pPaths);
-        }
-    };
     pShapeDef = static_cast<const GFxConstShapeNoStyles *>(shape);
-    Stream.pData = PathAccess::ReadPaths(pShapeDef);
+    Stream.pData = pShapeDef->GFxConstShapeNoStyles::vf16();
     Stream.DataSize = -1;
     Stream.CurByteIndex = 0;
     Stream.CurBitIndex = 0;
@@ -1745,7 +1713,6 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
 }
 
 // Initializes a shape path reader and advances to the first record.
-// From src/ThirdParty_Scaleform/0x00947220_FUN_00947220.cpp
 // FUNCTION: 0x009475D0
 void GFxSwfPathData::PathsIterator::SkipComplex()
 {
@@ -1782,8 +1749,6 @@ UInt GFxSwfPathData::EdgesIterator::GetEdgesCount() const
     EdgesIterator edges(paths);
     return edges.CalcEdgesCount();
 }
-
-// === FROM GFxShapeNoStyles.cpp ===
 
 // FUNCTION: 0x009476B0
 template <>
@@ -1851,19 +1816,6 @@ template <> bool GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>::GetNext(
 // FUNCTION: 0x00947B00
 bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
 {
-    struct EdgeIterView
-    {
-        GFxSwfPathData::PathsIterator *pPathIter;
-        UInt EdgeIndex;
-        __forceinline bool IsEdge() const
-        {
-            if (pPathIter->Record == GFxSwfPathData::PathsIterator::Rec_EndOfShape)
-                return false;
-            if ((pPathIter->Record & GFxSwfPathData::PathsIterator::Rec_EdgeMask) == 0)
-                return false;
-            return true;
-        }
-    };
     UInt a = 0, b = 0;
     vf18(&a, &b);
     UInt c = 0, d = 0;
@@ -1880,11 +1832,7 @@ bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
         y.GetStyles(&l[0], &l[1], &l[2]);
         if (memcmp(k, l, sizeof(k)))
             return false;
-        EdgeIterView qv, pv;
-        GFxSwfPathData::EdgesIterator &p = *reinterpret_cast<GFxSwfPathData::EdgesIterator *>(&pv);
-        GFxSwfPathData::EdgesIterator &q = *reinterpret_cast<GFxSwfPathData::EdgesIterator *>(&qv);
-        ::new (&p) GFxSwfPathData::EdgesIterator(x);
-        ::new (&q) GFxSwfPathData::EdgesIterator(y);
+        GFxSwfPathData::EdgesIterator p(x), q(y);
         Float a1, a2, b1, b2;
         p.GetMoveXY(&a1, &a2);
         q.GetMoveXY(&b1, &b2);
@@ -1892,9 +1840,9 @@ bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
             return false;
         if (p.GetEdgesCount() != q.GetEdgesCount())
             return false;
-        while (pv.IsEdge())
+        while (!p.IsFinished())
         {
-            if (!qv.IsEdge())
+            if (q.IsFinished())
                 return false;
             GFxSwfPathData::EdgesIterator::PlainEdge mm, nn;
             p.GetPlainEdge(&mm);
@@ -2047,7 +1995,6 @@ void GFxShapeBase::Release()
 }
 
 // Processes mesh entries and appends a transformed result when needed.
-// From src/ThirdParty_Scaleform/0x009489C0_FUN_009489C0.cpp
 // FUNCTION: 0x009489C0
 void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context,
                                   GFxScale9GridInfo *s9g)
@@ -2140,8 +2087,6 @@ void GFxShapeNoStyles::ComputeBound(GRectF *out) const
     ComputeBoundImpl(out);
 }
 
-// === FROM GFxShapeBase.cpp ===
-
 // FUNCTION: 0x00948CA0
 GFxShapeBase::PathsIterator *GFxShapeNoStyles::GetPathsIterator() const
 {
@@ -2154,7 +2099,7 @@ void GFxShapeBase::vf02_00455850(const GRectF *)
 {
 }
 
-void *GFxShapeBase::vf09_004137B0()
+GTL::garray<GFxMeshSet *> *GFxShapeBase::vf09_004137B0()
 {
     return 0;
 }
@@ -2465,8 +2410,6 @@ static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle> *stylesArg, GFxLoadProce
     }
     return offVar;
 }
-
-// === FROM GFxPathAllocator.cpp ===
 
 // FUNCTION: 0x00949710 GFxShapeBase::`scalar deleting destructor'
 
@@ -2960,9 +2903,6 @@ void GFxSwfPathData::PathsIterator::ReadNextEdge()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0094A480_FUN_0094A480.cpp
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x0094B950
 GFxShapeBase::GFxShapeBase() : RefCount(1)
 {
@@ -3014,7 +2954,7 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
     UInt s9gIdx = ~0U;
 
     MeshSetPtrArray *cachedMeshesS9g = NULL;
-    if ((Flags2C & Flags_S9GSupport) && s9g.GetPtr() && (cachedMeshesS9g = (MeshSetPtrArray *)vf09_004137B0()) != NULL)
+    if ((Flags2C & Flags_S9GSupport) && s9g.GetPtr() && (cachedMeshesS9g = vf09_004137B0()) != NULL)
     {
         for (int m = CachedMeshes.GetLowerBound(); m <= CachedMeshes.GetUpperBound(); m++)
         {
@@ -3084,8 +3024,6 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
     meshSet->Display(params, cachedMeshesS9g != 0);
 }
 
-// === FROM GFxConstShapeCharacterDef.cpp ===
-
 // FUNCTION: 0x0094BE20
 void GFxPathPacker::AddLineTo(SInt x, SInt y, UInt numBits)
 {
@@ -3126,7 +3064,6 @@ static inline unsigned char MaxByte(unsigned char a, unsigned char b)
 }
 
 // Appends a record and updates coordinate totals and bit width.
-// From src/ThirdParty_Scaleform/0x0094C030_FUN_0094C030.cpp
 // FUNCTION: 0x0094C030
 void GFxPathPacker::AddCurve(SInt cx, SInt cy, SInt ax, SInt ay, UInt n)
 {
@@ -3289,14 +3226,12 @@ inline const UByte *GFxShapeNoStyles::vf16() const
     return reinterpret_cast<const UByte *>(&Paths);
 }
 
-// From src/ThirdParty_Scaleform/0x0094C3F0_FUN_0094C3F0.cpp
 // FUNCTION: 0x0094C3F0
 void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
 {
     FUN_0094A640(mesh, tolerance, ctx, s9g, 100.0f);
 }
 
-// From src/ThirdParty_Scaleform/0x0094C420_FUN_0094C420.cpp
 // FUNCTION: 0x0094C420
 void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
 {
@@ -3316,10 +3251,8 @@ void GFxShapeWithStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayConte
     FUN_0094A640(mesh, tolerance, ctx, s9g, MaxStrokeExtent);
 }
 
-// === FROM GFxVirtualPathIterator.cpp ===
-
 // FUNCTION: 0x0094C4A0
-void GFxShapeCharacterDef::vf12_0094C4A0(GCompoundShape * value, Float amount)
+void GFxShapeCharacterDef::vf12_0094C4A0(GCompoundShape *value, Float amount)
 {
     shape.MakeCompoundShapeImpl(value, amount);
 }
@@ -3342,8 +3275,6 @@ void GFxConstShapeCharacterDef::vf10_0094C510(Float masterScale, const GFxRender
     shape.PreTessellate(masterScale, config, 100.0f);
 }
 
-// === FROM GFxShapeCharacterDef.cpp ===
-
 // Shared with GFxConstShapeCharacterDef::GetBoundsLocal (0x00918370).
 GRectF GFxShapeCharacterDef::GetBoundsLocal() const
 {
@@ -3353,30 +3284,6 @@ GRectF GFxShapeCharacterDef::GetBoundsLocal() const
 // FUNCTION: 0x0094C540
 bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    struct CharAccess : public GFxCharacter
-    {
-        __forceinline bool GetCachedHit() const
-        {
-            union {
-                UInt8 raw;
-                struct
-                {
-                    UInt8 a : 3;
-                    UInt8 cached : 1;
-                } bits;
-            } u;
-            u.raw = Flags;
-            return u.bits.cached;
-        }
-        __forceinline void SaveCache(Float x, Float y, bool hit)
-        {
-            SetPointTestCache(x, y, hit);
-        }
-        __forceinline bool CheckCache(const GPointF &pt) const
-        {
-            return (char)CheckPointTestCache(pt.x, pt.y) != 0;
-        }
-    };
     GFxScale9GridInfo *s9g = NULL;
     if (pinst && pinst->DoesScale9GridExist())
     {
@@ -3401,18 +3308,22 @@ bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, co
             s9g->Release();
         return true;
     }
-    if (pinst && !s9g && static_cast<const CharAccess *>(pinst)->CheckCache(pt))
-        return static_cast<const CharAccess *>(pinst)->GetCachedHit();
+    if (pinst && !s9g && (char)pinst->CheckPointTestCache(pt.x, pt.y) != 0)
+    {
+        UInt8 flags = pinst->Flags;
+        flags >>= 3;
+        flags &= 1;
+        return flags;
+    }
     GFxSwfPathData::PathsIterator it(this);
     bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
     if (pinst)
-        const_cast<CharAccess *>(static_cast<const CharAccess *>(pinst))->SaveCache(pt.x, pt.y, result);
+        const_cast<GFxCharacter *>(pinst)->SetPointTestCache(pt.x, pt.y, result);
     if (s9g)
         s9g->Release();
     return result;
 }
 
-// From src/ThirdParty_Scaleform/0x0094C8F0_FUN_0094C8F0.cpp
 // FUNCTION: 0x0094C8F0
 void GFxShapeBase::Display(GFxDisplayContext &context, GFxCharacter *inst)
 {
@@ -3482,9 +3393,6 @@ inline const GFxFillStyle *GFxConstShapeWithStyles::vf10_00944580(UInt *count) c
     return pFillStyles;
 }
 
-// === FROM GFxShapeWithStyles.cpp ===
-#pragma intrinsic(_ReadWriteBarrier)
-
 // FUNCTION: 0x0094CB00
 inline const GFxLineStyle *GFxConstShapeWithStyles::vf11_00944580(UInt *count) const
 {
@@ -3533,7 +3441,7 @@ inline void GFxConstShapeWithStyles::vf02_00455850(const GRectF *in)
 }
 
 // FUNCTION: 0x0094CBD0
-inline void *GFxConstShapeWithStyles::vf09_004137B0()
+inline GTL::garray<GFxMeshSet *> *GFxConstShapeWithStyles::vf09_004137B0()
 {
     if (!pCachedMeshesS9g)
         pCachedMeshesS9g = new GTL::garray<GFxMeshSet *>;
@@ -3659,14 +3567,8 @@ inline void GFxShapeWithStyles::vf02_00455850(const GRectF *in)
     RectBound = *in;
 }
 
-void FUN_0094D0E0(void *arrayArg);
-
-// === FROM GFxConstShapeWithStyles.cpp ===
-
-void __cdecl FUN_0094D0E0(void *);
-
 // FUNCTION: 0x0094CEF0
-inline void *GFxShapeWithStyles::vf09_004137B0()
+inline GTL::garray<GFxMeshSet *> *GFxShapeWithStyles::vf09_004137B0()
 {
     if (!pCachedMeshesS9g)
         pCachedMeshesS9g = new GTL::garray<GFxMeshSet *>;
@@ -3674,7 +3576,6 @@ inline void *GFxShapeWithStyles::vf09_004137B0()
 }
 
 // Initializes the resource and builds its rectangular outline.
-// From src/ThirdParty_Scaleform/0x0094CF30_FUN_0094CF30.cpp
 // FUNCTION: 0x0094CF30
 void GFxShapeWithStyles::SetToImage(GFxImageResource *pimageRes, bool smoothed)
 {
@@ -3727,30 +3628,6 @@ bool GFxShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, 
 // FUNCTION: 0x0094C720
 bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    struct CharAccess : public GFxCharacter
-    {
-        __forceinline bool GetCachedHit() const
-        {
-            union {
-                UInt8 raw;
-                struct
-                {
-                    UInt8 a : 3;
-                    UInt8 cached : 1;
-                } bits;
-            } u;
-            u.raw = Flags;
-            return u.bits.cached;
-        }
-        __forceinline void SaveCache(Float x, Float y, bool hit)
-        {
-            SetPointTestCache(x, y, hit);
-        }
-        __forceinline bool CheckCache(const GPointF &pt) const
-        {
-            return (char)CheckPointTestCache(pt.x, pt.y) != 0;
-        }
-    };
     GFxScale9GridInfo *s9g = NULL;
     if (pinst && pinst->DoesScale9GridExist())
     {
@@ -3775,12 +3652,17 @@ bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const G
             s9g->Release();
         return true;
     }
-    if (pinst && !s9g && static_cast<const CharAccess *>(pinst)->CheckCache(pt))
-        return static_cast<const CharAccess *>(pinst)->GetCachedHit();
+    if (pinst && !s9g && (char)pinst->CheckPointTestCache(pt.x, pt.y) != 0)
+    {
+        UInt8 flags = pinst->Flags;
+        flags >>= 3;
+        flags &= 1;
+        return flags;
+    }
     GFxPathData::PathsIterator it(this);
     bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
     if (pinst)
-        const_cast<CharAccess *>(static_cast<const CharAccess *>(pinst))->SaveCache(pt.x, pt.y, result);
+        const_cast<GFxCharacter *>(pinst)->SetPointTestCache(pt.x, pt.y, result);
     if (s9g)
         s9g->Release();
     return result;
@@ -3839,7 +3721,6 @@ void GFxConstShapeNoStyles::FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxD
     }
 }
 
-// From src/ThirdParty_Scaleform/0x0094A5E0_FUN_0094A5E0.cpp
 // FUNCTION: 0x0094A5E0
 void GFxConstShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
 {
@@ -3913,21 +3794,8 @@ void GFxShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance
 // FUNCTION: 0x0094A830
 void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke)
 {
-    bool useEdgeAA;
-    UInt key;
-    if (config.IsUsingEdgeAA() && (config.IsEdgeAATextured() || !HasTexturedFill()))
-    {
-        useEdgeAA = true;
-        Float edgeScale = (Float)(scale * 0.8410000205039978);
-        Float keyScale = edgeScale * edgeScale;
-        key = (*(UInt *)&keyScale >> 23) & 255;
-    }
-    else
-    {
-        useEdgeAA = false;
-        Float keyScale = scale;
-        key = (*(UInt *)&keyScale >> 24) & 127;
-    }
+    bool useEdgeAA = config.IsUsingEdgeAA() && (config.IsEdgeAATextured() || !HasTexturedFill());
+    UInt key = GFx_ComputeShapeScaleKey(scale, useEdgeAA);
     Float pixelSize = (Float)(20.0 / scale);
     PreTessellatedScaleKey = key;
     Float tolerance = (Float)(pixelSize * 0.75 * config.GetMaxCurvePixelError());
@@ -3971,34 +3839,15 @@ void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &confi
 }
 
 // Builds and stores a pre-tessellated mesh set from a shape and render config.
-// From src/ThirdParty_Scaleform/0x0094AA90_FUN_0094AA90.cpp
 // FUNCTION: 0x0094AA90
 void GFxConstShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke)
 {
-    bool edgeAA;
-    UInt key;
-    union {
-        Float t;
-        Float inv;
-        volatile Float tolerance;
-    } work;
-    if (config.IsUsingEdgeAA() && (config.IsEdgeAATextured() || !HasTexturedFill()))
-    {
-        edgeAA = true;
-        work.t = scale * 0.8410000205039978;
-        work.t *= work.t;
-        key = (*(UInt *)&work.t >> 23) & 255;
-    }
-    else
-    {
-        edgeAA = false;
-        work.t = scale;
-        key = (*(UInt *)&work.t >> 24) & 127;
-    }
-    work.inv = 20.0 / scale;
+    bool edgeAA = config.IsUsingEdgeAA() && (config.IsEdgeAATextured() || !HasTexturedFill());
+    UInt key = GFx_ComputeShapeScaleKey(scale, edgeAA);
+    Float pixelSize = 20.0 / scale;
     PreTessellatedScaleKey = key;
-    Float val = work.inv * 0.75 * config.GetMaxCurvePixelError();
-    GFxMeshSet *mesh = new GFxMeshSet(work.inv, val, !edgeAA, false);
+    Float val = pixelSize * 0.75 * config.GetMaxCurvePixelError();
+    GFxMeshSet *mesh = new GFxMeshSet(pixelSize, val, !edgeAA, false);
     GCompoundShape cs;
     cs.SetCurveTolerance(val);
     cs.SetNonZeroFill(((Flags2C >> 3) & 1) != 0);
@@ -4011,8 +3860,7 @@ void GFxConstShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &
     {
         if (iter.IsNewShape())
         {
-            work.tolerance = val * 0.25;
-            cs.RemoveShortSegments(work.tolerance);
+            cs.RemoveShortSegments(Float(val * 0.25));
             mesh->AddTessellatedShape(cs, p, n, 0, config);
             cs.RemoveAll();
             iter.Skip();
@@ -4020,8 +3868,7 @@ void GFxConstShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &
         else
             iter.AddForTessellation(&cs);
     }
-    work.tolerance = val * 0.25;
-    cs.RemoveShortSegments(work.tolerance);
+    cs.RemoveShortSegments(Float(val * 0.25));
     mesh->AddTessellatedShape(cs, p, n, 0, config);
     CachedMeshes[PreTessellatedScaleKey] = mesh;
 }
@@ -4148,10 +3995,6 @@ bool GFxConstShapeNoStyles::PointTestLocalImpl(GFxSwfPathData::PathsIterator &it
     return false;
 }
 
-// === FROM GFxPathPacker.cpp ===
-
-extern bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, float x, float y);
-
 // FUNCTION: 0x0094B2E0
 bool GFxShapeNoStyles::PointTestLocalImpl(GFxPathData::PathsIterator &it, const GFxScale9GridInfo *s9g, Float x,
                                           Float y) const
@@ -4269,36 +4112,23 @@ bool GFxShapeNoStyles::PointTestLocalImpl(GFxPathData::PathsIterator &it, const 
 
 // Destroys the entries and frees their array and its storage.
 // FUNCTION: 0x0094D0E0
-void FUN_0094D0E0(void *arrayArg)
+static void ClearCachedMeshesS9g(MeshSetPtrArray *&array)
 {
-    GTL::garray<void *> **array = static_cast<GTL::garray<void *> **>(arrayArg);
-    if (*array)
+    if (array)
     {
-        unsigned count = (*array)->size();
-        for (unsigned i = 0; i < count; ++i)
-        {
-            void *entry = (**array)[i];
-            if (entry)
-            {
-                typedef void(__thiscall * Destroy)(void *, unsigned);
-                (*(Destroy **)entry)[0](entry, 1);
-            }
-        }
-        (*array)->clear();
-        GTL::garray<void *> *p = *array;
-        if (p)
-        {
-            p->~garray();
-            GMemory::Free(p);
-        }
-        *array = 0;
+        UInt count = array->size();
+        for (UInt i = 0; i < count; ++i)
+            delete (*array)[i];
+        array->clear();
+        delete array;
+        array = NULL;
     }
 }
 
 // FUNCTION: 0x0094D180
 GFxConstShapeWithStyles::~GFxConstShapeWithStyles()
 {
-    FUN_0094D0E0(&pCachedMeshesS9g);
+    ClearCachedMeshesS9g(pCachedMeshesS9g);
     for (UInt i = 0; i < FillStylesNum; ++i)
         pFillStyles[i].~GFxFillStyle();
     GMemory::Free(pFillStyles);
@@ -4310,7 +4140,7 @@ GFxConstShapeWithStyles::~GFxConstShapeWithStyles()
 // FUNCTION: 0x0094D200
 GFxShapeWithStyles::~GFxShapeWithStyles()
 {
-    FUN_0094D0E0(&pCachedMeshesS9g);
+    ClearCachedMeshesS9g(pCachedMeshesS9g);
 }
 
 // FUNCTION: 0x0094D260 GFxConstShapeWithStyles::`scalar deleting destructor'

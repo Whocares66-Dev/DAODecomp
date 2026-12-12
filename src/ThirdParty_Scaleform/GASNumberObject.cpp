@@ -1,7 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxNumber.h"
-#include <float.h>
-
+#include <string.h>
 
 extern const GASNameFunction g_gasNumberFunctionTable[];
 
@@ -21,34 +20,41 @@ static const UByte s_gasNumberMaxValue[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
 static const UByte s_gasNumberNegZero[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80};
 static const UByte s_gasNumberPosZero[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
+static inline Double ReadDouble(const UByte (&bytes)[sizeof(Double)])
+{
+    Double value;
+    memcpy(&value, bytes, sizeof(value));
+    return value;
+}
+
 // FUNCTION: 0x009B29C0
 GASNumber GASNumberUtil::NaN()
 {
-    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberNaN));
+    return ReadDouble(s_gasNumberNaN);
 }
 
 // FUNCTION: 0x009B29D0
 GASNumber GASNumberUtil::POSITIVE_INFINITY()
 {
-    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberPosInf));
+    return ReadDouble(s_gasNumberPosInf);
 }
 
 // FUNCTION: 0x009B29E0
 GASNumber GASNumberUtil::NEGATIVE_INFINITY()
 {
-    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberNegInf));
+    return ReadDouble(s_gasNumberNegInf);
 }
 
 // FUNCTION: 0x009B29F0
 GASNumber GASNumberUtil::MIN_VALUE()
 {
-    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberMinValue));
+    return ReadDouble(s_gasNumberMinValue);
 }
 
 // FUNCTION: 0x009B2A00
 GASNumber GASNumberUtil::MAX_VALUE()
 {
-    return *static_cast<const Double *>(static_cast<const void *>(s_gasNumberMaxValue));
+    return ReadDouble(s_gasNumberMaxValue);
 }
 
 // FUNCTION: 0x009B2A10
@@ -123,7 +129,7 @@ GASValue GASNumberObject::GetValue() const
 void GAS_NumberValueOf(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Number, "Number");
-    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
+    GASNumberObject *pthis = static_cast<GASNumberObject *>(fn.ThisPtr);
     fn.Result->SetNumber(pthis->GetValue().ToNumber(fn.Env));
 }
 
@@ -171,7 +177,7 @@ const char *GASNumberUtil::ToString(GASNumber value, GFxString &destStr, int rad
         case 2:
         case 8:
         case 16:
-            return IntToString((SInt32)value, destStr, radix);
+            return IntToString(static_cast<SInt32>(value), destStr, radix);
         }
         destStr = buf;
     }
@@ -194,12 +200,12 @@ const char *GASNumberObject::ToString(GFxString &destStr, int radix) const
 void GASNumberProto::NumberToString(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Number, "Number");
-    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
+    GASNumberObject *pthis = static_cast<GASNumberObject *>(fn.ThisPtr);
     int radix = 10;
     GFxString str;
 
     if (fn.NArgs > 0)
-        radix = (int)fn.Arg(0).ToNumber(fn.Env);
+        radix = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
 
     fn.Result->SetString(fn.Env->CreateString(pthis->ToString(str, radix)));
 }

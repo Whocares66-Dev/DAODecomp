@@ -2,16 +2,10 @@
 #include "gfx/GFxStringHash.h"
 #include "GFxFontMap.h"
 
-typedef GFxStringHash<GFxFontMap::MapEntry> FontMapTable;
-
-typedef FontMapTable::container FontMapSet;
-
-typedef GTL::ghash_node<GFxString, GFxFontMap::MapEntry, GFxString::NoCaseHashFunctor> FontMapNode;
-
 class GFxFontMapImpl : public GNewOverrideBase
 {
   public:
-    FontMapTable Fonts;
+    GFxStringHash<GFxFontMap::MapEntry> Fonts;
 };
 
 // FUNCTION: 0x0090DA20 GFxString::operator==
@@ -39,21 +33,21 @@ class GFxFontMapImpl : public GNewOverrideBase
 // FUNCTION: 0x0090DFF0 std::ghash_set::add
 
 // FUNCTION: 0x0090E180
-bool GFxFontMap::GetFontMapping(MapEntry *entryArg, const char *fontNameArg)
+bool GFxFontMap::GetFontMapping(MapEntry *entry, const char *fontName)
 {
     if (!pImpl)
-        return 0;
-    MapEntry *foundVar;
+        return false;
+    MapEntry *found;
     {
-        GFxString nameVar(fontNameArg);
-        foundVar = pImpl->Fonts.get_CaseInsensitive(nameVar);
+        GFxString name(fontName);
+        found = pImpl->Fonts.get_CaseInsensitive(name);
     }
-    if (foundVar)
+    if (found)
     {
-        *entryArg = *foundVar;
-        return 1;
+        *entry = *found;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 // FUNCTION: 0x0090E200 std::ghash_set::add

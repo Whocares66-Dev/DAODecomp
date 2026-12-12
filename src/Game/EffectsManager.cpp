@@ -177,7 +177,7 @@ int EffectsHolder::GetTopEffectAnimationPriority()
 // FUNCTION: 0x0079F2A0
 void CGameEffect::AddElapsed(int delta)
 {
-    elapsed = (duration < elapsed + delta) ? duration : elapsed + delta;
+    elapsed = min(duration, elapsed + delta);
 }
 
 // FUNCTION: 0x0079F2C0
@@ -253,13 +253,8 @@ int EffectsManager::StartHeldVisualCallback(SEffectsHolder *holder, CGameEffect 
 void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect *effect, int creatorId)
 {
     CCObject *obj = g_clientExoApp->GetObjectById(creatorId);
-    if (obj != 0)
-    {
-        if (obj->AsAreaOfEffectObject() != 0)
-        {
-            creatorId = obj->AsAreaOfEffectObject()->creatorId;
-        }
-    }
+    if (obj && obj->AsAreaOfEffectObject())
+        creatorId = obj->AsAreaOfEffectObject()->creatorId;
     effect->SetCreator(creatorId);
 }
 
@@ -459,65 +454,59 @@ int EffectsManager::RemoveAlpha(SEffectsHolder *holder, CGameEffect *effect)
     return 1;
 }
 
-#define DAO_MAX(a, b) ((a) < (b) ? (b) : (a))
-#define DAO_MIN(a, b) ((a) < (b) ? (a) : (b))
-
 // FUNCTION: 0x0079FA70
-void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *effect, unsigned char flag)
+void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *effect, unsigned char held)
 {
     unsigned int id = effect->vfxHandle;
     CCObject *obj = g_clientExoApp->GetObjectById(id);
     if (obj != 0 && obj->AsVisualEffect() != 0)
     {
         CCVisualEffect *vis = obj->AsVisualEffect();
-        bool stop1 = vis->GetStopMode() == 1;
-        int mode = effect->durationType;
-        if (mode == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
+        bool stopModeOne = vis->GetStopMode() == 1;
+        int durationType = effect->durationType;
+        if (durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
         {
-            if (stop1)
+            if (stopModeOne)
             {
                 return;
             }
         }
-        else if (mode != ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && !stop1)
+        else if (durationType != ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && !stopModeOne)
         {
             return;
         }
-        if (!flag)
+        if (!held)
         {
-            int dur = effect->duration;
-            int total = DAO_MAX(obj->AnimationLength(0x1f6), 0);
-            total += DAO_MAX(obj->AnimationLength(0x1f5), 0);
-            int newDur;
-            if (mode == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
+            int duration = effect->duration;
+            int total = max(0, obj->AnimationLength(0x1f6));
+            total += max(0, obj->AnimationLength(0x1f5));
+            int newDuration;
+            if (durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
             {
-                int t3 = DAO_MAX(obj->AnimationLength(0x1f7), 0);
-                if (stop1)
+                int trimLength = max(0, obj->AnimationLength(0x1f7));
+                if (stopModeOne)
                 {
-                    newDur = DAO_MAX(DAO_MIN(dur, total) - t3, 0);
+                    newDuration = max(0, min(duration, total) - trimLength);
                 }
                 else
                 {
-                    newDur = DAO_MAX(dur - t3, 0);
+                    newDuration = max(0, duration - trimLength);
                 }
             }
             else
             {
                 effect->durationType = ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY;
-                newDur = total;
+                newDuration = total;
             }
-            effect->duration = newDur;
+            effect->duration = newDuration;
         }
-        else if (!stop1 && mode == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
+        else if (!stopModeOne && durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
         {
             holder->RemoveVfx(id, holder->immediate);
             SelectTopEffectVisual(holder, effect, false);
         }
     }
 }
-
-#undef DAO_MAX
-#undef DAO_MIN
 
 // From src/Game/0x0079FC10_EffectsManager_StartEffectVisual.cpp
 // FUNCTION: 0x0079FC10
@@ -647,14 +636,11 @@ int EffectsManager::ApplyVisualEffect(SEffectsHolder *holder, CGameEffect *effec
 // FUNCTION: 0x007A0150
 int EffectsManager::RemoveVisualEffect(SEffectsHolder *holder, CGameEffect *effect)
 {
-    if (effect != 0)
+    if (effect && effect->vfxHandle != -1)
     {
-        if (effect->vfxHandle != -1)
-        {
-            holder->RemoveVfx(effect->vfxHandle, holder->immediate);
-            effect->vfxHandle = -1;
-            SelectTopEffectVisual(holder, effect, false);
-        }
+        holder->RemoveVfx(effect->vfxHandle, holder->immediate);
+        effect->vfxHandle = -1;
+        SelectTopEffectVisual(holder, effect, false);
     }
     return 1;
 }
@@ -665,8 +651,7 @@ int EffectsManager::ApplyInteractiveMarker(SEffectsHolder *holder, CGameEffect *
     if (effect != 0)
     {
         effect->SetInteger(0, 0x47b);
-        char on = g_ClientOptions->attr1D8.Get();
-        if (on != 0)
+        if (g_ClientOptions->attr1D8.Get())
         {
             return ApplyVisualEffect(holder, effect);
         }
@@ -838,12 +823,12 @@ int EffectsManager::ApplyMovementRate(SEffectsHolder *holder, CGameEffect *effec
     {
         return 1;
     }
-    float f = effect->engineParams.GetFloat(1);
+    float multiplier = effect->engineParams.GetFloat(1);
     int id = effect->id;
-    float g = GetEffectFloatProduct(holder, 9, f, id);
+    multiplier = GetEffectFloatProduct(holder, 9, multiplier, id);
     id = effect->id;
-    float h = GetEffectFloatProduct(holder, 0xb, g, id);
-    holder->SetMovementSpeedMultiplier(h);
+    multiplier = GetEffectFloatProduct(holder, 11, multiplier, id);
+    holder->SetMovementSpeedMultiplier(multiplier);
     return 0;
 }
 
@@ -856,9 +841,9 @@ int EffectsManager::RemoveMovementRate(SEffectsHolder *holder, CGameEffect *effe
     {
         excludedId = effect->id;
     }
-    float f = GetEffectFloatProduct(holder, 9, 1.0f, excludedId);
-    f = GetEffectFloatProduct(holder, 0xb, f, excludedId);
-    holder->SetMovementSpeedMultiplier(f);
+    float multiplier = GetEffectFloatProduct(holder, 9, 1.0f, excludedId);
+    multiplier = GetEffectFloatProduct(holder, 11, multiplier, excludedId);
+    holder->SetMovementSpeedMultiplier(multiplier);
     return 1;
 }
 
@@ -869,10 +854,10 @@ int EffectsManager::ApplyAlpha(SEffectsHolder *holder, CGameEffect *effect)
     {
         return 1;
     }
-    float f = effect->engineParams.GetFloat(1);
+    float alpha = effect->engineParams.GetFloat(1);
     int id = effect->id;
-    float g = GetEffectFloatProduct(holder, EffectTypeAlpha, f, id);
-    holder->SetFadeScale(g);
+    alpha = GetEffectFloatProduct(holder, EffectTypeAlpha, alpha, id);
+    holder->SetFadeScale(alpha);
     return 0;
 }
 
@@ -1038,18 +1023,15 @@ int EffectsManager::AgeEffect(SEffectsHolder *holder, CGameEffect *effect)
     }
     if (!effect->started)
     {
-        if (effect->engineParams.GetInteger(2) != 0)
+        if (effect->engineParams.GetInteger(2) == 0)
+            effect->started = 1;
+        else if (!IsVisualUnstarted(holder, effect))
         {
-            if (IsVisualUnstarted(holder, effect))
-            {
-                goto skip;
-            }
-            unsigned char held = (unsigned char)IsHeldOrNonVisualEffect(effect);
+            unsigned char held = IsHeldOrNonVisualEffect(effect);
             FitDurationToVisual(holder, effect, held);
+            effect->started = 1;
         }
-        effect->started = 1;
     }
-skip:
     if (effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY && effect->started)
     {
         ObjectTimer *p = holder->GetObjectTimer();
@@ -1065,8 +1047,8 @@ skip:
     if (effect->effectType == EffectTypeInteractiveMarker)
     {
         int gameMode = g_clientExoApp->GetGameMode();
-        bool b = g_ClientOptions->attr1D8.Get() != 0;
-        if (!b || gameMode == ScriptConst::GM_CUTSCENE || gameMode == ScriptConst::GM_DIALOG)
+        bool markersEnabled = g_ClientOptions->attr1D8.Get();
+        if (!markersEnabled || gameMode == ScriptConst::GM_CUTSCENE || gameMode == ScriptConst::GM_DIALOG)
         {
             RemoveVisualEffect(holder, effect);
         }

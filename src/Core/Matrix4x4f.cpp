@@ -10,9 +10,6 @@ extern const float g_zeroMatrix4x4[16] = {};
 // matrix byte-swappers, in the exe's order. Its STL COMDATs
 // (basic_ostream::flush, sentry) come from the headers.
 
-// Take the address of the header's inline copy assignment to emit its COMDAT.
-typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
-
 // FUNCTION: 0x004D3360
 Math::Matrix4x4f &Math::Matrix4x4f::operator=(const float *src)
 {
@@ -33,7 +30,7 @@ void SwapMatrix4x4fArray(void *data, int count)
 {
     if (count > 0)
     {
-        char *p = (char *)data;
+        char *p = static_cast<char *>(data);
         do
         {
             SwapMatrix4x4f(p);
@@ -186,14 +183,14 @@ Math::Matrix4x4f *Math::Matrix4x4f::Transpose(Matrix4x4f *out)
 // FUNCTION: 0x004D3830
 Math::Matrix4x4f *Math::Matrix4x4f::InverseRigid(Matrix4x4f *out)
 {
-    __declspec(align(16)) Vector4f t;
+    Vector4f t;
     t.x = -row0.w;
     t.y = -row1.w;
     t.z = -row2.w;
     t.w = 1.0f;
     Transpose(out);
     Matrix4x4f *m = out;
-    __declspec(align(16)) Vector4f p;
+    Vector4f p;
     p.v = _mm_mul_ps(_mm_load_ps(&t.x), _mm_load_ps(out->m));
     out->m[3] = p.x + p.y + p.z + p.w;
     p.v = _mm_mul_ps(t.v, _mm_load_ps(out->m + 4));
@@ -213,7 +210,7 @@ Math::Matrix4x4f *Math::Matrix4x4f::GetIdentity(void)
     static bool s_built;
     if (!s_built)
     {
-        memset(&s_identity, 0, 0x40);
+        memset(&s_identity, 0, sizeof(s_identity));
         s_identity.m00 = 1.0f;
         s_identity.m11 = 1.0f;
         s_identity.m22 = 1.0f;

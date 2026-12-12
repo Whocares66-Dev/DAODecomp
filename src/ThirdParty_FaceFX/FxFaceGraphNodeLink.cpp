@@ -9,9 +9,7 @@ namespace OC3Ent
 namespace Face
 {
 
-
 extern FxClass *g_fxObjectClass;
-FxObject *FUN_00A131B0();
 
 FxClass *g_fxFaceGraphNodeLinkClass;
 
@@ -33,21 +31,11 @@ void FxFaceGraphNodeLink::SetNode(FxFaceGraphNode *target)
 template <> FxArray<float> *FxArray<float>::InitializeCopy(const FxArray &other)
 {
     unsigned int length = other.count;
-    float *storage;
-    if (length == 0)
-        storage = 0;
-    else
-        storage = static_cast<float *>(FxAlloc(length * sizeof(float)));
-    data = storage;
+    data = AllocateArrayStorage<float>(length);
     capacity = length;
     count = 0;
     while (count < other.count)
-    {
-        float *out = data + count;
-        if (out)
-            *out = other.data[count];
-        ++count;
-    }
+        AppendWord(other.data[count]);
     return this;
 }
 
@@ -82,11 +70,8 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
     linkFnType = GetLinkFunctionType(nameB);
     if (!linkFnType)
     {
-        FxArray<float> &params = list;
         FxArray<float> empty;
-        FxSwap(params.data, empty.data);
-        FxSwap(params.capacity, empty.capacity);
-        FxSwap(params.count, empty.count);
+        list.Swap(empty);
     }
 }
 

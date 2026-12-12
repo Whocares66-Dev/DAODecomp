@@ -14,10 +14,6 @@ namespace DirtySDK
 
 extern const int g_daysInMonthTable[2][12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
                                               31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 
 const char *g_dirtySdkDayNames[8] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", 0};
 
@@ -41,15 +37,15 @@ int ds_snzprintf(char *buffer, int count, const char *format, ...)
 }
 
 // FUNCTION: 0x0044B860
-unsigned char *ds_stristr(unsigned char *haystack, unsigned char *needle)
+char *ds_stristr(char *haystack, const char *needle)
 {
     if (haystack && *haystack && needle && *needle)
     {
-        int first = tolower(*needle);
+        int first = tolower(static_cast<unsigned char>(*needle));
         while (*haystack)
         {
-            unsigned char *p = needle;
-            if (tolower(*haystack) == first)
+            const char *p = needle;
+            if (tolower(static_cast<unsigned char>(*haystack)) == first)
             {
                 int offset = haystack - needle;
                 for (++p;; ++p)
@@ -58,7 +54,7 @@ unsigned char *ds_stristr(unsigned char *haystack, unsigned char *needle)
                         return haystack;
                     if (!p[offset])
                         break;
-                    if (tolower(p[offset]) != tolower(*p))
+                    if (tolower(static_cast<unsigned char>(p[offset])) != tolower(static_cast<unsigned char>(*p)))
                         break;
                 }
             }

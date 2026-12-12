@@ -1,12 +1,10 @@
 // The original translation unit of the object 0x008711C0..0x008740D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
 #include "D3DDriver/ShaderParameter.h"
 #include <string.h>
-#pragma function(memcpy)
-
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include <d3dx9shader.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DPixelShader.h"
@@ -14,19 +12,15 @@
 #include "Graphics/Shader.h"
 #include <d3d9.h>
 
-
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
+template <> inline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
 {
     v.resize(n);
 }
 } // namespace ECBase
 
-// FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
-template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
-
-static __forceinline void CopyColumn(unsigned *dst, const unsigned **source, unsigned column)
+static inline void CopyColumn(unsigned *dst, const unsigned **source, unsigned column)
 {
     dst[0] = (*source)[column];
     dst[1] = (*source)[column + 4];
@@ -107,12 +101,6 @@ unsigned D3DDriver::ShaderParameter::PackMember(unsigned *dst, const unsigned **
     return registersWritten;
 }
 
-static __forceinline unsigned int PtrToUInt(const void *p)
-{
-    return reinterpret_cast<unsigned int>(p);
-}
-
-// From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0
 void D3DDriver::D3DPixelShader::OnDeviceLost(IDirect3DDevice9 *)
 {
@@ -125,7 +113,6 @@ void D3DDriver::D3DPixelShader::OnDeviceLost(IDirect3DDevice9 *)
     }
 }
 
-// From src/Rendering/0x00871400_D3DDriver_D3DPixelShader_OnDeviceReset.cpp
 // FUNCTION: 0x00871400
 void D3DDriver::D3DPixelShader::OnDeviceReset(IDirect3DDevice9 *device)
 {
@@ -137,8 +124,6 @@ void D3DDriver::D3DPixelShader::OnDeviceReset(IDirect3DDevice9 *device)
     }
 }
 
-// From
-// src/Rendering/0x00871430_D3DDriver_D3DPixelShader_GetParameterRegister.cpp
 // FUNCTION: 0x00871430
 int D3DDriver::D3DPixelShader::GetParameterRegister(const D3DPixelShader *param)
 {
@@ -149,8 +134,6 @@ int D3DDriver::D3DPixelShader::GetParameterRegister(const D3DPixelShader *param)
     return (int)param->device;
 }
 
-// From
-// src/Rendering/0x00871450_D3DDriver_D3DPixelShader_GetParameterRegisterByName.cpp
 // FUNCTION: 0x00871450
 int D3DDriver::D3DPixelShader::GetParameterRegisterByName(const ECBase::PoolCharString &name)
 {
@@ -162,30 +145,33 @@ int D3DDriver::D3DPixelShader::GetParameterRegisterByName(const ECBase::PoolChar
     return parameter->registerIndex;
 }
 
-// From src/Rendering/0x00871470_D3DDriver_D3DPixelShader_SetBoolConstant.cpp
 // FUNCTION: 0x00871470
 void D3DDriver::D3DPixelShader::SetBoolConstant(ShaderParameter *param, const void *data, unsigned int size)
 {
     if (param != 0 && param->kind == 3)
     {
-        stateCache->device->SetPixelShaderConstantB(param->registerIndex, (const BOOL *)data, size >> 2);
+        stateCache->device->SetPixelShaderConstantB(param->registerIndex, static_cast<const BOOL *>(data), size >> 2);
     }
 }
 
-// From src/Rendering/0x008714B0_D3DDriver_D3DPixelShader_GetConstants.cpp
 // FUNCTION: 0x008714B0
 ECBase::ECDynArray<D3DDriver::ShaderConstant> *D3DDriver::D3DPixelShader::GetConstants()
 {
     return &constants;
 }
 
-// From src/Rendering/0x008714F0_D3DDriver_D3DPixelShader_SetParameterBool.cpp
+// FUNCTION: 0x008714C0 std::vector<D3DDriver::ShaderMember>::size
 // FUNCTION: 0x008714F0
 void D3DDriver::D3DPixelShader::SetParameterBool(ShaderParameter *parameter, bool value)
 {
     SetBoolConstant(parameter, &value, 1u);
 }
 
+// FUNCTION: 0x00871510 std::_Copy_opt<D3DDriver::ShaderMember *,D3DDriver::ShaderMember *>
+// FUNCTION: 0x00871570 std::_Uninit_copy<D3DDriver::ShaderMember *,D3DDriver::ShaderMember *,std::allocator<D3DDriver::ShaderMember> >
+// FUNCTION: 0x008715A0 std::_Copy_backward_opt<D3DDriver::ShaderMember *,D3DDriver::ShaderMember *>
+// FUNCTION: 0x00871600 stdext::unchecked_copy<D3DDriver::ShaderMember *,D3DDriver::ShaderMember *>
+// FUNCTION: 0x00871660 std::_Uninit_fill_n<D3DDriver::ShaderMember *,unsigned int,D3DDriver::ShaderMember,std::allocator<D3DDriver::ShaderMember> >
 // FUNCTION: 0x00871690
 void *D3DDriver::ShaderParameter::PackData(const void *data, unsigned param_2, unsigned *param_3)
 {
@@ -196,8 +182,7 @@ void *D3DDriver::ShaderParameter::PackData(const void *data, unsigned param_2, u
     while (i < members.size())
     {
         ShaderMember &e = members[i];
-        *param_3 += PackMember(s_packBuffer + *param_3 * 4, &param_1, e.rows, e.columns,
-                               e.elements, &param_2, e.f0);
+        *param_3 += PackMember(s_packBuffer + *param_3 * 4, &param_1, e.rows, e.columns, e.elements, &param_2, e.f0);
         if (param_2 <= 0)
         {
             break;
@@ -207,7 +192,6 @@ void *D3DDriver::ShaderParameter::PackData(const void *data, unsigned param_2, u
     return s_packBuffer;
 }
 
-// From src/Rendering/0x00871790_D3DDriver_D3DPixelShader_SetFloatConstant.cpp
 // FUNCTION: 0x00871790
 void D3DDriver::D3DPixelShader::SetFloatConstant(ShaderParameter *param, const void *a, unsigned int b)
 {
@@ -224,7 +208,6 @@ void D3DDriver::D3DPixelShader::SetFloatConstant(ShaderParameter *param, const v
     }
 }
 
-// From src/Rendering/0x008717F0_D3DDriver_D3DPixelShader_SetIntConstant.cpp
 // FUNCTION: 0x008717F0
 void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, const void *a, unsigned int b)
 {
@@ -241,14 +224,13 @@ void D3DDriver::D3DPixelShader::SetIntConstant(ShaderParameter *param, const voi
     }
 }
 
-// From src/Rendering/0x00871880_D3DDriver_D3DPixelShader_SetParameterScalar.cpp
+// FUNCTION: 0x00871850 stdext::_Unchecked_move_backward<D3DDriver::ShaderMember *,D3DDriver::ShaderMember *>
 // FUNCTION: 0x00871880
 void D3DDriver::D3DPixelShader::SetParameterScalar(ShaderParameter *parameter, const float *b)
 {
     this->SetFloatConstant(parameter, b, 4u);
 }
 
-// From src/Rendering/0x008718A0_D3DDriver_D3DPixelShader_SetParameterData.cpp
 // FUNCTION: 0x008718A0
 void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const void *data, unsigned int size)
 {
@@ -269,38 +251,44 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
     }
 }
 
-// From src/Rendering/0x00871900_D3DDriver_D3DPixelShader_SetParameterVector.cpp
 // FUNCTION: 0x00871900
 void D3DDriver::D3DPixelShader::SetParameterVector(ShaderParameter *parameter, const float *data)
 {
     SetFloatConstant(parameter, data, 0x10u);
 }
 
-// From src/Rendering/0x00871920_D3DDriver_D3DPixelShader_SetParameterMatrix.cpp
 // FUNCTION: 0x00871920
 void D3DDriver::D3DPixelShader::SetParameterMatrix(ShaderParameter *parameter, const float *param2)
 {
     SetFloatConstant(parameter, param2, 0x40u);
 }
 
+// FUNCTION: 0x00871940 std::vector<D3DDriver::ShaderMember>::erase
+// FUNCTION: 0x008719A0 std::vector<D3DDriver::ShaderMember>::_Ufill
+// FUNCTION: 0x00871B40 std::vector<D3DDriver::ShaderMember>::_Ucopy<D3DDriver::ShaderMember *>
+// FUNCTION: 0x00871B70 std::allocator<D3DDriver::ShaderConstant>::destroy
+// FUNCTION: 0x00871BA0 std::vector<D3DDriver::ShaderMember>::clear
+// FUNCTION: 0x00871BE0 std::_Destroy_range<D3DDriver::ShaderConstant,std::allocator<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x00871C20 std::_Construct<D3DDriver::ShaderConstant,D3DDriver::ShaderConstant>
 // FUNCTION: 0x00871CA0 D3DDriver::ShaderParameter::~ShaderParameter
-
+// FUNCTION: 0x00871CE0 std::_Copy_opt<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstant *,std::forward_iterator_tag>
+// FUNCTION: 0x00871D30 std::_Copy_backward_opt<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstant *,std::forward_iterator_tag>
+// FUNCTION: 0x00871EA0 std::vector<D3DDriver::ShaderConstant>::_Destroy
+// FUNCTION: 0x00871EC0 std::_Fill<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstant>
+// FUNCTION: 0x00871FA0 std::_Copy_backward_opt<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstant *>
+// FUNCTION: 0x008722E0 stdext::unchecked_copy<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstant *>
+// FUNCTION: 0x00872340 std::allocator<D3DDriver::ShaderParameter>::destroy
+// FUNCTION: 0x00872380 std::vector<D3DDriver::ShaderMember>::operator=
 // FUNCTION: 0x00872510 std::vector<D3DDriver::ShaderConstant>::_Tidy
-template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy();
-
+// FUNCTION: 0x00872550 std::vector<D3DDriver::ShaderMember>::resize(unsigned int,D3DDriver::ShaderMember)
+// FUNCTION: 0x00872640 std::vector<D3DDriver::ShaderConstant>::erase
+// FUNCTION: 0x008726A0 std::vector<D3DDriver::ShaderConstant>::_Ufill
+// FUNCTION: 0x008726E0 stdext::_Unchecked_move_backward<D3DDriver::ShaderConstant *,D3DDriver::ShaderConstant *>
 // FUNCTION: 0x00872710 std::_Destroy_range<D3DDriver::ShaderParameter,std::allocator<D3DDriver::ShaderParameter>>
-template void std::_Destroy_range<D3DDriver::ShaderParameter,
-                                                       std::allocator<D3DDriver::ShaderParameter> >(
-    D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
-    std::_Nonscalar_ptr_iterator_tag);
-
 // FUNCTION: 0x00872760 ECBase::ECDynArray<unsigned char>::operator=
-template ECBase::ECDynArray<unsigned char> &ECBase::ECDynArray<unsigned char>::operator=(
-    const ECBase::ECDynArray<unsigned char> &);
-
 // FUNCTION: 0x00872780 ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=
-template ECBase::ECDynArray<D3DDriver::ShaderMember> &ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=(
-    const ECBase::ECDynArray<D3DDriver::ShaderMember> &);
+// FUNCTION: 0x008727A0 std::vector<D3DDriver::ShaderMember>::resize(unsigned int)
+template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
 
 // FUNCTION: 0x00872820
 void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTally *tally)
@@ -309,10 +297,15 @@ void D3DDriver::D3DPixelShader::GetMemoryFootprint(Graphics::MemoryFootprintTall
     {
         unsigned int local = 0;
         d3dResource->GetFunction(0, &local);
-        tally->Add(PtrToUInt(d3dResource), local);
+        tally->Add(reinterpret_cast<unsigned int>(d3dResource), local);
     }
 }
 
+// FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
+// FUNCTION: 0x008728D0 std::vector<D3DDriver::ShaderParameter>::_Destroy
+// FUNCTION: 0x00872C10 std::_Fill<D3DDriver::ShaderParameter *,D3DDriver::ShaderParameter>
+// FUNCTION: 0x00872C70 std::_Copy_opt<D3DDriver::ShaderParameter *,D3DDriver::ShaderParameter *,std::forward_iterator_tag>
+// FUNCTION: 0x00872CE0 std::_Copy_backward_opt<D3DDriver::ShaderParameter *,D3DDriver::ShaderParameter *,std::forward_iterator_tag>
 // FUNCTION: 0x00872D50
 D3DDriver::ShaderParameter::ShaderParameter()
     : kind(0), registerIndex(0), registerCount(0), parameterShape(0), v2c(0), members(0)
@@ -331,10 +324,15 @@ D3DDriver::ShaderParameter::ShaderParameter(const ShaderParameter &source) : v2c
     members = source.members;
 }
 
+// FUNCTION: 0x00872E90 std::vector<D3DDriver::ShaderConstant>::resize
+// FUNCTION: 0x00872FB0 std::_Copy_backward_opt<D3DDriver::ShaderParameter *,D3DDriver::ShaderParameter *>
 // FUNCTION: 0x00873010 std::vector<D3DDriver::ShaderParameter>::_Tidy
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();
 
-// From src/Rendering/0x00873330_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
+// FUNCTION: 0x00873050 stdext::unchecked_copy<D3DDriver::ShaderParameter *,D3DDriver::ShaderParameter *>
+// FUNCTION: 0x00873160 ECBase::ECDynArray<D3DDriver::ShaderConstant>::ECDynArray
+// FUNCTION: 0x008731E0 std::vector<D3DDriver::ShaderParameter>::erase
+// FUNCTION: 0x00873240 stdext::_Unchecked_move_backward<D3DDriver::ShaderParameter *,D3DDriver::ShaderParameter *>
 // FUNCTION: 0x00873330
 D3DDriver::D3DPixelShader::~D3DPixelShader()
 {
@@ -357,13 +355,16 @@ D3DDriver::D3DPixelShader::~D3DPixelShader()
     }
 }
 
-// From src/Rendering/0x008739B0_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
+// FUNCTION: 0x00873460 [thunk]:D3DDriver::D3DPixelShader::`vector deleting destructor'
+// FUNCTION: 0x00873470 D3DDriver::D3DPixelShader::`scalar deleting destructor'
+// FUNCTION: 0x00873490 std::vector<D3DDriver::ShaderParameter>::_Ufill
+// FUNCTION: 0x00873810 std::vector<D3DDriver::ShaderParameter>::resize
+// FUNCTION: 0x00873940 ECBase::ECDynArray<D3DDriver::ShaderParameter>::ECDynArray
 // FUNCTION: 0x008739B0
 D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const ECBase::ECString &entry,
                                           const ECBase::ECString &profile, IDirect3DDevice9 *dev,
                                           D3DGraphicsDriver *driver)
-    : D3DResetable(driver), stateCache(&driver->stateCache), parameters(),
-      compiledFromSource(true), constants(0)
+    : D3DResetable(driver), stateCache(&driver->stateCache), parameters(), compiledFromSource(true), constants(0)
 {
     bytecodeCopy = 0;
     d3dResource = 0;
@@ -395,11 +396,9 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const EC
     dev->CreatePixelShader(static_cast<const DWORD *>(compiledCode->GetBufferPointer()), &d3dResource);
 }
 
-// From src/Rendering/0x00873E40_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
 // FUNCTION: 0x00873E40
 D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
-    : D3DResetable(driver), stateCache(&driver->stateCache), parameters(),
-      compiledFromSource(false), constants(0)
+    : D3DResetable(driver), stateCache(&driver->stateCache), parameters(), compiledFromSource(false), constants(0)
 {
     device = dev;
     d3dResource = 0;
@@ -407,11 +406,12 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9
     unk1c = false;
     bytecodeCopy = 0;
 
-    dev->CreatePixelShader((const DWORD *)bytecode, &d3dResource);
+    const DWORD *code = static_cast<const DWORD *>(bytecode);
+    dev->CreatePixelShader(code, &d3dResource);
 
     unsigned int size;
     ID3DXConstantTable *table;
-    D3DXGetShaderConstantTable((const unsigned long *)bytecode, &table);
+    D3DXGetShaderConstantTable(code, &table);
     ShaderConstantTable::ReadConstants(table, &constants);
     parameters.ReadParameters(table);
     table->Release();

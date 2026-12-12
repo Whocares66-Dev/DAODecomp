@@ -1723,6 +1723,8 @@ bool __fastcall OpenWebPage(OnlineFeatures *, ECBase::ECString url)
     return false;
 }
 
+// FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
+
 // FUNCTION: 0x00479910 ECBase::ECDynArray<OnlineRec24>::GetCount
 
 // FUNCTION: 0x00479930 ECBase::ECDynArray<AddInItem>::GetCount

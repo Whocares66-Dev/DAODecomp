@@ -6,7 +6,8 @@
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 
-extern const double g_randomScale15;
+extern const double g_randomScale15 = 2.0f / 32767.0f; // 0x00AF7EB8
+extern const float DAT_00AFDD34;
 
 namespace GraphicsStructures
 {
@@ -18,8 +19,6 @@ inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
     return a.y * b.y + a.x * b.x + a.z * b.z;
 }
 
-extern const float DAT_00AFDD34;
-
 // The rotation routines read the first three lanes of an aligned vector.
 static inline const Vector3 *AsVector3(const __m128 &v)
 {
@@ -28,9 +27,8 @@ static inline const Vector3 *AsVector3(const __m128 &v)
 
 static inline __m128 AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
 {
-    __m128 result = _mm_load_ps(&a.x);
-    result = _mm_add_ps(result, b.v);
-    return result;
+    const __m128 left = _mm_load_ps(&a.x);
+    return _mm_add_ps(left, b.v);
 }
 
 static inline void ScaleXYZInto(Math::Vector4f &out, const Math::Vector4f &v, float scale)
@@ -265,27 +263,22 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
 
 // FUNCTION: 0x005ACCE0
 void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(const EmitterUpdateContext *emitter,
-                                                                   const EmitterParameters *params, float dt)
+                                                                   const EmitterParameters *parameters, float dt)
 {
-    const EmitterParameters *parameters = params;
-    if (!movementSpreadDisabled)
+    if (!movementSpreadDisabled && (parameters->movementSpreadX != 0.0f || parameters->movementSpreadY != 0.0f))
     {
-        if (parameters->movementSpreadX != 0.0f || parameters->movementSpreadY != 0.0f)
-        {
-            ApplyMovementSpread(parameters, emitter, dt);
-        }
+        ApplyMovementSpread(parameters, emitter, dt);
     }
-    if (parameters->rotationalAcceleration != 0.0f)
+
+    const float &rotationalAcceleration = parameters->rotationalAcceleration;
+    if (rotationalAcceleration != 0.0f)
     {
-        rotationSpeed = rotationSpeed + parameters->rotationalAcceleration * dt;
+        rotationSpeed += rotationalAcceleration * dt;
     }
-    double turn = dt * rotationSpeed;
-    spinAngle = turn * s_twoPi + spinAngle;
+    spinAngle += dt * rotationSpeed * s_twoPi;
 }
 
 float GraphicsStructures::MeshParticle::s_twoPi = 6.2831855f;
-
-const double g_randomScale15 = 0.00006103702f;
 
 GraphicsStructures::MeshParticle::~MeshParticle()
 {

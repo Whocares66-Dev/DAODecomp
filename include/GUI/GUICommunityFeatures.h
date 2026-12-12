@@ -1,23 +1,13 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GUI::GUICommunityFeatures. Drafted by tools/gen_headers.py from the matched
-// files; offsets checked below.
 #include "SmartData/Attribute.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NoMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
 #include "GUI/GUIScreenshotInfo.h"
 #include "SmartData/SmartObject.h"
-#include <string>
-#include <vector>
-#include <stddef.h>
-class GUICanDeleteSSMessage;
-class GUIScreenshotSource;
 #include "OnlineFeatures.h"
 namespace Messages
 {
@@ -52,42 +42,18 @@ class GUICommunityFeatures : public GUI::GUIScene
         GUIAchievementInfo(OnlineFeatures::Achievement *record); // 0x00624510
         virtual ~GUIAchievementInfo();                           // override slot 4, 0x006244F0
         void Init(OnlineFeatures::Achievement *a);               // 0x00622A00
-        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m58; // +0x58
-        SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m68; // +0x68
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m78; // +0x78
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            mA0; // +0xA0
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            mC8; // +0xC8
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            mF0; // +0xF0
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m118; // +0x118
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m140; // +0x140
-        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m168; // +0x168
-        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m178; // +0x178
-        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m188; // +0x188
-        SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            m198; // +0x198
+        SmartData::Attribute<int> id;                            // +0x58
+        SmartData::Attribute<int> points;                        // +0x68
+        SmartData::Attribute<ECBase::ECString> title;            // +0x78
+        SmartData::Attribute<ECBase::ECString> description;      // +0xA0
+        SmartData::Attribute<ECBase::ECString> requirements;     // +0xC8
+        SmartData::Attribute<ECBase::ECString> howToUnlock;      // +0xF0
+        SmartData::Attribute<ECBase::ECString> icon;             // +0x118
+        SmartData::Attribute<ECBase::ECString> unlockedDate;     // +0x140
+        SmartData::Attribute<bool> isUnlocked;                   // +0x168
+        SmartData::Attribute<bool> isOnline;                     // +0x178
+        SmartData::Attribute<bool> isNew;                        // +0x188
+        SmartData::Attribute<bool> isSecret;                     // +0x198
     };
     // Screenshot filter entry (0x84 bytes; the exe allocates 0x84 at 0x006253BF).
     class tagFilterData : public SmartData::SmartObject
@@ -101,10 +67,8 @@ class GUICommunityFeatures : public GUI::GUIScene
         // compiles; a user-declared one, even empty, re-stores all four. (implicit)
         // virtual ~tagFilterData();  // override slot 4, scalar deleting destructor
         // 0x00623220
-        SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-            sFilterName;   // +0x58
-        ShotFilter filter; // +0x80
+        SmartData::Attribute<ECBase::ECString> sFilterName; // +0x58
+        ShotFilter filter;                                  // +0x80
     };
     DAO_DECLARE_CLASS_INFO(GUIScene::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo();                    // override slot 0, 0x00624FA0
@@ -125,48 +89,25 @@ class GUICommunityFeatures : public GUI::GUIScene
     void ReadPendingScreenshot();                                   // 0x00626D00
     void ReadScreenshotInfoAt(int index);                           // 0x006264D0
     void SaveChangedScreenshotInfo();                               // 0x00626850
-    wchar_t *ScreenshotFolderOf(int type);                          // 0x00620940
+    const wchar_t *ScreenshotFolderOf(int type);                    // 0x00620940
     void UpdateAchievementText();                                   // 0x006220A0
     int UploadCategoryOf(int type);                                 // 0x00620910
 
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr0c0; // +0xC0
-    SmartData::Attribute<GUIAchievementInfo *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr0e8; // +0xE8
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr0f8; // +0xF8
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr108; // +0x108
-    SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr118; // +0x118
-    SmartData::Attribute<ECBase::ECDynArray<GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup,
-                         SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr128; // +0x128
-    SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr144; // +0x144
-    SmartData::Attribute<ECBase::ECDynArray<tagFilterData *>, SmartData::IndexedPointerMemberLookup,
-                         SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr154;                            // +0x154
-    int selectedFilterIndex;                // +0x170
-    int selectedScreenshotCount;            // +0x174
-    ECBase::ECString pendingUploadFileName; // +0x178
-    SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                         SmartData::ObserverNotification>
-        attr194;                            // +0x194
-    ECBase::ECDynArray<int> achievementIds; // +0x1BC
+    SmartData::Attribute<ECBase::ECString> attr0c0;                                     // +0xC0
+    SmartData::Attribute<GUIAchievementInfo *, SmartData::PointerMemberLookup> attr0e8; // +0xE8
+    SmartData::Attribute<int> attr0f8;                                                  // +0xF8
+    SmartData::Attribute<int> attr108;                                                  // +0x108
+    SmartData::Attribute<int> attr118;                                                  // +0x118
+    SmartData::Attribute<ECBase::ECDynArray<GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup>
+        attr128;                                                                                              // +0x128
+    SmartData::Attribute<float> attr144;                                                                      // +0x144
+    SmartData::Attribute<ECBase::ECDynArray<tagFilterData *>, SmartData::IndexedPointerMemberLookup> attr154; // +0x154
+    int selectedFilterIndex;                                                                                  // +0x170
+    int selectedScreenshotCount;                                                                              // +0x174
+    ECBase::ECString pendingUploadFileName;                                                                   // +0x178
+    SmartData::Attribute<ECBase::ECString> attr194;                                                           // +0x194
+    ECBase::ECDynArray<int> achievementIds;                                                                   // +0x1BC
 
-    // Overloads the handler templates are named by
-    // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
-    // sources use the library-named HandleMessage_<Message> members.
-  public:
     bool HandleMessage(const ::ClearAchievementStatusMessage &message);
     bool HandleMessage(const ::DeleteSelectedScreenshotsMessage &message);
     bool HandleMessage(const ::FilterScreenshotListMessage &message);

@@ -153,8 +153,7 @@ static __forceinline __m128 Difference(const Vector4f &a, const Vector4f &b)
 static __forceinline float Length(const Vector4f &vector, Vector4f &components)
 {
     components.v = vector.v;
-    return sqrt(
-        (float)(components.x * components.x + components.y * components.y + components.z * components.z));
+    return sqrt((float)(components.x * components.x + components.y * components.y + components.z * components.z));
 }
 
 namespace Math
@@ -168,7 +167,10 @@ Vector3f CProjectile::s_gravity(0.0f, 0.0f, kProjectileGravityZ); // 0x00C11840
 
 ProjectileCache g_projectileCache;
 
-namespace Graphics { class IAnimatableNode; }
+namespace Graphics
+{
+class IAnimatableNode;
+}
 
 extern ProjectileCache g_projectileCache;
 
@@ -312,8 +314,7 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
 
     Math::Vector4f axisOut;
     Quaternion orient;
-    const Vector3 *axis =
-        GetAnimation()->GetOrientation(&orient)->GetYAxis((Vector3 *)&axisOut);
+    const Vector3 *axis = GetAnimation()->GetOrientation(&orient)->GetYAxis((Vector3 *)&axisOut);
     Math::Vector4f scaled;
     scaled.x = axis->x * distance;
     scaled.y = axis->y * distance;
@@ -343,8 +344,7 @@ void CProjectile::BeginCessation()
     if (entry->alphaFade)
     {
         const float minimum = DAT_00B23A50;
-        volatile float fadeSeconds =
-            minimum < cessationLength ? cessationLength : minimum;
+        volatile float fadeSeconds = minimum < cessationLength ? cessationLength : minimum;
         cessationLength = fadeSeconds;
     }
     state = 4;
@@ -499,8 +499,7 @@ void CProjectile::AttachToHoldNode()
                         __declspec(align(16)) Math::VectorUA4f afStack;
                         Math::Vector4f::ScaledXYZ(&afStack.x, &Math::Vector4f::UnitZW()->x, holdOffset);
                         if (piVar1->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(iVar4), piVar6,
-                                                       piVar6->GetName(),
-                                                       &afStack, 0))
+                                                       piVar6->GetName(), &afStack, 0))
                         {
                             goto LAB_skip;
                         }
@@ -726,8 +725,6 @@ void CProjectile::ScatterMissAim()
     targetId = 0xffffffff;
 }
 
-
-
 // From src/Game/0x007E79D0_CProjectile_StickInTarget.cpp
 // FUNCTION: 0x007E79D0
 void CProjectile::StickInTarget(CCObject *hitObject)
@@ -794,9 +791,9 @@ void CProjectile::StickInTarget(CCObject *hitObject)
             AssignRotation(rotation, *Quaternion::Multiply(&product, inverse, orientation));
         }
     }
-    stuckInTarget = model->AttachToObjectNode(
-        attachment.hook, target, target->GetName(),
-        reinterpret_cast<const Math::VectorUA4f *>(&offset), reinterpret_cast<const Math::VectorUA4f *>(&rotation));
+    stuckInTarget = model->AttachToObjectNode(attachment.hook, target, target->GetName(),
+                                              reinterpret_cast<const Math::VectorUA4f *>(&offset),
+                                              reinterpret_cast<const Math::VectorUA4f *>(&rotation));
 }
 
 // From src/Game/0x007E7CF0_CProjectile_ComputeLaunchAngle.cpp
@@ -974,6 +971,15 @@ CProjectile::CProjectile()
     CreateAnimBase(1);
 }
 
+// FUNCTION: 0x007E85B0 [thunk]:CProjectile::`vector deleting destructor'
+
+// FUNCTION: 0x007E85C0 [thunk]:CProjectile::`vector deleting destructor'
+
+// FUNCTION: 0x007E85D0 [thunk]:CProjectile::`vector deleting destructor'
+
+// FUNCTION: 0x007E85E0 [thunk]:CProjectile::`vector deleting destructor'
+
+// FUNCTION: 0x007E85F0 [thunk]:CProjectile::`vector deleting destructor'
 
 // From src/Game/0x007E8600_CProjectile_CProjectile.cpp
 // FUNCTION: 0x007E8600
@@ -994,7 +1000,6 @@ CProjectile::~CProjectile()
     onHitEvents.DeleteAllVirtual(0);
     ReleaseModelAndEffects();
 }
-
 
 // From src/Game/0x007E8700_CProjectile_Start.cpp
 // FUNCTION: 0x007E8700
@@ -1071,6 +1076,8 @@ void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsi
     }
 }
 
+// FUNCTION: 0x007E89D0 CProjectile::`scalar deleting destructor'
+
 // From src/Game/0x007E89F0_CProjectile_RaiseImpact.cpp
 // FUNCTION: 0x007E89F0
 void CProjectile::RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds)
@@ -1128,6 +1135,8 @@ class __declspec(novtable) ProjectileCache::ProjectileEntry;
 ProjectileCache::ProjectileEntry::~ProjectileEntry()
 {
 }
+
+// FUNCTION: 0x007E8BF0 ProjectileCache::ProjectileEntry::`scalar deleting destructor'
 
 // FUNCTION: 0x007E8C10
 bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outHitObject, Math::Vector4f *from,

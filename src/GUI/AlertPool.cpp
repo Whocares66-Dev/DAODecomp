@@ -45,11 +45,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::Destro
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-static __forceinline const ECBase::ECString &AsStringRef(ECBase::ECString *address)
-{
-    return *address;
-}
-
 // From src/GUI/0x00627D50_Alert_SetQuest.cpp
 // FUNCTION: 0x00627D50
 void Alert::SetQuest(const ECBase::ECString &questResRef, const ECBase::ECString &questName, bool questCompleted)
@@ -267,8 +262,8 @@ void Notifications::ForScript_ShowSpecUnlockedNotification(unsigned int rowId)
     SetupSpecUnlocked(this, a, a, rowId);
 }
 
-static __forceinline void SetupUberQuest(Notifications *self, Alert *__restrict alert, Alert *a, ECBase::ECString *questResRef,
-                                         ECBase::ECString *questName, int priority)
+static __forceinline void SetupUberQuest(Notifications *self, Alert *__restrict alert, Alert *a,
+                                         ECBase::ECString *questResRef, ECBase::ECString *questName, int priority)
 {
     alert->type.Set(1);
     alert->questResRef.Set(*questResRef);
@@ -286,8 +281,8 @@ void Notifications::AddUberQuestAlert(ECBase::ECString *questResRef, ECBase::ECS
     SetupUberQuest(this, alert, alert, questResRef, questName, priority);
 }
 
-static __forceinline void SetupUberCodex(Notifications *self, Alert *__restrict alert, Alert *a, ECBase::ECString *resref,
-                                         ECBase::ECString *name)
+static __forceinline void SetupUberCodex(Notifications *self, Alert *__restrict alert, Alert *a,
+                                         ECBase::ECString *resref, ECBase::ECString *name)
 {
     alert->type.Set(2);
     alert->questResRef.Set(*resref);
@@ -354,11 +349,10 @@ static __forceinline void SetupAreaUnlocked(Notifications *self, Alert *__restri
 }
 
 // FUNCTION: 0x00629360
-void Notifications::ForScript_ShowAreaUnlockedNotification(ECBase::ECString * title, ECBase::ECString * icon)
+void Notifications::ForScript_ShowAreaUnlockedNotification(ECBase::ECString *title, ECBase::ECString *icon)
 {
     Alert *__restrict alert = new Alert();
-    SetupAreaUnlocked(this, alert, alert, AsStringRef(title),
-                      AsStringRef(icon));
+    SetupAreaUnlocked(this, alert, alert, *title, *icon);
 }
 
 // From src/GUI/0x00629430_AlertPool_AlertPool.cpp
@@ -603,15 +597,15 @@ Alert *Notifications::GetOrCreateByType(int type)
 }
 
 // FUNCTION: 0x00629C20
-void Notifications::AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * b, bool wasUber)
+void Notifications::AddScreenshotAlert(ECBase::ECString *a, ECBase::ECString *b, bool wasUber)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
         Alert *s = GetOrCreateByType(0);
         if (s != 0)
         {
-            s->customText.Set(AsStringRef(a));
-            s->customIcon.Set(AsStringRef(b));
+            s->customText.Set(*a);
+            s->customIcon.Set(*b);
             s->wasUber.Set(wasUber);
             alerts.NotifyObservers();
         }
@@ -619,14 +613,14 @@ void Notifications::AddScreenshotAlert(ECBase::ECString * a, ECBase::ECString * 
 }
 
 // FUNCTION: 0x00629CA0
-void Notifications::AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * text, bool flag, bool wasUber)
+void Notifications::AddJournalAlert(ECBase::ECString *plot, ECBase::ECString *text, bool flag, bool wasUber)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
         Alert *a = GetOrCreateByType(1);
         if (a != 0)
         {
-            a->SetQuest(AsStringRef(plot), AsStringRef(text), flag);
+            a->SetQuest(*plot, *text, flag);
             a->wasUber.Set(wasUber);
             alerts.NotifyObservers();
         }
@@ -634,14 +628,14 @@ void Notifications::AddJournalAlert(ECBase::ECString * plot, ECBase::ECString * 
 }
 
 // FUNCTION: 0x00629D00
-void Notifications::AddCodexAlert(ECBase::ECString * entry, bool wasUber)
+void Notifications::AddCodexAlert(ECBase::ECString *entry, bool wasUber)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
         Alert *a = GetOrCreateByType(2);
         if (a != 0)
         {
-            a->SetQuest(AsStringRef(entry), "", false);
+            a->SetQuest(*entry, "", false);
             a->wasUber.Set(wasUber);
             alerts.NotifyObservers();
         }
@@ -695,8 +689,7 @@ void Notifications::HideUberAlert()
                 {
                     flag = j->IsInCompletedPlots(*a->questResRef.GetValueAddress());
                 }
-                AddJournalAlert(a->questResRef.GetValueAddress(),
-                                a->questName.GetValueAddress(), flag, 1);
+                AddJournalAlert(a->questResRef.GetValueAddress(), a->questName.GetValueAddress(), flag, 1);
                 break;
             }
             case 2:

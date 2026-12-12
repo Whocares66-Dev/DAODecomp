@@ -347,12 +347,9 @@ static __forceinline CCPlayer *GetPlayer(CClientExoApp *app)
 
 static __forceinline float ReadPortraitFloat(Gff4::BlockRef &block, unsigned field)
 {
-    union {
-        unsigned bits;
-        float value;
-    } fallback;
-    fallback.bits = 0;
-    return block.GetFloat(field, fallback.value);
+    float fallback;
+    memset(&fallback, 0, sizeof(fallback));
+    return block.GetFloat(field, fallback);
 }
 
 template <class T> static __forceinline T &RingElement(FixedArray<T> &values, unsigned index)
@@ -2039,27 +2036,24 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj
 }
 
 // FUNCTION: 0x006A1180
-bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBase::ECString> *nameList, int mask, int unused,
-                                    CAppearance *appearance)
+bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBase::ECString> *nameList, int mask,
+                                    bool async, CAppearance *appearance)
 {
-    AnimBase *self = animBase;
-    void *g = 0;
+    Graphics::IBaseObject *readyModel = 0;
     Math::Vector4f position;
     Quaternion rotation;
-    bool result;
     unsigned int key;
 
     key = 0xffffffff;
     if (appearance != 0)
     {
-        CAppearance *ap = appearance;
-        if (ap->originalAppearanceType == ap->appearanceType)
+        if (appearance->originalAppearanceType == appearance->appearanceType)
         {
-            g = KeyedEntryList::TakeByKey(mask, &key);
+            readyModel = KeyedEntryList::TakeByKey(mask, &key);
         }
         else
         {
-            KeyedEntryList::Replace(mask, self->modelLods->currentModel, self->ownerLodLevel);
+            KeyedEntryList::Replace(mask, animBase->modelLods->currentModel, animBase->ownerLodLevel);
         }
     }
     rotation.x = 0.0f;
@@ -2069,12 +2063,10 @@ bool AnimBase::LoadAppearanceModels(AnimBase *animBase, ECBase::ECDynArray<ECBas
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    bool success = self->LoadModels(nameList, mask, mask, 2, &position, &rotation, unused, static_cast<Graphics::IBaseObject *>(g));
-    result = success;
-    if (g != 0 && key != 0xffffffff)
+    bool success = animBase->LoadModels(nameList, mask, mask, 2, &position, &rotation, async, readyModel);
+    if (readyModel != 0 && key != 0xffffffff)
     {
-        self->SetOwnerLodLevel(key);
-        return result;
+        animBase->SetOwnerLodLevel(key);
     }
     return success;
 }
@@ -7333,8 +7325,7 @@ void CCCreature::ApplySavedPortraitSettings()
             {
                 if (!local.IsFieldUnset(0x3FCC))
                 {
-                    *(int *)&v = 0;
-                    v = local.GetFloat(0x3FCC, v);
+                    v = ReadPortraitFloat(local, 0x3FCC);
                     (*portraitProperties.GetValueAddress())->f58 = v;
                 }
             }
@@ -7342,8 +7333,7 @@ void CCCreature::ApplySavedPortraitSettings()
             {
                 if (!local.IsFieldUnset(0x3FCD))
                 {
-                    *(int *)&v = 0;
-                    v = local.GetFloat(0x3FCD, v);
+                    v = ReadPortraitFloat(local, 0x3FCD);
                     (*portraitProperties.GetValueAddress())->f5c = v;
                 }
             }
@@ -7351,8 +7341,7 @@ void CCCreature::ApplySavedPortraitSettings()
             {
                 if (!local.IsFieldUnset(0x3FD0))
                 {
-                    *(int *)&v = 0;
-                    v = local.GetFloat(0x3FD0, v);
+                    v = ReadPortraitFloat(local, 0x3FD0);
                     (*portraitProperties.GetValueAddress())->f60 = v;
                 }
             }
@@ -7360,8 +7349,7 @@ void CCCreature::ApplySavedPortraitSettings()
             {
                 if (!local.IsFieldUnset(0x3FD1))
                 {
-                    *(int *)&v = 0;
-                    v = local.GetFloat(0x3FD1, v);
+                    v = ReadPortraitFloat(local, 0x3FD1);
                     (*portraitProperties.GetValueAddress())->f64 = v;
                 }
             }
@@ -7369,8 +7357,7 @@ void CCCreature::ApplySavedPortraitSettings()
             {
                 if (!local.IsFieldUnset(0x3FD2))
                 {
-                    *(int *)&v = 0;
-                    v = local.GetFloat(0x3FD2, v);
+                    v = ReadPortraitFloat(local, 0x3FD2);
                     (*portraitProperties.GetValueAddress())->f68 = v;
                 }
             }
@@ -7378,8 +7365,7 @@ void CCCreature::ApplySavedPortraitSettings()
             {
                 if (!local.IsFieldUnset(0x3FCE))
                 {
-                    *(int *)&v = 0;
-                    v = local.GetFloat(0x3FCE, v);
+                    v = ReadPortraitFloat(local, 0x3FCE);
                     (*portraitProperties.GetValueAddress())->portraitTint.Set(v);
                 }
             }
@@ -7387,8 +7373,7 @@ void CCCreature::ApplySavedPortraitSettings()
             {
                 if (!local.IsFieldUnset(0x3FCF))
                 {
-                    *(int *)&v = 0;
-                    v = local.GetFloat(0x3FCF, v);
+                    v = ReadPortraitFloat(local, 0x3FCF);
                     (*portraitProperties.GetValueAddress())->expressionTime = v;
                 }
             }
@@ -10654,6 +10639,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     }
 }
 
+// FUNCTION: 0x006AFF70
 template <>
 inline __declspec(noinline) DefaultSet<unsigned long>::MutableIterator DefaultSet<unsigned long>::Erase(
     MutableIterator &it)
@@ -12682,12 +12668,9 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *saveStruct)
         }
         if (block->HasField(0x3fce))
         {
-            union {
-                unsigned bits;
-                float value;
-            } def;
-            def.bits = 0;
-            (*portraitProperties.GetValueAddress())->portraitTint.Set(block->GetFloat(0x3fce, def.value));
+            float fallback;
+            memset(&fallback, 0, sizeof(fallback));
+            (*portraitProperties.GetValueAddress())->portraitTint.Set(block->GetFloat(0x3fce, fallback));
         }
         if (block->HasField(0x3fcf))
         {
@@ -13277,7 +13260,6 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
     }
     ECBase::ECDynArray<ECBase::ECString> names(0);
     ECBase::ECString name;
-    int modeArg = *reinterpret_cast<const int *>(&mode);
     switch (appearance->GetModelKind(0))
     {
     case 1:
@@ -13286,7 +13268,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
         if (!name.size())
             return false;
         names.push_back(name);
-        if (!AnimBase::LoadAppearanceModels(anim, &names, id, modeArg, appearance))
+        if (!AnimBase::LoadAppearanceModels(anim, &names, id, mode, appearance))
             return false;
         break;
     case 4:
@@ -13299,7 +13281,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
         if (!name.size())
             return false;
         names.push_back(name);
-        if (!AnimBase::LoadAppearanceModels(anim, &names, id, modeArg, appearance))
+        if (!AnimBase::LoadAppearanceModels(anim, &names, id, mode, appearance))
             return false;
         break;
     case 8:
@@ -13311,7 +13293,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
         {
             ECBase::ECDynArray<TintBlock> tints(0);
             appearance->BodyModels(&names, &tints);
-            if (!AnimBase::LoadAppearanceModels(anim, &names, id, modeArg, appearance))
+            if (!AnimBase::LoadAppearanceModels(anim, &names, id, mode, appearance))
                 return false;
         }
         break;

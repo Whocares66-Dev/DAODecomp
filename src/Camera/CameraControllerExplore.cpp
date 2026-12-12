@@ -390,13 +390,10 @@ bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f *pos)
     return result;
 }
 
-// From src/Camera/0x0076F470_CameraControllerExplore_EaseFocusBackToTarget.cpp
-
 inline float Distance(const __m128 *a, const __m128 *b)
 {
-    __declspec(align(16)) float d[4];
-    *(__m128 *)d = _mm_sub_ps(_mm_load_ps((const float *)b), _mm_load_ps((const float *)a));
-    return sqrt((float)((d[1] * d[1] + d[0] * d[0]) + d[2] * d[2]));
+    Math::Vector4f d(_mm_sub_ps(*b, *a));
+    return sqrt((d.y * d.y + d.x * d.x) + d.z * d.z);
 }
 
 // FUNCTION: 0x0076F470
@@ -434,7 +431,7 @@ void CameraControllerExplore::UpdateRoofFade(bool immediate)
     }
     if (!roofFadeOn || immediate)
     {
-        if (static_cast<unsigned char>(IsCameraAboveRoofCutoff()))
+        if (IsCameraAboveRoofCutoff())
         {
             g_clientExoApp->gameModeController->SetRoofFade(true, length, immediate);
             roofFadeOn = 1;
@@ -443,7 +440,7 @@ void CameraControllerExplore::UpdateRoofFade(bool immediate)
     }
     if (roofFadeOn || immediate)
     {
-        if (!static_cast<unsigned char>(IsCameraAboveRoofCutoff()))
+        if (!IsCameraAboveRoofCutoff())
         {
             g_clientExoApp->gameModeController->SetRoofFade(false, length, immediate);
             roofFadeOn = 0;
@@ -810,34 +807,38 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
     if (count != 0)
     {
         float sum = (*party)[0]->creature->position.z;
-        float maxh = sum;
+        float maxHeight = sum;
         for (unsigned i = 1; i < count; ++i)
         {
             ActivePartyMember *member = (*party)[i];
             sum += member->creature->position.z;
             CCCreature *creature = member->creature;
-            if (creature->position.z > maxh)
-                maxh = creature->position.z;
+            if (creature->position.z > maxHeight)
+                maxHeight = creature->position.z;
         }
-        sum = sum / (float)count;
-        float ct = (float)cos((double)(float)(s_tacticalPitchDegrees * 0.017453279346227646));
-        float x = ct * g_farDistance;
-        float f4 = x - s_tacticalHeightKeepFraction * x > 0.0f ? x - s_tacticalHeightKeepFraction * x : 0.0f;
-        float m = GreaterHeight(sum, maxh - f4);
-        float diff = fabsf(m - partyHeight);
-        float secs = GreaterHeight(s_tacticalHeightEaseSeconds, Math::EPSILON);
-        float rate = diff / secs;
+        sum /= count;
+        float pitch = s_tacticalPitchDegrees * 0.017453279346227646;
+        float pitchCosine = cos(static_cast<double>(pitch));
+        float verticalRange = pitchCosine * g_farDistance;
+        float allowedDrop = verticalRange - s_tacticalHeightKeepFraction * verticalRange > 0.0f
+                                ? verticalRange - s_tacticalHeightKeepFraction * verticalRange
+                                : 0.0f;
+        float desiredHeight = GreaterHeight(sum, maxHeight - allowedDrop);
+        float &height = partyHeight;
+        float diff = fabsf(desiredHeight - height);
+        float seconds = GreaterHeight(s_tacticalHeightEaseSeconds, Math::EPSILON);
+        float rate = diff / seconds;
         if (diff < Math::EPSILON)
         {
-            partyHeight = m;
+            height = desiredHeight;
             return;
         }
         float step = rate * dt < diff ? rate * dt : diff;
-        if (m < partyHeight)
+        if (desiredHeight < height)
         {
-            step = (float)(step * -1.0);
+            step *= -1.0;
         }
-        partyHeight = static_cast<volatile float &>(partyHeight) + step;
+        height += step;
     }
 }
 
@@ -1025,50 +1026,47 @@ static inline void Stop(FloatRamp &ramp)
 }
 
 // FUNCTION: 0x007707D0
-void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
+void CameraControllerExplore::BeginFocusEase(CCObject *target, CCObject *from)
 {
     if (tacticalViewFlag != 0)
         return;
-    CCObject *target = param1;
-    param1 = (CCObject *)target->CGameObject_data.Get();
-    // Reuse the dead argument slots for distance/duration and destination height.
-    union {
-        bool followed;
-        float start;
-    } temp;
-    temp.followed = followedObjects.Contains(&param1);
-    Math::Vector4f *endPosition;
-    Math::Vector4f *startPosition;
+    bool followed;
+    {
+        unsigned int id = target->CGameObject_data.Get();
+        followed = followedObjects.Contains(&id);
+    }
     if (focusEase.active)
     {
-        endPosition = &target->position;
-        startPosition = &focusEase.current;
-        *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
-        if (*(float *)&param1 > s_focusEaseMaxDistance)
+        const Math::Vector4f &endPosition = target->position;
+        const Math::Vector4f &startPosition = focusEase.current;
+        float distance = Math::Vector4f::Distance(startPosition, endPosition);
+        if (distance > s_focusEaseMaxDistance)
         {
             Stop(focusEase);
             Stop(heightRamp);
             return;
         }
 
-        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
-        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(*startPosition, *endPosition, *(float *)&param1);
-        *(float *)&from = target->GetHeight(temp.followed);
-        heightRamp.Begin(&heightRamp.current, (float *)&from, *(float *)&param1);
+        double t = (1.0 - distance / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        float duration = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(startPosition, endPosition, duration);
+        float height = target->GetHeight(followed);
+        heightRamp.Begin(&heightRamp.current, &height, duration);
         return;
     }
-    endPosition = &target->position;
-    startPosition = &from->position;
-    *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
-    if (*(float *)&param1 <= s_focusEaseMaxDistance)
+    const Math::Vector4f &endPosition = target->position;
+    const Math::Vector4f &startPosition = from->position;
+    float distance = Math::Vector4f::Distance(startPosition, endPosition);
+    if (distance <= s_focusEaseMaxDistance)
     {
-        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
-        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(*startPosition, *endPosition, *(float *)&param1);
-        *(float *)&from = target->GetHeight(temp.followed);
-        temp.start = targetHeight;
-        heightRamp.Begin(&temp.start, (float *)&from, *(float *)&param1);
+        double t = (1.0 - distance / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        float duration = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(startPosition, endPosition, duration);
+        float height = target->GetHeight(followed);
+        {
+            float start = targetHeight;
+            heightRamp.Begin(&start, &height, duration);
+        }
     }
 }
 
@@ -1247,8 +1245,7 @@ void CameraControllerExplore::ResetBehind()
 // FUNCTION: 0x00771060
 void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMembers *party)
 {
-    Math::Vector4f local;
-    float local30;
+    float ignoredAxis;
     unsigned x;
     int y;
     char directional;
@@ -1257,7 +1254,8 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
     {
         if (zoomSetting > zoomLeast)
         {
-            const Math::Vector4f *offset = GetFocusOffset(&local);
+            Math::Vector4f focusOffset;
+            const Math::Vector4f *offset = GetFocusOffset(&focusOffset);
             float sq = offset->y * offset->y + offset->x * offset->x + offset->z * offset->z;
             if (sq > 0.0f)
             {
@@ -1270,15 +1268,18 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
             PullToParty(dt, inView, party);
             if (inView)
             {
-                rig->orientation.GetYAxis(&local);
-                flatForward.v = local.v;
-                flatForward.z = 0.0f;
-                Math::Vector4f *n = Vector3::Normalized(&local, &flatForward);
-                flatForward.v = n->v;
-                Vector3 *uz = (Vector3 *)&Vector3f::UnitZ();
-                Vector3 *c = Vector3::Cross((Vector3 *)&local, (Vector3 *)&flatForward, uz);
-                flatRight.v = *(__m128 *)c;
-                local30 = 65505.0f;
+                {
+                    Math::Vector4f direction;
+                    rig->orientation.GetYAxis(&direction);
+                    flatForward.v = direction.v;
+                    flatForward.z = 0.0f;
+                    Math::Vector4f *n = Vector3::Normalized(&direction, &flatForward);
+                    flatForward.v = n->v;
+                    const Vector3 *up = (const Vector3 *)&Vector3f::UnitZ();
+                    Vector3 *c = Vector3::Cross((Vector3 *)&direction, (const Vector3 *)&flatForward, up);
+                    flatRight.v = *(__m128 *)c;
+                }
+                ignoredAxis = 65505.0f;
                 x = 0;
                 y = 0;
                 directional = 0;
@@ -1286,16 +1287,16 @@ void CameraControllerExplore::TacticalStep(float dt, CCCreature *target, PartyMe
                 typedef void (CameraControllerBase::*ReadCameraInput)(float *, float *, float *, float, unsigned *,
                                                                       int *, char *);
                 const ReadCameraInput readCameraInput = &CameraControllerBase::ReadInput;
-                (this->*readCameraInput)(&local30, &local30, &local30, dt, &x, &y, &directional);
-                bool d1 = InputIsDown(0xe);
-                bool d2 = InputIsDown(0x10);
-                if (!d1 && (d2 || directional))
+                (this->*readCameraInput)(&ignoredAxis, &ignoredAxis, &ignoredAxis, dt, &x, &y, &directional);
+                bool lookDown = InputIsDown(0xe);
+                bool panDown = InputIsDown(0x10);
+                if (!lookDown && (panDown || directional))
                 {
-                    PanInput *v = (PanInput *)&local;
-                    v->x = x;
-                    v->y = y;
-                    v->directional = directional;
-                    PlayerPan(dt, v, target, party);
+                    PanInput input;
+                    input.x = x;
+                    input.y = y;
+                    input.directional = directional;
+                    PlayerPan(dt, &input, target, party);
                     return;
                 }
                 KeepInView(target, party);

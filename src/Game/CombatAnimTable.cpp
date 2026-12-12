@@ -91,6 +91,8 @@ unsigned int CombatAnimTable::PickRandomAnimation(ECBase::ECDynArray<int> *first
     return PickRandomRow(PackKeyFromLists(firstValues, secondValues, thirdValues));
 }
 
+// FUNCTION: 0x00A3AC00 ECBase::ECDynArray<int>::append
+
 // FUNCTION: 0x00A3AD20
 void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths, int totalBits,
                                ECBase::ECDynArray<int> *outValues)

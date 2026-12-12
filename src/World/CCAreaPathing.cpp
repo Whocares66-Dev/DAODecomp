@@ -1,3 +1,6 @@
+// 0x0073D520..0x0073F5C0. RandomSymmetric and FanSearch share a seed at 0x00C36C10.
+// RequestPath contains the only call to MovementPath::HasPathSearch (0x0073EB8A).
+
 #include "PCH/WorldPCH.h"
 #include "Math/MathEpsilon.h"
 #include "NoWinClassMacros.h"
@@ -34,7 +37,6 @@ template <class T> static inline typename std::vector<T>::size_type CallVectorSi
     __pragma(inline_depth()) return n;
 }
 
-void __cdecl _invalid_parameter_noinfo();
 // CCAreaPathing constants in .rdata (0x00B1B7B4..0x00B1B7BF; 0x00B1B7B0 1e-6f is already in non-COMDAT .rdata).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kAreaPathingStepZLimit = 0.5f; // 0x00B1B7B4 (CCArea::RequestPath)
@@ -46,13 +48,6 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 extern "C" void _ReadBarrier();
 #pragma intrinsic(_ReadBarrier)
-
-template <> inline unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int n)
-{
-    if (n < InlineSize())
-        return CheckedAt(n);
-    return s_default;
-}
 
 static inline int Minimum(int a, int b)
 {

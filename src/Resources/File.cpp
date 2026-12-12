@@ -278,6 +278,20 @@ void Gff4::File::SetPlatform(int platform)
     head.SetPlatform(platform);
 }
 
+// File forwards to these header setters. The type/version setter folds with CLCDBase::SetOrigin.
+// FUNCTION: 0x00899700
+void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
+{
+    fileType = type;
+    fileVersion = version;
+}
+
+// folded in the exe with Stub::SetDword_0x8 (0x0041CD70)
+void Gff4::FileHeader::SetPlatform(int value)
+{
+    platform = value;
+}
+
 // FUNCTION: 0x004D9840
 template <> inline __declspec(noinline) void Map<unsigned int, Gff4::Block *>::Begin(Iterator &first) const
 {

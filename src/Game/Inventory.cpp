@@ -137,8 +137,11 @@ void Inventory::SaveEmpty(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x0073F840 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
 
+// FUNCTION: 0x0073F860 [thunk]:SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x0073F870
-template <> ECBase::ECString *SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName(Backpack *, unsigned int index)
+template <>
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName(Backpack *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -153,8 +156,11 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
 
 // FUNCTION: 0x0073F920 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x0073F950 [thunk]:SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x0073F960
-template <> ECBase::ECString *SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName(PlotItems *, unsigned int index)
+template <>
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName(PlotItems *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -162,6 +168,8 @@ template <> ECBase::ECString *SmartData::IndexedPointerMemberLookup<PlotItems *>
 }
 
 // FUNCTION: 0x0073F9E0 SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x0073FA10 [thunk]:SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
 // FUNCTION: 0x0073FA20 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
@@ -174,6 +182,12 @@ template <> ECBase::ECString *SmartData::IndexedPointerMemberLookup<PlotItems *>
 // FUNCTION: 0x0073FB30 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x0073FB50 SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x0073FBB0 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x0073FBD0 SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x0073FBF0 SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x0073FC10 SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
@@ -303,6 +317,8 @@ Inventory::~Inventory()
     delete plotItems.Get();
     delete money.Get();
 }
+
+// FUNCTION: 0x007402E0 Inventory::`scalar deleting destructor'
 
 // FUNCTION: 0x00740300
 ItemMove Inventory::Remove(CCItem *item, int count)

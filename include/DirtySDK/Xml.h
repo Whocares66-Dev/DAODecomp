@@ -8,16 +8,16 @@
 namespace DirtySDK
 {
 
-unsigned char *__cdecl XmlSkip(unsigned char *p);               // 0x0044FB60
+const char *__cdecl XmlSkip(const char *p);                     // 0x0044FB60
 const char *__cdecl XmlFind(const char *xml, const char *path); // 0x0044FD00
-unsigned char *__cdecl XmlNext(unsigned char *p);               // 0x0044FEC0
-int __cdecl XmlContentGetString(const char *xml, unsigned char *dest, int size,
-                                const unsigned char *fallback);   // 0x0044FF70
-int __cdecl XmlContentGetInteger(unsigned char *p, int fallback); // 0x004500A0
-unsigned int __cdecl XmlContentGetAddress(unsigned char *text,
+const char *__cdecl XmlNext(const char *p);                     // 0x0044FEC0
+int __cdecl XmlContentGetString(const char *xml, char *dest, int size,
+                                const char *fallback);         // 0x0044FF70
+int __cdecl XmlContentGetInteger(const char *p, int fallback); // 0x004500A0
+unsigned int __cdecl XmlContentGetAddress(const char *text,
                                           unsigned int fallback); // 0x00450130
-int __cdecl XmlAttribGetString(const char *xml, const char *name, unsigned char *dest, int size,
-                               const unsigned char *fallback); // 0x004501C0
+int __cdecl XmlAttribGetString(const char *xml, const char *name, char *dest, int size,
+                               const char *fallback); // 0x004501C0
 int __cdecl XmlAttribGetInteger(const char *xml, const char *name,
                                 int fallback); // 0x004502A0
 

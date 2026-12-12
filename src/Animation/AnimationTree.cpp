@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x00811BD0..0x00813710 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The GOG 1.05 code range [0x00811BD0, 0x00813630) starts with ModelAnimationTree::Entry::GetPlayhead.
+// AnimationTree::CreateInstance precedes ModelAnimationTree::GetWeightByName.
 
 #include "PCH/AnimationPCH.h"
 #include "Animation/ModelAnimationTree.h"
@@ -97,7 +97,7 @@ float ModelAnimationTree::Entry::GetClipLength()
     float result = -1.0f;
     if (IsValid())
     {
-        ModelAnimation *animation = AsModelAnimation(Get());
+        ModelAnimation *animation = Get();
         animation->Load();
         result = animation->clipLength;
     }
@@ -126,10 +126,9 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeN
         position -= cycleTicks;
     }
 
-    eventIndex = static_cast<ModelAnimation *>(static_cast<void *>(Get()))
-                     ->SweepEvents((unsigned int)sink, nodeName, dt, (GetClipLength() / 65535.0f) * position,
-                                   (GetClipLength() / 65535.0f) * previousTime, notifyTime, eventIndex,
-                                   (flags & 1) == 0, tween.currentWeight > 0.0f);
+    eventIndex = Get()->SweepEvents((unsigned int)sink, nodeName, dt, (GetClipLength() / 65535.0f) * position,
+                                    (GetClipLength() / 65535.0f) * previousTime, notifyTime, eventIndex,
+                                    (flags & 1) == 0, tween.currentWeight > 0.0f);
 }
 
 // FUNCTION: 0x00811E30
@@ -140,7 +139,7 @@ ModelAnimationTree::Entry::~Entry()
 // FUNCTION: 0x00811E90
 ModelAnimationTree::Entry &ModelAnimationTree::Entry::operator=(const Entry &other)
 {
-    Multithreading::SynchSafePointer<int>::operator=(other);
+    Multithreading::SynchSafePointer<ModelAnimation>::operator=(other);
     tween = other.tween;
     rate = other.rate;
     notifyTime = other.notifyTime;
@@ -153,7 +152,7 @@ ModelAnimationTree::Entry &ModelAnimationTree::Entry::operator=(const Entry &oth
 }
 
 // FUNCTION: 0x00811F00
-ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafePointer<int>(0)
+ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafePointer<ModelAnimation>(0)
 {
     *this = other;
 }
@@ -321,10 +320,8 @@ Animation::ModelAnimationTree *Animation::AnimationTree::CreateInstance()
     for (unsigned int i = 0; i < nodeCount; ++i)
     {
         ModelAnimationTree::Entry &entry = tree->entries[i];
-        // Entry stores its clip in a type-erased SynchSafePointer base.
-        Multithreading::SynchSafePointer<ModelAnimation> *handle =
-            static_cast<Multithreading::SynchSafePointer<ModelAnimation> *>(static_cast<void *>(&entry));
-        *handle = clips[i];
+        Multithreading::SynchSafePointer<ModelAnimation> &handle = entry;
+        handle = clips[i];
         entry.alive = nodes[i].childCount > 0;
         if (entry.alive)
         {

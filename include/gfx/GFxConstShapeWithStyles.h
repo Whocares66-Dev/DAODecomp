@@ -21,7 +21,7 @@ class GFxConstShapeWithStyles : public GFxConstShapeNoStyles
     virtual void vf02_00455850(const GRectF *in);  // 0x0094CB90: stores +0x4C
     virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                       GFxScale9GridInfo *s9g) const;            // 0x0094C440
-    virtual void *vf09_004137B0();                              // 0x0094CBD0
+    virtual GTL::garray<GFxMeshSet *> *vf09_004137B0();         // 0x0094CBD0
     virtual const GFxFillStyle *vf10_00944580(UInt *num) const; // 0x0094CAF0
     virtual const GFxLineStyle *vf11_00944580(UInt *num) const; // 0x0094CB00
     virtual void vf12_009445C0(GFxDisplayParams *params) const; // 0x0094CB40
@@ -38,16 +38,16 @@ class GFxConstShapeWithStyles : public GFxConstShapeNoStyles
     void PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke); // 0x0094AA90
 
   public:
-    void *pCachedMeshesS9g;    // +0x34 (the destructor passes its address to
-                               // 0x0094D0E0)
-    GFxFillStyle *pFillStyles; // +0x38: elements are 0x28 bytes (dtor stride,
-                               // 0x009CEB60 each), freed with 0x00419240
-    GFxLineStyle *pLineStyles; // +0x3C: elements are 0x18 bytes, each destroyed
-                               // through its virtual destructor
-    UInt FillStylesNum;        // +0x40
-    UInt LineStylesNum;        // +0x44
-    Float MaxStrokeExtent;     // +0x48, ctor stores the constant at 0x00AE752C (100.0f)
-    GRectF RectBound;          // +0x4C..+0x58, ctor zeroes
+    GTL::garray<GFxMeshSet *> *pCachedMeshesS9g; // +0x34 (the destructor passes its address to
+                                                 // 0x0094D0E0)
+    GFxFillStyle *pFillStyles;                   // +0x38: elements are 0x28 bytes (dtor stride,
+                                                 // 0x009CEB60 each), freed with 0x00419240
+    GFxLineStyle *pLineStyles;                   // +0x3C: elements are 0x18 bytes, each destroyed
+                                                 // through its virtual destructor
+    UInt FillStylesNum;                          // +0x40
+    UInt LineStylesNum;                          // +0x44
+    Float MaxStrokeExtent;                       // +0x48, ctor stores the constant at 0x00AE752C (100.0f)
+    GRectF RectBound;                            // +0x4C..+0x58, ctor zeroes
 };
 
 #endif

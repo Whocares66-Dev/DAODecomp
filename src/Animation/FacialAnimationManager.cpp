@@ -19,8 +19,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-
-
 unsigned char __cdecl FxLoadFromMemory(FxObject *object, void *data, int size, void (*callback)(float), float interval);
 
 } // namespace Face
@@ -29,18 +27,17 @@ unsigned char __cdecl FxLoadFromMemory(FxObject *object, void *data, int size, v
 namespace FacialAnimation
 {
 OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet();
-
+OC3Ent::Face::FxActor *__cdecl CreateFxActor();
 } // namespace FacialAnimation
+
 typedef ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *> FacialAnimSetMap;
 
 typedef ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlueprint *> FacialBlueprintMap;
 
 unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
-typedef ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlueprint *>::Base
-    FacialAnimationBlueprintMap;
-
-typedef ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *>::Base FacialAnimationAnimSetMap;
+typedef FacialBlueprintMap::Base FacialAnimationBlueprintMap;
+typedef FacialAnimSetMap::Base FacialAnimationAnimSetMap;
 
 template __declspec(noinline) FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(
     const ECBase::ECString &);
@@ -52,13 +49,6 @@ template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_
 
 template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
-
-namespace FacialAnimation
-{
-OC3Ent::Face::FxActor *__cdecl CreateFxActor();
-
-} // namespace FacialAnimation
-typedef FacialBlueprintMap::Base FacialAnimationBlueprintMap;
 
 // From
 // src/Animation/0x0084C600_FacialAnimation_FacialAnimationManager_Allocate.cpp
@@ -254,10 +244,7 @@ bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
     return result;
 }
 
-// From
-// src/Animation/0x0084CB60_FacialAnimation_FacialAnimationManager_Update.cpp
 // FUNCTION: 0x0084CBF0 ECBase::ECHashMap<ECBase::ECString,FacialAnimation::FacialAnimationBlueprint *>::Advance
-template void ECBase::ECHashMap<ECBase::ECString, FacialAnimation::FacialAnimationBlueprint *>::Advance(Cursor *);
 
 // Unloads every blueprint name that maps to the given blueprint; false when the
 // blueprint is null, none maps to it, or one fails to unload.
@@ -269,7 +256,7 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(FacialAnimation
     if (blueprint == 0)
         return false;
     bool found = false;
-    ECBase::ECHashMap<ECBase::ECString, FacialAnimationBlueprint *>::Cursor it = blueprints.First();
+    FacialBlueprintMap::Cursor it = blueprints.First();
     while (it.second)
     {
         if (blueprints.GetValue(it) == blueprint)
@@ -284,9 +271,6 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(FacialAnimation
         return false;
     return true;
 }
-
-// ICF-folded with 0x0084CBF0 above (same machine code).
-template void ECBase::ECHashMap<ECBase::ECString, OC3Ent::Face::FxAnimSet *>::Advance(Cursor *);
 
 // FUNCTION: 0x0084CD70
 void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int *other)
@@ -489,21 +473,6 @@ FacialAnimation::FacialAnimationManager::FacialAnimationManager()
 
 template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool> FacialAnimationBlueprintMap::
     _Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
-
-template <>
-inline __declspec(noinline) bool FacialBlueprintMap::Insert(const ECBase::ECString &key,
-                                                            FacialAnimation::FacialAnimationBlueprint *const &value)
-{
-    return this->insert(value_type(key, value)).second;
-}
-
-template <>
-inline __declspec(noinline) OC3Ent::Face::FxAnimSet *const &FacialAnimSetMap::GetValue(const Cursor &cursor) const
-{
-    if (cursor.second)
-        return cursor.first->second;
-    return defaultValue;
-}
 
 static inline bool EqualByte(unsigned char a, unsigned char b)
 {

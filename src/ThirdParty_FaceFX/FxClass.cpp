@@ -15,25 +15,10 @@ static inline void FxConstructClassArray(FxArray<FxClass *> *where)
 static inline void DestroyClassArray(FxArray<FxClass *> *array)
 {
     if (array)
-    {
-        FxClass **data = array->data;
-        unsigned int capacity = array->capacity;
-        FxFree(data, capacity * sizeof(*data));
-        array->data = 0;
-        array->count = 0;
-        array->capacity = 0;
-    }
+        array->ReleaseStorage();
 }
 
 FxArray<FxClass *> *g_fxClassRegistry;
-
-static inline bool SameClassName(FxName &a, const FxName &b)
-{
-    if (a.entry)
-        return *a.entry == *b.entry;
-    a.entry = FxName::NullName.entry;
-    return *a.entry == *b.entry;
-}
 
 // FUNCTION: 0x00A0DB80
 unsigned short FxClass::GetCurrentVersion() const
@@ -70,7 +55,7 @@ FxClass *FUN_00A0DBC0(const FxName &name)
         unsigned int count = g_fxClassRegistry->count;
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (SameClassName(g_fxClassRegistry->data[i]->name, name))
+            if (g_fxClassRegistry->data[i]->name == name)
                 return g_fxClassRegistry->data[i];
         }
     }
@@ -121,13 +106,9 @@ void FUN_00A0DD80()
         }
         FxArray<FxClass *> *array = g_fxClassRegistry;
         FxArrayStorage<FxClass *> old;
-        old.data = 0;
-        old.capacity = 0;
-        old.count = 0;
-        FxSwap(array->data, old.data);
-        FxSwap(array->capacity, old.capacity);
-        FxSwap(array->count, old.count);
-        FxFree(old.data, old.capacity * sizeof(FxClass *));
+        old.Initialize(0);
+        array->Swap(old);
+        old.ReleaseStorage();
         DestroyClassArray(g_fxClassRegistry);
         FxFree(g_fxClassRegistry, sizeof(*g_fxClassRegistry));
         g_fxClassRegistry = 0;

@@ -20504,7 +20504,7 @@ address	name	where	decompiled
 0x00A09390	FUN_00A09390	cpp	yes
 0x00A09440	FUN_00A09440	cpp	yes
 0x00A09450	FUN_00A09450	cpp	yes
-0x00A09490	FUN_00A09490	cpp	yes
+0x00A09490	OC3Ent::Face::FxName::SetName	cpp	yes
 0x00A09630	FUN_00A09630	cpp	yes
 0x00A09850	FUN_00A09850	cpp	yes
 0x00A098E0	OC3Ent::Face::FxName::FxName	cpp	yes
@@ -20579,7 +20579,7 @@ address	name	where	decompiled
 0x00A0C5E0	FUN_00A0C5E0	cpp	yes
 0x00A0C6C0	OC3Ent::Face::FxActorInstance::FxActorInstance	cpp	yes
 0x00A0C740	FUN_00A0C740	cpp	yes
-0x00A0C790	FUN_00A0C790	cpp	yes
+0x00A0C790	OC3Ent::Face::FxArchive::ByteSwap32Array	cpp	yes
 0x00A0C7E0	FUN_00A0C7E0	cpp	yes
 0x00A0C8B0	FUN_00A0C8B0	cpp	yes
 0x00A0C900	FUN_00A0C900	cpp	yes
@@ -20638,7 +20638,7 @@ address	name	where	decompiled
 0x00A0E3C0	FUN_00A0E3C0	cpp	yes
 0x00A0E430	FUN_00A0E430	cpp	yes
 0x00A0E4D0	FUN_00A0E4D0	cpp	yes
-0x00A0E530	OC3Ent::Face::FxNamedObject::FxNamedObject	cpp	yes
+0x00A0E530	OC3Ent::Face::FxArchive::NameEntry::NameEntry	cpp	yes
 0x00A0E590	FUN_00A0E590	cpp	yes
 0x00A0E640	FUN_00A0E640	cpp	yes
 0x00A0E6C0	FUN_00A0E6C0	cpp	yes
@@ -20664,7 +20664,7 @@ address	name	where	decompiled
 0x00A0F650	FUN_00A0F650	cpp	yes
 0x00A0F6B0	FUN_00A0F6B0	cpp	yes
 0x00A0F720	FUN_00A0F720	cpp	yes
-0x00A0F790	EC::Cutscene::Actor::ActionJumpToCamera::~ActionJumpToCamera	cpp	yes
+0x00A0F790	OC3Ent::Face::FxArchive::NameDirectory::~NameDirectory	cpp	yes
 0x00A0F7F0	FUN_00A0F7F0	cpp	yes
 0x00A0F850	FUN_00A0F850	cpp	yes
 0x00A0F8E0	FUN_00A0F8E0	cpp	yes
@@ -20812,7 +20812,7 @@ address	name	where	decompiled
 0x00A13EB0	FUN_00A13EB0	cpp	yes
 0x00A13F00	FUN_00A13F00	cpp	yes
 0x00A13F50	FUN_00A13F50	cpp	yes
-0x00A13FA0	FUN_00A13FA0	cpp	yes
+0x00A13FA0	OC3Ent::Face::FxFaceGraphNode::FindUserProperty	cpp	yes
 0x00A14000	FUN_00A14000	cpp	yes
 0x00A14010	FUN_00A14010	cpp	yes
 0x00A14080	FUN_00A14080	cpp	yes
@@ -20987,7 +20987,7 @@ address	name	where	decompiled
 0x00A1A880	FUN_00A1A880	cpp	yes
 0x00A1A8F0	FUN_00A1A8F0	cpp	yes
 0x00A1A920	FUN_00A1A920	cpp	yes
-0x00A1A9C0	FUN_00A1A9C0	cpp	yes
+0x00A1A9C0	OC3Ent::Face::FxHashTable::Contains	cpp	yes
 0x00A1AA50	FUN_00A1AA50	cpp	yes
 0x00A1AAB0	FUN_00A1AAB0	cpp	yes
 0x00A1AB10	FUN_00A1AB10	cpp	yes
@@ -22229,7 +22229,7 @@ address	name	where	decompiled
 0x00A5F9C0	AnimBase::PlayCurrentAnimation	cpp	yes
 0x00A5FCC0	AnimBase::SetCurrentAnimation	cpp	yes
 0x00A5FDA0	AnimBase::ReapplyCurrentAnimation	cpp	yes
-0x00A5FFE0	Vec4Vector::Reserve	cpp	yes
+0x00A5FFE0	ECBase::ECDynArray<Math::VectorUA4f>::Reserve	cpp	yes
 0x00A60010	AnimBase::CacheClipGad	cpp	yes
 0x00A60150	AnimBase::CacheClipEvents	cpp	yes
 0x00A60220	AnimBase::SetCurrentAnimationByName	cpp	yes

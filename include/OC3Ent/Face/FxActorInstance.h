@@ -33,16 +33,16 @@ struct FxActorInstancePlaybackState
 class FxActorInstance : public FxNamedObject
 {
   public:
-    FxActorInstance(void *actor); // 0x00A0C6C0
-    virtual FxClass *vf00();      // 0x00A0C060
-    virtual void vf04();          // 0x00A0C080
-    virtual ~FxActorInstance();   // body 0x00A0BFC0, deleting 0x00A0C5C0
+    FxActorInstance(FxActor *actor); // 0x00A0C6C0
+    virtual FxClass *vf00();         // 0x00A0C060
+    virtual void vf04();             // 0x00A0C080
+    virtual ~FxActorInstance();      // body 0x00A0BFC0, deleting 0x00A0C5C0
     virtual void Serialize(FxArchive &)
     {
     } // folded 0x00455850, slot 3
     virtual void vf10();
     virtual void vf14();
-    void SetActor(void *actor); // 0x00A0C5E0
+    void SetActor(FxActor *actor); // 0x00A0C5E0
     bool PlayAnim(const FxName &animation, const FxName &group,
                   bool flag); // 0x00A0C0A0
     void PlayAnimAt(const FxName &group, const FxName &animation,
@@ -80,22 +80,8 @@ class FxActorInstance : public FxNamedObject
     char pad_0045[3];                     // the allocation pushes 0x48 (trace of the constructor's
                                           // callers)
 };
-} // namespace Face
-} // namespace OC3Ent
 
-// Free functions defined in FxActorInstance.cpp, declared here once for all users.
-namespace OC3Ent
-{
-namespace Face
-{
-class FxClass;
-} // namespace Face
-} // namespace OC3Ent
+FxClass *FUN_00A0B8A0();
 
-namespace OC3Ent
-{
-namespace Face
-{
-FxClass * FUN_00A0B8A0();
 } // namespace Face
 } // namespace OC3Ent

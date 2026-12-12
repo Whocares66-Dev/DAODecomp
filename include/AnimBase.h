@@ -136,17 +136,14 @@ class AnimBase
     bool IsVoicePlaying();                              // 0x00A5C9E0
     void KeepClipEventHandle(const ECBase::ECString &clipName,
                              FMOD::Event *handle); // 0x00A60260
-    static bool LoadAppearanceModels(AnimBase *animBase, NameList *nameList, int mask, int unused,
+    static bool LoadAppearanceModels(AnimBase *animBase, NameList *nameList, int mask, bool async,
                                      CAppearance *appearance); // 0x006A1180
-    // 0x006A1180 as BuildAppearanceModel 0x006C0DE0 calls it: its bool argument is pushed without
-    // widening (the callee's own body takes the dword)
-    static bool LoadAppearanceModels(void *animBase, void *nameList, int mask, bool unused, void *appearance);
     static bool __cdecl LoadAppearanceTree(AnimBase *animBase, int row, int arg3, unsigned int columnHash,
                                            unsigned char gender, unsigned char gender2,
                                            unsigned char isOverride); // 0x006A1470
     bool LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, const Quaternion *e,
                    int f); // 0x00A5CEB0
-    bool LoadModels(NameList *a, unsigned int b, int name, int c, Math::Vector4f *d, const Quaternion *e, int f,
+    bool LoadModels(NameList *a, unsigned int b, int name, int c, Math::Vector4f *d, const Quaternion *e, bool async,
                     Graphics::IBaseObject *g);      // 0x00A5CF90
     void LoadTransitionMap(ECBase::ECString *name); // 0x00A5D5A0
     void OnModelActivated(int param);               // 0x00A5D660

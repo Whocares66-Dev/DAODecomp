@@ -323,20 +323,6 @@ int FxActorInstance::Tick(double time, float position)
     return result;
 }
 
-static inline void SwapChannelPtr(FxChannelNodeState *&a, FxChannelNodeState *&b)
-{
-    FxChannelNodeState *tmp = a;
-    a = b;
-    b = tmp;
-}
-
-static inline void SwapChannelUint(unsigned int &a, unsigned int &b)
-{
-    unsigned int tmp = a;
-    a = b;
-    b = tmp;
-}
-
 // FUNCTION: 0x00A0BE50
 template <> void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
 {
@@ -349,9 +335,7 @@ template <> void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
             FxChannelNodeState *destination = pending.data + pending.count;
             new (destination) FxChannelNodeState(*source);
         }
-        SwapChannelPtr(data, pending.data);
-        SwapChannelUint(capacity, pending.capacity);
-        SwapChannelUint(count, pending.count);
+        Swap(pending);
     }
 }
 
@@ -369,9 +353,7 @@ template <> void FxArray<FxChannelNodeState>::PushBack(const FxChannelNodeState 
         }
         new (replacement.data + replacement.count) FxChannelNodeState(item);
         ++replacement.count;
-        SwapChannelPtr(data, replacement.data);
-        SwapChannelUint(capacity, replacement.capacity);
-        SwapChannelUint(count, replacement.count);
+        Swap(replacement);
     }
     else
     {
@@ -383,10 +365,7 @@ template <> void FxArray<FxChannelNodeState>::PushBack(const FxChannelNodeState 
 // FUNCTION: 0x00A0BF90
 template <> void FxArray<FxChannelNodeState>::Clear()
 {
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
+    ReleaseStorage();
 }
 
 // FUNCTION: 0x00A0BFC0
@@ -498,9 +477,8 @@ void FxActorInstance::PlayAnimAt(const FxName &group, const FxName &animation, f
 // FUNCTION: 0x00A0C5C0 OC3Ent::Face::FxActorInstance::`scalar deleting destructor'
 
 // FUNCTION: 0x00A0C5E0
-void FxActorInstance::SetActor(void *value)
+void FxActorInstance::SetActor(FxActor *target)
 {
-    FxActor *target = static_cast<FxActor *>(value);
     bool same = false;
     if (actor && target && actor == target)
         same = true;
@@ -509,13 +487,9 @@ void FxActorInstance::SetActor(void *value)
         if (!same)
             actor->RemoveInstance(this);
         FxArrayStorage<FxChannelNodeState> old;
-        old.data = 0;
-        old.capacity = 0;
-        old.count = 0;
-        FxSwap(channels.data, old.data);
-        FxSwap(channels.capacity, old.capacity);
-        FxSwap(channels.count, old.count);
-        FxFree(old.data, old.capacity * sizeof(FxChannelNodeState));
+        old.Initialize(0);
+        channels.Swap(old);
+        old.ReleaseStorage();
         actor = 0;
     }
     actor = target;
@@ -546,7 +520,7 @@ void FxActorInstance::SetActor(void *value)
 }
 
 // FUNCTION: 0x00A0C6C0
-FxActorInstance::FxActorInstance(void *target)
+FxActorInstance::FxActorInstance(FxActor *target)
     : actor(0), hasCurrentTimeNodes(false), forceTick(false), isNoWorkFrame(false)
 {
     SetActor(target);

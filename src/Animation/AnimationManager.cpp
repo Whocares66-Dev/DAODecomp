@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x0080E280..0x00810D60 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The GOG 1.05 code range [0x0080E280, 0x00810D30) starts with AnimationManager::Update.
+// RegisterTree precedes the shared OnObjectEvent implementation.
 
 #include "PCH/AnimationPCH.h"
 #include "Animation/AnimationManager.h"
@@ -589,7 +589,7 @@ unsigned char Animation::AnimationManager::IsOverride(const ECBase::ECString &cl
     return 0;
 }
 
-// FUNCTION: 0x008100C0 WStringMap<Multithreading::SynchSafePointer<?>>::WStringMap
+// FUNCTION: 0x008100C0 WStringMap<Multithreading::SynchSafePointer<Animation::ModelAnimation> >::WStringMap
 
 // FUNCTION: 0x00810210
 Animation::AnimationManager::AnimationManager()

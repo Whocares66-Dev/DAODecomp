@@ -915,6 +915,7 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::v
 
 namespace ECBase
 {
+// FUNCTION: 0x00601AB0 ECBase::ECDynArray<TagIndexEntry>::ECDynArray
 // FUNCTION: 0x00601B10 ECBase::ECDynArray<TagIndexEntry>::InsertAt
 // FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
 // the default element is all zero words
@@ -1377,6 +1378,8 @@ inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsign
     return 1;
 }
 
+// FUNCTION: 0x006043A0 ECBase::ECDynArray<WStringMap<int> >::ECDynArray
+
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
@@ -1429,7 +1432,7 @@ static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4
 static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
 {
     Gff4::ListReader out;
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
+    Gff4::Field *field = FindField(reader, Gff4::FieldId::RimTreeChildList);
     int offset;
     if (field && (offset = ListOffset(reader, *field)) != -1)
     {
@@ -1465,29 +1468,19 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
     return out;
 }
 
-static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
+static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
 {
-    Gff4::ListReader result;
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeChildList);
-    int offset;
-    if (field && (offset = ListOffset(reader, *field)) != -1)
+    Gff4::Field *field = FindField(row, Gff4::FieldId::RimTreeChildList);
+    if (field)
     {
-        unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::FileHeader *header = reader.image;
-        unsigned int size = reader.imageSize;
-        result.base = header->Data() + offset;
-        result.image = header;
-        result.imageSize = size;
-        result.elementType = type;
+        int offset = ListOffset(row, *field);
+        if (offset != -1)
+        {
+            return Gff4::ListReader(row.image->Data() + offset, row.image, row.imageSize,
+                                    static_cast<unsigned short>(field->typeWord));
+        }
     }
-    else
-    {
-        result.first = 0;
-        result.image = 0;
-        result.imageSize = 0;
-        result.elementType = ~0u;
-    }
-    return result;
+    return Gff4::ListReader(0, 0, 0, -1);
 }
 
 // NONMATCHING: 31 bytes differ; register choice and store order in the inlined ReadAreaList found arm (header/sum/size in esi/eax/edi, exe eax/esi/eax) and four scratch-register picks after it
@@ -1515,8 +1508,7 @@ void CCModule::ReadCifAreaLists()
             clientScript.ToString(&name);
             clientScriptNames.push_back(name);
         }
-        Gff4::StructReader area =
-            root.GetStructField(root.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRootNode));
+        Gff4::StructReader area = root.GetStructField(FindField(root, Gff4::FieldId::RimTreeRootNode));
         cifAreaLists.push_back(ReadAreaList(area));
         unsigned int listIndex = cifAreaLists.size() - 1;
         unsigned int count = ListCount(cifAreaLists[listIndex]);
@@ -1526,7 +1518,7 @@ void CCModule::ReadCifAreaLists()
             Gff4::StructReader item = cifAreaLists[listIndex].GetStructElement(j);
             if (item.dataPtr)
             {
-                Gff4::ListReader names = ReadAreaNames(item);
+                Gff4::ListReader names = CampaignAreaRows(item);
                 // HACK(0x006048B0): the loop test is written out so that its exit side can hold a dead block.
                 for (unsigned int k = 0;; ++k) // HACK(0x006048B0): loop test moved into the body, see below
                 {
@@ -1591,21 +1583,6 @@ static __forceinline unsigned int CampaignListCount(const Gff4::ListReader &list
     if (list.first)
         return *list.first;
     return 0;
-}
-
-static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
-{
-    Gff4::Field *field = FindField(row, 0xcdc);
-    if (field)
-    {
-        int offset = ListOffset(row, *field);
-        if (offset != -1)
-        {
-            return Gff4::ListReader(row.image->Data() + offset, row.image, row.imageSize,
-                                    (unsigned short)field->typeWord);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, -1);
 }
 
 // FUNCTION: 0x00604E30

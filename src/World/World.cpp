@@ -87,13 +87,13 @@ void World::ClassifyHit(RaycastHit *out, Math::CollisionOutputParameter *hit)
 }
 
 // FUNCTION: 0x00648BD0
-void World::CollectRayHits(void *hits, const float *from, const float *to, unsigned int mask, bool flag)
+void World::CollectRayHits(ECBase::ECDynArray<Math::CollisionOutputParameter> *hits, const float *from, const float *to,
+                           unsigned int mask, bool flag)
 {
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
-        scene->RaycastAllSegment(static_cast<std::vector<Math::CollisionOutputParameter> *>(hits), from, to, mask, 0,
-                                 flag);
+        scene->RaycastAllSegment(hits, from, to, mask, 0, flag);
     }
 }
 
@@ -114,11 +114,10 @@ bool World::RaycastClosest(RaycastHit *out, const float *from, const float *to, 
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
-        Math::CollisionOutputParameter hit((Math::CollisionOutputParameter::ZeroInitTag()));
+        Math::CollisionOutputParameter hit;
         Math::Vector4f point;
         Vector3 xyz;
-        char hitOk = scene->RaycastClosestSegment(&hit, from, to, mask, false);
-        if (hitOk != 0)
+        if (scene->RaycastClosestSegment(&hit, from, to, mask, false))
         {
             xyz.x = hit.pointX;
             xyz.y = hit.pointY;
@@ -126,7 +125,7 @@ bool World::RaycastClosest(RaycastHit *out, const float *from, const float *to, 
             point.CopyXYZ(&xyz);
             out->position.v = point.v;
             ClassifyHit(out, &hit);
-            out->isWalkable = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
+            out->isWalkable = static_cast<unsigned char>(~(static_cast<unsigned int>(hit.collisionMask) >> 24) & 1);
             out->ownerSimulatable = hit.ownerSimulatable;
             out->collisionFlags = hit.collisionMask;
             out->soundMaterial = hit.soundMaterial;
@@ -144,7 +143,7 @@ bool World::IsRayClear(const float *from, const float *to, unsigned int mask, fl
     {
         return false;
     }
-    Math::CollisionOutputParameter out((Math::CollisionOutputParameter::ZeroInitTag()));
+    Math::CollisionOutputParameter out;
     bool hit = scene->RaycastClosestSegment(&out, from, to, mask, false);
     return !hit;
 }
@@ -238,7 +237,7 @@ bool World::SweepCapsuleNearest(RaycastHit *out, const Math::Vector4f *from, con
                 out->position.v = _mm_add_ps(position.v, offset.v);
                 ClassifyHit(out, &hit);
                 unsigned int flags = hit.collisionMask;
-                out->isWalkable = static_cast<char>(~(flags >> 24) & 1);
+                out->isWalkable = static_cast<unsigned char>(~(flags >> 24) & 1);
                 return true;
             }
         }
@@ -309,12 +308,14 @@ bool World::OverlapSphereNearest(RaycastHit *outPos, const Math::Vector4f *cente
             outPos->position.v = _mm_add_ps(position.v, offset.v);
             ClassifyHit(outPos, &hit);
             unsigned int flags = hit.collisionMask;
-            outPos->isWalkable = static_cast<char>(~(flags >> 24) & 1);
+            outPos->isWalkable = static_cast<unsigned char>(~(flags >> 24) & 1);
             return true;
         }
     }
     return false;
 }
+
+// FUNCTION: 0x006496C0 ECBase::ECDynArray<Math::CollisionOutputParameter>::Clear
 
 // FUNCTION: 0x006497A0
 int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math::Vector4f *dir, int mask, bool flag,

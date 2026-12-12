@@ -2,14 +2,8 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
-#include "Math/Float4.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
-
-static inline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
 
 // The scale of a three-float vector into a destination; the three overloads are one function in the exe (one
 // out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
@@ -32,16 +26,11 @@ Math::Vector4f __cdecl Vector3::Scale3(const Vector3f &v, float s)
     return Math::Vector4f(v.x * s, v.y * s, v.z * s);
 }
 
-// From src/Core/0x004EADB0_Vector3_LengthSquared2D.cpp
 // FUNCTION: 0x004EADB0
 float Vector3::LengthSquared2D(float *vec)
 {
-    __declspec(align(16)) Vector3 t;
-    t.x = vec[0];
-    t.y = vec[1];
-    t.z = 0.0f;
-    float r = Len2(t);
-    return r;
+    const Vector3f t(vec[0], vec[1], 0.0f);
+    return t.Dot(t);
 }
 
 // FUNCTION: 0x004EADF0
@@ -54,7 +43,6 @@ float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
     return d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1] + zz * zz;
 }
 
-// From src/Core/0x004EAE30_Vector3_FromAngle.cpp
 // FUNCTION: 0x004EAE30
 float *Vector3::FromAngle(float *out, float angle)
 {

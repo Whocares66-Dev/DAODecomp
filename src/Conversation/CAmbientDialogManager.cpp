@@ -7,6 +7,8 @@
 #include "AmbientDialogEntry.h"
 #include "Conversation.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 #include "CGameObject.h"
 #include "CCObject.h"
 #include "CCCreature.h"
@@ -41,10 +43,6 @@ extern CClientOptions *g_ClientOptions;
 
 typedef ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> EntryMap;
 
-typedef EntryMap::Base::value_type EntryPair;
-
-typedef EntryMap::Base::_Mybase EntryHash;
-
 static inline double CurrentTime(EclipseGame *game)
 {
     return game->timerB4->GetTotalSeconds();
@@ -52,7 +50,7 @@ static inline double CurrentTime(EclipseGame *game)
 
 static inline void UnloadBank(const ECBase::ECString &bank)
 {
-    SoundManager::Get()->UnloadProject((ECBase::ECString *)&bank, 0);
+    SoundManager::Get()->UnloadProject(const_cast<ECBase::ECString *>(&bank), 0);
 }
 
 // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
@@ -89,24 +87,16 @@ bool AmbientDialogEntry::IsReady()
     }
     if (faceResource.resource != 0)
     {
-        int iVar1 = faceResource.State();
-        if (iVar1 < 2)
-        {
-            return false;
-        }
-        if (3 < iVar1)
+        int state = faceResource.State();
+        if (state < 2 || state > 3)
         {
             return false;
         }
     }
     if (projectLoaded == false && bankResource.resource != 0)
     {
-        int iVar1 = bankResource.State();
-        if (iVar1 < 2)
-        {
-            return false;
-        }
-        if (3 < iVar1)
+        int state = bankResource.State();
+        if (state < 2 || state > 3)
         {
             return false;
         }
@@ -225,7 +215,7 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
         return;
 
     Gff4::BlockRef list;
-    saveStruct->GetStructListField(&list, 0x4092);
+    saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameAmbientDialogList);
     if (!list.block)
         return;
 
@@ -239,12 +229,12 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
         {
             Gff4::BlockRef elem;
             list.GetStructListElement(&elem, index++);
-            elem.SetUInt32(0x4093, entry->owner);
-            elem.SetUInt32(0x4094, entry->speaker);
-            elem.SetStringById(0x4095, &entry->conversation->GetResRef());
+            elem.SetUInt32(Gff4::FieldId::SavegameAmbientDialogOwner, entry->owner);
+            elem.SetUInt32(Gff4::FieldId::SavegameAmbientDialogSpeaker, entry->speaker);
+            elem.SetStringById(Gff4::FieldId::SavegameAmbientDialogResRef, &entry->conversation->GetResRef());
             Conversation *conv = entry->conversation;
             unsigned int line = (unsigned int)conv->currentLine;
-            elem.SetUInt32(0x4096, conv->GetLineLocString(line).stringId);
+            elem.SetUInt32(Gff4::FieldId::SavegameAmbientDialogLine, conv->GetLineLocString(line).stringId);
         }
         entries.Next(it);
     }
@@ -254,23 +244,24 @@ void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
 int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::RootedFile *file)
 {
     Gff4::Template barkTemplate(0x44424d41);
-    AddField(barkTemplate, 0x4093, 4);
-    AddField(barkTemplate, 0x4094, 4);
-    AddField(barkTemplate, 0x4095, 0xe);
-    AddField(barkTemplate, 0x4096, 4);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogOwner, 4);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogSpeaker, 4);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogResRef, 0xe);
+    AddField(barkTemplate, Gff4::FieldId::SavegameAmbientDialogLine, 4);
     unsigned int barkType = file->AddTemplate(&barkTemplate);
-    AddField(*saveTemplate, 0x4092, barkType | 0xc0000000);
+    AddField(*saveTemplate, Gff4::FieldId::SavegameAmbientDialogList, barkType | 0xc0000000);
     return 0;
 }
 
 // From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
 static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &element)
 {
-    bark->owner = element.GetRawDword(0x4093, 0);
-    bark->otherId = element.GetRawDword(0x4094, 0);
+    bark->owner = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogOwner, 0);
+    bark->otherId = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogSpeaker, 0);
     bark->text =
-        element.GetStringById(0x4095, reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
-    bark->startStrref = element.GetRawDword(0x4096, 0);
+        element.GetStringById(Gff4::FieldId::SavegameAmbientDialogResRef,
+                              reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
+    bark->startStrref = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogLine, 0);
 }
 
 // FUNCTION: 0x006FED90
@@ -282,7 +273,7 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
 
     if (!saveStruct->block)
         return;
-    saveStruct->GetStructListField(&list, 0x4092);
+    saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameAmbientDialogList);
     if (!list.block)
         return;
 
@@ -358,10 +349,11 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
 bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int listenerId, int line)
 {
     static const float s_triggerRange = 35.0f;
-    if (g_clientExoApp->GetGameModeController()->GetGameMode() == 4 &&
+    if (g_clientExoApp->GetGameModeController()->GetGameMode() == ScriptConst::GM_DIALOG &&
         !g_clientExoApp->GetGameModeController()->currentModeObject->IsFinished())
     {
-        GameModeDialog *dialog = static_cast<GameModeDialog *>(g_clientExoApp->GetGameModeController()->modes[4]);
+        GameModeDialog *dialog =
+            static_cast<GameModeDialog *>(g_clientExoApp->GetGameModeController()->modes[ScriptConst::GM_DIALOG]);
         if (dialog->IsParticipant(speakerId))
             return false;
     }
@@ -400,8 +392,7 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
         entry->faceResource = Resources::FindNoWait(faceName, DAT_00AF0468);
         if (!entry->projectLoaded)
         {
-            ECBase::ECString bankName =
-                ECBase::ECString(entry->conversation->GetVOBank()) + L".fev";
+            ECBase::ECString bankName = ECBase::ECString(entry->conversation->GetVOBank()) + L".fev";
             entry->bankResource = Resources::FindNoWait(bankName, DAT_00AF0468);
         }
         entry->armed = true;
@@ -427,11 +418,6 @@ static inline bool UpdateGate(CAmbientDialogManager *self, CClientExoApp *app)
     return false;
 }
 
-static inline void CopyEntries(EntryMap &dst, const EntryMap &src)
-{
-    static_cast<EntryMap::Base &>(dst) = src;
-}
-
 // FUNCTION: 0x006FF570
 void CAmbientDialogManager::Update(float dt)
 {
@@ -440,7 +426,7 @@ void CAmbientDialogManager::Update(float dt)
         return;
     {
         EntryMap copy;
-        CopyEntries(copy, Get()->entries);
+        copy.Base::operator=(Get()->entries);
         EntryMap::Cursor it = copy.First();
         if (it.second)
         {
@@ -542,7 +528,7 @@ void CAmbientDialogManager::StartAmbient(unsigned int ownerId, Conversation *con
     Clear(ownerId, false, false);
     AmbientDialogEntry *entry = new AmbientDialogEntry(ownerId, conversation, CurrentTime(EclipseGame::Get()));
     entry->projectLoaded = loadFlag;
-    entries.insert(EntryPair(ownerId, entry));
+    entries.insert(EntryMap::value_type(ownerId, entry));
 }
 
 // FUNCTION: 0x006FFAA0

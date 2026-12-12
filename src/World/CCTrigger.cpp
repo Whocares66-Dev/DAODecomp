@@ -83,7 +83,13 @@ static __forceinline void ReverbFromTrigger(CCTriggerAudioReverb *t)
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
 
+// VC8 emits these save template IDs in reverse order in .bss.
+int CCTriggerAudioMusicVolume::s_dataClass;
 int CCTriggerAudioVolume::s_dataClass;
+int CCTriggerAudioReverb::s_dataClass;
+int CCTriggerAreaTransition::s_saveTemplate;
+int CCTriggerTrap::s_saveTemplate;
+int CCTrigger::s_saveTemplate;
 
 // FUNCTION: 0x00745230 Core::ListQueue<unsigned int>::ListRemoveValue
 
@@ -1114,8 +1120,6 @@ void CCTriggerAudioReverb::OnEnter(bool controlled)
     }
 }
 
-int CCTriggerAudioReverb::s_dataClass;
-
 // FUNCTION: 0x0079B440
 CCTriggerAudioMusicVolume::CCTriggerAudioMusicVolume()
 {
@@ -1132,8 +1136,6 @@ inline int CCTriggerAudioMusicVolume::GetDataClass()
 {
     return s_dataClass;
 }
-
-int CCTriggerAudioMusicVolume::s_dataClass;
 
 // FUNCTION: 0x0079B550
 CCTriggerAudioVolume::CCTriggerAudioVolume() : boundingRadius(0.0f), sounds(0)
@@ -1206,8 +1208,6 @@ void CCObject::ReleaseAnimation()
         anim->Unload();
     }
 }
-
-int CCTriggerTrap::s_saveTemplate;
 
 // Identical body folded by /OPT:ICF into CCTriggerTrap::LoadFromStruct (0x0079A9B0).
 int CCTriggerAreaTransition::LoadFromStruct(Gff4::BlockRef *saveStruct)
@@ -1306,8 +1306,6 @@ void __cdecl CCTriggerAreaTransition::RegisterSaveStruct(Gff4::RootedFile *regis
     CCTriggerAreaTransition::DefineSaveStruct(&fr, registry);
     CCTriggerAreaTransition::s_saveTemplate = registry->AddTemplate(&fr);
 }
-
-int CCTriggerAreaTransition::s_saveTemplate;
 
 // FUNCTION: 0x0079BBF0
 void __cdecl CCTriggerAudioReverb::RegisterSaveStruct(Gff4::RootedFile *registry)

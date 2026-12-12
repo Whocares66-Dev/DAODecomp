@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x0074BB10..0x007528D0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// 0x0074BB10..0x00752B10. CCPlaceable::FinishLoad is the last method before CCItem::SetBaseItem.
 
 #include "PCH/GamePCH.h"
 #include "InventoryFlagsGuard.h"

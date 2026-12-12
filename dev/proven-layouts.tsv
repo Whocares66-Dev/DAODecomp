@@ -61818,12 +61818,6 @@ Vec4Tmp	0x0	4	?	x	1	0	src/AI/0x007A23C0_MovementController_SetDesiredDirection.c
 Vec4Tmp	0x4	4	?	y	1	0	src/AI/0x007A23C0_MovementController_SetDesiredDirection.cpp	used
 Vec4Tmp	0x8	4	?	z	1	0	src/AI/0x007A23C0_MovementController_SetDesiredDirection.cpp	used
 Vec4Tmp	0xC	4	float x, y, z,	w	1	0	src/AI/0x007A23C0_MovementController_SetDesiredDirection.cpp	used
-Vec4Vector	0x0	4	?	unk0	1	0	src/Animation/0x00A604A0_AnimBase_SetTintMaskColors.cpp	used
-Vec4Vector	0x0	4	?	unk0	1	0	src/Animation/Vec4Vector.cpp	own
-Vec4Vector	0x4	4	?	begin	1	1	src/Animation/Vec4Vector.cpp	own
-Vec4Vector	0x4	4	?	begin	1	0	src/Animation/0x00A604A0_AnimBase_SetTintMaskColors.cpp	used
-Vec4Vector	0x8	4	?	end	1	1	src/Animation/Vec4Vector.cpp	own
-Vec4Vector	0x8	4	T*	end	1	0	src/Animation/0x00A604A0_AnimBase_SetTintMaskColors.cpp	used
 Vec4a	0x0	4	?	x	21	10	src/Animation/0x00811A60_Animation_SampleVector3Track.cpp	used
 Vec4a	0x0	4	float	x	1	1	src/Game/0x006A4EA0_CCCreature_GetStrikePoint.cpp	used
 Vec4a	0x4	4	?	y	21	10	src/Animation/0x00811A60_Animation_SampleVector3Track.cpp	used

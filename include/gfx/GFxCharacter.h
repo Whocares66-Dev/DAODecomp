@@ -41,6 +41,9 @@ enum GFxFocusMovedType
 
 class GFxCharacter : public GRefCountBase<GFxCharacter>, public GFxLogBase<GFxCharacter>
 {
+    friend class GFxConstShapeNoStyles;
+    friend class GFxShapeNoStyles;
+
   public:
     typedef GRenderer::Matrix Matrix;
     typedef GRenderer::Cxform Cxform;

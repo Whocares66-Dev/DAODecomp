@@ -1,10 +1,14 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxFontCompactor.h"
 #include "gfx/GMath2D.h"
-#include <math.h>
 #include "gfx/GFxPathDataStorage.h"
+#include <math.h>
 
-// === FROM GFxFontCompactor.cpp ===
+// Instantiated by GFxFontResource.cpp.
+extern template __declspec(noalias) UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadUInt30(UInt pos,
+                                                                                                         UInt *v) const;
+
+template __declspec(noinline) void GPodBVector<UByte, 12>::push_back(const UByte &);
 
 static inline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x, int y)
 {
@@ -18,15 +22,14 @@ static inline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY, int x,
         *maxY = y;
 }
 
-extern bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b);
-
-// From src/ThirdParty_Scaleform/0x009D7110_FUN_009D7110.cpp
 // FUNCTION: 0x009D7110
 bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b)
 {
     return a.Char1 == b.Char1 ? a.Char2 < b.Char2 : a.Char1 < b.Char1;
 }
 
+// The bounding box of the glyph being built: its on-curve points, plus the
+// extrema of each quadratic segment (an odd x marks a control point).
 // FUNCTION: 0x009D7140
 void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
 {
@@ -55,8 +58,8 @@ void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
                 {
                     GMath2D::CalcPointOnQuadCurve(Float(x), Float(y), Float(ctrl->x >> 1), Float(ctrl->y),
                                                   Float(end->x >> 1), Float(end->y), t, &px, &py);
-                    int roundedY = (int)((Float)floor(py) + 0.5);
-                    int roundedX = (int)((Float)floor(px) + 0.5);
+                    int roundedY = int(Float(floor(py)) + 0.5);
+                    int roundedX = int(Float(floor(px)) + 0.5);
                     GrowBounds(x1, y1, x2, y2, roundedX, roundedY);
                 }
                 int endY = end->y;
@@ -65,8 +68,8 @@ void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
                 {
                     GMath2D::CalcPointOnQuadCurve(Float(x), Float(y), Float(ctrl->x >> 1), Float(ctrl->y),
                                                   Float(end->x >> 1), Float(end->y), t, &px, &py);
-                    int roundedY = (int)((Float)floor(py) + 0.5);
-                    int roundedX = (int)((Float)floor(px) + 0.5);
+                    int roundedY = int(Float(floor(py)) + 0.5);
+                    int roundedX = int(Float(floor(px)) + 0.5);
                     GrowBounds(x1, y1, x2, y2, roundedX, roundedY);
                 }
                 last = *end;
@@ -91,42 +94,42 @@ void GFxFontCompactor::StartGlyph()
 
 static inline UInt GFx_SkipSInt15(UInt x)
 {
-    UByte b = (UByte)x;
+    UByte b = UByte(x);
     if (b & 1)
         return 2;
     return 1;
 }
 
-template <>
-__declspec(noalias) UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadUInt30(UInt pos, UInt *v) const;
-
 // FUNCTION: 0x009D75A0
 UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
 {
-    const GFxPathDataDecoder<GFxFontCompactor::ContainerType> &decoder = Decoder;
-    UInt count, value;
+    union {
+        SInt bound;
+        UInt contourCount;
+    } field;
+    UInt value;
     UByte rawEdge[12];
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadUInt15(pos, &count);
-    if (count)
+    pos += Decoder.ReadSInt15(pos, &field.bound);
+    pos += Decoder.ReadSInt15(pos, &field.bound);
+    pos += Decoder.ReadSInt15(pos, &field.bound);
+    pos += Decoder.ReadSInt15(pos, &field.bound);
+    pos += Decoder.ReadUInt15(pos, &field.contourCount);
+    if (field.contourCount)
     {
-        const UByte *const *pages = decoder.Data->GetBlocks();
+        const UByte *const *pages = Decoder.Data->GetBlocks();
         do
         {
-            --count;
+            --field.contourCount;
             pos += GFx_SkipSInt15(pages[pos >> ContainerType::BlockShift][pos & ContainerType::BlockMask]);
             pos += GFx_SkipSInt15(pages[pos >> ContainerType::BlockShift][pos & ContainerType::BlockMask]);
-            pos += decoder.ReadUInt30(pos, &value);
+            pos += Decoder.ReadUInt30(pos, &value);
             if (!(value & 1))
             {
                 value >>= 1;
                 while (value--)
-                    pos += decoder.ReadRawEdge(pos, rawEdge);
+                    pos += Decoder.ReadRawEdge(pos, rawEdge);
             }
-        } while (count);
+        } while (field.contourCount);
     }
     return pos;
 }
@@ -138,19 +141,16 @@ bool GFxFontCompactor::contoursEqual(UInt pos, const GFxFontCompactor *other, UI
     UInt otherCount;
     UByte left[12];
     UByte right[12];
-    const GFxPathDataDecoder<ContainerType> *decoders[2];
-    decoders[0] = &Decoder;
-    UInt next = decoders[0]->ReadUInt30(pos, &count) + pos;
-    decoders[1] = &other->Decoder;
-    UInt otherNext = decoders[1]->ReadUInt30(otherPos, &otherCount) + otherPos;
+    UInt next = Decoder.ReadUInt30(pos, &count) + pos;
+    UInt otherNext = other->Decoder.ReadUInt30(otherPos, &otherCount) + otherPos;
     if (count != otherCount)
         return false;
 
     count >>= 1;
     while (count--)
     {
-        UInt length = decoders[0]->ReadRawEdge(next, left);
-        UInt otherLength = decoders[1]->ReadRawEdge(otherNext, right);
+        UInt length = Decoder.ReadRawEdge(next, left);
+        UInt otherLength = other->Decoder.ReadRawEdge(otherNext, right);
         if (length != otherLength || memcmp(left, right, length) != 0)
             return false;
         next += length;
@@ -183,7 +183,7 @@ UPInt GFxFontCompactor::computeContourHash(UInt pos) const
 void GFxFontCompactor::SetAdvance(UInt glyphIndex, SInt16 advance)
 {
     if (glyphIndex < GlyphInfoTable.size())
-        GlyphInfoTable[glyphIndex].AdvanceX = (UInt16)advance;
+        GlyphInfoTable[glyphIndex].AdvanceX = UInt16(advance);
 }
 
 // FUNCTION: 0x009D78F0 std::ghash_set<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType,std::ghashset_cached_entry<GFxFontCompactor::ContourKeyType,GFxFontCompactor::ContourKeyType> >::clear
@@ -192,8 +192,6 @@ void GFxFontCompactor::SetAdvance(UInt glyphIndex, SInt16 advance)
 
 // FUNCTION: 0x009D79A0 GPodBVector<unsigned char,12>::allocateBlock
 
-// The bounding box of the glyph being built: its on-curve points, plus the
-// extrema of each quadratic segment (an odd x marks a control point).
 // FUNCTION: 0x009D7A10 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::UpdateUInt32Fixlen
 template <class ContainerType> void GFxPathDataEncoder<ContainerType>::UpdateUInt32Fixlen(UInt pos, UInt32 v)
 {
@@ -204,12 +202,6 @@ template <class ContainerType> void GFxPathDataEncoder<ContainerType>::UpdateUIn
 }
 
 // FUNCTION: 0x009D7AA0 GAlg::QuickSort<GPodBVector<GFxFontCompactor::KerningPairType,6>,bool (__cdecl*)(GFxFontCompactor::KerningPairType const &,GFxFontCompactor::KerningPairType const &)>
-template void GAlg::QuickSort<GPodBVector<GFxFontCompactor::KerningPairType, 6>,
-                              bool (*)(const GFxFontCompactor::KerningPairType &,
-                                       const GFxFontCompactor::KerningPairType &)>(
-    GPodBVector<GFxFontCompactor::KerningPairType, 6> &,
-    bool (*)(const GFxFontCompactor::KerningPairType &, const GFxFontCompactor::KerningPairType &), int);
-
 // The contour and glyph key hashes have the same layout; the linker keeps
 // one add for both.
 // FUNCTION: 0x009D7F40 std::ghash_set<GFxFontCompactor::ContourKeyType>::add
@@ -304,17 +296,15 @@ GFxFontCompactor::~GFxFontCompactor() throw()
 
 // FUNCTION: 0x009D8820 GPodBVector<unsigned char,12>::add
 
-typedef GFxPathDataEncoder<GPodBVector<UByte, 12> > FontPathEncoder;
-
 // FUNCTION: 0x009D8860
-template <> void FontPathEncoder::WriteUInt16fixlen(UInt value)
+template <class ContainerType> void GFxPathDataEncoder<ContainerType>::WriteUInt16fixlen(UInt value)
 {
     Data->add(static_cast<UByte>(value));
     Data->add(static_cast<UByte>(value >> 8));
 }
 
 // FUNCTION: 0x009D88D0
-template <> void FontPathEncoder::WriteUInt32fixlen(UInt32 value)
+template <class ContainerType> void GFxPathDataEncoder<ContainerType>::WriteUInt32fixlen(UInt32 value)
 {
     Data->add(static_cast<UByte>(value));
     Data->add(static_cast<UByte>(value >> 8));
@@ -323,7 +313,7 @@ template <> void FontPathEncoder::WriteUInt32fixlen(UInt32 value)
 }
 
 // FUNCTION: 0x009D89B0
-template <> void FontPathEncoder::WriteSInt16fixlen(SInt value)
+template <class ContainerType> void GFxPathDataEncoder<ContainerType>::WriteSInt16fixlen(SInt value)
 {
     Data->add(static_cast<UByte>(value));
     Data->add(static_cast<UByte>(value >> 8));
@@ -331,7 +321,7 @@ template <> void FontPathEncoder::WriteSInt16fixlen(SInt value)
 
 // Writes an unsigned value of up to 15 bits in one or two bytes.
 // FUNCTION: 0x009D8A20
-template <> UInt FontPathEncoder::WriteUInt15(UInt value)
+template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteUInt15(UInt value)
 {
     if (value <= 0x7f)
     {
@@ -344,7 +334,7 @@ template <> UInt FontPathEncoder::WriteUInt15(UInt value)
 }
 
 // FUNCTION: 0x009D8AD0
-template <> UInt FontPathEncoder::WriteUInt30(UInt value)
+template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteUInt30(UInt value)
 {
     if (value <= 0x3f)
     {
@@ -372,7 +362,7 @@ template <> UInt FontPathEncoder::WriteUInt30(UInt value)
 }
 
 // FUNCTION: 0x009D8C50
-template <> UInt FontPathEncoder::WriteSInt30(SInt value)
+template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteSInt30(SInt value)
 {
     if (static_cast<UInt>(value) + 64 <= 127)
     {
@@ -385,7 +375,7 @@ template <> UInt FontPathEncoder::WriteSInt30(SInt value)
 }
 
 // FUNCTION: 0x009D8D00
-template <> UInt FontPathEncoder::WriteHLine(SInt value)
+template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteHLine(SInt value)
 {
     if (static_cast<UInt>(value) + 0x800 <= 0xfff)
     {
@@ -400,7 +390,7 @@ template <> UInt FontPathEncoder::WriteHLine(SInt value)
 }
 
 // FUNCTION: 0x009D8E20
-template <> UInt FontPathEncoder::WriteVLine(SInt value)
+template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteVLine(SInt value)
 {
     if (static_cast<UInt>(value) + 0x800 <= 0xfff)
     {
@@ -414,12 +404,8 @@ template <> UInt FontPathEncoder::WriteVLine(SInt value)
     return 3;
 }
 
-// === FROM GFxPathDataEncoder.cpp ===
-
-template __declspec(noinline) void GPodBVector<UByte, 12>::push_back(const UByte &);
-
 // FUNCTION: 0x009D8F50
-template <> UInt FontPathEncoder::WriteLine(SInt x, SInt y)
+template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteLine(SInt x, SInt y)
 {
     if (static_cast<UInt>(x) + 32 <= 63 && static_cast<UInt>(y) + 32 <= 63)
     {
@@ -450,10 +436,8 @@ template <> UInt FontPathEncoder::WriteLine(SInt x, SInt y)
     return 5;
 }
 
-typedef GFxPathDataEncoder<GPodBVector<UByte, 12> > FontPathEncoder;
-
 // FUNCTION: 0x009D91E0
-template <> UInt FontPathEncoder::WriteQuad(SInt cx, SInt cy, SInt ax, SInt ay)
+template <class ContainerType> UInt GFxPathDataEncoder<ContainerType>::WriteQuad(SInt cx, SInt cy, SInt ax, SInt ay)
 {
     SInt minV = cx, maxV = cx;
     if (cy < minV)
@@ -705,9 +689,9 @@ void GFxFontCompactor::AssignGlyphCode(UInt glyphIndex, UInt code)
 {
     if (glyphIndex < GlyphInfoTable.size())
     {
-        GlyphInfoTable[glyphIndex].GlyphCode = (UInt16)code;
-        if (GlyphCodes.get((UInt16)code) == 0)
-            GlyphCodes.add((UInt16)code);
+        GlyphInfoTable[glyphIndex].GlyphCode = UInt16(code);
+        if (GlyphCodes.get(UInt16(code)) == 0)
+            GlyphCodes.add(UInt16(code));
     }
 }
 
@@ -795,7 +779,7 @@ void GFxFontCompactor::StartFont(const char *name, UInt flags, UInt nominalSize,
 void GFxFontCompactor::EndGlyph(bool mergeContours)
 {
     GlyphInfoType glyphInfo;
-    glyphInfo.GlyphCode = (UInt16)FontNumGlyphs;
+    glyphInfo.GlyphCode = UInt16(FontNumGlyphs);
     glyphInfo.AdvanceX = 0;
     glyphInfo.GlobalOffset = Encoder.GetSize();
 

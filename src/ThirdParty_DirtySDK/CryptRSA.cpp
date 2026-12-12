@@ -8,10 +8,6 @@
 
 namespace DirtySDK
 {
-void ProtoUpnpControl(void *upnp, unsigned int a, unsigned int b, int c, int d);
-
-struct CryptRSA;
-
 // FUNCTION: 0x00451030
 static unsigned int CryptBigAdd(int width, unsigned short *dst, const unsigned short *src1, const unsigned short *src2)
 {

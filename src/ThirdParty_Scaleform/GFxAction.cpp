@@ -1158,6 +1158,8 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
 
 // FUNCTION: 0x00931740 GASFnCall::~GASFnCall
 
+// FUNCTION: 0x00931760 GASFnCall::`scalar deleting destructor'
+
 // FUNCTION: 0x00931790 GFxLogBase<GASFnCall>::`scalar deleting destructor'
 
 // FUNCTION: 0x009317B0
@@ -1591,6 +1593,8 @@ void GAS_GetInputLanguage(const GASFnCall &fnArg)
 
 // FUNCTION: 0x009332A0 `GASGlobalContext::GASGlobalContext'::`2'::MemberVisitor::Visit
 
+// FUNCTION: 0x009332D0 `GASGlobalContext::GASGlobalContext'::`2'::MemberVisitor::`scalar deleting destructor'
+
 // FUNCTION: 0x00933300 GASDoAction::`scalar deleting destructor'
 
 // FUNCTION: 0x00933330
@@ -1876,6 +1880,8 @@ bool GASKeyAsObject::IsKeyToggled(int codeArg)
     return false;
 }
 
+// FUNCTION: 0x00934300 GASKeyAsObject::KeyListener::`scalar deleting destructor'
+
 // FUNCTION: 0x00934320
 void GASKeyAsObject::KeyIsDown(const GASFnCall &fnArg)
 {
@@ -2107,8 +2113,7 @@ void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
     va_end(argListVar);
 }
 
-// FUNCTION: 0x00934DA0 std::garray<int>::resize_impl
-template void GTL::garray<int>::resize_impl(UPInt);
+// FUNCTION: 0x00934DA0 std::garray<GASObjectInterface *>::resize_impl
 
 // FUNCTION: 0x00934E10 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::clear
 
@@ -2720,6 +2725,8 @@ void GASEnvironment::PushTryBlock(const GASUnknown_00934B50 &block)
 
 // FUNCTION: 0x009374A0 std::ghash_set<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASValue,GASStringHashFunctor> >
 
+// FUNCTION: 0x00937610 GASActionBufferData::`scalar deleting destructor'
+
 // FUNCTION: 0x00937660 GASActionBuffer::GASActionBuffer
 
 // Parses invocation arguments, reverses them on the stack, invokes the target,
@@ -3065,6 +3072,8 @@ bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASValue &name, G
 
 // FUNCTION: 0x009388A0 std::ghash_set<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASValue,GASStringHashFunctor>,std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASValue,GASStringHashFunctor>::node_ref>
 
+// FUNCTION: 0x00938A60 GASActionBuffer::`scalar deleting destructor'
+
 // FUNCTION: 0x00938AC0
 void GASKeyAsObject::NotifyListeners(GASStringContext *scArg, int codeArg, UByte asciiArg, UInt32 wcharCodeArg,
                                      int eventIdArg)
@@ -3140,6 +3149,8 @@ void GASLocalFrame::ReleaseFramesForLocalFuncs()
 GASLocalFrame::~GASLocalFrame()
 {
 }
+
+// FUNCTION: 0x00938F90 GASLocalFrame::`scalar deleting destructor'
 
 // FUNCTION: 0x00938FB0 GASKeyAsObject::KeyListener::OnKeyDown
 
@@ -3603,6 +3614,8 @@ GASSuperObject::GASSuperObject(GASObject *superProtoArg, GASObjectInterface *_th
 
 // FUNCTION: 0x00939CB0 GASSuperObject::Get__constructor__
 
+// FUNCTION: 0x00939CD0 [thunk]:GASSuperObject::`vector deleting destructor'
+
 // FUNCTION: 0x00939CE0 GASSuperObject::SetMember
 
 // FUNCTION: 0x00939CF0 GASSuperObject::SetMemberRaw
@@ -3632,6 +3645,8 @@ GASMovieClipObject::GASMovieClipObject(GASEnvironment *penv) : GASObject()
     Set__proto__(penv->GetSC(), proto);
 }
 
+// FUNCTION: 0x00939E60 [thunk]:GASMovieClipObject::`vector deleting destructor'
+
 // FUNCTION: 0x00939E70 GASMovieClipObject::~GASMovieClipObject
 
 // FUNCTION: 0x00939ED0
@@ -3646,6 +3661,8 @@ GASKeyAsObject::GASKeyAsObject(GFxKeyboardState *keyboard)
 {
     pDelegateKeyListener = *new KeyListener(this);
 }
+
+// FUNCTION: 0x00939FC0 [thunk]:GASKeyAsObject::`vector deleting destructor'
 
 // FUNCTION: 0x00939FD0 GASKeyAsObject::~GASKeyAsObject
 
@@ -3823,6 +3840,8 @@ GASObject *GASEnvironment::OperatorNewRaw(const GASString &className, int nargs,
     return OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
+// FUNCTION: 0x0093BD50 GASSuperObject::`scalar deleting destructor'
+
 // FUNCTION: 0x0093BD70 GASMovieClipObject::`scalar deleting destructor'
 
 // FUNCTION: 0x0093BD90
@@ -3856,6 +3875,8 @@ inline bool GASKeyAsObject::GetMember(GASEnvironment *penv, const GASString &nam
     }
     return GASObject::GetMember(penv, name, val);
 }
+
+// FUNCTION: 0x0093BF00 GASKeyAsObject::`scalar deleting destructor'
 
 // Creates the global object, its built-ins, the initial prototypes and packages.
 // FUNCTION: 0x0093BF20
@@ -4356,6 +4377,8 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
         *pparams->pResult = current;
     return true;
 }
+
+// FUNCTION: 0x0093A810 GASGlobalContext::`scalar deleting destructor'
 
 // FUNCTION: 0x0093A830
 void GASEnvironment::AddLocal(const GASString &name, const GASValue &value)

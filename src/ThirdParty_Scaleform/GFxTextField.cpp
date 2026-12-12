@@ -1166,7 +1166,7 @@ const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::Find(UInt keyCodeArg, const GFx
 
 inline void GFxEditTextCharacter::TextDocumentListener::View_OnVScroll(GFxTextDocView &view, UInt)
 {
-    FUN_00927F90(view);
+    QueueScrollerEvent(view);
 }
 
 // FUNCTION: 0x00922E00 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::FindNearestRangeIndex
@@ -1331,7 +1331,7 @@ void GFxEditTextCharacterDef::InitEmptyTextDef()
 
 // Broadcasts a queued text-field event using the remaining arguments.
 // FUNCTION: 0x00923640
-void FUN_00923640(const GASFnCall &fn)
+void BroadcastTextFieldEvent(const GASFnCall &fn)
 {
     GASString eventName = fn.Arg(0).ToString(fn.Env);
     GASEnvironment *env = fn.Env;
@@ -1961,13 +1961,6 @@ static __forceinline void RestoreLinkText(const GPtr<GFxTextDocView> &document,
 // FUNCTION: 0x00925E10
 void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
 {
-    enum LinkAction
-    {
-        Activate,
-        Deactivate,
-        Hover,
-        Leave
-    };
     CSSHolder *s = pCSS.pObject;
     if (!s || !s->pASStyleSheet)
         return;
@@ -2303,33 +2296,31 @@ GFxTextKeyMap::GFxTextKeyMap() : GFxState(GFxState::State_TextKeyMap)
 // FUNCTION: 0x00927E00 std::ghash_set<GFxString,GPtr<GFxTextImageDesc> >::add
 
 // FUNCTION: 0x00927F90
-void GFxEditTextCharacter::TextDocumentListener::FUN_00927F90(GFxTextDocView &)
+void GFxEditTextCharacter::TextDocumentListener::QueueScrollerEvent(GFxTextDocView &)
 {
     GFxEditTextCharacter *field = GetOwner();
     GASEnvironment *env = field->GetASEnvironment();
     GFxMovieRoot::ActionEntry action;
-    action.SetAction(field, FUN_00923640, NULL);
+    action.SetAction(field, BroadcastTextFieldEvent, NULL);
     if (!env->GetMovieRoot()->HasActionEntry(action))
     {
         GASValueArray args;
         args.push_back(GASValue(env->CreateConstString("onScroller")));
         args.push_back(GASValue(field));
-        env->GetMovieRoot()->InsertEmptyAction()->SetAction(field, FUN_00923640, &args);
+        env->GetMovieRoot()->InsertEmptyAction()->SetAction(field, BroadcastTextFieldEvent, &args);
     }
 }
 
 // FUNCTION: 0x009281E0
 void GFxEditTextCharacter::TextDocumentListener::View_OnHScroll(GFxTextDocView &view, UInt)
 {
-    FUN_00927F90(view);
+    QueueScrollerEvent(view);
 }
 
-// Forwards View_OnMaxScrollChanged (slot 4) to the onScroller handler
-// FUN_00927F90.
 // FUNCTION: 0x009281F0
 void GFxEditTextCharacter::TextDocumentListener::View_OnMaxScrollChanged(GFxTextDocView &view)
 {
-    FUN_00927F90(view);
+    QueueScrollerEvent(view);
 }
 
 // The editor changed the text: the owner notifies its listeners (onChanged).
@@ -2407,7 +2398,7 @@ void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
 // FUNCTION: 0x009287C0 GFxTextDocView::ClearImageSubstitutor
 
 // FUNCTION: 0x009287F0
-void GFxEditTextCharacter::FUN_009287F0()
+void GFxEditTextCharacter::RebuildUrlZones()
 {
     if (pCSS)
     {
@@ -2486,12 +2477,12 @@ void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
 {
     if (pCSS && pCSS->pASStyleSheet)
         html = true;
-    unkC8 = pnewText;
+    OriginalText = pnewText;
     if (html)
         Flags |= Flags_OriginalIsHtml;
     else
         Flags &= ~Flags_OriginalIsHtml;
-    const char *ptext = unkC8.ToCStr();
+    const char *ptext = OriginalText.ToCStr();
     bool translated = false;
     bool changed = false;
     if (!IsNoTranslate())
@@ -2556,7 +2547,7 @@ void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
             pDocument->GetEditorKit()->SetCursorPos(length, false);
     }
     if (pCSS && pCSS->pASStyleSheet && pDocument->MayHaveUrl())
-        FUN_009287F0();
+        RebuildUrlZones();
     if (changed)
         NotifyChanged();
     SetNeedUpdateGeomData();

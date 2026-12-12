@@ -21,9 +21,6 @@ inline Graphics::RenderTarget::~RenderTarget()
 {
 }
 
-// From src/Rendering/0x00876680_D3DDriver_ToD3DXImageFileFormat.cpp
-// Candidate for 0x00876680 D3DDriver::ToD3DXImageFileFormat.
-
 namespace D3DDriver
 {
 // Pixel format byte-size table emitted in D3DRenderTarget's .rdata (GOG 0x00B2EA08..0x00B2EAAB, 164 B).
@@ -34,23 +31,24 @@ extern const unsigned int s_renderTargetFormatElementSize[41] = {2, 4, 4, 4, 4, 
 unsigned ToD3DXImageFileFormat(unsigned format);
 
 } // namespace D3DDriver
+// FUNCTION: 0x00876650 Graphics::RenderTarget::`scalar deleting destructor'
 // FUNCTION: 0x00876680
 unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)
 {
     switch (format)
     {
     case 0:
-        return 0;
+        return D3DXIFF_BMP;
     case 1:
-        return 2;
+        return D3DXIFF_TGA;
     case 2:
-        return 4;
+        return D3DXIFF_DDS;
     case 3:
-        return 3;
+        return D3DXIFF_PNG;
     case 4:
-        return 1;
+        return D3DXIFF_JPG;
     default:
-        return 0;
+        return D3DXIFF_BMP;
     }
 }
 
@@ -99,8 +97,7 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     viewport = driver->CreateViewport();
     D3DVIEWPORT9 currentViewport;
     driver->device->GetViewport(&currentViewport);
-    viewport->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
-                                              currentViewport.MaxZ);
+    viewport->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ, currentViewport.MaxZ);
 }
 
 // FUNCTION: 0x00876880
@@ -145,11 +142,9 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
     viewport = driver->CreateViewport();
     D3DVIEWPORT9 currentViewport;
     driver->device->GetViewport(&currentViewport);
-    viewport->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ,
-                                              currentViewport.MaxZ);
+    viewport->Set(currentViewport.X, currentViewport.Y, width, height, currentViewport.MinZ, currentViewport.MaxZ);
 }
 
-// From src/Rendering/0x00876A50_D3DDriver_D3DRenderTarget_D3DRenderTarget.cpp
 // FUNCTION: 0x00876A50
 D3DDriver::D3DRenderTarget::~D3DRenderTarget()
 {
@@ -165,7 +160,6 @@ D3DDriver::D3DRenderTarget::~D3DRenderTarget()
     driver->DestroyViewport(viewport);
 }
 
-// From src/Rendering/0x00876B00_D3DDriver_D3DRenderTarget_OnDeviceLost.cpp
 // FUNCTION: 0x00876B00
 void D3DDriver::D3DRenderTarget::OnDeviceLost(IDirect3DDevice9 *device)
 {
@@ -294,15 +288,12 @@ void D3DDriver::D3DRenderTarget::BindAsRenderTarget(int index, bool colour, bool
     }
 }
 
-// From src/Rendering/0x00876E80_D3DDriver_D3DRenderTarget_MarkUnbound.cpp
 // FUNCTION: 0x00876E80
 void D3DDriver::D3DRenderTarget::MarkUnbound()
 {
     flags = flags & 0xfffffeff;
 }
 
-// From
-// src/Rendering/0x00876E90_D3DDriver_D3DRenderTarget_GetMemoryFootprint.cpp
 // FUNCTION: 0x00876E90
 void D3DDriver::D3DRenderTarget::GetMemoryFootprint(int *a, int *b)
 {
@@ -315,6 +306,10 @@ void D3DDriver::D3DRenderTarget::GetMemoryFootprint(int *a, int *b)
     *b = GetWidth() * GetHeight() * 4;
 }
 
+// FUNCTION: 0x00876EE0 [thunk]:Graphics::RenderTarget::`vector deleting destructor'
+// FUNCTION: 0x00876EF0 [thunk]:D3DDriver::D3DRenderTarget::`vector deleting destructor'
+// FUNCTION: 0x00876F00 [thunk]:D3DDriver::D3DRenderTarget::`vector deleting destructor'
+// FUNCTION: 0x00876F10 D3DDriver::D3DRenderTarget::`scalar deleting destructor'
 // FUNCTION: 0x00876F30
 void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
 {

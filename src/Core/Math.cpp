@@ -22,20 +22,9 @@ inline void Multiply(volatile float &out, const volatile float &a, float b)
     out = a * b;
 }
 
-inline void *operator new(unsigned int, Math::Vector4f *storage)
-{
-    return storage;
-}
-
-struct __declspec(align(16)) QuatCrossVec
-{
-    float x, y, z, w;
-};
-
 // FUNCTION: 0x004EDE20 Vector3::UnitY
 extern __declspec(selectany) Vector3 *(*const g_vector3UnitYEntry)() = &Vector3::UnitY;
 
-// From src/Core/0x004EDE50_Vector3_NormalizedOrXAxis.cpp
 // FUNCTION: 0x004EDE50
 Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
 {
@@ -1083,16 +1072,16 @@ float __cdecl Math::SineEaseLookup(float t)
     return s_sineEaseTable[i];
 }
 
-// From src/Core/0x004EDF80_Quaternion_FromTo.cpp
 // FUNCTION: 0x004EDF80
 Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
 {
-    static __declspec(align(16)) Vector3 s_cross(0.0f, 0.0f, 0.0f);
-    static __declspec(align(16)) Vector3 s_from(0.0f, 0.0f, 0.0f);
-    static __declspec(align(16)) Vector3 s_to(0.0f, 0.0f, 0.0f);
-    __declspec(align(16)) Vector3 normalized;
-    *(__m128 *)&s_from = *(__m128 *)Vector3::NormalizedOrXAxis(&normalized, from);
-    *(__m128 *)&s_to = *(__m128 *)Vector3::NormalizedOrXAxis(&normalized, to);
+    static Vector3f s_cross;
+    static Vector3f s_from;
+    static Vector3f s_to;
+    // The normalization writes xyz, and its callers copy the entire aligned register.
+    Math::Vector4f normalized;
+    s_from.simd = _mm_load_ps(&Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&normalized), from)->x);
+    s_to.simd = _mm_load_ps(&Vector3::NormalizedOrXAxis(reinterpret_cast<Vector3 *>(&normalized), to)->x);
 
     const float fromX = s_from.x;
     const float toX = s_to.x;
@@ -1102,7 +1091,7 @@ Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
     if (dot + epsilon < -1.0 || !(dot - epsilon <= -1.0))
     {
         float twiceOnePlusDot = (dot + 1.0) * 2.0;
-        QuatCrossVec cross;
+        Math::Vector4f cross;
         float &estimate = normalized.x;
         _mm_store_ss(&estimate, _mm_rsqrt_ss(_mm_load_ss(&twiceOnePlusDot)));
         float scale = (3.0 - estimate * estimate * twiceOnePlusDot) * 0.5 * estimate;
@@ -1110,11 +1099,11 @@ Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
         cross.x = s_to.z * s_from.y - s_to.y * fromZ;
         cross.y = fromZ * toX - fromX * s_to.z;
         cross.z = s_to.y * fromX - s_from.y * toX;
-        *(__m128 *)&s_cross = *(__m128 *)&cross;
+        s_cross.simd = cross.v;
 
         float &reciprocal = normalized.x;
         _mm_store_ss(&reciprocal, _mm_rcp_ss(_mm_load_ss(&scale)));
-        QuatCrossVec &result = cross;
+        Math::Vector4f &result = cross;
         result.x = scale * s_cross.x;
         result.y = scale * s_cross.y;
         result.z = scale * s_cross.z;
@@ -1123,12 +1112,11 @@ Quaternion Quaternion::FromTo(const Vector3 *from, const Vector3 *to)
         return Quaternion(result.x, result.y, result.z, result.w);
     }
 
-    if ((char)Vector3::Equals(from, Vector3::UnitY()))
+    if (Vector3::Equals(from, Vector3::UnitY()))
         return Quaternion(0.0f, 0.0f, 1.0f, 0.0f);
     return Quaternion(0.0f, 1.0f, 0.0f, 0.0f);
 }
 
-// From src/Core/0x004EE200_Quaternion_FromYawPitchRoll.cpp
 // FUNCTION: 0x004EE200
 Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
 {
@@ -1136,8 +1124,8 @@ Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
     yaw = yaw * 0.017453279346227646;
     pitch = pitch * 0.017453279346227646;
     const float *ay = &Vector3::UnitY()->x;
-    const float *ax = (const float *)((Vector3 *)&Vector3f::UnitX());
-    const float *az = (const float *)(Vector3 *)&Vector3f::UnitZ();
+    const float *ax = &Vector3f::UnitX().x;
+    const float *az = &Vector3f::UnitZ().x;
     Quaternion qY;
     Quaternion qX;
     Quaternion qZ;
@@ -1148,7 +1136,6 @@ Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
     return result;
 }
 
-// From src/Core/0x004EE310_Quaternion_Yaw.cpp
 // FUNCTION: 0x004EE310
 float Quaternion::Yaw(Quaternion *q)
 {
@@ -1158,25 +1145,15 @@ float Quaternion::Yaw(Quaternion *q)
     return (float)((float)r * 57.29582595825195);
 }
 
-// From src/Core/0x004EE370_Quaternion_Pitch.cpp
 // FUNCTION: 0x004EE370
 float Quaternion::Pitch(Quaternion *q)
 {
-    static __declspec(align(16)) float s_yAxis[4];
-    static unsigned s_guard;
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_yAxis[0] = 0.0f;
-        s_yAxis[1] = 0.0f;
-        s_yAxis[2] = 0.0f;
-    }
-    __declspec(align(16)) Quaternion axis;
-    float *p = &q->GetYAxis((Vector3 *)&axis)->x;
-    *(__m128 *)s_yAxis = *(__m128 *)p;
-    float y = s_yAxis[1];
-    float x = s_yAxis[0];
-    double z = s_yAxis[2];
+    static Vector3f s_yAxis;
+    Math::Vector4f axis;
+    s_yAxis.simd = q->GetYAxis(&axis)->v;
+    float y = s_yAxis.y;
+    float x = s_yAxis.x;
+    double z = s_yAxis.z;
     float yy = y * y;
     float xx = x * x;
     float s = yy + xx;
@@ -1185,28 +1162,23 @@ float Quaternion::Pitch(Quaternion *q)
     return (float)((float)r * 57.29582595825195);
 }
 
-// From src/Core/0x004EE420_Quaternion_Roll.cpp
 // FUNCTION: 0x004EE420
 float Quaternion::Roll(Quaternion q)
 {
     {
         Quaternion product;
         q = *Multiply(&product,
-                      *Quaternion().FromAxisAngle((float *)(Vector3 *)&Vector3f::UnitZ(),
-                                                  (float)(-Yaw(&q) * 0.017453279346227646)),
-                      q);
+                      *Quaternion().FromAxisAngle(&Vector3f::UnitZ().x, (float)(-Yaw(&q) * 0.017453279346227646)), q);
     }
     {
         Quaternion product;
         q = *Multiply(&product,
-                      *Quaternion().FromAxisAngle((float *)((Vector3 *)&Vector3f::UnitX()),
-                                                  (float)(-Pitch(&q) * 0.017453279346227646)),
-                      q);
+                      *Quaternion().FromAxisAngle(&Vector3f::UnitX().x, (float)(-Pitch(&q) * 0.017453279346227646)), q);
     }
     {
-        AxisVector3 xAxis1;
-        AxisVector3 xAxis2;
-        float r = (float)atan2((double)-q.GetXAxis((Vector3 *)&xAxis1)->z, (double)q.GetXAxis((Vector3 *)&xAxis2)->x);
+        AxisVector3 xAxis1, xAxis2;
+        float r = (float)atan2((double)-q.GetXAxis(reinterpret_cast<Vector3 *>(&xAxis1))->z,
+                               (double)q.GetXAxis(reinterpret_cast<Vector3 *>(&xAxis2))->x);
         return (float)(r * 57.29582595825195);
     }
 }

@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x0067A050..0x0068CBD0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// 0x0067A050..0x0068CAE0. The Clone thunk at 0x0068CAC0 is the last function before GameModeDialog.
 
 #define NOMINMAX
 #include "NoWinClassMacros.h"
@@ -690,6 +689,8 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
     return true;
 }
 
+// FUNCTION: 0x0067A390 std::vector<AreaEntry>::size
+
 // From src/Game/0x00689AA0_SEffectsHolder_CreateVisual.cpp
 // FUNCTION: 0x0067A3B0 EffectsHolder::~EffectsHolder
 // From src/World/0x0067A3C0_RoomMask_Intersects.cpp
@@ -766,11 +767,15 @@ void OnMinimapScaleChangedMessage::InitType()
     StaticClassInfo();
 }
 
+// FUNCTION: 0x0067A5C0 IKDNode::`scalar deleting destructor'
+
 // FUNCTION: 0x0067A5E0
 inline __declspec(noinline) Messages::ClassInfo *CCArea::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
+
+// FUNCTION: 0x0067A640 std::less<RoomDoorKey>::operator()
 
 // FUNCTION: 0x0067A670
 int CCPlaceable::BlocksSight()
@@ -815,6 +820,10 @@ Messages::Message *OnMinimapScaleChangedMessage::Create()
 {
     return new OnMinimapScaleChangedMessage();
 }
+
+// FUNCTION: 0x0067A8F0 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Min
+
+// FUNCTION: 0x0067A910 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Rrotate
 
 // FUNCTION: 0x0067A9E0 std::_Copy_backward_opt<AreaEntry *,AreaEntry *,std::forward_iterator_tag>
 
@@ -1317,6 +1326,8 @@ KDCreatureNode::KDCreatureNode() throw()
     nextByY = 0;
 }
 
+// FUNCTION: 0x0067B830 KDCreatureNode::`scalar deleting destructor'
+
 // FUNCTION: 0x0067B860
 bool CCArea::IsCurrentAreaRoomLevel()
 {
@@ -1343,6 +1354,9 @@ void RoomMask::SetOwn(int index)
     }
 }
 
+// The CResARE and CResGFF vftables share this destructor, which calls CResGFF::~CResGFF.
+// FUNCTION: 0x0067B900 CResGFF::`scalar deleting destructor'
+
 // From src/Messaging/0x0067B920_OnMinimapScaleChangedMessage_Clone.cpp
 // FUNCTION: 0x0067B920
 Messages::Message *OnMinimapScaleChangedMessage::Clone()
@@ -1359,6 +1373,10 @@ ECBase::ECString *OnMinimapScaleChangedMessage::GetName()
     return &s_name;
 }
 
+// FUNCTION: 0x0067BA00 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Lbound
+
+// FUNCTION: 0x0067BA40 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::const_iterator::_Dec
+
 // From src/Resources/0x0067BAD0_Gff4_BlockRef_SetListElementDword.cpp
 // FUNCTION: 0x0067BAD0
 void Gff4::BlockRef::SetListElementDword(int index, int *value)
@@ -1371,6 +1389,13 @@ void Gff4::BlockRef::SetListElementDword(int index, int *value)
     }
 }
 
+// FUNCTION: 0x0067BB20 std::_Construct<std::pair<ECBase::ECString const,ECBase::ECDynArray<unsigned int> *>,std::pair<ECBase::ECString const,ECBase::ECDynArray<unsigned int> *> >
+
+// FUNCTION: 0x0067BB80 AreaEntry::AreaEntry(const AreaEntry &)
+
+// The PooledVfx and Gff4::Field copies share this body.
+// FUNCTION: 0x0067BC10 std::_Copy_opt<PooledVfx *,PooledVfx *>
+
 // FUNCTION: 0x0067BC60 Messages::Private::MemberFunctionMessageHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>::Handle
 // Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
 void OnMinimapScaleChangedMessage::Read(Messages::DataStream *stream)
@@ -1380,6 +1405,16 @@ void OnMinimapScaleChangedMessage::Read(Messages::DataStream *stream)
 
 // FUNCTION: 0x0067BCA0 std::_Copy_opt<AreaEntry *,AreaEntry *,std::forward_iterator_tag>
 // FUNCTION: 0x0067BD10 std::_Fill<AreaEntry *,AreaEntry>
+
+// FUNCTION: 0x0067BD70 std::_Copy_backward_opt<AreaEntry *,AreaEntry *>
+
+// FUNCTION: 0x0067BDD0 std::_Med3<IKDNode **,CompareByX>
+
+// FUNCTION: 0x0067BE50 std::_Med3<IKDNode **,CompareByY>
+
+// FUNCTION: 0x0067BED0 std::_Push_heap<IKDNode **,int,IKDNode *,CompareByX>
+
+// FUNCTION: 0x0067BF40 std::_Push_heap<IKDNode **,int,IKDNode *,CompareByY>
 
 // FUNCTION: 0x0067BFB0
 void CCArea::RunEventScript(CScriptEvent *event, ECBase::ECString *script)
@@ -1943,6 +1978,8 @@ void CCArea::StopVfxByKey(int key)
     }
 }
 
+// FUNCTION: 0x0067D280 std::_Tree<std::_Tmap_traits<ECBase::ECString,float> >::_Buynode
+
 // From src/Resources/0x0067D330_Gff4_BlockRef_GetListElementDword.cpp
 // FUNCTION: 0x0067D330
 unsigned int Gff4::BlockRef::GetListElementDword(int n)
@@ -1957,6 +1994,18 @@ unsigned int Gff4::BlockRef::GetListElementDword(int n)
 }
 
 // FUNCTION: 0x0067D390 std::vector<unsigned int>::size
+
+// FUNCTION: 0x0067D3B0 MessageRegistry::RegisterHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>
+
+// FUNCTION: 0x0067D410 std::_Copy_opt<AreaEntry *,AreaEntry *>
+
+// FUNCTION: 0x0067D470 std::_Median<IKDNode **,CompareByX>
+
+// FUNCTION: 0x0067D520 std::_Median<IKDNode **,CompareByY>
+
+// FUNCTION: 0x0067D5D0 std::_Adjust_heap<IKDNode **,int,IKDNode *,CompareByX>
+
+// FUNCTION: 0x0067D650 std::_Adjust_heap<IKDNode **,int,IKDNode *,CompareByY>
 
 // FUNCTION: 0x0067D6D0
 void CCArea::RunAreaEventScript(CScriptEvent *event)
@@ -2331,6 +2380,8 @@ KDCreatureBranch::KDCreatureBranch() throw()
     roomMask.own.d = 0;
 }
 
+// FUNCTION: 0x0067E3F0 KDCreatureBranch::`scalar deleting destructor'
+
 // From src/AI/0x0067E420_KDCreatureBranch_GetNodeMasks.cpp
 // FUNCTION: 0x0067E420
 RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
@@ -2353,6 +2404,28 @@ RoomMask *KDCreatureBranch::GetNodeMasks(RoomMask *out, IKDNode *node)
     *out = tmp;
     return out;
 }
+
+// FUNCTION: 0x0067E4D0 stdext::unchecked_copy<AreaEntry *,AreaEntry *>
+
+// FUNCTION: 0x0067E500 std::_Destroy_range<AreaEntry,std::allocator<AreaEntry> >
+
+// FUNCTION: 0x0067E570 stdext::_Unchecked_move_backward<AreaEntry *,AreaEntry *>
+
+// FUNCTION: 0x0067E5A0 std::_Uninit_copy<AreaEntry *,AreaEntry *,std::allocator<AreaEntry> >
+
+// FUNCTION: 0x0067E640 std::_Uninit_fill_n<AreaEntry *,unsigned int,AreaEntry,std::allocator<AreaEntry> >
+
+// FUNCTION: 0x0067E6E0 std::_Unguarded_partition<IKDNode **,CompareByX>
+
+// FUNCTION: 0x0067EB40 std::_Insertion_sort<IKDNode **,CompareByX>
+
+// FUNCTION: 0x0067EBF0 std::_Unguarded_partition<IKDNode **,CompareByY>
+
+// FUNCTION: 0x0067F050 std::_Insertion_sort<IKDNode **,CompareByY>
+
+// FUNCTION: 0x0067F100 std::_Make_heap<IKDNode **,int,IKDNode *,CompareByX>
+
+// FUNCTION: 0x0067F140 std::_Make_heap<IKDNode **,int,IKDNode *,CompareByY>
 
 // FUNCTION: 0x0067F180
 void CCArea::HandleEvent(int type, int a2, void *p, int a4, int a5)
@@ -2562,13 +2635,13 @@ void KDCreatureBranch::Set(IKDNode *param_1, IKDNode *param_2, int param_3, floa
     roomMask.vis.d |= b.vis.d;
 }
 
-// FUNCTION: 0x0067D3B0 MessageRegistry::RegisterHandler<CCArea,OnMinimapScaleChangedMessage,{CCArea::HandleMessage,0}>
-
 // FUNCTION: 0x0067F9E0
 void CCArea::RegisterMessageHandlers()
 {
     MessageRegistry::Get()->RegisterHandler<CCArea, OnMinimapScaleChangedMessage, &CCArea::HandleMessage>();
 }
+
+// FUNCTION: 0x0067FA30 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::find
 
 // FUNCTION: 0x0067FAF0
 void CCArea::UnregisterEventListener(unsigned int listener_id, int event_id)
@@ -2656,6 +2729,20 @@ void CCArea::RemoveFromObjectLists(unsigned int objectId)
 
 // FUNCTION: 0x0067FC80 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::TryFind
 
+// FUNCTION: 0x0067FCE0 std::vector<AreaEntry>::_Destroy
+
+// FUNCTION: 0x0067FD00 std::vector<PooledVfx>::clear
+
+// FUNCTION: 0x0067FD40 std::vector<AreaEntry>::erase
+
+// FUNCTION: 0x0067FDB0 std::vector<std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >::_Ucopy<std::pair<ECBase::ECString,ECBase::ECString> *>
+
+// FUNCTION: 0x0067FDE0 std::vector<AreaEntry>::_Ufill
+
+// FUNCTION: 0x0067FE20 std::_Sort_heap<IKDNode **,CompareByX>
+
+// FUNCTION: 0x0067FE70 std::_Sort_heap<IKDNode **,CompareByY>
+
 // FUNCTION: 0x0067FEC0
 unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int type_mask, ECBase::ECString *tag,
                                               int group, CCObject *source, int hostility, int living, int perceived)
@@ -2699,13 +2786,29 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
 template ECBase::ECDynArray<unsigned int>
     **ECBase::ECHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::Find(const ECBase::ECString &);
 
+// FUNCTION: 0x00680070 std::vector<AreaEntry>::~vector
+
+// FUNCTION: 0x006800B0 std::vector<std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >::clear
+
 // FUNCTION: 0x006800F0
 int CCArea::IsEventTypeEnabled(int eventType)
 {
     return disabledEvents.count(eventType) == 0;
 }
 
+// FUNCTION: 0x00680150 std::vector<unsigned char>::reserve
+
+// FUNCTION: 0x006801F0 std::vector<AreaEntry>::_Ucopy<AreaEntry *>
+
+// FUNCTION: 0x006805B0 std::_Tree<std::_Tmap_traits<ECBase::ECString,float> >::_Insert
+
 // FUNCTION: 0x006807B0 ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize
+
+// FUNCTION: 0x00680900 std::vector<AreaEntry>::_Insert_n
+
+// FUNCTION: 0x00680C00 std::_Sort<IKDNode **,int,CompareByX>
+
+// FUNCTION: 0x00680CF0 std::_Sort<IKDNode **,int,CompareByY>
 
 // FUNCTION: 0x00680DE0
 template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(const int &key)
@@ -2719,6 +2822,26 @@ template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(co
     }
 }
 
+// FUNCTION: 0x00680E60 std::vector<CreatureTreeEntry>::_Buy
+
+// FUNCTION: 0x00680EB0 std::vector<AreaEntry>::_Buy
+
+// FUNCTION: 0x00680F00 std::vector<PooledVfx>::_Buy
+
+// FUNCTION: 0x00680F50 std::_Tree<std::_Tmap_traits<ECBase::ECString,float> >::insert
+
+// FUNCTION: 0x00681100 std::vector<CreatureTreeEntry>::insert
+
+// FUNCTION: 0x00681190 std::vector<AreaEntry>::resize
+
+// FUNCTION: 0x006812B0 std::vector<AreaEntry>::insert
+
+// FUNCTION: 0x00681360 std::vector<PooledVfx>::resize
+
+// FUNCTION: 0x00681440 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::erase
+
+// FUNCTION: 0x00681710 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Erase
+
 // FUNCTION: 0x00681750
 void CCArea::SetEventEnabled(int event, int enable)
 {
@@ -2727,6 +2850,20 @@ void CCArea::SetEventEnabled(int event, int enable)
     else
         disabledEvents.erase(event);
 }
+
+// FUNCTION: 0x00681780 std::vector<std::pair<ECBase::ECString,ECBase::ECString>,std::allocator<std::pair<ECBase::ECString,ECBase::ECString> > >::operator=
+
+// FUNCTION: 0x00681930 std::vector<CreatureTreeEntry>::operator=
+
+// FUNCTION: 0x00681A60 std::vector<PooledVfx>::operator=
+
+// FUNCTION: 0x00681BC0 std::_Tree<std::_Tmap_traits<ECBase::ECString,float> >::insert
+
+// FUNCTION: 0x00681DC0 std::vector<CreatureTreeEntry>::push_back
+
+// FUNCTION: 0x00681E50 std::vector<AreaEntry>::push_back
+
+// FUNCTION: 0x00681EF0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::ECDynArray
 
 // FUNCTION: 0x00681F50
 ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
@@ -2878,6 +3015,8 @@ void CCArea::AddToObjectLists(unsigned int objectId)
     }
 }
 
+// FUNCTION: 0x00682500 std::map<ECBase::ECString,float >::operator[]
+
 // From src/World/0x006825E0_CCModule_GetLinkAreaMiniMaps.cpp
 // FUNCTION: 0x006825E0
 ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::GetLinkAreaMiniMaps()
@@ -2885,7 +3024,17 @@ ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::Get
     return linkedMiniMaps;
 }
 
+// FUNCTION: 0x00682610 ECBase::ECDynArray<float>::InsertAt
+
+// FUNCTION: 0x00682690 ECBase::ECDynArray<CreatureTreeEntry>::Clear
+
+// FUNCTION: 0x00682770 ECBase::ECDynArray<AreaEntry>::ECDynArray(unsigned int)
+
 // FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray<PooledVfx>
+
+// FUNCTION: 0x00682850 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::erase
+
+// FUNCTION: 0x00682920 ECBase::ECDynArray<IKDNode *>::`default constructor closure'
 
 // FUNCTION: 0x00682930
 void CCArea::RegisterEventListener(unsigned int listener, int eventType)
@@ -4162,6 +4311,8 @@ unsigned int CCArea::PlacePooledVfx(unsigned int owner, const Math::Vector4f *po
 
 // FUNCTION: 0x00686080 WStringMap<float>::WStringMap
 
+// FUNCTION: 0x00686140 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Buynode
+
 // FUNCTION: 0x006861F0
 CCObject *CCArea::CreateObjectFromTemplate(int type, const ResRef *templateRef, const Math::Vector4f *position)
 {
@@ -4469,6 +4620,8 @@ template <> void Map<int, TeamMap *>::DeleteValues()
     entries.clear();
 }
 
+// FUNCTION: 0x006870A0 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Insert
+
 // FUNCTION: 0x006872A0 MessageFactoryRegistry::RegisterText<OnMinimapScaleChangedMessage>
 
 // FUNCTION: 0x00687360
@@ -4747,6 +4900,10 @@ template <> void PoolStringMap::ClearAndDeleteValues()
     clear();
 }
 
+// FUNCTION: 0x00687FC0 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::insert
+
+// FUNCTION: 0x006880A0 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tidy
+
 // FUNCTION: 0x006880E0
 void CCArea::SetCurrent(bool current)
 {
@@ -5024,6 +5181,8 @@ static __forceinline SaveGame *CurrentSave()
 
 // FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >
 
+// FUNCTION: 0x00688A70 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::insert
+
 // FUNCTION: 0x00688C70 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::~Map
 
 // FUNCTION: 0x00688CB0
@@ -5136,6 +5295,20 @@ inline SEffectsHolder *CCArea::AsEffectsHolder()
 // Compiler-generated copy constructor (emitted via CCArea's copy constructor).
 // FUNCTION: 0x00689900 CResGFF::CResGFF
 
+// FUNCTION: 0x006899E0 [thunk]:CCArea::`vector deleting destructor'
+
+// FUNCTION: 0x006899F0 [thunk]:CCArea::`vector deleting destructor'
+
+// FUNCTION: 0x00689A00 [thunk]:CCArea::`vector deleting destructor'
+
+// FUNCTION: 0x00689A10 [thunk]:CCArea::`vector deleting destructor'
+
+// FUNCTION: 0x00689A20 [thunk]:CCArea::`vector deleting destructor'
+
+// FUNCTION: 0x00689A30 [thunk]:CCArea::`vector deleting destructor'
+
+// FUNCTION: 0x00689A40 std::_Copy_opt<ScriptVariable *,ScriptVariable *,std::forward_iterator_tag>
+
 // FUNCTION: 0x00689A80
 inline unsigned int CCArea::Get()
 {
@@ -5154,17 +5327,24 @@ inline int SEffectsHolder::CreateVisual(VisualEffectParams *a0, int a1, int a2, 
     return -1;
 }
 
+// The EffectsHolder and SEffectsHolder vftables share this destructor.
+// FUNCTION: 0x00689AB0 EffectsHolder::`scalar deleting destructor'
+
 // FUNCTION: 0x00689AD0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>
 
 void SEffectsHolder::SEffectsHolder_SetControllerInteractionCount(unsigned char)
 {
 }
 
+// FUNCTION: 0x00689B00 CGameObject::`scalar deleting destructor'
+
 // FUNCTION: 0x00689B20
 void CCArea::RunEffectEventScript(CScriptEvent *event)
 {
     RunAreaEventScript(event);
 }
+
+// FUNCTION: 0x00689B30 std::_Tree<std::_Tset_traits<int> >::_Copy
 
 // FUNCTION: 0x00689BF0
 inline void CCArea::RegisterClass()
@@ -5176,12 +5356,32 @@ inline void CCArea::RegisterClass()
     }
 }
 
+// FUNCTION: 0x00689C10 std::_Tree<std::_Tset_traits<int> >::_Copy
+
+// FUNCTION: 0x00689C90 std::vector<ScriptVariable>::clear
+
+// FUNCTION: 0x00689CD0 std::vector<AreaEntry>::clear
+
+// FUNCTION: 0x00689D10 std::vector<ScriptVariable>::_Buy
+
+// FUNCTION: 0x00689D60 std::list<std::pair<ECBase::ECString const,ECBase::ECDynArray<unsigned int> *> >::_Insert
+
+// FUNCTION: 0x00689E80 std::vector<ScriptVariable>::operator=
+
+// FUNCTION: 0x00689FD0 std::vector<AreaEntry>::operator=
+
+// FUNCTION: 0x0068A160 std::_Tree<std::_Tset_traits<int> >::_Tree
+
+// FUNCTION: 0x0068A1F0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Copy
+
 // The script bucket array takes this constructor by address.
 // FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
 template <> inline ECBase::ECDynArray<ScriptVariable>::ECDynArray(const ECBase::ECDynArray<ScriptVariable> &other)
 {
     std::vector<ScriptVariable>::operator=(other);
 }
+
+// FUNCTION: 0x0068A420 ECBase::ECDynArray<CreatureTreeEntry>::ECDynArray
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<AreaEntry>::ECDynArray
 template <>
@@ -5210,6 +5410,10 @@ void SEffectsHolder::SetAnimationPaused(unsigned char)
 
 // FUNCTION: 0x0068A5B0 ECBase::ECHashMap<ECBase::ECString,ECBase::ECDynArray<unsigned int> *>::ECHashMap
 template PoolStringMap::ECHashMap(const PoolStringMap &);
+
+// FUNCTION: 0x0068A610 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Copy
+
+// FUNCTION: 0x0068A6D0 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Copy
 
 // The underlying std::_Tree copy is out of line at 0x0068A750.
 // FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree
@@ -5611,6 +5815,10 @@ int CCArea::Load()
     unk6D4 = 0;
     return 1;
 }
+
+// FUNCTION: 0x0068BE90 std::map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::operator[]
+
+// FUNCTION: 0x0068BF70 CCArea::`scalar deleting destructor'
 
 // FUNCTION: 0x0068BF90
 int CCArea::AddObject(unsigned int id, int flag)

@@ -39,25 +39,26 @@
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
 
-// no header yet for the D3DDriver free functions (0x00869F20)
-
 namespace D3DDriver
 {
-unsigned int VertexElementSizeOf(int type);
-
+unsigned int VertexElementSizeOf(int type); // 0x00869F20
 } // namespace D3DDriver
+
+namespace Physics
+{
+float __cdecl GetShapeVolume(NxShape *shape); // 0x0081C770
+} // namespace Physics
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
+extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
+extern const float g_particleSubstepSeconds = 0.0666f;  // 0x00AF8A3C
+extern const double g_particleSubstepDivisor = 0.0666f; // 0x00AF8A40
 
 namespace GraphicsStructures
 {
 unsigned ParticleRandomSeedSpawn;
 
-} // namespace GraphicsStructures
-extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
-
-extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
-
-namespace GraphicsStructures
-{
 // FUNCTION: 0x0054FEE0
 void __cdecl CreateParticleVertexPools(void)
 {
@@ -352,17 +353,6 @@ template <class T> GraphicsStructures::ObjectNodeEmitterSprite<T>::~ObjectNodeEm
     ReleaseDrawBatch();
 }
 
-namespace Physics
-{
-float __cdecl GetShapeVolume(NxShape *shape);
-
-} // namespace Physics
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const double g_particleSubstepDivisor;
-
-extern const float g_particleSubstepSeconds;
-
 // One of the actor's shapes at random, or 0 when it has none.
 static __forceinline Physics::ShapeRef *RandomShape(Physics::PhysicsActor *actor)
 {
@@ -370,18 +360,14 @@ static __forceinline Physics::ShapeRef *RandomShape(Physics::PhysicsActor *actor
     return count != 0 ? actor->shapes.GetOrDefault(abs(rand()) % count) : 0;
 }
 
-static __forceinline const Vector3f &AsVector3fRef(const __m128 &v)
-{
-    return *reinterpret_cast<const Vector3f *>(&v);
-}
-
-const float g_particleSubstepSeconds = 0.0666f;
-
-const double g_particleSubstepDivisor = 0.0666f;
-
 namespace
 {
 using namespace GraphicsStructures;
+
+static __forceinline Vector3f ScaledAxis(const float &scale, const __m128 &axis)
+{
+    return Vector3f(axis.m128_f32[0] * scale, axis.m128_f32[1] * scale, axis.m128_f32[2] * scale);
+}
 
 static __forceinline unsigned PackParticleColor(const Math::PointUA4f &color)
 {
@@ -440,7 +426,7 @@ static __forceinline float PercentLifeElapsed(const SpriteParticle &particle)
         r = 1.0f;
     }
     else
-        r = (float)p;
+        r = p;
     return r;
 }
 
@@ -516,8 +502,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                 unsigned int packed = PackParticleColor(colour);
                 scaleX = scaleX * viewScale;
                 scaleY = scaleY * viewScale;
-                Vector3f right = AsVector3fRef(particle.axisA) * (scaleX * viewScale);
-                Vector3f up = AsVector3fRef(particle.axisB) * (viewScale * scaleY);
+                Vector3f right = ScaledAxis(scaleX * viewScale, particle.axisA);
+                Vector3f up = ScaledAxis(viewScale * scaleY, particle.axisB);
                 Vector3f position(particle.position);
                 Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
                 Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
@@ -604,10 +590,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                     colour.Saturate();
                     colour = colour.Scaled(255.0f);
                     unsigned int packed = PackScaledColor(colour);
-                    Vector3f right = AsVector3fRef(particle.axisA) * scaleX;
-                    const Vector3f &axisB = AsVector3fRef(particle.axisB);
-                    float sy = scaleY;
-                    Vector3f up(sy * axisB.x, sy * axisB.y, sy * axisB.z);
+                    Vector3f right = ScaledAxis(scaleX, particle.axisA);
+                    const __m128 &axisB = particle.axisB;
+                    const float sy = scaleY;
+                    Vector3f up = ScaledAxis(sy, axisB);
                     Vector3f position(particle.position);
                     Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
                     Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
@@ -839,9 +825,6 @@ GraphicsStructures::ObjectNodeEmitterSprite<T>::ObjectNodeEmitterSprite(Object *
     drawBatchFilled = false;
     unk510 = 0;
 }
-template GraphicsStructures::ObjectNodeEmitterSprite<
-    GraphicsStructures::PhysicsSpriteParticle>::ObjectNodeEmitterSprite(GraphicsStructures::Object *,
-                                                                        GraphicsStructures::ObjectNodeBlueprint *);
 
 // FUNCTION: 0x005523E0
 template <>
@@ -853,8 +836,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     ObjectNodeEmitterBlueprint *ep = emitterBlueprint;
     if (ep->flip.flag0 != 0)
     {
-        unsigned int frameCount = ep->flip.flag2 * ep->flip.flag1;
-        rate = (ep->flip.framesPerSecond * dt) / (float)frameCount;
+        const unsigned int frameCount = ep->flip.flag2 * ep->flip.flag1;
+        rate = (ep->flip.framesPerSecond * dt) / frameCount;
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
@@ -928,31 +911,34 @@ void GraphicsStructures::ObjectNodeEmitterSprite<T>::SpawnParticle(float *positi
         particles.SetSize(GetParticleCount() + 1);
         T *p = &particles[GetParticleCount() - 1];
         ObjectNodeEmitterSprite<T> *__restrict self = this;
-        unsigned seed1 = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
-        const double sc = 6.103701889514923e-05;
-        float t = static_cast<int>((seed1 >> 16) & 0x7fff) * sc - 1.0;
-        float life = t * params.lifeRange + params.life;
+        unsigned seed = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
+        const double signedScale = 2.0f / 32767.0f;
+        const int lifeSample = (seed >> 16) & 0x7fff;
+        float lifeVariation = lifeSample * signedScale - 1.0;
+        float life = lifeVariation * params.lifeRange + params.life;
         if (life <= 0.0f)
         {
             life = params.life;
         }
-        seed1 = seed1 * 0x343fd + 0x269ec3;
+        seed = seed * 0x343fd + 0x269ec3;
         p->inverseLife = 1.0f / life;
         p->age = 0.0f;
         float *__restrict spin = &p->rotationSpeed;
-        int seed2 = (seed1 >> 16) & 0x7fff;
-        seed1 = seed1 * 0x343fd + 0x269ec3;
-        ParticleRandomSeedSpawn = seed1;
-        float t2 = seed2 * sc - 1.0;
-        *spin = t2 * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
-        float t3 = static_cast<int>((seed1 >> 16) & 0x7fff) * sc - 1.0;
-        p->scale = t3 * params.scaleRange + 1.0f;
+        const int spinSample = (seed >> 16) & 0x7fff;
+        seed = seed * 0x343fd + 0x269ec3;
+        ParticleRandomSeedSpawn = seed;
+        float spinVariation = spinSample * signedScale - 1.0;
+        *spin = spinVariation * self->params.initialRotationSpeedRange + self->params.initialRotationSpeed;
+        const int scaleSample = (seed >> 16) & 0x7fff;
+        float scaleVariation = scaleSample * signedScale - 1.0;
+        p->scale = scaleVariation * params.scaleRange + 1.0f;
 
         if (emitterBlueprint->flip.flag3 != 0)
         {
-            unsigned seed4 = seed1 * 0x343fd + 0x269ec3;
-            ParticleRandomSeedSpawn = seed4;
-            p->flipbookPosition = static_cast<int>((seed4 >> 16) & 0x7fff) * 3.0518509447574615e-05;
+            unsigned frameSeed = seed * 0x343fd + 0x269ec3;
+            ParticleRandomSeedSpawn = frameSeed;
+            const int frameSample = (frameSeed >> 16) & 0x7fff;
+            p->flipbookPosition = frameSample * (1.0f / 32767.0f);
         }
         else
         {
@@ -994,8 +980,6 @@ template <> void Array<SpriteParticle>::SetSize(unsigned int n)
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00552840 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::ObjectNodeEmitterSprite
-template GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::ObjectNodeEmitterSprite(
-    GraphicsStructures::Object *, GraphicsStructures::ObjectNodeBlueprint *);
 
 // FUNCTION: 0x005528E0
 template <>
@@ -1007,7 +991,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     ObjectNodeEmitterBlueprint *prm = emitterBlueprint;
     if (prm->flip.flag0)
     {
-        rate = (prm->flip.framesPerSecond * dt) / (float)(unsigned)(prm->flip.flag2 * prm->flip.flag1);
+        const unsigned int frameCount = prm->flip.flag2 * prm->flip.flag1;
+        rate = (prm->flip.framesPerSecond * dt) / frameCount;
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
@@ -1019,14 +1004,14 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             SpriteParticle *p = &(*arr)[index];
             if (p->age >= 0.0f)
             {
-                p->age = p->age + dt;
+                p->age += dt;
             }
 
             bool dead = true;
             if (p->touchedWorld == 1)
             {
                 SpawnSplat(p);
-                int num = static_cast<const volatile unsigned int &>(arr->size);
+                const unsigned num = static_cast<const volatile unsigned int &>(arr->size);
                 unsigned last = num - 1;
                 if (index != last)
                 {
@@ -1043,7 +1028,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                     dead = 1.0 <= p->inverseLife * p->age;
                 if (dead)
                 {
-                    int num = static_cast<const volatile unsigned int &>(arr->size);
+                    const unsigned num = static_cast<const volatile unsigned int &>(arr->size);
                     unsigned last = num - 1;
                     if (index != last)
                     {
@@ -1066,9 +1051,9 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             if (!dead)
             {
                 p->UpdateOrientation(updateContext, &params, dt);
-                p->flipbookPosition += (rate);
+                p->flipbookPosition += rate;
             }
-            index = index + 1;
+            ++index;
         } while (index < count);
     }
 }
@@ -1105,7 +1090,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
         {
             if (presimulateTime < zero)
                 presimulateTime = owner->slot43()->Get()->presimulateTime;
-            steps = (unsigned int)(presimulateTime / g_particleSubstepDivisor);
+            steps = presimulateTime / g_particleSubstepDivisor;
             if (steps <= 1)
                 steps = 1;
             dt = g_particleSubstepSeconds;
@@ -1113,8 +1098,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
         else
         {
             Object *o = owner;
-            dt = (float)(Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) *
-                         o->animationSpeed);
+            dt = Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed;
             steps = 1;
         }
         Vector3f forward(*Vector3::UnitY());
@@ -1180,12 +1164,12 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                             continue;
                         NxShape *nx = shape->ptr;
                         float volume = Physics::GetShapeVolume(nx);
-                        float accumulated = (float)count * (volume / attachmentTotalVolume) + it->spawnAccumulator;
+                        float accumulated = count * (volume / attachmentTotalVolume) + it->spawnAccumulator;
                         it->spawnAccumulator = accumulated;
                         if (accumulated > 1.0f)
                         {
                             unsigned int n = DAO_FloatToInt(it->spawnAccumulator);
-                            it->spawnAccumulator = it->spawnAccumulator - (float)n;
+                            it->spawnAccumulator -= n;
                             for (unsigned int k = 0; k < n; ++k)
                             {
                                 if (it->spawnOnSurface)
@@ -1219,18 +1203,16 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                     __m128 offset = _mm_setzero_ps();
                     if (evenlySpaced)
                     {
-                        Math::Vector4f step = ScaleStep(movement, (float)(i + 1));
+                        Math::Vector4f step = ScaleStep(movement, i + 1);
                         Math::Vector4f divided;
-                        base = Vector3::DivideScalar(&divided, &step, (float)count)->v;
+                        base = Vector3::DivideScalar(&divided, &step, count)->v;
                         offset = previousWorldPosition.v;
                     }
                     else
                     {
                         ParticleRandomSeedSpawn = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
-                        offset = movement
-                                     .ScaledDirection((float)((int)((ParticleRandomSeedSpawn >> 16) & 0x7fff) *
-                                                              3.0518509447574615e-05))
-                                     .simd;
+                        const int sample = (ParticleRandomSeedSpawn >> 16) & 0x7fff;
+                        offset = movement.ScaledDirection(sample * (1.0f / 32767.0f)).simd;
                         base = previousWorldPosition.v;
                     }
                     emitPosition.simd = _mm_add_ps(base, offset);
@@ -1258,3 +1240,9 @@ template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::
 {
     return 7;
 }
+
+namespace GraphicsStructures
+{
+template ObjectNodeEmitterSprite<PhysicsSpriteParticle>::ObjectNodeEmitterSprite(Object *, ObjectNodeBlueprint *);
+template ObjectNodeEmitterSprite<SpriteParticle>::ObjectNodeEmitterSprite(Object *, ObjectNodeBlueprint *);
+} // namespace GraphicsStructures

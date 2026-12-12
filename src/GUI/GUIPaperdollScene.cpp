@@ -228,6 +228,18 @@ extern CClientOptions *g_ClientOptions;
 
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(unsigned int);
 
+template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
+
+template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();
+
+template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialValue>::~vector();
+
+template inline ECBase::ECDynArray<GUI::HeadPreset::Texture>::~ECDynArray();
+
+template inline ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::~ECDynArray();
+
+template inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArray();
+
 static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
@@ -505,24 +517,6 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
     }
 
     doc.SaveFile(filePath.ToNarrow().c_str());
-}
-
-template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();
-
-template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialVector>::~vector();
-
-template __declspec(noinline) std::vector<GUI::HeadPreset::MaterialValue>::~vector();
-
-template <> inline ECBase::ECDynArray<GUI::HeadPreset::Texture>::~ECDynArray()
-{
-}
-
-template <> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::~ECDynArray()
-{
-}
-
-template <> inline ECBase::ECDynArray<GUI::HeadPreset::MaterialValue>::~ECDynArray()
-{
 }
 
 using namespace GUI;
@@ -2481,13 +2475,7 @@ void GUI::GUIPaperdoll::RegisterClass()
 
 // FUNCTION: 0x007BD920 Map<CCCreature *,Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::Insert
 
-// FUNCTION: 0x007BDB90
-template <>
-ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(
-    const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &other)
-{
-    ECDynArrayCopyAssign(*this, other);
-}
+// FUNCTION: 0x007BDB90 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray
 
 // FUNCTION: 0x007BDEE0
 GUI::GUIPaperdoll::GUIPaperdoll(const GUIPaperdoll &other)

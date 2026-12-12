@@ -25,7 +25,7 @@ class GFxShapeWithStyles : public GFxShapeNoStyles
     virtual void vf02_00455850(const GRectF *in);  // 0x0094CEB0: stores them at +0x78
     virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                       GFxScale9GridInfo *s9g) const;            // 0x0094C470
-    virtual void *vf09_004137B0();                              // 0x0094CEF0
+    virtual GTL::garray<GFxMeshSet *> *vf09_004137B0();         // 0x0094CEF0
     virtual const GFxFillStyle *vf10_00944580(UInt *num) const; // 0x0094CDB0
     virtual const GFxLineStyle *vf11_00944580(UInt *num) const; // 0x0094CDD0
     virtual void vf12_009445C0(GFxDisplayParams *params) const; // 0x0094CE40
@@ -42,16 +42,16 @@ class GFxShapeWithStyles : public GFxShapeNoStyles
     void PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke); // 0x0094A830
 
   protected:
-    void *pCachedMeshesS9g;          // +0x4C, ctor zeroes; slot 9 returns it; the
-                                     // destructor passes its address to 0x0094D0E0
-    GFxPathAllocator StyleAllocator; // +0x50 (0xC): ctor calls 0x00944860 with 0x1FE2; the
-                                     // destructor frees its pages (0x00944880)
-    GFxFillStyleArray FillStyles;    // +0x5C: pointer, size, capacity (ctor zeroes
-                                     // three words; 0x009478A0 in the dtor)
-    GFxLineStyleArray LineStyles;    // +0x68: pointer, size, capacity (0x00947970 in the dtor)
-    Float MaxStrokeExtent;           // +0x74, ctor stores the float constant at 0x00AE752C
-                                     // (100.0f)
-    GRectF RectBound;                // +0x78..+0x84, ctor zeroes; slots 1 and 2 read and write it
+    GTL::garray<GFxMeshSet *> *pCachedMeshesS9g; // +0x4C, ctor zeroes; slot 9 returns it; the
+                                                 // destructor passes its address to 0x0094D0E0
+    GFxPathAllocator StyleAllocator;             // +0x50 (0xC): ctor calls 0x00944860 with 0x1FE2; the
+                                                 // destructor frees its pages (0x00944880)
+    GFxFillStyleArray FillStyles;                // +0x5C: pointer, size, capacity (ctor zeroes
+                                                 // three words; 0x009478A0 in the dtor)
+    GFxLineStyleArray LineStyles;                // +0x68: pointer, size, capacity (0x00947970 in the dtor)
+    Float MaxStrokeExtent;                       // +0x74, ctor stores the float constant at 0x00AE752C
+                                                 // (100.0f)
+    GRectF RectBound;                            // +0x78..+0x84, ctor zeroes; slots 1 and 2 read and write it
 };
 
 #endif

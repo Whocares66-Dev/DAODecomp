@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-// The movie root object of GFx 2.2.61 (exe 0x0094D0E0..0x0095BA50), functions in exe order: GFxMovieRoot with the
+// The movie root object of GFx 2.2.61 (exe 0x0094D2A0..0x0095B9C0), functions in exe order: GFxMovieRoot with the
 // load queue and its tasks, the mouse and input-event state, the place/remove-object and background-color tags, and
 // the header-inline COMDATs the object emits first.
 #include "gfx/GFxPlayerImpl.h"
@@ -13,7 +13,6 @@
 #include "gfx/GASStyleSheetProto.h"
 #include "gfx/GFxStage.h"
 #include "gfx/GFile.h"
-#include "gfx/GFxEditTextCharacter.h"
 #include "gfx/GTimer.h"
 #include "gfx/GFxMouse.h"
 #include "GFxFontManagerStates.h"
@@ -341,16 +340,16 @@ void GFxRemoveObject2::Execute(GFxSprite *m)
 // FUNCTION: 0x0094DB90
 GFxInputEventsQueue::Entry *GFxInputEventsQueue::Append()
 {
-    if (Count == 100)
+    if (Count == _countof(Entries))
     {
         ++First;
-        Count = 99;
-        if (First == 100)
+        Count = _countof(Entries) - 1;
+        if (First == _countof(Entries))
             First = 0;
     }
     UInt index = First + Count;
-    if (index >= 100)
-        index -= 100;
+    if (index >= _countof(Entries))
+        index -= _countof(Entries);
     ++Count;
     return &Entries[index];
 }
@@ -358,7 +357,7 @@ GFxInputEventsQueue::Entry *GFxInputEventsQueue::Append()
 // FUNCTION: 0x0094DBF0
 void GFxInputEventsQueue::PushMouseMove(UInt index, const GPointF &pos)
 {
-    if (index < 4)
+    if (index < _countof(PendingMousePos))
     {
         PendingMouseMask |= 1 << index;
         PendingMousePos[index].x = pos.x;
@@ -396,7 +395,7 @@ void GFxInputEventsQueue::PushMouseWheel(SInt index, const GPointF &pos, SInt wh
     m.Y = pos.y;
     m.Wheel = wheel;
     m.Buttons = 0;
-    m.Flags = 0x20;
+    m.Flags = Entry::MouseWheel;
 }
 
 // FUNCTION: 0x0094DE70
@@ -452,13 +451,13 @@ GFxInputEventsQueue::Entry *GFxInputEventsQueue::Pop()
             }
             ++i;
             mask <<= 1;
-        } while (i < 4);
+        } while (i < _countof(PendingMousePos));
         if (Count == 0)
             return 0;
     }
     UInt index = First++;
     --Count;
-    if (First == 100)
+    if (First == _countof(Entries))
         First = 0;
     return &Entries[index];
 }
@@ -829,7 +828,7 @@ UInt64 GFxMovieRoot::GetASTimerMs() const
         if (!pstream->TestStatus)
         {
             result = GTimer::GetTicks() / 1000 - unkA98;
-            gfc_sprintf(buf, 64, "%lld", result);
+            gfc_sprintf(buf, sizeof(buf), "%lld", result);
             pstream->SetParameter("timer", buf);
         }
         else
@@ -985,6 +984,8 @@ struct GFxTabIndexSortFunctor
 };
 
 // FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
+
+// FUNCTION: 0x0094F260 GFxFontManagerStates::`scalar deleting destructor'
 
 // The entity under the mouse changed, or it is gone without having been cleared.
 // FUNCTION: 0x0094F280
@@ -1317,20 +1318,20 @@ void GFxMovieRoot::UpdateViewport()
 UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
 {
     if (!IsMovieFocused() && event.Type != GFxEvent::SetFocus)
-        return 0;
+        return HE_NotHandled;
 
     if (pKeyboardState && event.SpecialKeysState.States)
     {
-        pKeyboardState->SetKeyToggled(0x90, event.SpecialKeysState.IsNumToggled());
-        pKeyboardState->SetKeyToggled(0x14, event.SpecialKeysState.IsCapsToggled());
-        pKeyboardState->SetKeyToggled(0x91, event.SpecialKeysState.IsScrollToggled());
+        pKeyboardState->SetKeyToggled(GFxKey::NumLock, event.SpecialKeysState.IsNumToggled());
+        pKeyboardState->SetKeyToggled(GFxKey::CapsLock, event.SpecialKeysState.IsCapsToggled());
+        pKeyboardState->SetKeyToggled(GFxKey::ScrollLock, event.SpecialKeysState.IsScrollToggled());
     }
 
     int type = event.Type;
     if (type == GFxEvent::SetFocus)
     {
         OnMovieFocus(true);
-        return 1;
+        return HE_Handled;
     }
 
     const GFxMouseEvent &mouse = static_cast<const GFxMouseEvent &>(event);
@@ -1341,38 +1342,35 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
     switch (type)
     {
     case GFxEvent::MouseMove: {
-        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
-        if (me.MouseIndex < MouseCursorCount)
+        if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseMove(me.MouseIndex, pos);
-            return 3;
+            unkF8.PushMouseMove(mouse.MouseIndex, pos);
+            return HE_Completed;
         }
         break;
     }
     case GFxEvent::MouseUp: {
-        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
-        if (me.MouseIndex < MouseCursorCount)
+        if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseButtons(me.MouseIndex, pos, UInt16(1 << me.Button), 0x80);
-            return 3;
+            unkF8.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button),
+                                   GFxInputEventsQueue::Entry::MouseButtonUp);
+            return HE_Completed;
         }
         break;
     }
     case GFxEvent::MouseDown: {
-        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
-        if (me.MouseIndex < MouseCursorCount)
+        if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseButtons(me.MouseIndex, pos, UInt16(1 << me.Button), 0);
-            return 3;
+            unkF8.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button), 0);
+            return HE_Completed;
         }
         break;
     }
     case GFxEvent::MouseWheel: {
-        const GFxMouseEvent &me = static_cast<const GFxMouseEvent &>(event);
-        if (me.MouseIndex < MouseCursorCount)
+        if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseWheel(me.MouseIndex, pos, SInt(me.ScrollDelta));
-            return 3;
+            unkF8.PushMouseWheel(mouse.MouseIndex, pos, SInt(mouse.ScrollDelta));
+            return HE_Completed;
         }
         break;
     }
@@ -1383,34 +1381,30 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
         unkF8.PushKeyDown(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
         if (ke.WcharCode >= 32 && ke.WcharCode != 127)
             unkF8.PushCharacter(ke.WcharCode);
-        return 3;
+        return HE_Completed;
     }
     case GFxEvent::KeyUp: {
         const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
         if (pKeyboardState)
             pKeyboardState->SetKeyUp(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
         unkF8.PushKeyUp(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
-        return 3;
+        return HE_Completed;
     }
     case GFxEvent::CharEvent:
         unkF8.PushCharacter(static_cast<const GFxCharEvent &>(event).WcharCode);
-        return 3;
+        return HE_Completed;
     case GFxEvent::IMEEvent: {
         const GFxIMEEvent &ime = static_cast<const GFxIMEEvent &>(event);
-        GFxIMEManager *pime = static_cast<GFxIMEManager *>(GetStateAddRef(GFxState::State_IMEManager));
+        GPtr<GFxIMEManager> pime = GetIMEManager();
         if (pime)
-        {
-            UInt handled = pime->HandleIMEEvent(this, ime);
-            pime->Release();
-            return handled;
-        }
+            return pime->HandleIMEEvent(this, ime);
         return HandleKoreanIME(ime);
     }
     case GFxEvent::KillFocus:
         OnMovieFocus(false);
         break;
     }
-    return 0;
+    return HE_NotHandled;
 }
 
 // FUNCTION: 0x009506F0
@@ -1432,7 +1426,7 @@ void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
             {
                 UInt previous = bit & old;
                 if (previous && !current)
-                    unkF8.PushMouseButtons(index, pos, UInt16(previous), 0x80);
+                    unkF8.PushMouseButtons(index, pos, UInt16(previous), GFxInputEventsQueue::Entry::MouseButtonUp);
             }
             else
                 unkF8.PushMouseButtons(index, pos, UInt16(current), 0);
@@ -1572,6 +1566,16 @@ void GFxMovieRoot::SetModalClip(GFxSprite *pmovie)
         ModalClip = pmovie->GetCharacterHandle();
 }
 
+static GINLINE Float ClampFocusCoordinate(Float value)
+{
+    return value > GFC_MAX_SINT16 ? Float(GFC_MAX_SINT16) : value < GFC_MIN_SINT16 ? Float(GFC_MIN_SINT16) : value;
+}
+
+static GINLINE GPointF ClampFocusPoint(const GPointF &pt)
+{
+    return GPointF(ClampFocusCoordinate(pt.x), ClampFocusCoordinate(pt.y));
+}
+
 // FUNCTION: 0x00950DB0
 void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
 {
@@ -1597,17 +1601,11 @@ void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
         static const UInt16 triIndices[24] = {0, 1, 2, 2, 1, 3, 2, 4, 5,  5,  4, 6,
                                               7, 3, 8, 8, 3, 9, 5, 9, 10, 10, 9, 11};
 
-#define CLAMP_COORD(c) (((c) > 32767) ? 32767.0f : (((c) < -32768) ? -32768.0f : (c)))
-#define CLAMP_PT(p) GPointF(CLAMP_COORD((p).x), CLAMP_COORD((p).y))
-
         GPointF corners[4];
-        corners[0] = CLAMP_PT(worldRect.TopLeft());
-        corners[1] = CLAMP_PT(worldRect.TopRight());
-        corners[2] = CLAMP_PT(worldRect.BottomRight());
-        corners[3] = CLAMP_PT(worldRect.BottomLeft());
-
-#undef CLAMP_PT
-#undef CLAMP_COORD
+        corners[0] = ClampFocusPoint(worldRect.TopLeft());
+        corners[1] = ClampFocusPoint(worldRect.TopRight());
+        corners[2] = ClampFocusPoint(worldRect.BottomRight());
+        corners[3] = ClampFocusPoint(worldRect.BottomLeft());
 
         GRenderer::VertexXY16i verts[12];
         verts[0].x = SInt16(corners[0].x);
@@ -1635,9 +1633,9 @@ void GFxMovieRoot::DisplayFocusRect(const GFxDisplayContext &context)
         verts[11].x = SInt16(corners[2].x);
         verts[11].y = SInt16(corners[2].y);
 
-        renderer->SetVertexData(verts, 12, GRenderer::Vertex_XY16i);
+        renderer->SetVertexData(verts, _countof(verts), GRenderer::Vertex_XY16i);
         renderer->FillStyleColor(GColor(255, 255, 0, 255));
-        renderer->SetIndexData(triIndices, 24, GRenderer::Index_16);
+        renderer->SetIndexData(triIndices, _countof(triIndices), GRenderer::Index_16);
         renderer->DrawIndexedTriList(0, 0, 24, 0, 8);
         renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
         renderer->SetIndexData(0, 0, GRenderer::Index_None);
@@ -1697,7 +1695,7 @@ GFxMouseState::GFxMouseState()
     MouseInsideEntityLast = 0;
     unk2C_3 = 0;
     unk2C_4 = 0;
-    CursorType = 0;
+    CursorType = GFxMouseCursorEvent::ARROW;
     PrevButtonsState = 0;
     CurButtonsState = 0;
 }
@@ -2666,13 +2664,6 @@ void GFxMovieRoot::AddCssLoadQueueEntry(GASObject *pcssobj, GFxASCSSFileLoader *
 
 // FUNCTION: 0x00955100 std::garray_base<GFxMovieRoot::LevelInfo>::remove
 
-#pragma inline_depth(0)
-bool IsCharacterKeyboardFocused(const GFxMovieRoot &root, const GFxASCharacter *character)
-{
-    return root.IsKeyboardFocused(character);
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x00955160 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor> >
 
 // FUNCTION: 0x009552A0 GFxLoadQueueEntryMT::`scalar deleting destructor'
@@ -2812,7 +2803,7 @@ GFxSprite *GFxMovieRoot::CreateEmptySprite(GFxLoadStates *pls, SInt level)
     }
     if (!pdefImpl)
         return 0;
-    GFxSprite *psprite = new GFxSprite(pdataDef, pdefImpl, this, 0, GFxResourceId(0x40000), true);
+    GFxSprite *psprite = new GFxSprite(pdataDef, pdefImpl, this, 0, GFxResourceId(), true);
     psprite->SetLevel(level);
     SetLevelMovie(level, psprite);
     return psprite;
@@ -2863,6 +2854,8 @@ void GFxMovieRoot::AddTopmostLevelCharacter(GFxCharacter *pch)
 // FUNCTION: 0x00955BD0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::clear
 
 // FUNCTION: 0x00955C70 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_ref>
+
+// FUNCTION: 0x00955DF0 GFxTextAllocator::`scalar deleting destructor'
 
 // FUNCTION: 0x00955E30
 void GFxMovieRoot::LoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &data, SInt fileLen)
@@ -3469,7 +3462,7 @@ void GFxMovieRoot::CheckMouseCursorType(UInt mouseIndex, GFxASCharacter *ptopMou
 {
     if (MouseState[mouseIndex].IsTopmostEntityChanged())
     {
-        UInt cursorType = 0;
+        UInt cursorType = GFxMouseCursorEvent::ARROW;
         if (ptopMouseCharacter)
             cursorType = ptopMouseCharacter->GetCursorType();
         ChangeMouseCursorType(mouseIndex, cursorType);
@@ -3818,7 +3811,7 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
         if (pQueueEntry->Level != -1)
         {
             pMovieRoot->ReleaseLevelMovie(pQueueEntry->Level);
-            NewCharId = GFxResourceId(0x40000);
+            NewCharId = GFxResourceId();
         }
         else if (pQueueEntry->pCharacter)
         {
@@ -4152,18 +4145,18 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
     AdvanceCalled = true;
 
     GPtr<GFxActionControl> pac;
-    GFxState *pstates[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
-    static const GFxState::StateType stateQuery[9] = {GFxState::State_UserEventHandler,
-                                                      GFxState::State_FSCommandHandler,
-                                                      GFxState::State_ExternalInterface,
-                                                      GFxState::State_ActionControl,
-                                                      GFxState::State_Log,
-                                                      GFxState::State_FontLib,
-                                                      GFxState::State_FontMap,
-                                                      GFxState::State_FontProvider,
-                                                      GFxState::State_Translator};
+    static const GFxState::StateType stateQuery[] = {GFxState::State_UserEventHandler,
+                                                     GFxState::State_FSCommandHandler,
+                                                     GFxState::State_ExternalInterface,
+                                                     GFxState::State_ActionControl,
+                                                     GFxState::State_Log,
+                                                     GFxState::State_FontLib,
+                                                     GFxState::State_FontMap,
+                                                     GFxState::State_FontProvider,
+                                                     GFxState::State_Translator};
+    GFxState *pstates[_countof(stateQuery)] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-    pSharedState->GetStatesAddRef(pstates, stateQuery, 9);
+    pSharedState->GetStatesAddRef(pstates, stateQuery, _countof(stateQuery));
     pUserEventHandler = *static_cast<GFxUserEventHandler *>(pstates[0]);
     pFSCommandHandler = *static_cast<GFxFSCommandHandler *>(pstates[1]);
     pExtIntfHandler = *static_cast<GFxExternalInterface *>(pstates[2]);
@@ -4288,7 +4281,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
             if (pev->Type == GFxInputEventsQueue::Entry::KeyEvent)
             {
                 int keyMask = 0;
-                if (pev->Key.KeyCode != 0)
+                if (pev->Key.KeyCode != GFxKey::VoidSymbol)
                 {
                     GFxEventId::IdCode eventIdCode;
                     GFxEvent::EventType event;
@@ -4347,13 +4340,13 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                 }
 
                 GFxEventId::IdCode buttonEvent = GFxEventId::Event_Invalid;
-                if (pev->Mouse.Buttons != 0 && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
+                if (pev->Mouse.Buttons != 0 && (static_cast<UInt8>(pev->Mouse.Buttons) & MouseButton_Left))
                     buttonEvent = pev->Mouse.IsButtonDown() ? GFxEventId::Event_MouseDown : GFxEventId::Event_MouseUp;
 
                 for (UInt movieIndex = UInt(MovieLevels.size()); movieIndex > 0; movieIndex--)
                 {
                     GFxSprite *pmovie = MovieLevels[movieIndex - 1].pSprite;
-                    if (buttonEvent != 0)
+                    if (buttonEvent != GFxEventId::Event_Invalid)
                         pmovie->PropagateMouseEvent(GFxEventId(buttonEvent, 0, 0, 0, UInt8(mouseIndex)));
                     if (MouseState[mouseIndex].unk2C_3)
                         pmovie->PropagateMouseEvent(
@@ -4402,7 +4395,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
 
                 CheckMouseCursorType(mouseIndex, ptopMouseCharacter);
 
-                if (pev->Mouse.IsButtonDown() && (static_cast<UInt8>(pev->Mouse.Buttons) & 1))
+                if (pev->Mouse.IsButtonDown() && (static_cast<UInt8>(pev->Mouse.Buttons) & MouseButton_Left))
                 {
                     GPtr<GFxASCharacter> curFocusedNow = LastFocused;
                     if (ptopMouseCharacter != curFocusedNow)
@@ -4697,6 +4690,8 @@ GFxMovieRoot::GFxMovieRoot()
 
 // FUNCTION: 0x0095B0A0 GFxMovieRoot::IsNoInvisibleAdvanceFlagSet
 
+// FUNCTION: 0x0095B0B0 [thunk]:GFxMovieRoot::`vector deleting destructor'
+
 // FUNCTION: 0x0095B0C0 GFxMovieRoot::GetSharedImpl
 
 // FUNCTION: 0x0095B0E0 GFxMovieRoot::GetVisibleFrameRect
@@ -4791,7 +4786,7 @@ void GFxMovieRoot::Restart()
     AlwaysEnableFocusArrowKeys = Bool3W();
     DisableFocusAutoRelease = Bool3W();
 
-    GPtr<GFxSprite> pmovie = *new GFxSprite(pdef->GetDataDef(), pdef, this, 0, GFxResourceId(0x40000), false);
+    GPtr<GFxSprite> pmovie = *new GFxSprite(pdef->GetDataDef(), pdef, this, 0, GFxResourceId(), false);
     if (!pmovie)
         return;
 
@@ -4838,3 +4833,5 @@ void GFxMovieRoot::AddInvokeAlias(const GASString &alias, GFxCharacterHandle *pt
     info.Function = func;
     pInvokeAliases->add(alias, info);
 }
+
+// FUNCTION: 0x0095B9A0 GFxMovieRoot::`scalar deleting destructor'

@@ -8,6 +8,10 @@
 #include "gfx/GMath2D.h"
 #include "gfx/GRenderer.h"
 
+template __declspec(noinline) void GTL::garray_base<
+    GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(UPInt,
+                                                                                GFxTextLineBuffer::Line *const &);
+
 static const GRenderer::VertexXY16i s_emptyCharBox[] = {{32, 32}, {480, 32}, {480, -656}, {32, -656}, {32, 32}};
 
 const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
@@ -534,9 +538,6 @@ void GFxTextLineBuffer::GlyphIterator::UpdateDesc()
 }
 
 // FUNCTION: 0x009B06C0 std::garray_base<GFxTextLineBuffer::Line *,std::garray<GFxTextLineBuffer::Line *> >::insert
-template __declspec(noinline) void GTL::garray_base<
-    GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(UPInt,
-                                                                                GFxTextLineBuffer::Line *const &);
 
 // FUNCTION: 0x009B0710
 GFxTextLineBuffer::Line *GFxTextLineBuffer::InsertNewLine(UInt lineIndex, UInt glyphCount, UInt formatCount,

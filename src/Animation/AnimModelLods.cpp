@@ -515,8 +515,8 @@ bool AnimModelLods::LoadModel(ECBase::ECString *modelNames, const ECBase::ECStri
 
 // From src/Animation/0x00A68C60_AnimModelLods_LoadModels.cpp
 // FUNCTION: 0x00A68C60
-bool AnimModelLods::LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b, int c, int d, int async,
-                               Graphics::IBaseObject *readyModel)
+bool AnimModelLods::LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames, const ECBase::ECString &name, int b,
+                               int c, int d, bool async, Graphics::IBaseObject *readyModel)
 {
     bool result = false;
     ReleaseCurrentLod();
@@ -527,7 +527,7 @@ bool AnimModelLods::LoadModels(ECBase::ECDynArray<ECBase::ECString> *modelNames,
     {
         if (readyModel == 0)
         {
-            if ((char)async != 0)
+            if (async)
             {
                 RequestLodModel(level, 0, &name, b, c, d);
                 result = true;

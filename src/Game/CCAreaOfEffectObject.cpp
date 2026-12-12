@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x007E45E0..0x007E6630 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// 0x007E45E0..0x007E67F0 in executable order. The final function builds the AOE1 save template
+// for this class. tools/tu_map.py lists it separately under SaveSchema.
 
 #include "CRules.h"
 #include "CCCreature.h"
@@ -509,6 +509,18 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
         module->RemoveNamedSlot(&tagText, CGameObject_data.Get());
     }
 }
+
+// FUNCTION: 0x007E58E0 [thunk]:CCAreaOfEffectObject::`vector deleting destructor'
+
+// FUNCTION: 0x007E58F0 [thunk]:CCAreaOfEffectObject::`vector deleting destructor'
+
+// FUNCTION: 0x007E5900 [thunk]:CCAreaOfEffectObject::`vector deleting destructor'
+
+// FUNCTION: 0x007E5910 [thunk]:CCAreaOfEffectObject::`vector deleting destructor'
+
+// FUNCTION: 0x007E5920 [thunk]:CCAreaOfEffectObject::`vector deleting destructor'
+
+// FUNCTION: 0x007E5930 CCAreaOfEffectObject::`scalar deleting destructor'
 
 // FUNCTION: 0x007E5950
 void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math::Vector4f *to)

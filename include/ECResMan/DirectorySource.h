@@ -1,8 +1,5 @@
 #pragma once
-#include <stddef.h>
 #include "ECResMan/ResourceSource.h"
-namespace ECBase { class ECString; }
-namespace Multithreading { class Task; }
 
 namespace ECFileAccess
 {
@@ -17,21 +14,21 @@ class DirectorySource : public ResourceSource
   public:
     virtual ~DirectorySource(); // 0x004CF110 (slot 0: scalar deleting destructor
                                 // at 0x004CF500)
-    virtual bool RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b,
-                             bool wait);             // slot 1, 0x004CEC00
-    virtual Resource *Find(ECBase::ECString *name);                  // slot 2, 0x004CF010
-    virtual bool Empty(bool a, bool b);              // slot 3, 0x004CFDD0
+    virtual bool RequestRead(Resource *resource, unsigned int queuePriority, Multithreading::Task *waiter,
+                             bool wait);                         // slot 1, 0x004CEC00
+    virtual Resource *Find(ECBase::ECString *name);              // slot 2, 0x004CF010
+    virtual bool Empty(bool skipDiscovery, bool sweepAll);       // slot 3, 0x004CFDD0
     virtual bool Add(ECBase::ECString *name, unsigned int size); // slot 4, 0x004D01E0
     virtual bool ListNames(NameList *names, const ECBase::ECString &type, unsigned char loaded,
                            bool named); // slot 5, 0x004CED00
     virtual bool Decrypt(unsigned char *bytes,
-                         unsigned int size); // slot 6, folded with
-                                             // Stub::ReturnTrue_8 at 0x00821560
-    virtual int GetSortRank();               // slot 8, 0x004CF1B0
-    virtual bool Remove(ECBase::ECString *name);         // new slot 9, 0x004CF0C0
+                         unsigned int size);     // slot 6, folded with
+                                                 // Stub::ReturnTrue_8 at 0x00821560
+    virtual int GetSortRank();                   // slot 8, 0x004CF1B0
+    virtual bool Remove(ECBase::ECString *name); // new slot 9, 0x004CF0C0
 
     DirectorySource(const ECBase::ECString &name, unsigned char subfolders, int priority,
-                    ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, int baseArg); // 0x004CFC40
+                    ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch, unsigned char flag); // 0x004CFC40
     static DirectorySource *__stdcall CreateLoose(const ECBase::ECString &name, int priority,
                                                   ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch,
                                                   int baseArg); // 0x004D00C0
@@ -44,10 +41,10 @@ class DirectorySource : public ResourceSource
     bool Scan(ECBase::ECDynArray<ECBase::ECString> *skip);     // 0x004CF690
 
     void *pendingChanges;                          // +0x8C: the change buffer FileAccess::PollDirectoryChanges returned
-    ECFileAccess::FileAccess *child90;             // +0x90
+    ECFileAccess::FileAccess *watcher;             // +0x90, watches changes under folder
     ECBase::ECDynArray<ECBase::ECString> children; // +0x94
     ECBase::ECString folder;                       // +0xA4
-    unsigned char field0xC0;                       // +0xC0
+    unsigned char includeSubfolders;               // +0xC0
     unsigned char watchFlag;                       // +0xC1
     char padC2[2];
 };

@@ -13,7 +13,7 @@ struct ProtoUpnpRef;
 int __cdecl ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref);                                // 0x0044A8C0
 int __cdecl ProtoUpnpControl(ProtoUpnpRef *ref, int select, int value, int value2, void *ptr); // 0x0044ADB0
 void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref);                                               // 0x0044B290
-void __cdecl ProtoUpnpIdle();                                                                  // 0x0044B680
+void __cdecl ProtoUpnpIdle(void *ref, unsigned int tick);                                      // 0x0044B680
 ProtoUpnpRef *__cdecl ProtoUpnpCreate();                                                       // 0x0044B690
 void __cdecl ProtoUpnpDestroy(ProtoUpnpRef *ref);                                              // 0x0044B7D0
 

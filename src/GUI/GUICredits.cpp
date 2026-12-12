@@ -62,19 +62,6 @@ GUI::GUICredits::GUICredits(const GUICredits &other)
 {
 }
 
-template <>
-inline const wchar_t *std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::c_str() const
-{
-    return (_BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf);
-}
-
-template <>
-inline std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::size_type std::basic_string<
-    wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::size() const
-{
-    return _Mysize;
-}
-
 // FUNCTION: 0x0071F8B0
 unsigned GUI::GUICredits::CountNewlines(const ECBase::ECString *text)
 {
@@ -121,16 +108,15 @@ void GUI::GUICredits::OnShow()
     Resources res = Resources::Find(credits, DAT_00AF046C);
     if (res.resource != 0)
     {
-        unsigned short *data;
         ECBase::ECString line;
-        data = (unsigned short *)res.Data();
-        unsigned size = (unsigned)res.Size();
+        const wchar_t *data = static_cast<const wchar_t *>(res.Data());
+        unsigned size = res.Size();
         if (size > 2 && data != 0 && *data == 0xfeff)
         {
             size -= 2;
             size >>= 1;
             data += 1;
-            line = ECBase::ECString((const wchar_t *)data, size);
+            line = ECBase::ECString(data, size);
         }
         unsigned n = CountNewlines(&line);
         *data0e8.GetValueAddress() = n;

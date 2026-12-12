@@ -108,10 +108,6 @@ A site is listed when removing it changes at least one function. Sites whose rem
 
 | file | kind | site (text) |
 |---|---|---|
-| src/Save/SaveLoadLookAt.cpp | volatile | `static_cast<volatile float &>(eyeOffsetRotation.w) = 1.0;` |
-| src/Save/SaveLoadLookAt.cpp | volatile | `static_cast<volatile float &>(neutralOffset.w) = 1.0;` |
-| src/Save/SaveLoadLookAt.cpp | volatile | `((volatile float &)eyeOffsetRotation.w) = one;` |
-| src/Save/SaveLoadLookAt.cpp | volatile | `((volatile float &)neutralOffset.w) = one;` |
 | src/Conversation/CAmbientDialogManager.cpp | noinline | `inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)` |
 | src/Conversation/CConversation.cpp | barrier | `(value == DeactivateOnStart && (_ReadWriteBarrier(), true)))` |
 | src/Conversation/CConversation.cpp | barrier | `(value == DeactivateOnEnd && (_ReadWriteBarrier(), true)))))` |
@@ -166,7 +162,6 @@ A site is listed when removing it changes at least one function. Sites whose rem
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void NoiseVector::resize(size_type);` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void CurveVector::resize(size_type);` |
 | src/Conversation/Cutscene.cpp | noinline | `template __declspec(noinline) void std::list<void *>::push_back(void *const &);` |
-| src/Save/SaveLoadLookAt.cpp | volatile | `static_cast<volatile float &>(eyeRotation.w) = 1.0; and ((volatile float &)eyeRotation.w) = one;  (kept as a pair)` |
 
 ## Stand-ins in src/Game/CCPlaceable.cpp (attempted replacements, all negative)
 

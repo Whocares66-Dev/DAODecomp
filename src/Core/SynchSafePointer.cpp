@@ -14,13 +14,6 @@
 
 namespace Multithreading
 {
-template <> SynchSafePointer<int>::SynchSafePointer(int *object);
-template <> void SynchSafePointer<int>::CopyFrom(const SynchSafePointer &other);
-template <> SynchSafePointer<int>::~SynchSafePointer();
-template <> void SynchSafePointer<int>::MakeWeak();
-template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(int *object);
-template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(const SynchSafePointer &other);
-
 template <> SynchSafePointer<void>::SynchSafePointer(void *object);
 template <> void SynchSafePointer<void>::CopyFrom(const SynchSafePointer &other);
 template <> SynchSafePointer<void>::~SynchSafePointer();
@@ -285,7 +278,7 @@ template void SynchSafePointer<GraphicsStructures::Mesh>::MakeStrong();
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeWeak();
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeStrong();
 
-// Type-erased holders (SynchSafePointer<int>, SynchSafePointer<void>, SynchSafePointer<::ObjectNode>)
+// Type-erased holders (SynchSafePointer<void>, SynchSafePointer<::ObjectNode>)
 // point to targets in the +0x04 vbptr family (Texture, Morph, AnimationTree, ObjectBlueprint, etc.),
 // all of which resolve their virtual SynchSafePointerListBase identically to Graphics::Texture.
 static inline Graphics::Texture *AsErasedTarget(void *object)
@@ -362,31 +355,6 @@ static inline SynchSafePointer<T> &ErasedAssignRef(SynchSafePointer<T> *holder, 
             AsConstErasedTarget(holder->target)->AddHolder(holder, holder->weak);
     }
     return *holder;
-}
-
-template <> SynchSafePointer<int>::SynchSafePointer(int *object)
-{
-    ErasedCtor(this, object);
-}
-template <> void SynchSafePointer<int>::CopyFrom(const SynchSafePointer &other)
-{
-    ErasedCopyFrom(this, other);
-}
-template <> SynchSafePointer<int>::~SynchSafePointer()
-{
-    ErasedRelease(this);
-}
-template <> void SynchSafePointer<int>::MakeWeak()
-{
-    ErasedMakeWeak(this);
-}
-template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(int *object)
-{
-    return ErasedAssignPtr(this, object);
-}
-template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(const SynchSafePointer &other)
-{
-    return ErasedAssignRef(this, other);
 }
 
 template <> SynchSafePointer<void>::SynchSafePointer(void *object)

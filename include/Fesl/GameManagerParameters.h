@@ -7,7 +7,6 @@ namespace Fesl
 class GameManagerParameters
 {
   public:
-    GameManagerParameters();
     virtual void SetTunnelingDisabled(bool enabled) = 0;
     virtual bool IsTunnelingDisabled() const = 0;
     virtual void SetUnsafeGamePacketDeliveryEnabled(bool enabled) = 0;

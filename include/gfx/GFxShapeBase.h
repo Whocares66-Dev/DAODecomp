@@ -46,7 +46,7 @@ class GFxShapeBase : public GNewOverrideBase
     virtual bool vf08(const GFxShapeBase &other) const = 0;
     // slot 9, 0x004137B0 (Stub::ReturnZero); the styled classes return their
     // member at +0x4C / +0x34.
-    virtual void *vf09_004137B0();
+    virtual GTL::garray<GFxMeshSet *> *vf09_004137B0();
     // slots 10 and 11, 0x00944580 (shared body): ret 4, store 0 through the
     // argument, return 0.
     virtual const GFxFillStyle *vf10_00944580(UInt *num) const;

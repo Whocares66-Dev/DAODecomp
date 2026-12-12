@@ -1,58 +1,15 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include <wchar.h>
-#include <ctype.h>
-#include <wctype.h>
+#include "gfx/GFxEditTextCharacter.h"
+#include "gfx/GFxAction.h"
+#include "gfx/GFxDisplayContext.h"
+#include "gfx/GFxIMEManager.h"
+#include "gfx/GFxNumber.h"
+#include "gfx/GFxSprite.h"
+#include "gfx/Text/GFxTextEditorKit.h"
 #include <math.h>
 #include <string.h>
-#include <float.h>
-#include "gfx/GStd.h"
-#include "gfx/GFunctions.h"
-#include "GFxString.h"
-#include "GStd.h"
-#include "gfx/GFxValue.h"
-#include "gfx/GFxFilterDesc.h"
-#include "gfx/GFxCharacter.h"
-#include "gfx/GFxAction.h"
-#include "gfx/GFxObject.h"
-#include "gfx/GFxASString.h"
-#include "gfx/Text/GFxStyledText.h"
-#include "gfx/GRange.h"
-#include "gfx/GUTF8Util.h"
-#include "gfx/GFxEditTextCharacter.h"
-#include "gfx/GFxNumber.h"
-#include "gfx/GFxPlayerImpl.h"
-#include "gfx/GFxSprite.h"
-#include "gfx/GFxLog.h"
-#include "gfx/GFxTextFormat.h"
-#include "gfx/GFxIMEManager.h"
-#include "gfx/GFxDisplayContext.h"
-#include "gfx/GFxBitmapData.h"
-#include "gfx/GFxAsBroadcaster.h"
-#include "gfx/GFxMovieDef.h"
-#include "gfx/Text/GFxTextEditorKit.h"
-#include "gfx/GRenderer.h"
-#include "gfx/GFxShape.h"
-#include "gfx/GFxShapeCharacterDef.h"
-#include "gfx/GFxStream.h"
-#include "gfx/GFxFontResource.h"
-#include "gfx/Text/GFxTextDocView.h"
-#include "gfx/GFxRectangle.h"
-#include "gfx/GFxMouse.h"
-#include "gfx/GFxLoadProcess.h"
-#include "gfx/GFxArray.h"
-#include "gfx/GASStyleSheetProto.h"
-#include "gfx/Text/GFxStyleSheet.h"
-#include "gfx/GFxText.h"
-#include "gfx/GFxShapeWithStyles.h"
 
 static const unsigned short g_gfxTextAlignTable[6] = {0, 1, 2, 2, 1, 3};
-
-static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
-{
-    GFxMovieRoot *root = ch->GetMovieRoot();
-    if (root)
-        root->SetDirtyFlag();
-}
 
 // FUNCTION: 0x0092A5A0 GASValue::SetInt
 
@@ -144,8 +101,7 @@ UInt32 GFxEditTextCharacter::GetStandardMemberBitMask() const
 // FUNCTION: 0x0092AC10
 void GFxEditTextCharacter::TextDocumentListener::UpdateLineFormatHandler()
 {
-    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
-        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GFxEditTextCharacter *owner = GetOwner();
     GPtr<GFxTranslator> translator = owner->GetMovieRoot()->GetTranslator();
     if (translator && translator->HandlesCustomWordWrapping())
         HandlersMask |= Mask_OnLineFormat;
@@ -275,7 +231,7 @@ void GFxEditTextCharacter::SetSelection(SPInt beginIndex, SPInt endIndex)
             kit->ClearSelection();
         else
             kit->SetSelection(beginIndex, endIndex);
-        SetTextFieldDirty(this);
+        SetDirtyFlag();
     }
 }
 
@@ -349,10 +305,10 @@ bool GFxEditTextCharacter::OnMouseWheelEvent(int mwDelta)
         vscroll -= mwDelta;
         if (vscroll < 0)
             vscroll = 0;
-        if (vscroll > (SInt)pDocument->GetMaxVScroll())
-            vscroll = (SInt)pDocument->GetMaxVScroll();
-        pDocument->SetVScrollOffset((UInt)vscroll);
-        SetTextFieldDirty(this);
+        if (vscroll > SInt(pDocument->GetMaxVScroll()))
+            vscroll = SInt(pDocument->GetMaxVScroll());
+        pDocument->SetVScrollOffset(vscroll);
+        SetDirtyFlag();
         return true;
     }
     return false;
@@ -379,7 +335,7 @@ void GFxEditTextCharacter::SetWideCursor(bool wideCursor)
             pDocument->GetEditorKit()->SetWideCursor();
         else
             pDocument->GetEditorKit()->ClearWideCursor();
-        SetTextFieldDirty(this);
+        SetDirtyFlag();
     }
 }
 
@@ -396,7 +352,7 @@ void GFxEditTextCharacter::OnEventUnload()
                 pimeManager->DoFinalize();
         }
     }
-    SetTextFieldDirty(this);
+    SetDirtyFlag();
     GFxASCharacter::OnEventUnload();
 }
 
@@ -453,8 +409,8 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
         Matrix m = GetMatrix();
         GASNumber xval = PixelsToTwips(val.ToNumber(GetASEnvironment()));
         GPointF p;
-        p.y = (Float)xval;
-        p.x = (Float)xval;
+        p.y = Float(xval);
+        p.x = Float(xval);
         p = m.TransformByInverse(p);
         const GRectF &viewRect = pDocument->GetViewRect();
         p.x -= viewRect.Left;
@@ -472,7 +428,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
     case M_y: {
         GASNumber yval = PixelsToTwips(val.ToNumber(GetASEnvironment()));
         Matrix m = GetMatrix();
-        GPointF p(0.0f, (Float)yval);
+        GPointF p(0.0f, Float(yval));
         p = m.TransformByInverse(p);
         const GRectF &viewRect = pDocument->GetViewRect();
         p.y -= viewRect.Top;
@@ -488,7 +444,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
         return false;
     }
     case M_width: {
-        Float width = (Float)PixelsToTwips(val.ToNumber(GetASEnvironment()));
+        Float width = Float(PixelsToTwips(val.ToNumber(GetASEnvironment())));
         GRectF viewRect = pDocument->GetViewRect();
         viewRect.Right = viewRect.Left + width;
         pDocument->SetViewRect(viewRect);
@@ -496,7 +452,7 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
         return true;
     }
     case M_height: {
-        Float height = (Float)PixelsToTwips(val.ToNumber(GetASEnvironment()));
+        Float height = Float(PixelsToTwips(val.ToNumber(GetASEnvironment())));
         GRectF viewRect = pDocument->GetViewRect();
         viewRect.Bottom = viewRect.Top + height;
         pDocument->SetViewRect(viewRect);
@@ -542,7 +498,7 @@ bool GFxEditTextCharacter::OnButtonEvent(const GFxEventId &id)
             UPInt pos = GFC_MAX_UPINT;
             {
                 GPointF p;
-                if (IsUrlUnderMouseCursor((SInt8)id.MouseIndex, &p))
+                if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), &p))
                     pos = pDocument->GetCharIndexAtPoint(p.x, p.y);
             }
             if (pos != GFC_MAX_UPINT)
@@ -651,18 +607,18 @@ void GFxEditTextCharacter::Display(GFxDisplayContext &context)
 
         GRenderer::VertexXY16i icoords[4];
         GRenderer::VertexXY16i tl, br;
-        tl.x = (SInt16)newRect.Left;
+        tl.x = SInt16(newRect.Left);
         icoords[0].x = tl.x;
-        tl.y = (SInt16)newRect.Top;
+        tl.y = SInt16(newRect.Top);
         icoords[0].y = tl.y;
-        icoords[1].x = (SInt16)newRect.Right;
+        icoords[1].x = SInt16(newRect.Right);
         icoords[1].y = tl.y;
         icoords[2].x = tl.x;
-        br.y = (SInt16)newRect.Bottom;
+        br.y = SInt16(newRect.Bottom);
         icoords[2].y = br.y;
-        icoords[3].x = (SInt16)newRect.Right;
+        icoords[3].x = SInt16(newRect.Right);
         icoords[3].y = br.y;
-        SInt16 linecoords[] = {tl.x, tl.y, (SInt16)newRect.Right, tl.y, (SInt16)newRect.Right, br.y, tl.x, br.y,
+        SInt16 linecoords[] = {tl.x, tl.y, SInt16(newRect.Right), tl.y, SInt16(newRect.Right), br.y, tl.x, br.y,
                                tl.x, tl.y};
         renderer->FillStyleColor(BackgroundColor);
         renderer->SetVertexData(icoords, 4, GRenderer::Vertex_XY16i);
@@ -686,9 +642,9 @@ void GFxEditTextCharacter::Display(GFxDisplayContext &context)
             Matrix shm(world);
             Cxform cx(color);
             cx.M_[0][0] = cx.M_[1][0] = cx.M_[2][0] = 0;
-            cx.M_[0][1] = (Float)pShadow->ShadowColor.GetRed();
-            cx.M_[1][1] = (Float)pShadow->ShadowColor.GetGreen();
-            cx.M_[2][1] = (Float)pShadow->ShadowColor.GetBlue();
+            cx.M_[0][1] = pShadow->ShadowColor.GetRed();
+            cx.M_[1][1] = pShadow->ShadowColor.GetGreen();
+            cx.M_[2][1] = pShadow->ShadowColor.GetBlue();
             shm.PrependTranslation(pShadow->ShadowOffsets[i].x, pShadow->ShadowOffsets[i].y);
             pDocument->Display(context, shm, cx, nextFrame);
         }
@@ -754,7 +710,7 @@ bool GFxEditTextCharacter::GetMember(GASEnvironment *penv, const GASString &name
         return true;
     case M_htmlText:
         if (HasStyleSheet())
-            val->SetString(penv->CreateString(unkC8));
+            val->SetString(penv->CreateString(OriginalText));
         else if (IsHtml())
             val->SetString(penv->CreateString(pDocument->GetHtml()));
         else
@@ -765,18 +721,18 @@ bool GFxEditTextCharacter::GetMember(GASEnvironment *penv, const GASString &name
         return true;
     case M_textColor: {
         GColor color = pDocument->GetDefaultTextFormat()->GetColor();
-        UInt16 high = (UInt16)((color.GetRed() << 8) | color.GetGreen());
+        UInt16 high = (color.GetRed() << 8) | color.GetGreen();
         val->SetInt((high << 8) | color.GetBlue());
         return true;
     }
     case M_textWidth:
-        val->SetNumber((int)TwipsToPixels(pDocument->GetTextWidth()));
+        val->SetNumber(int(TwipsToPixels(pDocument->GetTextWidth())));
         return true;
     case M_textHeight:
-        val->SetNumber((int)TwipsToPixels(pDocument->GetTextHeight()));
+        val->SetNumber(int(TwipsToPixels(pDocument->GetTextHeight())));
         return true;
     case M_length:
-        val->SetNumber((unsigned)pDocument->GetLength());
+        val->SetNumber(pDocument->GetLength());
         return true;
     case M_autoSize:
         if (!IsAutoSize())
@@ -902,18 +858,18 @@ bool GFxEditTextCharacter::GetMember(GASEnvironment *penv, const GASString &name
         if (!penv->CheckExtensions())
             break;
         GFxTextEditorKit *peditor = pDocument->GetEditorKit();
-        val->SetNumber(peditor ? (double)peditor->GetCursorPos() : -1.0);
+        val->SetNumber(peditor ? peditor->GetCursorPos() : -1.0);
         return true;
     }
     case M_selectionBeginIndex:
         if (!penv->CheckExtensions())
             break;
-        val->SetNumber(IsSelectable() && pDocument->GetEditorKit() ? (double)GetBeginIndex() : -1.0);
+        val->SetNumber(IsSelectable() && pDocument->GetEditorKit() ? GetBeginIndex() : -1.0);
         return true;
     case M_selectionEndIndex:
         if (!penv->CheckExtensions())
             break;
-        val->SetNumber(IsSelectable() && pDocument->GetEditorKit() ? (double)GetEndIndex() : -1.0);
+        val->SetNumber(IsSelectable() && pDocument->GetEditorKit() ? GetEndIndex() : -1.0);
         return true;
     case M_autoFit:
         if (!penv->CheckExtensions())
@@ -1139,7 +1095,6 @@ void GFxEditTextCharacter::OnEventLoad()
 
 // FUNCTION: 0x0092D880 std::garray_base<GPoint<float>,std::garray<GPoint<float> > >::push_back
 
-// From src/ThirdParty_Scaleform/0x0092D8C0_FUN_0092D8C0.cpp
 // FUNCTION: 0x0092D8C0
 void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
 {
@@ -1153,8 +1108,8 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
     {
         if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
         {
-            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
-            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(Leave, static_cast<SInt8>(id.MouseIndex), 0);
         }
         GFxTextEditorKit *editor = pDocument->GetEditorKit();
         if (!editor || !editor->IsMouseCaptured())
@@ -1173,8 +1128,8 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
                 !(s->GetButtonsState() & 1))
-                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), &range);
-            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), &range);
+            ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), 0);
         }
         if (pDocument->GetEditorKit())
         {
@@ -1193,7 +1148,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
                 (s->GetButtonsState() & 1))
-                ApplyLinkStyle(0, static_cast<SInt8>(id.MouseIndex), &range);
+                ApplyLinkStyle(Activate, static_cast<SInt8>(id.MouseIndex), &range);
         }
         if (pDocument->GetEditorKit())
         {
@@ -1219,11 +1174,12 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
             GRange range;
             bool b = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
             if (b)
-                ApplyLinkStyle((s->GetButtonsState() & 1) ? 0 : 2, static_cast<SInt8>(id.MouseIndex), &range);
+                ApplyLinkStyle((s->GetButtonsState() & 1) ? Activate : Hover, static_cast<SInt8>(id.MouseIndex),
+                               &range);
             else
             {
-                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
-                ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(Leave, static_cast<SInt8>(id.MouseIndex), 0);
             }
             SetHandCursor(b);
             movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
@@ -1235,7 +1191,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         }
         else if (IsHandCursor())
         {
-            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(Leave, static_cast<SInt8>(id.MouseIndex), 0);
             Flags &= ~Flags_HandCursor;
             movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
         }
@@ -1305,7 +1261,7 @@ void GFxEditTextCharacter::AdvanceFrame(bool nextFrame, Float framePos)
     {
         pDocument->SetCompleteReformatReq();
         TextDocListener.UpdateLineFormatHandler();
-        SetTextValue(unkC8.ToCStr(), (Flags & Flags_OriginalIsHtml) != 0);
+        SetTextValue(OriginalText.ToCStr(), (Flags & Flags_OriginalIsHtml) != 0);
     }
     SetStateChangeFlags(stateFlags & ~3);
     if (nextFrame)
@@ -1369,7 +1325,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
 
     case M_textColor: {
 
-        UInt32 rgbVar = (UInt32)valArg.ToNumber(envArg);
+        UInt32 rgbVar = UInt32(valArg.ToNumber(envArg));
 
         GFxTextFormat colorTextFmtVar;
         colorTextFmtVar.SetColor32(rgbVar);
@@ -1489,19 +1445,19 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     }
 
     case M_hscroll: {
-        SInt scrollValVar = (SInt)valArg.ToNumber(envArg);
+        SInt scrollValVar = SInt(valArg.ToNumber(envArg));
         if (scrollValVar < 0)
             scrollValVar = 0;
-        pDocument->SetHScrollOffset((UInt)PixelsToTwips(scrollValVar));
+        pDocument->SetHScrollOffset(PixelsToTwips(scrollValVar));
         SetDirtyFlag();
         return true;
     }
 
     case M_scroll: {
-        SInt scrollValVar = (SInt)valArg.ToNumber(envArg);
+        SInt scrollValVar = SInt(valArg.ToNumber(envArg));
         if (scrollValVar < 1)
             scrollValVar = 1;
-        pDocument->SetVScrollOffset((UInt)(scrollValVar - 1));
+        pDocument->SetVScrollOffset(scrollValVar - 1);
         SetDirtyFlag();
         return true;
     }
@@ -1558,7 +1514,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         GASNumber mlVar = valArg.ToNumber(envArg);
         if (!GASNumberUtil::IsNaN(mlVar) && mlVar >= 0)
         {
-            pDocument->SetMaxLength((UPInt)mlVar);
+            pDocument->SetMaxLength(UPInt(mlVar));
         }
         return true;
     }
@@ -1618,9 +1574,9 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
                     return true;
 
             UInt32 rgbVar = pDocument->GetShadowColor();
-            pShadow->ShadowColor.SetBlue((UByte)rgbVar);
-            pShadow->ShadowColor.SetGreen((UByte)(rgbVar >> 8));
-            pShadow->ShadowColor.SetRed((UByte)(rgbVar >> 16));
+            pShadow->ShadowColor.SetBlue(UByte(rgbVar));
+            pShadow->ShadowColor.SetGreen(UByte(rgbVar >> 8));
+            pShadow->ShadowColor.SetRed(UByte(rgbVar >> 16));
 
             pDocument->DisableSoftShadow();
 
@@ -1656,7 +1612,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
                     }
                     memcpy(pnVar, pVar, qVar - pVar);
                     pnVar[qVar - pVar] = 0;
-                    Float xVar = (Float)((GASValue(envArg->CreateString(pnVar))).ToNumber(envArg) * 20.0);
+                    Float xVar = Float(GASValue(envArg->CreateString(pnVar)).ToNumber(envArg) * 20.0);
                     qVar++;
                     pVar = qVar;
 
@@ -1669,7 +1625,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
                     }
                     memcpy(pnVar, pVar, qVar - pVar);
                     pnVar[qVar - pVar] = 0;
-                    Float yVar = (Float)((GASValue(envArg->CreateString(pnVar))).ToNumber(envArg) * 20.0);
+                    Float yVar = Float(GASValue(envArg->CreateString(pnVar)).ToNumber(envArg) * 20.0);
                     qVar++;
                     pVar = qVar;
 
@@ -1691,14 +1647,14 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             SetDirtyFlag();
-            pDocument->SetShadowColor((UInt32)valArg.ToNumber(envArg));
+            pDocument->SetShadowColor(UInt32(valArg.ToNumber(envArg)));
             if (pShadow)
             {
 
                 UInt32 rgbVar = pDocument->GetShadowColor();
-                pShadow->ShadowColor.SetBlue((UByte)rgbVar);
-                pShadow->ShadowColor.SetGreen((UByte)(rgbVar >> 8));
-                pShadow->ShadowColor.SetRed((UByte)(rgbVar >> 16));
+                pShadow->ShadowColor.SetBlue(UByte(rgbVar));
+                pShadow->ShadowColor.SetGreen(UByte(rgbVar >> 8));
+                pShadow->ShadowColor.SetRed(UByte(rgbVar >> 16));
             }
             return true;
         }
@@ -1736,7 +1692,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     case M_blurX:
         if (envArg->CheckExtensions())
         {
-            pDocument->SetBlurX((Float)valArg.ToNumber(envArg));
+            pDocument->SetBlurX(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1745,7 +1701,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     case M_blurY:
         if (envArg->CheckExtensions())
         {
-            pDocument->SetBlurY((Float)valArg.ToNumber(envArg));
+            pDocument->SetBlurY(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1754,7 +1710,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     case M_blurStrength:
         if (envArg->CheckExtensions())
         {
-            pDocument->SetBlurStrength((Float)valArg.ToNumber(envArg));
+            pDocument->SetBlurStrength(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1768,7 +1724,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowAlpha((Float)valArg.ToNumber(envArg));
+            pDocument->SetShadowAlpha(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1778,7 +1734,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowAngle((Float)valArg.ToNumber(envArg));
+            pDocument->SetShadowAngle(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1788,7 +1744,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowBlurX((Float)valArg.ToNumber(envArg));
+            pDocument->SetShadowBlurX(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1798,7 +1754,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowBlurY((Float)valArg.ToNumber(envArg));
+            pDocument->SetShadowBlurY(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1808,7 +1764,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowDistance((Float)valArg.ToNumber(envArg));
+            pDocument->SetShadowDistance(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1838,7 +1794,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowQuality((UInt)valArg.ToNumber(envArg));
+            pDocument->SetShadowQuality(UInt(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1848,7 +1804,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         if (envArg->CheckExtensions())
         {
             pDocument->EnableSoftShadow();
-            pDocument->SetShadowStrength((Float)valArg.ToNumber(envArg));
+            pDocument->SetShadowStrength(Float(valArg.ToNumber(envArg)));
             SetDirtyFlag();
             return true;
         }
@@ -1890,7 +1846,7 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
         {
             GASNumber factorVar = valArg.ToNumber(envArg);
             if (factorVar > 0 && factorVar < 1000)
-                pDocument->SetFontScaleFactor((Float)factorVar);
+                pDocument->SetFontScaleFactor(Float(factorVar));
             SetDirtyFlag();
         }
         break;
@@ -1963,28 +1919,28 @@ bool GFxEditTextCharacter::SetMember(GASEnvironment *envArg, const GASString &na
     case M_selectionTextColor:
         if (envArg->CheckExtensions() && pDocument->HasEditorKit())
         {
-            pDocument->GetEditorKit()->SetActiveSelectionTextColor((UInt32)valArg.ToNumber(envArg));
+            pDocument->GetEditorKit()->SetActiveSelectionTextColor(UInt32(valArg.ToNumber(envArg)));
             return true;
         }
         break;
     case M_selectionBkgColor:
         if (envArg->CheckExtensions() && pDocument->HasEditorKit())
         {
-            pDocument->GetEditorKit()->SetActiveSelectionBackgroundColor((UInt32)valArg.ToNumber(envArg));
+            pDocument->GetEditorKit()->SetActiveSelectionBackgroundColor(UInt32(valArg.ToNumber(envArg)));
             return true;
         }
         break;
     case M_inactiveSelectionTextColor:
         if (envArg->CheckExtensions() && pDocument->HasEditorKit())
         {
-            pDocument->GetEditorKit()->SetInactiveSelectionTextColor((UInt32)valArg.ToNumber(envArg));
+            pDocument->GetEditorKit()->SetInactiveSelectionTextColor(UInt32(valArg.ToNumber(envArg)));
             return true;
         }
         break;
     case M_inactiveSelectionBkgColor:
         if (envArg->CheckExtensions() && pDocument->HasEditorKit())
         {
-            pDocument->GetEditorKit()->SetInactiveSelectionBackgroundColor((UInt32)valArg.ToNumber(envArg));
+            pDocument->GetEditorKit()->SetInactiveSelectionBackgroundColor(UInt32(valArg.ToNumber(envArg)));
             return true;
         }
         break;

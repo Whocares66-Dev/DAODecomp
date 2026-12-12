@@ -1,37 +1,7 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/GUISaveLoad.h"
 #include "CClientExoApp.h"
-#include "ECBase/ECString.h"
-#include <string>
-#include "Messages/MessageObserver.h"
-#define HasMember(id)                                                                                                  \
-    HasMember(id);                                                                                                     \
-    static const int hasMemberPureSpecifier
-#define GetMemberId(name)                                                                                              \
-    GetMemberId(name);                                                                                                 \
-    static const int getMemberIdPureSpecifier
-#include "SmartData/IAttribute.h"
-#undef GetMemberId
-#undef HasMember
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/Observable.h"
 #include "SaveLoadProxy.h"
-#include "GUI/GUIScene.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
-
-namespace SmartData
-{
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
-                  InternalStorage, ObserverNotification>
-    ObjectAttribute;
-}
 
 extern CClientExoApp *g_clientExoApp;
 

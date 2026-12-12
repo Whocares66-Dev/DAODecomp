@@ -23,6 +23,7 @@
 #include "GraphicsStructures/Morph.h"
 #include "GUI/HeadPreset.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include <limits>
 #include <new>
 #include <string.h>
 
@@ -523,11 +524,6 @@ static __forceinline int CountPositions(FixedArray<unsigned char> &duplicates, i
 // FUNCTION: 0x0057D940
 void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, const void *weights, char apply)
 {
-    // The executable stores this single-precision quiet NaN as 0x7FC00000.
-    static union {
-        unsigned bits;
-        float value;
-    } s_quietNaN = {0x7fc00000};
     Multithreading::SynchSafePointer<Morph> *handle =
         static_cast<Multithreading::SynchSafePointer<Morph> *>(morphHandle);
     if (!handle->IsValid())
@@ -598,7 +594,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
     FixedArray<unsigned char> duplicates(count);
     // Adjacent vertices may repeat a position at a seam. Align targets by their distinct positions.
     int uniqueCount = CopyPositions(duplicates, count, boundingShape, source, position, blendedVertices, elements,
-                                    stride, s_quietNaN.value);
+                                    stride, std::numeric_limits<float>::quiet_NaN());
 
     const ModelWeights &modelWeights = *static_cast<const ModelWeights *>(weights);
     for (unsigned weightIndex = 0; weightIndex < modelWeights.size(); ++weightIndex)
@@ -636,8 +632,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         unsigned morphStride = mesh->boundingShape->vertexSize;
         int morphCount = mesh->boundingShape->vertexCount;
         FixedArray<unsigned char> morphDuplicates(morphCount);
-        int morphUnique =
-            CountPositions(morphDuplicates, morphCount, morphSource, morphPosition, morphStride, s_quietNaN.value);
+        int morphUnique = CountPositions(morphDuplicates, morphCount, morphSource, morphPosition, morphStride,
+                                         std::numeric_limits<float>::quiet_NaN());
         if (morphUnique != uniqueCount)
         {
             Graphics::RenderStream *locked = blueprint.Get()->GetMesh(0)->Get()->deviceBuffer0;

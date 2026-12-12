@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x004B1CB0..0x004B24A0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// 0x004B1C80..0x004B24A0. AddDefaultParameters makes both calls to OnlineFeatures::GetSku.
 
 #include "PCH/OnlinePCH.h"
 #include "Math/MathEpsilon.h"

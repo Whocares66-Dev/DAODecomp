@@ -22,6 +22,7 @@ namespace Animation
 {
 
 class AnimationTree;
+class ModelAnimation;
 // the node vector Object::BuildClipLists 0x0054D4B0 passes to both
 // CollectActiveClips and AppendCachedRoot is Object::blendNodes
 typedef BlendNode BlendTreeNode;
@@ -33,7 +34,7 @@ class ModelAnimationTree : public IModelAnimationTree
 {
   public:
     // 0x34 bytes
-    class Entry : public Multithreading::SynchSafePointer<int>
+    class Entry : public Multithreading::SynchSafePointer<ModelAnimation>
     {
       public:
         // 0x0054E7E0; the default is the array's out-of-range element (initializer 0x00ACF740: false, 1.0f)

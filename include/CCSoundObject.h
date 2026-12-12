@@ -7,7 +7,10 @@
 #include <stddef.h>
 #include "CCObject.h"
 #include "ECBase/ECString.h"
-namespace Gff4 { class RootedFile; }
+namespace Gff4
+{
+class RootedFile;
+}
 
 class CCArea;
 class SoundEventInstance;
@@ -43,13 +46,13 @@ class CCSoundObject : public CCObject
     virtual int CreateEventInstance(); // slot 112, 0x007C23D0 (BOOL: the override
                                        // keeps the whole eax)
 
-    void Stop();                                            // 0x007C1FF0
-    void Play();                                            // 0x007C20F0
-    void SetAddToAreaFlag(bool flag);                       // 0x007C2060
-    void SetActive(bool active);                            // 0x007C2190
-    int LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct);     // 0x007C2880
-    int LoadFromSaveStruct(void *saveStruct);               // 0x007C2BE0
-    void AddToArea(CCArea *area);                             // 0x007C3110
+    void Stop();                                                        // 0x007C1FF0
+    void Play();                                                        // 0x007C20F0
+    void SetAddToAreaFlag(bool flag);                                   // 0x007C2060
+    void SetActive(bool active);                                        // 0x007C2190
+    int LoadFromAreaStruct(CResGFF *gff, unsigned int *gffStruct);      // 0x007C2880
+    int LoadFromSaveStruct(Gff4::BlockRef *saveStruct);                 // 0x007C2BE0
+    void AddToArea(CCArea *area);                                       // 0x007C3110
     static unsigned int __cdecl SaveTemplate(Gff4::RootedFile *schema); // 0x007C3170
 
     SoundEventInstance *eventInstance; // +0x440
@@ -64,11 +67,11 @@ class CCSoundObject : public CCObject
     float coneOutside;                 // +0x494
     float coneVolume;                  // +0x498
     int priority;                      // +0x49C
-    unsigned char active;              // +0x4A0
-    unsigned char playingAsked;        // +0x4A1
+    bool active;                       // +0x4A0
+    bool playingAsked;                 // +0x4A1
     unsigned char inWorld;             // +0x4A2
-    unsigned char occludable;          // +0x4A3
-    unsigned char field_0x4a4;         // +0x4A4
+    bool occludable;                   // +0x4A3
+    bool addToArea;                    // +0x4A4
     unsigned char pad4A5[3];
     int pad4A8[2];
 };

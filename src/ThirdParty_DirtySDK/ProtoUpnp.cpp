@@ -36,7 +36,10 @@ struct ProtoUpnpRef
     ProtoHttpRef *http;           // +0x00C
     unsigned int localAddr;       // +0x010
     unsigned int lastTick;        // +0x014
-    sockaddr_in multicastAddr;    // +0x018
+    union {
+        sockaddr multicastAddr; // +0x018
+        sockaddr_in multicastIPv4;
+    };
     unsigned int status;          // +0x028
     int serviceIdx;               // +0x02C
     char statusText[0x80];        // +0x030
@@ -70,25 +73,10 @@ struct ProtoUpnpRef
     char recvBuf[0x4000];         // +0xF49
 };
 
-struct HeaderBuf
-{
-    int data[64];
-};
-
-struct Buffer
-{
-    int data[20];
-};
-
 ProtoUpnpRef *g_protoUpnp;
 
 char g_protoUpnpScratchBuf[16];
 
-
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
 // The command scripts ProtoUpnpControl's 'macr' selects: 'dscg' (discover), 'addp' (add the port mapping) and 'test'
 // (everything, with the host and external-port checks).
 extern const ProtoUpnpCmd g_protoUpnpDescCmds[] = {
@@ -105,10 +93,7 @@ extern const ProtoUpnpCmd g_protoUpnpRootCmds[] = {
 
 // Real DirtySDK protoupnp.c state-to-command FourCC table (0x00BF1FBC..0x00BF1FE4, reqState 0..8 + sentinel)
 int g_protoUpnpStateCmds[10] = {'idle', 'disc', 'desc', 'sdsc', 'gvar', 'gadr', 'gprt', 'dprt', 'aprt', -1};
-} // namespace DirtySDK
 
-namespace DirtySDK
-{
 // FUNCTION: 0x0044A4A0
 static char *ProtoUpnpFormatInt(int value)
 {
@@ -132,28 +117,29 @@ static void ProtoUpnpSendSsdpSearch(ProtoUpnpRef *ref)
                  "ST:urn:schemas-upnp-org:device:WANConnectionDevice:1\r\n"
                  "Man:\"ssdp:discover\"\r\n"
                  "MX:3\r\n\r\n",
-                 0x84, (const sockaddr *)&ref->multicastAddr);
+                 0x84, &ref->multicastAddr);
 }
 
 // FUNCTION: 0x0044A500
 static int ProtoUpnpParseSsdpResponse(ProtoUpnpRef *ref, char *buf)
 {
-    unsigned int locTag[3];
-    strcpy((char *)locTag, "Location:");
+    unsigned int locStorage[3];
+    char *locTag = (char *)locStorage;
+    strcpy(locTag, "Location:");
     if (strncmp(buf, "HTTP", 4) != 0)
     {
         return 0;
     }
-    if (ds_stristr((unsigned char *)buf, (unsigned char *)"urn:schemas-upnp-org:device:wanconnectiondevice") == 0)
+    if (ds_stristr(buf, "urn:schemas-upnp-org:device:wanconnectiondevice") == 0)
     {
         return 0;
     }
-    char *loc = (char *)ds_stristr((unsigned char *)buf, (unsigned char *)locTag);
+    const char *loc = ds_stristr(buf, locTag);
     if (loc == 0)
     {
         return 0;
     }
-    char *p = loc + 9;
+    const char *p = loc + 9;
     while (*p != 0 && *p <= ' ')
     {
         p++;
@@ -164,16 +150,16 @@ static int ProtoUpnpParseSsdpResponse(ProtoUpnpRef *ref, char *buf)
         ref->statusText[i++] = *p++;
     }
     ref->statusText[i] = 0;
-    char *http = (char *)ds_stristr((unsigned char *)ref->statusText, (unsigned char *)"http");
+    char *http = ds_stristr(ref->statusText, "http");
     if (http != 0)
     {
-        char *slash = (char *)ds_stristr((unsigned char *)http, (unsigned char *)"//");
+        const char *slash = ds_stristr(http, "//");
         if (slash != 0)
         {
-            char *end = (char *)strchr((const char *)(slash + 2), '/');
+            const char *end = strchr(slash + 2, '/');
             if (end != 0)
             {
-                ds_strsubzcpy(ref->urlBase, 0x40, ref->statusText, (int)(end - ref->statusText));
+                ds_strsubzcpy(ref->urlBase, sizeof(ref->urlBase), ref->statusText, end - ref->statusText);
             }
         }
     }
@@ -228,8 +214,8 @@ static int ProtoUpnpPollResponse(ProtoUpnpRef *ref)
 // FUNCTION: 0x0044A6E0
 static void ProtoUpnpBeginSoapRequest(ProtoUpnpRef *ref, const char *action)
 {
-    HeaderBuf hdrBuf;
-    char *hdr = (char *)&hdrBuf;
+    unsigned int hdrBuf[64];
+    char *hdr = (char *)hdrBuf;
     ds_snzprintf(hdr, sizeof(hdrBuf),
                  "User-Agent: Custom/1.0\r\n"
                  "Content-Type: text/xml; charset=\"utf-8\"\r\n"
@@ -294,7 +280,7 @@ static int ProtoUpnpCheckResponse(ProtoUpnpRef *ref)
                 xml = XmlFind(xml, ".errorCode");
                 if (xml != 0)
                 {
-                    ref->errorCode = XmlContentGetInteger((unsigned char *)xml, 0);
+                    ref->errorCode = XmlContentGetInteger(xml, 0);
                 }
             }
         }
@@ -307,56 +293,54 @@ static int ProtoUpnpCheckResponse(ProtoUpnpRef *ref)
 int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
 {
     const char *service;
-    Buffer a, b, c;
-    char *x = (char *)&a;
-    char *y = (char *)&b;
-    char *z = (char *)&c;
+    unsigned int text[20], name[20], version[20];
+    char *x = (char *)text;
+    char *y = (char *)name;
+    char *z = (char *)version;
     const char *xml = ref->recvBuf;
     const char *node = XmlFind(xml, "root.URLBase");
     if (node)
-        XmlContentGetString(node, (unsigned char *)ref->urlBase, 0x40, (const unsigned char *)"");
+        XmlContentGetString(node, ref->urlBase, 0x40, "");
     node = XmlFind(xml, "root.device");
     while (node)
     {
         const char *type = XmlFind(node, ".deviceType");
-        XmlContentGetString(type, (unsigned char *)x, 0x50, (const unsigned char *)"");
-        if (ds_stristr((unsigned char *)x, (unsigned char *)"WANConnectionDevice"))
+        XmlContentGetString(type, x, sizeof(text), "");
+        if (ds_stristr(x, "WANConnectionDevice"))
         {
             memset(ref->udn, 0, 0x40);
             const char *v = XmlFind(type, "UDN");
             if (v)
-                XmlContentGetString(v, (unsigned char *)ref->udn, 0x40, (const unsigned char *)"");
-            memset(x, 0, 0x50);
+                XmlContentGetString(v, ref->udn, 0x40, "");
+            memset(x, 0, sizeof(text));
             v = XmlFind(type, "manufacturer");
             if (v)
-                XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"");
-            memset(y, 0, 0x50);
+                XmlContentGetString(v, x, sizeof(text), "");
+            memset(y, 0, sizeof(name));
             v = XmlFind(type, "modelName");
             if (v)
-                XmlContentGetString(v, (unsigned char *)y, 0x50, (const unsigned char *)"");
-            memset(z, 0, 0x50);
+                XmlContentGetString(v, y, sizeof(name), "");
+            memset(z, 0, sizeof(version));
             v = XmlFind(type, "modelNumber");
             if (v)
-                XmlContentGetString(v, (unsigned char *)z, 0x50, (const unsigned char *)"");
+                XmlContentGetString(v, z, sizeof(version), "");
             ds_snzprintf(ref->deviceDesc, 0x7f, "%s %s %s", x, y, z);
             break;
         }
         const char *next = XmlFind(node, ".deviceList.device");
         if (!next)
-            next = (const char *)XmlSkip((unsigned char *)node);
+            next = XmlSkip(node);
         node = next;
     }
-    for (service = XmlFind(node, ".serviceList.service"); service;
-         service = (const char *)XmlNext((unsigned char *)service))
+    for (service = XmlFind(node, ".serviceList.service"); service; service = XmlNext(service))
     {
-        memset(y, 0, 0x50);
+        memset(y, 0, sizeof(name));
         const char *v = XmlFind(service, ".serviceType");
-        if (v && XmlContentGetString(v, (unsigned char *)y, 0x50, (const unsigned char *)"") >= 0 &&
-            ds_stristr((unsigned char *)y, (unsigned char *)"connection"))
+        if (v && XmlContentGetString(v, y, sizeof(name), "") >= 0 && ds_stristr(y, "connection"))
         {
-            memset(x, 0, 0x50);
+            memset(x, 0, sizeof(text));
             v = XmlFind(service, ".controlURL");
-            if (v && XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"") >= 0)
+            if (v && XmlContentGetString(v, x, sizeof(text), "") >= 0)
             {
                 ProtoUpnpService *entry = &ref->services[ref->serviceCount];
                 char *dst = entry->controlUrl;
@@ -364,10 +348,10 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
                 if (ds_strnicmp(x, "http", 4))
                     ds_strnzcpy(dst, ref->urlBase, 0x80);
                 ds_strnzcat(dst, x, 0x80);
-                memset(x, 0, 0x50);
+                memset(x, 0, sizeof(text));
                 v = XmlFind(service, ".SCPDURL");
                 if (v)
-                    XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"");
+                    XmlContentGetString(v, x, sizeof(text), "");
                 dst = entry->scpdUrl;
                 memset(dst, 0, 0x80);
                 if (ds_strnicmp(x, "http", 4))
@@ -388,13 +372,13 @@ static int ProtoUpnpParseExternalAddress(ProtoUpnpRef *ref)
     const char *xml = XmlFind(ref->recvBuf, "%*:Envelope.%*:Body.%*:GetExternalIPAddressResponse");
     if (xml != 0)
     {
-        ref->extAddr = XmlContentGetAddress((unsigned char *)xml, 0);
+        ref->extAddr = XmlContentGetAddress(xml, 0);
         if (ref->extAddr == 0)
         {
             const char *sub = XmlFind(xml, ".NewExternalIPAddress");
             if (sub != 0)
             {
-                ref->extAddr = XmlContentGetAddress((unsigned char *)sub, 0);
+                ref->extAddr = XmlContentGetAddress(sub, 0);
             }
         }
     }
@@ -410,23 +394,23 @@ static void ProtoUpnpParsePortMappingEntry(ProtoUpnpRef *ref)
         const char *sub = XmlFind(xml, ".NewInternalClient");
         if (sub != 0)
         {
-            ref->mapClient = XmlContentGetAddress((unsigned char *)sub, 0);
+            ref->mapClient = XmlContentGetAddress(sub, 0);
         }
         sub = XmlFind(xml, ".NewInternalPort");
         if (sub != 0)
         {
-            ref->mapPort = XmlContentGetInteger((unsigned char *)sub, 0);
+            ref->mapPort = XmlContentGetInteger(sub, 0);
         }
         sub = XmlFind(xml, ".NewEnabled");
         if (sub != 0)
         {
-            ref->mapEnabled = (unsigned char)XmlContentGetInteger((unsigned char *)sub, 0);
+            ref->mapEnabled = XmlContentGetInteger(sub, 0);
         }
         memset(ref->mapDesc, 0, sizeof(ref->mapDesc));
         sub = XmlFind(xml, ".NewPortMappingDescription");
         if (sub != 0)
         {
-            XmlContentGetString(sub, (unsigned char *)ref->mapDesc, sizeof(ref->mapDesc), (const unsigned char *)"");
+            XmlContentGetString(sub, ref->mapDesc, sizeof(ref->mapDesc), "");
         }
     }
 }
@@ -856,7 +840,7 @@ void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref)
 }
 
 // FUNCTION: 0x0044B680
-void ProtoUpnpIdle()
+void ProtoUpnpIdle(void *, unsigned int)
 {
     ProtoUpnpUpdate(g_protoUpnp);
 }
@@ -890,24 +874,26 @@ ProtoUpnpRef *ProtoUpnpCreate()
         return 0;
     }
     ProtoHttpControl(p->http, 0x7370616d, 0, 0, 0);
-    p->multicastAddr.sin_addr.s_addr = 0;
-    ((unsigned char *)&p->multicastAddr.sin_addr)[2] = 0xff;
-    ((unsigned char *)&p->multicastAddr.sin_addr)[1] = 0xff;
-    p->multicastAddr.sin_port = 0;
-    p->multicastAddr.sin_family = 2;
-    ((int *)p->multicastAddr.sin_zero)[0] = 0;
-    ((int *)p->multicastAddr.sin_zero)[1] = 0;
-    ((unsigned char *)&p->multicastAddr.sin_addr)[3] = 0xfa;
-    ((unsigned char *)&p->multicastAddr.sin_addr)[0] = 0xef;
-    ((unsigned char *)&p->multicastAddr.sin_port)[0] = 7;
-    ((unsigned char *)&p->multicastAddr.sin_port)[1] = 0x6c;
+    // SSDP multicast endpoint 239.255.255.250:1900.
+    p->multicastIPv4.sin_addr.s_addr = 0;
+    p->multicastIPv4.sin_addr.S_un.S_un_b.s_b3 = 0xff;
+    p->multicastIPv4.sin_addr.S_un.S_un_b.s_b2 = 0xff;
+    p->multicastIPv4.sin_port = 0;
+    p->multicastIPv4.sin_family = AF_INET;
+    const unsigned int zero = 0;
+    memcpy(p->multicastIPv4.sin_zero, &zero, sizeof(zero));
+    memcpy(p->multicastIPv4.sin_zero + sizeof(zero), &zero, sizeof(zero));
+    p->multicastIPv4.sin_addr.S_un.S_un_b.s_b4 = 0xfa;
+    p->multicastIPv4.sin_addr.S_un.S_un_b.s_b1 = 0xef;
+    p->multicastAddr.sa_data[0] = 7;
+    p->multicastAddr.sa_data[1] = 0x6c;
     p->reqState = 0;
     p->leaseDuration = 0x3840;
     p->intPort = 0xe4a;
     p->extPort = 0xe4a;
     p->enabled = 1;
     p->hostAddr = -1;
-    NetConnIdleAdd((NetConnIdleCallback)ProtoUpnpIdle, p);
+    NetConnIdleAdd(ProtoUpnpIdle, p);
     p->refs = 1;
     g_protoUpnp = p;
     return p;
@@ -921,7 +907,7 @@ void ProtoUpnpDestroy(ProtoUpnpRef *state)
     {
         ProtoHttpDestroy(state->http);
         ProtoUdpDestroy(state->udp);
-        NetConnIdleDel((NetConnIdleCallback)ProtoUpnpIdle, state);
+        NetConnIdleDel(ProtoUpnpIdle, state);
         FESL::Free(state, 0x70757070, state->memGroup);
         g_protoUpnp = 0;
     }
