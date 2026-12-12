@@ -21,7 +21,6 @@
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
-#include "CodexEntry.h"
 #include "CClientOptions.h"
 #include "Gff4/FlatFile.h"
 #include "SaveLoadProxy.h"
@@ -1225,9 +1224,6 @@ ECBase::ECString DAT_00c2b314(L"paperdoll");
 // FUNCTION: 0x00ACEB50 `dynamic initializer for 'DAT_00c2b2f8''
 // FUNCTION: 0x00AD5690 `dynamic atexit destructor for 'DAT_00c2b2f8''
 ECBase::ECString DAT_00c2b2f8(L"player");
-
-// FUNCTION: 0x00ACE9E0 `dynamic initializer for 'ECBase::ECDynArray<PRCItem>::s_default''
-// FUNCTION: 0x00AD5640 `dynamic atexit destructor for 'ECBase::ECDynArray<PRCItem>::s_default''
 
 // FUNCTION: 0x00ACEB70 `dynamic initializer for 'ECBase::ECDynArray<PrereqItem>::s_default''
 

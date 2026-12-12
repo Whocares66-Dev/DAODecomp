@@ -467,7 +467,7 @@ bool AnimBase::AddModelByName(ECBase::ECString *name, TintBlock *tintBlock)
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model)
     {
-        if (((ECBase::ECString &)name->Right(s_m1SuffixLength)) == s_m1Suffix)
+        if (name->Right(s_m1SuffixLength) == s_m1Suffix)
         {
             bool result = true;
             for (int i = 1;; ++i)
@@ -659,19 +659,10 @@ float AnimBase::GetVoiceLength()
     {
         if (voiceEvent->IsPlaying(1))
         {
-            union {
-                unsigned __int64 q;
-                struct
-                {
-                    unsigned lo;
-                    unsigned hi;
-                } p;
-            } len;
-            len.p.lo = 0;
-            len.p.hi = 0;
-            if (voiceEvent->GetLengthMs(&len.q, false))
+            unsigned __int64 lengthMs = 0;
+            if (voiceEvent->GetLengthMs(&lengthMs, false))
             {
-                return (float)((double)len.q / 1000.0);
+                return (float)((double)lengthMs / 1000.0);
             }
         }
     }

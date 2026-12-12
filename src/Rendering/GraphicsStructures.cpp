@@ -569,15 +569,6 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     return result;
 }
 
-static inline unsigned int PackColorComponents(float a, float r, float g, float b)
-{
-    int ia = DAO_FloatToInt(a);
-    int ir = DAO_FloatToInt(r);
-    int ig = DAO_FloatToInt(g);
-    int ib = DAO_FloatToInt(b);
-    return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
-}
-
 // The fourth float in the primitive vertex stream carries the packed ARGB bits.
 static inline float PackedColor(const unsigned int &color)
 {
@@ -857,7 +848,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
 {
     unsigned int *colors = new unsigned int[vertexCount];
     for (int i = 0; i < vertexCount; ++i)
-        colors[i] = PackColorComponents(255.0f, 255.0f, 255.0f, 255.0f);
+        colors[i] = D3DCOLOR_ARGB(DAO_FloatToInt(255.0f), DAO_FloatToInt(255.0f), DAO_FloatToInt(255.0f),
+                                  DAO_FloatToInt(255.0f));
     Multithreading::SynchSafePointer<ObjectBlueprint> result =
         BuildPrimitiveBlueprint(type, positions, colors, vertexCount, indices, indexCount);
     delete[] colors;
@@ -1075,9 +1067,8 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         values->resize(count);
         for (unsigned i = 0; i < count; ++i)
         {
-            unsigned int a = DAO_FloatToInt(255.0f), r = DAO_FloatToInt(255.0f), g = DAO_FloatToInt(255.0f),
-                         b = DAO_FloatToInt(255.0f);
-            (*values)[i] = (((((a << 8) | (r & 255)) << 8) | (g & 255)) << 8) | (b & 255);
+            (*values)[i] = D3DCOLOR_ARGB(DAO_FloatToInt(255.0f), DAO_FloatToInt(255.0f), DAO_FloatToInt(255.0f),
+                                         DAO_FloatToInt(255.0f));
         }
     }
     else

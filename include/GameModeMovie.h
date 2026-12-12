@@ -32,10 +32,10 @@ class GameModeMovie : public GameMode
     GameModeMovie(const GameModeMovie &other);   // 0x006DC480
     GameModeMovie(GameModeController *controller,
                   CameraRig *camera);        // 0x006DC5A0
-    void PlayMovie(ECBase::ECString *name);  // 0x006DC680
+    void PlayMovie(const ECBase::ECString &name); // 0x006DC680
     unsigned char PlayStartupMovies();       // 0x006DC730
-    void QueueMovie(ECBase::ECString *name); // 0x006DC660
-    bool StartMovie(ECBase::ECString *name); // 0x006DBEF0
+    void QueueMovie(const ECBase::ECString &name); // 0x006DC660
+    bool StartMovie(const ECBase::ECString &name); // 0x006DBEF0
 
     bool playing;                                    // +0x84
     char pad_0085[0x3];                              // +0x85 nothing proves a field here

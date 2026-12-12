@@ -11,7 +11,7 @@
 // FUNCTION: 0x005076E0
 void __cdecl XMLParser2::XMLBuilderBase::EndElementCallback(void *userData, const wchar_t *name)
 {
-    static_cast<XMLBuilderBase *>(userData)->EndElement(name);
+    static_cast<IBuilder *>(userData)->EndElement(name);
 }
 
 // From
@@ -157,7 +157,8 @@ void Graphics::MaterialObjectBuilderXML2::StartElement(const wchar_t *name, cons
 // From
 // src/Rendering/0x00507FE0_Graphics_MaterialObjectBuilderXML2_MaterialObjectBuilderXML2.cpp
 // FUNCTION: 0x00507FE0
-Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, Graphics::MaterialObject *mo)
+Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
+                                                               Graphics::MaterialObject *mo)
 {
     fEC = 0;
     Graphics::GraphicsDriver *ctx;
@@ -183,7 +184,7 @@ Graphics::MaterialObjectBuilderXML2::MaterialObjectBuilderXML2(void *parser, Gra
     fE4 = 0;
     if (parser != 0)
     {
-        parserHandle = static_cast<XMLParser2::IXMLParser *>(parser)->GetExpatParser();
+        parserHandle = parser->GetExpatParser();
         XML_ParserReset(parserHandle, 0);
         XML_SetUserData(parserHandle, this);
         XML_SetElementHandler(parserHandle, XMLParser2::XMLBuilderBase::StartElementCallback,

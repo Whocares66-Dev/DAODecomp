@@ -75,7 +75,7 @@ class CGameObject
                                                          table has Stub::ReturnThis 0x0079AF30 here) */
     // slot 20: the object as a Store, or 0: Store's table has 0x0079AF30 (returns
     // this) here, every other game object's 0x004137B0 (returns 0) (vftables);
-    // ScriptCommand::STORESETMARKDOWN 0x0065ABC0 calls it and sets
+    // CVirtualMachineCommands::STORESETMARKDOWN 0x0065ABC0 calls it and sets
     // Store::markDown (+0x464)
     virtual Store *AsStore();
     virtual void SaveToStruct(Gff4::BlockRef *saveBlock);                             // new slot 21, matched, 0x00A582C0

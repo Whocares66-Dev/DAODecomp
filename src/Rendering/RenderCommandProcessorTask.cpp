@@ -4,9 +4,8 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/GraphicsCommandRing.h"
 #include "Renderer/RenderCommandProcessorTask.h"
-#include "D3DDriver/D3DPixelShader.h"
-#include "D3DDriver/D3DVertexShader.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Graphics/Shader.h"
+#include "Graphics/RenderStream.h"
 
 template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
 {
@@ -266,50 +265,50 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdSetShaderParameterFloat4: {
-        Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
-        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
+        Graphics::Shader *shader = Read<Graphics::Shader *>(ring);
+        D3DDriver::ShaderParameter *parameter = Read<D3DDriver::ShaderParameter *>(ring);
         Graphics::CommandVector v;
         v.x = Read<float>(ring);
         v.y = Read<float>(ring);
         v.z = Read<float>(ring);
         v.w = Read<float>(ring);
-        a0->SetParameterVector2(a1, &v.x);
+        shader->SetParameterVector2(parameter, &v.x);
         break;
     }
     case CmdSetShaderParameterBool: {
-        Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
-        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        a0->SetParameterBool(a1, a2 != 0);
+        Graphics::Shader *shader = Read<Graphics::Shader *>(ring);
+        D3DDriver::ShaderParameter *parameter = Read<D3DDriver::ShaderParameter *>(ring);
+        bool value = Read<unsigned>(ring) != 0;
+        shader->SetParameterBool(parameter, value);
         break;
     }
     case CmdSetShaderParameterData: {
-        Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
-        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        a0->SetParameterData(a1, ring->readCursor, a2);
-        ring->SkipBytes(a2);
+        Graphics::Shader *shader = Read<Graphics::Shader *>(ring);
+        D3DDriver::ShaderParameter *parameter = Read<D3DDriver::ShaderParameter *>(ring);
+        unsigned size = Read<unsigned>(ring);
+        shader->SetParameterData(parameter, ring->readCursor, size);
+        ring->SkipBytes(size);
         break;
     }
     case CmdSetShaderConstants: {
-        unsigned a0 = Read<unsigned>(ring);
-        void *a1 = Read<void *>(ring);
-        unsigned a2 = Read<unsigned>(ring);
-        unsigned a3 = Read<unsigned>(ring);
-        bool a4 = Read<unsigned>(ring) != 0;
-        if (a3)
+        int startRegister = Read<int>(ring);
+        void *data = Read<void *>(ring);
+        int count = Read<int>(ring);
+        unsigned vertex = Read<unsigned>(ring);
+        bool isFloat = Read<unsigned>(ring) != 0;
+        if (vertex)
         {
-            if (a4)
-                wrappedDriver->SetVertexShaderConstantsFloat((int)a0, (const float *)a1, (int)a2);
+            if (isFloat)
+                wrappedDriver->SetVertexShaderConstantsFloat(startRegister, static_cast<const float *>(data), count);
             else
-                wrappedDriver->SetVertexShaderConstantsInt((int)a0, (int *)a1, (int)a2);
+                wrappedDriver->SetVertexShaderConstantsInt(startRegister, static_cast<int *>(data), count);
         }
         else
         {
-            if (a4)
-                wrappedDriver->SetPixelShaderConstantsFloat((int)a0, (const float *)a1, (int)a2);
+            if (isFloat)
+                wrappedDriver->SetPixelShaderConstantsFloat(startRegister, static_cast<const float *>(data), count);
             else
-                wrappedDriver->SetPixelShaderConstantsInt((int)a0, (int *)a1, (int)a2);
+                wrappedDriver->SetPixelShaderConstantsInt(startRegister, static_cast<int *>(data), count);
         }
         break;
     }
@@ -366,7 +365,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdUploadTextureLevel: {
-        Graphics::Texture2D *tex = (Graphics::Texture2D *)Read<unsigned>(ring);
+        Graphics::Texture2D *tex = Read<Graphics::Texture2D *>(ring);
         unsigned level = Read<unsigned>(ring);
         rect[0] = Read<unsigned>(ring);
         rect[2] = Read<unsigned>(ring);
@@ -379,7 +378,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         Graphics::LockedRect src;
         tex->LockMutex();
         tex->GetDynamicData(0, rect, &src);
-        memcpy(dst.bits, src.bits, size);
+        memcpy(dst.pBits, src.pBits, size);
         tex->UnlockMutex();
         tex->UnlockLevel(level);
         break;

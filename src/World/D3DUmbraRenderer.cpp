@@ -1,6 +1,7 @@
 #include "PCH/WorldPCH.h"
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include <cstring>
 
 template __declspec(noinline) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(
     const D3DDriver::D3DUmbraRenderer::DebugLine &);
@@ -85,17 +86,17 @@ void D3DDriver::D3DUmbraRenderer::EndBatch()
 void D3DDriver::D3DUmbraRenderer::SetCamera(const Umbra::Matrix4x4 *cellToCamera, const Umbra::Matrix4x4 *projection,
                                              Math::Vector4f *eye, Math::Vector4f *target, Math::Vector4f *up)
 {
-    float m[16];
+    D3DMATRIX m;
     eye->z = eye->z * -1.0;
     target->z = target->z * -1.0;
     up->z = up->z * -1.0;
-    D3DXMatrixLookAtLH(m, eye, target, up);
-    m[8] = m[8] * -1.0;
-    m[9] = m[9] * -1.0;
-    m[10] = m[10] * -1.0;
-    m[11] = m[11] * -1.0;
+    D3DXMatrixLookAtLH(&m, eye, target, up);
+    m._31 = m._31 * -1.0;
+    m._32 = m._32 * -1.0;
+    m._33 = m._33 * -1.0;
+    m._34 = m._34 * -1.0;
     device->SetTransform(D3DTS_PROJECTION, (const D3DMATRIX *)projection);
-    device->SetTransform(D3DTS_VIEW, (const D3DMATRIX *)m);
+    device->SetTransform(D3DTS_VIEW, &m);
 }
 
 // From src/World/0x00877640_D3DDriver_D3DUmbraRenderer_DrawQuery.cpp
@@ -141,7 +142,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
         driver->SetRenderState(4, 0);
         device->SetVertexShader(0);
         device->SetPixelShader(0);
-        D3DMatrix m;
+        D3DMATRIX m;
         m._43 = 0.0f;
         m._42 = 0.0f;
         m._41 = 0.0f;
@@ -158,14 +159,14 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
         m._33 = 1.0f;
         m._22 = 1.0f;
         m._11 = 1.0f;
-        device->SetTransform(D3DTS_WORLD, (D3DMATRIX *)&m);
+        device->SetTransform(D3DTS_WORLD, &m);
         device->SetFVF(2);
         for (unsigned int i = 0; i < debugLines.size(); ++i)
         {
             DebugLine *line = &debugLines[i];
-            LinePair v;
-            v.a = *(Vec3 *)&line->from;
-            v.b = *(Vec3 *)&line->to;
+            float vertices[2][3];
+            memcpy(vertices[0], &line->from, sizeof(vertices[0]));
+            memcpy(vertices[1], &line->to, sizeof(vertices[1]));
             D3DMATERIAL9 material;
             material.Diffuse.r = 0.0f;
             material.Diffuse.g = 0.0f;
@@ -185,7 +186,7 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
             material.Emissive.a = 1.0f;
             material.Power = 0.0f;
             device->SetMaterial(&material);
-            driver->stateCache.DrawPrimitiveUP(D3DPT_LINELIST, 1, &v, 0xc);
+            driver->stateCache.DrawPrimitiveUP(D3DPT_LINELIST, 1, vertices, sizeof(vertices[0]));
         }
         debugLines.Clear(false);
     }
@@ -195,19 +196,19 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
 // FUNCTION: 0x00878740
 void D3DDriver::D3DUmbraRenderer::DrawLine(const Vector3f *from, const Vector3f *to, const Math::Vector4f *color)
 {
-    Vec4 tmp;
+    Math::Vector4f tmp;
     __declspec(align(16)) DebugLine line;
     tmp.x = from->x;
     tmp.y = from->y;
     tmp.z = from->z;
     tmp.w = 1.0f;
-    ((&line.from))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
+    line.from.VectorUA4f::VectorUA4f(tmp);
     tmp.x = to->x;
     tmp.y = to->y;
     tmp.z = to->z;
     tmp.w = 1.0f;
-    ((&line.to))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
-    line.color = *(const DebugLine::Color *)color;
+    line.to.VectorUA4f::VectorUA4f(tmp);
+    memcpy(&line.color, color, sizeof(line.color));
     debugLines.push_back(line);
 }
 

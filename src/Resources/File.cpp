@@ -19,6 +19,8 @@
 #include "Gff4/BlockRef.h"
 #include "Map.h"
 
+template <> Gff4::Field ECBase::ECDynArray<Gff4::Field>::s_default = {0, 0, 0};
+
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace
 {

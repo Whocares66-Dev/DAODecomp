@@ -54,6 +54,7 @@ class CSpeedTreeWind : public Graphics::IWindInstanceContainer
     void SetBranchOscillationY(float, float, float, float);
     void SetLeafRocking(float, float, float, float);
     void SetLeafRustling(float, float, float, float);
+    void GetGustStrengthMinMax(float *, float *);
     void GetGustDurationMinMax(float *, float *);
     float GetGustFrequency();
     void SetStrengthAndDirection(float, const Math::Vector4f *, bool);

@@ -46,7 +46,6 @@
 #include <string>
 #include "WorldDatabase.h"
 #include "CCArea.h"
-#include "EclipsePrivate/CContent.h"
 #include "Renderer/LightManagerDefault.h"
 #include "SpeedTree.h"
 #include "Math/VectorUA4f.h"
@@ -417,8 +416,7 @@ void EC::ChunkManager::LoadTrees()
         Math::Vector4f tmp;
         dir.v = Vector3::Normalized(&tmp, &dir)->v;
         wind->GetGustDurationMinMax(&settings.gustDurationMin, &settings.gustDurationMax);
-        ((EclipsePrivate::CContent *)wind)
-            ->EclipsePrivate::CContent::GetOcclusion(&settings.gustStrengthMin, &settings.gustStrengthMax);
+        wind->GetGustStrengthMinMax(&settings.gustStrengthMin, &settings.gustStrengthMax);
         settings.gustFrequency = wind->GetGustFrequency();
     }
     f534->LoadWinds(&settings);

@@ -3464,7 +3464,7 @@ bool GameModeExplore::PerformActionOnTarget(CCObject *objectPtr, int action, int
             if (g_clientExoApp->GetModule())
                 picker = g_clientExoApp->GetModule()->GetPartyPicker();
             GdaStore *store = g_rules->gdaStore;
-            C2DASource *table = store->FindTableByName(&picker);
+            C2DASource *table = store->FindTableByName(picker);
             CCParty *pool = g_clientExoApp->GetParty();
             CCCreature *creature = g_clientExoApp->GetCreatureById(id);
             if (table && pool && creature && pool->IsInPartyPool(id))

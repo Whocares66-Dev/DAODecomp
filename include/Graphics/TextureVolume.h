@@ -1,13 +1,11 @@
 #pragma once
+#include <d3d9.h>
 #include "Graphics/TextureInternal.h"
 
 namespace Graphics
 {
-struct LockedBox
+struct LockedBox : D3DLOCKED_BOX
 {
-    int RowPitch;
-    int SlicePitch;
-    void *pBits;
     LockedBox(); // 0x0041CAF0 (folded Stub::ZeroDwords_0_4_8)
 };
 
@@ -21,7 +19,7 @@ class TextureVolume : public TextureInternal
     virtual int GetWidth() = 0;  // slot 4
     virtual int GetHeight() = 0; // slot 5
     virtual int GetDepth() = 0;  // slot 6
-    virtual void Lock(int level, void *box, void *lockedBox,
+    virtual void Lock(int level, const D3DBOX *box, LockedBox *lockedBox,
                       unsigned flags) = 0; // slot 21
     virtual void Unlock(int level) = 0;    // slot 22
 };

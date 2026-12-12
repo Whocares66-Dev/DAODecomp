@@ -21,7 +21,7 @@ __declspec(align(16)) class Sphere
     void SetCenterRadius(const Vector4f *centerRadius);
     __declspec(noalias) void Set(const __m128 *c, const float *r);
     __declspec(noalias) Sphere &operator=(const Sphere &other);
-    // 0x00559FF0: out of line in ScriptCommand::GETCLUSTERCENTER, inline in its other callers.
+    // 0x00559FF0: out of line in CVirtualMachineCommands::GETCLUSTERCENTER, inline in its other callers.
     Sphere(const Vector4f &c, const float &r)
     {
         center.x = c.x;

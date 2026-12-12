@@ -45,7 +45,7 @@ class CCCombatData
     unsigned char offHandDrawn;                      // +0x9
     unsigned char templateWeaponsDrawn;              // +0xA
     char pad_000B[0x1];                              // +0xB
-    ThreatTable threatTable;                         // +0xC (0x10 bytes): ScriptCommand::CLEARENEMYTHREAT
+    ThreatTable threatTable;                         // +0xC (0x10 bytes): CVirtualMachineCommands::CLEARENEMYTHREAT
                                                      // 0x00659F80 and GETTHREATVALUEBYOBJECTID 0x0065A140
                                                      // call ThreatTable::ForScript_* on combatData+0xC
     CombatTreeSetRecord weaponSetRecord;             // +0x1C structs.csv

@@ -12,7 +12,6 @@
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/IndexedMemberLookup.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/ExplicitObjectIDMemberLookup.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/CustomStorage.h"
 #include "SmartData/ObserverNotification.h"
@@ -1189,16 +1188,6 @@ inline __declspec(noinline) short Attribute<short, NoMemberLookup, InternalStora
 template <> ECBase::ECString Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
-
-template <>
-void *Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, ObserverNotification>::FindMember(
-    unsigned int);
-template <>
-bool Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, ObserverNotification>::HasMember(
-    unsigned int);
-template <>
-ECBase::ECString *Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(
-    unsigned int);
 
 template <> float Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::Get() const throw();
 template <> inline float *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetValueAddress()

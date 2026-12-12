@@ -19,19 +19,8 @@ inline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
     return effects;
 }
 
-static inline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *list)
-{
-    return list->effects;
-}
-
-static inline EffectMatcher DefaultEffectMatcher()
-{
-    EffectMatcher m;
-    return const_cast<const EffectMatcher &>(m);
-}
-
 // FUNCTION: 0x00AD4D70 `dynamic initializer for 'ECBase::ECDynArray<EffectMatcher>::s_default''
-template <> EffectMatcher ECBase::ECDynArray<EffectMatcher>::s_default = DefaultEffectMatcher();
+template <> EffectMatcher ECBase::ECDynArray<EffectMatcher>::s_default = EffectMatcher(EffectMatcher());
 
 ILodRecycler *ILodRecycler::s_instance;
 
@@ -59,9 +48,9 @@ EffectList *EffectsHolder::vf04()
 CGameEffect *EffectList::FindTopAnimationEffect()
 {
     CGameEffect *held = 0;
-    for (int i = (int)EffectArray(this).InlineSize() - 1; i >= 0; --i)
+    for (int i = (int)effects.InlineSize() - 1; i >= 0; --i)
     {
-        CGameEffect *e = EffectArray(this)[i];
+        CGameEffect *e = effects[i];
         if (e && e->GetAnimationPriority() > 0)
         {
             if (!held || e->GetAnimationPriority() > held->GetAnimationPriority())
@@ -77,9 +66,9 @@ CGameEffect *EffectList::FindTopAnimationEffect()
 unsigned int EffectList::GetEffectFlags()
 {
     unsigned int flags = 0;
-    for (unsigned int i = 0; i < EffectArray(this).InlineSize(); ++i)
+    for (unsigned int i = 0; i < effects.InlineSize(); ++i)
     {
-        CGameEffect *e = EffectArray(this)[i];
+        CGameEffect *e = effects[i];
         if (e != 0 && e->invalid == 0)
             flags |= e->GetFlags();
     }
@@ -117,7 +106,7 @@ void EffectList::RemoveEffect(CGameEffect **effect)
 {
     if (*effect != 0)
     {
-        EffectArray(this).RemoveValue(*effect);
+        effects.RemoveValue(*effect);
         if (topAnimationEffect == *effect)
         {
             topAnimationEffect = FindTopAnimationEffect();
@@ -147,7 +136,7 @@ void EffectList::AddEffect(CGameEffect *effect)
     CGameEffect *e = effect;
     if (e != 0)
     {
-        EffectArray(this).push_back(effect);
+        effects.push_back(effect);
         int priority = e->GetAnimationPriority();
         if (priority > 0 && e->invalid == 0)
         {
@@ -164,9 +153,9 @@ void EffectList::CollectMatchingEffects(void *out, int type, unsigned char inclu
                                         int effectId, int durationType)
 {
     std::vector<CGameEffect *> *outEffects = static_cast<std::vector<CGameEffect *> *>(out);
-    for (unsigned int i = 0; i < EffectArray(this).InlineSize(); ++i)
+    for (unsigned int i = 0; i < effects.InlineSize(); ++i)
     {
-        CGameEffect *e = EffectArray(this)[i];
+        CGameEffect *e = effects[i];
         if (e)
         {
             bool ok = true;
@@ -177,7 +166,7 @@ void EffectList::CollectMatchingEffects(void *out, int type, unsigned char inclu
             ok &= effectId == -1 || e->id == effectId;
             ok &= durationType == 0 || e->durationType == durationType;
             if (ok)
-                outEffects->push_back(EffectArray(this)[i]);
+                outEffects->push_back(effects[i]);
         }
     }
 }
@@ -188,14 +177,14 @@ void EffectList::CollectEffectsMatchingPattern(void *out, EffectMatcherVector *p
 {
     std::vector<CGameEffect *> *outEffects = static_cast<std::vector<CGameEffect *> *>(out);
     EffectMatcherVector *pattern = patternArg;
-    for (unsigned int i = 0; i < EffectArray(this).size(); ++i)
+    for (unsigned int i = 0; i < effects.size(); ++i)
     {
-        CGameEffect **elem = EffectArray(this).GetOrDefault(i);
+        CGameEffect **elem = effects.GetOrDefault(i);
         if (*elem != 0)
         {
             if (pattern->MatchesAll(*elem))
             {
-                outEffects->push_back(*EffectArray(this).GetOrDefault(i));
+                outEffects->push_back(*effects.GetOrDefault(i));
             }
         }
     }

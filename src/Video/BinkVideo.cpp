@@ -154,28 +154,28 @@ void BinkVideo::LockPlaneTextures(FrameBuffers *bink)
             rc.right = e[-2]->GetWidth();
             rc.bottom = e[-2]->GetHeight();
             e[-2]->LockLevel(0, &rc, &lr, flags);
-            o[0].Buffer = lr.bits;
-            o[0].BufferPitch = lr.pitch;
+            o[0].Buffer = lr.pBits;
+            o[0].BufferPitch = lr.Pitch;
 
             rc.right = e[-1]->GetWidth();
             rc.bottom = e[-1]->GetHeight();
             e[-1]->LockLevel(0, &rc, &lr, flags);
-            o[1].Buffer = lr.bits;
-            o[1].BufferPitch = lr.pitch;
+            o[1].Buffer = lr.pBits;
+            o[1].BufferPitch = lr.Pitch;
 
             rc.right = e[0]->GetWidth();
             rc.bottom = e[0]->GetHeight();
             e[0]->LockLevel(0, &rc, &lr, flags);
-            o[2].Buffer = lr.bits;
-            o[2].BufferPitch = lr.pitch;
+            o[2].Buffer = lr.pBits;
+            o[2].BufferPitch = lr.Pitch;
 
             if (e[1] != 0)
             {
                 rc.right = e[1]->GetWidth();
                 rc.bottom = e[1]->GetHeight();
                 e[1]->LockLevel(0, &rc, &lr, flags);
-                o[3].Buffer = lr.bits;
-                o[3].BufferPitch = lr.pitch;
+                o[3].Buffer = lr.pBits;
+                o[3].BufferPitch = lr.Pitch;
             }
             ++i;
             e += 4;

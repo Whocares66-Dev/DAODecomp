@@ -348,7 +348,7 @@ rank	address	size	subsystem	name
 346	0x00449FB0	203	ThirdParty:DirtySDK	DirtySDK::SocketDestroy
 347	0x00448E90	208	ThirdParty:DirtySDK	DirtySDK::SocketSendto
 348	0x00545D90	148	Rendering	GraphicsStructures::Object::FindRenderableNodeByName
-349	0x00851CE0	288	Resources	XMLParser2::ExpatParser::Parse
+349	0x00851CE0	288	Resources	XMLParser3000::ExpatParser::Parse
 350	0x009FDBA0	119	ThirdParty:libjpeg	emit_eobrun
 351	0x00841160	140	App	Console::Console::PrintQueuedLines
 352	0x00766AB0	21	GameModes	GameModePartyPicker::SetOpeningPoses
@@ -394,7 +394,7 @@ rank	address	size	subsystem	name
 392	0x0041B280	65	ThirdParty:Scaleform	FUN_0041B280
 393	0x0044CC40	105	ThirdParty:DirtySDK	DirtySDK::ProtoSSLAsn1ReadLength
 394	0x004DD810	242	Resources	Gff4::BlockRef::RemoveListElement
-395	0x00851AB0	122	Resources	XMLParser2::ExpatParser::StartElement
+395	0x00851AB0	122	Resources	XMLParser3000::ExpatParser::StartElement
 396	0x009FD000	93	ThirdParty:libjpeg	FUN_009FD000
 397	0x006B7400	297	Game	CCCreature::CopyNeckTintToBody
 398	0x004DA9B0	238	Resources	Gff4::File::NewBlock
@@ -693,7 +693,7 @@ rank	address	size	subsystem	name
 691	0x00927C90	205	ThirdParty:Scaleform	FUN_00927C90
 692	0x0075CE00	158	Game	PlotManager::WriteToSave
 693	0x0051A040	673	GUI	GuiMovie::GuiMovie
-694	0x00851850	383	Resources	XMLParser2::ExpatParser::EndElement
+694	0x00851850	383	Resources	XMLParser3000::ExpatParser::EndElement
 695	0x00A1D5F0	317	ThirdParty:DirtySDK	FUN_00A1D5F0
 696	0x0090DFF0	400	ThirdParty:Scaleform	FUN_0090DFF0
 697	0x009B9870	350	ThirdParty:Scaleform	FUN_009B9870

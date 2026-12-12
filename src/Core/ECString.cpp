@@ -545,7 +545,7 @@ ECBase::ECString ECBase::ECString::Left(unsigned n) const
 }
 
 // FUNCTION: 0x004C31A0
-ECBase::ECString ECBase::ECString::Right(unsigned n)
+ECBase::ECString ECBase::ECString::Right(unsigned n) const
 {
     ECString result;
 
@@ -572,7 +572,7 @@ ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned co
 }
 
 // FUNCTION: 0x004C3310
-ECBase::ECString ECBase::ECString::Trim(const wchar_t *chars)
+ECBase::ECString ECBase::ECString::Trim(const wchar_t *chars) const
 {
     size_type first = find_first_not_of(chars);
     size_type last = find_last_not_of(chars);
@@ -831,6 +831,10 @@ std::wistream &ECBase::ECString::ReadFrom(std::wistream &stream)
 }
 
 wchar_t ECBase::ECString::s_emptyChars[2];
+
+// FUNCTION: 0x00ACEC30 `dynamic initializer for 'g_emptyString''
+// FUNCTION: 0x00AD57B0 `dynamic atexit destructor for 'g_emptyString''
+ECBase::ECString g_emptyString;
 
 // FUNCTION: 0x004C4C20
 void ECBase::ECString::Split(const wchar_t *delims, ECDynArray<ECString> *parts) const

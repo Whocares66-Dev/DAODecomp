@@ -161,6 +161,13 @@ void GraphicsStructures::CSpeedTreeWind::SetLeafRustling(float a, float b, float
     leafRustling[3] = d;
 }
 
+// Folded with EclipsePrivate::CContent::GetOcclusion at 0x005BDE40.
+void GraphicsStructures::CSpeedTreeWind::GetGustStrengthMinMax(float *minStrength, float *maxStrength)
+{
+    *minStrength = gustStrengthMin;
+    *maxStrength = gustStrengthMax;
+}
+
 // From
 // src/Rendering/0x00A55E00_GraphicsStructures_CSpeedTreeWind_GetGustDurationMinMax.cpp
 // FUNCTION: 0x00A55E00

@@ -21,7 +21,7 @@ inline void SetName(Renderer::SubmissionGroup *group, const ECBase::ECString &na
 // FUNCTION: 0x00472490
 void __cdecl XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, const wchar_t *text, int count)
 {
-    static_cast<XMLBuilderBase *>(userData)->CharacterData(text, count);
+    static_cast<IBuilder *>(userData)->CharacterData(text, count);
 }
 
 // From
@@ -296,9 +296,9 @@ Renderer::SQProgramBuilderXML2::SQProgramBuilderXML2(XMLParser2::IXMLParser *par
 {
     XML_ParserReset(xmlParser, 0);
     XML_SetUserData(xmlParser, this);
-    XML_SetElementHandler(xmlParser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,
-                          (void *)XMLParser2::XMLBuilderBase::EndElementCallback);
-    XML_SetCharacterDataHandler(xmlParser, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
+    XML_SetElementHandler(xmlParser, XMLParser2::XMLBuilderBase::StartElementCallback,
+                          XMLParser2::XMLBuilderBase::EndElementCallback);
+    XML_SetCharacterDataHandler(xmlParser, XMLParser2::XMLBuilderBase::CharacterDataCallback);
     group = 0;
     stage = 0;
     items.push_back(0);

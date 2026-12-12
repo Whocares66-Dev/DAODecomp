@@ -307,12 +307,11 @@ void Renderer::MoviePlayerInternal::Stop()
 // FUNCTION: 0x00468A90
 BINK *Renderer::MoviePlayerInternal::OpenBink(const ECBase::ECString &path, unsigned flags)
 {
-    ECBase::ECString &p = const_cast<ECBase::ECString &>(path);
-    int slash = (int)p.rfind(L"\\") + 1;
-    ECBase::ECString dir = p.Left(slash);
-    int length = (int)p.size();
-    int idx = (int)p.rfind(L"\\");
-    ECBase::ECString file = p.Right((length - idx) - 1);
+    int slash = (int)path.rfind(L"\\") + 1;
+    ECBase::ECString dir = path.Left(slash);
+    int length = (int)path.size();
+    int idx = (int)path.rfind(L"\\");
+    ECBase::ECString file = path.Right((length - idx) - 1);
     wchar_t cwd[0x104];
     GetCurrentDirectoryW(0x104, cwd);
     SetCurrentDirectoryW(dir.c_str());
@@ -338,7 +337,7 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
 
 namespace
 {
-typedef ECBase::ECHashMap<ECBase::ECString, unsigned int>::Base PreloadedMap;
+typedef ECBase::ECHashMap<ECBase::ECString, BINK *>::Base PreloadedMap;
 } // namespace
 
 // FUNCTION: 0x00468D00
@@ -375,7 +374,7 @@ bool Renderer::MoviePlayerInternal::Preload(ECBase::ECString *name)
     {
         return false;
     }
-    preloaded.Insert(path, (unsigned int &)bink);
+    preloaded.Insert(path, bink);
     return true;
 }
 
@@ -424,10 +423,10 @@ struct PreloadedMapAccess : PreloadedMap
 void Renderer::MoviePlayerInternal::ClearPreloaded()
 {
     Multithreading::ScopedLock lock(&mutex, true);
-    ECBase::ECHashMap<ECBase::ECString, unsigned int>::Cursor cursor = preloaded.First();
+    ECBase::ECHashMap<ECBase::ECString, BINK *>::Cursor cursor = preloaded.First();
     while (cursor.second)
     {
-        BINK *bink = (BINK *)preloaded.GetValue(cursor);
+        BINK *bink = preloaded.GetValue(cursor);
         if (bink)
             BinkClose(bink);
         preloaded.Next(cursor);
@@ -457,7 +456,7 @@ void Renderer::MoviePlayerInternal::OpenMovie(const ECBase::ECString &path, bool
     field4C = -1;
     if (preloaded.HasKey(path))
     {
-        binkHandle = reinterpret_cast<BINK *>(preloaded[path]);
+        binkHandle = preloaded[path];
         preloaded.erase(path);
     }
     else

@@ -185,7 +185,7 @@ void Renderer::FBEffectBuilderXML2::OnCharacterData(wchar_t *text, int length)
 // FUNCTION: 0x00469CA0
 void __cdecl Renderer::FBEffectBuilderXML2::CharacterDataHandler(void *userData, wchar_t *text, int length)
 {
-    ((FBEffectBuilderXML2 *)userData)->OnCharacterData(text, length);
+    static_cast<FBEffectBuilderXML2 *>(userData)->OnCharacterData(text, length);
 }
 
 namespace Renderer
@@ -382,9 +382,9 @@ buildFilter:
 // From
 // src/Rendering/0x0046A1B0_Renderer_FBEffectBuilderXML2_EndElementHandler.cpp
 // FUNCTION: 0x0046A1B0
-void __cdecl Renderer::FBEffectBuilderXML2::EndElementHandler(Renderer::FBEffectBuilderXML2 *userData, wchar_t *name)
+void __cdecl Renderer::FBEffectBuilderXML2::EndElementHandler(void *userData, wchar_t *name)
 {
-    userData->OnEndElement(name);
+    static_cast<FBEffectBuilderXML2 *>(userData)->OnEndElement(name);
 }
 
 // FUNCTION: 0x0046A1C0
@@ -478,7 +478,7 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
 // FUNCTION: 0x0046A340
 void __cdecl Renderer::FBEffectBuilderXML2::StartElementHandler(void *userData, wchar_t *name, wchar_t **attrs)
 {
-    ((FBEffectBuilderXML2 *)userData)->OnStartElement(name, attrs);
+    static_cast<FBEffectBuilderXML2 *>(userData)->OnStartElement(name, attrs);
 }
 
 // FUNCTION: 0x0046A360

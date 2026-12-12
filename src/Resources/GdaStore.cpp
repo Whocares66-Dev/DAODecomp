@@ -170,11 +170,11 @@ template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(
 // FUNCTION: 0x004E04D0 stdext::_Hash<stdext::_Hmap_traits<int,TwoDimArrayCache::Entry*> >::erase(std::list<std::pair<int const, TwoDimArrayCache::Entry *>, std::allocator<std::pair<int const, TwoDimArrayCache::Entry *> > >::_Iterator<1>, std::list<std::pair<int const, TwoDimArrayCache::Entry *>, std::allocator<std::pair<int const, TwoDimArrayCache::Entry *> > >::_Iterator<1>)
 
 // FUNCTION: 0x004E0590
-C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
+C2DASource *GdaStore::FindTableByName(const ECBase::ECString &name)
 {
-    if (!name->empty())
+    if (!name.empty())
     {
-        unsigned int key = name->Trim(L" \t").ToLowerAscii().Crc32();
+        unsigned int key = name.Trim(L" \t").ToLowerAscii().Crc32();
         if (nameMap.entries.find(key) != nameMap.entries.end())
             return nameMap.entries[key];
         if (environmentTables.Contains(key))

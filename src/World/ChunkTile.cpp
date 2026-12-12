@@ -456,7 +456,7 @@ void EC::CExteriorChunk::ReleaseDetailRef(int level)
 }
 
 // FUNCTION: 0x005CC6F0
-unsigned int ECBase::ECString::LowerCaseCrc32()
+unsigned int ECBase::ECString::LowerCaseCrc32() const
 {
     return CrcOf(ToLowerAscii());
 }

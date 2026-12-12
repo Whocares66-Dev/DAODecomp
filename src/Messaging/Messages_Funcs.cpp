@@ -2,6 +2,14 @@
 #include <istream>
 #include "Endian.h"
 #include "Math/Color4f.h"
+#include "Point2i.h"
+#include "Rect.h"
+#include <limits.h>
+
+Point2i Point2i::s_invalid(INT_MIN, INT_MIN);
+
+// FUNCTION: 0x00ACEE70
+Rect Rect::s_invalid = {Point2i::s_invalid.x, Point2i::s_invalid.y, Point2i::s_invalid.x, Point2i::s_invalid.y};
 
 namespace Messages
 {

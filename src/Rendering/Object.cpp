@@ -92,7 +92,6 @@ ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
 // FUNCTION: 0x00ACF770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default''
 // FUNCTION: 0x00AD5DF0 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default''
 // FUNCTION: 0x00ACF780 `dynamic initializer for 'ECBase::ECDynArray<Animation::BlendNode>::s_default''
-template <> Animation::BlendNode ECBase::ECDynArray<Animation::BlendNode>::s_default = Animation::BlendNode();
 
 namespace
 {

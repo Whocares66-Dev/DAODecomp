@@ -1,12 +1,11 @@
 #pragma once
+#include <d3d9.h>
 
 namespace Graphics
 {
-class LockedRect
+class LockedRect : public D3DLOCKED_RECT
 {
   public:
     LockedRect();
-    int pitch;  // +0x0
-    void *bits; // +0x4
 };
 } // namespace Graphics

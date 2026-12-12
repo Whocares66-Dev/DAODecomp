@@ -229,7 +229,7 @@ static inline StructReader StructById(StructReader &reader, unsigned id)
 
 } // namespace Gff4
 
-bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
+bool __cdecl SetModelGoreThreshold(AnimBase *model, float goreLevel);
 
 static inline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
@@ -1885,7 +1885,7 @@ void EC::Cutscene::Actor::ActionSetGore::Update(float dt, float tLocal)
     AnimBase *entity = actor->GetEntity();
     if (entity != 0)
     {
-        SetModelGoreThreshold(static_cast<AnimBaseWield *>(entity), gore);
+        SetModelGoreThreshold(entity, gore);
     }
 }
 
@@ -1903,7 +1903,7 @@ void EC::Cutscene::Actor::ActionSetGore::Reset()
     AnimBase *entity = actor->GetEntity();
     if (entity != 0)
     {
-        SetModelGoreThreshold(static_cast<AnimBaseWield *>(entity), 0.0f);
+        SetModelGoreThreshold(entity, 0.0f);
     }
 }
 
@@ -6823,7 +6823,7 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
                     {
                         s_followerAniHackEntries.map[keyA].name = value;
                         GdaStore *store = g_rules->gdaStore;
-                        C2DASource *sub = store->FindTableByName(&tableName);
+                        C2DASource *sub = store->FindTableByName(tableName);
                         if (sub != 0)
                         {
                             int colName = sub->FindColumn(0x43c8d895);
@@ -7465,7 +7465,7 @@ bool CutscenePlayer::Update(float dt)
                 {
                     state = 7;
                     static_cast<GameModeMovie *>(g_clientExoApp->GetGameModeController()->modes[10])
-                        ->PlayMovie(&(animatic + L".bik"));
+                        ->PlayMovie(animatic + L".bik");
                 }
             }
         }

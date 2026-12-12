@@ -15,8 +15,8 @@ int Graphics::TextureInternal::s_totalTextureBytes;
 // FUNCTION: 0x00554430
 Graphics::LockedRect::LockedRect()
 {
-    pitch = 0;
-    bits = 0;
+    Pitch = 0;
+    pBits = 0;
 }
 
 // From
@@ -64,12 +64,12 @@ void Graphics::Texture2D::GetDynamicData(int level, int *rect, LockedRect *locke
     {
         systemCopy = ::operator new(size);
     }
-    locked->pitch = GetBytesPerPixel() * GetWidth();
-    int t1 = GetBytesPerPixel() * rect[0] + rect[1] * locked->pitch;
-    locked->bits = static_cast<char *>(systemCopy) + t1;
+    locked->Pitch = GetBytesPerPixel() * GetWidth();
+    int t1 = GetBytesPerPixel() * rect[0] + rect[1] * locked->Pitch;
+    locked->pBits = static_cast<char *>(systemCopy) + t1;
     int s2 = GetBytesPerPixel() * rect[0];
-    int d = (rect[3] - rect[1]) * locked->pitch - s2;
-    lockedSpan = (GetBytesPerPixel() * rect[2] - locked->pitch) + d;
+    int d = (rect[3] - rect[1]) * locked->Pitch - s2;
+    lockedSpan = (GetBytesPerPixel() * rect[2] - locked->Pitch) + d;
 }
 
 // From src/Rendering/0x005545C0_Graphics_Texture2D_UnlockTopLevel.cpp
@@ -166,18 +166,18 @@ bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused)
     int height = GetHeight() >> level;
     int scene = GetBytesPerPixel();
     LockedRect lr;
-    int rect[4];
-    rect[1] = 0;
-    rect[0] = 0;
-    rect[3] = height;
-    rect[2] = width;
-    LockLevel(level, rect, &lr, 0);
-    if (lr.bits == 0)
+    RECT rect;
+    rect.top = 0;
+    rect.left = 0;
+    rect.bottom = height;
+    rect.right = width;
+    LockLevel(level, &rect, &lr, 0);
+    if (lr.pBits == 0)
     {
         UnlockLevel(level);
         return false;
     }
-    memcpy(lr.bits, src, scene * height * width);
+    memcpy(lr.pBits, src, scene * height * width);
     UnlockLevel(level);
     return true;
 }
@@ -187,13 +187,13 @@ bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused)
 bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unused)
 {
     Graphics::LockedRect lr;
-    int lockRect[4];
-    lockRect[1] = 0;
-    lockRect[0] = 0;
-    lockRect[3] = GetHeight();
-    lockRect[2] = GetWidth();
-    LockLevel(level, lockRect, &lr, 0);
-    char *bits = static_cast<char *>(lr.bits);
+    RECT lockRect;
+    lockRect.top = 0;
+    lockRect.left = 0;
+    lockRect.bottom = GetHeight();
+    lockRect.right = GetWidth();
+    LockLevel(level, &lockRect, &lr, 0);
+    char *bits = static_cast<char *>(lr.pBits);
     if (bits == 0)
     {
         UnlockLevel(level);
@@ -204,7 +204,7 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
     ECBase::ECString text;
     for (int y = rect[1]; y <= rect[3]; ++y)
     {
-        char *src = bits + lr.pitch * y + rect[0] * pixel;
+        char *src = bits + lr.Pitch * y + rect[0] * pixel;
         char *dest = buffer + (y - rect[1]) * count;
         memcpy(dest, src, count);
     }
@@ -216,14 +216,14 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
 // FUNCTION: 0x00554A10
 bool Graphics::Texture2D::WriteRect(int *rect, char *buffer, int level, int unused)
 {
-    int area[4];
+    RECT area;
     LockedRect lr;
-    area[1] = 0;
-    area[0] = 0;
-    area[3] = (GetHeight() >> level) - 1;
-    area[2] = (GetWidth() >> level) - 1;
-    LockLevel(level, area, &lr, 0);
-    char *bits = static_cast<char *>(lr.bits);
+    area.top = 0;
+    area.left = 0;
+    area.bottom = (GetHeight() >> level) - 1;
+    area.right = (GetWidth() >> level) - 1;
+    LockLevel(level, &area, &lr, 0);
+    char *bits = static_cast<char *>(lr.pBits);
     if (bits == 0)
     {
         UnlockLevel(level);
@@ -236,7 +236,7 @@ bool Graphics::Texture2D::WriteRect(int *rect, char *buffer, int level, int unus
     {
         do
         {
-            memcpy(bits + rect[0] * scene + y * lr.pitch, buffer + (y - rect[1]) * count, count);
+            memcpy(bits + rect[0] * scene + y * lr.Pitch, buffer + (y - rect[1]) * count, count);
             ++y;
         } while (y <= rect[3]);
     }
@@ -251,7 +251,7 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int 
     LockedRect source;
     LockedRect destination;
     srcTexture->LockLevel(level, srcRect, &source, 2);
-    const char *sourceBits = static_cast<const char *>(source.bits);
+    const char *sourceBits = static_cast<const char *>(source.pBits);
     srcTexture->UnlockLevel(level);
     if (sourceBits == 0)
     {
@@ -259,15 +259,15 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int 
     }
 
     LockLevel(level, dstRect, &destination, 0);
-    char *destinationBits = static_cast<char *>(destination.bits);
+    char *destinationBits = static_cast<char *>(destination.pBits);
     if (destinationBits == 0)
     {
         UnlockLevel(level);
         return false;
     }
 
-    int sourcePitch = source.pitch;
-    int destinationPitch = destination.pitch;
+    int sourcePitch = source.Pitch;
+    int destinationPitch = destination.Pitch;
     int bytesPerUnit = GetBytesPerPixel();
     int height = srcRect[3] - srcRect[1];
     int width = srcRect[2] - srcRect[0];
@@ -290,18 +290,18 @@ bool Graphics::Texture2D::CopyRectFrom(Texture2D *srcTexture, int *srcRect, int 
 bool Graphics::Texture2D::LockTopLevel(int *width, int *height, int *pitch, void **bits)
 {
     Graphics::LockedRect lr;
-    int rect[4];
-    rect[1] = 0;
-    rect[0] = 0;
-    rect[3] = GetHeight();
-    rect[2] = GetWidth();
-    LockLevel(0, rect, &lr, 0);
-    if (lr.bits != 0)
+    RECT rect;
+    rect.top = 0;
+    rect.left = 0;
+    rect.bottom = GetHeight();
+    rect.right = GetWidth();
+    LockLevel(0, &rect, &lr, 0);
+    if (lr.pBits != 0)
     {
-        *bits = lr.bits;
+        *bits = lr.pBits;
         *width = GetWidth();
         *height = GetHeight();
-        *pitch = lr.pitch;
+        *pitch = lr.Pitch;
         return true;
     }
     return false;
@@ -366,6 +366,9 @@ int Graphics::TextureInternal::GetKind()
 }
 
 // folded in the exe with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
-__declspec(noinline) Graphics::LockedBox::LockedBox() : RowPitch(0), SlicePitch(0), pBits(0)
+__declspec(noinline) Graphics::LockedBox::LockedBox()
 {
+    RowPitch = 0;
+    SlicePitch = 0;
+    pBits = 0;
 }

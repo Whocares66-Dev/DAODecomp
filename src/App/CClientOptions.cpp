@@ -1384,6 +1384,8 @@ MapWithDescriptor DAT_00c329b4((LocString()));
 
 MapWithDescriptor DAT_00c329ec((LocString()));
 
+template <>
+ECBase::ECDynArray<ECBase::ECString> ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::s_default(0);
 
 template <>
 Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();
@@ -1392,7 +1394,9 @@ Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_def
 // FUNCTION: 0x00AD0260 `dynamic initializer for 'DAT_00c3297c''
 // FUNCTION: 0x00AD0290 `dynamic initializer for 'DAT_00c329b4''
 // FUNCTION: 0x00AD02C0 `dynamic initializer for 'DAT_00c329ec''
+// FUNCTION: 0x00AD02F0 `dynamic initializer for 'ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::s_default''
 // FUNCTION: 0x00AD0310 `dynamic initializer for 'ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default''
+// FUNCTION: 0x00AD6430 `dynamic atexit destructor for 'ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::s_default''
 // FUNCTION: 0x00AD6440 `dynamic atexit destructor for 'DAT_00c32944''
 // FUNCTION: 0x00AD6450 `dynamic atexit destructor for 'DAT_00c3297c''
 // FUNCTION: 0x00AD6460 `dynamic atexit destructor for 'DAT_00c329b4''

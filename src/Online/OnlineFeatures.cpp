@@ -3117,7 +3117,10 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         if (type != 5)
         {
             stat.value = value;
-            stat.text = text.size() ? static_cast<char *>(narrowText) : 0;
+            if (text.size())
+                stat.text = narrowText;
+            else
+                stat.text = 0;
         }
         else
         {

@@ -351,7 +351,7 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *hea
                 rc.bottom = height;
                 rc.right = width;
                 tex->LockLevel(level, &rc, &lr, 0);
-                unsigned char *dst = static_cast<unsigned char *>(lr.bits);
+                unsigned char *dst = static_cast<unsigned char *>(lr.pBits);
                 if (format->id == DDSFormat::R8G8B8)
                 {
                     unsigned int dstOffset = 0;
@@ -419,7 +419,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
             rect.right = width;
             texture->LockFace(face, level, &rect, &locked, 0);
 
-            unsigned char *dst = static_cast<unsigned char *>(locked.bits);
+            unsigned char *dst = static_cast<unsigned char *>(locked.pBits);
             if (format->id == DDSFormat::R8G8B8)
             {
                 unsigned dstOffset = 0;
@@ -631,12 +631,12 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                     tex->LockLevel(k, &rc, &lr, 0);
                     unsigned int across = (format->blockDim - rc.left + rc.right - 1) / format->blockDim;
                     unsigned int rowBytes = across * format->destinationBytes;
-                    unsigned char *bits = static_cast<unsigned char *>(lr.bits);
+                    unsigned char *bits = static_cast<unsigned char *>(lr.pBits);
                     const unsigned char *rowSrc = src;
                     for (unsigned int r = 0; r < (format->blockDim - rc.top + rc.bottom - 1) / format->blockDim; ++r)
                     {
                         memcpy(bits, rowSrc, rowBytes);
-                        bits += lr.pitch;
+                        bits += lr.Pitch;
                         rowSrc += rowBytes;
                     }
                     tex->UnlockLevel(k);
@@ -775,7 +775,7 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
                     region.right = mipWidth;
                     Graphics::LockedRect locked;
                     texture->LockFace(face, level, &region, &locked, 0);
-                    memcpy(locked.bits, source, count);
+                    memcpy(locked.pBits, source, count);
                     texture->UnlockFace(face, level);
                     int halfWidth = mipWidth >> 1;
                     if (halfWidth > 0)

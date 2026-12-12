@@ -11,10 +11,7 @@ class XMLParser : public IXMLParser
     virtual ~XMLParser();
     virtual bool Parse();
     virtual void *GetExpatParser();
-    union {
-        ExpatParser *expat;
-        void **unk4;
-    };
+    ExpatParser *expat; // +0x04
     void *buffer;
     unsigned int length;
 };

@@ -199,7 +199,7 @@ __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
     rect.right = this->header->width;
     this->texture->LockLevel(0, &rect, &lr, 0);
     unsigned size = (unsigned)this->header->height * (unsigned)this->header->width * (unsigned)this->format->dstBpp;
-    memcpy(lr.bits, decoded, size);
+    memcpy(lr.pBits, decoded, size);
     this->texture->UnlockLevel(0);
     operator delete(decoded);
     return true;

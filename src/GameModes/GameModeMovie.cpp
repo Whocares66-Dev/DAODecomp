@@ -72,12 +72,12 @@ Messages::ClassInfo *SkipMovieMessage::GetType() const
 }
 
 // FUNCTION: 0x006DBEF0
-bool GameModeMovie::StartMovie(ECBase::ECString *name)
+bool GameModeMovie::StartMovie(const ECBase::ECString &name)
 {
     if (g_graphics->GetMoviePlayer() != 0)
     {
-        ECBase::ECString local(*name);
-        if ((int)name->find(L':', 0) >= 0 || ECResMan::Manager()->ResolveFilePath(&local))
+        ECBase::ECString local(name);
+        if ((int)name.find(L':', 0) >= 0 || ECResMan::Manager()->ResolveFilePath(&local))
         {
             Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
             return player->Play(local, false);
@@ -144,7 +144,7 @@ void GameModeMovie::Update(float dt)
             {
                 ECBase::ECString name(*queue->At(0));
                 queue->RemoveAt(0);
-                StartMovie(&name);
+                StartMovie(name);
                 return;
             }
         }
@@ -214,20 +214,20 @@ GameModeMovie::GameModeMovie(GameModeController *controller, CameraRig *camera)
 }
 
 // FUNCTION: 0x006DC660
-void GameModeMovie::QueueMovie(ECBase::ECString *name)
+void GameModeMovie::QueueMovie(const ECBase::ECString &name)
 {
-    if (name->size() > 0u)
+    if (name.size() > 0u)
     {
-        movieQueue.push_back(*name);
+        movieQueue.push_back(name);
     }
 }
 
 // FUNCTION: 0x006DC680
-void GameModeMovie::PlayMovie(ECBase::ECString *name)
+void GameModeMovie::PlayMovie(const ECBase::ECString &name)
 {
     if (!disabled)
     {
-        if (name->size() > 0u)
+        if (name.size() > 0u)
         {
             QueueMovie(name);
         }
@@ -247,8 +247,8 @@ unsigned char GameModeMovie::PlayStartupMovies()
         const unsigned count = options->startupMovies.size();
         for (unsigned index = 0; index < count; ++index)
         {
-            ECBase::ECString *name = &options->GetStartupMovie(index);
-            if (name->size() > 0u)
+            const ECBase::ECString &name = options->GetStartupMovie(index);
+            if (name.size() > 0u)
             {
                 QueueMovie(name);
             }
@@ -256,7 +256,7 @@ unsigned char GameModeMovie::PlayStartupMovies()
         if (movieQueue.size() != 0)
         {
             returnToStartMenu = true;
-            PlayMovie(const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(ECBase::ECString())));
+            PlayMovie(ECBase::ECString());
             return 1;
         }
     }

@@ -13,7 +13,6 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
-#include "ScriptCommand.h"
 #include "Graphics/ISceneInstance.h"
 #include <windows.h>
 #include <xmmintrin.h>

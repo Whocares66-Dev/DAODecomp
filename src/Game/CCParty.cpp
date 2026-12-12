@@ -38,7 +38,6 @@
 #include "PartyStoredItem.h"
 #include "PartyPickerEntry.h"
 #include "Inventory.h"
-#include "ObjectIDArrayIteratorImpl.h"
 #include "Equipment.h"
 #include "Backpack.h"
 #include "PlotItems.h"
@@ -916,7 +915,7 @@ void CCParty::SetHero(CCCreature *creature)
         {
             ECBase::ECString name("background_defaults");
             GdaStore *store = g_rules->gdaStore;
-            C2DASource *table = store->FindTableByName(&name);
+            C2DASource *table = store->FindTableByName(name);
             found = table->GetIntByRowId(bgIndex, 0x1873d3e9, &stringId);
         }
         if (found)
@@ -1354,15 +1353,10 @@ template <class T> inline ECBase::ECString *ObjectIDArrayMemberLookup<T>::GetMem
 
 // FUNCTION: 0x00631A10 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
-// FUNCTION: 0x00631A30
-template <>
-inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::CreateMemberIterator()
-{
-    return new ObjectIDArrayIteratorImpl(&this->value);
-}
+// FUNCTION: 0x00631A30 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00631A60
-inline SmartData::IAttribute *ObjectIDArrayIteratorImpl::GetValue()
+SmartData::IAttribute *ObjectIDArrayIteratorImpl::GetValue()
 {
     CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
     if (o != 0)
@@ -1372,42 +1366,7 @@ inline SmartData::IAttribute *ObjectIDArrayIteratorImpl::GetValue()
     return &SmartData::g_nullAttribute;
 }
 
-inline ObjectIDArrayIteratorImpl::ObjectIDArrayIteratorImpl()
-{
-}
-
-// The exe's slots 1-3 are the shared stubs (0x007268B0, 0x007267D0, 0x007B51E0): the linker folds these.
-inline void ObjectIDArrayIteratorImpl::MoveNext()
-{
-    ++index;
-}
-
-inline bool ObjectIDArrayIteratorImpl::IsValid()
-{
-    return index >= 0 && index < (int)arr->size();
-}
-
-inline unsigned int ObjectIDArrayIteratorImpl::GetKey()
-{
-    return index;
-}
-
-// FUNCTION: 0x00631AB0
-template <>
-inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::FindMember(
-    unsigned int token)
-{
-    ECBase::ECDynArray<unsigned int> *array = GetValueAddress();
-    if (token < array->InlineSize())
-    {
-        CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
-        if (obj)
-        {
-            return static_cast<SmartData::IAttribute *>(obj);
-        }
-    }
-    return &SmartData::g_nullAttribute;
-}
+// FUNCTION: 0x00631AB0 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 // FUNCTION: 0x00631B30 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -3295,7 +3254,7 @@ void CCParty::BuildPartyPickerList()
         tableName = g_clientExoApp->GetModule()->GetPartyPicker();
     }
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = store->FindTableByName(&tableName);
+    C2DASource *table = store->FindTableByName(tableName);
     if (table)
     {
         int row;

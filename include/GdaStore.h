@@ -28,7 +28,7 @@ class GdaStore
     C2DASource *FindTable(unsigned int tableId); // 0x004DF580
     // 0x004E0590: the table whose name hashes (trimmed, lowercased, Crc32) to a
     // key of the name map.
-    C2DASource *FindTableByName(ECBase::ECString *name);   // 0x004E0590
+    C2DASource *FindTableByName(const ECBase::ECString &name); // 0x004E0590
     int LoadEnvironmentTables();                           // 0x004E0EA0
     void Load();                                           // 0x004E0BF0
     int DeleteNamedTables();                               // 0x004DF870

@@ -25,7 +25,7 @@ class MaterialObjectBuilderXML2 : public XMLParser2::IBuilder
     virtual void CharacterData(const wchar_t *, int);
     virtual MaterialObject *TakeMaterialObject();                                      // 0x00507700
     virtual void ReadAttributes(const wchar_t **);                                     // 0x00508220
-    MaterialObjectBuilderXML2(void *parser, Graphics::MaterialObject *materialObject); // 0x00507FE0
+    MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser, Graphics::MaterialObject *materialObject); // 0x00507FE0
     MaterialObjectBuilderXML2(XMLParser2::IXMLParser *parser,
                               Graphics::GraphicsDriver *device); // 0x00508110
 

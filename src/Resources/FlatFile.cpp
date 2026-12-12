@@ -18,6 +18,8 @@
 #include <utility>
 #include <vector>
 
+extern template Gff4::Field ECBase::ECDynArray<Gff4::Field>::s_default;
+
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
 namespace

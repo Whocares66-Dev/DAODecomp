@@ -159,7 +159,7 @@ void Graphics::GraphicsDriver::UploadTextureLevel(Texture2D *texture, int level,
 {
     LockedRect locked;
     texture->LockLevel(level, rect, &locked, flags);
-    memcpy(locked.bits, source->bits, texture->lockedSpan);
+    memcpy(locked.pBits, source->pBits, texture->lockedSpan);
     texture->UnlockLevel(level);
 }
 

@@ -6,10 +6,10 @@
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CCItem.h"
-#include "Store.h"
 #include "CCModule.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
+#include "Store.h"
 
 #include "BuyItemMessage.h"
 #include "CExoGFF.h"

@@ -1237,6 +1237,8 @@ bool SaveGame::Read(ECBase::ECString *path)
     return ok;
 }
 
+// FUNCTION: 0x00645A50 ECBase::ECList<ECFileAccess::DirectoryEntry>::Clear
+
 // FUNCTION: 0x00645A60
 ECBase::ECString __stdcall SaveGame::MakeNewHeroFolderName()
 {
@@ -1566,6 +1568,8 @@ void SaveGame::RecordStorySoFarLevelUp()
         }
     }
 }
+
+// FUNCTION: 0x00647250 std::vector<SaveGame::AddInNames>::resize(unsigned int)
 
 // FUNCTION: 0x00647280
 bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)

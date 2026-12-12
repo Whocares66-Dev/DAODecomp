@@ -20,7 +20,7 @@ template <> class ECHashParams<ECString>
     };
     size_t operator()(const ECString &key) const
     {
-        return Crc32Wide(const_cast<wchar_t *>(key.c_str()), key.length());
+        return Crc32Wide(key.c_str(), key.length());
     }
     bool operator()(const ECString &left, const ECString &right) const
     {
@@ -41,11 +41,11 @@ template <> class ECHashParams<ECString *>
     };
     size_t operator()(ECString *const &key) const
     {
-        return Crc32Wide(const_cast<wchar_t *>(key->c_str()), key->length());
+        return Crc32Wide(key->c_str(), key->length());
     }
     bool operator()(ECString *const &left, ECString *const &right) const
     {
-        return static_cast<const ECString &>(*left).compare(static_cast<const ECString &>(*right)) < 0;
+        return left->compare(*right) < 0;
     }
 };
 } // namespace ECBase

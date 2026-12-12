@@ -1603,6 +1603,8 @@ void SoundEventInstance::OnStop()
     pauseCategories.Clear(false);
 }
 
+typedef WStringMap<CategoryDuckingEvent *> CategoryMap;
+
 // FUNCTION: 0x005B9330
 bool SoundEventInstance::Stop(bool immediate)
 {
@@ -1614,7 +1616,6 @@ bool SoundEventInstance::Stop(bool immediate)
             timeAudible = 9999.0f;
         }
         OnStop();
-        typedef WStringMap<CategoryDuckingEvent *> CategoryMap;
         ECBase::ECString category;
         GetCategoryName(category);
         if (category.size() != 0)
@@ -2152,32 +2153,12 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
     return resolved;
 }
 
-typedef WStringMap<CategoryDuckingEvent *> CategoryMap;
-
-static inline const SoundSettings &Settings(const SoundManager *manager)
-{
-    return manager->settings;
-}
-
-struct FindResultPlacementTag
-{
-};
-
-inline void *operator new(size_t, unsigned char *p, FindResultPlacementTag)
-{
-    return p;
-}
-
-#pragma strict_gs_check(on)
-
 // FUNCTION: 0x005BAC80
 bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
 {
-    // VC8 copies the contiguous settings block before OnStart.
-    float settingsSnapshot[sizeof(SoundSettings) / sizeof(float)];
     if (content != 0)
     {
-        memcpy(settingsSnapshot, &Settings(SoundManager::Get()), sizeof(settingsSnapshot));
+        SoundSettings settings = GetSoundSettings(SoundManager::Get());
         OnStart();
         if (musicTrack.name.size() != 0)
         {
@@ -2187,59 +2168,38 @@ bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
                 mc->PlayTrack(&musicTrack);
             }
         }
-        struct
-        {
-            __declspec(align(4)) unsigned char searchStorage[sizeof(CategoryMap::FindResult)];
-            ECBase::ECString name;
-        } category;
+        ECBase::ECString category;
         if (content->EnsureEventLoaded())
         {
             ApplyEventProperties();
-            GetCategoryName(category.name);
+            GetCategoryName(category);
             if (cutsceneScale)
             {
                 int m = SoundManager::Get()->gameMode;
                 if (m == 4 || m == 5)
                 {
-                    int idx = category.name.Find(L"VO", 0);
+                    int idx = category.Find(L"VO", 0);
                     if (idx < 0 && distanceScale == 1.0f)
                     {
-                        if (category.name != L"CRambient_ss")
+                        if (category != L"CRambient_ss" && category != L"dog_main" && category != L"dog_ambient")
                         {
-                            if (category.name != L"dog_main")
-                            {
-                                if (category.name != L"dog_ambient")
-                                {
-                                    const size_t scaleIndex =
-                                        offsetof(SoundSettings, conversationDistanceScale) / sizeof(float);
-                                    distanceScale = settingsSnapshot[scaleIndex];
-                                    ApplyMaxDistanceScale();
-                                }
-                            }
+                            distanceScale = settings.conversationDistanceScale;
+                            ApplyMaxDistanceScale();
                         }
-                        {
-                            ECBase::ECString p(L"cutscene");
-                            SetParameter(p, 1.0f, 0);
-                        }
+                        SetParameter(L"cutscene", 1.0f, false);
                     }
                 }
             }
             SoundManager::Get()->TestOcclusion(this, true);
-            EclipsePrivate::CContent *c = content;
-            if (c->Play(startPaused))
+            if (content->Play(startPaused))
             {
                 notWanted = 0;
-                SoundEventInstance *self = this;
-                SoundManager::Get()->liveInstances.FindOrAppend(self);
+                SoundManager::Get()->liveInstances.FindOrAppend(this);
                 timeSinceStart = 0.0f;
-                if (category.name.size() != 0)
+                if (category.size() != 0)
                 {
-                    const CategoryMap::FindResult *__restrict found =
-                        new (category.searchStorage, FindResultPlacementTag())
-                            CategoryMap::FindResult(SoundManager::Get()->categoryDuckingEvents.Find(category.name));
                     CategoryMap::FindResult entry;
-                    entry.it = found->it;
-                    entry.found = found->found;
+                    entry = SoundManager::Get()->categoryDuckingEvents.Find(category);
                     if (entry.found)
                     {
                         CategoryDuckingEvent *event = SoundManager::Get()->categoryDuckingEvents.GetFoundValue(entry);
@@ -2262,8 +2222,6 @@ bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
         return true;
     return false;
 }
-
-#pragma strict_gs_check(off)
 
 // From src/Audio/0x005BAF30_SoundEventInstance_PinProject.cpp
 // FUNCTION: 0x005BAF30

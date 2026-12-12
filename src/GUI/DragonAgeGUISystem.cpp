@@ -3078,7 +3078,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::InvokeCallbackMessage &
     GuiMovie *movie = scaleformManager->FindMovie(message.movieName);
     if (movie != 0)
     {
-        ECBase::ECString a = const_cast<ECBase::ECString &>(message.argument).Trim(L" \t");
+        ECBase::ECString a = message.argument.Trim(L" \t");
         GFxValue result;
         GFxValue args(a.c_str());
         movie->Invoke(message.functionName.ToNarrow().c_str(), &result, &args, 1);

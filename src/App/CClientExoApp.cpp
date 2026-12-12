@@ -1061,16 +1061,19 @@ ECBase::ECString *LoadModuleSkipUnauthorizedMessage::GetName()
 
 // FUNCTION: 0x005D62F0 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
+// FUNCTION: 0x005D6320 [thunk]:SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x005D6330 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames>::operator[]
 
-// FUNCTION: 0x005D6400
-template <>
-ECBase::ECString *ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(unsigned int *array, unsigned int index)
+// FUNCTION: 0x005D63E0 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
+// FUNCTION: 0x005D6400 ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName
+template <class T> ECBase::ECString *ExplicitObjectIDMemberLookup<T>::GetMemberName(T *, T index)
 {
     static ECBase::ECString s_name;
-    ((&s_name))->IntToWide(index);
+    s_name.IntToWide(index);
     return &s_name;
 }
 
@@ -1388,36 +1391,28 @@ ModuleInfo::ModuleInfo(const ECBase::ECString &name, const ECBase::ECString &dis
 // From src/World/0x005D6F90_ModuleInfo_ModuleInfo.cpp
 // FUNCTION: 0x005D6F90 ModuleInfo::~ModuleInfo
 
-// FUNCTION: 0x005D7010
-template <>
-void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                           SmartData::ObserverNotification>::FindMember(unsigned int id)
+template <class T> inline void *ExplicitObjectIDMemberLookup<T>::FindMemberPolicy(T *, unsigned int id)
 {
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
     {
-        return static_cast<IAttribute *>(object);
+        return static_cast<SmartData::IAttribute *>(object);
     }
     return &SmartData::g_nullAttribute;
 }
 
-// FUNCTION: 0x005D7040
-template <>
-bool SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                          SmartData::ObserverNotification>::HasMember(unsigned int id)
+template <class T> inline bool ExplicitObjectIDMemberLookup<T>::HasMemberPolicy(T *, unsigned int id)
 {
     return g_clientExoApp->GetObjectById(id) != 0;
 }
 
-// FUNCTION: 0x005D7060
-template <>
-ECBase::ECString *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData::InternalStorage,
-                                       SmartData::ObserverNotification>::GetMemberName(unsigned int id)
-{
-    return ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName(&id, id);
-}
+// FUNCTION: 0x005D7010 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
-// FUNCTION: 0x005D7080 ECBase::ECList<?>::front
+// FUNCTION: 0x005D7040 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
+
+// FUNCTION: 0x005D7060 SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
+
+// FUNCTION: 0x005D7080 ECBase::ECList<ECFileAccess::DirectoryEntry>::front
 
 // FUNCTION: 0x005D7180
 void CClientExoApp::ShutdownGame()
@@ -2740,4 +2735,5 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
 
 // FUNCTION: 0x00AD0210 `dynamic initializer for 'ECBase::ECDynArray<SaveGame::AddInNames>::s_default''
 // FUNCTION: 0x00AD63A0 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD63D0 `ExplicitObjectIDMemberLookup<unsigned int>::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD63E0 `dynamic atexit destructor for 'ECBase::ECDynArray<SaveGame::AddInNames>::s_default''

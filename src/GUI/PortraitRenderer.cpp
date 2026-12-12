@@ -7,7 +7,7 @@
 #include "PortraitRenderer.h"
 #include "AIMaster.h"
 #include "ECFileAccess/Aliases.h"
-#include "AnimBaseWield.h"
+#include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
@@ -25,7 +25,7 @@ ECBase::ECString g_TagPaperdoll(L"paperdoll");
 
 ECBase::ECString g_TagPlayer(L"player");
 
-bool SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
+bool SetModelGoreThreshold(AnimBase *model, float goreLevel);
 
 // Render passes this float for each setting that PlaceCamera should read from the portrait table.
 static const float s_unsetCameraValue = 65505.0f;
@@ -420,7 +420,7 @@ void PortraitRenderer::RefreshClone(CAppearance *appearance)
         TexManager::TextureManager::Get()->field_0xa8 = 0;
         creature.LoadAppearance(&local, 0, 0, 1);
         TexManager::TextureManager::Get()->field_0xa8 = saved;
-        SetModelGoreThreshold(static_cast<AnimBaseWield *>(creature.GetAnimation()), 0.0f);
+        SetModelGoreThreshold(creature.GetAnimation(), 0.0f);
         creature.ResetFade();
         if (sourceCreature->appearance->GetAppearanceType() ==
                 sourceCreature->appearance->GetOriginalAppearanceType() &&

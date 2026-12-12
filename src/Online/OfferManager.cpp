@@ -11,6 +11,7 @@
 #include "Offer.h"
 #include <windows.h>
 #include "AddInItem.h"
+#include "PrereqItem.h"
 #include <tinyxml.h>
 #include "AddInItemPriorityLess.h"
 #include "DateTimeLocalization.h"
@@ -18,7 +19,6 @@
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
 #include "OfferManager.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
@@ -41,6 +41,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#pragma intrinsic(_ReadWriteBarrier)
+
 // File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
 // External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
 extern const float kOfferManagerZero = 0.0f;  // 0x00AEC330
@@ -59,10 +61,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern CTlkTable *g_tlkTable;
 
-// From src/Online/0x0049B310_OfferManager_Update.cpp
-
-// From src/Online/0x00497A30_OfferManager_ReleaseOfferSource.cpp
-
 static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(&from, &to);
@@ -70,15 +68,6 @@ static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &fr
 
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
-// the character's address, clamped to the terminator past the end
-// (std::wstring's checked element access)
-static inline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
-{
-    if (i <= s->size())
-        return &(*s)[i];
-    return &(*s)[s->size()];
-}
 
 // From src/Online/0x00497360_Offer_Offer.cpp
 // FUNCTION: 0x00497360
@@ -170,7 +159,6 @@ ECBase::ECDynArray<Offer> *OfferManager::GetOfferList()
 }
 
 // FUNCTION: 0x00497B70 std::vector<Offer>::size
-template std::vector<Offer>::size_type std::vector<Offer>::size() const;
 
 // From src/Online/0x00497B90_Offer_Offer_constOffer.cpp
 // FUNCTION: 0x00497B90
@@ -263,8 +251,8 @@ void Offer::MarkStaleIfOlderThanADay()
 
 static inline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr, unsigned int i)
 {
-    AddInItem *first = (AddInItem *volatile &)arr.RawFirstRef();
-    unsigned int sz = first ? (unsigned int)(arr.RawLast() - first) : 0;
+    AddInItem *first = static_cast<AddInItem *volatile &>(arr.RawFirstRef());
+    unsigned int sz = first ? arr.RawLast() - first : 0;
     if (i < sz)
         return (arr.RawFirstRef())[i];
     return ECBase::ECDynArray<AddInItem>::s_default;
@@ -290,9 +278,11 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
                 {
                     k = 0;
                 }
-                unsigned char b = (unsigned char)(L"0x" + s->CheckedSubstring(i, 2)).WideToLong();
+                unsigned char b = static_cast<unsigned char>((L"0x" + s->CheckedSubstring(i, 2)).WideToLong());
                 b ^= digest[k];
-                *ClampedCharAt(s, i >> 1) = (wchar_t)(b + 0x30);
+                unsigned int index = i >> 1;
+                wchar_t &ch = index <= s->size() ? (*s)[index] : (*s)[s->size()];
+                ch = b + 0x30;
                 k++;
             }
             s->resize(s->size() >> 1);
@@ -860,20 +850,8 @@ AddInItem::AddInItem(const AddInItem &other)
 }
 
 // FUNCTION: 0x0049DA50 ECBase::ECDynArray<Offer>::Clear
-template void ECBase::ECDynArray<Offer>::Clear(bool);
 
-namespace SmartData
-{
-template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value)
-{
-    std::wstringstream stream;
-    text.WriteTo(stream);
-    stream >> *value;
-}
-
-} // namespace SmartData
 // FUNCTION: 0x0049DB50 ECBase::ECDynArray<OfferTag>::ECDynArray
-template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0049E130
 void AddInItem::ParsePRCItem(const TiXmlAttribute *element)
@@ -1283,7 +1261,17 @@ bool AddInItem::ParseOfferFields(const TiXmlElement *root)
     return result;
 }
 
+namespace SmartData
+{
 // FUNCTION: 0x004A06C0 SmartData::StringToValue<short>
+template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value)
+{
+    std::wstringstream stream;
+    text.WriteTo(stream);
+    stream >> *value;
+}
+
+} // namespace SmartData
 
 // FUNCTION: 0x004A0770 SmartData::ValueToString<short>
 
@@ -1583,7 +1571,6 @@ void OfferManager::ClearAddInItems()
 // FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
 
 // FUNCTION: 0x004A29E0 ECBase::ECDynArray<AddInItem>::Clear
-template void ECBase::ECDynArray<AddInItem>::Clear(bool);
 
 // FUNCTION: 0x004A2AE0
 OfferManager::~OfferManager()
@@ -1689,6 +1676,10 @@ ECBase::ECString DAT_00c2b0a8(L"paperdoll");
 // FUNCTION: 0x00ACE9C0 `dynamic initializer for 'DAT_00c2b08c''
 // FUNCTION: 0x00AD5610 `dynamic atexit destructor for 'DAT_00c2b08c''
 ECBase::ECString DAT_00c2b08c(L"player");
+
+// FUNCTION: 0x00ACE9E0 `dynamic initializer for 'ECBase::ECDynArray<PRCItem>::s_default''
+// FUNCTION: 0x00AD5640 `dynamic atexit destructor for 'ECBase::ECDynArray<PRCItem>::s_default''
+template <> PRCItem ECBase::ECDynArray<PRCItem>::s_default = PRCItem();
 
 // FUNCTION: 0x00ACEA00 `dynamic initializer for 'ECBase::ECDynArray<Offer>::s_default''
 // FUNCTION: 0x00ACEA20 `dynamic initializer for 'ECBase::ECDynArray<OfferTag>::s_default''

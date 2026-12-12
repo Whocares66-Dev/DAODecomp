@@ -7,6 +7,7 @@ namespace Fesl
 
 class AccountService;
 class AchievementManager;
+class ChunkService;
 class RankingService;
 class TelemetryManagerImpl;
 class TxnService;
@@ -26,14 +27,14 @@ class ServiceHub
     }
     virtual AccountService *GetService0() = 0;
     virtual void *GetService8() = 0;
-    virtual void *GetService5() = 0;
+    virtual void *GetService3() = 0;
     virtual TxnService *GetService10() = 0;
     virtual void *GetService11() = 0;
-    virtual void *GetService4() = 0;
+    virtual ChunkService *GetService4() = 0;
     virtual RankingService *GetService16() = 0;
     virtual void *GetService17() = 0;
     virtual void *GetService9() = 0;
-    virtual void *GetService18() = 0;
+    virtual void *GetService15() = 0;
     virtual void *GetService7() = 0;
     virtual void *GetManager3() = 0;
     virtual void *GetManager4() = 0;

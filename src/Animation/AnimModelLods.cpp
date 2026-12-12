@@ -46,23 +46,13 @@ static __forceinline void ClearLodMap(AnimModelLods *self, AnimModelLods::ModelM
 // FUNCTION: 0x00A67920
 void AnimModelLods::DeleteAllLodSlots()
 {
-    AnimModelLod **p = lodSlots;
-    unsigned int i = 4;
-    do
+    for (int i = 0; i < 4; ++i)
     {
-        AnimModelLod *m = *p;
-        if (m != 0)
-        {
-            m->~AnimModelLod();
-            ::operator delete(m);
-        }
-        *p = 0;
-        p = p + 1;
-        i = i - 1;
-    } while (i != 0);
+        delete lodSlots[i];
+        lodSlots[i] = 0;
+    }
 }
 
-// From src/Animation/0x00A67960_AnimModelLods_ReleaseCurrentLod.cpp
 // FUNCTION: 0x00A67960
 void AnimModelLods::ReleaseCurrentLod()
 {
@@ -70,72 +60,56 @@ void AnimModelLods::ReleaseCurrentLod()
     for (int i = 0; i < 4; ++i, ++p)
     {
         if (*p != 0 && IsFlag1(*p))
-            {
+        {
             if (!IsFlag2(*p))
-                {
-                AnimModelLod *m = *p;
-                if (m != 0)
-                    {
-                    m->~AnimModelLod();
-                    ::operator delete(m);
-                    }
-                    *p = 0;
-                }
-                else
-                {
-                (*p)->flags ^= 2;
-                }
-                return;
+            {
+                delete *p;
+                *p = 0;
             }
+            else
+            {
+                (*p)->flags ^= 2;
+            }
+            return;
         }
+    }
 }
 
-// From src/Animation/0x00A679C0_AnimModelLods_ReleasePendingLod.cpp
 // FUNCTION: 0x00A679C0
 void AnimModelLods::ReleasePendingLod(unsigned int level)
 {
     AnimModelLod *m = lodSlots[level];
     if (m != 0 && IsFlag2(m))
-        {
+    {
         if (!IsFlag1(m))
-            {
-                m->~AnimModelLod();
-                ::operator delete(m);
-                lodSlots[level] = 0;
-                return;
-            }
+        {
+            delete m;
+            lodSlots[level] = 0;
+            return;
+        }
         lodSlots[level]->flags ^= 4;
     }
 }
 
-// From src/Animation/0x00A67A20_AnimModelLods_ReleaseCurrentLodsInMask.cpp
 // FUNCTION: 0x00A67A20
 void AnimModelLods::ReleaseCurrentLodsInMask(unsigned int levelMask)
 {
     AnimModelLod **p = lodSlots;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; ++i, ++p)
     {
         if ((levelMask & (1u << i)) != 0 && *p != 0 && IsFlag1(*p))
         {
-            goto found;
+            if (!IsFlag2(*p))
+            {
+                delete *p;
+                *p = 0;
+            }
+            else
+            {
+                (*p)->flags ^= 2;
+            }
+            return;
         }
-        ++p;
-    }
-    return;
-found:
-    if (!IsFlag2(*p))
-    {
-        AnimModelLod *m = *p;
-        if (m != 0)
-        {
-            m->~AnimModelLod();
-            ::operator delete(m);
-        }
-        *p = 0;
-    }
-    else
-    {
-        (*p)->flags ^= 2;
     }
 }
 

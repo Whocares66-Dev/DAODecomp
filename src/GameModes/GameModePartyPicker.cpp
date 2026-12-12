@@ -951,7 +951,7 @@ void GameModePartyPicker::ReadEntryRows()
         partyName = g_clientExoApp->GetModule()->GetPartyPicker();
     }
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = store->FindTableByName(&partyName);
+    C2DASource *table = store->FindTableByName(partyName);
     if (!table)
     {
         return;
@@ -1298,7 +1298,7 @@ void GameModePartyPicker::BuildEntries()
     if (g_clientExoApp->GetModule())
         tableName = g_clientExoApp->GetModule()->GetPartyPicker();
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = store->FindTableByName(&tableName);
+    C2DASource *table = store->FindTableByName(tableName);
     if (!table)
         return;
 

@@ -105,7 +105,7 @@ class ECString : public PoolString
                         unsigned count) const;             // 0x004C0F10
     int Find(const wchar_t *chars, unsigned start) const;  // 0x004C0FB0
     unsigned int Crc32();                                  // 0x004C1150
-    unsigned int LowerCaseCrc32();                         // 0x005CC6F0
+    unsigned int LowerCaseCrc32() const;                   // 0x005CC6F0
     void Insert(const ECString &value, unsigned position); // 0x004C25D0
     void Insert(const wchar_t *value, unsigned position);  // 0x004C25F0
     ECString *Assign(const wchar_t *value);                // 0x004C2AD0
@@ -139,10 +139,10 @@ class ECString : public PoolString
     ECString(double value, const wchar_t *format);        // 0x004C29E0
 
     ECString Left(unsigned n) const; // 0x004C30F0
-    ECString Right(unsigned n); // 0x004C31A0
+    ECString Right(unsigned n) const; // 0x004C31A0
     ECString CheckedSubstring(unsigned offset,
                               unsigned count) const; // 0x004C3250
-    ECString Trim(const wchar_t *chars);             // 0x004C3310
+    ECString Trim(const wchar_t *chars) const;       // 0x004C3310
     bool RemoveInvalidCharacters(bool lowercase, bool addAtDot,
                                  bool addPunctuation);   // 0x004C3CF0
     void Assign(const char *s);                          // 0x004C4430

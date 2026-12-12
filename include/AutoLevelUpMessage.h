@@ -5,7 +5,8 @@ namespace Messages { struct ClassInfo; }
 class AutoLevelUpMessage : public Messages::GameMessage
 {
   public:
-    // Out of line at 0x0064DC30 (ScriptCommand::STARTCHARGEN calls it; GameModeExplore::AutoLevelUpParty expands it).
+    // Out of line at 0x0064DC30 (CVirtualMachineCommands::STARTCHARGEN calls it; GameModeExplore::AutoLevelUpParty
+    // expands it).
     AutoLevelUpMessage(int id) : value(id)
     {
     }

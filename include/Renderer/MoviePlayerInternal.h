@@ -77,8 +77,8 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
     int volume;                                          // +0x50
     bool hasVolume;                                      // +0x54
     char pad_0055[0x3];                                  // +0x55
-    ECBase::ECHashMap<ECBase::ECString, unsigned int> preloaded; // +0x58: name -> BINK* (constructor 0x00468D00 passes
-                                                                 // 0; Preload 0x00468E20 inserts, ClearPreloaded
-                                                                 // 0x00468F20 closes and clears)
+    ECBase::ECHashMap<ECBase::ECString, BINK *> preloaded; // +0x58: name -> BINK* (constructor 0x00468D00 passes
+                                                           // 0; Preload 0x00468E20 inserts, ClearPreloaded
+                                                           // 0x00468F20 closes and clears)
 };
 } // namespace Renderer

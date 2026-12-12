@@ -87,9 +87,7 @@ class	sizeof	files	other_sizes
 ?$Attribute@IUNoMemberLookup@SmartData@@UInternalStorage@2@VObserverNotification@2@	16	7	
 ?$Attribute@IUObjectIDMemberLookup@SmartData@@UInternalStorage@2@UObserverNotification@2@	16	6	
 ?$Attribute@IUObjectIDMemberLookup@SmartData@@UInternalStorage@2@VObserverNotification@2@	16	1	
-?$Attribute@IV?$ExplicitObjectIDMemberLookup@I@SmartData@@VInternalStorage@2@VObserverNotification@2@	1	1	
 ?$Attribute@IVExplicitObjectIDMemberLookup@@VInternalStorage@SmartData@@VObserverNotification@3@	16	1	
-?$Attribute@IVExplicitObjectIDMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	12	2	1(2)
 ?$Attribute@IVNoMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	196	1(3) 28(3) 4(2) 12(1) 8(1)
 ?$Attribute@IVObjectIDMemberLookup@@VInternalStorage@SmartData@@VObserverNotification@3@	16	4	4(1)
 ?$Attribute@IVObjectIDMemberLookup@SmartData@@VInternalStorage@2@VObserverNotification@2@	16	13	1(5) 12(1) 4(1)
@@ -15917,7 +15915,6 @@ Physics::NxUserOutputStream	4	1
 Physics::NxUserRaycastReport	4	1	
 Physics::OwnerRef	40	1	
 Physics::ParticleShapeSource	4	1	
-Physics::Physics	1	7	12(1)
 Physics::PhysicsActor	204	1	""
 Physics::PhysicsActor::ShapeRef	4	1	
 Physics::PhysicsActorProxy	4	2	
@@ -16980,9 +16977,7 @@ ScriptBackend	1	39	28(5) 4(5) 16(2) 440(2) 28412(1) 468(1) 576(1) 196(1) 164(1) 
 ScriptBackendOwner	12	1	
 ScriptCache	44	4	
 ScriptCacheResources	4	1	
-ScriptCommand	1	361	8(199) 12(24) 76(2) 16(1) 4(1)
 ScriptCommandStorage::basic_string	28	1	
-ScriptCommands	4	1	
 ScriptDebugger	1	5	196(3) 12(2) 68(2) 192(2) 20(1) 156(1) 120(1) 96(1) 88(1) 160(1) 152(1) 52(1) 40(1) 4(1) 100(1) 24(1) 8(1) 16(1)
 ScriptDialogResultMessage	16	3	
 ScriptEffect	4	1	
@@ -17254,7 +17249,6 @@ SmartData::BaseAt1C	4	1
 SmartData::BaseAt20	56	2	
 SmartData::Bool	1	1	
 SmartData::CustomStorage	1	12	4(4)
-SmartData::ExplicitObjectIDMemberLookup	1	4	
 SmartData::ExternalStorage	1	8	
 SmartData::HashAttr	12	1	28(1)
 SmartData::HashAttrB	8	1	

@@ -77,10 +77,9 @@ void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
 
 // From src/Rendering/0x00874A90_D3DDriver_D3DTextureVolume_Lock.cpp
 // FUNCTION: 0x00874A90
-void D3DDriver::D3DTextureVolume::Lock(int level, void *box, void *lockedBox, unsigned int flags)
+void D3DDriver::D3DTextureVolume::Lock(int level, const D3DBOX *box, Graphics::LockedBox *lockedBox, unsigned int flags)
 {
-    d3dTexture->LockBox(level, static_cast<D3DLOCKED_BOX *>(lockedBox), static_cast<const D3DBOX *>(box),
-                        ToLockFlags(flags));
+    d3dTexture->LockBox(level, lockedBox, box, ToLockFlags(flags));
 }
 
 // From src/Rendering/0x00874AF0_D3DDriver_D3DTextureVolume_Unlock.cpp
@@ -516,10 +515,10 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, const void *rect, Graphics::L
         }
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *scratch = GetScratchTexture(w, h, format, dev);
-        scratch->LockRect(0, (D3DLOCKED_RECT *)out, 0, ToLockFlags(mask));
+        scratch->LockRect(0, out, 0, ToLockFlags(mask));
         return;
     }
-    deviceTexture->LockRect(level, (D3DLOCKED_RECT *)out, static_cast<const RECT *>(rect), ToLockFlags(mask));
+    deviceTexture->LockRect(level, out, static_cast<const RECT *>(rect), ToLockFlags(mask));
 }
 
 // From src/Rendering/0x00876350_D3DDriver_D3DTextureCubeMap_LockFace.cpp
@@ -536,11 +535,10 @@ void D3DDriver::D3DTextureCubeMap::LockFace(unsigned face, unsigned level, const
         }
         IDirect3DDevice9 *dev = D3DGraphicsDriverManager::Get()->GetCurrentDriver()->GetDevice();
         IDirect3DTexture9 *tex = GetScratchTexture(size, size, format, dev);
-        tex->LockRect(0, (D3DLOCKED_RECT *)locked, 0, ToLockFlags(mask));
+        tex->LockRect(0, locked, 0, ToLockFlags(mask));
         return;
     }
-    deviceTexture->LockRect(static_cast<D3DCUBEMAP_FACES>(face), level, (D3DLOCKED_RECT *)locked, rect,
-                            ToLockFlags(mask));
+    deviceTexture->LockRect(static_cast<D3DCUBEMAP_FACES>(face), level, locked, rect, ToLockFlags(mask));
 }
 
 // From src/Rendering/0x00876450_D3DDriver_D3DTexture2D_UnlockLevel.cpp

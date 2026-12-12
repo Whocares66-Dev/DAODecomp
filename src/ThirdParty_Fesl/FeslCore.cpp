@@ -2569,7 +2569,7 @@ void Fesl::CoreServicesRegistration::Shutdown()
     delete DAT_00C1D9E4->ServiceHubImpl::GetService0();
     account = 0;
     void *&chunk = DAT_00C1D9E4->services[4];
-    delete static_cast<TxnService *>(chunk);
+    delete DAT_00C1D9E4->ServiceHubImpl::GetService4();
     chunk = 0;
     void *&system = DAT_00C1D9E4->services[6];
     delete DAT_00C1D9E4->ServiceHubImpl::GetService6();
@@ -3444,7 +3444,7 @@ bool Fesl::TheaterTransactionTransport::vf1C(const TxnPacket *)
 // FUNCTION: 0x00420A70
 Fesl::TxnService *Fesl::TheaterTransactionTransport::vf14(::ServiceHubImpl *hub, Fesl::TxnPacket *)
 {
-    return static_cast<Fesl::TxnService *>(hub->services[18]);
+    return hub->ServiceHubImpl::GetService18();
 }
 
 // FUNCTION: 0x00420A80
@@ -12067,17 +12067,17 @@ Fesl::AchievementService *ServiceHubImpl::GetService1()
     return static_cast<Fesl::AchievementService *>(services[1]);
 }
 
-void *ServiceHubImpl::GetService3()
+void *ServiceHubImpl::GetService5()
 {
     return services[5];
 }
 
-void *ServiceHubImpl::GetService4()
+Fesl::ChunkService *ServiceHubImpl::GetService4()
 {
-    return services[4];
+    return static_cast<Fesl::ChunkService *>(services[4]);
 }
 
-void *ServiceHubImpl::GetService5()
+void *ServiceHubImpl::GetService3()
 {
     return services[3];
 }
@@ -12092,12 +12092,12 @@ void *ServiceHubImpl::GetService12()
     return services[12];
 }
 
-void *ServiceHubImpl::GetService15()
+Fesl::TxnService *ServiceHubImpl::GetService18()
 {
-    return services[18];
+    return static_cast<Fesl::TxnService *>(services[18]);
 }
 
-void *ServiceHubImpl::GetService18()
+void *ServiceHubImpl::GetService15()
 {
     return services[15];
 }

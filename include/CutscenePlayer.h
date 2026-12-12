@@ -107,7 +107,7 @@ class CutscenePlayer
     bool GetStageBounds(Vector3f *outMin, Vector3f *outMax); // 0x007D2CA0
     float *SampleLodPosition(float *out, float time); // 0x007D2CF0
     // 0x007E3390, ret 0xC: binds the object to the actor of that tag
-    // (ScriptCommand::LOADCUTSCENE 0x0066D230 passes an ECString copy of each
+    // (CVirtualMachineCommands::LOADCUTSCENE 0x0066D230 passes an ECString copy of each
     // string of its first array, the id from the second, and true).
     bool BindObjectIdToActorByTag(const ECBase::ECString &tag, int objectId,
                                   bool putBack);        // 0x007E3390

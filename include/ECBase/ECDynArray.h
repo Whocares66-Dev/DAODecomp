@@ -24,9 +24,6 @@ template <class T> class ECDynArray : public std::vector<T>
     // 0x0079DE70 (<std::pair<unsigned int,CCVisualEffect*>>): grow the capacity
     // to n when above the current size
     void Reserve(unsigned int n);
-    // 0x00825E90 (<Physics::Contact>): address-library name for Reserve on the
-    // contact vector
-    void ReserveContactVector(unsigned int n);
     void ClearStorage(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
@@ -245,7 +242,7 @@ template <class T> class ECDynArray : public std::vector<T>
 };
 
 // Each instance's out-of-range element: every unit that reads one instantiates it (a COMDAT the link keeps once).
-template <class T> T ECDynArray<T>::s_default;
+template <class T> T ECDynArray<T>::s_default = T();
 
 template <class T> bool ECDynArray<T>::operator==(const ECDynArray &other)
 {
@@ -479,14 +476,6 @@ template <class T> void ECDynArray<T>::ClearStorage(bool releaseMemory)
 }
 
 template <class T> void ECDynArray<T>::Reserve(unsigned int n)
-{
-    if (n > this->size())
-    {
-        this->reserve(n);
-    }
-}
-
-template <class T> void ECDynArray<T>::ReserveContactVector(unsigned int n)
 {
     if (n > this->size())
     {

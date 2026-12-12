@@ -14,10 +14,17 @@
 #include "CCModule.h"
 #include "CCWayPoint.h"
 #include "CharGen.h"
+#include "CharGenAssignAbilityMessage.h"
+#include "CharGenAssignAttributeMessage.h"
+#include "CharGenSelectBackgroundMessage.h"
+#include "CharGenSelectClassMessage.h"
+#include "CharGenSelectGenderMessage.h"
+#include "CharGenSelectRaceMessage.h"
 #include "CreatureProperty.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "EclipseGame.h"
 #include "ECResMan/ReadRequest.h"
+#include "EquipmentChangedMessage.h"
 #include "GameModeController.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/FlatListRef.h"
@@ -27,8 +34,14 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/SceneCamera.h"
+#include "GUI/CharGenMorphConfig.h"
+#include "GUI/ComposeMorphTask.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
 #include "GuiMovie.h"
 #include "ItemIteratorHandle.h"
+#include "LoadSeededCharactersMessage.h"
 #include "LockerUploadRequest.h"
 #include "LodManager.h"
 #include "MessageRegistry.h"
@@ -38,38 +51,23 @@
 #include "Multithreading/ThreadManager.h"
 #include "OnlineFeatures.h"
 #include "PopupData.h"
-#include "PortraitRenderer.h"
 #include "PortraitProperties.h"
+#include "PortraitRenderer.h"
 #include "Renderer/Renderer.h"
+#include "RotatePaperdollCameraMessage.h"
+#include "RotatePaperdollLeftMessage.h"
+#include "RotatePaperdollRightMessage.h"
 #include "SaveGame.h"
 #include "ScriptVariableKey.h"
+#include "SetCameraPresetMessage.h"
 #include "SharedCharacterStage.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include "SmartData/TokenManager.h"
 #include "TexManager/TextureManager.h"
-#include "VfxManager.h"
-#include "WideStringStream.h"
-
-#include "GUI/CharGenMorphConfig.h"
-#include "GUI/ComposeMorphTask.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
-
-#include "CharGenAssignAbilityMessage.h"
-#include "CharGenAssignAttributeMessage.h"
-#include "CharGenSelectBackgroundMessage.h"
-#include "CharGenSelectClassMessage.h"
-#include "CharGenSelectGenderMessage.h"
-#include "CharGenSelectRaceMessage.h"
-#include "EquipmentChangedMessage.h"
-#include "LoadSeededCharactersMessage.h"
-#include "RotatePaperdollCameraMessage.h"
-#include "RotatePaperdollLeftMessage.h"
-#include "RotatePaperdollRightMessage.h"
-#include "SetCameraPresetMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "UpdatePortraitMessage.h"
+#include "VfxManager.h"
+#include "WideStringStream.h"
 
 extern LodManager g_lodManager;
 
@@ -220,11 +218,6 @@ static inline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-static inline C2DASource *FindTableByNameRef(GdaStore *store, const ECBase::ECString &name)
-{
-    return store->FindTableByName(const_cast<ECBase::ECString *>(&name));
-}
-
 static __forceinline float GetPropTotal(CreatureProperties *props, unsigned int id)
 {
     if (id < 1000 && id < props->size() && *props->GetOrDefault(id))
@@ -351,7 +344,12 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
     CreatureProperties *props = &stats->properties;
     int xpNeeded = 0;
     int xp = (int)GetPropTotal(props, 0x13);
-    C2DASource *expTable = FindTableByNameRef(g_rules->gdaStore, L"exptable");
+    C2DASource *expTable;
+    {
+        const ECBase::ECString tableName(L"exptable");
+        GdaStore *store = g_rules->gdaStore;
+        expTable = store->FindTableByName(tableName);
+    }
     if (expTable != 0)
     {
         int rows = expTable->vf14();

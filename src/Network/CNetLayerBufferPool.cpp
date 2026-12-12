@@ -68,14 +68,14 @@ CNetLayerBufferPage::CNetLayerBufferPage()
         ++p;
         --n;
     } while (n != 0);
-    buffers = static_cast<char *>(::operator new(DAT_00B58E08 << 6));
+    buffers = new char[DAT_00B58E08 << 6];
 }
 
 // From src/Network/0x00A42F50_CNetLayerBufferPage_CNetLayerBufferPage.cpp
 // FUNCTION: 0x00A42F50
 CNetLayerBufferPage::~CNetLayerBufferPage()
 {
-    ::operator delete(buffers);
+    delete[] buffers;
 }
 
 // FUNCTION: 0x00A42F60
@@ -424,17 +424,12 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
             if (delta == 0)
             {
                 usedCount--;
-                CNetLayerBufferPage *pg = pages[pageIndex];
-                unsigned char used = pg->usedSlots;
+                unsigned char used = pages[pageIndex]->usedSlots;
                 if (used == 0)
                 {
                     if (pageIndex != used)
                     {
-                        if (((unsigned int)pg - used) != 0)
-                        {
-                            pg->~CNetLayerBufferPage();
-                            ::operator delete(pg);
-                        }
+                        delete pages[pageIndex];
                         pages[pageIndex] = 0;
                         pageCount--;
                     }
@@ -558,12 +553,7 @@ CNetLayerBufferPool::~CNetLayerBufferPool() throw()
     int n = 0x100;
     do
     {
-        CNetLayerBufferPage *page = *cur;
-        if (page != 0)
-        {
-            page->~CNetLayerBufferPage();
-            ::operator delete(page);
-        }
+        delete *cur;
         ++cur;
         --n;
     } while (n != 0);

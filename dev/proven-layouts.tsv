@@ -12202,27 +12202,20 @@ AnimLodSlot	0x4	4	int	unk4	1	0	src/Animation/0x00A60B30_AnimBase_AddLodModelName
 AnimLodSlot	0x8	4	int	unk8	1	0	src/Animation/0x00A60B30_AnimBase_AddLodModelName.cpp	used
 AnimLodSlot	0xC	4	int	unkC	1	0	src/Animation/0x00A60B30_AnimBase_AddLodModelName.cpp	used
 AnimModel	0x1B4	4	ModelStateBits*	stateBits	2	1	src/Animation/0x00A5D800_AnimBase_GetModelStateBits.cpp	used
-AnimModelLod	0x10	4	?	unk10	1	1	src/Animation/AnimModelLod.cpp	own
-AnimModelLod	0x10	4	?	unk10	4	0	src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp	used
-AnimModelLod	0x14	4	?	unk14	1	1	src/Animation/AnimModelLod.cpp	own
-AnimModelLod	0x14	4	?	unk14	4	0	src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp	used
-AnimModelLod	0x18	4	?	flags	4	3	src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp	used
-AnimModelLod	0x18	4	unsigned int	flags	1	1	src/Animation/0x00A68430_AnimModelLods_RequestLodModel.cpp	used
-AnimModelLod	0x18	4	?	flags	1	1	src/Animation/AnimModelLod.cpp	own
-AnimModelLod	0x1C	1	?	unk1C	1	1	src/Animation/AnimModelLod.cpp	own
-AnimModelLod	0x1C	1	?	unk1C	4	0	src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp	used
-AnimModelLod	0x1C	4	int	unk1c	1	0	src/Animation/0x00A68430_AnimModelLods_RequestLodModel.cpp	used
-AnimModelLod	0x1D	3	?	unk1D	1	1	src/Animation/AnimModelLod.cpp	own
-AnimModelLod	0x1D	3	?	unk1D	4	0	src/Animation/0x00A67920_AnimModelLods_DeleteAllLodSlots.cpp	used
-AnimModelLod::Entry	0x0	28	std::wstring	name	2	1	src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp	own
-AnimModelLod::Entry	0x1C	16	std::vector<int>	list	2	1	src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp	own
-AnimModelLod::Entry	0x20	44	ECBase::ECDynArray<Resources>	resources	1	1	src/Animation/0x00A6CB00_AnimModelLod_Entry_PollResources.cpp	own
-AnimModelLod::Entry	0x2C	16	std::vector<Multithreading::SynchSafePointer<int> >	ptrs	2	1	src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp	own
-AnimModelLod::Entry	0x3C	8	Multithreading::SynchSafePointer<int>	ptrA	2	1	src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp	own
-AnimModelLod::Entry	0x44	8	Multithreading::SynchSafePointer<int>	ptrB	2	1	src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp	own
-AnimModelLod::Entry	0x4C	4	unsigned	unk4C	1	1	src/Animation/0x00A6CB00_AnimModelLod_Entry_PollResources.cpp	own
-AnimModelLod::Entry	0x4C	4	int	unk4C	2	1	src/Animation/0x00A6CC60_AnimModelLod_Entry_Entry.cpp	own
-AnimModelLod::Entry	0x50	4	bool	unk50	3	2	src/Animation/0x00A6CB00_AnimModelLod_Entry_PollResources.cpp	own
+AnimModelLod	0x0	16	ECBase::ECDynArray<AnimModelLod::Entry *>	entries	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod	0x10	4	GraphicsStructures::ConstructTask *	constructTask	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod	0x14	4	Multithreading::Event	taskFinishedEvent	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod	0x18	4	unsigned int	flags	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod	0x18	4	unsigned int	flags	1	1	src/Animation/AnimModelLods.cpp	used
+AnimModelLod	0x1C	1	bool	taskQueued	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod	0x1D	3	bool	taskFinished	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod::Entry	0x0	28	ECBase::ECString	name	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod::Entry	0x1C	16	ECBase::ECDynArray<Resources>	resources	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod::Entry	0x2C	16	ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialObject> >	ptrs	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod::Entry	0x3C	8	Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>	ptrA	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod::Entry	0x44	8	Multithreading::SynchSafePointer<GraphicsStructures::Mesh>	ptrB	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod::Entry	0x4C	4	unsigned int	nextResourceIndex	1	1	src/Animation/AnimModelLod.cpp	own
+AnimModelLod::Entry	0x50	4	bool	resourcesReady	1	1	src/Animation/AnimModelLod.cpp	own
 AnimModelLods	0x0	4	?	owner	7	5	src/Animation/0x00A67AB0_AnimModelLods_GetOwnerLodLevel.cpp	own
 AnimModelLods	0x0	4	LodOwner*	owner	1	1	src/Animation/0x00A68220_AnimModelLods_AnimModelLods.cpp	own
 AnimModelLods	0x0	4	?	unk0	18	0	src/Animation/0x00A5CBE0_AnimBase_SetFacingFromDirection.cpp	used
@@ -17237,9 +17230,7 @@ CClientExoApp	0x1DC	4	CClientVirtualMachineCommands*	clientVirtualMachineCommand
 CClientExoApp	0x1DC	4	?	f1dc	1	1	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
 CClientExoApp	0x1E0	4	NameRegistry*	field1E0	3	2	src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp	own
 CClientExoApp	0x1E0	4	?	f1e0	1	1	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
-CClientExoApp	0x1E4	4	ScriptCommands*	scriptCommands	2	2	src/App/0x005D7180_CClientExoApp_ShutdownGame.cpp	own
-CClientExoApp	0x1E4	4	?	f1e4	1	1	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
-CClientExoApp	0x1E4	4	CVirtualMachineCommands*	scriptCommands	1	1	src/App/0x005DB7F0_CClientExoApp_Initialize.cpp	own
+CClientExoApp	0x1E4	4	CVirtualMachineCommands*	scriptCommands	4	4	src/App/CClientExoApp.cpp	own
 CClientExoApp	0x1E8	4	int f190, f194, f198, f19c, f1a0, f1a4, f1a8, f1ac, f1b0, f1b4, f1b8, f1bc, f1c0, f1c4, f1c8, f1cc, f1d0, f1d4, f1d8, f1dc, f1e0, f1e4,	f1e8	1	1	src/App/0x005DAF60_CClientExoApp_CClientExoApp_constCClientExoApp.cpp	own
 CClientExoApp	0x1E8	4	int	unk1E8	1	1	src/App/0x005DC510_CClientExoApp_CClientExoApp.cpp	own
 CClientExoApp	0x1E8	4	int	field_0x1E8	1	1	src/Network/0x00A33F30_CNetLayer_JoinSession.cpp	used
@@ -51521,9 +51512,6 @@ Physics::NxMat33	0x0	36	float[9]	m	1	0	src/Physics/0x0082C580_Physics_PhysicsSce
 Physics::NxMat34	0x0	36	NxMat33	M	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
 Physics::NxMat34	0x24	12	NxVec3	t	1	0	src/Physics/0x0082C580_Physics_PhysicsScene_SetActorGlobalPose.cpp	used
 Physics::OwnerRef	0x24	4	SceneRef*	ref	1	1	src/Physics/0x0081E120_Physics_PhysicsActor_AddLocalForce.cpp	used
-Physics::Physics	0x0	4	int	unk0	1	0	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
-Physics::Physics	0x4	4	int	unk4	1	1	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
-Physics::Physics	0x8	4	int	unk8	1	1	src/Physics/0x00825E90_Physics_ReserveContactVector.cpp	own
 Physics::PhysicsActor	0x4	4	PhysicsObject*	object	1	1	src/Physics/PhysicsActor.cpp	own
 Physics::PhysicsActor	0x8	4	PhysicsScene*	scene	1	1	src/Physics/PhysicsActor.cpp	own
 Physics::PhysicsActor	0xC	16	ECBase::ECDynArray<NxActor*>	nxActors	1	1	src/Physics/PhysicsActor.cpp	own

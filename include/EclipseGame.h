@@ -123,11 +123,9 @@ class EclipseGame
     int level;                           // +0x0: -1 0x0040DCDC
     ECBase::ECString str4;               // +0x4: 0x0040DCE2 (SetTextureQuality 0x00402F6E reaches it)
     ECBase::ECString str20;              // +0x20: 0x0040DCF0
-    Core::ListQueue<Graphics::ISceneInstance *>
-        scenes;                          // +0x3C: 0x0040DCFE (push_back of the scene instances 0x0040AFB6)
-    Graphics::ISceneInstance *mainScene; // +0x4C: 0x0040AFF3 mov [esi+0x4c],eax in CreateScenes
-    Graphics::ISceneInstance *guiScene;                      // +0x50: 0x0040B013 (the main scene's slot 0x58 result, named
-                                         // L"GUIScene")
+    Core::ListQueue<Graphics::ISceneInstance *> scenes; // +0x3C: CreateScene calls push_back at 0x0040AFB9
+    Graphics::ISceneInstance *mainScene; // +0x4C: CreateScenes stores the CreateScene result at 0x0040AFF3
+    Graphics::ISceneInstance *guiScene;  // +0x50: the main camera's GetScene result at 0x0040B013
     Quaternion vec54;                    // +0x54: 0x0040DD0D Quaternion(true)
     int unk64;                           // +0x64
     int unk68;                           // +0x68

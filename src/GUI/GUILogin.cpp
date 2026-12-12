@@ -979,7 +979,7 @@ void GUI::GUILogin::SelectDefaultCountry()
     ECBase::ECString setting(*g_ClientOptions->attr118.GetValueAddress());
     ECBase::ECString code = setting.ToUpperAscii().CheckedSubstring(0, 2);
     int count = languages.InlineSize();
-    for (unsigned int i = 0; (int)i < count; ++i)
+    for (int i = 0; i < count; ++i)
     {
         if (languages[i]->isoCode.GetValueAddress()->operator==(code))
         {

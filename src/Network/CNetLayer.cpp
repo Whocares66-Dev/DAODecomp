@@ -315,12 +315,14 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     if (len < DAT_00B58E10)
         return 0;
-    if ((static_cast<const CNetLayerWindow::FrameHeader *>(frame)->messageFlags & 4) == 0)
-        return owner->DeliverFrame(sender, (unsigned char *)frame + DAT_00B58E10, length - DAT_00B58E10, 0);
+    const CNetLayerWindow::FrameHeader *header = static_cast<const CNetLayerWindow::FrameHeader *>(frame);
+    unsigned char *bytes = static_cast<unsigned char *>(frame);
+    if ((header->messageFlags & 4) == 0)
+        return owner->DeliverFrame(sender, bytes + DAT_00B58E10, length - DAT_00B58E10, 0);
     if (length < DAT_00B58E10 + 4)
         return 0;
     {
-        unsigned char *p = (unsigned char *)frame + DAT_00B58E10;
+        unsigned char *p = bytes + DAT_00B58E10;
         decodedLength = p[0];
         decodedLength += (p[1] << 8);
         decodedLength += (p[2] << 16);
@@ -330,7 +332,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     if (size > 0x100000)
         return 0;
     if (size >= 0x20000)
-        out = (unsigned char *)::operator new(size);
+        out = new unsigned char[size];
     else
         out = (unsigned char *)bufferB;
     if (out == 0)
@@ -338,9 +340,9 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
 
     usingStream = false;
     stream = 0;
-    if ((static_cast<const CNetLayerWindow::FrameHeader *>(frame)->messageFlags & 1) == 0)
+    if ((header->messageFlags & 1) == 0)
     {
-        result = uncompress(out, &decodedLength, (unsigned char *)frame + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
+        result = uncompress(out, &decodedLength, bytes + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
     }
     else
     {
@@ -355,7 +357,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
             if (window->inUse == 1 && window->connectionId == connection && window->inflStream != 0)
             {
                 stream = windows[i].inflStream;
-                stream->nextIn = static_cast<unsigned char *>(frame) + DAT_00B58E10 + 4;
+                stream->nextIn = bytes + DAT_00B58E10 + 4;
                 stream->avail_in = length - DAT_00B58E10 - 4;
                 usingStream = true;
                 stream->total_in = 0;
@@ -375,23 +377,22 @@ decoded:
     if (result != 0)
     {
         if (size >= 0x20000)
-            ::operator delete(out);
+            delete[] out;
         size = size * 2;
         decodedLength = size;
         if (size >= 0x20000)
-            out = (unsigned char *)::operator new(size);
+            out = new unsigned char[size];
         else
             out = (unsigned char *)bufferB;
         if (out != 0)
         {
             if (!usingStream)
             {
-                result = uncompress(out, &decodedLength, (unsigned char *)frame + DAT_00B58E10 + 4,
-                                    length - DAT_00B58E10 - 4);
+                result = uncompress(out, &decodedLength, bytes + DAT_00B58E10 + 4, length - DAT_00B58E10 - 4);
             }
             else
             {
-                stream->nextIn = static_cast<unsigned char *>(frame) + DAT_00B58E10 + 4;
+                stream->nextIn = bytes + DAT_00B58E10 + 4;
                 stream->avail_in = length - DAT_00B58E10 - 4;
                 stream->total_in = 0;
                 stream->next_out = (int)out;
@@ -403,14 +404,14 @@ decoded:
             if (result == 0)
                 goto deliver;
             if (size >= 0x20000)
-                ::operator delete(out);
+                delete[] out;
         }
         return 0;
     }
 deliver:
     result = owner->DeliverFrame(sender, out, decodedLength, 0);
     if (size >= 0x20000)
-        ::operator delete(out);
+        delete[] out;
     return result;
 }
 
@@ -1271,8 +1272,9 @@ void CNetLayer::StampFrameChecksum(void *packet, unsigned int length)
         unsigned int skip = DAT_00B58E14;
         unsigned int crc = ComputeCrc32((unsigned char *)packet + skip, length - skip);
         unsigned short v = (unsigned short)crc;
-        static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[0] = (unsigned char)(v >> 8);
-        static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[1] = (unsigned char)v;
+        CNetLayerWindow::FrameHeader *header = static_cast<CNetLayerWindow::FrameHeader *>(packet);
+        header->checksum[0] = (unsigned char)(v >> 8);
+        header->checksum[1] = (unsigned char)v;
     }
 }
 
@@ -1282,8 +1284,9 @@ int CNetLayer::VerifyFrameChecksum(void *packet, unsigned int length)
     if (length < DAT_00B58E10)
         return 0;
     unsigned int crc = ComputeCrc32((unsigned char *)packet + DAT_00B58E14, length - DAT_00B58E14);
-    unsigned short stored = (unsigned short)(static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[0] * 0x100 + static_cast<CNetLayerWindow::FrameHeader *>(packet)->checksum[1]);
-    if (stored == (unsigned short)crc && static_cast<CNetLayerWindow::FrameHeader *>(packet)->marker == 'R')
+    const CNetLayerWindow::FrameHeader *header = static_cast<const CNetLayerWindow::FrameHeader *>(packet);
+    unsigned short stored = (unsigned short)(header->checksum[0] * 0x100 + header->checksum[1]);
+    if (stored == (unsigned short)crc && header->marker == 'R')
         return 1;
     return 0;
 }
@@ -1414,18 +1417,8 @@ int CNetLayer::Shutdown()
         w->ReleaseAllFrames();
         w++;
     }
-    CNetLayerBufferPool *p = bufferPool;
-    if (p != 0)
-    {
-        p->~CNetLayerBufferPool();
-        ::operator delete(p);
-    }
-    CNetLayerInternal *q = internal;
-    if (q != 0)
-    {
-        q->~CNetLayerInternal();
-        ::operator delete(q);
-    }
+    delete bufferPool;
+    delete internal;
     initialized = 0;
     return 1;
 }
@@ -1549,11 +1542,9 @@ ECBase::ECString *CNetLayer::GetGameMasterPassword()
 // FUNCTION: 0x00A34C40
 CNetLayerSessionListEntry::~CNetLayerSessionListEntry()
 {
-    CNetLayerSessionInfo *info = sessionInfo;
-    if (info != 0)
+    if (sessionInfo)
     {
-        info->~CNetLayerSessionInfo();
-        ::operator delete(info);
+        delete sessionInfo;
         sessionInfo = 0;
     }
 }
@@ -1581,7 +1572,7 @@ int CNetLayer::SendMessage(int targetId, unsigned char *data, unsigned int size,
     unsigned char *p;
     size = local14;
     if (local14 >= 0x20000)
-        p = (unsigned char *)::operator new(local14);
+        p = new unsigned char[local14];
     else
         p = (unsigned char *)bufferA;
 
@@ -1613,11 +1604,11 @@ LAB_end1:
     if (iVar3 != 0)
     {
         if (local14 >= 0x20000)
-            ::operator delete(p);
+            delete[] p;
         local14 = local14 * 2;
         size = local14;
         if (local14 >= 0x20000)
-            p = (unsigned char *)::operator new(local14);
+            p = new unsigned char[local14];
         else
             p = (unsigned char *)bufferA;
         if (!bVar1)
@@ -1646,7 +1637,7 @@ LAB_end1:
 
 LAB_end2:
     if (local14 >= 0x20000)
-        ::operator delete(p);
+        delete[] p;
     return local4;
 }
 
@@ -1927,11 +1918,9 @@ CNetLayer::~CNetLayer()
 {
     if (initialized == 1)
         Shutdown();
-    CNetLayerSessionInfo *info = joinedSession;
-    if (info != 0)
+    if (joinedSession)
     {
-        info->CNetLayerSessionInfo::~CNetLayerSessionInfo();
-        operator delete(info);
+        delete joinedSession;
         joinedSession = 0;
     }
 }

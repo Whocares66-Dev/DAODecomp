@@ -329,7 +329,7 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
         r.left = 0;
         r.right = w;
         tex->LockLevel(i, &r, &lr, 0);
-        unsigned int *bits = static_cast<unsigned int *>(lr.bits);
+        unsigned int *bits = static_cast<unsigned int *>(lr.pBits);
         float t;
         if (i == 0)
         {
@@ -970,7 +970,7 @@ TexManager::TextureManager::TextureManager()
     RECT rect = {0, 0, 1, 1};
     Graphics::LockedRect locked;
     static_cast<Graphics::Texture2D *>(submitResource)->LockLevel(0, &rect, &locked, 0);
-    *static_cast<int *>(locked.bits) = 0;
+    *static_cast<int *>(locked.pBits) = 0;
     static_cast<Graphics::Texture2D *>(submitResource)->UnlockLevel(0);
 }
 
@@ -1014,7 +1014,7 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString *name,
         Graphics::LockedRect locked;
         Graphics::Texture2D *surface = static_cast<Graphics::Texture2D *>(texture.Get()->GetNativeTexture());
         surface->LockLevel(0, &rect, &locked, 0);
-        memset(locked.bits, 0, locked.pitch * height);
+        memset(locked.pBits, 0, locked.Pitch * height);
         surface->UnlockLevel(0);
     }
 

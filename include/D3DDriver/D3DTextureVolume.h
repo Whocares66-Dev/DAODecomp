@@ -29,7 +29,7 @@ class D3DTextureVolume : public Graphics::TextureVolume, private D3DTextureMixIn
     virtual int GetBytesPerPixel(); // slot 10, bytesPerPixel (folded 0x00875220)
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // slot 19, 0x00876160
     virtual bool HasDeviceTexture();                                              // slot 20, 0x00875230
-    virtual void Lock(int level, void *box, void *lockedBox,
+    virtual void Lock(int level, const D3DBOX *box, Graphics::LockedBox *lockedBox,
                       unsigned flags); // slot 21, 0x00874A90
     virtual void Unlock(int level);    // slot 22, 0x00874AF0
     virtual void GetMemoryFootprint(int *size,

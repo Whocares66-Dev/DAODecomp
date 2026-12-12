@@ -232,7 +232,7 @@ bool CameraControllerExplore::vf44()
 bool CameraControllerExplore::IsPanDragging()
 {
     int atNoPoint;
-    if (panDragAnchor.x == s_noPanDragPoint.x && panDragAnchor.y == s_noPanDragPoint.y)
+    if (panDragAnchor.x == Point2i::s_invalid.x && panDragAnchor.y == Point2i::s_invalid.y)
     {
         atNoPoint = 1;
     }
@@ -573,8 +573,8 @@ CameraControllerExplore::CameraControllerExplore(CameraRig *sceneCamera)
     roomLevel = 0;
     tacticalBlocked = 0;
     roofCutoffHeight = 0.0f;
-    panDragAnchor.x = s_noPanDragPoint.x;
-    panDragAnchor.y = s_noPanDragPoint.y;
+    panDragAnchor.x = Point2i::s_invalid.x;
+    panDragAnchor.y = Point2i::s_invalid.y;
     partyHeight = 0.0f;
     pullSpeed = 0.0f;
     usageTimer = 0.0f;
@@ -972,7 +972,7 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
             ClearXYZ(mouseFar);
             camera->UnprojectScreenPoint(mouse.x, mouse.y, &mouseNear, &mouseFar);
             int coordinate = panDragAnchor.x;
-            if (coordinate == s_noPanDragPoint.x && (coordinate = panDragAnchor.y) == s_noPanDragPoint.y)
+            if (coordinate == Point2i::s_invalid.x && (coordinate = panDragAnchor.y) == Point2i::s_invalid.y)
             {
                 panDragAnchor.x = mouse.x - input->x;
                 panDragAnchor.y = mouse.y - input->y;
@@ -1138,12 +1138,12 @@ static inline void AddVec4(Math::Vector4f &dst, const Math::Vector4f &rhs)
 void CameraControllerExplore::KeepInView(CCCreature *leader, PartyMembers *partyList)
 {
     static float s_keepInViewMarginFraction = 0.25f;
-    if (panDragAnchor.x != s_noPanDragPoint.x || panDragAnchor.y != s_noPanDragPoint.y)
+    if (panDragAnchor.x != Point2i::s_invalid.x || panDragAnchor.y != Point2i::s_invalid.y)
     {
         AddToVector4f(&panOffset, dragPanOffset.v);
         ClearXYZ(dragPanOffset);
-        panDragAnchor.x = s_noPanDragPoint.x;
-        panDragAnchor.y = s_noPanDragPoint.y;
+        panDragAnchor.x = Point2i::s_invalid.x;
+        panDragAnchor.y = Point2i::s_invalid.y;
     }
     Math::Vector4f delta;
     delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
@@ -1395,8 +1395,6 @@ void CameraControllerExplore::vf18()
 {
     CameraControllerBase::vf18();
 }
-
-CameraControllerExplore::Point2i CameraControllerExplore::s_noPanDragPoint(-2147483647 - 1, -2147483647 - 1);
 
 // FUNCTION: 0x00AD2D30 `dynamic initializer for 'DAT_00c379a4''
 // FUNCTION: 0x00AD7E40 `dynamic atexit destructor for 'DAT_00c379a4''

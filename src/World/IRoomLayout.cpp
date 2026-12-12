@@ -1,5 +1,8 @@
 #include "PCH/WorldPCH.h"
 
+#include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+
 #include "TreeInstanceArray.h"
 #include "TreeInstance.h"
 
@@ -7,16 +10,17 @@
 #include "IAreaLayout.h"
 #include "CRoom.h"
 #include "RoomMask.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
+
 #include "EC/ModelPlacement.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECMemory/Pools.h"
+
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
+
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Quaternion.h"

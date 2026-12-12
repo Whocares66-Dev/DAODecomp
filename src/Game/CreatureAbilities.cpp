@@ -29,7 +29,7 @@ typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
 
 static inline C2DASource *FindTableByName(GdaStore *store, const ECString &name)
 {
-    return store->FindTableByName(const_cast<ECString *>(&name));
+    return store->FindTableByName(name);
 }
 
 static inline void SaveQuickbarString(Gff4::BlockRef &block, unsigned int field, const ECString &value)

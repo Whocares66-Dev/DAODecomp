@@ -26,7 +26,7 @@
 #include "ECBase/ECHashMap.h"
 #include "WStringMap.h"
 #include "DefaultSet.h"
-#include "Physics/VariableSetPool.h"
+#include "ChunkPool.h"
 #include "Physics/ActorUserRecord.h"
 #include "Physics/ShapeUserRecord.h"
 #include <vector>
@@ -208,8 +208,7 @@ class PhysicsScene : public IPhysicsScene
     void ProcessQueuedControllerReleases();              // 0x0082A070
     // 0x00823DE0 (ret 4; RemoveVariableSetsOfCloth 0x008247B0 calls it with ecx =
     // this, which it does not read): the set goes back to the pool its type slot
-    // (0x20/0x1C/0x18/0x24/0x28) answers for: the static pools below, or the
-    // library's ReleaseVariableSet::s_nxUnknown16VariableSetPool
+    // (0x20/0x1C/0x18/0x24/0x28) selects among the five static pools below.
     void ReleaseVariableSet(IPhysicsVariableSet *variableSet);
 
     // the filter every scene installs (its dynamic initialiser registers the
@@ -220,16 +219,15 @@ class PhysicsScene : public IPhysicsScene
     static bool s_accumulateTimeSteps;
     // the pending-change pools (0x00C398E8, 0x00C39A08, 0x00C39978, 0x00C39930;
     // each built with capacity 0x1E by its startup initialiser)
-    static VariableSetPool<PhysicsNxActorVariableSet<NxMat34> > s_nxMat34VariableSetPool;
-    static VariableSetPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
-    static VariableSetPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
-    // 0x00C399C0, between the pools above: the library files it as a local
-    // static of ReleaseVariableSet, but that function has no init guard
-    static VariableSetPool<PhysicsNxActorVariableSet_Unknown16> s_nxUnknown16VariableSetPool;
-    static VariableSetPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
+    static ChunkPool<PhysicsNxActorVariableSet<NxMat34> > s_nxMat34VariableSetPool;
+    static ChunkPool<PhysicsNxActorVariableSet<NxQuat> > s_nxQuatVariableSetPool;
+    static ChunkPool<PhysicsNxActorVariableSet<NxVec3> > s_nxVec3VariableSetPool;
+    // 0x00C399C0, constructed at startup by 0x00AD3780.
+    static ChunkPool<PhysicsNxActorVariableSet_Unknown16> s_nxUnknown16VariableSetPool;
+    static ChunkPool<PhysicsNxClothVariableSet<float> > s_nxClothFloatVariableSetPool;
 
-    Multithreading::Mutex mutex; // +0x4
-    NxScene *nxScene;            // +0x24
+    Multithreading::Mutex mutex;                                            // +0x4
+    NxScene *nxScene;                                                       // +0x24
     NxControllerManager *controllerManager;                                 // +0x28
     PhysicsWorld *world;                                                    // +0x2C
     WStringMap<unsigned int> materialNames;                                 // +0x30: name -> material index

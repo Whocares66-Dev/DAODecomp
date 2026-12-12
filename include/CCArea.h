@@ -107,7 +107,7 @@ namespace EC
 {
 class ChunkManager;
 }
-// Each team stores object IDs. ScriptCommand::GETTEAM (0x0066E570) passes
+// Each team stores object IDs. CVirtualMachineCommands::GETTEAM (0x0066E570) passes
 // GetTeam's result to ScriptArray's object-array constructor.
 typedef Map<int, ECBase::ECDynArray<unsigned int> *> TeamMap;
 
@@ -403,8 +403,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     int unk380;                                               // +0x380
     int unk384;                                               // +0x384
     int unk388;                                               // +0x388
-    ECBase::ECString eventScriptName;                         // +0x38C (ScriptCommand::HANDLEEVENT_STRING 0x006589F5:
-                                                              // ECString::operator= 0x004C2AB0 from it)
+    ECBase::ECString eventScriptName; // +0x38C (CVirtualMachineCommands::HANDLEEVENT_STRING 0x006589F5:
+                                      // ECString::operator= 0x004C2AB0 from it)
     std::set<int> disabledEvents;                             // +0x3A8
     ECBase::ECDynArray<EventListener *> eventListeners;  // +0x3B4
     CScriptEvent *currentEvent;                               // +0x3C4

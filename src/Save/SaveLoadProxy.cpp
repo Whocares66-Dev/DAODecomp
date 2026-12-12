@@ -79,11 +79,6 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 
 } // namespace ECFileAccess
 
-// SaveEntry vectors call the VC8 cleanup routine out of line.
-template __declspec(noinline) std::vector<SaveLoadProxy::SaveEntry>::~vector();
-
-template inline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray();
-
 // FUNCTION: 0x006CB330
 unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
 {
@@ -658,6 +653,9 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     heroes->push_back(hero);
 }
 
+// FUNCTION: 0x006CE220 ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray
+// FUNCTION: 0x006CE960 ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::ECDynArray
+
 // FUNCTION: 0x006CEFF0
 void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
 {
@@ -786,7 +784,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
 static inline C2DASource *FindNamedTable(const ECBase::ECString &name)
 {
     GdaStore *store = g_rules->gdaStore;
-    return store->FindTableByName(const_cast<ECBase::ECString *>(&name));
+    return store->FindTableByName(name);
 }
 
 typedef ECBase::ECDynArray<SaveLoadProxy::SaveEntry> SaveFolderList;
@@ -1100,7 +1098,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
         unsigned int count = saves.InlineSize();
         if (count != 0)
         {
-            int idx = (int)count - 1;
+            unsigned int idx = count - 1;
             while (AtIndex(saves, idx)->saveType.Get() != kind || AtIndex(saves, idx)->slot.Get() <= 0)
             {
                 --idx;

@@ -26,9 +26,8 @@ struct SoundSettings
     float conversationDistanceScale;      // +0x04
     unsigned char enableAltAudioMode;     // +0x08
     unsigned char usePcm16SoftwareOutput; // +0x09
-    char pad0A[2];
-    ListenerBalanceSettings listener; // +0x0C
-    OutputSettings output;            // +0x14
+    ListenerBalanceSettings listener;     // +0x0C
+    OutputSettings output;                // +0x14
 
     // SoundManager::SoundManager 0x005B8DF0 builds it inline; defined after SoundManager (SoundManager.h), whose
     // listener balance constant it reads.

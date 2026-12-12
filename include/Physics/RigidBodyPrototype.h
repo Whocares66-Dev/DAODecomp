@@ -31,7 +31,7 @@ class ILinkedObjectPrototype
     virtual ~ILinkedObjectPrototype()
     {
     }
-    virtual void *Create(PhysicsActor *actor, void *nxActor); // slot 1
+    virtual void *Create(PhysicsActor *actor, PhysicsActor *other); // slot 1
 };
 
 // The footprint interface follows at +4 (GetMemoryFootprint 0x0081BE20 calls its slot 1 with ecx = element + 4 and

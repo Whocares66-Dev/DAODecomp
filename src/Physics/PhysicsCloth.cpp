@@ -37,16 +37,6 @@ class __declspec(novtable) IPhysicsCloth;
 
 // FUNCTION: 0x00AD3810 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
 // FUNCTION: 0x00AD8A70 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
-template <> GraphicsStructures::ClothAttachment ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default;
-
-inline GraphicsStructures::ClothAttachment &GetElement(
-    ECBase::ECDynArray<GraphicsStructures::ClothAttachment> *ev, unsigned i)
-{
-    unsigned n = ev->size();
-    if (i < n)
-        return (*ev)[i];
-    return ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default;
-}
 
 namespace Physics
 {
@@ -174,7 +164,7 @@ void Physics::PhysicsCloth::AttachToShapes()
     {
         do
         {
-            GraphicsStructures::ClothAttachment *e = &GetElement(ev, i);
+            GraphicsStructures::ClothAttachment *e = &(*ev)[i];
             if (e->type == 1)
             {
                 ECBase::ECDynArray<PhysicsActor *> *actors = &self->physicsObject->actors;

@@ -5,6 +5,7 @@
 #include "Camera/VectorEase.h"
 #include "EC/ChunkViewer.h"
 #include "CameraControllerBase.h"
+#include "Point2i.h"
 #include <stddef.h>
 #include <ECBase/ECDynArray.h>
 class CCObject;
@@ -107,19 +108,6 @@ class CameraControllerExplore : public CameraControllerBase
     static float s_focusEaseMinSeconds;  // 0x00C0E048
     static float s_focusEaseMaxDistance; // 0x00C0E04C
     static float s_closeViewMinPitchDegrees;
-
-    struct Point2i
-    {
-        Point2i() : x(0), y(0)
-        {
-        }
-        Point2i(int px, int py) : x(px), y(py)
-        {
-        }
-        int x;
-        int y;
-    };
-    static Point2i s_noPanDragPoint;
 
     // +0x0..0x70: CameraControllerBase
     Math::Vector4f focus;              // +0x70

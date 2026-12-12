@@ -128,7 +128,7 @@ class CCModule : public CGameObject, public CResIFO
     ECBase::ECDynArray<TagIndexEntry> tagIndex; // +0x198
     LocString loc1;                             // +0x1A8
     LocString loc2;                             // +0x1D0
-    ECBase::ECString eventScriptName;           // +0x1F8 (ScriptCommand::HANDLEEVENT_STRING 0x00658A2D:
+    ECBase::ECString eventScriptName;           // +0x1F8 (CVirtualMachineCommands::HANDLEEVENT_STRING 0x00658A2D:
                                                 // ECString::operator= 0x004C2AB0 from it)
     ECBase::ECString clientEventScriptName;     // +0x214
     ECBase::ECString name;                      // +0x230 (CCModule::Load 0x00605552, ForScript_GetName 0x0051B370)

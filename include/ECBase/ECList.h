@@ -38,10 +38,9 @@ template <class T> class ECList : public std::list<T>
     void Clear();                // 0x00645A50 for DirectoryEntry, ECString and IniSectionEntry
     T *GetNext(Cursor *cursor);  // 0x00406030
     T *GetPrev(Cursor *cursor);  // 0x006AD400
-    T *GetFirst(Cursor *cursor); // 0x004DF670 (folded: Stub::ListFrontOrDefault)
+    T *GetFirst(Cursor *cursor); // 0x004DF670
     T &front();                  // 0x00697BF0 (<unsigned int>)
-    // 0x005D7080 (ECList<ECFileAccess::DirectoryEntry>; the library names it
-    // ECList<?>::front): the first position, as GetFirst
+    // 0x005D7080 for ECFileAccess::DirectoryEntry. Sets the cursor to the first position.
     __declspec(noinline) T *front(Cursor *cursor)
     {
         if (this->empty())

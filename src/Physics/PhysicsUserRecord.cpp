@@ -16,7 +16,6 @@
 #include <NxController.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
-#include <new>
 #include <string.h>
 #include "Eclipse/IGraphicsInternal.h"
 #include "Physics/ActorUserRecord.h"
@@ -40,14 +39,6 @@
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/PhysicsUserRecord.h"
-
-// The actor records are built in place without an unwind entry (no matching placement
-// delete): the exe's setters call the constructor on operator new's result with
-// no exception frame.
-inline void *__cdecl operator new(size_t, Physics::ActorUserRecord *where) throw()
-{
-    return where;
-}
 
 // From src/Physics/0x0081C470_Physics_ActorUserRecord_ActorUserRecord.cpp
 // FUNCTION: 0x0081C470
@@ -83,7 +74,7 @@ Physics::IPhysicsActor *__cdecl Physics::GetActorOwner(NxActor *actor)
     {
         if (actor->getGroup() != 4)
         {
-            return ((ActorUserRecord *)actor->userData)->owner;
+            return static_cast<ActorUserRecord *>(actor->userData)->owner;
         }
     }
     return 0;
@@ -98,7 +89,7 @@ int __cdecl Physics::GetActorSoundMaterial(NxActor *actor)
     {
         if (actor->getGroup() != 4)
         {
-            ActorUserRecord *record = (ActorUserRecord *)actor->userData;
+            ActorUserRecord *record = static_cast<ActorUserRecord *>(actor->userData);
             if (record->owner)
             {
                 int result = 0;
@@ -127,7 +118,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
     {
         if (actor->getGroup() != 4)
         {
-            ActorUserRecord *record = (ActorUserRecord *)actor->userData;
+            ActorUserRecord *record = static_cast<ActorUserRecord *>(actor->userData);
             if (record->owner)
             {
                 int result = -1;
@@ -156,11 +147,10 @@ void __cdecl Physics::SetActorObjectId(NxActor *actor, int objectId)
     {
         if (actor->getGroup() != 4 && objectId != -1)
         {
-            ActorUserRecord *record = (ActorUserRecord *)actor->userData;
+            ActorUserRecord *record = static_cast<ActorUserRecord *>(actor->userData);
             if (record == 0)
             {
-                ActorUserRecord *mem = (ActorUserRecord *)::operator new(sizeof(ActorUserRecord));
-                record = (mem != 0) ? new (mem) ActorUserRecord() : 0;
+                record = new ActorUserRecord;
                 record->objectId = objectId;
                 actor->userData = record;
                 return;
@@ -175,13 +165,12 @@ void __cdecl Physics::SetActorOwner(NxActor *actor, IPhysicsActor *owner)
 {
     if (actor != 0 && actor->getGroup() != 4)
     {
-        ActorUserRecord *record = (ActorUserRecord *)actor->userData;
+        ActorUserRecord *record = static_cast<ActorUserRecord *>(actor->userData);
         if (record == 0)
         {
             if (owner != 0)
             {
-                ActorUserRecord *mem = (ActorUserRecord *)::operator new(sizeof(ActorUserRecord));
-                record = mem != 0 ? new (mem) ActorUserRecord : 0;
+                record = new ActorUserRecord;
                 record->owner = owner;
                 actor->userData = record;
             }
@@ -200,13 +189,12 @@ void __cdecl Physics::SetActorSoundMaterial(NxActor *actor, int soundMaterial)
     {
         if (actor->getGroup() != 4)
         {
-            ActorUserRecord *record = (ActorUserRecord *)actor->userData;
+            ActorUserRecord *record = static_cast<ActorUserRecord *>(actor->userData);
             if (record == 0)
             {
                 if (soundMaterial != 0)
                 {
-                    ActorUserRecord *mem = (ActorUserRecord *)::operator new(sizeof(ActorUserRecord));
-                    record = mem != 0 ? new (mem) ActorUserRecord() : 0;
+                    record = new ActorUserRecord;
                     record->soundMaterial = soundMaterial;
                     actor->userData = record;
                 }
@@ -226,13 +214,12 @@ void __cdecl Physics::SetActorRoomId(NxActor *actor, int roomId)
     {
         if (actor->getGroup() != 4)
         {
-            ActorUserRecord *record = (ActorUserRecord *)actor->userData;
+            ActorUserRecord *record = static_cast<ActorUserRecord *>(actor->userData);
             if (record == 0)
             {
                 if (roomId != 0)
                 {
-                    ActorUserRecord *mem = (ActorUserRecord *)::operator new(sizeof(ActorUserRecord));
-                    record = (mem != 0) ? new (mem) ActorUserRecord() : 0;
+                    record = new ActorUserRecord;
                     record->roomId = roomId;
                     actor->userData = record;
                 }
@@ -381,7 +368,7 @@ void __cdecl Physics::DestroyActorUserRecord(NxActor *actor)
         return;
     if (actor->userData == 0)
         return;
-    ActorUserRecord *record = (ActorUserRecord *)actor->userData;
+    ActorUserRecord *record = static_cast<ActorUserRecord *>(actor->userData);
     if (actor->getGroup() == 4 || actor->getGroup() == 3)
     {
         if (record != 0)
@@ -414,7 +401,7 @@ unsigned int __cdecl Physics::GetActorObjectId(NxActor *actor)
         {
             return static_cast<CCObject *>(actor->userData)->CGameObject_data.Get();
         }
-        return (unsigned int)((ActorUserRecord *)actor->userData)->objectId;
+        return static_cast<ActorUserRecord *>(actor->userData)->objectId;
     }
     return 0xffffffff;
 }

@@ -396,6 +396,12 @@ bool ECResMan::RIMSource::FinishLoad()
 
 // FUNCTION: 0x004CCEE0 ECResMan::RIMSource::`scalar deleting destructor'
 
+// FUNCTION: 0x004CCF00 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString*,Resource*>>::lower_bound
+
+// FUNCTION: 0x004CD100 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString*,Resource*>>::equal_range
+
+// FUNCTION: 0x004CD370 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString*,Resource*>>::erase(std::list<std::pair<ECBase::ECString * const, Resource *>, std::allocator<std::pair<ECBase::ECString * const, Resource *> > >::_Iterator<1>)
+
 // Keep these cursor operations out of line for the archive's texture scan.
 // FUNCTION: 0x004CD5E0 ECBase::ECHashMap<ECBase::ECString*,Resource*>::GetFirst
 
@@ -466,6 +472,8 @@ ECResMan::ResourceSource *__stdcall ECResMan::RIMSource::Create(const ECBase::EC
 {
     return new RIMSource(path, priority, flag);
 }
+
+// FUNCTION: 0x004CE3F0 stdext::hash_map<ECBase::ECString*,Resource*>::operator[]
 
 // FUNCTION: 0x004CE480 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString*,Resource*>>::erase(std::list<std::pair<ECBase::ECString * const, Resource *>, std::allocator<std::pair<ECBase::ECString * const, Resource *> > >::_Iterator<1>, std::list<std::pair<ECBase::ECString * const, Resource *>, std::allocator<std::pair<ECBase::ECString * const, Resource *> > >::_Iterator<1>)
 

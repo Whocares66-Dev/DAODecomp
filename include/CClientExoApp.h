@@ -12,6 +12,7 @@
 // 0x005D5080 build the pointees).
 #include "SmartData/SmartObject.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
+#include "SmartData/ExplicitObjectIDMemberLookup.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "CKeyboardLCD.h"

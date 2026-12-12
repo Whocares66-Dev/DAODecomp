@@ -22,7 +22,7 @@ class FBEffectBuilderXML2
     virtual ~FBEffectBuilderXML2(); // new slot 0, 0x00469940
     static void __cdecl CharacterDataHandler(void *userData, wchar_t *text,
                                              int length); // 0x00469CA0
-    static void __cdecl EndElementHandler(FBEffectBuilderXML2 *userData,
+    static void __cdecl EndElementHandler(void *userData,
                                           wchar_t *name); // 0x0046A1B0
     FBEffectBuilderXML2(XMLParser2::IXMLParser *parser,
                         std::vector<FrameBufferEffect *> *out);   // 0x0046A360

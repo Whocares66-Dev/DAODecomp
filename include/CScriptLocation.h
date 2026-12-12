@@ -6,7 +6,7 @@ class CResGFF;
 
 // position and orientation are 16-aligned, zeroed 3-vectors (Vector3f): the
 // constructor 0x007ABD00 zeroes x, y, z of each and nothing at +0xC/+0x1C;
-// ScriptCommand::GETLOCATION 0x0065B349 and GETEVENTLOCATION copy them with
+// CVirtualMachineCommands::GETLOCATION 0x0065B349 and GETEVENTLOCATION copy them with
 // movaps.
 class CScriptLocation
 {

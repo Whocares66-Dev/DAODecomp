@@ -19,10 +19,9 @@ static inline void AppendSpace(ECBase::ECString &t, const ECBase::ECString &sp)
 }
 
 // FUNCTION: 0x005B4F70
-void XML_Document_Node::AppendText(void *src, int len)
+void XML_Document_Node::AppendText(const wchar_t *src, int len)
 {
-    ECBase::ECString b =
-        ECBase::ECString(static_cast<const wchar_t *>(src), static_cast<unsigned int>(len)).Trim(L" \t\n");
+    ECBase::ECString b = ECBase::ECString(src, static_cast<unsigned int>(len)).Trim(L" \t\n");
     if (b.length() > 0)
     {
         if (text.length() != 0)

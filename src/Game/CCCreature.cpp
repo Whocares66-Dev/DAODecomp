@@ -1677,19 +1677,26 @@ void CCCreature::ReleaseAnimationState()
     movementController.ReleaseAnimController();
 }
 
+static inline AnimBaseWield *AsWield(AnimBase *anim)
+{
+    if (anim && (anim->flags & 2) != 0)
+        return static_cast<AnimBaseWield *>(anim);
+    return 0;
+}
+
 // FUNCTION: 0x006A0710
 void CCCreature::ReloadHeldItemModels()
 {
-    AnimBase *anim = GetAnimation();
-    if (anim != 0 && (anim->flags & 2) != 0)
-        static_cast<AnimBaseWield *>(anim)->UnloadWeapons();
+    AnimBaseWield *anim = AsWield(GetAnimation());
+    if (anim)
+        anim->UnloadWeapons();
 }
 
 // FUNCTION: 0x006A0730
 void CCCreature::ReloadHeldItemModel(unsigned char slot)
 {
-    AnimBaseWield *anim = static_cast<AnimBaseWield *>(GetAnimation());
-    if (anim != 0 && (anim->flags & 2) != 0)
+    AnimBaseWield *anim = AsWield(GetAnimation());
+    if (anim != 0)
     {
         anim->ResetWeaponLods(slot);
     }
@@ -2070,16 +2077,17 @@ bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, unsigned char slot, unsi
 }
 
 // FUNCTION: 0x006A1350
-bool AttachWeaponPart(AnimBaseWield *animation, CAppearance *appearance, unsigned char slot, unsigned char attachment)
+bool AttachWeaponPart(AnimBase *animation, CAppearance *appearance, unsigned char slot, unsigned char attachment)
 {
     bool attached = false;
-    if (animation != 0 && (animation->flags & 2) != 0 && appearance != 0)
+    AnimBaseWield *wield = AsWield(animation);
+    if (wield && appearance)
     {
         unsigned char gender = appearance->gender;
         unsigned short appearanceType = appearance->appearanceType;
         unsigned int primaryItem = appearance->GetSlotBaseItem(0);
         unsigned int slotItem = appearance->GetSlotBaseItem(slot);
-        attached = animation->AttachWeaponToNode(slot, attachment, appearanceType, gender, primaryItem, slotItem);
+        attached = wield->AttachWeaponToNode(slot, attachment, appearanceType, gender, primaryItem, slotItem);
     }
     return attached;
 }
@@ -4385,7 +4393,7 @@ void CCCreature::HandleEquipAnimationEvent(unsigned int eventId)
                 value = (local_12 != 0) ? (unsigned char)a1 : (unsigned char)a2;
         }
     }
-    AttachWeaponPart(static_cast<AnimBaseWield *>(animBase), appearance, slot, value);
+    AttachWeaponPart(animBase, appearance, slot, value);
     value = (id == 3 || id == 4);
     UpdateWeaponTrees(value, id);
     SetSoundMaterials(true);
@@ -5895,8 +5903,8 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     local2.x = local.x;
     local2.y = local.y;
     local2.z = local.z;
-    AnimBaseWield *wield = static_cast<AnimBaseWield *>(GetAnimation());
-    if (wield != 0 && (wield->flags & 2) != 0)
+    AnimBaseWield *wield = AsWield(GetAnimation());
+    if (wield != 0)
     {
         Graphics::IBaseObject *w = wield->GetWeapon(3);
         if (w != 0)
@@ -8227,8 +8235,8 @@ void CCCreature::SnapToGround(bool skipOverlapTest)
 // FUNCTION: 0x006B19B0
 bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
 {
-    AnimBaseWield *anim = static_cast<AnimBaseWield *>(GetAnimation());
-    if (anim != 0 && (anim->flags & 2) != 0)
+    AnimBase *model = GetAnimation();
+    if (AnimBaseWield *anim = AsWield(model))
     {
         ForEachHandSlotItem(&CCItem::RemoveAllEffectsCallback);
         unsigned char slot = 3;
@@ -8286,7 +8294,7 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
 }
 
 // FUNCTION: 0x006B1BC0
-bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel)
+bool __cdecl SetModelGoreThreshold(AnimBase *model, float goreLevel)
 {
     int count = 0;
     if (model != 0)
@@ -8300,11 +8308,12 @@ bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel)
         }
         if ((model->flags & 2) != 0)
         {
+            AnimBaseWield *wield = static_cast<AnimBaseWield *>(model);
             int slot = 3;
             int remaining = 2;
             do
             {
-                Graphics::IBaseObject *weapon = model->GetWeapon(slot);
+                Graphics::IBaseObject *weapon = wield->GetWeapon(slot);
                 if (weapon != 0)
                     ApplyModelGoreToNodes(weapon, &goreLevel, count);
                 slot = slot + 1;
@@ -9029,7 +9038,7 @@ void CCCreature::PlaySoundSet(int entry, float chance, bool force)
 
     CRules *rules = g_rules;
     GdaStore *store = rules->gdaStore;
-    C2DASource *table = store->FindTableByName(&tableName);
+    C2DASource *table = store->FindTableByName(tableName);
     if (table)
     {
         int count = 0;
@@ -9038,7 +9047,7 @@ void CCCreature::PlaySoundSet(int entry, float chance, bool force)
         {
             rules = g_rules;
             store = rules->gdaStore;
-            C2DASource *entriesTable = store->FindTableByName(&entriesName);
+            C2DASource *entriesTable = store->FindTableByName(entriesName);
             if (entriesTable && entriesTable->GetIntByRowId(entry * 100, 0xd7bb7367, &selected))
             {
                 if (count > 1)
@@ -9930,7 +9939,7 @@ bool CCCreature::ApplyGoreLevel(CAppearance *appearance)
     if (model != 0)
     {
         float level = appearance->ForScript_GetCreatureGoreLevel();
-        return SetModelGoreThreshold(static_cast<AnimBaseWield *>(model), level);
+        return SetModelGoreThreshold(model, level);
     }
     return true;
 }
@@ -11781,7 +11790,7 @@ void CCCreature::ForScript_SetSoundSet(const ECBase::ECString *name, bool update
             ECBase::ECString tableName;
             ECBase::ECString::Format(&tableName, L"sse_%ls", name->c_str());
             GdaStore *store = g_rules->gdaStore;
-            C2DASource *table = store->FindTableByName(&tableName);
+            C2DASource *table = store->FindTableByName(tableName);
             if (table != 0)
             {
                 int rowCount = table->vf14();

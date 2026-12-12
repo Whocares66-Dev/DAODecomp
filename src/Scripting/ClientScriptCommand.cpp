@@ -2092,7 +2092,7 @@ int CClientVirtualMachineCommands::GETM2DASTRING(int commandId, int argumentCoun
         else
         {
             GdaStore *store = g_rules->gdaStore;
-            src = store->FindTableByName(&tableName);
+            src = store->FindTableByName(tableName);
         }
     }
     switch (commandId)
@@ -2148,7 +2148,7 @@ int CClientVirtualMachineCommands::GETM2DAROWS(int commandId, int argumentCount)
     {
         CRules *rules = g_rules;
         GdaStore *store = rules->gdaStore;
-        table = store->FindTableByName(&name);
+        table = store->FindTableByName(name);
     }
     if (table != 0)
         value = table->vf14();

@@ -50,7 +50,7 @@ template <> void FlatFileRefList::_Insert(FlatFileRefList::iterator, const FlatF
 
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
-ECBase::ECString g_emptyString;
+extern ECBase::ECString g_emptyString;
 
 float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 

@@ -85,6 +85,8 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRec
     }
 }
 
+// FUNCTION: 0x00827BD0 ECBase::ECDynArray<Physics::ActorUserRecord>::Resize
+
 // FUNCTION: 0x00827BE0
 template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
 {
@@ -93,6 +95,8 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRec
         this->resize(count);
     }
 }
+
+// FUNCTION: 0x00827C40 ECBase::ECDynArray<Physics::ShapeUserRecord>::Resize
 
 extern CClientOptions *g_ClientOptions;
 
@@ -113,28 +117,23 @@ Physics::PhysicsActorPairFiltering Physics::PhysicsScene::s_actorPairFiltering;
 
 // FUNCTION: 0x00AD3720 `dynamic initializer for 'Physics::PhysicsScene::s_nxMat34VariableSetPool''
 // FUNCTION: 0x00AD8A20 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxMat34VariableSetPool''
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(
-    30);
+ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(30);
 
 // FUNCTION: 0x00AD3740 `dynamic initializer for 'Physics::PhysicsScene::s_nxQuatVariableSetPool''
 // FUNCTION: 0x00AD8A30 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxQuatVariableSetPool''
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
-    30);
+ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(30);
 
 // FUNCTION: 0x00AD3760 `dynamic initializer for 'Physics::PhysicsScene::s_nxVec3VariableSetPool''
 // FUNCTION: 0x00AD8A40 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxVec3VariableSetPool''
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(
-    30);
+ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(30);
 
 // FUNCTION: 0x00AD3780 `dynamic initializer for 'Physics::PhysicsScene::s_nxUnknown16VariableSetPool''
 // FUNCTION: 0x00AD8A50 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxUnknown16VariableSetPool''
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::
-    s_nxUnknown16VariableSetPool(30);
+ChunkPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::s_nxUnknown16VariableSetPool(30);
 
 // FUNCTION: 0x00AD37A0 `dynamic initializer for 'Physics::PhysicsScene::s_nxClothFloatVariableSetPool''
 // FUNCTION: 0x00AD8A60 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxClothFloatVariableSetPool''
-Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::
-    s_nxClothFloatVariableSetPool(30);
+ChunkPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::s_nxClothFloatVariableSetPool(30);
 
 // FUNCTION: 0x00AD37C0 `dynamic initializer for 'ECBase::ECDynArray<NxGroupsMask>::s_default''
 // FUNCTION: 0x00AD8A10 `dynamic atexit destructor for 'ECBase::ECDynArray<NxGroupsMask>::s_default''
@@ -740,25 +739,25 @@ template <> void ECBase::ECHashMap<unsigned int, Physics::MaterialPrototype *>::
 
 namespace Physics
 {
-// FUNCTION: 0x00823460 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Release
+// FUNCTION: 0x00823460 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Release
 
-// FUNCTION: 0x00823580 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Release
+// FUNCTION: 0x00823580 ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Release
 
-// FUNCTION: 0x008236A0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Release
+// FUNCTION: 0x008236A0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Release
 
-// FUNCTION: 0x008237C0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release
+// FUNCTION: 0x008237C0 ChunkPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Release
 
-// FUNCTION: 0x008238E0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Release
+// FUNCTION: 0x008238E0 ChunkPool<Physics::PhysicsNxClothVariableSet<float> >::Release
 
-// FUNCTION: 0x00823B90 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::ReleaseAll
+// FUNCTION: 0x00823B90 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::ReleaseAll
 
-// FUNCTION: 0x00823BE0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::ReleaseAll
+// FUNCTION: 0x00823BE0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::ReleaseAll
 
-// FUNCTION: 0x00823C30 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll
+// FUNCTION: 0x00823C30 ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll
 
-// FUNCTION: 0x00823C80 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::ReleaseAll
+// FUNCTION: 0x00823C80 ChunkPool<Physics::PhysicsNxActorVariableSet_Unknown16>::ReleaseAll
 
-// FUNCTION: 0x00823CD0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::ReleaseAll
+// FUNCTION: 0x00823CD0 ChunkPool<Physics::PhysicsNxClothVariableSet<float> >::ReleaseAll
 } // namespace Physics
 
 // FUNCTION: 0x00823D20
@@ -833,15 +832,15 @@ void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
 
 // FUNCTION: 0x00823EA0 Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::~PhysicsEntityReport
 
-// FUNCTION: 0x008240A0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::~VariableSetPool
+// FUNCTION: 0x008240A0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::~ChunkPool
 
-// FUNCTION: 0x00824150 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::~VariableSetPool
+// FUNCTION: 0x00824150 ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::~ChunkPool
 
-// FUNCTION: 0x00824200 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::~VariableSetPool
+// FUNCTION: 0x00824200 ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::~ChunkPool
 
-// FUNCTION: 0x008242B0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::~VariableSetPool
+// FUNCTION: 0x008242B0 ChunkPool<Physics::PhysicsNxActorVariableSet_Unknown16>::~ChunkPool
 
-// FUNCTION: 0x00824360 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::~VariableSetPool
+// FUNCTION: 0x00824360 ChunkPool<Physics::PhysicsNxClothVariableSet<float> >::~ChunkPool
 
 // The record arrays use out-of-line destructors that tail-call the vectors'
 // cleanup.
@@ -926,6 +925,8 @@ void Physics::PhysicsScene::PopFilterOps()
 
 // FUNCTION: 0x00824B30 DefaultSet<Physics::PhysicsActor *>::Erase
 
+// FUNCTION: 0x00824CB0 ECBase::ECDynArray<Physics::ActorUserRecord>::~ECDynArray
+
 // FUNCTION: 0x00824D50 std::vector<NxGroupsMask>::_Insert_n
 
 // FUNCTION: 0x00825CA0
@@ -937,8 +938,10 @@ void Physics::PhysicsScene::RemoveDynamicActor(PhysicsActor *actor)
 
 // FUNCTION: 0x00825CE0 Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::~PhysicsEntityReport
 
-// FUNCTION: 0x00825E90 ECBase::ECDynArray<Physics::Contact>::ReserveContactVector
+// FUNCTION: 0x00825E90 ECBase::ECDynArray<Physics::Contact>::Reserve
 // Grows the contact vector's storage to n when n is above its size.
+
+// FUNCTION: 0x00825EC0 ECBase::ECDynArray<Physics::ShapeUserRecord>::~ECDynArray
 
 // FUNCTION: 0x00825FD0 std::vector<NxGroupsMask>::resize
 
@@ -980,7 +983,7 @@ void Physics::PhysicsScene::GetContacts(IPhysicsActor *filter, ECBase::ECDynArra
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     ECBase::ECDynArray<Contact> v(contactReport.contacts);
-    out->ReserveContactVector(v.InlineSize());
+    out->Reserve(v.InlineSize());
     if (filter == 0)
     {
         *out = v;
@@ -1008,7 +1011,7 @@ void Physics::PhysicsScene::GetFilteredContacts(ECBase::ECDynArray<Contact> *out
     m->Lock(-1);
     PhysicsManager::Get()->Lock(true);
     ECBase::ECDynArray<Contact> v(contactReport.contacts);
-    out->ReserveContactVector(v.InlineSize());
+    out->Reserve(v.InlineSize());
     for (int i = v.InlineSize() - 1; i >= 0; --i)
     {
         if ((v[i].ownerA && v[i].ownerA->Slot17()) || (v[i].ownerB && v[i].ownerB->Slot17()))
@@ -1054,23 +1057,23 @@ static inline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector
 
 namespace Physics
 {
-// FUNCTION: 0x00827C50 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Grow
+// FUNCTION: 0x00827C50 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Grow
 
-// FUNCTION: 0x00827D10 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Allocate
+// FUNCTION: 0x00827D10 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Acquire
 
-// FUNCTION: 0x00827E00 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Grow
+// FUNCTION: 0x00827E00 ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Grow
 
-// FUNCTION: 0x00827EC0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Allocate
+// FUNCTION: 0x00827EC0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Acquire
 
-// FUNCTION: 0x00827FB0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Grow
+// FUNCTION: 0x00827FB0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Grow
 
-// FUNCTION: 0x00828060 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Allocate
+// FUNCTION: 0x00828060 ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Acquire
 
-// FUNCTION: 0x00828150 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Grow
+// FUNCTION: 0x00828150 ChunkPool<Physics::PhysicsNxActorVariableSet_Unknown16>::Grow
 
-// FUNCTION: 0x00828200 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Grow
+// FUNCTION: 0x00828200 ChunkPool<Physics::PhysicsNxClothVariableSet<float> >::Grow
 
-// FUNCTION: 0x008282B0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Allocate
+// FUNCTION: 0x008282B0 ChunkPool<Physics::PhysicsNxClothVariableSet<float> >::Acquire
 } // namespace Physics
 
 // FUNCTION: 0x008283A0
@@ -1849,23 +1852,23 @@ bool Physics::PhysicsScene::LoadStaticPhysics(void *data, bool flag)
 
 namespace Physics
 {
-// FUNCTION: 0x0082BE50 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::VariableSetPool
+// FUNCTION: 0x0082BE50 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::ChunkPool
 
-// FUNCTION: 0x0082BEE0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::Acquire
+// FUNCTION: 0x0082BEE0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxMat34> >::AcquireAndInit
 
-// FUNCTION: 0x0082BF30 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::VariableSetPool
+// FUNCTION: 0x0082BF30 ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::ChunkPool
 
-// FUNCTION: 0x0082BFC0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::Acquire
+// FUNCTION: 0x0082BFC0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxQuat> >::AcquireAndInit
 
-// FUNCTION: 0x0082BFE0 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::VariableSetPool
+// FUNCTION: 0x0082BFE0 ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::ChunkPool
 
-// FUNCTION: 0x0082C070 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::Acquire
+// FUNCTION: 0x0082C070 ChunkPool<Physics::PhysicsNxActorVariableSet<NxVec3> >::AcquireAndInit
 
-// FUNCTION: 0x0082C090 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16>::VariableSetPool
+// FUNCTION: 0x0082C090 ChunkPool<Physics::PhysicsNxActorVariableSet_Unknown16>::ChunkPool
 
-// FUNCTION: 0x0082C120 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::VariableSetPool
+// FUNCTION: 0x0082C120 ChunkPool<Physics::PhysicsNxClothVariableSet<float> >::ChunkPool
 
-// FUNCTION: 0x0082C1B0 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> >::Acquire
+// FUNCTION: 0x0082C1B0 ChunkPool<Physics::PhysicsNxClothVariableSet<float> >::AcquireAndInit
 } // namespace Physics
 
 // FUNCTION: 0x0082C1D0 Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::onEvent
@@ -1900,7 +1903,7 @@ void Physics::PhysicsScene::MoveActorGlobalPose(NxActor *actor, const NxMat34 &p
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsNxActorVariableSet<NxMat34> *v = s_nxMat34VariableSetPool.Acquire();
+    PhysicsNxActorVariableSet<NxMat34> *v = s_nxMat34VariableSetPool.AcquireAndInit();
     __declspec(align(4)) bool mute = muteActorPoseErrors;
     v->nxActor = actor;
     v->value = pose;
@@ -1922,7 +1925,7 @@ void Physics::PhysicsScene::SetActorGlobalPose(NxActor *actor, const NxMat34 &po
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsNxActorVariableSet<NxMat34> *v = s_nxMat34VariableSetPool.Acquire();
+    PhysicsNxActorVariableSet<NxMat34> *v = s_nxMat34VariableSetPool.AcquireAndInit();
     __declspec(align(4)) bool mute = muteActorPoseErrors;
     v->nxActor = actor;
     v->value = pose;
@@ -1944,8 +1947,8 @@ void Physics::PhysicsScene::SetActorGlobalOrientation(NxActor *actor, const NxQu
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    // 0x0082BFC0 calls this pool's Allocate and constructs the set it returns.
-    PhysicsNxActorVariableSet<NxQuat> *set = s_nxQuatVariableSetPool.Acquire();
+    // 0x0082BFC0 calls this pool's Acquire and constructs the set it returns.
+    PhysicsNxActorVariableSet<NxQuat> *set = s_nxQuatVariableSetPool.AcquireAndInit();
     bool a = simulationEnabled;
     bool b = muteActorPoseErrors;
     set->nxActor = actor;
@@ -1968,7 +1971,7 @@ void Physics::PhysicsScene::SetActorGlobalPosition(NxActor *actor, const NxVec3 
 {
     Multithreading::ScopedLock guard(&mutex, false);
     guard.Lock(-1);
-    PhysicsNxActorVariableSet<NxVec3> *set = s_nxVec3VariableSetPool.Acquire();
+    PhysicsNxActorVariableSet<NxVec3> *set = s_nxVec3VariableSetPool.AcquireAndInit();
     bool a = simulationEnabled;
     bool b = muteActorPoseErrors;
     set->nxActor = actor;
@@ -1991,7 +1994,7 @@ void Physics::PhysicsScene::SetClothParameter(NxCloth *nxCloth, float value, int
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    PhysicsNxClothVariableSet<float> *p = s_nxClothFloatVariableSetPool.Acquire();
+    PhysicsNxClothVariableSet<float> *p = s_nxClothFloatVariableSetPool.AcquireAndInit();
     p->nxCloth = nxCloth;
     p->value = value;
     p->parameter = parameter;

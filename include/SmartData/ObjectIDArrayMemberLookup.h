@@ -2,6 +2,9 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "ObjectIDArrayIteratorImpl.h"
 
 // The member lookup of an attribute holding an array of object ids
 // (CCItem::runeSlots, Attribute<ECDynArray<unsigned int>,
@@ -20,8 +23,16 @@ template <class T> class ObjectIDArrayMemberLookup
   public:
     ECBase::ECString *GetMemberName(T *array, unsigned int index);
 
-    static void *FindMemberPolicy(T *, unsigned int)
+    static void *FindMemberPolicy(T *array, unsigned int token)
     {
+        if (token < array->InlineSize())
+        {
+            CCObject *obj = g_clientExoApp->GetObjectById((*array)[token]);
+            if (obj)
+            {
+                return static_cast<SmartData::IAttribute *>(obj);
+            }
+        }
         return &SmartData::g_nullAttribute;
     }
     static bool HasMemberPolicy(T *array, unsigned int index)
@@ -49,22 +60,12 @@ template <class T> class ObjectIDArrayMemberLookup
     {
         return static_cast<int>(array->size());
     }
-    static void *CreateMemberIteratorPolicy(T *)
+    static void *CreateMemberIteratorPolicy(T *array)
     {
-        return 0;
+        return new ObjectIDArrayIteratorImpl(array);
     }
     static void *GetOwnerPolicy(T *)
     {
         return 0;
     }
 };
-
-namespace SmartData
-{
-template <>
-void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
-                ObserverNotification>::FindMember(unsigned int);
-template <>
-void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
-                ObserverNotification>::CreateMemberIterator();
-} // namespace SmartData

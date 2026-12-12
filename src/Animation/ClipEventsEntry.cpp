@@ -58,10 +58,9 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
             if (events.base)
             {
                 valid = 1;
-                ECBase::ECString &clip = const_cast<ECBase::ECString &>(clipName);
-                unsigned idx = clip.rfind(L".");
-                unsigned count = clip.size() - idx - 1;
-                name = clip.Right(count);
+                unsigned idx = clipName.rfind(L".");
+                unsigned count = clipName.size() - idx - 1;
+                name = clipName.Right(count);
             }
         }
     }

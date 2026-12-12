@@ -216,16 +216,11 @@ struct SameMovie
 };
 } // namespace Eclipse
 
-// Written below, where the exe has them (Begin's body after DisplayMovies)
-template <> const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it);
-
 // The set keeps the movies ordered by layer (the tree compares +0x04).
 inline bool operator<(const GuiMovieEntry &left, const GuiMovieEntry &right)
 {
     return left.layer < right.layer;
 }
-
-typedef DefaultSet<GuiMovieEntry>::Set::_Mybase GuiMovieTree;
 
 // FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
 
@@ -864,20 +859,7 @@ inline Eclipse::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(mo
 {
 }
 
-// The iterator update stays visible to the rendering loops in this unit.
-// FUNCTION: 0x00528380
-template <> const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Next(Iterator &it)
-{
-    if (it.second)
-    {
-        ++it.first;
-        if (it.first == set.end())
-            it.second = false;
-        else
-            return *it.first;
-    }
-    return *defaultValue;
-}
+// FUNCTION: 0x00528380 DefaultSet<GuiMovieEntry>::Next
 
 // FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::SameMovie>
 
@@ -982,18 +964,6 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
             }
         }
     }
-}
-
-template <> const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
-{
-    if (set.empty())
-    {
-        it.second = false;
-        return *defaultValue;
-    }
-    it.first = set.begin();
-    it.second = true;
-    return *it.first;
 }
 
 inline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
@@ -1227,7 +1197,9 @@ template <> DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase
     __pragma(inline_depth()) if (it.second)
     {
         it.second = false;
-        result.first = set.Set::_Mybase::erase((Set::_Mybase::iterator &)it.first);
+        Set::iterator position;
+        static_cast<Set::const_iterator &>(position) = it.first;
+        result.first = set.erase(position);
         if (result.first != set.end())
             result.second = true;
     }
@@ -1736,14 +1708,9 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
 
 // FUNCTION: 0x0052A7B0 std::multiset<GuiMovieEntry>::~multiset
 
-// FUNCTION: 0x0052A8D0
-template <> DefaultSet<GuiMovieEntry>::DefaultSet(GuiMovieEntry defaultEntry)
-{
-    defaultValue = new GuiMovieEntry(defaultEntry);
-}
+// FUNCTION: 0x0052A8D0 DefaultSet<GuiMovieEntry>::DefaultSet
 
 // FUNCTION: 0x0052A980 DefaultSet<GuiMovieEntry>::~DefaultSet
-template DefaultSet<GuiMovieEntry>::~DefaultSet();
 
 // FUNCTION: 0x0052AC20
 Eclipse::IGraphicsInternal::IGraphicsInternal()
@@ -1889,11 +1856,7 @@ inline Eclipse::IGraphicsInternal::~IGraphicsInternal()
 
 // FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
 
-// FUNCTION: 0x0052B440
-template <> void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
-{
-    set.insert(entry);
-}
+// FUNCTION: 0x0052B440 DefaultSet<GuiMovieEntry>::Insert
 
 // FUNCTION: 0x0052B490
 inline void Eclipse::IGraphicsInternal::AddGuiMovie(

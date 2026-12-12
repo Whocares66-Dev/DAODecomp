@@ -17,7 +17,7 @@ XMLParser3000::XMLNodeBuilder::XMLNodeBuilder()
 
 // From src/Resources/0x00852750_XMLParser3000_XMLNodeBuilder_AppendText.cpp
 // FUNCTION: 0x00852750
-void XMLParser3000::XMLNodeBuilder::AppendText(void *text, int count)
+void XMLParser3000::XMLNodeBuilder::AppendText(const wchar_t *text, int count)
 {
     const unsigned characters = count;
     const unsigned len = XMLNodeBuilder_data.length + characters;

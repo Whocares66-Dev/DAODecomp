@@ -1,29 +1,16 @@
 #pragma once
 #include "ECBase/ECString.h"
-// the member lookup of an attribute holding an object id given explicitly
-// (0x005D6400): GetMemberName is thiscall on the (empty) lookup
-// (Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetMemberName
-// 0x005D7060 passes this+0xC in ecx, &id and id), the first argument unused,
-// the index as text in a function-local string
-namespace SmartData
-{
-class NullAttribute;
-extern NullAttribute g_nullAttribute;
-} // namespace SmartData
+#include "SmartData/IAttribute.h"
 
+// The Objects token root resolves the requested key as an object id.
+// GetMemberName (0x005D7060) passes the address of that key and the key itself.
 template <class T> class ExplicitObjectIDMemberLookup
 {
   public:
-    ECBase::ECString *GetMemberName(T *array, T index);
+    ECBase::ECString *GetMemberName(T *, T index);
 
-    static void *FindMemberPolicy(T *, unsigned int)
-    {
-        return &SmartData::g_nullAttribute;
-    }
-    static bool HasMemberPolicy(T *, unsigned int)
-    {
-        return false;
-    }
+    static void *FindMemberPolicy(T *, unsigned int id);
+    static bool HasMemberPolicy(T *, unsigned int id);
     static void AddMemberPolicy(T *, unsigned int, SmartData::IAttribute *)
     {
     }
@@ -37,9 +24,9 @@ template <class T> class ExplicitObjectIDMemberLookup
     {
         return static_cast<unsigned int>(name->WideToLongSigned());
     }
-    ECBase::ECString *GetMemberNamePolicy(T *val, unsigned int id)
+    ECBase::ECString *GetMemberNamePolicy(T *, T id)
     {
-        return this->GetMemberName(val, static_cast<T>(id));
+        return this->GetMemberName(&id, id);
     }
     static int GetMemberCountPolicy(T *)
     {

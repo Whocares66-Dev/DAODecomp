@@ -10,7 +10,7 @@
 void __cdecl XMLParser2::XMLBuilderBase::StartElementCallback(void *userData, const wchar_t *name,
                                                               const wchar_t **attrs)
 {
-    static_cast<XMLBuilderBase *>(userData)->StartElement(name, attrs);
+    static_cast<IBuilder *>(userData)->StartElement(name, attrs);
 }
 
 // FUNCTION: 0x00852410

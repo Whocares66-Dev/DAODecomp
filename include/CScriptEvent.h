@@ -9,7 +9,7 @@ class CGameEffect;
 class CResGFF;
 
 // A script event: the typed values a script reads with GETEVENT* (0x50 bytes;
-// ScriptCommand::EVENT allocates it, the constructor 0x0069BAC0). vftable
+// CVirtualMachineCommands::EVENT allocates it, the constructor 0x0069BAC0). vftable
 // 0x00B0F12C: the deleting destructor 0x0069CA90, then CDataArrays' Equals and
 // NotEquals (CScriptEvent::Equals is a separate non-virtual function that also
 // compares the three header words).

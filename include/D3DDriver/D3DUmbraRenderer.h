@@ -19,34 +19,6 @@ extern int DAT_00c140fc;
 
 namespace D3DDriver
 {
-
-struct Vec3
-{
-    int x, y, z;
-};
-struct Vec4
-{
-    float x, y, z, w;
-};
-struct Quad4i
-{
-    int x, y, z, w;
-};
-struct LinePair
-{
-    Vec3 a, b;
-};
-struct D3DMatrix
-{
-    float _11, _12, _13, _14;
-    float _21, _22, _23, _24;
-    float _31, _32, _33, _34;
-    float _41, _42, _43, _44;
-};
-} // namespace D3DDriver
-
-namespace D3DDriver
-{
 class D3DUmbraRenderer : public Renderer::IUmbraRenderer
 {
   public:

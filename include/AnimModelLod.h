@@ -17,7 +17,7 @@ class Morph;
 class Mesh;
 } // namespace GraphicsStructures
 
-class AnimModelLod : public ECBase::ECDynArray<void *>
+class AnimModelLod
 {
   public:
     // 0x54 bytes. The constructor 0x00A6D960 copies the name (ECString) to +0x0,
@@ -40,16 +40,6 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
         unsigned int nextResourceIndex;
         bool resourcesReady;
     };
-    __forceinline void **At(unsigned i)
-    {
-        if (_Myfirst && i < size())
-            return &operator[](i);
-        return &s_defaultEntry;
-    }
-    __forceinline void Add(void *value)
-    {
-        push_back(value);
-    }
     __forceinline bool TryPollResult(Graphics::IBaseObject *&result)
     {
         if (taskFinished == true)
@@ -67,7 +57,6 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
         return true;
     }
     bool Poll(Graphics::IBaseObject **);
-    void DestroyEntries(bool);
     ~AnimModelLod();
     AnimModelLod(const ECBase::ECString &, int, int, int, const ECBase::ECString *); // 0x00A6DA00
     // 0x00A6DB20: the morph by value (AnimModelLods::RequestLodModel 0x00A68430
@@ -75,7 +64,7 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
     // SynchSafePointer<Morph>'s copy constructor 0x0054EB00)
     AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *, Multithreading::SynchSafePointer<GraphicsStructures::Morph>,
                  bool, int, int, int, const ECBase::ECString *);
-    static void *s_defaultEntry;
+    ECBase::ECDynArray<Entry *> entries; // +0x00
     GraphicsStructures::ConstructTask *constructTask;
     Multithreading::Event taskFinishedEvent;
     unsigned int flags;
