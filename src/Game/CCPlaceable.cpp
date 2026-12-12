@@ -240,11 +240,6 @@ inline int LastColumn(const Pathfinding::Grid &grid)
     return LastCell(grid.columns);
 }
 
-inline int LoadModelByRef(CCPlaceable *placeable, const ECBase::ECString &name, unsigned int flags)
-{
-    return placeable->LoadModel(const_cast<ECBase::ECString *>(&name), flags);
-}
-
 inline bool IteratorValid(ItemIteratorHandle &it)
 {
     return it.handle && it.handle->IsValid();
@@ -2650,7 +2645,7 @@ CCPlaceable::CCPlaceable(const CCPlaceable &source)
 }
 
 // FUNCTION: 0x00752600
-int CCPlaceable::LoadModel(ECBase::ECString *modelName, int flags)
+int CCPlaceable::LoadModel(const ECBase::ECString &modelName, int flags)
 {
     CreateAnimBase(1);
     AnimBase *anim = GetAnimation();
@@ -2660,7 +2655,7 @@ int CCPlaceable::LoadModel(ECBase::ECString *modelName, int flags)
     Graphics::IBaseObject *cur = lods->currentModel;
     if (cur != 0)
     {
-        if (*cur->GetModelName() == *modelName)
+        if (*cur->GetModelName() == modelName)
         {
             return 1;
         }
@@ -2673,7 +2668,7 @@ int CCPlaceable::LoadModel(ECBase::ECString *modelName, int flags)
     }
     int objectId = CGameObject_data.Get();
     unsigned int ownerId = CGameObject_data.Get();
-    return anim->LoadModel(modelName, ownerId, objectId, 4, &position, &placementRotation, flags) != 0;
+    return anim->LoadModel(&modelName, ownerId, objectId, 4, &position, &placementRotation, flags) != 0;
 }
 
 // FUNCTION: 0x007526F0
@@ -2688,7 +2683,7 @@ void CCPlaceable::InitBodyBagFromCreature(CCCreature *creature)
             ECBase::ECString name;
             GetBodyBagModelName(&name, creature);
             SetIsBodyBag(0);
-            LoadModel(&name, 0);
+            LoadModel(name, 0);
             CCArea *area = creature->GetArea();
             Graphics::ISceneInstance *scene = area->scene;
             AddToScene(scene);
@@ -2750,7 +2745,7 @@ void CCPlaceable::FinishLoad(unsigned int flags)
         }
         if (!modelName.empty())
         {
-            const bool failed = LoadModelByRef(this, modelName.c_str(), flags) == 0;
+            const bool failed = LoadModel(modelName.c_str(), flags) == 0;
             if (!failed)
                 loadingModel = true;
         }

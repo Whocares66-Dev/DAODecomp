@@ -254,16 +254,6 @@ int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::
 }
 
 // From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
-static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &element)
-{
-    bark->owner = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogOwner, 0);
-    bark->otherId = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogSpeaker, 0);
-    bark->text =
-        element.GetStringById(Gff4::FieldId::SavegameAmbientDialogResRef,
-                              reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
-    bark->startStrref = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogLine, 0);
-}
-
 // FUNCTION: 0x006FED90
 void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
@@ -285,7 +275,13 @@ void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
         if (element.block)
         {
             SavedBark *bark = new SavedBark();
-            ReadSavedBarkFields(bark, element);
+            bark->owner = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogOwner, 0);
+            bark->otherId = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogSpeaker, 0);
+            // The original passes the same four-byte zero default as the surrounding integer fields.
+            bark->text =
+                element.GetStringById(Gff4::FieldId::SavegameAmbientDialogResRef,
+                                      reinterpret_cast<const ECBase::ECString &>(static_cast<const unsigned int &>(0)));
+            bark->startStrref = element.GetRawDword(Gff4::FieldId::SavegameAmbientDialogLine, 0);
             savedBarks.push_back(bark);
         }
     }

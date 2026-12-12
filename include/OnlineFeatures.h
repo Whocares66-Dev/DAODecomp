@@ -16,8 +16,6 @@
 namespace Fesl { class TxnPacket; }
 namespace Fesl { class SessionSettings; }
 namespace Fesl { class CountryTable; class TextList; }
-namespace Fesl { class AchievementGrantList; }
-namespace Fesl { class AchievementManagerParameters; }
 namespace Fesl { class TextListInterface; }
 
 class OfferManager;
@@ -142,19 +140,21 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     // Fesl::AchievementManagerListener overrides (secondary vftable +0x4)
     virtual void vf04(Fesl::AchievementAward *award, int status); // 0x00738C90
     virtual void vf08(Fesl::AchievementAward *award, int status); // 0x00738C90
-    virtual void vf0C(void *subject, int status);
-    virtual void vf10(void *subject, int status);
+    virtual void vf0C(Fesl::AchievementAward *award, int status);
+    virtual void vf10(Fesl::AchievementGrant *grant, int status);
     virtual void OnAwardGranted(Fesl::AchievementGrant *award, int errorCode); // 0x00478E60
     virtual void OnAwardRemoved(Fesl::AchievementGrant *award, int errorCode); // 0x00478F70
-    virtual void vf1C(void *subject, int status);
+    virtual void vf1C(Fesl::AchievementGroup *group, int status);
     virtual void OnAwardsRetrieved(int errorCode); // 0x00480300
     virtual void vf24(int status);
     virtual void OnAchievementListReceived(Fesl::AchievementGrantList *list, int result,
                                            Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *errors); // 0x0048C610
     virtual void OnClientError(Fesl::AchievementGrantList *list, int status,
                                Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *results); // 0x00477E60
-    virtual void vf30(void *awards, int status, void *results);
-    virtual void vf34(void *awards, int status, void *results);
+    virtual void vf30(Fesl::AchievementAwardList *awards, int status,
+                      Fesl::AwardResultMapImpl<Fesl::AchievementAward> *results);
+    virtual void vf34(Fesl::AchievementAwardList *awards, int status,
+                      Fesl::AwardResultMapImpl<Fesl::AchievementAward> *results);
 
     // SmartData::SmartObject overrides (secondary vftable +0x8)
     virtual Messages::ClassInfo *GetClassInfo() // 0x0048D090

@@ -54,7 +54,7 @@ class D3DRenderTarget : public Graphics::RenderTarget, private D3DResetable
 
     int level;                           // +0x2C
     D3DFORMAT depthFormat;               // +0x30 (D3DSURFACE_DESC.Format of the depth surface)
-    int face;                            // +0x34
+    D3DCUBEMAP_FACES face;               // +0x34
     Graphics::TextureInternal *texture;  // +0x38 (2-D texture or cube map)
     unsigned char isTexture2DTarget;     // +0x3C
     bool isBackBuffer;                   // +0x3D

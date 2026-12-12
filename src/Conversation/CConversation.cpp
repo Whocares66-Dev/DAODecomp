@@ -240,7 +240,7 @@ int ConversationFile::EndPlotFlag()
 
 // From src/Conversation/0x007EF210_ConversationFile_EndPlotTest.cpp
 // FUNCTION: 0x007EF210
-bool ConversationFile::EndPlotTest()
+unsigned char ConversationFile::EndPlotTest()
 {
     unsigned char defaultValue;
     Gff4::StructReader root;
@@ -252,12 +252,9 @@ bool ConversationFile::EndPlotTest()
     {
         defaultValue = 1;
         Gff4::Field *field2 = FindField(endAction, Gff4::FieldId::ConversationPlotTest);
-        unsigned char value = endAction.ReadByte(field2, &defaultValue);
-        bool result;
-        memcpy(&result, &value, sizeof(result));
-        return result;
+        return endAction.ReadByte(field2, &defaultValue);
     }
-    return true;
+    return 1;
 }
 
 // From src/Conversation/0x007EF290_ConversationFile_EndScriptParameter.cpp
@@ -636,11 +633,7 @@ unsigned int ConversationFile::GetLineActiveCount(unsigned int line)
     Gff4::StructReader *reader = GetLine(&lineReader, line);
     Gff4::Field *field = FindField(*reader, Gff4::FieldId::ConversationLineActive);
     reader->ReadList(&list, field);
-    if (list.base != 0)
-    {
-        return *list.first;
-    }
-    return 0;
+    return Gff4::ListCount(list);
 }
 
 static inline const wchar_t *ReadActiveKey(Gff4::StructReader &entry, const wchar_t **defaultValue)
@@ -1157,13 +1150,13 @@ static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int in
 static __forceinline unsigned int LineLabel(ConversationFile &dlgImage, unsigned int line)
 {
     Gff4::ListPtr list = LineList(dlgImage);
-    const unsigned int *entry = list.list + 1 + line * kLineEntryWords;
+    const Gff4::GenericListEntry &entry = list.Entries()[line];
     Gff4::GenericRef ref;
     Gff4::StructReader reader;
     Gff4::TemplateView lineView;
-    unsigned int offset = entry[1];
+    unsigned int offset = entry.offset;
     ref.image = list.image;
-    ref.typeIndex = static_cast<unsigned short>(entry[0]);
+    ref.typeIndex = entry.type;
     ref.imageSize = list.imageSize;
     ref.a = offset;
     ref.GetStructReader(&reader);
@@ -1333,7 +1326,7 @@ bool Conversation::Advance(int reply)
             if (ambient == 0)
             {
                 reply = currentLine;
-                goto tail;
+                break;
             }
             unsigned int count = dlgImage.LineChildCount(currentLine);
             const unsigned int *lines = dlgImage.LineChildren(currentLine);
@@ -1353,7 +1346,6 @@ bool Conversation::Advance(int reply)
         }
         break;
     }
-tail: {
     unsigned int count = dlgImage.LineChildCount(reply);
     const unsigned int *lines = dlgImage.LineChildren(reply);
     int avail = FirstAvailable(count, lines);
@@ -1362,7 +1354,6 @@ tail: {
         return false;
     }
     return PlayLine(avail);
-}
 }
 
 // From src/Conversation/0x007F19E0_Conversation_AddParticipant.cpp

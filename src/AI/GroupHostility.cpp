@@ -6,7 +6,6 @@
 #include "HostilityRow.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Template.h"
-#include <new>
 #include "GroupHostility.h"
 #include "AIMaster.h"
 #include "CCCreature.h"
@@ -17,23 +16,6 @@
 #include "CCModule.h"
 #include "ECBase/ECString.h"
 #include "CCObject.h"
-
-// Storage stays with the caller if construction throws. VC8 otherwise emits
-// an unwind handler for the standard placement delete.
-
-namespace
-{
-enum InPlace
-{
-    inPlace
-};
-
-} // namespace
-
-inline void *operator new(size_t, void *storage, InPlace) throw()
-{
-    return storage;
-}
 
 template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
 
@@ -406,8 +388,7 @@ void HostilityRow::Load(Gff4::BlockRef *r)
 {
     if (r->block != 0)
     {
-        unsigned int tmp = (unsigned int)groupId;
-        groupId = (int)r->GetRawDword(0x4043, tmp);
+        groupId = r->GetRawDword(0x4043, groupId);
         Gff4::BlockRef sub;
         r->GetStructFieldRef(&sub, 0x4044);
         if (sub.block != 0)
@@ -436,19 +417,13 @@ void HostilityRow::DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile * /
     schema->AddField(0x4044, Gff4::FieldType(0x80000004));
 }
 
-static inline HostilityRow *CreateDefaultHostilityRow()
-{
-    HostilityRow *storage = static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
-    HostilityRow *row = storage ? ::new (storage, inPlace) HostilityRow : 0;
-    row->groupId = 0;
-    return row;
-}
-
 // FUNCTION: 0x0064BDE0
 GroupHostility::GroupHostility()
 {
     hostility = new ECBase::ECDynArray<HostilityRow *>(0);
-    hostility->push_back(CreateDefaultHostilityRow());
+    HostilityRow *row = new HostilityRow();
+    row->groupId = 0;
+    hostility->push_back(row);
 }
 
 // FUNCTION: 0x0064BE80
@@ -474,14 +449,11 @@ void GroupHostility::ClearHostility()
 // FUNCTION: 0x0064BF00
 HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group)
 {
-    HostilityRow *row = 0;
     if (hostility == 0)
     {
         return 0;
     }
-    HostilityRow *storage = static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
-    row = storage ? ::new (storage, inPlace) HostilityRow : 0;
-    HostilityRow *elem = row;
+    HostilityRow *row = new HostilityRow();
     if (row == 0)
     {
         return 0;
@@ -489,7 +461,7 @@ HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group)
     row->groupId = group;
     if (hostility->empty())
     {
-        hostility->push_back(elem);
+        hostility->push_back(row);
         return row;
     }
     int lo = -1;
@@ -518,11 +490,11 @@ HostilityRow *GroupHostility::FindOrCreateHostilityRow(unsigned int group)
     HostilityRow *e = rows[idx];
     if (e->groupId < group)
     {
-        hostility->push_back(elem);
+        hostility->push_back(row);
     }
     else
     {
-        hostility->InsertAt(elem, idx);
+        hostility->InsertAt(row, idx);
     }
     return row;
 }
@@ -597,7 +569,6 @@ int GroupHostility::LoadMasterlist(CResGFF *source)
     int ok;
     int count;
     unsigned int root;
-    HostilityRow *row;
     CResGFF::ListRef masterList;
     source->GetRootStruct(&root);
     if (source->GetList(&masterList, &root, "GroupMasterlist") != 0)
@@ -609,11 +580,9 @@ int GroupHostility::LoadMasterlist(CResGFF *source)
         {
             do
             {
-                HostilityRow *storage = static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
-                HostilityRow *made = storage ? ::new (storage, inPlace) HostilityRow : 0;
-                row = made;
+                HostilityRow *row = new HostilityRow();
                 source->GetListElement(&elem, &masterList, i);
-                made->groupId = source->ReadFieldDWORD(&elem, "GroupID", &ok, 0);
+                row->groupId = source->ReadFieldDWORD(&elem, "GroupID", &ok, 0);
                 rows->push_back(row);
                 CResGFF::ListRef hostileGroups;
                 if (source->GetList(&hostileGroups, &elem, "GroupList") != 0)
@@ -626,7 +595,7 @@ int GroupHostility::LoadMasterlist(CResGFF *source)
                         {
                             source->GetListElement(&elem, &hostileGroups, j);
                             unsigned int g = source->ReadFieldDWORD(&elem, "GroupHostile", &ok, 0);
-                            made->AddHostileGroup(g);
+                            row->AddHostileGroup(g);
                             j = j + 1;
                         } while (j < n2);
                     }
@@ -647,12 +616,12 @@ void GroupHostility::Save(Gff4::Template *parent, Gff4::RootedFile *file)
 }
 
 // FUNCTION: 0x0064C310
-void GroupHostility::Load(const Gff4::BlockRef &saveReader)
+void GroupHostility::Load(Gff4::BlockRef &saveReader)
 {
     if (saveReader.block != 0)
     {
         Gff4::BlockRef local;
-        const_cast<Gff4::BlockRef &>(saveReader).GetStructListField(&local, 0x4042);
+        saveReader.GetStructListField(&local, 0x4042);
         if (local.block != 0)
         {
             ECBase::ECDynArray<HostilityRow *> *v = hostility;
@@ -669,9 +638,7 @@ void GroupHostility::Load(const Gff4::BlockRef &saveReader)
                         local.GetStructListElement(&elem, index);
                         if (elem.block != 0)
                         {
-                            HostilityRow *storage = static_cast<HostilityRow *>(::operator new(sizeof(HostilityRow)));
-                            HostilityRow *made = storage ? ::new (storage, inPlace) HostilityRow : 0;
-                            HostilityRow *row = made;
+                            HostilityRow *row = new HostilityRow();
                             if (row != 0)
                             {
                                 row->Load(&elem);

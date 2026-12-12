@@ -1,4 +1,5 @@
 #include "GRenderer.h"
+#include "GResizeImage.h"
 #include "gfx/GStd.h"
 
 inline float clamp(float x)
@@ -59,25 +60,23 @@ bool GRenderer::Cxform::IsIdentity() const
            M_[1][1] == 0.0f && M_[2][1] == 0.0f && M_[3][1] == 0.0f;
 }
 
-void FUN_009E15D0(UByte *, int, int, int, const UByte *, int, int, int, unsigned);
-
 // FUNCTION: 0x00979100
-void __stdcall ResampleImage(UByte *dst, int dstWidth, int dstHeight, int dstPitch, const UByte *src, int srcWidth,
-                             int srcHeight, int srcPitch, int type)
+void GSTDCALL GRenderer::ResizeImage(UByte *dst, int dstWidth, int dstHeight, int dstPitch, const UByte *src,
+                                     int srcWidth, int srcHeight, int srcPitch, ResizeImageType type)
 {
     switch (type)
     {
-    case 0:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 0);
+    case ResizeRgbToRgb:
+        GResizeImageDispatch(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, GResizeRgbToRgb);
         break;
-    case 1:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 1);
+    case ResizeRgbaToRgba:
+        GResizeImageDispatch(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, GResizeRgbaToRgba);
         break;
-    case 2:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 2);
+    case ResizeRgbToRgba:
+        GResizeImageDispatch(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, GResizeRgbToRgba);
         break;
-    case 3:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 3);
+    case ResizeGray:
+        GResizeImageDispatch(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, GResizeGray);
         break;
     }
 }

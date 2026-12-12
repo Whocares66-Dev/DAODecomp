@@ -102,14 +102,15 @@ static inline void ReadPhyStruct(Gff4::StructReader *reader, unsigned id, Gff4::
     ref.GetStructReader(&out);
 }
 
-static inline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)
+static inline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list,
+                                    const Gff4::GenericListEntry &entry)
 {
     unsigned offset;
-    memcpy(&offset, entry + 1, sizeof(offset));
+    memcpy(&offset, &entry.offset, sizeof(offset));
     ref.image = list.image;
     ref.imageSize = list.imageSize;
     ref.a = offset;
-    ref.typeIndex = entry[0] & 0xffff;
+    ref.typeIndex = entry.type;
 }
 
 static inline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
@@ -603,7 +604,7 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
     const unsigned count = listRef.Count();
     for (unsigned i = 0; i < count; ++i)
     {
-        const unsigned *entry = listRef.list + 1 + i * 2;
+        const Gff4::GenericListEntry &entry = listRef.Entries()[i];
         Gff4::GenericRef genericRef;
         ReadPhyListEntry(genericRef, listRef, entry);
         Gff4::StructReader child;

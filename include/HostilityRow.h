@@ -22,6 +22,6 @@ class HostilityRow
     int AddHostileGroup(unsigned long group);
     void Load(Gff4::BlockRef *saveStruct);
     static void DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile *file);
-    int groupId;
-    ECBase::ECDynArray<unsigned long> *groups;
+    int groupId;                               // +0x00
+    ECBase::ECDynArray<unsigned long> *groups; // +0x04
 };

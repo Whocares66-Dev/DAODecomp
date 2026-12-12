@@ -33,8 +33,9 @@
 // ScriptCommand.cpp owns ChunkPool<Command>::Grow (0x006744E0).
 extern template bool ChunkPool<Command>::Grow(unsigned int);
 extern template Command *ChunkPool<Command>::AcquireAndInit();
-// CCObjectCommandQueue.cpp owns the subaction pool allocation.
+// CCObjectCommandQueue.cpp instantiates the subaction pool operations.
 extern template SubAction *ChunkPool<SubAction>::AcquireAndInit();
+extern template void ChunkPool<SubAction>::Release(SubAction **);
 
 extern template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
@@ -48,7 +49,6 @@ WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &po
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 extern CClientOptions *g_ClientOptions;
-extern CClientExoApp *g_clientExoApp;
 
 static inline CDataArrays *CommandData(Command *c)
 {
@@ -1599,11 +1599,6 @@ CurrentActionQueue::CurrentActionQueue() : subActions(0)
     running = 0;
 }
 
-static inline void ReleaseSubAction(CSSubActionHandler *handler, SubAction *action)
-{
-    handler->pool.Release(&action);
-}
-
 // Exe quirk: `elem = next` only executes in the `elem != running` branch (0x00745B5C),
 // so once `running` is encountered, subsequent iterations re-test the same `elem` and
 // never release later sub-actions.
@@ -1619,7 +1614,8 @@ void CurrentActionQueue::ReleaseSubActions()
         if (elem != running)
         {
             subActions.ListRemoveValue(&elem);
-            ReleaseSubAction(handler, elem);
+            SubAction *action = elem;
+            handler->pool.Release(&action);
             elem = next;
         }
         else
@@ -1685,16 +1681,6 @@ void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
     timeScaleHolds.push_back(creatureId);
 }
 
-static inline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
-{
-    g_rules->GetString(2, row, 0xdc9c928d, out);
-}
-
-static inline void ReadAppearanceKind(unsigned short row, int *out)
-{
-    g_rules->GetInt(2, row, 0x8a442afe, out);
-}
-
 // FUNCTION: 0x00745E10
 int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
 {
@@ -1748,13 +1734,15 @@ int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
                             else
                             {
                                 ECBase::ECString name;
-                                ReadAppearanceString(appearance->appearanceType, &name);
+                                unsigned short row = appearance->appearanceType;
+                                g_rules->GetString(2, row, 0xdc9c928d, &name);
                                 if (name.size() > 0u)
                                     special = true;
                             }
                             if (!target->ForScript_IsHumanoid())
                             {
-                                ReadAppearanceKind(appearance->appearanceType, &kind);
+                                unsigned short row = appearance->appearanceType;
+                                g_rules->GetInt(2, row, 0x8a442afe, &kind);
                                 if (kind == 2)
                                 {
                                     kind = 1;
@@ -2248,7 +2236,8 @@ int CurrentActionQueue::Read(Gff4::BlockRef *structRef)
                 }
                 else
                 {
-                    ReleaseSubAction(subHandler, action);
+                    SubAction *released = action;
+                    subHandler->pool.Release(&released);
                 }
             }
         }

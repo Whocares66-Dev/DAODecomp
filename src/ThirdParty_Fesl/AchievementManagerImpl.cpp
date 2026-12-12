@@ -892,12 +892,12 @@ static int TranslateError(int code)
     return lookup->TranslateError(code);
 }
 
-static void NotifyHistoryResult(void *self, unsigned status)
+static void NotifyHistoryResult(Fesl::AchievementAward *self, unsigned status)
 {
     Fesl::AchievementManagerImpl *service = Fesl::GetAchievementManager();
     unsigned code = service->TranslateError(status);
     Fesl::AchievementManagerImpl *notify = Fesl::GetAchievementManager();
-    notify->callbacks.Notify2(&Fesl::AchievementManagerListener::vf0C, static_cast<void *>(self), code);
+    notify->callbacks.Notify2(&Fesl::AchievementManagerListener::vf0C, self, code);
 }
 
 // FUNCTION: 0x00438C30
@@ -983,7 +983,7 @@ void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
         Fesl::AchievementManagerImpl *result = Fesl::GetAchievementManager();
         int status = result->TranslateError(0);
         result = Fesl::GetAchievementManager();
-        result->callbacks.Notify2(&Fesl::AchievementManagerListener::vf10, static_cast<void *>(this), status);
+        result->callbacks.Notify2(&Fesl::AchievementManagerListener::vf10, this, status);
     }
     else
     {
@@ -991,7 +991,7 @@ void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
         Fesl::AchievementManagerImpl *result = Fesl::GetAchievementManager();
         status = result->TranslateError(status);
         result = Fesl::GetAchievementManager();
-        result->callbacks.Notify2(&Fesl::AchievementManagerListener::vf10, static_cast<void *>(this), status);
+        result->callbacks.Notify2(&Fesl::AchievementManagerListener::vf10, this, status);
     }
 }
 
@@ -1025,7 +1025,7 @@ void Fesl::AchievementGroup::FUN_00439160(Fesl::TxnPacket *owner, int unused)
         result = manager->TranslateError(code);
     }
     Fesl::AchievementManagerImpl *manager = Fesl::GetAchievementManager();
-    manager->callbacks.Notify2(&Fesl::AchievementManagerListener::vf1C, static_cast<void *>(this), result);
+    manager->callbacks.Notify2(&Fesl::AchievementManagerListener::vf1C, this, result);
 }
 
 // Scalar deleting destructor of FeslUnknown_00439280 (vftable 0x00AE5674, base 0x00AE1A0C).
@@ -1158,7 +1158,7 @@ void Fesl::AchievementGroup::vf18(AchievementService::DateRange *range)
         AchievementManagerImpl *manager = Fesl::GetAchievementManager();
         int error = manager->TranslateError(-707);
         AchievementManagerImpl *listeners = Fesl::GetAchievementManager();
-        listeners->callbacks.Notify2(&Fesl::AchievementManagerListener::vf1C, static_cast<void *>(this), error);
+        listeners->callbacks.Notify2(&Fesl::AchievementManagerListener::vf1C, this, error);
         return;
     }
     char buffer[256];
@@ -2357,16 +2357,14 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
         FUN_0041E7B0('ACHI', 'EVNP', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
-        callbacks.Notify3(&AchievementManagerListener::vf30, static_cast<void *>(&changed), code,
-                          static_cast<void *>(&awardResults));
+        callbacks.Notify3(&AchievementManagerListener::vf30, &changed, code, &awardResults);
     }
     if (static_cast<int>(deleted.values.size()) > 0)
     {
         FUN_0041E7B0('ACHI', 'EVND', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
-        callbacks.Notify3(&AchievementManagerListener::vf34, static_cast<void *>(&deleted), code,
-                          static_cast<void *>(&awardResults));
+        callbacks.Notify3(&AchievementManagerListener::vf34, &deleted, code, &awardResults);
     }
 }
 

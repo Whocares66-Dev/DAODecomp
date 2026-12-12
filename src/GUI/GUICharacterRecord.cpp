@@ -53,6 +53,12 @@ GUI::GUICharacterRecord::~GUICharacterRecord()
     delete paperdoll;
 }
 
+// FUNCTION: 0x0073C0E0 [thunk]:GUI::GUICharacterRecord::`vector deleting destructor'
+
+// FUNCTION: 0x0073C0F0 [thunk]:GUI::GUICharacterRecord::`vector deleting destructor'
+
+// FUNCTION: 0x0073C100 [thunk]:GUI::GUICharacterRecord::`vector deleting destructor'
+
 // FUNCTION: 0x0073C110 GUI::GUICharacterRecord::GetClassInfo
 
 // FUNCTION: 0x0073C140 GUI::GUICharacterRecord::RegisterClass
@@ -103,6 +109,8 @@ SmartData::SmartObject *GUI::GUICharacterRecord::Clone()
 {
     return new GUICharacterRecord(*this);
 }
+
+// FUNCTION: 0x0073C420 GUI::GUICharacterRecord::`scalar deleting destructor'
 
 // FUNCTION: 0x0073C440
 GUI::GUICharacterRecord::GUICharacterRecord()

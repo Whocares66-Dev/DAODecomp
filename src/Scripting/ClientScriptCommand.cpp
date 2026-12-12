@@ -75,7 +75,7 @@
 #include "OnlineFeatures.h"
 #include "IGUISystem.h"
 #include "CCPlayer.h"
-#include "CRoom.h"
+#include "IRoomLayout.h"
 #include "GameModeDialog.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
@@ -1663,7 +1663,7 @@ int ClientScriptCommand::GETROOMVISIBILITY(int commandId, int argumentCount)
     CCArea *area = g_clientExoApp->GetAreaById(creatureId);
     if (area != 0)
     {
-        CRoom *room = static_cast<CRoom *>(area->GetRoomById(roomId));
+        IRoomLayout *room = area->GetRoomById(roomId);
         if (room != 0)
             value = room->seenState;
     }

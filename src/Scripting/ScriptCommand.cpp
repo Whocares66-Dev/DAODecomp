@@ -17225,13 +17225,11 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 }
                 if (mode != 2)
                 {
-                    void *inventory = creature->inventory.Get();
                     if (extra)
                     {
-                        typedef SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>
-                            BackpackAttribute;
-                        inventory = &static_cast<Inventory *>(inventory)->backpack;
-                        ItemIteratorHandle it(static_cast<BackpackAttribute *>(inventory)->Get());
+                        SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup> &holder =
+                            creature->inventory.Get()->backpack;
+                        ItemIteratorHandle it(holder.Get());
                         for (;;)
                         {
                             if (!(it.handle ? it.handle->IsValidBool() : false))
@@ -17251,7 +17249,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                     }
                     else
                     {
-                        ItemIteratorHandle it(static_cast<Inventory *>(inventory));
+                        ItemIteratorHandle it(creature->inventory.Get());
                         for (;;)
                         {
                             if (!(it.handle ? it.handle->IsValidBool() : false))

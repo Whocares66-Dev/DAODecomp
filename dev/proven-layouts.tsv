@@ -40351,8 +40351,7 @@ Group	0x58	12	?	tail	3	0	src/ThirdParty_Fesl/0x00437C20_FUN_00437C20.cpp	used
 Group	0x58	12	?	unk58	1	0	src/ThirdParty_Fesl/0x00437C80_FUN_00437C80.cpp	used
 GroupByName	0x0	8	stdext::hash_map<int, BindingList>	map	3	3	src/Input/0x008924F0_Input_IntValue.cpp	used
 GroupByName	0x0	8	?	map	43	2	src/Game/0x00693DE0_TutorialControl_TutorialControl.cpp	used
-GroupHostility	0x0	4	?	hostility	5	5	src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp	own
-GroupHostility	0x0	4	std::vector<HostilityRow*>*	hostility	2	2	src/AI/0x0064BA50_GroupHostility_SaveHostility.cpp	own
+GroupHostility	0x0	4	ECBase::ECDynArray<HostilityRow *> *	hostility	1	1	src/AI/GroupHostility.cpp	own
 GroupIter	0x0	8	GroupMap::const_iterator	pos	1	0	src/Audio/0x005BBFF0_SoundManager_UpdatePlaybackLimits.cpp	used
 GroupIter	0x8	4	bool	valid	1	0	src/Audio/0x005BBFF0_SoundManager_UpdatePlaybackLimits.cpp	used
 Growth	0x0	4	?	changed	1	1	src/ThirdParty_Fesl/0x0042E620_FUN_0042E620.cpp	used
@@ -41289,11 +41288,8 @@ HostileTargetHandler	0x0	4	?	vptr	1	1	src/GameModes/0x00710920_GameModeExplore_R
 HostileTargetHandler	0x8	8	?	target	1	1	src/GameModes/0x00710920_GameModeExplore_RegisterHandler_SelectNextHostileTargetMessage.cpp	used
 HostileTargetHandler::Target	0x0	4	void*	fn	1	1	src/GameModes/0x00710920_GameModeExplore_RegisterHandler_SelectNextHostileTargetMessage.cpp	used
 HostileTargetHandler::Target	0x4	4	int	adj	1	1	src/GameModes/0x00710920_GameModeExplore_RegisterHandler_SelectNextHostileTargetMessage.cpp	used
-HostilityRow	0x0	4	?	unk0	8	4	src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp	used
-HostilityRow	0x0	4	?	unk0	1	1	src/AI/HostilityRow.cpp	own
-HostilityRow	0x0	4	int	unk0	2	0	src/AI/0x0064BA50_GroupHostility_SaveHostility.cpp	used
-HostilityRow	0x4	4	?	groups	1	1	src/AI/HostilityRow.cpp	own
-HostilityRow	0x4	4	?	groups	10	0	src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp	used
+HostilityRow	0x0	4	int	groupId	1	1	src/AI/GroupHostility.cpp	own
+HostilityRow	0x4	4	ECBase::ECDynArray<unsigned long> *	groups	1	1	src/AI/GroupHostility.cpp	own
 HttpManager	0x0	4	?	proto	1	1	src/Online/HttpManager.cpp	own
 HttpManager	0x0	4	?	proto	9	0	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	used
 HttpManager	0x4	4	?	unk4	1	1	src/Online/HttpManager.cpp	own
@@ -59669,18 +59665,10 @@ ThreadNameInfo	0xC	4	?	dwFlags	1	1	src/Core/ThreadManager.cpp	used
 ThreadedGraphicsDriver	0x4	4	?	unk4	2	0	src/Rendering/0x00527840_Eclipse_IGraphicsInternal_WaitForRenderThread.cpp	used
 ThreadedGraphicsDriver	0x8	4	?	commandRing	2	1	src/Rendering/0x00527840_Eclipse_IGraphicsInternal_WaitForRenderThread.cpp	used
 Threat2B8	0x8	4	unsigned	count	1	1	src/Game/0x006AB620_CCCreature_UpdateThreatTable.cpp	used
-ThreatEntry	0x0	4	?	id	4	2	src/AI/0x00740D10_ThreatTable_ForScript_GetThreatValueByIndex.cpp	used
-ThreatEntry	0x0	4	int	id	6	1	src/AI/0x00670BA0_ThreatTable_Resize.cpp	used
-ThreatEntry	0x4	4	?	a	3	2	src/AI/0x00740D10_ThreatTable_ForScript_GetThreatValueByIndex.cpp	used
-ThreatEntry	0x4	4	?	base	1	1	src/AI/0x00741D80_ThreatTable_ForScript_UpdateThreatTable.cpp	used
-ThreatEntry	0x4	4	float	a	6	0	src/AI/0x00670BA0_ThreatTable_Resize.cpp	used
-ThreatEntry	0x8	4	?	b	3	2	src/AI/0x00740D10_ThreatTable_ForScript_GetThreatValueByIndex.cpp	used
-ThreatEntry	0x8	4	?	prox	1	1	src/AI/0x00741D80_ThreatTable_ForScript_UpdateThreatTable.cpp	used
-ThreatEntry	0x8	4	float	b	6	0	src/AI/0x00670BA0_ThreatTable_Resize.cpp	used
-ThreatTable	0x0	16	?	entries	6	6	src/AI/0x00740D10_ThreatTable_ForScript_GetThreatValueByIndex.cpp	own
-ThreatTable	0x0	16	return &[index]	entries	2	2	src/AI/0x00740AF0_ThreatTable_GetEntry.cpp	own
-ThreatTable	0x0	1	?	entries	2	1	src/AI/0x00670BA0_ThreatTable_Resize.cpp	own
-ThreatTable	0x0	16	std::vector<ThreatEntry>	entries	1	1	src/AI/0x00741AC0_ThreatTable_UpdateAndSort.cpp	own
+ThreatEntry	0x0	4	int	id	2	2	src/AI/ThreatTable.cpp	used
+ThreatEntry	0x4	4	float	threat	2	2	src/AI/ThreatTable.cpp	used
+ThreatEntry	0x8	4	float	proximity	2	2	src/AI/ThreatTable.cpp	used
+ThreatTable	0x0	16	ECBase::ECDynArray<ThreatEntry>	entries	2	2	src/AI/ThreatTable.cpp	own
 ThreatTable::EntryLess	0x0	1	?	value	1	0	src/AI/0x00741AC0_ThreatTable_UpdateAndSort.cpp	used
 TiXmlAttributeSet	0x0	36	?	sentinel	1	1	src/ThirdParty_PhysX/TiXmlAttributeSet.cpp	own
 TiXmlAttributeSet	0x0	32	?	sentinel	16	0	src/Core/0x00479930_ECBase_ECDynArray_GetCount.cpp	used

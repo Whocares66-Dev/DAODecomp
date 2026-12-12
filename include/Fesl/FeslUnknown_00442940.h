@@ -11,6 +11,8 @@ class UserInfo;
 template <class T> class ValuePoolNode : public PoolNode
 {
   public:
+    typedef T value_type;
+
     virtual __forceinline void *GetValue()
     {
         return storage;

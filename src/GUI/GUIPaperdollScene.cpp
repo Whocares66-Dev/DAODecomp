@@ -1918,10 +1918,9 @@ static inline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
 static inline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
                                Gff4::FlatRef &out)
 {
-    Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
+    Gff4::FlatListRef *list = file.GetOffsetFirstRefAt(&storage, offset);
     Gff4::TemplateView view;
-    unsigned stride = list->file->GetTemplateView(&view, list->index)->GetStructSize();
-    out.Set(list->file, list->index, list->offset + 4 + stride * index);
+    list->GetElement(out, index, view);
 }
 
 static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
@@ -1957,8 +1956,7 @@ static inline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
         return false;
     Gff4::FlatListRef listStorage;
     Gff4::TemplateView strideView;
-    static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
-        ->GetElement(element, index, strideView);
+    file.GetOffsetFirstRefAt(&listStorage, offset)->GetElement(element, index, strideView);
     return true;
 }
 
@@ -2530,8 +2528,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
             for (unsigned i = 0; i < morphRecipe->weights.InlineSize(); ++i)
             {
                 FlatRef &element = fields;
-                static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
-                    ->GetStructListElement(&element, i);
+                file.GetOffsetFirstRefAt(&listStorage, offset)->GetStructListElement(&element, i);
                 HeadPreset::ModelWeight *weight = morphRecipe->weights.At(i);
                 GraphicsStructures::ObjectBlueprint *blueprint = weight->handle.Get();
                 SetString(element, Gff4::FieldId::MorphModelName, blueprint->name);
@@ -2658,8 +2655,8 @@ GUI::HeadPreset::HeadPreset()
 // FUNCTION: 0x007BFE10
 GUI::GUIPaperdoll::GUIPaperdoll(int arg1, int arg2)
     : sourceCreature(0), paperCreature(0), flag6C(0), obj70(0), obj74(0), renderTargetHandle(0), p80(0), p84(0),
-      sceneCamera(0), tokenObserver(AsECStringPtr(L"GUI.SelectedChar.Equipment"), new EquipmentChangedMessage(), this),
-      flagD9(1), vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
+      sceneCamera(0), tokenObserver(L"GUI.SelectedChar.Equipment", new EquipmentChangedMessage(), this), flagD9(1),
+      vecF0(0), attr100(ECBase::ECDynArray<CharData *>(0)), rotationSpeed(25.0f),
       creatureOrientation(Quaternion::FromYawPitchRoll(30.0f, 0.0f, 0.0f)), creaturePosition(0.0f, 0.0f, 0.0f),
       paperdollMode(0), attr144(0), attr154(false), cameraPitch(GUI::GUIPaperdoll::s_initialCameraPitch),
       cameraPosition(0.0f, 0.0f, 0.0f), cameraTargetPosition(0.0f, 0.0f, 0.0f), cameraPivot(0.0f, 0.0f, 0.0f),

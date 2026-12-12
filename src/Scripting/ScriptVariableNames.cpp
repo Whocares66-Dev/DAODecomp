@@ -101,8 +101,8 @@ void ScriptVariableNames::RegisterEntry(Entry *entry)
 // FUNCTION: 0x004E83E0 ChunkPool<ScriptVariableNames::Entry>::AcquireAndInit
 
 // FUNCTION: 0x004E8560
-ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames *table, wchar_t *name, unsigned id,
-                                                             Entry *next)
+ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames *table, const wchar_t *name,
+                                                             unsigned id, Entry *next)
 {
     Entry *entry = g_scriptVarNameEntryPool.AcquireAndInit();
     entry->id = id;
@@ -139,7 +139,7 @@ void ScriptVariableNames::RegisterWellKnown()
 
 // The executable uses a void initializer with the key in ECX.
 // FUNCTION: 0x004E8750
-void ScriptVariableKey::Init(ScriptVariableNames *tableArg, wchar_t *name, int modeArg)
+void ScriptVariableKey::Init(ScriptVariableNames *tableArg, const wchar_t *name, int modeArg)
 {
     ScriptVariableKey *key = this;
     int length = wcslen(name);
@@ -193,8 +193,7 @@ void ScriptVariableKey::Init(ScriptVariableNames *tableArg, wchar_t *name, int m
 // FUNCTION: 0x004E8960
 ScriptVariableKey::ScriptVariableKey(ScriptVariableNames *table, ECBase::ECString *name_wstring, int mode)
 {
-    wchar_t *name = const_cast<wchar_t *>(name_wstring->c_str());
-    Init(table, name, mode);
+    Init(table, name_wstring->c_str(), mode);
 }
 
 // FUNCTION: 0x004E8EC0 ECBase::ECDynArray<ScriptVariableNames::Slot>::operator=

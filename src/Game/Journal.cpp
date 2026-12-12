@@ -577,8 +577,8 @@ void CodexGroup::ClearUpdated()
 }
 
 // FUNCTION: 0x006EC9B0
-PlotTip::PlotTip(ECBase::ECString *tip, unsigned int objectId, bool active)
-    : object(objectId), tooltip(*tip), activeQuest(active)
+PlotTip::PlotTip(const ECBase::ECString &tip, unsigned int objectId, bool active)
+    : object(objectId), tooltip(tip), activeQuest(active)
 {
     AddNamedMember(L"Object", &object);
     AddNamedMember(L"Tooltip", &tooltip);
@@ -1250,12 +1250,12 @@ void Journal::RebuildPlotDestinations()
                 bool active = false;
                 for (unsigned i = 0; i < guids.size(); ++i)
                 {
-                    ECBase::ECString resRef = plots->GetRootPlotResRef(&guids[i]);
+                    ECBase::ECString resRef = plots->GetRootPlotResRef(guids[i]);
                     if (i == 0)
-                        text = *plots->GetRootPlotName(&guids[i]).GetText();
+                        text = *plots->GetRootPlotName(guids[i]).GetText();
                     if (resRef == activeName)
                     {
-                        text = *plots->GetRootPlotName(&guids[i]).GetText();
+                        text = *plots->GetRootPlotName(guids[i]).GetText();
                         active = true;
                         break;
                     }
@@ -1270,7 +1270,7 @@ void Journal::RebuildPlotDestinations()
                     {
                         object->SetPlotDestination(true);
                         if (object->IsActive() && object->areaId == area)
-                            tips->push_back(new PlotTip(&text, ObjectIdOf(object), active));
+                            tips->push_back(new PlotTip(text, ObjectIdOf(object), active));
                     }
                 }
                 if (cursor.valid)

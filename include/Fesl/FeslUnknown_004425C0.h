@@ -46,13 +46,15 @@ class PoolNodeList
 
 template <class ValueNode> class PoolList : public PoolNodeList
 {
+    typedef typename ValueNode::value_type T;
+
   public:
-    void *GetNext(PoolNode *&node)
+    T *GetNext(PoolNode *&node)
     {
-        void *entry = 0;
+        T *entry = 0;
         if (node)
         {
-            entry = node->GetValue();
+            entry = static_cast<T *>(node->GetValue());
             node = node->next;
         }
         return entry;
@@ -68,7 +70,7 @@ template <class ValueNode> class PoolList : public PoolNodeList
         freeCount = initialGrowth;
     }
 
-    void *Add(const void *value = 0)
+    T *Add(const T *value = 0)
     {
         return SetAt(-1, value);
     }
@@ -132,7 +134,7 @@ template <class ValueNode> class PoolList : public PoolNodeList
         return node;
     }
 
-    void *SetAt(int index, const void *value)
+    T *SetAt(int index, const T *value)
     {
         PoolNode *node = GetFreeNode();
         if (!node)
@@ -173,7 +175,7 @@ template <class ValueNode> class PoolList : public PoolNodeList
         node->SetValue(value);
         ++count;
         --freeCount;
-        return node->GetValue();
+        return static_cast<T *>(node->GetValue());
     }
 };
 

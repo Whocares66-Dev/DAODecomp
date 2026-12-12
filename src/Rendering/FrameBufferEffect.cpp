@@ -173,12 +173,13 @@ Math::VectorUA4f *Renderer::FrameBufferFilter::SetVector4Parameter(const ECBase:
 // From
 // src/Rendering/0x0045D1F0_Renderer_FrameBufferFilter_SetTextureParameter.cpp
 // FUNCTION: 0x0045D1F0
-Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter::SetTextureParameter(const ECBase::ECString *name, Multithreading::SynchSafePointer<Graphics::Texture> *texture_handle)
+Multithreading::SynchSafePointer<Graphics::Texture> *Renderer::FrameBufferFilter::SetTextureParameter(
+    const ECBase::ECString &name, Multithreading::SynchSafePointer<Graphics::Texture> *texture_handle)
 {
     if (enabled && ownsMaterial)
     {
-        material->SetTextureParameterFromHandle(name, texture_handle);
-        return material->GetTextureParameter(name);
+        material->SetTextureParameterFromHandle(&name, texture_handle);
+        return material->GetTextureParameter(&name);
     }
     return 0;
 }
@@ -212,7 +213,7 @@ bool __cdecl BindTargetToFilter(FrameBufferFilter *filter, FBRenderTargetResourc
         }
         else
         {
-            filter->SetTextureParameter(&s, &resource->textureHandle);
+            filter->SetTextureParameter(s, &resource->textureHandle);
             return true;
         }
     }
@@ -1618,17 +1619,17 @@ void Renderer::FrameBufferStage::AddFilter(FrameBufferFilter *filter)
 // From
 // src/Rendering/0x00460430_Renderer_FrameBufferFilter_FrameBufferFilter.cpp
 // FUNCTION: 0x00460430
-Renderer::FrameBufferFilter::FrameBufferFilter(ECBase::ECString *name, ECBase::ECString *materialName) : instructions(0)
+Renderer::FrameBufferFilter::FrameBufferFilter(const ECBase::ECString &name, const ECBase::ECString &materialName)
+    : instructions(0)
 {
-    this->name = *name;
+    this->name = name;
     ownsMaterial = false;
     enabled = false;
     this->material = 0;
-    if (materialName->operator!=(&g_emptyString))
+    if (materialName != &g_emptyString)
     {
         Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-        Graphics::MaterialObjectInstance *inst =
-            mgr->CreateInstance(materialName);
+        Graphics::MaterialObjectInstance *inst = mgr->CreateInstance(&materialName);
         this->material = inst;
         if (inst != 0)
         {

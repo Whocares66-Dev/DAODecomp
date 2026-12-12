@@ -723,7 +723,7 @@ void GFxSwfPathData::GetShapeAndPathCounts(const UByte *pathsArg, UInt *shapesCn
 }
 
 // FUNCTION: 0x00945AD0
-void GFxShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
+void GFxShapeNoStyles::GetShapeAndPathCounts(UInt *shapes, UInt *paths) const
 {
     if (shapes)
         *shapes = Paths.ShapesCount;
@@ -890,7 +890,7 @@ void GFxPathData::PathsIterator::CheckPage()
 }
 
 // FUNCTION: 0x00945EB0
-void *GFxConstShapeCharacterDef::vf17_00945EB0() const
+GFxShapeBase::PathsIterator *GFxConstShapeCharacterDef::GetPathsIterator() const
 {
     return shape.GetPathsIterator();
 }
@@ -1253,7 +1253,7 @@ UInt32 GFxConstShapeNoStyles::vf07() const
 }
 
 // The exe shares these two with other identical functions (0x004431A0, 0x004137B0).
-inline const UByte *GFxConstShapeNoStyles::vf16() const
+inline const void *GFxConstShapeNoStyles::GetPathData() const
 {
     return pPaths;
 }
@@ -1264,7 +1264,7 @@ UInt GFxConstShapeNoStyles::vf17() const
 }
 
 // FUNCTION: 0x00946A10
-void GFxConstShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
+void GFxConstShapeNoStyles::GetShapeAndPathCounts(UInt *shapes, UInt *paths) const
 {
     GFxSwfPathData::GetShapeAndPathCounts(pPaths, shapes, paths);
 }
@@ -1533,7 +1533,7 @@ static GINLINE void SkipPathBytes(GFxStreamContext &stream, UPInt count)
 GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
 {
     pShapeDef = static_cast<const GFxConstShapeNoStyles *>(shape);
-    InitPathStream(Stream, pShapeDef->GFxConstShapeNoStyles::vf16());
+    InitPathStream(Stream, pShapeDef->pPaths);
     Record = Rec_None;
     if (Stream.pData)
     {
@@ -1653,9 +1653,9 @@ UInt GFxSwfPathData::EdgesIterator::GetEdgesCount() const
 bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
 {
     UInt a = 0, b = 0;
-    vf18(&a, &b);
+    GetShapeAndPathCounts(&a, &b);
     UInt c = 0, d = 0;
-    other->vf18(&c, &d);
+    other->GetShapeAndPathCounts(&c, &d);
     if (a != c || b != d)
         return false;
     GFxSwfPathData::PathsIterator x(this), y(other);
@@ -1695,7 +1695,7 @@ UInt32 GFxShapeNoStyles::ComputeGeometryHash() const
 {
     UInt32 hash = 5381;
     UInt shapesCnt = 0, pathsCnt = 0;
-    vf18(&shapesCnt, &pathsCnt);
+    GetShapeAndPathCounts(&shapesCnt, &pathsCnt);
     hash = GFx_ComputeBernsteinHash(&shapesCnt, sizeof(shapesCnt), hash);
     hash = GFx_ComputeBernsteinHash(&pathsCnt, sizeof(pathsCnt), hash);
     GFxPathData::PathsIterator pit = GFxPathData::PathsIterator(this);
@@ -1778,7 +1778,7 @@ UInt32 GFxConstShapeNoStyles::ComputeGeometryHash() const
 {
     UInt32 hash = 5381;
     UInt shapesCnt = 0, pathsCnt = 0;
-    vf18(&shapesCnt, &pathsCnt);
+    GetShapeAndPathCounts(&shapesCnt, &pathsCnt);
     hash = GFx_ComputeBernsteinHash(&shapesCnt, sizeof(shapesCnt), hash);
     hash = GFx_ComputeBernsteinHash(&pathsCnt, sizeof(pathsCnt), hash);
     GFxSwfPathData::PathsIterator pit = GFxSwfPathData::PathsIterator(this);
@@ -2004,9 +2004,9 @@ bool GFxShapeCharacterDef::vf14_00948CF0(const GFxShapeCharacterDef *other) cons
 bool GFxShapeNoStyles::GetBoundsAndCounts(const GFxShapeBase &other) const
 {
     UInt shapes = 0, paths = 0;
-    vf18(&shapes, &paths);
+    GetShapeAndPathCounts(&shapes, &paths);
     UInt otherShapes = 0, otherPaths = 0;
-    other.vf18(&otherShapes, &otherPaths);
+    other.GetShapeAndPathCounts(&otherShapes, &otherPaths);
     if (shapes != otherShapes || paths != otherPaths)
         return false;
 
@@ -3067,9 +3067,9 @@ GFxShapeNoStyles::GFxShapeNoStyles(UInt pageSize) : PathAllocator(pageSize), Pat
 
 // Returns the address of the shape's PathsInfo block (+0x3C).
 // FUNCTION: 0x0094C3B0
-inline const UByte *GFxShapeNoStyles::vf16() const
+inline const void *GFxShapeNoStyles::GetPathData() const
 {
-    return reinterpret_cast<const UByte *>(&Paths);
+    return &Paths;
 }
 
 // FUNCTION: 0x0094C3C0 GFxShapeNoStyles::`scalar deleting destructor'
@@ -3197,7 +3197,7 @@ const GFxShapeWithStyles *GFxShapeCharacterDef::GetShape() const
 }
 
 // Shared with GFxConstShapeCharacterDef's slot 17 (0x00945EB0).
-void *GFxShapeCharacterDef::vf17_00945EB0() const
+GFxShapeBase::PathsIterator *GFxShapeCharacterDef::GetPathsIterator() const
 {
     return shape.GetPathsIterator();
 }

@@ -123,7 +123,7 @@ UserInfo *UserManagerImpl::FUN_00442710(__int64 id)
     PoolNode *node = entries.head;
     while (node && !result)
     {
-        UserInfo *entry = static_cast<UserInfo *>(entries.GetNext(node));
+        UserInfo *entry = &entries.GetNext(node)->user;
         if (entry->GetUnk88() == static_cast<unsigned __int64>(id))
             result = entry;
     }
@@ -142,7 +142,7 @@ UserInfo *UserManagerImpl::FUN_00442770(const char *name)
         PoolNode *current = node;
         while (current && !result)
         {
-            UserInfo *entry = static_cast<UserInfo *>(entries.GetNext(current));
+            UserInfo *entry = &entries.GetNext(current)->user;
             if (strcmp(entry->GetUnk04(), name) == 0)
                 result = entry;
         }
@@ -159,7 +159,7 @@ UserInfo *UserManagerImpl::FUN_00442810(const unsigned *key)
     PoolNode *node = entries.head;
     while (node && !result)
     {
-        UserInfo *entry = static_cast<UserInfo *>(entries.GetNext(node));
+        UserInfo *entry = &entries.GetNext(node)->user;
         unsigned words[2];
         entry->GetSessionId(words);
         if ((words[1] | words[0]) && words[0] == key[0] && words[1] == key[1])
@@ -179,7 +179,7 @@ UserInfo *UserManagerImpl::FUN_00442890(int value)
         PoolNode *current = node;
         while (current && !result)
         {
-            UserInfo *entry = static_cast<UserInfo *>(entries.GetNext(current));
+            UserInfo *entry = &entries.GetNext(current)->user;
             if (entry->GetUnkAC() == value)
                 result = entry;
         }
@@ -264,10 +264,8 @@ void PoolNodeList::Append(void *value, bool release)
 // FUNCTION: 0x00443210
 UserManagerImpl::~UserManagerImpl()
 {
-    UserCallbackList *__restrict callbackPool = &callbacks;
-    callbackPool->Clear();
-    UserRecordList *__restrict entryPool = &entries;
-    entryPool->Clear();
+    callbacks.Clear();
+    entries.Clear();
     currentUser = 0;
 }
 
@@ -283,7 +281,7 @@ void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
             PoolNode *node = list->head;
             do
             {
-                UserRecordEntry *found = static_cast<UserRecordEntry *>(entries.GetNext(node));
+                UserRecordEntry *found = entries.GetNext(node);
                 if (entry == &found->user)
                 {
                     found->keys.erase(*value);
@@ -323,7 +321,7 @@ UserRecordEntry::UserRecordEntry()
 
 // Adds every listed owner whose tree holds the value to the given set.
 // FUNCTION: 0x004435B0
-void UserManagerImpl::FUN_004435B0(UserKey *value, void *setArg)
+void UserManagerImpl::FUN_004435B0(UserKey *value, TempIdSet *users)
 {
     if (!value)
         return;
@@ -333,13 +331,13 @@ void UserManagerImpl::FUN_004435B0(UserKey *value, void *setArg)
         PoolNode *node = first;
         do
         {
-            UserRecordEntry *entry = static_cast<UserRecordEntry *>(entries.GetNext(node));
+            UserRecordEntry *entry = entries.GetNext(node);
             UserKeySet *tree = &entry->keys;
             UserKeySet::iterator it = tree->find(*value);
             if (it != tree->end())
             {
                 UserInfo *user = &entry->user;
-                static_cast<TempIdSet *>(setArg)->insert(user);
+                users->insert(user);
             }
         } while (node);
     }
@@ -360,14 +358,14 @@ UserInfo *UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, const char *
         PoolNode *node = head;
         do
         {
-            entry = static_cast<UserRecordEntry *>(entries.GetNext(node));
+            entry = entries.GetNext(node);
             if (id > 0 && static_cast<__int64>(entry->user.GetUnk88()) == id)
                 goto found;
             if (strcmp(entry->user.GetUnk04(), name) == 0)
                 goto found;
         } while (node);
     }
-    entry = static_cast<UserRecordEntry *>(entries.Add());
+    entry = entries.Add();
 found:
     entry->user.SetNameAndId(name, id);
     {
@@ -415,7 +413,7 @@ bool UserManagerImpl::vf14(const UserKey *key, const UserInfo *user)
         PoolNode *node = entries.head;
         while (node)
         {
-            UserRecordEntry *entry = static_cast<UserRecordEntry *>(entries.GetNext(node));
+            UserRecordEntry *entry = entries.GetNext(node);
             if (user == &entry->user)
             {
                 UserKeyTree keys(entry->keys);
@@ -519,7 +517,7 @@ UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, fl
 // FUNCTION: 0x00443B80
 void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const UserCallback &callback)
 {
-    UserCallbackEntry *out = static_cast<UserCallbackEntry *>(callbacks.Add());
+    UserCallbackEntry *out = callbacks.Add();
     void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
     AccountService *service = FUN_0041E250()->GetService0();
     TransactorImpl *transactor = service->vf00();

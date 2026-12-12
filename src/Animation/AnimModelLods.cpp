@@ -461,12 +461,13 @@ void AnimModelLods::PollLoads()
 }
 
 // FUNCTION: 0x00A68B30
-bool AnimModelLods::LoadModel(ECBase::ECString *modelNames, const ECBase::ECString &role, int a, int b, int c, int d)
+bool AnimModelLods::LoadModel(const ECBase::ECString *modelName, const ECBase::ECString &role, int a, int b, int c,
+                              int d)
 {
     bool result = false;
     ReleaseCurrentLod();
     ECBase::ECDynArray<ECBase::ECString> names(0);
-    names.push_back(*modelNames);
+    names.push_back(*modelName);
     CollectModelFiles(&names);
     int level = GetOwnerLodLevel();
     ECBase::ECDynArray<ECBase::ECString> *range = &lodNames[level];

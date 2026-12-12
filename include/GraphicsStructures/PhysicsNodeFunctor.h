@@ -7,6 +7,6 @@ namespace GraphicsStructures
 class PhysicsNodeFunctor : public IObjectNodeFunctor
 {
   public:
-    virtual bool operator()(void *node);
+    virtual bool operator()(ObjectNode *node);
 };
 } // namespace GraphicsStructures

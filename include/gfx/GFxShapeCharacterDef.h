@@ -56,24 +56,24 @@ class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
     virtual void vf10_0094C4C0(Float masterScale,
                                const GFxRenderConfig &config); // calls 0x0094A830(value, arg, 100.0f), ret 8
     virtual void vf11_00948CD0(GRectF *out) const;             // tail jump 0x009482B0
-    virtual void vf12_0094C4A0(GCompoundShape * value,
+    virtual void vf12_0094C4A0(GCompoundShape *value,
                                Float amount);                            // calls 0x0094A7D0, ret 8
     virtual UInt32 vf13_00948CE0() const;                                // tail jump 0x00947E20 (the geometry hash)
     virtual bool vf14_00948CF0(const GFxShapeCharacterDef *other) const; // 0x00947F50(other's slot 15 result), ret 4
     virtual GFxShapeWithStyles *GetShape();                              // Stub::GetAddress_0x10
     virtual const GFxShapeWithStyles *GetShape() const;                  // Stub::GetAddress_0x10
-    virtual void *vf17_00945EB0() const;                                 // shape slot 19 (path iterator)
-    virtual const UByte *vf18_00910940() const                           // shape slot 16
+    virtual GFxShapeBase::PathsIterator *GetPathsIterator() const;       // shape slot 19 (path iterator)
+    virtual const void *GetPathData() const                              // shape slot 16
     {
-        return shape.vf16();
+        return shape.GetPathData();
     }
     virtual UInt vf19_00910950() const // shape slot 17
     {
         return shape.vf17();
     }
-    virtual void vf20_00910960(UInt *a, UInt *b) const // shape slot 18
+    virtual void GetShapeAndPathCounts(UInt *shapes, UInt *paths) const // shape slot 18
     {
-        shape.vf18(a, b);
+        shape.GetShapeAndPathCounts(shapes, paths);
     }
 
     // 0x0094D0A0 forwards to the member's 0x0094CF30.

@@ -406,7 +406,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     // +0xF8..+0x8F3: constructed by 0x0094F0F0; NotifyMouseState passes it the
     // mouse index and position (0x0094DBF0).
-    GFxInputEventsQueue unkF8;
+    GFxInputEventsQueue InputEventsQueue;
 
     // +0x8F4: SetBackgroundColor 0x0095B020, Get/SetBackgroundAlpha read and
     // write +0x8F7.
@@ -692,7 +692,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     GTL::garray<GPtr<GFxSprite> > SpritesWithHitArea;
     // +0xA98: the constructor's start time, 0x0041A9D0() / 1000; 0x0094EB80
     // subtracts it as 64 bits.
-    UInt64 unkA98;
+    UInt64 StartTimeMs;
 
     bool OnEventXmlsocketOndataCalled;
     bool OnEventXmlsocketOnxmlCalled;
@@ -704,18 +704,16 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     int LastIntervalTimerId;
 
     bool IsShowingRect;
-    // +0xAB5 zeroed, set by 0x00952740, cleared by Advance and Restart; +0xAB8 an
-    // array the destructor clears (0x00951840).
-    bool unkAB5;
-    GTL::garray<GPtr<GFxASCharacter> > unkAB8;
+    // +0xAB5 and +0xAB8: FillTabableArray builds the focus order. Advance and Restart invalidate it.
+    bool TabableArrayInitialized;
+    GTL::garray<GPtr<GFxASCharacter> > TabableArray;
     mutable GWeakPtr<GFxASCharacter> LastFocused;
     // +0xACC: Selection.modalClip (the setter 0x009BE260 passes it to
     // 0x00950D30); released as a GFxCharacterHandle.
     GPtr<GFxCharacterHandle> ModalClip;
-    // +0xAD0 a word (zeroed) and +0xAD4 four floats, written together by
-    // 0x009533A0 and read by 0x00952810.
-    UInt16 unkAD0;
-    GRectF unkAD4;
+    // +0xAD0 and +0xAD4: FinalizeProcessFocusKey saves these for InitFocusKeyInfo.
+    UInt16 PreviousFocusKey;
+    GRectF PreviousFocusRect;
     // +0xAE4..+0xAE7: the Selection properties disableFocusAutoRelease,
     // alwaysEnableArrowKeys, disableFocusRolloverEvent and disableFocusKeys
     // (setter 0x009BE260 stores 1 or 2, Bool3W's True/False; GFxSprite 0x00970350
@@ -1033,10 +1031,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     virtual void SetBackgroundAlpha(Float alpha)
     {
-        UByte value = (UByte)(int)(alpha * 255.0);
-        if (value >= 255)
-            value = (UByte)(value | 0xff);
-        BackgroundColor.SetAlpha(value);
+        BackgroundColor.SetAlpha(GTL::gclamp<UByte>(UByte(alpha * 255.0), 0, 255));
     }
 
     GFxKeyboardState *GetKeyboardState() const
@@ -1068,7 +1063,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     void ProcessFocusKey(short keycode, GFxEvent::EventType event, const GFxSpecialKeysState &specialKeysState,
                          ProcessFocusKeyInfo *pfocusInfo);
     void FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo);
-    void FillTabableArray(); // 0x00952740: unkAB8 sorted by tab index or position, once (unkAB5)
+    void FillTabableArray(); // 0x00952740: sort by tab index or position once per frame
 
   public:
     void DisplayFocusRect(const GFxDisplayContext &context);

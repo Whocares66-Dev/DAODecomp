@@ -50,6 +50,8 @@ enum FieldTypeCode
 
 // FUNCTION: 0x007C5590 SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x007C5630 std::_Uninit_copy<MapTrail*,MapTrail*,std::allocator<MapTrail>>
+
 // FUNCTION: 0x007C56E0
 MapTravelPoint::~MapTravelPoint()
 {
@@ -112,6 +114,10 @@ bool MapPathSearch::TryGetResultTrail(unsigned int index, unsigned int *out)
     }
     return result;
 }
+
+// FUNCTION: 0x007C5980 std::_Copy_opt<MapTrailPoint*,MapTrailPoint*>
+
+// FUNCTION: 0x007C59D0 std::_Uninit_fill_n<MapTrail*,unsigned int,MapTrail>
 
 // FUNCTION: 0x007C5A70
 unsigned int MapLocation::GetConnectionCount()
@@ -327,6 +333,10 @@ void MapPathSearch::RelaxNeighbours(unsigned int index)
     }
 }
 
+// FUNCTION: 0x007C6670 stdext::unchecked_copy<MapTrailPoint*,MapTrailPoint*>
+
+// FUNCTION: 0x007C66A0 std::_Uninit_copy<MapTrailPoint*,MapTrailPoint*,std::allocator<MapTrailPoint>>
+
 // FUNCTION: 0x007C66E0
 void MapTravelPoint::LoadFromSave(Gff4::BlockRef *reader)
 {
@@ -344,6 +354,16 @@ void MapTravelPoint::LoadFromSave(Gff4::BlockRef *reader)
 inline MapPathSearch::~MapPathSearch()
 {
 }
+
+// FUNCTION: 0x007C6790 std::vector<MapTrailPoint>::_Destroy
+
+// FUNCTION: 0x007C67C0 std::vector<MapTrail>::_Ufill
+
+// FUNCTION: 0x007C6800 std::vector<MapTrailPoint>::erase
+
+// FUNCTION: 0x007C6880 std::vector<MapTrail>::_Destroy
+
+// FUNCTION: 0x007C68B0 std::vector<MapTrail>::_Umove<MapTrail*>
 
 // FUNCTION: 0x007C68E0
 unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
@@ -368,6 +388,12 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 
 // FUNCTION: 0x007C6A90 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> >::GetValue
 
+// FUNCTION: 0x007C6AF0 std::vector<MapTrailPoint>::clear
+
+// FUNCTION: 0x007C6B30 std::vector<MapTrail>::_Tidy
+
+// FUNCTION: 0x007C6B80 std::vector<MapTrailPoint>::_Ucopy<MapTrailPoint*>
+
 // FUNCTION: 0x007C6BB0 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007C6C30 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName
@@ -377,6 +403,10 @@ unsigned char MapObject::SetPlayerLocationByPinId(int pinId)
 // FUNCTION: 0x007C6CD0 SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x007C6D00 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> >::GetValue
+
+// FUNCTION: 0x007C6D60 ECBase::ECDynArray<MapTrail>::~ECDynArray
+
+// FUNCTION: 0x007C6D70 std::vector<MapTrailPoint>::operator=
 
 // FUNCTION: 0x007C6F00
 void MapPathSearch::Initialize(unsigned int startIndex)
@@ -394,6 +424,8 @@ void MapPathSearch::Initialize(unsigned int startIndex)
     cost[startIndex] = 0;
     open[startIndex] = 1;
 }
+
+// FUNCTION: 0x007C7050 ECBase::ECDynArray<MapTrailPoint>::operator=
 
 // FUNCTION: 0x007C7070 MapTrail::operator=
 
@@ -427,6 +459,12 @@ MapPathSearch::MapPathSearch(MapObject *mapObject, unsigned int goalIndex, unsig
 
 namespace Gff4
 {
+// FUNCTION: 0x007C7330 std::_Fill<MapTrail*,MapTrail>
+
+// FUNCTION: 0x007C7380 std::_Copy_opt<MapTrail*,MapTrail*,std::forward_iterator_tag>
+
+// FUNCTION: 0x007C73D0 std::_Copy_backward_opt<MapTrail*,MapTrail*,std::forward_iterator_tag>
+
 // FUNCTION: 0x007C7420
 unsigned int __cdecl DefineMapTravelPointStruct(Gff4::RootedFile *builder)
 {
@@ -667,6 +705,24 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
     SetPlayerLocationByArea(area);
 }
 
+// FUNCTION: 0x007C8190 std::_Copy_backward_opt<MapTrail*,MapTrail*>
+
+// FUNCTION: 0x007C8210 stdext::unchecked_copy<MapTrail*,MapTrail*>
+
+// FUNCTION: 0x007C8270 std::vector<MapTrail>::erase
+
+// FUNCTION: 0x007C82E0 stdext::_Unchecked_move_backward<MapTrail*,MapTrail*>
+
+// FUNCTION: 0x007C8310 std::vector<MapTrail>::_Insert_n
+
+// FUNCTION: 0x007C8610 std::vector<MapTrail>::resize
+
+// FUNCTION: 0x007C8730 std::vector<MapTrail>::insert
+
+// FUNCTION: 0x007C87E0 std::vector<MapTrail>::push_back
+
+// FUNCTION: 0x007C8880 ECBase::ECDynArray<MapTrail>::ECDynArray
+
 // FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
 
 // FUNCTION: 0x007C89F0
@@ -754,3 +810,8 @@ void MapObject::CopyPinsFrom(MapObject *other)
         sourceTrails.Clear(false);
     }
 }
+
+// FUNCTION: 0x00AD3240 `dynamic initializer for 'ECBase::ECDynArray<MapTrail>::s_default''
+// FUNCTION: 0x00AD8770 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapTravelPoint *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8780 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<MapLocation *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8790 `dynamic atexit destructor for 'ECBase::ECDynArray<MapTrail>::s_default''

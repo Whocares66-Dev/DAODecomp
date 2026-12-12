@@ -237,6 +237,8 @@ bool GameModeCutscene::ShouldUpdateLod()
     return !player->IsPlaying();
 }
 
+// FUNCTION: 0x00692230 GameModeData::`scalar deleting destructor'
+
 // From src/GameModes/0x00692250_GameModeCutscene_GameModeCutscene.cpp
 // FUNCTION: 0x00692250
 GameModeCutscene::~GameModeCutscene()
@@ -248,6 +250,12 @@ bool GameModeCutscene::IsFinished()
 {
     return finished;
 }
+
+// FUNCTION: 0x006922E0 [thunk]:GameModeCutscene::`vector deleting destructor'
+
+// FUNCTION: 0x006922F0 [thunk]:GameModeCutscene::`vector deleting destructor'
+
+// FUNCTION: 0x00692300 [thunk]:GameModeCutscene::`vector deleting destructor'
 
 // From src/GameModes/0x00692310_GameModeCutscene_GetClassInfo.cpp
 // FUNCTION: 0x00692310
@@ -306,8 +314,10 @@ void GameModeCutscene::Leave(int arg)
 // FUNCTION: 0x006927B0
 SmartData::SmartObject *GameModeCutscene::Clone()
 {
-    return (SmartData::SmartObject *)(new GameModeCutscene(*this));
+    return new GameModeCutscene(*this);
 }
+
+// FUNCTION: 0x00692820 GameModeCutscene::`scalar deleting destructor'
 
 // FUNCTION: 0x00692840
 GameModeCutscene::GameModeCutscene(GameModeController *arg1, CameraRig *camera)
@@ -327,11 +337,10 @@ GameModeCutscene::GameModeCutscene(GameModeController *arg1, CameraRig *camera)
 void GameModeCutscene::Enter()
 {
     g_graphics->BeginPillarbox();
-    int zero = 0;
     finished = false;
     skipTelemetrySent = false;
     player = pendingPlayer;
-    pendingPlayer = (CutscenePlayer *)zero;
+    pendingPlayer = 0;
     GameMode::Enter();
     g_clientExoApp->gameModeController->ShowRoofsForScene(false);
     subtitleText.Set(L"");

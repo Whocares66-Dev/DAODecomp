@@ -456,7 +456,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         bd.callback = &hit->report;
         bd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, bd);
-        return new PhysicsControllerBox(this, sh);
+        return new PhysicsControllerBox(this, static_cast<NxBoxController *>(sh));
     }
     }
     return result;
@@ -1432,7 +1432,7 @@ void Physics::PhysicsScene::ProcessQueuedControllerReleases()
         IPhysicsController **end = controllerReleaseQueue.End();
         if (cur == end)
             break;
-        ::NxController *c = static_cast<PhysicsControllerBox *>(*cur)->GetNxBoxController();
+        ::NxController *c = (*cur)->GetNxController();
         if (c != 0)
         {
             ControllerHitReportBlock *p = static_cast<ControllerHitReportBlock *>(c->getUserData());

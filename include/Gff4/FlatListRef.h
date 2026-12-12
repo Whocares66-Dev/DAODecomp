@@ -18,6 +18,8 @@ struct FlatListRef
         ref.Set(file, index, file->GetTemplateView(&view, index)->GetStructSize() * i + offset + 4);
     }
 
+    FlatRef *GetStructListElement(FlatRef *out, unsigned int i); // 0x00569220
+    void SetStringElement(unsigned int i, const wchar_t *text);  // 0x0056C5F0
     unsigned int GetCount();
 };
 } // namespace Gff4

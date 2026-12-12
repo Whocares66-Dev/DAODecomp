@@ -12,8 +12,8 @@
 #include <string.h>
 
 // FUNCTION: 0x004D50E0
-Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
-    : image(static_cast<FileHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
+Gff4::StructReader::StructReader(FileHeader *base, unsigned int size, unsigned int type, char *data)
+    : image(base), imageSize(size), typeIndex(type), dataPtr(data)
 {
     if (!ImageView::ContainsAddress(base, size, dataPtr))
     {

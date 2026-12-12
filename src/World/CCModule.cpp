@@ -1246,6 +1246,8 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
     }
 }
 
+// FUNCTION: 0x00603990 ECBase::ECDynArray<WStringMap<int> >::~ECDynArray
+
 // The game calls the GetTickCount import thunk directly.
 extern "C" unsigned long __stdcall GetTickCount();
 

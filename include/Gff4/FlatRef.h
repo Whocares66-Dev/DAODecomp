@@ -15,6 +15,17 @@ namespace Gff4
 {
 class Field;
 struct FlatListRef;
+// GetBlockRef (0x00A2A5E0) returns the file and the byte offset of a block.
+struct FlatBlockRef
+{
+    FlatFile *file;      // +0x00
+    unsigned int offset; // +0x04
+
+    FlatBlockRef(FlatFile *file, unsigned int offset) : file(file), offset(offset)
+    {
+    }
+};
+
 class FlatRef
 {
   public:
@@ -22,10 +33,7 @@ class FlatRef
     {
     }
     FlatFile *file;
-    union {
-        int offset;
-        unsigned int index;
-    };
+    unsigned int index;
     unsigned int dataOffset;
     void *GetFieldPtr(Field *field);
     // Two setters the exe keeps apart by the value's type: 0x00569170 copies an aligned 16-byte vector with movaps (and
@@ -54,9 +62,7 @@ class FlatRef
     void SetOffsetField(Field *field, unsigned int value);
     void SetOffsetFieldById(int, unsigned int);
     void *Set(FlatFile *, unsigned int, unsigned int);
-    FlatRef *GetStructListElement(FlatRef *out, unsigned int index);
     void SetVector4FieldById(unsigned int, const float *);
-    void SetStringElement(unsigned int, const wchar_t *);
     inline __declspec(noinline) void SetStringField(unsigned int fieldId, const ECBase::ECString *text)
     {
         Gff4::TemplateView buf;

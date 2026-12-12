@@ -211,11 +211,11 @@ Offer &Offer::operator=(const Offer &other)
     return *this;
 }
 
-// FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
+// FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At(unsigned int) const
 template const Offer *ECBase::ECDynArray<Offer>::At(unsigned int) const;
 
 // FUNCTION: 0x00498490
-template <> inline Offer *ECBase::ECDynArray<Offer>::At(unsigned int index)
+template <> Offer *ECBase::ECDynArray<Offer>::At(unsigned int index)
 {
     if (index < size())
         return &(*this)[index];

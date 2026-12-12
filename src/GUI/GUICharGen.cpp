@@ -1686,7 +1686,7 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
             ECBase::ECString path(L"GUICharGen.AppearanceSliders.");
             path.append(static_cast<long>(beardSliderIndex));
             path.append(L".Value");
-            beardSliderObserver = new SmartData::TokenStringNotifier(&path, new CharGenUpdateBeardMessage, this);
+            beardSliderObserver = new SmartData::TokenStringNotifier(path, new CharGenUpdateBeardMessage, this);
             beardSliderObserver->Refresh();
         }
     }

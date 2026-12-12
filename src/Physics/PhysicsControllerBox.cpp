@@ -2,10 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/PhysicsPCH.h"
-#ifndef WIN32
-#define WIN32
-#endif
-#pragma include_alias("NxMat34.h", "../../foundation/include/NxMat34.h")
 #include <NxPhysics.h>
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/Object.h"
@@ -13,24 +9,11 @@
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsManager.h"
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxController.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include "Physics/PhysicsControllerBox.h"
 #include "Physics/PhysicsControllerHitReport.h"
 #include <NxBoxController.h>
 #include <NxCapsuleController.h>
 #include "Physics/NxConversions.h"
-
-namespace Physics
-{
-class IActorHandle;
-
-}
 
 // FUNCTION: 0x00837C00
 NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxControllerShapeHit &hit)
@@ -64,9 +47,9 @@ void Physics::PhysicsControllerCapsule::GetMemoryFootprint(int *size, int *extra
 void Physics::PhysicsControllerCapsule::QueueRelease()
 {
     scene->QueueControllerRelease(this);
-    collidingDown = 0;
-    collidingSides = 0;
-    collidingUp = 0;
+    collidingDown = false;
+    collidingSides = false;
+    collidingUp = false;
 }
 
 // FUNCTION: 0x00837D00
@@ -79,7 +62,7 @@ void Physics::PhysicsControllerCapsule::SetCollision(bool enabled)
 // FUNCTION: 0x00837D20
 bool Physics::PhysicsControllerCapsule::GetCollision(int a0)
 {
-    return isCollisionEnabled;
+    return collisionEnabled;
 }
 
 // FUNCTION: 0x00837D30
@@ -89,7 +72,7 @@ Physics::PhysicsControllerHitReport::PhysicsControllerHitReport()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-int Physics::PhysicsControllerCapsule::vf08()
+int Physics::PhysicsControllerCapsule::GetType()
 {
     return 0;
 }
@@ -102,10 +85,8 @@ Physics::PhysicsControllerCapsule::~PhysicsControllerCapsule()
 // src/Physics/0x00837D60_Physics_PhysicsControllerCapsule_PhysicsControllerCapsule.cpp
 // FUNCTION: 0x00837D60
 Physics::PhysicsControllerCapsule::PhysicsControllerCapsule(PhysicsScene *s, NxCapsuleController *sh)
-    : scene(s), shape(sh), collidingDown(1), collisionEnabled(1)
+    : scene(s), shape(sh), collidingDown(true), collidingSides(false), collidingUp(false), collisionEnabled(true)
 {
-    collidingSides = 0;
-    collidingUp = 0;
     static_cast<ControllerHitReportBlock *>(sh->getUserData())->controller = this;
 }
 
@@ -262,17 +243,15 @@ void Physics::PhysicsControllerCapsule::SetActorGroup(int group)
 // FUNCTION: 0x00838120
 void Physics::PhysicsControllerCapsule::SetGroupsMask(unsigned int mask)
 {
-    SetMaskArgs args;
-    args.w0 = mask;
-    args.w1 = 0;
-    args.w2 = 0;
-    args.w3 = 0;
+    NxGroupsMask args;
+    args.bits0 = mask;
+    args.bits1 = 0;
+    args.bits2 = 0;
+    args.bits3 = 0;
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    MaskSource *src = (MaskSource *)shape->getActor();
-    MaskHolder *holder = src->GetMaskHolder();
-    holder->target->SetGroupsMaskBits(&args);
+    shape->getActor()->getShapes()[0]->setGroupsMask(args);
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -282,8 +261,8 @@ void Physics::PhysicsControllerCapsule::SetGroupsMask(unsigned int mask)
 // From
 // src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
 // FUNCTION: 0x008381A0
-Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxController *controller)
-    : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
+Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxBoxController *controller)
+    : scene(scene), shape(controller), collidingDown(true), collidingSides(false), collidingUp(false),
       collisionEnabled(true)
 {
     static_cast<ControllerHitReportBlock *>(controller->getUserData())->controller = this;
@@ -294,7 +273,7 @@ Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxCon
 // FUNCTION: 0x00838220
 bool Physics::PhysicsControllerCapsule::IsCollidingSides()
 {
-    return isCollidingSides;
+    return collidingSides;
 }
 
 // From
@@ -302,7 +281,7 @@ bool Physics::PhysicsControllerCapsule::IsCollidingSides()
 // FUNCTION: 0x00838230
 bool Physics::PhysicsControllerCapsule::IsCollidingUp()
 {
-    return isCollidingUp;
+    return collidingUp;
 }
 
 static inline bool HasControllerFlag(unsigned int flags, NxControllerFlag flag)
@@ -316,7 +295,7 @@ void Physics::PhysicsControllerCapsule::Move(const Math::Vector4f &displacement,
                                              float minDistance, unsigned int &collisionFlags, float sharpness,
                                              const unsigned int *groupsMask)
 {
-    if (collisionEnabled != 0)
+    if (collisionEnabled)
     {
         NxGroupsMask f;
         if (groupsMask != 0)
@@ -421,17 +400,13 @@ int Physics::PhysicsControllerCapsule::GetInteraction()
 // FUNCTION: 0x00838500
 NxVec3 Physics::PhysicsControllerBox::GetExtents()
 {
-    this->scene->mutex.Lock(-1);
+    scene->mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(1);
-    const NxVec3 &e = this->shape->getExtents();
-    float src[3];
-    src[0] = e.x;
-    PhysicsScene *d = this->scene;
-    src[1] = e.y;
-    src[2] = e.z;
+    const NxVec3 extents = shape->getExtents();
+    PhysicsScene *owner = scene;
     Physics::PhysicsManager::Get()->Unlock();
-    d->mutex.Unlock();
-    return Physics::ToNxVec3(src);
+    owner->mutex.Unlock();
+    return Physics::ToNxVec3(extents.get());
 }
 
 // From src/Physics/0x00838580_Physics_PhysicsControllerBox_SetExtents.cpp
@@ -454,14 +429,12 @@ bool PhysicsControllerBox::SetExtents(float *extents)
 
 // From src/Physics/0x008385F0_Physics_PhysicsControllerCapsule_SetTrigger.cpp
 // FUNCTION: 0x008385F0
-void Physics::PhysicsControllerCapsule::SetTrigger(int trigger)
+void Physics::PhysicsControllerCapsule::SetTrigger(bool trigger)
 {
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    CapsuleNxObject *body = (CapsuleNxObject *)shape->getActor();
-    CapsuleNxObject *obj = *body->GetHandle();
-    obj->SetFlag(7, trigger);
+    shape->getActor()->getShapes()[0]->setFlag(NX_TRIGGER_ENABLE, trigger);
     PhysicsScene *s = scene;
     PhysicsManager::Get()->Unlock();
     s->mutex.Unlock();
@@ -495,11 +468,11 @@ void Physics::PhysicsControllerCapsule::SetShapesGroup(int arg)
 // Folded with Physics::PhysicsControllerBox::IsCollidingDown (0x00838210).
 bool Physics::PhysicsControllerCapsule::IsCollidingDown()
 {
-    return isCollidingDown;
+    return collidingDown;
 }
 
-// Folded with Physics::PhysicsControllerBox::GetNxBoxController.
-NxCapsuleController *Physics::PhysicsControllerCapsule::GetNxCapsuleController()
+// Folded with Physics::PhysicsControllerBox::GetNxController.
+::NxController *Physics::PhysicsControllerCapsule::GetNxController()
 {
     return shape;
 }
@@ -525,9 +498,9 @@ void Physics::PhysicsControllerBox::GetMemoryFootprint(int *size, int *extra)
 void Physics::PhysicsControllerBox::QueueRelease()
 {
     scene->QueueControllerRelease(this);
-    collidingDown = 0;
-    collidingSides = 0;
-    collidingUp = 0;
+    collidingDown = false;
+    collidingSides = false;
+    collidingUp = false;
 }
 
 void Physics::PhysicsControllerBox::SetCollision(bool enabled)
@@ -538,7 +511,7 @@ void Physics::PhysicsControllerBox::SetCollision(bool enabled)
 
 bool Physics::PhysicsControllerBox::GetCollision(int a0)
 {
-    return isCollisionEnabled;
+    return collisionEnabled;
 }
 
 void Physics::PhysicsControllerBox::SetStepOffset(float offset)
@@ -613,17 +586,15 @@ void Physics::PhysicsControllerBox::SetActorGroup(int group)
 
 void Physics::PhysicsControllerBox::SetGroupsMask(unsigned int mask)
 {
-    SetMaskArgs args;
-    args.w0 = mask;
-    args.w1 = 0;
-    args.w2 = 0;
-    args.w3 = 0;
+    NxGroupsMask args;
+    args.bits0 = mask;
+    args.bits1 = 0;
+    args.bits2 = 0;
+    args.bits3 = 0;
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    MaskSource *src = (MaskSource *)shape->getActor();
-    MaskHolder *holder = src->GetMaskHolder();
-    holder->target->SetGroupsMaskBits(&args);
+    shape->getActor()->getShapes()[0]->setGroupsMask(args);
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -649,7 +620,7 @@ void Physics::PhysicsControllerBox::Move(const Math::Vector4f &displacement, uns
                                          float minDistance, unsigned int &collisionFlags, float sharpness,
                                          const unsigned int *groupsMask)
 {
-    if (collisionEnabled != 0)
+    if (collisionEnabled)
     {
         NxGroupsMask f;
         if (groupsMask != 0)
@@ -736,14 +707,12 @@ int Physics::PhysicsControllerBox::GetInteraction()
     return result;
 }
 
-void Physics::PhysicsControllerBox::SetTrigger(int trigger)
+void Physics::PhysicsControllerBox::SetTrigger(bool trigger)
 {
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    CapsuleNxObject *body = (CapsuleNxObject *)shape->getActor();
-    CapsuleNxObject *obj = *body->GetHandle();
-    obj->SetFlag(7, trigger);
+    shape->getActor()->getShapes()[0]->setFlag(NX_TRIGGER_ENABLE, trigger);
     PhysicsScene *s = scene;
     PhysicsManager::Get()->Unlock();
     s->mutex.Unlock();
@@ -771,7 +740,7 @@ void Physics::PhysicsControllerBox::SetShapesGroup(int arg)
     s->mutex.Unlock();
 }
 
-::NxBoxController *Physics::PhysicsControllerBox::GetNxBoxController()
+::NxController *Physics::PhysicsControllerBox::GetNxController()
 {
     return shape;
 }

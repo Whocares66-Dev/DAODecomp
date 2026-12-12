@@ -11,10 +11,15 @@ namespace EC
 class ChunkManager;
 }
 
+namespace Graphics
+{
+class ISceneInstance;
+}
+
 class AtmosphereSky
 {
   public:
-    AtmosphereSky(void *owner);                            // 0x00538370
+    AtmosphereSky(Graphics::ISceneInstance *owner);        // 0x00538370
     AtmosphereSky &operator=(const AtmosphereSky &source); // 0x00538490
     void SetDefaults(int preset);                          // 0x0055C910
     void Recompute(EC::ChunkManager *layout, float time, float airIndex, float molecularDensity,
@@ -47,5 +52,5 @@ class AtmosphereSky
     Math::Point4f v90, va0, vb0, vc0, vd0, ve0, vf0, v100, v110; // (0, 0, 0, 1) each: the constructor 0x00538370
     __m128 v120, v130, v140, v150;
     Math::Point4f v160;
-    void *owner; // +0x170
+    Graphics::ISceneInstance *owner; // +0x170
 };

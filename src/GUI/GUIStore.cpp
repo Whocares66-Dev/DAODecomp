@@ -139,11 +139,6 @@ static __forceinline void SendCloseStore(const ECBase::ECString &name)
     Messages::Send(&message, manager->GetObject(manager->tokens.GetMemberId(&name)));
 }
 
-static inline const ECBase::ECString *NotifierPath(const ECBase::ECString &path)
-{
-    return &path;
-}
-
 // FUNCTION: 0x00729570
 GUI::GUIStore::~GUIStore()
 {
@@ -267,8 +262,8 @@ bool GUI::GUIStore::HandleMessage(const ::SetBackpackSortMessage &message)
 // FUNCTION: 0x00729D60
 GUI::GUIStore::GUIStore()
     : GUIScene(L"Store", L"Store", 3, 10, 0), backpackView(0), storeView(0),
-      notif0(NotifierPath(L"Party.Backpack"), new PartyBackpackChangedMessage, this),
-      notif1(NotifierPath(L"Store.Inventory"), new StoreChangedMessage, this)
+      notif0(L"Party.Backpack", new PartyBackpackChangedMessage, this),
+      notif1(L"Store.Inventory", new StoreChangedMessage, this)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIStore", this);
     AddNamedMember(L"PartyBackpackView", &backpackView);

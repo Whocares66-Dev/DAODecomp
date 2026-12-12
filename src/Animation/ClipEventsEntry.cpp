@@ -2,28 +2,21 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
-#define NOMINMAX
 #include "AnimBase.h"
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/StructReader.h"
 
 extern const unsigned int DAT_00AF046C;
 
-static inline int ReadEventListOffset(unsigned int offset, char *data)
-{
-    void *base = reinterpret_cast<void *>(offset);
-    int __based(base) *value = (int __based(base) *)(unsigned int)data;
-    return *value;
-}
-
 static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, Gff4::Field *field)
 {
     Gff4::ListReader result;
-    int offset;
-    if (field && (offset = ReadEventListOffset(field->offset, reader.dataPtr)) != -1)
+    unsigned int offset;
+    if (field && (offset = Gff4::ReadListOffset(reader, field)) != ~0u)
     {
         result.elementType = static_cast<unsigned short>(field->typeWord);
         result.image = reader.image;

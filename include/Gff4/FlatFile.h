@@ -28,7 +28,6 @@
 // (0x00A2C47E), so the first 0x2C bytes are not built by File::File 0x004DEE40.
 #include <hash_map>
 #include <string>
-#include <utility>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "Gff4/File.h"
@@ -40,6 +39,7 @@ namespace Gff4
 {
 class FlatRef;
 struct FlatListRef;
+struct FlatBlockRef;
 
 class FlatFile : public File
 {
@@ -52,7 +52,7 @@ class FlatFile : public File
     // the reference is built in the caller's buffer and its address returned
     // (callers keep the returned pointer: MeshBuilderXML2::EndElement 0x00580D60)
     FlatRef *GetRootRef(FlatRef *out);                            // 0x00A2A410
-    std::pair<FlatFile *, unsigned> GetBlockRef(unsigned offset); // 0x00A2A5E0
+    FlatBlockRef GetBlockRef(unsigned offset);                    // 0x00A2A5E0
     struct FieldAlignmentGreater
     {
         explicit FieldAlignmentGreater(FlatFile *file) : file(file)
@@ -67,7 +67,7 @@ class FlatFile : public File
     typedef struct FieldAlignmentGreater FieldAlignmentOrder;
     bool FieldAlignmentGreater(const Field &a, const Field &b);           // 0x00A2A630
     FlatRef *GetRefAtOffset(FlatRef *out, unsigned int offset);           // 0x00A2AEB0
-    void *GetOffsetFirstRefAt(void *__restrict out, unsigned int offset); // 0x00A2AEE0
+    FlatListRef *GetOffsetFirstRefAt(void *__restrict out, unsigned int offset); // 0x00A2AEE0
     Template MakeAlignedStruct(Template def);                             // 0x00A2BB00
     unsigned int AppendData(unsigned int size, unsigned int alignment, const void *data, bool hasCount,
                             int count); // 0x00A2B800

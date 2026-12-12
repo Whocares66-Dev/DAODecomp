@@ -20,7 +20,7 @@ class PlotTip : public SmartData::SmartObject
     // table) virtual ~PlotTip();  // override slot 1 of the table at +28,
     // 0x006ECB70 (not declared: secondary table) virtual ~PlotTip();  // override
     // slot 0 of the table at +32, 0x006ECB80 (not declared: secondary table)
-    PlotTip(ECBase::ECString *tip, unsigned int objectId, bool active); // 0x006EC9B0
+    PlotTip(const ECBase::ECString &tip, unsigned int objectId, bool active); // 0x006EC9B0
 
     SmartData::Attribute<unsigned int, ObjectIDMemberLookup> object; // +0x58 structs.csv
     SmartData::Attribute<ECBase::ECString> tooltip;                  // +0x68 structs.csv

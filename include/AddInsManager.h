@@ -75,9 +75,9 @@ class AddInsManager : public ECBase::ECDynArray<AddInRecord>
                                   std::vector<ECBase::ECString> &names); // 0x005F33F0
     void ParsePrereqItem(const TiXmlAttribute *attribute,
                          const TiXmlElement *element);         // 0x005F3690
-    void ParsePrereqItemWithStrref(TiXmlAttribute *attribute); // 0x005F38C0
+    void ParsePrereqItemWithStrref(const TiXmlAttribute *attribute); // 0x005F38C0
     bool ParseAddInItem(const TiXmlNode *node);                // 0x005F65C0
-    bool ParseAddInItemWithStrref(TiXmlNode *node);            // 0x005F6C30
+    bool ParseAddInItemWithStrref(const TiXmlNode *node);      // 0x005F6C30
     bool LoadAddIns();                                         // 0x005FA760
     bool SaveAddInsXml();                                      // 0x005FA090
     void ToAddInRecord(AddInRecord *out);                      // 0x005F3AB0

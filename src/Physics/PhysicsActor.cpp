@@ -274,12 +274,6 @@ Vector3f *Physics::PhysicsActor::GetRandomPointInShape(Vector3f *out, NxShape *s
     return out;
 }
 
-// PhysX returns 12-byte vectors. The box sampling code holds them in aligned locals.
-struct __declspec(align(16)) AlignedNxVec3
-{
-    NxVec3 v;
-};
-
 // FUNCTION: 0x0081D190
 void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal)
 {
@@ -291,8 +285,8 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
     if (shape->isBox())
     {
         NxBoxShape *box = shape->isBox();
-        AlignedNxVec3 center = {ToNxVec3(box->getGlobalPosition().get())};
-        AlignedNxVec3 extent = {ToNxVec3(box->getDimensions().get())};
+        Vector3f center = ToNxVec3(box->getGlobalPosition());
+        Vector3f extent = ToNxVec3(box->getDimensions());
         Vector3f axisX = ToNxVec3(box->getGlobalOrientation().getColumn(0));
         Vector3f axisY = ToNxVec3(box->getGlobalOrientation().getColumn(1));
         Vector3f axisZ = ToNxVec3(box->getGlobalOrientation().getColumn(2));
@@ -302,39 +296,39 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         switch (side % 6)
         {
         case 0:
-            outPoint->x = center.v.x - extent.v.x;
-            outPoint->y = extent.v.y * u + center.v.y;
-            outPoint->z = extent.v.z * v + center.v.z;
+            outPoint->x = center.x - extent.x;
+            outPoint->y = extent.y * u + center.y;
+            outPoint->z = extent.z * v + center.z;
             *outNormal = NegatedNormal(axisX);
             return;
         case 1:
-            outPoint->x = extent.v.x + center.v.x;
-            outPoint->y = extent.v.y * u + center.v.y;
-            outPoint->z = extent.v.z * v + center.v.z;
+            outPoint->x = extent.x + center.x;
+            outPoint->y = extent.y * u + center.y;
+            outPoint->z = extent.z * v + center.z;
             *outNormal = Normal(axisX);
             return;
         case 2:
-            outPoint->x = extent.v.x * u + center.v.x;
-            outPoint->y = center.v.y - extent.v.y;
-            outPoint->z = extent.v.z * v + center.v.z;
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = center.y - extent.y;
+            outPoint->z = extent.z * v + center.z;
             *outNormal = NegatedNormal(axisY);
             return;
         case 3:
-            outPoint->x = extent.v.x * u + center.v.x;
-            outPoint->y = extent.v.y + center.v.y;
-            outPoint->z = extent.v.z * v + center.v.z;
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = extent.y + center.y;
+            outPoint->z = extent.z * v + center.z;
             *outNormal = Normal(axisY);
             return;
         case 4:
-            outPoint->x = extent.v.x * u + center.v.x;
-            outPoint->y = extent.v.y * v + center.v.y;
-            outPoint->z = center.v.z - extent.v.z;
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = extent.y * v + center.y;
+            outPoint->z = center.z - extent.z;
             *outNormal = NegatedNormal(axisZ);
             return;
         case 5:
-            outPoint->x = extent.v.x * u + center.v.x;
-            outPoint->y = extent.v.y * v + center.v.y;
-            outPoint->z = extent.v.z + center.v.z;
+            outPoint->x = extent.x * u + center.x;
+            outPoint->y = extent.y * v + center.y;
+            outPoint->z = extent.z + center.z;
             *outNormal = Normal(axisZ);
             return;
         }
@@ -378,8 +372,7 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
         Vector3f center = ToNxVec3(sphere.center);
-        float radius = sphere.radius;
-        Vector3f point = center + (*GetGeodesicSphere()->GetRandomVertex() * radius);
+        Vector3f point = center + Scaled(*GetGeodesicSphere()->GetRandomVertex(), sphere.radius);
         *outPoint = point;
         *outNormal = Vector3::Normalized(point - center);
     }

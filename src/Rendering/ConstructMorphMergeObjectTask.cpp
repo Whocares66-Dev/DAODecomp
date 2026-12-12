@@ -565,6 +565,8 @@ GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
 
 // FUNCTION: 0x00576250 std::vector<MeshLightmapRecord>::_Insert_n
 
+// FUNCTION: 0x00576630 ECBase::ECDynArray<Resources>::~ECDynArray
+
 // FUNCTION: 0x00576640 std::vector<MeshLightmapRecord>::operator=
 
 // FUNCTION: 0x00576A60
@@ -830,6 +832,8 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const EC
     WriteMeshGroupXml(stream, name, &positions, &normals, &tangents, &binormals, &texCoords, &indices);
     CloseMeshXml(stream);
 }
+
+// FUNCTION: 0x00577F50 ECBase::ECDynArray<Resources>::ECDynArray(unsigned int)
 
 // From src/Rendering/0x00577FC0_Renderer_LightStatePool_Grow.cpp
 // FUNCTION: 0x00577FC0 ChunkPool<Renderer::LightStateOwner>::Grow

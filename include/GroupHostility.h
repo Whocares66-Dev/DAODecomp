@@ -1,6 +1,4 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GroupHostility: verify and fix; every
-// line is from what matched files prove.
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
 class CCCreature;
@@ -30,7 +28,7 @@ class GroupHostility
     int IsCreatureHostile(CCCreature *first, CCCreature *second); // 0x0064B900
     int IsCreatureHostileToGroup(unsigned int group,
                                  CCCreature *creature); // 0x0064B9E0
-    void Load(const Gff4::BlockRef &saveReader);        // 0x0064C310
+    void Load(Gff4::BlockRef &saveReader);              // 0x0064C310
     int LoadMasterlist(CResGFF *dataSource);            // 0x0064C100
     static void Save(Gff4::Template *parent,
                      Gff4::RootedFile *file);       // 0x0064C260

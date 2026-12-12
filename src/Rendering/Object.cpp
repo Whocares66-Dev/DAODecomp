@@ -128,10 +128,9 @@ template __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>
 // From
 // src/Physics/0x00542610_GraphicsStructures_PhysicsNodeFunctor_operator.cpp
 // FUNCTION: 0x00542610
-bool GraphicsStructures::PhysicsNodeFunctor::operator()(void *node)
+bool GraphicsStructures::PhysicsNodeFunctor::operator()(ObjectNode *node)
 {
-    ObjectNode *n = static_cast<ObjectNode *>(node);
-    return n->GetPhysicsActor() != 0;
+    return node->GetPhysicsActor() != 0;
 }
 
 // From
@@ -600,6 +599,10 @@ void GraphicsStructures::Object::SetLightState(Renderer::LightStateOwner *lightS
 {
     this->lightState = lightState;
 }
+
+// FUNCTION: 0x00542B90 std::_Allocate<Animation::ClipContribution>
+
+// FUNCTION: 0x00542BF0 std::_Fill<Animation::ClipContribution*,Animation::ClipContribution>
 
 // FUNCTION: 0x00542C30 Graphics::IAnimatable::~IAnimatable
 
@@ -2282,6 +2285,8 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
 
 // FUNCTION: 0x00546870 ECBase::ECDynArray<Animation::ClipContribution>::InlineSize
 
+// FUNCTION: 0x005468C0 std::_Uninit_fill_n<Animation::ClipContribution*,unsigned int,Animation::ClipContribution>
+
 // From src/Rendering/0x00546920_GraphicsStructures_Object_SetTintColor.cpp
 // FUNCTION: 0x00546920
 void GraphicsStructures::Object::SetTintColor(const Vector3 *src)
@@ -3337,6 +3342,8 @@ void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
 
 // FUNCTION: 0x00548C40 ECBase::ECDynArray<Animation::TrackCursor>::GetRange
 
+// FUNCTION: 0x00548CE0 std::vector<Animation::ClipContribution>::_Ufill
+
 // From src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp
 // FUNCTION: 0x00548D50
 void GraphicsStructures::Object::SetRoom(IRoomLayout *newRoom)
@@ -3735,6 +3742,10 @@ void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject *childIn
 
 // FUNCTION: 0x00549A00 ECBase::ECDynArray<Animation::BlendNode>::Back
 
+// FUNCTION: 0x00549AD0 std::vector<Animation::ClipContribution>::erase
+
+// FUNCTION: 0x00549B50 std::vector<Animation::ClipContribution>::_Umove<Animation::ClipContribution*>
+
 // From src/Rendering/0x00549B80_GraphicsStructures_Object_GetBounds.cpp
 // FUNCTION: 0x00549B80
 void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool toWorld)
@@ -3942,22 +3953,24 @@ void GraphicsStructures::ObjectAttachDependency::RemoveFromFollower()
     }
 }
 
+// FUNCTION: 0x0054AD70 std::vector<Animation::ClipContribution>::_Insert_n
+
+// FUNCTION: 0x0054B2A0 std::vector<Animation::ClipContribution>::resize
+
 // FUNCTION: 0x0054B4A0
-bool GraphicsStructures::Object::CollectNodes(void *filterArg, ECBase::ECDynArray<ObjectNode *> *outNodes)
+bool GraphicsStructures::Object::CollectNodes(IObjectNodeFunctor *filter, ECBase::ECDynArray<ObjectNode *> *outNodes)
 {
     unsigned int before = outNodes->InlineSize();
     Core::ListQueue<ObjectNode *> queue(0);
     ObjectNode *current = rootNode;
-    ObjectNode *node = current;
     while (current != 0)
     {
-        if ((*static_cast<IObjectNodeFunctor *>(filterArg))(current))
-            outNodes->push_back(node);
+        if ((*filter)(current))
+            outNodes->push_back(current);
         ECBase::ECDynArray<ObjectNode *> *children = &current->children;
         for (ObjectNode **value = children->Begin(); value != children->End(); ++value)
             queue.push_back(*value);
         current = queue.PopFront();
-        node = current;
     }
     return before != outNodes->InlineSize();
 }

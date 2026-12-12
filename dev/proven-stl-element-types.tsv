@@ -41,7 +41,7 @@ address	template	element	size	kind
 0x0084EE80	std::_Fill<FacialAnimation::FacialAnimationPlayer::PoseEntry *,FacialAnimation::FacialAnimationPlayer::PoseEntry>	FacialAnimation::FacialAnimationPlayer::PoseEntry	88	struct operator=
 0x00A4F650	std::fill<std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>*,std::vector<Pathfinding::MapAbstractionBuilder::EdgeRecord>>	Pathfinding::MapAbstractionBuilder::EdgeRecord	4	scalar int
 0x0046D580	std::vector<Physics::Contact>::_Ucopy	Physics::Contact	32	struct trivial
-0x00480F10	std::vector<OnlineRec40A>::_Ucopy	OnlineRec40A	16	struct trivial
+0x00480F10	std::vector<Online::HttpRecord>::_Umove	Online::HttpRecord	64	class with two ECBase::ECString members
 0x00480F40	std::vector<OnlineRec24>::_Ucopy	OnlineRec24	8	struct trivial
 0x00498AA0	std::fill<Offer*,Offer>	Offer	372	struct operator=
 0x004E8A10	std::vector<Elem14>::_Ucopy	Elem14	14	struct trivial
@@ -77,7 +77,7 @@ address	template	element	size	kind
 0x005DB600	std::copy<AddInRecord*,AddInRecord*>	AddInRecord	676	struct trivial
 0x0067E4D0	std::copy<CCArea::StageEntry*,CCArea::StageEntry*>	CCArea::StageEntry	12	struct trivial
 0x00766700	std::copy<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *>	GameModePartyPicker::StageEntry	52	struct trivial
-0x007C6670	std::copy<MapTrailPoint*,MapTrailPoint*>	MapTrailPoint	12	struct trivial
+0x007C6670	stdext::unchecked_copy<MapTrailPoint*,MapTrailPoint*>	MapTrailPoint	12	struct trivial
 0x007F9440	std::copy<FilteredGroupedItemView::Entry*,FilteredGroupedItemView::Entry*>	FilteredGroupedItemView::Entry	136	struct trivial
 0x00871600	std::copy<D3DDriver::ShaderMember*,D3DDriver::ShaderMember*>	D3DDriver::ShaderMember	28	struct trivial
 0x00A523C0	std::_Uninit_copy<?*,?*,std::allocator<?>>	?	8	scalar __int64
@@ -194,10 +194,10 @@ address	template	element	size	kind
 0x00573ED0	std::list<?>::_Tidy	?	4	scalar int
 0x004599D0	std::copy<Renderer::ShaderParameter *,Renderer::ShaderParameter *>	Renderer::ShaderParameter	64	struct operator=
 0x00459BC0	std::copy_backward<Renderer::ShaderParameter *,Renderer::ShaderParameter *>	Renderer::ShaderParameter	64	struct operator=
-0x00479BF0	std::_Copy<OnlineRec40A*,OnlineRec40A*>	OnlineRec40A	64	struct operator=
+0x00479BF0	stdext::unchecked_copy<Online::HttpRecord *,Online::HttpRecord *>	Online::HttpRecord	64	class with two ECBase::ECString members
 0x00479C40	std::_Copy<PrereqItem*,PrereqItem*>	PrereqItem	64	struct operator=
 0x00479C90	std::_Copy<PRCItem*,PRCItem*>	PRCItem	32	struct operator=
-0x0047CA90	std::_Copy_backward<OnlineRec40A*,OnlineRec40A*>	OnlineRec40A	64	struct operator=
+0x0047CA90	stdext::_Unchecked_move_backward<Online::HttpRecord *,Online::HttpRecord *>	Online::HttpRecord	64	class with two ECBase::ECString members
 0x0047CB10	std::_Copy_backward<PrereqItem*,PrereqItem*>	PrereqItem	64	struct operator=
 0x0047CB60	std::_Copy_backward<PRCItem*,PRCItem*>	PRCItem	32	struct operator=
 0x004FEC50	std::copy<Graphics::MaterialTextureDeclaration*,Graphics::MaterialTextureDeclaration*>	Graphics::MaterialTextureDeclaration	64	struct operator=
@@ -295,7 +295,7 @@ address	template	element	size	kind
 0x00565BC0	std::_Rotate<GraphicsStructures::ExportValue*,int,GraphicsStructures::ExportValue>	GraphicsStructures::ExportValue	48	struct trivial
 0x0045A320	std::vector<Renderer::ShaderParameter>::push_back	Renderer::ShaderParameter	64	struct trivial
 0x00463DB0	std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back	General::SafePointer<Renderer::ObjectNodeLightReference>	8	struct trivial
-0x00490910	std::vector<OnlineRec40A>::push_back	OnlineRec40A	64	struct trivial
+0x00490910	std::vector<Online::HttpRecord>::push_back	Online::HttpRecord	64	class with two ECBase::ECString members
 0x0049D050	std::vector<PrereqItem>::push_back	PrereqItem	64	struct trivial
 0x004CE3F0	stdext::hash_map<std::wstring *,?>::operator[]	?	4	scalar int
 0x0049D0E0	std::vector<PRCItem>::push_back	PRCItem	32	struct trivial
@@ -321,7 +321,7 @@ address	template	element	size	kind
 0x00634E10	std::map<unsigned int,PartyStoredItem>::operator[]	PartyStoredItem	12	struct trivial
 0x00463D20	std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::insert	General::SafePointer<Renderer::ObjectNodeLightReference>	8	scalar __int64
 0x0045A240	std::vector<Renderer::ShaderParameter>::insert	Renderer::ShaderParameter	64	struct trivial
-0x00490760	std::vector<OnlineRec40A>::insert	OnlineRec40A	64	struct trivial
+0x00490760	std::vector<Online::HttpRecord>::insert	Online::HttpRecord	64	class with two ECBase::ECString members
 0x0049C820	std::vector<PrereqItem>::insert	PrereqItem	64	struct trivial
 0x007DD3C0	std::_Tree<std::_Tmap_traits<std::wstring,EC::Cutscene::Actor::FollowerAniHackEntry>>::_Buynode	EC::Cutscene::Actor::FollowerAniHackEntry	60	struct std::wstring member
 0x0049C8B0	std::vector<PRCItem>::insert	PRCItem	32	struct trivial
@@ -417,14 +417,14 @@ address	template	element	size	kind
 0x005C7860	std::vector<SmartData::TokenPath>::~vector	SmartData::TokenPath	140	struct virtual function (vptr)+~dtor
 0x005DF930	std::vector<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::~vector	SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	4	struct virtual function (vptr)+~dtor
 0x005DC4C0	std::vector<AddInRecord>::~vector	AddInRecord	676	struct virtual function (vptr)+~dtor
-0x00603990	std::vector<CCModule::AreaListEntry>::~vector	CCModule::AreaListEntry	44	struct virtual function (vptr)+~dtor
+0x00603990	ECBase::ECDynArray<CCModule::AreaListEntry>::~ECDynArray	CCModule::AreaListEntry	44	WStringMap<int> destructor via vector::_Tidy
 0x007698B0	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
 0x00739190	std::vector<GUICharGen::SliderEntry>::~vector	GUICharGen::SliderEntry	76	struct virtual function (vptr)+~dtor
 0x007F9430	std::vector<FilteredGroupedItemView::Entry>::~vector	FilteredGroupedItemView::Entry	136	struct virtual function (vptr)+~dtor
 0x0080D6F0	ECBase::ECDynArray<MapTrailPoint>::~ECDynArray	MapTrailPoint	12	struct virtual function (vptr)+~dtor
 0x00824CB0	std::vector<?>::~vector	?	4	struct virtual function (vptr)+~dtor
 0x00825EC0	std::vector<NxVec3>::~vector	NxVec3	12	struct virtual function (vptr)+~dtor
-0x00480D10	std::vector<OnlineRec40A>::_Destroy	OnlineRec40A	16	struct std::vector<int> member+~dtor
+0x00480D10	std::vector<Online::HttpRecord>::_Destroy	Online::HttpRecord	64	class with two ECBase::ECString members
 0x00480D30	std::vector<PrereqItem>::_Destroy	PrereqItem	28	struct std::vector<int> member+~dtor
 0x00574C10	std::vector<?>::_Destroy	?	16	struct std::vector<int> member
 0x0067FCE0	std::vector<CCArea::StageEntry>::_Destroy	CCArea::StageEntry	12	struct std::vector<int> member+~dtor
@@ -459,7 +459,7 @@ address	template	element	size	kind
 0x0049CFA0	std::_Copy_backward_opt<AddInItem*,AddInItem*>	AddInItem	460	struct std::vector<int> member+operator=
 0x00689A40	std::_Copy_opt<unk_20byte*,unk_20byte*>	unk_20byte	20	struct trivial
 0x00483C00	std::vector<PrereqItem>::_Tidy	PrereqItem	28	struct std::vector<int> member+~dtor
-0x00490670	std::vector<OnlineRec40A>::~vector	OnlineRec40A	16	struct std::vector<int> member+~dtor
+0x00490670	std::vector<Online::HttpRecord>::~vector	Online::HttpRecord	64	class with two ECBase::ECString members
 0x004FFE60	std::vector<Graphics::MaterialTextureDeclaration>::_Tidy	Graphics::MaterialTextureDeclaration	64	struct std::vector<int> member+~dtor
 0x00680070	std::vector<CCArea::StageEntry>::~vector	CCArea::StageEntry	12	struct std::vector<int> member+~dtor
 0x007D55B0	std::vector<EC.Cutscene.Actor.ClipRecord>::~vector	EC::Cutscene::Actor::ClipRecord	68	struct std::vector<int> member+~dtor
@@ -479,7 +479,7 @@ address	template	element	size	kind
 0x00736090	std::_Copy_opt<GUICharGen::SliderEntry *,GUICharGen::SliderEntry *>	GUICharGen::SliderEntry	76	struct std::vector<int> member+operator=
 0x00491F40	std::_Copy<OnlineRec68*,OnlineRec68*>	OnlineRec68	104	struct std::wstring member
 0x007B34E0	std::copy<GUI::HeadPreset::MaterialVector *,GUI::HeadPreset::MaterialVector *>	GUI::HeadPreset::MaterialVector	76	struct std::wstring member
-0x007C8210	std::copy<MapTrail*,MapTrail*>	MapTrail	76	struct std::wstring member
+0x007C8210	stdext::unchecked_copy<MapTrail*,MapTrail*>	MapTrail	76	class ECBase::ECString members and ECBase::ECDynArray<MapTrailPoint>
 0x00816CA0	std::_Copy<Animation::AnimationTreeBuilder::Node *,Animation::AnimationTreeBuilder::Node *>	Animation::AnimationTreeBuilder::Node	76	struct std::wstring member
 0x004819B0	std::vector<PrereqItem>::erase	PrereqItem	28	struct std::vector<int> member+~dtor
 0x0052B370	std::vector<?>::erase	?	16	struct std::vector<int> member+~dtor
@@ -554,7 +554,7 @@ address	template	element	size	kind
 0x00680EB0	std::vector<?>::_Buy	?	80	struct trivial
 0x004FA2E0	std::vector<?>::_Buy	?	68	struct trivial
 0x005B5550	std::vector<GraphicsStructures::ModelNodeRecord>::_Buy	GraphicsStructures::ModelNodeRecord	56	struct trivial
-0x00481950	std::vector<std::vector<?>>::erase	?	4	scalar int
+0x00481950	std::vector<Online::HttpRecord>::erase	Online::HttpRecord	64	class with two ECBase::ECString members
 0x0069C380	std::vector<?>::_Buy	?	28	struct trivial
 0x00A53BF0	std::vector<std::vector<?>>::erase	?	4	scalar int
 0x00401530	std::vector<?>::erase	?	12	struct trivial

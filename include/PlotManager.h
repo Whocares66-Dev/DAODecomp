@@ -36,8 +36,8 @@ class PlotManager
                      int owner);                    // 0x0075EA60
     LocString GetPlotName(ECBase::ECString *plotGuid);          // 0x0075ED50
     ECBase::ECString GetPlotResRef(ECBase::ECString *plotGuid); // 0x0075F070
-    LocString GetRootPlotName(ECBase::ECString *guid);          // 0x0075EE60
-    ECBase::ECString GetRootPlotResRef(ECBase::ECString *guid); // 0x0075F160
+    LocString GetRootPlotName(const ECBase::ECString &guid);    // 0x0075EE60
+    ECBase::ECString GetRootPlotResRef(const ECBase::ECString &guid); // 0x0075F160
     bool HasFlag(const ECBase::ECString *plotGuid, int flag);   // 0x0075F640
     void SetPlotFlag(const ECBase::ECString &guid, int flag, bool value, bool callScript,
                      unsigned owner);                                              // 0x0075F7E0

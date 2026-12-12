@@ -1,5 +1,6 @@
 #pragma once
 // sizeof 0x174 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
 struct _SYSTEMTIME;
@@ -44,3 +45,5 @@ class Offer
     unsigned char flag172;             // +0x172
     unsigned char isOlderThanADay;     // +0x173
 };
+
+template <> Offer *ECBase::ECDynArray<Offer>::At(unsigned int index); // 0x00498490

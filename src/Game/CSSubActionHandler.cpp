@@ -56,8 +56,11 @@ typedef ECBase::ECDynArray<CCCreature *> CreatureList;
 
 template __declspec(noinline) CCCreature *&CreatureList::operator[](
     unsigned int); // out of line in the exe (0x0062F560)
-// ChunkPool<SubAction>::Grow (0x0073CF50) calls the one-argument resize out of line.
-template __declspec(noinline) void std::vector<SubAction *>::resize(size_type);
+// CCObjectCommandQueue.cpp owns the pool operations used here.
+extern template bool ChunkPool<SubAction>::Grow(unsigned int);
+extern template void ChunkPool<SubAction>::Release(SubAction **);
+
+int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 extern CRules *g_rules;
 extern AppearanceCache g_appearanceCache;
@@ -2741,8 +2744,6 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
 }
 
 // FUNCTION: 0x007A73F0 ChunkPool<SubAction>::ReleaseAll
-
-int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 // FUNCTION: 0x007A7440
 int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)

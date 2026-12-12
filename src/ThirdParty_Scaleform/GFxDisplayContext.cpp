@@ -21,16 +21,9 @@ static const GFxState::StateType g_gfxDisplayStateTypes[5] = {
     GFxState::State_Log,
 };
 
-struct GFxDisplayContextInit : public GFxDisplayContext
-{
-    void Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding, Float pixelScale,
-              const Matrix &viewportMatrix);
-};
-
-// From src/ThirdParty_Scaleform/0x009D68A0_FUN_009D68A0.cpp
 // FUNCTION: 0x009D68A0
-void GFxDisplayContextInit::Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding,
-                                 Float pixelScale, const Matrix &viewportMatrix)
+void GFxDisplayContext::Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding,
+                             Float pixelScale, const Matrix &viewportMatrix)
 {
     GFxState *states[5] = {0, 0, 0, 0, 0};
     pstate->GetStatesAddRef(states, g_gfxDisplayStateTypes, 5);
@@ -76,12 +69,11 @@ void GFxDisplayContext::PopMask()
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009D6A60_FUN_009D6A60.cpp
 // FUNCTION: 0x009D6A60
 GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWeakLib *plib,
                                      GFxResourceBinding *pbinding, Float pixelScale, const Matrix &viewportMatrix)
 {
-    static_cast<GFxDisplayContextInit *>(this)->Init(pstate, plib, pbinding, pixelScale, viewportMatrix);
+    Init(pstate, plib, pbinding, pixelScale, viewportMatrix);
 }
 
 // FUNCTION: 0x009D6AB0 GFxFilterDesc::operator=

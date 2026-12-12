@@ -596,13 +596,7 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
 
 // FUNCTION: 0x0075D950 stdext::hash_map<ECBase::ECString,PlotManager::PlotEntry>::operator[]
 
-// FUNCTION: 0x0075DA30
-template <>
-ECBase::ECHashMap<ECBase::ECString, PlotManager::PlotEntry>::ECHashMap(PlotManager::PlotEntry value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey()
-{
-    defaultValue = value;
-}
+// FUNCTION: 0x0075DA30 ECBase::ECHashMap<ECBase::ECString,PlotManager::PlotEntry>::ECHashMap
 
 // FUNCTION: 0x0075DAC0
 PlotManager::PlotManager()
@@ -869,10 +863,10 @@ LocString PlotManager::GetPlotName(ECBase::ECString *plotGuid)
 }
 
 // FUNCTION: 0x0075EE60
-LocString PlotManager::GetRootPlotName(ECBase::ECString *guid)
+LocString PlotManager::GetRootPlotName(const ECBase::ECString &guid)
 {
     LocString name;
-    PlotEntry *plot = FindPlot(guid);
+    PlotEntry *plot = FindPlot(&guid);
     while (plot != 0 && plot->resourceIndex != 0xffffffff)
     {
         Resources resource(resources[plot->resourceIndex]);
@@ -903,10 +897,10 @@ ECBase::ECString PlotManager::GetPlotResRef(ECBase::ECString *plotGuid)
 }
 
 // FUNCTION: 0x0075F160
-ECBase::ECString PlotManager::GetRootPlotResRef(ECBase::ECString *guid)
+ECBase::ECString PlotManager::GetRootPlotResRef(const ECBase::ECString &guid)
 {
     ECBase::ECString result;
-    PlotEntry *plot = FindPlot(guid);
+    PlotEntry *plot = FindPlot(&guid);
     while (plot != 0 && plot->resourceIndex != 0xffffffff)
     {
         Resources resource(resources[plot->resourceIndex]);

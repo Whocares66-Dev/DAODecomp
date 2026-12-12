@@ -3,6 +3,7 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/GTextureD3D9Impl.h"
+#include "gfx/GRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
@@ -13,17 +14,6 @@
 #include <string.h>
 #include "Renderer/ScaleformRenderer.h"
 #include "TexManager/TextureManager.h"
-class GRenderer;
-namespace Multithreading { template <class T> class SynchSafePointer; }
-
-
-void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, unsigned char *src, int srcWidth,
-                              int srcHeight, int srcPitch, int bytesPerPixel);
-
-namespace Renderer
-{
-
-}
 
 namespace
 {
@@ -45,30 +35,23 @@ int Renderer::GTextureD3D9Impl::GetFormat()
     return -1;
 }
 
-// From src/GUI/0x00A27970_SoftwareResample.cpp
-// Candidate for 0x00A27970 SoftwareResample.
-
-void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
-                             int srcWidth, int srcHeight, int srcPitch, int mode);
-
 // FUNCTION: 0x00A27970
-
 void __cdecl SoftwareResample(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, unsigned char *src, int srcWidth,
                               int srcHeight, int srcPitch, int bytesPerPixel)
 {
     switch (bytesPerPixel)
     {
     case 1:
-        ResampleImage(dst, dstWidth, dstHeight, dstPitch,
-                      src, srcWidth, srcHeight, srcPitch, 3);
+        GRenderer::ResizeImage(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch,
+                               GRenderer::ResizeGray);
         return;
     case 3:
-        ResampleImage(dst, dstWidth, dstHeight, dstPitch,
-                      src, srcWidth, srcHeight, srcPitch, 2);
+        GRenderer::ResizeImage(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch,
+                               GRenderer::ResizeRgbToRgba);
         return;
     case 4:
-        ResampleImage(dst, dstWidth, dstHeight, dstPitch,
-                      src, srcWidth, srcHeight, srcPitch, 1);
+        GRenderer::ResizeImage(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch,
+                               GRenderer::ResizeRgbaToRgba);
         return;
     }
 }

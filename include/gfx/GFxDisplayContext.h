@@ -75,6 +75,10 @@ class GFxDisplayContext
         if (pRenderStats)
             pRenderStats->AddTessTriangles(countArg);
     }
+
+  private:
+    void Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding, Float pixelScale,
+              const Matrix &viewportMatrix); // 0x009D68A0
 };
 
 #endif

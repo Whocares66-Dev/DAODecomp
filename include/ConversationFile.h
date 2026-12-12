@@ -20,7 +20,7 @@ class ConversationFile : public Gff4::ImageView
     const wchar_t *EndPlotGuid();                        // 0x007EEF90
     const wchar_t *EndScript();                          // 0x007EF010
     int EndPlotFlag();                                   // 0x007EF190
-    bool EndPlotTest();                                  // 0x007EF210
+    unsigned char EndPlotTest();                         // 0x007EF210
     int EndScriptParameter();                            // 0x007EF290
     unsigned int LineChildCount(unsigned int line);      // 0x007EF5B0
     const unsigned int *LineChildren(unsigned int line); // 0x007EF610

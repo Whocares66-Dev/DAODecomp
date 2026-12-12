@@ -470,8 +470,9 @@ static __forceinline int CopyPositions(FixedArray<unsigned char> &duplicates, in
     for (int vertexIndex = 0; vertexIndex < count; ++vertexIndex)
     {
         float *output = PositionAt(data, vertexIndex * stride + elements->offset);
-        const unsigned inputOffset = vertexIndex * chunk->vertexSize + position->offset;
-        const float *input = PositionAt(source, inputOffset);
+        const MeshChunk &base = *chunk;
+        const unsigned inputStride = base.vertexSize;
+        const float *input = PositionAt(source, vertexIndex * inputStride + position->offset);
         duplicates[vertexIndex] = 1;
         for (int axis = 0; axis < 3; ++axis)
         {
@@ -512,7 +513,7 @@ static __forceinline int CountPositions(FixedArray<unsigned char> &duplicates, i
     return uniqueCount;
 }
 } // namespace GraphicsStructures
-// NONMATCHING: 236 bytes differ; register allocation, range check and instruction ordering, slots 0x50/0x5c
+// NONMATCHING: 72 bytes differ; range check, weight address registers, instruction order and slots 0x50/0x5c
 // FUNCTION: 0x0057D940
 void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreading::SynchSafePointer<Morph> *morphHandle,
                                                              const ModelWeights *weights, char apply)
@@ -539,8 +540,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
     VertexElement *elements;
     int count;
     unsigned stride, bytes;
-    void *blendedVertices;
-    Graphics::RenderStream *existing = info->vertexStream;
+    unsigned char *blendedVertices;
+    Graphics::VertexRenderStream *existing = info->vertexStream;
     if (existing)
     {
         needsStream = false;
@@ -553,7 +554,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
             driver->UnlockBuffer(vertexBuffer);
             return;
         }
-        blendedVertices = ::operator new(bytes);
+        blendedVertices = new unsigned char[bytes];
         if (!blendedVertices)
         {
             driver->UnlockBuffer(vertexBuffer);
@@ -574,7 +575,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         count = boundingShape->vertexCount;
         stride = GetVertexStride(elements);
         bytes = stride * count;
-        blendedVertices = ::operator new(bytes);
+        blendedVertices = new unsigned char[bytes];
         if (!blendedVertices)
         {
             delete[] elements;
@@ -674,7 +675,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
                 morphHandle->Get()->manager->CreateVertexStream(blendedVertices, bytes, 3, 1, 0, 0);
             if (!result)
             {
-                ::operator delete(blendedVertices);
+                delete[] blendedVertices;
                 delete[] elements;
                 return;
             }
@@ -691,7 +692,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
     }
     else
     {
-        Graphics::RenderStream *targetStream = info->vertexStream;
+        Graphics::VertexRenderStream *targetStream = info->vertexStream;
         void *destination = driver->LockBuffer(targetStream, 0, 0, 1);
         memcpy(destination, blendedVertices, bytes);
         driver->UnlockBuffer(info->vertexStream);
@@ -703,7 +704,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         memcpy(copied, blendedVertices, bytes);
         info->hasVertexDeltas = hasWeightedDelta;
     }
-    ::operator delete(blendedVertices);
+    delete[] blendedVertices;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

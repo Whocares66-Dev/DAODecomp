@@ -126,9 +126,9 @@ void SmartData::TokenStringObserver::Resolve(Messages::Observable *skipOwner)
 }
 
 // FUNCTION: 0x005C7CB0
-SmartData::TokenStringNotifier::TokenStringNotifier(const ECBase::ECString *path, Messages::Message *message,
-                                                      Messages::MessageReceiver *receiver)
-    : TokenStringObserver(path, 0.0f)
+SmartData::TokenStringNotifier::TokenStringNotifier(const ECBase::ECString &path, Messages::Message *message,
+                                                    Messages::MessageReceiver *receiver)
+    : TokenStringObserver(&path, 0.0f)
 {
     notificationMessage = message;
     notificationReceiver = receiver;

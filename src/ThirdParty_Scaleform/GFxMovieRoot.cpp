@@ -826,7 +826,7 @@ UInt64 GFxMovieRoot::GetASTimerMs() const
         pstream->Release();
         if (!pstream->TestStatus)
         {
-            result = GTimer::GetTicks() / 1000 - unkA98;
+            result = GTimer::GetTicks() / 1000 - StartTimeMs;
             gfc_sprintf(buf, sizeof(buf), "%lld", result);
             pstream->SetParameter("timer", buf);
         }
@@ -839,7 +839,7 @@ UInt64 GFxMovieRoot::GetASTimerMs() const
     }
     else
     {
-        result = GTimer::GetTicks() / 1000 - unkA98;
+        result = GTimer::GetTicks() / 1000 - StartTimeMs;
     }
     return result;
 }
@@ -1322,7 +1322,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
     case GFxEvent::MouseMove: {
         if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseMove(mouse.MouseIndex, pos);
+            InputEventsQueue.PushMouseMove(mouse.MouseIndex, pos);
             return HE_Completed;
         }
         break;
@@ -1330,8 +1330,8 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
     case GFxEvent::MouseUp: {
         if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button),
-                                   GFxInputEventsQueue::Entry::MouseButtonUp);
+            InputEventsQueue.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button),
+                                              GFxInputEventsQueue::Entry::MouseButtonUp);
             return HE_Completed;
         }
         break;
@@ -1339,7 +1339,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
     case GFxEvent::MouseDown: {
         if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button), 0);
+            InputEventsQueue.PushMouseButtons(mouse.MouseIndex, pos, UInt16(1 << mouse.Button), 0);
             return HE_Completed;
         }
         break;
@@ -1347,7 +1347,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
     case GFxEvent::MouseWheel: {
         if (mouse.MouseIndex < MouseCursorCount)
         {
-            unkF8.PushMouseWheel(mouse.MouseIndex, pos, SInt(mouse.ScrollDelta));
+            InputEventsQueue.PushMouseWheel(mouse.MouseIndex, pos, SInt(mouse.ScrollDelta));
             return HE_Completed;
         }
         break;
@@ -1356,20 +1356,20 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
         const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
         if (pKeyboardState)
             pKeyboardState->SetKeyDown(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
-        unkF8.PushKeyDown(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
+        InputEventsQueue.PushKeyDown(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
         if (ke.WcharCode >= 32 && ke.WcharCode != 127)
-            unkF8.PushCharacter(ke.WcharCode);
+            InputEventsQueue.PushCharacter(ke.WcharCode);
         return HE_Completed;
     }
     case GFxEvent::KeyUp: {
         const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
         if (pKeyboardState)
             pKeyboardState->SetKeyUp(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
-        unkF8.PushKeyUp(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
+        InputEventsQueue.PushKeyUp(UInt16(ke.KeyCode), ke.AsciiCode, ke.SpecialKeysState);
         return HE_Completed;
     }
     case GFxEvent::CharEvent:
-        unkF8.PushCharacter(static_cast<const GFxCharEvent &>(event).WcharCode);
+        InputEventsQueue.PushCharacter(static_cast<const GFxCharEvent &>(event).WcharCode);
         return HE_Completed;
     case GFxEvent::IMEEvent: {
         const GFxIMEEvent &ime = static_cast<const GFxIMEEvent &>(event);
@@ -1393,7 +1393,7 @@ void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
     pos.y = PixelsToTwips(ViewScaleY * y + ViewOffsetY);
     if (index < MouseCursorCount)
     {
-        unkF8.PushMouseMove(index, pos);
+        InputEventsQueue.PushMouseMove(index, pos);
         UInt old = MouseState[index].GetButtonsState();
         UInt bit = 1;
         int count = 16;
@@ -1404,10 +1404,11 @@ void GFxMovieRoot::NotifyMouseState(Float x, Float y, UInt buttons, UInt index)
             {
                 UInt previous = bit & old;
                 if (previous && !current)
-                    unkF8.PushMouseButtons(index, pos, UInt16(previous), GFxInputEventsQueue::Entry::MouseButtonUp);
+                    InputEventsQueue.PushMouseButtons(index, pos, UInt16(previous),
+                                                      GFxInputEventsQueue::Entry::MouseButtonUp);
             }
             else
-                unkF8.PushMouseButtons(index, pos, UInt16(current), 0);
+                InputEventsQueue.PushMouseButtons(index, pos, UInt16(current), 0);
             bit *= 2;
         } while (--count);
     }
@@ -1793,22 +1794,22 @@ void GFxLoadCSSTask::Execute()
 // FUNCTION: 0x00952740
 void GFxMovieRoot::FillTabableArray()
 {
-    if (unkAB5)
+    if (TabableArrayInitialized)
         return;
     bool tabIndexed = false;
     GFxSprite *pmodal;
     if (ModalClip && (pmodal = GetModalClip()) != 0)
-        pmodal->FillTabableArray(unkAB8, &tabIndexed);
+        pmodal->FillTabableArray(TabableArray, &tabIndexed);
     else
     {
         for (int i = int(MovieLevels.size()); i > 0; --i)
-            MovieLevels[i - 1].pSprite->FillTabableArray(unkAB8, &tabIndexed);
+            MovieLevels[i - 1].pSprite->FillTabableArray(TabableArray, &tabIndexed);
     }
     if (tabIndexed)
-        GAlg::QuickSort(unkAB8, TabIndexOrder);
+        GAlg::QuickSort(TabableArray, TabIndexOrder);
     else
-        GAlg::QuickSort(unkAB8, AutoTabOrder);
-    unkAB5 = true;
+        GAlg::QuickSort(TabableArray, AutoTabOrder);
+    TabableArrayInitialized = true;
 }
 
 // FUNCTION: 0x00952810
@@ -1816,17 +1817,17 @@ void GFxMovieRoot::InitFocusKeyInfo(ProcessFocusKeyInfo *pfocusInfo)
 {
     if (pfocusInfo->Initialized)
         return;
-    pfocusInfo->PreviousKey = unkAD0;
-    pfocusInfo->PreviousRect = unkAD4;
+    pfocusInfo->PreviousKey = PreviousFocusKey;
+    pfocusInfo->PreviousRect = PreviousFocusRect;
     pfocusInfo->ManualFocus = 0;
     FillTabableArray();
     pfocusInfo->CurFocusIdx = -1;
     pfocusInfo->CurFocused = LastFocused;
     if (pfocusInfo->CurFocused)
     {
-        for (UPInt i = 0; i < unkAB8.size(); ++i)
+        for (UPInt i = 0; i < TabableArray.size(); ++i)
         {
-            if (unkAB8[i] == pfocusInfo->CurFocused)
+            if (TabableArray[i] == pfocusInfo->CurFocused)
             {
                 pfocusInfo->CurFocusIdx = int(i);
                 break;
@@ -1852,7 +1853,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
     }
 
     InitFocusKeyInfo(info);
-    int count = int(unkAB8.size());
+    int count = int(TabableArray.size());
     if (key == GFxKey::Tab)
     {
         if (modifiers.IsShiftPressed())
@@ -1910,7 +1911,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
                         index = 0;
                     else if (index < 0)
                         index = count - 1;
-                    GPtr<GFxASCharacter> character = unkAB8[index];
+                    GPtr<GFxASCharacter> character = TabableArray[index];
                     GMatrix2D level;
                     character->GetLevelMatrix(&level);
                     GRectF rect = level.EncloseTransform(character->GetFocusRect());
@@ -2000,7 +2001,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
                         index = 0;
                     else if (index < 0)
                         index = count - 1;
-                    GPtr<GFxASCharacter> character = unkAB8[index];
+                    GPtr<GFxASCharacter> character = TabableArray[index];
                     GMatrix2D level = character->GetLevelMatrix();
                     GRectF rect = level.EncloseTransform(character->GetFocusRect());
                     bool projected = false;
@@ -2076,7 +2077,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
         }
     }
     if (info->CurFocusIdx >= 0 && info->CurFocusIdx < count)
-        info->CurFocused = unkAB8[info->CurFocusIdx];
+        info->CurFocused = TabableArray[info->CurFocusIdx];
     else
         info->CurFocused = 0;
 }
@@ -2084,12 +2085,12 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
 // FUNCTION: 0x009533A0
 void GFxMovieRoot::FinalizeProcessFocusKey(ProcessFocusKeyInfo *pfocusInfo)
 {
-    if (pfocusInfo && pfocusInfo->Initialized && unkAB5 && pfocusInfo->CurFocusIdx >= 0 &&
-        pfocusInfo->CurFocusIdx < int(unkAB8.size()))
+    if (pfocusInfo && pfocusInfo->Initialized && TabableArrayInitialized && pfocusInfo->CurFocusIdx >= 0 &&
+        pfocusInfo->CurFocusIdx < int(TabableArray.size()))
     {
-        GFxASCharacter *pnewFocus = unkAB8[pfocusInfo->CurFocusIdx];
-        unkAD0 = pfocusInfo->PreviousKey;
-        unkAD4 = pfocusInfo->PreviousRect;
+        GFxASCharacter *pnewFocus = TabableArray[pfocusInfo->CurFocusIdx];
+        PreviousFocusKey = pfocusInfo->PreviousKey;
+        PreviousFocusRect = pfocusInfo->PreviousRect;
         QueueSetFocusTo(pnewFocus, 0, GFx_FocusMovedByKeyboard);
         // a text field shows its own cursor instead of the focus rectangle
         if (pnewFocus && pnewFocus->GetObjectType() == GASObjectInterface::Object_TextField)
@@ -2149,7 +2150,7 @@ void GFxMovieRoot::SetKeyboardFocusTo(GFxASCharacter *ch)
         IsShowingRect = false;
     else
         IsShowingRect = true;
-    unkAD0 = 0;
+    PreviousFocusKey = 0;
     SetFocusTo(ch);
     if (IsShowingRect)
     {
@@ -4283,9 +4284,9 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
         UInt updatedMask = 0;
         UInt allMask = (1u << MouseCursorCount) - 1;
 
-        while (!unkF8.IsEmpty())
+        while (!InputEventsQueue.IsEmpty())
         {
-            const GFxInputEventsQueue::Entry *pev = unkF8.Pop();
+            const GFxInputEventsQueue::Entry *pev = InputEventsQueue.Pop();
             if (pev->Type == GFxInputEventsQueue::Entry::KeyEvent)
             {
                 int keyMask = 0;
@@ -4488,10 +4489,10 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
         ProcessLoadQueue();
     }
 
-    if (unkAB5)
+    if (TabableArrayInitialized)
     {
-        unkAB8.resize(0);
-        unkAB5 = false;
+        TabableArray.resize(0);
+        TabableArrayInitialized = false;
     }
 
     CachedLogFlag = 0;
@@ -4660,14 +4661,14 @@ GFxMovieRoot::GFxMovieRoot()
     ViewScaleMode = SM_ShowAll;
     ViewAlignment = Align_Center;
     IsShowingRect = false;
-    unkAB5 = false;
-    unkAD0 = 0;
+    TabableArrayInitialized = false;
+    PreviousFocusKey = 0;
     LastIntervalTimerId = 0;
     pIMECandidateListStyle = 0;
     DirtyFlag = false;
     NoInvisibleAdvanceFlag = false;
     MouseCursorTypeOverridden = false;
-    unkA98 = GTimer::GetTicks() / 1000;
+    StartTimeMs = GTimer::GetTicks() / 1000;
     SafeRect.Clear();
     pInvokeAliases = 0;
 }
@@ -4783,12 +4784,12 @@ void GFxMovieRoot::Restart()
     ReleaseLevelMovie(0);
     pGlobalContext->UnregisterAllClasses();
     ModalClip = 0;
-    if (unkAB5)
+    if (TabableArrayInitialized)
     {
-        unkAB8.resize(0);
-        unkAB5 = false;
+        TabableArray.resize(0);
+        TabableArrayInitialized = false;
     }
-    unkAD0 = 0;
+    PreviousFocusKey = 0;
     DisableFocusKeys = Bool3W();
     DisableFocusRolloverEvent = Bool3W();
     AlwaysEnableFocusArrowKeys = Bool3W();

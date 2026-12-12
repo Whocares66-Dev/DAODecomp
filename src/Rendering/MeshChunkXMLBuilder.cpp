@@ -58,12 +58,11 @@ inline unsigned int FlatListRef::GetCount()
     if (first != 0)
     {
         unsigned char *last = f->data.RawLast();
-        unsigned char **end = &f->data.RawLastRef();
         if (last - first != 0)
         {
             if (first > last)
                 _invalid_parameter_noinfo();
-            if (first >= *end)
+            if (first >= f->data.RawLast())
                 _invalid_parameter_noinfo();
             base = first;
         }

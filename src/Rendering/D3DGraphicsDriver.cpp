@@ -31,6 +31,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/DeviceState.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/SwapChain.h"
 #include "Graphics/VertexStreamMask.h"
@@ -151,72 +152,76 @@ void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() throw()
 // FUNCTION: 0x00868210
 void D3DDriver::D3DGraphicsDriver::InitStateValueTables() throw()
 {
-    int one = 1;
-    int two = 2;
-    int three = 3;
-    int four = 4;
-    int five = 5;
-    int seven = 7;
-    renderStateValueTable[0] = 0;
-    renderStateValueTable[1] = one;
-    renderStateValueTable[2] = two;
-    renderStateValueTable[3] = one;
-    renderStateValueTable[4] = two;
-    renderStateValueTable[5] = three;
-    renderStateValueTable[6] = one;
-    renderStateValueTable[7] = two;
-    renderStateValueTable[8] = one;
-    renderStateValueTable[9] = two;
-    renderStateValueTable[10] = three;
-    renderStateValueTable[11] = four;
-    renderStateValueTable[12] = five;
-    renderStateValueTable[13] = 6;
-    renderStateValueTable[14] = seven;
-    renderStateValueTable[15] = 8;
-    renderStateValueTable[16] = 9;
-    renderStateValueTable[17] = 10;
-    renderStateValueTable[18] = 11;
-    renderStateValueTable[21] = 14;
-    renderStateValueTable[22] = 15;
-    renderStateValueTable[23] = one;
-    renderStateValueTable[24] = two;
-    renderStateValueTable[25] = three;
-    renderStateValueTable[26] = one;
-    renderStateValueTable[27] = two;
-    renderStateValueTable[28] = three;
-    renderStateValueTable[29] = four;
-    renderStateValueTable[30] = five;
-    renderStateValueTable[31] = 6;
-    renderStateValueTable[32] = seven;
-    renderStateValueTable[33] = 8;
-    renderStateValueTable[34] = 0;
-    renderStateValueTable[35] = one;
-    renderStateValueTable[36] = two;
-    renderStateValueTable[37] = three;
-    renderStateValueTable[38] = one;
-    renderStateValueTable[39] = two;
-    renderStateValueTable[40] = three;
-    renderStateValueTable[41] = four;
-    renderStateValueTable[42] = five;
-    renderStateValueTable[43] = 6;
-    renderStateValueTable[44] = seven;
-    renderStateValueTable[45] = 8;
-    renderStateValueTable[46] = one;
-    renderStateValueTable[47] = two;
-    renderStateValueTable[48] = three;
-    renderStateValueTable[49] = four;
-    renderStateValueTable[50] = five;
-    samplerStateValueTable[0] = one;
-    samplerStateValueTable[1] = two;
-    samplerStateValueTable[2] = three;
-    samplerStateValueTable[3] = four;
-    samplerStateValueTable[4] = five;
-    samplerStateValueTable[5] = 0;
-    samplerStateValueTable[6] = one;
-    samplerStateValueTable[7] = two;
-    samplerStateValueTable[8] = three;
-    samplerStateValueTable[9] = 6;
-    samplerStateValueTable[10] = seven;
+    renderStateValueTable[Graphics::ZBUFFERENABLE_FALSE] = D3DZB_FALSE;
+    renderStateValueTable[Graphics::ZBUFFERENABLE_TRUE] = D3DZB_TRUE;
+    renderStateValueTable[Graphics::ZBUFFER_USEW] = D3DZB_USEW;
+
+    renderStateValueTable[Graphics::FILL_POINT] = D3DFILL_POINT;
+    renderStateValueTable[Graphics::FILL_WIREFRAME] = D3DFILL_WIREFRAME;
+    renderStateValueTable[Graphics::FILL_SOLID] = D3DFILL_SOLID;
+
+    renderStateValueTable[Graphics::SHADE_FLAT] = D3DSHADE_FLAT;
+    renderStateValueTable[Graphics::SHADE_GOURAUD] = D3DSHADE_GOURAUD;
+
+    renderStateValueTable[Graphics::BLEND_ZERO] = D3DBLEND_ZERO;
+    renderStateValueTable[Graphics::BLEND_ONE] = D3DBLEND_ONE;
+    renderStateValueTable[Graphics::BLEND_SRCCOLOR] = D3DBLEND_SRCCOLOR;
+    renderStateValueTable[Graphics::BLEND_INVSRCCOLOR] = D3DBLEND_INVSRCCOLOR;
+    renderStateValueTable[Graphics::BLEND_SRCALPHA] = D3DBLEND_SRCALPHA;
+    renderStateValueTable[Graphics::BLEND_INVSRCALPHA] = D3DBLEND_INVSRCALPHA;
+    renderStateValueTable[Graphics::BLEND_DESTALPHA] = D3DBLEND_DESTALPHA;
+    renderStateValueTable[Graphics::BLEND_INVDESTALPHA] = D3DBLEND_INVDESTALPHA;
+    renderStateValueTable[Graphics::BLEND_DESTCOLOR] = D3DBLEND_DESTCOLOR;
+    renderStateValueTable[Graphics::BLEND_INVDESTCOLOR] = D3DBLEND_INVDESTCOLOR;
+    renderStateValueTable[Graphics::BLEND_SRCALPHASAT] = D3DBLEND_SRCALPHASAT;
+    renderStateValueTable[Graphics::BLEND_BLENDFACTOR] = D3DBLEND_BLENDFACTOR;
+    renderStateValueTable[Graphics::BLEND_INVBLENDFACTOR] = D3DBLEND_INVBLENDFACTOR;
+
+    renderStateValueTable[Graphics::CULL_NONE] = D3DCULL_NONE;
+    renderStateValueTable[Graphics::CULL_CW] = D3DCULL_CW;
+    renderStateValueTable[Graphics::CULL_CCW] = D3DCULL_CCW;
+
+    renderStateValueTable[Graphics::CMP_NEVER] = D3DCMP_NEVER;
+    renderStateValueTable[Graphics::CMP_LESS] = D3DCMP_LESS;
+    renderStateValueTable[Graphics::CMP_EQUAL] = D3DCMP_EQUAL;
+    renderStateValueTable[Graphics::CMP_LESSEQUAL] = D3DCMP_LESSEQUAL;
+    renderStateValueTable[Graphics::CMP_GREATER] = D3DCMP_GREATER;
+    renderStateValueTable[Graphics::CMP_NOTEQUAL] = D3DCMP_NOTEQUAL;
+    renderStateValueTable[Graphics::CMP_GREATEREQUAL] = D3DCMP_GREATEREQUAL;
+    renderStateValueTable[Graphics::CMP_ALWAYS] = D3DCMP_ALWAYS;
+
+    renderStateValueTable[Graphics::FOG_NONE] = D3DFOG_NONE;
+    renderStateValueTable[Graphics::FOG_EXP] = D3DFOG_EXP;
+    renderStateValueTable[Graphics::FOG_EXP2] = D3DFOG_EXP2;
+    renderStateValueTable[Graphics::FOG_LINEAR] = D3DFOG_LINEAR;
+
+    renderStateValueTable[Graphics::STENCILOP_KEEP] = D3DSTENCILOP_KEEP;
+    renderStateValueTable[Graphics::STENCILOP_ZERO] = D3DSTENCILOP_ZERO;
+    renderStateValueTable[Graphics::STENCILOP_REPLACE] = D3DSTENCILOP_REPLACE;
+    renderStateValueTable[Graphics::STENCILOP_INCRSAT] = D3DSTENCILOP_INCRSAT;
+    renderStateValueTable[Graphics::STENCILOP_DECRSAT] = D3DSTENCILOP_DECRSAT;
+    renderStateValueTable[Graphics::STENCILOP_INVERT] = D3DSTENCILOP_INVERT;
+    renderStateValueTable[Graphics::STENCILOP_INCR] = D3DSTENCILOP_INCR;
+    renderStateValueTable[Graphics::STENCILOP_DECR] = D3DSTENCILOP_DECR;
+
+    renderStateValueTable[Graphics::BLENDOP_ADD] = D3DBLENDOP_ADD;
+    renderStateValueTable[Graphics::BLENDOP_SUBTRACT] = D3DBLENDOP_SUBTRACT;
+    renderStateValueTable[Graphics::BLENDOP_REVSUBTRACT] = D3DBLENDOP_REVSUBTRACT;
+    renderStateValueTable[Graphics::BLENDOP_MIN] = D3DBLENDOP_MIN;
+    renderStateValueTable[Graphics::BLENDOP_MAX] = D3DBLENDOP_MAX;
+
+    samplerStateValueTable[Graphics::TEXADD_WRAP] = D3DTADDRESS_WRAP;
+    samplerStateValueTable[Graphics::TEXADD_MIRROR] = D3DTADDRESS_MIRROR;
+    samplerStateValueTable[Graphics::TEXADD_CLAMP] = D3DTADDRESS_CLAMP;
+    samplerStateValueTable[Graphics::TEXADD_BORDER] = D3DTADDRESS_BORDER;
+    samplerStateValueTable[Graphics::TEXADD_MIRRORONCE] = D3DTADDRESS_MIRRORONCE;
+
+    samplerStateValueTable[Graphics::TEXFILT_NONE] = D3DTEXF_NONE;
+    samplerStateValueTable[Graphics::TEXFILT_POINT] = D3DTEXF_POINT;
+    samplerStateValueTable[Graphics::TEXFILT_LINEAR] = D3DTEXF_LINEAR;
+    samplerStateValueTable[Graphics::TEXFILT_ANISOTROPIC] = D3DTEXF_ANISOTROPIC;
+    samplerStateValueTable[Graphics::TEXFILT_PYRAMIDALQUAD] = D3DTEXF_PYRAMIDALQUAD;
+    samplerStateValueTable[Graphics::TEXFILT_GAUSSIANQUAD] = D3DTEXF_GAUSSIANQUAD;
 }
 
 // FUNCTION: 0x00868390
@@ -648,13 +653,13 @@ void D3DDriver::D3DGraphicsDriver::SetRenderState(int state, unsigned int value)
     int v;
     switch (state)
     {
-    case 9:
-    case 0x18:
-    case 0x19:
-    case 0x1a:
-    case 0x20:
-    case 0x23:
-    case 0x2e:
+    case Graphics::DS_ALPHAREF:
+    case Graphics::DS_STENCILREF:
+    case Graphics::DS_STENCILMASK:
+    case Graphics::DS_STENCILWRITEMASK:
+    case Graphics::DS_COLORWRITEMASK:
+    case Graphics::DS_SLOPESCALEDEPTHBIAS:
+    case Graphics::DS_DEPTHBIAS:
         v = value;
         break;
     default:
@@ -671,9 +676,9 @@ void D3DDriver::D3DGraphicsDriver::SetSamplerState(int sampler, int state, int v
         int v;
         switch (state)
         {
-        case 6:
-        case 8:
-        case 11:
+        case Graphics::SAMP_MIPMAPLODBIAS:
+        case Graphics::SAMP_MAXANISOTROPY:
+        case Graphics::SAMP_BORDERCOLOR:
             v = value;
             break;
         default:
@@ -689,9 +694,9 @@ void D3DDriver::D3DGraphicsDriver::SetSamplerStateUnchecked(int sampler, int sta
 {
     switch (state)
     {
-    case 6:
-    case 8:
-    case 11:
+    case Graphics::SAMP_MIPMAPLODBIAS:
+    case Graphics::SAMP_MAXANISOTROPY:
+    case Graphics::SAMP_BORDERCOLOR:
         break;
     default:
         value = samplerStateValueTable[value];
@@ -1016,11 +1021,8 @@ unsigned int D3DDriver::GetVertexElementTypeSize(int type)
 // FUNCTION: 0x008699F0
 unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
 {
-    int a = DAO_FloatToInt(color[3]);
-    int r = DAO_FloatToInt(color[0]);
-    int g = DAO_FloatToInt(color[1]);
-    int b = DAO_FloatToInt(color[2]);
-    return ((((r & 0xff) | (a << 8)) << 8 | (g & 0xff)) << 8) | (b & 0xff);
+    return D3DCOLOR_RGBA(DAO_FloatToInt(color[0]), DAO_FloatToInt(color[1]), DAO_FloatToInt(color[2]),
+                         DAO_FloatToInt(color[3]));
 }
 
 // FUNCTION: 0x00869A60

@@ -19,17 +19,13 @@ inline bool ThreatTable::EntryLess::operator()(const ThreatEntry &left, const Th
     return TotalThreat(left) > TotalThreat(right);
 }
 
-static inline ThreatEntry *GetThreatEntryInline(std::vector<ThreatEntry> &entries, unsigned int index)
-{
-    if (index < entries.size())
-        return &entries[index];
-    return &ThreatTable::s_outOfRangeEntry;
-}
-
 // FUNCTION: 0x00740AF0
-ThreatEntry *ThreatTable::GetEntry(unsigned int index)
+inline ThreatEntry *ThreatTable::GetEntry(unsigned int index)
 {
-    return GetThreatEntryInline(entries, index);
+    std::vector<ThreatEntry> &table = entries;
+    if (index < table.size())
+        return &table[index];
+    return &s_outOfRangeEntry;
 }
 
 // FUNCTION: 0x00740B30 std::_Med3<ThreatEntry *,ThreatTable::EntryLess>
@@ -41,9 +37,7 @@ unsigned int ThreatTable::ForScript_GetThreatEnemy(unsigned int index)
     unsigned int result = 0xffffffff;
     if (index < entries.size())
     {
-        // prevents VC8 from folding the entry load into a different register order
-        const ThreatEntry *entry = GetThreatEntryInline(entries, index);
-        result = entry->id;
+        result = GetEntry(index)->id;
     }
     return result;
 }
@@ -54,7 +48,7 @@ float ThreatTable::ForScript_GetThreatValueByIndex(unsigned int index)
     float result = 0.0f;
     if (index < entries.size())
     {
-        ThreatEntry *entry = GetThreatEntryInline(entries, index);
+        ThreatEntry *entry = GetEntry(index);
         result = entry->proximity + entry->threat;
     }
     return result;
@@ -67,7 +61,7 @@ int ThreatTable::FindEntryIndex(unsigned int objectId)
     unsigned int count = entries.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (GetThreatEntryInline(entries, i)->id == objectId)
+        if (GetEntry(i)->id == objectId)
             result = i;
     }
     return result;
@@ -83,7 +77,7 @@ float ThreatTable::ForScript_GetThreatValueByObjectID(unsigned int objectId)
     unsigned int index = FindEntryIndex(objectId);
     if (index != 0xffffffff)
     {
-        ThreatEntry *entry = GetThreatEntryInline(entries, index);
+        ThreatEntry *entry = GetEntry(index);
         result = entry->proximity + entry->threat;
     }
     return result;
@@ -154,13 +148,13 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
     {
         do
         {
-            ThreatEntry *entry = GetThreatEntryInline(entries, i);
+            ThreatEntry *entry = GetEntry(i);
             float value = entry->threat + amount;
             clamped = value < DAT_00ADE210 ? 0.0f : value;
             entry->threat = clamped;
 
             value = 0.0f;
-            unsigned int id = GetThreatEntryInline(entries, i)->id;
+            unsigned int id = GetEntry(i)->id;
             CCCreature *creature = g_clientExoApp->GetCreatureById(id);
             if (creature)
             {
@@ -171,7 +165,7 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
                     value = ((s_proximityRange - clamped) / s_proximityRange) * s_proximityMax;
             }
 
-            entry = GetThreatEntryInline(entries, i);
+            entry = GetEntry(i);
             entry->proximity = value < DAT_00ADE210 ? 0.0f : value;
             ++i;
         } while (i < (entries.*entryCount)());
@@ -190,6 +184,7 @@ template <> ECBase::ECDynArray<ThreatEntry>::ECDynArray(unsigned int count)
         resize(count, MakeDefaultThreatEntry());
 }
 
+// FUNCTION: 0x00741D70
 ThreatTable::ThreatTable() : entries(0)
 {
 }
@@ -204,7 +199,7 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
     double clamped;
     if (index != -1)
     {
-        entry = GetThreatEntryInline(entries, index);
+        entry = GetEntry(index);
         value = entry->threat + value;
         value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
         clamped = value;

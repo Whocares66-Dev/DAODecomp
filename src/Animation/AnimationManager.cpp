@@ -202,15 +202,9 @@ static inline char *ImageData(Gff4::FileHeader *header)
 
 static inline const char *ResolveClipList(Gff4::StructReader &reader, const Gff4::Field *field)
 {
-    if (field)
-    {
-        unsigned int offset;
-        memcpy(&offset, reader.dataPtr + field->offset, sizeof(offset));
-        if (offset != ~0u)
-        {
-            return ImageData(reader.image) + offset;
-        }
-    }
+    unsigned int offset;
+    if (field && (offset = Gff4::ReadListOffset(reader, field)) != ~0u)
+        return ImageData(reader.image) + offset;
     return 0;
 }
 

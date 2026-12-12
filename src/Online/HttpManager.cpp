@@ -249,14 +249,9 @@ void HttpManager::UpdateUpload()
     }
 }
 
-// FUNCTION: 0x004906B0
-template <> void ECBase::ECDynArray<Online::HttpRecord>::RemoveAt(unsigned int index)
-{
-    if (this->RawFirst() && index < this->size())
-    {
-        this->erase(this->begin() + index, this->begin() + index + 1);
-    }
-}
+// FUNCTION: 0x004906B0 ECBase::ECDynArray<Online::HttpRecord>::RemoveAt
+
+// FUNCTION: 0x00490760 std::vector<Online::HttpRecord>::insert
 
 // From src/Online/0x004908A0_HttpManager_HttpManager.cpp
 // FUNCTION: 0x004908A0
@@ -268,6 +263,10 @@ HttpManager::~HttpManager()
         proto = 0;
     }
 }
+
+// FUNCTION: 0x00490910 std::vector<Online::HttpRecord>::push_back
+
+// FUNCTION: 0x00490A40 ECBase::ECDynArray<Online::HttpRecord>::ECDynArray(unsigned int)
 
 // From src/Online/0x00490B20_HttpManager_HttpManager.cpp
 // FUNCTION: 0x00490B20
@@ -345,19 +344,19 @@ void HttpManager::UpdateDownload()
             char *dst;
             if (downloadBuffer == 0)
             {
-                dst = (char *)::operator new(n + 1);
+                dst = new char[n + 1];
                 memset(dst, 0, n + 1);
                 strncpy(dst, recv, n);
             }
             else
             {
-                dst = (char *)::operator new(downloadedBytes + n + 1);
+                dst = new char[downloadedBytes + n + 1];
                 memset(dst, 0, downloadedBytes + n + 1);
                 strncpy(dst, downloadBuffer, downloadedBytes);
                 strncat(dst + downloadedBytes, recv, n);
                 if (downloadBuffer != 0)
                 {
-                    ::operator delete(downloadBuffer);
+                    delete[] downloadBuffer;
                     downloadBuffer = 0;
                 }
             }
@@ -394,7 +393,7 @@ void HttpManager::UpdateDownload()
             tick = 0;
             if (downloadBuffer != 0)
             {
-                ::operator delete(downloadBuffer);
+                delete[] downloadBuffer;
                 downloadBuffer = 0;
             }
             state = 0;

@@ -6320,7 +6320,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
         movedThisStep = false;
         nextRealignTime = 0.0f;
         unsigned i = 0;
-        const Gff4::GenericListEntry *entry = (const Gff4::GenericListEntry *)(list.list + 1);
+        const Gff4::GenericListEntry *entry = list.Entries();
         for (; i < list.Count(); ++i, ++entry)
         {
             ReadActionEntry(list, *entry, action);

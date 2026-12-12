@@ -70,7 +70,7 @@ class ContentManager : public SmartData::SmartObject
     bool OpenRedeemCodePage();                                              // 0x004A9570
     void RefreshPurchaseState();                                            // 0x004AB470
     void RemoveDownloadingContent(ECBase::ECString *contentId);                         // 0x004AB7C0
-    void SelectPurchaseOffer(ECBase::ECString *offerId);                                // 0x004AB430
+    void SelectPurchaseOffer(const ECBase::ECString &offerId);                          // 0x004AB430
     void SetWalletBalance(int value);                                       // 0x004A9550
     void ShowPendingPopup();                                                // 0x004AA820
     int UpdateDownloadProgress(ECBase::ECString *contentId, int status, int percent, int requestId, bool update,

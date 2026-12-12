@@ -3,34 +3,15 @@
 #include "MapWithDescriptor.h"
 #include "GameMode.h"
 #include "InputModes.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include <xmmintrin.h>
+#include "Game/ScriptConstants.h"
+#include "Math/Vector4f.h"
 #include "Quaternion.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/MessageObserver.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "Messages/Observable.h"
-#include "Messages/Observer.h"
-#include "SmartData/IAttribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-class CameraRig;
-
-namespace SmartData
-{
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
-                  InternalStorage, ObserverNotification>
-    ObjectAttribute;
-}
 
 // From src/GameModes/0x0076D190_GameModeFixed_GameModeFixed.cpp
 // FUNCTION: 0x0076D190
 GameModeFixed::GameModeFixed(GameModeController *a, CameraRig *b) : GameMode(a, b)
 {
-    this->modeNumber = 7;
+    modeNumber = ScriptConst::GM_FIXED;
 }
 
 // From src/GameModes/0x0076D1D0_GameModeFixed_GameModeFixed.cpp
@@ -51,23 +32,23 @@ void GameModeFixed::Enter()
 // FUNCTION: 0x0076D270
 void GameModeFixed::Leave(int arg)
 {
-    {
-        DeactivateInputMode(0, L"GameModeFixed");
-    }
+    DeactivateInputMode(0, L"GameModeFixed");
     GameMode::Leave(arg);
 }
+
+// FUNCTION: 0x0076D300 [thunk]:GameModeFixed::`vector deleting destructor'
+
+// FUNCTION: 0x0076D310 [thunk]:GameModeFixed::`vector deleting destructor'
+
+// FUNCTION: 0x0076D320 [thunk]:GameModeFixed::`vector deleting destructor'
+
+// FUNCTION: 0x0076D330 GameModeFixed::`scalar deleting destructor'
 
 // From src/GameModes/0x0076D350_GameModeFixed_GetCameraPose.cpp
 // FUNCTION: 0x0076D350
 void GameModeFixed::GetCameraPose(Math::Vector4f *outPosition, Quaternion *outOrientation)
 {
-    {
-        __declspec(align(16)) float p[4];
-        p[0] = 0.0f;
-        p[1] = 0.0f;
-        p[2] = 6.0f;
-        outPosition->v = *(__m128 *)p;
-    }
+    outPosition->v = Math::Vector4f(0.0f, 0.0f, 6.0f).v;
     *outOrientation = Quaternion::FromYawPitchRoll(0.0f, 30.0f, 0.0f);
 }
 

@@ -1,8 +1,6 @@
 #pragma once
 
-#include <TargetIterator.h>
-
-class CCObject;
+#include "TargetIterator.h"
 
 class AreaObjectsIterator : public TargetIterator
 {
@@ -11,13 +9,12 @@ class AreaObjectsIterator : public TargetIterator
     AreaObjectsIterator(unsigned int referenceId, CandidateFilter filter);
     virtual ~AreaObjectsIterator();
     virtual unsigned char IsCandidate(CCObject *object);
-    virtual void CollectCandidates(void *outObjects);
+    virtual void CollectCandidates(ECBase::ECDynArray<CCObject *> *outObjects);
     static bool __cdecl LessByScreenX(CCObject *a, CCObject *b);
     CandidateFilter filter;
 };
 
 // Free functions defined in AreaObjectsIterator.cpp, declared here once for all users.
-class CCObject;
 namespace Math
 {
 class Vector4f;

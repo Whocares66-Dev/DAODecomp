@@ -137,6 +137,8 @@ Gff4::Block *Gff4::File::NewFloatValue(const float *value)
     return block;
 }
 
+// FUNCTION: 0x00702610 std::_Copy_backward_opt<ScriptVariable*,ScriptVariable*,std::forward_iterator_tag>
+
 // Exe quirk (compiler-generated operator=): shallow-copies resourceNames and
 // attachedPointers as raw pointers (unlike the deep-copying copy constructor
 // 0x0069CB10), which would double-free if the source is destroyed while the
@@ -274,6 +276,8 @@ Gff4::Block *Gff4::File::NewUInt32Value(const unsigned int *value)
     block->WriteUint32(0, value);
     return block;
 }
+
+// FUNCTION: 0x007028D0 std::_Copy_backward_opt<ScriptVariable*,ScriptVariable*>
 
 // From src/Scripting/0x00702930_ScriptVariableKey_GetName.cpp
 // FUNCTION: 0x00702930
@@ -456,6 +460,8 @@ ECBase::ECString ValueRef::ReadString()
 }
 } // namespace Gff4
 
+// FUNCTION: 0x00702E60 stdext::_Unchecked_move_backward<ScriptVariable*,ScriptVariable*>
+
 // FUNCTION: 0x00702E90
 int ScriptVariableTable::ForScript_GetLocalInt(const ScriptVariableKey *key)
 {
@@ -602,6 +608,12 @@ ScriptVariableTable::~ScriptVariableTable()
             ScriptVariable::FreeValue(&bucket[i]);
     }
 }
+
+// FUNCTION: 0x00703550 std::vector<ScriptVariable>::_Insert_n
+
+// FUNCTION: 0x00703810 std::vector<ScriptVariable>::insert
+
+// FUNCTION: 0x007038C0 std::vector<ScriptVariable>::push_back
 
 // FUNCTION: 0x00703A00
 ScriptVariable *ScriptVariableTable::CreateVariable(const ScriptVariableKey *name, unsigned char type)

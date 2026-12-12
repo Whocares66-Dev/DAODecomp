@@ -64,15 +64,15 @@ class GFxShapeBase : public GNewOverrideBase
     // slot 15, 0x00948960: returns the float constant at 0x00AE752C (100.0f, the
     // same constant the styled ctors store).
     virtual Float vf15_00948960() const;
-    // slot 16: ret 0 (NoStyles: address of the block at +0x30; ConstNoStyles: the
+    // slot 16: ret 0 (NoStyles: address of the block at +0x3C; ConstNoStyles: the
     // pointer at +0x30).
-    virtual const UByte *vf16() const = 0;
+    virtual const void *GetPathData() const = 0;
     // slot 17: ret 0, returns 1 for NoStyles (0x0079B310 Stub::ReturnOne) and 0
     // for the Const variants.
     virtual UInt vf17() const = 0;
     // slot 18: ret 8; NoStyles 0x00945AD0 stores [+0x44] and [+0x40] through its
     // two out pointers.
-    virtual void vf18(UInt *a, UInt *b) const = 0;
+    virtual void GetShapeAndPathCounts(UInt *shapes, UInt *paths) const = 0;
 
     class PathsIterator : public GRefCountBase<PathsIterator>
     {

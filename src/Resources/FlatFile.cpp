@@ -180,9 +180,9 @@ void Gff4::Field::SwapEndian()
 }
 
 // FUNCTION: 0x00A2A5E0
-std::pair<Gff4::FlatFile *, unsigned> Gff4::FlatFile::GetBlockRef(unsigned offset)
+Gff4::FlatBlockRef Gff4::FlatFile::GetBlockRef(unsigned offset)
 {
-    return std::pair<FlatFile *, unsigned>(this, offset);
+    return FlatBlockRef(this, offset);
 }
 
 // FUNCTION: 0x00A2A5F0
@@ -322,7 +322,7 @@ Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
 }
 
 // FUNCTION: 0x00A2AEE0
-void *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int offset)
+Gff4::FlatListRef *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int offset)
 {
     unsigned int key = offset;
     unsigned int *p = refs.Find(key);
@@ -331,7 +331,7 @@ void *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int off
     list->offset = offset;
     list->file = this;
     list->index = value;
-    return out;
+    return list;
 }
 
 // FUNCTION: 0x00A2B020

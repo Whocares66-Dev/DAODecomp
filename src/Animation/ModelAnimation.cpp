@@ -9,6 +9,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericRef.h"
+#include "Gff4/ReadList.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "MovementAnimController.h"
 #include "Renderer/SubmissionQueueProgram.h"
@@ -281,34 +282,11 @@ int Animation::ModelAnimation::FindEventIndex(double t)
     return result;
 }
 
-// Points list at the list a struct field names, or empties it.
-static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::StructReader &reader,
-                                      const Gff4::Field *field)
-{
-    unsigned int raw;
-    if (field && (memcpy(&raw, reader.dataPtr + field->offset, sizeof(raw)), raw != ~0u))
-    {
-        unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::FileHeader *image = reader.image;
-        list.base = image->Data() + raw;
-        list.image = image;
-        list.imageSize = reader.imageSize;
-        list.elementType = type;
-    }
-    else
-    {
-        list.listAddress = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-}
-
 static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &reader, const Gff4::Field *field)
 {
     Gff4::ListReader list;
     unsigned int raw;
-    if (field && (memcpy(&raw, reader.dataPtr + field->offset, sizeof(raw)), raw != ~0u))
+    if (field && (raw = Gff4::ReadListOffset(reader, field)) != ~0u)
     {
         Gff4::FileHeader *image = reader.image;
         list.elementType = static_cast<unsigned short>(field->typeWord);
@@ -318,7 +296,7 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
     }
     else
     {
-        list.listAddress = 0;
+        list.base = 0;
         list.image = 0;
         list.imageSize = 0;
         list.elementType = ~0u;
@@ -373,7 +351,7 @@ void Animation::ModelAnimation::Load()
         overridePriority = ReadDwordField(reader, Gff4::FieldId::AnimationOverridePriority, 0);
         name.Assign(ReadStringField(reader, Gff4::FieldId::AnimationName, 0));
         Gff4::ListReader list;
-        ResolveList(list, reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeList));
+        Gff4::ReadListField(list, reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeList));
         unsigned int count = list.first ? *list.first : 0;
         ModelAnimationNode *nodes = new ModelAnimationNode[list.first ? *list.first : 0];
         ModelAnimationNode *node = nodes;
@@ -393,9 +371,9 @@ void Animation::ModelAnimation::Load()
                 item.GetGenericRef(&ref, item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
                 Gff4::StructReader track;
                 ref.GetStructReader(&track);
-                unsigned int *keys =
-                    ResolveList(track, track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData)).first;
-                unsigned int keyCount = keys ? *keys : 0;
+                const Gff4::ListReader keys =
+                    ResolveList(track, track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
+                unsigned int keyCount = Gff4::ListCount(keys);
                 ::Animation::KeyTrack &keyTrack = node->keyTrack;
                 node->name = trackName;
                 node->ownsKeyData = 1;
@@ -403,7 +381,7 @@ void Animation::ModelAnimation::Load()
                 keyTrack.count = keyCount;
                 keyTrack.stride = keySize;
                 keyTrack.duration = duration;
-                keyTrack.data = reinterpret_cast<unsigned char *>(keys + 1);
+                keyTrack.data = static_cast<unsigned char *>(keys.base) + sizeof(unsigned int);
             }
         }
         tracks.count = count;

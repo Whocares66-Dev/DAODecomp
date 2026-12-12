@@ -22,4 +22,33 @@ __forceinline ListReader ReadListField(const StructReader &reader, const Field *
     }
     return ListReader(0, 0, 0, ~0u);
 }
+
+__forceinline unsigned int ReadListOffset(const StructReader &reader, const Field *field)
+{
+    unsigned int offset;
+    memcpy(&offset, GetFieldOffset(field) + reader.dataPtr, sizeof(offset));
+    return offset;
+}
+
+__forceinline void ReadListField(ListReader &list, const StructReader &reader, const Field *field)
+{
+    if (field)
+    {
+        const unsigned int offset = ReadListOffset(reader, field);
+        if (offset != ~0u)
+        {
+            unsigned int type = static_cast<unsigned short>(field->typeWord);
+            FileHeader *image = reader.image;
+            list.base = image->Data() + offset;
+            list.image = image;
+            list.imageSize = reader.imageSize;
+            list.elementType = type;
+            return;
+        }
+    }
+    list.base = 0;
+    list.image = 0;
+    list.imageSize = 0;
+    list.elementType = ~0u;
+}
 } // namespace Gff4

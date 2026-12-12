@@ -50,12 +50,6 @@ extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetVal
 extern template SmartData::Attribute<bool>::~Attribute();
 extern template SmartData::Attribute<bool>::Attribute(const SmartData::Attribute<bool> &);
 
-static inline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return static_cast<CCPlaceable *>(manager->GetObject(manager->tokens.GetMemberId(&name)));
-}
-
 static inline Backpack *GetBackpack(Inventory *inventory)
 {
     return inventory->backpack.Get();
@@ -291,6 +285,12 @@ GUI::GUIInventory::~GUIInventory()
     }
 }
 
+// FUNCTION: 0x00731220 [thunk]:GUI::GUIInventory::`vector deleting destructor'
+
+// FUNCTION: 0x00731230 [thunk]:GUI::GUIInventory::`vector deleting destructor'
+
+// FUNCTION: 0x00731240 [thunk]:GUI::GUIInventory::`vector deleting destructor'
+
 // FUNCTION: 0x00731250
 Messages::ClassInfo *GUI::GUIInventory::GetClassInfo()
 {
@@ -332,7 +332,7 @@ void GUI::GUIInventory::OnShow()
         ItemViewAttribute *view = &containerView;
         if (view->Get() == 0)
         {
-            CCPlaceable *container = FindTokenPlaceable(L"Container");
+            CCPlaceable *container = static_cast<CCPlaceable *>(GetTokenObject(L"Container"));
             if (container != 0)
             {
                 view->Set(new FilteredGroupedItemView(container->inventory.Get()));
@@ -465,6 +465,7 @@ bool GUI::GUIInventory::HandleMessage(const ForceInventoryRefreshMessage &)
     return true;
 }
 
+// Folded with the ForceInventoryRefreshMessage overload at 0x00731920.
 bool GUI::GUIInventory::HandleMessage(const PartyBackpackChangedMessage &)
 {
     if (backpackView.Get() != 0)
@@ -593,8 +594,6 @@ bool GUI::GUIInventory::HandleMessage(const SetBackpackSortMessage &message)
     return true;
 }
 
-// The backpack handler calls the forced-refresh body: both refresh the backpack
-// view (one function in the exe).
 // FUNCTION: 0x00731DB0 MessageRegistry::RegisterHandler<GUI::GUIInventory,PartyBackpackChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
 
 // FUNCTION: 0x00731E30 MessageRegistry::RegisterHandler<GUI::GUIInventory,PartyPlotItemsChangedMessage,{GUI::GUIInventory::HandleMessage,0}>
@@ -610,6 +609,8 @@ bool GUI::GUIInventory::HandleMessage(const SetBackpackSortMessage &message)
 // FUNCTION: 0x007320B0 MessageRegistry::RegisterHandler<GUI::GUIInventory,ClearNewlyAcquiredFlagMessage,{GUI::GUIInventory::HandleMessage,0}>
 
 // FUNCTION: 0x00732130 MessageRegistry::RegisterHandler<GUI::GUIInventory,SetBackpackSortMessage,{GUI::GUIInventory::HandleMessage,0}>
+
+// FUNCTION: 0x007321B0 GUI::GUIInventory::`scalar deleting destructor'
 
 // FUNCTION: 0x007321D0
 void GUI::GUIInventory::RegisterMessageHandlers()
@@ -632,8 +633,6 @@ void GUI::GUIInventory::RegisterMessageHandlers()
         ->RegisterHandler<GUI::GUIInventory, SetBackpackSortMessage, &GUI::GUIInventory::HandleMessage>();
 }
 
-// The base declaration returns int. The executable returns without setting a
-// result.
 // FUNCTION: 0x00732230
 void GUI::GUIInventory::RegisterClass()
 {
@@ -670,21 +669,14 @@ SmartData::SmartObject *GUI::GUIInventory::Clone()
     return new GUIInventory(*this);
 }
 
-// The notifiers' token path: the caller's temporary string, passed by address.
-static inline const ECBase::ECString *TokenPathArg(const ECBase::ECString &path)
-{
-    return &path;
-}
-
 // FUNCTION: 0x007329E0
 GUI::GUIInventory::GUIInventory()
     : GUIScene(L"Inventory", L"inventory", 3, 8, 0), paperdoll(0),
-      n0C4(TokenPathArg(L"Party.Backpack"), new PartyBackpackChangedMessage, this),
-      n110(TokenPathArg(L"Party.PlotItems"), new PartyPlotItemsChangedMessage, this),
-      n15C(TokenPathArg(L"Container.Inventory"), new ContainerChangedMessage, this),
-      n1A8(TokenPathArg(L"GUI.SelectedChar"), new SelectedGUICharacterChangedMessage, this), activeFilterKey(0),
-      backpackView(0), plotItems(0), containerView(0), isContainer(false), containerHasPlotItems(false),
-      canAddItemsToContainer(false)
+      n0C4(L"Party.Backpack", new PartyBackpackChangedMessage, this),
+      n110(L"Party.PlotItems", new PartyPlotItemsChangedMessage, this),
+      n15C(L"Container.Inventory", new ContainerChangedMessage, this),
+      n1A8(L"GUI.SelectedChar", new SelectedGUICharacterChangedMessage, this), activeFilterKey(0), backpackView(0),
+      plotItems(0), containerView(0), isContainer(false), containerHasPlotItems(false), canAddItemsToContainer(false)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIInventory", this);
     AddNamedMember(L"PartyBackpackView", &backpackView);

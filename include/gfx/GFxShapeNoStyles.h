@@ -19,16 +19,15 @@ class GFxShapeNoStyles : public GFxShapeBase
                                    const GFxCharacter *pinst) const; // slot 3, 0x0094CA90 (forwards to 0x0094C720)
     virtual void Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                             GFxScale9GridInfo *s9g) const; // 0x0094C3F0
-    virtual void ComputeBound(GRectF *out) const;    // 0x00948C90 -> 0x009482B0
+    virtual void ComputeBound(GRectF *out) const;          // 0x00948C90 -> 0x009482B0
     virtual void MakeCompoundShape(GCompoundShape *cs,
                                    Float tolerance) const; // 0x0094C420
     virtual UInt32 vf07() const;                           // 0x00948C70 -> 0x00947E20
     virtual bool vf08(const GFxShapeBase &other) const;    // 0x00948C80 -> 0x00947F50
-    virtual const UByte *vf16() const;                     // 0x0094C3B0, address of the path block at +0x30
+    virtual const void *GetPathData() const;               // 0x0094C3B0, address of the path block at +0x3C
     virtual UInt vf17() const;                             // 0x0079B310 (Stub::ReturnOne)
-    virtual void vf18(UInt *a,
-                      UInt *b) const;                // 0x00945AD0: *a = +0x44, *b = +0x40
-    virtual PathsIterator *GetPathsIterator() const; // 0x00948CA0
+    virtual void GetShapeAndPathCounts(UInt *shapes, UInt *paths) const; // 0x00945AD0: *a = +0x44, *b = +0x40
+    virtual PathsIterator *GetPathsIterator() const;                     // 0x00948CA0
 
     void AddPath(GFxPathPacker *p)
     {
@@ -36,10 +35,10 @@ class GFxShapeNoStyles : public GFxShapeBase
             p->Pack(&PathAllocator, &Paths);
     }
     // Packs an empty path with the new-shape flag set (out of line in the exe).
-    void StartNewShape();                                     // 0x009DBC30
-    UInt32 ComputeGeometryHash() const;                       // 0x00947E20
-    bool GetBoundsAndCounts(const GFxShapeBase &other) const; // 0x00947F50
-    void ComputeBoundImpl(GRectF *out) const;                 // 0x009482B0
+    void StartNewShape();                                                  // 0x009DBC30
+    UInt32 ComputeGeometryHash() const;                                    // 0x00947E20
+    bool GetBoundsAndCounts(const GFxShapeBase &other) const;              // 0x00947F50
+    void ComputeBoundImpl(GRectF *out) const;                              // 0x009482B0
     void MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const; // 0x0094A7D0
     bool PointTestLocal(const GPointF &pt, bool testShape,
                         const GFxCharacter *pinst) const; // 0x0094C720

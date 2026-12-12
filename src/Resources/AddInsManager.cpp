@@ -332,7 +332,7 @@ void AddInsManager::SetTextureQualitySources(int quality)
                     break;
                 }
                 default:
-                    switch (static_cast<unsigned int>(type - 1))
+                    switch (type - 1)
                     {
                     case 0:
                     case 1: {
@@ -987,17 +987,16 @@ void AddInsManager::ParsePrereqItem(const TiXmlAttribute *first_attribute, const
 }
 
 // FUNCTION: 0x005F38C0
-void AddInsManager::ParsePrereqItemWithStrref(TiXmlAttribute *first_attribute)
+void AddInsManager::ParsePrereqItemWithStrref(const TiXmlAttribute *first_attribute)
 {
     PrereqItem item;
     unsigned flags = 0;
-    TiXmlAttribute *&attr = first_attribute;
     if (first_attribute != 0)
     {
         do
         {
-            const char *name = attr->Name();
-            const char *text = attr->Value();
+            const char *name = first_attribute->Name();
+            const char *text = first_attribute->Value();
             if (strcmp(name, "ProductID") == 0)
             {
                 item.productId = atol(text);
@@ -1022,8 +1021,8 @@ void AddInsManager::ParsePrereqItemWithStrref(TiXmlAttribute *first_attribute)
             {
                 flags |= 0x10;
             }
-            attr = attr->Next();
-        } while (attr != 0);
+            first_attribute = first_attribute->Next();
+        } while (first_attribute != 0);
         if (flags == 0xf)
         {
             entry30.prereqs.push_back(item);
@@ -1512,13 +1511,13 @@ bool AddInsManager::ParseAddInItem(const TiXmlNode *node)
 }
 
 // FUNCTION: 0x005F6C30
-bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
+bool AddInsManager::ParseAddInItemWithStrref(const TiXmlNode *node)
 {
     bool result = false;
     if (node)
     {
         ECBase::ECString unused;
-        TiXmlElement *e;
+        const TiXmlElement *e;
         const TiXmlNode *n;
 
         e = node->FirstChildElement("Title");
@@ -1633,7 +1632,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         {
             for (e = e->FirstChildElement("PrereqItem"); e; e = e->NextSiblingElement("PrereqItem"))
             {
-                TiXmlAttribute *attr = e->FirstAttribute();
+                const TiXmlAttribute *attr = e->FirstAttribute();
                 const char *name = e->Value();
                 if (name && strcmp(name, "PrereqItem") == 0)
                 {
@@ -1917,7 +1916,7 @@ bool AddInsManager::LoadAddIns()
              item = item->NextSiblingElement("AddInItem"))
         {
             ResetWorkingEntry();
-            TiXmlElement *element = const_cast<TiXmlElement *>(item->ToElement());
+            const TiXmlElement *element = item->ToElement();
             if (element)
             {
                 ECString value;

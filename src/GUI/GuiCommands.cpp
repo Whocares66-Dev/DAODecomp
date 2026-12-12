@@ -2,91 +2,37 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "GuiFSCommand.h"
 #include "GuiCommands.h"
+#include "GuiFSCommand.h"
 #include "GuiExternal.h"
-#include <string.h>
-#include "ECBase/ECString.h"
-#include "GUI/ScaleformManager.h"
-#include <new>
-#include "PlayMovieMessage.h"
-#include "EclipseGame.h"
-#include "GUI/GUIManager.h"
-#include <windows.h>
-#include "InputModes.h"
-#include "InputModeGroup.h"
-#include "GuiMovie.h"
-#include "GUTF8Util.h"
-#include "gfx/GFxPlayer.h"
-#include <vector>
-#include "Input/InputNameTable.h"
-#include "PartyTactics.h"
-#include "ECBase/ECDynArray.h"
-#include <stdlib.h>
-#include "WideStringStream.h"
-#include "CRules.h"
-#include "C2DASource.h"
-#include "CClientExoApp.h"
-#include "CCCreature.h"
-#include "CCItem.h"
+
 #include "Ability.h"
 #include "AbilityInstance.h"
+#include "C2DASource.h"
+#include "CCCreature.h"
 #include "CCCreatureStats.h"
-#include "GuiAbilityRecords.h"
-#include "SmartData/TokenManager.h"
-#include "SmartData/NullAttribute.h"
-#include "SmartData/MemberIterator.h"
-#include "StopMovieMessage.h"
-#include "DateTimeLocalization.h"
-#include "LocString.h"
-#include "Input.h"
-#include "OnlineFeatures.h"
+#include "CCItem.h"
 #include "CCObject.h"
-#include "IGUISystem.h"
-#include <string>
-#include "PushGUIScreenMessage.h"
-#include "AddInsManager.h"
-#include "MessageRegistry.h"
-#include "Messages/PostedMessage.h"
-#include <deque>
-// <windows.h> names these as macros; the class methods keep their own names
-#undef SendMessage
-#undef PostMessage
+#include "CClientExoApp.h"
+#include "CRules.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "EclipseGame.h"
+#include "GuiAbilityRecords.h"
+#include "GuiMovie.h"
+#include "LocString.h"
+#include "OnlineFeatures.h"
+#include "PartyTactics.h"
+#include "SmartData/TokenManager.h"
+#include "WideStringStream.h"
+#include <stdlib.h>
+#include <string.h>
 
 extern CRules *g_rules;
-
-
-// 0x0051C580, a free function (no header declares it yet): the cell at (row,
-// column) as text
-void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-template void std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                                     ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
-
-// out of line in the exe (0x0051D2C0; ListMemberNames)
-template bool std::vector<ECBase::ECString>::empty() const;
-
-void ReplaceDesignerTags(ECBase::ECString *text);
-
-extern ECBase::ECDynArray<ECBase::ECString> g_guiContextStack;
-
-typedef std::vector<ECBase::ECString> GuiStringVector;
 
 static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
 {
     movie->GetMovieView()->SetExternalInterfaceRetVal(value);
-}
-
-static inline unsigned int GetObjectId(const GFxValue &arg)
-{
-    return (unsigned int)arg.GetNumber();
-}
-
-static inline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath &path)
-{
-    return static_cast<AbilityInstance *>(SmartData::TokenManager::Get()->ResolvePath(path, 0));
 }
 
 // FUNCTION: 0x00713F00
@@ -130,14 +76,14 @@ void GuiExternal::GetGender(GuiMovie *movie, const GFxValue *args, unsigned int 
     if (count >= 1)
     {
         CClientExoApp *app = g_clientExoApp;
-        unsigned int id = GetObjectId(*args);
+        unsigned int id = static_cast<unsigned int>(args->GetNumber());
         CCCreature *creature = app->GetCreatureById(id);
         int gender = 0;
         if (creature)
         {
             gender = creature->GetGender();
         }
-        SetReturnValue(movie, GFxValue((double)gender));
+        SetReturnValue(movie, GFxValue(static_cast<Double>(gender)));
     }
 }
 
@@ -179,7 +125,8 @@ void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args, unsig
 // FUNCTION: 0x00714570
 void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args, unsigned int)
 {
-    AbilityInstance *instance = ResolveAbilityInstance(SmartData::TokenPath(args->GetString(), '.'));
+    AbilityInstance *instance = static_cast<AbilityInstance *>(
+        SmartData::TokenManager::Get()->ResolvePath(SmartData::TokenPath(args->GetString(), '.'), 0));
     if (instance != 0)
     {
         Ability *ability = instance->abilityTemplate.Get();
@@ -537,8 +484,6 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
     ret.SetBoolean(flag);
     movie->SetFSCommandReturnValue(ret);
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // From src/GUI/0x00716540_GuiCommands_RegisterDragonAgeCommands.cpp
 // FUNCTION: 0x00716540

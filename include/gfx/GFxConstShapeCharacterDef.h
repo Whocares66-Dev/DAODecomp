@@ -54,18 +54,18 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
     virtual bool vf14_00948D20(const GFxConstShapeCharacterDef *other) const;     // 0x00948D20
     virtual GFxConstShapeWithStyles *GetShape();                                  // Stub::GetAddress_0x10
     virtual const GFxConstShapeWithStyles *GetShape() const;                      // Stub::GetAddress_0x10
-    virtual void *vf17_00945EB0() const;                                          // 0x00945EB0 (shared)
-    virtual const UByte *vf18_00910940() const                                    // 0x00910940 (shared)
+    virtual GFxShapeBase::PathsIterator *GetPathsIterator() const;                // 0x00945EB0 (shared)
+    virtual const void *GetPathData() const                                       // 0x00910940 (shared)
     {
-        return shape.vf16();
+        return shape.GetPathData();
     }
     virtual UInt vf19_00910950() const // shared
     {
         return shape.vf17();
     }
-    virtual void vf20_00910960(UInt *a, UInt *b) const // shared
+    virtual void GetShapeAndPathCounts(UInt *shapes, UInt *paths) const // shared
     {
-        shape.vf18(a, b);
+        shape.GetShapeAndPathCounts(shapes, paths);
     }
 
     GFxConstShapeWithStyles shape; // +0x10

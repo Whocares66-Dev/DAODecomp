@@ -32,8 +32,6 @@ class HttpRecord
 // Out of line in the exe for this element (0x0048F780): the element, or
 // s_default past the end.
 template <> Online::HttpRecord &ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n);
-template <> void ECBase::ECDynArray<Online::HttpRecord>::RemoveAt(unsigned int index); // 0x004906B0
-template <> void ECBase::ECDynArray<Online::HttpRecord>::Clear(bool release); // 0x00485340
 
 // A received response, 0x24 bytes (the address library's OnlineRec24): the
 // request type, the HTTP status, the text.

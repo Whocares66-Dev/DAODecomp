@@ -86,7 +86,7 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     return available;
 }
 
-static __forceinline void ResetDarkness(Math::SineFade &fade)
+static inline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
     fade.to = 1.0f;
@@ -328,10 +328,7 @@ void CRoom::DeleteObjectTasks()
     for (objectTasks.GetRange(&first, &last); first < last; ++first)
     {
         if (*first != 0)
-        {
-            Multithreading::Task *queuedTask = *first;
-            delete queuedTask;
-        }
+            delete *first;
     }
     objectTasks.Clear(false);
 }
@@ -344,8 +341,7 @@ void CRoom::QueueObjectTasks()
     EC::ModelPlacementArray *placements = GetModelPlacements();
     EC::ModelPlacement *data = placements->Data();
     unsigned int n = placements->count;
-    ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> *vec = &objectTasks;
-    vec->ReserveIfAboveSize(n);
+    objectTasks.ReserveIfAboveSize(n);
     ProfileLoadTag(10);
     for (unsigned int i = 0; i < n; ++i)
     {
@@ -355,10 +351,10 @@ void CRoom::QueueObjectTasks()
         GraphicsStructures::ConstructObjectTask *task =
             new GraphicsStructures::ConstructObjectTask(ev, &data[i].objectParams, GetMaxInt(), PoolIdTop());
         Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-        vec->push_back(task);
+        objectTasks.push_back(task);
     }
     ProfileLoadTag(10);
-    if (!vec->empty())
+    if (!objectTasks.empty())
         objectsPending = 1;
     else
         loadState = 1;

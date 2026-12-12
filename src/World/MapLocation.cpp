@@ -26,9 +26,6 @@ enum FieldTypeCode
 extern const float kMapLocationFrameStep = 0.033333335f; // 0x00B24758
 extern const float kMapLocationZero = 0.0f;              // 0x00B24764
 
-template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
-    unsigned int);
-
 // FUNCTION: 0x007F6860
 MapLocationConnection::MapLocationConnection()
 {
@@ -59,7 +56,7 @@ MapLocationConnection::~MapLocationConnection()
 
 // FUNCTION: 0x007F6930 MapLocationConnection::`scalar deleting destructor'
 
-// FUNCTION: 0x007F6950 ECBase::ECDynArray<MapLocationConnection>::operator[]
+// FUNCTION: 0x007F6950 ECBase::ECDynArray<MapLocationConnection>::At
 
 // FUNCTION: 0x007F6990 std::_Copy_opt<MapLocationConnection*,MapLocationConnection*>
 
@@ -104,7 +101,7 @@ bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *out)
     bool result = false;
     if (out && index < connections.Count())
     {
-        *out = connections[index];
+        *out = *connections.At(index);
         result = true;
     }
     return result;
@@ -268,3 +265,6 @@ void MapLocation::AddConnection(int a, int b, int c)
 {
     connections.push_back(MapLocationConnection(a, b, c));
 }
+
+// FUNCTION: 0x00AD35B0 `dynamic initializer for 'ECBase::ECDynArray<MapLocationConnection>::s_default''
+// FUNCTION: 0x00AD8890 `dynamic atexit destructor for 'ECBase::ECDynArray<MapLocationConnection>::s_default''

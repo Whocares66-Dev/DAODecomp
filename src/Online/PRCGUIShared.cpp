@@ -37,14 +37,7 @@ extern const float kPrcGuiSharedZero = 0.0f; // 0x00AEE578
 
 Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 
-extern CClientExoApp *g_clientExoApp;
-
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
-
-static inline void ShowInformationDialog(PRCGUIShared *context, unsigned int stringId)
-{
-    context->ShowDialogBoxOk(stringId);
-}
 
 Messages::ClassInfo GUI::DialogBoxClosedMessage::s_classInfo = {-1, 0};
 
@@ -630,7 +623,7 @@ SmartData::SmartObject *PRCGUIShared::Clone()
 // FUNCTION: 0x004B3C90
 bool PRCGUIShared::HandleMessage(const DisplayInformationDialogMessage &message)
 {
-    ShowInformationDialog(this, message.dialogId);
+    ShowDialogBoxOk(message.dialogId);
     return true;
 }
 
@@ -759,7 +752,7 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
         ContentManager *contentManager = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
         if (contentManager != 0)
         {
-            contentManager->SelectPurchaseOffer(const_cast<ECBase::ECString *>(&message.name));
+            contentManager->SelectPurchaseOffer(message.name);
             int status = contentManager->ValidatePurchase();
             int sceneId;
             PopupData popup;
@@ -779,26 +772,26 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
                 }
                 break;
             case 6:
-                ShowInformationDialog(this, 0x5c04e);
+                ShowDialogBoxOk(0x5c04e);
                 break;
             case 3:
-                ShowInformationDialog(this, 0x60ac8);
+                ShowDialogBoxOk(0x60ac8);
                 break;
             case 8:
-                ShowInformationDialog(this, 0x636e6);
+                ShowDialogBoxOk(0x636e6);
                 break;
             case 9:
-                ShowInformationDialog(this, 0x636e7);
+                ShowDialogBoxOk(0x636e7);
                 break;
             case 4:
             case 10:
-                ShowInformationDialog(this, 0x5cfe4);
+                ShowDialogBoxOk(0x5cfe4);
                 break;
             case 11:
-                ShowInformationDialog(this, 0x6033e);
+                ShowDialogBoxOk(0x6033e);
                 break;
             case 5:
-                ShowInformationDialog(this, 0x5cfe3);
+                ShowDialogBoxOk(0x5cfe3);
                 break;
             case 0:
                 if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
@@ -878,15 +871,10 @@ void PRCGUIShared::RegisterClass()
     }
 }
 
-static inline void RegisterTokenObject(const ECBase::ECString &name, PRCGUIShared *object)
-{
-    SmartData::TokenManager::Get()->RegisterToken(name, object);
-}
-
 // FUNCTION: 0x004B4E50
 PRCGUIShared::PRCGUIShared()
 {
-    RegisterTokenObject(L"PRCGUIShared", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"PRCGUIShared", this);
     MessageFactoryRegistry::Get()->RegisterText<RefreshBalanceAndEntitlementsMessage>(
         L"RefreshBalanceAndEntitlementsMessage");
     MessageFactoryRegistry::Get()->RegisterText<BuyDownloadMessage>(L"BuyDownloadMessage");

@@ -9,7 +9,6 @@
 #include <CClientExoApp.h>
 #include "World.h"
 #include <vector>
-#include <TargetIterator.h>
 #include <algorithm>
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
@@ -190,7 +189,7 @@ int TargetIterator::StepSortedTarget(int step)
 
 // From src/World/0x007C5430_AreaObjectsIterator_CollectCandidates.cpp
 // FUNCTION: 0x007C5430
-void AreaObjectsIterator::CollectCandidates(void *outObjects)
+void AreaObjectsIterator::CollectCandidates(ECBase::ECDynArray<CCObject *> *outObjects)
 {
     CCCreature *creature = g_clientExoApp->GetControlledCreature();
     if (creature == 0)
@@ -201,13 +200,12 @@ void AreaObjectsIterator::CollectCandidates(void *outObjects)
     ECBase::ECDynArray<unsigned int> *ids = &area->objectIds;
     if (ids->empty())
         return;
-    std::vector<CCObject *> *dst = static_cast<std::vector<CCObject *> *>(outObjects);
     for (unsigned int i = 0; i < ids->size(); ++i)
     {
         CCObject *object = g_clientExoApp->GetObjectById((*ids)[i]);
         if (object != 0 && IsCandidate(object))
         {
-            dst->push_back(object);
+            outObjects->push_back(object);
         }
     }
 }

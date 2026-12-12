@@ -1,18 +1,12 @@
 #pragma once
 #include "Gff4/BlockRef.h"
-// Keep RootedFile's vector layout helper separate from the standard vector
-// used by the save-template helpers.
-#pragma push_macro("vector")
 #include "Gff4/RootedFile.h"
-#pragma pop_macro("vector")
 
 #include <string.h>
-namespace Gff4 { class Template; }
 
 namespace Gff4
 {
-// Some includers rename this pointer type after loading the registry header.
-class RootedFile;
+class Template;
 } // namespace Gff4
 
 class CScriptEvent;

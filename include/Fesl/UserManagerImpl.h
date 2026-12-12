@@ -5,6 +5,7 @@
 // known vftable method: 0x00442710.
 #include <stddef.h>
 #include "Fesl/FeslAlloc.h"
+#include "Fesl/FeslUnknown_004422B0.h"
 #include "Fesl/FeslUnknown_00442A80.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/FeslUnknown_00442B40.h"
@@ -69,7 +70,7 @@ class UserManagerImpl : public UserManager
     virtual void FUN_00443350(UserInfo **users,
                               unsigned count); // slot 19, 0x00443350
     virtual void FUN_004435B0(UserKey *key,
-                              void *out); // slot 20, 0x004435B0
+                              TempIdSet *out); // slot 20, 0x004435B0
 
     void SetCurrentUser(const char *source, unsigned __int64 id); // 0x00442580
     void UpdateUserInfo(UserKey *value, __int64 id,

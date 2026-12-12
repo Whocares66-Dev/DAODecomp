@@ -2493,6 +2493,8 @@ unsigned char Gff4::BlockRef::GetListElementByte(int index)
     return 0;
 }
 
+// FUNCTION: 0x0047CC10 std::_Destroy_range<Online::HttpRecord,std::allocator<Online::HttpRecord> >
+
 // FUNCTION: 0x0047D3B0
 void OnlineFeatures::RequestTermsOfService()
 {
@@ -3515,6 +3517,8 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 
 // FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Umove
 
+// FUNCTION: 0x00481950 std::vector<Online::HttpRecord>::erase
+
 // FUNCTION: 0x00481B20 std::vector<PrereqItem>::_Umove
 
 // FUNCTION: 0x00481C40 std::list<IniSectionEntry>::_Incsize
@@ -3551,6 +3555,8 @@ template <> inline ListDefault::pair() : first(), second(IniSectionEntry())
 }
 
 // FUNCTION: 0x00483980 std::pair<ECBase::ECString,ECBase::ECList<IniSectionEntry> >::~pair
+
+// FUNCTION: 0x00483C40 std::vector<Online::HttpRecord>::resize
 
 // FUNCTION: 0x004841D0 std::vector<OnlineRec84>::insert
 
@@ -3592,19 +3598,7 @@ ECFileAccess::ImageTextInfo::~ImageTextInfo()
 
 // FUNCTION: 0x00484C80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECString,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECString> >,0> >::_Hash
 
-// FUNCTION: 0x00485340
-template <> void ECBase::ECDynArray<Online::HttpRecord>::Clear(bool release)
-{
-    if (release)
-    {
-        this->clear();
-        std::vector<Online::HttpRecord>().swap(*this);
-    }
-    else if (this->InlineSize() != 0)
-    {
-        this->resize(0);
-    }
-}
+// FUNCTION: 0x00485340 ECBase::ECDynArray<Online::HttpRecord>::Clear
 
 // FUNCTION: 0x00485450 ECBase::ECDynArray<OnlineRec24>::Clear
 
@@ -5621,15 +5615,15 @@ void OnlineFeatures::vf08(Fesl::AchievementAward *, int)
 {
 }
 
-void OnlineFeatures::vf0C(void *, int)
+void OnlineFeatures::vf0C(Fesl::AchievementAward *, int)
 {
 }
 
-void OnlineFeatures::vf10(void *, int)
+void OnlineFeatures::vf10(Fesl::AchievementGrant *, int)
 {
 }
 
-void OnlineFeatures::vf1C(void *, int)
+void OnlineFeatures::vf1C(Fesl::AchievementGroup *, int)
 {
 }
 
@@ -5637,11 +5631,11 @@ void OnlineFeatures::vf24(int)
 {
 }
 
-void OnlineFeatures::vf30(void *, int, void *)
+void OnlineFeatures::vf30(Fesl::AchievementAwardList *, int, Fesl::AwardResultMapImpl<Fesl::AchievementAward> *)
 {
 }
 
-void OnlineFeatures::vf34(void *, int, void *)
+void OnlineFeatures::vf34(Fesl::AchievementAwardList *, int, Fesl::AwardResultMapImpl<Fesl::AchievementAward> *)
 {
 }
 

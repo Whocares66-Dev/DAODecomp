@@ -14,13 +14,6 @@ class PhysicsActor;
 IPhysicsActor *__cdecl GetActorOwner(NxActor *actor); // 0x0081C4C0
 } // namespace Physics
 
-static inline void SetContactVec(Physics::ContactVec3 &dst, const NxVec3 &v)
-{
-    dst.x = v.x;
-    dst.y = v.y;
-    dst.z = v.z;
-}
-
 // From
 // src/Physics/0x0083A0D0_Physics_PhysicsContactReport_PhysicsContactReport.cpp
 // FUNCTION: 0x0083A0D0
@@ -52,12 +45,12 @@ void Physics::PhysicsContactReport::onContactNotify(NxContactPair &pair, NxU32 e
         while (it.goNextPatch())
         {
             Contact rec;
-            SetContactVec(rec.normal, ToNxVec3(&it.getPatchNormal().x));
+            rec.normal = ToNxVec3(&it.getPatchNormal().x);
             while (it.goNextPoint())
             {
                 rec.ownerA = GetActorOwner(pair.actors[0]);
                 rec.ownerB = GetActorOwner(pair.actors[1]);
-                SetContactVec(rec.point, ToNxVec3(&it.getPoint().x));
+                rec.point = ToNxVec3(&it.getPoint().x);
                 contacts.push_back(rec);
             }
         }

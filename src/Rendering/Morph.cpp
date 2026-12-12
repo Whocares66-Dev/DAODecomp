@@ -186,11 +186,10 @@ void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset)
 }
 
 // FUNCTION: 0x00569220
-Gff4::FlatRef *Gff4::FlatRef::GetStructListElement(FlatRef *out, unsigned int index)
+Gff4::FlatRef *Gff4::FlatListRef::GetStructListElement(FlatRef *out, unsigned int i)
 {
     TemplateView view;
-    unsigned int size = file->GetTemplateView(&view, dataOffset)->GetStructSize();
-    out->Set(file, dataOffset, size * index + 4 + offset);
+    GetElement(*out, i, view);
     return out;
 }
 
@@ -602,11 +601,11 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
 // FUNCTION: 0x0056C4D0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECDynArray<Math::VectorUA4f> > >,0> >
 
 // FUNCTION: 0x0056C5F0
-void Gff4::FlatRef::SetStringElement(unsigned int index, const wchar_t *text)
+void Gff4::FlatListRef::SetStringElement(unsigned int i, const wchar_t *text)
 {
     int value = file->AddString(&text);
     unsigned char *data = file->data.Begin();
-    memcpy(data + (offset + (index + 1) * sizeof(unsigned int)), &value, sizeof(value));
+    memcpy(data + (offset + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
 }
 
 namespace Gff4
@@ -626,7 +625,7 @@ static __forceinline unsigned AllocateList(FlatRef &ref, const unsigned &index, 
 static __forceinline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
 {
     FlatFile *file = ref.file;
-    return static_cast<FlatListRef *>(file->GetOffsetFirstRefAt(&out, offset));
+    return file->GetOffsetFirstRefAt(&out, offset);
 }
 
 static __forceinline void SetStringOffset(FlatRef &ref, Field *field, const wchar_t *value)
@@ -998,18 +997,16 @@ static __forceinline void SetListField(Gff4::FlatRef &root, unsigned int id, uns
     root.SetOffsetField(root.GetTemplateView(&view)->FindFieldById(id), offset);
 }
 
-typedef std::pair<Gff4::FlatFile *, unsigned int> StringListRef;
-
 static __forceinline int AddListString(Gff4::FlatFile *file, const wchar_t *text)
 {
     return file->AddString(&text);
 }
 
-static __forceinline void StoreListString(StringListRef list, unsigned int i, const ECBase::ECString &str)
+static __forceinline void StoreListString(const Gff4::FlatBlockRef &list, unsigned int i, const ECBase::ECString &str)
 {
-    int value = AddListString(list.first, str.c_str());
-    unsigned char *base = list.first->data.Begin();
-    memcpy(base + (list.second + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
+    int value = AddListString(list.file, str.c_str());
+    unsigned char *base = list.file->data.Begin();
+    memcpy(base + (list.offset + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
 }
 
 // FUNCTION: 0x0056FA20
@@ -1032,7 +1029,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     unsigned int partOffset = AllocStringList(root.file, partNames.size());
     SetListField(root, Gff4::FieldId::MorphParts, partOffset);
     {
-        Gff4::FlatRef list;
+        Gff4::FlatListRef list;
         list.file = root.file;
         list.offset = partOffset;
         for (unsigned int i = 0; i < partNames.size(); ++i)
@@ -1042,9 +1039,7 @@ unsigned char Morph::Write(unsigned int platformTag, unsigned char **outData, un
     unsigned int tintOffset = AllocStringList(root.file, tintFileNames.size());
     SetListField(root, Gff4::FieldId::MorphTintFileNames, tintOffset);
     {
-        StringListRef list;
-        list.first = root.file;
-        list.second = tintOffset;
+        Gff4::FlatBlockRef list(root.file, tintOffset);
         for (unsigned int i = 0; i < tintFileNames.size(); ++i)
             StoreListString(list, i, tintFileNames[i]);
     }

@@ -367,7 +367,7 @@ void Math::CollisionOutputParameter::Reset()
 
 // From src/Rendering/0x00538370_AtmosphereConstants_AtmosphereConstants.cpp
 // FUNCTION: 0x00538370
-AtmosphereSky::AtmosphereSky(void *owner)
+AtmosphereSky::AtmosphereSky(Graphics::ISceneInstance *owner)
 {
     this->owner = owner;
     SetDefaults(2);

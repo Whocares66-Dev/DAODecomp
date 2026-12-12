@@ -152,11 +152,11 @@ void GSTDCALL GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &)
 
 // FUNCTION: 0x00910930 GFxConstShapeCharacterDef::vf09_00910930
 
-// FUNCTION: 0x00910940 GFxConstShapeCharacterDef::vf18_00910940
+// FUNCTION: 0x00910940 GFxConstShapeCharacterDef::GetPathData
 
 // FUNCTION: 0x00910950 GFxConstShapeCharacterDef::vf19_00910950
 
-// FUNCTION: 0x00910960 GFxConstShapeCharacterDef::vf20_00910960
+// FUNCTION: 0x00910960 GFxConstShapeCharacterDef::GetShapeAndPathCounts
 
 // FUNCTION: 0x009109A0
 void GSTDCALL GFx_DefineShapeMorphLoader(GFxLoadProcess *load, const GFxTagInfo &tag)

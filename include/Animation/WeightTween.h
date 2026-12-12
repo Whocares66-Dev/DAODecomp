@@ -29,6 +29,6 @@ class WeightTween
         float fractionPerSecond;
         unsigned char fadeIn;
     };
-    volatile float elapsedSeconds;
+    float elapsedSeconds;
 };
 } // namespace Animation

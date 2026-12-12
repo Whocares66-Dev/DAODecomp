@@ -229,7 +229,7 @@ extern template bool std::vector<int>::empty() const;
 
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 
-template __declspec(noinline) void std::vector<float>::resize(unsigned int);
+extern template void std::vector<float>::resize(size_type);
 
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
 extern template ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
@@ -2788,7 +2788,7 @@ template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Remov
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        static_cast<SmartData::SmartObject *>(object)->RemoveMember(static_cast<const volatile unsigned int &>(key));
+        object->RemoveMember(static_cast<const volatile unsigned int &>(key));
     }
     NotifyObservers();
 }
@@ -2802,8 +2802,7 @@ void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(con
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object)
     {
-        SmartData::SmartObject *members = object;
-        members->SetMemberName(name, key);
+        object->SetMemberName(name, key);
     }
 }
 
@@ -2814,8 +2813,7 @@ unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMember
     CCObject *object = g_clientExoApp->GetObjectById(Get());
     if (object != 0)
     {
-        SmartData::SmartObject *members = object;
-        return members->GetMemberId(name);
+        return object->GetMemberId(name);
     }
     return 0;
 }
@@ -2826,8 +2824,7 @@ template <> ECBase::ECString *SmartData::Attribute<unsigned int, ObjectIDMemberL
     CCObject *object = g_clientExoApp->GetObjectById(Get());
     if (object != 0)
     {
-        SmartData::SmartObject *members = object;
-        return members->GetMemberName(key);
+        return object->GetMemberName(key);
     }
     return &g_emptyString;
 }
@@ -2839,8 +2836,7 @@ template <> int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMem
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
     {
-        SmartData::SmartObject *members = object;
-        return members->GetMemberCount();
+        return object->GetMemberCount();
     }
     return 0;
 }
@@ -2864,7 +2860,7 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetO
     CCObject *object = g_clientExoApp->GetObjectById(id);
     if (object != 0)
     {
-        return static_cast<IAttribute *>(object)->GetOwner();
+        return object->GetOwner();
     }
     return 0;
 }

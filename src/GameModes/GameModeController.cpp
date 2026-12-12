@@ -86,6 +86,7 @@
 #include "CDataArrays.h"
 #include "World.h"
 #include "GameModeRequest.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
@@ -94,8 +95,6 @@ Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
 void TakeScreenshotMessage::vf0C()
 {
 }
-
-typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
@@ -126,7 +125,7 @@ Messages::ClassInfo *ShutDownToStartMenuMessage::GetType() const
 
 // From src/GameModes/0x0063FF10_GameModeRequest_FreeData.cpp
 // FUNCTION: 0x0063FF10
-void GameModeRequest::FreeData()
+inline void GameModeRequest::FreeData()
 {
     if (data)
     {
@@ -179,7 +178,7 @@ int GameModeController::GetGameMode()
 // FUNCTION: 0x00640070
 bool GameModeController::IsLoading()
 {
-    return currentMode == 9;
+    return currentMode == ScriptConst::GM_LOADING;
 }
 
 // From
@@ -363,9 +362,9 @@ ECBase::ECString *CCObject::GetNameText()
 bool GameModeController::HasLoadingRequest()
 {
     bool result = false;
-    for (unsigned i = 0; i < static_cast<RequestArray &>(requestQueue).size(); ++i)
+    for (unsigned i = 0; i < requestQueue.size(); ++i)
     {
-        if ((static_cast<RequestArray &>(requestQueue))[i].mode == 9)
+        if (requestQueue[i].mode == ScriptConst::GM_LOADING)
             result = true;
     }
     return result;
@@ -418,7 +417,7 @@ void GameModeController::ShowRoofsForScene(bool restore)
 
     bool collision;
     int mode = g_clientExoApp->GetGameMode();
-    if (mode == 4 || mode == 5)
+    if (mode == ScriptConst::GM_DIALOG || mode == ScriptConst::GM_CUTSCENE)
     {
         collision = true;
         if (!keep)
@@ -479,32 +478,22 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
     {
         *taken = false;
         *fromQueue = false;
-        while (currentModeObject == 0 || currentModeObject->IsBaseMode() ||
-               currentModeObject->IsFinished() ||
-               ((unsigned char)currentModeObject->IsInterruptible() &&
-                !static_cast<RequestArray &>(requestQueue).IsEmpty()))
+        while (currentModeObject == 0 || currentModeObject->IsBaseMode() || currentModeObject->IsFinished() ||
+               (currentModeObject->IsInterruptible() && !requestQueue.IsEmpty()))
         {
-            RequestArray *queue = (&requestQueue);
-            bool empty = queue->IsEmpty();
-            *fromQueue = !empty;
+            ECBase::ECDynArray<GameModeRequest> &queue = requestQueue;
+            *fromQueue = !queue.IsEmpty();
             if (*fromQueue)
             {
-                GameModeRequest *b = &queue->Back();
-                out->mode = b->mode;
-                out->filedInMode = b->filedInMode;
-                out->force = b->force;
-                out->data = b->data;
-                if (queue->RawFirst() != 0 && (unsigned)(((int)queue->RawLast() - (int)queue->RawFirst()) >> 4) > 0)
+                *out = queue.Back();
+                if (queue.InlineSize() != 0)
                 {
-                    queue->RawLastRef() = queue->RawLastRef() - 1;
+                    queue.RawLastRef() = queue.RawLastRef() - 1;
                 }
             }
             else
             {
-                out->mode = baseRequest.mode;
-                out->filedInMode = baseRequest.filedInMode;
-                out->force = baseRequest.force;
-                out->data = baseRequest.data;
+                *out = baseRequest;
             }
             if (out->force != 0 || currentMode != out->mode)
             {
@@ -513,59 +502,37 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             }
             if (!*fromQueue)
                 break;
-            if (out->data != 0)
-            {
-                out->data->FreeContents();
-                if (out->data != 0)
-                {
-                    delete out->data;
-                    out->data = 0;
-                }
-            }
+            out->FreeData();
         }
         if (!*taken)
             goto fail;
 
+        bool accepted = true;
+        if (out->mode == ScriptConst::GM_INVALID)
         {
-            bool ret = true;
-            if (out->mode == -1)
-            {
-                if (out->data == 0)
-                    return true;
-                out->data->FreeContents();
-                if (out->data != 0)
-                {
-                    delete out->data;
-                    out->data = 0;
-                }
-                return true;
-            }
-            GameMode *m = modes[out->mode];
-            bool takes = m->TakesData();
-            if (takes)
-            {
-                if (out->data == 0)
-                    goto fail;
-                m = modes[out->mode];
-                ret = m->AcceptData(out->data);
-                if (!*fromQueue)
-                    ret = true;
-            }
-            if (out->data != 0)
-            {
-                delete out->data;
-                out->data = 0;
-            }
-            if (ret)
-                return true;
+            out->FreeData();
+            return true;
         }
+        if (modes[out->mode]->TakesData())
+        {
+            if (out->data == 0)
+                goto fail;
+            accepted = modes[out->mode]->AcceptData(out->data);
+            if (!*fromQueue)
+                accepted = true;
+        }
+        if (out->data != 0)
+        {
+            delete out->data;
+            out->data = 0;
+        }
+        if (accepted)
+            return true;
     } while (true);
 fail:
     return false;
 }
 
-// From
-// src/GameModes/0x00641050_GameModeController_GameModeController_constGameModeController.cpp
 // FUNCTION: 0x00640FF0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
 // FUNCTION: 0x00641050
 GameModeController::GameModeController(const GameModeController &other)
@@ -576,20 +543,8 @@ GameModeController::GameModeController(const GameModeController &other)
       clearedAtSwitch(other.clearedAtSwitch), previousMode(other.previousMode), baseRequest(other.baseRequest),
       requestQueue(other.requestQueue), orders(other.orders), roofFade(other.roofFade)
 {
-    // the last two words copied whole (the flag with its padding)
+    // The copy includes the three bytes of padding after roofFadeFlag.
     memcpy(&roofFadeValueCopy, &other.roofFadeValueCopy, 8);
-}
-
-// From src/GameModes/0x00641370_GameModeController_GameModeController.cpp
-// The base request's words (mode, the mode it was filed in, force, data) as the
-// constructor stores them, before the queue is built; the queue starts empty.
-static inline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &request)
-{
-    request.mode = -1;
-    request.filedInMode = -1;
-    request.force = 0;
-    request.data = 0;
-    return 0;
 }
 
 // FUNCTION: 0x006411A0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
@@ -598,8 +553,8 @@ static inline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &request)
 // FUNCTION: 0x00641370
 GameModeController::GameModeController()
     : SmartData::SmartObject(), modes(0), cameraRig(0), cameraController(0), currentModeAttribute(-1),
-      currentModeObject(0), currentMode(-1), requestedFromMode(-1), requestForce(0), clearedAtSwitch(0),
-      previousMode(-1), requestQueue(EmptyQueueAfterBaseRequest(baseRequest)), orders(new Orders)
+      currentModeObject(0), currentMode(ScriptConst::GM_INVALID), requestedFromMode(ScriptConst::GM_INVALID),
+      requestForce(0), clearedAtSwitch(0), previousMode(ScriptConst::GM_INVALID), orders(new Orders)
 {
     roofFadeValueCopy = 0.0f;
     roofFadeFlag = false;
@@ -611,44 +566,17 @@ GameModeController::GameModeController()
     roofFade.elapsed = 0.0f;
 }
 
-// The request header still exposes its three scalar fields as an opaque byte
-// array.
-static inline int &RequestMode(GameModeRequest &request)
-{
-    return request.mode;
-}
-
-static inline int &RequestFiledInMode(GameModeRequest &request)
-{
-    return request.filedInMode;
-}
-
-static inline int &RequestForce(GameModeRequest &request)
-{
-    return request.force;
-}
-
-static inline void InitializeRequest(GameModeRequest &request)
-{
-    RequestMode(request) = -1;
-    RequestFiledInMode(request) = -1;
-    RequestForce(request) = 0;
-    request.data = 0;
-}
-
 // FUNCTION: 0x006414A0
 void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
 {
     GameModeRequest request;
-    const int activeMode = mode;
-    const int savedMode = mode;
-    RequestMode(request) = savedMode;
-    RequestFiledInMode(request) = GetGameMode();
-    RequestForce(request) = force;
+    request.mode = mode;
+    request.filedInMode = GetGameMode();
+    request.force = force;
     request.data = data;
-    if (activeMode != -1 && !modes[activeMode]->IsBaseMode())
+    if (mode != ScriptConst::GM_INVALID && !modes[mode]->IsBaseMode())
     {
-        if (activeMode == 9)
+        if (mode == ScriptConst::GM_LOADING)
         {
             int type = data->vf14()->kind4;
             if (type == 4 || type == 5 || type == 7)
@@ -656,44 +584,25 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
                 unsigned count = requestQueue.size();
                 for (unsigned i = 0; i < count; ++i)
                 {
-                    if (RequestMode(static_cast<RequestArray &>(requestQueue)[i]) == 9)
+                    if (requestQueue[i].mode == ScriptConst::GM_LOADING)
                     {
-                        int queuedType =
-                            static_cast<RequestArray &>(requestQueue)[i].data->vf14()->kind4;
+                        int queuedType = requestQueue[i].data->vf14()->kind4;
                         if (queuedType == 4 || queuedType == 5 || queuedType == 7)
                         {
-                            GameModeRequest &old = static_cast<RequestArray &>(requestQueue)[i];
-                            if (old.data)
-                            {
-                                old.data->FreeContents();
-                                if (old.data)
-                                {
-                                    delete old.data;
-                                    old.data = 0;
-                                }
-                            }
-                            GameModeRequest *__restrict destination = &static_cast<RequestArray &>(requestQueue)[i];
-                            *destination = request;
+                            requestQueue[i].FreeData();
+                            requestQueue[i] = request;
                             return;
                         }
                     }
                 }
             }
         }
-        static_cast<RequestArray &>(requestQueue).InsertAt(request, 0);
+        requestQueue.InsertAt(request, 0);
         return;
     }
     baseRequest = request;
-    if (baseRequest.data)
-    {
-        baseRequest.data->FreeContents();
-        if (baseRequest.data)
-        {
-            delete baseRequest.data;
-            baseRequest.data = 0;
-        }
-    }
-    if (activeMode != -1 && modes[activeMode]->disablesSaving)
+    baseRequest.FreeData();
+    if (mode != ScriptConst::GM_INVALID && modes[mode]->disablesSaving)
     {
         SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
         proxy->savingAllowed = 0;
@@ -710,30 +619,14 @@ bool GameModeController::HandleMessage(const ::SetGameModeMessage &messageRef)
     return true;
 }
 
-// From src/GameModes/0x00641700_GameModeController_ClearRequests.cpp
-// The request's data released and cleared (GameModeRequest::FreeData, inlined
-// here).
-static inline void FreeRequestData(GameModeRequest &request)
-{
-    if (request.data)
-    {
-        request.data->FreeContents();
-        if (request.data)
-        {
-            delete request.data;
-            request.data = 0;
-        }
-    }
-}
-
 // FUNCTION: 0x00641700
 void GameModeController::ClearRequests()
 {
-    for (unsigned i = 0; i < static_cast<RequestArray &>(requestQueue).size(); ++i)
+    for (unsigned i = 0; i < requestQueue.size(); ++i)
     {
-        FreeRequestData(static_cast<RequestArray &>(requestQueue)[i]);
+        requestQueue[i].FreeData();
     }
-    static_cast<RequestArray &>(requestQueue).Clear(false);
+    requestQueue.Clear(false);
 }
 
 // From src/GameModes/0x00641780_GameModeController_Clone.cpp
@@ -741,12 +634,6 @@ void GameModeController::ClearRequests()
 SmartData::SmartObject *GameModeController::Clone()
 {
     return new GameModeController(*this);
-}
-
-// A game mode's number, read through an inline accessor.
-static inline int ModeNumberOf(const GameMode *mode)
-{
-    return mode->modeNumber;
 }
 
 // The switched-to mode, the mode it was requested from and the force flag,
@@ -771,7 +658,7 @@ static inline void RegisterControllerToken(const ECBase::ECString &name, GameMod
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     unsigned hash = Crc32Wide(name.c_str(), name.size());
     manager->SetObject(hash, controller);
-    static_cast<SmartData::IAttribute &>(manager->tokens).SetMemberName(&name, hash);
+    manager->tokens.SetMemberName(&name, hash);
 }
 
 static inline void RegisterControllerMember(SmartData::IAttribute &owner, const ECBase::ECString &name,
@@ -800,21 +687,21 @@ int GameModeController::Initialize(int startMode)
         modes = new GameMode *[13];
         for (int i = 0; i < 13; ++i)
             modes[i] = 0;
-        modes[0] = new GameModeExplore(this, cameraRig);
-        modes[1] = new GameModeCombat(this, cameraRig);
-        modes[2] = new GameModeDead(this, cameraRig);
-        modes[4] = new GameModeDialog(this, cameraRig);
-        modes[5] = new GameModeCutscene(this, cameraRig);
-        modes[6] = new GameModeFlyCam(this, cameraRig);
-        modes[7] = new GameModeFixed(this, cameraRig);
-        modes[3] = new GameModeGUI(this, cameraRig);
-        modes[8] = new GameModePregame(this, cameraRig);
-        modes[9] = new GameModeLoading(this, cameraRig);
-        modes[10] = new GameModeMovie(this, cameraRig);
-        modes[11] = new GameModeCharGen(this, cameraRig);
-        modes[12] = new GameModePartyPicker(this, cameraRig);
+        modes[ScriptConst::GM_EXPLORE] = new GameModeExplore(this, cameraRig);
+        modes[ScriptConst::GM_COMBAT] = new GameModeCombat(this, cameraRig);
+        modes[ScriptConst::GM_DEAD] = new GameModeDead(this, cameraRig);
+        modes[ScriptConst::GM_DIALOG] = new GameModeDialog(this, cameraRig);
+        modes[ScriptConst::GM_CUTSCENE] = new GameModeCutscene(this, cameraRig);
+        modes[ScriptConst::GM_FLYCAM] = new GameModeFlyCam(this, cameraRig);
+        modes[ScriptConst::GM_FIXED] = new GameModeFixed(this, cameraRig);
+        modes[ScriptConst::GM_GUI] = new GameModeGUI(this, cameraRig);
+        modes[ScriptConst::GM_PREGAME] = new GameModePregame(this, cameraRig);
+        modes[ScriptConst::GM_LOADING] = new GameModeLoading(this, cameraRig);
+        modes[ScriptConst::GM_MOVIE] = new GameModeMovie(this, cameraRig);
+        modes[ScriptConst::GM_CHARGEN] = new GameModeCharGen(this, cameraRig);
+        modes[ScriptConst::GM_PARTYPICKER] = new GameModePartyPicker(this, cameraRig);
     }
-    SetGameMode(0, 0, 0);
+    SetGameMode(ScriptConst::GM_EXPLORE, 0, 0);
     SetGameMode(startMode, 0, 0);
     RegisterClass();
     RegisterControllerToken(L"GameModeController", this);
@@ -827,73 +714,71 @@ int GameModeController::Initialize(int startMode)
 void GameModeController::SwitchMode()
 {
     GameModeRequest request;
-    InitializeRequest(request);
-    GameModeData *piVar12;
-    bool a = false, b = false;
-    const int none = -1;
-    if (!TakeRequest(&request, &a, &b))
+    bool taken = false, fromQueue = false;
+    if (!TakeRequest(&request, &taken, &fromQueue))
     {
         return;
     }
-    unsigned iVar13 = RequestMode(request);
+    int nextMode = request.mode;
+    GameModeData *nextData;
     if (currentModeObject != 0)
     {
-        previousMode = ModeNumberOf(currentModeObject);
-        currentModeObject->Leave(iVar13);
-        if (!b && !static_cast<RequestArray &>(requestQueue).IsEmpty())
+        const int oldMode = currentModeObject->modeNumber;
+        previousMode = oldMode;
+        currentModeObject->Leave(nextMode);
+        if (!fromQueue && !requestQueue.IsEmpty())
         {
-            GameModeRequest req2;
-            InitializeRequest(req2);
-            if (TakeRequest(&req2, &a, &b))
+            GameModeRequest queuedRequest;
+            if (TakeRequest(&queuedRequest, &taken, &fromQueue))
             {
                 request.FreeData();
-                RequestFiledInMode(request) = RequestFiledInMode(req2);
-                RequestForce(request) = RequestForce(req2);
-                iVar13 = RequestMode(req2);
-                piVar12 = req2.data;
+                request.filedInMode = queuedRequest.filedInMode;
+                request.force = queuedRequest.force;
+                nextMode = queuedRequest.mode;
+                nextData = queuedRequest.data;
             }
             else
-                piVar12 = request.data;
+                nextData = request.data;
         }
         else
-            piVar12 = request.data;
+            nextData = request.data;
     }
     else
     {
-        previousMode = none;
-        piVar12 = request.data;
+        previousMode = ScriptConst::GM_INVALID;
+        nextData = request.data;
     }
     IsLogSuppressed();
-    SetSwitchFields(this, iVar13, RequestFiledInMode(request), RequestForce(request));
-    if (iVar13 == -1)
+    SetSwitchFields(this, nextMode, request.filedInMode, request.force);
+    if (nextMode == ScriptConst::GM_INVALID)
     {
-        if (piVar12 != 0)
+        if (nextData != 0)
         {
-            piVar12->FreeContents();
-            delete piVar12;
+            nextData->FreeContents();
+            delete nextData;
         }
         currentModeObject = 0;
     }
     else
     {
-        currentModeObject = modes[iVar13];
+        currentModeObject = modes[nextMode];
         cameraRig->ClearBehaviours();
         currentModeObject->Enter();
-        if (iVar13 == 9)
+        if (nextMode == ScriptConst::GM_LOADING)
         {
             if (currentModeObject->GetLoadKind() != 3)
             {
                 ClearRequests();
             }
         }
-        else if (iVar13 == 8)
+        else if (nextMode == ScriptConst::GM_PREGAME)
         {
             ClearRequests();
         }
     }
-    if (!b)
+    if (!fromQueue)
     {
-        RequestForce(baseRequest) = 0;
+        baseRequest.force = 0;
     }
     g_clientExoApp->guiSystem->OnGameModeChanged();
     CCModule *module = g_clientExoApp->GetModule();
@@ -905,7 +790,7 @@ void GameModeController::SwitchMode()
         p->type = 0x3c;
         p->creator = module->CGameObject_data.Get();
         ev->SetObject(0, module->CGameObject_data.Get());
-        ev->SetInteger(0, iVar13);
+        ev->SetInteger(0, nextMode);
         ev->SetInteger(1, previousMode);
         g_clientExoApp->aiMaster->DeliverNow(module->CGameObject_data.Get(), module->CGameObject_data.Get(), 10, ev);
     }
@@ -1043,7 +928,7 @@ bool GameModeController::HandleMessage(const TakeScreenshotMessage &msg)
     info->map[L"Description"] = msg.description;
     info->map[L"Title"] = msg.title;
     info->map[L"HeroClassID"] = heroClass;
-    SetText(info, ECBase::ECString(aspect, (const wchar_t *)0), L"Aspect");
+    SetText(info, ECBase::ECString(aspect, 0), L"Aspect");
     Renderer::ShaderParameter param(full, 4, 0, Renderer::ShaderParameter::Vec4I(), info,
                                     msg.screenshotType.size() != 0, -1);
     g_graphics->RequestScreenshot(&param, msg.hideInterface, msg.hideInterface);

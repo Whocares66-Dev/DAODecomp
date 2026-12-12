@@ -1820,6 +1820,8 @@ static inline ECBase::ECString *Extension(const ECBase::ECString &extension)
     return const_cast<ECBase::ECString *>(&extension);
 }
 
+// FUNCTION: 0x005D8640 ECBase::ECDynArray<SaveGame::AddInNames>::~ECDynArray
+
 // FUNCTION: 0x005D8BB0 AddInRecord::operator=
 
 // From src/App/0x005D8E50_CClientExoApp_ResetTimeScale.cpp
@@ -1831,6 +1833,8 @@ void CClientExoApp::ResetTimeScale()
 }
 
 // FUNCTION: 0x005D8E80 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x005D8F60 ECBase::ECDynArray<SaveGame::AddInNames>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x005D8FD0 AddInRecord::AddInRecord
 

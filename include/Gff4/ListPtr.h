@@ -1,5 +1,5 @@
 #pragma once
-#include <stddef.h>
+#include "Gff4/GenericListEntry.h"
 namespace Gff4
 {
 struct FileHeader;
@@ -11,6 +11,11 @@ struct ListPtr
     const unsigned int *list; // +0x0
     FileHeader *image;        // +0x4
     unsigned int imageSize;   // +0x8
+
+    const GenericListEntry *Entries() const
+    {
+        return reinterpret_cast<const GenericListEntry *>(list + 1);
+    }
 
     unsigned Count() const
     {

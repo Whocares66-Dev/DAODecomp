@@ -19,6 +19,7 @@
 #include <map>
 #include <list>
 #include <hash_map>
+#include "ECBase/AssignCursor.h"
 #include "ECBase/ECString.h"
 #include "ResRef.h"
 #include "ECBase/ECDynArray.h"
@@ -3228,9 +3229,9 @@ int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
         float angTgt, dist, pct;
         if (!GdaTables::GetSyncPlacement(i + 0x75, row, &pct, &pct, &angTgt, &dist))
             return chosen;
-        __declspec(align(16)) Vector3 rot;
+        Math::Vector4f rot;
         Quaternion q = Quaternion::FromYawPitchRoll(-angTgt, 0.0f, 0.0f);
-        Quaternion::RotateVector(&rot, &q, (Vector3 *)&target->orientation);
+        Quaternion::RotateVector(&rot, &q, &target->orientation);
         Math::Vector4f scaled;
         scaled.x = dist * rot.x;
         scaled.y = rot.y * dist;
@@ -8005,7 +8006,7 @@ void CCCreature::UpdateControllerExtents()
     Math::Vector4f tmp;
 
     if (((controllerRadius != -1.0f) || (controllerHeight != -1.0f)) && (physicsController != 0) &&
-        (physicsController->vf08() == 0))
+        (physicsController->GetType() == 0))
     {
         pc = physicsController;
         initialRadius = pc->GetRadius();
@@ -8377,7 +8378,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     Graphics::ISceneInstance *instance = area->scene;
     Physics::IPhysicsScene *scene = instance->GetPhysicsScene(0);
     physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
-    physicsController->SetTrigger(1);
+    physicsController->SetTrigger(true);
     physicsController->SetActorUserData(this);
     physicsController->SetActorGroup(4);
     physicsController->SetShapesGroup(4);
@@ -10476,13 +10477,6 @@ static __forceinline int CheckStillPerceived(CCCreature *self, unsigned int id, 
     return self->IsStillPerceived(id, 1, partyMember, area, room, &pos, stealthed);
 }
 
-static __forceinline void SetPerceivedIterator(DefaultSet<unsigned long>::MutableIterator &it,
-                                               const DefaultSet<unsigned long>::MutableIterator &next)
-{
-    it.first = next.first;
-    it.second = next.second;
-}
-
 // FUNCTION: 0x006B89B0
 void CCCreature::UpdatePerception()
 {
@@ -10568,7 +10562,7 @@ void CCCreature::UpdatePerception()
                     formerTarget->seenByParty = 0;
                 }
             }
-            SetPerceivedIterator(it, perceivedIds.Erase(it));
+            ECBase::AssignCursor(it, perceivedIds.Erase(it));
             const unsigned long &nextId = it.second ? *it.first : *perceivedIds.defaultValue;
             id = nextId;
             g_clientExoApp->GetParty();

@@ -87,6 +87,7 @@ namespace GraphicsStructures
 {
 class Morph;
 class ObjectNode;
+class IObjectNodeFunctor;
 class ObjectBlueprint;
 class ObjectNodeEmitter;
 class ILight;
@@ -386,7 +387,7 @@ class Object : public Graphics::IAnimatable,
     // units compile to
     ObjectNode *FindRootNodeByName(const ECBase::ECString *name);   // 0x005426E0
     void AppendEntryNames(std::vector<ECBase::ECString> *outNames); // 0x0054B600
-    bool CollectNodes(void *filter,
+    bool CollectNodes(IObjectNodeFunctor *filter,
                       ECBase::ECDynArray<ObjectNode *> *outNodes); // 0x0054B4A0 (HasPhysicsNodes 0x0054CD90 passes
                                                                    // &physicsNodes)
     void AddCrustNode(ObjectNodeCrust *crustNode);           // 0x0054EA50

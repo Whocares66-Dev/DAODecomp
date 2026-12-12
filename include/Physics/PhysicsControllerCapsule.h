@@ -6,117 +6,7 @@ class NxCapsuleController;
 namespace Physics
 {
 class PhysicsScene;
-} // namespace Physics
-struct SetMaskArgs
-{
-    unsigned int w0;
-    unsigned int w1;
-    unsigned int w2;
-    unsigned int w3;
-};
 
-struct MaskTarget
-{
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual void slot23();
-    virtual void slot24();
-    virtual void slot25();
-    virtual void slot26();
-    virtual void slot27();
-    virtual void slot28();
-    virtual void slot29();
-    virtual void slot30();
-    virtual void slot31();
-    virtual void slot32();
-    virtual void slot33();
-    virtual void slot34();
-    virtual void SetGroupsMaskBits(SetMaskArgs *args);
-};
-
-struct MaskHolder
-{
-    MaskTarget *target;
-};
-
-struct MaskSource
-{
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual MaskHolder *GetMaskHolder();
-};
-
-namespace Physics
-{
-class CapsuleNxObject
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void SetFlag(int a, int b); // slot 5 (+0x14)
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual CapsuleNxObject **GetHandle(); // slot 20 (+0x50)
-};
-} // namespace Physics
-
-
-namespace Physics
-{
 class IPhysicsControllerCapsule : public IPhysicsController
 {
 };
@@ -126,57 +16,44 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
     virtual ~PhysicsControllerCapsule(); // slot 0, 0x008386E0
     virtual void GetMemoryFootprint(int *size,
                                     int *extra); // override slot 1, matched, 0x00837CC0
-    virtual int vf08();                          // slot 2, folded with Stub::ReturnZero (0x004137B0)
-    virtual void QueueRelease();                 // new slot 3, matched, 0x00837CE0
+    virtual int GetType();                       // slot 2, folded with Stub::ReturnZero (0x004137B0)
+    virtual void QueueRelease();                 // slot 3, matched, 0x00837CE0
     virtual void Move(const Math::Vector4f &displacement, unsigned int activeGroups, float minDistance,
                       unsigned int &collisionFlags, float sharpness,
-                      const unsigned int *groupsMask); // new slot 4, matched, 0x00838240
-    virtual void SetCollision(bool enabled); // new slot 5, matched, 0x00837D00
-    virtual bool GetCollision(int a0);                // new slot 6, matched, 0x00837D20
-    virtual bool SetPosition(const float *pos);       // new slot 7, matched, 0x00838310
-    virtual Math::Vector4f *GetDebugPosition(Math::Vector4f *dst); // new slot 8, matched, 0x00838380
-    virtual void SetStepOffset(float offset);         // new slot 9, matched, 0x00837DD0
-    virtual void SetCollisionEnabled(bool enabled);    // new slot 10, matched, 0x00838410
-    virtual void SetInteraction(int value);           // new slot 11, matched, 0x00838460
-    virtual int GetInteraction();                     // new slot 12, matched, 0x008384B0
-    virtual void ReportSceneChanged();                // new slot 13, matched, 0x00837E20
-    virtual bool IsCollidingDown();  // new slot 14, folded with PhysicsControllerBox::IsCollidingDown (0x00838210)
-    virtual bool IsCollidingSides(); // new slot 15, matched, 0x00838220
-    virtual bool IsCollidingUp();    // new slot 16, matched, 0x00838230
-    virtual void SetUserObject(IControllerHitHandler *userObject); // new slot 17, matched, 0x00837FB0
-    virtual IControllerHitHandler *GetUserObject();                // new slot 18, matched, 0x00838010
-    virtual void SetTrigger(int trigger);                      // new slot 19, matched, 0x008385F0
-    virtual void SetActorUserData(void *userData);             // new slot 20, matched, 0x00838070
-    virtual void SetActorGroup(int group);                     // new slot 21, matched, 0x008380C0
-    virtual void SetShapesGroup(int arg);                      // new slot 22, matched, 0x00838650
-    virtual void SetGroupsMask(unsigned int mask);             // new slot 23, matched, 0x00838120
-    virtual NxCapsuleController *GetNxCapsuleController(); // new slot 24, folded with
-                                                               // PhysicsControllerBox::GetNxBoxController
-    virtual float GetRadius();                                 // new slot 25, matched, 0x00837E50
-    virtual bool SetRadius(float r);                           // new slot 26, matched, 0x00837EA0
-    virtual float GetHeight();                                 // new slot 27, matched, 0x00837F00
-    virtual bool SetHeight(float h);                           // new slot 28, matched, 0x00837F50
+                      const unsigned int *groupsMask);             // slot 4, matched, 0x00838240
+    virtual void SetCollision(bool enabled);                       // slot 5, matched, 0x00837D00
+    virtual bool GetCollision(int a0);                             // slot 6, matched, 0x00837D20
+    virtual bool SetPosition(const float *pos);                    // slot 7, matched, 0x00838310
+    virtual Math::Vector4f *GetDebugPosition(Math::Vector4f *dst); // slot 8, matched, 0x00838380
+    virtual void SetStepOffset(float offset);                      // slot 9, matched, 0x00837DD0
+    virtual void SetCollisionEnabled(bool enabled);                // slot 10, matched, 0x00838410
+    virtual void SetInteraction(int value);                        // slot 11, matched, 0x00838460
+    virtual int GetInteraction();                                  // slot 12, matched, 0x008384B0
+    virtual void ReportSceneChanged();                             // slot 13, matched, 0x00837E20
+    virtual bool IsCollidingDown();  // slot 14, folded with PhysicsControllerBox::IsCollidingDown (0x00838210)
+    virtual bool IsCollidingSides(); // slot 15, matched, 0x00838220
+    virtual bool IsCollidingUp();    // slot 16, matched, 0x00838230
+    virtual void SetUserObject(IControllerHitHandler *userObject); // slot 17, matched, 0x00837FB0
+    virtual IControllerHitHandler *GetUserObject();                // slot 18, matched, 0x00838010
+    virtual void SetTrigger(bool trigger);                         // slot 19, matched, 0x008385F0
+    virtual void SetActorUserData(void *userData);                 // slot 20, matched, 0x00838070
+    virtual void SetActorGroup(int group);                         // slot 21, matched, 0x008380C0
+    virtual void SetShapesGroup(int arg);                          // slot 22, matched, 0x00838650
+    virtual void SetGroupsMask(unsigned int mask);                 // slot 23, matched, 0x00838120
+    virtual ::NxController *GetNxController();                     // slot 24, 0x007B51E0
+    virtual float GetRadius();                                     // slot 25, matched, 0x00837E50
+    virtual bool SetRadius(float r);                               // slot 26, matched, 0x00837EA0
+    virtual float GetHeight();                                     // slot 27, matched, 0x00837F00
+    virtual bool SetHeight(float h);                               // slot 28, matched, 0x00837F50
     PhysicsControllerCapsule(PhysicsScene *s, NxCapsuleController *sh);
     PhysicsScene *scene;
     NxCapsuleController *shape;
-    union {
-        unsigned char collidingDown;
-        bool isCollidingDown;
-    };
-    union {
-        unsigned char collidingSides;
-        bool isCollidingSides;
-    };
-    union {
-        unsigned char collidingUp;
-        bool isCollidingUp;
-    };
-    union {
-        unsigned char collisionEnabled;
-        bool isCollisionEnabled;
-    };
-    char pad_0010[4]; // the constructor (0x00837D60) never writes it and no
-                      // virtual reads it; the allocation (0x00821EA9 call) pushes
-                      // 0x14
+    bool collidingDown;    // +0xC
+    bool collidingSides;   // +0xD
+    bool collidingUp;      // +0xE
+    bool collisionEnabled; // +0xF
+    char pad_0010[4];      // the constructor (0x00837D60) never writes it and no
+                           // virtual reads it; the allocation (0x00821EA9 call) pushes
+                           // 0x14
 };
 } // namespace Physics

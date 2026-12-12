@@ -10,6 +10,8 @@
 
 class GFxConstShapeNoStyles : public GFxShapeBase
 {
+    friend class GFxSwfPathData::PathsIterator;
+
   public:
     GFxConstShapeNoStyles() : pPaths(0)
     {
@@ -19,23 +21,23 @@ class GFxConstShapeNoStyles : public GFxShapeBase
                                    const GFxCharacter *pinst) const; // slot 3, 0x0094CA80 (forwards to 0x0094C540)
     virtual void Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                             GFxScale9GridInfo *s9g) const; // 0x0094C300
-    virtual void ComputeBound(GRectF *out) const;    // 0x00949730 -> 0x00948F80
+    virtual void ComputeBound(GRectF *out) const;          // 0x00949730 -> 0x00948F80
     virtual void MakeCompoundShape(GCompoundShape *cs,
-                                   Float tolerance) const; // 0x0094C330
-    virtual UInt32 vf07() const;                           // 0x009469F0
-    virtual bool vf08(const GFxShapeBase &other) const;    // 0x00948B90
-    virtual const UByte *vf16() const;                     // 0x004431A0: returns pPaths
-    virtual UInt vf17() const;                             // 0x004137B0 (Stub::ReturnZero)
-    virtual void vf18(UInt *a, UInt *b) const;             // 0x00946A10
-    virtual PathsIterator *GetPathsIterator() const;       // 0x0094A1E0
+                                   Float tolerance) const;               // 0x0094C330
+    virtual UInt32 vf07() const;                                         // 0x009469F0
+    virtual bool vf08(const GFxShapeBase &other) const;                  // 0x00948B90
+    virtual const void *GetPathData() const;                             // 0x004431A0: returns pPaths
+    virtual UInt vf17() const;                                           // 0x004137B0 (Stub::ReturnZero)
+    virtual void GetShapeAndPathCounts(UInt *shapes, UInt *paths) const; // 0x00946A10
+    virtual PathsIterator *GetPathsIterator() const;                     // 0x0094A1E0
 
     GFxSwfPathData::PathsIterator GetNativePathsIterator() const
     {
         return GFxSwfPathData::PathsIterator(this);
     }
-    UInt32 ComputeGeometryHash() const;       // 0x00948830
-    void ComputeBoundImpl(GRectF *out) const; // 0x00948F80: the bounds worker slot 5 forwards to
-    bool IsEqualGeometryImpl(const GFxShapeBase *other) const;             // 0x00947B00
+    UInt32 ComputeGeometryHash() const;                        // 0x00948830
+    void ComputeBoundImpl(GRectF *out) const;                  // 0x00948F80: the bounds worker slot 5 forwards to
+    bool IsEqualGeometryImpl(const GFxShapeBase *other) const; // 0x00947B00
     void MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const; // 0x0094A5E0
     bool PointTestLocal(const GPointF &pt, bool testShape,
                         const GFxCharacter *pinst) const; // 0x0094C540

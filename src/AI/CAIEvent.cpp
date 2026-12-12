@@ -52,16 +52,13 @@ unsigned int CAIEvent::GetSaveStructType()
 // FUNCTION: 0x0079BE40
 void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 {
-    unsigned int v = dueDay;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventDay, v);
-    unsigned int p = dueMilliseconds;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTime, p);
-    p = callerId;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventCallerID, p);
-    p = targetId;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTargetID, p);
-    p = kind;
-    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventID, p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventDay, dueDay);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTime, dueMilliseconds);
+    ObjectId objectId = callerId;
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventCallerID, objectId);
+    objectId = targetId;
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTargetID, objectId);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventID, kind);
 }
 
 // From src/AI/0x0079BED0_CAIEvent_WriteToSaveWithData.cpp
@@ -69,7 +66,7 @@ void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 void CAIEvent::WriteToSaveWithData(Gff4::BlockRef *saveStruct)
 {
     WriteBaseToSave(saveStruct);
-    if (data != 0)
+    if (scriptEvent != 0)
     {
         Gff4::BlockRef local =
             saveStruct->GetStructField(Gff4::FieldId::SavegameEventScript);
@@ -106,14 +103,11 @@ void CAIEvent::WriteToSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079BF60
 int CAIEvent::ReadBaseFromSave(Gff4::BlockRef *saveStruct)
 {
-    unsigned int a = dueDay;
-    dueDay = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventDay, a);
-    unsigned int b = dueMilliseconds;
-    dueMilliseconds = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTime, b);
+    dueDay = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventDay, dueDay);
+    dueMilliseconds = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTime, dueMilliseconds);
     callerId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventCallerID, callerId);
     targetId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTargetID, targetId);
-    b = kind;
-    kind = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, b);
+    kind = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, kind);
     data = 0;
     return true;
 }
@@ -127,15 +121,14 @@ int CAIEvent::ReadFromSaveWithData(Gff4::BlockRef *saveStruct)
     if (ev != 0)
     {
         Gff4::BlockRef buf = saveStruct->GetStructField(Gff4::FieldId::SavegameEventScript);
-        ok = ok & ev->ReadFromSave(&buf);
+        ok &= ev->ReadFromSave(&buf);
     }
-    void *result = ev;
     if (ok == 0)
     {
         delete ev;
-        result = 0;
+        ev = 0;
     }
-    data = result;
+    scriptEvent = ev;
     return ok;
 }
 
@@ -171,12 +164,11 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079C140
 void CAIEvent::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
-    Gff4::Template *t = templ;
-    t->AddField(Gff4::FieldId::SavegameEventDay, Gff4::FieldType(4));
-    t->AddField(Gff4::FieldId::SavegameEventTime, Gff4::FieldType(4));
-    t->AddField(Gff4::FieldId::SavegameEventCallerID, Gff4::FieldType(4));
-    t->AddField(Gff4::FieldId::SavegameEventTargetID, Gff4::FieldType(4));
-    t->AddField(Gff4::FieldId::SavegameEventID, Gff4::FieldType(4));
+    templ->AddField(Gff4::FieldId::SavegameEventDay, Gff4::FieldType(4));
+    templ->AddField(Gff4::FieldId::SavegameEventTime, Gff4::FieldType(4));
+    templ->AddField(Gff4::FieldId::SavegameEventCallerID, Gff4::FieldType(4));
+    templ->AddField(Gff4::FieldId::SavegameEventTargetID, Gff4::FieldType(4));
+    templ->AddField(Gff4::FieldId::SavegameEventID, Gff4::FieldType(4));
 }
 
 // From src/AI/0x0079C1B0_CAIEvent_DefineScriptEventSaveStruct.cpp

@@ -12912,7 +12912,7 @@ GraphicsSub	4	1
 Grid	52	19	92(10) 1(2) 88(1) 128(1)
 Group	100	5	32(1)
 GroupByName	176	46	
-GroupHostility	1	22	4(8)
+GroupHostility	4	1	""
 GroupIter	12	1	
 GroupSubmissionClass	1	1	
 GroupSubmissionStage	124	1	
@@ -13157,7 +13157,7 @@ Host	1888	1
 HostWindow	36	1	
 HostileTargetHandler	16	1	
 HostileTargetHandler::Target	8	1	
-HostilityRow	8	13	
+HostilityRow	8	1	""
 HttpManager	116	10	
 HttpManagerECString	28	1	
 HttpRequest	64	6	

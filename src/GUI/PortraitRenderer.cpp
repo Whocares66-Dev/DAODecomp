@@ -3,8 +3,10 @@
 
 #include "PCH/GamePCH.h"
 #include "Renderer/Renderer.h"
+#include "Renderer/ClearColor.h"
 #include "PortraitRenderer.h"
 #include "AIMaster.h"
+#include "ECFileAccess/Aliases.h"
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CAppearance.h"
@@ -13,7 +15,6 @@
 #include "GraphicsStructures/SceneCamera.h"
 #include "SaveGame.h"
 #include "TexManager/TextureManager.h"
-#include "Graphics/IRenderableNode.h"
 #include <dao_x87.h>
 
 extern CRules *g_rules;
@@ -44,39 +45,11 @@ static inline const ECBase::ECString *CameraName(const ECBase::ECString &name)
     return &name;
 }
 
-static inline const wchar_t *FindAliasPath(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name).c_str();
-}
-
 static inline const wchar_t *CharacterFolder(const CClientExoApp *app)
 {
     const SaveGame &save = *app->saveGame;
     return save.characterFolderName.c_str();
 }
-
-namespace
-{
-struct ClearColorValue : Renderer::ClearColor
-{
-    inline ClearColorValue(float red, float green, float blue, float alpha)
-    {
-        r = red;
-        g = green;
-        b = blue;
-        a = alpha;
-    }
-};
-
-} // namespace
-
-extern CClientOptions *g_ClientOptions;
-
-template void std::vector<ECBase::ECString>::resize(size_type count);
-
-template void std::vector<TintBlock>::push_back(const TintBlock &value);
-
-Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
 
 // FUNCTION: 0x007F3120
 void PortraitRenderer::UpdateGraphicsObject()
@@ -321,7 +294,7 @@ void PortraitRenderer::SavePortraitImage(const wchar_t *name)
         if (renderer != 0 && sourceCreature != 0)
         {
             ECBase::ECString result;
-            ECBase::ECString::Format(&result, L"%ls%ls\\%ls", FindAliasPath(L"PLAYERS"), CharacterFolder(app),
+            ECBase::ECString::Format(&result, L"%ls%ls\\%ls", FindAlias(L"PLAYERS").c_str(), CharacterFolder(app),
                                      path.c_str());
             renderer->QueueScreenshot(
                 Renderer::ShaderParameter(result, 3, 0, Renderer::ShaderParameter::Vec4I(), 0, 1, -1));
@@ -382,7 +355,10 @@ void PortraitRenderer::Setup()
         Eclipse::IGraphicsInternal *graphics = g_graphics;
         renderer = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(), targetTexture);
         renderer->flag7C = false;
-        renderer->SetClearColor(ClearColorValue(0.0f, 0.0f, 0.0f, 0.0f));
+        {
+            Renderer::ClearColor color = {0.0f, 0.0f, 0.0f, 0.0f};
+            renderer->SetClearColor(color);
+        }
         scene->offscreenTarget = renderer;
         scene->drawEnabled = false;
         scene->forceSeparateAlphaBlend = true;

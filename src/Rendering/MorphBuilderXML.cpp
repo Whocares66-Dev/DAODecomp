@@ -9,7 +9,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
+#include "Gff4/ReadList.h"
 #include "Gff4/ReadFloatVector3.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
@@ -647,33 +647,6 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
 
 namespace GraphicsStructures
 {
-static inline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
-{
-    int offset;
-    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
-    return offset;
-}
-
-static inline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader, const Gff4::Field *field)
-{
-    if (!field || MorphListOffset(reader, *field) == -1)
-    {
-        list.base = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-    else
-    {
-        const int offset = MorphListOffset(reader, *field);
-        const unsigned type = static_cast<unsigned short>(field->typeWord);
-        list.base = reader.image->Data() + offset;
-        list.image = reader.image;
-        list.imageSize = reader.imageSize;
-        list.elementType = type;
-    }
-}
-
 // These two inlined calls preserve VC8's string-temporary layout and push_back
 // argument order in both name-list loops.
 static inline void AppendMorphEntry(ECBase::ECDynArray<ECBase::ECString> &names, const ECBase::ECString &name)
@@ -746,7 +719,7 @@ bool MorphBuilderXML::Load(const Gff4::ImageView *source)
 
         ok = true;
         field = root.GetTemplateView().FindFieldById(Gff4::FieldId::MorphNodes);
-        InitMorphNodeList(list, root, field);
+        Gff4::ReadListField(list, root, field);
         for (count = 0; count < ListCount(list); ++count)
         {
             Gff4::StructReader reader = list.GetStructElement(count);

@@ -105,9 +105,14 @@ D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3D
 D3DDriver::D3DRenderTarget::D3DRenderTarget(IDirect3DSurface9 *colour, IDirect3DSurface9 *depth, bool sharesDepth,
                                             D3DGraphicsDriver *drv, int mipLevel, D3DTexture2D *tex,
                                             unsigned char useDeviceDepth)
-    : Graphics::RenderTarget(), D3DResetable(drv), level((widthScale = -1.0f, heightScale = -1.0f, mipLevel)),
-      texture(tex), useDeviceDepthStencil(useDeviceDepth), depthSurfaceNotOwned(sharesDepth)
+    : Graphics::RenderTarget(), D3DResetable(drv)
 {
+    widthScale = -1.0f;
+    heightScale = -1.0f;
+    level = mipLevel;
+    texture = tex;
+    useDeviceDepthStencil = useDeviceDepth;
+    depthSurfaceNotOwned = sharesDepth;
     isTexture2DTarget = 1;
     isBackBuffer = false;
     backBufferIndex = -1;
@@ -261,7 +266,7 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9 *device)
     static_cast<D3DTextureCubeMap *>(texture)->CreateDeviceTexture(device, w, h);
     IDirect3DCubeTexture9 *cube = static_cast<D3DTextureCubeMap *>(texture)->GetBaseTexture();
     IDirect3DSurface9 *surface = 0;
-    cube->GetCubeMapSurface(static_cast<D3DCUBEMAP_FACES>(face), level, &surface);
+    cube->GetCubeMapSurface(face, level, &surface);
     colorSurface = surface;
 }
 
@@ -273,15 +278,18 @@ static inline IDirect3DDevice9 *GetD3DDevice(D3DDriver::D3DGraphicsDriver *drive
 // FUNCTION: 0x00876DE0
 void D3DDriver::D3DRenderTarget::BindAsRenderTarget(int index, bool colour, bool depth)
 {
-    if (colour && (static_cast<unsigned char>(flags >> 2) & 1))
+    bool hasColor = (flags & 4) != 0;
+    if (colour && hasColor)
     {
         GetD3DDevice(driver)->SetRenderTarget(index, GetColorSurface());
     }
-    if (depth && (static_cast<unsigned char>(flags >> 1) & 1))
+    bool hasDepth = (flags & 2) != 0;
+    if (depth && hasDepth)
     {
         GetD3DDevice(driver)->SetDepthStencilSurface(GetDepthSurface());
     }
-    if (!(static_cast<unsigned char>(flags >> 1) & 1) && index == 0)
+    hasDepth = (flags & 2) != 0;
+    if (!hasDepth && index == 0)
     {
         GetD3DDevice(driver)->SetDepthStencilSurface(0);
     }
@@ -317,11 +325,10 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
         lost = false;
         if (isBackBuffer)
         {
-            unsigned char hasColor = (flags >> 2) & 1;
-            if (hasColor != 0)
+            bool hasColor = (flags & 4) != 0;
+            if (hasColor)
             {
-                IDirect3DDevice9 *dev = device;
-                dev->GetBackBuffer(0, backBufferIndex, D3DBACKBUFFER_TYPE_MONO, &colorSurface);
+                device->GetBackBuffer(0, backBufferIndex, D3DBACKBUFFER_TYPE_MONO, &colorSurface);
                 D3DSURFACE_DESC desc;
                 colorSurface->GetDesc(&desc);
                 width = desc.Width;
@@ -332,8 +339,9 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
                     vp->Set(vp->GetLeft(), vp->GetTop(), desc.Width, desc.Height, vp->GetY(), vp->GetMax());
                 }
             }
-            unsigned char hasDepth = (flags >> 1) & 1;
-            if (hasDepth != 0 || (static_cast<unsigned char>(flags) & 1) != 0)
+            bool hasDepth = (flags & 2) != 0;
+            bool hasStencil = (flags & 1) != 0;
+            if (hasDepth || hasStencil)
             {
                 device->GetDepthStencilSurface(&depthSurface);
             }

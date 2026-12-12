@@ -1,11 +1,11 @@
 #include "PCH/GUIPCH.h"
 #include "GUI/GUIOptions.h"
 #include "CClientOptions.h"
-#include "CClientExoApp.h"
-#include "IGUISystem.h"
 #include "SmartData/TokenManager.h"
 
 extern CClientOptions *g_ClientOptions;
+
+Messages::ClassInfo GUI::GUIOptions::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x0072EA80
 GUI::GUIOptions::GUIOptions() : GUIScene(L"Options", L"OptionsMenu", 6, 0, 0)
@@ -17,14 +17,19 @@ GUI::GUIOptions::~GUIOptions()
 {
 }
 
-Messages::ClassInfo GUI::GUIOptions::s_classInfo = {-1, 0};
+// FUNCTION: 0x0072EB60 [thunk]:GUI::GUIOptions::`vector deleting destructor'
 
-// From src/GUI/0x0072EB90_GUI_GUIOptions_GetClassInfo.cpp
+// FUNCTION: 0x0072EB70 [thunk]:GUI::GUIOptions::`vector deleting destructor'
+
+// FUNCTION: 0x0072EB80 [thunk]:GUI::GUIOptions::`vector deleting destructor'
+
 // FUNCTION: 0x0072EB90
 Messages::ClassInfo *GUI::GUIOptions::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x0072EBC0 GUI::GUIOptions::`scalar deleting destructor'
 
 // FUNCTION: 0x0072EBE0
 void GUI::GUIOptions::OnShow()

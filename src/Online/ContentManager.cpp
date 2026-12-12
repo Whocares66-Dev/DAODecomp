@@ -576,10 +576,10 @@ int ContentManager::IncrementInstallFailCount(ECBase::ECString *contentId)
 
 // From src/Online/0x004AB430_ContentManager_SelectPurchaseOffer.cpp
 // FUNCTION: 0x004AB430
-void ContentManager::SelectPurchaseOffer(ECBase::ECString *offerId)
+void ContentManager::SelectPurchaseOffer(const ECBase::ECString &offerId)
 {
     purchaseAlreadyOwn.Set(false);
-    purchaseOfferId.Set(*offerId);
+    purchaseOfferId.Set(offerId);
     RefreshPurchaseOffer();
 }
 

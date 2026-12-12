@@ -193,13 +193,13 @@ static inline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::
 
 } // namespace GraphicsStructures
 
-static __forceinline void WriteModelChildEntry(const std::pair<Gff4::FlatFile *, unsigned> &entry, Gff4::FlatRef child)
+static __forceinline void WriteModelChildEntry(const Gff4::FlatBlockRef &entry, Gff4::FlatRef child)
 {
-    unsigned offset = static_cast<unsigned char *>(child.GetDataPtr()) - entry.first->data.Begin();
-    memcpy(entry.first->data.Begin() + entry.second + sizeof(unsigned), &offset, sizeof(offset));
+    unsigned offset = static_cast<unsigned char *>(child.GetDataPtr()) - entry.file->data.Begin();
+    memcpy(entry.file->data.Begin() + entry.offset + sizeof(unsigned), &offset, sizeof(offset));
     // The first word identifies a struct reference and its template.
     unsigned tag = child.index | 0x40000000;
-    memcpy(entry.first->data.Begin() + entry.second, &tag, sizeof(tag));
+    memcpy(entry.file->data.Begin() + entry.offset, &tag, sizeof(tag));
 }
 
 // FUNCTION: 0x00596940
@@ -1603,7 +1603,7 @@ int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString 
     if (strings)
     {
         // The insertion result is discarded. Reuse its stack storage for the list reference.
-        FlatRef &ref = *::new (&registration) FlatRef;
+        FlatListRef &ref = *::new (&registration) FlatListRef;
         ref.file = this;
         ref.offset = offset;
         for (unsigned int index = 0; index < count; ++index)
@@ -2798,13 +2798,12 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
         {
             unsigned blockOffset = file->AddCountedBlock(offsets.size(), 0);
             ref->SetOffsetField(ref->GetTemplateView().FindFieldById(6999), blockOffset);
-            std::pair<Gff4::FlatFile *, unsigned> list = file->GetBlockRef(blockOffset);
+            Gff4::FlatBlockRef list = file->GetBlockRef(blockOffset);
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
                 const unsigned long &childOffset = offsets[i];
-                std::pair<Gff4::FlatFile *, unsigned> entry(list.first,
-                                                            list.second + sizeof(unsigned) + i * 2 * sizeof(unsigned));
+                Gff4::FlatBlockRef entry(list.file, list.offset + sizeof(unsigned) + i * 2 * sizeof(unsigned));
                 Gff4::FlatRef child;
                 WriteModelChildEntry(entry, *file->GetRefAtOffset(&child, childOffset));
             }
@@ -3039,13 +3038,12 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
         {
             unsigned block = file->AddCountedBlock(offsets.size(), 0);
             ref->SetOffsetField(ref->GetTemplateView().FindFieldById(6999), block);
-            std::pair<Gff4::FlatFile *, unsigned> list = file->GetBlockRef(block);
+            Gff4::FlatBlockRef list = file->GetBlockRef(block);
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
                 const unsigned long &childOffset = offsets[i];
-                std::pair<Gff4::FlatFile *, unsigned> entry(list.first,
-                                                            list.second + sizeof(unsigned) + i * 2 * sizeof(unsigned));
+                Gff4::FlatBlockRef entry(list.file, list.offset + sizeof(unsigned) + i * 2 * sizeof(unsigned));
                 Gff4::FlatRef child;
                 WriteModelChildEntry(entry, *file->GetRefAtOffset(&child, childOffset));
             }

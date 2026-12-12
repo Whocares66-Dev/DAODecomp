@@ -73,11 +73,10 @@ float Animation::WeightTween::Update(float dt)
     int mode = interpolationMode;
     if (mode != 0)
     {
-        float sum = elapsedSeconds + dt;
-        elapsedSeconds = sum;
+        elapsedSeconds += dt;
         if (mode == 1 || mode == 2)
         {
-            float x = sum * fractionPerSecond;
+            float x = elapsedSeconds * fractionPerSecond;
             if (!(x <= 0.0f))
             {
                 if (x >= 1.0f)
@@ -91,10 +90,10 @@ float Animation::WeightTween::Update(float dt)
             }
             return currentWeight;
         }
-        else if (mode == 3 && sum > 0.0f)
+        else if (mode == 3 && elapsedSeconds > 0.0f)
         {
-            float *p = curve;
-            if (p[6] <= sum)
+            const float *p = curve;
+            if (p[6] <= elapsedSeconds)
             {
                 if (fadeIn != 0)
                 {
@@ -107,7 +106,7 @@ float Animation::WeightTween::Update(float dt)
             float s = curveSearchStart;
             float lo = s;
             float hi = 1.0f;
-            float loT = sum - dt;
+            float loT = elapsedSeconds - dt;
             float hiT = p[6];
             double threshold = s_curveSearchThreshold;
             while (threshold < fabs(dt))
@@ -115,23 +114,29 @@ float Animation::WeightTween::Update(float dt)
                 float t = (elapsedSeconds - loT) / (hiT - loT);
                 s = (1.0f - t) * lo + hi * t;
 
-                float v = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[0] + s * 3.0 * (1.0 - s) * (1.0 - s) * p[2] +
-                          s * 3.0 * s * (1.0 - s) * p[4] + s * s * s * p[6];
-                dt = elapsedSeconds - v;
+                const double time0 = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[0];
+                const double time1 = s * 3.0 * (1.0 - s) * (1.0 - s) * p[2];
+                const double time2 = s * 3.0 * s * (1.0 - s) * p[4];
+                const double time3 = s * s * s * p[6];
+                const float sampleTime = time0 + time1 + time2 + time3;
+                dt = elapsedSeconds - sampleTime;
                 if (dt > 0.0f)
                 {
                     lo = s;
-                    loT = v;
+                    loT = sampleTime;
                 }
                 else
                 {
                     hi = s;
-                    hiT = v;
+                    hiT = sampleTime;
                 }
             }
 
-            currentWeight = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[1] + s * 3.0 * (1.0 - s) * (1.0 - s) * p[3] +
-                            s * 3.0 * s * (1.0 - s) * p[5] + s * s * s * p[7];
+            const double weight0 = (1.0 - s) * (1.0 - s) * (1.0 - s) * p[1];
+            const double weight1 = s * 3.0 * (1.0 - s) * (1.0 - s) * p[3];
+            const double weight2 = s * 3.0 * s * (1.0 - s) * p[5];
+            const double weight3 = s * s * s * p[7];
+            currentWeight = weight0 + weight1 + weight2 + weight3;
             if (fadeIn != 0)
                 currentWeight = 1.0f - currentWeight;
         }

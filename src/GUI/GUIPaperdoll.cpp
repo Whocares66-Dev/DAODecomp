@@ -1232,12 +1232,6 @@ float GUI::GUIPaperdoll::GetNeckThickness()
     return SliderValueFromWeight(0x21, neckThickness, false, true);
 }
 
-// From src/GUI/0x00A27970_SoftwareResample.cpp
-// Candidate for 0x00A27970 SoftwareResample.
-
-void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
-                             int srcWidth, int srcHeight, int srcPitch, int mode);
-
 // FUNCTION: 0x007FF310
 void GUI::GUIPaperdoll::SetPortraitLookUpDown(float value)
 {

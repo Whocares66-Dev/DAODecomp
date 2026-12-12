@@ -421,11 +421,12 @@ bool AnimBase::SetPosition(Vector3 *position)
 }
 // From src/Animation/0x00A5CEB0_AnimBase_LoadModel.cpp
 // FUNCTION: 0x00A5CEB0
-bool AnimBase::LoadModel(ECBase::ECString *a, unsigned int name, int b, int c, Math::Vector4f *d, const Quaternion *e, int f)
+bool AnimBase::LoadModel(const ECBase::ECString *modelName, unsigned int name, int b, int c, Math::Vector4f *d,
+                         const Quaternion *e, int f)
 {
     ECBase::ECString key;
     FormatModelKey(name, &key);
-    bool ok = modelLods->LoadModel(a, key, name, b, c, f);
+    bool ok = modelLods->LoadModel(modelName, key, name, b, c, f);
     if (ok)
     {
         SetPosition(d);

@@ -376,7 +376,7 @@ buildFilter:
             }
         }
     }
-    filter = new FrameBufferFilter(&name, &material);
+    filter = new FrameBufferFilter(name, material);
 }
 
 // From

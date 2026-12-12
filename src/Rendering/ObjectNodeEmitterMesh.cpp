@@ -1,6 +1,7 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
 #include "GraphicsStructures/Array.h"
+#include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/MeshParticle.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -277,16 +278,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
-// The caller skips empty arrays. Keep the array's own bounds check and fallback
-// separate so VC8 emits both tests before GetShapeVolume.
-static inline const Physics::ShapeRef *CheckedFirstShape(const Physics::ShapeRef *first, unsigned int count)
-{
-    if (count > 0)
-        return first;
-    return &ECBase::ECDynArray<Physics::ShapeRef>::s_default;
-}
-
-// NONMATCHING: 65 bytes differ; stack slots, register allocation and instruction order in the particle and spawn loops
+// NONMATCHING: 47 bytes differ; register allocation and instruction order in the particle and spawn loops
 // FUNCTION: 0x00583F80
 template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(bool presimulate, float presimulateTime)
 {
@@ -391,9 +383,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                     Physics::PhysicsActor *actor = it->actor;
                     if (actor == 0)
                         continue;
-                    unsigned int shapeCount = actor->shapes.InlineSize();
-                    const Physics::ShapeRef *shape =
-                        shapeCount != 0 ? CheckedFirstShape(actor->shapes.RawFirst(), shapeCount) : 0;
+                    const ECBase::ECDynArray<Physics::ShapeRef> &actorShapes = actor->shapes;
+                    const Physics::ShapeRef *shape = actorShapes.size() != 0 ? &actorShapes[0] : 0;
                     if (shape == 0)
                         continue;
                     float volume = Physics::GetShapeVolume(shape->ptr);

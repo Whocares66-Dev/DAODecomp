@@ -70,14 +70,7 @@ static inline float LengthXYZ(__m128 v)
 {
     Math::Vector4f t;
     t.v = v;
-    return sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
-}
-
-static __forceinline void ReverbFromTrigger(CCTriggerAudioReverb *t)
-{
-    ECBase::ECString s;
-    s = t->reverbString;
-    SoundManager::Get()->SetReverbPreset(s, 0.0f, -1.0f);
+    return LengthXYZ(t);
 }
 
 // VC8 emits these save template IDs in reverse order in .bss.
@@ -690,9 +683,7 @@ int CCTriggerAudioVolume::Load(CResGFF *gff, unsigned int *gffStruct, Gff4::Bloc
                 diff.v = _mm_sub_ps(position.v, p->simd);
                 Math::Vector4f copy;
                 _mm_store_ps(&copy.x, diff.v);
-                double cur = boundingRadius;
-                float len = LengthXYZ(diff);
-                boundingRadius = (cur > len) ? boundingRadius : LengthXYZ(copy.v);
+                boundingRadius = boundingRadius > LengthXYZ(diff) ? boundingRadius : LengthXYZ(copy.v);
             }
         }
     }
@@ -889,7 +880,9 @@ void CCTriggerAudioReverb::OnExit(bool controlled)
                 CCTriggerAudioReverb *t = static_cast<CCTriggerAudioReverb *>(g_clientExoApp->GetTriggerById(id));
                 if (t != 0)
                 {
-                    ReverbFromTrigger(t);
+                    ECBase::ECString preset;
+                    preset = t->reverbString;
+                    SoundManager::Get()->SetReverbPreset(preset, 0.0f, -1.0f);
                 }
             }
             else

@@ -1321,6 +1321,8 @@ static void __fastcall ClearAndDeleteSoundProjectsInner(WStringMap<EclipsePrivat
 
 // FUNCTION: 0x005B8130 Map<int,ECBase::ECDynArray<int> *>::Erase
 
+// FUNCTION: 0x005B81A0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::~ECDynArray
+
 // FUNCTION: 0x005B81E0 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::RemoveAt
 
 // FUNCTION: 0x005B82A0
@@ -1363,6 +1365,8 @@ unsigned char SoundManager::UnloadProject(const ECBase::ECString *name, unsigned
 
 // Emitted by SoundProjectMap's constructor at 0x005B8B40.
 // FUNCTION: 0x005B8710 WStringMap<EclipsePrivate::CContentBank *>::WStringMap
+
+// FUNCTION: 0x005B8820 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::ECDynArray(unsigned int)
 
 // From src/Audio/0x005B8890_SoundManager_PickRandomSoundSetEntry.cpp
 // FUNCTION: 0x005B8890
