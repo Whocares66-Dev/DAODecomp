@@ -30,12 +30,17 @@ Full list: inv_base.tsv (file, line, col, cast kind, from, to, API).
 | Math::Vector4f | yes, 16 bytes, 16-aligned, trivial default constructor | members/locals built with no call (AABB::AABB 0x00451C10 stores only x, y, z); out-of-line operator= 0x00461FA0 (self check + 4 dword moves); its own aligned statics UnitW 0x00461FD0 (0x00C1EEF0) and UnitZW 0x0053DD30, no atexit. |
 | Math::Point4f | yes (a Vector4f with a (0,0,0,1) constructor) | constructor 0x00462180 reached through the vector constructor iterator (16-byte elements): Array<Point4f>::operator= 0x005728C0, SetCapacity 0x00572980, CCPlaceable::GetModelTopHeight's 8 corners. A different default constructor from Vector4f's (trivial) and Vector3f's (zeroes x, y, z only). |
 | Math::PointUA4f | yes, unaligned, has a destructor | GetOrigin 0x00456320's static 0x00C1EB34 is not 16-aligned and registers an atexit destructor (0x00AD53F0, an empty body); Array<PointUA4f> 0x00A5A140/0x00A59FB0 use the eh vector constructor iterator with destructor 0x005BDCF0 and a count cookie. Its constructor code is folded with Point4f's (ICF), but the destructor and the alignment differ. |
-| Math::VectorUA4f | yes, unaligned, out-of-line constructors, has a destructor | VectorUA4f::Zero 0x004CBFE0 and UnitW 0x004CC020 build unaligned statics through the copy constructor 0x00933D70 and register atexit destructors (0x00AD57E0, 0x00AD57F0). |
-| Math::Float4 | yes (not VectorUA4f), unaligned, no destructor | Float4::Zero 0x004D4E50 builds its static 0x00C2C014 through the (x, y, z, w) constructor code 0x004D4DD0 (folded with VectorUA4f's) and registers no atexit: its type has no destructor, VectorUA4f's has one. std::vector<Math::Vector4f>'s resize(n, T) 0x0046C2F0 takes the element by value, which VC8 refuses for a 16-aligned type (C2719). |
+| Math::VectorUA4f | unaligned, out-of-line constructors | The lightmap offset and scale in Object::SetLightmapOnMeshNodes (0x00545A90) has no exit handler. Adding a destructor here introduces 52 extra bytes in VC8. |
+| Quaternion | unaligned, empty destructor | Zero (0x004CBFE0) and UnitW (0x004CC020) build their statics at 0x00C2BEC8 and 0x00C2BEEC through the shared copy at 0x00933D70 and register empty exit handlers at 0x00AD57E0 and 0x00AD57F0. |
+| Math::Float4 | unaligned, no destructor | Float4::Zero (0x004D4E50) constructs its static at 0x00C2C014 via the four-float constructor at 0x004D4DD0 and registers no exit handler. The by-value element of resize at 0x0046C2F0 rules out a 16-aligned type (VC8 C2719). |
 | __m128, float[4] | not classes | the payload of Vector4f (`v`) / Vector3f (`simd`); `*(__m128 *)&vec` views are the member. |
 
-Conclusion: no two of the seven names are one class. Every pair differs in a constructor, a destructor or the alignment
-the exe shows, so there is nothing to merge; the library's names stay.
+The bool constructor at 0x004CC060 selects UnitW or Zero and copies four floats with x87 loads and stores.
+Its ten direct GOG calls include the blueprint rotation at +4 (0x00571F0A) and the face rotation reset
+at node +0xF0 (0x0055E1D4). InitNode copies the former to node +0xE0 (0x0057223F). The linked build
+resolves all ten calls, the 21 direct UnitW calls and the one Zero call to the corresponding helpers.
+The Quaternion base class models the shared storage. Folded code alone cannot prove historical inheritance
+or distinguish every use of Float4 from VectorUA4f.
 
 ## 3. The 3-vector API: what the callers really pass
 

@@ -145,32 +145,27 @@ bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, c
 }
 
 // FUNCTION: 0x005718A0
-void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Math::VectorUA4f &parentRotation,
+void GraphicsStructures::ObjectNodeBlueprint::ComputeBindMatrices(const Quaternion &parentRotation,
                                                                   const Vector3f &parentPosition)
 {
-    Quaternion local_80;
-    Quaternion::Multiply(&local_80, reinterpret_cast<const Quaternion &>(parentRotation),
-                         *(const Quaternion *)&rotation);
-    Math::Vector4f local_60;
-
-    Vector3 *pfVar4 = Quaternion::RotateVector(
-        (Vector3 *)&local_60, reinterpret_cast<const Quaternion *>(&parentRotation), (const Vector3 *)&translation);
-    __m128 rot = *(__m128 *)pfVar4;
+    Quaternion worldRotation;
+    Quaternion::Multiply(&worldRotation, parentRotation, rotation);
+    Math::Vector4f offset;
+    const Math::Vector4f *rotated = Quaternion::RotateVector(&offset, &parentRotation, (const Vector3 *)&translation);
+    __m128 delta = rotated->v;
     __m128 pos = parentPosition.simd;
-    Vector3f position(_mm_add_ps(pos, rot));
-    Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix.m, &local_80.x, &position.x);
-    Math::Matrix4x4f local_50;
-    const Math::Matrix4x4f *inv = bindMatrix.InverseRigid(&local_50);
-
+    Vector3f position(_mm_add_ps(pos, delta));
+    Math::Matrix4x4f::FromQuaternionTranslation(bindMatrix.m, &worldRotation.x, &position.x);
+    Math::Matrix4x4f inverse;
+    const Math::Matrix4x4f *inv = bindMatrix.InverseRigid(&inverse);
     bindInverseMatrix.row[0] = inv->row[0];
     bindInverseMatrix.row[1] = inv->row[1];
     bindInverseMatrix.row[2] = inv->row[2];
     bindInverseMatrix.row[3] = inv->row[3];
-
     unsigned n = children.size();
     for (unsigned i = 0; i < n; i++)
     {
-        children[i]->ComputeBindMatrices(*reinterpret_cast<const Math::VectorUA4f *>(&local_80), position);
+        children[i]->ComputeBindMatrices(worldRotation, position);
     }
 }
 
@@ -264,9 +259,9 @@ ECBase::ECString *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0xC0()
 }
 
 // folded in the exe with 0x006EF100
-float *GraphicsStructures::ObjectNodeBlueprint::GetRestRotation()
+const Quaternion &GraphicsStructures::ObjectNodeBlueprint::GetRestRotation() const
 {
-    return &rotation.x;
+    return rotation;
 }
 
 // FUNCTION: 0x00571DA0
@@ -382,10 +377,7 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
 void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, ObjectNode *node,
                                                        Graphics::GraphicsDriver *)
 {
-    node->localRotation.x = rotation.x;
-    node->localRotation.y = rotation.y;
-    node->localRotation.z = rotation.z;
-    node->localRotation.w = rotation.w;
+    node->localRotation = rotation;
     node->restTranslation.v = translation.v;
     node->localScale.v = scale.v;
     node->owner = owner;

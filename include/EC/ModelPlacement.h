@@ -7,7 +7,8 @@
 #include "EC/ModelPlacementOverrides.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/ObjectParams.h"
-#include "Math/VectorUA4f.h"
+#include "Math/Vector3f.h"
+#include "Quaternion.h"
 #include "Gff4/ListReader.h"
 namespace Graphics { class IBaseObject; }
 namespace Gff4
@@ -17,33 +18,6 @@ class StructReader;
 
 namespace EC
 {
-
-struct Block24
-{
-    float positionX, positionY, positionZ, unkC, orientationX, orientationY, orientationZ, orientationW, scale;
-    Block24()
-    {
-        positionX = 0.0f;
-        positionY = 0.0f;
-        positionZ = 0.0f;
-        orientationX = 0.0f;
-        orientationY = 0.0f;
-        orientationZ = 0.0f;
-        orientationW = 1.0f;
-        scale = 1.0f;
-    }
-    Block24(const Block24 &o)
-    {
-        positionX = o.positionX;
-        positionY = o.positionY;
-        positionZ = o.positionZ;
-        orientationX = o.orientationX;
-        orientationY = o.orientationY;
-        orientationZ = o.orientationZ;
-        orientationW = o.orientationW;
-        scale = o.scale;
-    }
-};
 
 class __declspec(align(16)) ModelPlacement
 {
@@ -57,7 +31,9 @@ class __declspec(align(16)) ModelPlacement
     ModelPlacement(const ModelPlacement &);                 // 0x005CEE60
     void ReadLightmapAtlases(Gff4::StructReader *);         // 0x00A29690
 
-    Block24 transform;                             // +0x00
+    Vector3f position;                             // +0x00
+    Quaternion orientation;                        // +0x10
+    float scale;                                   // +0x20
     ECBase::ECString defaultAnimation;             // +0x24 (GFF 0xDB0 EnvModelDefaultAnimation)
     ECBase::ECString blendTreeName;                // +0x40 (GFF 0xDB1 EnvModelBlendTreeName)
     ModelPlacementOverrides overrides;             // +0x5C

@@ -4,6 +4,7 @@
 // From
 // src/Conversation/0x007CE9A0_EC_Cutscene_Actor_ActionAnimateFace_Update.cpp
 #include "PCH/GamePCH.h"
+#include "Quaternion.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 #include "CameraRig.h"
@@ -911,7 +912,7 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ResetAppliedGad()
     zero.y = 0.0f;
     zero.z = 0.0f;
     gad.v = zero.v;
-    const Math::VectorUA4f *u = Math::VectorUA4f::UnitW();
+    const Quaternion *u = Quaternion::UnitW();
     appliedGadRotation.x = u->x;
     appliedGadRotation.y = u->y;
     appliedGadRotation.z = u->z;
@@ -2400,7 +2401,7 @@ void EC::Cutscene::Actor::GetModelPlacement(Math::Vector4f *position, Quaternion
         }
         if (third != 0)
         {
-            const float *p = &Math::VectorUA4f::UnitW()->x;
+            const float *p = &Quaternion::UnitW()->x;
             third->x = p[0];
             third->y = p[1];
             third->z = p[2];
@@ -3755,7 +3756,7 @@ int __fastcall EC::Cutscene::VectorIndexOf<EC::Cutscene::Actor::ClipRecord>(
 // FUNCTION: 0x007D3A90
 Quaternion *EC::Cutscene::Actor::GetExtendedGadOrientation(Quaternion *out)
 {
-    *out = *(Quaternion *)Math::VectorUA4f::UnitW();
+    *out = *Quaternion::UnitW();
     for (BlendGadRecord *it = extendedList.Begin(); it != extendedList.End(); ++it)
     {
         if (it->flag && it->weight < 0.0f)
@@ -4512,7 +4513,7 @@ void EC::Cutscene::Actor::ApplyBlendGads()
             offset.y = v.y * t;
             offset.z = v.z * t;
             Quaternion q;
-            Quaternion::Slerp(&q, (const Quaternion *)Math::VectorUA4f::UnitW(), &it->orientation, t);
+            Quaternion::Slerp(&q, Quaternion::UnitW(), &it->orientation, t);
             Math::Vector4f curPos;
             Math::Vector4f place(_mm_add_ps(GetStageLocalPosition(&curPos)->v, offset.v));
             SetStagePlace(&place, 0);
@@ -4642,7 +4643,7 @@ void EC::Cutscene::Actor::Advance(float dt, float t, bool flag)
     zero.y = 0.0f;
     zero.z = 0.0f;
     clipTravelPosition.v = zero.v;
-    float *pf = (float *)Math::VectorUA4f::UnitW();
+    const float *pf = &Quaternion::UnitW()->x;
     clipTravelOrientation.x = pf[0];
     int curCat = -1;
     clipTravelOrientation.y = pf[1];
@@ -6548,8 +6549,8 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         lodOriginPos.v = position.v;
         // A 4-aligned slot (Math::Vector4f would be 16-aligned and move the frame).
         Quaternion ori;
-        lodOriginOri = *(Quaternion *)reader->ReadFloatVector4ById(
-            (Math::Vector4f *)&ori, 0x1397, const_cast<Math::VectorUA4f *>(Math::VectorUA4f::UnitW()));
+        lodOriginOri = *(Quaternion *)reader->ReadFloatVector4ById((Math::Vector4f *)&ori, 0x1397,
+                                                                   const_cast<Quaternion *>(Quaternion::UnitW()));
     }
     henchmanActions = ReadActionList(reader, 0x13bb);
     henchmanTag = reader->ReadWStringById(0x13ba, ECString());

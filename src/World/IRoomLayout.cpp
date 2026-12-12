@@ -179,21 +179,16 @@ Graphics::IBaseObject *IRoomLayout::GetSceneObject(unsigned int index)
 // FUNCTION: 0x00A288E0
 void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
 {
-    Gff4::TemplateView view;
     placement->objectParams.objectId = -1;
     const wchar_t *fallback = 0;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xD2D);
+    Gff4::Field *field = reader->GetTemplateView().FindFieldById(0xD2D);
     placement->objectParams.name.Assign(reader->ReadStringPtr(field, &fallback));
-    placement->transform.positionX = 0.0f;
-    placement->transform.positionY = 0.0f;
-    placement->transform.positionZ = 0.0f;
-    Math::VectorUA4f *orientation = new (&view) Math::VectorUA4f(true);
-    placement->transform.orientationX = orientation->x;
-    placement->transform.orientationY = orientation->y;
-    placement->transform.orientationZ = orientation->z;
+    placement->position.x = 0.0f;
+    placement->position.y = 0.0f;
+    placement->position.z = 0.0f;
+    placement->orientation = Quaternion(true);
     fallback = 0;
-    placement->transform.orientationW = orientation->w;
-    field = reader->GetTemplateView(&view)->FindFieldById(0xD2E);
+    field = reader->GetTemplateView().FindFieldById(0xD2E);
     placement->objectParams.word.Assign(reader->ReadStringPtr(field, &fallback));
     placement->objectParams.pool.Assign(L"-1");
 }
@@ -562,27 +557,28 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     defaults.y = 0.0f;
     defaults.z = 0.0f;
     defaults.w = 1.0f;
-    *(__m128 *)&rec->transform = v80.v;
+    rec->position.simd = v80.v;
 
-    const Math::Vector4f *q = rd->ReadFloatVector4ById((Math::Vector4f *)&Math::VectorUA4f(), 5, &defaults);
-    float *d = &rec->transform.orientationX;
-    d[0] = q->x;
-    d[1] = q->y;
-    d[2] = q->z;
-    d[3] = q->w;
+    Math::VectorUA4f rotation;
+    const Math::Vector4f *q = rd->ReadFloatVector4ById(&rotation, 5, &defaults);
+    Quaternion &orientation = rec->orientation;
+    orientation.x = q->x;
+    orientation.y = q->y;
+    orientation.z = q->z;
+    orientation.w = q->w;
 
     rec->isProp =
         (rec->objectParams.name.size() > 4 && rec->objectParams.name.CheckedSubstring(0u, 4u).EqualsNoCase(L"prp_"))
             ? 1
             : 0;
 
-    rec->transform.scale = 1.0f;
+    rec->scale = 1.0f;
     fld = rd->GetTemplateView().FindFieldById(0xbf3);
     if (fld != 0)
     {
         float d8 = 0.0f;
         fld = rd->GetTemplateView().FindFieldById(0xbf3);
-        rec->transform.scale = rd->ReadFloat(fld, &d8);
+        rec->scale = rd->ReadFloat(fld, &d8);
     }
 
     fld = rd->GetTemplateView().FindFieldById(0xdb0);
@@ -633,7 +629,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
                 Math::Vector4f value;
                 elem.ReadFloatVector4(&value, elem.GetTemplateView().FindFieldById(0xdb4), &defaults.x);
                 Math::VectorUA4f src(&value);
-                rec->overrides.parameters[key].Math::VectorUA4f::VectorUA4f((const void *)&src);
+                rec->overrides.parameters[key] = src;
             }
             ++i;
         } while (i < count);

@@ -853,7 +853,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6DriveOrientation(const Quat
 {
     if (joint)
     {
-        Math::VectorUA4f &o = static_cast<Physics::D6JointPrototype *>(joint)->driveOrientation;
+        Quaternion &o = static_cast<Physics::D6JointPrototype *>(joint)->driveOrientation;
         o.x = orientation.x;
         o.y = orientation.y;
         o.z = orientation.z;

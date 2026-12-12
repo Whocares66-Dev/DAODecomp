@@ -3140,9 +3140,9 @@ address	name	where	decompiled
 0x004CBCB0	Quaternion::Conjugate	cpp	yes
 0x004CBD80	Quaternion::GetZAxis	cpp	yes
 0x004CBDD0	Quaternion::FromDirectionZUp	cpp	yes
-0x004CBFE0	Math::VectorUA4f::Zero	cpp	yes
-0x004CC020	Math::VectorUA4f::UnitW	cpp	yes
-0x004CC060	Math::VectorUA4f::VectorUA4f(bool)	cpp	yes
+0x004CBFE0	Quaternion::Zero	cpp	yes
+0x004CC020	Quaternion::UnitW	cpp	yes
+0x004CC060	Quaternion::Quaternion(bool)	cpp	yes
 0x004CC0A0	ECResMan::RIMSource::LoadDirectory	cpp	yes
 0x004CC1B0	ECResMan::RIMSource::RequestRead	cpp	yes
 0x004CC1E0	ECResMan::ResourceSource::GetFileName	cpp	yes

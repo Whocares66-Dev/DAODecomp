@@ -5,6 +5,7 @@
 #define WIN32
 #endif
 #include <NxPhysics.h>
+#include "Quaternion.h"
 #include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <cloth/NxCloth.h>
@@ -343,8 +344,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     ObjectNode *node = this;
     node->UpdateUmbraObjectBounds(&umbraBlock->object);
     scale = clothBounds.radius;
-    Math::Matrix4x4f::FromQuaternionTranslationScale(&windWorldMatrix, &Math::VectorUA4f::UnitW()->x,
-                                                     &clothBounds.center.x,
+    Math::Matrix4x4f::FromQuaternionTranslationScale(&windWorldMatrix, &Quaternion::UnitW()->x, &clothBounds.center.x,
                                                      ScaleComponents(Math::Vector4f(scale, scale, scale)));
 
     if (!simulationEnabled)

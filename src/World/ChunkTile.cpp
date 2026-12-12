@@ -1250,7 +1250,7 @@ done:
 
 // From src/World/0x005CE8A0_EC_ModelPlacement_ModelPlacement.cpp
 // FUNCTION: 0x005CE8A0
-EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f())
+EC::ModelPlacement::ModelPlacement() : orientation(0.0f, 0.0f, 0.0f, 1.0f), scale(1.0f), overrides(Math::VectorUA4f())
 {
     cutAwayOverride = 0;
     isProp = 0;
@@ -1390,19 +1390,15 @@ ModelPlacementOverrides::ModelPlacementOverrides(const ModelPlacementOverrides &
 // FUNCTION: 0x005CEDD0
 EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &other)
 {
-    const EC::ModelPlacement *o = &other;
-    *(__m128 *)this = *(const __m128 *)&other;
-    transform.orientationX = o->transform.orientationX;
-    transform.orientationY = o->transform.orientationY;
-    transform.orientationZ = o->transform.orientationZ;
-    transform.orientationW = o->transform.orientationW;
-    transform.scale = o->transform.scale;
-    defaultAnimation = o->defaultAnimation;
-    blendTreeName = o->blendTreeName;
-    overrides.parameters = o->overrides.parameters;
-    objectParams.operator=(o->objectParams);
-    cutAwayOverride = o->cutAwayOverride;
-    isProp = o->isProp;
+    position = other.position;
+    orientation = other.orientation;
+    scale = other.scale;
+    defaultAnimation = other.defaultAnimation;
+    blendTreeName = other.blendTreeName;
+    overrides.parameters = other.overrides.parameters;
+    objectParams.operator=(other.objectParams);
+    cutAwayOverride = other.cutAwayOverride;
+    isProp = other.isProp;
     return *this;
 }
 
@@ -1410,8 +1406,8 @@ EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &othe
 // src/World/0x005CEE60_EC_ModelPlacement_ModelPlacement_constEC_ModelPlacement.cpp
 // FUNCTION: 0x005CEE60
 EC::ModelPlacement::ModelPlacement(const ModelPlacement &src)
-    : transform(src.transform), defaultAnimation(src.defaultAnimation), blendTreeName(src.blendTreeName),
-      overrides(src.overrides), objectParams(src.objectParams)
+    : position(src.position), orientation(src.orientation), scale(src.scale), defaultAnimation(src.defaultAnimation),
+      blendTreeName(src.blendTreeName), overrides(src.overrides), objectParams(src.objectParams)
 {
     cutAwayOverride = src.cutAwayOverride;
     isProp = src.isProp;

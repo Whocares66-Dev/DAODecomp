@@ -7,13 +7,18 @@
 
 #include "Math/Vector3.h"
 #include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
 
 struct __declspec(align(16)) AxisVector3
 {
     float x, y, z;
 };
 
-class Quaternion
+// The shared storage is inferred. The rotation statics at 0x00C2BEC8 and
+// 0x00C2BEEC use the same unaligned copy as VectorUA4f (0x00933D70) and
+// register empty destructors. The lightmap static in Object::SetLightmapOnMeshNodes (0x00545A90)
+// requires the same storage without a destructor.
+class Quaternion : public Math::VectorUA4f
 {
   public:
     // 0x004CB640: cdecl, writes the product through out and returns it (callers
@@ -37,7 +42,7 @@ class Quaternion
     Quaternion *FromAxisAngle(const float *axis, float angle);
     Quaternion *Conjugate(Quaternion *__restrict out);
     Vector3 *GetXAxis(Vector3 *out);
-    Vector3 *GetYAxis(Vector3 *out);
+    Vector3 *GetYAxis(Vector3 *out) const;
     Vector3 *GetZAxis(Vector3 *out);
     static Quaternion *__cdecl FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir);
     Quaternion()
@@ -53,8 +58,12 @@ class Quaternion
     ~Quaternion()
     {
     }
-    Quaternion(float x, float y, float z, float w) : x(x), y(y), z(z), w(w)
+    Quaternion(float x_, float y_, float z_, float w_)
     {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
     }
     static Quaternion FromTo(const Vector3 *from, const Vector3 *to);
     static Quaternion FromYawPitchRoll(float yaw, float pitch, float roll);
@@ -73,8 +82,10 @@ class Quaternion
     void RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector3 &out0, Vector3 &out1);
     void Normalize();
     Quaternion Negate();
-    float x; // +0x0
-    float y; // +0x4
-    float z; // +0x8
-    float w; // +0xC
+    explicit Quaternion(const float (&components)[4]) throw() : Math::VectorUA4f(components)
+    {
+    }
+    explicit Quaternion(bool unitW);  // 0x004CC060
+    static const Quaternion *Zero();  // 0x004CBFE0
+    static const Quaternion *UnitW(); // 0x004CC020
 };

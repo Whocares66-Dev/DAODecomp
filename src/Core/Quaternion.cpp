@@ -1,14 +1,6 @@
-// The original translation unit of the object 0x004CB340..0x004CC0A0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
-// The original translation unit of the object 0x004CB340..0x004CC0A0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
+// Quaternion and vector operations, GOG 0x004CB340..0x004CC0A0.
 #include "PCH/CorePCH.h"
 #include "Math/MathEpsilon.h"
-
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
 #include "Math/Point4f.h"
@@ -26,37 +18,8 @@
 #include "Math/SineFade.h"
 #include "Math/Math.h"
 
-namespace
-{
-class StaticVectorUA4f : public Math::VectorUA4f
-{
-  public:
-    StaticVectorUA4f(const void *src) throw() : VectorUA4f(src)
-    {
-    }
-    ~StaticVectorUA4f() throw()
-    {
-    }
-};
-
-} // namespace
-
-inline void *operator new(unsigned int, Math::Vector4f *storage)
-{
-    return storage;
-}
-
-// From src/Core/0x004CB640_Quaternion_Multiply.cpp
-
-extern const wchar_t DAT_00af0c94[];
-
-extern const wchar_t DAT_00af0ca0[];
-
-extern const wchar_t DAT_00af0ca4[];
-
-// From src/Core/0x004CB340_Math_VectorUA4f_Equals4.cpp
 // FUNCTION: 0x004CB340
-int __cdecl Math::VectorUA4f::Equals4(float *a, float *b)
+int __cdecl Math::VectorUA4f::Equals4(const float *a, const float *b)
 {
     if (a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3])
     {
@@ -65,14 +28,12 @@ int __cdecl Math::VectorUA4f::Equals4(float *a, float *b)
     return 0;
 }
 
-// From src/Core/0x004CB390_Math_VectorUA4f_NotEquals4.cpp
 // FUNCTION: 0x004CB390
-bool __cdecl Math::VectorUA4f::NotEquals4(float *a, float *b)
+bool __cdecl Math::VectorUA4f::NotEquals4(const float *a, const float *b)
 {
     return !(unsigned char)Equals4(a, b);
 }
 
-// From src/Core/0x004CB3B0_Math_VectorUA4f_Dot4.cpp
 // FUNCTION: 0x004CB3B0
 float __cdecl Math::VectorUA4f::Dot4(float *a, float *b)
 {
@@ -100,7 +61,6 @@ float __cdecl FastSin(float x)
 
 } // namespace Math
 
-// From src/Core/0x004CB480_Endian_SwapVector4.cpp
 // FUNCTION: 0x004CB480
 void Endian::SwapVector4()
 {
@@ -116,7 +76,6 @@ float __cdecl Math::ReciprocalNR(float x)
     return r;
 }
 
-// From src/Core/0x004CB4D0_Vector3_FromHomogeneous.cpp
 // FUNCTION: 0x004CB4D0
 void *Vector3::FromHomogeneous(void *v)
 {
@@ -136,7 +95,6 @@ void *Vector3::FromHomogeneous(void *v)
     return this;
 }
 
-// From src/Core/0x004CB510_Math_Vector4f_Cross.cpp
 // FUNCTION: 0x004CB510
 Math::Vector4f *__cdecl Math::Vector4f::Cross(Vector4f *out, const Vector4f *a, const Vector4f *b)
 {
@@ -163,7 +121,6 @@ Quaternion *Quaternion::Multiply(Quaternion *out, const Quaternion &a, const Qua
     return out;
 }
 
-// From src/Core/0x004CB6D0_Quaternion_RotateVector.cpp
 // FUNCTION: 0x004CB6D0
 Vector3 *Quaternion::RotateVector(Vector3 *out, const Quaternion *q, const Vector3 *v)
 {
@@ -184,7 +141,6 @@ Vector3 *Quaternion::RotateVector(Vector3 *out, const Quaternion *q, const Vecto
     return out;
 }
 
-// From src/Core/0x004CB800_Quaternion_RotateVector4.cpp
 // FUNCTION: 0x004CB800
 Math::Float4 *Quaternion::RotateVector4(Math::Float4 *out, const Quaternion *q, const Math::Float4 *v)
 {
@@ -308,7 +264,6 @@ static void SlerpImpl(Quaternion *out, const Quaternion *a, const Quaternion *b,
     BlendRotations(out, a, b, fromWeight, toWeight);
 }
 
-// From src/Core/0x004CBC10_Quaternion_Slerp.cpp
 // FUNCTION: 0x004CBC10
 Quaternion *__cdecl Quaternion::Slerp(Quaternion *out, const Quaternion *a, const Quaternion *b, float t)
 {
@@ -320,7 +275,6 @@ Quaternion *__cdecl Quaternion::Slerp(Quaternion *out, const Quaternion *a, cons
     return out;
 }
 
-// From src/Core/0x004CBC40_Quaternion_FromAxisAngle.cpp
 // FUNCTION: 0x004CBC40
 Quaternion *Quaternion::FromAxisAngle(const float *axis, float angle)
 {
@@ -335,7 +289,6 @@ Quaternion *Quaternion::FromAxisAngle(const float *axis, float angle)
     return this;
 }
 
-// From src/Core/0x004CBCB0_Quaternion_Conjugate.cpp
 // FUNCTION: 0x004CBCB0
 Quaternion *Quaternion::Conjugate(Quaternion *__restrict out)
 {
@@ -346,7 +299,6 @@ Quaternion *Quaternion::Conjugate(Quaternion *__restrict out)
     return out;
 }
 
-// From src/Core/0x004CBCE0_Quaternion_GetXAxis.cpp
 // FUNCTION: 0x004CBCE0
 Vector3 *Quaternion::GetXAxis(Vector3 *out)
 {
@@ -356,9 +308,8 @@ Vector3 *Quaternion::GetXAxis(Vector3 *out)
     return out;
 }
 
-// From src/Core/0x004CBD30_Quaternion_GetYAxis.cpp
 // FUNCTION: 0x004CBD30
-Vector3 *Quaternion::GetYAxis(Vector3 *out)
+Vector3 *Quaternion::GetYAxis(Vector3 *out) const
 {
     out->x = (x * y - w * z) * 2.0;
     out->y = 1.0 - (x * x + z * z) * 2.0;
@@ -366,7 +317,6 @@ Vector3 *Quaternion::GetYAxis(Vector3 *out)
     return out;
 }
 
-// From src/Core/0x004CBD80_Quaternion_GetZAxis.cpp
 // FUNCTION: 0x004CBD80
 Vector3 *Quaternion::GetZAxis(Vector3 *out)
 {
@@ -376,7 +326,6 @@ Vector3 *Quaternion::GetZAxis(Vector3 *out)
     return out;
 }
 
-// From src/Core/0x004CBDD0_Quaternion_FromDirectionZUp.cpp
 // FUNCTION: 0x004CBDD0
 Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Vector4f *dir)
 {
@@ -439,37 +388,27 @@ Quaternion *__cdecl Quaternion::FromDirectionZUp(Quaternion *out, const Math::Ve
 }
 
 // FUNCTION: 0x004CBFE0
-const Math::VectorUA4f *__cdecl Math::VectorUA4f::Zero()
+const Quaternion *__cdecl Quaternion::Zero()
 {
     static float s_zeroSource[4];
-    static StaticVectorUA4f s_vector(s_zeroSource);
+    static Quaternion s_vector(s_zeroSource);
     return &s_vector;
 }
 
-// From src/Core/0x004CC020_Math_Vector4f_UnitW.cpp
 // FUNCTION: 0x004CC020
-const Math::VectorUA4f *__cdecl Math::VectorUA4f::UnitW()
+const Quaternion *__cdecl Quaternion::UnitW()
 {
     static float s_components[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    static StaticVectorUA4f s_vector(s_components);
+    static Quaternion s_vector(s_components);
     return &s_vector;
 }
 
-// From src/Core/0x004CC060_Math_Vector4f_Vector4f.cpp
 // FUNCTION: 0x004CC060
-Math::VectorUA4f::VectorUA4f(bool unitW)
+Quaternion::Quaternion(bool unitW)
 {
-    float *p;
-    if (unitW)
-    {
-        p = (float *)UnitW();
-    }
-    else
-    {
-        p = (float *)Zero();
-    }
-    x = p[0];
-    y = p[1];
-    z = p[2];
-    w = p[3];
+    const Quaternion &source = unitW ? *UnitW() : *Zero();
+    x = source.x;
+    y = source.y;
+    z = source.z;
+    w = source.w;
 }

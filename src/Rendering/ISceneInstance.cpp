@@ -1320,7 +1320,7 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout
     rot.z = p[14];
     rot.w = p[15];
     __declspec(align(16)) Vector3 rv;
-    Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)&placement->transform);
+    Vector3 *r = Quaternion::RotateVector(&rv, &rot, (Vector3 *)&placement->position);
     pos.v = _mm_add_ps(*(__m128 *)r, pos.v);
     Math::Vector4f dest;
     dest.x = pos.x;
@@ -1329,9 +1329,9 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, IRoomLayout
     dest.w = 1.0f;
     object->SetPlaceTeleport(&dest);
     object->SetOrientation(Quaternion::Multiply((Quaternion *)&rv, rot,
-                                                *(Quaternion *)&placement->transform.orientationX)); // the exe reuses rv's slot as Multiply's out
-    if (placement->transform.scale > 0.0f)
-        object->SetUniformScale(placement->transform.scale);
+                                                placement->orientation)); // the exe reuses rv's slot as Multiply's out
+    if (placement->scale > 0.0f)
+        object->SetUniformScale(placement->scale);
     bool lacks = ObjectLacksFlag0x100(object, placement);
     bool has = !placement->defaultAnimation.empty();
     if (lacks && !has)

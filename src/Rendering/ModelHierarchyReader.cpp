@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Quaternion.h"
 #include "GraphicsStructures/ModelHierarchyReader.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -525,8 +526,7 @@ void *Gff4::StructReader::ReadVector4(void *out, Field *field, void *defaultValu
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
 {
     Math::Float4 buf;
-    Math::Vector4f *p =
-        reader->ReadFloatVector4ById((Math::Vector4f *)&buf, Gff4::FieldId::MMHRotation, &Math::VectorUA4f(true));
+    Math::Vector4f *p = reader->ReadFloatVector4ById(&buf, Gff4::FieldId::MMHRotation, &Quaternion(true));
     node->rotation.x = p->x;
     node->rotation.y = p->y;
     node->rotation.z = p->z;
@@ -3621,7 +3621,7 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
         VisitChildNode(n->GetClothBlueprint());
     else if (n->IsWeapontrail())
         VisitNodeChildren(n);
-    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), Vector3f::Zero());
+    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Quaternion(true), Vector3f::Zero());
     return true;
 }
 

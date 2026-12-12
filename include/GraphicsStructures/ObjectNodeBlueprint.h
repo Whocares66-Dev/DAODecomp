@@ -10,6 +10,7 @@ namespace Graphics { class GraphicsDriver; }
 #include "Math/Vector4f.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ModelExport.h"
@@ -171,7 +172,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                                               // (folded return this);
     virtual ~ObjectNodeBlueprint();                           // 0x00571CA0
     virtual void GetMemoryFootprint(int *a, int *b);          // 0x00571990
-    Math::VectorUA4f rotation;                                // +0x4, the rest rotation (ObjectNode copies it)
+    Quaternion rotation;                                      // +0x4, the rest rotation (ObjectNode copies it)
     char pad14[0x20 - 0x14];
     Math::Vector4f translation; // +0x20, the rest translation
                                 // (ComputeBindMatrices 0x005718C3)
@@ -196,8 +197,8 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     void *GetAddress_0x40();
     void *GetAddress_0x80();
     ECBase::ECString *GetAddress_0xC0();
-    float *GetRestRotation();
-    void ComputeBindMatrices(const Math::VectorUA4f &rotation, const Vector3f &position); // 0x005718A0
+    const Quaternion &GetRestRotation() const;
+    void ComputeBindMatrices(const Quaternion &rotation, const Vector3f &position); // 0x005718A0
     // matches the node tree to this blueprint tree, instantiating the children
     // the node lacks (Instantiate's arguments passed on)
     bool UpdateNodeTree(ObjectNode *node, char **a, Object *b, ObjectBlueprint *c,

@@ -1,4 +1,5 @@
 #include "PCH/AnimationPCH.h"
+#include "Quaternion.h"
 #include "dao_vc8_intrin.h"
 #include "AnimBase.h"
 #include "LookAt.h"
@@ -29,7 +30,7 @@ static inline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
 
 static inline void AssignIdentity(Quaternion &rotation)
 {
-    const Math::VectorUA4f *identity = Math::VectorUA4f::UnitW();
+    const Quaternion *identity = Quaternion::UnitW();
     rotation.x = identity->x;
     rotation.y = identity->y;
     rotation.z = identity->z;
@@ -59,8 +60,8 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     {
         Vector3 &axis = work.axis;
         Vector3 *inputDirection = Vector3::Normalized(&work.inputNormal, q.GetYAxis(&work.inputYAxis));
-        Vector3 *identityDirection = Vector3::Normalized(
-            &work.identityNormal, ((Quaternion *)Math::VectorUA4f::UnitW())->GetYAxis(&work.identityYAxis));
+        Vector3 *identityDirection =
+            Vector3::Normalized(&work.identityNormal, Quaternion::UnitW()->GetYAxis(&work.identityYAxis));
         Vector3 &cross = work.cross;
         cross.x = identityDirection->y * inputDirection->z - identityDirection->z * inputDirection->y;
         cross.y = identityDirection->z * inputDirection->x - identityDirection->x * inputDirection->z;
@@ -181,9 +182,7 @@ void PartLookAtController::StartClips()
         host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->downRow, 0.0, 0.0, 0.0, -1.0f, 0,
                                 true);
         // Update takes the four rotation components as a single x86 stack argument.
-        typedef void (PartLookAtController::*UpdateWithRotation)(float, Quaternion, bool);
-        const UpdateWithRotation update = (&PartLookAtController::Update);
-        (this->*update)(0.0f, rotation, true);
+        Update(0.0f, rotation, true);
     }
 }
 

@@ -966,7 +966,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     else
     {
         inheritPosition.v = Vector3f::Zero().simd;
-        const Math::VectorUA4f &u = *Math::VectorUA4f::UnitW();
+        const Quaternion &u = *Quaternion::UnitW();
         inheritRotation.x = u.x;
         inheritRotation.y = u.y;
         inheritRotation.z = u.z;
@@ -1455,7 +1455,7 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
         } while (i < count);
     }
     inheritPosition.v = Vector3f::Zero().simd;
-    const float *u = &Math::VectorUA4f::UnitW()->x;
+    const float *u = &Quaternion::UnitW()->x;
     (&this->inheritRotation.x)[0] = u[0];
     (&this->inheritRotation.x)[1] = u[1];
     (&this->inheritRotation.x)[2] = u[2];

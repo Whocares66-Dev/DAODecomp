@@ -2,6 +2,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
 
 namespace GraphicsStructures
 {
@@ -75,6 +76,6 @@ class ObjectAttachDependency : public Dependency
                                                        // member-wise at +0x40)
     Object *follower;                                  // +0x2C
     float offsetTranslation[4];                        // +0x30
-    float offsetRotation[4];                           // +0x40
+    Quaternion offsetRotation;                         // +0x40
 };
 } // namespace GraphicsStructures

@@ -8,6 +8,7 @@ class MemoryFootprintTally;
 // own headers; classes it only points at are declared.
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
@@ -165,8 +166,8 @@ class ObjectNode : public Graphics::IAnimatableNode,
     Math::Matrix4x4f objectWorldMatrix;                 // +0x20
     Math::Matrix4x4f worldMatrix;                       // +0x60
     Math::Matrix4x4f modelSpaceMatrix;                  // +0xA0
-    Math::Vector4f localRotation;                       // +0xE0
-    Math::Vector4f faceRotation;                        // +0xF0
+    Quaternion localRotation;                           // +0xE0
+    Quaternion faceRotation;                            // +0xF0
     Math::Vector4f restTranslation;                     // +0x100
     Math::Vector4f localScale;                          // +0x110
     Vector3f animationTranslation;                      // +0x120

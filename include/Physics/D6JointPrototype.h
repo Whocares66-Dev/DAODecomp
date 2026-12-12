@@ -1,6 +1,7 @@
 #pragma once
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
 #include "Physics/JointPrototype.h"
 
 namespace Physics
@@ -43,7 +44,7 @@ struct D6JointPrototype : public JointPrototype
     SoftLimit linearLimit, swing1Limit, swing2Limit, twistLow, twistHigh; // +0xB8
     Drive xDrive, yDrive, zDrive, swingDrive, twistDrive, slerpDrive;     // +0x108
     Math::Vector4f drivePosition;                                         // +0x170
-    Math::VectorUA4f driveOrientation;                                    // +0x180
+    Quaternion driveOrientation;                                          // +0x180
     JointVec3 driveLinearVelocity, driveAngularVelocity;                  // +0x190
     int projectionMode;                                                   // +0x1B0
     float projectionDistance, projectionAngle, gearRatio;                 // +0x1B4

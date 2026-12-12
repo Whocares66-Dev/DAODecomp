@@ -491,7 +491,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     Quaternion mulOut;
                     Quaternion *q = Quaternion::Multiply(
                         &mulOut, rotation,
-                        *Quaternion::Slerp(&slerpOut, reinterpret_cast<const Quaternion *>(Math::VectorUA4f::UnitW()),
+                        *Quaternion::Slerp(&slerpOut, Quaternion::UnitW(),
                                            reinterpret_cast<const Quaternion *>(&poses.At(i)->fadeRotationX), weight));
                     rotation = *q;
 

@@ -790,11 +790,7 @@ GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *child
     offsetTranslation[1] = t.y;
     offsetTranslation[2] = t.z;
     offsetTranslation[3] = t.w;
-    const Math::VectorUA4f *p = Math::VectorUA4f::UnitW();
-    offsetRotation[0] = p->x;
-    offsetRotation[1] = p->y;
-    offsetRotation[2] = p->z;
-    offsetRotation[3] = p->w;
+    offsetRotation = *Quaternion::UnitW();
 }
 
 // FUNCTION: 0x00542EA0
@@ -809,10 +805,10 @@ void GraphicsStructures::ObjectAttachDependency::SetOffsetTranslation(const Math
 // FUNCTION: 0x00542ED0
 void GraphicsStructures::ObjectAttachDependency::SetOffsetRotation(Math::VectorUA4f rotation)
 {
-    offsetRotation[0] = rotation.x;
-    offsetRotation[1] = rotation.y;
-    offsetRotation[2] = rotation.z;
-    offsetRotation[3] = rotation.w;
+    offsetRotation.x = rotation.x;
+    offsetRotation.y = rotation.y;
+    offsetRotation.z = rotation.z;
+    offsetRotation.w = rotation.w;
 }
 
 // FUNCTION: 0x00542EF0 GraphicsStructures::ObjectAttachDependency::`scalar deleting destructor'

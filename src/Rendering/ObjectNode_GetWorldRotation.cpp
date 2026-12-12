@@ -287,14 +287,8 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
 {
     if (other != 0)
     {
-        localRotation.x = other->localRotation.x;
-        localRotation.y = other->localRotation.y;
-        localRotation.z = other->localRotation.z;
-        localRotation.w = other->localRotation.w;
-        faceRotation.x = other->faceRotation.x;
-        faceRotation.y = other->faceRotation.y;
-        faceRotation.z = other->faceRotation.z;
-        faceRotation.w = other->faceRotation.w;
+        localRotation = other->localRotation;
+        faceRotation = other->faceRotation;
         restTranslation.v = other->restTranslation.v;
         localScale.v = other->localScale.v;
         animationTranslation.simd = other->animationTranslation.simd;
@@ -376,16 +370,9 @@ void GraphicsStructures::ObjectNode::ResetToRestPose()
 {
     animationTranslation.simd = Vector3f::Zero().simd;
     faceTranslation.simd = Vector3f::Zero().simd;
-    Math::VectorUA4f *local = &Math::VectorUA4f(true);
-    faceRotation.x = local->x;
-    faceRotation.y = local->y;
-    faceRotation.z = local->z;
-    faceRotation.w = local->w;
-    float *q = blueprint->GetRestRotation();
-    localRotation.x = q[0];
-    localRotation.y = q[1];
-    localRotation.z = q[2];
-    localRotation.w = q[3];
+    faceRotation = Quaternion(true);
+    ObjectNodeBlueprint *const &bp = blueprint;
+    localRotation = bp->GetRestRotation();
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
         children[i]->ResetToRestPose();
@@ -695,9 +682,7 @@ void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, 
     {
         Quaternion faceProduct;
         Math::Matrix4x4f::FromQuaternionTranslation(
-            rotM.m,
-            (float *)Quaternion::Multiply(&faceProduct, *(Quaternion *)&faceRotation, *(Quaternion *)&localRotation),
-            &localTranslationSum.x);
+            rotM.m, &Quaternion::Multiply(&faceProduct, faceRotation, localRotation)->x, &localTranslationSum.x);
     }
     Math::Matrix4x4f::FromScale(&scaleM, &localScale.x);
     pm = Math::Matrix4x4f::Multiply(&tmpA, a1, &rotM);
@@ -747,10 +732,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int 
     ObjectNodeBlueprint *volatile *vbp = (&blueprint);
     restTranslation.v = (*vbp)->translation.v;
     ObjectNodeBlueprint *bq = *vbp;
-    localRotation.x = bq->rotation.x;
-    localRotation.y = bq->rotation.y;
-    localRotation.z = bq->rotation.z;
-    localRotation.w = bq->rotation.w;
+    localRotation = bq->rotation;
 
     ECBase::ECString *p = bq->GetAddress_0xC0();
     Morph::NodeInfo *nodeInfo = morph->nodes.Find(*p);

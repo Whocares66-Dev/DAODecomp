@@ -1,4 +1,5 @@
 #include "Math/MathEpsilon.h"
+#include "Quaternion.h"
 #include "Math/MathPi.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Physics/RigidBodyPrototype.h"
@@ -1205,7 +1206,7 @@ Graphics::IBaseObject *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, 
     {
         __m128 diff = _mm_sub_ps(_mm_load_ps(&ls->x), lc->v);
         Physics::RigidBodyPrototype *rb =
-            Physics::MakeBoxBodyPrototype(&HalfOf(diff), &HalfOf(diff), &Math::VectorUA4f(true));
+            Physics::MakeBoxBodyPrototype(&HalfOf(diff), &HalfOf(diff), &Quaternion(true));
         rb->density = lifetime;
         rb->bodyType = (flagB == false);
         rb->collisionResponseEnabled = flagA;

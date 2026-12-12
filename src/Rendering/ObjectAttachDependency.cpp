@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
+#include "Quaternion.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "GraphicsStructures/Dependency.h"
@@ -124,7 +125,7 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     if (Math::VectorUA4f::NotEqualsHomogeneous(&offsetTranslation, (float *)Math::Vector4f::UnitW()))
     {
         __declspec(align(16)) Math::Float4 out;
-        if (Math::VectorUA4f::NotEquals4(&rot.x, (float *)Math::VectorUA4f::UnitW()))
+        if (Math::VectorUA4f::NotEquals4(&rot.x, &Quaternion::UnitW()->x))
         {
             pos.AddHomogeneous((const Math::Vector4f *)Quaternion::RotateVector4(
                 &out, &rot, reinterpret_cast<const Math::Float4 *>(offsetTranslation)));
@@ -134,10 +135,10 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
             pos.AddHomogeneous((const Math::Vector4f *)&offsetTranslation);
         }
     }
-    if (Math::VectorUA4f::NotEquals4(offsetRotation, (float *)Math::VectorUA4f::UnitW()))
+    if (Math::VectorUA4f::NotEquals4(&offsetRotation.x, &Quaternion::UnitW()->x))
     {
         Quaternion product;
-        rot = *Quaternion::Multiply(&product, rot, reinterpret_cast<const Quaternion &>(offsetRotation));
+        rot = *Quaternion::Multiply(&product, rot, offsetRotation);
     }
     follower->SetPlace(&pos);
     follower->SetOrientation(&rot);

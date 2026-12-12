@@ -8,6 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Core/ListQueue.h"
 #include "Math/VectorUA4f.h"
+#include "Quaternion.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
 #include "EC/ITimer.h"
@@ -121,7 +122,7 @@ class EclipseGame
     Graphics::ISceneInstance *mainScene; // +0x4C: 0x0040AFF3 mov [esi+0x4c],eax in CreateScenes
     Graphics::ISceneInstance *guiScene;                      // +0x50: 0x0040B013 (the main scene's slot 0x58 result, named
                                          // L"GUIScene")
-    Math::VectorUA4f vec54;              // +0x54: 0x0040DD0D VectorUA4f(true)
+    Quaternion vec54;                    // +0x54: 0x0040DD0D Quaternion(true)
     int unk64;                           // +0x64
     int unk68;                           // +0x68
     int unk6C;                           // +0x6C

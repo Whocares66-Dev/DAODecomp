@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include <new>
+#include "Quaternion.h"
 #include "Diagnostics.h"
 #include "InventoryFlagsGuard.h"
 #include <cstddef>
@@ -2510,8 +2511,7 @@ void CCCreature::CreateCoarseSelectionActor()
                         {
                             float radius = appearance->radius;
                             Physics::RigidBodyPrototype *rb = Physics::MakeCapsuleBody(
-                                radius, GetHeight(false), const_cast<float *>(&Vector3f::Zero().x),
-                                Math::VectorUA4f(true));
+                                radius, GetHeight(false), const_cast<float *>(&Vector3f::Zero().x), Quaternion(true));
                             float h2 = GetHeight(false);
                             __declspec(align(16)) Math::Vector4f offset(0.0f, 0.0f, h2);
                             _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, offset.v));

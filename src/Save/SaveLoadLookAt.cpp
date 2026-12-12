@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "Quaternion.h"
 #include "Math/MathEpsilon.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
@@ -177,18 +178,15 @@ void LookAt::SetTargetPosition(unsigned char hasTarget, const Math::Vector4f *po
 // FUNCTION: 0x006CA130
 void LookAt::ClearEyeOffsetRotation()
 {
-    SetEyePlacement(0, 0, (const Quaternion *)Math::VectorUA4f::UnitW());
+    SetEyePlacement(0, 0, Quaternion::UnitW());
 }
 
 // FUNCTION: 0x006CA150
 void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Quaternion *q, bool force)
 {
-    // Pass the four rotation components together in the x86 argument slots.
-    typedef void (PartLookAtController::*UpdatePart)(float, Quaternion, bool);
-    const UpdatePart update = (&PartLookAtController::Update);
     if (flag != 0)
     {
-        (p->*update)(dt, *q, force);
+        p->Update(dt, *q, force);
         Quaternion c;
         Quaternion product;
         *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
@@ -200,7 +198,7 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, Qu
         {
             return;
         }
-        (p->*update)(dt, *(const Quaternion *)Math::VectorUA4f::UnitW(), force);
+        p->Update(dt, *Quaternion::UnitW(), force);
         Quaternion c;
         Quaternion product;
         *q = *Quaternion::Multiply(&product, *q, *p->rotation.Conjugate(&c));
@@ -271,7 +269,7 @@ void LookAt::RecomputeTargetRotation()
         dirty = 0;
         return;
     }
-    const Math::VectorUA4f *v = Math::VectorUA4f::UnitW();
+    const Quaternion *v = Quaternion::UnitW();
     targetRotation.x = v->x;
     targetRotation.y = v->y;
     targetRotation.z = v->z;
@@ -370,7 +368,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Math::Vector4f *outP
                 return true;
             }
         }
-        const Math::VectorUA4f *unit = Math::VectorUA4f::UnitW();
+        const Quaternion *unit = Quaternion::UnitW();
         outUp->x = unit->x;
         outUp->y = unit->y;
         outUp->z = unit->z;
@@ -523,7 +521,7 @@ void LookAt::GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Qua
     }
     if (outUp != 0)
     {
-        const float *p = &Math::VectorUA4f::UnitW()->x;
+        const float *p = &Quaternion::UnitW()->x;
         outUp->x = p[0];
         outUp->y = p[1];
         outUp->z = p[2];

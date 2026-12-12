@@ -5,6 +5,7 @@
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Math/VectorUA4f.h"
+#include <string.h>
 
 // From src/Core/0x004D4DD0_Math_VectorUA4f_VectorUA4f.cpp
 // FUNCTION: 0x004D4DD0
@@ -65,21 +66,13 @@ const Math::Float4 *__cdecl Math::Float4::Zero()
 
 Math::Float4::Float4(const Float4 &other)
 {
-    const int *p = (const int *)&other;
-    *(int *)&x = p[0];
-    *(int *)&y = p[1];
-    *(int *)&z = p[2];
-    *(int *)&w = p[3];
+    memcpy(this, &other, sizeof(*this));
 }
 
 // Folded at 0x00933D70 with the body annotated in VectorMath.cpp (address library folds row): Math::Float4::operator=
 Math::Float4 &Math::Float4::operator=(const Float4 &other)
 {
-    const int *p = (const int *)&other;
-    *(int *)&x = p[0];
-    *(int *)&y = p[1];
-    *(int *)&z = p[2];
-    *(int *)&w = p[3];
+    memcpy(this, &other, sizeof(*this));
     return *this;
 }
 
