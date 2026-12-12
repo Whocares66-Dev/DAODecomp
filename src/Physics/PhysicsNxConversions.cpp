@@ -11,18 +11,18 @@
 namespace Physics
 {
 // FUNCTION: 0x00837640
-int __cdecl ToNxJointProjectionMode(int *mode)
+NxJointProjectionMode __cdecl ToNxJointProjectionMode(int *mode)
 {
     int v = *mode;
     if (v == NX_JPM_NONE)
-        return v;
+        return NX_JPM_NONE;
     if (v == NX_JPM_POINT_MINDIST)
-        return v;
+        return NX_JPM_POINT_MINDIST;
     return v == NX_JPM_LINEAR_MINDIST ? NX_JPM_LINEAR_MINDIST : NX_JPM_NONE;
 }
 
 // FUNCTION: 0x00837670
-int __cdecl ToNxD6JointMotion(int *motion)
+NxD6JointMotion __cdecl ToNxD6JointMotion(int *motion)
 {
     if (*motion == 0)
         return NX_D6JOINT_MOTION_LOCKED;
@@ -40,9 +40,9 @@ int ToNxEnum(int *p)
 }
 
 // FUNCTION: 0x008376A0
-int __cdecl ToNxPlatform(int *platform)
+NxHeightFieldAxis __cdecl ToNxHeightFieldAxis(int *axis)
 {
-    switch (*platform)
+    switch (*axis)
     {
     case 1:
         return NX_X;

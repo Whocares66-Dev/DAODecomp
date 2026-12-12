@@ -523,7 +523,7 @@ void Graphics::MaterialObject::ClearParameters()
     declaredTextures.Clear(false);
 }
 
-// FUNCTION: 0x00501CC0 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Tidy
+// FUNCTION: 0x00501CC0 std::map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f> >::~map
 // FUNCTION: 0x00501D00 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::_Copy
 // FUNCTION: 0x00501F00 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::Map
 // FUNCTION: 0x00501FA0 Map<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>::~Map

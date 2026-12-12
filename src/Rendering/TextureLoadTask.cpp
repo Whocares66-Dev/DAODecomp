@@ -22,11 +22,11 @@ template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
     ECBase::ECString, TexManager::TextureLoadTask *,
     ECBase::ECHashParams<ECBase::ECString> >::operator[](const ECBase::ECString &);
 
-template <> void std::vector<void *>::push_back(void *const &);
+extern template void std::vector<void *>::push_back(void *const &);
 
 template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
 
-template <> void std::vector<void *>::_Tidy() throw();
+extern template void std::vector<void *>::_Tidy() throw();
 
 // FUNCTION: 0x00849C50 ECBase::ECDynArray<TexManager::TextureLoadTask *>::At
 
@@ -36,20 +36,21 @@ template <> void std::vector<void *>::_Tidy() throw();
 
 // FUNCTION: 0x00849DF0 ChunkPool<TexManager::TextureLoadTask>::~ChunkPool
 
+// FUNCTION: 0x00849EA0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,TexManager::TextureLoadTask *> >::_Hash
+// FUNCTION: 0x00849F20 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,TexManager::TextureLoadTask *> >::insert
+
 // FUNCTION: 0x0084A4D0 ChunkPool<TexManager::TextureLoadTask>::Grow
 
 // FUNCTION: 0x0084A580 ChunkPool<TexManager::TextureLoadTask>::Acquire
 
+// FUNCTION: 0x0084A670 stdext::hash_map<ECBase::ECString,TexManager::TextureLoadTask *>::operator[]
+
 // FUNCTION: 0x0084A740 ChunkPool<TexManager::TextureLoadTask>::ChunkPool
 
 // PendingLoads' base constructor, folded with the other pointer-sized maps' constructors.
-// FUNCTION: 0x0084A7D0
-template <>
-inline __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, TexManager::TextureLoadTask *>::ECHashMap(
-    TexManager::TextureLoadTask *value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
-{
-}
+// FUNCTION: 0x0084A7D0 ECBase::ECHashMap<ECBase::ECString,TexManager::TextureLoadTask *>::ECHashMap
+template __declspec(noinline) ECBase::ECHashMap<ECBase::ECString, TexManager::TextureLoadTask *>::ECHashMap(
+    TexManager::TextureLoadTask *);
 
 // FUNCTION: 0x0084A840
 TexManager::TextureLoadTask::TextureLoadTask() : Multithreading::Task(5), texture(0), done(false)
@@ -86,6 +87,8 @@ int TexManager::TextureLoadTask::Execute(float unused)
     return 3;
 }
 
+// FUNCTION: 0x0084AA40 TexManager::TextureLoadTask::`scalar deleting destructor'
+
 // FUNCTION: 0x0084AA60
 TexManager::PendingLoads::PendingLoads() : ECBase::ECHashMap<ECBase::ECString, TextureLoadTask *>(0), pool(0x400)
 {
@@ -111,16 +114,11 @@ void TexManager::PendingLoads::WaitAndClear()
     while (cursor.second)
     {
         TextureLoadTask *task = GetValue(cursor);
-        TextureLoadTask *__restrict rt = task;
-        TextureLoadTask *p = task;
-        if (!rt->done)
+        while (!task->done)
         {
-            do
-            {
-                Multithreading::Yield();
-            } while (!task->done);
+            Multithreading::Yield();
         }
-        pool.Release(&p);
+        pool.Release(&task);
         Next(cursor);
     }
     clear();
@@ -143,7 +141,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::Qu
                                                                                         const Resources &resource)
 {
     Graphics::Texture *tex = 0;
-    ECBase::ECString lowered = (name)->ToLowerAscii();
+    ECBase::ECString lowered = name->ToLowerAscii();
     tex = new Graphics::Texture();
     if (tex == 0)
     {

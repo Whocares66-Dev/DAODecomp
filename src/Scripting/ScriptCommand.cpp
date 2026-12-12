@@ -9630,7 +9630,7 @@ int ScriptCommand::SetPartyPlotFlag(int argc, int argc2)
             party = creature->GetParty();
     }
     if (party != 0 && party->plotManager != 0 && argc == 0x295)
-        party->plotManager->SetPlotFlag(&name, flag, value != 0, callScript != 0, selfId);
+        party->plotManager->SetPlotFlag(name, flag, value != 0, callScript != 0, selfId);
     return 0;
 }
 
@@ -15878,12 +15878,12 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
 
 // From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
 // FUNCTION: 0x0066E3A0
-void CVirtualMachineCmdImplementer::ReleaseCommand(void *command)
+void CVirtualMachineCmdImplementer::ReleaseCommand(Command **command)
 {
-    if (*static_cast<Command **>(command) != 0)
+    if (*command != 0)
     {
         CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
-        handler->pool.Release(static_cast<Command **>(command));
+        handler->pool.Release(command);
     }
 }
 
@@ -16032,11 +16032,11 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *pool = master->commandHandler;
     Command *cmd = 0;
-    argc = (int)cmd;
+    Command *held = cmd;
     if (pool != 0)
     {
         cmd = pool->NewCommand();
-        argc = (int)cmd;
+        held = cmd;
         if (cmd != 0)
         {
             CDataArrays *arr = new CDataArrays();
@@ -16049,7 +16049,7 @@ int ScriptCommand::COMMANDDEATHBLOW(int, int argc)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(2, cmd) == 0)
         return Scripting::VMError::StackOverflow;
-    ReleaseCommand(&argc);
+    ReleaseCommand(&held);
     return 0;
 }
 
@@ -16663,15 +16663,15 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
     }
     CScriptLocation *params;
     Command *cmd = 0;
-    Command *cmds[1];
+    Command *held;
     ScriptCommand *self = this;
-    cmds[0] = cmd;
+    held = cmd;
     if (g_pVirtualMachine->StackPopEngineStructure(1, StructureOut(&params)) == 0)
         return Scripting::VMError::StackUnderflow;
     if (handler != 0)
     {
         cmd = handler->NewCommand();
-        cmds[0] = cmd;
+        held = cmd;
         CDataArrays *arrays = new CDataArrays();
         Math::Vector4f v1;
         v1.x = params->position.x;
@@ -16695,7 +16695,7 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
         delete params;
         params = 0;
     }
-    self->ReleaseCommand(cmds);
+    self->ReleaseCommand(&held);
     return 0;
 }
 

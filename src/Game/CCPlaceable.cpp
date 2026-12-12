@@ -1497,7 +1497,7 @@ bool CCPlaceable::HandleMessage(const ::InventoryClosedMessage &)
 }
 
 // FUNCTION: 0x0074E8E0
-void CCPlaceable::SetCurrentHealth(int value, int flag)
+void CCPlaceable::SetCurrentHealth(int value, bool playEffects)
 {
     if (value > 0)
     {
@@ -2237,7 +2237,7 @@ void CCObject::PlayImpactSound(int, Math::Vector4f *)
 {
 }
 
-void CCObject::SetCurrentHealth(int, int)
+void CCObject::SetCurrentHealth(int, bool)
 {
 }
 

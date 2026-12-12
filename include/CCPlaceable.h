@@ -84,7 +84,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual short GetAction(unsigned int param_1);               // slot 64, 0x0074C720
     virtual void AddToScene(Graphics::ISceneInstance *scene);                        // slot 65, 0x0074F7A0
     virtual int GetHealth();                                     // slot 72, 0x00750F50
-    virtual void SetCurrentHealth(int value, int flag);          // slot 73, 0x0074E8E0
+    virtual void SetCurrentHealth(int value, bool playEffects);  // slot 73, 0x0074E8E0
     virtual int GetMaxHealth();                                  // slot 74, 0x00750F60
     virtual void SetMaxHealth(int value);                        // slot 75, 0x00750F70
     virtual void ForScript_SetLocName(const LocString &locName); // slot 76, 0x0074CFC0

@@ -4,7 +4,6 @@
 #include "gfx/Text/GFxSGMLParser.h"
 #include <stdlib.h>
 #include <string.h>
-#include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <windows.h>
 #include "CSSHandler.h"
@@ -12,12 +11,7 @@
 #include <ctype.h>
 #include "gfx/GFxString.h"
 
-typedef GTL::ghash_node<GFxTextStyleKey, GFxTextStyle *, GFxTextStyleKey::HashFunctor> GFxTextStyleNode;
-
 // FUNCTION: 0x009A8AA0 CSSHandler<wchar_t>::`scalar deleting destructor'
-
-template class CSSHandler<char>;
-template class CSSHandler<wchar_t>;
 
 // FUNCTION: 0x009A8AC0 GFxCSSLexer<char>::GetNextToken
 
@@ -30,8 +24,6 @@ GFxTextStyleKey::GFxTextStyleKey(GFxTextStyleKey::KeyType type, GFxString name) 
 }
 
 // FUNCTION: 0x009A9120 std::ghash_set::const_iterator::operator++
-template void GFxTextStyleManager::StyleHash::container::const_iterator::operator++();
-
 
 // FUNCTION: 0x009A9170 CSSHandler<char>::`scalar deleting destructor'
 
@@ -69,15 +61,11 @@ bool operator==(GFxTextStyleKey a, GFxTextStyleKey b)
     return a.Type == b.Type && a.Value == b.Value;
 }
 
-
 // FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
 
 // FUNCTION: 0x009A9C50 std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::operator==
-template bool GFxTextStyleNode::operator== <GFxTextStyleKey>(const GFxTextStyleKey &) const;
 
 // FUNCTION: 0x009A9CB0 std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf>::clear
-template void GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::clear();
-
 
 // FUNCTION: 0x009A9CE0 std::ghashset_entry<GFxTextStyleKey>::ghashset_entry
 
@@ -105,33 +93,22 @@ template void GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf
 
 // FUNCTION: 0x009AA820 TextStyleParserHandler<wchar_t>::ParseTextDecoration
 
-// From src/ThirdParty_Scaleform/0x009AA900_FUN_009AA900.cpp
 // FUNCTION: 0x009AA900 std::ghash_set::find_index_core
-template SPInt GFxTextStyleManager::StyleHash::container::find_index_core<GFxTextStyleKey>(const GFxTextStyleKey &,
-                                                                                           UPInt) const;
 
 // FUNCTION: 0x009AA970 std::ghash_set::clear
-template void GFxTextStyleManager::StyleHash::container::clear();
 
 // FUNCTION: 0x009AA9E0 TextStyleParserHandler<char>::OnDeclaration
 
 // FUNCTION: 0x009AAC10 TextStyleParserHandler<wchar_t>::OnDeclaration
 
 // FUNCTION: 0x009AAE40 std::ghash_set::remove_alt
-template void GFxTextStyleManager::StyleHash::container::remove_alt<GFxTextStyleKey>(const GFxTextStyleKey &);
 
 // Constructs text and paragraph formatting objects inside GFxTextStyle.
-// From src/ThirdParty_Scaleform/0x009AAF10_FUN_009AAF10.cpp
 // FUNCTION: 0x009AAF10 GFxTextStyle::GFxTextStyle
-GFxTextStyle *EmitGFxTextStyleCtor(void *mem)
-{
-    return ::new (mem) GFxTextStyle();
-}
 
 // FUNCTION: 0x009AAFA0 GFxCSSParser<char>::Parse
 
 // FUNCTION: 0x009AB2F0 GFxCSSParser<wchar_t>::Parse
-
 
 // FUNCTION: 0x009AB640 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::set_raw_capacity
 
@@ -150,8 +127,6 @@ const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
     return Styles;
 }
 
-
-// From src/ThirdParty_Scaleform/0x009ABA10_FUN_009ABA10.cpp
 // FUNCTION: 0x009AB8E0 std::ghash_set::add
 
 // FUNCTION: 0x009ABA10
@@ -164,7 +139,6 @@ void GFxTextStyleManager::ClearStyles()
     Styles.clear();
 }
 
-
 // FUNCTION: 0x009ABAC0 std::ghash_set::add
 
 // FUNCTION: 0x009ABC50
@@ -174,7 +148,6 @@ GFxTextStyleManager::~GFxTextStyleManager()
 }
 
 // Looks up a style by type and string name in the style hash table.
-// From src/ThirdParty_Scaleform/0x009ABC60_FUN_009ABC60.cpp
 // FUNCTION: 0x009ABC60
 const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const GFxString &name) const
 {
@@ -182,7 +155,6 @@ const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type,
     return ppstyle ? *ppstyle : 0;
 }
 
-// From src/ThirdParty_Scaleform/0x009ABCF0_FUN_009ABCF0.cpp
 // FUNCTION: 0x009ABCF0
 const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len) const
 {
@@ -214,7 +186,6 @@ void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const GFxStr
     }
 }
 
-
 // FUNCTION: 0x009ABE90
 void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len)
 {
@@ -244,4 +215,3 @@ bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
 // FUNCTION: 0x009AC070 TextStyleParserHandler<char>::OnSelector
 
 // FUNCTION: 0x009AC1B0 TextStyleParserHandler<wchar_t>::OnSelector
-

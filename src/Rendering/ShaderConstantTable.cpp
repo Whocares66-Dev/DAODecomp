@@ -8,30 +8,30 @@
 #include <string.h>
 
 // FUNCTION: 0x0087A080
-unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int a1, unsigned int a2, int a3, unsigned int a4)
+unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int rows, unsigned int columns, int elements,
+                                                              unsigned int bytes)
 {
-    if (a2 <= 4)
+    if (columns <= 4)
     {
-        return a1 * a3;
+        return rows * elements;
     }
-    return a4 >> 4;
+    return bytes / (4 * sizeof(float));
 }
 
 // FUNCTION: 0x0087A0A0
 D3DDriver::ShaderParameter *D3DDriver::ShaderConstantTable::FindParameterByName(const ECBase::PoolCharString &name)
 {
-    for (unsigned int i = 0; i < parameters.size(); ++i)
+    const ECBase::ECDynArray<ShaderParameter> &params = parameters;
+    for (unsigned int i = 0; i < params.size(); ++i)
     {
-        const ECBase::ECDynArray<ShaderParameter> &params = parameters;
         if (_stricmp(params[i].name.c_str(), name.c_str()) == 0)
             return &parameters[i];
     }
     return 0;
 }
 
-// From src/Rendering/0x0087AE70_D3DDriver_ShaderConstantTable_ReadMembers.cpp
 // FUNCTION: 0x0087AE70
-bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, const char *handle,
+bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, D3DXHANDLE handle,
                                                  ShaderParameter *parameter)
 {
     UINT count = 1;
@@ -91,8 +91,6 @@ bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, cons
     }
     return true;
 }
-
-template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
 
 namespace
 {
@@ -154,8 +152,8 @@ void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, EC
 }
 
 // FUNCTION: 0x0087B420 std::vector<D3DDriver::ShaderParameter>::resize(unsigned int)
+template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
 
-// From src/Rendering/0x0087B450_D3DDriver_ShaderConstantTable_ReadParameters.cpp
 // FUNCTION: 0x0087B450
 bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
 {
@@ -213,10 +211,9 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
 
         if (cd.DefaultValue != 0)
         {
-            param->v2c.Resize(param->registerCount << 4, 0);
-            const void *src = cd.DefaultValue;
-            unsigned int bytes = param->registerCount << 4;
-            memcpy(param->v2c.DataOrNull(), src, bytes);
+            param->v2c.Resize(param->registerCount * 4 * sizeof(float), 0);
+            const unsigned int bytes = param->registerCount * 4 * sizeof(float);
+            memcpy(param->v2c.DataOrNull(), cd.DefaultValue, bytes);
         }
 
         ReadMembers(table, handle, param);

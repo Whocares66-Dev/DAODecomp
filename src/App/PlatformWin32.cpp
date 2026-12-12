@@ -566,8 +566,8 @@ void Eclipse::PlatformWin32::HoldCursor()
         int half = ((wr.right - wr.left) - (cr.right - cr.left)) / 2;
         RawInputWin32 *raw = DeviceStates::Get()->GetRawInputDevice();
         RECT rc;
-        int curX = raw->cursorX;
-        int curY = const_cast<int &>(raw->cursorY);
+        int curX = raw->cursor.first;
+        int curY = raw->cursor.second;
         rc.top = ((curY - cr.bottom) - half) + cr.top;
         rc.left = curX + wr.left + half;
         rc.top += wr.bottom;

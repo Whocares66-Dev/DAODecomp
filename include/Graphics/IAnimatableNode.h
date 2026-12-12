@@ -32,7 +32,7 @@ class IAnimatableNode
     virtual bool EnsureTransformsUpdated() = 0;
     virtual Quaternion *GetLocalRotation() = 0;
     virtual Vector3f *GetLocalTranslation() = 0;
-    virtual void GetBindMatrices(float *, float *) = 0;
+    virtual void GetBindMatrices(Math::Matrix4x4f *, Math::Matrix4x4f *) = 0;
     virtual ECBase::ECString *GetName() = 0;
     virtual Graphics::IRenderableNode *vf2C();
     virtual int vf30();

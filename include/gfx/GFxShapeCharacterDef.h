@@ -60,8 +60,8 @@ class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
                                Float amount);                            // calls 0x0094A7D0, ret 8
     virtual UInt32 vf13_00948CE0() const;                                // tail jump 0x00947E20 (the geometry hash)
     virtual bool vf14_00948CF0(const GFxShapeCharacterDef *other) const; // 0x00947F50(other's slot 15 result), ret 4
-    virtual GFxShapeWithStyles *vf15_00818630();                         // Stub::GetAddress_0x10
-    virtual const GFxShapeWithStyles *vf16_00818630() const;             // Stub::GetAddress_0x10
+    virtual GFxShapeWithStyles *GetShape();                              // Stub::GetAddress_0x10
+    virtual const GFxShapeWithStyles *GetShape() const;                  // Stub::GetAddress_0x10
     virtual void *vf17_00945EB0() const;                                 // shape slot 19 (path iterator)
     virtual const UByte *vf18_00910940() const                           // shape slot 16
     {

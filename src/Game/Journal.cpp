@@ -352,7 +352,7 @@ bool Journal::HandleMessage(const AcceptChantersQuestMessage &message)
             if (ok)
             {
                 unsigned int owner = g_clientExoApp->GetControlledCreatureId();
-                pm->SetPlotFlag(&guid, entry->acceptFlag, true, true, owner);
+                pm->SetPlotFlag(guid, entry->acceptFlag, true, true, owner);
             }
         }
     }

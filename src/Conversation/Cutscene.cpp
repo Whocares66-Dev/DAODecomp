@@ -6288,7 +6288,7 @@ void EC::Cutscene::Actor::ActionJumpToCamera::PlaceStageCamera()
 // FUNCTION: 0x007DF530 ECBase::ECHashMap<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> >::~ECHashMap
 template ActorTreeMap::~ECHashMap();
 
-// FUNCTION: 0x007DECB0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::~_Hash
+// FUNCTION: 0x007DECB0 stdext::hash_map<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree>,ECBase::ECHashParams<ECBase::ECString> >::~hash_map
 
 static inline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest, const Math::Vector4f &src)
 {

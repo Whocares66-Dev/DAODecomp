@@ -88,15 +88,15 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 extern template void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 
 // WStringMap<Gff4::FlatRef> is destroyed out of line.
-template <> WStringMap<Gff4::FlatRef>::~WStringMap();
+extern template WStringMap<Gff4::FlatRef>::~WStringMap();
 
 extern template bool std::vector<MeshLightmapRecord>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
+extern template GraphicsStructures::Array<Math::Point4f>::~Array() throw();
 
-template <> GraphicsStructures::Array<Vector3f>::~Array() throw();
+extern template GraphicsStructures::Array<Vector3f>::~Array() throw();
 
 extern ECBase::ECString g_emptyString;
 
@@ -135,7 +135,8 @@ template <> Array<Math::Point4f> &Array<Math::Point4f>::operator=(const Array &o
     {
         delete[] data;
     }
-    memcpy((void *)(data = new Math::Point4f[other.capacity]), other.data, size * sizeof(*data));
+    data = new Math::Point4f[other.capacity];
+    memcpy(data, other.data, size * sizeof(*data));
     return *this;
 }
 
@@ -346,7 +347,11 @@ template <> Array<Math::Point4f>::Array(unsigned int n)
 
 namespace GraphicsStructures
 {
+// FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightStateOwner *>::At
+
 // FUNCTION: 0x005732B0 std::_Fill<MeshLightmapRecord *,MeshLightmapRecord>
+
+// FUNCTION: 0x005732F0 GraphicsStructures::Array<Math::Point4f>::`default constructor closure'
 
 // FUNCTION: 0x00573320 std::_Copy_backward_opt<MeshLightmapRecord *,MeshLightmapRecord *>
 
@@ -499,21 +504,7 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(int *tota
     }
 }
 
-// From src/Rendering/0x00574DD0_Renderer_LightStatePool_Release.cpp
-namespace GraphicsStructures
-{
-// FUNCTION: 0x00573F20
-template <> Array<Array<Math::Point4f> >::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
-} // namespace GraphicsStructures
+// FUNCTION: 0x00573F20 GraphicsStructures::Array<GraphicsStructures::Array<Math::Point4f> >::Array(unsigned int)
 
 // FUNCTION: 0x00573F50 stdext::_Unchecked_move_backward<MeshLightmapRecord *,MeshLightmapRecord *>
 
@@ -746,9 +737,8 @@ namespace GraphicsStructures
 void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Vector3f> *points,
                                 Array<Vector3f> *out)
 {
-    std::vector<unsigned>::size_type (std::vector<unsigned>::*getSize)() const = &std::vector<unsigned>::size;
     // Clip the leftmost ear, splitting the polygon if another vertex projects inside it.
-    while ((indices->*getSize)() > 2)
+    while (indices->size() > 2)
     {
         unsigned int earPosition = -1;
         float minX = g_triangulateInfinity;
@@ -762,9 +752,8 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array
             }
         }
 
-        // Keep the independent wraparound size queries emitted by VC8.
-        unsigned int before = ((indices->*getSize)() + earPosition - 1) % (indices->*getSize)();
-        unsigned int after = ((indices->*getSize)() + earPosition + 1) % (indices->*getSize)();
+        unsigned int before = (indices->size() + earPosition - 1) % indices->size();
+        unsigned int after = (indices->size() + earPosition + 1) % indices->size();
         unsigned int firstVertex = (*indices)[before];
         unsigned int currentVertex = (*indices)[earPosition];
         unsigned int lastVertex = (*indices)[after];
@@ -868,16 +857,16 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array
 void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const ECBase::ECString *modelName,
                                                                         ECBase::ECString *dir, ECBase::ECString *name)
 {
-    Array<Math::Point4f> a0(0);
-    Array<Math::Point4f> a1(0);
-    Array<Math::Point4f> a2(0);
-    Array<Math::Point4f> a3(0);
-    Array<Array<Math::Point4f> > a4(0);
+    Array<Math::Point4f> positions(0);
+    Array<Math::Point4f> normals(0);
+    Array<Math::Point4f> tangents(0);
+    Array<Math::Point4f> binormals(0);
+    Array<Array<Math::Point4f> > texCoords(0);
     ECBase::ECDynArray<unsigned int> indices(0);
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    dev->LoadMeshFromXFile(modelName, &a0, &a1, &a2, &a3, &a4, &indices);
+    dev->LoadMeshFromXFile(modelName, &positions, &normals, &tangents, &binormals, &texCoords, &indices);
     std::wofstream *stream = OpenMeshXml(*dir, *name);
-    WriteMeshGroupXml(stream, name, &a0, &a1, &a2, &a3, &a4, &indices);
+    WriteMeshGroupXml(stream, name, &positions, &normals, &tangents, &binormals, &texCoords, &indices);
     CloseMeshXml(stream);
 }
 
@@ -886,8 +875,6 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(const EC
 
 // From src/Rendering/0x00578080_Renderer_LightStatePool_Acquire.cpp
 // FUNCTION: 0x00578080 ChunkPool<Renderer::LightStateOwner>::Acquire
-
-// FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightStateOwner *>::At
 
 // FUNCTION: 0x00578170
 GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), detailParam(-1), groupsMask(0), meshes(0)
@@ -956,8 +943,10 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
 }
 
 // FUNCTION: 0x005785B0
-void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *points, unsigned int count,
-                                                                         Math::Vector4f *a, Math::Vector4f *b)
+Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(const Vector3f *points,
+                                                                                          unsigned int count,
+                                                                                          Math::Vector4f *a,
+                                                                                          Math::Vector4f *b)
 {
     unsigned int index = 0;
     Array<Vector3f> triangles(0);
@@ -967,29 +956,20 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
     indices.resize(count);
     if (count > 0)
     {
-        __m128 *src = (__m128 *)points;
+        const Vector3f *src = points;
         do
         {
             indices[index] = index;
-            __m128 *dst = (__m128 *)&pointsArr[index];
+            Vector3f *dst = &pointsArr[index];
             index = index + 1;
             *dst = *src;
             src = src + 1;
         } while (index < count);
     }
     TriangulatePolygon(&indices, &pointsArr, &triangles);
-    Graphics::IBaseObject *prim = CreatePolygonPrimitive(static_cast<const Vector3f *>(points), count, &triangles[0],
-                                                         static_cast<int>(triangles.size), a, b);
-    Object *this_00;
-    if (prim != 0)
-    {
-        this_00 = static_cast<Object *>(prim);
-    }
-    else
-    {
-        this_00 = 0;
-    }
-    this_00->CreateTriggerSubObject(static_cast<const Vector3f *>(points), &triangles[0], count, triangles.size);
+    Graphics::IBaseObject *prim =
+        CreatePolygonPrimitive(points, count, &triangles[0], static_cast<int>(triangles.size), a, b);
+    static_cast<Object *>(prim)->CreateTriggerSubObject(points, &triangles[0], count, triangles.size);
     return prim;
 }
 

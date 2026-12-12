@@ -2342,9 +2342,9 @@ Vector3 *CCCreature::EyesLocal(Vector3 *out)
             {
                 Math::Vector4f v1;
                 Math::Vector4f v2;
-                left->GetBindMatrices(m.m, e.m);
+                left->GetBindMatrices(&m, &e);
                 Math::Matrix4x4f::MultiplyVector4(&v1, m, *Math::Vector4f::UnitW());
-                right->GetBindMatrices(m.m, e.m);
+                right->GetBindMatrices(&m, &e);
                 Math::Matrix4x4f::MultiplyVector4(&v2, m, *Math::Vector4f::UnitW());
                 out->x = (v1.x + v2.x) * 0.5f;
                 out->y = (v1.y + v2.y) * 0.5f;
@@ -2356,7 +2356,7 @@ Vector3 *CCCreature::EyesLocal(Vector3 *out)
             if (head != 0)
             {
                 Math::Vector4f v;
-                head->GetBindMatrices(m.m, e.m);
+                head->GetBindMatrices(&m, &e);
                 Math::Matrix4x4f::MultiplyVector4(&v, m, *Math::Vector4f::UnitW());
                 out->x = v.x;
                 out->y = v.y;
@@ -5014,11 +5014,11 @@ int CCCreature::GetRacialType()
 }
 
 // FUNCTION: 0x006A7DD0
-void CCCreature::SetCurrentHealth(int value, int flag)
+void CCCreature::SetCurrentHealth(int value, bool playEffects)
 {
     if (stats.Get())
     {
-        (*stats.GetValueAddress())->SetCurrent(7, (float)value, flag);
+        (*stats.GetValueAddress())->SetCurrent(7, (float)value, playEffects);
     }
 }
 
@@ -9710,12 +9710,12 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
         Math::Vector4f controllerPosition;
         unsigned int collisionFlags;
         physicsController->GetDebugPosition(&controllerPosition);
-        physicsController->Move(&diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&collisionFlags, 1.0f, &flags);
+        physicsController->Move(diff, 0x2011134, DAT_00B0F278, collisionFlags, 1.0f, &flags);
         if (physicsController->IsCollidingUp())
         {
             physicsController->SetPosition(&controllerPosition.x);
             physicsController->SetStepOffset(0.0f);
-            physicsController->Move(&diff.x, 0x2011134, DAT_00B0F278, (unsigned char *)&collisionFlags, 1.0f, &flags);
+            physicsController->Move(diff, 0x2011134, DAT_00B0F278, collisionFlags, 1.0f, &flags);
             physicsController->SetStepOffset(0.5f);
         }
         SyncPositionFromController();
@@ -11417,7 +11417,7 @@ void CCCreature::RefreshPoolMemberState()
             poisoned.Set(HasPoisonEffect());
             CCCreatureStats *st = stats.Get();
             unsigned int flags = GetEffectsFlags();
-            st->SetQuickbarLocked((unsigned char)((flags >> 8) & 1));
+            st->SetQuickbarLocked((flags & 0x100) != 0);
             flags = GetEffectsFlags();
             locals.canChange = ((flags >> 9) & 1) == 0;
             canChangeEquipment.Set(locals.canChange);

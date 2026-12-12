@@ -589,8 +589,6 @@ typedef TransactorImpl::Transactions::base_type TransactionVector;
 typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;
 
-template <> void TransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
-
 static inline void ClearPendingTransaction(Fesl::PendingTransaction *p)
 {
     p->state = 0;
@@ -4071,6 +4069,8 @@ inline TelemetryManagerRegistration::TelemetryManagerRegistration()
 {
 }
 
+// HubService's base destructor also emits the TxnService deleting destructor COMDAT.
+// FUNCTION: 0x00431180 Fesl::TxnService::`scalar deleting destructor'
 // FUNCTION: 0x00421660 Fesl::HubService::`scalar deleting destructor'
 HubService::~HubService()
 {
@@ -5773,8 +5773,6 @@ int TxnPacket::Reserve(unsigned size, const char *key)
     }
     return 0;
 }
-
-void EmitTxnPacketComdats(char *buffer, int size);
 
 // FUNCTION: 0x00424530
 char *TxnPacket::FormatDebugString(char *output, unsigned size)
@@ -7989,8 +7987,7 @@ void ChunkService::FUN_00426F30(TxnPacket *fields)
 // FUNCTION: 0x00426F60
 Fesl::PendingTransaction::~PendingTransaction()
 {
-    if (block)
-        delete block;
+    delete block;
     ClearPendingTransaction(this);
 }
 
@@ -11610,14 +11607,7 @@ Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const HandlerEntry &valu
 // FUNCTION: 0x0042E6E0 eastl::basic_string<char,eastl::fixed_vector_allocator<1,256,1,0,1,eastl::allocator> >::append(const char *,const char *)
 
 // FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,eastl::allocator> >::DoDestroyValues
-template <> void TransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
-{
-    for (; first < last; ++first)
-    {
-        delete first->block;
-        ClearPendingTransaction(first);
-    }
-}
+template void TransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
 
 // FUNCTION: 0x0042E8D0
 void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag,

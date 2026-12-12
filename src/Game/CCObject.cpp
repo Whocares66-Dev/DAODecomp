@@ -829,7 +829,7 @@ void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float
     if (rootMotion)
     {
         AnimBase *b = GetAnimation();
-        b->rootMotion.Init(&position, AsVector3(&orientation));
+        b->rootMotion.Init(&position, &orientation);
     }
 }
 

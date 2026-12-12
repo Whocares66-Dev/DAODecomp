@@ -647,10 +647,9 @@ void GFxMovieImageLoadTask::Execute()
         if (image)
             imageResource = *new GFxImageResource(image, GFxResource::Use_Bitmap);
     }
-    GFxImageResource *resource = static_cast<GFxImageResource *>(imageResource.GetPtr());
-    if (resource)
+    if (imageResource)
     {
-        data->InitImageFileMovieDef(file->GetLength(), resource);
+        data->InitImageFileMovieDef(file->GetLength(), imageResource);
         movie->pBindData->UpdateBindingFrame(data->GetLoadingFrame(), data->GetFileBytes());
         movie->pBindData->SetBindState(GFxMovieDefImpl::BS_Finished | GFxMovieDefImpl::BSF_Frame1Loaded |
                                        GFxMovieDefImpl::BSF_LastFrameLoaded);

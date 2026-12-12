@@ -4,6 +4,7 @@ namespace ECBase
 {
 class ECString;
 }
+class Command;
 class CResGFF;
 class CVirtualMachineScript;
 
@@ -45,8 +46,10 @@ class CVirtualMachineCmdImplementer
     }
     virtual ECBase::ECString GetGameDefinedStructureName(int type) = 0;
     virtual ECBase::ECString GetGameDefinedStructureDisplayName(int type) = 0;
-    virtual void DescribeGameDefinedStructure(int a1, void *a2, int *out, ECBase::ECString **a4, ECBase::ECString **a5) = 0;
-    virtual void DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel, ECBase::ECString **outValue) = 0;
+    virtual void DescribeGameDefinedStructure(int a1, void *a2, int *out, ECBase::ECString **a4,
+                                              ECBase::ECString **a5) = 0;
+    virtual void DescribeObject(unsigned int objectId, int *status, ECBase::ECString **outLabel,
+                                ECBase::ECString **outValue) = 0;
     virtual int ConnectDebugger() = 0;
     virtual void DisconnectDebugger() = 0;
     virtual void SendToDebugger(void *buffer, int length) = 0;
@@ -55,7 +58,7 @@ class CVirtualMachineCmdImplementer
     // 0x0066E3A0 (ret 4): releases *command through the client app's command pool
     // (g_clientExoApp->aiMaster->commandHandler); never reads this, though every
     // ScriptCommand and ClientScriptCommand handler passes its own
-    __declspec(noalias) void ReleaseCommand(void *command);
+    __declspec(noalias) void ReleaseCommand(Command **command);
     int selfValid;
     unsigned int selfId;
 };

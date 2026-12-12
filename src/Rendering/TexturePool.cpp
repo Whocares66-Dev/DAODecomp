@@ -17,20 +17,6 @@ typedef ECBase::ECDynArray<TexManager::PoolEntry> PoolEntries;
 
 typedef Map<TexManager::TextureShape, PoolEntries> ShapeTable;
 
-typedef std::_Tree<std::_Tmap_traits<TexManager::TextureShape, PoolEntries, std::less<TexManager::TextureShape>,
-                                     std::allocator<std::pair<const TexManager::TextureShape, PoolEntries> >, false> >
-    ShapeTree;
-
-
-template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(const key_type &key)
-{
-    iterator found = lower_bound(key);
-    return found == end() || _DEBUG_LT_PRED(this->comp, key, _Key(found._Mynode())) ? end() : found;
-}
-
-
-
-
 namespace TexManager
 {
 extern bool g_texturePoolEnabled;
@@ -102,19 +88,20 @@ void TexManager::EnableTexturePool()
     g_texturePoolEnabled = true;
 }
 
-// The pool calls the shape map's lookup with the map subobject as this.
-// FUNCTION: 0x00847BE0
-template <> ShapeTable::Iterator ShapeTable::TryFind(const TexManager::TextureShape &shape)
-{
-    Iterator result;
-    Tree::iterator found = entries.find(shape);
-    if (found != entries.end())
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
+// FUNCTION: 0x00847900 std::vector<TexManager::TexturePool::Spec>::size
+// FUNCTION: 0x00847920 std::_Fill<TexManager::TexturePool::Spec *,TexManager::TexturePool::Spec>
+// FUNCTION: 0x00847960 std::_Copy_opt<TexManager::TexturePool::Spec *,TexManager::TexturePool::Spec *>
+// FUNCTION: 0x008479A0 std::_Copy_backward_opt<TexManager::TexturePool::Spec *,TexManager::TexturePool::Spec *>
+// FUNCTION: 0x008479F0 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Lbound
+// FUNCTION: 0x00847A30 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Lrotate
+// FUNCTION: 0x00847A80 std::_Uninit_copy<TexManager::TexturePool::Spec *,TexManager::TexturePool::Spec *>
+// FUNCTION: 0x00847AD0 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Buynode
+// FUNCTION: 0x00847B10 stdext::unchecked_copy<TexManager::TexturePool::Spec *,TexManager::TexturePool::Spec *>
+// FUNCTION: 0x00847B70 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::find
+
+// FUNCTION: 0x00847BE0 Map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::TryFind
+
+// FUNCTION: 0x00847C40 std::vector<TexManager::TexturePool::Spec>::_Ufill
 
 // FUNCTION: 0x00847C80
 void TexManager::TexturePool::RecreateTextures()
@@ -146,6 +133,8 @@ void TexManager::TexturePool::RecreateTextures()
 }
 
 // FUNCTION: 0x00847E80 ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt
+
+// FUNCTION: 0x00847F20 std::vector<TexManager::TexturePool::Spec>::_Insert_n
 
 // FUNCTION: 0x008481F0
 void TexManager::TexturePool::DestroyFreeTextures(int limit)
@@ -240,16 +229,13 @@ void TexManager::TexturePool::ReleaseTexture(Graphics::TextureInternal *ptr)
     }
 }
 
+// FUNCTION: 0x00848690 std::pair<TexManager::TextureShape const,ECBase::ECDynArray<TexManager::PoolEntry> >::~pair
+
 // FUNCTION: 0x008486A0 std::vector<TexManager::TexturePool::Spec>::reserve
 
-// FUNCTION: 0x008488A0
-template <> inline __declspec(noinline) void ECBase::ECDynArray<TexManager::TexturePool::Spec>::Reserve(unsigned int n)
-{
-    if (n > this->InlineSize())
-    {
-        this->reserve(n);
-    }
-}
+// FUNCTION: 0x008487C0 std::vector<TexManager::TexturePool::Spec>::resize
+
+// FUNCTION: 0x008488A0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::Reserve
 
 namespace ECBase
 {
@@ -264,23 +250,21 @@ template <> inline void ECDynArrayResizeDefault(std::vector<TexManager::TextureP
 }
 } // namespace ECBase
 
+// FUNCTION: 0x00848960 ECBase::ECDynArray<TexManager::PoolEntry>::ECDynArray
+// FUNCTION: 0x008489C0 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::erase
+// FUNCTION: 0x00848C90 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Erase
+// FUNCTION: 0x00848CD0 std::_Tree_nod<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Node::_Node
+// FUNCTION: 0x00848D30 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::erase
+// FUNCTION: 0x00848E00 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Buynode
+// FUNCTION: 0x00848EA0 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Insert
+
 // FUNCTION: 0x008490A0
 void TexManager::TexturePool::DestroyAll()
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    ShapeTable *table = &shapes;
     ShapeTable::Iterator cursor;
-    unsigned count = table->entries.size();
-    if (count == 0)
-    {
-        cursor.valid = false;
-    }
-    else
-    {
-        cursor.it = table->entries.begin();
-        cursor.valid = true;
-    }
+    shapes.Begin(cursor);
     while (cursor.valid)
     {
         PoolEntries &entries = const_cast<PoolEntries &>(shapes.Value(cursor));
@@ -292,25 +276,21 @@ void TexManager::TexturePool::DestroyAll()
             driver->DestroyTexture(entries[i].texture);
             entries[i].texture = 0;
         }
-        if (cursor.valid)
-        {
-            cursor.it._Inc();
-            if (cursor.it == table->entries.end())
-            {
-                cursor.valid = false;
-            }
-        }
+        shapes.Next(cursor);
     }
-    table->entries.clear();
+    shapes.entries.clear();
     freeCount = 0;
 }
 
-// The constructor initializes the engine map's default array at +0x20.
-// FUNCTION: 0x008495B0
-template <> __declspec(noinline) ShapeTable::Map(PoolEntries value)
-{
-    defaultValue = value;
-}
+// FUNCTION: 0x00849290 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::insert
+// FUNCTION: 0x00849380 std::map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::~map
+// FUNCTION: 0x008493C0 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::insert
+
+// FUNCTION: 0x008495B0 Map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::Map
+template __declspec(noinline) ShapeTable::Map(PoolEntries value);
+
+// FUNCTION: 0x00849650 Map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::~Map
+// FUNCTION: 0x00849690 std::map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::operator[]
 
 // FUNCTION: 0x00849780
 TexManager::TexturePool::~TexturePool()

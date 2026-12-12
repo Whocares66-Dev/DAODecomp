@@ -2,19 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#define Core FrameBufferCore
-#include "Graphics/MaterialState.h"
-#include "Graphics/MaterialVertexShader.h"
-#include "Graphics/MaterialStateManager.h"
-#include "Graphics/GraphicsDriver.h"
-#include "G2DA.h"
 #include <vector>
-// The legacy effects header carries private dependency stand-ins that conflict
-// with the consolidated Graphics class and the standard library.
-#include "Graphics/MaterialStateEntry.h"
-#include "dao_vc8_intrin.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
 #include "Renderer/RenderContext.h"
@@ -30,60 +18,22 @@
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/ShadowMaps/Partition.h"
+#include "Renderer/ShadowMaps/ShaderBuffer.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/RemoteMaterial.h"
 #include "ECBase/ECDynArray.h"
-#include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-#include "Multithreading/SynchSafePointerListBase.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Multithreading/SynchSafePointer.h"
 #include "Graphics/MaterialObject.h"
-#include "Graphics/MaterialParameterNames.h"
 #include "Graphics/Texture.h"
-#include "TexManager/TextureManager.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "Graphics/MaterialArtVector4f.h"
-#include "Graphics/MaterialArtFloat.h"
-#include "Graphics/MaterialArtMatrix4x4f.h"
 #include "Math/VectorUA4f.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/Material.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialObjectBuilderXML2.h"
-#include "Resources.h"
-#include "Graphics/MaterialManager.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
-#include "Renderer/SubmissionQueueProgram.h"
 #include "SpeedTree.h"
-namespace Renderer { class FrameBufferResource; }
-#undef Core
-
-void __cdecl _invalid_parameter_noinfo();
 
 extern float g_sceneFocalPlane;
-
-namespace Renderer
-{
-namespace ShadowMaps
-{
-
-struct ShaderBuffer;
-
-extern ShaderBuffer s_shaderBuffer;
-
-} // namespace ShadowMaps
-
-} // namespace Renderer
-
-namespace GraphicsStructures
-{
-class SpeedTreeInstance;
-
-}
 
 namespace SpeedTree
 {
@@ -92,24 +42,14 @@ void __cdecl GetInstanceWindMatrices(GraphicsStructures::SpeedTreeInstance *inst
 
 } // namespace SpeedTree
 
-extern unsigned char g_depthPassColorWrite;
-
 namespace Renderer
 {
-namespace ShadowMaps
-{
-
-
-} // namespace ShadowMaps
-
-
 void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
 
-extern template void std::vector<Math::Float4>::resize(size_type); // 0x0046C420
+extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
 
-// From src/Rendering/0x004F85D0_Graphics_ProvideMatrixParameter.cpp
 // FUNCTION: 0x004F85D0
 bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
 {
@@ -204,57 +144,10 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, Renderer::RenderConte
     {
         local350 = *local350.Transpose(&local290);
     }
-    parameter->SetValue(&local350, 0x40, arg4);
+    parameter->SetValue(&local350, sizeof(local350), arg4);
     return true;
 }
 
-inline float *ConstAt0(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
-        return &ECBase::ECDynArray<Math::VectorUA4f>::s_default.x;
-    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
-        _invalid_parameter_noinfo();
-    return &a.RawFirst()->x;
-}
-
-inline float *ConstAt1(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    return n > 1 ? &(a.RawFirst() + 1)->x : &ECBase::ECDynArray<Math::VectorUA4f>::s_default.x;
-}
-
-inline Math::Float4 *Data(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    if (n)
-    {
-        Math::Float4 *ptr = a.RawFirst();
-        if (ptr > a.RawLast())
-            _invalid_parameter_noinfo();
-        if (ptr >= a.RawLast())
-            _invalid_parameter_noinfo();
-        return ptr;
-    }
-    else
-    {
-        return 0;
-    }
-}
-
-typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
-
-typedef Map<unsigned int, Multithreading::SynchSafePointer<Graphics::Texture> > TextureMap;
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
-
-// From src/Rendering/0x004F88C0_Graphics_ProvideFloatParameter.cpp
 // FUNCTION: 0x004F88C0
 bool __cdecl Graphics::ProvideFloatParameter(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
 {
@@ -286,7 +179,6 @@ bool __cdecl Graphics::ProvideFloatParameter(int usageId, Renderer::RenderContex
     return true;
 }
 
-// From src/Rendering/0x004F8970_Graphics_ProvideColorParameter.cpp
 // FUNCTION: 0x004F8970
 bool Graphics::ProvideColorParameter(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
 {
@@ -306,7 +198,6 @@ bool Graphics::ProvideColorParameter(int usageId, Renderer::RenderContext *rende
     return true;
 }
 
-// From src/Rendering/0x004F8A10_Graphics_ProvideBufferParameter.cpp
 // FUNCTION: 0x004F8A10
 bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::RenderContext *renderContext, void **outData,
                                               unsigned int *outSize)
@@ -317,10 +208,8 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         *outData = static_cast<GraphicsStructures::ObjectNodeMesh *>(
                        renderContext->drawnObject)
                        ->ptr1B0;
-        *outSize = (unsigned int)static_cast<GraphicsStructures::ObjectNodeMesh *>(
-                       renderContext->drawnObject)
-                       ->word1B4
-                   << 4;
+        *outSize = static_cast<GraphicsStructures::ObjectNodeMesh *>(renderContext->drawnObject)->word1B4 *
+                   sizeof(Math::Float4);
         return true;
     case 0x2c: {
         Eclipse::IGraphicsInternal *g = g_graphics;
@@ -379,14 +268,14 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
         if (pvVar3 != 0)
         {
             *outData = &pvVar3->projectionView;
-            *outSize = 0x40;
+            *outSize = sizeof(pvVar3->projectionView);
             return true;
         }
         break;
     }
     case 0x19:
         *outData = &Renderer::ShadowMaps::s_shaderBuffer;
-        *outSize = 0x90;
+        *outSize = sizeof(Renderer::ShadowMaps::s_shaderBuffer);
         return true;
     case 0x14: {
         void *pvVar3 = renderContext->GetCurrentShaderParam();
@@ -414,11 +303,10 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     return false;
 }
 
-// From src/Rendering/0x004F8CE0_Graphics_ProvideTextureParameter.cpp
 // FUNCTION: 0x004F8CE0
 bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContext *renderContext, void **outData, unsigned int *outSize)
 {
-    void *pvVar1;
+    void *texture;
     switch (usage)
     {
     case 0x1a: {
@@ -434,7 +322,7 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
         Renderer::ShadowMaps::Partition *nearPartition = Renderer::ShadowMaps::GetNearPartition();
         if (nearPartition == 0)
             goto fail;
-        pvVar1 = &nearPartition->shadowTarget->textureHandle;
+        texture = &nearPartition->shadowTarget->textureHandle;
     }
         break;
     case 0x18:
@@ -442,43 +330,30 @@ bool __cdecl Graphics::ProvideTextureParameter(int usage, Renderer::RenderContex
         Renderer::ShadowMaps::Partition *farPartition = Renderer::ShadowMaps::GetFarPartition();
         if (farPartition == 0)
             goto fail;
-        pvVar1 = &farPartition->shadowTarget->textureHandle;
+        texture = &farPartition->shadowTarget->textureHandle;
     }
         break;
     case 0x14:
-        pvVar1 = renderContext->GetCurrentShaderParam();
+        texture = renderContext->GetCurrentShaderParam();
         break;
     case 0x31:
-        pvVar1 = Renderer::GetPreallocatedResource(1);
-        pvVar1 = &static_cast<Renderer::FBRenderTargetResource *>(pvVar1)->textureHandle;
+        texture = &static_cast<Renderer::FBRenderTargetResource *>(Renderer::GetPreallocatedResource(1))->textureHandle;
         break;
     case 0x32:
-        pvVar1 = Renderer::GetColorCurveTextureRef();
+        texture = Renderer::GetColorCurveTextureRef();
         break;
     default:
         goto fail;
     }
-    *outData = pvVar1;
-    *outSize = 8;
+    *outData = texture;
+    *outSize = sizeof(Multithreading::SynchSafePointer<Graphics::Texture>);
     return true;
 fail:
     return false;
 }
 
-// The element, or s_default past the end: out of line in the exe for this
-// element type, with Graphics' code.
-// FUNCTION: 0x004F8DC0
-template <> __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n)
-{
-    if (n < this->size())
-        return &std::vector<Graphics::IAnimatableNode *>::operator[](n);
-    return &s_default;
-}
+// FUNCTION: 0x004F8DC0 ECBase::ECDynArray<Graphics::IAnimatableNode *>::At
 
-// Out of line in the exe for this element (0x004F8DC0), defined after
-// ProvideVector4Parameter, its caller.
-
-// From src/Rendering/0x004F8DF0_Graphics_ProvideVector4Parameter.cpp
 // FUNCTION: 0x004F8DF0
 bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
 {
@@ -524,58 +399,53 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, Renderer::RenderCont
     default:
         return false;
     }
-    parameter->SetValue(&v, 0x10, arg4);
+    parameter->SetValue(&v, sizeof(v), arg4);
     return true;
 }
 
-// From src/Rendering/0x004F8F50_Graphics_ProvideRemoteMaterialParams.cpp
 // FUNCTION: 0x004F8F50
 bool __cdecl Graphics::ProvideRemoteMaterialParams(int usageId, Renderer::RenderContext *renderContext, Graphics::MaterialParam *parameter, Graphics::MaterialParameterBlock *arg4)
 {
-    static ECBase::ECDynArray<Math::Float4> s_constants(0u);
+    static ECBase::ECDynArray<Math::VectorUA4f> s_constants(0u);
     if (usageId != 0x1f)
         return false;
 
     GraphicsStructures::RemoteMaterial *src = renderContext->drawnObject->owner->appliedRemoteMaterial;
 
-    Math::VectorUA4f local_1c(1.0f, 1.0f, 1.0f, 1.0f);
-    Math::VectorUA4f local_2c(1.0f, 1.0f, 1.0f, 1.0f);
-    float f08 = 1.0f;
-    float &f40 = *(float *)&renderContext;
-    float &f3c = *(float *)&usageId;
-    f40 = 0.0f;
-    f08 = 1.0f;
-    f3c = 0.0f;
+    Math::VectorUA4f tint(1.0f, 1.0f, 1.0f, 1.0f);
+    Math::VectorUA4f variation(1.0f, 1.0f, 1.0f, 1.0f);
+    float &alpha = *(float *)&renderContext;
+    alpha = 0.0f;
+    float fresnelFalloff = 1.0f;
+    float invertFresnel = 0.0f;
     if (src != 0)
     {
         if (src->owner != 0)
-            local_2c.Math::VectorUA4f::VectorUA4f(&src->owner->variationTint);
-        local_1c.Math::VectorUA4f::VectorUA4f(src);
-        f40 = src->alpha;
-        f08 = src->fresnelFalloff;
+            variation = src->owner->variationTint;
+        tint.Math::VectorUA4f::VectorUA4f(&src->tint);
+        alpha = src->alpha;
+        fresnelFalloff = src->fresnelFalloff;
         if (src->invertFresnel)
-            f3c = 1.0f;
+            invertFresnel = 1.0f;
         else
-            f3c = 0.0f;
+            invertFresnel = 0.0f;
     }
 
     s_constants.resize(2);
 
-    ConstAt0(s_constants)[0] = local_1c.x * local_2c.x;
-    ConstAt0(s_constants)[1] = local_1c.y * local_2c.y;
-    ConstAt0(s_constants)[2] = local_1c.z * local_2c.z;
-    ConstAt0(s_constants)[3] = local_2c.w;
-    ConstAt1(s_constants)[0] = f40;
-    ConstAt1(s_constants)[1] = f08;
-    ConstAt1(s_constants)[2] = f3c;
-    ConstAt1(s_constants)[3] = 1.0f;
+    s_constants[0].x = tint.x * variation.x;
+    s_constants[0].y = tint.y * variation.y;
+    s_constants[0].z = tint.z * variation.z;
+    s_constants[0].w = variation.w;
+    s_constants[1].x = alpha;
+    s_constants[1].y = fresnelFalloff;
+    s_constants[1].z = invertFresnel;
+    s_constants[1].w = 1.0f;
 
-    Math::Float4 *ptr = Data(s_constants);
-    parameter->SetValue(ptr, 0x20, arg4);
+    parameter->SetValue(s_constants.GetData(), 2 * sizeof(Math::VectorUA4f), arg4);
     return true;
 }
 
-// From src/Rendering/0x004F9250_Graphics_ProvideShaderParameter.cpp
 // FUNCTION: 0x004F9250
 bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Renderer::RenderContext *renderContext,
                                               Graphics::MaterialParameterBlock *passBlock)
@@ -637,5 +507,5 @@ bool __cdecl Graphics::ProvideShaderParameter(Graphics::MaterialParam *param, Re
 // FUNCTION: 0x004F9390
 Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
 {
-    return (&handle);
+    return &handle;
 }

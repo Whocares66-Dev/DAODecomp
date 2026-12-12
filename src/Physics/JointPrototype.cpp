@@ -63,9 +63,9 @@ NxJointDriveDesc ToNxJointDriveDesc(const D6JointPrototype::Drive *value);
 
 NxMotorDesc ToNxMotorDesc(const JointMotor *motor);
 
-int ToNxD6JointMotion(int *motion);
+NxD6JointMotion __cdecl ToNxD6JointMotion(int *motion);
 
-int ToNxJointProjectionMode(int *mode);
+NxJointProjectionMode __cdecl ToNxJointProjectionMode(int *mode);
 
 // 0x00837A40: folded with ToNxVec3 (the same three float copies; the result is a plain 12-byte NxSpringDesc).
 NxSpringDesc ToNxSpringDesc(const float *value);
@@ -494,7 +494,7 @@ Joint *SphericalJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
     desc.swingSpring = ToNxSpringDesc(&springs.swing.spring);
     desc.jointSpring = ToNxSpringDesc(&springs.joint.spring);
     desc.flags = GetFlags();
-    desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));
+    desc.projectionMode = ToNxJointProjectionMode(&projectionMode);
     if (!desc.isValid())
         return 0;
     NxJoint *joint = scene->createJoint(desc);
@@ -527,7 +527,7 @@ Joint *RevoluteJointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
     desc.projectionDistance = projectionDistance;
     desc.projectionAngle = projectionAngle;
     desc.flags = GetFlags();
-    desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&options.projectionMode));
+    desc.projectionMode = ToNxJointProjectionMode(&options.projectionMode);
     // The original converts the spring as a triplet, in NxSpringDesc field order.
     desc.spring = ToNxSpringDesc(&spring.x);
     desc.motor = ToNxMotorDesc(&motor);
@@ -732,12 +732,12 @@ Joint *D6JointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
     desc.maxForce = maxForce;
     desc.maxTorque = maxTorque;
     desc.jointFlags |= (collisionEnabled == 1);
-    desc.xMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&xMotion));
-    desc.yMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&yMotion));
-    desc.zMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&zMotion));
-    desc.swing1Motion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&swing1Motion));
-    desc.swing2Motion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&swing2Motion));
-    desc.twistMotion = static_cast<NxD6JointMotion>(ToNxD6JointMotion(&twistMotion));
+    desc.xMotion = ToNxD6JointMotion(&xMotion);
+    desc.yMotion = ToNxD6JointMotion(&yMotion);
+    desc.zMotion = ToNxD6JointMotion(&zMotion);
+    desc.swing1Motion = ToNxD6JointMotion(&swing1Motion);
+    desc.swing2Motion = ToNxD6JointMotion(&swing2Motion);
+    desc.twistMotion = ToNxD6JointMotion(&twistMotion);
     desc.linearLimit = ToNxJointLimitSoftDesc(&linearLimit);
     desc.swing1Limit = ToNxJointLimitSoftDesc(&swing1Limit);
     desc.swing2Limit = ToNxJointLimitSoftDesc(&swing2Limit);
@@ -753,7 +753,7 @@ Joint *D6JointPrototype::CreateJoint(PhysicsActor *a, PhysicsActor *b)
     desc.driveOrientation = ToNxQuat(driveOrientation);
     desc.driveLinearVelocity = ToNxVec3(&driveLinearVelocity.x);
     desc.driveAngularVelocity = ToNxVec3(&driveAngularVelocity.x);
-    desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));
+    desc.projectionMode = ToNxJointProjectionMode(&projectionMode);
     desc.projectionDistance = projectionDistance;
     desc.projectionAngle = projectionAngle;
     desc.gearRatio = gearRatio;

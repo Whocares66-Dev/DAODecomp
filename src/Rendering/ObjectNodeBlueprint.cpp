@@ -5,7 +5,6 @@
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/Object.h"
 #include "Math/VectorUA4f.h"
-#include "GUI/HeadPreset.h"
 #include "Graphics/Batch.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectNode.h"
@@ -233,13 +232,13 @@ void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(Object *, GraphicsS
 }
 
 // folded in the exe with Stub::GetAddress_0x40 (0x00571500)
-void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
 {
     return &bindMatrix;
 }
 
 // folded in the exe with Stub::GetAddress_0x80 (0x00533030)
-void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x80()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x80()
 {
     return &bindInverseMatrix;
 }
@@ -366,10 +365,10 @@ void GraphicsStructures::ObjectNodeBlueprint::InitNode(Object *owner, void *, Ob
 }
 
 // FUNCTION: 0x00572290
-void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, const void *weights, char apply)
+void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(const Multithreading::SynchSafePointer<Morph> *morphHandle,
+                                                         const ModelWeights *weights, char apply)
 {
-    Multithreading::SynchSafePointer<Morph> &morph =
-        *static_cast<Multithreading::SynchSafePointer<Morph> *>(morphHandle);
+    const Multithreading::SynchSafePointer<Morph> &morph = *morphHandle;
     if (!apply || !morph.IsValid())
     {
         return;
@@ -378,8 +377,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
     Vector3 sum(0.0f, 0.0f, 0.0f);
     ECBase::ECString *key = GetAddress_0xC0();
     bool hasNode = morph.Get()->HasNode(key);
-    typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
-    const ModelWeights &modelWeights = *static_cast<const ModelWeights *>(weights);
+    const ModelWeights &modelWeights = *weights;
     for (unsigned i = 0; i < modelWeights.size(); ++i)
     {
         if (hasNode || modelWeights[i].weight != 0.0f)
@@ -402,8 +400,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
             }
         }
     }
-    const Vector3 &(*const getZero)() = &Vector3::Zero;
-    if (hasNode || Vector3::NotEquals(&sum, &getZero()))
+    if (hasNode || Vector3::NotEquals(&sum, &Vector3::Zero()))
     {
         Morph *target = morph.Get();
         Vector3 &result = target->nodes[*key].translation;

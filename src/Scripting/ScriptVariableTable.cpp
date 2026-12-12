@@ -132,7 +132,7 @@ ECBase::ECString Gff4::GenericBlockRef::GetWideString()
 Gff4::Block *Gff4::File::NewInt32Value(const int *value)
 {
     Block *block = NewBlockFwd(TypeWord(5), 0, 0);
-    block->WriteUint32(0, reinterpret_cast<const unsigned int *>(value));
+    block->WriteInt32(0, value);
     return block;
 }
 
@@ -167,27 +167,25 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
     switch (record->type)
     {
     case 5: {
-        CScriptLocation *location = static_cast<CScriptLocation *>(record->value);
+        CScriptLocation *location = record->locationValue;
         if (location != 0)
         {
-            location->~CScriptLocation();
-            ::operator delete(location);
+            delete location;
             return;
         }
         break;
     }
     case 9: {
-        Command *command = static_cast<Command *>(record->value);
+        Command *command = record->commandValue;
         if (command != 0)
         {
-            command->~Command();
-            ::operator delete(command);
+            delete command;
             return;
         }
         break;
     }
     case 8: {
-        CScriptEvent *event = static_cast<CScriptEvent *>(record->value);
+        CScriptEvent *event = record->eventValue;
         if (event != 0)
         {
             delete event;
@@ -197,7 +195,7 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
     }
     case 10:
     case 11: {
-        CGameEffect *effect = static_cast<CGameEffect *>(record->value);
+        CGameEffect *effect = record->effectValue;
         if (effect != 0)
         {
             delete effect;
@@ -207,7 +205,7 @@ void __cdecl ScriptVariable::FreeValue(ScriptVariable *record)
     }
     case 3:
     case 12: {
-        ECBase::ECString *text = static_cast<ECBase::ECString *>(record->value);
+        ECBase::ECString *text = record->stringValue;
         if (text != 0)
         {
             text->~ECString();
@@ -393,8 +391,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *record, Gff4::BlockRef
         saveStruct->SetFloat(Gff4::FieldId::ScriptVarTableValue, record->floatValue);
         return;
     case 3:
-        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue,
-                                  static_cast<const ECBase::ECString *>(record->value));
+        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, record->stringValue);
         return;
     case 4: {
         unsigned int value = record->uintValue;
@@ -402,8 +399,7 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *record, Gff4::BlockRef
         return;
     }
     case 12:
-        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue,
-                                  static_cast<const ECBase::ECString *>(record->value));
+        saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue, record->stringValue);
         return;
     }
 }
@@ -421,13 +417,13 @@ void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *
         ref.SetFloat(record->floatValue);
         return;
     case 3:
-        ref.SetWideString(*static_cast<const ECBase::ECString *>(record->value));
+        ref.SetWideString(*record->stringValue);
         return;
     case 4:
         ref.SetUInt32(record->uintValue);
         return;
     case 12:
-        ref.SetWideString(*static_cast<const ECBase::ECString *>(record->value));
+        ref.SetWideString(*record->stringValue);
         return;
     }
 }
@@ -505,7 +501,7 @@ ECBase::ECString ScriptVariableTable::ForScript_GetLocalString(const ScriptVaria
     ECBase::ECString tmp;
     ScriptVariable *var = FindVariable(key, 3);
     if (var != 0)
-        return *static_cast<ECBase::ECString *>(var->value);
+        return *var->stringValue;
     IsLogSuppressed();
     return g_emptyString;
 }
@@ -527,7 +523,7 @@ CScriptLocation *ScriptVariableTable::ForScript_GetLocalLocation(const ScriptVar
     ScriptVariable *entry = FindVariable(key, 5);
     if (entry != 0)
     {
-        return new CScriptLocation(*static_cast<const CScriptLocation *>(entry->value));
+        return new CScriptLocation(*entry->locationValue);
     }
     return new CScriptLocation;
 }
@@ -546,7 +542,7 @@ unsigned int ScriptVariableTable::ForScript_GetLocalPlayer(const ScriptVariableK
 CScriptEvent *ScriptVariableTable::ForScript_GetLocalEvent(const ScriptVariableKey *key)
 {
     ScriptVariable *var = FindVariable(key, 8);
-    return var ? new CScriptEvent(*static_cast<CScriptEvent *>(var->value)) : new CScriptEvent();
+    return var ? new CScriptEvent(*var->eventValue) : new CScriptEvent();
 }
 
 // From
@@ -558,7 +554,7 @@ Command *ScriptVariableTable::ForScript_GetLocalCommand(const ScriptVariableKey 
     ScriptVariable *entry = FindVariable(key, 9);
     if (entry != 0)
     {
-        result = new Command(*static_cast<Command *>(entry->value));
+        result = new Command(*entry->commandValue);
     }
     return result;
 }
@@ -568,7 +564,7 @@ CGameEffect *ScriptVariableTable::ForScript_GetLocalEffect(const ScriptVariableK
 {
     ScriptVariable *var = FindVariable(key, 10);
     if (var)
-        return new CGameEffect(*static_cast<CGameEffect *>(var->value));
+        return new CGameEffect(*var->effectValue);
     return new CGameEffect(0);
 }
 
@@ -577,7 +573,7 @@ CGameEffect *ScriptVariableTable::ForScript_GetLocalItemProperty(const ScriptVar
 {
     ScriptVariable *var = FindVariable(key, 11);
     if (var != 0)
-        return new CGameEffect(*static_cast<CGameEffect *>(var->value));
+        return new CGameEffect(*var->effectValue);
     return new CGameEffect(0);
 }
 
@@ -590,7 +586,7 @@ ECBase::ECString ScriptVariableTable::ForScript_GetLocalResource(const ScriptVar
     ScriptVariable *v = FindVariable(key, 12);
     if (v)
     {
-        const ECBase::ECString *src = static_cast<const ECBase::ECString *>(v->value);
+        const ECBase::ECString *src = v->stringValue;
         result = *src;
     }
     else
@@ -620,30 +616,30 @@ ScriptVariable *ScriptVariableTable::CreateVariable(const ScriptVariableKey *nam
     ScriptVariable local;
     local.id = *name;
     local.type = type;
-    local.value = 0;
+    local.uintValue = 0;
     local.flag = 0;
     switch (type)
     {
     case 3:
-        local.value = new ECBase::ECString();
+        local.stringValue = new ECBase::ECString();
         break;
     case 5:
-        local.value = new CScriptLocation();
+        local.locationValue = new CScriptLocation();
         break;
     case 8:
-        local.value = new CScriptEvent();
+        local.eventValue = new CScriptEvent();
         break;
     case 9:
-        local.value = new Command();
+        local.commandValue = new Command();
         break;
     case 10:
-        local.value = new CGameEffect(0);
+        local.effectValue = new CGameEffect(0);
         break;
     case 11:
-        local.value = new CGameEffect(0);
+        local.effectValue = new CGameEffect(0);
         break;
     case 12:
-        local.value = new CScriptEvent::ResourceName();
+        local.stringValue = new CScriptEvent::ResourceName();
         break;
     }
     byType[type].push_back(local);
@@ -691,7 +687,7 @@ void ScriptVariableTable::ForScript_SetLocalFloat(const ScriptVariableKey *key, 
     ScriptVariable *var = FindOrCreateVariable(key, 2, create);
     if (var != 0)
     {
-        memcpy(&var->value, &value, sizeof(value));
+        memcpy(&var->floatValue, &value, sizeof(value));
         if (flag)
             var->flag = 1;
     }
@@ -708,7 +704,7 @@ void ScriptVariableTable::ForScript_SetLocalString(const ScriptVariableKey *key,
     ScriptVariable *var = FindOrCreateVariable(key, 3, create);
     if (var != 0)
     {
-        *static_cast<ECBase::ECString *>(var->value) = *value;
+        *var->stringValue = *value;
         if (flag)
             var->flag = 1;
     }
@@ -741,10 +737,10 @@ void ScriptVariableTable::ForScript_SetLocalLocation(const ScriptVariableKey *ke
     ScriptVariable *var = FindOrCreateVariable(key, 5, create);
     if (var != 0)
     {
-        CScriptLocation *cur = static_cast<CScriptLocation *>(var->value);
+        CScriptLocation *cur = var->locationValue;
         if (cur == 0)
         {
-            var->value = new CScriptLocation(*value);
+            var->locationValue = new CScriptLocation(*value);
         }
         else
         {
@@ -777,9 +773,9 @@ void ScriptVariableTable::ForScript_SetLocalEvent(const ScriptVariableKey *key, 
     ScriptVariable *var = FindOrCreateVariable(key, 8, create);
     if (var != 0)
     {
-        CScriptEvent *current = static_cast<CScriptEvent *>(var->value);
+        CScriptEvent *current = var->eventValue;
         if (current == 0)
-            var->value = new CScriptEvent(*value);
+            var->eventValue = new CScriptEvent(*value);
         else
             *current = *value;
         if (flag)
@@ -793,9 +789,9 @@ void ScriptVariableTable::ForScript_SetLocalCommand(const ScriptVariableKey *key
     ScriptVariable *var = FindOrCreateVariable(key, 9, create);
     if (var != 0)
     {
-        Command *current = static_cast<Command *>(var->value);
+        Command *current = var->commandValue;
         if (current == 0)
-            var->value = new Command(*value);
+            var->commandValue = new Command(*value);
         else
             current->CopyFrom(value);
         if (flag)
@@ -810,9 +806,9 @@ void ScriptVariableTable::ForScript_SetLocalEffect(const ScriptVariableKey *key,
     ScriptVariable *var = FindOrCreateVariable(key, 10, create);
     if (var != 0)
     {
-        CGameEffect *current = static_cast<CGameEffect *>(var->value);
+        CGameEffect *current = var->effectValue;
         if (current == 0)
-            var->value = new CGameEffect(*value);
+            var->effectValue = new CGameEffect(*value);
         else
             current->operator=(*value);
         if (flag)
@@ -827,9 +823,9 @@ void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey
     ScriptVariable *var = FindOrCreateVariable(key, 11, create);
     if (var != 0)
     {
-        CGameEffect *current = static_cast<CGameEffect *>(var->value);
+        CGameEffect *current = var->effectValue;
         if (current == 0)
-            var->value = new CGameEffect(*value);
+            var->effectValue = new CGameEffect(*value);
         else
             current->operator=(*value);
         if (flag)
@@ -844,7 +840,7 @@ void ScriptVariableTable::ForScript_SetLocalResource(const ScriptVariableKey *ke
     ScriptVariable *var = FindOrCreateVariable(key, 12, create);
     if (var != 0)
     {
-        *static_cast<ECBase::ECString *>(var->value) = *value;
+        *var->stringValue = *value;
         if (flag)
             var->flag = 1;
     }

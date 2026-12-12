@@ -12,12 +12,6 @@ typedef Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> VertexS
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> PixelShaderPointer;
 
-typedef ECBase::ECDynArray<VertexShaderPointer> VertexShaderArray;
-
-typedef ECBase::ECDynArray<PixelShaderPointer> PixelShaderArray;
-
-extern const unsigned int DAT_00AF046C;
-
 bool g_forceSimplePixelShader;
 
 ECBase::ECString Graphics::MaterialShaderManager::s_vertexShaderExtension(L".fxo");
@@ -106,38 +100,32 @@ static inline const Resources &ResourceReference(const Resources &resource)
 // FUNCTION: 0x004FDA20
 void Graphics::MaterialShaderManager::PurgeReleased()
 {
-    PixelShaderArray *pShaders = &pixelShaders;
-    unsigned count = pShaders->InlineSize();
+    unsigned count = pixelShaders.InlineSize();
     _ReadWriteBarrier();
     while (count != 0)
     {
         --count;
-        PixelShaderPointer &shader = (*pShaders)[count];
+        PixelShaderPointer &shader = pixelShaders[count];
         if (!shader.IsValid())
         {
-            pShaders->RemoveAt(count);
+            pixelShaders.RemoveAt(count);
         }
     }
 
-    VertexShaderArray *vShaders = &vertexShaders;
-    count = vShaders->InlineSize();
+    count = vertexShaders.InlineSize();
     _ReadWriteBarrier();
     while (count != 0)
     {
         --count;
-        VertexShaderPointer &shader = (*vShaders)[count];
+        VertexShaderPointer &shader = vertexShaders[count];
         if (!shader.IsValid())
         {
-            vShaders->RemoveAt(count);
+            vertexShaders.RemoveAt(count);
         }
     }
 }
 
-template ECBase::ECDynArray<PixelShaderPointer>::ECDynArray(unsigned int);
-
 // FUNCTION: 0x004FDFB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> >::ECDynArray
-template ECBase::ECDynArray<VertexShaderPointer>::ECDynArray(unsigned int);
-
 // FUNCTION: 0x004FE020
 Graphics::MaterialShaderManager::MaterialShaderManager() : vertexShaders(0), pixelShaders(0)
 {
@@ -153,19 +141,15 @@ Graphics::MaterialShaderManager *Graphics::MaterialShaderManager::Get()
 // FUNCTION: 0x004FE100
 void Graphics::MaterialShaderManager::AddVertexShader(VertexShaderPointer shader)
 {
-    VertexShaderArray *shaders = &vertexShaders;
-    shaders->push_back(shader);
-    unsigned index = shaders->InlineSize() - 1;
-    (*shaders)[index].MakeWeak();
+    vertexShaders.push_back(shader);
+    vertexShaders[vertexShaders.InlineSize() - 1].MakeWeak();
 }
 
 // FUNCTION: 0x004FE1A0
 void Graphics::MaterialShaderManager::AddPixelShader(PixelShaderPointer shader)
 {
-    PixelShaderArray *shaders = &pixelShaders;
-    shaders->push_back(shader);
-    unsigned index = shaders->InlineSize() - 1;
-    (*shaders)[index].MakeWeak();
+    pixelShaders.push_back(shader);
+    pixelShaders[pixelShaders.InlineSize() - 1].MakeWeak();
 }
 
 // FUNCTION: 0x004FE240
@@ -174,7 +158,7 @@ PixelShaderPointer Graphics::MaterialShaderManager::LoadPixelShader(const ECBase
 {
     ECBase::ECString fileName(name);
     fileName.append(s_pixelShaderExtension);
-    Multithreading::SynchSafePointer<MaterialPixelShader> result(0);
+    PixelShaderPointer result(0);
     if (fileName.size() > 0x20 || !Graphics::IsValidResourceName(fileName))
     {
         fileName.Assign(L"DefaultPixelShader.psh.fxo");

@@ -8,10 +8,6 @@
 #include "TexManager/TextureManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
-namespace ECFileAccess
-{
-class ImageTextInfo;
-}
 
 // FUNCTION: 0x00423ED0
 void Graphics::Texture::SetNativeTexture(TextureInternal *tex)
@@ -128,12 +124,17 @@ Graphics::Texture::Texture() : Multithreading::SynchSafePointerList<Graphics::Te
     ownsNative = true;
 }
 
+// FUNCTION: 0x0053C280 [thunk]:Graphics::Texture::`vector deleting destructor'
+
 // From src/Rendering/0x0053C290_Graphics_Texture_Texture.cpp
 // FUNCTION: 0x0053C290
 Graphics::Texture::~Texture()
 {
     ReleaseNative();
 }
+
+// FUNCTION: 0x0053C320 Multithreading::SynchSafePointerList<Graphics::Texture>::`scalar deleting destructor'
+// FUNCTION: 0x0053C350 Graphics::Texture::`scalar deleting destructor'
 
 void Graphics::Texture::SetOverrideTexture(Graphics::TextureInternal *tex)
 {

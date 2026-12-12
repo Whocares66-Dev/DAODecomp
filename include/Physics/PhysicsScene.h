@@ -76,8 +76,8 @@ class PhysicsScene : public IPhysicsScene
     virtual IPhysicsController *CreateController(SCtrlDesc *desc); // slot 3, 0x00821B40
     virtual bool RaycastClosestSegment(RaycastResult *out, const float *origin, const float *end, unsigned filter,
                                        bool flag); // slot 4, 0x0082DEB0
-    virtual bool RaycastClosestSegmentMasked(Math::CollisionOutputParameter *out, const float *start, const float *end, unsigned mask,
-                                             unsigned filter,
+    virtual bool RaycastClosestSegmentMasked(Math::CollisionOutputParameter *out, const Math::Vector4f *start,
+                                             const Math::Vector4f *end, unsigned mask, unsigned filter,
                                              bool masked); // slot 5, 0x0082E1C0
     virtual void RaycastAllSegment(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *end, unsigned mask, int p5,
                                    bool p6); // slot 6, 0x0082E420
@@ -85,7 +85,7 @@ class PhysicsScene : public IPhysicsScene
                                    unsigned flag); // slot 7, 0x0082E620
     virtual void RaycastAllRay(std::vector<Math::CollisionOutputParameter> *hits, const float *origin, const float *dir, unsigned mask,
                                int p5); // slot 8, 0x0082E830
-    virtual bool RaycastAnySegment(const float *origin, const float *end, unsigned int hitMask,
+    virtual bool RaycastAnySegment(const Math::Vector4f *origin, const Math::Vector4f *end, unsigned int hitMask,
                                    bool flag); // slot 9, 0x00821120
     virtual bool RaycastAnyRay(const float *origin, const float *dir, unsigned int hitMask,
                                bool flag); // slot 10, 0x008212F0

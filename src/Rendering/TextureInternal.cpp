@@ -7,10 +7,9 @@
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
 #include "Multithreading/Mutex.h"
+#include <string.h>
 
 int Graphics::TextureInternal::s_totalTextureBytes;
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 // From src/Rendering/0x00554430_Graphics_LockedRect_LockedRect.cpp
 // FUNCTION: 0x00554430
@@ -67,7 +66,7 @@ void Graphics::Texture2D::GetDynamicData(int level, int *rect, LockedRect *locke
     }
     locked->pitch = GetBytesPerPixel() * GetWidth();
     int t1 = GetBytesPerPixel() * rect[0] + rect[1] * locked->pitch;
-    locked->bits = (char *)systemCopy + t1;
+    locked->bits = static_cast<char *>(systemCopy) + t1;
     int s2 = GetBytesPerPixel() * rect[0];
     int d = (rect[3] - rect[1]) * locked->pitch - s2;
     lockedSpan = (GetBytesPerPixel() * rect[2] - locked->pitch) + d;
@@ -81,11 +80,15 @@ bool Graphics::Texture2D::UnlockTopLevel()
     return true;
 }
 
+// FUNCTION: 0x005545D0 General::Token::`scalar deleting destructor'
+
 // From src/Rendering/0x005545F0_Graphics_TextureInternal_TextureInternal.cpp
 // FUNCTION: 0x005545F0
 Graphics::TextureInternal::TextureInternal() : nativeTexture(0), registeredMemory(0), flag1C(false), mutex(0)
 {
 }
+
+// FUNCTION: 0x00554630 [thunk]:Graphics::TextureInternal::`vector deleting destructor'
 
 // From src/Rendering/0x00554640_Graphics_TextureInternal_TextureInternal.cpp
 // FUNCTION: 0x00554640
@@ -113,6 +116,8 @@ Graphics::TextureCubeMap::TextureCubeMap() : Graphics::TextureInternal()
     this->kind = 2;
 }
 
+// FUNCTION: 0x00554710 [thunk]:Graphics::TextureCubeMap::`vector deleting destructor'
+
 // From src/Rendering/0x00554720_Graphics_TextureCubeMap_TextureCubeMap.cpp
 // FUNCTION: 0x00554720
 Graphics::TextureCubeMap::~TextureCubeMap()
@@ -125,6 +130,8 @@ Graphics::TextureVolume::TextureVolume()
 {
     kind = 3;
 }
+
+// FUNCTION: 0x00554760 [thunk]:Graphics::TextureVolume::`vector deleting destructor'
 
 // From src/Rendering/0x00554770_Graphics_TextureVolume_TextureVolume.cpp
 // FUNCTION: 0x00554770
@@ -140,6 +147,8 @@ Graphics::Texture2D::Texture2D()
     lockedSpan = 0;
     kind = 1;
 }
+
+// FUNCTION: 0x005547C0 [thunk]:Graphics::Texture2D::`vector deleting destructor'
 
 // From src/Rendering/0x005547D0_Graphics_Texture2D_Texture2D.cpp
 // FUNCTION: 0x005547D0
@@ -177,33 +186,29 @@ bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused)
 // FUNCTION: 0x005548C0
 bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unused)
 {
-    Graphics::Texture2D *self = this;
-    int lvl = level;
-    char *dst = buffer;
     Graphics::LockedRect lr;
-    int lockRectBuf[4];
-    int *lockRect = (int *)lockRectBuf;
+    int lockRect[4];
     lockRect[1] = 0;
     lockRect[0] = 0;
-    lockRect[3] = self->GetHeight();
-    lockRect[2] = self->GetWidth();
-    self->LockLevel(lvl, lockRect, &lr, 0);
-    void *bits = lr.bits;
+    lockRect[3] = GetHeight();
+    lockRect[2] = GetWidth();
+    LockLevel(level, lockRect, &lr, 0);
+    char *bits = static_cast<char *>(lr.bits);
     if (bits == 0)
     {
-        self->UnlockLevel(lvl);
+        UnlockLevel(level);
         return false;
     }
-    int pixel = self->GetBytesPerPixel();
+    int pixel = GetBytesPerPixel();
     int count = (rect[2] - rect[0] + 1) * pixel;
     ECBase::ECString text;
     for (int y = rect[1]; y <= rect[3]; ++y)
     {
-        char *src = (char *)bits + lr.pitch * y + rect[0] * pixel;
-        char *dest = dst + (y - rect[1]) * count;
+        char *src = bits + lr.pitch * y + rect[0] * pixel;
+        char *dest = buffer + (y - rect[1]) * count;
         memcpy(dest, src, count);
     }
-    self->UnlockLevel(lvl);
+    UnlockLevel(level);
     return true;
 }
 
@@ -211,19 +216,17 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
 // FUNCTION: 0x00554A10
 bool Graphics::Texture2D::WriteRect(int *rect, char *buffer, int level, int unused)
 {
-    int mip = level;
-    int zero = 0;
     int area[4];
     LockedRect lr;
-    area[1] = zero;
-    area[0] = zero;
-    area[3] = (GetHeight() >> mip) - 1;
-    area[2] = (GetWidth() >> mip) - 1;
-    LockLevel(mip, area, &lr, 0);
-    void *bits = lr.bits;
+    area[1] = 0;
+    area[0] = 0;
+    area[3] = (GetHeight() >> level) - 1;
+    area[2] = (GetWidth() >> level) - 1;
+    LockLevel(level, area, &lr, 0);
+    char *bits = static_cast<char *>(lr.bits);
     if (bits == 0)
     {
-        UnlockLevel(mip);
+        UnlockLevel(level);
         return false;
     }
     int scene = GetBytesPerPixel();
@@ -233,7 +236,7 @@ bool Graphics::Texture2D::WriteRect(int *rect, char *buffer, int level, int unus
     {
         do
         {
-            memcpy((char *)bits + rect[0] * scene + y * lr.pitch, buffer + (y - rect[1]) * count, count);
+            memcpy(bits + rect[0] * scene + y * lr.pitch, buffer + (y - rect[1]) * count, count);
             ++y;
         } while (y <= rect[3]);
     }
@@ -308,6 +311,11 @@ void Graphics::TextureInternal::SetFormat(int value)
 {
     format = value;
 }
+
+// FUNCTION: 0x00554CF0 Graphics::TextureInternal::`scalar deleting destructor'
+// FUNCTION: 0x00554D10 Graphics::TextureCubeMap::`scalar deleting destructor'
+// FUNCTION: 0x00554D30 Graphics::TextureVolume::`scalar deleting destructor'
+// FUNCTION: 0x00554D50 Graphics::Texture2D::`scalar deleting destructor'
 
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
 bool Graphics::TextureInternal::WriteLevel(void *, int, int)

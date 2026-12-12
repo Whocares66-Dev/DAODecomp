@@ -113,12 +113,6 @@ void ConnectionStateHandler::vf54()
 
 // From src/ThirdParty_Fesl/0x00431160_FUN_00431160.cpp
 // FUNCTION: 0x00431160 Fesl::CountryTableInterface::`scalar deleting destructor'
-// FUNCTION: 0x00431180 Fesl::TxnService::`scalar deleting destructor'
-void EmitAccountServiceDestructor(Fesl::TxnService *service)
-{
-    service->TxnService::~TxnService();
-}
-
 // FUNCTION: 0x004311A0 Fesl::ConnectionManager::`scalar deleting destructor'
 // From src/ThirdParty_Fesl/0x004311F0_FUN_004311F0.cpp
 // FUNCTION: 0x004311F0
@@ -3064,23 +3058,9 @@ void Fesl::TextStore::Reserve(int count)
 void Fesl::TextStore::Append(const eastl::string *source)
 {
     if (!strings)
-    {
-        Clear();
-        if (!strings)
-        {
-            TextStore::Strings *newList =
-                static_cast<TextStore::Strings *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
-            strings = newList;
-            if (newList)
-            {
-                newList->mpBegin = 0;
-                newList->mpEnd = 0;
-                newList->mpCapacity = 0;
-                newList->mAllocator.eastl::allocator::allocator("EASTL vector");
-            }
-        }
-    }
-    eastl::string *entry = static_cast<eastl::string *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
+        Reserve(0);
+    eastl::string *entry =
+        static_cast<eastl::string *>(Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(eastl::string), 0));
     if (entry)
         entry = new (entry) eastl::string();
     if (source != entry)

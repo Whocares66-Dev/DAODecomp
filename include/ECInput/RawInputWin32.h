@@ -2,6 +2,7 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <windows.h>
 #include <dinput.h>
+#include <utility>
 #include "IRawInput.h"
 #include "InputWord.h"
 #include "Input/StateAnswer.h"
@@ -73,12 +74,10 @@ class RawInputWin32 : public IRawInput
     void PollKeyboard(ECBase::ECDynArray<Event> *events);
     void ReadMouse(ECBase::ECDynArray<Event> *events);
 
-    volatile int cursorX;
-    volatile int cursorY;
-    volatile int previousCursorX;
-    volatile int previousCursorY;
-    volatile int mouseX;
-    int mouseY;
+    std::pair<int, int> cursor;         // +0x04 client x, y
+    std::pair<int, int> previousCursor; // +0x0C
+    int mouseX;                         // +0x14 relative motion for this poll
+    int mouseY;                         // +0x18
     IDirectInput8W *directInput;
     IDirectInputDevice8W *keyboard;
     IDirectInputDevice8W *mouse;

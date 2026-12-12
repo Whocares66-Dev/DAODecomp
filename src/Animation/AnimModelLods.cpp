@@ -53,11 +53,6 @@ template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &po
     }
 }
 
-template <> inline bool ModelCollection::Contains(const int &key)
-{
-    return entries.find(key) != entries.end();
-}
-
 // FUNCTION: 0x00A67920
 void AnimModelLods::DeleteAllLodSlots()
 {

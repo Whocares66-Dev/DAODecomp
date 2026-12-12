@@ -1,17 +1,12 @@
-// The original translation unit of the object 0x007EB340..0x007EDB60 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// Store and its messages, 0x007EAF60..0x007EDB60. The Buy, Sell and Close factory pointers
+// are registered by the Store constructor at 0x007ED830.
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
+#include "BuyItemMessage.h"
 #include "CCCreature.h"
 #include "CCItem.h"
-#include "CClientExoApp.h"
-#include "CCModule.h"
 #include "CCObject.h"
-#include "CCParty.h"
-#include "Store.h"
-
-#include "BuyItemMessage.h"
 #include "CExoGFF.h"
 #include "CloseStoreMessage.h"
 #include "CResGFF.h"
@@ -49,6 +44,11 @@
 #include "SetFullScreenGUIMessage.h"
 #include "SmartData/IAttribute.h"
 #include "SmartData/TokenManager.h"
+#include "Store.h"
+
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
 
 #include <new>
 
@@ -107,6 +107,14 @@ ECBase::ECString *BuyItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"BuyItemMessage");
     return &s_name;
+}
+
+// the exe folds this body with 0x00773BD0
+void BuyItemMessage::Read(Messages::DataStream *input)
+{
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&itemId);
+    input->ReadInt32(&count);
 }
 
 // From src/Messaging/0x007EB200_SellItemMessage_GetType.cpp

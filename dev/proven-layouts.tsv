@@ -14331,12 +14331,9 @@ ButtonRecord	0x44	1	?	flags	2	2	src/ThirdParty_Scaleform/0x009705A0_FUN_009705A0
 BuyDownloadMessage	0x4	12	?	name	3	2	src/GUI/0x0061AC20_GUI_GUILogin_Close.cpp	used
 BuyDownloadMessage	0x4	12	std::wstring	name	1	1	src/Messaging/0x004B47C0_MessageFactoryRegistry_RegisterText.cpp	used
 BuyDownloadMessage	0x4	12	?	name	1	1	src/Messaging/BuyDownloadMessage.cpp	own
-BuyItemMessage	0x4	4	?	creatureId	3	1	src/Game/0x007ED340_Store_HandleMessage_BuyItemMessage.cpp	used
-BuyItemMessage	0x4	4	?	creatureId	1	0	src/Messaging/BuyItemMessage.cpp	own
-BuyItemMessage	0x8	4	?	itemId	3	1	src/Game/0x007ED340_Store_HandleMessage_BuyItemMessage.cpp	used
-BuyItemMessage	0x8	4	?	itemId	1	0	src/Messaging/BuyItemMessage.cpp	own
-BuyItemMessage	0xC	4	?	count	3	1	src/Game/0x007ED340_Store_HandleMessage_BuyItemMessage.cpp	used
-BuyItemMessage	0xC	4	?	count	1	0	src/Messaging/BuyItemMessage.cpp	own
+BuyItemMessage	0x4	4	unsigned int	creatureId	1	1	src/Game/Store.cpp	own
+BuyItemMessage	0x8	4	unsigned int	itemId	1	1	src/Game/Store.cpp	own
+BuyItemMessage	0xC	4	int	count	1	1	src/Game/Store.cpp	own
 Byte0	0x0	1	?	v	3	3	src/Game/0x006A9000_CCCreature_GetDefaultEffectFlags.cpp	used
 ByteArray	0x0	4	?	size	1	1	src/ThirdParty_Scaleform/0x009F1170_FUN_009F1170.cpp	used
 ByteArray	0x4	4	unsigned size, pageCount,	capacity	1	0	src/ThirdParty_Scaleform/0x009F1170_FUN_009F1170.cpp	used
@@ -19601,12 +19598,11 @@ CharGenAssignAbilityMessage	0x8	4	?	unk8	1	1	src/Messaging/CharGenAssignAbilityM
 CharGenAssignAbilityMessage	0x8	4	?	unk8	3	0	src/GUI/0x007BAFF0_GUI_GUIPaperdoll_RegisterHandler_CharGenAssignAbilityMessage.cpp	used
 CharGenAssignAbilityMessage	0xC	4	?	unkC	1	1	src/Messaging/CharGenAssignAbilityMessage.cpp	own
 CharGenAssignAbilityMessage	0xC	4	?	unkC	3	0	src/GUI/0x007BAFF0_GUI_GUIPaperdoll_RegisterHandler_CharGenAssignAbilityMessage.cpp	used
-CharGenAssignAttributeMessage	0x4	4	?	field4	4	0	src/GUI/0x007B70C0_GUI_GUIPaperdoll_HandleMessage_CharGenAssignAttributeMessage.cpp	used
-CharGenAssignAttributeMessage	0x4	4	?	field4	1	0	src/Messaging/CharGenAssignAttributeMessage.cpp	own
-CharGenAssignAttributeMessage	0x8	4	?	field8	4	1	src/GUI/0x007B70C0_GUI_GUIPaperdoll_HandleMessage_CharGenAssignAttributeMessage.cpp	used
-CharGenAssignAttributeMessage	0x8	4	?	field8	1	0	src/Messaging/CharGenAssignAttributeMessage.cpp	own
-CharGenAssignAttributeMessage	0xC	4	?	fieldC	4	1	src/GUI/0x007B70C0_GUI_GUIPaperdoll_HandleMessage_CharGenAssignAttributeMessage.cpp	used
-CharGenAssignAttributeMessage	0xC	4	?	fieldC	1	0	src/Messaging/CharGenAssignAttributeMessage.cpp	own
+CharGenAssignAttributeMessage	0x4	4	unsigned int	creatureId	1	1	src/GUI/GUICharGenBase.cpp	own
+CharGenAssignAttributeMessage	0x8	4	unsigned int	attributeId	1	1	src/GUI/GUIPaperdollScene.cpp	used
+CharGenAssignAttributeMessage	0x8	4	unsigned int	attributeId	1	1	src/GUI/GUICharGenBase.cpp	own
+CharGenAssignAttributeMessage	0xC	4	int	attributeDelta	1	1	src/GUI/GUIPaperdollScene.cpp	used
+CharGenAssignAttributeMessage	0xC	4	int	attributeDelta	1	1	src/GUI/GUICharGenBase.cpp	own
 CharGenEndMessage	0x4	4	?	unk4	2	0	src/GUI/0x007FD0A0_GUI_GUICharGenBase_RegisterHandler_CharGenEndMessage.cpp	used
 CharGenEndMessage	0x4	4	?	unk4	1	0	src/Messaging/CharGenEndMessage.cpp	own
 CharGenEndMessage	0x8	4	?	unk8	1	0	src/GUI/0x007FD0A0_GUI_GUICharGenBase_RegisterHandler_CharGenEndMessage.cpp	used
@@ -23947,6 +23943,28 @@ ECInput::KeyEvent	0x0	4	unsigned int	word	1	1	src/App/0x00414860_Eclipse_Platfor
 ECInput::KeyEvent	0x4	4	?	state	1	1	src/App/0x00414860_Eclipse_PlatformWin32_QueueKeyEvent.cpp	used
 ECInput::KeyEvent	0x8	4	?	timestamp	1	1	src/App/0x00414860_Eclipse_PlatformWin32_QueueKeyEvent.cpp	used
 ECInput::KeyEvent	0xC	4	?	sequence	1	1	src/App/0x00414860_Eclipse_PlatformWin32_QueueKeyEvent.cpp	used
+ECInput::RawInputWin32	0x4	8	std::pair<int, int>	cursor	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x4	8	std::pair<int, int>	cursor	1	1	src/App/PlatformWin32.cpp	used
+ECInput::RawInputWin32	0xC	8	std::pair<int, int>	previousCursor	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x14	4	int	mouseX	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x18	4	int	mouseY	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x1C	4	IDirectInput8W *	directInput	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x20	4	IDirectInputDevice8W *	keyboard	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x24	4	IDirectInputDevice8W *	mouse	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x28	1	bool	directInputInitialized	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x29	1	bool	skipKeyboardRead	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x2A	1	bool	pendingEventSet	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x2C	16	ECInput::Event	pendingEvent	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x3C	1	bool	keyboardOk	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x3D	256	char[0x100]	keyboardState	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x140	16	ECBase::ECDynArray<ECInput::TypedCharacter>	typedCharacters	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x150	16	ECBase::ECDynArray<ECInput::WindowKeyEvent>	windowKeyEvents	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x160	20	Map<DWORD, DWORD>	lastPressTime	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x174	4	int	previousMouseModifiers	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x178	1	bool	cursorInside	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x178	1	bool	cursorInside	1	1	src/App/PlatformWin32.cpp	used
+ECInput::RawInputWin32	0x179	1	bool	mouseOk	1	1	src/Input/RawInputWin32.cpp	own
+ECInput::RawInputWin32	0x17C	20	DIMOUSESTATE2	mouseState	1	1	src/Input/RawInputWin32.cpp	own
 ECLog	0x0	28	std::wstring	logName	4	2	src/App/0x004BF250_ECLog_ECLog.cpp	own
 ECLog	0x1C	28	std::wstring	logFolder	3	1	src/App/0x004BF250_ECLog_ECLog.cpp	own
 ECLog	0x38	4	ECFileAccess::FileAccess*	file	5	5	src/App/0x004BF180_ECLog_CloseLogFile.cpp	own
@@ -46346,7 +46364,6 @@ Messages::MemberFunctionMessageHandler	0xC	4	int	adj	1	1	src/Game/0x007EBAE0_Sto
 Messages::Message	0x4	4	int	unk4	8	6	src/Messaging/0x007735F0_Messages_Message_Read_Int_UInt.cpp	own
 Messages::Message	0x8	4	int	unk8	3	3	src/Messaging/0x007738C0_Messages_Message_Read_UInt_UInt.cpp	own
 Messages::Message	0x8	24	int[6]	unk8	1	0	src/Messaging/0x00775D50_Messages_Message_Read_WString_UInt.cpp	own
-Messages::Message	0xC	4	int	unkC	2	2	src/Messaging/0x00773BD0_Messages_Message_Read_UInt_UInt_Int.cpp	own
 Messages::Message	0x20	4	int	unk20	1	1	src/Messaging/0x00775D50_Messages_Message_Read_WString_UInt.cpp	own
 Messages::MessageClassNode	0x0	4	?	unk0	1	0	src/GUI/0x00523CF0_GUI_GUISystem_RegisterHandler_Message.cpp	used
 Messages::MessageClassNode	0x0	4	int	unk0	1	0	src/GUI/0x00737E90_GUI_GUICharGen_RegisterHandler_CharGenUpdateBeardMessage.cpp	used
@@ -51866,12 +51883,12 @@ PerformUseObjectHandler	0x0	4	?	vptr	1	1	src/GameModes/0x0070DB50_GameModeExplor
 PerformUseObjectHandler	0x8	8	?	target	1	1	src/GameModes/0x0070DB50_GameModeExplore_RegisterHandler_PerformUseObjectMessage.cpp	used
 PerformUseObjectHandler::Target	0x0	4	void*	fn	1	1	src/GameModes/0x0070DB50_GameModeExplore_RegisterHandler_PerformUseObjectMessage.cpp	used
 PerformUseObjectHandler::Target	0x4	4	int	adj	1	1	src/GameModes/0x0070DB50_GameModeExplore_RegisterHandler_PerformUseObjectMessage.cpp	used
-PerformUseObjectMessage	0x4	4	?	field4	1	1	src/Messaging/PerformUseObjectMessage.cpp	own
-PerformUseObjectMessage	0x4	4	?	field4	3	0	src/GameModes/0x0070DB50_GameModeExplore_RegisterHandler_PerformUseObjectMessage.cpp	used
-PerformUseObjectMessage	0x8	4	?	field8	1	1	src/Messaging/PerformUseObjectMessage.cpp	own
-PerformUseObjectMessage	0x8	4	?	field8	3	0	src/GameModes/0x0070DB50_GameModeExplore_RegisterHandler_PerformUseObjectMessage.cpp	used
-PerformUseObjectMessage	0xC	4	?	fieldC	1	1	src/Messaging/PerformUseObjectMessage.cpp	own
-PerformUseObjectMessage	0xC	4	?	fieldC	3	0	src/GameModes/0x0070DB50_GameModeExplore_RegisterHandler_PerformUseObjectMessage.cpp	used
+PerformUseObjectMessage	0x4	4	unsigned int	actorId	1	1	src/Messaging/MessageFactories.cpp	own
+PerformUseObjectMessage	0x4	4	unsigned int	actorId	1	1	src/GameModes/GameModeExplore.cpp	used
+PerformUseObjectMessage	0x8	4	unsigned int	targetId	1	1	src/Messaging/MessageFactories.cpp	own
+PerformUseObjectMessage	0x8	4	unsigned int	targetId	1	1	src/GameModes/GameModeExplore.cpp	used
+PerformUseObjectMessage	0xC	4	int	actionType	1	1	src/Messaging/MessageFactories.cpp	own
+PerformUseObjectMessage	0xC	4	int	actionType	1	1	src/GameModes/GameModeExplore.cpp	used
 Physics	0x0	4	?	shape0	1	1	src/Physics/0x0081CC30_Physics_GetShapeName.cpp	own
 Physics	0x0	16	Map	materials	1	1	src/Physics/0x008232A0_Physics_EraseAndDeleteMaterialRecord.cpp	own
 Physics::ActorBase	0x4	4	ActorUserRecord*	userRec	2	2	src/Physics/0x0081C5C0_Physics_SetActorObjectId.cpp	used
@@ -53257,58 +53274,6 @@ Raw	0x0	4	?	a	1	0	src/ThirdParty_Scaleform/0x009A5380_FUN_009A5380.cpp	used
 Raw	0x4	4	?	w4	1	1	src/ThirdParty_Scaleform/0x009A5380_FUN_009A5380.cpp	used
 Raw	0x8	4	?	w8	1	1	src/ThirdParty_Scaleform/0x009A5380_FUN_009A5380.cpp	used
 RawAttr	0x0	16	int[4]	w	1	0	src/Game/0x00755E50_CCItem_IgnoresRequirements.cpp	used
-RawInputWin32	0x4	4	?	cursorX	6	1	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x4	4	?	cursorX	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x8	4	?	cursorY	6	1	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x8	4	?	cursorY	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0xC	4	?	unkC	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0xC	4	?	unkC	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x10	4	?	unk10	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x10	4	?	unk10	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x14	4	?	mouseX	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x14	4	?	mouseX	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x18	4	?	mouseY	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x18	4	?	mouseY	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x1C	4	?	unk1C	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x1C	4	?	unk1C	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x20	4	?	keyboard	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x20	4	?	keyboard	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x24	4	?	mouse	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x24	4	?	mouse	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x28	1	?	unk28	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x28	1	?	unk28	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x29	1	?	skipKeyboardRead	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x29	1	?	skipKeyboardRead	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x2A	2	?	pendingEventSet	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x2A	2	?	pendingEventSet	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x2C	16	?	pendingEvent	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x2C	16	?	pendingEvent	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x3C	1	?	keyboardOk	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x3C	1	?	keyboardOk	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x3D	256	?	keyboardState	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x3D	256	?	keyboardState	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x140	16	?	typedCharacters	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x140	16	?	typedCharacters	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x150	16	?	windowKeyEvents	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x150	16	?	windowKeyEvents	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x160	20	?	lastPressTime	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x160	20	?	lastPressTime	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x174	4	?	unk174	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x174	4	?	unk174	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x178	1	?	cursorInside	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x178	1	?	cursorInside	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x179	1	?	mouseOk	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x179	1	?	mouseOk	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x17C	0	?	mouseState	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x17C	0	?	mouseState	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x17C	4	?	mouseStateX	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x17C	4	?	mouseStateX	1	0	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x180	4	?	mouseStateY	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x180	4	?	mouseStateY	1	0	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x184	4	?	mouseStateZ	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
-RawInputWin32	0x184	4	?	mouseStateZ	1	0	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x188	8	?	mouseButtons	1	1	src/Input/RawInputWin32.cpp	own
-RawInputWin32	0x188	8	?	mouseButtons	6	0	src/App/0x00414630_Eclipse_PlatformWin32_HoldCursor.cpp	used
 RawMove	0x0	4	?	p0	1	0	src/Game/0x007A67C0_CSSubActionHandler_DropItem.cpp	used
 RawMove	0x4	4	?	p1	1	0	src/Game/0x007A67C0_CSSubActionHandler_DropItem.cpp	used
 RawMove	0x8	4	?	p2	1	0	src/Game/0x007A67C0_CSSubActionHandler_DropItem.cpp	used
@@ -56767,12 +56732,9 @@ SelectionBoxVertex	0xC	4	float	w	1	0	src/Rendering/SelectionBox.cpp	used
 SelectionBoxVertex	0x10	4	?	colorBgra	4	1	src/GameModes/0x0070BDB0_GameModeExplore_BeginDragSelect.cpp	used
 Self	0x1C8	20	PagedArray	arr1	1	1	src/ThirdParty_Scaleform/0x009E8FC0_FUN_009E8FC0.cpp	used
 Self	0x1DC	20	PagedArray	arr2	1	1	src/ThirdParty_Scaleform/0x009E8FC0_FUN_009E8FC0.cpp	used
-SellItemMessage	0x4	4	?	creatureId	3	1	src/Game/0x007EC740_Store_HandleMessage_SellItemMessage.cpp	used
-SellItemMessage	0x4	4	?	creatureId	1	0	src/Messaging/SellItemMessage.cpp	own
-SellItemMessage	0x8	4	?	itemId	3	1	src/Game/0x007EC740_Store_HandleMessage_SellItemMessage.cpp	used
-SellItemMessage	0x8	4	?	itemId	1	0	src/Messaging/SellItemMessage.cpp	own
-SellItemMessage	0xC	4	?	count	3	1	src/Game/0x007EC740_Store_HandleMessage_SellItemMessage.cpp	used
-SellItemMessage	0xC	4	?	count	1	0	src/Messaging/SellItemMessage.cpp	own
+SellItemMessage	0x4	4	unsigned int	creatureId	1	1	src/Game/Store.cpp	own
+SellItemMessage	0x8	4	unsigned int	itemId	1	1	src/Game/Store.cpp	own
+SellItemMessage	0xC	4	int	count	1	1	src/Game/Store.cpp	own
 Semaphore	0x0	4	?	unk0	2	0	src/App/0x004031F0_EclipseGame_Shutdown.cpp	used
 Semaphore	0x0	4	?	handle	2	0	src/Core/0x004BE350_Multithreading_TaskQueueVector_DeleteAll.cpp	used
 SendArgs	0x8	4	const char*	name	1	1	src/GUI/0x00524E30_GuiExternal_BuildSendMessage.cpp	used

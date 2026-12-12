@@ -857,18 +857,18 @@ void Graphics::MaterialPass::ResolveParameters()
         if (artType == 0)
         {
             MaterialArtTexture *texParam = static_cast<MaterialArtTexture *>(artParam);
-            unsigned int stage = texParam->GetStage();
+            unsigned short stage = texParam->GetStage();
             ECBase::PoolCharString *samplerName = texParam->GetSamplerName();
-            if (static_cast<unsigned short>(stage) == 0xFFFF)
+            if (stage == 0xFFFF)
             {
                 int resolved = driver->vfunction69(GetPixelShaderHandle(), *samplerName);
                 stage = static_cast<unsigned short>(resolved);
-                if (static_cast<unsigned short>(resolved) == 0xFFFF)
+                if (stage == 0xFFFF)
                 {
                     continue;
                 }
             }
-            created = MaterialTextureParam::Create((texParam->GetName()), samplerName, stage);
+            created = MaterialTextureParam::Create(texParam->GetName(), samplerName, stage);
         }
         else if (artType == 8)
         {
@@ -884,18 +884,17 @@ void Graphics::MaterialPass::ResolveParameters()
                 continue;
             }
             ECBase::PoolCharString *samplerName = effParam->GetSamplerName();
-            unsigned int stage = effParam->GetStage();
-            if (static_cast<unsigned short>(stage) == 0xFFFF)
+            unsigned short stage = effParam->GetStage();
+            if (stage == 0xFFFF)
             {
                 int resolved = driver->vfunction69(GetPixelShaderHandle(), *samplerName);
                 stage = static_cast<unsigned short>(resolved);
-                if (static_cast<unsigned short>(resolved) == 0xFFFF)
+                if (stage == 0xFFFF)
                 {
                     continue;
                 }
             }
-            created =
-                static_cast<MaterialParam *>(MaterialTextureParamRef::Create(effParam->GetName(), samplerName, stage));
+            created = MaterialTextureParamRef::Create(effParam->GetName(), samplerName, stage);
             Renderer::FBRenderTargetResource *target = 0;
             switch (res->kind)
             {
@@ -934,7 +933,7 @@ void Graphics::MaterialPass::ResolveParameters()
                     TemplateShaderParam<Math::Color4f>::Create(artParam->GetName());
                     // The color path falls through to the vector-array factory.
                 case 3:
-                    created = static_cast<MaterialParam *>(MaterialParamVector4ArrayRef::Create(artParam->GetName()));
+                    created = MaterialParamVector4ArrayRef::Create(artParam->GetName());
                     break;
                 }
             }

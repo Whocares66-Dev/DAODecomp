@@ -83,12 +83,7 @@ C2DASource *GdaStore::FindTable(unsigned int tableId)
     return tableSlots[row];
 }
 
-// FUNCTION: 0x004DF700
-template <> bool TableMap::Contains(const unsigned int &key)
-{
-    return entries.find(key) != entries.end();
-}
-
+// FUNCTION: 0x004DF700 Map<unsigned int, C2DASource *>::Contains
 // FUNCTION: 0x004DF870
 int GdaStore::DeleteNamedTables()
 {

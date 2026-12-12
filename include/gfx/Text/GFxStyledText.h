@@ -403,7 +403,7 @@ class GFxStyledText : public GRefCountBase<GFxStyledText>
 
         ParagraphPtrWrapper &operator=(const GFxTextParagraph *pArg)
         {
-            if (pPara != const_cast<GFxTextParagraph *>(pArg))
+            if (pPara != pArg)
                 delete pPara;
             pPara = const_cast<GFxTextParagraph *>(pArg);
             return *this;

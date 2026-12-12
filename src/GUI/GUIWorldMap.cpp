@@ -48,11 +48,19 @@ bool GUIWorldMap::PollTravelDone()
     return true;
 }
 
+// FUNCTION: 0x0072EEC0 [thunk]:GUI::GUIWorldMap::`vector deleting destructor'
+
+// FUNCTION: 0x0072EED0 [thunk]:GUI::GUIWorldMap::`vector deleting destructor'
+
+// FUNCTION: 0x0072EEE0 [thunk]:GUI::GUIWorldMap::`vector deleting destructor'
+
 // FUNCTION: 0x0072EEF0
 Messages::ClassInfo *GUIWorldMap::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x0072EF20 GUI::GUIWorldMap::`scalar deleting destructor'
 
 // FUNCTION: 0x0072EF40
 void GUIWorldMap::Close()

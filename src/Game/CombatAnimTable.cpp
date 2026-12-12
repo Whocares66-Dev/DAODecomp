@@ -38,10 +38,10 @@ int CombatAnimTable::GetColumnBitWidth(unsigned int columnId, C2DASource *gdaTab
 }
 
 // FUNCTION: 0x00A3A2E0
-void CombatAnimTable::UnpackKey(unsigned int key, unsigned int *first, unsigned int *second, unsigned int *third)
+void CombatAnimTable::UnpackKey(int key, unsigned int *first, unsigned int *second, unsigned int *third)
 {
-    *first = ((int)key >> (thirdBits + secondBits)) & ((1 << firstBits) - 1);
-    *second = ((int)key >> thirdBits) & ((1 << secondBits) - 1);
+    *first = (key >> (thirdBits + secondBits)) & ((1 << firstBits) - 1);
+    *second = (key >> thirdBits) & ((1 << secondBits) - 1);
     *third = key & ((1 << thirdBits) - 1);
 }
 
@@ -85,7 +85,7 @@ unsigned int CombatAnimTable::PickRandomRow(int key)
         return 0;
     unsigned int index = 0;
     if (count > 1)
-        index = static_cast<unsigned int>(rand()) % count;
+        index = rand() % count;
     return (*list)[index];
 }
 
@@ -104,7 +104,7 @@ unsigned int CombatAnimTable::PickRandomAnimation(ECBase::ECDynArray<int> *first
 
 // FUNCTION: 0x00A3AC90 std::map<unsigned int,std::pair<unsigned int,unsigned int> >::operator[]
 // FUNCTION: 0x00A3AD20
-void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths, int totalBits,
+void CombatAnimTable::SplitKey(int key, ECBase::ECDynArray<int> *widths, int totalBits,
                                ECBase::ECDynArray<int> *outValues)
 {
     int bits = totalBits;
@@ -112,7 +112,7 @@ void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths
     {
         bits -= (*widths)[i];
         unsigned int w = (*widths)[i];
-        int value = ((int)key >> bits) & ((1 << w) - 1);
+        int value = (key >> bits) & ((1 << w) - 1);
         outValues->push_back(value);
     }
 }
@@ -212,36 +212,24 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
     unsigned int requiredSecond, requiredThird;
     // Group source rows by the requirements encoded in their columns.
     RowMap rowsByRequirement;
+    for (int row = 1; row < table->vf14(); ++row)
     {
-        int row = 1;
-        if (table->vf14() > 1)
+        RowList firstValues(0), secondValues(0), thirdValues(0);
+        bool rowReadable = ReadRowColumns(row, firstColumns, &firstValues, table);
+        rowReadable &= ReadRowColumns(row, secondColumns, &secondValues, table);
+        rowReadable &= ReadRowColumns(row, thirdColumns, &thirdValues, table);
+        if (rowReadable)
         {
-            do
+            unsigned int firstMask = PackBitList(&firstValues, &firstWidths, firstBits);
+            unsigned int secondMask = PackBitList(&secondValues, &secondWidths, secondBits);
+            unsigned int thirdMask = PackBitList(&thirdValues, &thirdWidths, thirdBits);
+            int packedKey = static_cast<int>(PackKey(firstMask, secondMask, thirdMask));
+            if (!rowsByRequirement.FindValue(packedKey))
             {
-                {
-                    RowList firstValues(0), secondValues(0), thirdValues(0);
-                    bool rowReadable = ReadRowColumns(row, firstColumns, &firstValues, table);
-                    rowReadable &= ReadRowColumns(row, secondColumns, &secondValues, table);
-                    rowReadable &= ReadRowColumns(row, thirdColumns, &thirdValues, table);
-                    if (rowReadable)
-                    {
-                        unsigned int firstMask = PackBitList(&firstValues, &firstWidths, firstBits);
-                        unsigned int secondMask = PackBitList(&secondValues, &secondWidths, secondBits);
-                        unsigned int thirdMask = PackBitList(&thirdValues, &thirdWidths, thirdBits);
-                        int packedKey = static_cast<int>(PackKey(firstMask, secondMask, thirdMask));
-                        if (!rowsByRequirement.FindValue(packedKey))
-                        {
-                            rowsByRequirement.entries.insert(std::pair<int, RowList *>(packedKey, new RowList(0)));
-                        }
-                        RowList *rows = rowsByRequirement.FindValue(packedKey);
-                        rows->push_back(row);
-                    }
-                }
-                int nextRow = row + 1;
-                row = nextRow;
-                if (nextRow >= table->vf14())
-                    break;
-            } while (true);
+                rowsByRequirement.entries.insert(std::pair<int, RowList *>(packedKey, new RowList(0)));
+            }
+            RowList *rows = rowsByRequirement.FindValue(packedKey);
+            rows->push_back(row);
         }
     }
 
@@ -250,11 +238,11 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
     int thirdMax = (1 << thirdBits) - 1;
 
     // Each concrete key collects the rows whose requirements it satisfies.
-    for (unsigned int third = 0; (int)third <= thirdMax; ++third)
+    for (int third = 0; third <= thirdMax; ++third)
     {
-        for (unsigned int second = 0; (int)second <= secondMax; ++second)
+        for (int second = 0; second <= secondMax; ++second)
         {
-            for (unsigned int first = 0; (int)first <= firstMax; ++first)
+            for (int first = 0; first <= firstMax; ++first)
             {
                 RowMap::Iterator it;
                 if (rowsByRequirement.entries.empty())
@@ -274,7 +262,7 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
                         unsigned int requiredFirst = 0;
                         requiredSecond = 0;
                         requiredThird = 0;
-                        UnpackKey((unsigned int)requiredKey, &requiredFirst, &requiredSecond, &requiredThird);
+                        UnpackKey(requiredKey, &requiredFirst, &requiredSecond, &requiredThird);
                         bool firstMatches = (first & requiredFirst) == requiredFirst;
                         bool secondMatches = (requiredSecond == second);
                         bool thirdMatches = true;
@@ -290,7 +278,7 @@ void CombatAnimTable::Load(unsigned int tableId, ECBase::ECDynArray<int> *firstC
                         }
                         if (firstMatches && secondMatches && thirdMatches)
                         {
-                            int destinationKey = (int)PackKey(first, second, third);
+                            int destinationKey = static_cast<int>(PackKey(first, second, third));
                             RowList *const &existing = LookupRows(rowsByKey, destinationKey);
                             if (!existing)
                             {

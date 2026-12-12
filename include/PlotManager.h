@@ -32,14 +32,14 @@ class PlotManager
     ECBase::ECString GetPlotResRef(ECBase::ECString *plotGuid); // 0x0075F070
     LocString GetRootPlotName(ECBase::ECString *guid);          // 0x0075EE60
     ECBase::ECString GetRootPlotResRef(ECBase::ECString *guid); // 0x0075F160
-    bool HasFlag(ECBase::ECString *plotGuid, int flag);         // 0x0075F640
-    void SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool callScript,
-                     unsigned owner);                      // 0x0075F7E0
+    bool HasFlag(const ECBase::ECString *plotGuid, int flag);   // 0x0075F640
+    void SetPlotFlag(const ECBase::ECString &guid, int flag, bool value, bool callScript,
+                     unsigned owner);                                              // 0x0075F7E0
     bool GetPlotGuidByResRef(ECBase::ECString *resRef, ECBase::ECString *guidOut); // 0x0075CB30
     bool LoadPlotResources();                              // 0x0075DB80
     void Load(Gff4::BlockRef *saveStruct);                           // 0x0075E300
     void WriteToSave(Gff4::BlockRef *plmr);                // 0x0075CE00
-    PlotEntry *FindPlot(ECBase::ECString *key);                             // 0x0075E850
+    PlotEntry *FindPlot(const ECBase::ECString *key);      // 0x0075E850
     void ShowAllCodexEntries();                            // 0x00760250
     // The plot helpers below never read this (defined in the plots unit).
     bool GetStoredFlag(const unsigned int *words, unsigned int flag); // 0x0075BC70

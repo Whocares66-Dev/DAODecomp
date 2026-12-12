@@ -2,6 +2,7 @@
 #include "GUI/GUIStartMenu.h"
 #include "CClientExoApp.h"
 #include "IGUISystem.h"
+#include "Game/ScriptConstants.h"
 #include "SmartData/TokenManager.h"
 
 namespace GUI
@@ -12,7 +13,7 @@ Messages::ClassInfo GUIStartMenu::s_classInfo = {-1, 0};
 void GUIStartMenu::Close()
 {
     GUIScene::Close();
-    g_clientExoApp->GetGUISystem()->UncacheScene(0x12);
+    g_clientExoApp->GetGUISystem()->UncacheScene(ScriptConst::GUI_START_MENU);
 }
 
 // FUNCTION: 0x0072E6E0

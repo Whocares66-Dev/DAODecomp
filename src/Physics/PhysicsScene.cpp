@@ -334,13 +334,14 @@ Physics::PhysicsActor *Physics::PhysicsScene::CreateActor(RigidBodyPrototype *pr
 }
 
 // FUNCTION: 0x00821120
-bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *end, unsigned int hitMask, bool flag)
+bool Physics::PhysicsScene::RaycastAnySegment(const Math::Vector4f *origin, const Math::Vector4f *end,
+                                              unsigned int hitMask, bool flag)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     Math::Vector4f d;
-    __m128 a = *(__m128 *)origin;
-    d.v = _mm_sub_ps(*(__m128 *)end, a);
+    __m128 a = origin->v;
+    d.v = _mm_sub_ps(end->v, a);
     float sq = (d.x * d.x + d.y * d.y) + d.z * d.z;
     float s = sqrtf(sq);
     if (s <= Math::EPSILON)
@@ -348,7 +349,7 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
         return false;
     }
     Math::Vector4f unit;
-    NxRay nxray(ToNxVec3(origin), ToNxVec3(&::Vector3::DivideScalar(&unit, &d, s)->x));
+    NxRay nxray(ToNxVec3(&origin->x), ToNxVec3(&::Vector3::DivideScalar(&unit, &d, s)->x));
     NxGroupsMask mask;
     mask.bits0 = hitMask;
     mask.bits1 = 0;
@@ -2549,14 +2550,15 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
 }
 
 // FUNCTION: 0x0082E1C0
-bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputParameter *out, const float *start,
-                                                        const float *end, unsigned mask, unsigned filter, bool masked)
+bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputParameter *out,
+                                                        const Math::Vector4f *start, const Math::Vector4f *end,
+                                                        unsigned mask, unsigned filter, bool masked)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     Math::Vector4f d;
-    __m128 a = *(const __m128 *)start;
-    d.v = _mm_sub_ps(*(const __m128 *)end, a);
+    __m128 a = start->v;
+    d.v = _mm_sub_ps(end->v, a);
     float len2 = (d.x * d.x + d.y * d.y) + d.z * d.z;
     if (len2 <= Math::EPSILON)
     {
@@ -2570,7 +2572,7 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(Math::CollisionOutputPar
         }
         {
             Math::Vector4f nd;
-            NxRay ray(ToNxVec3(start), ToNxVec3(&::Vector3::DivideScalar(&nd, &d, len)->x));
+            NxRay ray(ToNxVec3(&start->x), ToNxVec3(&::Vector3::DivideScalar(&nd, &d, len)->x));
             NxGroupsMask f;
             f.bits0 = mask;
             f.bits1 = 0;

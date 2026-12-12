@@ -17,6 +17,6 @@ class MaterialParamVector4ArrayRef : public Graphics::MaterialParamRef
     MaterialParamVector4ArrayRef(const ECBase::ECString *name) : MaterialParamRef(name)
     {
     }
-    static void *Create(const ECBase::ECString *name);
+    static MaterialParamVector4ArrayRef *Create(const ECBase::ECString *name);
 };
 } // namespace Graphics

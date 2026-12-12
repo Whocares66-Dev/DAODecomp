@@ -305,17 +305,23 @@ bool Physics::PhysicsControllerCapsule::IsCollidingUp()
     return isCollidingUp;
 }
 
+static inline bool HasControllerFlag(unsigned int flags, NxControllerFlag flag)
+{
+    return (static_cast<unsigned char>(flags) & flag) != 0;
+}
+
 // From src/Physics/0x00838240_Physics_PhysicsControllerCapsule_Move.cpp
 // FUNCTION: 0x00838240
-void Physics::PhysicsControllerCapsule::Move(float *p, unsigned int a2, float a3, unsigned char *a4, float a5,
-                                             unsigned int *a6)
+void Physics::PhysicsControllerCapsule::Move(const Math::Vector4f &displacement, unsigned int activeGroups,
+                                             float minDistance, unsigned int &collisionFlags, float sharpness,
+                                             const unsigned int *groupsMask)
 {
     if (collisionEnabled != 0)
     {
         NxGroupsMask f;
-        if (a6 != 0)
+        if (groupsMask != 0)
         {
-            f.bits0 = *a6;
+            f.bits0 = *groupsMask;
         }
         else
         {
@@ -326,10 +332,10 @@ void Physics::PhysicsControllerCapsule::Move(float *p, unsigned int a2, float a3
         f.bits3 = 0;
         scene->PushFilter(true, f, f);
         scene->PushFilterOps(0, 0, 0);
-        shape->move(ToNxVec3(p), a2, a3, *(NxU32 *)a4, a5, &f);
-        collidingDown = (*a4 >> 2) & 1;
-        collidingSides = *a4 & 1;
-        collidingUp = (*a4 >> 1) & 1;
+        shape->move(ToNxVec3(&displacement.x), activeGroups, minDistance, collisionFlags, sharpness, &f);
+        collidingDown = HasControllerFlag(collisionFlags, NXCC_COLLISION_DOWN);
+        collidingSides = HasControllerFlag(collisionFlags, NXCC_COLLISION_SIDES);
+        collidingUp = HasControllerFlag(collisionFlags, NXCC_COLLISION_UP);
         scene->PopFilter();
         scene->PopFilterOps();
     }
@@ -639,15 +645,16 @@ bool Physics::PhysicsControllerBox::IsCollidingUp()
     return collidingUp;
 }
 
-void Physics::PhysicsControllerBox::Move(float *p, unsigned int a2, float a3, unsigned char *a4, float a5,
-                                         unsigned int *a6)
+void Physics::PhysicsControllerBox::Move(const Math::Vector4f &displacement, unsigned int activeGroups,
+                                         float minDistance, unsigned int &collisionFlags, float sharpness,
+                                         const unsigned int *groupsMask)
 {
     if (collisionEnabled != 0)
     {
         NxGroupsMask f;
-        if (a6 != 0)
+        if (groupsMask != 0)
         {
-            f.bits0 = *a6;
+            f.bits0 = *groupsMask;
         }
         else
         {
@@ -658,10 +665,10 @@ void Physics::PhysicsControllerBox::Move(float *p, unsigned int a2, float a3, un
         f.bits3 = 0;
         scene->PushFilter(true, f, f);
         scene->PushFilterOps(0, 0, 0);
-        shape->move(ToNxVec3(p), a2, a3, *(NxU32 *)a4, a5, &f);
-        collidingDown = ((*a4 >> 2) & 1) != 0;
-        collidingSides = (*a4 & 1) != 0;
-        collidingUp = ((*a4 >> 1) & 1) != 0;
+        shape->move(ToNxVec3(&displacement.x), activeGroups, minDistance, collisionFlags, sharpness, &f);
+        collidingDown = HasControllerFlag(collisionFlags, NXCC_COLLISION_DOWN);
+        collidingSides = HasControllerFlag(collisionFlags, NXCC_COLLISION_SIDES);
+        collidingUp = HasControllerFlag(collisionFlags, NXCC_COLLISION_UP);
         scene->PopFilter();
         scene->PopFilterOps();
     }

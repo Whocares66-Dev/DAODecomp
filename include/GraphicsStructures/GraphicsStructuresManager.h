@@ -22,6 +22,7 @@ class HeadPreset;
 }
 class WideStringStream;
 struct MeshLightmapRecord;
+struct Vector3f;
 namespace Math { class Vector4f; }
 namespace Graphics { class ISceneInstance; }
 namespace Graphics { class Batch; }
@@ -77,8 +78,8 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                     int a6); // slot 5, 0x005733C0 (ret 0x18)
     virtual Graphics::IBaseObject *CreateCrustObjectDirect(ECBase::ECString *name, ECBase::ECString *effectName, Graphics::IBaseObject *target, int a4, int pool,
                                           int w1, int w2, int w3); // slot 6, 0x00579EB0 (ret 0x20)
-    virtual void *CreatePolygonObject(void *points, unsigned int count, Math::Vector4f *a,
-                                      Math::Vector4f *b);    // slot 7, 0x005785B0 (ret 0x10)
+    virtual Graphics::IBaseObject *CreatePolygonObject(const Vector3f *points, unsigned int count, Math::Vector4f *a,
+                                                       Math::Vector4f *b); // slot 7, 0x005785B0 (ret 0x10)
     virtual void RegisterObject(Graphics::IBaseObject *object);   // slot 8, 0x00578700: under the mutex, push_back on +0x78
     virtual void UnregisterObject(Graphics::IBaseObject *object); // slot 9, 0x00575250: under the
                                                  // mutex, RemoveValue on +0x78

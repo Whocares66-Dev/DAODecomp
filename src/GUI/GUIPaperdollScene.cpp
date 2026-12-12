@@ -3,6 +3,8 @@
 
 #include "PCH/GamePCH.h"
 #include "GUIPaperdollScene.h"
+#include <tinyxml.h>
+#include <windows.h>
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CameraRig.h"
@@ -65,8 +67,6 @@
 #include "UpdatePortraitMessage.h"
 #include "VfxManager.h"
 #include "WideStringStream.h"
-#include <tinyxml.h>
-#include <windows.h>
 
 extern LodManager g_lodManager;
 

@@ -149,7 +149,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     {
         return -1;
     }
-    virtual void SetCurrentHealth(int value, int flag);
+    virtual void SetCurrentHealth(int value, bool playEffects);
     virtual int GetMaxHealth()
     {
         return -1;

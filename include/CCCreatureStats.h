@@ -38,8 +38,8 @@ class CCCreatureStats : public SmartData::SmartObject
     // matched methods not in the vtable listing above (exact signatures)
     void AddAbility(unsigned int ability, int unused,
                     unsigned int itemId);                   // 0x0071EAC0
-    void AddModifier(unsigned int id, float value, int a3); // 0x0071B2D0
-    void AddToCurrent(int property, float value, int flag); // 0x0071B370
+    void AddModifier(unsigned int id, float value, bool playEffects); // 0x0071B2D0
+    void AddToCurrent(int property, float value, bool playEffects);   // 0x0071B370
     void ApplyItemStats(CCItem *item, float scale);         // 0x0071B3C0
     void ApplyPassive(unsigned int ability, int condition,
                       bool apply);                     // 0x0071B600
@@ -98,7 +98,7 @@ class CCCreatureStats : public SmartData::SmartObject
                                  int type);                    // 0x0071ECD0
     void LoadTemplateAbilityLists(CResGFF *gff, unsigned int *structure); // 0x0071F1F0
     void NotifyPropertyChanged(int property, float oldValue,
-                               int flag);                        // 0x00719A00
+                               bool playEffects);                // 0x00719A00
     void PublishQuickslotReasons();                              // 0x0071D2B0
     void QueueAbilityAcquiredEvent(int ability, int a2, int a3); // 0x0071A450
     void ReapplyAnimationTrees();                                // 0x0071C990
@@ -118,14 +118,14 @@ class CCCreatureStats : public SmartData::SmartObject
                                           Gff4::RootedFile *file);        // 0x0071DDE0
     void SaveToStruct(Gff4::BlockRef *builder);               // 0x0071BA40
     void SetAbilityGuiAttribute(int ability, int value);      // 0x00719A40
-    void SetBase(unsigned int id, float value, int flag);     // 0x0071B230
+    void SetBase(unsigned int id, float value, bool playEffects); // 0x0071B230
     void SetClass(int classId);                               // 0x0071B070
     void SetClassHasMana(int param_1);                        // 0x0071A070
     void SetClassName(int classId);                           // 0x00719FC0
     void SetCooldown(int ability, float duration, ECBase::ECString *tag); // 0x0071DCE0
-    void SetCurrent(unsigned int id, float value, int flag);  // 0x0071B320
-    void SetModifier(unsigned int id, float value, int flag); // 0x0071B280
-    void SetQuickbarLocked(unsigned char locked);             // 0x00719AC0
+    void SetCurrent(unsigned int id, float value, bool playEffects);      // 0x0071B320
+    void SetModifier(unsigned int id, float value, bool playEffects);     // 0x0071B280
+    void SetQuickbarLocked(bool locked);                                  // 0x00719AC0
     void SetQuickslot(int slot, int ability, ECBase::ECString tag,
                       CResRef templ);              // 0x0071F230
     void SetQuickslotBar(int bar);                 // 0x00719AE0

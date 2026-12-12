@@ -11,5 +11,5 @@ class GFxMovieImageLoadTask : public GFxLoaderTask
     GPtr<GFxMovieDefImpl> movie;
     GPtr<GFile> file;
     GFxLoader::FileFormatType fileType;
-    GPtr<GFxResource> imageResource;
+    GPtr<GFxImageResource> imageResource;
 };

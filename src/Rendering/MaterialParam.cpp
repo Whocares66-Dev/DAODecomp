@@ -20,12 +20,7 @@
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
 #include <string.h>
-#include <string>
-#include <vector>
 #include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialEffectPass.h"
-#include "Graphics/MaterialLogicBlock.h"
-#include <stddef.h>
 #include "Graphics/MaterialParamVector4Array.h"
 #include "Graphics/MaterialParamVector4ArrayRef.h"
 #include "Renderer/MoviePlayerInternal.h"
@@ -51,8 +46,9 @@ namespace
 inline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
                       const unsigned short &count, const void *data, unsigned int bytes)
 {
-    memcpy(Graphics::MaterialPass::s_parameterPoolBlock + block->parameterOffset + (offset << 4), data,
-           bytes < static_cast<unsigned int>(count << 4) ? bytes : static_cast<unsigned int>(count << 4));
+    const unsigned int capacity = count * sizeof(Math::Vector4f);
+    memcpy(Graphics::MaterialPass::s_parameterPoolBlock + block->parameterOffset + offset * sizeof(Math::Vector4f),
+           data, bytes < capacity ? bytes : capacity);
 }
 
 } // namespace
@@ -163,14 +159,14 @@ bool Graphics::MaterialParamRef::Apply(VertexShader *vs, PixelShader *ps, Materi
         case 0x2f:
             if (this->vertexShaderHandle != 0)
             {
-                unsigned n = this->size >> 4;
+                unsigned n = this->size / sizeof(Math::Vector4f);
                 unsigned m = this->vertexRegisterCount;
                 n = n < m ? n : m;
                 driver->SetVertexShaderConstantsFloat(this->vertexRegister, static_cast<const float *>(this->data), n);
             }
             if (this->pixelShaderHandle != 0)
             {
-                unsigned n = this->size >> 4;
+                unsigned n = this->size / sizeof(Math::Vector4f);
                 unsigned m = this->pixelRegisterCount;
                 n = n < m ? n : m;
                 driver->SetPixelShaderConstantsFloat(this->pixelRegister, static_cast<const float *>(this->data), n);
@@ -452,7 +448,7 @@ template MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const ECBase
 // From
 // src/Rendering/0x00510190_Graphics_MaterialParamVector4ArrayRef_Create.cpp
 // FUNCTION: 0x00510190
-void *Graphics::MaterialParamVector4ArrayRef::Create(const ECBase::ECString *name)
+Graphics::MaterialParamVector4ArrayRef *Graphics::MaterialParamVector4ArrayRef::Create(const ECBase::ECString *name)
 {
     return new MaterialParamVector4ArrayRef(name);
 }
@@ -464,7 +460,7 @@ int Graphics::MaterialParamVector4ArrayRef::GetType()
 
 // From src/Rendering/0x00510200_Graphics_MaterialParamVector4Array_Create.cpp
 // FUNCTION: 0x00510200
-void *Graphics::MaterialParamVector4Array::Create(const ECBase::ECString *name)
+Graphics::MaterialParamVector4Array *Graphics::MaterialParamVector4Array::Create(const ECBase::ECString *name)
 {
     return new MaterialParamVector4Array(name);
 }
@@ -506,7 +502,7 @@ bool Graphics::MaterialParamVector4ArrayRef::Apply(VertexShader *, PixelShader *
 
 // From src/Rendering/0x00510350_Graphics_MaterialParamRef_Create.cpp
 // FUNCTION: 0x00510350
-void *Graphics::MaterialParamRef::Create(const ECBase::ECString *name)
+Graphics::MaterialParamRef *Graphics::MaterialParamRef::Create(const ECBase::ECString *name)
 {
     return new Graphics::MaterialParamRef(name);
 }
@@ -591,7 +587,9 @@ namespace Graphics
 {
 // From src/Rendering/0x00510760_Graphics_MaterialTextureParamRef_Create.cpp
 // FUNCTION: 0x00510760
-void *Graphics::MaterialTextureParamRef::Create(ECBase::ECString *name, void *samplerName, unsigned short stage)
+Graphics::MaterialTextureParamRef *Graphics::MaterialTextureParamRef::Create(const ECBase::ECString *name,
+                                                                             const ECBase::PoolCharString *samplerName,
+                                                                             unsigned short stage)
 {
     return new MaterialTextureParamRef(stage, name, samplerName);
 }

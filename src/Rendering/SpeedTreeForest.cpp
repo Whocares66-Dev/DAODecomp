@@ -2877,12 +2877,7 @@ void GraphicsStructures::SpeedTreeWorld::SetWind(void *wind)
     UpdateWindProxies();
 }
 
-// FUNCTION: 0x005329D0
-template <> inline __declspec(noinline) bool Map<int, int>::Contains(const int &key)
-{
-    return entries.find(key) != entries.end();
-}
-
+// FUNCTION: 0x005329D0 Map<int, int>::Contains
 // FUNCTION: 0x00532A10
 void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
 {

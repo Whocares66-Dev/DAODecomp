@@ -6,7 +6,6 @@
 #include "DirtySDK/LockerApi.h"
 #include "FeslCore.h"
 #include "Diagnostics.h"
-#include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "ATL/statreg.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include "OnlineFeatures.h"
@@ -59,6 +58,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include <new>
 #include <psapi.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -342,6 +342,23 @@ PopupData::PopupData()
 PopupData::~PopupData()
 {
 }
+
+namespace Online
+{
+// GOG folds these callbacks with FaceFX at 0x00A084C0 and 0x00A084D0.
+// EA keeps this unit's copies at 0x0084F5A0 and 0x0084F5B0, just before
+// BeginConnect. Fesl passes flags as the third allocator argument and the
+// second deallocator argument.
+void *__cdecl AllocateFeslMemory(unsigned int size, const char *, int)
+{
+    return ::operator new(size);
+}
+
+void __cdecl FreeFeslMemory(void *memory, int)
+{
+    ::operator delete(memory);
+}
+} // namespace Online
 
 // FUNCTION: 0x004746C0
 void OnlineFeatures::BeginConnect()
@@ -1359,7 +1376,7 @@ inline void Gff4::BlockRef::SetInt32(unsigned int fieldId, const int &value)
         const bool isStruct = ((type >> 30) & 1) != 0;
         if (!isList && !isReference && !isStruct && (type & 0xffff) == kFieldTypeInt32)
         {
-            block->WriteUint32(GetFieldOffset(field) + blockOffset, reinterpret_cast<const unsigned int *>(&value));
+            block->WriteInt32(GetFieldOffset(field) + blockOffset, &value);
         }
     }
 }
@@ -4254,8 +4271,7 @@ bool OnlineFeatures::Initialize(char *locale)
     AddNamedMember(L"AccountName", &accountName);
     AddNamedMember(L"HasLoggedIn", &hasLoggedIn);
 
-    FUN_0042C040(reinterpret_cast<Fesl::Allocator::AllocFn>(&OC3Ent::Face::FUN_00A084C0),
-                 reinterpret_cast<Fesl::Allocator::FreeFn>(&OC3Ent::Face::FUN_00A084D0));
+    FUN_0042C040(Online::AllocateFeslMemory, Online::FreeFeslMemory);
     FUN_0042C2D0();
     Fesl::Debug::GetInstance()->SetFlushCallback(IgnoreFlush);
     Fesl::Debug::GetInstance()->SetOutputCallback(0, OnlineDebugOutput);

@@ -197,7 +197,7 @@ ECBase::ECDynArray<unsigned int> *CCCreatureStats::GetAbilityList(int abilityTyp
 }
 
 // FUNCTION: 0x00719A00
-void CCCreatureStats::NotifyPropertyChanged(int property, float oldValue, int flag)
+void CCCreatureStats::NotifyPropertyChanged(int property, float oldValue, bool playEffects)
 {
     CCCreature *c = creature;
     if (c != 0)
@@ -205,7 +205,7 @@ void CCCreatureStats::NotifyPropertyChanged(int property, float oldValue, int fl
         switch (property)
         {
         case 7:
-            c->OnHealthChanged(oldValue, *(bool *)&flag);
+            c->OnHealthChanged(oldValue, playEffects);
             break;
         case 8:
             c->OnManaStaminaChanged(oldValue);
@@ -254,11 +254,11 @@ void CCCreatureStats::RebuildQuickbar()
 }
 
 // FUNCTION: 0x00719AC0
-void CCCreatureStats::SetQuickbarLocked(unsigned char locked)
+void CCCreatureStats::SetQuickbarLocked(bool locked)
 {
     if (creatureAbilities)
     {
-        creatureAbilities->quickbarLocked.Set(*(bool *)&locked);
+        creatureAbilities->quickbarLocked.Set(locked);
     }
 }
 
@@ -715,43 +715,43 @@ void CCCreatureStats::UpdateRegeneration(int delta, bool flag)
 }
 
 // FUNCTION: 0x0071B230
-void CCCreatureStats::SetBase(unsigned int id, float value, int flag)
+void CCCreatureStats::SetBase(unsigned int id, float value, bool playEffects)
 {
     float old = properties.GetCurrent(id);
     properties.SetBase(id, value);
-    NotifyPropertyChanged(id, old, flag);
+    NotifyPropertyChanged(id, old, playEffects);
 }
 
 // FUNCTION: 0x0071B280
-void CCCreatureStats::SetModifier(unsigned int id, float value, int flag)
+void CCCreatureStats::SetModifier(unsigned int id, float value, bool playEffects)
 {
     float old = properties.GetCurrent(id);
     properties.SetModifier(id, value);
-    NotifyPropertyChanged(id, old, flag);
+    NotifyPropertyChanged(id, old, playEffects);
 }
 
 // FUNCTION: 0x0071B2D0
-void CCCreatureStats::AddModifier(unsigned int id, float value, int a3)
+void CCCreatureStats::AddModifier(unsigned int id, float value, bool playEffects)
 {
     float old = properties.GetCurrent(id);
     properties.AddModifier(id, value);
-    NotifyPropertyChanged(id, old, a3);
+    NotifyPropertyChanged(id, old, playEffects);
 }
 
 // FUNCTION: 0x0071B320
-void CCCreatureStats::SetCurrent(unsigned int id, float value, int flag)
+void CCCreatureStats::SetCurrent(unsigned int id, float value, bool playEffects)
 {
     float old = properties.GetCurrent(id);
     properties.SetCurrent(id, value);
-    NotifyPropertyChanged(id, old, flag);
+    NotifyPropertyChanged(id, old, playEffects);
 }
 
 // FUNCTION: 0x0071B370
-void CCCreatureStats::AddToCurrent(int property, float value, int flag)
+void CCCreatureStats::AddToCurrent(int property, float value, bool playEffects)
 {
     float oldValue = properties.GetCurrent(property);
     properties.AddCurrent(property, value);
-    NotifyPropertyChanged(property, oldValue, flag);
+    NotifyPropertyChanged(property, oldValue, playEffects);
 }
 
 // FUNCTION: 0x0071B3C0

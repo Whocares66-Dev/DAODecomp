@@ -19,6 +19,10 @@ class TypeWord
     {
     }
     int IsGenericReference() const;
+    unsigned int ClearStructFlag()
+    {
+        return value &= ~0x40000000u;
+    }
     unsigned int value; // +0x0
 };
 } // namespace Gff4

@@ -44,14 +44,14 @@ Functions that stay out of line (exe evidence: a `call` to the member where defa
   moves by 0x11. The exe keeps three separate tails (+0x62, +0x73 and the shared fall-through target).
 - Cutscene.cpp ActionPlayAnimation::ApplyGadStep 0x007D92E0: the rotation-key address is built from two volatile
   loads (`gadRotation.data`, `gadRotation.offset`); `ListPointer::EntriesAt` there changes the register scheduling.
-- RawInputWin32.h `volatile int cursorX/cursorY/previousCursorX/previousCursorY/mouseX`: all five are needed for the
-  constructor 0x0087F890. With none volatile the constructor emits `lea ecx,[esi+0x2c]` / the `[esp+0x38]` store
-  before the vftable store (the exe stores the vftable at +0x2F first); every 1-4 field subset I tried (all 30)
-  still differs in some function, so only the full set matches. The `const_cast<int &>` reads in ReadMouse
-  (0x0087FF40) and PlatformWin32::HoldCursor (0x00414630) are needed too: without them ReadMouse is 1484 bytes
-  against 1417 and HoldCursor 208 against 206 (the exe reads those fields non-volatile there).
 
 ## Removed this way (for reference)
+
+RawInputWin32's current and previous cursor positions each use a default-constructed
+`std::pair<int, int>` at +0x04 and +0x0C. The constructor (0x0087F890) now stores the vftable
+and both coordinate pairs before preparing the pending event. ReadMouse (0x0087FF40) and
+PlatformWin32::HoldCursor (0x00414630) read the coordinates directly. This removed five
+volatile qualifiers and ten casts.
 
 SendChildren (two loops written in place in ScriptDebugger::SendVariable), StoreMessage (AddMessage uses the real
 ECDynArray members), DispatchMapped (written into InputMapper::Dispatch), the two folded RawInputWin32 getters

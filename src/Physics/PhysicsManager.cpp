@@ -42,7 +42,7 @@ namespace Physics
 {
 GeodesicSphere *GetGeodesicSphere();
 
-int __cdecl ToNxPlatform(int *platform);
+NxHeightFieldAxis __cdecl ToNxHeightFieldAxis(int *axis);
 
 } // namespace Physics
 
@@ -273,7 +273,7 @@ void Physics::PhysicsManager::EnableDebugVisualization(float value)
 {
     Lock(true);
     sdk->setParameter(NX_VISUALIZATION_SCALE, 1.0f);
-    sdk->setParameter((NxParameter)0x27, 1.0f);
+    sdk->setParameter(NX_VISUALIZE_COLLISION_SHAPES, 1.0f);
     Unlock();
     debugScale = value;
     debugVisualization = true;
@@ -284,7 +284,7 @@ void Physics::PhysicsManager::DisableDebugVisualization()
 {
     Lock(true);
     sdk->setParameter(NX_VISUALIZATION_SCALE, 0.0f);
-    sdk->setParameter((NxParameter)0x27, 0.0f);
+    sdk->setParameter(NX_VISUALIZE_COLLISION_SHAPES, 0.0f);
     Unlock();
     debugVisualization = false;
     ::operator delete(debug8C);
@@ -417,9 +417,9 @@ bool Physics::PhysicsManager::Initialize(bool buildSphere, bool lockAfter)
     sdk = NxCreatePhysicsSDK(NX_PHYSICS_SDK_VERSION, PhysicsAllocator::Get(), &errorStream, desc, &result);
     if (sdk != 0)
     {
-        sdk->setParameter((NxParameter)1, 0.05f);
-        sdk->setParameter((NxParameter)0x27, 1.0f);
-        sdk->setParameter((NxParameter)0x43, 1.0f);
+        sdk->setParameter(NX_SKIN_WIDTH, 0.05f);
+        sdk->setParameter(NX_VISUALIZE_COLLISION_SHAPES, 1.0f);
+        sdk->setParameter(NX_VISUALIZE_CLOTH_SLEEP, 1.0f);
         foundationSdk = NxGetFoundationSDK();
         if (buildSphere)
             ConnectRemoteDebugger();
@@ -455,8 +455,8 @@ bool Physics::PhysicsManager::CookTriangleMesh(MeshShapePrototype *proto, Memory
     d.points = proto->vertices;
     d.triangles = proto->triangleIndices;
     d.flags = proto->meshFlags;
-    int platform = proto->heightFieldVerticalAxis;
-    d.heightFieldVerticalAxis = (NxHeightFieldAxis)Physics::ToNxPlatform(&platform);
+    int axis = proto->heightFieldVerticalAxis;
+    d.heightFieldVerticalAxis = Physics::ToNxHeightFieldAxis(&axis);
     d.heightFieldVerticalExtent = proto->heightFieldVerticalExtent;
     NxStream *stream = owner->buffer.p;
     if (NxCookTriangleMesh(d, *stream))

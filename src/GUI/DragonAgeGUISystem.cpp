@@ -2757,7 +2757,7 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Find
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        return static_cast<SmartData::IAttribute &>(*object).CallVirtualSlot0(token);
+        return object->CallVirtualSlot0(token);
     }
     return &SmartData::g_nullAttribute;
 }
@@ -3272,7 +3272,7 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
 // src/GUI/0x0060F130_GUI_DragonAgeGUISystem_RegisterHandler_InvokeCallbackMessage.cpp
 // FUNCTION: 0x0060F0D0 ECBase::ECDynArray<int >::Back
 
-static __forceinline void PopBackInline(ECBase::ECDynArray<int> &arr)
+static inline void PopBackInline(ECBase::ECDynArray<int> &arr)
 {
     if (arr.InlineSize() != 0)
     {

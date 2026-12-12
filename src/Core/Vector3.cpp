@@ -41,9 +41,10 @@ float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
 {
     __m128 va = _mm_load_ps(a);
     __m128 vb = _mm_load_ps(b);
-    __m128 d = _mm_sub_ps(va, vb);
-    float zz = 0.0f;
-    return d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1] + zz * zz;
+    Vector4f d;
+    d.v = _mm_sub_ps(va, vb);
+    d.z = 0.0f;
+    return d.x * d.x + d.y * d.y + d.z * d.z;
 }
 
 // FUNCTION: 0x004EAE30

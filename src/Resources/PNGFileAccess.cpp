@@ -119,13 +119,17 @@ void ECFileAccess::PNGFileAccess::WriteDescriptionAndEndChunks()
         Write(s_pngScreenshotTagChunk, sizeof(s_pngScreenshotTagChunk), 1);
         Write(buf, 0xc, 1);
         descriptionWritten = 1;
-        Seek(DAT_00AF0460, (long)distance, 0);
+        Seek(DAT_00AF0460, distance, 0);
     }
 }
 
 // FUNCTION: 0x00A39720
 void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
 {
+    static const unsigned char *const screenshotType = s_pngScreenshotTagChunk + 4;
+    static const unsigned char *const screenshotData = s_pngScreenshotTagChunk + 8;
+    static const unsigned int screenshotDataSize = sizeof(s_pngScreenshotTagChunk) - 8;
+
     unsigned char buf[8];
     descriptionWritten = 0;
     if (handle == INVALID_HANDLE_VALUE)
@@ -135,15 +139,15 @@ void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
     Read(buf, 8, 1);
     if (!memcmp(s_pngSignature, buf, 8))
     {
-        unsigned char *data = (unsigned char *)::operator new(46);
+        void *data = ::operator new(screenshotDataSize);
         unsigned int n = Read(buf, 4, 2);
         while (n > 0)
         {
-            int len = (((buf[0] * 256 + buf[1]) * 256 + buf[2]) * 256 + buf[3]) + 4;
-            if (len == 46 && !memcmp(buf + 4, "bwDADescription", 4))
+            unsigned int len = (((buf[0] * 256u + buf[1]) * 256u + buf[2]) * 256u + buf[3]) + 4;
+            if (len == screenshotDataSize && !memcmp(buf + 4, screenshotType, 4))
             {
-                Read(data, 46, 1);
-                if (!memcmp(data, "Description", 46))
+                Read(data, screenshotDataSize, 1);
+                if (!memcmp(data, screenshotData, screenshotDataSize))
                     descriptionWritten = 1;
                 break;
             }
@@ -239,8 +243,8 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
 {
     unsigned int savedPosition = Tell();
     Seek(DAT_00AF0460, 0, 0);
-    int valueLen = (int)value.GetLength();
-    int keyLen = (int)key.GetLength();
+    int valueLen = value.GetLength();
+    int keyLen = key.GetLength();
     if (handle != INVALID_HANDLE_VALUE && descriptionWritten == 1)
     {
         unsigned int readOffset;
@@ -296,11 +300,11 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
         buffer[1] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 16);
         buffer[0] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 24);
         unsigned char *afterKey = buffer + keyLen;
-        *(unsigned int *)(buffer + 4) = 0x74584574;
+        memcpy(buffer + 4, "tEXt", 4);
         memcpy(buffer + 8, key.ToNarrow().c_str(), keyLen);
         memcpy(afterKey + 9, value.ToNarrow().c_str(), valueLen);
         unsigned int crc = ComputeCrc(buffer + 4, keyLen + 5 + valueLen);
-        *(unsigned int *)(afterKey + 9 + valueLen) = crc;
+        memcpy(afterKey + 9 + valueLen, &crc, sizeof(crc));
         Seek(DAT_00AF0462, tailDistance.LowPart, tailDistance.HighPart);
         Write(buffer, writeSize, 1);
         Truncate();

@@ -123,6 +123,7 @@ class GFxShapeBase : public GNewOverrideBase
         Flags_TexturedFill = 1,
         Flags_Sfactor20 = 2,
         Flags_LocallyAllocated = 4,
+        Flags_NonZeroFill = 8,
         Flags_ValidBounds = 0x10,
         Flags_StylesSupport = 0x40,
         Flags_S9GSupport = 0x80
@@ -150,7 +151,7 @@ class GFxShapeBase : public GNewOverrideBase
                  GFxCharacter *inst); // 0x0094B9A0
 
     // Tessellates the collected paths into the mesh set (0x009489C0).
-    void TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g);
+    void TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g) const;
     int SelectSingleTexturedFill(const GCompoundShape *cs) const; // 0x009461D0
 
   public:

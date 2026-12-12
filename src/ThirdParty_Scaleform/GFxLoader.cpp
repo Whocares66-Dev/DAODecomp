@@ -86,7 +86,7 @@ void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const LocationInfo &loc)
     if (length > 0)
     {
         *ppath = loc.ParentPath;
-        int last = loc.ParentPath.ToCStr()[length - 1];
+        int last = loc.ParentPath[length - 1];
         if (last != '\\' && last != '/')
             *ppath += "/";
         *ppath += loc.FileName;
@@ -113,7 +113,8 @@ bool GFxURLBuilder::ExtractFilePath(GFxString *path)
 }
 
 // FUNCTION: 0x0090C680
-GImage *GFxImageCreator::LoadBuiltinImage(GFile *file, int type, int use, GFxLog *log, GFxJpegSupport *jpeg,
+GImage *GFxImageCreator::LoadBuiltinImage(GFile *file, GFxFileConstants::FileFormatType type,
+                                          GFxResource::ResourceUse use, GFxLog *log, GFxJpegSupport *jpeg,
                                           GFxPNGSupport *png)
 {
     GImage *result = 0;

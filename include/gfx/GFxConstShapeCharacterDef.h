@@ -52,8 +52,8 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
     virtual void vf12_0094C4F0(GCompoundShape *cs, Float tolerance);              // 0x0094C4F0
     virtual UInt32 vf13_00948D10() const;                                         // 0x00948D10
     virtual bool vf14_00948D20(const GFxConstShapeCharacterDef *other) const;     // 0x00948D20
-    virtual GFxConstShapeWithStyles *vf15_00818630();                             // Stub::GetAddress_0x10
-    virtual const GFxConstShapeWithStyles *vf16_00818630() const;                 // Stub::GetAddress_0x10
+    virtual GFxConstShapeWithStyles *GetShape();                                  // Stub::GetAddress_0x10
+    virtual const GFxConstShapeWithStyles *GetShape() const;                      // Stub::GetAddress_0x10
     virtual void *vf17_00945EB0() const;                                          // 0x00945EB0 (shared)
     virtual const UByte *vf18_00910940() const                                    // 0x00910940 (shared)
     {

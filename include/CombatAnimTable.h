@@ -23,11 +23,11 @@ class CombatAnimTable
                         C2DASource *gdaTable); // 0x00A3AEF0
     unsigned int PackBitList(ECBase::ECDynArray<int> *values, ECBase::ECDynArray<int> *widths,
                              int totalBits); // 0x00A3A3B0
-    void SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths, int totalBits,
+    void SplitKey(int key, ECBase::ECDynArray<int> *widths, int totalBits,
                   ECBase::ECDynArray<int> *outValues); // 0x00A3AD20
     unsigned int PackKey(unsigned int first, unsigned int second,
                          unsigned int third); // 0x00A3A340
-    void UnpackKey(unsigned int key, unsigned int *first, unsigned int *second,
+    void UnpackKey(int key, unsigned int *first, unsigned int *second,
                    unsigned int *third); // 0x00A3A2E0
     unsigned int PackKeyFromLists(ECBase::ECDynArray<int> *firstValues, ECBase::ECDynArray<int> *secondValues,
                                   ECBase::ECDynArray<int> *thirdValues); // 0x00A3A440

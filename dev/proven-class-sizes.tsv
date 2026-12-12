@@ -10003,6 +10003,7 @@ ECFileAccess::DirectoryEntry	48	1
 ECFileAccess::JPGFileAccess	172	7	1(4) 72(2) 73(1) 76(1)
 ECFileAccess::PNGFileAccess	1100	4	1168(2) 1096(2)
 ECInput::KeyEvent	16	1	
+ECInput::RawInputWin32	400	1	""
 ECLog	1	37	2180(7) 2192(2) 2176(1) 72(1)
 ECMemory	1	41	1232(7)
 ECMemory::PoolGuard	4	1	
@@ -16276,7 +16277,6 @@ Raw	12	1
 RawAttr	16	1	
 RawField	12	1	
 RawInputMessage	8	6	
-RawInputWin32	400	7	
 RawMove	96	1	
 RawTemplate	16	1	
 RawVec	16	2	

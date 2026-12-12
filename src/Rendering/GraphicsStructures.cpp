@@ -2,6 +2,8 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "GraphicsStructures/Mesh.h"
@@ -9,8 +11,6 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/MaterialObjectManager.h"
 #include "Math/MathPi.h"
 #include "Physics/MemoryStream.h"
 #include "Physics/MeshShapePrototype.h"
@@ -210,22 +210,17 @@ static inline ObjectNode *RootNodeOf(Graphics::IBaseObject *object)
     return static_cast<Object *>(object)->rootNode;
 }
 
-static inline void SetNamedFloat(const ECBase::ECString &name, Graphics::IBaseObject *object, float value)
-{
-    SetNodeTreeFloatParameter(RootNodeOf(object), name, value);
-}
-
 // FUNCTION: 0x00555DA0
 void __cdecl SetPointSize(Graphics::IBaseObject *object, float size)
 {
-    SetNamedFloat("pointsize", object, size);
+    SetNodeTreeFloatParameter(RootNodeOf(object), "pointsize", size);
 }
 
 // FUNCTION: 0x00555E30
 void __cdecl SetScreenSpace(Graphics::IBaseObject *object, bool screenSpace)
 {
     float value = screenSpace ? 1.0f : 0.0f;
-    SetNamedFloat("screenspace", object, value);
+    SetNodeTreeFloatParameter(RootNodeOf(object), "screenspace", value);
 }
 
 // FUNCTION: 0x00555ED0
@@ -454,6 +449,8 @@ static __forceinline void SetPrimitiveVertexElements(MeshChunk *chunk)
     chunk->vertexElements[1].method = D3DDECLMETHOD_DEFAULT;
     chunk->vertexElements[2].stream = -1;
 }
+
+// FUNCTION: 0x00556D10 stdext::_Unchecked_move_backward<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *,Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *>
 
 // FUNCTION: 0x00556D50
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBlueprint(

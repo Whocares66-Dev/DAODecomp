@@ -85,21 +85,21 @@ void ECInput::RawInputWin32::QueryAxisState(InputWord *word, Input::StateAnswer 
     axis[0].MakeAxis(0u);
     if (word->value == axis[1].CopyDword(&axis[0])->value)
     {
-        answer->SetInt(cursorX);
+        answer->SetInt(cursor.first);
         return;
     }
     axis[0].MakeAxis(1u);
     if (word->value == axis[1].CopyDword(&axis[0])->value)
     {
-        answer->SetInt(cursorY);
+        answer->SetInt(cursor.second);
     }
 }
 
 // FUNCTION: 0x0087DF00
 void ECInput::RawInputWin32::SetHeldCursorPoint(const POINT &point)
 {
-    cursorX = point.x;
-    cursorY = point.y;
+    cursor.first = point.x;
+    cursor.second = point.y;
 }
 
 // FUNCTION: 0x0087DF20
@@ -550,9 +550,9 @@ void ECInput::RawInputWin32::EmitMouseButtonPresses(unsigned int mask, ECBase::E
 
 // FUNCTION: 0x0087F890
 ECInput::RawInputWin32::RawInputWin32()
-    : cursorX(0), cursorY(0), previousCursorX(0), previousCursorY(0), mouseX(0), mouseY(0), skipKeyboardRead(false),
-      pendingEvent(), keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(),
-      previousMouseModifiers(0), cursorInside(true), mouseOk(false)
+    : cursor(), previousCursor(), mouseX(0), mouseY(0), skipKeyboardRead(false), pendingEvent(), keyboardOk(false),
+      typedCharacters(0), windowKeyEvents(0), lastPressTime(), previousMouseModifiers(0), cursorInside(true),
+      mouseOk(false)
 {
     typedCharacters.ReserveIfAboveSize(0x14);
     windowKeyEvents.ReserveIfAboveSize(0x14);
@@ -757,16 +757,15 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
     DWORD count = -1;
     unsigned modifiers = GetModifierMask();
 
-    if (const_cast<int &>(cursorX) != const_cast<int &>(previousCursorX))
+    if (cursor.first != previousCursor.first)
     {
         AppendEvent(events, Event(InputWord().MakeAxis(0u), InputWord().MakeAxis(0x10000), 0, 0));
     }
-    if (const_cast<int &>(cursorY) != const_cast<int &>(previousCursorY))
+    if (cursor.second != previousCursor.second)
     {
         AppendEvent(events, Event(InputWord().MakeAxis(1), InputWord().MakeAxis(0x10000), 0, 0));
     }
-    const_cast<int &>(previousCursorX) = const_cast<int &>(cursorX);
-    const_cast<int &>(previousCursorY) = const_cast<int &>(cursorY);
+    previousCursor = cursor;
 
     if (!cursorInside)
     {
@@ -798,7 +797,7 @@ void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)
                         DIDEVICEOBJECTDATA &record = data[i];
                         if (record.dwOfs == DIMOFS_X)
                         {
-                            const_cast<int &>(mouseX) += record.dwData;
+                            mouseX += record.dwData;
                             sawX = true;
                         }
                         else if (record.dwOfs == DIMOFS_Y)

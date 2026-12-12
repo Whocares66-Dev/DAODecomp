@@ -1156,7 +1156,7 @@ Graphics::MaterialParam *Graphics::MaterialInternalParamTemp::CreateParam()
     }
     else if (type.EqualsNoCase(L"InternalDataReference"))
     {
-        r = static_cast<MaterialParam *>(MaterialParamRef::Create(&name));
+        r = MaterialParamRef::Create(&name);
     }
     else if (type.EqualsNoCase(L"Float"))
     {
@@ -1172,7 +1172,7 @@ Graphics::MaterialParam *Graphics::MaterialInternalParamTemp::CreateParam()
     }
     else if (type.EqualsNoCase(L"Vector4fArray"))
     {
-        r = static_cast<MaterialParam *>(MaterialParamVector4Array::Create(&name));
+        r = MaterialParamVector4Array::Create(&name);
     }
     else
     {

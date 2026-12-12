@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "GFxState.h"
 #include "GFxLoaderForward.h"
+#include "GFxResource.h"
 class GImageInfoBase;
 
 class GFile;
@@ -24,8 +25,8 @@ class GFxImageCreator : public GFxState
         return KeepImageBindData;
     }
     virtual GImageInfoBase *CreateImage(const GFxImageCreateInfo &ci); // new slot 1, matched, 0x0090C8B0
-    // Decodes the image file of a given format (mode 3 loads a TGA as an alpha-only image).
-    static GImage *LoadBuiltinImage(GFile *file, int type, int mode, GFxLog *log, GFxJpegSupport *jpeg,
-                                    GFxPNGSupport *png);
+    // Font textures request alpha-only TGA decoding.
+    static GImage *LoadBuiltinImage(GFile *file, GFxFileConstants::FileFormatType type, GFxResource::ResourceUse use,
+                                    GFxLog *log, GFxJpegSupport *jpeg, GFxPNGSupport *png);
     bool KeepImageBindData;
 };

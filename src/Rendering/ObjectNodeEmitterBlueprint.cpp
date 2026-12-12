@@ -79,36 +79,36 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshPa
 }
 
 // FUNCTION: 0x00560080
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, Object *owner,
-                                                                        ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeEmitter *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeEmitterMesh<MeshParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x005600E0
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(void *memory, Object *owner,
-                                                                                ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeEmitter *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedSpriteNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeEmitterSpriteLinked<SpriteParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x00560140
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(void *memory, Object *owner,
-                                                                          ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeEmitter *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructSpriteNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeEmitterSprite<SpriteParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x005601A0
-void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedPhysicsSpriteNode(void *memory, Object *owner,
-                                                                                       ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeEmitter *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructLinkedPhysicsSpriteNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>(owner, blueprint);
 }
 
 // FUNCTION: 0x00560200
-void *__cdecl GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSpriteNode(void *memory, Object *owner,
-                                                                                         ObjectNodeBlueprint *blueprint)
+GraphicsStructures::ObjectNodeEmitter *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructPhysicsSpriteNode(
+    void *memory, Object *owner, ObjectNodeBlueprint *blueprint)
 {
     return new (memory) ObjectNodeEmitterSprite<PhysicsSpriteParticle>(owner, blueprint);
 }
@@ -244,10 +244,9 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::EvaluateAgeMap(Math::PointU
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreateStandardEmitter(
     char **cursor, void *a2, Object *owner, Object *a4, ObjectBlueprint *a5, Graphics::GraphicsDriver *a6)
 {
-    ObjectNodeEmitter *node =
-        static_cast<ObjectNodeEmitter *>(meshParticleModel != 0   ? ConstructMeshNode(*cursor, owner, this)
-                                         : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(*cursor, owner, this)
-                                                                  : ConstructSpriteNode(*cursor, owner, this));
+    ObjectNodeEmitter *node = meshParticleModel != 0   ? ConstructMeshNode(*cursor, owner, this)
+                              : (flags130 & 0x20) != 0 ? ConstructLinkedSpriteNode(*cursor, owner, this)
+                                                       : ConstructSpriteNode(*cursor, owner, this);
     int size = GetNodeSize();
     *cursor += size;
     node->emitterBlueprint = this;
@@ -331,11 +330,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     ObjectNodeEmitter *node;
     if ((flags130 & 0x20) != 0)
     {
-        node = static_cast<ObjectNodeEmitter *>(ConstructLinkedPhysicsSpriteNode(*cursor, owner, this));
+        node = ConstructLinkedPhysicsSpriteNode(*cursor, owner, this);
     }
     else
     {
-        node = static_cast<ObjectNodeEmitter *>(ConstructPhysicsSpriteNode(*cursor, owner, this));
+        node = ConstructPhysicsSpriteNode(*cursor, owner, this);
     }
     int size = GetNodeSize();
     *cursor += size;
@@ -481,7 +480,7 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
 
 namespace GraphicsStructures
 {
-static inline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
+static inline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::VectorUA4f &edgeCB,
                               const Math::Vector4f &edgeAB)
 {
     const float &qy = edgeCB.y, &pz = edgeAB.z;
@@ -495,7 +494,8 @@ static inline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Ve
 // FUNCTION: 0x00561E30
 void ObjectNodeEmitterBlueprint::FinishLoading()
 {
-    Math::Vector4f unitNormal, zero(0.0f, 0.0f, 0.0f), edgeAB, edgeCB, faceOrVertexNormal;
+    Math::Vector4f unitNormal, zero(0.0f, 0.0f, 0.0f), edgeAB, faceOrVertexNormal;
+    __declspec(align(16)) Math::VectorUA4f edgeCB(Math::VectorUA4f::Uninitialized);
 
     this->PrepareAgeMap(&ageMap);
     if (splat.width > 0.0f)
@@ -531,7 +531,7 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
 
         Array<Vector3f> &positions = mesh->verts;
         edgeAB.v = _mm_sub_ps(positions[ia].simd, positions[ib].simd);
-        edgeCB.v = _mm_sub_ps(positions[ic].simd, positions[ib].simd);
+        _mm_store_ps(&edgeCB.x, _mm_sub_ps(positions[ic].simd, positions[ib].simd));
         CrossEdges(faceOrVertexNormal, edgeCB, edgeAB);
         faceNormals[i].simd = Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->v;
     }
@@ -541,8 +541,8 @@ void ObjectNodeEmitterBlueprint::FinishLoading()
         faceOrVertexNormal.v = zero.v;
         for (unsigned j = 0; j < adjacency[i].size(); ++j)
             faceOrVertexNormal.v = _mm_add_ps(faceOrVertexNormal.v, faceNormals[adjacency[i][j]].simd);
-        mesh->normals[i].FromVector4Homogeneous(reinterpret_cast<Math::VectorUA4f *>(&edgeCB)->SetFromVector3W(
-            &Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->x, 0.0f));
+        mesh->normals[i].FromVector4Homogeneous(
+            edgeCB.SetFromVector3W(&Vector3::Normalized(&unitNormal, &faceOrVertexNormal)->x, 0.0f));
     }
 }
 } // namespace GraphicsStructures

@@ -104,12 +104,6 @@ static inline Graphics::TextureInternal *GetInternal(Multithreading::SynchSafePo
     return t->Get()->GetNativeTexture();
 }
 
-static inline void Product(int a, int b, int &out, int &height)
-{
-    out = (int)((__int64)a * b);
-    height = a;
-}
-
 struct DimensionsResult
 {
     int w, h;
@@ -320,8 +314,8 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
     int levels = (int)GetInternal(&texture)->GetLevels();
     Math::PointUA4f low(0.0f, 255.0f, 0.0f, 255.0f);
     Math::PointUA4f high(255.0f, 0.0f, 0.0f, 255.0f);
-    int count, mipH;
-    Product(h, w, count, mipH);
+    int count = static_cast<int>(static_cast<__int64>(h) * w);
+    int mipH = h;
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     tex = dev->CreateTexture2D(w, h, levels, 0, 3, 1);
     texture.Get()->ReleaseNative();
@@ -338,7 +332,7 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
         r.left = 0;
         r.right = w;
         tex->LockLevel(i, &r, &lr, 0);
-        unsigned int *bits = (unsigned int *)lr.bits;
+        unsigned int *bits = static_cast<unsigned int *>(lr.bits);
         float t;
         if (i == 0)
         {
@@ -346,7 +340,7 @@ void TexManager::TextureManager::ColorizeMipLevels(TexturePtr &texture)
         }
         else
         {
-            t = (float)i / (levels - 1);
+            t = static_cast<float>(i) / (levels - 1);
             t = sqrtf(t);
             t = sqrtf(t);
         }
@@ -567,6 +561,8 @@ TexManager::TextureManager::~TextureManager()
     Shutdown();
 }
 
+// FUNCTION: 0x00845CE0 TexManager::TextureManager::`scalar deleting destructor'
+
 // FUNCTION: 0x00845D00
 void TexManager::TextureManager::AddNamedTexture(const ECBase::ECString &name, const TexturePtr &texture)
 {
@@ -656,7 +652,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
     {
         Resources res;
         ECBase::ECString resName(name);
-        if (resName.find(L'.', 0) == (unsigned int)-1)
+        if (resName.find(L'.', 0) == ECBase::ECString::npos)
         {
             static ECBase::ECString s_extensions[4] = {g_imageExtensionDds, g_imageExtensionTga, g_imageExtensionPng,
                                                        g_imageExtensionJpg};
@@ -813,7 +809,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
 {
     Multithreading::SynchSafePointer<Graphics::Texture> result(0);
     ECFileAccess::FileAccess file(*path, DAT_00AF0444, DAT_00AF0458, 2);
-    if (file.handle != (void *)-1)
+    if (file.handle != INVALID_HANDLE_VALUE)
     {
         unsigned int size = file.Size();
         unsigned int size2 = file.Size();
@@ -937,7 +933,7 @@ void TexManager::TextureManager::ReloadTextures(bool all)
         {
             const ECBase::ECString &name = entry.valid ? entry.it->first : textures.name;
             ECBase::ECString resourceName(name);
-            if (resourceName.find(L'.', 0) == -1u)
+            if (resourceName.find(L'.', 0) == ECBase::ECString::npos)
             {
                 resourceName.append(L".dds");
             }

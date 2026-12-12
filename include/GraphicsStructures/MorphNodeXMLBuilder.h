@@ -1,21 +1,9 @@
 #pragma once
-#include <stddef.h>
-#include <xmmintrin.h>
-#include <string.h>
-#include <vector>
-#include <hash_map>
-#include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Graphics/GraphicsDriver.h"
-#include "GraphicsStructures/XMLBuilder.h"
-#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "ECBase/ECString.h"
 #include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/TransformBuilder.h"
-#include "GraphicsStructures/VertexElement.h"
-#include "XMLParser3000/XMLNodeBuilder.h"
-
 #include "Online/NameValueMap.h"
+#include "XMLParser3000/XMLNodeBuilder.h"
 
 namespace Gff4
 {
@@ -25,17 +13,13 @@ class StructReader;
 namespace GraphicsStructures
 {
 class StreamDataXMLBuilder;
-struct Vec4
-{
-    float x, y, z, w;
-};
 
 class MorphNodeXMLBuilder : public XMLParser3000::XMLNodeBuilder
 {
   public:
-    MorphNodeXMLBuilder(Graphics::GraphicsDriver *owner);                // 0x005888A0
-    virtual Morph::NodeInfo *vf18();                 // 0x00818630
-    virtual ~MorphNodeXMLBuilder();                  // 0x00588410
+    MorphNodeXMLBuilder(Graphics::GraphicsDriver *owner);            // 0x005888A0
+    virtual Morph::NodeInfo *vf18();                                 // 0x00818630
+    virtual ~MorphNodeXMLBuilder();                                  // 0x00588410
     virtual void ReadAttributes(Online::NameValueMap *attributeMap); // 0x00589C90
     virtual void *StartChildElement(const wchar_t *name,
                                     Online::NameValueMap *attributeMap); // 0x005892C0

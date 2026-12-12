@@ -2283,10 +2283,9 @@ static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *wor
                                            Gff4::Field *field, const ECBase::ECString &name)
 {
     const wchar_t *gridName = name.c_str();
-    unsigned int a = self->CGameObject_data.Get();
-    unsigned int b = self->CGameObject_data.Get();
-    const Gff4::StructReader *s = &reader.GetStructField(field);
-    return world->AddAreaGrid(b, a, *s, gridName);
+    unsigned int gridFlags = self->CGameObject_data.Get();
+    unsigned int areaId = self->CGameObject_data.Get();
+    return world->AddAreaGrid(areaId, gridFlags, reader.GetStructField(field), gridName);
 }
 
 // FUNCTION: 0x0067E0D0

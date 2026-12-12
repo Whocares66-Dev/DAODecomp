@@ -1049,3 +1049,6 @@ bool ECResMan::ResMan::LoadRim(const ECBase::ECString &name, bool async, Multith
 __declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
 {
 }
+
+// FUNCTION: 0x00ACEC50 `dynamic initializer for 'ECBase::ECDynArray<ECBase::ECString const>::s_default''
+// FUNCTION: 0x00AD57C0 `dynamic atexit destructor for 'ECBase::ECDynArray<ECBase::ECString const>::s_default''

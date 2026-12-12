@@ -646,6 +646,8 @@ DefaultSet<GuiMovie *, LayerLess>::Iterator DefaultSet<GuiMovie *, LayerLess>::F
     return found;
 }
 
+// FUNCTION: 0x005122A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,StopMovieMessage,{ScaleformManager::HandleMessage,0}>
+
 // From src/GUI/0x00512310_EclipseGFxImageCreator_CreateImage.cpp
 // FUNCTION: 0x00512310
 GImageInfoBase *EclipseGFxImageCreator::CreateImage(const GFxImageCreateInfo &createInfo)
@@ -693,9 +695,9 @@ void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
         }
         for (unsigned i = 0; i < draggedMovies.InlineSize(); ++i)
         {
-            if ((*draggedMovies.GetOrDefault(i)) != hovered)
+            if (draggedMovies[i] != hovered)
             {
-                (*draggedMovies.GetOrDefault(i))->MouseDown(button, &pos, dblclick);
+                draggedMovies[i]->MouseDown(button, &pos, dblclick);
             }
         }
         GuiMovie *pm = pressedMovie;
@@ -747,10 +749,10 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
     unsigned i = 0;
     while (i < draggedMovies.InlineSize())
     {
-        GuiMovie *m = (*draggedMovies.GetOrDefault(i));
+        GuiMovie *m = draggedMovies[i];
         if (m != hovered)
         {
-            (*draggedMovies.GetOrDefault(i))->MouseUp(button, &pos);
+            draggedMovies[i]->MouseUp(button, &pos);
         }
         i++;
     }
@@ -775,10 +777,9 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollUpMessage &mess
 {
     if (running)
     {
-        ECBase::ECDynArray<GuiMovie *> &hoveredArr = hoveredMovies;
-        if (!hoveredArr.empty())
+        if (!hoveredMovies.empty())
         {
-            GuiMovie *movie = hoveredArr.Back();
+            GuiMovie *movie = hoveredMovies.Back();
             if (movie != 0)
             {
                 Input::AxisPoint p;
@@ -809,10 +810,9 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollDownMessage &me
 {
     if (running)
     {
-        ECBase::ECDynArray<GuiMovie *> &hoveredArr = hoveredMovies;
-        if (!hoveredArr.empty())
+        if (!hoveredMovies.empty())
         {
-            GuiMovie *movie = hoveredArr.Back();
+            GuiMovie *movie = hoveredMovies.Back();
             if (movie != 0)
             {
                 Input::AxisPoint pt;
@@ -835,6 +835,10 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollDownMessage &me
     }
     return false;
 }
+
+// FUNCTION: 0x00512840 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x005128D0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
 
 // From
 // src/GUI/0x00512960_GUI_ScaleformManager_HandleMessage_GUICursorLeftButtonDownMessage.cpp
@@ -926,6 +930,24 @@ void GUI::ScaleformManager::StopDragging(GuiMovie *movie)
         draggedMovies.RemoveValue(movie);
     }
 }
+
+// FUNCTION: 0x00512E20 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512EB0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512F40 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00512FD0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00513060 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x005130F0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00513180 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x00513210 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
+
+// FUNCTION: 0x005132A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
 
 // FUNCTION: 0x00513730 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieDef> > >::erase
 
@@ -1123,6 +1145,8 @@ static inline int ReadPointY(const Input::AxisPoint *p)
 
 // FUNCTION: 0x005150C0 ECBase::ECDynArray<ECString >::InsertAt
 
+// FUNCTION: 0x00515150 MessageRegistry::RegisterHandler<GUI::ScaleformManager,PlayMovieMessage,{ScaleformManager::HandleMessage,0}>
+
 // From src/GUI/0x005151C0_GUI_ScaleformManager_RemoveMovie.cpp
 // FUNCTION: 0x005151C0
 void GUI::ScaleformManager::RemoveMovie(const ECBase::ECString &name, bool alsoUnload)
@@ -1250,7 +1274,7 @@ void GUI::ScaleformManager::SendMouseMoves()
     {
         for (unsigned i = 0; i < hoveredMovies.InlineSize(); ++i)
         {
-            (*hoveredMovies.GetOrDefault(i))->SendMouseMove(&pt, false);
+            hoveredMovies[i]->SendMouseMove(&pt, false);
         }
         hoveredMovies.Clear(false);
         return;
@@ -1259,24 +1283,24 @@ void GUI::ScaleformManager::SendMouseMoves()
     MoviesUnderPoint(&pt, under);
     for (unsigned i = 0; i < hoveredMovies.InlineSize(); i++)
     {
-        if (!under.VectorContains(*hoveredMovies.GetOrDefault(i)))
+        if (!under.VectorContains(hoveredMovies[i]))
         {
-            (*hoveredMovies.GetOrDefault(i))->SendMouseMove(&pt, false);
+            hoveredMovies[i]->SendMouseMove(&pt, false);
         }
     }
     hoveredMovies = under;
     bool seen = false;
     for (unsigned n = hoveredMovies.InlineSize(); n > 0; --n)
     {
-        (*hoveredMovies.GetOrDefault(n - 1))->SendMouseMove(&pt, !seen);
-        if ((*hoveredMovies.GetOrDefault(n - 1))->flags & 0x20)
+        hoveredMovies[n - 1]->SendMouseMove(&pt, !seen);
+        if (hoveredMovies[n - 1]->flags & 0x20)
         {
             seen = true;
         }
     }
     for (unsigned i = 0; i < draggedMovies.InlineSize(); i++)
     {
-        (*draggedMovies.GetOrDefault(i))->SendMouseMove(&pt, true);
+        draggedMovies[i]->SendMouseMove(&pt, true);
     }
     if (pressedMovie && pressedMovie->IsShown())
     {
@@ -1417,32 +1441,6 @@ void GUI::ScaleformManager::Initialize(const ECBase::ECString &language)
 }
 
 // From src/GUI/0x005166C0_GUI_ScaleformManager_RegisterMessageHandlers.cpp
-// FUNCTION: 0x005122A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,StopMovieMessage,{ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00512840 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x005128D0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorScrollDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00512E20 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00512EB0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00512F40 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorLeftButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00512FD0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00513060 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x005130F0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorRightButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00513180 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonDownMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00513210 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonDblClickMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x005132A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,GUICursorMiddleButtonUpMessage,{GUI::ScaleformManager::HandleMessage,0}>
-
-// FUNCTION: 0x00515150 MessageRegistry::RegisterHandler<GUI::ScaleformManager,PlayMovieMessage,{ScaleformManager::HandleMessage,0}>
-
 // FUNCTION: 0x005166C0
 void GUI::ScaleformManager::RegisterMessageHandlers()
 {

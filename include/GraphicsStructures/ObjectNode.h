@@ -97,7 +97,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual bool EnsureTransformsUpdated(); // 0x0055DB50
     virtual Quaternion *GetLocalRotation();
     virtual Vector3f *GetLocalTranslation();
-    virtual void GetBindMatrices(float *, float *);
+    virtual void GetBindMatrices(Math::Matrix4x4f *, Math::Matrix4x4f *);
     virtual ECBase::ECString *GetName();
     virtual int GetKind();
     virtual void *GetExportValue(int, unsigned char *);

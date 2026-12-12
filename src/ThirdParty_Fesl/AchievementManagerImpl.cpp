@@ -478,9 +478,9 @@ void Fesl::AchievementDefinitionEntry::SetField(int type, char *value)
 
 // From src/ThirdParty_Fesl/0x00437630_FUN_00437630.cpp
 // FUNCTION: 0x00437630
-int Fesl::AchievementManagerImpl::PrimarySlot20() const
+int Fesl::AchievementManagerImpl::GetOfflineAwardBufferSize() const
 {
-    int size = unk44 * 0x60;
+    int size = offlineAwardCount * 0x60;
     if (size != 0)
         return size + 0x80;
     return 0;
@@ -537,7 +537,8 @@ namespace Fesl
 // Sends a constructed request through the Fesl service when its state permits.
 // From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
 // FUNCTION: 0x004377D0
-void AchievementManagerImpl::PrimarySlot5C(const AchievementService::Owner *owner, const char **names, unsigned count)
+void AchievementManagerImpl::EvalAchievements(const AchievementService::Owner *owner, const char **names,
+                                              unsigned count)
 {
     if (Fesl::IsOnline())
     {
@@ -549,8 +550,8 @@ void AchievementManagerImpl::PrimarySlot5C(const AchievementService::Owner *owne
 
 } // namespace Fesl
 // FUNCTION: 0x00437870
-void Fesl::AchievementManagerImpl::PrimarySlot60(const AchievementService::Owner *owner, const char **names,
-                                                 unsigned count)
+void Fesl::AchievementManagerImpl::EvalAchievementsByGroup(const AchievementService::Owner *owner, const char **names,
+                                                           unsigned count)
 {
     if (Fesl::IsOnline())
     {
@@ -567,7 +568,7 @@ void Fesl::AchievementManagerImpl::PrimarySlot60(const AchievementService::Owner
 void Fesl::AchievementManagerImpl::PrimarySlot64(const AchievementService::Owner *owner, const char **names,
                                                  unsigned count)
 {
-    PrimarySlot60(owner, names, count);
+    EvalAchievementsByGroup(owner, names, count);
 }
 
 // FUNCTION: 0x00437920
@@ -1615,7 +1616,7 @@ void AchievementManagerImpl::FUN_0043B390()
 
 } // namespace Fesl
 // FUNCTION: 0x0043B620
-Fesl::AchievementGrant *Fesl::AchievementManagerImpl::PrimarySlot2C(const char *name)
+Fesl::AchievementGrant *Fesl::AchievementManagerImpl::FindGrantByName(const char *name)
 {
     if (!name || !*name)
         return 0;
@@ -1671,7 +1672,7 @@ void AchievementManagerImpl::FUN_0043B6F0()
 
 } // namespace Fesl
 // FUNCTION: 0x0043B8F0
-Fesl::AchievementAwardList *Fesl::AchievementManagerImpl::PrimarySlot30()
+Fesl::AchievementAwardList *Fesl::AchievementManagerImpl::GetAwards()
 {
     if (!IsOnline())
         return 0;
@@ -1681,13 +1682,13 @@ Fesl::AchievementAwardList *Fesl::AchievementManagerImpl::PrimarySlot30()
 }
 
 // FUNCTION: 0x0043B950
-Fesl::AchievementAward *Fesl::AchievementManagerImpl::PrimarySlot34(const char *s)
+Fesl::AchievementAward *Fesl::AchievementManagerImpl::FindAwardByName(const char *name)
 {
-    if (s && *s && FUN_00436E80())
+    if (name && *name && FUN_00436E80())
     {
         if (static_cast<int>(awards.Count()) <= 0)
             FUN_0043B6F0();
-        return awards.Find(s);
+        return awards.Find(name);
     }
     return 0;
 }
@@ -1787,8 +1788,8 @@ void Fesl::AchievementManagerImpl::FUN_0043BBD0(Fesl::TxnPacket *owner, int unus
 // Clears the pending list and starts a request when the service is ready.
 // From src/ThirdParty_Fesl/0x0043BE50_FUN_0043BE50.cpp
 // FUNCTION: 0x0043BE50
-void Fesl::AchievementManagerImpl::PrimarySlot48(const AchievementService::Owner *owners, unsigned count,
-                                                 const char **names, unsigned nameCount)
+void Fesl::AchievementManagerImpl::RequestOwnedAwardsByGroup(const AchievementService::Owner *owners, unsigned count,
+                                                             const char **names, unsigned nameCount)
 {
     ownedAwards.values.clear();
     do
@@ -1916,8 +1917,8 @@ void Fesl::AchievementManagerImpl::CollectOfflineGroupNames(const char ***out, u
 }
 
 // FUNCTION: 0x0043C740
-void Fesl::AchievementManagerImpl::PrimarySlot38(const AchievementService::Owner *owners, unsigned count,
-                                                 const char **names, unsigned nameCount)
+void Fesl::AchievementManagerImpl::RequestOwnedGrantsByGroup(const AchievementService::Owner *owners, unsigned count,
+                                                             const char **names, unsigned nameCount)
 {
     ownedGrants.values.clear();
     bool ready = false;
@@ -1940,8 +1941,8 @@ void Fesl::AchievementManagerImpl::PrimarySlot38(const AchievementService::Owner
 }
 
 // FUNCTION: 0x0043C840
-void Fesl::AchievementManagerImpl::PrimarySlot3C(const AchievementService::Owner *owners, unsigned count,
-                                                 const char **names, unsigned nameCount)
+void Fesl::AchievementManagerImpl::RequestOwnedGrants(const AchievementService::Owner *owners, unsigned count,
+                                                      const char **names, unsigned nameCount)
 {
     ownedGrants.values.clear();
     bool ready = false;
@@ -2126,12 +2127,12 @@ void Fesl::AchievementManagerImpl::Idle(int)
 {
 }
 
-Fesl::AchievementAwardList *Fesl::AchievementManagerImpl::PrimarySlot4C()
+Fesl::AchievementAwardList *Fesl::AchievementManagerImpl::GetOwnedAwards()
 {
     return &ownedAwards;
 }
 
-Fesl::AchievementGrantList *Fesl::AchievementManagerImpl::PrimarySlot40()
+Fesl::AchievementGrantList *Fesl::AchievementManagerImpl::GetOwnedGrants()
 {
     return &ownedGrants;
 }
@@ -2246,7 +2247,8 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, AchievementGrantL
 
 // Collects matching achievement records and dispatches a revoke request.
 // FUNCTION: 0x0043D650
-void AchievementManagerImpl::PrimarySlot58(const AchievementService::Owner *owner, const char **names, unsigned count)
+void AchievementManagerImpl::UnsetAchievements(const AchievementService::Owner *owner, const char **names,
+                                               unsigned count)
 {
     AchievementGrantList *list =
         static_cast<AchievementGrantList *>(Allocator::GetInstance()->vf07_Allocate(sizeof(AchievementGrantList), 2));
@@ -2307,7 +2309,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
             if (found->awardIndex >= 0)
             {
                 AchievementGroupEntry *group = FindGroup(found->name);
-                AchievementAward *award = PrimarySlot34(group->name);
+                AchievementAward *award = FindAwardByName(group->name);
                 if (add)
                 {
                     int index = award->vf0C() + 1;
@@ -2331,7 +2333,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
             else
             {
                 bool newValue = found->binary;
-                AchievementGrant *achievement = PrimarySlot2C(found->key);
+                AchievementGrant *achievement = FindGrantByName(found->key);
                 if (add)
                 {
                     int count = newValue ? 1 : achievement->vf18() + 1;
@@ -2973,8 +2975,8 @@ Fesl::AchievementManagerImpl::AchievementManagerImpl(ServiceHubImpl *hub)
 {
     unk3C = hub;
     lastStatus = 0;
-    unk40 = 0;
-    unk44 = 0;
+    positivePointAwardCount = 0;
+    offlineAwardCount = 0;
     error = 0;
     state = 1;
     DAT_00C1DA20->AddStateListener(this);
@@ -3134,13 +3136,13 @@ inline void Fesl::AchievementManagerImpl::AddListener(AchievementManagerListener
 }
 
 // FUNCTION: 0x00440410
-inline void Fesl::AchievementManagerImpl::PrimarySlot44()
+inline void Fesl::AchievementManagerImpl::ClearOwnedGrants()
 {
     ownedGrants.values.clear();
 }
 
 // FUNCTION: 0x00440430
-inline void Fesl::AchievementManagerImpl::PrimarySlot50()
+inline void Fesl::AchievementManagerImpl::ClearOwnedAwards()
 {
     ownedAwards.values.clear();
 }
@@ -3153,7 +3155,7 @@ Fesl::AchievementManagerImpl::~AchievementManagerImpl()
     DAT_00C1DA20->RemoveStateListener(this);
     lastStatus = 0;
     unk3C = 0;
-    unk40 = 0;
+    positivePointAwardCount = 0;
 }
 
 // FUNCTION: 0x004405D0
@@ -3444,8 +3446,8 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 // FUNCTION: 0x004419B0
 int AchievementManagerImpl::FUN_004419B0(const AchievementManagerParameters::OfflineAwardId *input, unsigned count)
 {
-    unk40 = 0;
-    unk44 = count;
+    positivePointAwardCount = 0;
+    offlineAwardCount = count;
     for (unsigned i = 0; i < count; ++i)
     {
         AchievementDefinitionEntry record;
@@ -3469,7 +3471,7 @@ int AchievementManagerImpl::FUN_004419B0(const AchievementManagerParameters::Off
         AssignText(record.name, text);
         record.points = input[i].xboxId;
         if (record.points > 0)
-            ++unk40;
+            ++positivePointAwardCount;
         FUN_00441330(record);
     }
     return 0;

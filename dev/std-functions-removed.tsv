@@ -2151,9 +2151,6 @@ address	name	former_file
 0x00798AD0	std::vector<EquipmentSet>::resize	src/ThirdParty_STL/0x00798AD0_std_vector_resize.cpp
 0x00798C30	std::vector<EquipmentSet>::resize	src/ThirdParty_STL/0x00798C30_std_vector_resize.cpp
 0x0079DD60	std::vector<?>::reserve	src/ThirdParty_STL/0x0079DD60_std_vector_reserve.cpp
-0x007A2330	std::_Tree<?>::const_iterator::_Inc	src/ThirdParty_STL/0x007A2330_std__Tree_const_iterator__Inc.cpp
-0x007A5F80	std::_Tree<Elem12>::_Erase	src/ThirdParty_STL/0x007A5F80_std__Tree__Erase.cpp
-0x007A7C00	std::map<?,?>::erase	src/ThirdParty_STL/0x007A7C00_std_map_erase.cpp
 0x007A7F90	std::vector<?>::_Insert_n	src/ThirdParty_STL/0x007A7F90_std_vector__Insert_n.cpp
 0x007A81E0	std::vector<unsigned int>::insert	src/ThirdParty_STL/0x007A81E0_std_vector_insert.cpp
 0x007A8270	std::vector<unsigned int>::resize	src/ThirdParty_STL/0x007A8270_std_vector_resize.cpp
@@ -3666,7 +3663,6 @@ address	name	former_file
 0x0075D150	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x0075D150_FUN_0075D150.cpp
 0x00767C80	stdext::_Unchecked_move_backward<GameModePartyPicker::StageEntry *,GameModePartyPicker::StageEntry *>	src/ThirdParty_STL/0x00767C80_stdext__Unchecked_move_backward.cpp
 0x00798830	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x00798830_FUN_00798830.cpp
-0x007A7EC0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007A7EC0_FUN_007A7EC0.cpp
 0x007B4530	stdext::_Unchecked_move_backward<GUI::HeadPreset::MaterialVector *,GUI::HeadPreset::MaterialVector *>	src/ThirdParty_STL/0x007B4530_stdext__Unchecked_move_backward.cpp
 0x007B4560	stdext::_Unchecked_move_backward<GUI::HeadPreset::Texture *,GUI::HeadPreset::Texture *>	src/ThirdParty_STL/0x007B4560_stdext__Unchecked_move_backward.cpp
 0x007BBC70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x007BBC70_FUN_007BBC70.cpp

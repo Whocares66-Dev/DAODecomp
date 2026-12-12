@@ -16,6 +16,11 @@
 #include "Math/Vector3.h"
 #include <math.h>
 
+namespace Math
+{
+class VectorUA4f;
+}
+
 struct __declspec(align(16)) Vector3f
 {
     union {
@@ -116,7 +121,7 @@ struct __declspec(align(16)) Vector3f
     // x, y and z of a homogeneous 4-vector divided by its w; returns this. Both calls run it on an Array<Vector3f>
     // element (ReadSpawnVolumeMeshData 0x0058FAA3, ObjectNodeEmitterBlueprint::FinishLoading 0x0056220A, through
     // the 16-byte element accessor 0x005728B0).
-    void *FromVector4Homogeneous(void *v); // 0x004D45A0
+    Vector3f *FromVector4Homogeneous(const Math::VectorUA4f *v); // 0x004D45A0
 };
 
 inline Vector3f Vector3::Normalized(const Vector3f &v)

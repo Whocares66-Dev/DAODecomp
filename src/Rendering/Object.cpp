@@ -120,32 +120,10 @@ __forceinline void CopyRotation(float *dest, const Quaternion &src)
 }
 
 } // namespace
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<Animation::ModelAnimationTree *>::GetRange(
-    Animation::ModelAnimationTree ***first, Animation::ModelAnimationTree ***last)
-{
-    if (this->InlineSize() != 0)
-    {
-        *first = &*this->begin();
-        *last = &*(this->end() - 1) + 1;
-    }
-    else
-    {
-        *first = 0;
-        *last = 0;
-    }
-}
 
 using namespace GraphicsStructures;
 
-template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
-{
-}
-
-template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type _Newsize)
-{
-    resize(_Newsize, 0);
-}
+template __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type);
 
 // From
 // src/Physics/0x00542610_GraphicsStructures_PhysicsNodeFunctor_operator.cpp

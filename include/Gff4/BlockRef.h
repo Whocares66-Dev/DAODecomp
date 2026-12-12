@@ -92,7 +92,7 @@ struct Handle
     {
     }
 
-    int *GetTypeWord(int *out);  // 0x00642E10
+    TypeWord GetTypeWord();      // 0x00642E10
     BlockRef ResolveReference(); // 0x00643220
     void AllocateReferenced();   // 0x00642D90
     bool IsReferenceNull();      // 0x00642DC0

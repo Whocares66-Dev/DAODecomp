@@ -37,12 +37,6 @@ static inline void SetPartTurnSpeedMultiplier(PartLookAtController &part, float 
     part.speed = -1.0f;
 }
 
-static __forceinline float ClampLookAtAngle(float value, float maximum, float minimum)
-{
-    return (value > minimum ? value : minimum) < maximum ? (value > minimum ? value : minimum) : maximum;
-}
-
-// From src/Animation/0x006C9E40_LookAt_AimInfo_AimInfo.cpp
 // FUNCTION: 0x006C9E40
 inline LookAt::AimInfo::~AimInfo()
 {
@@ -53,7 +47,6 @@ inline LookAt::AimInfo::~AimInfo()
     }
 }
 
-// From src/Animation/0x006C9E60_LookAt_Disable.cpp
 // FUNCTION: 0x006C9E60
 void LookAt::Disable()
 {
@@ -77,7 +70,6 @@ void __cdecl Animation::InitializeLookAtThresholds(void)
     g_lookDistanceLimitsSquared[3] = b * b;
 }
 
-// From src/Animation/0x006C9EF0_LookAt_StartPartClips.cpp
 // FUNCTION: 0x006C9EF0
 void LookAt::StartPartClips()
 {
@@ -94,7 +86,6 @@ void LookAt::SetTurnSpeedMultiplier(float multiplier)
     SetPartTurnSpeedMultiplier(bodyController, multiplier);
 }
 
-// From src/Animation/0x006C9F80_LookAt_InitState.cpp
 // FUNCTION: 0x006C9F80
 void LookAt::InitState()
 {
@@ -125,7 +116,6 @@ void LookAt::SetNeutralOffset(float yaw, float pitch)
     dirty = 1;
 }
 
-// From src/Animation/0x006CA040_LookAt_SetEyePlacement.cpp
 // FUNCTION: 0x006CA040
 void LookAt::SetEyePlacement(const Math::Vector4f *eyePosition, const Quaternion *rotation, const Quaternion *offset)
 {
@@ -157,7 +147,6 @@ void LookAt::SetTargetPosition(unsigned char hasTarget, const Math::Vector4f *po
     dirty = 1;
 }
 
-// From src/Animation/0x006CA130_LookAt_ClearEyeOffsetRotation.cpp
 // FUNCTION: 0x006CA130
 void LookAt::ClearEyeOffsetRotation()
 {
@@ -210,8 +199,8 @@ void LookAt::RecomputeTargetRotation()
             targetRotation.Normalize();
             float yaw2 = Quaternion::Yaw(&targetRotation);
             float pitch2 = Quaternion::Pitch(&targetRotation);
-            targetRotation = Quaternion::FromYawPitchRoll(ClampLookAtAngle(yaw2, 90.0f, -90.0f),
-                                                          ClampLookAtAngle(pitch2, 90.0f, -90.0f), 0.0f);
+            targetRotation =
+                Quaternion::FromYawPitchRoll(min(max(yaw2, -90.0f), 90.0f), min(max(pitch2, -90.0f), 90.0f), 0.0f);
             dirty = 0;
             return;
         }
@@ -388,7 +377,6 @@ bool LookAt::GetModelEyePlacementThiscall(Graphics::IBaseObject *model, Math::Ve
     return GetModelEyePlacement(this, model, outPos, outRot, outUp, aimInfo);
 }
 
-// From src/Animation/0x006CAB00_LookAt_Enable.cpp
 // FUNCTION: 0x006CAB00
 void LookAt::Enable()
 {
@@ -438,7 +426,6 @@ void LookAt::ResetToNeutral()
     }
 }
 
-// From src/Animation/0x006CABF0_LookAt_GetObjectEyePlacement.cpp
 // FUNCTION: 0x006CABF0
 void LookAt::GetObjectEyePlacement(CCObject *object, Math::Vector4f *outPos, Quaternion *outRot, Quaternion *outUp,
                                    AimInfo *aimInfo)
@@ -538,11 +525,11 @@ void LookAt::Update(float dt)
             forward.v = _mm_load_ps(&direction->x);
         }
 
-        unsigned controlled = (unsigned)-1;
+        unsigned int controlled = -1;
         if (g_clientExoApp->GetParty())
         {
             if (!g_clientExoApp)
-                controlled = (unsigned)-1;
+                controlled = -1;
             else
                 controlled = g_clientExoApp->GetControlledCreatureId();
         }
@@ -552,13 +539,14 @@ void LookAt::Update(float dt)
             {
                 if (glanceCountdownMs > 0)
                 {
-                    glanceCountdownMs -= (int)(dt * 1000.0);
+                    glanceCountdownMs -= static_cast<int>(dt * 1000.0);
                 }
                 else
                 {
                     int roll = RandomBelow(100);
-                    if ((targetSlots[3] == -1 && roll < (int)CRules::GetGlobalFloat(2, 0x3fc13de1, 0)) ||
-                        (targetSlots[3] == controlled && roll < ((int)CRules::GetGlobalFloat(2, 0x3fc13de1, 0) >> 1)))
+                    if ((targetSlots[3] == -1 && roll < static_cast<int>(CRules::GetGlobalFloat(2, 0x3fc13de1, 0))) ||
+                        (targetSlots[3] == controlled &&
+                         roll < (static_cast<int>(CRules::GetGlobalFloat(2, 0x3fc13de1, 0)) >> 1)))
                     {
                         targetSlots[3] = controlled;
                     }
@@ -566,9 +554,10 @@ void LookAt::Update(float dt)
                     {
                         targetSlots[3] = -1;
                     }
-                    glanceCountdownMs = RandomBelow((unsigned)CRules::GetGlobalFloat(1, 0x3fc13de1, 0) -
-                                                    (unsigned)CRules::GetGlobalFloat(0, 0x3fc13de1, 0)) +
-                                        (unsigned)CRules::GetGlobalFloat(0, 0x3fc13de1, 0);
+                    const unsigned int maximum = static_cast<unsigned int>(CRules::GetGlobalFloat(1, 0x3fc13de1, 0));
+                    glanceCountdownMs =
+                        RandomBelow(maximum - static_cast<unsigned int>(CRules::GetGlobalFloat(0, 0x3fc13de1, 0))) +
+                        static_cast<unsigned int>(CRules::GetGlobalFloat(0, 0x3fc13de1, 0));
                 }
             }
         }
@@ -608,16 +597,16 @@ void LookAt::Update(float dt)
         s_randomSeed = seed;
         double hi = CRules::GetGlobalFloat(4, 0x3fc13de1, 0);
         double range = hi - CRules::GetGlobalFloat(3, 0x3fc13de1, 0);
-        float random = (float)(int)((seed >> 16) & 0x7fff) * 3.0518509447574615e-05;
+        float random = static_cast<int>((seed >> 16) & 0x7fff) * (1.0f / 32767.0f);
         double scaled = range * random;
-        SetTurnSpeedMultiplier((float)(CRules::GetGlobalFloat(3, 0x3fc13de1, 0) + scaled));
+        SetTurnSpeedMultiplier(CRules::GetGlobalFloat(3, 0x3fc13de1, 0) + scaled);
     }
     else if (hasTarget && !found)
     {
         double hi = CRules::GetGlobalFloat(6, 0x3fc13de1, 0);
         double range = hi - CRules::GetGlobalFloat(5, 0x3fc13de1, 0);
         double scaled = RandomUnitFloat() * range;
-        SetTurnSpeedMultiplier((float)(CRules::GetGlobalFloat(5, 0x3fc13de1, 0) + scaled));
+        SetTurnSpeedMultiplier(CRules::GetGlobalFloat(5, 0x3fc13de1, 0) + scaled);
     }
     SetTargetPosition(found, &eyes.target);
     Apply(dt, false);

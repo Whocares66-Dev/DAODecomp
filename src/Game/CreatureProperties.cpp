@@ -230,13 +230,6 @@ void CreatureProperties::CloneDefaultProperties()
     }
 }
 
-static inline void PushProperty(std::vector<CreatureProperty *> *properties, CreatureProperty *property,
-                                const ECBase::ECString *name)
-{
-    wcsncpy(property->name, name->c_str(), 20);
-    properties->push_back(property);
-}
-
 static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
     return upper != &type;
@@ -270,7 +263,8 @@ CreatureProperty *CreatureProperty::Create(ECBase::ECString *type, ECBase::ECStr
         NotEqualType(upper, "INVALID");
         obj = new CreaturePropertySimple(container, engineLink);
     }
-    PushProperty(properties, obj, name);
+    wcsncpy(obj->name, name->c_str(), 20);
+    properties->push_back(obj);
     return obj;
 }
 

@@ -152,7 +152,6 @@
 #include "ClearPartyPickerMessage.h"
 #include "HideAbilityHeaderMessage.h"
 #include "ShowAbilityHeaderMessage.h"
-#include "BuyItemMessage.h"
 #include <hash_map>
 #include <istream>
 #include <deque>
@@ -2831,11 +2830,11 @@ ECBase::ECString *PerformUseObjectMessage::GetName()
 }
 
 // FUNCTION: 0x00773BD0
-void BuyItemMessage::Read(Messages::DataStream *input)
+void PerformUseObjectMessage::Read(Messages::DataStream *input)
 {
-    input->ReadUInt32(&creatureId);
-    input->ReadUInt32(&itemId);
-    input->ReadInt32(&count);
+    input->ReadUInt32(&actorId);
+    input->ReadUInt32(&targetId);
+    input->ReadInt32(&actionType);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -5499,14 +5498,6 @@ void PerformUseObjectMessage::vf24(int, int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void PerformUseObjectMessage::vf20(int, int, int, int)
 {
-}
-
-// the exe folds this body with 0x00773BD0
-void PerformUseObjectMessage::Read(Messages::DataStream *input)
-{
-    input->ReadUInt32(&actorId);
-    input->ReadUInt32(&targetId);
-    input->ReadInt32(&actionType);
 }
 
 Messages::ClassInfo InventoryClosedMessage::s_classInfo = {-1, 0};

@@ -221,12 +221,10 @@ Graphics::Batch *GraphicsStructures::ObjectNode::GetDrawBatch()
 // FUNCTION: 0x0055DD40 FacialAnimation::IFaceAnimatableNode::~IFaceAnimatableNode
 
 // FUNCTION: 0x0055DD70
-void GraphicsStructures::ObjectNode::GetBindMatrices(float *bind16, float *inverseBind16)
+void GraphicsStructures::ObjectNode::GetBindMatrices(Math::Matrix4x4f *bind, Math::Matrix4x4f *inverseBind)
 {
-    const Math::Matrix4x4f *bind = static_cast<const Math::Matrix4x4f *>(blueprint->GetAddress_0x40());
-    *(Math::Matrix4x4f *)bind16 = *bind;
-    const Math::Matrix4x4f *inverse = static_cast<const Math::Matrix4x4f *>(blueprint->GetAddress_0x80());
-    *(Math::Matrix4x4f *)inverseBind16 = *inverse;
+    *bind = *blueprint->GetAddress_0x40();
+    *inverseBind = *blueprint->GetAddress_0x80();
 }
 
 // FUNCTION: 0x0055DDE0

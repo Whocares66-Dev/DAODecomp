@@ -172,13 +172,10 @@ Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
     Gff4::Block *child = 0;
     if (block->FindChild(offset + 4, &child))
     {
-        unsigned int *p = ReadDword(&tmp);
-        unsigned char w = static_cast<unsigned char>(*p >> 30);
-        if (w & 1)
+        bool isStruct = ((*ReadDword(&tmp) >> 30) & 1) != 0;
+        if (isStruct)
         {
-            unsigned int *q = ReadDword(&tmp);
-            *q &= 0xbfffffff;
-            unsigned int word = *q;
+            unsigned int word = (*ReadDword(&tmp) &= ~0x40000000u);
             out->blockOffset = 0;
             out->block = child;
             out->offset = word;
@@ -213,10 +210,9 @@ void Gff4::Block::WriteUInt64(unsigned int offset, const unsigned long long *val
 }
 
 // FUNCTION: 0x00642E10
-int *Gff4::Handle::GetTypeWord(int *out)
+Gff4::TypeWord Gff4::Handle::GetTypeWord()
 {
-    *out = typeWord;
-    return out;
+    return typeWord;
 }
 
 // FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
@@ -403,20 +399,13 @@ Gff4::BlockRef Gff4::Handle::ResolveReference()
     Gff4::BlockRef r;
     if (block->FindChild(blockOffset, &child))
     {
-        unsigned char bit;
+        bool isStruct = ((GetTypeWord() >> 30) & 1) != 0;
+        if (isStruct)
         {
-            int type;
-            bit = static_cast<unsigned char>(static_cast<unsigned int>(*GetTypeWord(&type)) >> 30);
-        }
-        if (bit & 1)
-        {
-            int type;
-            int *tw = GetTypeWord(&type);
-            *tw = *tw & 0xbfffffff;
-            unsigned int v = static_cast<unsigned int>(*tw);
+            unsigned int word = GetTypeWord().ClearStructFlag();
             r.blockOffset = 0;
             r.block = child;
-            r.offset = v;
+            r.offset = word;
             return r;
         }
     }

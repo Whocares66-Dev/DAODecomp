@@ -79,7 +79,7 @@ ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTem
 // FUNCTION: 0x004E29C0
 void ECFileAccess::JPGFileAccess::PatchExifTemplate(int arg)
 {
-    unsigned int v = (unsigned int)(arg + 0x60);
+    unsigned int v = arg + 0x60;
     s_exifTemplate.segmentLength[0] = (unsigned char)(v >> 8);
     s_exifTemplate.segmentLength[1] = (unsigned char)v;
     s_exifTemplate.softwareCount = 0x14;
@@ -276,10 +276,11 @@ bool ECFileAccess::JPGFileAccess::ReadExifMakerNote(char *p, unsigned int a, uns
     if (strcmp(src, "UNICODE") != 0)
         return false;
     unsigned int offset = a + b;
-    unsigned short saved = *(unsigned short *)(p + offset);
-    *(unsigned short *)(p + offset) = 0;
+    unsigned short saved;
+    memcpy(&saved, p + offset, sizeof(saved));
+    memset(p + offset, 0, sizeof(saved));
     ECBase::ECString s((wchar_t *)(src + 8));
-    *(unsigned short *)(p + offset) = saved;
+    memcpy(p + offset, &saved, sizeof(saved));
     ParseScreenshotInfo(&s);
     return true;
 }
@@ -289,7 +290,8 @@ bool ECFileAccess::JPGFileAccess::ReadExifIfd(char *p, int offset)
 {
     char *base = p;
     bool ok = true;
-    unsigned short raw = *(unsigned short *)(base + offset);
+    unsigned short raw;
+    memcpy(&raw, base + offset, sizeof(raw));
     const ExifIfdEntry *entry = (const ExifIfdEntry *)(base + offset + 2);
     if (raw > 0)
     {
@@ -344,9 +346,12 @@ bool ECFileAccess::JPGFileAccess::ReadExif()
     unsigned char buf[12];
     Seek(DAT_00AF0460, 0, 0);
     Read(buf, 0xc, 1);
-    if (*(int *)&buf[0] == (int)0xe1ffd8ff && *(int *)&buf[6] == 0x66697845)
+    unsigned int marker, identifier;
+    memcpy(&marker, buf, sizeof(marker));
+    memcpy(&identifier, buf + 6, sizeof(identifier));
+    if (marker == 0xe1ffd8ffU && identifier == 0x66697845)
     {
-        unsigned int len = (unsigned int)buf[4] * 0x100 + (unsigned int)buf[5] - 8;
+        unsigned int len = buf[4] * 0x100u + buf[5] - 8;
         return ReadExifBlock(len);
     }
     return false;

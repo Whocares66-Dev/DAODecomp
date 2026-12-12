@@ -21,7 +21,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "FixedArray.h"
 #include "GraphicsStructures/Morph.h"
-#include "GUI/HeadPreset.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <d3d9.h>
 #include <limits>
@@ -440,8 +439,6 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
 #pragma function(memcpy)
 namespace GraphicsStructures
 {
-typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
-
 static inline float *PositionAt(void *buffer, unsigned offset)
 {
     return reinterpret_cast<float *>(static_cast<unsigned char *>(buffer) + offset);
@@ -524,11 +521,11 @@ static __forceinline int CountPositions(FixedArray<unsigned char> &duplicates, i
 } // namespace GraphicsStructures
 // NONMATCHING: 238 bytes differ; register allocation, range check and instruction ordering, slots 0x50/0x5c
 // FUNCTION: 0x0057D940
-void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, const void *weights, char apply)
+void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreading::SynchSafePointer<Morph> *morphHandle,
+                                                             const ModelWeights *weights, char apply)
 {
-    Multithreading::SynchSafePointer<Morph> *handle =
-        static_cast<Multithreading::SynchSafePointer<Morph> *>(morphHandle);
-    if (!handle->IsValid())
+    const Multithreading::SynchSafePointer<Morph> &handle = *morphHandle;
+    if (!handle.IsValid())
         return;
     ObjectNodeBlueprint::ApplyMorph(morphHandle, weights, apply);
     bool hasWeightedDelta = false;
@@ -544,7 +541,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
     if (!source)
         return;
     ECBase::ECString *name = GetAddress_0xC0();
-    Morph *owner = handle->Get();
+    Morph *owner = handle.Get();
     Morph::NodeInfo *info = owner->nodes.Find(*name);
     bool needsStream;
     VertexElement *elements;
@@ -598,7 +595,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
     int uniqueCount = CopyPositions(duplicates, count, boundingShape, source, position, blendedVertices, elements,
                                     stride, std::numeric_limits<float>::quiet_NaN());
 
-    const ModelWeights &modelWeights = *static_cast<const ModelWeights *>(weights);
+    const ModelWeights &modelWeights = *weights;
     for (unsigned weightIndex = 0; weightIndex < modelWeights.size(); ++weightIndex)
     {
         const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint = modelWeights[weightIndex].handle;
@@ -607,7 +604,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         // The executable checks the array index again for the node lookup.
         const Multithreading::SynchSafePointer<ObjectBlueprint> &target = modelWeights[weightIndex].handle;
         ECBase::ECString *key = GetAddress_0xC0();
-        ObjectNodeBlueprint *node = handle->Get()->FindBlueprintNode(target, *key);
+        ObjectNodeBlueprint *node = handle.Get()->FindBlueprintNode(target, *key);
         if (!node)
             continue;
         ObjectNodeMeshBlueprint *mesh = node->vf68();
@@ -683,7 +680,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         if (hasPositionDelta)
         {
             Graphics::VertexRenderStream *result =
-                handle->Get()->manager->CreateVertexStream(blendedVertices, bytes, 3, 1, 0, 0);
+                handle.Get()->manager->CreateVertexStream(blendedVertices, bytes, 3, 1, 0, 0);
             if (!result)
             {
                 ::operator delete(blendedVertices);
@@ -691,7 +688,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
                 return;
             }
             ECBase::ECString *key = GetAddress_0xC0();
-            Morph *morph = handle->Get();
+            Morph *morph = handle.Get();
             Morph::NodeInfo &created = morph->nodes[*key];
             created.vertexDeclaration = elements;
             created.vertexStream = result;

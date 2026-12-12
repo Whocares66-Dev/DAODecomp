@@ -1,6 +1,5 @@
 #include "PCH/AnimationPCH.h"
 #include "Quaternion.h"
-#include "dao_vc8_intrin.h"
 #include "AnimBase.h"
 #include "LookAt.h"
 
@@ -16,11 +15,10 @@ static inline bool HasClip(PartLookAtController &part, const ECBase::ECString &n
                                        const_cast<ECBase::ECString *>(&name));
 }
 
-// From src/Animation/0x007F53C0_PartLookAtController_NormalizedToClipTime.cpp
 // FUNCTION: 0x007F53C0
 float PartLookAtController::NormalizedToClipTime(float u)
 {
-    return sweepLength * u + 0.033333335071802139;
+    return sweepLength * u + 1.0f / 30.0f;
 }
 
 static inline const LookAt::PartConfig *PartConfigFor(PartLookAtController *p)
@@ -70,7 +68,7 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         float blend = fabs(axis.x * s_yawAxis[0] + axis.y * s_yawAxis[1] + axis.z * s_yawAxis[2]);
         float limit =
             (1.0f - blend) * PartConfigFor(this)->maxAllowedPitch + PartConfigFor(this)->maxAllowedYaw * blend;
-        if (fabs(q.w) < cos((float)(limit * 0.5)))
+        if (fabs(q.w) < cos(limit * 0.5f))
         {
             Quaternion &tmp = *(Quaternion *)&work.identityNormal;
             q = *tmp.FromAxisAngle(&axis.x, limit);
@@ -80,27 +78,13 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     float dot = fabs(Math::VectorUA4f::Dot4(&rotation.x, &q.x));
     float frac =
         1.0f - (dot - PartConfigFor(this)->fastCos) / (PartConfigFor(this)->slowCos - PartConfigFor(this)->fastCos);
-    if (frac > 0.0f)
-    {
-        if (frac < 1.0f)
-        {
-            _ReadWriteBarrier();
-        }
-        else
-        {
-            frac = 1.0f;
-        }
-    }
-    else
-    {
-        frac = 0.0f;
-    }
+    frac = min(max(frac, 0.0f), 1.0f);
     float newSpeed = (maxSpeed - minSpeed) * frac + minSpeed;
     if (speed > newSpeed)
         newSpeed = speed;
     speed = newSpeed;
     float angle = newSpeed * dt;
-    if (angle > 1.5707963705062866 || cos((float)(angle * 0.5)) <= dot)
+    if (angle > (3.1415927f / 2.0f) || cos(angle * 0.5f) <= dot)
     {
         rotation = q;
         speed = -1.0f;
@@ -119,18 +103,14 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         rotation = *Quaternion::Multiply((Quaternion *)&work.stepAxis, tmp, rotation);
         rotation.Normalize();
     }
-    float yaw = (float)(Quaternion::Yaw(&rotation) * 0.017453279346227646);
-    float pitch = (float)(Quaternion::Pitch(&rotation) * 0.017453279346227646);
-    yaw = (yaw > PartConfigFor(this)->minAnimYaw ? yaw : PartConfigFor(this)->minAnimYaw) <
-                  PartConfigFor(this)->maxAnimYaw
-              ? (yaw > PartConfigFor(this)->minAnimYaw ? yaw : PartConfigFor(this)->minAnimYaw)
-              : PartConfigFor(this)->maxAnimYaw;
-    pitch = (pitch > PartConfigFor(this)->minAnimPitch ? pitch : PartConfigFor(this)->minAnimPitch) <
-                    PartConfigFor(this)->maxAnimPitch
-                ? (pitch > PartConfigFor(this)->minAnimPitch ? pitch : PartConfigFor(this)->minAnimPitch)
-                : PartConfigFor(this)->maxAnimPitch;
-    rotation = *new ((Quaternion *)&work.stepAxis) Quaternion(
-        Quaternion::FromYawPitchRoll((float)(yaw * 57.29582595825195), (float)(pitch * 57.29582595825195), 0.0f));
+    const double kRadiansPerDegree = 3.14159f / 180.0f;
+    const double kDegreesPerRadian = 180.0f / 3.14159f;
+    float yaw = Quaternion::Yaw(&rotation) * kRadiansPerDegree;
+    float pitch = Quaternion::Pitch(&rotation) * kRadiansPerDegree;
+    yaw = min(max(yaw, PartConfigFor(this)->minAnimYaw), PartConfigFor(this)->maxAnimYaw);
+    pitch = min(max(pitch, PartConfigFor(this)->minAnimPitch), PartConfigFor(this)->maxAnimPitch);
+    rotation = *new ((Quaternion *)&work.stepAxis)
+                   Quaternion(Quaternion::FromYawPitchRoll(yaw * kDegreesPerRadian, pitch * kDegreesPerRadian, 0.0f));
     const LookAt::PartConfig *config = PartConfigFor(this);
     float up = 0;
     float centre;
@@ -146,9 +126,8 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         centre = 1.0f - down;
     }
     float time = NormalizedToClipTime((yaw - config->minAnimYaw) / (config->maxAnimYaw - config->minAnimYaw));
-    if (!forceApply && fabs((float)(lastCentre - centre)) < 0.0001 &&
-        fabs((float)(lastUp - up)) < 0.0001 && fabs((float)(lastDown - down)) < 0.0001 &&
-        fabs((float)(lastTime - time)) < 0.0001)
+    if (!forceApply && fabs(lastCentre - centre) < 0.0001 && fabs(lastUp - up) < 0.0001 &&
+        fabs(lastDown - down) < 0.0001 && fabs(lastTime - time) < 0.0001)
         return;
     lastCentre = centre;
     lastUp = up;
@@ -174,7 +153,7 @@ void PartLookAtController::StartClips()
     if (hasClips)
     {
         int len = host->GetNodeLengthById(static_cast<const LookAt::PartConfig *>(settings)->centreRow);
-        sweepLength = len * 0.0010000000474974513 - 0.033333335071802139;
+        sweepLength = len * 0.001f - 1.0f / 30.0f;
         host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->centreRow, 0.0, 0.0, 1.0, -1.0f, 0,
                                 true);
         host->PlayAnimationById(static_cast<const LookAt::PartConfig *>(settings)->upRow, 0.0, 0.0, 0.0, -1.0f, 0,

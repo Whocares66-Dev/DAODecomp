@@ -17,7 +17,7 @@ class MaterialParamRef : public Graphics::MaterialParam
     virtual void SetValue(const void *data, unsigned size,
                           MaterialParameterBlock *block); // override slot 8, matched, 0x00510000
     MaterialParamRef(const ECBase::ECString *name);
-    static void *Create(const ECBase::ECString *name);
+    static MaterialParamRef *Create(const ECBase::ECString *name);
     unsigned size;    // +0x24
     const void *data; // +0x28
 };

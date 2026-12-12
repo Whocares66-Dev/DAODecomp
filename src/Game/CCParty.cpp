@@ -109,8 +109,6 @@ extern template void std::vector<unsigned int>::resize(size_type);
 extern template bool std::vector<unsigned int>::empty() const;
 template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
 
-template void ECBase::ECDynArray<void *>::DeleteAll(bool);
-
 extern LodManager g_lodManager;
 
 extern CRules *g_rules;
@@ -1431,7 +1429,7 @@ inline SmartData::IAttribute *ObjectIDArrayIteratorImpl::GetValue()
     CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
     if (o != 0)
     {
-        return static_cast<SmartData::IAttribute *>(o);
+        return o;
     }
     return &SmartData::g_nullAttribute;
 }

@@ -13,11 +13,6 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
-namespace Multithreading
-{
-class Task;
-}
-
 extern const int DAT_00AF0464;
 
 extern const unsigned char DAT_00AF0460;
@@ -87,10 +82,10 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                     if (file->Read(&h20.fileCount, 0x10, 1) == 0x10)
                     {
                         *outCount = h20.fileCount;
-                        int dot = (int)name.find_last_of(L".", 0xffffffff);
+                        int dot = name.find_last_of(L".", ECBase::ECString::npos);
                         if (dot > 0)
                         {
-                            int prev = (int)name.find_last_of(L".", dot - 1);
+                            int prev = name.find_last_of(L".", dot - 1);
                             if (prev > 0)
                             {
                                 if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
@@ -105,10 +100,10 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
                     if (file->Read(&h22.fileCount, 0x28, 1) == 0x28)
                     {
                         *outCount = h22.fileCount;
-                        int dot = (int)name.find_last_of(L".", 0xffffffff);
+                        int dot = name.find_last_of(L".", ECBase::ECString::npos);
                         if (dot > 0)
                         {
-                            int prev = (int)name.find_last_of(L".", dot - 1);
+                            int prev = name.find_last_of(L".", dot - 1);
                             if (prev > 0)
                             {
                                 if (name.CheckedSubstring(prev, dot - prev).ToLowerAscii().operator==(L".gpu"))
@@ -169,12 +164,6 @@ bool ECResMan::ErfSource::Decrypt(unsigned char *bytes, unsigned int size)
     return true;
 }
 
-template <>
-inline bool std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::empty() const
-{
-    return (_Mysize == 0);
-}
-
 // FUNCTION: 0x004D0800
 bool ECResMan::ErfSource::OpenFile()
 {
@@ -221,17 +210,17 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, Multit
 bool ECResMan::ErfSource::SetKeyFromPassword(ECBase::ECString *password)
 {
     MD5 md5;
-    char local[16];
+    unsigned char local[16];
     memset(local, 0, 16);
     if (password->size() != 0)
     {
-        md5.HashString(password, (unsigned char *)local);
+        md5.HashString(password, local);
     }
     bool result = true;
     int i = 0;
     do
     {
-        unsigned char c = (local)[i];
+        unsigned char c = local[i];
         if (c != keyCheck[i])
             goto fail;
         i = i + 1;
@@ -239,8 +228,8 @@ bool ECResMan::ErfSource::SetKeyFromPassword(ECBase::ECString *password)
     if (cipher != 0)
     {
         unsigned long long v = password->ToInt64();
-        key0 = (int)v;
-        key1 = (int)(v >> 32);
+        key0 = static_cast<int>(v);
+        key1 = static_cast<int>(v >> 32);
         if (v != 0)
         {
             result = true;
@@ -276,19 +265,8 @@ ECResMan::ErfSource::~ErfSource()
     }
 }
 
-// FUNCTION: 0x004D0C80
-template <> void ECBase::ECDynArray<Resource>::Clear(bool release)
-{
-    if (release)
-    {
-        clear();
-        std::vector<Resource>().swap(*this);
-    }
-    else if (InlineSize() != 0)
-    {
-        resize(0);
-    }
-}
+// FUNCTION: 0x004D0C80 ECBase::ECDynArray<Resource>::Clear
+template void ECBase::ECDynArray<Resource>::Clear(bool release);
 
 // FUNCTION: 0x004D0D70
 bool ECResMan::ErfSource::Empty(bool a, bool b)
@@ -387,11 +365,6 @@ struct ErfRow22
     unsigned int storedSize;
     unsigned int unpackedSize;
 };
-
-// Defined in src/Resources/RIMSource.cpp.
-template <>
-std::pair<ECResMan::ResourceMap::iterator, bool> ECResMan::ResourceMap::_Mybase::insert(
-    const ECResMan::ResourceMap::value_type &);
 
 static inline bool TryInsert(ECResMan::ResourceMap &map, ECBase::ECString *key, Resource *value)
 {
@@ -494,7 +467,7 @@ bool ECResMan::ErfSource::LoadDirectory()
     {
         unsigned int count = 0;
         unsigned int unused = 0;
-        unsigned int flags = 0;
+        unsigned short flags = 0;
         ResMan *mgr = Manager();
         if (mgr->Lock(0))
         {
@@ -502,7 +475,7 @@ bool ECResMan::ErfSource::LoadDirectory()
             {
                 if (file->Seek(DAT_00AF0460, 0, 0) == 0)
                 {
-                    if (ReadHeader(&count, &unused, (unsigned short *)&flags) == 1)
+                    if (ReadHeader(&count, &unused, &flags) == 1)
                     {
                         result = ReadDirectory(count, 0);
                     }
@@ -538,7 +511,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                     unsigned int index = vec->InlineSize();
                     vec->resize(index + 1);
                     (*vec)[index].SetName(&lowered);
-                    (*vec)[index].offset = (unsigned int)-1;
+                    (*vec)[index].offset = UINT_MAX;
                     SetLength(&(*vec)[index], resource->length);
                     SetFileSize(&(*vec)[index], resource->fileSize);
                     (*vec)[index].source = this;
@@ -550,7 +523,7 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
                 {
                     ReplaceBufferIfValid(found, GetLength(resource), GetFileSize(resource), 0);
                     found->SetName(&lowered);
-                    found->offset = (unsigned int)-1;
+                    found->offset = UINT_MAX;
                     SetLength(found, resource->length);
                     SetFileSize(found, resource->fileSize);
                     found->source = this;
@@ -565,8 +538,8 @@ bool ECResMan::ErfSource::Add(ECBase::ECString *param_1, unsigned int size)
 
 // FUNCTION: 0x004D19D0
 ECResMan::ErfSource::ErfSource(const ECBase::ECString *name, unsigned int arg2, unsigned int arg3)
-    : ResourceSource(*name, arg2, (unsigned char)arg3), unk8C(0), unk90(0), id(0), cipher(0), key0(0), key1(0),
-      resources(0)
+    : ResourceSource(*name, arg2, static_cast<unsigned char>(arg3)), unk8C(0), unk90(0), id(0), cipher(0), key0(0),
+      key1(0), resources(0)
 {
     if (OpenFile() == 1)
     {

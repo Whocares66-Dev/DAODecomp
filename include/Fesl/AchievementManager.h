@@ -29,29 +29,32 @@ class AchievementManager : public ManagerBase
     virtual void RemoveListener(AchievementManagerListener *) = 0;
     virtual int GetStatus() const = 0;
     virtual void PrimarySlot10() = 0;
+    // The profile reader splits the buffer in place. The writer puts a version and checksum in the first
+    // 0x80 bytes and appends text records after them. Slot 0x1C counts only records marked for saving.
     virtual int PrimarySlot14(char *buffer, int size) = 0;
     virtual void PrimarySlot18(char *buffer, unsigned size) = 0;
     virtual int PrimarySlot1C() const = 0;
-    virtual int PrimarySlot20() const = 0;
+    virtual int GetOfflineAwardBufferSize() const = 0;
     virtual AchievementGroupList *PrimarySlot24() = 0;
     virtual AchievementGroup *PrimarySlot28(const char *name) = 0;
-    virtual AchievementGrant *PrimarySlot2C(const char *name) = 0;
-    virtual AchievementAwardList *PrimarySlot30() = 0;
-    virtual AchievementAward *PrimarySlot34(const char *name) = 0;
-    virtual void PrimarySlot38(const AchievementService::Owner *owners, unsigned count, const char **names,
-                               unsigned nameCount) = 0;
-    virtual void PrimarySlot3C(const AchievementService::Owner *owners, unsigned count, const char **names,
-                               unsigned nameCount) = 0;
-    virtual AchievementGrantList *PrimarySlot40() = 0;
-    virtual void PrimarySlot44() = 0;
-    virtual void PrimarySlot48(const AchievementService::Owner *owners, unsigned count, const char **names,
-                               unsigned nameCount) = 0;
-    virtual AchievementAwardList *PrimarySlot4C() = 0;
-    virtual void PrimarySlot50() = 0;
+    virtual AchievementGrant *FindGrantByName(const char *name) = 0;
+    virtual AchievementAwardList *GetAwards() = 0;
+    virtual AchievementAward *FindAwardByName(const char *name) = 0;
+    virtual void RequestOwnedGrantsByGroup(const AchievementService::Owner *owners, unsigned count, const char **names,
+                                           unsigned nameCount) = 0;
+    virtual void RequestOwnedGrants(const AchievementService::Owner *owners, unsigned count, const char **names,
+                                    unsigned nameCount) = 0;
+    virtual AchievementGrantList *GetOwnedGrants() = 0;
+    virtual void ClearOwnedGrants() = 0;
+    virtual void RequestOwnedAwardsByGroup(const AchievementService::Owner *owners, unsigned count, const char **names,
+                                           unsigned nameCount) = 0;
+    virtual AchievementAwardList *GetOwnedAwards() = 0;
+    virtual void ClearOwnedAwards() = 0;
     virtual void PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
-    virtual void PrimarySlot58(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
-    virtual void PrimarySlot5C(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
-    virtual void PrimarySlot60(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
+    virtual void UnsetAchievements(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
+    virtual void EvalAchievements(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
+    virtual void EvalAchievementsByGroup(const AchievementService::Owner *owner, const char **names,
+                                         unsigned count) = 0;
     virtual void PrimarySlot64(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
 };
 #pragma inline_depth()

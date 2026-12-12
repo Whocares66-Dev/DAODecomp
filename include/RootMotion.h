@@ -17,7 +17,7 @@ class RootMotion
     RootMotion();
     ~RootMotion();
     void Start(AnimClip *, Math::Vector4f *, void *, float);
-    void Init(const Math::Vector4f *, const Vector3 *);
+    void Init(const Math::Vector4f *src, const Math::Vector4f *orientation); // 0x00A65C80
     void Reset();
     void SetYawScale(float);
     void AddRotation(const Quaternion *); // 0x00A65E60

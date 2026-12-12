@@ -61,7 +61,11 @@ template <class K, class V> class Map
     };
     Iterator TryFind(const K &key);            // 0x004F2F00
     Iterator Find(const K &key);               // 0x004FF0E0 (the same body as TryFind)
-    bool Contains(const K &key);               // 0x004DF700 (GdaStore)
+    // GdaStore uses the unsigned-key copy at 0x004DF700. The int-key maps fold at 0x005329D0.
+    bool Contains(const K &key)
+    {
+        return entries.find(key) != entries.end();
+    }
     bool Insert(const K &key, const V &value); // 0x00533880
     V &operator[](const K &key);               // 0x00502610 (unsigned int, ECDynArray<Math::Float4>)
     V &ValueOrDefault(const Iterator &i);      // 0x0050B4D0

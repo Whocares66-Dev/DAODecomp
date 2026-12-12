@@ -1180,11 +1180,6 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
     return file->AddTemplate(&t);
 }
 
-namespace Gff4
-{
-
-} // namespace Gff4
-
 // From src/World/0x00603090_CCModule_OpenCampaignCif.cpp
 // FUNCTION: 0x00603090
 void CCModule::OpenCampaignCif(const ECBase::ECString &name)
@@ -1271,11 +1266,6 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
             }
         }
     }
-}
-
-namespace SpellRimSlots
-{
-
 }
 
 // The game calls the GetTickCount import thunk directly.
@@ -1412,6 +1402,11 @@ CCModule::CCModule(ECBase::ECString n)
     tutorialControl = new TutorialControl;
 }
 
+static __forceinline Gff4::StructReader ReadCampaignStruct(Gff4::StructReader &reader, unsigned int id)
+{
+    return reader.GetStructField(FindField(reader, id));
+}
+
 static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
@@ -1498,7 +1493,7 @@ void CCModule::ReadCifAreaLists()
             clientScript.ToString(&name);
             clientScriptNames.push_back(name);
         }
-        Gff4::StructReader area = root.GetStructField(FindField(root, Gff4::FieldId::RimTreeRootNode));
+        Gff4::StructReader area = ReadCampaignStruct(root, Gff4::FieldId::RimTreeRootNode);
         cifAreaLists.push_back(ReadAreaList(area));
         unsigned int listIndex = cifAreaLists.size() - 1;
         unsigned int count = ListCount(cifAreaLists[listIndex]);
@@ -1556,11 +1551,6 @@ static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader
     return out;
 }
 
-static __forceinline Gff4::StructReader ReadCampaignStruct(Gff4::StructReader &reader, unsigned int id)
-{
-    return reader.GetStructField(FindField(reader, id));
-}
-
 static __forceinline Gff4::ListReader ReadCampaignListField(Gff4::StructReader &reader, unsigned int id)
 {
     Gff4::ListReader out;
@@ -1585,16 +1575,18 @@ void CCModule::LoadCampaignCif()
 
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
-    arrival.areaResRef.SetFromWString(root.ReadWStringById(0x42cc, L""));
-    arrival.areaTag = root.ReadWStringById(0x42cd, L"");
-    arrival.position = ReadCampaignVector(root, 0x42ce, Pathfinding::Vector4f(0, 0, 0));
-    arrival.facing = ReadCampaignVector(root, 0x42cf, Pathfinding::Vector4f(1, 0, 0));
+    arrival.areaResRef.SetFromWString(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryAreaList, L""));
+    arrival.areaTag = root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryArea, L"");
+    arrival.position =
+        ReadCampaignVector(root, Gff4::FieldId::CampaignCIFEntryPosition, Pathfinding::Vector4f(0, 0, 0));
+    arrival.facing =
+        ReadCampaignVector(root, Gff4::FieldId::CampaignCIFEntryOrientation, Pathfinding::Vector4f(1, 0, 0));
     ReadScriptVariablesFromCifs();
     variableTable.ReadFromListField17000(&root, 1, false);
 
-    ResRef eventName(root.ReadWStringById(0x42d0, ECBase::ECString()));
+    ResRef eventName(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
     eventName.ToString(&eventScriptName);
-    ResRef clientEventName(root.ReadWStringById(0x42d1, ECBase::ECString()));
+    ResRef clientEventName(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryClientScript, ECBase::ECString()));
     clientEventName.ToString(&clientEventScriptName);
     if (idInfo)
     {
@@ -1602,8 +1594,8 @@ void CCModule::LoadCampaignCif()
         idInfo = 0;
     }
 
-    campaignStruct = ReadCampaignStruct(root, 0xcda);
-    areaListReader = ReadCampaignListField(campaignStruct, 0xcdc);
+    campaignStruct = ReadCampaignStruct(root, Gff4::FieldId::RimTreeRootNode);
+    areaListReader = ReadCampaignListField(campaignStruct, Gff4::FieldId::RimTreeChildList);
     unsigned int count = CampaignListCount(areaListReader);
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -1615,7 +1607,7 @@ void CCModule::LoadCampaignCif()
             {
                 Gff4::StructReader item = list.GetStructElement(j);
                 if (item.dataPtr)
-                    areaMap.Insert(item.ReadWStringById(0xcdd, ECBase::ECString()), i);
+                    areaMap.Insert(item.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()), i);
             }
         }
     }

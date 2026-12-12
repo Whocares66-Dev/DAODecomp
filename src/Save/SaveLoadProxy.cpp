@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x006CB330..0x006D2790 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#define LOCSTRING_ASSIGN
 #include "PCH/CorePCH.h"
 #include "Math/MathEpsilon.h"
 #include "CRules.h"
@@ -38,6 +37,7 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "DefaultSetOps.h"
+#include "SmartData/IndexedPointerArrayTraits.h"
 
 extern CRules *g_rules;
 
@@ -62,9 +62,6 @@ enum SaveKind
 
 } // namespace
 
-#undef GetClassInfo
-#undef RegisterClass
-
 extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
@@ -84,36 +81,10 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 
 } // namespace ECFileAccess
 
-inline const wchar_t *WideText(const ECBase::ECString &text)
-{
-    return text.c_str();
-}
-
 // SaveEntry vectors call the VC8 cleanup routine out of line.
 template __declspec(noinline) std::vector<SaveLoadProxy::SaveEntry>::~vector();
 
-template <> inline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray()
-{
-}
-
-// 0x006CB5D0 (86 bytes): copies SaveEntry fields without the alignment padding at +0x24/+0x4C,
-// keeping the random-access _Copy_opt wrapper (0x006CB980, 88 bytes) from inlining it.
-template <>
-inline SaveLoadProxy::SaveEntry
-    *__cdecl std::_Copy_opt<SaveLoadProxy::SaveEntry *, SaveLoadProxy::SaveEntry *, std::forward_iterator_tag>(
-        SaveLoadProxy::SaveEntry *_First, SaveLoadProxy::SaveEntry *_Last, SaveLoadProxy::SaveEntry *_Dest,
-        std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag)
-{
-    for (; _First != _Last; ++_Dest, ++_First)
-    {
-        _Dest->first = _First->first;
-        _Dest->slot = _First->slot;
-        _Dest->kind = _First->kind;
-        _Dest->timestamp = _First->timestamp;
-        _Dest->second = _First->second;
-    }
-    return _Dest;
-}
+template inline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray();
 
 // FUNCTION: 0x006CB330
 unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
@@ -244,12 +215,6 @@ ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character
     return result;
 }
 
-#pragma inline_depth(255)
-
-template <> void DefaultSet<int>::Insert(const int &value);
-
-template <> bool DefaultSet<int>::Contains(const int *key);
-
 // FUNCTION: 0x006CB8D0
 void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
 {
@@ -261,8 +226,6 @@ void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
         self->CopyToSaved(true);
     }
 }
-
-#pragma inline_depth()
 
 // From src/Save/0x006CB910_SaveLoadProxy_CanOpenForRead.cpp
 // FUNCTION: 0x006CB910
@@ -369,7 +332,7 @@ void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECStri
 // FUNCTION: 0x006CC090
 void SaveLoadProxy::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    *dest = reader.ReadWStringById(0x41a7, L"");
+    *dest = reader.ReadWStringById(Gff4::FieldId::SavegameMetaName, L"");
 }
 
 // FUNCTION: 0x006CC130
@@ -423,7 +386,7 @@ void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
     {
         unsigned int defaultRow = 0;
         Gff4::TemplateView view;
-        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
+        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaRace);
         rowId = reader.ReadDword(field, &defaultRow);
     }
     C2DASource *table = g_rules->gdaStore->FindTable(0x5);
@@ -445,7 +408,7 @@ void SaveLoadProxy::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
     {
         unsigned int defaultRow = 0;
         Gff4::TemplateView view;
-        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(0x41a4);
+        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaGender);
         rowId = reader.ReadDword(field, &defaultRow);
     }
     C2DASource *table = g_rules->gdaStore->FindTable(0x5c);
@@ -467,13 +430,13 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
     Gff4::Field *field;
     {
         Gff4::TemplateView view;
-        field = reader.GetTemplateView(&view)->FindFieldById(0x41a5);
+        field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaRace);
     }
     int id1 = reader.ReadDword(field, &defaultRow);
     defaultRow = 0;
     {
         Gff4::TemplateView view;
-        field = reader.GetTemplateView(&view)->FindFieldById(0x41a6);
+        field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaBackground);
     }
     int rowId = reader.ReadDword(field, &defaultRow);
     C2DASource *t1 = g_rules->gdaStore->FindTable(5);
@@ -492,8 +455,6 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
         }
     }
 }
-
-#pragma inline_depth(255)
 
 static inline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name, SmartData::IAttribute *member,
                                       int &id)
@@ -562,7 +523,7 @@ HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
 }
 
 // FUNCTION: 0x006CD760
-template <> inline __declspec(noinline) bool DefaultSet<int>::Contains(const int *key)
+template <> bool DefaultSet<int>::Contains(const int *key)
 {
     return set.find(*key) != set.end();
 }
@@ -589,54 +550,19 @@ static inline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *
 
 // FUNCTION: 0x006CD820 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
 
-// FUNCTION: 0x006CD870
-template <>
-inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName(
-    ECBase::ECDynArray<SaveFileInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x006CD870 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName
 
 // FUNCTION: 0x006CD8F0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x006CD910 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-typedef SmartData::Attribute<
-    ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-    SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-    SmartObjectAttributes;
-
-// FUNCTION: 0x006CD940
-template <>
-inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue()
-{
-    SaveFileInfo **p = view->GetOrDefault(index);
-    SmartObjectAttributes *attributes = *p;
-    return attributes;
-}
+// FUNCTION: 0x006CD940 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue
 
 // FUNCTION: 0x006CDA00 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x006CDA80
-template <>
-inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName(
-    ECBase::ECDynArray<HeroInfo *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x006CDA80 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName
 
-// FUNCTION: 0x006CDB00
-template <>
-inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue()
-{
-    HeroInfo **p = view->GetOrDefault(index);
-    SmartObjectAttributes *attributes = *p;
-    return attributes;
-}
+// FUNCTION: 0x006CDB00 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::GetValue
 
 // FUNCTION: 0x006CDB40 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
@@ -677,11 +603,7 @@ void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, 
     }
 }
 
-// FUNCTION: 0x006CE7A0
-template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int &value)
-{
-    set.insert(value);
-}
+// FUNCTION: 0x006CE7A0 DefaultSet<int>::Insert
 
 // FUNCTION: 0x006CE860 ECBase::ECDynArray<HeroInfo *>::InsertAt
 
@@ -778,13 +700,9 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
 
 // FUNCTION: 0x006CF390 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x006CF410
-template <> DefaultSet<int>::DefaultSet(int defaultValue) : defaultValue(new int(defaultValue))
-{
-}
+// FUNCTION: 0x006CF410 DefaultSet<int>::DefaultSet
 
 // FUNCTION: 0x006CF4A0 DefaultSet<int>::~DefaultSet
-template DefaultSet<int>::~DefaultSet();
 
 // From src/Save/0x006CF4E0_SaveLoadProxy_ClearSaves.cpp
 // FUNCTION: 0x006CF4E0
@@ -837,11 +755,11 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
         if (area.size())
             *selected->area.GetValueAddress() = area;
 
-        const wchar_t *title = name != &g_emptyString   ? WideText(name)
-                               : area != &g_emptyString ? WideText(area)
-                                                        : WideText(fileName);
-        ECBase::ECString::Format(selected->name.GetValueAddress(), L"%ls%ls%ls", WideText(prefix),
-                                 prefix != &g_emptyString ? WideText(separator) : L"", title);
+        const wchar_t *title = name != &g_emptyString   ? name.c_str()
+                               : area != &g_emptyString ? area.c_str()
+                                                        : fileName.c_str();
+        ECBase::ECString::Format(selected->name.GetValueAddress(), L"%ls%ls%ls", prefix.c_str(),
+                                 prefix != &g_emptyString ? separator.c_str() : L"", title);
         ReadMetaTimePlayed(meta, selected->timePlayed.GetValueAddress());
         if (saveMode.Get() == 2)
             ReadMetaStoryText(meta, selected->story.GetValueAddress());
@@ -851,8 +769,8 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
     }
     else
     {
-        ECBase::ECString::Format(selected->name.GetValueAddress(), L"%ls%ls%ls", WideText(prefix),
-                                 prefix != &g_emptyString ? WideText(separator) : L"", WideText(fileName));
+        ECBase::ECString::Format(selected->name.GetValueAddress(), L"%ls%ls%ls", prefix.c_str(),
+                                 prefix != &g_emptyString ? separator.c_str() : L"", fileName.c_str());
     }
 
     DateTimeLocalization::FormatDateAndTime(timeVal, selected->lastPlayed.GetValueAddress());
@@ -1080,7 +998,7 @@ bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
     {
         const ECBase::ECString &name = (*list->GetOrDefault(message.field_0x4))->m98;
         ECBase::ECString path;
-        ECBase::ECString::Format(&path, L"%ls%ls", WideText(FindAlias(L"PLAYERS")), WideText(name));
+        ECBase::ECString::Format(&path, L"%ls%ls", FindAlias(L"PLAYERS").c_str(), name.c_str());
         ECFileAccess::DeleteTree(path, true, true, true, true);
         RefreshHeroes(false);
     }
@@ -1624,19 +1542,3 @@ SaveLoadProxy::SaveLoadProxy()
         SaveLoadProxy::RegisterMessageHandlers();
     }
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-#pragma inline_depth()
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<HeroInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-} // namespace SmartData

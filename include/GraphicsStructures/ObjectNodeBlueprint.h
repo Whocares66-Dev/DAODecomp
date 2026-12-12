@@ -8,6 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ModelExport.h"
+#include "GUI/HeadPreset.h"
 #include <string>
 #include <xmmintrin.h>
 #include <stddef.h>
@@ -32,9 +33,12 @@ class ObjectNode;
 class ObjectNodeClothBlueprint;
 class ObjectNodeMeshBlueprint;
 class MeshChunk;
+class Morph;
 class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootprint
 {
   public:
+    typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
+
     virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, Graphics::GraphicsDriver *) = 0;
     virtual unsigned GetNodeSize() = 0; // new: slot 3 (+0xC) of the table for
                                         // Graphics::IMemoryFootprint at 0x008E17D6; pure virtual;
@@ -51,7 +55,7 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                            // 0x00560370 and ObjectNodeEmitterGroupBlueprint::AttachToObject
                                            // 0x005B3400 (this header called it ResolveTargetNode, so the
                                            // overrides appended a slot);
-    virtual void ApplyMorph(void *morphHandle, const void *weights,
+    virtual void ApplyMorph(const Multithreading::SynchSafePointer<Morph> *morphHandle, const ModelWeights *weights,
                             char apply); // new: slot 7 (+0x1C) of the table for
                                          // Graphics::IMemoryFootprint at 0x00572290;
     virtual bool vf20();                 // new: slot 8 (+0x20) of the table for Graphics::IMemoryFootprint at
@@ -180,8 +184,8 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                   Graphics::GraphicsDriver *readerData); // 0x00572230
     // the address getters the exe shares between classes (folded get address 0x40,
     // _0x80, _0xC0)
-    void *GetAddress_0x40();
-    void *GetAddress_0x80();
+    Math::Matrix4x4f *GetAddress_0x40();
+    Math::Matrix4x4f *GetAddress_0x80();
     ECBase::ECString *GetAddress_0xC0();
     const Quaternion &GetRestRotation() const;
     void ComputeBindMatrices(const Quaternion &rotation, const Vector3f &position); // 0x005718A0

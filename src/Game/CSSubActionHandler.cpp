@@ -337,6 +337,7 @@ inline CSubActionController::~CSubActionController()
 {
 }
 
+// FUNCTION: 0x007A2330 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::const_iterator::_Inc
 // FUNCTION: 0x007A23A0
 inline __declspec(noinline) int MovementController::HasAlternatePath()
 {
@@ -2169,6 +2170,7 @@ int CSSubActionHandler::PlayClipOnce(SubAction *subAction, CCObject *creature, i
     return result;
 }
 
+// FUNCTION: 0x007A5F80 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::_Erase
 // FUNCTION: 0x007A5FC0
 int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int front, int flag3, int flag5, int value,
                                         DeathblowParams *clipRequest)
@@ -2920,6 +2922,8 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
     return 1;
 }
 
+// FUNCTION: 0x007A7C00 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::erase
+// FUNCTION: 0x007A7EC0 std::_Tree<std::_Tmap_traits<unsigned int,std::pair<unsigned int,unsigned int> > >::erase
 // FUNCTION: 0x007A83C0
 void CCItem::AddReservationIfAbsent(unsigned int id)
 {

@@ -14,6 +14,6 @@ class MaterialParamVector4Array : public Graphics::MaterialParam
     virtual void SetValue(const void *data, unsigned int size,
                           MaterialParameterBlock *block); // override slot 8, matched, 0x00510090
     MaterialParamVector4Array(const ECBase::ECString *name);
-    static void *Create(const ECBase::ECString *name);
+    static MaterialParamVector4Array *Create(const ECBase::ECString *name);
 };
 } // namespace Graphics

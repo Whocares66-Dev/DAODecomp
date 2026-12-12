@@ -2,7 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadBarrier, _ReadWriteBarrier)
+#pragma intrinsic(_ReadWriteBarrier)
 #include <algorithm>
 #include <string.h>
 #include "ECBase/ECDynArray.h"
@@ -70,22 +70,15 @@ static inline unsigned char IsGenericValue(unsigned word)
     return TypeFlag(word, ReferenceBit) && (word & 0xffff) == 0xffff;
 }
 
-static inline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
+template <> inline int ECBase::ECDynArray<Gff4::Template>::FindOrAppend(const Gff4::Template &value)
 {
-    return block->ReadUint32Checked(key, Gff4::TypeWord(kFieldTypeUint32));
-}
-
-// the template's index, appended when no equal one is there
-static inline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
-                                                const Gff4::Template &built)
-{
-    unsigned int found = templates.IndexOf(built);
-    if (found == 0xffffffff)
+    int index = IndexOf(value);
+    if (index == -1)
     {
-        found = templates.size();
-        templates.push_back(built);
+        index = size();
+        push_back(value);
     }
-    return found;
+    return index;
 }
 
 static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
@@ -94,14 +87,6 @@ static inline void InitializeField(Gff4::Field &field, unsigned int id, unsigned
     field.label = id;
     field.typeWord = type;
     field.offset = offset;
-}
-
-static inline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                            unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
 }
 
 static inline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset, unsigned int type)
@@ -833,7 +818,8 @@ bool Gff4::File::WriteBlock(Block *block, unsigned int offset, unsigned char *de
                 Block *child = children->Value(cursor);
                 if (child)
                 {
-                    unsigned int childOffset = ReadOffsetAt(block, children->Key(cursor));
+                    unsigned int key = children->Key(cursor);
+                    unsigned int childOffset = block->ReadUint32Checked(key, TypeWord(kFieldTypeUint32));
                     if (!WriteBlock(child, childOffset, dest, capacity))
                         return false;
                 }
@@ -1455,12 +1441,6 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
     return true;
 }
 
-static inline const Gff4::Field *FindCorrespondingField(Gff4::TemplateView &view, const Gff4::Field &field)
-{
-    unsigned id = field.label;
-    return view.FindFieldById(id);
-}
-
 static __forceinline bool AdoptChild(Gff4::File *self, Gff4::File *srcFile, Gff4::Block *src, unsigned input,
                                      bool valid, unsigned target, Gff4::File *dstFile, Gff4::Block *out,
                                      unsigned childOffset, unsigned dstOffset, const Gff4::TypeWord &dstType,
@@ -1533,12 +1513,12 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
                     do
                     {
                         const Field &from = *srcView.GetFieldByIndex(i);
-                        const Field *to = FindCorrespondingField(dstView, from);
+                        unsigned id = from.label;
+                        const Field *to = dstView.FindFieldById(id);
                         if (to)
                         {
                             unsigned fromType = from.typeWord, toType = to->typeWord;
                             unsigned fromOffset = from.offset, toOffset = to->offset;
-                            _ReadBarrier();
                             const unsigned fromAbsolute = srcOffset + fromOffset;
                             const unsigned toAbsolute = dstOffset + toOffset;
                             if (!ConvertValue(srcFile, src, fromAbsolute, TypeWord(fromType), dstFile, dst, toAbsolute,
@@ -1746,20 +1726,6 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
     }
 }
 
-namespace Gff4
-{
-static inline TypeWord ReadFieldTypeWord(const Field *field)
-{
-    return TypeWord(field->typeWord);
-}
-
-static inline unsigned ReadFieldOffset(const Field *field, unsigned base)
-{
-    return base + field->offset;
-}
-
-} // namespace Gff4
-
 // FUNCTION: 0x004DD520
 bool Gff4::File::ReadValueFromImage(const char *image, unsigned size, Block *block, unsigned base, TypeWord typeWord)
 {
@@ -1813,7 +1779,7 @@ bool Gff4::File::ReadValueFromImage(const char *image, unsigned size, Block *blo
         for (unsigned i = 0; i < count; ++i)
         {
             Field *field = view.GetFieldByIndex(static_cast<int>(i));
-            if (!ReadValueFromImage(image, size, block, ReadFieldOffset(field, fieldBase), ReadFieldTypeWord(field)))
+            if (!ReadValueFromImage(image, size, block, fieldBase + GetFieldOffset(field), TypeWord(field->typeWord)))
                 return false;
         }
         return true;
@@ -1837,12 +1803,10 @@ void Gff4::BlockRef::ResizeList(unsigned int count)
         if (block->FindChild(blockOffset, &child))
         {
             TypeWord type(offset | 0x80000000);
-            unsigned int outSize, outPadded, outAlign;
-            PrepareListLayout(block, outSize, outPadded, outAlign)
-                ->GetTypeLayoutFwd(type, n, 0, &outSize, &outPadded, &outAlign);
-            Gff4::Block *target = child;
-            target->WriteUint32(0, &count);
-            target->ResizeData(outSize, outPadded, outAlign);
+            unsigned int outSize = 0, outPadded = 0, outAlign = 0;
+            block->file->GetTypeLayoutFwd(type, n, 0, &outSize, &outPadded, &outAlign);
+            child->WriteUint32(0, &count);
+            child->ResizeData(outSize, outPadded, outAlign);
         }
         else
         {
@@ -2137,9 +2101,9 @@ int Gff4::File::AddBuiltTemplate(const Template &value)
             }
         }
     }
-    unsigned int found = FindOrAppendTemplate(templates, MakeSortedStruct(value));
+    int found = templates.FindOrAppend(MakeSortedStruct(value));
     ExpandStructTemplates(found);
-    return static_cast<int>(found);
+    return found;
 }
 
 // FUNCTION: 0x004DF230

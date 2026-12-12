@@ -807,7 +807,7 @@ void PlotManager::Load(Gff4::BlockRef *save)
 }
 
 // FUNCTION: 0x0075E850
-PlotEntry *PlotManager::FindPlot(ECBase::ECString *key)
+PlotEntry *PlotManager::FindPlot(const ECBase::ECString *key)
 {
     if (plots.HasKey(*key))
         return &plots[*key];
@@ -981,7 +981,7 @@ LocString PlotManager::GetFlagJournalText(ECBase::ECString *plotGuid, int flagId
 }
 
 // FUNCTION: 0x0075F640
-bool PlotManager::HasFlag(ECBase::ECString *plotGuid, int flag)
+bool PlotManager::HasFlag(const ECBase::ECString *plotGuid, int flag)
 {
     bool result = false;
     PlotEntry *plot = FindPlot(plotGuid);
@@ -1009,11 +1009,11 @@ int PlotManager::GetFlagRewardId(ECBase::ECString *plotGuid, int flag)
 }
 
 // FUNCTION: 0x0075F7E0
-void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool callScript, unsigned owner)
+void PlotManager::SetPlotFlag(const ECBase::ECString &guid, int flag, bool value, bool callScript, unsigned owner)
 {
     bool old;
     Journal *journal = g_clientExoApp->GetJournal();
-    PlotEntry *entry = FindPlot(guid);
+    PlotEntry *entry = FindPlot(&guid);
     if (!entry || entry->resourceIndex == 0xffffffff)
         return;
     unsigned int index = entry->resourceIndex;
@@ -1141,18 +1141,12 @@ void PlotManager::SetPlotFlag(ECBase::ECString *guid, int flag, bool value, bool
             if (IsTutorialType(type))
             {
                 if (g_ClientOptions->attr98.Get())
-                    ModuleTutorialControl(g_clientExoApp->GetModule())->AddTutorial(*guid, flag);
-                if (HasFlag(guid, flag + 1))
+                    ModuleTutorialControl(g_clientExoApp->GetModule())->AddTutorial(guid, flag);
+                if (HasFlag(&guid, flag + 1))
                     SetPlotFlag(guid, flag + 1, true, false, 0xffffffff);
             }
         }
     }
-}
-
-static inline void SetPlotFlagStr(PlotManager *self, const ECBase::ECString &guid, int flag, bool value,
-                                  bool callScript, unsigned owner)
-{
-    self->SetPlotFlag(const_cast<ECBase::ECString *>(&guid), flag, value, callScript, owner);
 }
 
 // FUNCTION: 0x00760250
@@ -1176,7 +1170,7 @@ void PlotManager::ShowAllCodexEntries()
                     do
                     {
                         const wchar_t *guid = p.GetPlotGuid(entry.plotIndex);
-                        SetPlotFlagStr(this, guid, flagId, true, false, 0xffffffff);
+                        SetPlotFlag(guid, flagId, true, false, 0xffffffff);
                         flagId = p.GetFlagIdByIndex(entry.plotIndex, ++flagIdx);
                     } while (flagId != -1);
                 }

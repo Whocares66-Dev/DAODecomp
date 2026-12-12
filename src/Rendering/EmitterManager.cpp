@@ -2,31 +2,23 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "Multithreading/TaskGroup.h"
-#include "GraphicsStructures/EmitterUpdateTask.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "Renderer/EmitterManager.h"
 #include "ECBase/ECDynArray.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "Physics/Contact.h"
-#include "Graphics/ISceneSubManager.h"
-#include <vector>
+#include "Graphics/IBaseObject.h"
 #include "Graphics/ISceneInstance.h"
-#include "GraphicsStructures/PhysicsSpriteParticle.h"
-#include "Multithreading/ThreadManager.h"
-#include "Physics/IPhysicsScene.h"
-#include "Physics/PhysicsActor.h"
-#include "Physics/PhysicsParticleActor.h"
+#include "Graphics/ISceneSubManager.h"
+#include "GraphicsStructures/EmitterUpdateTask.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
-
-namespace GraphicsStructures
-{
-
-struct ObjectNodeEmitter;
-
-
-} // namespace GraphicsStructures
+#include "GraphicsStructures/PhysicsSpriteParticle.h"
+#include "Multithreading/TaskGroup.h"
+#include "Multithreading/ThreadManager.h"
+#include "Physics/Contact.h"
+#include "Physics/IPhysicsActor.h"
+#include "Physics/IPhysicsScene.h"
+#include "Physics/PhysicsParticleActor.h"
 
 // FUNCTION: 0x0046D270 std::_Copy_opt<Physics::Contact *,Physics::Contact *,std::forward_iterator_tag>
 // FUNCTION: 0x0046D2D0 std::_Copy_backward_opt<Physics::Contact *,Physics::Contact *,std::forward_iterator_tag>
@@ -57,6 +49,8 @@ Renderer::EmitterManager::~EmitterManager()
 {
 }
 
+// FUNCTION: 0x0046D960 Renderer::EmitterManager::`scalar deleting destructor'
+
 // FUNCTION: 0x0046DBD0 ECBase::ECDynArray<Physics::Contact>::Clear
 template void ECBase::ECDynArray<Physics::Contact>::Clear(bool);
 
@@ -72,30 +66,28 @@ Renderer::EmitterManager::EmitterManager(void *owner)
 // FUNCTION: 0x0046DE10
 void Renderer::EmitterManager::AddObject(void *object)
 {
-    GraphicsStructures::Object *owner =
-        object ? static_cast<GraphicsStructures::Object *>(static_cast<Graphics::IBaseObject *>(object)) : 0;
+    Graphics::IBaseObject *base = static_cast<Graphics::IBaseObject *>(object);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(base);
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
         (*it)->emitterManager = this;
         if ((*it)->emitterBlueprint->splat.spawnOnContact)
             splatEmitters.push_back(*it);
-        Multithreading::Task *task = (*it)->updateTask;
-        taskGroup.tasks.push_back(task);
+        taskGroup.tasks.push_back((*it)->updateTask);
     }
 }
 
 // FUNCTION: 0x0046DF50
 void Renderer::EmitterManager::RemoveObject(void *object)
 {
-    GraphicsStructures::Object *owner =
-        object ? static_cast<GraphicsStructures::Object *>(static_cast<Graphics::IBaseObject *>(object)) : 0;
+    Graphics::IBaseObject *base = static_cast<Graphics::IBaseObject *>(object);
+    GraphicsStructures::Object *owner = static_cast<GraphicsStructures::Object *>(base);
     for (GraphicsStructures::ObjectNodeEmitter **it = owner->emitters.Begin(); it != owner->emitters.End(); ++it)
     {
         (*it)->emitterManager = 0;
         if ((*it)->emitterBlueprint->splat.spawnOnContact)
             splatEmitters.RemoveValueUnordered(*it);
-        Multithreading::Task *task = (*it)->updateTask;
-        taskGroup.tasks.RemoveValueUnordered(task);
+        taskGroup.tasks.RemoveValueUnordered((*it)->updateTask);
     }
 }
 
@@ -105,8 +97,7 @@ void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, void
     if (s_updateEnabled)
     {
         contacts.Clear(false);
-        Physics::IPhysicsScene *physScene =
-            scene->GetPhysicsScene(0);
+        Physics::IPhysicsScene *physScene = scene->GetPhysicsScene(0);
         if (physScene)
         {
             physScene->GetFilteredContacts(&contacts);
@@ -117,8 +108,7 @@ void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, void
                 {
                     p = static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerA)->GetOwner();
                 }
-                else if (contacts[i].ownerB &&
-                         contacts[i].ownerB->GetUnk48() == 6)
+                else if (contacts[i].ownerB && contacts[i].ownerB->GetUnk48() == 6)
                 {
                     p = static_cast<Physics::PhysicsParticleActor *>(contacts[i].ownerB)->GetOwner();
                 }
@@ -143,7 +133,8 @@ void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, void
         }
         Multithreading::TaskGroup &group = taskGroup;
         group.Begin();
-        if ((unsigned int)group.GetStageCount() > 0)
+        const unsigned int stageCount = group.GetStageCount();
+        if (stageCount > 0)
         {
             group.removedFromQueue = false;
             group.queueRemovalAcknowledged = false;

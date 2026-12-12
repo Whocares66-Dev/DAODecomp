@@ -184,7 +184,7 @@ class CCCreature : public CCObject, public ItemPossessor
     // (0x00695A0C) or a local copy (0x006A34AA). MoveTo reads one vector at 0x006BBBEF.
     virtual void MoveTo(float dt, Math::Vector4f *position, const Math::Vector4f *rootPosition);
     virtual int GetHealth();
-    virtual void SetCurrentHealth(int value, int flag);
+    virtual void SetCurrentHealth(int value, bool playEffects);
     virtual int GetMaxHealth();
     virtual void SetMaxHealth(int value);
     virtual void SetShownInRoom(bool on);

@@ -34,30 +34,30 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     virtual int PrimarySlot14(char *buffer, int size);         // 0x0043E780
     virtual void PrimarySlot18(char *buffer, unsigned size);   // 0x00437C80
     virtual int PrimarySlot1C() const;                         // 0x00437DC0
-    virtual int PrimarySlot20() const;                         // 0x00437630
+    virtual int GetOfflineAwardBufferSize() const;             // 0x00437630
     virtual AchievementGroupList *PrimarySlot24();                          // 0x0043FD20
     virtual AchievementGroup *PrimarySlot28(const char *name);             // 0x0043FD30
-    virtual AchievementGrant *PrimarySlot2C(const char *name);             // 0x0043B620
-    virtual AchievementAwardList *PrimarySlot30();                         // 0x0043B8F0
-    virtual AchievementAward *PrimarySlot34(const char *name);             // 0x0043B950
-    virtual void PrimarySlot38(const AchievementService::Owner *owners, unsigned count, const char **names,
-                               unsigned nameCount); // 0x0043C740
-    virtual void PrimarySlot3C(const AchievementService::Owner *owners, unsigned count, const char **names,
-                               unsigned nameCount); // 0x0043C840
-    virtual AchievementGrantList *PrimarySlot40();  // 0x00533030
-    virtual void PrimarySlot44();                   // 0x00440410
-    virtual void PrimarySlot48(const AchievementService::Owner *owners, unsigned count, const char **names,
-                               unsigned nameCount); // 0x0043BE50
-    virtual AchievementAwardList *PrimarySlot4C();  // 0x00537D70
-    virtual void PrimarySlot50();                   // 0x00440430
+    virtual AchievementGrant *FindGrantByName(const char *name);           // 0x0043B620
+    virtual AchievementAwardList *GetAwards();                             // 0x0043B8F0
+    virtual AchievementAward *FindAwardByName(const char *name);           // 0x0043B950
+    virtual void RequestOwnedGrantsByGroup(const AchievementService::Owner *owners, unsigned count, const char **names,
+                                           unsigned nameCount); // 0x0043C740
+    virtual void RequestOwnedGrants(const AchievementService::Owner *owners, unsigned count, const char **names,
+                                    unsigned nameCount); // 0x0043C840
+    virtual AchievementGrantList *GetOwnedGrants();      // 0x00533030
+    virtual void ClearOwnedGrants();                     // 0x00440410
+    virtual void RequestOwnedAwardsByGroup(const AchievementService::Owner *owners, unsigned count, const char **names,
+                                           unsigned nameCount); // 0x0043BE50
+    virtual AchievementAwardList *GetOwnedAwards();             // 0x00537D70
+    virtual void ClearOwnedAwards();                            // 0x00440430
     virtual void PrimarySlot54(const AchievementService::Owner *owner, const char **names,
                                unsigned count);                                        // 0x0043E900
-    virtual void PrimarySlot58(const AchievementService::Owner *owner, const char **names,
-                               unsigned count); // 0x0043D650
-    virtual void PrimarySlot5C(const AchievementService::Owner *owner, const char **names,
-                               unsigned count); // 0x004377D0
-    virtual void PrimarySlot60(const AchievementService::Owner *owner, const char **names,
-                               unsigned count); // 0x00437870
+    virtual void UnsetAchievements(const AchievementService::Owner *owner, const char **names,
+                                   unsigned count); // 0x0043D650
+    virtual void EvalAchievements(const AchievementService::Owner *owner, const char **names,
+                                  unsigned count); // 0x004377D0
+    virtual void EvalAchievementsByGroup(const AchievementService::Owner *owner, const char **names,
+                                         unsigned count); // 0x00437870
     virtual void PrimarySlot64(const AchievementService::Owner *owner, const char **names,
                                unsigned count); // 0x00437910
     virtual AchievementSource *GetClient()      // folded to 0x00818630
@@ -113,8 +113,8 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     AchievementSource client;
     int lastStatus;
     ::ServiceHubImpl *unk3C;
-    int unk40;
-    int unk44; // +0x44, PrimarySlot20 (0x00437630) returns unk44 * 0x60 + 0x80
+    int positivePointAwardCount; // +0x40
+    int offlineAwardCount;       // +0x44, number of IDs passed to 0x004419B0
     int state;
     int error;
     AchievementGrantList granted;

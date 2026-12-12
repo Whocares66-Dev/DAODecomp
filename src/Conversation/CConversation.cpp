@@ -144,7 +144,7 @@ bool Conversation::RunAction(const wchar_t *script, int scriptParameter, const w
                 PlotManager *pm = party->plotManager;
                 if (pm != 0)
                 {
-                    pm->SetPlotFlag(StringArgument(plotGuid), plotFlag, plotValue != 0, true, ownerId);
+                    pm->SetPlotFlag(plotGuid, plotFlag, plotValue != 0, true, ownerId);
                     return result;
                 }
             }

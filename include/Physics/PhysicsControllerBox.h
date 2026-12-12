@@ -28,8 +28,9 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
                                     int *extra); // override slot 1, matched, 0x00837CC0
     virtual int GetType();                       // slot 2, 0x0079B310 (box type 1)
     virtual void QueueRelease();                 // new slot 3, matched, 0x00837CE0
-    virtual void Move(float *p, unsigned int a2, float a3, unsigned char *a4, float a5,
-                      unsigned int *a6);              // new slot 4, matched, 0x00838240
+    virtual void Move(const Math::Vector4f &displacement, unsigned int activeGroups, float minDistance,
+                      unsigned int &collisionFlags, float sharpness,
+                      const unsigned int *groupsMask); // new slot 4, matched, 0x00838240
     virtual void SetCollision(bool enabled); // new slot 5, matched, 0x00837D00
     virtual bool GetCollision(int a0);                // new slot 6, matched, 0x00837D20
     virtual bool SetPosition(const float *pos);       // new slot 7, matched, 0x00838310

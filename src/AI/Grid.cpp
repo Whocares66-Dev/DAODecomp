@@ -125,12 +125,12 @@ void Pathfinding::Grid::AddPlaceableCounter(int row, int column)
         if (row < this->rows && column < this->columns && row >= 0 && column >= 0)
         {
             int idx = this->columns * row + column;
-            int bVar2 = (this->cells[idx] >> 4) & 3;
-            if (bVar2 < 3)
+            int count = (this->cells[idx] >> 4) & 3;
+            if (count < 3)
             {
-                bVar2 = bVar2 + 1;
+                count = count + 1;
             }
-            this->cells[idx] = this->cells[idx] ^ ((unsigned char)(bVar2 << 4) ^ this->cells[idx]) & 0x30;
+            this->cells[idx] = this->cells[idx] ^ ((count << 4) ^ this->cells[idx]) & 0x30;
         }
     }
 }
@@ -147,7 +147,7 @@ void Pathfinding::Grid::RemovePlaceableCounter(int row, int column)
             int count = (this->cells[idx] >> 4) & 3;
             if (count > 0)
                 count = count - 1;
-            this->cells[idx] = this->cells[idx] ^ ((unsigned char)(count << 4) ^ this->cells[idx]) & 0x30;
+            this->cells[idx] = this->cells[idx] ^ ((count << 4) ^ this->cells[idx]) & 0x30;
         }
     }
 }
@@ -173,8 +173,8 @@ void Pathfinding::Grid::AddRingCounter(int row, int column)
         if (row < this->rows && column < this->columns && row >= 0 && column >= 0)
         {
             int idx = this->columns * row + column;
-            unsigned int level = this->cells[idx] >> 6;
-            if ((int)level < 3)
+            int level = this->cells[idx] >> 6;
+            if (level < 3)
             {
                 level = level + 1;
             }
@@ -239,7 +239,7 @@ float Pathfinding::Grid::CellHeight(int row, int column)
     {
         if (column < columns && row >= 0 && column >= 0)
         {
-            result = (float)(int)heights[columns * row + column] * 0.0625;
+            result = heights[columns * row + column] * 0.0625f;
         }
     }
     return result;
@@ -256,9 +256,9 @@ float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, i
     if (heights != 0 && row1 < rows && column1 < columns && row1 >= 0 && column1 >= 0 && row2 < rows &&
         column2 < columns && row2 >= 0 && column2 >= 0)
     {
-        int diff = (int)heights[columns * row1 + column1] - (int)heights[columns * row2 + column2];
+        int diff = heights[columns * row1 + column1] - heights[columns * row2 + column2];
         int absDiff = abs(diff);
-        result = (float)(absDiff * 0.0625);
+        result = absDiff * 0.0625f;
     }
     return result;
 }
@@ -354,7 +354,7 @@ void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
         {
             int index = this->columns * row + column;
             unsigned char *cell = this->cells + index;
-            *cell = *cell ^ ((unsigned char)(this->cells[index] ^ kind) & 0xf);
+            *cell = *cell ^ ((this->cells[index] ^ kind) & 0xf);
         }
     }
 }
@@ -478,7 +478,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 inline bool HitBit(const Math::CollisionOutputParameter &h, int bit)
 {
-    return (unsigned char)((unsigned)h.collisionMask >> bit) & 1;
+    return (static_cast<unsigned>(h.collisionMask) >> bit) & 1;
 }
 
 // FUNCTION: 0x00A49890
@@ -511,7 +511,7 @@ bool Pathfinding::Grid::TraceGround(float *position, Graphics::ISceneInstance *s
                 xyz.y = point.y;
                 xyz.z = point.z;
                 Math::Vector4f hitp;
-                hitp.CopyXYZ(&xyz.x);
+                hitp.CopyXYZ(&xyz);
                 Math::Vector4f aligned(hitp.x, hitp.y, hitp.z);
                 found = true;
                 Math::Vector4f candidate(aligned.v);
@@ -538,8 +538,8 @@ float *Pathfinding::Grid::CellPosition(float *out, int row, int column, bool use
     out[2] = baseZ;
     if (row < rows && column < columns && row >= 0 && column >= 0)
     {
-        out[0] = (float)column * cellSize + cellPadding + out[0];
-        out[1] = (float)row * cellSize + cellPadding + out[1];
+        out[0] = column * cellSize + cellPadding + out[0];
+        out[1] = row * cellSize + cellPadding + out[1];
         if (!useTrace)
         {
             out[2] = CellHeight(row, column);
