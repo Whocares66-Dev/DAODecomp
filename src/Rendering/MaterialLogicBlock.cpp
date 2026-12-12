@@ -3,12 +3,11 @@
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
+#include <stddef.h>
 
 extern int g_graphicsDetailLevel;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include <stddef.h>
 
 // folded in the exe with GEvent::IsSignaled (0x00507270)
 bool Graphics::MaterialLogicBlock::IsValid()

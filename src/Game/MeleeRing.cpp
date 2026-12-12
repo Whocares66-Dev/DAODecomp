@@ -15,6 +15,10 @@
 #include "Angle.h"
 #include "Geometry.h"
 #pragma intrinsic(fabs, sqrt)
+#include "Core/PointerArray.h"
+#include "IRoomLayout.h"
+#include "PtrVector.h"
+#include <vector>
 
 namespace std
 {
@@ -22,23 +26,7 @@ template <> void list<unsigned int>::push_back(const unsigned int &);
 
 }
 
-namespace Angle
-{
-
-}
-
 extern CClientExoApp *g_clientExoApp;
-
-namespace Geometry
-{
-
-
-} // namespace Geometry
-
-#include "Core/PointerArray.h"
-#include "IRoomLayout.h"
-#include "PtrVector.h"
-#include <vector>
 
 extern "C" void _invalid_parameter_noinfo();
 
@@ -391,7 +379,6 @@ template <> inline __declspec(noinline) void FixedArray<std::pair<unsigned int, 
     }
 }
 
-
 // From src/Game/0x007CB400_MeleeRing_BuildPlaces.cpp
 // FUNCTION: 0x007CB400
 void MeleeRing::BuildPlaces()
@@ -596,7 +583,6 @@ void MeleeRing::MarkClaimMargin(int from, int to, unsigned int id)
         ++i;
     } while (i <= s_claimMarginPlaces);
 }
-
 
 // From src/Game/0x007CB920_MeleeRing_MarkMargin.cpp
 // FUNCTION: 0x007CB920

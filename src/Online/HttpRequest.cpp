@@ -5,22 +5,20 @@
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include <limits>
-
-// File-scope math constants in .rdata (0x00AEE3CC..0x00AEE3D7).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kHttpRequestZero = 0.0f;         // 0x00AEE3D4
-
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"
 #include "AddInsManager.h"
 #include "CClientOptions.h"
 #include "CreatureAbilities.h"
 #include "EclipseGame.h"
-
-extern ECBase::ECString g_emptyString;
-
 #include "EngineServices.h"
 #include "BuildVersion.h"
+
+// File-scope math constants in .rdata (0x00AEE3CC..0x00AEE3D7).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kHttpRequestZero = 0.0f; // 0x00AEE3D4
+
+extern ECBase::ECString g_emptyString;
 
 extern CClientOptions *g_ClientOptions;
 

@@ -34,23 +34,9 @@
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GASStyleSheetCtorFunction.h"
 
-
 #include <math.h>
 #include <string.h>
 #include "gfx/GASTextFieldCtorFunction.h"
-
-template
-    __declspec(noinline) void GTL::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
-                                               GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
-        insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
-
-static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
-{
-    GFxMovieRoot *root = ch->GetMovieRoot();
-    if (root)
-        root->SetDirtyFlag();
-}
-
 #include "gfx/GRenderer.h"
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxShape.h"
@@ -64,12 +50,44 @@ static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 #include "gfx/GFxArray.h"
 #include "gfx/GASStyleSheetProto.h"
 #include "gfx/Text/GFxStyleSheet.h"
-
 #include <float.h>
-
-
 #include "gfx/GFxText.h"
 #include "gfx/GFxShapeWithStyles.h"
+#include "GRefCountBaseImpl.h"
+#include "gfx/GFxFontManager.h"
+#include "GFxFontManagerStates.h"
+#include "GFxTextImageDesc.h"
+#include "gfx/Text/GFxTextCore.h"
+#include "gfx/GFxObjectProto.h"
+#include "gfx/GFxTagLoaders.h"
+#include "GFxTextClipboard.h"
+#include "gfx/GFxResourceHandle.h"
+#include "GFxResource.h"
+#include "gfx/GRefCount.h"
+#include "GFxResourceData/DataInterface.h"
+#include <windows.h>
+#include "gfx/GFxShapeBase.h"
+#include "gfx/GMath2D.h"
+#include "GFxFontCacheManager.h"
+#include "gfx/GFxTextLineBuffer.h"
+#include "gfx/GArray.h"
+#include "gfx/GFxRandom.h"
+#include "GFxTextKeyMap.h"
+#include "GFxTextFilter.h"
+#include "gfx/GFxButton.h"
+#include "gfx/GFxButtonCharacter.h"
+
+template __declspec(noinline) void GTL::garray_base<
+    GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
+    GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
+    insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
+static inline void SetTextFieldDirty(GFxEditTextCharacter *ch)
+{
+    GFxMovieRoot *root = ch->GetMovieRoot();
+    if (root)
+        root->SetDirtyFlag();
+}
 
 class GASStyleSheetObject;
 
@@ -105,43 +123,16 @@ GASNameFunction g_gasTextFieldCharacterFunctionTable[] = {{"getDepth", &GFxASCha
                                                           {"removeTextField", &GASTextFieldProto::removeTextField},
                                                           {0, 0}};
 
-// Allocates storage and initializes the Scaleform reference-count markers.
-#include "GRefCountBaseImpl.h"
-
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
-
-#include "gfx/GFxFontManager.h"
-#include "GFxFontManagerStates.h"
-#include "GFxTextImageDesc.h"
-#include "gfx/Text/GFxTextCore.h"
 
 void EmitTextDocViewRemoveText(GFxTextDocView *doc, UPInt startPos, UPInt endPos)
 {
     doc->RemoveText(startPos, endPos);
 }
 
-#include "gfx/GFxObjectProto.h"
-#include "gfx/GFxTagLoaders.h"
-#include "GFxTextClipboard.h"
-#include "gfx/GFxResourceHandle.h"
-#include "GFxResource.h"
-#include "gfx/GRefCount.h"
-#include "GFxResourceData/DataInterface.h"
-#include <windows.h>
-#include "gfx/GFxShapeBase.h"
-#include "gfx/GMath2D.h"
-#include "GFxFontCacheManager.h"
-#include "gfx/GFxTextLineBuffer.h"
-#include "gfx/GArray.h"
-#include "gfx/GFxRandom.h"
-
 template __declspec(noinline) void GTL::garray_base<
     GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(UPInt,
                                                                                 GFxTextLineBuffer::Line *const &);
-
-#ifdef GFC_BUILD_DEBUG
-
-#endif
 
 static inline UInt HashFormatWords(const UInt (&words)[4], UInt size)
 {
@@ -155,13 +146,7 @@ static inline UInt HashFormatWords(const UInt (&words)[4], UInt size)
     return hash;
 }
 
-#include "GFxTextKeyMap.h"
-
 class GFxASCharacter;
-
-#include "GFxTextFilter.h"
-#include "gfx/GFxButton.h"
-#include "gfx/GFxButtonCharacter.h"
 
 // FUNCTION: 0x008CED90 GASTextFieldObject::GetObjectType
 
@@ -2017,7 +2002,6 @@ void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextPar
         pparaFmt->SetLeading((SInt)TwipsToPixels(pDef->Leading));
     }
 }
-
 
 namespace
 {

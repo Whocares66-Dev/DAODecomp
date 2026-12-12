@@ -34,20 +34,6 @@
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics.h"
-
-extern unsigned int g_multisampleRequest;
-
-extern unsigned int g_multisampleLimit;
-
-extern unsigned char g_finalScenePass;
-
-extern Renderer::RenderContext g_viewState;
-
-namespace Graphics
-{
-
-}
-
 #include "Eclipse/IGraphicsInternal.h"
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/TransformDistanceLess.h"
@@ -56,6 +42,14 @@ namespace Graphics
 #include <math.h>
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+
+extern unsigned int g_multisampleRequest;
+
+extern unsigned int g_multisampleLimit;
+
+extern unsigned char g_finalScenePass;
+
+extern Renderer::RenderContext g_viewState;
 
 // FUNCTION: 0x00ACE730 `dynamic initializer for 'g_viewState''
 // FUNCTION: 0x00AD54E0 `dynamic atexit destructor for 'g_viewState''

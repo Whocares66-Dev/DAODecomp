@@ -7,23 +7,7 @@
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
 #include "FeslCore.h"
-
-template <> inline eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::~ListBase()
-{
-    DoClear();
-}
-template <> inline eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::~ListBase()
-{
-    DoClear();
-}
-
 #include "Fesl/FeslUnknown_00437050.h"
-
-template <> inline eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::~ListBase()
-{
-    DoClear();
-}
-
 #include "Fesl/AchievementManagerImpl.h"
 #include <new>
 #include <stdio.h>
@@ -49,6 +33,30 @@ template <> inline eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::~L
 #include "Fesl/FeslUnknown_004385C0.h"
 #include <EASTL/vector.h>
 #include <EASTL/vector_map.h>
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/FeslUnknown_00437920.h"
+#include "Fesl/FeslUnknown_00440040.h"
+#include "Fesl/ListenerList.h"
+#include <EASTL/sort.h>
+#include "Fesl/FeslUnknown_00421FB0.h"
+#include "Fesl/FeslUnknown_0043AED0.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/ChangeRecord.h"
+#include "Fesl/FeslUnknown_00426370.h"
+#include "Fesl/FeslUnknown_00429F00.h"
+#include "Fesl/AchievementManagerParameters.h"
+#include "Fesl/FeslUnknown_00439950.h"
+#include "Fesl/FeslUnknown_0043C3A0.h"
+#include <EASTL/algorithm.h>
+#include <EASTL/memory.h>
+#include <EASTL/string.h>
+#include "Fesl/Collection.h"
+#include "Fesl/FeslUnknown_00438300.h"
+#include "Fesl/FeslUnknown_004384C0.h"
+#include <EASTL/allocator.h>
+#include <EASTL/utility.h>
+#include <stdlib.h>
 
 // The library's string and container helpers, defined once in AchievementContainerOps.cpp and HandlerMap.cpp.
 template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b);
@@ -81,7 +89,6 @@ typedef Fesl::GroupMap GroupMap;
 
 template <> GroupMap::iterator GroupMap::insert(const_iterator, const value_type &);
 
-
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant>::Map ErrorMap;
@@ -102,13 +109,6 @@ template <> eastl::string &eastl::string::append(const char *, const char *);
 typedef Fesl::GroupMap::base_type GroupVector;
 
 typedef GroupVector::value_type GroupPair;
-
-#include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_004221B0.h"
-#include "Fesl/FeslUnknown_00437920.h"
-#include "Fesl/FeslUnknown_00440040.h"
-#include "Fesl/ListenerList.h"
-#include <EASTL/sort.h>
 
 typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryEntryList;
 
@@ -225,12 +225,6 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callbac
 
 typedef void (Fesl::AchievementGroup::*GroupCompletion)(Fesl::TxnPacket *, int);
 
-#include "Fesl/FeslUnknown_00421FB0.h"
-#include "Fesl/FeslUnknown_0043AED0.h"
-#include "Fesl/TitleParametersImpl.h"
-#include "Fesl/ChangeRecord.h"
-#include "Fesl/FeslUnknown_00426370.h"
-
 const char *DAT_00BF1E14 = "display_name";
 
 extern const char *DAT_00BF1088;
@@ -284,20 +278,11 @@ static void SetAwardIndex(AchievementAward &award, int i)
 } // namespace Fesl
 // The award types instantiated above emit the base deleting destructor.
 
-#include "Fesl/FeslUnknown_00429F00.h"
-
 typedef Fesl::AchievementAward Award;
 
 typedef eastl::list<Award>::iterator AwardIterator;
 
 typedef bool(__cdecl *AwardOrder)(Award, Award);
-
-#include "Fesl/AchievementManagerParameters.h"
-#include "Fesl/FeslUnknown_00439950.h"
-#include "Fesl/FeslUnknown_0043C3A0.h"
-#include <EASTL/algorithm.h>
-#include <EASTL/memory.h>
-#include <EASTL/string.h>
 
 typedef eastl::vector_map<eastl::string, eastl::string> AttributeMap;
 
@@ -344,12 +329,6 @@ static void AssignText(char (&text)[32], const char *source)
     else
         strncpy(text, source, sizeof(text));
 }
-
-#include "Fesl/Collection.h"
-#include "Fesl/FeslUnknown_00438300.h"
-#include "Fesl/FeslUnknown_004384C0.h"
-
-#include <EASTL/allocator.h>
 
 typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
 
@@ -414,7 +393,6 @@ static AchievementDefinitionEntry *FindDefinition(GroupMap &groups, const char *
 }
 
 } // namespace Fesl
-#include <EASTL/utility.h>
 
 typedef eastl::list<Fesl::AwardHistoryRecord> RecordList;
 
@@ -439,8 +417,6 @@ typedef eastl::generic_iterator<DefinitionPair *, void> DefIterator;
 typedef Fesl::GroupMap::iterator GroupIterator;
 
 typedef Fesl::GroupMap::value_compare GroupCompare;
-
-#include <stdlib.h>
 
 // FUNCTION: 0x00436E80
 bool FUN_00436E80()
@@ -829,7 +805,6 @@ void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
         }
     }
 }
-
 
 static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, DefinitionMap *, char *out, int *storage)
 {
@@ -2137,7 +2112,6 @@ Fesl::AchievementDefinitionEntry &Fesl::AchievementDefinitionEntry::operator=(co
     binary = rhs.binary;
     return *this;
 }
-
 
 struct InlineString : eastl::string
 {

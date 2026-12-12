@@ -3,13 +3,6 @@
 #include "PCH/GamePCH.h"
 #include "Math/Vector3Normalized.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
-
-// GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kExploreColorFadeHoldSeconds = 2.0f;      // 0x00B1614C
-extern const float kExploreColorFadeDurationSeconds = 2.0f;  // 0x00B16150
-extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Enter, Update)
-
 #include "ECBase/ECStringHashParams.h"
 #include "MapWithDescriptor.h"
 #include "AIMaster.h"
@@ -19,7 +12,6 @@ extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Ente
 #include "IGUISystem.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMessageFactoryMap;
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include "ECMemory/ECMemory.h"
@@ -154,6 +146,14 @@ typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMes
 #include "ClampedUnitFloat.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "CRoom.h"
+
+// GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kExploreColorFadeHoldSeconds = 2.0f;      // 0x00B1614C
+extern const float kExploreColorFadeDurationSeconds = 2.0f;  // 0x00B16150
+extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Enter, Update)
+
+typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> ExploreMessageFactoryMap;
 
 Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 

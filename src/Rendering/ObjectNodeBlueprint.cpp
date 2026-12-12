@@ -23,13 +23,6 @@
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
 #include <vector>
-
-typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
-
-typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
-
-typedef GraphicsStructures::Morph::TargetMap TargetMap;
-
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/Event.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
@@ -37,6 +30,12 @@ typedef GraphicsStructures::Morph::TargetMap TargetMap;
 #include "Multithreading/Mutex.h"
 #include "GraphicsStructures/ConstructCrustObjectTask.h"
 #include "ECMemory/Pools.h"
+
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
+
+typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
+
+typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
 void __cdecl PushPoolId(unsigned int id);
 

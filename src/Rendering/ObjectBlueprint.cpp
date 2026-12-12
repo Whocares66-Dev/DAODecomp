@@ -8,15 +8,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
-
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-// the exe calls the list's push_back out of line (0x0054B3E0)
-template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
-    GraphicsStructures::ObjectNodeBlueprint *const &value);
-
 #include "GraphicsStructures/CrustHookMap.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Physics/PhysicsObject.h"
@@ -25,6 +16,14 @@ template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBluep
 #include "Gff4/FlatFile.h"
 #include "Core/ListQueue.h"
 #include "TwoDimArrayCache.h"
+
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+// the exe calls the list's push_back out of line (0x0054B3E0)
+template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
+    GraphicsStructures::ObjectNodeBlueprint *const &value);
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
@@ -57,7 +56,6 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::
     }
     return &ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> >::s_default;
 }
-
 
 // FUNCTION: 0x00565F70
 void GraphicsStructures::ObjectBlueprint::GetMemoryFootprint(int *total, int *other)

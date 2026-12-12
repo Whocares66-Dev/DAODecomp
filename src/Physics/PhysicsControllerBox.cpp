@@ -20,6 +20,11 @@
 #include <NxController.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
+#include "Physics/PhysicsControllerBox.h"
+#include "Physics/PhysicsControllerHitReport.h"
+#include <NxBoxController.h>
+#include <NxCapsuleController.h>
+#include "Physics/NxConversions.h"
 
 namespace Physics
 {
@@ -27,11 +32,6 @@ class IActorHandle;
 
 }
 
-#include "Physics/PhysicsControllerBox.h"
-#include "Physics/PhysicsControllerHitReport.h"
-#include <NxBoxController.h>
-#include <NxCapsuleController.h>
-#include "Physics/NxConversions.h"
 namespace Graphics { class IMemoryFootprint; }
 
 namespace Physics

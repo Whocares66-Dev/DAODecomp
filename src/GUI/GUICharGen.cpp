@@ -7,9 +7,6 @@
 #include "GUI/GUIPaperdoll.h"
 #include "GUIPaperdollScene.h"
 
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CharGenMessageFactoryMap;
-template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFactoryMap::_Mylist::size_type);
-
 #include "AIMaster.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
@@ -24,18 +21,9 @@ template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFacto
 #include "SaveGame.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-
-namespace Online
-{
-
-}
-
 #include "UpdateHeroAppearanceMessage.h"
 #include "ImportHeroMessage.h"
 #include "CharGenUpdateBeardMessage.h"
-
-Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
-
 #include "CRules.h"
 #include "Graphics/IBaseObject.h"
 #include "GameModeCharGen.h"
@@ -59,6 +47,11 @@ Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
 #include "String/String.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
+typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CharGenMessageFactoryMap;
+template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFactoryMap::_Mylist::size_type);
+
+Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
+
 extern CRules *g_rules;
 
 // Defined in src/Data/Attribute.cpp; keep body unseen here so VC8 does not CSE GetValueAddress calls.
@@ -70,11 +63,6 @@ ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, 
                                       SmartData::ObserverNotification>::GetText();
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
-
-namespace GUI
-{
-
-}
 
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
 {

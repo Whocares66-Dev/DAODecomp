@@ -15,17 +15,11 @@
 #include "Gff4/FlatFile.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #undef DrawText
+#include "Graphics/IFont.h"
 
 extern const unsigned int DAT_00AF046C;
 
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
 ECBase::ECString s_defaultFontFace(L"Arial");
-
-#include "Graphics/IFont.h"
 
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp

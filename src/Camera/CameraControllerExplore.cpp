@@ -10,21 +10,10 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
 #include "AreaObjectsIterator.h"
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-struct __declspec(align(16)) AlignedVector
-{
-    Vector3 xyz;
-    float w;
-};
-
 #include "CCArea.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "OnlineFeatures.h"
-
-extern CClientExoApp *g_clientExoApp;
-
 #include "CameraControllerExplore.h"
 #include "GameModeController.h"
 #include "Camera.h"
@@ -33,6 +22,16 @@ extern CClientExoApp *g_clientExoApp;
 #include "GroupHostility.h"
 #include "World.h"
 #include <Math/Plane.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+struct __declspec(align(16)) AlignedVector
+{
+    Vector3 xyz;
+    float w;
+};
+
+extern CClientExoApp *g_clientExoApp;
 
 float CameraControllerExplore::s_closeViewZoom = 0.5f;
 float CameraControllerExplore::s_closeFieldOfView = 60.0f;

@@ -2,9 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/RenderContext.h"
@@ -14,9 +11,10 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Graphics/MaterialSemantic.h"
 #include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
-
 #include "Renderer/SubmissionQueue.h"
 #include "Renderer/SubmissionQueueProgram.h"
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // From src/Rendering/0x00469530_Renderer_SubmissionQueueNULL_Render.cpp
 // FUNCTION: 0x00469530

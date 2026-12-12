@@ -7,9 +7,6 @@
 #include "CRules.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
-
-extern CRules *g_rules;
-
 #include "SaveLoadProxy.h"
 #include "SaveKeyFrameMessage.h"
 #include "Gff4/ImageView.h"
@@ -27,7 +24,6 @@ extern CRules *g_rules;
 #include "GUI/GUICharGen.h"
 #include "IGUISystem.h"
 #include "CCPlayer.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include "LoadExternalSaveMessage.h"
 #include "RefreshHeroesMessage.h"
 #include "RefreshHeroesForImportMessage.h"
@@ -41,6 +37,10 @@ extern CRules *g_rules;
 #include "ECFileAccess/FileAccess.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+
+extern CRules *g_rules;
+
+#pragma intrinsic(_ReadWriteBarrier)
 class LocString;
 
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
@@ -73,7 +73,6 @@ extern const unsigned int DAT_00AF0458;
 extern CClientOptions *g_ClientOptions;
 
 extern ECBase::ECString g_emptyString;
-
 
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 

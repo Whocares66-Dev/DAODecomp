@@ -1,7 +1,6 @@
 #include "PCH/GamePCH.h"
 #include "PlayerSteering.h"
 #include "MapWithDescriptor.h"
-typedef unsigned long DWORD;
 #include "Angle.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
@@ -9,6 +8,8 @@ typedef unsigned long DWORD;
 #include "GameModeExplore.h"
 #include "Input.h"
 #include "MovementPath.h"
+
+typedef unsigned long DWORD;
 class CCCreature;
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 inline bool KeyDown(const int &key)
@@ -363,7 +364,7 @@ void PlayerSteering::Update(float dt)
     changed = 0;
 }
 
-// Folded with Stub::NoOp (0x005BDCF0) — referenced by CCCreatureLifecycle.cpp.
+// Folded with Stub::NoOp (0x005BDCF0) â€” referenced by CCCreatureLifecycle.cpp.
 PlayerSteering::~PlayerSteering()
 {
 }

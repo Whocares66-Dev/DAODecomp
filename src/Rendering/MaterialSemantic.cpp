@@ -29,18 +29,13 @@
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
 #include "Resources.h"
-
-namespace Graphics
-{
-
-}
-
-// The legacy effects header carries private dependency stand-ins that conflict
-// with the consolidated Graphics class and the standard library.
 #include "ECBase/ECString.h"
+#undef Core
+#include "Graphics/Material.h"
+#include "Graphics/MaterialTechnique.h"
+
 namespace Renderer { class FrameBufferResource; }
 namespace GraphicsStructures { class SpeedTreeInstance; }
-#undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
@@ -75,12 +70,6 @@ extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
 {
-namespace ShadowMaps
-{
-
-
-} // namespace ShadowMaps
-
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -89,11 +78,6 @@ void *__cdecl GetColorCurveTextureRef();
 extern bool g_forceSimplePixelShader;
 
 extern bool g_materialGlobalFlag;
-
-namespace Multithreading
-{
-
-}
 
 extern unsigned int g_graphicsThreadId;
 
@@ -107,8 +91,6 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
-#include "Graphics/Material.h"
-#include "Graphics/MaterialTechnique.h"
 namespace Graphics { class GraphicsDriver; }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

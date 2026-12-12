@@ -10,13 +10,11 @@
 #include "dao_vc8_intrin.h"
 #include <new>
 #include "GraphicsStructures/ZeroVector4.h"
-
-
-extern const unsigned int DAT_00AF046C;
-
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Animation/RandomWaveController.h"
+
+extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x0055F460
 void GraphicsStructures::ObjectNodeLightProbeBlueprint::ClearIrradiance()

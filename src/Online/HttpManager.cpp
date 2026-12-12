@@ -3,11 +3,6 @@
 #include "Math/MathPi.h"
 #include <limits>
 #include "Diagnostics.h"
-
-// File-scope math constants in .rdata (0x00AEBA1C..0x00AEBA27) preceding ATL statreg pointers.
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kHttpManagerZero = 0.0f;         // 0x00AEBA24
-
 #include "ATL/statreg.h"
 #include "HttpManager.h"
 #include "ECBase/ECString.h"
@@ -17,6 +12,9 @@ extern const float kHttpManagerZero = 0.0f;         // 0x00AEBA24
 #include "GameModePregame.h"
 #include "DirtySDK/ProtoHttp.h"
 
+// File-scope math constants in .rdata (0x00AEBA1C..0x00AEBA27) preceding ATL statreg pointers.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kHttpManagerZero = 0.0f; // 0x00AEBA24
 
 __forceinline void LOG(ECBase::ECString &s)
 {

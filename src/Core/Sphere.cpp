@@ -20,13 +20,11 @@
 #include "GraphicsStructures.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/TemplateView.h"
 
 namespace Renderer
 {
-namespace ShadowMaps
-{
-
-} // namespace ShadowMaps
 
 class RenderContext;
 
@@ -43,9 +41,6 @@ extern float g_emitterLodDistance0[3];
 extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
-
-#include "Gff4/ImageView.h"
-#include "Gff4/TemplateView.h"
 
 // From src/Core/0x004D4F40_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x004D4F40

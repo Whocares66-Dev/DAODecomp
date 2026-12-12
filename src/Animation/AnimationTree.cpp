@@ -6,20 +6,18 @@
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
-
-using namespace Animation;
-
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
 #include "Animation/BlendNode.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
-
 #include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
+
+using namespace Animation;
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -28,11 +26,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 template <>
 ECBase::ECHashMap<const wchar_t *, unsigned int>::Cursor ECBase::ECHashMap<const wchar_t *, unsigned int>::FindCursor(
     const wchar_t *const &key);
-
-namespace Gff4
-{
-
-}
 
 __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
 {

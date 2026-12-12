@@ -4,10 +4,9 @@
 #include "Renderer/RenderContext.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/PointUA4f.h"
+#include "Math/Vector3f.h"
 
 extern Renderer::RenderContext g_viewState;
-
-#include "Math/Vector3f.h"
 
 // From src/Rendering/0x00465F20_Renderer_RenderContext_GetViewMatrix.cpp
 // FUNCTION: 0x00465F20

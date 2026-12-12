@@ -1,5 +1,17 @@
 #include "PCH/CorePCH.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "Animation/AnimationTree.h"
+#include "Animation/ModelAnimation.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialPixelShader.h"
+#include "Graphics/MaterialState.h"
+#include "Graphics/Texture.h"
+#include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "Graphics/MaterialVertexShader.h"
+#include "GraphicsStructures/Morph.h"
+#include "Multithreading/SynchSafePointerBodies.h"
 
 namespace Graphics
 {
@@ -29,19 +41,6 @@ template <>
 SynchSafePointer<Graphics::MaterialShader> &SynchSafePointer<Graphics::MaterialShader>::operator=(
     Graphics::MaterialShader *object);
 } // namespace Multithreading
-
-#include "Animation/AnimationTree.h"
-#include "Animation/ModelAnimation.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/MaterialPixelShader.h"
-#include "Graphics/MaterialState.h"
-#include "Graphics/Texture.h"
-#include "GraphicsStructures/Mesh.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "Graphics/MaterialVertexShader.h"
-#include "GraphicsStructures/Morph.h"
-#include "Multithreading/SynchSafePointerBodies.h"
 
 // Targets with the vbptr at +4 use the Remove and const AddHolder entry points.
 // CopyFrom (0x004F71A0) and Release (0x00538F30) for Morph are specialized in MorphCopyFrom.cpp / MorphRelease.cpp.

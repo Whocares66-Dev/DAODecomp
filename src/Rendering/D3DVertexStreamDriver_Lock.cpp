@@ -8,22 +8,16 @@
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "ECMemory/ECMemory.h"
-
-namespace ECMemory
-{
-
-}
-
-void *__cdecl memset(void *dst, int value, unsigned int count);
-
-void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
 #include "Console/ConsoleString.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include <string>
 #include "Graphics/MemoryFootprintTally.h"
+
+void *__cdecl memset(void *dst, int value, unsigned int count);
+
+void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 // From src/App/0x008449A0_Console_ConsoleString_SetText.cpp
 

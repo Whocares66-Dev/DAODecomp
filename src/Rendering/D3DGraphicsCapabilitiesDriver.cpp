@@ -11,7 +11,7 @@
 #include "AMDMultiGPU.h"
 #include "Diagnostics.h"
 #include "NVAPI_unit_01.h"
-
+#include "Graphics/ISceneInstance.h"
 
 namespace D3DDriver
 {
@@ -19,13 +19,10 @@ bool __cdecl NvapiStatusIsError(int status);
 
 }
 
-
 #define DAO_LOG(line, ...)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log(EngineServices::GetLog(), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
                __VA_ARGS__)
-
-#include "Graphics/ISceneInstance.h"
 
 // FUNCTION: 0x0086E020
 bool D3DDriver::NvapiStatusIsError(int status)

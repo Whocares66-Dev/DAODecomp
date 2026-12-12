@@ -23,13 +23,11 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
+#include "CClientExoApp.h"
+#include "Physics/NxConversions.h"
 
 extern "C" int __cdecl isdigit(int);
 
-
-
-#include "CClientExoApp.h"
-#include "Physics/NxConversions.h"
 namespace Physics
 {
 struct MeshFootprint;

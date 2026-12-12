@@ -63,9 +63,10 @@
 #include "Gff4/StructReader.h"
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECDynArrayOps.h"
-class NxMaterial;
 #include <vector>
 #include "Physics/NxConversions.h"
+
+class NxMaterial;
 
 namespace Physics
 {
@@ -161,12 +162,7 @@ void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
 void __fastcall EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
                                              const unsigned int *unused, const unsigned int &key);
 
-
 NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
-
-
-
-
 
 } // namespace Physics
 
@@ -251,11 +247,6 @@ inline __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::co
 template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(
     const ECBase::ECString &key);
 
-
-
-
-
-
 // 0x00823A00 (89 bytes): DAOAddressLibrary names this std::vector<NxGroupsMask>::back;
 // its body is ECDynArray<NxGroupsMask>::Back (returns s_default when empty).
 template <> inline __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back()
@@ -269,7 +260,6 @@ template <> inline __declspec(noinline) Physics::FilterOps &std::vector<Physics:
 {
     return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<Physics::FilterOps>::s_default;
 }
-
 
 template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
 

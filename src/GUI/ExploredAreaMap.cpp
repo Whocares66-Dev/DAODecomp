@@ -9,6 +9,12 @@
 #include "Journal.h"
 #include "MapNoteList.h"
 #include "CharGen.h"
+#include "GUI/GUIMap.h"
+#include "GUI/GUISystem.h"
+#include "Game/ScriptConstants.h"
+#include "GUI/GUIMain.h"
+#include "GameModePartyPicker.h"
+
 namespace GUI { class GUIMap; }
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -17,12 +23,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 GUI::GUIMap *__cdecl GetFullMapScene();
 
 extern CClientOptions *g_ClientOptions;
-
-#include "GUI/GUIMap.h"
-#include "GUI/GUISystem.h"
-#include "Game/ScriptConstants.h"
-#include "GUI/GUIMain.h"
-#include "GameModePartyPicker.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -36,7 +36,6 @@ namespace CharGen
 extern wchar_t *s_rimNames[2];
 
 extern unsigned s_rimCount;
-
 
 } // namespace CharGen
 

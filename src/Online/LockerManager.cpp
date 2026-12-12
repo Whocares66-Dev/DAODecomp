@@ -9,11 +9,6 @@
 #include <limits>
 #include "FeslCore.h"
 #include "Diagnostics.h"
-
-// File-scope math constants in .rdata (0x00AEBE68..0x00AEBE73) preceding ATL statreg pointers.
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kLockerManagerZero = 0.0f; // 0x00AEBE70
-
 #include "ATL/statreg.h"
 #include "LockerUploadRequest.h"
 #include "LockerDownloadRequest.h"
@@ -54,6 +49,10 @@ extern const float kLockerManagerZero = 0.0f; // 0x00AEBE70
 #include "Fesl/DomainPartition.h"
 #include <stdlib.h>
 #include <string>
+
+// File-scope math constants in .rdata (0x00AEBE68..0x00AEBE73) preceding ATL statreg pointers.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kLockerManagerZero = 0.0f; // 0x00AEBE70
 
 namespace DirtySDK
 {

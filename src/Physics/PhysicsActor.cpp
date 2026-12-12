@@ -42,6 +42,14 @@
 #include "Math/Vector4f.h"
 #include "GeodesicSphere.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "Math/Matrix4x4f.h"
+#include "Multithreading/Mutex.h"
+#include "Physics/ISimulatable.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/PhysicsAllocator.h"
+#include "D3DDriver/D3DTexture2D.h"
+#include "Physics/NxConversions.h"
+
 class NxQuat;
 
 template __declspec(noinline) void std::vector<Physics::ShapeRef>::resize(size_type count);
@@ -68,18 +76,9 @@ void __cdecl DestroyActorUserRecord(NxActor *actor);
 
 void __cdecl DestroyShapeUserRecord(NxShape *shape);
 
-
 unsigned int s_randomSeed; // 0x00C398A0
 
 } // namespace Physics
-
-#include "Math/Matrix4x4f.h"
-#include "Multithreading/Mutex.h"
-#include "Physics/ISimulatable.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/PhysicsAllocator.h"
-#include "D3DDriver/D3DTexture2D.h"
-#include "Physics/NxConversions.h"
 
 namespace Physics
 {

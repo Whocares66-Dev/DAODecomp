@@ -40,10 +40,6 @@
 #include "Geometry.h"
 #include "GraphicsStructures.h"
 #include "Math/Math.h"
-namespace GraphicsStructures
-{
-class ObjectNodeCrust;
-}
 #include "GraphicsStructures/CrustHookMap.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "Quaternion.h"
@@ -84,6 +80,11 @@ class ObjectNodeCrust;
 #include "Gff4/FlatFile.h"
 #include "EC/ModelPlacementOverrides.h"
 #include <stdlib.h>
+
+namespace GraphicsStructures
+{
+class ObjectNodeCrust;
+}
 class IRoomLayout;
 namespace Graphics
 {
@@ -275,20 +276,12 @@ static __forceinline void Homog(const float *v, float *out)
     out[2] = inv * v[2];
 }
 
-namespace Geometry
-{
-
-} // namespace Geometry
 extern ECBase::ECString g_headBaseNodeName;
 
 extern ECBase::ECString g_mouthBaseNodeName;
 
 extern ECBase::ECString g_neckNodeName;
 
-namespace Math
-{
-
-} // namespace Math
 __forceinline float LengthSquared(Math::Matrix4x4f::Row v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
@@ -307,10 +300,6 @@ __forceinline float Midpoint(float a, float b)
     return a + (b / 2.0);
 }
 
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
 
@@ -327,10 +316,6 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
     return storage;
 }
 
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 __forceinline void SetVec3(float *out, float x, float y, float z)
@@ -340,10 +325,6 @@ __forceinline void SetVec3(float *out, float x, float y, float z)
     out[2] = z;
 }
 
-namespace Geometry
-{
-
-} // namespace Geometry
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
 namespace GraphicsStructures
@@ -4461,10 +4442,6 @@ bool GraphicsStructures::Object::HasPhysicsNodes()
     return count != 0;
 }
 
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
 // The world translation is the matrix's last column; the orientation comes
 // from the matrix scaled by the object's uniform scale.
 static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,

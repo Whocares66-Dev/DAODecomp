@@ -34,11 +34,9 @@
 #include "GeodesicSphere.h"
 #include <math.h>
 #include <xmmintrin.h>
-
-namespace Console
-{
-
-}
+#include <stddef.h>
+#include <new>
+#include "Physics/ErrorStream.h"
 
 namespace Physics
 {
@@ -48,18 +46,8 @@ int __cdecl ToNxPlatform(int *platform);
 
 } // namespace Physics
 
-#include <stddef.h>
-#include <new>
-
 // 0x004136A0 ECMemory::ReallocateOrAllocate: cdecl, two stack arguments (ptr,
 // size).
-
-namespace ECMemory
-{
-
-}
-
-#include "Physics/ErrorStream.h"
 
 bool g_physicsReportErrors = true;
 

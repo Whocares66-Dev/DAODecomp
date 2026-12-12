@@ -17,51 +17,15 @@
 #include "AttachRuneToItemMessage.h"
 #include "DetachRuneFromItemMessage.h"
 #include "SetSoundSetMessage.h"
-
-Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
-
-namespace Messages
-{
-extern int s_classInfo[1];
-
-} // namespace Messages
-Messages::ClassInfo RotatePaperdollRightMessage::s_classInfo = {-1, 0};
-
-Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
-
 #include "GUI/DialogBoxClosedMessage.h"
-
-Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
-
 #include "SetFullScreenGUIMessage.h"
 #include "ToggleFullScreenGUIMessage.h"
 #include "PopGUIScreenMessage.h"
 #include "CycleFullScreenGUILeftMessage.h"
 #include "HideFullScreenGUIMessage.h"
-
-Messages::ClassInfo HideFullScreenGUIMessage::s_classInfo = {-1, 0};
-
-int __cdecl atexit(void(__cdecl *func)(void));
-
 #include "ShowCraftingGUIMessage.h"
 #include "HideCraftingGUIMessage.h"
-
-Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
-
-Messages::ClassInfo HideCraftingGUIMessage::s_classInfo = {-1, 0};
-
-Messages::ClassInfo RepairItemMessage::s_classInfo = {-1, 0};
-
-Messages::ClassInfo AttachRuneToItemMessage::s_classInfo = {-1, 0};
-
-Messages::ClassInfo DetachRuneFromItemMessage::s_classInfo = {-1, 0};
-
-Messages::ClassInfo SetSoundSetMessage::s_classInfo = {-1, 0};
-
 #include "PlaySoundSetEntryMessage.h"
-
-Messages::ClassInfo PlaySoundSetEntryMessage::s_classInfo = {-1, 0};
-
 #include "GUI/ShowInventoryGUIMessage.h"
 #include "GUI/HideInventoryGUIMessage.h"
 #include "GUI/ShowJournalGUIMessage.h"
@@ -88,7 +52,6 @@ Messages::ClassInfo PlaySoundSetEntryMessage::s_classInfo = {-1, 0};
 #include "GUI/TestSoundSetMessage.h"
 #include "GUI/StartDraggingMessage.h"
 #include "GUI/StopDraggingMessage.h"
-Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
 #include "GUI/DragonAgeGUISystem.h"
 #include "MapWithDescriptor.h"
 #include "GUI/GUISystem.h"
@@ -202,6 +165,39 @@ Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
 #include "Ability.h"
 #include "CCObject.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
+
+Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
+
+namespace Messages
+{
+extern int s_classInfo[1];
+
+} // namespace Messages
+Messages::ClassInfo RotatePaperdollRightMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo HideFullScreenGUIMessage::s_classInfo = {-1, 0};
+
+int __cdecl atexit(void(__cdecl *func)(void));
+
+Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo HideCraftingGUIMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo RepairItemMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo AttachRuneToItemMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo DetachRuneFromItemMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo SetSoundSetMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo PlaySoundSetEntryMessage::s_classInfo = {-1, 0};
+
+Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo = {-1, 0};
 
@@ -4104,10 +4100,6 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLo
     return result;
 }
 
-namespace Messages
-{
-
-} // namespace Messages
 // FUNCTION: 0x00613B40
 GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     : GUISystem(), attr138(-1), attr148(true), field158(0.0f), selectedChar(0xffffffff), attr194(false), attr1a4(0),

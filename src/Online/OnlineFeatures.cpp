@@ -14,11 +14,6 @@
 #include "Math/Matrix4x4f.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "WorldMap.h"
-
-// File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kOnlineFeaturesZero = 0.0f; // 0x00AE8818
-
 #include "ATL/statreg.h"
 #include "OnlineFeatures.h"
 #include "OfferManager.h"
@@ -118,6 +113,10 @@ extern const float kOnlineFeaturesZero = 0.0f; // 0x00AE8818
 #include <sstream>
 #include "ListWithDefault.h"
 
+// File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kOnlineFeaturesZero = 0.0f; // 0x00AE8818
+
 float DAT_00c2398c = std::numeric_limits<float>::infinity();
 
 double DAT_00c23990 = std::numeric_limits<double>::infinity();
@@ -172,10 +171,6 @@ struct LockerApiRef;
 
 } // namespace DirtySDK
 
-namespace DateTimeLocalization
-{
-
-} // namespace DateTimeLocalization
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
 {
 }
@@ -483,10 +478,6 @@ void ReConnectMessage::InitType()
 // Out of line in the exe for these elements (0x005B74E0, 0x00478240,
 // 0x004782A0).
 
-namespace ATL
-{
-
-} // namespace ATL
 template <> OnlineRec24 *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n);
 
 // FUNCTION: 0x00474500
@@ -4660,13 +4651,6 @@ using ECBase::ECString;
 
 extern unsigned char g_enablePlasmaLogging;
 
-namespace OC3Ent
-{
-namespace Face
-{
-
-} // namespace Face
-} // namespace OC3Ent
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 
 extern ECString g_emptyString;

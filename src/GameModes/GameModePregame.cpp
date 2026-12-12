@@ -4,7 +4,6 @@
 #include "PCH/GamePCH.h"
 #include "SmartData/Attribute.h"
 
-
 #include "GameMode.h"
 #include "MapWithDescriptor.h"
 #include "GameModeData.h"
@@ -24,16 +23,6 @@
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECHashParams.h"
-
-namespace SmartData
-{
-template <>
-bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
-    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
-
-}
-
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
@@ -41,11 +30,6 @@ bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNoti
 #include "SmartData/TokenManager.h"
 #include "GUI/DragonAgeGUISystem.h"
 #undef GameModeData
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern CClientExoApp *g_clientExoApp;
-
 #include "GameModePregame.h"
 #include "AddInsManager.h"
 #include "CClientOptions.h"
@@ -61,6 +45,19 @@ extern CClientExoApp *g_clientExoApp;
 #include "SoundManager.h"
 #include "IGUISystem.h"
 #include "GUI/GUICredits.h"
+
+namespace SmartData
+{
+template <>
+bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
+
+}
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern CClientExoApp *g_clientExoApp;
 
 namespace ECBase
 {

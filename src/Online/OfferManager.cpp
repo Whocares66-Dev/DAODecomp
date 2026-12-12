@@ -6,13 +6,6 @@
 #include "Math/MathPi.h"
 #include <limits>
 #include "Diagnostics.h"
-
-// File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kOfferManagerZero = 0.0f;         // 0x00AEC330
-extern const float kOfferManagerStep = 0.01f;        // 0x00AEC334
-extern const float kOfferManagerHalf = 0.5f;         // 0x00AEC338
-
 #include <sstream>
 #include "SmartData/AttributeFormatters.h"
 #include "Offer.h"
@@ -26,12 +19,6 @@ extern const float kOfferManagerHalf = 0.5f;         // 0x00AEC338
 #include "CodexEntry.h"
 #include "OfferManager.h"
 #pragma intrinsic(_ReadWriteBarrier)
-
-namespace Online
-{
-void __cdecl ParseReleaseDate(ECBase::ECString &);
-
-} // namespace Online
 #include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
@@ -41,8 +28,6 @@ void __cdecl ParseReleaseDate(ECBase::ECString &);
 #include "ContentManager.h"
 #include "AddInsManager.h"
 #include "MD5.h"
-
-
 #include "CClientOptions.h"
 #include "EngineServices.h"
 #include "ECLog.h"
@@ -54,6 +39,18 @@ void __cdecl ParseReleaseDate(ECBase::ECString &);
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
+
+// File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kOfferManagerZero = 0.0f;  // 0x00AEC330
+extern const float kOfferManagerStep = 0.01f; // 0x00AEC334
+extern const float kOfferManagerHalf = 0.5f;  // 0x00AEC338
+
+namespace Online
+{
+void __cdecl ParseReleaseDate(ECBase::ECString &);
+
+} // namespace Online
 
 extern AddInsManager g_addInsManager;
 
@@ -221,7 +218,6 @@ Offer &Offer::operator=(const Offer &other)
     isOlderThanADay = other.isOlderThanADay;
     return *this;
 }
-
 
 // FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
 template const Offer *ECBase::ECDynArray<Offer>::At(unsigned int) const;

@@ -17,9 +17,6 @@
 #include "GraphicsStructures.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ShadowMaps.h"
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialManager.h"
 #include "Math/Matrix4x4f.h"
@@ -29,12 +26,10 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 #include "GraphicsStructures/ObjectNode.h"
 #include "Math/Vector3.h"
 
+extern Eclipse::IGraphicsInternal *g_graphics;
+
 namespace Renderer
 {
-namespace ShadowMaps
-{
-
-} // namespace ShadowMaps
 class RenderContext;
 
 } // namespace Renderer
@@ -271,10 +266,6 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
     }
 }
 
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
 GraphicsStructures::ClothWindChannel::ClothWindChannel()
 {
     target = 0.0f;

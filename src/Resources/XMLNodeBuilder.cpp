@@ -3,10 +3,9 @@
 
 #include "PCH/ResourcesPCH.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
+#include "ECMemory/ECMemory.h"
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
-#include "ECMemory/ECMemory.h"
 
 // From src/Resources/0x00852730_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp
 // FUNCTION: 0x00852730

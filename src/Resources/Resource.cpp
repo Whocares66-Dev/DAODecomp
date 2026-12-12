@@ -11,6 +11,7 @@
 #include "WStringMap.h"
 #include <string.h>
 #undef Yield
+#include <wchar.h>
 
 namespace Multithreading
 {
@@ -31,7 +32,6 @@ extern unsigned int g_streamingThreadId;
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
-#include <wchar.h>
 namespace Multithreading { class Task; }
 
 // FUNCTION: 0x004BE890

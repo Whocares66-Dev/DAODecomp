@@ -4,15 +4,16 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeClothBlueprint.h"
 #include <vector>
-namespace GraphicsStructures
-{
-class ClothAttachment;
-}
 #include "GraphicsStructures/ClothDescription.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"
 #include <new>
 #include "Physics/MemoryStream.h"
+
+namespace GraphicsStructures
+{
+class ClothAttachment;
+}
 
 // FUNCTION: 0x005B35C0
 GraphicsStructures::ObjectNodeClothBlueprint::ObjectNodeClothBlueprint()

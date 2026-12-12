@@ -8,6 +8,9 @@
 #include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
+#include "D3DDriver/D3DTextureMixIn.h"
+#include "D3DDriver/D3DPixelShader.h"
+#include "Graphics/Shader.h"
 
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy();
 
@@ -17,10 +20,6 @@ template void std::_Destroy_range<D3DDriver::ShaderParameter,
     std::_Nonscalar_ptr_iterator_tag);
 
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();
-
-#include "D3DDriver/D3DTextureMixIn.h"
-#include "D3DDriver/D3DPixelShader.h"
-#include "Graphics/Shader.h"
 
 // From src/Rendering/0x008740A0_Graphics_Shader_GetParameterByName.cpp
 // FUNCTION: 0x008740A0

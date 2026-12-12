@@ -45,13 +45,24 @@
 #include "Resources.h"
 #include <string>
 #include <vector>
+#include "GraphicsStructures/LoadMorph.h"
+#include <windows.h>
+#include "Math/Matrix4x4f.h"
+#include "Math/Float4.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Graphics.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialParam.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/ShadowMaps/Partition.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Geometry.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-namespace ECMemory
-{
-
-} // namespace ECMemory
 
 namespace
 {
@@ -95,32 +106,10 @@ extern const unsigned int DAT_00AF046C;
 
 extern unsigned char g_vfxModelLoadInProgress;
 
-namespace XMLParser2
-{
-
-} // namespace XMLParser2
-
-#include "GraphicsStructures/LoadMorph.h"
-
 extern ECBase::ECString g_mmhExtension;
 
 extern ECBase::ECString g_xmlExtension;
 
-#include <windows.h>
-#include "Math/Matrix4x4f.h"
-#include "Math/Float4.h"
-#include "Renderer/RenderContext.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Graphics.h"
-#include "Graphics/IAnimatable.h"
-#include "Graphics/IRenderable.h"
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/MaterialParam.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/ShadowMaps/Partition.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "Geometry.h"
 namespace Renderer
 {
 class FrameBufferResource;
@@ -167,10 +156,6 @@ extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
 {
-namespace ShadowMaps
-{
-
-} // namespace ShadowMaps
 
 void *__cdecl GetColorCurveTextureRef();
 
@@ -179,11 +164,6 @@ void *__cdecl GetColorCurveTextureRef();
 extern bool g_forceSimplePixelShader;
 
 extern bool g_materialGlobalFlag;
-
-namespace Multithreading
-{
-
-}
 
 extern unsigned int g_graphicsThreadId;
 

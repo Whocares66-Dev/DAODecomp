@@ -4,11 +4,6 @@
 #include "Math/MathEpsilon.h"
 #include "Math/MathPi.h"
 #include <limits>
-
-// File-scope math constants in .rdata (0x00AEE570..0x00AEE57B).
-// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
-extern const float kPrcGuiSharedZero = 0.0f;         // 0x00AEE578
-
 #include "PRCGUIShared.h"
 #include "AddInsManager.h"
 #include "Gff4/FlatFile.h"
@@ -35,6 +30,10 @@ extern const float kPrcGuiSharedZero = 0.0f;         // 0x00AEE578
 #include "SetOfferSeenMessage.h"
 #include "SmartData/TokenManager.h"
 #include "UpdateGameMessage.h"
+
+// File-scope math constants in .rdata (0x00AEE570..0x00AEE57B).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kPrcGuiSharedZero = 0.0f; // 0x00AEE578
 
 Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 

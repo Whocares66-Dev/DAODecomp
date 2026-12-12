@@ -7,6 +7,7 @@
 #include "Graphics/MaterialObjectManager.h"
 #include "Gff4/StructReader.h"
 #include "ECMemory/Pools.h"
+#include "IntLimits.h"
 
 extern const unsigned int DAT_00AF0468;
 
@@ -15,14 +16,7 @@ template __declspec(noinline) bool std::vector<Resources>::empty() const;
 template __declspec(noinline) void std::vector<Multithreading::SynchSafePointer<Graphics::MaterialObject> >::push_back(
     const Multithreading::SynchSafePointer<Graphics::MaterialObject> &value);
 
-#include "IntLimits.h"
-
 extern ECBase::ECString g_emptyString;
-
-namespace ECMemory
-{
-
-}
 
 void _invalid_parameter_noinfo();
 

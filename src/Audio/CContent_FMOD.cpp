@@ -22,6 +22,8 @@
 #include "SoundSettings.h"
 #include "Diagnostics.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
+#include <vector>
+
 namespace EclipsePrivate
 {
 class CContent;
@@ -30,7 +32,6 @@ namespace FMOD
 {
 class Event;
 }
-#include <vector>
 
 extern FMOD::System *g_fmodSystem;
 

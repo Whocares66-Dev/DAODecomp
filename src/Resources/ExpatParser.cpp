@@ -5,6 +5,13 @@
 #include "XMLParser2/ExpatParser.h"
 #include "ECMemory/Pools.h"
 #include "Renderer/SubmissionQueueProgram.h"
+#include "XMLParser3000/ExpatParser.h"
+#include "ECBase/ECString.h"
+#include "XMLParser2/ExpatApi.h"
+#include "Online/NameValueMap.h"
+#include "XMLParser3000/XMLNodeBuilder.h"
+#include "XMLParser2/XMLParser.h"
+#include "XMLParser2/IXMLParser.h"
 
 extern "C"
 {
@@ -12,12 +19,6 @@ extern "C"
 
     void __cdecl XML_ParserFree(void *parser);
 }
-
-#include "XMLParser3000/ExpatParser.h"
-#include "ECBase/ECString.h"
-#include "XMLParser2/ExpatApi.h"
-#include "Online/NameValueMap.h"
-#include "XMLParser3000/XMLNodeBuilder.h"
 
 extern "C"
 {
@@ -33,16 +34,6 @@ extern "C"
 }
 
 template __declspec(noinline) void std::vector<XMLParser3000::XMLNodeBuilder *>::resize(size_type);
-
-#include "XMLParser2/XMLParser.h"
-
-namespace XMLParser2
-{
-
-
-} // namespace XMLParser2
-
-#include "XMLParser2/IXMLParser.h"
 
 // FUNCTION: 0x008514F0
 XMLParser2::ExpatParser::ExpatParser() throw()

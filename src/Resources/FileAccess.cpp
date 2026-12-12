@@ -5,6 +5,16 @@
 #include "ECFileAccess/FileAccess.h"
 #include "ECBase/ECString.h"
 #include "Clock.h"
+#include "ECFileAccess/DirectoryEntry.h"
+#include <new>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECList.h"
+#include <wchar.h>
+#undef RemoveDirectory
+#undef DeleteFile
+#undef CopyFile
+#include "ECFileAccess/Aliases.h"
+#include "EngineServices.h"
 
 class EngineServices;
 
@@ -14,10 +24,6 @@ unsigned __int64 g_FileReadBytes;
 
 unsigned __int64 g_FileReadMicroseconds;
 
-namespace Clock
-{
-
-} // namespace Clock
 unsigned __int64 g_FileWriteBytes;
 
 unsigned __int64 g_FileWriteMicroseconds;
@@ -29,19 +35,8 @@ namespace ECFileAccess
 bool CreateDirectory(const ECBase::ECString &path, bool recursive);
 
 } // namespace ECFileAccess
-#include "ECFileAccess/DirectoryEntry.h"
-#include <new>
 
 extern "C" int __cdecl _wcsnicmp(const wchar_t *a, const wchar_t *b, unsigned n);
-
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECList.h"
-#include <wchar.h>
-#undef RemoveDirectory
-#undef DeleteFile
-#undef CopyFile
-#include "ECFileAccess/Aliases.h"
-#include "EngineServices.h"
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 

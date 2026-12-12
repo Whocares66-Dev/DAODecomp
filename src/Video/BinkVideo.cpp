@@ -17,6 +17,8 @@
 #include "Graphics/Texture2D.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Gff4/FlatFile.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
 
@@ -46,7 +48,6 @@ namespace BinkVideo
 {
 D3DDriver::ShaderParameter *s_alphaPsAlpha;
 
-
 int s_alphaPsYplane;
 
 int s_alphaPsCrplane;
@@ -64,9 +65,6 @@ int s_noAlphaPsCrplane;
 int s_noAlphaPsCbplane;
 
 } // namespace BinkVideo
-
-#include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
 
 // From src/Video/0x004D68D0_BinkVideo_DestroyPlaneTextures.cpp
 // FUNCTION: 0x004D68D0

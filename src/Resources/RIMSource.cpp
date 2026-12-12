@@ -14,6 +14,8 @@
 #include "TexManager.h"
 #include <limits>
 #include "Diagnostics.h"
+#include "ResourceArray.h"
+#include "Renderer/SOSemanticOverride.h"
 
 extern const unsigned char DAT_00AF0460;
 
@@ -21,8 +23,6 @@ extern ECBase::ECString g_ddsExtension;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-#include "ResourceArray.h"
-#include "Renderer/SOSemanticOverride.h"
 namespace Multithreading { class Task; }
 
 // FUNCTION: 0x004CC0A0

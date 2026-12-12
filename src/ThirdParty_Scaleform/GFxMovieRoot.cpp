@@ -6,13 +6,6 @@
 #include "gfx/GFxTimers.h"
 #include "gfx/GFxCharacter.h"
 #include "GFxLoader.h"
-
-template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
-{
-    CheckProxy();
-    return GPtr<GFxASCharacter>(pObject);
-}
-
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxSprite.h"
@@ -40,15 +33,10 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "GFxFontManagerStates.h"
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObjectProto.h"
-
-
 #include "gfx/GFxConstShapeWithStyles.h"
 #include "gfx/GCompoundShape.h"
 #include "gfx/GFxMesh.h"
 #include "gfx/GFxRenderConfig.h"
-
-void __cdecl FUN_0094D0E0(void *);
-
 #include "gfx/GFxShapeWithStyles.h"
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxMovieDef.h"
@@ -63,9 +51,10 @@ void __cdecl FUN_0094D0E0(void *);
 #include "GFxURLBuilder.h"
 #include "gfx/GFxInputEventsQueue.h"
 #include "gfx/GFxButton.h"
-
 #include "gfx/GFxStream.h"
 #include "gfx/GFxShapeCharacterDef.h"
+
+void __cdecl FUN_0094D0E0(void *);
 
 // FUNCTION: 0x0094D2A0 GFxASCharacter::SetNoAdvanceLocalFlag
 

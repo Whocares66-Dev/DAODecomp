@@ -6,9 +6,6 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
 #include "GraphicsStructures/Dependency.h"
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "Math/VectorUA4f.h"
 #include <new>
@@ -22,6 +19,8 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Quaternion.h"
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // FUNCTION: 0x005B0A90
 unsigned GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetNodeSize()

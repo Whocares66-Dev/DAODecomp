@@ -7,19 +7,18 @@
 #include "ECMemory/Pools.h"
 #include <new>
 #include <wchar.h>
-
-namespace ECPrivate
-{
-void __cdecl LogPrintf(const wchar_t *fmt, ...);
-
-}
-
 #include <windows.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
 #include "ECMemory/PoolScope.h"
 #include "ECPrivate/Block.h"
+
+namespace ECPrivate
+{
+void __cdecl LogPrintf(const wchar_t *fmt, ...);
+
+}
 
 // FUNCTION: 0x004BB5E0
 ECPrivate::BlockPool::BlockPool()

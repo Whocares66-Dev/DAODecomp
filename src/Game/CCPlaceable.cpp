@@ -11,11 +11,6 @@
 #include "AI.h"
 #include "Math/Math.h"
 #include "SaveSchema.h"
-class ItemRepository;
-struct AnimationRequest;
-struct Command;
-
-// Out-of-line specializations already defined in other plain .objs (verified in measure.map).
 #define NOMINMAX
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -197,12 +192,6 @@ ECString operator+(const wchar_t *lhs, const ECString &rhs);
 
 }
 
-namespace SaveSchema
-{
-
-
-} // namespace SaveSchema
-
 // Out-of-line STL/engine specializations present in the game binary.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
@@ -380,16 +369,6 @@ __forceinline bool IteratorValid(ItemIteratorHandle &it)
 
 } // namespace
 
-namespace Geometry
-{
-
-}
-
-namespace Math
-{
-
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern CClientOptions *g_ClientOptions;
@@ -399,11 +378,6 @@ extern const unsigned char DAT_00B59407;
 extern unsigned char g_objectGlowEnabled;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Lod
-{
-
-}
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
@@ -510,7 +484,6 @@ bool CCPlaceable::CanGlow()
     return CCObject::CanGlow() ? true : false;
 }
 
-
 // FUNCTION: 0x0074BD00
 void CCPlaceable::SetGlow(int param_1)
 {
@@ -539,7 +512,6 @@ void CCPlaceable::SetGlow(int param_1)
         }
     }
 }
-
 
 // FUNCTION: 0x0074BD70
 void CCPlaceable::SetIsBodyBag(int flag)
@@ -2285,7 +2257,6 @@ int CCPlaceable::LoadFromStruct(Gff4::BlockRef *input)
     spawnHandled = 0;
     return 0;
 }
-
 
 // FUNCTION: 0x007500D0
 void CCPlaceable::RestoreState()

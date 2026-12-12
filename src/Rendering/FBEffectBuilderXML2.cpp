@@ -1,10 +1,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "ECMemory/StringAllocator.h"
 #include <string>
-
-// Keep the pool string copy out of line when constructing the filter material.
-typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > EffectString;
-
 #include "Renderer/FBEffectBuilderXML2.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferStage.h"
@@ -15,6 +11,9 @@ typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAl
 #include "Renderer/FrameBufferResource.h"
 #include "ECBase/ECString.h"
 #include <wchar.h>
+
+// Keep the pool string copy out of line when constructing the filter material.
+typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > EffectString;
 
 template __declspec(noinline) void std::list<int>::push_back(const int &);
 template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();

@@ -1,11 +1,6 @@
 #include "PCH/ResourcesPCH.h"
 #include "dao_vc8_intrin.h"
 #include "CBWCBlowFish.h"
-
-extern const unsigned int DAT_00AF0444;
-
-extern const unsigned int DAT_00AF0458;
-
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/ReadRequestTask.h"
 #include "Multithreading/ThreadManager.h"
@@ -14,6 +9,11 @@ extern const unsigned int DAT_00AF0458;
 #include "OnlineFeatures.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
+
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0458;
+
 namespace Multithreading
 {
 class Task;

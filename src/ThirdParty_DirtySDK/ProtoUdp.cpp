@@ -6,9 +6,10 @@
 #include "DirtySDK/NetCrit.h"
 #include "DirtySDK/Socket.h"
 #include <string.h>
+#include <windows.h>
+
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
-#include <windows.h>
 
 namespace DirtySDK
 {

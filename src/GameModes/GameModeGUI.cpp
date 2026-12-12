@@ -36,17 +36,16 @@
 #include "ShowPartyPickerMessage.h"
 #include "GameModeController.h"
 #include "GUI/DragonAgeGUISystem.h"
+#include "GameMode.h"
+#include "CameraRig.h"
+#include "IGUISystem.h"
+#include "LocString.h"
 
 Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GameModeGUI::s_classInfo = {-1, 0};
 
 extern LodManager g_lodManager;
-
-#include "GameMode.h"
-#include "CameraRig.h"
-#include "IGUISystem.h"
-#include "LocString.h"
 
 extern CClientExoApp *g_clientExoApp;
 

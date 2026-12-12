@@ -11,6 +11,12 @@
 #include "SmartData/IAttribute.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include <string.h>
+#include "SmartData/TokenStringObserver.h"
+#include "Messages/Observer.h"
+#include <sstream>
+#include "SmartData/AttributeFormatters.h"
+#include "AbilityInstance.h"
 
 ECBase::ECString SmartData::TokenManager::s_openBracket(L"[");
 ECBase::ECString SmartData::TokenManager::s_closeBracket(L"]");
@@ -23,10 +29,6 @@ SmartData::TokenManager *g_tokenManager;
 
 template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 
-#include <string.h>
-#include "SmartData/TokenStringObserver.h"
-#include "Messages/Observer.h"
-
 typedef std::vector<SmartData::IAttribute *> AttributePointers;
 
 typedef std::vector<SmartData::TokenPath> TokenPaths;
@@ -36,10 +38,6 @@ typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> TokenRoots;
 typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup> ObjectAttribute;
 
 typedef SmartData::Attribute<TokenRoots, SmartData::NamedMemberLookup> RootAttribute;
-
-#include <sstream>
-#include "SmartData/AttributeFormatters.h"
-#include "AbilityInstance.h"
 
 namespace SmartData
 {
