@@ -3,7 +3,7 @@
 // VisualEffectCache::VisualEffectEntry
 #include <windows.h>
 
-#include "TwoDimArrayCache/Entry.h"
+#include "TwoDimArrayCache.h"
 #include "WStringArray.h"
 #include "FixedArray.h"
 

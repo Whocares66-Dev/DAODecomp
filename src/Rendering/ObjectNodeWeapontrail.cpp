@@ -182,9 +182,9 @@ __forceinline void TransformPoint(Vector4f &out, Math::Matrix4x4f &matrix, float
 {
     Vector4f point(0.0f, 0.0f, z, 1.0f);
     Vector4f transformed;
-    const float *p = Math::Matrix4x4f::MultiplyVector4(&transformed.x, matrix.m, &point.x);
-    float scale = p[3] != 0.0f ? 1.0f / p[3] : 1.0f;
-    float px = p[0], py = p[1], pz = p[2];
+    const Math::Vector4f *p = Math::Matrix4x4f::MultiplyVector4(&transformed, matrix, point);
+    float scale = p->w != 0.0f ? 1.0f / p->w : 1.0f;
+    float px = p->x, py = p->y, pz = p->z;
     out.x = px * scale;
     out.y = scale * py;
     out.z = scale * pz;

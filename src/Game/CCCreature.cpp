@@ -2356,8 +2356,8 @@ void CCCreature::SetGlow(int param_1)
 // FUNCTION: 0x006A1BF0
 Vector3 *CCCreature::EyesLocal(Vector3 *out)
 {
-    __declspec(align(16)) float m[16];
-    __declspec(align(16)) float e[16];
+    Math::Matrix4x4f m;
+    Math::Matrix4x4f e;
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
@@ -2375,27 +2375,27 @@ Vector3 *CCCreature::EyesLocal(Vector3 *out)
             }
             if (left != 0 && right != 0)
             {
-                __declspec(align(16)) float v1[4];
-                __declspec(align(16)) float v2[4];
-                left->GetBindMatrices(m, e);
-                Math::Matrix4x4f::MultiplyVector4(v1, m, (float *)Math::Vector4f::UnitW());
-                right->GetBindMatrices(m, e);
-                Math::Matrix4x4f::MultiplyVector4(v2, m, (float *)Math::Vector4f::UnitW());
-                out->x = (v1[0] + v2[0]) * 0.5f;
-                out->y = (v1[1] + v2[1]) * 0.5f;
-                out->z = (v1[2] + v2[2]) * 0.5f;
+                Math::Vector4f v1;
+                Math::Vector4f v2;
+                left->GetBindMatrices(m.m, e.m);
+                Math::Matrix4x4f::MultiplyVector4(&v1, m, *Math::Vector4f::UnitW());
+                right->GetBindMatrices(m.m, e.m);
+                Math::Matrix4x4f::MultiplyVector4(&v2, m, *Math::Vector4f::UnitW());
+                out->x = (v1.x + v2.x) * 0.5f;
+                out->y = (v1.y + v2.y) * 0.5f;
+                out->z = (v1.z + v2.z) * 0.5f;
                 return out;
             }
             GraphicsStructures::ObjectNode *head;
             head = FindNodeNamed(model->AsAnimatable(), L"Head");
             if (head != 0)
             {
-                __declspec(align(16)) float v[4];
-                head->GetBindMatrices(m, e);
-                Math::Matrix4x4f::MultiplyVector4(v, m, (float *)Math::Vector4f::UnitW());
-                out->x = v[0];
-                out->y = v[1];
-                out->z = v[2];
+                Math::Vector4f v;
+                head->GetBindMatrices(m.m, e.m);
+                Math::Matrix4x4f::MultiplyVector4(&v, m, *Math::Vector4f::UnitW());
+                out->x = v.x;
+                out->y = v.y;
+                out->z = v.z;
                 return out;
             }
         }

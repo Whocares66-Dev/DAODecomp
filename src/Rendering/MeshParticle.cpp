@@ -11,8 +11,7 @@ extern const double g_randomScale15;
 namespace GraphicsStructures
 {
 unsigned int MeshParticleRandomSeed;
-
-}
+} // namespace GraphicsStructures
 
 inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 {
@@ -21,9 +20,10 @@ inline float Dot(const Math::Vector4f &a, const Math::Vector4f &b)
 
 extern const float DAT_00AFDD34;
 
-static inline Vector3 *AsVector3(Math::Vector4f &v)
+// The rotation routines read the first three lanes of an aligned vector.
+static inline const Vector3 *AsVector3(const __m128 &v)
 {
-    return reinterpret_cast<Vector3 *>(&v);
+    return reinterpret_cast<const Vector3 *>(&v);
 }
 
 static inline __m128 AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -49,18 +49,27 @@ static inline float VectorLength(const Math::Vector4f &v)
 }
 
 static inline const __m128 &RotateParticleVector(Math::Vector4f &out, const Quaternion &rotation,
-                                                 Math::Vector4f &vector)
+                                                 const Math::Vector4f &vector)
 {
-    return Quaternion::RotateVector(&out, &rotation, AsVector3(vector))->v;
+    return Quaternion::RotateVector(&out, &rotation, AsVector3(vector.v))->v;
 }
 
 static inline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float scale)
 {
     Math::Vector4f out;
-    out.x = v.x * scale;
-    out.y = v.y * scale;
-    out.z = v.z * scale;
+    ScaleXYZInto(out, v, scale);
     return out;
+}
+
+static inline unsigned NextParticleSeed(unsigned seed)
+{
+    return seed * 0x343fd + 0x269ec3;
+}
+
+static inline float SignedSpread(unsigned seed)
+{
+    int sample = (seed >> 16) & 0x7fff;
+    return static_cast<float>(sample * g_randomScale15 - 1.0);
 }
 
 // FUNCTION: 0x005AC5A0
@@ -150,9 +159,8 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
         }
         if (properties->flags2 & 1)
         {
-            const Vector3 *velocity3 = AsVector3(velocity);
-            if (distance <
-                sqrtf((velocity3->y * velocity3->y + velocity3->x * velocity3->x) + velocity3->z * velocity3->z) * dt)
+            const Math::Vector4f &speed = velocity;
+            if (distance < sqrtf((speed.y * speed.y + speed.x * speed.x) + speed.z * speed.z) * dt)
             {
                 age = -1.0f;
             }
@@ -160,37 +168,32 @@ void GraphicsStructures::MeshParticle::Update(const EmitterUpdateContext *emitte
     }
 }
 
-// From src/Rendering/0x005AC9A0_GraphicsStructures_MeshParticle_InitRoll.cpp
 // FUNCTION: 0x005AC9A0
-void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParameters *params, float base,
-                                                float range, const Quaternion *emitterRotation)
+void GraphicsStructures::MeshParticle::InitRoll(const EmitterUpdateContext *, const EmitterParameters *params,
+                                                float base, float range, const Quaternion *emitterRotation)
 {
-    Math::Vector4f r;
-    const Math::Vector4f axis(RotateParticleVector(r, *emitterRotation, const_cast<Math::Vector4f &>(params->vC0)));
-    MeshParticleRandomSeed = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
-    unsigned int uVar5 = MeshParticleRandomSeed >> 0x10;
+    Math::Vector4f rotated;
+    const Math::Vector4f axis(RotateParticleVector(rotated, *emitterRotation, params->vC0));
+    MeshParticleRandomSeed = NextParticleSeed(MeshParticleRandomSeed);
+    float t = SignedSpread(MeshParticleRandomSeed);
     spinAxis.v = axis.v;
-    float t = (float)((double)(int)(uVar5 & 0x7fff) * g_randomScale15 - 1.0);
     spinAngle = t * range + base;
 }
 
-// From
-// src/Rendering/0x005ACA20_GraphicsStructures_MeshParticle_GetOrientation.cpp
 // FUNCTION: 0x005ACA20
-void GraphicsStructures::MeshParticle::GetOrientation(Quaternion *outQuat, const float *dir)
+void GraphicsStructures::MeshParticle::GetOrientation(Quaternion *outQuat, const Math::Vector4f *direction)
 {
     float len2 = Dot(velocity, velocity);
     if (len2 > 0.0f)
     {
-        *outQuat = Quaternion::FromTo((const Vector3 *)dir, (const Vector3 *)&velocity.x);
+        *outQuat = Quaternion::FromTo(AsVector3(direction->v), AsVector3(velocity.v));
     }
     else
     {
-        *outQuat = Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)dir);
+        *outQuat = Quaternion::FromTo(AsVector3(Vector3f::UnitZ().simd), AsVector3(direction->v));
     }
-    Quaternion local_10;
-    Quaternion *b = Quaternion().FromAxisAngle(&spinAxis.x, spinAngle);
-    *outQuat = *Quaternion::Multiply(&local_10, *outQuat, *b);
+    Quaternion result;
+    *outQuat = *Quaternion::Multiply(&result, *outQuat, *Quaternion().FromAxisAngle(&spinAxis.x, spinAngle));
 }
 
 // The component pointers preserve the x87 operand load order.
@@ -213,49 +216,52 @@ static inline Math::Vector4f CrossSpreadAxis(const Math::Vector4f &velocity, con
     return Math::Vector4f(cross.v);
 }
 
+// RotateAboutAxis writes XYZ into the aligned output and returns that buffer.
+static inline const __m128 &RotateVelocity(Math::Vector4f &out, const Math::Vector4f &velocity,
+                                           const Math::Vector4f &axis, const float &angle)
+{
+    Vector3 *xyz = reinterpret_cast<Vector3 *>(&out);
+    const Vector3 *rotated = Vector3::RotateAboutAxis(xyz, AsVector3(velocity.v), AsVector3(axis.v), angle);
+    return *reinterpret_cast<const __m128 *>(rotated);
+}
+
 // FUNCTION: 0x005ACB00
 void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParameters *parameters,
                                                            const EmitterUpdateContext *__restrict emitter, float dt)
 {
-    unsigned int seed = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
+    unsigned int seed = NextParticleSeed(MeshParticleRandomSeed);
     MeshParticleRandomSeed = seed;
-    int sample = (seed >> 16) & 0x7fff;
-    float roll = (float)((double)sample * 3.0518509447574615e-05);
+    const double unitScale = 1.0f / 32767.0f;
+    double sample = static_cast<int>((seed >> 16) & 0x7fff);
+    float roll = static_cast<float>(sample * unitScale);
     float chance = parameters->invMovementSpreadUpdateDelay * dt;
     if (roll <= chance)
     {
-        Math::Vector4f *v = &velocity;
+        Math::Vector4f &speed = velocity;
         Math::Vector4f firstAxis;
         Math::Vector4f secondAxis;
         Math::Vector4f rotated;
-        firstAxis.v = FirstSpreadAxis(emitter->vectors[1], *v, &emitter->vectors[1].v.m128_f32[2], &v->v.m128_f32[1],
-                                      &v->v.m128_f32[2])
+        firstAxis.v = FirstSpreadAxis(emitter->vectors[1], speed, &emitter->vectors[1].v.m128_f32[2],
+                                      &speed.v.m128_f32[1], &speed.v.m128_f32[2])
                           .v;
-        secondAxis.v = CrossSpreadAxis(*v, firstAxis).v;
+        secondAxis.v = CrossSpreadAxis(speed, firstAxis).v;
 
         if (parameters->movementSpreadX != 0.0f)
         {
-            unsigned int next = seed * 0x343fd + 0x269ec3;
+            unsigned int next = NextParticleSeed(seed);
             MeshParticleRandomSeed = next;
-            int bits = (next >> 16) & 0x7fff;
-            float angle = (float)((double)bits * g_randomScale15 - 1.0) * parameters->movementSpreadX;
-            Vector3 *result = Vector3::RotateAboutAxis(AsVector3(rotated), AsVector3(*v), AsVector3(firstAxis), angle);
-            v->v = *reinterpret_cast<const __m128 *>(result);
+            float angle = SignedSpread(next) * parameters->movementSpreadX;
+            speed.v = RotateVelocity(rotated, speed, firstAxis, angle);
         }
         if (parameters->movementSpreadY != 0.0f)
         {
-            unsigned int next = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
+            unsigned int next = NextParticleSeed(MeshParticleRandomSeed);
             MeshParticleRandomSeed = next;
-            int bits = (next >> 16) & 0x7fff;
-            float angle = (float)((double)bits * g_randomScale15 - 1.0) * parameters->movementSpreadY;
-            Vector3 *result = Vector3::RotateAboutAxis(AsVector3(rotated), AsVector3(*v), AsVector3(secondAxis), angle);
-            v->v = *reinterpret_cast<const __m128 *>(result);
+            float angle = SignedSpread(next) * parameters->movementSpreadY;
+            speed.v = RotateVelocity(rotated, speed, secondAxis, angle);
         }
     }
 }
-
-// Keep the spin multiplier as a 32-bit x87 operand.
-#pragma float_control(precise, off, push)
 
 // FUNCTION: 0x005ACCE0
 void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(const EmitterUpdateContext *emitter,
@@ -273,11 +279,9 @@ void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(const Emitter
     {
         rotationSpeed = rotationSpeed + parameters->rotationalAcceleration * dt;
     }
-    float turn = dt * rotationSpeed;
+    double turn = dt * rotationSpeed;
     spinAngle = turn * s_twoPi + spinAngle;
 }
-
-#pragma float_control(pop)
 
 float GraphicsStructures::MeshParticle::s_twoPi = 6.2831855f;
 

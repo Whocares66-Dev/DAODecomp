@@ -373,7 +373,7 @@ void FloatyLayer::WorldToStage(const float *worldPos, float *x, float *y, bool *
             position.y = worldPos[1];
             position.z = worldPos[2];
             position.w = 1.0f;
-            camera->ProjectToScreen(&position.x, x, y, reinterpret_cast<char *>(onScreen));
+            camera->ProjectToScreen(position, x, y, reinterpret_cast<char *>(onScreen));
         }
         if (stageWidth > 0 && stageHeight > 0)
         {

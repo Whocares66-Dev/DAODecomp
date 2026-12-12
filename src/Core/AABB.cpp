@@ -306,13 +306,13 @@ bool AABB::IntersectSegment(const Vector4f *from, Vector4f *to, Vector4f *hit, v
     p.z = from->z;
     p.w = 1.0f;
 
-    Matrix4x4f::MultiplyVector4(&v.a.x, matrices[1].m, &p.x);
+    Matrix4x4f::MultiplyVector4(&v.a, matrices[1], p);
     p.x = to->x;
     p.y = to->y;
     p.z = to->z;
     p.w = 1.0f;
 
-    Matrix4x4f::MultiplyVector4(&v.b.x, matrices[1].m, &p.x);
+    Matrix4x4f::MultiplyVector4(&v.b, matrices[1], p);
     float invB = (v.b.w != 0.0f) ? 1.0f / v.b.w : 1.0f;
 
     v.q.x = v.b.x * invB;
@@ -330,11 +330,11 @@ bool AABB::IntersectSegment(const Vector4f *from, Vector4f *to, Vector4f *hit, v
         v.q.z = hit->z;
         v.q.w = 1.0f;
 
-        float *result = Matrix4x4f::MultiplyVector4(&v.c.x, matrices[0].m, &v.q.x);
-        p.x = result[0];
-        p.y = result[1];
-        p.z = result[2];
-        p.w = result[3];
+        Math::Vector4f *result = Matrix4x4f::MultiplyVector4(&v.c, matrices[0], v.q);
+        p.x = result->x;
+        p.y = result->y;
+        p.z = result->z;
+        p.w = result->w;
         p.NormalizeW();
         hit->v = p.v;
         if (params == 0 || ((char *)params)[6] != 1)

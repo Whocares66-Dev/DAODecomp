@@ -476,11 +476,9 @@ Physics::PrismaticJointPrototype::PrismaticJointPrototype() : JointPrototype()
 // From src/Physics/0x005AF3D0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x005AF3D0
 Physics::BoxShapePrototype::BoxShapePrototype()
-    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
+    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)),
+      dimensions(1.0f, 1.0f, 1.0f)
 {
-    unkE0 = 1.0f;
-    unkE4 = 1.0f;
-    unkE8 = 1.0f;
 }
 
 // From
@@ -647,11 +645,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeBoxDimensions(float x, f
 {
     if (shape != 0 && shapeType == 2)
     {
-        float v[4];
-        v[0] = x;
-        v[1] = y;
-        v[2] = z;
-        static_cast<Physics::BoxShapePrototype *>(shape)->vec0E0 = *(__m128 *)v;
+        static_cast<Physics::BoxShapePrototype *>(shape)->dimensions = Vector3f(x, y, z);
     }
 }
 

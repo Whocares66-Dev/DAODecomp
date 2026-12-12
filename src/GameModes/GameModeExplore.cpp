@@ -3299,13 +3299,13 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
             {
                 if (obj->ForScript_IsDead() == 0)
                 {
-                    float pos[4];
-                    pos[0] = obj->position.x;
-                    pos[1] = obj->position.y;
+                    Math::Vector4f pos;
+                    pos.x = obj->position.x;
+                    pos.y = obj->position.y;
                     a = 0;
-                    pos[2] = obj->position.z;
+                    pos.z = obj->position.z;
                     b = 0;
-                    pos[3] = 1.0f;
+                    pos.w = 1.0f;
                     char hit;
                     camera->ProjectToScreenInt(pos, &a, &b, &hit);
                     int pt[2];

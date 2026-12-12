@@ -2,58 +2,47 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <math.h>
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
-#include <xmmintrin.h>
-#include "Angle.h"
-#include "Quaternion.h"
-#include "Math/SineFade.h"
 #include "Math/Math.h"
 #include "Math_FloatsToHalfFloats.h"
+#include <string.h>
+
+// Binary32 uses a bias of 127 and binary16 uses 15.
+static const int kExponentBiasDifference = 127 - 15;
 
 // FUNCTION: 0x00A28440
 unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count)
 {
-    unsigned int i = 0;
-    if (i < count)
+    // The sign is read separately. VC8 reloads the source word for the exponent and mantissa.
+    const unsigned int *words = reinterpret_cast<const unsigned int *>(source);
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
+        unsigned short &half = dest[i];
+        half = 0;
+        half |= (words[i] >> 16) & 0x8000;
+
+        int exponent = static_cast<int>((words[i] >> 23) & 0xff) - kExponentBiasDifference;
+        if (exponent < 0)
+            exponent = 0;
+        int exponentBits = (exponent & 0x1f) << 10;
+
+        int mantissa = words[i] & 0x7fffff;
+        const int roundBit = (mantissa >> 12) & 1;
+        mantissa = (mantissa >> 13) & 0x3ff;
+        if (roundBit != 0)
         {
-            unsigned short &half = dest[i];
-            half = 0;
-            half |= (*reinterpret_cast<const unsigned int *>(&source[i]) >> 16) & 0x8000;
-
-            int exponent = ((*reinterpret_cast<const unsigned int *>(&source[i]) >> 23) & 0xff) - 112;
-            if (exponent < 0)
+            if (mantissa < 0x3ff)
             {
-                exponent = 0;
+                ++mantissa;
             }
-            int exponentBits = (exponent & 0x1f) << 10;
-
-            int mantissa = *reinterpret_cast<const unsigned int *>(&source[i]) & 0x7fffff;
-            int roundBit = (mantissa >> 12) & 1;
-            mantissa = (mantissa >> 13) & 0x3ff;
-            if (roundBit != 0)
+            else if (exponentBits < 0x1f)
             {
-                if (mantissa < 0x3ff)
-                {
-                    ++mantissa;
-                }
-                else if (exponentBits < 0x1f)
-                {
-                    mantissa = 0;
-                    ++exponentBits;
-                }
+                // The game compares and increments the already shifted exponent.
+                mantissa = 0;
+                ++exponentBits;
             }
-            half |= static_cast<unsigned short>(exponentBits);
-            half |= (mantissa);
-            ++i;
-        } while (i < count);
+        }
+        half |= static_cast<unsigned short>(exponentBits);
+        half |= static_cast<unsigned short>(mantissa);
     }
     return dest;
 }
@@ -64,17 +53,22 @@ namespace GraphicsStructures
 // FUNCTION: 0x00A284E0
 float *__cdecl ConvertFloat16ToFloat32(float *destination, unsigned short *source, unsigned int count)
 {
-    unsigned int *d = reinterpret_cast<unsigned int *>(destination);
-    unsigned int i;
-    for (i = 0; i < count; ++i)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        d[i] = 0;
-        unsigned int sign = (source[i] & 0xffff8000u) << 16;
-        d[i] = sign;
-        unsigned int exponent = (((source[i] >> 10) & 0x1fu) + 112u) << 23;
-        unsigned int mantissa = (source[i] & 0x3ffu) << 13;
-        d[i] |= exponent;
-        d[i] |= mantissa;
+        // The original writes zero and the sign before reading the exponent and mantissa.
+        float &output = destination[i];
+        const unsigned int zero = 0;
+        memcpy(&output, &zero, sizeof(output));
+        const unsigned int sign = (source[i] & 0x8000u) << 16;
+        memcpy(&output, &sign, sizeof(output));
+
+        // The game applies the bias to all exponents, including zero and 31.
+        const unsigned int exponent = (((source[i] >> 10) & 0x1fu) + kExponentBiasDifference) << 23;
+        const unsigned int mantissa = (source[i] & 0x3ffu) << 13;
+        const unsigned int signAndExponent = sign | exponent;
+        memcpy(&output, &signAndExponent, sizeof(output));
+        const unsigned int bits = signAndExponent | mantissa;
+        memcpy(&output, &bits, sizeof(output));
     }
     return destination;
 }

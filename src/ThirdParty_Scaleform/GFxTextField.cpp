@@ -1,81 +1,38 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-// The text field object of GFx 2.2.61 (exe 0x0091F890..0x0092F920), functions in exe order: the header-inline
-// COMDATs it emits first, GFxEditTextCharacter and its definition, GASTextFieldObject, GASTextFieldProto and
-// GASTextFieldCtorFunction, the text clipboard and key map.
+// GFx 2.2.61 text fields, ActionScript bindings, clipboard and key map.
 
 #define GFXTEXTIMAGEDESC_OUT_OF_LINE
-#include <wchar.h>
-#include "gfx/GStd.h"
-#include "gfx/GFunctions.h"
-// GFxString: reference-counted UTF-8 strings, and GFxWStringBuffer, a growable
-// wide-character buffer.
-#include <ctype.h>
-#include <wctype.h>
-#include "GFxString.h"
-#include "GStd.h"
-#include "gfx/GFxAction.h"
-#include "gfx/GFxObject.h"
-#include "gfx/GFxASString.h"
-#include "gfx/GFxValue.h"
-#include "gfx/Text/GFxStyledText.h"
-#include "gfx/GRange.h"
-#include "gfx/GUTF8Util.h"
 #include "gfx/GFxEditTextCharacter.h"
-#include "gfx/GFxNumber.h"
-#include "gfx/GFxPlayerImpl.h"
-#include "gfx/GFxSprite.h"
-#include "gfx/GFxLog.h"
-#include "gfx/GFxTextFormat.h"
-#include "gfx/GFxIMEManager.h"
-#include "gfx/GFxDisplayContext.h"
-#include "gfx/GFxBitmapData.h"
-#include "gfx/GFxAsBroadcaster.h"
-#include "gfx/GFxMovieDef.h"
-#include "gfx/Text/GFxTextEditorKit.h"
-#include "gfx/GASStyleSheetCtorFunction.h"
-
-#include <math.h>
-#include <string.h>
 #include "gfx/GASTextFieldCtorFunction.h"
-#include "gfx/GRenderer.h"
-#include "gfx/GFxCharacter.h"
-#include "gfx/GFxShape.h"
-#include "gfx/GFxShapeCharacterDef.h"
-#include "gfx/GFxStream.h"
-#include "gfx/GFxFontResource.h"
-#include "gfx/Text/GFxTextDocView.h"
-#include "gfx/GFxRectangle.h"
-#include "gfx/GFxMouse.h"
-#include "gfx/GFxLoadProcess.h"
-#include "gfx/GFxArray.h"
+#include "gfx/GASStyleSheetCtorFunction.h"
 #include "gfx/GASStyleSheetProto.h"
-#include "gfx/Text/GFxStyleSheet.h"
-#include <float.h>
-#include "gfx/GFxText.h"
-#include "gfx/GFxShapeWithStyles.h"
-#include "GRefCountBaseImpl.h"
+#include "gfx/GFxArray.h"
+#include "gfx/GFxAsBroadcaster.h"
+#include "gfx/GFxBitmapData.h"
+#include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxFontManager.h"
-#include "GFxFontManagerStates.h"
-#include "GFxTextImageDesc.h"
-#include "gfx/Text/GFxTextCore.h"
-#include "gfx/GFxObjectProto.h"
+#include "gfx/GFxFontResource.h"
+#include "gfx/GFxIMEManager.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxNumber.h"
+#include "gfx/GFxRectangle.h"
+#include "gfx/GFxShapeWithStyles.h"
+#include "gfx/GFxSprite.h"
 #include "gfx/GFxTagLoaders.h"
-#include "GFxTextClipboard.h"
-#include "gfx/GFxResourceHandle.h"
-#include "GFxResource.h"
-#include "gfx/GRefCount.h"
-#include "GFxResourceData/DataInterface.h"
-#include <windows.h>
-#include "gfx/GFxShapeBase.h"
-#include "gfx/GMath2D.h"
-#include "GFxFontCacheManager.h"
+#include "gfx/GFxTextFormat.h"
 #include "gfx/GFxTextLineBuffer.h"
-#include "gfx/GArray.h"
-#include "gfx/GFxRandom.h"
+#include "gfx/Text/GFxStyledText.h"
+#include "gfx/Text/GFxTextEditorKit.h"
+#include "GFxTextClipboard.h"
 #include "GFxTextKeyMap.h"
-#include "GFxTextFilter.h"
-#include "gfx/GFxButton.h"
-#include "gfx/GFxButtonCharacter.h"
+#include "gfx/GStd.h"
+#include "gfx/GUTF8Util.h"
+#include <string.h>
+#include <wchar.h>
+
+template __declspec(noinline) void GTL::garray_base<
+    GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(UPInt,
+                                                                                  const GFxTextKeyMap::KeyMapEntry &);
 
 template __declspec(noinline) void GTL::garray_base<
     GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
@@ -122,14 +79,12 @@ int gfc_stricmp(const char *dest, const char *src)
     return _stricmp(dest, src);
 }
 
-// From src/ThirdParty_Scaleform/0x0091F8A0_gfc_wcslen.cpp
 // FUNCTION: 0x0091F8A0
 UPInt gfc_wcslen(const wchar_t *text)
 {
     return wcslen(text);
 }
 
-// From src/ThirdParty_Scaleform/0x0091F8C0_GFxString_operator_equals.cpp
 // FUNCTION: 0x0091F8C0 GFxString::operator==
 
 // FUNCTION: 0x0091F910 GASString::~GASString
@@ -204,17 +159,7 @@ UPInt gfc_wcslen(const wchar_t *text)
 
 // FUNCTION: 0x0091FDD0 GFxASCharacter::GetStateChangeFlags
 
-// Tests for infinities and NaNs by checking the binary64 exponent.
-// FUNCTION: 0x0091FDE0
-int FUN_0091FDE0(double number)
-{
-    union {
-        double value;
-        unsigned __int64 bits;
-    } representation;
-    representation.value = number;
-    return (representation.bits & 0x7ff0000000000000ui64) == 0x7ff0000000000000ui64;
-}
+// FUNCTION: 0x0091FDE0 GASNumberUtil::IsNaNOrInfinity
 
 // FUNCTION: 0x0091FE10 GFxEditTextCharacter::SetDirtyFlag
 
@@ -291,7 +236,7 @@ const GFxWStringBuffer &GFxTextClipboard::GetText() const
 }
 
 // FUNCTION: 0x00920040
-void GFxTextClipboard::SetStyledText(class GFxStyledText *styledTextArg)
+void GFxTextClipboard::SetStyledText(GFxStyledText *styledTextArg)
 {
     if (pStyledText)
         pStyledText->Release();
@@ -301,10 +246,15 @@ void GFxTextClipboard::SetStyledText(class GFxStyledText *styledTextArg)
 }
 
 // FUNCTION: 0x00920070
-void GFxTextClipboard::SetTextAndStyledText(const wchar_t *textArg, UPInt lenArg, class GFxStyledText *styledTextArg)
+void GFxTextClipboard::SetTextAndStyledText(const wchar_t *textArg, UPInt lenArg, GFxStyledText *styledTextArg)
 {
     SetText(textArg, lenArg);
     SetStyledText(styledTextArg);
+}
+
+GFxStyledText *GFxTextClipboard::GetStyledText() const
+{
+    return pStyledText;
 }
 
 // FUNCTION: 0x009200A0 GASPrototype<GASTextFieldObject,GASEnvironment>::SetConstructor
@@ -314,42 +264,6 @@ void GFxTextClipboard::SetTextAndStyledText(const wchar_t *textArg, UPInt lenArg
 // FUNCTION: 0x00920130 TwipsToPixels<double>
 
 // FUNCTION: 0x00920140 PixelsToTwips<double>
-
-// FUNCTION: 0x00920150 std::find_lower_bound<KeyMapEntryComparator>
-
-class GFxStyledText *GFxTextClipboard::GetStyledText() const
-{
-    return pStyledText;
-}
-
-// FUNCTION: 0x009201A0 std::find_lower_bound<KeyCodeComparator>
-
-// FUNCTION: 0x009201F0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::operator=
-
-// FUNCTION: 0x00920240 GASString::operator=
-
-// FUNCTION: 0x00920270 GASObjectInterface::SetConstMemberRaw
-
-// FUNCTION: 0x009202F0 GASObjectInterface::SetConstMemberRaw
-
-// FUNCTION: 0x00920370 GASObjectInterface::GetConstMemberRaw
-
-// FUNCTION: 0x009203E0 GASObjectInterface::Get__constructor__
-
-// FUNCTION: 0x00920440 GASObject::Set__proto__
-
-// FUNCTION: 0x009204C0 GFxFontHandle::GFxFontHandle
-
-// From src/ThirdParty_Scaleform/0x00920540_FUN_00920540.cpp
-// FUNCTION: 0x00920540
-inline __declspec(noinline) GFxTextImageDesc::GFxTextImageDesc() throw()
-    : BaseLineX(0), BaseLineY(0), ScreenWidth(0), ScreenHeight(0)
-{
-}
-
-// FUNCTION: 0x00920570 GFxTextParagraphFormat::GFxTextParagraphFormat
-
-// FUNCTION: 0x009205B0 GFxTextParagraphFormat::~GFxTextParagraphFormat
 
 namespace
 {
@@ -370,9 +284,36 @@ struct KeyCodeComparator
 };
 
 } // namespace
-template __declspec(noinline) void GTL::garray_base<
-    GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(UPInt,
-                                                                                  const GFxTextKeyMap::KeyMapEntry &);
+
+// FUNCTION: 0x00920150 std::find_lower_bound<KeyMapEntryComparator>
+
+// FUNCTION: 0x009201A0 std::find_lower_bound<KeyCodeComparator>
+
+// FUNCTION: 0x009201F0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::operator=
+
+// FUNCTION: 0x00920240 GASString::operator=
+
+// FUNCTION: 0x00920270 GASObjectInterface::SetConstMemberRaw
+
+// FUNCTION: 0x009202F0 GASObjectInterface::SetConstMemberRaw
+
+// FUNCTION: 0x00920370 GASObjectInterface::GetConstMemberRaw
+
+// FUNCTION: 0x009203E0 GASObjectInterface::Get__constructor__
+
+// FUNCTION: 0x00920440 GASObject::Set__proto__
+
+// FUNCTION: 0x009204C0 GFxFontHandle::GFxFontHandle
+
+// FUNCTION: 0x00920540
+inline __declspec(noinline) GFxTextImageDesc::GFxTextImageDesc() throw()
+    : BaseLineX(0), BaseLineY(0), ScreenWidth(0), ScreenHeight(0)
+{
+}
+
+// FUNCTION: 0x00920570 GFxTextParagraphFormat::GFxTextParagraphFormat
+
+// FUNCTION: 0x009205B0 GFxTextParagraphFormat::~GFxTextParagraphFormat
 
 // FUNCTION: 0x00920600 GFxStyledText::HTMLImageTagInfo::HTMLImageTagInfo
 
@@ -386,7 +327,6 @@ template __declspec(noinline) void GTL::garray_base<
 
 // FUNCTION: 0x009206A0 GASFunctionObject::GetObjectType
 
-// From src/ThirdParty_Scaleform/0x009206B0_FUN_009206B0.cpp
 // FUNCTION: 0x009206B0
 bool GASCFunctionObject::IsNull() const
 {
@@ -791,44 +731,13 @@ void GASTextFieldProto::getLineMetrics(const GASFnCall &fn)
             GFxTextDocView::LineMetrics metrics;
             if (index >= 0 && field->pDocument->GetLineMetrics(UInt(index), &metrics))
             {
-                void *storage = GRefCountBaseImpl::operator new(sizeof(GASObject));
-                GPtr<GASObject> object;
-                object.GetRawRef() = storage ? ::new (storage) GASObject(fn.Env) : 0;
-                {
-                    GASValue metric(GASValue::NUMBER);
-                    metric.NV.NumberValue = TwipsToPixels(static_cast<GASNumber>(metrics.Ascent));
-                    object->SetConstMemberRaw(fn.Env->GetSC(), "ascent", metric);
-                    if (metric.T.Type >= GASValue::STRING)
-                        metric.DropRefs();
-
-                    metric.T.Type = GASValue::NUMBER;
-                    metric.NV.NumberValue = TwipsToPixels(static_cast<GASNumber>(metrics.Descent));
-                    object->SetConstMemberRaw(fn.Env->GetSC(), "descent", metric);
-                    if (metric.T.Type >= GASValue::STRING)
-                        metric.DropRefs();
-
-                    metric.T.Type = GASValue::NUMBER;
-                    metric.NV.NumberValue = TwipsToPixels(static_cast<GASNumber>(metrics.Width));
-                    object->SetConstMemberRaw(fn.Env->GetSC(), "width", metric);
-                    if (metric.T.Type >= GASValue::STRING)
-                        metric.DropRefs();
-
-                    metric.T.Type = GASValue::NUMBER;
-                    metric.NV.NumberValue = TwipsToPixels(static_cast<GASNumber>(metrics.Height));
-                    object->SetConstMemberRaw(fn.Env->GetSC(), "height", metric);
-                    if (metric.T.Type >= GASValue::STRING)
-                        metric.DropRefs();
-
-                    metric.T.Type = GASValue::NUMBER;
-                    metric.NV.NumberValue = TwipsToPixels(static_cast<GASNumber>(metrics.Leading));
-                    object->SetConstMemberRaw(fn.Env->GetSC(), "leading", metric);
-                    if (metric.T.Type >= GASValue::STRING)
-                        metric.DropRefs();
-
-                    metric.T.Type = GASValue::NUMBER;
-                    metric.NV.NumberValue = TwipsToPixels(static_cast<GASNumber>(metrics.FirstCharXOff));
-                    object->SetConstMemberRaw(fn.Env->GetSC(), "x", metric);
-                }
+                GPtr<GASObject> object = *new GASObject(fn.Env);
+                object->SetConstMemberRaw(fn.Env->GetSC(), "ascent", TwipsToPixels(GASNumber(metrics.Ascent)));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "descent", TwipsToPixels(GASNumber(metrics.Descent)));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "width", TwipsToPixels(GASNumber(metrics.Width)));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "height", TwipsToPixels(GASNumber(metrics.Height)));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "leading", TwipsToPixels(GASNumber(metrics.Leading)));
+                object->SetConstMemberRaw(fn.Env->GetSC(), "x", TwipsToPixels(GASNumber(metrics.FirstCharXOff)));
                 fn.Result->SetAsObject(object);
             }
             else
@@ -1188,13 +1097,11 @@ GFxTextHighlightInfo GASTextFieldProto::ParseStyle(const GASFnCall &fn, UInt par
     return hinfo;
 }
 
-// From src/ThirdParty_Scaleform/0x00922880_FUN_00922880.cpp
 // FUNCTION: 0x00922880
 GFxTextClipboard::GFxTextClipboard() : GFxState(GFxState::State_TextClipboard), pStyledText(0)
 {
 }
 
-// From src/ThirdParty_Scaleform/0x009228C0_FUN_009228C0.cpp
 // FUNCTION: 0x009228C0
 GFxTextClipboard::~GFxTextClipboard()
 {
@@ -1600,9 +1507,8 @@ void GFxEditTextCharacter::CreateCompositionString()
 // FUNCTION: 0x00923DB0
 void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &)
 {
+    const UInt16 id = load->ReadU16();
     GFxStream *stream = load->GetStream();
-    UInt16 id = stream->ReadU16();
-    stream = load->GetStream();
     UInt flags = stream->ReadUInt(2);
     UInt grid = stream->ReadUInt(3);
     Float thickness = stream->ReadFloat();
@@ -1622,9 +1528,9 @@ void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &)
         GFxResource *resource = handle.GetResourcePtr();
         if (!resource)
             return;
-        if ((resource->GetResourceTypeCode() & 0xff00) == 0x8300)
+        if (resource->GetResourceType() == GFxResource::RT_EditTextDef)
             static_cast<GFxEditTextCharacterDef *>(resource)->SetAAForReadability();
-        else if ((resource->GetResourceTypeCode() & 0xff00) == 0x8200)
+        else if (resource->GetResourceType() == GFxResource::RT_TextDef)
             static_cast<GFxStaticTextCharacterDef *>(resource)->SetAAForReadability();
     }
 }
@@ -1734,18 +1640,6 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00924950 GFxFontHandle::Release
 
-// FUNCTION: 0x00924A40
-void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
-{
-    UInt16 id = load->ReadU16();
-    GFxEditTextCharacterDef *definition = new GFxEditTextCharacterDef;
-    load->LogParse("EditTextChar, id = %d\n", id);
-    definition->Read(load, tag.TagType);
-    load->AddResource(GFxResourceId(id), definition);
-    if (definition)
-        definition->Release();
-}
-
 // FUNCTION: 0x009249B0
 GFxEditTextCharacterDef::GFxEditTextCharacterDef()
     : FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0), RightMargin(0), Indent(0), Leading(0)
@@ -1757,6 +1651,16 @@ GFxEditTextCharacterDef::GFxEditTextCharacterDef()
     Color.SetBlue(0);
     Color.SetAlpha(255);
     TextRect.Clear();
+}
+
+// FUNCTION: 0x00924A40
+void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
+{
+    const UInt16 id = load->ReadU16();
+    GPtr<GFxEditTextCharacterDef> definition = *new GFxEditTextCharacterDef;
+    load->LogParse("EditTextChar, id = %d\n", id);
+    definition->Read(load, tag.TagType);
+    load->AddResource(GFxResourceId(id), definition);
 }
 
 // FUNCTION: 0x00924AF0
@@ -1883,7 +1787,6 @@ void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00925640 GFxTextFormat::~GFxTextFormat
 
-// From src/ThirdParty_Scaleform/0x009256D0_FUN_009256D0.cpp
 // FUNCTION: 0x009256D0
 void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextParagraphFormat *pparaFmt)
 {
@@ -1961,57 +1864,6 @@ void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextPar
     }
 }
 
-namespace
-{
-#pragma inline_depth(0)
-__forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *ranges, UPInt count,
-                                const GRange *pair, UPInt &i)
-{
-    do
-    {
-        if (ranges->Intersects(*pair))
-            return true;
-        ++i;
-        ++ranges;
-    } while (i < count);
-    return false;
-}
-
-} // namespace
-#pragma inline_depth()
-// FUNCTION: 0x009267E0
-void GFxEditTextCharacter::SetInitialFormatsAsDefault()
-{
-    GFxTextFormat text;
-    GFxTextParagraphFormat paragraph;
-    const GFxTextFormat *textFormat = pDocument->GetDefaultTextFormat();
-    const GFxTextParagraphFormat *paragraphFormat = pDocument->GetDefaultParagraphFormat();
-    if (!pDef->IsEmptyTextDef())
-    {
-        GetInitialFormats(&text, &paragraph);
-        if (textFormat)
-            text = textFormat->Merge(text);
-        if (paragraphFormat)
-            paragraph = paragraphFormat->Merge(paragraph);
-    }
-    else
-    {
-        if (textFormat)
-            text = *textFormat;
-        if (paragraphFormat)
-            paragraph = *paragraphFormat;
-
-        GFxTextFormat defaultText;
-        GFxTextParagraphFormat defaultParagraph;
-        defaultText.InitByDefaultValues();
-        defaultParagraph.InitByDefaultValues();
-        text = defaultText.Merge(text);
-        paragraph = defaultParagraph.Merge(paragraph);
-    }
-    pDocument->SetDefaultTextFormat(text);
-    pDocument->SetDefaultParagraphFormat(paragraph);
-}
-
 // FUNCTION: 0x00925AC0 GFxTextFormat::operator=
 
 // FUNCTION: 0x00925B50
@@ -2079,6 +1931,25 @@ GASObject *GFxEditTextCharacter::GetASObject()
     return ASTextFieldObj;
 }
 
+namespace
+{
+#pragma inline_depth(0)
+__forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *ranges, UPInt count,
+                                const GRange *pair, UPInt &i)
+{
+    do
+    {
+        if (ranges->Intersects(*pair))
+            return true;
+        ++i;
+        ++ranges;
+    } while (i < count);
+    return false;
+}
+
+} // namespace
+#pragma inline_depth()
+
 static __forceinline void RestoreLinkText(const GPtr<GFxTextDocView> &document,
                                           GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *range)
 {
@@ -2090,6 +1961,13 @@ static __forceinline void RestoreLinkText(const GPtr<GFxTextDocView> &document,
 // FUNCTION: 0x00925E10
 void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
 {
+    enum LinkAction
+    {
+        Activate,
+        Deactivate,
+        Hover,
+        Leave
+    };
     CSSHolder *s = pCSS.pObject;
     if (!s || !s->pASStyleSheet)
         return;
@@ -2098,7 +1976,7 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
     GRangeData<CSSHolder::UrlZone> *range;
     switch (action)
     {
-    case 0: {
+    case Activate: {
         unsigned slot = index;
         if (s->MouseSlots[slot].Index > 0)
         {
@@ -2133,7 +2011,7 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
         style = "a:active";
         break;
     }
-    case 1: {
+    case Deactivate: {
         if (s->MouseSlots[index].Index <= 0 || !s->MouseSlots[index].Active)
             return;
         pCSS->MouseSlots[index].Active = false;
@@ -2154,7 +2032,7 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
         }
         break;
     }
-    case 2: {
+    case Hover: {
         unsigned slot = index;
         if (s->MouseSlots[slot].Index > 0)
         {
@@ -2189,7 +2067,7 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
         style = "a:hover";
         break;
     }
-    case 3: {
+    case Leave: {
         if (s->MouseSlots[index].Index <= 0 || !s->MouseSlots[index].Hover)
             return;
         pCSS->MouseSlots[index].Hover = false;
@@ -2253,6 +2131,39 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
 // FUNCTION: 0x009265F0 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::insert
 
 // FUNCTION: 0x00926670 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::set_raw_capacity
+
+// FUNCTION: 0x009267E0
+void GFxEditTextCharacter::SetInitialFormatsAsDefault()
+{
+    GFxTextFormat text;
+    GFxTextParagraphFormat paragraph;
+    const GFxTextFormat *textFormat = pDocument->GetDefaultTextFormat();
+    const GFxTextParagraphFormat *paragraphFormat = pDocument->GetDefaultParagraphFormat();
+    if (!pDef->IsEmptyTextDef())
+    {
+        GetInitialFormats(&text, &paragraph);
+        if (textFormat)
+            text = textFormat->Merge(text);
+        if (paragraphFormat)
+            paragraph = paragraphFormat->Merge(paragraph);
+    }
+    else
+    {
+        if (textFormat)
+            text = *textFormat;
+        if (paragraphFormat)
+            paragraph = *paragraphFormat;
+
+        GFxTextFormat defaultText;
+        GFxTextParagraphFormat defaultParagraph;
+        defaultText.InitByDefaultValues();
+        defaultParagraph.InitByDefaultValues();
+        text = defaultText.Merge(text);
+        paragraph = defaultParagraph.Merge(paragraph);
+    }
+    pDocument->SetDefaultTextFormat(text);
+    pDocument->SetDefaultParagraphFormat(paragraph);
+}
 
 // FUNCTION: 0x00926AA0
 void GFxEditTextCharacter::RemoveIdImageDescAssoc(const char *id)
@@ -2319,7 +2230,6 @@ GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
 
 // FUNCTION: 0x00927150 std::ghash_set<enum GASBuiltinType,GPtr<GASObject> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject> > >
 
-// From src/ThirdParty_Scaleform/0x009272E0_FUN_009272E0.cpp
 // FUNCTION: 0x009272E0 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>,std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor> >
 
 // FUNCTION: 0x00927410 GASEnvironment::Drop1
@@ -2379,7 +2289,6 @@ void GFxEditTextCharacter::CommitCompositionString(const wchar_t *pstr, UPInt le
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009276F0_FUN_009276F0.cpp
 // FUNCTION: 0x009276F0
 GFxTextKeyMap::GFxTextKeyMap() : GFxState(GFxState::State_TextKeyMap)
 {
@@ -2438,7 +2347,6 @@ void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorK
 // FUNCTION: 0x00928310 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::add<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
 // FUNCTION: 0x009284E0 GFxTextDocView::CreateImageSubstitutor
 
-// From src/ThirdParty_Scaleform/0x00928520_GASTextFieldProto_updateImageSubstitution.cpp
 // FUNCTION: 0x00928520
 void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
 {
@@ -2498,6 +2406,81 @@ void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
 
 // FUNCTION: 0x009287C0 GFxTextDocView::ClearImageSubstitutor
 
+// FUNCTION: 0x009287F0
+void GFxEditTextCharacter::FUN_009287F0()
+{
+    if (pCSS)
+    {
+        memset(pCSS->MouseSlots, 0, sizeof(pCSS->MouseSlots));
+        pCSS->UrlZones.RemoveAll();
+        GFxStyledText *ptext;
+        static_cast<GFxStyledText *volatile &>(ptext) = pDocument->GetStyledText();
+        GFxString curUrl;
+        UInt count = ptext->GetParagraphsCount();
+        // InsertRange takes a copy of the zone and its reference. The local GPtr owns
+        // the original text while the zone in this storage borrows it.
+        UInt32 storage[sizeof(CSSHolder::UrlZone) / sizeof(UInt32)];
+        SPInt start = 0;
+        UPInt length = 0;
+        for (UInt i = 0; i < count; ++i)
+        {
+            const GFxTextParagraph *ppara = ptext->GetParagraph(i);
+            GFxTextParagraph::FormatRunIterator it = ppara->GetIterator();
+            for (; !it.IsFinished(); ++it)
+            {
+                SPInt pos = it->Index + ppara->GetStartIndex();
+                if (it->pFormat->IsUrlSet())
+                {
+                    if (!curUrl.IsEmpty())
+                    {
+                        if (strcmp(curUrl.ToCStr(), it->pFormat->GetUrl().ToCStr()) != 0)
+                        {
+                            CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
+                            GPtr<GFxStyledText> copied =
+                                *pDocument->GetStyledText()->CopyStyledText(start, start + length);
+                            zone.SavedText.GetRawRef() = copied.GetPtr();
+                            pCSS->UrlZones.InsertRange(start, length, zone);
+                            curUrl.Clear();
+                        }
+                        else
+                        {
+                            length += it->Length;
+                        }
+                    }
+                    if (curUrl.IsEmpty())
+                    {
+                        start = pos;
+                        length = it->Length;
+                        curUrl = it->pFormat->GetUrl();
+                    }
+                }
+            }
+        }
+        if (!curUrl.IsEmpty())
+        {
+            CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
+            GPtr<GFxStyledText> copied = *pDocument->GetStyledText()->CopyStyledText(start, start + length);
+            zone.SavedText.GetRawRef() = copied.GetPtr();
+            pCSS->UrlZones.InsertRange(start, length, zone);
+        }
+    }
+}
+
+// FUNCTION: 0x00928AA0
+void GFxEditTextCharacter::ClearIdImageDescAssoc()
+{
+    delete pImageDescAssoc;
+    pImageDescAssoc = NULL;
+}
+
+// FUNCTION: 0x00928AD0
+void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
+{
+    delete p;
+}
+
+// FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
+
 // FUNCTION: 0x00928BB0
 void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
 {
@@ -2552,109 +2535,32 @@ void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
             }
         }
     }
-    if (translated)
-        goto done;
-    if (html)
+    if (!translated)
     {
-        SetInitialFormatsAsDefault();
-        GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
-        pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
-                             pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
-        if (imageInfoArray.size() > 0)
-            ProcessImageTags(imageInfoArray);
-    }
-    else
-        pDocument->SetText(ptext);
-done:
-    if (pDocument->GetEditorKit() && !IsReadOnly())
+        if (html)
         {
-            UPInt length = pDocument->GetStyledText()->GetLength();
-            if (pDocument->GetEditorKit()->GetCursorPos() > length)
-                pDocument->GetEditorKit()->SetCursorPos(length, false);
+            SetInitialFormatsAsDefault();
+            GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
+            pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
+                                 pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+            if (imageInfoArray.size() > 0)
+                ProcessImageTags(imageInfoArray);
         }
+        else
+            pDocument->SetText(ptext);
+    }
+    if (pDocument->GetEditorKit() && !IsReadOnly())
+    {
+        UPInt length = pDocument->GetStyledText()->GetLength();
+        if (pDocument->GetEditorKit()->GetCursorPos() > length)
+            pDocument->GetEditorKit()->SetCursorPos(length, false);
+    }
     if (pCSS && pCSS->pASStyleSheet && pDocument->MayHaveUrl())
         FUN_009287F0();
     if (changed)
         NotifyChanged();
     SetNeedUpdateGeomData();
 }
-
-// From src/ThirdParty_Scaleform/0x009287F0_FUN_009287F0.cpp
-// FUNCTION: 0x009287F0
-void GFxEditTextCharacter::FUN_009287F0()
-{
-    if (pCSS)
-    {
-        memset(pCSS->MouseSlots, 0, sizeof(pCSS->MouseSlots));
-        pCSS->UrlZones.RemoveAll();
-        GFxStyledText *ptext;
-        static_cast<GFxStyledText *volatile &>(ptext) = pDocument->GetStyledText();
-        GFxString curUrl;
-        UInt count = ptext->GetParagraphsCount();
-        // InsertRange takes a copy of the zone and its reference. The local GPtr owns
-        // the original text while the zone in this storage borrows it.
-        UInt32 storage[sizeof(CSSHolder::UrlZone) / sizeof(UInt32)];
-        SPInt start = 0;
-        UPInt length = 0;
-        for (UInt i = 0; i < count; ++i)
-        {
-            const GFxTextParagraph *ppara = ptext->GetParagraph(i);
-            GFxTextParagraph::FormatRunIterator it = ppara->GetIterator();
-            for (; !it.IsFinished(); ++it)
-            {
-                SPInt pos = it->Index + ppara->GetStartIndex();
-                if (it->pFormat->IsUrlSet())
-                {
-                    if (!curUrl.IsEmpty())
-                    {
-                        if (strcmp(curUrl.ToCStr(), it->pFormat->GetUrl().ToCStr()) != 0)
-                        {
-                            CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
-                            GPtr<GFxStyledText> copied;
-                            copied.GetRawRef() = pDocument->GetStyledText()->CopyStyledText(start, start + length);
-                            zone.SavedText.GetRawRef() = copied.GetPtr();
-                            pCSS->UrlZones.InsertRange(start, length, zone);
-                            curUrl.Clear();
-                        }
-                        else
-                        {
-                            length += it->Length;
-                        }
-                    }
-                    if (curUrl.IsEmpty())
-                    {
-                        start = pos;
-                        length = it->Length;
-                        curUrl = it->pFormat->GetUrl();
-                    }
-                }
-            }
-        }
-        if (!curUrl.IsEmpty())
-        {
-            CSSHolder::UrlZone &zone = *GTL::gconstruct<CSSHolder::UrlZone>(storage);
-            GPtr<GFxStyledText> copied;
-            copied.GetRawRef() = pDocument->GetStyledText()->CopyStyledText(start, start + length);
-            zone.SavedText.GetRawRef() = copied.GetPtr();
-            pCSS->UrlZones.InsertRange(start, length, zone);
-        }
-    }
-}
-
-// FUNCTION: 0x00928AA0
-void GFxEditTextCharacter::ClearIdImageDescAssoc()
-{
-    delete pImageDescAssoc;
-    pImageDescAssoc = NULL;
-}
-
-// FUNCTION: 0x00928AD0
-void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
-{
-    delete p;
-}
-
-// FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
 
 // FUNCTION: 0x00928FD0
 void GFxEditTextCharacter::AddIdImageDescAssoc(const char *id, GFxTextImageDesc *image)
@@ -2839,12 +2745,6 @@ void GASTextFieldProto::GlobalCtor(const GASFnCall &)
 
 // FUNCTION: 0x00929820 GASTextFieldObject::GetASCharacter
 
-// FUNCTION: 0x00929B40
-GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASTextFieldObject(penv);
-}
-
 // FUNCTION: 0x00929890
 GASTextFieldObject::GASTextFieldObject(GASEnvironment *penv) : GASObject()
 {
@@ -2870,6 +2770,12 @@ GASTextFieldObject::~GASTextFieldObject()
 // FUNCTION: 0x00929A10 GASPrototype<GASTextFieldObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x00929AF0 GASString::CompareBuiltIn_CaseCheck
+
+// FUNCTION: 0x00929B40
+GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFieldObject(penv);
+}
 
 // FUNCTION: 0x00929B70
 bool GFxEditTextCharacter::UpdateTextFromVariable()

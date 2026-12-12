@@ -12,7 +12,27 @@
 class TwoDimArrayCache
 {
   public:
-    class Entry;
+    class Entry
+    {
+      public:
+        Entry()
+        {
+            Reset();
+        }
+        virtual ~Entry()
+        {
+        }
+        virtual void Load() = 0;
+        int key;                     // +0x04
+        unsigned int referenceCount; // +0x08
+
+        void Reset();
+        __forceinline unsigned int GetReferenceCount() const
+        {
+            return referenceCount;
+        }
+    };
+
     // inline: g_projectileCache's dynamic initializer 0x00AD3370 builds entryList
     // (ListQueue(0) 0x004C5C60) and entryMap (the hash 0x00749F20, then its two
     // defaults at +0x40/+0x44 zeroed) itself; entryLimit is left alone
@@ -24,14 +44,12 @@ class TwoDimArrayCache
     __forceinline explicit TwoDimArrayCache(unsigned int limit) : entryLimit(limit), entryList(0)
     {
     }
-    virtual Entry *CreateEntry() = 0; // slot 0
-    virtual ~TwoDimArrayCache();      // slot 1: 0x00749D10
-    Entry *GetEntry(int key);         // 0x004E1140
-    Entry *AddReference(int key);     // 0x004E11F0
-    void ReleaseReference(int key);   // 0x004E1210
+    virtual Entry *CreateEntry() = 0;         // slot 0
+    virtual ~TwoDimArrayCache();              // slot 1: 0x00749D10
+    Entry *GetEntry(int key);                 // 0x004E1140
+    Entry *AddReference(int key);             // 0x004E11F0
+    void ReleaseReference(int key);           // 0x004E1210
     unsigned int entryLimit;                  // +0x04 0x004E116C
     Core::ListQueue<Entry *> entryList;       // +0x08 0x004E1162
     ECBase::ECHashMap<int, Entry *> entryMap; // +0x18 0x004E114B
 };
-#include "TwoDimArrayCache/Entry.h"
-typedef TwoDimArrayCache::Entry TwoDimArrayCache_Entry;

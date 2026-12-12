@@ -1,7 +1,6 @@
 #pragma once
-#include "ScriptVariableNames/String.h"
+#include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "Math/VectorUA4f.h"
 #include <map>
 
 // The name table (ScriptVariableNames::s_instance, constructor 0x004E9520,
@@ -9,17 +8,27 @@
 class ScriptVariableNames
 {
   public:
-    struct Entry;
+    // The pool stores entries in 0x2C-byte slots.
+    struct Entry
+    {
+        ScriptVariableNames *ownerTable;
+        int id;
+        unsigned nameCRC;
+        ECBase::ECString name;
+        Entry *next;
+        bool NameEquals_wcharptr(const wchar_t *text);
+        bool NameEquals_wstring(const ECBase::ECString *other);
+        const ECBase::ECString &GetName() const;
+    };
+    static Entry *GetEntryAt(ScriptVariableNames *table, unsigned int key); // 0x004C08D0
+
     // +0x00: the entries by id (the constructor builds it with
     // ECDynArray<?>::ECDynArray(unsigned int) 0x005D27A0; the destructor tidies
     // it with std::vector<void*>::_Tidy 0x0046C760)
     ECBase::ECDynArray<Entry *> entries;
     // +0x10: 4096 hash-bucket chains (CRC & 0xfff), cleared by the constructor's
     // memset of 0x4000 bytes
-    union {
-        Entry *buckets[4096];
-        char names[0x4000];
-    };
+    Entry *buckets[4096];
     int unk4010;
     // A list of 8-byte members; the default member has its first word 0.
     struct Member
@@ -58,5 +67,3 @@ class ScriptVariableNames
     ScriptVariableNames();
     ~ScriptVariableNames();
 };
-
-#include "ScriptVariableNames/Entry.h"

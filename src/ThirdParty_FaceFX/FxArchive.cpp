@@ -1,11 +1,13 @@
 #include "dao_vc8_intrin.h"
 #include <new>
+#include <string.h>
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "FxSDK.h"
 #include "OC3Ent/Face/FxName.h"
+#include "OC3Ent/Face/FxHashTable.h"
 
 namespace OC3Ent
 {
@@ -13,15 +15,30 @@ namespace Face
 {
 FxArray<FxArchive *> *g_fxArchiveRegistry;
 
+template <> inline FxArray<FxArchive *>::FxArray(unsigned int length)
+{
+    data = AllocateArrayStorage<FxArchive *>(length);
+    capacity = length;
+    count = 0;
+}
+
+template <> inline FxArray<FxArchive *>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    capacity = 0;
+    data = 0;
+    count = 0;
+}
+
+static inline void ConstructArchiveRegistry(FxArray<FxArchive *> *p)
+{
+    new (p) FxArray<FxArchive *>(0u);
+}
+
 static inline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
 {
     if (registry)
-    {
-        FxFree(registry->data, registry->capacity * sizeof(*registry->data));
-        registry->capacity = 0;
-        registry->data = 0;
-        registry->count = 0;
-    }
+        registry->~FxArray();
 }
 
 // The registry's word-array growth (folds with FxArray<unsigned int>::Reserve 0x00A10B20).
@@ -30,15 +47,11 @@ template <> void FxArray<FxArchive *>::Reserve(unsigned length)
     ReserveWordArray(*this, length);
 }
 
-void FUN_00A0FDB0(bool);
-
-FxArchive &FUN_00A0DEF0(FxArchive &archive, unsigned char &value);
-
-FxArchive &FUN_00A0DF50(FxArchive &archive, unsigned short &value);
-
-FxArchive &FUN_00A0E020(FxArchive &archive, unsigned int &value);
-
-FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value);
+// FUNCTION: 0x00A0E430
+template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
+{
+    FxPushBackPointer(*this, value);
+}
 
 template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
 {
@@ -61,8 +74,6 @@ template <> inline FxArray<FxArchive::Directory::ObjectReference *>::~FxArray()
     capacity = 0;
 }
 
-// Keep the bucket insertion and string buffer copy bodies visible to VC8.
-// It uses them to prove that the local entry does not escape.
 void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
 
 template <> inline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
@@ -122,27 +133,6 @@ FxArchive::HeaderString::HeaderString(const char *text)
     data[length] = 0;
 }
 
-// FUNCTION: 0x00A0DEF0
-FxArchive &FUN_00A0DEF0(FxArchive &input, unsigned char &item)
-{
-    FxArchive *archive = &input;
-    if (archive->active)
-    {
-        if (archive->IsSaving())
-        {
-            if (archive->byteOrder == 1)
-                archive->store->vf14(&item, 1);
-            else
-                archive->store->vf14(&item, 1);
-        }
-        else
-        {
-            archive->store->vfunction5(&item, 1);
-        }
-    }
-    return *archive;
-}
-
 static __forceinline void SwapBytes(void *buffer, unsigned int size)
 {
     unsigned char *bytes = static_cast<unsigned char *>(buffer);
@@ -157,95 +147,49 @@ static __forceinline void SwapBytes(void *buffer, unsigned int size)
     } while (left < right);
 }
 
-// FUNCTION: 0x00A0DF50
-FxArchive &FUN_00A0DF50(FxArchive &archive, unsigned short &value)
-{
-    FxArchive *result = &archive;
-    if (!result->active)
-        return *result;
-    bool writing = result->IsSaving();
-    if (writing)
-    {
-        if (result->byteOrder == 1)
-        {
-            unsigned int temporary = value;
-            SwapBytes(&temporary, sizeof(value));
-            result->store->vf14(&temporary, sizeof(value));
-            return *result;
-        }
-        result->store->vf14(&value, 2);
-        return *result;
-    }
-    result->store->vfunction5(&value, 2);
-    if (result->byteOrder == 1)
-    {
-        SwapBytes(&value, sizeof(value));
-    }
-    return *result;
-}
-
-// FUNCTION: 0x00A0E020
-FxArchive &FUN_00A0E020(FxArchive &input, unsigned int &value)
-{
-    FxArchive *archive = &input;
-    if (archive->active)
-    {
-        if (archive->IsSaving())
-        {
-            if (archive->byteOrder == 1)
-            {
-                unsigned int temporary = value;
-                SwapBytes(&temporary, sizeof(temporary));
-                archive->store->vf14(&temporary, 4);
-            }
-            else
-            {
-                archive->store->vf14(&value, 4);
-            }
-            return *archive;
-        }
-        else
-        {
-            archive->store->vfunction5(&value, 4);
-            if (archive->byteOrder == 1)
-            {
-                SwapBytes(&value, sizeof(value));
-            }
-        }
-    }
-    return *archive;
-}
-
-// FUNCTION: 0x00A0E0F0
-FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value)
+template <class T> FxArchive &SerializeValue(FxArchive &archive, T &value)
 {
     if (archive.active)
     {
-        bool saving = archive.IsSaving();
-        if (saving)
+        if (archive.IsSaving())
         {
             if (archive.byteOrder == 1)
             {
-                float temporary = value;
-                SwapBytes(&temporary, sizeof(temporary));
-                archive.store->vf14(&temporary, 4);
+                if (sizeof(T) > 1)
+                {
+                    T temporary = value;
+                    SwapBytes(&temporary, sizeof(T));
+                    archive.store->vf14(&temporary, sizeof(temporary));
+                }
+                else
+                    archive.store->vf14(&value, sizeof(value));
             }
             else
             {
-                archive.store->vf14(&value, 4);
+                archive.store->vf14(&value, sizeof(value));
             }
         }
         else
         {
-            archive.store->vfunction5(&value, 4);
-            if (archive.byteOrder == 1)
-            {
-                SwapBytes(&value, sizeof(value));
-            }
+            archive.store->vfunction5(&value, sizeof(value));
+            if (archive.byteOrder == 1 && sizeof(T) > 1)
+                SwapBytes(&value, sizeof(T));
         }
     }
     return archive;
 }
+
+// FUNCTION: 0x00A0DEF0 OC3Ent::Face::SerializeValue<unsigned char>
+template FxArchive &SerializeValue(FxArchive &, unsigned char &);
+
+// FUNCTION: 0x00A0DF50 OC3Ent::Face::SerializeValue<unsigned short>
+template FxArchive &SerializeValue(FxArchive &, unsigned short &);
+
+// FUNCTION: 0x00A0E020 OC3Ent::Face::SerializeValue<unsigned int>
+template FxArchive &SerializeValue(FxArchive &, unsigned int &);
+
+// FUNCTION: 0x00A0E0F0 OC3Ent::Face::SerializeValue<float>
+template FxArchive &SerializeValue(FxArchive &, float &);
 
 // FUNCTION: 0x00A0E1C0
 unsigned int FxArchive::ClassVersions::NumUsedBuckets() const
@@ -261,111 +205,76 @@ unsigned int FxArchive::ClassVersions::NumUsedBuckets() const
 FxObject *FxArchive::GetObject(unsigned int index)
 {
     if (index != ~0u && index < directory->objects.count)
-        return directory->objects.data[index];
+        return directory->objects[index];
     return 0;
+}
+
+// The index of an object in an archive's object list, or ~0u.
+static inline unsigned IndexOfObject(const FxArray<FxObject *> &objects, const FxObject *object)
+{
+    for (unsigned i = 0; i < objects.count; ++i)
+        if (object == objects.data[i])
+            return i;
+    return ~0u;
 }
 
 // FUNCTION: 0x00A0E220
 unsigned int FxArchive::FindObject(const FxObject *object)
 {
-    unsigned int count = directory->objects.count;
-    unsigned int i = 0;
-    if (count > 0)
-    {
-        FxObject **current = directory->objects.data;
-        do
-        {
-            if (object == *current)
-                return i;
-            ++i;
-            ++current;
-        } while (i < count);
-    }
-    return ~0u;
+    return IndexOfObject(directory->objects, object);
 }
 
 // FUNCTION: 0x00A0E250
 FxRefString **FxArchive::GetNameTableEntry(unsigned int index)
 {
-    return directory->names.entries.data[index].name.entry;
+    return directory->names.entries[index].name.entry;
+}
+
+static inline void UpdateProgress(FxArchive &archive, int size)
+{
+    if (archive.progressCallback)
+    {
+        archive.bytesProcessed += size;
+        float fraction = static_cast<float>(archive.bytesProcessed) / archive.totalBytes;
+        archive.progress = fraction;
+        if (fraction - archive.lastProgress >= archive.progressInterval)
+        {
+            archive.progressCallback(fraction);
+            archive.lastProgress = archive.progress;
+        }
+    }
 }
 
 // FUNCTION: 0x00A0E270
 FxArchive &FxArchive::operator<<(unsigned char &value)
 {
-    FUN_00A0DEF0(*this, value);
-    if (progressCallback)
-    {
-        bytesProcessed += 1;
-        float fraction = (float)bytesProcessed / totalBytes;
-        progress = fraction;
-        if (fraction - lastProgress >= progressInterval)
-        {
-            progressCallback(fraction);
-            lastProgress = progress;
-        }
-    }
+    SerializeValue(*this, value);
+    UpdateProgress(*this, sizeof(value));
     return *this;
 }
 
 // FUNCTION: 0x00A0E2E0
 FxArchive &FxArchive::operator<<(unsigned short &value)
 {
-    FUN_00A0DF50(*this, value);
-    if (progressCallback)
-    {
-        bytesProcessed += 2;
-        float fraction = (float)bytesProcessed / totalBytes;
-        progress = fraction;
-        if (fraction - lastProgress >= progressInterval)
-        {
-            progressCallback(fraction);
-            lastProgress = progress;
-        }
-    }
+    SerializeValue(*this, value);
+    UpdateProgress(*this, sizeof(value));
     return *this;
 }
 
 // FUNCTION: 0x00A0E350
 FxArchive &FxArchive::operator<<(unsigned int &value)
 {
-    FUN_00A0E020(*this, value);
-    if (progressCallback)
-    {
-        bytesProcessed += 4;
-        float fraction = (float)bytesProcessed / totalBytes;
-        progress = fraction;
-        if (fraction - lastProgress >= progressInterval)
-        {
-            progressCallback(fraction);
-            lastProgress = progress;
-        }
-    }
+    SerializeValue(*this, value);
+    UpdateProgress(*this, sizeof(value));
     return *this;
 }
 
 // FUNCTION: 0x00A0E3C0
 FxArchive &FxArchive::operator<<(float &value)
 {
-    FUN_00A0E0F0(*this, value);
-    if (progressCallback)
-    {
-        bytesProcessed += 4;
-        float fraction = (float)bytesProcessed / totalBytes;
-        progress = fraction;
-        if (fraction - lastProgress >= progressInterval)
-        {
-            progressCallback(fraction);
-            lastProgress = progress;
-        }
-    }
+    SerializeValue(*this, value);
+    UpdateProgress(*this, sizeof(value));
     return *this;
-}
-
-// FUNCTION: 0x00A0E430
-template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
-{
-    FxPushBackPointer(*this, value);
 }
 
 // FUNCTION: 0x00A0E4D0
@@ -376,15 +285,6 @@ FxArchive::NameEntry::NameEntry()
 // FUNCTION: 0x00A0E530
 FxArchive::NameEntry::NameEntry(const FxString &value) : text(value.buf)
 {
-}
-
-// The index of an object in an archive's object list, or ~0u.
-static inline unsigned IndexOfObject(const FxArray<FxObject *> &objects, const FxObject *object)
-{
-    for (unsigned i = 0; i < objects.count; ++i)
-        if (object == objects.data[i])
-            return i;
-    return ~0u;
 }
 
 // FUNCTION: 0x00A0E590
@@ -411,7 +311,7 @@ unsigned FxArchive::AddObject(FxObject *node, unsigned index)
                 directory->objects.PushBack(0);
             }
         }
-        directory->objects.data[slot] = node;
+        directory->objects[slot] = node;
         return slot;
     }
     return ~0u;
@@ -436,25 +336,9 @@ FxArchive::NameEntry::NameEntry(const NameEntry &other) : text(other.text.buf), 
 // FUNCTION: 0x00A0E770
 void FxArchive::NameDirectory::InternNames()
 {
-    if (entries.count > 0)
-    {
-        unsigned int i = 0;
-        unsigned int count = entries.count;
-        for (; i < count; ++i)
-            entries.data[i].name = FxName(entries.data[i].text.c_str());
-    }
-}
-
-template <> inline FxArray<FxArchive *>::FxArray(unsigned int length)
-{
-    data = AllocateArrayStorage<FxArchive *>(length);
-    capacity = length;
-    count = 0;
-}
-
-static inline void ConstructArchiveRegistry(FxArray<FxArchive *> *p)
-{
-    new (p) FxArray<FxArchive *>(0u);
+    unsigned int count = entries.count;
+    for (unsigned int i = 0; i < count; ++i)
+        entries[i].name = FxName(entries[i].text.c_str());
 }
 
 // FUNCTION: 0x00A0E830
@@ -473,7 +357,7 @@ void FxArchive::DiscardObjects(bool destroy)
     unsigned count = directory->references.count;
     for (unsigned i = 0; i < count; ++i)
     {
-        Directory::ObjectReference *entry = directory->references.data[i];
+        Directory::ObjectReference *entry = directory->references[i];
         if (destroy)
             entry->vf04();
         entry->archive = 0;
@@ -503,7 +387,7 @@ static inline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
     if (archive.version < 1700 && archive.IsLoading())
     {
         slot.raw = 0;
-        archive.operator<<(slot.value);
+        archive << slot.value;
     }
 }
 
@@ -528,10 +412,8 @@ template <> int FxArray<FxArchive::NameEntry>::FindText(FxString &value)
 // FUNCTION: 0x00A0EA20
 bool FxArchive::ClassVersions::Find(const char *text, unsigned short &out)
 {
-    unsigned int hash = 0x1505;
-    unsigned int len = strlen(text);
-    for (unsigned int i = 0; i < len; ++i)
-        hash = hash * 33 + text[i];
+    unsigned hash = 0x1505;
+    HashNodeName(hash, text, strlen(text));
     FxArray<ClassVersion> *bucket = &buckets[hash & 0x7f];
     ClassVersion *p = bucket->data;
     ClassVersion *end = p + bucket->count;
@@ -566,11 +448,6 @@ template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
     Clear();
 }
 
-static __forceinline void CopyArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchive::NameEntry &source)
-{
-    new (destination) FxArchive::NameEntry(&source);
-}
-
 template <> inline FxArray<FxArchive::NameEntry>::FxArray(unsigned int length)
 {
     if (length == 0)
@@ -593,7 +470,11 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
             length = capacity * 2;
         FxArray tmp(length);
         for (; tmp.count < count; ++tmp.count)
-            CopyArchiveNameEntry(&tmp.data[tmp.count], data[tmp.count]);
+        {
+            const FxArchive::NameEntry &source = data[tmp.count];
+            FxArchive::NameEntry *destination = tmp.data + tmp.count;
+            new (destination) FxArchive::NameEntry(&source);
+        }
         ConstructArchiveNameEntry(&tmp.data[tmp.count], value);
         ++tmp.count;
         FxSwap(data, tmp.data);
@@ -610,27 +491,26 @@ template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEn
 // FUNCTION: 0x00A0ECA0
 template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream)
 {
-    FxArchive *archive = &stream;
-    VersionSlot i;
-    unsigned version = archive->version;
-    if (version < 1700 && archive->IsLoading())
+    VersionSlot index;
+    unsigned version = stream.version;
+    if (version < 1700 && stream.IsLoading())
     {
-        i.raw = 0;
-        archive->operator<<(i.value);
+        index.raw = 0;
+        stream << index.value;
     }
 
     unsigned length;
     unsigned offset = 0;
     length = count;
-    archive->operator<<(length);
+    stream << length;
     VersionSlot newCapacity;
-    if (archive->IsSaving())
+    if (stream.IsSaving())
     {
-        for (i.raw = 0; i.raw < length; ++i.raw)
+        for (index.raw = 0; index.raw < length; ++index.raw)
         {
             FxArchive::NameEntry *element = data + offset;
             ReadNameVersion(stream, newCapacity);
-            element->text.Serialize(archive);
+            element->text.Serialize(&stream);
             ++offset;
         }
         return stream;
@@ -647,7 +527,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
             FUN_00A0E6C0(p);
             VersionSlot version;
             ReadNameVersion(stream, version);
-            p->text.Serialize(archive);
+            p->text.Serialize(&stream);
             ++itemIndex;
             ++p;
         } while (itemIndex < length);
@@ -662,11 +542,6 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
     return stream;
 }
 
-static __forceinline void CopyClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion &source)
-{
-    new (destination) FxArchive::ClassVersion(&source);
-}
-
 // FUNCTION: 0x00A0EE60
 template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::ClassVersion &entry)
 {
@@ -679,7 +554,11 @@ template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::Cla
             length = capacity * 2;
         FxArray replacement(length, reserveStorage);
         for (; replacement.count < count; ++replacement.count)
-            CopyClassVersion(replacement.data + replacement.count, data[replacement.count]);
+        {
+            const FxArchive::ClassVersion &source = data[replacement.count];
+            FxArchive::ClassVersion *destination = replacement.data + replacement.count;
+            new (destination) FxArchive::ClassVersion(&source);
+        }
         ConstructClassVersion(replacement.data + replacement.count, &entry);
         FxSwap(data, replacement.data);
         FxSwap(capacity, replacement.capacity);
@@ -714,10 +593,8 @@ int FxArchive::AddName(FxString *text)
 // FUNCTION: 0x00A0F0A0
 bool FxArchive::ClassVersions::Insert(const char *text, const unsigned short &version)
 {
-    unsigned int hash = 0x1505;
-    unsigned int length = strlen(text);
-    for (unsigned int i = 0; i < length; ++i)
-        hash = hash * 33 + text[i];
+    unsigned hash = 0x1505;
+    HashNodeName(hash, text, strlen(text));
     FxArray<ClassVersion> *bucket = &buckets[hash & 0x7f];
     ClassVersion *entry = bucket->data;
     ClassVersion *end = bucket->data + bucket->count;
@@ -742,86 +619,67 @@ bool FxArchive::ClassVersions::Insert(const char *text, const unsigned short &ve
     }
 }
 
-// FUNCTION: 0x00A0F1E0
-FxArchive &FxArchive::ClassVersions::Serialize(FxArchive &originalStream)
+static inline void SerializeClassEntry(FxArchive &stream, FxArchive::ClassVersion &entry)
 {
-    FxArchive *stream = &originalStream;
+    FxArchive *archive = entry.name.Serialize(&stream);
+    SerializeValue(*archive, entry.version);
+    UpdateProgress(*archive, sizeof(entry.version));
+}
+
+// FUNCTION: 0x00A0F1E0
+FxArchive &FxArchive::ClassVersions::Serialize(FxArchive &stream)
+{
     unsigned i;
     unsigned count = 0;
-    if (stream->IsSaving())
+    if (stream.IsSaving())
         count = NumUsedBuckets();
-    stream->operator<<(count);
-    bool saving = stream->IsSaving();
-    if (saving)
+    stream << count;
+    if (stream.IsSaving())
     {
         for (i = 0; i < 128; ++i)
         {
             if (buckets[i].count)
             {
-                stream->operator<<(i);
+                stream << i;
                 FxArray<ClassVersion> &bucket = buckets[i];
                 unsigned length = bucket.count;
-                stream->operator<<(length);
+                stream << length;
                 ClassVersion *entry = bucket.data;
                 ClassVersion *end = entry + bucket.count;
                 for (; entry != end; ++entry)
                 {
-                    FxArchive *entryArchive = entry->name.Serialize(&originalStream);
-                    FUN_00A0DF50(*entryArchive, entry->version);
-                    if (entryArchive->progressCallback)
-                    {
-                        entryArchive->bytesProcessed += 2;
-                        float progress = static_cast<float>(entryArchive->bytesProcessed) / entryArchive->totalBytes;
-                        entryArchive->progress = progress;
-                        if (progress - entryArchive->lastProgress >= entryArchive->progressInterval)
-                        {
-                            entryArchive->progressCallback(progress);
-                            entryArchive->lastProgress = entryArchive->progress;
-                        }
-                    }
+                    SerializeClassEntry(stream, *entry);
                 }
             }
         }
     }
 
-    if (!saving && stream->IsLoading())
+    else if (stream.IsLoading())
     {
         for (i = 0; i < count; ++i)
         {
             unsigned index = 0;
             unsigned length;
-            stream->operator<<(index);
+            stream << index;
             length = 0;
-            stream->operator<<(length);
+            stream << length;
             for (unsigned j = 0; j < length; ++j)
             {
                 ClassVersion entry;
-                FxArchive *entryArchive = entry.name.Serialize(stream);
-                FUN_00A0DF50(*entryArchive, entry.version);
-                if (entryArchive->progressCallback)
-                {
-                    entryArchive->bytesProcessed += 2;
-                    float progress = static_cast<float>(entryArchive->bytesProcessed) / entryArchive->totalBytes;
-                    entryArchive->progress = progress;
-                    if (progress - entryArchive->lastProgress >= entryArchive->progressInterval)
-                    {
-                        entryArchive->progressCallback(progress);
-                        entryArchive->lastProgress = entryArchive->progress;
-                    }
-                }
+                SerializeClassEntry(stream, entry);
                 buckets[index].PushBack(entry);
             }
         }
     }
 
-    if (stream->IsLoading())
+    if (stream.IsLoading())
     {
         this->count = 0;
         removed = 0;
         collisions = 0;
         hits = 0;
     }
-    return *stream;
+    return stream;
 }
 
 // FUNCTION: 0x00A0F490
@@ -832,25 +690,22 @@ void FxArchive::NameDirectory::CacheClassVersion(const char *name)
         FxName key(name);
         type = FUN_00A0DBC0(key);
     }
-    VersionSlot version;
-    version.raw = type->GetCurrentVersion();
-    versions.Insert(name, version.value);
+    unsigned short version = type->GetCurrentVersion();
+    versions.Insert(name, version);
 }
 
 // FUNCTION: 0x00A0F520
 unsigned short FxArchive::SerializeClassVersion(const char *name, bool update, unsigned short value)
 {
-    VersionSlot local;
-    local.raw = 0;
+    unsigned short local = 0;
     if (version >= 1700)
     {
         if (IsSaving())
         {
             if (update)
             {
-                VersionSlot entry;
-                entry.raw = value;
-                directory->names.versions.Insert(name, entry.value);
+                unsigned short entry = value;
+                directory->names.versions.Insert(name, entry);
             }
             else
             {
@@ -863,8 +718,8 @@ unsigned short FxArchive::SerializeClassVersion(const char *name, bool update, u
         result.raw = result.value;
         return result.raw;
     }
-    operator<<(local.value);
-    return local.value;
+    *this << local;
+    return local;
 }
 
 // FUNCTION: 0x00A0F5C0
@@ -895,12 +750,11 @@ void FxArchive::ClassVersions::Clear()
 // FUNCTION: 0x00A0F650
 FxArchive &operator<<(FxArchive &archive, FxArchive::NameDirectory &directory)
 {
-    VersionSlot version;
-    version.raw = 1;
-    archive.operator<<(version.value);
-    if (version.value >= 1)
+    unsigned short version = 1;
+    archive << version;
+    if (version >= 1)
         directory.versions.Serialize(archive);
-    directory.entries.Serialize(archive).operator<<(directory.numObjects);
+    directory.entries.Serialize(archive) << directory.numObjects;
     if (archive.IsLoading())
         directory.InternNames();
     return archive;
@@ -936,7 +790,7 @@ FxArchive::Directory::~Directory()
 // FUNCTION: 0x00A0F8E0
 void FxArchive::Open()
 {
-    new (directory = static_cast<Directory *>(FxAlloc(sizeof(Directory)))) Directory;
+    new (directory = static_cast<Directory *>(FxAlloc(sizeof(*directory)))) Directory;
     if (!store)
         return;
 
@@ -970,16 +824,16 @@ void FxArchive::Open()
             tag[3] = 'B';
             byteOrder = 1;
         }
-        operator<<(tag[0]);
-        operator<<(tag[1]);
-        operator<<(tag[2]);
-        operator<<(tag[3]);
-        operator<<(version);
-        operator<<(licenseeNameLength);
+        *this << tag[0];
+        *this << tag[1];
+        *this << tag[2];
+        *this << tag[3];
+        *this << version;
+        *this << licenseeNameLength;
         SerializeBytes(licenseeName, licenseeNameLength);
-        operator<<(licenseeProjectNameLength);
+        *this << licenseeProjectNameLength;
         SerializeBytes(licenseeProjectName, licenseeProjectNameLength);
-        operator<<(licenseeVersion);
+        *this << licenseeVersion;
         totalBytes = 0.0f;
         active = store->vfunction1();
         return;
@@ -992,21 +846,20 @@ void FxArchive::Open()
     if (totalBytes > 4.0f)
     {
         unsigned char tag[4];
-        operator<<(tag[0]);
-        operator<<(tag[1]);
-        operator<<(tag[2]);
-        operator<<(tag[3]);
+        *this << tag[0];
+        *this << tag[1];
+        *this << tag[2];
+        *this << tag[3];
 
-        if ((tag[0] == 'F' && tag[1] == 'A' && tag[2] == 'C') || (tag[0] == 'B' && tag[1] == 'I' && tag[2] == 'O'))
+        if (((tag[0] == 'F' && tag[1] == 'A' && tag[2] == 'C') || (tag[0] == 'B' && tag[1] == 'I' && tag[2] == 'O')) &&
+            (tag[3] == 'E' || tag[3] == 'B'))
         {
-            if (tag[3] != 'E' && tag[3] != 'B')
-                goto invalidTag;
             if (tag[3] == 'E')
                 byteOrder = 0;
             else
                 byteOrder = 1;
 
-            operator<<(version);
+            *this << version;
             if (version > FUN_00A09F70())
             {
                 store->vf0C();
@@ -1017,46 +870,36 @@ void FxArchive::Open()
 
             if (version < 1700)
             {
-                VersionSlot legacyVersion;
-                legacyVersion.raw = 0;
-                operator<<(legacyVersion.value);
+                unsigned short legacyVersion = 0;
+                *this << legacyVersion;
             }
-            operator<<(licenseeNameLength);
-            licenseeName = static_cast<char *>(OC3Ent::Face::FxAlloc(licenseeNameLength + 1));
+            *this << licenseeNameLength;
+            licenseeName = static_cast<char *>(FxAlloc(licenseeNameLength + 1));
             SerializeBytes(licenseeName, licenseeNameLength);
             licenseeName[licenseeNameLength] = 0;
 
             if (version < 1700)
             {
-                VersionSlot legacyVersion;
-                legacyVersion.raw = 0;
-                operator<<(legacyVersion.value);
+                unsigned short legacyVersion = 0;
+                *this << legacyVersion;
             }
-            operator<<(licenseeProjectNameLength);
-            licenseeProjectName = static_cast<char *>(OC3Ent::Face::FxAlloc(licenseeProjectNameLength + 1));
+            *this << licenseeProjectNameLength;
+            licenseeProjectName = static_cast<char *>(FxAlloc(licenseeProjectNameLength + 1));
             SerializeBytes(licenseeProjectName, licenseeProjectNameLength);
             licenseeProjectName[licenseeProjectNameLength] = 0;
 
-            operator<<(licenseeVersion);
+            *this << licenseeVersion;
             if (version >= 1600)
             {
                 *this << directory->names;
                 directory->objects.Reserve(directory->names.numObjects);
             }
-            goto updateStatus;
-        }
-        else
-        {
-        invalidTag:
-            store->vf0C();
+            active = store->vfunction1();
+            return;
         }
     }
-    else
-    {
-        store->vf0C();
-    }
+    store->vf0C();
     totalBytes = 0.0f;
-updateStatus:
     active = store->vfunction1();
 }
 
@@ -1113,23 +956,19 @@ void FUN_00A0FDB0(bool destroy)
         for (unsigned i = 0; i < count; ++i)
         {
             FxArchive *p;
-            if (a && (p = (a->data)[i]) != 0)
+            if (a && (p = (*a)[i]) != 0)
             {
                 p->DiscardObjects(destroy);
                 p->Close();
-                OC3Ent::Face::FxFree(p, sizeof(*p));
-                (g_fxArchiveRegistry->data)[i] = 0;
+                FxFree(p, sizeof(*p));
+                (*g_fxArchiveRegistry)[i] = 0;
                 a = g_fxArchiveRegistry;
             }
         }
-        FxArrayStorage<FxArchive *> old;
-        old.data = 0;
-        old.capacity = 0;
-        old.count = 0;
+        FxArray<FxArchive *> old;
         FxSwap(a->data, old.data);
         FxSwap(a->capacity, old.capacity);
         FxSwap(a->count, old.count);
-        FxFree(old.data, old.capacity * sizeof(FxArchive *));
     }
 }
 

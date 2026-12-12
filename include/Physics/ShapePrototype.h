@@ -34,9 +34,8 @@ struct __declspec(align(16)) Vec4a
 } // namespace Math
 namespace Physics
 {
-// A 3-vector built in a 16-byte temporary (the fourth float unwritten) and
-// passed by address: the axis of CapsuleShapePrototype's rotation (0x0052D380,
-// 0x005AF440) and the dimensions BoxShapePrototype::Clone (0x0081B930) passes.
+// CapsuleShapePrototype passes its rotation axis by address at 0x0052D380
+// and 0x005AF440. The fourth float in the 16-byte temporary is unwritten.
 struct PaddedVec3
 {
     float x, y, z, w;

@@ -995,9 +995,7 @@ template <> void Core::ListQueue<TwoDimArrayCache::Entry *>::DeleteEntries()
 {
     for (std::list<EntryPtr>::iterator i = begin(); i != end(); ++i)
     {
-        EntryPtr e = *i;
-        if (e)
-            e->Destroy(1);
+        delete *i;
     }
     clear();
 }

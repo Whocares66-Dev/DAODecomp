@@ -221,7 +221,7 @@ extern const unsigned int g_crc32Table[256];
 // The script variable name entry registered under key in a name table (the global table when table is null),
 // or the default entry.
 // FUNCTION: 0x004C08D0
-ScriptVariableNames::Entry *FUN_004C08D0(ScriptVariableNames *table, int key)
+ScriptVariableNames::Entry *ScriptVariableNames::GetEntryAt(ScriptVariableNames *table, unsigned int key)
 {
     if (table)
         return *table->entries.GetOrDefault(key);

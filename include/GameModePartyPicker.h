@@ -1,7 +1,6 @@
 #pragma once
 #include "NoWinClassMacros.h"
-// GameModePartyPicker: a GameMode (sizeof 0x1B0). Drafted by
-// tools/gen_headers.py from the matched files.
+// GameModePartyPicker occupies 0x1B0 bytes.
 #include "SmartData/Attribute.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include "ECBase/ECDynArray.h"
@@ -9,12 +8,13 @@
 #include "GameMode.h"
 #include "Quaternion.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include <stddef.h>
 #include <vector>
 namespace Graphics
 {
 class ISceneInstance;
 }
-#include <stddef.h>
 class CCCreature;
 class CCWayPoint;
 class CameraRig;
@@ -96,16 +96,11 @@ class GameModePartyPicker : public GameMode
     ECBase::ECDynArray<StageEntry> entries; // +0x88 (s_default 0x00C375A8; entriesBegin +0x8C, entriesEnd
                                             // +0x90)
     bool finished;                          // +0x98
-    char pad_0099[0x3];                     // +0x99 nothing proves a field here
     StageEntry *hoveredEntry;               // +0x9C structs.csv
     bool showing;                           // +0xA0
     bool leaving;                           // +0xA1
     short chosenCount;                      // +0xA2 structs.csv
-    char pad_00A4[0xC];                     // +0xA4 nothing proves a field here
-    float savedCameraPosX;                  // +0xB0
-    float savedCameraPosY;                  // +0xB4
-    float savedCameraPosZ;                  // +0xB8
-    float savedCameraPosW;                  // +0xBC
+    Vector3f savedCameraPosition;           // +0xB0 (Enter stores 16 bytes, the copy constructor copies xyz)
     Quaternion savedCameraOrientation;      // +0xC0
     float savedCameraFov;                   // +0xD0
     float phaseTimer;                       // +0xD4
@@ -123,7 +118,6 @@ class GameModePartyPicker : public GameMode
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int> >,
                          SmartData::IndexedMemberLookup>
         lockedPartyMembers; // +0x190 (destructor 0x0076A100)
-    char pad_01AC[0x4];     // +0x1AC to the end, nothing proves a field
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

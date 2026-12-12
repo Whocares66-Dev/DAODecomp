@@ -390,23 +390,22 @@ int TagFieldGetNumber(const char *value, int fallback)
 }
 
 // FUNCTION: 0x004444A0
-unsigned int TagFieldGetAddress(unsigned char *text, unsigned int fallback)
+unsigned int TagFieldGetAddress(const char *text, unsigned int fallback)
 {
     unsigned int value = 0;
     if (text == 0)
         return fallback;
     for (;;)
     {
-        char ch = *text;
-        if (ch < '0' || static_cast<signed char>(*text) > '9')
+        if (*text < '0' || *text > '9')
         {
-            if (ch != '.')
+            if (*text != '.')
                 break;
             value = value << 8;
         }
         else
         {
-            value = (value & 0xffffff00) | ((ch & 0xf) + (value & 0xff) * 10);
+            value = (value & 0xffffff00) | ((*text & 0xf) + (value & 0xff) * 10);
         }
         text++;
     }

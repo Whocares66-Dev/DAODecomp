@@ -5,7 +5,7 @@ namespace Physics
 {
 class ISimulatable;
 class IPhysicsActor;
-}
+} // namespace Physics
 namespace Math
 {
 class CollisionOutputParameter
@@ -40,12 +40,8 @@ class CollisionOutputParameter
     {
         const CollisionOutputParameter *s = &src;
         writtenFields = s->writtenFields;
-        pointX = s->pointX;
-        pointY = s->pointY;
-        pointZ = s->pointZ;
-        normalX = s->normalX;
-        normalY = s->normalY;
-        normalZ = s->normalZ;
+        point.CopyFrom(s->point);
+        normal.CopyFrom(s->normal);
         collisionMask = s->collisionMask;
         ownerSimulatable = s->ownerSimulatable;
         objectId = s->objectId;

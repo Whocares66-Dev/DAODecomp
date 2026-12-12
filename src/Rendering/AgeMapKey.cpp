@@ -744,11 +744,11 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         scratch.y = pos.y;
         scratch.z = pos.z;
         scratch.w = 1.0;
-        float *r = Math::Matrix4x4f::MultiplyVector4(&transformed.x, worldMatrix.m, &scratch.x);
-        homogeneous.x = r[0];
-        homogeneous.y = r[1];
-        homogeneous.z = r[2];
-        homogeneous.w = r[3];
+        Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&transformed, worldMatrix, scratch);
+        homogeneous.x = r->x;
+        homogeneous.y = r->y;
+        homogeneous.z = r->z;
+        homogeneous.w = r->w;
         homogeneous.NormalizeW();
         pos.v = homogeneous.v;
         vel.v = Quaternion::RotateVector(&transformed, &worldRotation, velocity)->v;
@@ -762,9 +762,8 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(__m128 *outPositionAndVelocity
         }
         else
         {
-            float *r = Math::Matrix4x4f::MultiplyVector4(&transformed.x, worldMatrix.m,
-                                                         const_cast<float *>(&Math::Vector4f::UnitZW()->x));
-            vel.NormalizedW(r);
+            Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&transformed, worldMatrix, *Math::Vector4f::UnitZW());
+            vel.NormalizedW(&r->x);
         }
     }
     if ((this->emitterBlueprint->flags131 & 0x80) != 0)

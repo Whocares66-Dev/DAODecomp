@@ -2,24 +2,21 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AnimationPCH.h"
-#include "dao_vc8_intrin.h"
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
-#include "Animation/BlendNode.h"
-#include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
+#include <string.h>
 
 using namespace Animation;
 
-#pragma intrinsic(_ReadWriteBarrier)
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
+// The exe calls vector<const wchar_t*>::resize(count) out of line (0x005AE960).
+template __declspec(noinline) void std::vector<const wchar_t *>::resize(unsigned int);
 
 // The node index's lookup is defined below (lower_bound, not the primary's find); FindEntryIndex 0x00812320 calls it
 // with only this declaration in view.
@@ -29,32 +26,27 @@ ECBase::ECHashMap<const wchar_t *, unsigned int>::Cursor ECBase::ECHashMap<const
 
 __declspec(noinline) inline Gff4::ListReader *Gff4::StructReader::ReadList(Gff4::ListReader *out, Gff4::Field *field)
 {
-    if (field != 0)
+    if (field)
     {
-        int idx = *(int *)(dataPtr + field->offset);
-        if (idx != -1)
+        unsigned int offset;
+        memcpy(&offset, dataPtr + field->offset, sizeof(offset));
+        if (offset != ~0u)
         {
-            unsigned int count = (unsigned short)field->typeWord;
-            Gff4::FileHeader *img = image;
-            unsigned int size = imageSize;
-            out->listAddress = (unsigned int)img + idx + img->dataOffset;
-            out->elementType = count;
-            out->image = img;
+            const unsigned int type = static_cast<unsigned short>(field->typeWord);
+            Gff4::FileHeader *const header = image;
+            const unsigned int size = imageSize;
+            out->base = header->Data() + offset;
+            out->elementType = type;
+            out->image = header;
             out->imageSize = size;
             return out;
         }
     }
-    out->listAddress = 0;
+    out->base = 0;
     out->image = 0;
     out->imageSize = 0;
-    out->elementType = (unsigned int)-1;
+    out->elementType = ~0u;
     return out;
-}
-
-namespace Animation
-{
-#pragma vtordisp(off)
-
 }
 
 // FUNCTION: 0x00811BD0
@@ -68,20 +60,18 @@ void ModelAnimationTree::Entry::Advance(double dt, unsigned int flags)
 {
     if (rate != 0.0f)
     {
-        int step = (int)((double)rate * dt);
-        int v = (int)(unsigned short)step + (int)playhead;
-        unsigned char nf = (unsigned char)~flags;
-        if (nf & 1)
-        {
-            v = (v + 0x10000) % 0x10000;
-        }
+        int step = static_cast<int>(rate * dt);
+        int position = static_cast<unsigned short>(step) + playhead;
+        const unsigned char loopFlags = static_cast<unsigned char>(~flags);
+        if (loopFlags & 1)
+            position = (position + 0x10000) % 0x10000;
         else
         {
-            v &= (v <= 0) - 1;
-            if (v >= 0xffff)
-                v = 0xffff;
+            position = position > 0 ? position : 0;
+            if (position >= 0xffff)
+                position = 0xffff;
         }
-        playhead = (unsigned short)v;
+        playhead = static_cast<unsigned short>(position);
     }
 }
 
@@ -90,11 +80,8 @@ void ModelAnimationTree::Entry::RetireIfFinished(GraphicsStructures::Object *mod
 {
     if (alive)
     {
-        float zero = 0.0f;
-        int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.currentWeight > zero;
-        unsigned char keepByte = (unsigned char)keep;
-        alive = keepByte;
-        if (!keepByte)
+        alive = (flags & 1) == 0 || playhead != 0xffff || tween.currentWeight > 0.0f;
+        if (!alive)
         {
             tween.SetImmediate(0.0f);
             notifyTime = -1.0f;
@@ -108,7 +95,7 @@ void ModelAnimationTree::Entry::RetireIfFinished(GraphicsStructures::Object *mod
 float ModelAnimationTree::Entry::GetClipLength()
 {
     float result = -1.0f;
-    if (target != 0)
+    if (IsValid())
     {
         ModelAnimation *animation = AsModelAnimation(Get());
         animation->Load();
@@ -124,7 +111,7 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeN
         return;
 
     int position = playhead;
-    const unsigned int cycles = (floor(dt / GetClipLength()));
+    const unsigned int cycles = static_cast<unsigned int>(floor(dt / GetClipLength()));
     const int cycleTicks = cycles * 65535;
     if (rate >= 0.0f)
     {
@@ -140,12 +127,11 @@ void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, wchar_t *nodeN
     }
 
     eventIndex = static_cast<ModelAnimation *>(static_cast<void *>(Get()))
-                     ->SweepEvents((unsigned int)sink, nodeName, dt,
-                                   (GetClipLength() / 65535.0f) * position, (GetClipLength() / 65535.0f) * previousTime,
-                                   notifyTime, eventIndex, (flags & 1) == 0, tween.currentWeight > 0.0f);
+                     ->SweepEvents((unsigned int)sink, nodeName, dt, (GetClipLength() / 65535.0f) * position,
+                                   (GetClipLength() / 65535.0f) * previousTime, notifyTime, eventIndex,
+                                   (flags & 1) == 0, tween.currentWeight > 0.0f);
 }
 
-// From src/Animation/0x00811E30_Animation_ModelAnimationTree_Entry_Entry.cpp
 // FUNCTION: 0x00811E30
 ModelAnimationTree::Entry::~Entry()
 {
@@ -155,7 +141,7 @@ ModelAnimationTree::Entry::~Entry()
 ModelAnimationTree::Entry &ModelAnimationTree::Entry::operator=(const Entry &other)
 {
     Multithreading::SynchSafePointer<int>::operator=(other);
-    memcpy(&tween, &other.tween, sizeof(tween));
+    tween = other.tween;
     rate = other.rate;
     notifyTime = other.notifyTime;
     eventIndex = other.eventIndex;
@@ -166,48 +152,44 @@ ModelAnimationTree::Entry &ModelAnimationTree::Entry::operator=(const Entry &oth
     return *this;
 }
 
-// From src/Animation/0x00811F00_Animation_ModelAnimationTree_Entry_Entry.cpp
 // FUNCTION: 0x00811F00
 ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafePointer<int>(0)
 {
     *this = other;
 }
 
-// From src/Animation/0x00811F70_Animation_AnimationTree_GetNodeName.cpp
 // FUNCTION: 0x00811F70
 wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
 {
-    int value = nodes[index].nameOffset;
-    if (value == -1)
+    const int offset = nodes[index].nameOffset;
+    if (offset == -1)
     {
         return 0;
     }
-    return reinterpret_cast<wchar_t *>(nameBase + 4 + value);
+    return const_cast<wchar_t *>(Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(nameBase, offset));
 }
 
-// From src/Animation/0x00811FA0_Animation_AnimationTree_GetNodeClipName.cpp
 // FUNCTION: 0x00811FA0
 wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
 {
-    int value = nodes[index].clipOffset;
-    if (value == -1)
+    const int offset = nodes[index].clipOffset;
+    if (offset == -1)
     {
         return 0;
     }
-    return reinterpret_cast<wchar_t *>(nameBase + 4 + value);
+    return const_cast<wchar_t *>(Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(nameBase, offset));
 }
 
-// From src/Animation/0x00812030_Animation_AnimationTree_GetMemoryFootprint.cpp
 // FUNCTION: 0x00812030
 void Animation::AnimationTree::GetMemoryFootprint(int *bytes, int *other)
 {
     *bytes = 0;
     *other = 0;
-    *bytes = *bytes + 0x8c;
-    *bytes = *bytes + nodeCount * 8;
+    *bytes += sizeof(*this);
+    *bytes += nodeCount * sizeof(*clips);
     if (source.resource != 0)
     {
-        *bytes = *bytes + source.Size();
+        *bytes += source.Size();
     }
 }
 
@@ -220,79 +202,51 @@ int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
     return -1;
 }
 
-// From src/Animation/0x00812830_Animation_AnimationTree_GetClipNames.cpp
 // FUNCTION: 0x00812830
 bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *outVector)
 {
     outVector->ReserveIfAboveSize(nodeCount);
-    unsigned int index = 0;
-    if (nodeCount > index)
+    for (unsigned int index = 0; index < nodeCount; ++index)
     {
-        do
+        unsigned int name = (unsigned int)GetNodeClipName(index);
+        if (name != 0)
         {
-            wchar_t *name = GetNodeClipName(index);
-            if (name != 0)
-            {
-                outVector->push_back(*(unsigned int *)&name);
-            }
-            index = index + 1;
-        } while (index < nodeCount);
+            outVector->push_back(name);
+        }
     }
     return true;
 }
 
-// From src/Animation/0x00812880_Animation_AnimationTree_GetNodesWithClips.cpp
 // FUNCTION: 0x00812880
 unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<unsigned int> &outVector)
 {
-    unsigned int i;
-    unsigned int n = nodeCount;
-    if (n > 0)
-    {
-        outVector.ReserveIfAboveSize(n);
-    }
-    i = 0;
     if (nodeCount > 0)
+        outVector.ReserveIfAboveSize(nodeCount);
+    for (unsigned int i = 0; i < nodeCount; ++i)
     {
-        do
+        if (GetNodeClipName(i))
         {
-            wchar_t *clip = GetNodeClipName(i);
-            if (clip != 0)
-            {
-                unsigned int name = (unsigned int)GetNodeName(i);
-                outVector.push_back(name);
-            }
-            i = i + 1;
-        } while (i < nodeCount);
+            unsigned int name = (unsigned int)GetNodeName(i);
+            outVector.push_back(name);
+        }
     }
     return 1;
 }
 
-// The exe calls vector<const wchar_t*>::resize(count) out of line (0x005AE960).
-template __declspec(noinline) void std::vector<const wchar_t *>::resize(unsigned int);
-
-// From src/Animation/0x008128E0_Animation_AnimationTree_GetNodeNames.cpp
 // FUNCTION: 0x008128E0
 bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> *outVector)
 {
     outVector->resize(nodeCount);
     for (unsigned int index = 0; index < nodeCount; ++index)
     {
-        const wchar_t **dst = &(*outVector)[index];
-        const wchar_t *n = GetNodeName(index);
-        *dst = n;
+        (*outVector)[index] = GetNodeName(index);
     }
     return true;
 }
 
-// From
-// src/Core/0x00812F20_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
 // FUNCTION: 0x00812F20 Multithreading::SynchSafePointerList<Animation::AnimationTree>::SynchSafePointerList
-// From
-// src/Core/0x00812F70_Multithreading_SynchSafePointerList_SynchSafePointerList.cpp
 // FUNCTION: 0x00812F70 Multithreading::SynchSafePointerList<Animation::AnimationTree>::~SynchSafePointerList
 
-// From src/Animation/0x00813030_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x00813030
 Animation::AnimationTree::~AnimationTree()
 {
@@ -304,58 +258,43 @@ Animation::AnimationTree::~AnimationTree()
 // The load loop stores each node's clip handle through this helper (the exe
 // takes the destination address first).
 static inline void AssignAnimation(Multithreading::SynchSafePointer<Animation::ModelAnimation> *handle,
-                                          const Multithreading::SynchSafePointer<Animation::ModelAnimation> &animation)
+                                   const Multithreading::SynchSafePointer<Animation::ModelAnimation> &animation)
 {
     *handle = animation;
 }
 
-// From src/Animation/0x00813140_Animation_AnimationTree_Load.cpp
 // FUNCTION: 0x00813140
 void Animation::AnimationTree::Load(Gff4::StructReader *gff)
 {
     {
-        const wchar_t *scratch;
-        Gff4::ListReader list;
-        Gff4::TemplateView tv;
-        Gff4::StructReader *reader = gff;
-
-        Gff4::FileHeader *header = reader->GetQword_0x0(&Gff4::ImageView())->data;
-        char *blk = (char *)header;
-        int offset = header->dataOffset;
-        blk += offset;
-        nameBase = blk;
-
-        scratch = 0;
-        Gff4::Field *f = reader->GetTemplateView(&tv)->FindFieldById(0xfb6);
-        treeName = reader->ReadStringPtr(f, &scratch);
-
-        Gff4::Field *field = reader->GetTemplateView(&tv)->FindFieldById(0xfb5);
-        reader->ReadList(&list, field);
-        nodes = (Node *)(list.first + 1);
-        unsigned int count = list.first != 0 ? *list.first : 0;
-        nodeCount = count;
+        Gff4::ImageView image;
+        Gff4::FileHeader *const header = gff->GetQword_0x0(&image)->data;
+        const unsigned int offset = header->dataOffset;
+        char *const strings = (char *)header + offset;
+        nameBase = strings;
     }
+
+    const wchar_t *defaultName = 0;
+    treeName = gff->ReadStringPtr(FindField(*gff, 0xfb6), &defaultName);
+
+    Gff4::ListReader list;
+    gff->ReadList(&list, FindField(*gff, 0xfb5));
+    const char *data = static_cast<const char *>(list.base);
+    nodes = const_cast<Node *>(Gff4::StructReader::ListPointer::EntriesAt<Node>(data, 0));
+    nodeCount = Gff4::ListCount(list);
 
     clips = new Multithreading::SynchSafePointer<ModelAnimation>[nodeCount];
 
-    AnimationManager *mgr = AnimationManager::Get();
-    unsigned int i = 0;
-    if (i < nodeCount)
+    AnimationManager *manager = AnimationManager::Get();
+    for (unsigned int i = 0; i < nodeCount; ++i)
     {
-        do
-        {
-            nodeIndex[GetNodeName(i)] = i;
-            const wchar_t *clip = GetNodeClipName(i);
-            if (clip != 0)
-            {
-                AssignAnimation(clips + i, mgr->GetAnimation(clip));
-            }
-            i = i + 1;
-        } while (i < nodeCount);
+        nodeIndex[GetNodeName(i)] = i;
+        const wchar_t *clip = GetNodeClipName(i);
+        if (clip)
+            AssignAnimation(clips + i, manager->GetAnimation(clip));
     }
 }
 
-// From src/Animation/0x00813300_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x00813300
 Animation::AnimationTree::AnimationTree(Gff4::StructReader *gff, const Resources &resources)
 {
@@ -364,7 +303,6 @@ Animation::AnimationTree::AnimationTree(Gff4::StructReader *gff, const Resources
     ownedBuffer = 0;
 }
 
-// From src/Animation/0x008133E0_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x008133E0
 Animation::AnimationTree::AnimationTree(Gff4::StructReader *gff, void *buffer)
 {
@@ -375,22 +313,22 @@ Animation::AnimationTree::AnimationTree(Gff4::StructReader *gff, void *buffer)
 // FUNCTION: 0x008134B0 ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Resize
 template void ECBase::ECDynArray<Animation::ModelAnimationTree::Entry>::Resize(unsigned int);
 
-// From src/Animation/0x00813510_Animation_AnimationTree_CreateInstance.cpp
 // FUNCTION: 0x00813510
 Animation::ModelAnimationTree *Animation::AnimationTree::CreateInstance()
 {
-    Animation::ModelAnimationTree *tree = new Animation::ModelAnimationTree();
-    ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> *entries = &tree->entries;
-    entries->Resize(nodeCount);
-    for (unsigned int i = 0; i < nodeCount; i++)
+    ModelAnimationTree *tree = new ModelAnimationTree();
+    tree->entries.Resize(nodeCount);
+    for (unsigned int i = 0; i < nodeCount; ++i)
     {
-        Animation::ModelAnimationTree::Entry &e = (*entries)[i];
-        *static_cast<Multithreading::SynchSafePointer<ModelAnimation> *>(static_cast<void *>(&e)) = clips[i];
-        bool active = nodes[i].childCount > 0;
-        e.alive = active;
-        if (active)
+        ModelAnimationTree::Entry &entry = tree->entries[i];
+        // Entry stores its clip in a type-erased SynchSafePointer base.
+        Multithreading::SynchSafePointer<ModelAnimation> *handle =
+            static_cast<Multithreading::SynchSafePointer<ModelAnimation> *>(static_cast<void *>(&entry));
+        *handle = clips[i];
+        entry.alive = nodes[i].childCount > 0;
+        if (entry.alive)
         {
-            e.tween.SetImmediate(1.0f);
+            entry.tween.SetImmediate(1.0f);
         }
     }
     tree->treeDefinition = this;

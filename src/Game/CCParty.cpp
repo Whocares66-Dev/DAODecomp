@@ -34,6 +34,7 @@
 #include "PlotManager.h"
 #include "PartyFollow.h"
 #include "PartyMemberRecord.h"
+#include "PartyStoredItem.h"
 #include "PartyPickerEntry.h"
 #include "Inventory.h"
 #include "ObjectIDArrayIteratorImpl.h"
@@ -83,11 +84,6 @@ Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 extern const unsigned int DAT_00B0577C = 0U;
 
-namespace Data
-{
-float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
-} // namespace Data
-
 // Emitted by src/Data/Attribute.cpp, AttributeLinkDefs.cpp, Inventory.cpp, CCPlaceable.cpp;
 // keep bodies unseen here so VC8 preserves original register allocation and call scheduling.
 template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
@@ -125,8 +121,6 @@ template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
 
 template void ECBase::ECDynArray<void *>::DeleteAll(bool);
 
-extern CClientExoApp *g_clientExoApp;
-
 extern LodManager g_lodManager;
 
 extern CRules *g_rules;
@@ -151,16 +145,7 @@ struct FocusMessageScope
     }
 };
 
-// These callers use the folded, out-of-line array accessor. Keeping the body
-// opaque preserves the separate reads of attributes across calls.
-template <class T, template <class> class Lookup>
-static __forceinline ECBase::ECDynArray<T> *GetArrayValue(
-    SmartData::Attribute<ECBase::ECDynArray<T>, Lookup> &attribute)
-{
-    return attribute.GetValueAddressForChange();
-}
-
-static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
+static inline bool IteratorValidBool(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
@@ -170,13 +155,12 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
     return false;
 }
 
-static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
+static inline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
-    return it.handle ? (unsigned int)it.handle->CurrentId() : 0xffffffff;
+    return it.handle ? static_cast<unsigned int>(it.handle->CurrentId()) : 0xffffffff;
 }
 
-static __forceinline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m,
-                                                  const unsigned int &key)
+static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m, const unsigned int &key)
 {
     if (!m.empty())
     {
@@ -187,20 +171,9 @@ static __forceinline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int
     return m.defaultValue;
 }
 
-static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, const ECBase::ECString &name,
-                                              SmartData::SmartObject *obj)
-{
-    tm = SmartData::TokenManager::Get();
-    unsigned int id = Crc32Wide(name.c_str(), name.size());
-    tm->SetObject(id, obj);
-    tm->tokens.SetMemberName(&name, id);
-}
-
-typedef stdext::hash_map<unsigned int, FollowerInfo, ECBase::ECHashParams<unsigned int> > FollowerMap;
-
 template <>
 inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(const unsigned int &key, const FollowerInfo &value)
-    : Base(FollowerMap::key_compare(), FollowerMap::allocator_type()), defaultKey(key), defaultValue(value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
 {
 }
 
@@ -221,7 +194,7 @@ template <class T> static __forceinline unsigned int BarrierCountFrom(const ECBa
     return (unsigned int)(a.RawLast() - begin);
 }
 
-static __forceinline bool IteratorValidByte(const ItemIteratorHandle &it)
+static inline bool IteratorValidByte(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
@@ -280,25 +253,6 @@ __forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *f
     saved = g_inventoryFlags;
     g_inventoryFlags |= 0x100;
 }
-
-// StorePartyInventory's record: the owner with an empty slot and set, assigned
-// member by member.
-struct StoredValue
-{
-    unsigned int ownerId, slot, set;
-    __forceinline StoredValue(unsigned int owner) : ownerId(owner), slot(0), set(0)
-    {
-    }
-};
-
-static __forceinline void AssignStored(PartyStoredItem &to, StoredValue from)
-{
-    to.ownerId = from.ownerId;
-    to.slot = from.slot;
-    to.weaponSet = from.set;
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // FUNCTION: 0x0062EA50
 bool Vector3::IsZeroXYZ() const
@@ -527,10 +481,8 @@ void HideUberAlertMessage::InitType()
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x0062EF80
-inline __declspec(noinline) Messages::ClassInfo *CCParty::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
+inline __declspec(noinline) Messages::ClassInfo *CCParty::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // From src/Messaging/0x0062EFE0_HideAlertMessage_Create.cpp
 // FUNCTION: 0x0062EFE0
@@ -731,8 +683,7 @@ namespace Data
 // FUNCTION: 0x0062F7F0
 float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset)
 {
-    Gff4::Block *block = buffer;
-    return *reinterpret_cast<float *>(block->data + offset);
+    return *reinterpret_cast<const float *>(buffer->data + offset);
 }
 } // namespace Data
 
@@ -1232,8 +1183,7 @@ void CCParty::Update(float dt)
 void CCParty::RegisterWithTokenManager()
 {
     RegisterClass();
-    SmartData::TokenManager *tm;
-    RegisterTokenObject(tm, L"Party", this);
+    SmartData::TokenManager::Get()->RegisterToken(L"Party", this);
     Observe(selectedCreatures.GetObservable());
     vf64();
 }
@@ -1245,9 +1195,8 @@ static inline SmartData::Attribute<int> &ApprovalId(PartyMemberApproval *m)
     return reinterpret_cast<SmartData::Attribute<int> &>(m->objectId);
 }
 
-// From src/Game/0x006311A0_CCParty_ModifyFollowerApproval.cpp
 // FUNCTION: 0x006311A0
-void CCParty::ModifyFollowerApproval(int param_1, int param_2)
+void CCParty::ModifyFollowerApproval(int id, int delta)
 {
     SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup> *ap =
         &approval;
@@ -1256,14 +1205,9 @@ void CCParty::ModifyFollowerApproval(int param_1, int param_2)
     for (unsigned i = 0; i < count; i++)
     {
         PartyMemberApproval *m = (*arr)[i];
-        if (m != 0 && ApprovalId(m).Get() == param_1)
+        if (m != 0 && ApprovalId(m).Get() == id)
         {
-#define APPX (m->approval.Get() + param_2)
-#define APPM (APPX > -100 ? APPX : -100)
-            int v = APPM < 100 ? APPM : 100;
-#undef APPM
-#undef APPX
-            m->approval.Set(v);
+            m->approval.Set(min(max(m->approval.Get() + delta, -100), 100));
             break;
         }
     }
@@ -1480,8 +1424,8 @@ inline ECBase::ECString *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned i
 
 // FUNCTION: 0x00631A10
 template <>
-inline ECBase::ECString *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
-    unsigned int key)
+inline ECBase::ECString *SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                                              ObjectIDArrayMemberLookup>::GetMemberName(unsigned int key)
 {
     return this->ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(GetValueAddress(), key);
 }
@@ -1563,7 +1507,8 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 // FUNCTION: 0x00631C50 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00631C80
-template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
+template <>
+inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
 {
     CCCreature **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -1757,7 +1702,9 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 // FUNCTION: 0x00632400 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00632430
-template <> inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
+template <>
+inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
+    ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
 {
     PartyPickerEntry **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -1774,8 +1721,9 @@ template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Pa
 
 // FUNCTION: 0x006324F0
 template <>
-inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
-    ECBase::ECDynArray<PartyMemberApproval *> *array, unsigned int index)
+inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<
+    ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(ECBase::ECDynArray<PartyMemberApproval *> *array,
+                                                               unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -1788,7 +1736,8 @@ inline ECBase::ECString *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArra
 
 // FUNCTION: 0x006325C0
 template <>
-inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
+inline SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<
+    ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
 {
     PartyMemberApproval **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -1936,7 +1885,8 @@ void CCParty::ForScript_SetFollowerLocked(unsigned int id, unsigned char value)
         ECBase::ECHashMap<unsigned int, FollowerInfo>::iterator it = m->find(id);
         if (it != endIt)
         {
-            *(unsigned char *)&m->Find(id)->locked = value;
+            // The setter copies the flag byte without normalizing it to 0 or 1.
+            memcpy(&m->Find(id)->locked, &value, sizeof(value));
         }
     }
 }
@@ -2425,7 +2375,8 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
 
 // FUNCTION: 0x006354E0
 template <>
-void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(const ECBase::ECString *text)
+void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(
+    const ECBase::ECString *text)
 {
     ECBase::ECDynArray<unsigned int> local(*GetValueAddress());
     SmartData::ArrayFromText(text, &local);
@@ -2453,11 +2404,6 @@ bool CCParty::AppendToSelection(unsigned int id, int unused)
         return true;
     }
     return false;
-}
-
-static __forceinline CCCreature *&GetSelElem(ECBase::ECDynArray<CCCreature *> *sel, unsigned int i)
-{
-    return (*sel)[i];
 }
 
 // FUNCTION: 0x00635630
@@ -2532,7 +2478,7 @@ void CCParty::SetApprovalEnabled(unsigned int id, bool enabled)
     for (unsigned i = 0; i < count; ++i)
     {
         member = (*members)[i];
-        if (member && (unsigned int)ApprovalId(member).Get() == id)
+        if (member && static_cast<unsigned int>(ApprovalId(member).Get()) == id)
         {
             if (!enabled)
             {
@@ -2660,7 +2606,7 @@ void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature *>
         {
             a = &(*sel)[i];
             if (!(flags & (*a)->GetEffectsFlags()))
-                out->push_back(GetSelElem(sel, i));
+                out->push_back((*sel)[i]);
         }
     }
 }
@@ -2668,25 +2614,23 @@ void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature *>
 // FUNCTION: 0x00636180
 void CCParty::SetLeader(unsigned int id)
 {
-    register unsigned int leaderId = id;
-    CCParty *self = this;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(leaderId);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
     {
-        self->leader.Set(leaderId);
+        leader.Set(id);
         if (creature->appearance->gender == 2)
             g_tlkTable->SetGender(DAT_00AF1111);
         else
             g_tlkTable->SetGender(DAT_00AF1110);
-        ECBase::ECDynArray<unsigned int> &ids = self->activePartyIds;
-        if (ids.VectorContains(const_cast<unsigned int &>(id)))
+        ECBase::ECDynArray<unsigned int> &ids = activePartyIds;
+        if (ids.VectorContains(id))
         {
-            if (ids[0] != leaderId)
+            if (ids[0] != id)
             {
-                ids.RemoveValue(const_cast<unsigned int &>(id));
-                ids.InsertAt(const_cast<unsigned int &>(id), 0);
-                self->RebuildSelectedCreatures();
-                self->RebuildBar();
+                ids.RemoveValue(id);
+                ids.InsertAt(id, 0);
+                RebuildSelectedCreatures();
+                RebuildBar();
             }
         }
     }
@@ -2817,7 +2761,7 @@ bool CCParty::CycleSelection(int step)
                     {
                         index = (index + count + step) % count;
                         p = &(*vec)[index];
-                    } while (*(int *)p == -1);
+                    } while (*p == 0xffffffff);
                     p = &(*vec)[index];
                     if (*p == local)
                         goto done;
@@ -2846,7 +2790,7 @@ bool CCParty::HandleMessage(const SelectPreviousCharacterMessage &message)
     return CycleSelection(-1);
 }
 
-static __forceinline float Distance2DSq(const Math::Vector4f &a, const Math::Vector4f &b)
+static inline float Distance2DSq(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f d;
     d.v = _mm_sub_ps(a.v, b.v);
@@ -2940,11 +2884,10 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
     return true;
 }
 
-static __forceinline SmartData::Attribute<unsigned> *FindSelectionToken(const ECBase::ECString &name)
+static inline SmartData::Attribute<unsigned> *FindSelectionToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return static_cast<SmartData::Attribute<unsigned> *>(
-        manager->FindRoot(manager->tokens.GetMemberId(&name)));
+    return static_cast<SmartData::Attribute<unsigned> *>(manager->FindRoot(manager->tokens.GetMemberId(&name)));
 }
 
 // FUNCTION: 0x00637220
@@ -3172,7 +3115,7 @@ int CCParty::Remove(unsigned int id, int force)
 
     if (selectedCreatures.GetValueAddress()->VectorContains(creature))
     {
-        GetArrayValue(selectedCreatures)->RemoveValue(creature);
+        selectedCreatures.GetValueAddressForChange()->RemoveValue(creature);
         selectedCreatures.NotifyObservers();
     }
     UpdateSurvival();
@@ -3586,6 +3529,19 @@ void CCParty::MoveGroupTo(Math::Vector4f *point, bool run)
     }
 }
 
+static inline PartyStoredItem MakeStoredPartyItem(unsigned int owner)
+{
+    PartyStoredItem item = {owner, 0, 0};
+    return item;
+}
+
+static inline void AssignStored(PartyStoredItem &to, PartyStoredItem from)
+{
+    to.ownerId = from.ownerId;
+    to.slot = from.slot;
+    to.weaponSet = from.weaponSet;
+}
+
 // FUNCTION: 0x00638D10
 void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
 {
@@ -3604,7 +3560,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
                     ItemLocationKey position = it.GetLocation();
                     unsigned int key = IteratorCurrentId(it);
                     PartyStoredItem &item = storedItems.entries[key];
-                    AssignStored(item, StoredValue(CGameObject_data.Get()));
+                    AssignStored(item, MakeStoredPartyItem(CGameObject_data.Get()));
                 }
                 IteratorNext(it);
             }
@@ -3843,7 +3799,7 @@ int CCParty::AddToPool(unsigned int id, int state)
                 g_clientExoApp->GetObjectById(creatureId);
             return 0;
         }
-        GetArrayValue(poolMembers)->push_back(id);
+        poolMembers.GetValueAddressForChange()->push_back(id);
         SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *st = &creature->stats;
         if (st->Get()->GetAutoLevelUp() != 2)
         {
@@ -3892,7 +3848,7 @@ CCParty *CCParty::Clone()
 
 // FUNCTION: 0x0063A3B0 CCParty::Clone
 
-static __forceinline void RegisterRootToken(const ECBase::ECString &name, SmartData::IAttribute *attr)
+static inline void RegisterRootToken(const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     const unsigned int hash = Crc32Wide(name.c_str(), name.size());
@@ -4037,7 +3993,7 @@ void CCParty::RegisterMessageHandlers()
 // FUNCTION: 0x0063B8B0
 int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
 {
-    ECBase::ECDynArray<unsigned int> *pool = GetArrayValue(poolMembers);
+    ECBase::ECDynArray<unsigned int> *pool = poolMembers.GetValueAddressForChange();
     if (!pool->VectorContains(id))
     {
         return 0;
@@ -4054,7 +4010,7 @@ int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
             return 0;
         }
     }
-    GetArrayValue(poolMembers)->RemoveValue(id);
+    poolMembers.GetValueAddressForChange()->RemoveValue(id);
     this->followerStates.erase(id);
     if (creature != 0)
     {

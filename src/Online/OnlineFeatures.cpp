@@ -2595,12 +2595,11 @@ void OnlineFeatures::RequestTermsOfService()
     {
         if (FUN_0041E250()->GetService0() != 0)
         {
-            if (static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf00() != 0)
+            if (FUN_0041E250()->GetService0()->vf00() != 0)
             {
-                static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())->vf1C(p6D14, str6C20.ToNarrow().c_str());
-                static_cast<Fesl::AccountService *>(FUN_0041E250()->GetService0())
-                    ->vf00()
-                    ->SendRequest(p6D14, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
+                FUN_0041E250()->GetService0()->vf1C(p6D14, str6C20.ToNarrow().c_str());
+                FUN_0041E250()->GetService0()->vf00()->SendRequest(
+                    p6D14, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
             }
         }
     }

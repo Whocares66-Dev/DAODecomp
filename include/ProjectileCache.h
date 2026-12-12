@@ -2,7 +2,7 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-#include "TwoDimArrayCache/Entry.h"
+#include "TwoDimArrayCache.h"
 #include "VC8StringOperations.h"
 #include "CRules.h"
 

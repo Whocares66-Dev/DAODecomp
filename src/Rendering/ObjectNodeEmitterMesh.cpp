@@ -128,7 +128,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                 if (emitterBlueprint->flip.flag0)
                     renderContext->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
-                particle.GetOrientation(&orientation, &params.vD0.x);
+                particle.GetOrientation(&orientation, &params.vD0);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
@@ -187,7 +187,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                 if (emitterBlueprint->flip.flag0)
                     context->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
-                particle.GetOrientation(&orientation, &params.vD0.x);
+                particle.GetOrientation(&orientation, &params.vD0);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);

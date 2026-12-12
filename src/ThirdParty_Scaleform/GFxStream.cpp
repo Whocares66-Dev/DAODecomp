@@ -1,17 +1,21 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// GFx bit stream, tag decoding and parse logging (0x00915AD0..0x009169A0).
 #include "gfx/GFile.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxLoader.h"
-#include "gfx/GFxLog.h"
-#include <string.h>
 #include "gfx/GStd.h"
+#include <string.h>
 
 // FUNCTION: 0x00915AD0
 int GFxStream::GetTagEndPosition()
 {
-
     GASSERT((TagStackEntryCount - 1) < Stream_TagStackSize);
     return ((TagStackEntryCount - 1) < Stream_TagStackSize) ? TagStack[TagStackEntryCount - 1] : 0;
+}
+
+GFxLog *GFxStream::GetLog() const
+{
+    return pLog;
 }
 
 // FUNCTION: 0x00915AF0
@@ -26,11 +30,18 @@ bool GFxStream::IsVerboseParseShape() const
     return (ParseFlags & GFxParseControl::VerboseParseShape) != 0;
 }
 
+bool GFxStream::IsVerboseParseMorphShape() const
+{
+    return (ParseFlags & GFxParseControl::VerboseParseMorphShape) != 0;
+}
+
 // FUNCTION: 0x00915B10 GFxStream::IsVerboseParseAction
 bool GFxStream::IsVerboseParseAction() const
 {
     return (ParseFlags & GFxParseControl::VerboseParseAction) != 0;
 }
+
+// FUNCTION: 0x00915B20 TwipsToPixels<float>
 
 // FUNCTION: 0x00915B40 GFxLogBase<GFxStream>::`scalar deleting destructor'
 
@@ -40,17 +51,17 @@ GFxStream::~GFxStream() throw()
 }
 
 // FUNCTION: 0x00915BA0
-void GFxStream::Initialize(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg)
+void GFxStream::Initialize(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl)
 {
-    pInput = inputArg;
-    pLog = logArg;
-    pParseControl = parseControlArg;
-    ParseFlags = parseControlArg ? parseControlArg->GetParseFlags() : 0;
+    pInput = pinput;
+    pLog = plog;
+    pParseControl = pparseControl;
+    ParseFlags = pparseControl ? pparseControl->GetParseFlags() : GFxParseControl::VerboseParseNone;
     CurrentByte = 0;
     UnusedBits = 0;
 
-    if (inputArg)
-        FileName = inputArg->GetFilePath();
+    if (pinput)
+        FileName = pinput->GetFilePath();
     else
         FileName = "";
 
@@ -60,68 +71,63 @@ void GFxStream::Initialize(GFile *inputArg, GFxLog *logArg, GFxParseControl *par
 
     Pos = 0;
     DataSize = 0;
-    FilePos = inputArg ? inputArg->Tell() : 0;
+    FilePos = pinput ? pinput->Tell() : 0;
 }
 
 // FUNCTION: 0x00915C40
-bool GFxStream::PopulateBuffer(SInt sizeArg)
+bool GFxStream::PopulateBuffer(SInt size)
 {
-    GUNUSED(sizeArg);
-
-    if (DataSize == 0)
-    {
-
-        if (pInput)
-            FilePos = pInput->Tell();
-    }
+    if (!DataSize && pInput)
+        FilePos = pInput->Tell();
 
     if (Pos < DataSize)
     {
         memmove(pBuffer, pBuffer + Pos, DataSize - Pos);
-        DataSize = DataSize - Pos;
+        DataSize -= Pos;
         Pos = 0;
     }
-    else if (Pos >= DataSize)
+    else
     {
         DataSize = 0;
         Pos = 0;
     }
-    bool rvVar;
+
+    bool success;
     if (pInput)
     {
-        SInt readSizeVar = BufferSize - (SInt)DataSize;
-        SInt bytesVar = pInput->Read(pBuffer + DataSize, readSizeVar);
+        const SInt readSize = SInt(BufferSize - DataSize);
+        const SInt bytes = pInput->Read(pBuffer + DataSize, readSize);
 
-        if (bytesVar < readSizeVar)
+        if (bytes < readSize)
         {
-            if (bytesVar > 0)
+            if (bytes > 0)
             {
-                DataSize += (UInt)bytesVar;
-                FilePos += (UInt)bytesVar;
+                DataSize += UInt(bytes);
+                FilePos += UInt(bytes);
             }
 
             memset(pBuffer + DataSize, 0, BufferSize - DataSize);
         }
         else
         {
-            DataSize += (UInt)bytesVar;
-            FilePos += (UInt)bytesVar;
+            DataSize += UInt(bytes);
+            FilePos += UInt(bytes);
         }
-        rvVar = (bytesVar >= sizeArg);
+        success = bytes >= size;
     }
     else
     {
-
+        // A memory stream has no more input. Supply zeroes from the internal buffer.
         pBuffer = BuiltinBuffer;
         BufferSize = sizeof(BuiltinBuffer);
         memset(pBuffer, 0, BufferSize);
         Pos = 0;
         DataSize = BufferSize;
         FilePos += DataSize;
-        rvVar = false;
+        success = false;
     }
     GASSERT(DataSize <= BufferSize);
-    return rvVar;
+    return success;
 }
 
 // FUNCTION: 0x00915D20
@@ -133,32 +139,29 @@ bool GFxStream::PopulateBuffer1()
 // FUNCTION: 0x00915D30
 void GFxStream::SyncFileStream()
 {
-    SInt osVar = pInput->Seek(Tell());
-    if (osVar != -1)
+    const SInt position = pInput->Seek(Tell());
+    if (position != -1)
     {
         Pos = 0;
-        FilePos = (UInt)osVar;
+        FilePos = UInt(position);
         DataSize = 0;
     }
 }
 
 // FUNCTION: 0x00915D70
-SInt GFxStream::ReadToBuffer(UByte *destBufArg, UInt szArg)
+SInt GFxStream::ReadToBuffer(UByte *pdestBuf, UInt sz)
 {
-    UInt szFromBufVar = 0;
-    if (DataSize == 0)
-    {
-
+    UInt bytesRead = 0;
+    if (!DataSize)
         FilePos = pInput->Tell();
-    }
 
     if (Pos < DataSize)
     {
-        szFromBufVar = GTL::gmin(szArg, DataSize - Pos);
-        memmove(destBufArg, pBuffer + Pos, szFromBufVar);
-        Pos += szFromBufVar;
-        szArg -= szFromBufVar;
-        destBufArg += szFromBufVar;
+        bytesRead = GTL::gmin(sz, DataSize - Pos);
+        memmove(pdestBuf, pBuffer + Pos, bytesRead);
+        Pos += bytesRead;
+        sz -= bytesRead;
+        pdestBuf += bytesRead;
     }
     if (Pos >= DataSize)
     {
@@ -166,44 +169,36 @@ SInt GFxStream::ReadToBuffer(UByte *destBufArg, UInt szArg)
         Pos = 0;
     }
 
-    if (szArg)
+    if (sz)
     {
-        SInt bytesVar = pInput->Read(destBufArg, (SInt)szArg);
+        const SInt bytes = pInput->Read(pdestBuf, SInt(sz));
 
-        FilePos += (UInt)bytesVar;
-        szFromBufVar += bytesVar;
-        if (bytesVar < (SInt)szArg)
+        FilePos += UInt(bytes);
+        bytesRead += bytes;
+        if (bytes < SInt(sz))
         {
-
-            memset(destBufArg + bytesVar, 0, szArg - bytesVar);
+            memset(pdestBuf + bytes, 0, sz - bytes);
         }
     }
-    return szFromBufVar;
+    return bytesRead;
 }
 
 // FUNCTION: 0x00915E10
-void GFxStream::SetPosition(int osArg)
+void GFxStream::SetPosition(int pos)
 {
     Align();
 
-    if (TagStackEntryCount > 0)
-    {
-        GASSERT(osArg <= GetTagEndPosition());
-    }
+    GASSERT(TagStackEntryCount == 0 || pos <= GetTagEndPosition());
 
-    if (DataSize && (osArg >= (int)(FilePos - DataSize) && osArg < (int)FilePos))
+    if (DataSize && pos >= int(FilePos - DataSize) && pos < int(FilePos))
     {
-        Pos = UInt(osArg - FilePos + DataSize);
+        Pos = UInt(pos - FilePos + DataSize);
     }
-    else
+    else if (Tell() == pos || pInput->Seek(pos) >= 0)
     {
-
-        if ((Tell() == osArg) || (pInput->Seek(osArg) >= 0))
-        {
-            Pos = 0;
-            DataSize = 0;
-            FilePos = osArg;
-        }
+        Pos = 0;
+        DataSize = 0;
+        FilePos = pos;
     }
 }
 
@@ -211,74 +206,65 @@ void GFxStream::SetPosition(int osArg)
 void GFxStream::CloseTag()
 {
     GASSERT(TagStackEntryCount > 0);
-    TagStackEntryCount--;
-    SetPosition(TagStack[TagStackEntryCount]);
+    SetPosition(TagStack[--TagStackEntryCount]);
     UnusedBits = 0;
 }
 
 // FUNCTION: 0x00915EA0
-GFxStream::GFxStream(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
+GFxStream::GFxStream(GFile *pinput, GFxLog *plog, GFxParseControl *pparseControl) throw()
 {
     BufferSize = sizeof(BuiltinBuffer);
     pBuffer = BuiltinBuffer;
 
-    Initialize(inputArg, logArg, parseControlArg);
+    Initialize(pinput, plog, pparseControl);
 }
 
 // FUNCTION: 0x00915EF0 GFxStream::`scalar deleting destructor'
 
-void GFxStream::ReadPoint(GPointF *ptArg)
-{
-    GUNUSED(ptArg);
-    GFC_DEBUG_ERROR(1, "GFxStream::ReadPoint not implemented");
-}
-
-// From src/ThirdParty_Scaleform/0x00915D20_FUN_00915D20.cpp
 // FUNCTION: 0x00915F10
-GFxStream::GFxStream(const UByte *bufferArg, UInt bufSizeArg, GFxLog *logArg, GFxParseControl *parseControlArg) throw()
+GFxStream::GFxStream(const UByte *pbuffer, UInt bufSize, GFxLog *plog, GFxParseControl *pparseControl) throw()
 {
-    pBuffer = const_cast<UByte *>(bufferArg);
+    pBuffer = const_cast<UByte *>(pbuffer);
     if (pBuffer)
-        BufferSize = bufSizeArg;
+        BufferSize = bufSize;
     else
         BufferSize = 0;
 
-    Initialize(NULL, logArg, parseControlArg);
+    Initialize(NULL, plog, pparseControl);
 
     DataSize = BufferSize;
     FilePos = BufferSize;
 }
 
 // FUNCTION: 0x00915F70
-UInt GFxStream::ReadUInt(UInt bitcountArg)
+UInt GFxStream::ReadUInt(UInt bitcount)
 {
-    GASSERT(bitcountArg <= 32);
+    GASSERT(bitcount <= 32);
 
-    UInt32 valueVar = 0;
-    int bitsNeededVar = bitcountArg;
+    UInt32 value = 0;
+    int bitsNeeded = int(bitcount);
 
-    while (bitsNeededVar > 0)
+    while (bitsNeeded > 0)
     {
         if (UnusedBits)
         {
-            if (bitsNeededVar >= UnusedBits)
+            if (bitsNeeded >= UnusedBits)
             {
+                value |= UInt32(CurrentByte) << (bitsNeeded - UnusedBits);
 
-                valueVar |= (CurrentByte << (bitsNeededVar - UnusedBits));
-
-                bitsNeededVar -= UnusedBits;
+                bitsNeeded -= UnusedBits;
                 UnusedBits = 0;
             }
             else
             {
-                int ubitsVar = UnusedBits - bitsNeededVar;
+                const int remaining = UnusedBits - bitsNeeded;
 
-                valueVar |= (CurrentByte >> ubitsVar);
+                value |= CurrentByte >> remaining;
 
-                CurrentByte &= ((1 << ubitsVar) - 1);
+                CurrentByte &= (1u << remaining) - 1;
 
-                UnusedBits = (UByte)ubitsVar;
-                bitsNeededVar = 0;
+                UnusedBits = UByte(remaining);
+                bitsNeeded = 0;
             }
         }
         else
@@ -288,62 +274,43 @@ UInt GFxStream::ReadUInt(UInt bitcountArg)
         }
     }
 
-    GASSERT(bitsNeededVar == 0);
+    GASSERT(bitsNeeded == 0);
 
-    return valueVar;
-}
-
-GFxLog *GFxStream::GetLog() const
-{
-    return pLog;
+    return value;
 }
 
 // FUNCTION: 0x00916010
 UInt GFxStream::ReadUInt1()
 {
-    UInt32 valueVar;
+    UInt32 value;
 
     if (UnusedBits == 0)
     {
         CurrentByte = ReadU8();
         UnusedBits = 7;
-        valueVar = (CurrentByte >> 7);
-        CurrentByte &= ((1 << 7) - 1);
+        value = CurrentByte >> 7;
+        CurrentByte &= 0x7F;
     }
     else
     {
-        UnusedBits--;
-
-        valueVar = (CurrentByte >> UnusedBits);
-        CurrentByte &= ((1 << UnusedBits) - 1);
+        --UnusedBits;
+        value = CurrentByte >> UnusedBits;
+        CurrentByte &= (1u << UnusedBits) - 1;
     }
 
-    return valueVar;
+    return value;
 }
-
-bool GFxStream::IsVerboseParseMorphShape() const
-{
-    return (ParseFlags & GFxParseControl::VerboseParseMorphShape) != 0;
-}
-
-#ifndef GFC_NO_FXPLAYER_VERBOSE_PARSE
-#define GFX_STREAM_BUFFER_SIZE 512
-
-#endif
 
 // FUNCTION: 0x00916080
-SInt GFxStream::ReadSInt(UInt bitcountArg)
+SInt GFxStream::ReadSInt(UInt bitcount)
 {
-    GASSERT(bitcountArg <= 32);
+    GASSERT(bitcount <= 32);
 
-    SInt32 valueVar = (SInt32)ReadUInt(bitcountArg);
+    UInt32 value = ReadUInt(bitcount);
+    if (value & (1u << (bitcount - 1)))
+        value |= ~0u << bitcount;
 
-    if (valueVar & (1 << (bitcountArg - 1)))
-    {
-        valueVar |= -1 << bitcountArg;
-    }
-
-    return valueVar;
+    return SInt(value);
 }
 
 // FUNCTION: 0x009160B0
@@ -351,179 +318,163 @@ char *GFxStream::ReadStringWithLength()
 {
     Align();
 
-    int lenVar = ReadU8();
-    if (lenVar <= 0)
-    {
+    const int length = ReadU8();
+    if (length <= 0)
         return NULL;
-    }
-    else
-    {
-        char *bufferVar = (char *)GALLOC(lenVar + 1);
-        int iVar;
-        for (iVar = 0; iVar < lenVar; iVar++)
-            bufferVar[iVar] = ReadU8();
-        bufferVar[iVar] = 0;
 
-        return bufferVar;
-    }
+    char *buffer = static_cast<char *>(GALLOC(length + 1));
+    int i;
+    for (i = 0; i < length; ++i)
+        buffer[i] = ReadU8();
+    buffer[i] = 0;
+    return buffer;
 }
 
 // FUNCTION: 0x00916130
-GFxTagType GFxStream::OpenTag(GFxTagInfo *pTagInfoArg)
+GFxTagType GFxStream::OpenTag(GFxTagInfo *ptagInfo)
 {
     Align();
-    int tagOffsetVar = Tell();
-    int tagHeaderVar = ReadU16();
-    int tagTypeVar = tagHeaderVar >> 6;
-    int tagLengthVar = tagHeaderVar & 0x3F;
+    const int tagOffset = Tell();
+    const int tagHeader = ReadU16();
+    const GFxTagType tagType = GFxTagType(tagHeader >> 6);
+    int tagLength = tagHeader & 0x3F;
 
     GASSERT(UnusedBits == 0);
-    if (tagLengthVar == 0x3F)
-        tagLengthVar = ReadS32();
+    if (tagLength == 0x3F)
+        tagLength = ReadS32();
 
-    pTagInfoArg->TagOffset = tagOffsetVar;
-    pTagInfoArg->TagType = (GFxTagType)tagTypeVar;
-    pTagInfoArg->TagLength = tagLengthVar;
-    pTagInfoArg->TagDataOffset = Tell();
+    ptagInfo->TagOffset = tagOffset;
+    ptagInfo->TagType = tagType;
+    ptagInfo->TagLength = tagLength;
+    ptagInfo->TagDataOffset = Tell();
 
     if (IsVerboseParse())
-        LogParse("---------------Tag type = %d, Tag length = %d, offset = %d\n", tagTypeVar, tagLengthVar,
-                 tagOffsetVar);
+        LogParse("---------------Tag type = %d, Tag length = %d, offset = %d\n", tagType, tagLength, tagOffset);
 
     GASSERT(TagStackEntryCount < Stream_TagStackSize);
-    TagStack[TagStackEntryCount] = Tell() + tagLengthVar;
-    TagStackEntryCount++;
+    TagStack[TagStackEntryCount++] = Tell() + tagLength;
 
-    return (GFxTagType)tagTypeVar;
+    return tagType;
 }
 
 // FUNCTION: 0x00916220
 GFxTagType GFxStream::OpenTag()
 {
     Align();
-    int tagHeaderVar = ReadU16();
-    int tagTypeVar = tagHeaderVar >> 6;
-    int tagLengthVar = tagHeaderVar & 0x3F;
+    const int tagHeader = ReadU16();
+    const GFxTagType tagType = GFxTagType(tagHeader >> 6);
+    int tagLength = tagHeader & 0x3F;
 
     GASSERT(UnusedBits == 0);
-    if (tagLengthVar == 0x3F)
-        tagLengthVar = ReadS32();
+    if (tagLength == 0x3F)
+        tagLength = ReadS32();
 
     if (IsVerboseParse())
-        LogParse("---------------Tag type = %d, Tag length = %d\n", tagTypeVar, tagLengthVar);
+        LogParse("---------------Tag type = %d, Tag length = %d\n", tagType, tagLength);
 
     GASSERT(TagStackEntryCount < Stream_TagStackSize);
-    TagStack[TagStackEntryCount] = Tell() + tagLengthVar;
-    TagStackEntryCount++;
+    TagStack[TagStackEntryCount++] = Tell() + tagLength;
 
-    return (GFxTagType)tagTypeVar;
+    return tagType;
 }
 
 // FUNCTION: 0x009162E0
-void GFxStream::ReadMatrix(GRenderer::Matrix *pmArg)
+void GFxStream::ReadMatrix(GRenderer::Matrix *pm)
 {
     Align();
-    pmArg->SetIdentity();
+    pm->SetIdentity();
 
-    int hasScaleVar = ReadUInt1();
-    if (hasScaleVar)
+    // Scale and rotation use 16.16 fixed point. Translation is in twips.
+
+    if (ReadUInt1())
     {
-        UInt scaleNbitsVar = ReadUInt(5);
-        pmArg->M_[0][0] = ReadSInt(scaleNbitsVar) / 65536.0f;
-        pmArg->M_[1][1] = ReadSInt(scaleNbitsVar) / 65536.0f;
+        const UInt scaleNbits = ReadUInt(5);
+        pm->M_[0][0] = ReadSInt(scaleNbits) / 65536.0f;
+        pm->M_[1][1] = ReadSInt(scaleNbits) / 65536.0f;
     }
-    int hasRotateVar = ReadUInt1();
-    if (hasRotateVar)
+    if (ReadUInt1())
     {
-        UInt rotateNbitsVar = ReadUInt(5);
-        pmArg->M_[1][0] = ReadSInt(rotateNbitsVar) / 65536.0f;
-        pmArg->M_[0][1] = ReadSInt(rotateNbitsVar) / 65536.0f;
+        const UInt rotateNbits = ReadUInt(5);
+        pm->M_[1][0] = ReadSInt(rotateNbits) / 65536.0f;
+        pm->M_[0][1] = ReadSInt(rotateNbits) / 65536.0f;
     }
 
-    int translateNbitsVar = ReadUInt(5);
-    if (translateNbitsVar > 0)
+    const int translateNbits = ReadUInt(5);
+    if (translateNbits > 0)
     {
-        pmArg->M_[0][2] = (Float)ReadSInt(translateNbitsVar);
-        pmArg->M_[1][2] = (Float)ReadSInt(translateNbitsVar);
+        pm->M_[0][2] = Float(ReadSInt(translateNbits));
+        pm->M_[1][2] = Float(ReadSInt(translateNbits));
     }
 }
 
 // FUNCTION: 0x009163C0
-void GFxStream::ReadCxformRgb(GRenderer::Cxform *cxformArg)
+void GFxStream::ReadCxformRgb(GRenderer::Cxform *cxform)
 {
     Align();
-    UInt hasAddVar = ReadUInt1();
-    UInt hasMultVar = ReadUInt1();
-    UInt nbitsVar = ReadUInt(4);
+    const UInt hasAdd = ReadUInt1();
+    const UInt hasMult = ReadUInt1();
+    const UInt nbits = ReadUInt(4);
 
-    if (hasMultVar)
+    if (hasMult)
     {
-
-        cxformArg->M_[0][0] = ReadSInt(nbitsVar) / 256.0f;
-        cxformArg->M_[1][0] = ReadSInt(nbitsVar) / 256.0f;
-        cxformArg->M_[2][0] = ReadSInt(nbitsVar) / 256.0f;
-        cxformArg->M_[3][0] = 1.0f;
+        cxform->M_[0][0] = ReadSInt(nbits) / 256.0f;
+        cxform->M_[1][0] = ReadSInt(nbits) / 256.0f;
+        cxform->M_[2][0] = ReadSInt(nbits) / 256.0f;
+        cxform->M_[3][0] = 1.0f;
     }
     else
     {
-        for (UInt iVar = 0; iVar < 4; iVar++)
-        {
-            cxformArg->M_[iVar][0] = 1.0f;
-        }
+        for (UInt i = 0; i < 4; ++i)
+            cxform->M_[i][0] = 1.0f;
     }
-    if (hasAddVar)
+
+    if (hasAdd)
     {
-        cxformArg->M_[0][1] = (Float)ReadSInt(nbitsVar);
-        cxformArg->M_[1][1] = (Float)ReadSInt(nbitsVar);
-        cxformArg->M_[2][1] = (Float)ReadSInt(nbitsVar);
-        cxformArg->M_[3][1] = 1.0f;
+        cxform->M_[0][1] = Float(ReadSInt(nbits));
+        cxform->M_[1][1] = Float(ReadSInt(nbits));
+        cxform->M_[2][1] = Float(ReadSInt(nbits));
+        cxform->M_[3][1] = 1.0f;
     }
     else
     {
-        for (UInt iVar = 0; iVar < 4; iVar++)
-        {
-            cxformArg->M_[iVar][1] = 0.0f;
-        }
+        for (UInt i = 0; i < 4; ++i)
+            cxform->M_[i][1] = 0.0f;
     }
 }
 
 // FUNCTION: 0x009164B0
-void GFxStream::ReadCxformRgba(GRenderer::Cxform *cxformArg)
+void GFxStream::ReadCxformRgba(GRenderer::Cxform *cxform)
 {
     Align();
 
-    UInt hasAddVar = ReadUInt1();
-    UInt hasMultVar = ReadUInt1();
-    UInt nbitsVar = ReadUInt(4);
+    const UInt hasAdd = ReadUInt1();
+    const UInt hasMult = ReadUInt1();
+    const UInt nbits = ReadUInt(4);
 
-    if (hasMultVar)
+    if (hasMult)
     {
-
-        cxformArg->M_[0][0] = ReadSInt(nbitsVar) / 256.0f;
-        cxformArg->M_[1][0] = ReadSInt(nbitsVar) / 256.0f;
-        cxformArg->M_[2][0] = ReadSInt(nbitsVar) / 256.0f;
-        cxformArg->M_[3][0] = ReadSInt(nbitsVar) / 256.0f;
+        cxform->M_[0][0] = ReadSInt(nbits) / 256.0f;
+        cxform->M_[1][0] = ReadSInt(nbits) / 256.0f;
+        cxform->M_[2][0] = ReadSInt(nbits) / 256.0f;
+        cxform->M_[3][0] = ReadSInt(nbits) / 256.0f;
     }
     else
     {
-        for (int iVar = 0; iVar < 4; iVar++)
-        {
-            cxformArg->M_[iVar][0] = 1.0f;
-        }
+        for (UInt i = 0; i < 4; ++i)
+            cxform->M_[i][0] = 1.0f;
     }
-    if (hasAddVar)
+
+    if (hasAdd)
     {
-        cxformArg->M_[0][1] = (Float)ReadSInt(nbitsVar);
-        cxformArg->M_[1][1] = (Float)ReadSInt(nbitsVar);
-        cxformArg->M_[2][1] = (Float)ReadSInt(nbitsVar);
-        cxformArg->M_[3][1] = (Float)ReadSInt(nbitsVar);
+        cxform->M_[0][1] = Float(ReadSInt(nbits));
+        cxform->M_[1][1] = Float(ReadSInt(nbits));
+        cxform->M_[2][1] = Float(ReadSInt(nbits));
+        cxform->M_[3][1] = Float(ReadSInt(nbits));
     }
     else
     {
-        for (int iVar = 0; iVar < 4; iVar++)
-        {
-            cxformArg->M_[iVar][1] = 0.0f;
-        }
+        for (UInt i = 0; i < 4; ++i)
+            cxform->M_[i][1] = 0.0f;
     }
 }
 
@@ -531,99 +482,95 @@ void GFxStream::ReadCxformRgba(GRenderer::Cxform *cxformArg)
 void GFxStream::ReadRect(GRectF *rect)
 {
     Align();
-    UInt bits = ReadUInt(5);
-    rect->Left = (Float)ReadSInt(bits);
-    rect->Right = (Float)ReadSInt(bits);
-    rect->Top = (Float)ReadSInt(bits);
-    rect->Bottom = (Float)ReadSInt(bits);
+    const UInt bits = ReadUInt(5);
+    rect->Left = Float(ReadSInt(bits));
+    rect->Right = Float(ReadSInt(bits));
+    rect->Top = Float(ReadSInt(bits));
+    rect->Bottom = Float(ReadSInt(bits));
+}
+
+void GFxStream::ReadPoint(GPointF *ppt)
+{
+    GUNUSED(ppt);
+    GFC_DEBUG_ERROR(1, "GFxStream::ReadPoint not implemented");
 }
 
 // FUNCTION: 0x00916630
-void GFxStream::ReadRgb(GColor *pcArg)
+void GFxStream::ReadRgb(GColor *pc)
 {
-
-    pcArg->SetRed(ReadU8());
-    pcArg->SetGreen(ReadU8());
-    pcArg->SetBlue(ReadU8());
-    pcArg->SetAlpha(0xFF);
+    pc->SetRed(ReadU8());
+    pc->SetGreen(ReadU8());
+    pc->SetBlue(ReadU8());
+    pc->SetAlpha(0xFF);
 }
 
 // FUNCTION: 0x009166C0
-void GFxStream::ReadRgba(GColor *pcArg)
+void GFxStream::ReadRgba(GColor *pc)
 {
-
-    ReadRgb(pcArg);
-    pcArg->SetAlpha(ReadU8());
+    ReadRgb(pc);
+    pc->SetAlpha(ReadU8());
 }
 
 #ifndef GFC_NO_FXPLAYER_VERBOSE_PARSE
 // FUNCTION: 0x00916700
-void GFxStream::LogParseClass(GColor colorArg)
+void GFxStream::LogParseClass(GColor color)
 {
-    char buffVar[GFX_STREAM_BUFFER_SIZE];
-    colorArg.Format(buffVar);
-    LogParse(buffVar);
+    char buffer[Stream_BufferSize];
+    color.Format(buffer);
+    LogParse(buffer);
 }
 
-#endif
 // FUNCTION: 0x00916750
-void GFxStream::LogParseClass(const GRectF &rcArg)
+void GFxStream::LogParseClass(const GRectF &rect)
 {
-    char buffVar[512];
+    char buffer[Stream_BufferSize];
 
-    gfc_sprintf(buffVar, 512, "xmin = %g, ymin = %g, xmax = %g, ymax = %g\n", TwipsToPixels(rcArg.Left),
-                TwipsToPixels(rcArg.Top), TwipsToPixels(rcArg.Right), TwipsToPixels(rcArg.Bottom));
+    gfc_sprintf(buffer, sizeof(buffer), "xmin = %g, ymin = %g, xmax = %g, ymax = %g\n", TwipsToPixels(rect.Left),
+                TwipsToPixels(rect.Top), TwipsToPixels(rect.Right), TwipsToPixels(rect.Bottom));
 
-    LogParse(buffVar);
+    LogParse(buffer);
 }
 
-#ifndef GFC_NO_FXPLAYER_VERBOSE_PARSE
 // FUNCTION: 0x009167F0
-void GFxStream::LogParseClass(const GRenderer::Cxform &cxformArg)
+void GFxStream::LogParseClass(const GRenderer::Cxform &cxform)
 {
-    char buffVar[GFX_STREAM_BUFFER_SIZE];
-    cxformArg.Format(buffVar);
-    LogParse(buffVar);
+    char buffer[Stream_BufferSize];
+    cxform.Format(buffer);
+    LogParse(buffer);
 }
 
 // FUNCTION: 0x00916840
-void GFxStream::LogParseClass(const GRenderer::Matrix &matrixArg)
+void GFxStream::LogParseClass(const GRenderer::Matrix &matrix)
 {
-    char buffVar[GFX_STREAM_BUFFER_SIZE];
-    matrixArg.Format(buffVar);
-    LogParse(buffVar);
+    char buffer[Stream_BufferSize];
+    matrix.Format(buffer);
+    LogParse(buffer);
 }
 
 // FUNCTION: 0x00916890
 void GFxStream::LogTagBytes()
 {
-    static const int ROW_BYTES = 16;
+    const int rowBytes = 16;
 
-    char rowBufVar[ROW_BYTES];
-    int rowCountVar = 0;
+    char row[rowBytes];
+    int count = 0;
 
     while (Tell() < GetTagEndPosition())
     {
-        UInt cVar = ReadU8();
-        LogParse("%02X", cVar);
+        UInt c = ReadU8();
+        LogParse("%02X", c);
 
-        if (cVar < 32)
-            cVar = '.';
-        if (cVar > 127)
-            cVar = '.';
-        rowBufVar[rowCountVar] = (UByte)cVar;
+        if (c < 32 || c > 127)
+            c = '.';
+        row[count++] = char(c);
 
-        rowCountVar++;
-        if (rowCountVar >= ROW_BYTES)
+        if (count >= rowBytes)
         {
             LogParse("    ");
-            for (int iVar = 0; iVar < ROW_BYTES; iVar++)
-            {
-                LogParse("%c", rowBufVar[iVar]);
-            }
-
+            for (int i = 0; i < rowBytes; ++i)
+                LogParse("%c", row[i]);
             LogParse("\n");
-            rowCountVar = 0;
+            count = 0;
         }
         else
         {
@@ -631,35 +578,28 @@ void GFxStream::LogTagBytes()
         }
     }
 
-    if (rowCountVar > 0)
-    {
+    if (count > 0)
         LogParse("\n");
-    }
 }
 
 #endif
+
 // FUNCTION: 0x009169A0
 char *GFxStream::ReadString()
 {
     Align();
 
-    GTL::garray<char> bufferVar;
-    char cVar;
-    while ((cVar = ReadU8()) != 0)
-    {
-        bufferVar.push_back(cVar);
-    }
-    bufferVar.push_back(0);
+    GTL::garray<char> buffer;
+    char c;
+    while ((c = ReadU8()) != 0)
+        buffer.push_back(c);
+    buffer.push_back(0);
 
-    if (bufferVar.size() == 0)
-    {
+    if (!buffer.size())
         return NULL;
-    }
 
-    char *retvalVar = (char *)GALLOC(bufferVar.size());
-    memcpy(retvalVar, &bufferVar[0], bufferVar.size());
+    char *result = static_cast<char *>(GALLOC(buffer.size()));
+    memcpy(result, &buffer[0], buffer.size());
 
-    return retvalVar;
+    return result;
 }
-
-// FUNCTION: 0x00915B20 TwipsToPixels<float>

@@ -861,12 +861,12 @@ void Renderer::ShadowMaps::Partition::ComputeLightSpaceBounds()
         const Vector3f &corner = sliceCorners[i];
         Math::Vector4f in(corner.x, corner.y, corner.z, 1.0f);
         Math::Vector4f out;
-        float *r = Math::Matrix4x4f::MultiplyVector4(&out.x, s_lightViewMatrix.m, &in.x);
+        Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&out, s_lightViewMatrix, in);
         Math::Vector4f v;
-        v.x = r[0];
-        v.y = r[1];
-        v.z = r[2];
-        v.w = r[3];
+        v.x = r->x;
+        v.y = r->y;
+        v.z = r->z;
+        v.w = r->w;
         v.NormalizeW();
         Math::Vector4f c;
         c.v = v.v;
@@ -1235,8 +1235,8 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
         {
             Math::Vector4f in(center.x, center.y, center.z, 1.0f);
             Math::Vector4f outv;
-            float *transformed = Math::Matrix4x4f::MultiplyVector4(&outv.x, ShadowMaps::s_lightViewMatrix.m, &in.x);
-            center.NormalizedW(transformed);
+            Math::Vector4f *transformed = Math::Matrix4x4f::MultiplyVector4(&outv, ShadowMaps::s_lightViewMatrix, in);
+            center.NormalizedW(&transformed->x);
             partition->AddSphere(center, radius);
         }
     }
@@ -1275,7 +1275,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.y = sphere.center.y;
                 v.z = sphere.center.z;
                 v.w = 1.0f;
-                vs.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, ShadowMaps::s_lightViewMatrix.m, &v.x));
+                vs.NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&out, ShadowMaps::s_lightViewMatrix, v)->x);
                 partition->AddSphere(vs, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;

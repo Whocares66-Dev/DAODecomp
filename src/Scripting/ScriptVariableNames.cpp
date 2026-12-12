@@ -41,11 +41,9 @@ NameEntryPool g_scriptVarNameEntryPool(0x400);
 template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
 
 // FUNCTION: 0x004E7740
-bool ScriptVariableNames::Entry::NameEquals_wcharptr(unsigned short *text) const
+bool ScriptVariableNames::Entry::NameEquals_wcharptr(const wchar_t *text)
 {
-    // ECString::operator==(const wchar_t*) is declared non-const in ECString.h
-    // (recorded for its owner).
-    return const_cast<ECBase::ECString &>(name) == (const wchar_t *)text;
+    return name == text;
 }
 
 // FUNCTION: 0x004E7750
@@ -68,15 +66,8 @@ bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
     return (table ? table : &ScriptVariableNames::s_instance)->GetEntry(mode)->NameEquals_wstring(other);
 }
 
-// FUNCTION: 0x004E7850
-template <> inline __declspec(noinline) void **ECBase::ECDynArray<void *>::At(unsigned int index)
-{
-    if (index < InlineSize())
-        return &CheckedAt(index);
-    return &s_default;
-}
-extern __declspec(selectany) void **(ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_At)(unsigned int) =
-    &ECBase::ECDynArray<void *>::At;
+// FUNCTION: 0x004E7850 ECBase::ECDynArray<void *>::At
+template void **ECBase::ECDynArray<void *>::At(unsigned int);
 
 // FUNCTION: 0x004E78B0
 void NameEntryPool::ReleaseEntry(ScriptVariableNames::Entry **p)
@@ -133,9 +124,8 @@ void ScriptVariableNames::RegisterEntry(Entry *entry)
     {
         s_instance.entries.push_back(0);
     }
-    if (s_instance.entries[entry->id] != 0)
-    {
-    }
+    // The original checks this slot before the write, even in the release build.
+    (void)s_instance.entries[entry->id];
     s_instance.entries[entry->id] = entry;
 }
 
@@ -149,7 +139,7 @@ unsigned char NameEntryPool::Grow(unsigned int n)
     if (count <= 1)
         count = 1;
     ScriptVariableNames::Entry *block =
-        (ScriptVariableNames::Entry *)::operator new(count * sizeof(ScriptVariableNames::Entry));
+        static_cast<ScriptVariableNames::Entry *>(::operator new(count * sizeof(ScriptVariableNames::Entry)));
     if (!block)
         return 0;
     blocks.push_back(block);
@@ -228,7 +218,7 @@ ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames
 void ScriptVariableNames::RegisterWellKnown()
 {
     g_scriptVarNamePoolInit = 1;
-    memset(s_instance.buckets, 0, 0x4000);
+    memset(s_instance.buckets, 0, sizeof(s_instance.buckets));
     RegisterEntry(CreateEntry(0, L"", 0, 0));
     RegisterEntry(CreateEntry(0, L"AMBIENT_SYSTEM_STATE", 1, 0));
     RegisterEntry(CreateEntry(0, L"AREA_ID", 2, 0));
@@ -273,7 +263,7 @@ void ScriptVariableKey::Init(ScriptVariableNames *tableArg, wchar_t *name, int m
     NameEntry *e = inst->buckets[bucket];
     while (e)
     {
-        if (e->NameEquals_wcharptr((unsigned short *)name) != false)
+        if (e->NameEquals_wcharptr(name))
         {
             key->mode = e->id;
             if (modeArg == 2)
@@ -317,7 +307,7 @@ ScriptVariableNames::Group::Group(ECBase::ECDynArray<Slot> initial) : slots(0)
 // FUNCTION: 0x004E9520
 ScriptVariableNames::ScriptVariableNames() : entries(0), unk4010(0), group(ECBase::ECDynArray<Slot>(0))
 {
-    memset(buckets, 0, 0x4000);
+    memset(buckets, 0, sizeof(buckets));
 }
 
 // FUNCTION: 0x004E95B0

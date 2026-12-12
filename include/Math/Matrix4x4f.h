@@ -37,8 +37,8 @@ class Matrix4x4f
                                       // tail-returns eax)
     static float *__cdecl OrthoOffCenterLH(float *out, float l, float r, float b, float t, float zn, float zf);
     void SetRow(unsigned int row, float *v);
-    static float *__cdecl MultiplyVector4(float *out, float *matrix,
-                                          float *v); // 0x004D3730, returns out
+    static Vector4f *__cdecl MultiplyVector4(Vector4f *out, const Matrix4x4f &matrix,
+                                             const Vector4f &input); // 0x004D3730
     Matrix4x4f *Transpose(Matrix4x4f *out);
 
     Matrix4x4f *InverseRigid(Matrix4x4f *out);

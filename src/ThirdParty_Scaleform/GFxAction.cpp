@@ -3,7 +3,7 @@
 // its ActionScript globals, the disassembler and action logger, the key and super objects, the function-call
 // frame, the header-inline COMDATs the object emits first, GASEnvironment and GASActionBuffer.
 #include "gfx/GFxASString.h"
-#include "gfx/GASUnknown_00930C00.h"
+#include "gfx/ASLoggerHelper.h"
 #include "gfx/GASGlobalObject.h"
 #include "gfx/GASLazyClassFactory.h"
 #include "gfx/GFxAction.h"
@@ -516,15 +516,14 @@ void GASGlobalContext::InitStandardMembers()
 }
 
 // FUNCTION: 0x00930C00
-GASUnknown_00930C00::GASUnknown_00930C00(GASEnvironment *env, GFxActionLogger *logger)
-    : pEnv(env), pOldLogger(env->GetASLogger())
+ASLoggerHelper::ASLoggerHelper(GASEnvironment *env, GFxActionLogger *logger) : pEnv(env), pOldLogger(env->GetASLogger())
 {
     env->SetASLogger(logger);
 }
 
 // Restores the saved ActionScript logger on the environment.
 // FUNCTION: 0x00930C20
-GASUnknown_00930C00::~GASUnknown_00930C00()
+ASLoggerHelper::~ASLoggerHelper()
 {
     pEnv->SetASLogger(pOldLogger);
 }
@@ -4637,7 +4636,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
     const bool verboseAction = log.IsVerboseAction();
     const bool verboseActionErrors = log.IsVerboseActionErrors();
 
-    GASUnknown_00930C00 logHelper(env, &log);
+    ASLoggerHelper logHelper(env, &log);
 
     if (verboseAction)
         log.LogAction("\n");

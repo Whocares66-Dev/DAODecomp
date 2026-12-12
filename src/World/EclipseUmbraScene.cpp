@@ -1,4 +1,5 @@
 #include "PCH/GraphicsPCH.h"
+#include "Eclipse/IGraphicsInternal.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/IPartitionUmbraCommander.h"
@@ -22,7 +23,6 @@
 #include "Umbra/ReferenceCount.h"
 #include "Umbra/SphereModel.h"
 #include "ECBase/ECList.h"
-#include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "SpeedTree.h"
 

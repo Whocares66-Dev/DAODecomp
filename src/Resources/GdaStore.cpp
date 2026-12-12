@@ -348,7 +348,7 @@ void TwoDimArrayCache::ReleaseReference(int key)
         {
             entryList.ListRemoveValue(&e);
             entryMap.erase(e->key);
-            e->Destroy(1);
+            delete e;
         }
     }
 }

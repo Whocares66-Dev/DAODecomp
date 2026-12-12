@@ -72,6 +72,8 @@ template <class K, class V> class Map
     // this, then valid = false. SoundManager::PickRandomSoundSetEntry 0x005B8890
     // calls it on CContentBank::soundSets after TryFind.
     void Erase(Iterator &i);
+    // 0x004DB5C0 for Gff4::Block children. Invalidates the input and returns the next position.
+    Iterator EraseAndAdvance(Iterator &i);
     // find(key)'s value, or the default (0x0051F4F0 <unsigned int,void*>, which
     // the library names Core::MapFindValue<unsigned int,void*>; ret 4). Its body
     // is visible to callers: CrustHookMap::AddNode 0x00563450 keeps the hook id
@@ -153,6 +155,19 @@ template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::TryFind(cons
         result.it = found;
     }
     return result;
+}
+
+template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::EraseAndAdvance(Iterator &current)
+{
+    Iterator next;
+    if (current.valid)
+    {
+        current.valid = false;
+        next.it = entries.erase(current.it);
+        if (next.it != entries.end())
+            next.valid = true;
+    }
+    return next;
 }
 
 template <class K, class V> V &Map<K, V>::ValueOrDefault(const Iterator &i)

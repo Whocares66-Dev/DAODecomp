@@ -46,8 +46,8 @@ class ICamera
     virtual float *GetOrientation(float *outQuat) = 0;
     virtual float GetFar() = 0;
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint, Math::Vector4f *farPoint) = 0;
-    virtual void ProjectToScreenInt(float *world, int *x, int *y, char *inFront) = 0;
-    virtual void ProjectToScreen(float *world, float *x, float *y, char *inFront) = 0;
+    virtual void ProjectToScreenInt(const Math::Vector4f &world, int *x, int *y, char *inFront) = 0;
+    virtual void ProjectToScreen(const Math::Vector4f &world, float *x, float *y, char *inFront) = 0;
     virtual void GetFrustumCorners(Math::Vector4f *outCorners) = 0;
     virtual void GetFrustumPlanes(Math::Plane *planesOut) = 0;
     virtual ISceneInstance *GetScene();                               // 0x004137B0: returns 0

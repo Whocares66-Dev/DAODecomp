@@ -2,74 +2,28 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "CClientExoApp.h"
+#include "CreatureProperties.h"
 #include "CreatureProperty.h"
-#include "DerivedFunctionality.h"
-#include "CreaturePropertySimple.h"
 #include "CreaturePropertyAttribute.h"
 #include "CreaturePropertyDepletable.h"
 #include "CreaturePropertyDerived.h"
-#include "ECBase/ECString.h"
-#include <stddef.h>
-#include "Math/Math.h"
-#include <new>
-#include "CreatureProperties.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/Template.h"
-#include "dao_vc8_intrin.h"
+#include "CreaturePropertySimple.h"
 #include "CRules.h"
-#include "Gff4/Field.h"
-#include "Gff4/RootedFile.h"
+#include "ECBase/ECString.h"
+#include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
-#include "ECBase/ECDynArray.h"
-
-extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
-
-static inline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, ECBase::ECString *a2)
-{
-    wcsncpy(obj->name, a2->c_str(), 20);
-    list->push_back(obj);
-}
-
-// The literals convert at the call (ECString(const char*) 0x004C4140): a temporary bound to
-// const ECString& is no /GS buffer, so it sits below the shadow copy of the list parameter.
-static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
-{
-    return upper.operator!=(const_cast<ECBase::ECString *>(&type));
-}
-
-// Storage stays with the caller if construction throws. VC8 otherwise emits
-// an unwind handler for the standard placement delete.
-
-namespace
-{
-enum InPlace
-{
-    inPlace
-};
-
-} // namespace
-
-void *operator new(size_t, void *storage, InPlace) throw()
-{
-    return storage;
-}
-
-namespace Math
-{
-
-}
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include <wchar.h>
 
 extern CRules *g_rules;
 
-// From src/Game/0x00795930_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x00795930 CreatureProperty::~CreatureProperty
 
-// From src/Game/0x00795940_CreatureProperty_GetCurrent.cpp
 // FUNCTION: 0x00795940
 float CreatureProperty::GetCurrent()
 {
-    return (-1.0f);
+    return -1.0f;
 }
 
 float CreatureProperty::GetBase()
@@ -93,7 +47,6 @@ void CreatureProperty::SetModifier(float)
 {
 }
 
-// From src/Game/0x00795990_CreaturePropertyAttribute_Clone.cpp
 // FUNCTION: 0x00795990
 CreatureProperty *CreaturePropertyAttribute::Clone(CreatureProperties *owner)
 {
@@ -106,35 +59,30 @@ float CreaturePropertySimple::GetBase()
     return base;
 }
 
-// From src/Game/0x00795A20_CreaturePropertyAttribute_GetModifier.cpp
 // FUNCTION: 0x00795A20
 float CreaturePropertyAttribute::GetModifier()
 {
-    return unk54;
+    return modifier;
 }
 
-// From src/Game/0x00795A30_CreaturePropertyAttribute_AddModifier.cpp
 // FUNCTION: 0x00795A30
 void CreaturePropertyAttribute::AddModifier(float value)
 {
     modifier = value + modifier;
 }
 
-// From src/Game/0x00795A40_CreaturePropertyAttribute_SetModifier.cpp
 // FUNCTION: 0x00795A40
 void CreaturePropertyAttribute::SetModifier(float value)
 {
     modifier = value;
 }
 
-// From src/Game/0x00795A50_CreaturePropertyAttribute_GetSaveStructType.cpp
 // FUNCTION: 0x00795A50
 int CreaturePropertyAttribute::GetSaveStructType()
 {
     return s_saveTemplate;
 }
 
-// From src/Game/0x00795A60_CreaturePropertyDerived_CreaturePropertyDerived.cpp
 // FUNCTION: 0x00795A60
 CreaturePropertyDerived::CreaturePropertyDerived(CreatureProperties *container, int engineLink)
     : CreatureProperty(), DerivedFunctionality(container, engineLink)
@@ -164,37 +112,24 @@ void CreatureProperties::RegenerateAll(int elapsed)
     }
 }
 
-// ResetToDefaults calls vector::size out of line while still inlining indexed
-// access.
-#pragma inline_depth(0)
-
 // FUNCTION: 0x00795C10
 void CreatureProperties::ResetToDefaults()
 {
-    unsigned int i = 0;
-    unsigned int n = size();
-    if (n > 0)
+    for (unsigned int i = 0; i < size(); ++i)
     {
-        do
-        {
-            float v1 = (0.0 > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum);
-            float v = v1 < (*this)[i]->maximum ? (0.0 > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum)
-                                               : (*this)[i]->maximum;
-            (*this)[i]->SetBase(v);
-            (*this)[i]->SetCurrent(v);
-            ++i;
-            n = size();
-        } while (i < n);
+        const float lower = (0.0f > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum);
+        const float value = lower < (*this)[i]->maximum ? (0.0f > (*this)[i]->minimum ? 0.0f : (*this)[i]->minimum)
+                                                        : (*this)[i]->maximum;
+        (*this)[i]->SetBase(value);
+        (*this)[i]->SetCurrent(value);
     }
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x00795DA0
 void CreatureProperties::ClearAllModified()
 {
-    unsigned int length = InlineSize();
-    unsigned short n = static_cast<unsigned short>(length);
+    const unsigned int length = InlineSize();
+    const unsigned short n = static_cast<unsigned short>(length);
     for (unsigned short i = 0; i < n; ++i)
     {
         if ((*this)[i] != 0)
@@ -203,46 +138,35 @@ void CreatureProperties::ClearAllModified()
 }
 
 // FUNCTION: 0x00795E20
-void CreatureProperties::ResetToDefaultsFromTemplate(void *templateStruct, void *context)
+void CreatureProperties::ResetToDefaultsFromTemplate(CResGFF *gff, unsigned int *structure)
 {
     ResetToDefaults();
 }
 
 // FUNCTION: 0x00795E30
-void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
+void CreatureProperties::Load(Gff4::BlockRef *saveStruct, bool isHero)
 {
-    Gff4::BlockRef *saveStruct = saveStructPtr;
-    unsigned int count;
     Gff4::BlockRef list;
     saveStruct->GetGenericListField(&list, Gff4::FieldId::SavegameStatList);
     Gff4::GenericBlockRef element;
-    Gff4::BlockRef sub;
-    sub.block = 0;
-    sub.blockOffset = 0;
-    sub.offset = 0;
-    count = list.GetListCount();
-    unsigned int i = 0;
-    if (i < count)
+    Gff4::BlockRef sub(0, 0, 0);
+    unsigned int count = list.GetListCount();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
+        element = list.GetGenericListElement(i);
+        if (element.block != 0)
         {
-            element = list.GetGenericListElement(i);
-            if (element.block != 0)
+            Gff4::BlockRef resolved;
+            sub = *element.ResolveStruct(&resolved);
+            if (sub.block != 0)
             {
-                Gff4::BlockRef resolved;
-                sub = *element.ResolveStruct(&resolved);
-                if (sub.block != 0)
+                const unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
+                if (idx < size())
                 {
-                    unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
-                    if (idx < reinterpret_cast<std::vector<unsigned int> *>(this)->size())
-                    {
-                        CreatureProperty **slot = &(*this)[idx];
-                        (*slot)->ReadFromSave(&sub);
-                    }
+                    (*this)[idx]->ReadFromSave(&sub);
                 }
             }
-            ++i;
-        } while (i < count);
+        }
     }
     if (saveStruct->HasField(Gff4::FieldId::SavegameHeroicStatList))
     {
@@ -251,28 +175,22 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
             list = *saveStruct->GetGenericListField(&field, Gff4::FieldId::SavegameHeroicStatList);
         }
         count = list.GetListCount();
-        i = 0;
-        if (i < count)
+        for (unsigned int i = 0; i < count; ++i)
         {
-            do
+            element = list.GetGenericListElement(i);
+            if (element.block != 0)
             {
-                element = list.GetGenericListElement(i);
-                if (element.block != 0)
+                Gff4::BlockRef resolved;
+                sub = *element.ResolveStruct(&resolved);
+                if (sub.block != 0)
                 {
-                    Gff4::BlockRef resolved;
-                    sub = *element.ResolveStruct(&resolved);
-                    if (sub.block != 0)
+                    const unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
+                    if (idx < heroicProperties.InlineSize())
                     {
-                        unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
-                        if (idx < heroicProperties.InlineSize())
-                        {
-                            CreatureProperty **slot = &heroicProperties[idx];
-                            (*slot)->ReadFromSave(&sub);
-                        }
+                        heroicProperties[idx]->ReadFromSave(&sub);
                     }
                 }
-                ++i;
-            } while (i < count);
+            }
         }
     }
     if (saveStruct->HasField(Gff4::FieldId::SavegameHeroicPartyStatList) && isHero == true)
@@ -282,28 +200,22 @@ void CreatureProperties::Load(Gff4::BlockRef *saveStructPtr, bool isHero)
             list = *saveStruct->GetGenericListField(&field, Gff4::FieldId::SavegameHeroicPartyStatList);
         }
         count = list.GetListCount();
-        i = 0;
-        if (i < count)
+        for (unsigned int i = 0; i < count; ++i)
         {
-            do
+            element = list.GetGenericListElement(i);
+            if (element.block != 0)
             {
-                element = list.GetGenericListElement(i);
-                if (element.block != 0)
+                Gff4::BlockRef resolved;
+                sub = *element.ResolveStruct(&resolved);
+                if (sub.block != 0)
                 {
-                    Gff4::BlockRef resolved;
-                    sub = *element.ResolveStruct(&resolved);
-                    if (sub.block != 0)
+                    const unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
+                    if (idx < s_partyProperties.InlineSize())
                     {
-                        unsigned short idx = sub.GetUInt16(Gff4::FieldId::SavegameStatPropertyIndex, 0xffff);
-                        if (idx < s_partyProperties.InlineSize())
-                        {
-                            CreatureProperty **slot = &s_partyProperties[idx];
-                            (*slot)->ReadFromSave(&sub);
-                        }
+                        s_partyProperties[idx]->ReadFromSave(&sub);
                     }
                 }
-                ++i;
-            } while (i < count);
+            }
         }
     }
 }
@@ -318,13 +230,26 @@ void CreatureProperties::CloneDefaultProperties()
     }
 }
 
-// From src/Game/0x00796230_CreatureProperty_Create.cpp
+static inline void PushProperty(std::vector<CreatureProperty *> *properties, CreatureProperty *property,
+                                const ECBase::ECString *name)
+{
+    wcsncpy(property->name, name->c_str(), 20);
+    properties->push_back(property);
+}
+
+// ECString::operator!= takes a mutable pointer, but only reads its argument.
+static inline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
+{
+    return upper != const_cast<ECBase::ECString *>(&type);
+}
+
 // FUNCTION: 0x00796230
-CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, ECBase::ECString *a2,
-                                           std::vector<CreatureProperty *> *a3, CreatureProperties *container, int engineLink)
+CreatureProperty *CreatureProperty::Create(ECBase::ECString *type, ECBase::ECString *name,
+                                           std::vector<CreatureProperty *> *properties, CreatureProperties *container,
+                                           int engineLink)
 {
     CreatureProperty *obj;
-    ECBase::ECString upper = a1->ToUpperAscii();
+    ECBase::ECString upper = type->ToUpperAscii();
     if (upper == "ATTRIBUTE")
     {
         obj = new CreaturePropertyAttribute(container, engineLink);
@@ -346,7 +271,7 @@ CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, ECBase::ECStrin
         NotEqualType(upper, "INVALID");
         obj = new CreaturePropertySimple(container, engineLink);
     }
-    PushProperty(a3, obj, a2);
+    PushProperty(properties, obj, name);
     return obj;
 }
 
@@ -368,7 +293,7 @@ void CreatureProperty::SetCurrent(float)
 // FUNCTION: 0x007964F0
 void __cdecl CreatureProperties::LoadDefinitions()
 {
-    int value;
+    int engineLink;
     int row;
     C2DASource *table = g_rules->gdaStore->FindTable(0x62);
     int count = table->vf14();
@@ -380,8 +305,8 @@ void __cdecl CreatureProperties::LoadDefinitions()
         table->GetStringByRowIndex(row, 0x1f872a59, &name);
         ECBase::ECString type;
         table->GetStringByRowIndex(row, 0x12a02374, &type);
-        table->GetIntByRowIndex(row, 0x106ccdd5, &value);
-        CreatureProperty *p = CreatureProperty::Create(&type, &name, &s_defaultProperties, 0, value);
+        table->GetIntByRowIndex(row, 0x106ccdd5, &engineLink);
+        CreatureProperty *p = CreatureProperty::Create(&type, &name, &s_defaultProperties, 0, engineLink);
         if (p)
         {
             p->SetLimitsFromRow(table, row);
@@ -389,17 +314,17 @@ void __cdecl CreatureProperties::LoadDefinitions()
     }
     for (row = 0; row < count; ++row)
     {
-        int a = 0;
-        int b = 0;
-        table->GetIntByRowIndex(row, 0x7a3df160, &a);
-        table->GetIntByRowIndex(row, 0xe24b074d, &b);
-        if (b != 0 || a != 0)
+        int regenNonCombat = 0;
+        int regenCombat = 0;
+        table->GetIntByRowIndex(row, 0x7a3df160, &regenNonCombat);
+        table->GetIntByRowIndex(row, 0xe24b074d, &regenCombat);
+        if (regenCombat != 0 || regenNonCombat != 0)
         {
             CreatureProperty *p = s_defaultProperties[row];
             if (p != 0)
             {
-                p->SetRegenerationParameter(0, a);
-                p->SetRegenerationParameter(1, b);
+                p->SetRegenerationParameter(0, regenNonCombat);
+                p->SetRegenerationParameter(1, regenCombat);
             }
         }
     }
@@ -417,11 +342,11 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
         {
             ECBase::ECString name;
             table->GetStringByRowIndex(i, 0x1f872a59, &name);
-            ECBase::ECString label;
-            table->GetStringByRowIndex(i, 0x12a02374, &label);
-            int value;
-            table->GetIntByRowIndex(i, 0x106ccdd5, &value);
-            CreatureProperty *p = CreatureProperty::Create(&label, &name, &heroicProperties, this, value);
+            ECBase::ECString type;
+            table->GetStringByRowIndex(i, 0x12a02374, &type);
+            int engineLink;
+            table->GetIntByRowIndex(i, 0x106ccdd5, &engineLink);
+            CreatureProperty *p = CreatureProperty::Create(&type, &name, &heroicProperties, this, engineLink);
             if (p != 0)
             {
                 p->SetLimitsFromRow(table, i);
@@ -439,11 +364,11 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
             {
                 ECBase::ECString name;
                 table->GetStringByRowIndex(i, 0x1f872a59, &name);
-                ECBase::ECString label;
-                table->GetStringByRowIndex(i, 0x12a02374, &label);
-                int value;
-                table->GetIntByRowIndex(i, 0x106ccdd5, &value);
-                CreatureProperty *p = CreatureProperty::Create(&label, &name, &s_partyProperties, 0, value);
+                ECBase::ECString type;
+                table->GetStringByRowIndex(i, 0x12a02374, &type);
+                int engineLink;
+                table->GetIntByRowIndex(i, 0x106ccdd5, &engineLink);
+                CreatureProperty *p = CreatureProperty::Create(&type, &name, &s_partyProperties, 0, engineLink);
                 if (p != 0)
                 {
                     p->SetLimitsFromRow(table, i);
@@ -459,8 +384,7 @@ void CreatureProperties::LoadHeroicDefinitions(bool isHero)
 CreatureProperties::~CreatureProperties()
 {
     DeleteAllVirtual(false);
-    s_instanceCount = s_instanceCount - 1;
-    if (s_instanceCount == 0)
+    if (--s_instanceCount == 0)
     {
         s_defaultProperties.DeleteAllVirtual(false);
         s_partyProperties.DeleteAllVirtual(false);
@@ -475,15 +399,13 @@ CreatureProperties::CreatureProperties()
     {
         LoadDefinitions();
     }
-    s_instanceCount = s_instanceCount + 1;
+    ++s_instanceCount;
     CloneDefaultProperties();
 }
 
 // FUNCTION: 0x00796B50
-void CreatureProperties::RegisterSaveStructs(Gff4::Template *templ, Gff4::RootedFile *registry)
+void CreatureProperties::RegisterSaveStructs(Gff4::Template *saveTemplate, Gff4::RootedFile *file)
 {
-    Gff4::Template *saveTemplate = templ;
-    Gff4::RootedFile *file = registry;
     Gff4::Template simple(0x4c504d53);
     CreaturePropertySimple::DefineSaveStruct(&simple, file);
     CreaturePropertySimple::s_saveTemplate = file->AddTemplate(&simple);
@@ -498,35 +420,24 @@ void CreatureProperties::RegisterSaveStructs(Gff4::Template *templ, Gff4::Rooted
     AddField(*saveTemplate, Gff4::FieldId::SavegameHeroicPartyStatList, 0xa000ffff);
 }
 
-static __forceinline void ResolveSaveStruct(Gff4::BlockRef &target, Gff4::GenericBlockRef &element,
-                                            Gff4::BlockRef &resolved)
-{
-    const Gff4::BlockRef &handle = *element.ResolveStruct(&resolved);
-    target.block = handle.block;
-    target.blockOffset = handle.blockOffset;
-    target.offset = handle.offset;
-}
-
 // FUNCTION: 0x00796CD0
 void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArray<CreatureProperty *> *properties)
 {
     const unsigned int propertyIdField = Gff4::FieldId::SavegameStatPropertyIndex;
-    // The save field is 16 bits. The writer widens IDs in its stack locals.
     Gff4::GenericBlockRef element;
 
     if (!list->block)
         return;
 
     Gff4::BlockRef target(0, 0, 0);
-    unsigned int listCount = list->GetListCount();
+    const unsigned int listCount = list->GetListCount();
     ECBase::ECDynArray<unsigned short> pending(0);
     Gff4::BlockRef resolved;
     const unsigned int propertyCount = properties->size();
     for (unsigned short id = 0;; ++id)
     {
-        // The append pass runs at the loop's exit, while id is still in scope:
-        // id keeps its slot there, so first, count and savedId take the others.
-        if (!(id < static_cast<unsigned short>(propertyCount)))
+        // Append missing properties in one resize after updating the existing records.
+        if (id >= static_cast<unsigned short>(propertyCount))
         {
             if (!pending.IsEmpty())
             {
@@ -536,15 +447,16 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
                 for (unsigned int i = 0; i < count; ++i)
                 {
                     const unsigned int pendingId = pending[i];
-                    unsigned int savedId = pendingId;
+                    // The save field is 16 bits, but the writer keeps a 32-bit copy on the stack.
+                    const unsigned int savedId = pendingId;
                     element = list->GetGenericListElement(first + i);
                     element.NewStructBlock((*properties)[static_cast<unsigned short>(pendingId)]->GetSaveStructType());
-                    ResolveSaveStruct(target, element, resolved);
-                    target.SetUInt16(propertyIdField, *reinterpret_cast<unsigned short *>(&savedId));
+                    target = *element.ResolveStruct(&resolved);
+                    target.SetUInt16(propertyIdField, reinterpret_cast<const unsigned short &>(savedId));
                     (*properties)[static_cast<unsigned short>(pendingId)]->WriteToSave(&target);
                 }
             }
-            break;
+            return;
         }
         if (!(*properties)[id])
             continue;
@@ -554,15 +466,12 @@ void CreatureProperties::WriteToSaveList(Gff4::BlockRef *list, ECBase::ECDynArra
             element = list->GetGenericListElement(index);
             if (element.block)
             {
-                ResolveSaveStruct(target, element, resolved);
-                if (target.block)
+                target = *element.ResolveStruct(&resolved);
+                if (target.block && target.GetUInt16(propertyIdField, 0xffff) == id)
                 {
-                    if (target.GetUInt16(propertyIdField, 0xffff) == id)
-                    {
-                        (*properties)[id]->WriteToSave(&target);
-                        saved = true;
-                        break;
-                    }
+                    (*properties)[id]->WriteToSave(&target);
+                    saved = true;
+                    break;
                 }
             }
         }
@@ -580,22 +489,19 @@ void CreatureProperties::DeleteHeroicStatList()
 // FUNCTION: 0x00797000
 void CreatureProperties::WriteToSave(Gff4::BlockRef *saveStruct, bool isHero)
 {
-    Gff4::BlockRef *blk = saveStruct;
     Gff4::BlockRef local;
-    blk->GetGenericListField(&local, Gff4::FieldId::SavegameStatList);
+    saveStruct->GetGenericListField(&local, Gff4::FieldId::SavegameStatList);
     WriteToSaveList(&local, this);
-    if (blk->HasField(Gff4::FieldId::SavegameHeroicStatList))
+    if (saveStruct->HasField(Gff4::FieldId::SavegameHeroicStatList))
     {
         Gff4::BlockRef tmp;
-        Gff4::BlockRef *src = blk->GetGenericListField(&tmp, Gff4::FieldId::SavegameHeroicStatList);
-        local = *src;
+        local = *saveStruct->GetGenericListField(&tmp, Gff4::FieldId::SavegameHeroicStatList);
         WriteToSaveList(&local, &heroicProperties);
     }
-    if (blk->HasField(Gff4::FieldId::SavegameHeroicPartyStatList) && isHero)
+    if (saveStruct->HasField(Gff4::FieldId::SavegameHeroicPartyStatList) && isHero)
     {
         Gff4::BlockRef tmp;
-        Gff4::BlockRef *src = blk->GetGenericListField(&tmp, Gff4::FieldId::SavegameHeroicPartyStatList);
-        local = *src;
+        local = *saveStruct->GetGenericListField(&tmp, Gff4::FieldId::SavegameHeroicPartyStatList);
         WriteToSaveList(&local, &s_partyProperties);
     }
 }

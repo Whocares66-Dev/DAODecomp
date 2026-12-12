@@ -2,91 +2,50 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#include "SmartData/Attribute.h"
 
-#include "GameMode.h"
-#include "MapWithDescriptor.h"
-#include "GameModeData.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "CClientExoApp.h"
-#include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "CameraRig.h"
-#include "GameModeController.h"
-#include "InputModes.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/Observable.h"
-#include "SmartData/IAttribute.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
-#include "ECBase/ECHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECString.h"
-#include "EclipseGame.h"
-#include "SaveLoadProxy.h"
-#include "SmartData/TokenManager.h"
-#include "GUI/DragonAgeGUISystem.h"
-#undef GameModeData
 #include "GameModePregame.h"
 #include "AddInsManager.h"
+#include "CClientExoApp.h"
 #include "CClientOptions.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "ECResMan/ResMan.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICredits.h"
+#include "Game/ScriptConstants.h"
 #include "GameModePregameData.h"
 #include "Graphics/IMoviePlayer.h"
+#include "IGUISystem.h"
+#include "InputModes.h"
 #include "LocString.h"
+#include "MapWithDescriptor.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "MusicController.h"
 #include "PopupData.h"
 #include "RefreshCreditEntriesMessage.h"
-#include "Resources.h"
+#include "SaveLoadProxy.h"
 #include "ShowCreditsMessage.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/TokenManager.h"
 #include "SoundManager.h"
-#include "IGUISystem.h"
-#include "GUI/GUICredits.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern CClientExoApp *g_clientExoApp;
+extern CClientOptions *g_ClientOptions;
 
 Messages::ClassInfo GameModePregame::s_classInfo = {-1, 0};
 
-extern CClientOptions *g_ClientOptions;
-
-typedef SmartData::Attribute<ECBase::ECString> CreditEntry;
-
-typedef ECBase::ECDynArray<CreditEntry> CreditEntries;
-
-static inline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
-}
-
-static inline void SetMenuTheme(const ECBase::ECString &name)
-{
-    MusicController *music = SoundManager::Get()->music;
-    music->SetTheme(const_cast<ECBase::ECString &>(name), false);
-}
-
-static inline AddInRecord &GetCreditRecord(ECBase::ECDynArray<AddInRecord> &records, unsigned int index)
-{
-    return index < records.size() ? records.ElementAt(index) : ECBase::ECDynArray<AddInRecord>::s_default;
-}
-
-static __forceinline void AppendCredit(CreditEntries *entries, const ECBase::ECString &text)
-{
-    entries->push_back(text);
-}
+typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> > CreditEntries;
 
 // FUNCTION: 0x0064CA30
 bool GameModePregame::AcceptData(GameModeData *data)
 {
-    GameModeData *source = data;
-    GameModePregameData *request = source->vf18();
+    GameModePregameData *request = data->vf18();
     if (request == 0)
     {
-        source->FreeContents();
+        data->FreeContents();
         return false;
     }
     popup = request->popup;
@@ -94,14 +53,12 @@ bool GameModePregame::AcceptData(GameModeData *data)
     return true;
 }
 
-// From src/Messaging/0x0064CA70_RefreshCreditEntriesMessage_GetType.cpp
 // FUNCTION: 0x0064CA70
 Messages::ClassInfo *RefreshCreditEntriesMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x0064CAB0_ShowCreditsMessage_GetType.cpp
 // FUNCTION: 0x0064CAB0
 Messages::ClassInfo *ShowCreditsMessage::GetType() const
 {
@@ -114,6 +71,13 @@ Messages::ClassInfo *ShowCreditsMessage::GetType() const
 inline Messages::ClassInfo *GameMode::StaticClassInfo() throw()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
+// MusicController::SetTheme takes a mutable reference but only reads the name.
+static inline void SetMenuTheme(const ECBase::ECString &name)
+{
+    MusicController *music = SoundManager::Get()->music;
+    music->SetTheme(const_cast<ECBase::ECString &>(name), false);
 }
 
 // FUNCTION: 0x0064CB50
@@ -138,10 +102,8 @@ void GameModePregame::Enter()
         proxy->ResetForPregame();
     }
 
-    Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
-    player->Stop();
-    player = g_graphics->GetMoviePlayer();
-    player->SetCropToFill(true);
+    g_graphics->GetMoviePlayer()->Stop();
+    g_graphics->GetMoviePlayer()->SetCropToFill(true);
 
     if (SoundManager::Get()->music != 0)
     {
@@ -161,10 +123,9 @@ void GameModePregame::Enter()
         }
     }
 
-    SmartData::Attribute<bool> *firstRun = &g_ClientOptions->firstRun;
-    if (firstRun->Get())
+    if (g_ClientOptions->firstRun.Get())
     {
-        firstRun->Set(false);
+        g_ClientOptions->firstRun.Set(false);
         g_ClientOptions->SaveToDragonAgeIni();
     }
 }
@@ -174,29 +135,29 @@ void GameModePregame::Update(float dt)
 {
     GameMode::Update(dt);
     ProcessGUIRequest();
-    SmartData::Attribute<bool> *showStartMenuContents = &member8C;
-    if (!showStartMenuContents->Get())
+    SmartData::Attribute<bool> &showStartMenuContents = member8C;
+    if (!showStartMenuContents.Get() && EclipseGame::Get()->AreCoreRimFilesLoaded())
     {
-        // The executable passes the game singleton to the static-state resource
-        // check.
-        if (EclipseGame::Get()->AreCoreRimFilesLoaded())
-        {
-            showStartMenuContents->Set(true);
-        }
+        showStartMenuContents.Set(true);
     }
 }
 
 // FUNCTION: 0x0064CD70
 ECBase::ECString __cdecl GameModePregame::MakeCreditsFileName(const ECBase::ECString &name)
 {
-    ECBase::ECString lang(L"");
+    ECBase::ECString language(L"");
     if (g_ClientOptions != 0)
     {
-        lang = *g_ClientOptions->attr118.Get();
+        language = *g_ClientOptions->attr118.Get();
     }
+
     ECBase::ECString lower = name.ToLowerAscii();
-    ReplaceAllStr(lower, L" ", L"");
-    ECBase::ECString result = lower + L"_" + lang + L".cre";
+    {
+        ECBase::ECString empty(L"");
+        ECBase::ECString space(L" ");
+        lower.ReplaceAll(&space, &empty);
+    }
+    ECBase::ECString result = lower + L"_" + language + L".cre";
     return result;
 }
 
@@ -209,10 +170,8 @@ void GameModePregame::Leave(int nextMode)
         popup = 0;
     }
 
-    Graphics::IMoviePlayer *player = g_graphics->GetMoviePlayer();
-    player->Stop();
-    player = g_graphics->GetMoviePlayer();
-    player->SetCropToFill(false);
+    g_graphics->GetMoviePlayer()->Stop();
+    g_graphics->GetMoviePlayer()->SetCropToFill(false);
 
     if (GetEclipseGame()->f1E8 != 0)
     {
@@ -226,29 +185,31 @@ void GameModePregame::Leave(int nextMode)
 // FUNCTION: 0x0064D050
 bool GameModePregame::HandleMessage(const ShowCreditsMessage &msg)
 {
-    GUI::GUICredits *scene = static_cast<GUI::GUICredits *>(g_clientExoApp->GetGUISystem()->Scene(0x3e));
+    const int creditsSceneId = 0x3e;
+    GUI::GUICredits *scene = static_cast<GUI::GUICredits *>(g_clientExoApp->GetGUISystem()->Scene(creditsSceneId));
     if (scene != 0)
     {
-        if (msg.creditsFileIndex < memberB8.InlineSize())
+        ECBase::ECDynArray<ECBase::ECString> &creditsFiles = memberB8;
+        if (msg.creditsFileIndex < creditsFiles.InlineSize())
         {
-            scene->credits = *memberB8.At(msg.creditsFileIndex);
-            SoundManager *sm = SoundManager::Get();
-            sm->music->creditsUseChargenTrack = msg.creditsFileIndex != 0;
-            static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem())->ShowAndPushScene(0x3e);
+            scene->credits = *creditsFiles.At(msg.creditsFileIndex);
+            SoundManager *sound = SoundManager::Get();
+            sound->music->creditsUseChargenTrack = msg.creditsFileIndex != 0;
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem());
+            gui->ShowAndPushScene(creditsSceneId);
         }
     }
     return true;
 }
 
-// From src/GameModes/0x0064D180_GameModePregameData_FreeContents.cpp
+// FUNCTION: 0x0064D0F0 MessageRegistry::RegisterHandler<GameModePregame,ShowCreditsMessage,{GameModePregame::HandleMessage,0}>
+
 // FUNCTION: 0x0064D180
 void GameModePregameData::FreeContents()
 {
-    PopupData *p = popup;
-    if (p != 0)
+    if (popup != 0)
     {
-        p->~PopupData();
-        ::operator delete(p);
+        delete popup;
         popup = 0;
     }
 }
@@ -264,7 +225,7 @@ GameModeLoadingData *GameModeData::vf14()
     return 0;
 }
 
-GameModePregameData * GameModePregameData::vf18()
+GameModePregameData *GameModePregameData::vf18()
 {
     return this;
 }
@@ -274,7 +235,6 @@ GameModePregame::~GameModePregame()
 {
 }
 
-// From src/GameModes/0x0064D250_GameMode_GetLoadKind.cpp
 // FUNCTION: 0x0064D250
 inline unsigned short GameMode::GetLoadKind()
 {
@@ -290,11 +250,10 @@ inline GameMode::GameMode(const GameMode &other)
 {
 }
 
-// From src/GameModes/0x0064D2E0_GameMode_GetClassInfo.cpp
 // FUNCTION: 0x0064D2E0
 inline Messages::ClassInfo *GameMode::GetClassInfo()
 {
-    return (StaticClassInfo());
+    return StaticClassInfo();
 }
 
 // FUNCTION: 0x0064D370
@@ -303,7 +262,6 @@ inline Messages::ClassInfo *GameModePregame::GetClassInfo()
     return StaticClassInfo();
 }
 
-// From src/GameModes/0x0064D3A0_GameMode_Clone.cpp
 // FUNCTION: 0x0064D3A0
 inline SmartData::SmartObject *GameMode::Clone()
 {
@@ -342,7 +300,7 @@ GameModePregame::GameModePregame(GameModeController *controller, CameraRig *came
     : GameMode(controller, camera), member8C(false), member9C(CreditEntries(0)), memberB8(0)
 {
     popup = 0;
-    modeNumber = 8;
+    modeNumber = ScriptConst::GM_PREGAME;
     disablesSaving = 1;
     enablesSaving = 0;
     SmartData::TokenManager::Get()->RegisterToken(L"GameModePregame", this);
@@ -356,38 +314,30 @@ inline SmartData::SmartObject *GameModePregame::Clone()
     return new GameModePregame(*this);
 }
 
-static __forceinline void AppendCreditsFile(ECBase::ECDynArray<ECBase::ECString> *files, const ECBase::ECString &name)
-{
-    files->push_back(GameModePregame::MakeCreditsFileName(name));
-}
-
 // FUNCTION: 0x0064D7A0
 bool GameModePregame::HandleMessage(const RefreshCreditEntriesMessage &)
 {
-    CreditEntries *entries = member9C.GetValueAddress();
-    entries->Clear(false);
-    ECBase::ECDynArray<ECBase::ECString> *files = &memberB8;
-    files->Clear(false);
-    AppendCredit(entries, *LocString(0x63788).GetText());
-    AppendCreditsFile(files, L"dao");
+    CreditEntries &entries = *member9C.GetValueAddress();
+    entries.Clear(false);
+    ECBase::ECDynArray<ECBase::ECString> &creditsFiles = memberB8;
+    creditsFiles.Clear(false);
+    entries.push_back(*LocString(0x63788).GetText());
+    creditsFiles.push_back(MakeCreditsFileName(L"dao"));
 
     ECBase::ECDynArray<AddInRecord> records(*GetEclipseGame()->GetAddInManager());
-    int count = records.size();
+    const int count = records.size();
     for (int i = 0; i < count; ++i)
     {
-        ECBase::ECString lower = GetCreditRecord(records, i).w1c.ToLowerAscii();
+        ECBase::ECString lower = records[i].w1c.ToLowerAscii();
         ECBase::ECString filename = MakeCreditsFileName(lower);
         if (ECResMan::Manager()->HasResource(filename))
         {
-            AppendCredit(entries,
-                         *GetCreditRecord(records, i).GetLocalizedText());
-            files->push_back(filename);
+            entries.push_back(*records[i].GetLocalizedText());
+            creditsFiles.push_back(filename);
         }
     }
     return true;
 }
-
-// FUNCTION: 0x0064D0F0 MessageRegistry::RegisterHandler<GameModePregame,ShowCreditsMessage,{GameModePregame::HandleMessage,0}>
 
 // FUNCTION: 0x0064DAA0 MessageRegistry::RegisterHandler<GameModePregame,RefreshCreditEntriesMessage,{GameModePregame::HandleMessage,0}>
 
@@ -404,11 +354,7 @@ void GameModePregame::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        if (GameMode::StaticClassInfo()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-            GameMode::RegisterMessageHandlers();
-        }
+        GameMode::RegisterClass();
         GameModePregame::RegisterMessageHandlers();
     }
 }
@@ -416,13 +362,13 @@ void GameModePregame::RegisterClass()
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool GameModePregame::IsInterruptible()
 {
-    return 1;
+    return true;
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool GameModePregame::TakesData()
 {
-    return 1;
+    return true;
 }
 
 // FUNCTION: 0x00AD0C30 `dynamic initializer for 'DAT_00c348cc''

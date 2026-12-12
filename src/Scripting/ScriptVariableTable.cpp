@@ -294,7 +294,7 @@ ECBase::ECString ScriptVariableKey::GetName() const
 {
     int m = this->mode;
     ScriptVariableNames *t = this->table;
-    ScriptVariableNames::Entry *p = FUN_004C08D0(t != 0 ? t : &ScriptVariableNames::s_instance, m);
+    ScriptVariableNames::Entry *p = ScriptVariableNames::GetEntryAt(t != 0 ? t : &ScriptVariableNames::s_instance, m);
     const ECBase::ECString &src = p->GetName();
     return ECBase::ECString(src);
 }
@@ -315,14 +315,14 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
         {
             p = &ScriptVariableNames::s_instance;
         }
-        int a = FUN_004C08D0(p, m1)->nameCRC;
+        int a = ScriptVariableNames::GetEntryAt(p, m1)->nameCRC;
         int m2 = other->mode;
         ScriptVariableNames *q = other->table;
         if (q == 0)
         {
             q = &ScriptVariableNames::s_instance;
         }
-        int b = FUN_004C08D0(q, m2)->nameCRC;
+        int b = ScriptVariableNames::GetEntryAt(q, m2)->nameCRC;
         if (a == b)
         {
             ScriptVariableNames *p3 = this->table;
@@ -331,7 +331,7 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
             {
                 p3 = &ScriptVariableNames::s_instance;
             }
-            if (FUN_004C08D0(p3, m3)->next == 0)
+            if (ScriptVariableNames::GetEntryAt(p3, m3)->next == 0)
             {
                 ScriptVariableNames *q3 = other->table;
                 int m4 = other->mode;
@@ -339,7 +339,7 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
                 {
                     q3 = &ScriptVariableNames::s_instance;
                 }
-                if (FUN_004C08D0(q3, m4)->next == 0)
+                if (ScriptVariableNames::GetEntryAt(q3, m4)->next == 0)
                 {
                     return true;
                 }

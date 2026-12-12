@@ -362,11 +362,11 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(Math::Matrix4x4f *
     Math::AABB box;
     Math::Point4f result;
     GetBounds(&sphere, &box);
-    float *matrix = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
-    __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x, sphere.center.y, sphere.center.z, 1};
-    __declspec(align(16)) Math::Matrix4x4f::Row output;
-    float *p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
-    result.Math::Vector4f::operator=(*(const Math::Vector4f *)p);
+    const Math::Matrix4x4f &matrix = *static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    Math::Vector4f input(sphere.center.x, sphere.center.y, sphere.center.z, 1.0f);
+    Math::Vector4f output;
+    Math::Vector4f *p = Math::Matrix4x4f::MultiplyVector4(&output, matrix, input);
+    result.Math::Vector4f::operator=(*p);
     Math::Vector4f center = FromHomogeneous(result);
     Math::Sphere *oldSphere = boundSphere;
     if (oldSphere)
@@ -401,8 +401,7 @@ unsigned char GraphicsStructures::ObjectNodeMesh::GetWorldBoundingSphere(Math::S
     {
         Math::AABB aabb;
         GetBounds(sphere, &aabb);
-        float *matrix = GetWorldMatrix()->m;
-        sphere->TransformPositionInPlace(matrix);
+        sphere->TransformPositionInPlace(*GetWorldMatrix());
     }
     return 1;
 }
@@ -619,13 +618,13 @@ void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
     Math::Sphere *sph = &sphere;
     Math::AABB box;
     Math::Point4f res;
-    Math::Matrix4x4f::Row out;
+    Math::Vector4f out;
 
     this->GetBounds(sph, &box);
-    float *m = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix()->m;
-    float *p = Math::Matrix4x4f::MultiplyVector4(
-        &out.x, m, (float *)&Math::Vector4f(sph->center.x, sph->center.y, sph->center.z, 1.0f));
-    res.Math::Vector4f::operator=(*(const Math::Vector4f *)p);
+    const Math::Matrix4x4f &m = *static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    Math::Vector4f *p =
+        Math::Matrix4x4f::MultiplyVector4(&out, m, Math::Vector4f(sph->center.x, sph->center.y, sph->center.z, 1.0f));
+    res.Math::Vector4f::operator=(*p);
     Math::Vector4f center = FromHomogeneous(res);
     Math::Sphere *oldSphere = boundSphere;
 

@@ -3,7 +3,7 @@
 // AppearanceCache::AppearanceEntry
 #include <windows.h>
 
-#include "TwoDimArrayCache/Entry.h"
+#include "TwoDimArrayCache.h"
 #include <xstring>
 #include "ECBase/ECString.h"
 

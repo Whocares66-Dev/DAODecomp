@@ -39,16 +39,16 @@ Math::Sphere &Math::Sphere::operator=(const Sphere &other)
 }
 
 // FUNCTION: 0x004D4FF0
-void Math::Sphere::TransformPositionInPlace(float *matrix)
+void Math::Sphere::TransformPositionInPlace(const Matrix4x4f &matrix)
 {
     Math::Vector4f v(center.x, center.y, center.z, 1.0f);
     Math::Vector4f out;
-    float *r = Math::Matrix4x4f::MultiplyVector4(&out.x, matrix, &v.x);
+    Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&out, matrix, v);
     Math::Vector4f res;
-    res.x = r[0];
-    res.y = r[1];
-    res.z = r[2];
-    res.w = r[3];
+    res.x = r->x;
+    res.y = r->y;
+    res.z = r->z;
+    res.w = r->w;
     res.NormalizeW();
     center.v = res.v;
 }

@@ -140,9 +140,9 @@ inline Vector4f sub(const Vector4f &a, const Vector4f &b)
 __forceinline Vector4f transform(Math::Matrix4x4f &m, Vector4f &v, Vector4f &tmp)
 {
     Vector4f r;
-    float *p = Math::Matrix4x4f::MultiplyVector4(&tmp.x, m.m, &v.x);
-    float inv = p[3] != 0.0f ? 1.0f / p[3] : 1.0f;
-    float x = p[0], y = p[1], z = p[2];
+    Math::Vector4f *p = Math::Matrix4x4f::MultiplyVector4(&tmp, m, v);
+    float inv = p->w != 0.0f ? 1.0f / p->w : 1.0f;
+    float x = p->x, y = p->y, z = p->z;
     r.x = inv * x;
     r.y = inv * y;
     r.z = inv * z;
@@ -313,30 +313,30 @@ void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vecto
     farPoint->y = fh * fy;
     farPoint->z = -farD;
 
-    __declspec(align(16)) float in[4];
-    __declspec(align(16)) float out[4];
+    Math::Vector4f in;
+    Math::Vector4f out;
     Math::Vector4f tmp;
-    in[0] = nearPoint->x;
-    in[1] = nearPoint->y;
-    in[2] = nearPoint->z;
-    in[3] = 1.0f;
-    float *result = Math::Matrix4x4f::MultiplyVector4(out, cameraToWorld.m, in);
-    tmp.x = result[0];
-    tmp.y = result[1];
-    tmp.z = result[2];
-    tmp.w = result[3];
+    in.x = nearPoint->x;
+    in.y = nearPoint->y;
+    in.z = nearPoint->z;
+    in.w = 1.0f;
+    Math::Vector4f *result = Math::Matrix4x4f::MultiplyVector4(&out, cameraToWorld, in);
+    tmp.x = result->x;
+    tmp.y = result->y;
+    tmp.z = result->z;
+    tmp.w = result->w;
     tmp.NormalizeW();
     nearPoint->v = tmp.v;
 
-    in[0] = farPoint->x;
-    in[1] = farPoint->y;
-    in[2] = farPoint->z;
-    in[3] = 1.0f;
-    result = Math::Matrix4x4f::MultiplyVector4(out, cameraToWorld.m, in);
-    tmp.x = result[0];
-    tmp.y = result[1];
-    tmp.z = result[2];
-    tmp.w = result[3];
+    in.x = farPoint->x;
+    in.y = farPoint->y;
+    in.z = farPoint->z;
+    in.w = 1.0f;
+    result = Math::Matrix4x4f::MultiplyVector4(&out, cameraToWorld, in);
+    tmp.x = result->x;
+    tmp.y = result->y;
+    tmp.z = result->z;
+    tmp.w = result->w;
     tmp.NormalizeW();
     farPoint->v = tmp.v;
 }

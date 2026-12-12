@@ -5,6 +5,7 @@ class ServiceHubImpl;
 namespace Fesl
 {
 
+class AccountService;
 class TitleParametersImpl;
 struct DomainPartition;
 
@@ -18,7 +19,7 @@ class ServiceHub
     virtual ~ServiceHub() throw()
     {
     }
-    virtual void *GetService0() = 0;
+    virtual AccountService *GetService0() = 0;
     virtual void *GetService8() = 0;
     virtual void *GetService5() = 0;
     virtual void *GetService10() = 0;

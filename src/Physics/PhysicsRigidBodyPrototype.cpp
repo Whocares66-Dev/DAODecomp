@@ -257,9 +257,9 @@ Physics::ShapePrototype *Physics::ShapePrototype::Clone()
 // FUNCTION: 0x0081B930
 Physics::BoxShapePrototype *Physics::BoxShapePrototype::Clone()
 {
-    BoxShapePrototype *dest = new BoxShapePrototype(PaddedVec3(0.0f, 0.0f, 0.0f));
+    BoxShapePrototype *dest = new BoxShapePrototype(Vector3f());
     CopyCommonFieldsTo(dest);
-    *(&dest->vec0E0) = *(&this->vec0E0);
+    dest->dimensions = dimensions;
     return dest;
 }
 
@@ -427,7 +427,7 @@ Physics::RigidBodyPrototype *__cdecl Physics::MakeBoxBodyPrototype(const Vector3
                                                                    const Math::VectorUA4f *rotation)
 {
     RigidBodyPrototype *body = 0;
-    BoxShapePrototype *shape = new BoxShapePrototype((float *)shapeArg);
+    BoxShapePrototype *shape = new BoxShapePrototype(*shapeArg);
     __declspec(align(16)) Math::Vec4a pose;
     pose.x = position->x;
     pose.y = position->y;

@@ -15,7 +15,7 @@ int __cdecl TagFieldGetDelim(unsigned char *value, unsigned char *dest, int maxL
 int __cdecl TagFieldSetNumber(char *record, int size, const char *name,
                               int number);                      // 0x00444330
 int __cdecl TagFieldGetNumber(const char *value, int fallback); // 0x00444430
-unsigned int __cdecl TagFieldGetAddress(unsigned char *text,
+unsigned int __cdecl TagFieldGetAddress(const char *text,
                                         unsigned int fallback); // 0x004444A0
 int __cdecl TagFieldGetString(const char *value, char *dest, int maxLen,
                               const char *defaultValue); // 0x004444F0

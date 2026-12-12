@@ -57,7 +57,7 @@ Math::Vector4f *Renderer::RenderContext::GetCameraPosition()
         negated.z = -position.z;
         negated.w = position.w;
         *pos = negated;
-        *pos = *reinterpret_cast<Math::Vector4f *>(Math::Matrix4x4f::MultiplyVector4(&negated.x, rotation.m, &pos->x));
+        *pos = *Math::Matrix4x4f::MultiplyVector4(&negated, rotation, *pos);
         *pos = *Math::Vector4f::DivideXYZ(&negated, pos, cameraPos.w);
         cameraPositionValid = true;
         cameraPos.w = savedW;

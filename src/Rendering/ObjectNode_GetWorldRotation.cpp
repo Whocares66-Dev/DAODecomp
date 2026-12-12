@@ -22,14 +22,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-inline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
-{
-    _mm_store_ps(&d->m00, _mm_load_ps(&s->m00));
-    _mm_store_ps(&d->m10, _mm_load_ps(&s->m10));
-    _mm_store_ps(&d->m20, _mm_load_ps(&s->m20));
-    _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
-}
-
 namespace GraphicsStructures
 {
 
@@ -130,18 +122,14 @@ void GraphicsStructures::ObjectNode::GetWorldRotation(float *quat4)
 // FUNCTION: 0x0055DB10
 void GraphicsStructures::ObjectNode::UpdateAndGetWorldRotation(float *quat4)
 {
-    Object *const o = owner;
-    __assume(o != 0);
-    static_cast<Graphics::IRenderable *>(o)->UpdateTransforms(0);
+    owner->UpdateTransforms(0);
     worldMatrix.ToQuaternion(quat4, owner->GetScale());
 }
 
 // FUNCTION: 0x0055DB50
 bool GraphicsStructures::ObjectNode::EnsureTransformsUpdated()
 {
-    Object *const object = owner;
-    __assume(object != 0);
-    return static_cast<Graphics::IRenderable *>(object)->UpdateTransforms(0);
+    return owner->UpdateTransforms(0);
 }
 
 // FUNCTION: 0x0055DB70
@@ -158,8 +146,6 @@ void GraphicsStructures::ObjectNode::SetPhysicsActor(Physics::PhysicsActor *acto
     if (physicsActor != 0)
     {
         owner->ReleaseNodePhysicsActor(physicsActor);
-        physicsActor = actor;
-        return;
     }
     physicsActor = actor;
 }
@@ -172,13 +158,13 @@ void *GraphicsStructures::ObjectNode::GetExportValue(int tag, unsigned char *out
     switch (tag)
     {
     case 0:
-        result = &this->localRotation;
+        result = &localRotation;
         break;
     case 1:
-        result = &this->animationTranslation;
+        result = &animationTranslation;
         break;
     case 0x1b:
-        result = &this->localScale;
+        result = &localScale;
         break;
     case 4:
         result = &owner->orientation;
@@ -237,18 +223,10 @@ Graphics::Batch *GraphicsStructures::ObjectNode::GetDrawBatch()
 // FUNCTION: 0x0055DD70
 void GraphicsStructures::ObjectNode::GetBindMatrices(float *bind16, float *inverseBind16)
 {
-    __m128 *src = (__m128 *)blueprint->GetAddress_0x40();
-    __m128 *dst = (__m128 *)bind16;
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
-    src = (__m128 *)blueprint->GetAddress_0x80();
-    dst = (__m128 *)inverseBind16;
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
+    const Math::Matrix4x4f *bind = static_cast<const Math::Matrix4x4f *>(blueprint->GetAddress_0x40());
+    *(Math::Matrix4x4f *)bind16 = *bind;
+    const Math::Matrix4x4f *inverse = static_cast<const Math::Matrix4x4f *>(blueprint->GetAddress_0x80());
+    *(Math::Matrix4x4f *)inverseBind16 = *inverse;
 }
 
 // FUNCTION: 0x0055DDE0
@@ -269,9 +247,7 @@ void GraphicsStructures::ObjectNode::GetWorldTranslation(float *pos4)
 // FUNCTION: 0x0055DE20
 void GraphicsStructures::ObjectNode::UpdateAndGetWorldTranslation(float *pos4)
 {
-    Object *const o = owner;
-    __assume(o != 0);
-    static_cast<Graphics::IRenderable *>(o)->UpdateTransforms(0);
+    owner->UpdateTransforms(0);
     pos4[0] = worldMatrix.m03;
     pos4[1] = worldMatrix.m13;
     pos4[2] = worldMatrix.m23;
@@ -300,12 +276,7 @@ void GraphicsStructures::ObjectNode::CopyLocalTransformFrom(const ObjectNode *ot
 void GraphicsStructures::ObjectNode::GetWorldMatrix(void *matrix16)
 {
     owner->EnsureTransformsUpdated();
-    __m128 *src = (__m128 *)&worldMatrix;
-    __m128 *out = (__m128 *)matrix16;
-    out[0] = src[0];
-    out[1] = src[1];
-    out[2] = src[2];
-    out[3] = src[3];
+    *static_cast<Math::Matrix4x4f *>(matrix16) = worldMatrix;
 }
 
 // FUNCTION: 0x0055E000
@@ -332,17 +303,17 @@ void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(Umbra::Object **umb
             float scale = s->radius;
             if (scale > 0.0f)
             {
-                float sv[4];
-                sv[0] = scale;
-                sv[1] = scale;
-                sv[2] = scale;
-                Math::Matrix4x4f local90;
-                Math::Matrix4x4f::FromScale(&local90, sv);
-                local90.m[12] = s->center.x;
-                local90.m[13] = s->center.y;
-                local90.m[14] = s->center.z;
-                Math::Matrix4x4f local50 = local90;
-                obj->setObjectToCellMatrix(local50.m);
+                float radii[4];
+                radii[0] = scale;
+                radii[1] = scale;
+                radii[2] = scale;
+                Math::Matrix4x4f transform;
+                Math::Matrix4x4f::FromScale(&transform, radii);
+                transform.m30 = s->center.x;
+                transform.m31 = s->center.y;
+                transform.m32 = s->center.z;
+                Math::Matrix4x4f objectToCell = transform;
+                obj->setObjectToCellMatrix(objectToCell.m);
                 return;
             }
         }
@@ -367,8 +338,8 @@ void GraphicsStructures::ObjectNode::ResetToRestPose()
     animationTranslation.simd = Vector3f::Zero().simd;
     faceTranslation.simd = Vector3f::Zero().simd;
     faceRotation = Quaternion(true);
-    ObjectNodeBlueprint *const &bp = blueprint;
-    localRotation = bp->GetRestRotation();
+    ObjectNodeBlueprint *const &restPose = blueprint;
+    localRotation = restPose->GetRestRotation();
     unsigned count = children.size();
     for (unsigned i = 0; i < count; ++i)
         children[i]->ResetToRestPose();
@@ -386,18 +357,11 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindNodeByName(c
         return this;
     }
     unsigned count = children.size();
-    unsigned i = 0;
-    if (count > 0)
+    for (unsigned i = 0; i < count; ++i)
     {
-        do
-        {
-            ObjectNode *r = children[i]->FindNodeByName(name);
-            if (r != 0)
-            {
-                return r;
-            }
-            ++i;
-        } while (i < count);
+        ObjectNode *node = children[i]->FindNodeByName(name);
+        if (node != 0)
+            return node;
     }
     return 0;
 }
@@ -408,15 +372,13 @@ void GraphicsStructures::ObjectNode::CreatePhysicsActors(Physics::PhysicsObject 
     int count = children.size();
     for (int i = 0; i < count; ++i)
     {
-        ObjectNode **slot = &children[i];
-        (*slot)->CreatePhysicsActors(physicsScene);
+        children[i]->CreatePhysicsActors(physicsScene);
     }
     if (blueprint->physicsDescription != 0)
     {
         unsigned char flags = owner->GetFlags();
-        Physics::PhysicsObject *scene = physicsScene;
         bool flag = (flags & 0x40) > 0;
-        Physics::PhysicsActor *actor = scene->CreateActor(blueprint->physicsDescription, *GetName(), flag);
+        Physics::PhysicsActor *actor = physicsScene->CreateActor(blueprint->physicsDescription, *GetName(), flag);
         SetPhysicsActor(actor);
     }
 }
@@ -427,9 +389,7 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(Physics::PhysicsObject 
     int count = children.size();
     for (int i = 0; i < count; ++i)
     {
-        ObjectNode **elem;
-        elem = &children[i];
-        (*elem)->AttachPhysicsActors(physicsScene);
+        children[i]->AttachPhysicsActors(physicsScene);
     }
     Physics::RigidBodyPrototype *description = blueprint->physicsDescription;
     if (description)
@@ -449,9 +409,7 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(Physics::PhysicsObject 
     int count = children.size();
     for (int i = 0; i < count; ++i)
     {
-        ObjectNode **p;
-        p = &children[i];
-        (*p)->DetachPhysicsActors(arg);
+        children[i]->DetachPhysicsActors(arg);
     }
     if (physicsActor != 0)
     {
@@ -462,11 +420,10 @@ void GraphicsStructures::ObjectNode::DetachPhysicsActors(Physics::PhysicsObject 
 // FUNCTION: 0x0055E4E0
 void GraphicsStructures::ObjectNode::CollectResourceFootprint(Graphics::MemoryFootprintTally *visitor)
 {
-    Graphics::MemoryFootprintTally *v = visitor;
-    unsigned saved = v->flags;
+    const unsigned saved = visitor->flags;
     if (baked != 0)
     {
-        v->flags = saved | 1;
+        visitor->flags = saved | 1;
     }
     if (drawBatch != 0)
     {
@@ -480,7 +437,7 @@ void GraphicsStructures::ObjectNode::CollectResourceFootprint(Graphics::MemoryFo
     {
         materialInstance->VisitResources(visitor);
     }
-    v->flags = saved;
+    visitor->flags = saved;
     for (unsigned i = 0; i < children.size(); ++i)
     {
         children[i]->CollectResourceFootprint(visitor);
@@ -494,7 +451,7 @@ void GraphicsStructures::ObjectNode::GetMemoryFootprint(int *a, int *b)
     *a = 0;
     *b = 0;
     {
-        int count = (int)children.size();
+        int count = children.size();
         for (int i = 0; i < count; ++i)
         {
             children[i]->GetMemoryFootprint(&ca, &cb);
@@ -527,55 +484,37 @@ void GraphicsStructures::ObjectNode::SetOwner(Object *o)
 {
     owner = o;
     unsigned count = children.size();
-    unsigned i = 0;
-    if (i < count)
+    for (unsigned i = 0; i < count; ++i)
     {
-        do
-        {
-            children[i]->SetOwner(o);
-            ++i;
-        } while (i < count);
+        children[i]->SetOwner(o);
     }
 }
 
 // FUNCTION: 0x0055E730
 void GraphicsStructures::ObjectNode::BakeWorldPlacement()
 {
-    ObjectNode *__restrict self = this;
-    Math::Point4f p;
-    self->GetWorldTranslation(&p.x);
-    Math::Vector4f c = FromHomogeneous(p);
+    Math::Point4f position;
+    GetWorldTranslation(&position.x);
+    const Math::Vector4f center = Math::FromHomogeneous(position);
 
-    if (self->boundSphere != 0)
+    if (boundSphere != 0)
     {
-        delete self->boundSphere;
-        self->boundSphere = 0;
+        delete boundSphere;
+        boundSphere = 0;
     }
 
-    Math::Sphere *mem = (Math::Sphere *)::operator new(0x30);
-    if (mem != 0)
-    {
-        mem->Math::Sphere::Sphere(c);
-    }
-    else
-    {
-        mem = 0;
-    }
-    self->boundSphere = mem;
+    boundSphere = new Math::Sphere(center);
 
     int count = children.size();
     for (int i = 0; i < count; ++i)
     {
-        ObjectNode **slot = &children[i];
-        (*slot)->BakeWorldPlacement();
+        children[i]->BakeWorldPlacement();
     }
 
-    self->baked = 1;
-    self->owner->modelName = g_emptyString;
+    baked = 1;
+    owner->modelName = g_emptyString;
 }
 
-// From
-// src/Rendering/0x0055E860_GraphicsStructures_ObjectNode_AttachToObject.cpp
 // FUNCTION: 0x0055E860
 void GraphicsStructures::ObjectNode::AttachToObject()
 {
@@ -595,12 +534,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindDescendant(c
 // FUNCTION: 0x0055E8E0
 Physics::ISimulatableNode *GraphicsStructures::ObjectNode::FindSimulatableNodeByName(const ECBase::ECString *name)
 {
-    ObjectNode *node = FindNodeByName(name);
-    if (node != 0)
-    {
-        return node;
-    }
-    return 0;
+    return FindNodeByName(name);
 }
 
 // FUNCTION: 0x0055E900
@@ -615,9 +549,7 @@ void GraphicsStructures::ObjectNode::SetRoom(IRoomLayout *room)
     ObjectNode **begin;
     ObjectNode **end;
     children.GetRange(&begin, &end);
-    ObjectNode **p = begin;
-    ObjectNode **e = end;
-    for (; p != e; ++p)
+    for (ObjectNode **p = begin; p != end; ++p)
     {
         (*p)->SetRoom(room);
     }
@@ -626,125 +558,94 @@ void GraphicsStructures::ObjectNode::SetRoom(IRoomLayout *room)
 // FUNCTION: 0x0055E950
 void GraphicsStructures::ObjectNode::UpdateBindPose(Math::Matrix4x4f *parentMatrix)
 {
-    Math::Matrix4x4f local90;
-    Math::Matrix4x4f local50;
-    Math::Matrix4x4f::FromQuaternionTranslation(local90.m, &localRotation.x, &restTranslation.x);
-    Math::Matrix4x4f::Multiply(&local50, parentMatrix, &local90);
+    Math::Matrix4x4f local;
+    Math::Matrix4x4f bindPose;
+    Math::Matrix4x4f::FromQuaternionTranslation(local.m, &localRotation.x, &restTranslation.x);
+    Math::Matrix4x4f::Multiply(&bindPose, parentMatrix, &local);
     ObjectNode **begin;
     ObjectNode **end;
     children.GetRange(&begin, &end);
-    ObjectNode **p = begin;
-    ObjectNode **e = end;
-    while (p != e)
+    for (ObjectNode **p = begin; p != end; ++p)
     {
-        (*p)->UpdateBindPose(&local50);
-        ++p;
+        (*p)->UpdateBindPose(&bindPose);
     }
 }
 
 // FUNCTION: 0x0055E9D0
-void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *a1, Math::Matrix4x4f *a2,
-                                                          Math::Matrix4x4f *a3)
+void GraphicsStructures::ObjectNode::UpdateWorldTransform(Math::Matrix4x4f *parentWorld, Math::Matrix4x4f *objectWorld,
+                                                          Math::Matrix4x4f *inverseObjectWorld)
 {
-    Math::Matrix4x4f *pm;
-    float inv = 1.0f;
-    int status;
-    Math::Matrix4x4f local, scaleM, tmpA, rotM;
+    float inverseScale = 1.0f;
+    const int physicsMode = physicsActor != 0 ? physicsActor->GetMode() : -1;
+    Math::Matrix4x4f nodePose, temp, rotationTranslation;
 
-    if (physicsActor != 0)
+    if (physicsMode == 0)
     {
-        status = physicsActor->GetMode();
-        if (status == 0)
+        if (dirty)
         {
-            if (dirty != 0)
-            {
-                dirty = 0;
-                pm = static_cast<Math::Matrix4x4f *>(physicsActor->GetGlobalPose(&scaleM));
-                worldMatrix = *pm;
-                pm = Math::Matrix4x4f::Multiply(&scaleM, a3, &worldMatrix);
-                CopyMatrix(&modelSpaceMatrix, pm);
-            }
-            goto copyA2;
+            dirty = false;
+            Math::Matrix4x4f pose;
+            worldMatrix = *physicsActor->GetGlobalPose(&pose);
+            modelSpaceMatrix = *Math::Matrix4x4f::Multiply(&pose, inverseObjectWorld, &worldMatrix);
         }
     }
     else
     {
-        status = -1;
-    }
-
-    inv = 1.0f / owner->GetScale();
-    _mm_store_ps(&localTranslationSum.x,
-                 _mm_add_ps(_mm_add_ps(animationTranslation.simd, restTranslation.v), faceTranslation.simd));
-    {
+        Math::Matrix4x4f scale;
+        inverseScale = 1.0f / owner->GetScale();
+        localTranslationSum.simd =
+            _mm_add_ps(_mm_add_ps(animationTranslation.simd, restTranslation.v), faceTranslation.simd);
         Quaternion faceProduct;
-        Math::Matrix4x4f::FromQuaternionTranslation(
-            rotM.m, &Quaternion::Multiply(&faceProduct, faceRotation, localRotation)->x, &localTranslationSum.x);
+        Math::Matrix4x4f::FromQuaternionTranslation(rotationTranslation.m,
+                                                    &Quaternion::Multiply(&faceProduct, faceRotation, localRotation)->x,
+                                                    &localTranslationSum.x);
+        Math::Matrix4x4f::FromScale(&scale, &localScale.x);
+        nodePose = *Math::Matrix4x4f::Multiply(&temp, parentWorld, &rotationTranslation);
+        worldMatrix = *Math::Matrix4x4f::Multiply(&temp, &nodePose, &scale);
+        modelSpaceMatrix = *Math::Matrix4x4f::Multiply(&temp, inverseObjectWorld, &worldMatrix);
     }
-    Math::Matrix4x4f::FromScale(&scaleM, &localScale.x);
-    pm = Math::Matrix4x4f::Multiply(&tmpA, a1, &rotM);
-    CopyMatrix(&local, pm);
-    pm = Math::Matrix4x4f::Multiply(&tmpA, &local, &scaleM);
-    worldMatrix = *pm;
-    pm = Math::Matrix4x4f::Multiply(&tmpA, a3, &worldMatrix);
 
-storeModel:
-    CopyMatrix(&modelSpaceMatrix, pm);
-
-copyA2:
-    CopyMatrix(&objectWorldMatrix, a2);
-    if (status == 1)
+    objectWorldMatrix = *objectWorld;
+    if (physicsMode == 1)
     {
-        float *m = &local.m00;
-        m[0] *= inv;
-        m[1] *= inv;
-        m[2] *= inv;
-        m[4] *= inv;
-        m[5] *= inv;
-        m[6] *= inv;
-        m[8] *= inv;
-        m[9] *= inv;
-        m[10] *= inv;
-        physicsActor->SetGlobalPose(m);
+        nodePose.m00 *= inverseScale;
+        nodePose.m01 *= inverseScale;
+        nodePose.m02 *= inverseScale;
+        nodePose.m10 *= inverseScale;
+        nodePose.m11 *= inverseScale;
+        nodePose.m12 *= inverseScale;
+        nodePose.m20 *= inverseScale;
+        nodePose.m21 *= inverseScale;
+        nodePose.m22 *= inverseScale;
+        physicsActor->SetGlobalPose(nodePose.m);
     }
+
+    ObjectNode **begin;
+    ObjectNode **end;
+    children.GetRange(&begin, &end);
+    for (ObjectNode **it = begin; it != end; ++it)
     {
-        ObjectNode **begin;
-        ObjectNode **end;
-        children.GetRange(&begin, &end);
-        if (begin != end)
-        {
-            ObjectNode **it = begin;
-            do
-            {
-                (*it)->UpdateWorldTransform(&worldMatrix, a2, a3);
-                it = it + 1;
-            } while (it != end);
-        }
+        (*it)->UpdateWorldTransform(&worldMatrix, objectWorld, inverseObjectWorld);
     }
 }
 
 // FUNCTION: 0x0055EC80
 bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int mode)
 {
-    ObjectNodeBlueprint *volatile *vbp = (&blueprint);
-    restTranslation.v = (*vbp)->translation.v;
-    ObjectNodeBlueprint *bq = *vbp;
-    localRotation = bq->rotation;
+    Math::Vector4f &translation = restTranslation;
+    translation.v = blueprint->translation.v;
+    ObjectNodeBlueprint *const restPose = blueprint;
+    localRotation = restPose->rotation;
 
-    ECBase::ECString *p = bq->GetAddress_0xC0();
-    Morph::NodeInfo *nodeInfo = morph->nodes.Find(*p);
+    Morph::NodeInfo *nodeInfo = morph->nodes.Find(*restPose->GetAddress_0xC0());
+    if (mode < 0)
+        return true;
+    if (mode > 1)
+        return true;
 
-    int m = mode;
-    if (m < 0)
-    {
-        return true;
-    }
-    if (m > 1)
-    {
-        return true;
-    }
-    Math::Vector4f tmp;
-    tmp.CopyXYZ(&nodeInfo->translation);
-    restTranslation.v = _mm_add_ps(restTranslation.v, tmp.v);
+    Math::Vector4f offset;
+    offset.CopyXYZ(&nodeInfo->translation);
+    translation.v = _mm_add_ps(translation.v, offset.v);
     return true;
 }
 
@@ -755,11 +656,7 @@ GraphicsStructures::ObjectNode::ObjectNode(Object *owner, ObjectNodeBlueprint *b
       faceTranslation(Vector3f::Zero()), materialInstance(0), owner(owner), instanceCount(1), physicsActor(0), dirty(0),
       boundSphere(0), roomId(-1), drawBatch(0), parent(0), blueprint(blueprint), baked(0)
 {
-    const Math::Matrix4x4f &id = *Math::Matrix4x4f::GetIdentity();
-    worldMatrix.row[0] = id.row[0];
-    worldMatrix.row[1] = id.row[1];
-    worldMatrix.row[2] = id.row[2];
-    worldMatrix.row[3] = id.row[3];
+    worldMatrix = *Math::Matrix4x4f::GetIdentity();
 }
 
 // FUNCTION: 0x0055EF20
@@ -777,12 +674,12 @@ GraphicsStructures::ObjectNode::~ObjectNode()
         drawBatch = 0;
     }
     unsigned count = children.size();
-    ObjectNode **first = const_cast<ObjectNode **>(children.GetData());
+    ObjectNode *const *first = children.GetData();
     for (unsigned i = 0; i < count; ++i)
     {
         first[i]->~ObjectNode();
     }
-    ((&children))->Clear(false);
+    children.Clear(false);
     if (boundSphere != 0)
     {
         delete boundSphere;

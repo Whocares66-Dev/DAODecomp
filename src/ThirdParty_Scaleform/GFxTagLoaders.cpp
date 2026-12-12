@@ -1,8 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// SWF and GFx tag loaders (0x00910080..0x00912FD0).
+#include "gfx/GFxTagLoaders.h"
 #include "gfx/GFxButton.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxLoadProcess.h"
-#include "gfx/GFxTagLoaders.h"
 #include "gfx/GFxImageResource.h"
 #include "GFxJpegSupport.h"
 #include "gfx/GJPEGUtil.h"
@@ -12,13 +13,11 @@
 #include "gfx/GFxFontCompactor.h"
 #include "gfx/GImage.h"
 #include "gfx/GTLTypes.h"
-#include <string.h>
 #include "gfx/GFxMorphCharacter.h"
-#include "gfx/GFxText.h"
-#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxConstShapeCharacterDef.h"
 #include "gfx/GFxRenderConfig.h"
 #include "GFxPreprocessParams.h"
+#include <string.h>
 
 // The same empty loader handles End, Protect and ExporterInfo.
 // Shared ICF stub folded to 0x00738C90.
@@ -39,17 +38,16 @@ void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
 
 // FUNCTION: 0x00910170 GFxLoadProcess::GetStream
 
+// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8
+
 // FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
+
+// FUNCTION: 0x00910220 GFxLoadProcess::Tell
 
 // FUNCTION: 0x00910240
 void GFxResourceHandle::Assign(const GFxResourceHandle &other)
 {
-    if (other.HType == RH_Pointer && other.pResource)
-        other.pResource->AddRef();
-    if (HType == RH_Pointer && pResource)
-        pResource->Release();
-    HType = other.HType;
-    BindIndex = other.BindIndex;
+    *this = other;
 }
 
 // Both executable tags share this inline virtual dispatcher.
@@ -65,7 +63,6 @@ void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess *load, const GFxTagInfo &)
     GFREE(label);
 }
 
-// From src/ThirdParty_Scaleform/0x00910350_GFx_CreateImageFileResource.cpp
 // FUNCTION: 0x00910350
 static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResourceId rid, const char *pimageFileName,
                                                      const char *pimageExportName, UInt16 bitmapFormat,
@@ -78,7 +75,7 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
         pimageFileInfo->FileName = pimageFileName;
         pimageFileInfo->ExportName = pimageExportName;
         pimageFileInfo->pExporterInfo = p->GetExporterInfo();
-        pimageFileInfo->Format = (GFxFileConstants::FileFormatType)bitmapFormat;
+        pimageFileInfo->Format = GFxFileConstants::FileFormatType(bitmapFormat);
         pimageFileInfo->TargetWidth = targetWidth;
         pimageFileInfo->TargetHeight = targetHeight;
 
@@ -99,6 +96,8 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
 // FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning
 
 // FUNCTION: 0x009105E0 GFxLogBase<GFxLoadProcess>::LogParse
+
+// FUNCTION: 0x009106D0 GFxCharacterDef::GetBoundsLocal
 
 // FUNCTION: 0x009106F0 GFxConstShapeCharacterDef::GetResourceTypeCode
 
@@ -121,9 +120,9 @@ void GSTDCALL GFx_JpegTablesLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
 // FUNCTION: 0x00910760
 void GSTDCALL GFx_DefineBitsJpegLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
-    UInt16 id = p->ReadU16();
+    const UInt16 id = p->ReadU16();
     GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->pJpegSupport.GetPtr());
-    GImage *image = 0;
+    GPtr<GImage> image;
     if (!jpeg)
         p->GetStream()->LogError("Error: Jpeg System is not installed - can't load jpeg image data\n");
     else
@@ -131,32 +130,28 @@ void GSTDCALL GFx_DefineBitsJpegLoader(GFxLoadProcess *p, const GFxTagInfo &)
         p->GetStream()->SyncFileStream();
         GJPEGInput *input = p->GetJpegLoader();
         if (!input)
-            image = jpeg->ReadJpeg(p->GetStream()->GetUnderlyingFile());
+            image = *jpeg->ReadJpeg(p->GetStream()->GetUnderlyingFile());
         else
         {
             input->DiscardPartialBuffer();
-            image = jpeg->ReadSwfJpeg2WithTables(input);
+            image = *jpeg->ReadSwfJpeg2WithTables(input);
         }
     }
     p->AddImageResource(GFxResourceId(id), image);
-    if (image)
-        image->Release();
 }
 
 // FUNCTION: 0x00910850
 void GSTDCALL GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &)
 {
-    UInt16 id = p->ReadU16();
+    const UInt16 id = p->ReadU16();
     p->LogParse("  GFx_DefineBitsJpeg2Loader: charid = %d pos = 0x%x\n", id, p->GetStream()->Tell());
     GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->pJpegSupport.GetPtr());
-    GImage *image = 0;
+    GPtr<GImage> image;
     if (!jpeg)
         p->LogError("Error: Jpeg system is not installed - can't load jpeg image data\n");
     else
-        image = jpeg->ReadSwfJpeg2(p->GetStream()->GetUnderlyingFile());
+        image = *jpeg->ReadSwfJpeg2(p->GetStream()->GetUnderlyingFile());
     p->AddImageResource(GFxResourceId(id), image);
-    if (image)
-        image->Release();
 }
 
 // FUNCTION: 0x00910930 GFxConstShapeCharacterDef::vf09_00910930
@@ -170,55 +165,51 @@ void GSTDCALL GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &)
 // FUNCTION: 0x009109A0
 void GSTDCALL GFx_DefineShapeMorphLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
-    UInt16 id = load->ReadU16();
-    load->LogParse("  ShapeMorphLoader: id = %d\n", id);
-    GFxMorphCharacterDef *shape = new GFxMorphCharacterDef;
+    const GFxResourceId id(load->ReadU16());
+    load->LogParse("  ShapeMorphLoader: id = %d\n", id.GetIdValue());
+    GPtr<GFxMorphCharacterDef> shape = *new GFxMorphCharacterDef;
     shape->Read(load, tag, true);
-    load->AddResource(GFxResourceId(id), shape);
-    if (shape)
-        shape->Release();
+    load->AddResource(id, shape);
 }
 
 // FUNCTION: 0x00910A50
 void GSTDCALL GFx_DefineFontLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
-    UInt16 fontId = p->ReadU16();
-    p->LogParse("  Font: id = %d\n", fontId);
+    const GFxResourceId fontId(p->ReadU16());
+    p->LogParse("  Font: id = %d\n", fontId.GetIdValue());
 
     bool glyphsStripped = false;
-    const GFxExporterInfo *pexporterInfo = p->GetExporterInfo();
-    if (pexporterInfo && (pexporterInfo->ExportFlags & GFxExporterInfo::EXF_GlyphsStripped))
+    const GFxExporterInfo *exporter = p->GetExporterInfo();
+    if (exporter && (exporter->ExportFlags & GFxExporterInfo::EXF_GlyphsStripped))
         glyphsStripped = true;
 
-    GFxFont *pfont;
+    GPtr<GFxFont> font;
     if (tagInfo.TagType == GFxTag_DefineCompactedFont)
     {
-        GFxFontDataCompactedGfx *pf = new GFxFontDataCompactedGfx;
-        pfont = pf;
-        pf->Read(p, tagInfo);
+        GFxFontDataCompactedGfx *data = new GFxFontDataCompactedGfx;
+        font = *data;
+        data->Read(p, tagInfo);
     }
     else if ((tagInfo.TagType == GFxTag_DefineFont2 || tagInfo.TagType == GFxTag_DefineFont3) && !glyphsStripped &&
              p->GetBindStates()->pFontCompactorParams)
     {
-        GFxFontDataCompactedSwf *pf = new GFxFontDataCompactedSwf;
-        pfont = pf;
-        pf->Read(p, tagInfo);
+        GFxFontDataCompactedSwf *data = new GFxFontDataCompactedSwf;
+        font = *data;
+        data->Read(p, tagInfo);
     }
     else
     {
-        GFxFontData *pf = new GFxFontData;
-        pfont = pf;
-        pf->Read(p, tagInfo);
+        GFxFontData *data = new GFxFontData;
+        font = *data;
+        data->Read(p, tagInfo);
     }
-    p->AddFontDataResource(GFxResourceId(fontId), pfont);
-    if (pfont)
-        pfont->Release();
+    p->AddFontDataResource(fontId, font);
 }
 
 // FUNCTION: 0x00910BE0
 void GSTDCALL GFx_DefineFontInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
-    GFxResourceId id(p->ReadU16());
+    const GFxResourceId id(p->ReadU16());
     GFxFontData *font = p->GetFontData(id);
     if (font)
         font->ReadFontInfo(p->GetStream(), tagInfo.TagType);
@@ -227,72 +218,63 @@ void GSTDCALL GFx_DefineFontInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagI
 }
 
 // FUNCTION: 0x00910C80
-void GSTDCALL GFx_SpriteLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+void GSTDCALL GFx_SpriteLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
-    GUNUSED(tagInfo);
-    GFxResourceId characterId(p->ReadU16());
+    const GFxResourceId characterId(p->ReadU16());
     p->LogParse("  sprite\n  char id = %d\n", characterId.GetIdIndex());
-    GPtr<GFxSpriteDef> ch = *new GFxSpriteDef(p->GetDataDef_Unsafe());
-    ch->Read(p, characterId);
-    p->AddCharacter(characterId, ch);
+    GPtr<GFxSpriteDef> sprite = *new GFxSpriteDef(p->GetDataDef_Unsafe());
+    sprite->Read(p, characterId);
+    p->AddCharacter(characterId, sprite);
 }
 
 // FUNCTION: 0x00910D30
 void GSTDCALL GFx_ButtonCharacterLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
-    UInt16 id = load->ReadU16();
-    load->LogParse("  button GFxCharacter loader: CharId = %d\n", id);
-    GFxButtonCharacterDef *definition = new GFxButtonCharacterDef;
+    const GFxResourceId id(load->ReadU16());
+    load->LogParse("  button GFxCharacter loader: CharId = %d\n", id.GetIdValue());
+    GPtr<GFxButtonCharacterDef> definition = *new GFxButtonCharacterDef;
     definition->Read(load, tag.TagType);
-    load->AddResource(GFxResourceId(id), definition);
-    if (definition)
-        definition->Release();
+    load->AddResource(id, definition);
 }
 
 // Reads the exported symbol names of a SWF export tag and registers them.
 // FUNCTION: 0x00910DE0
-void GSTDCALL GFx_ExportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+void GSTDCALL GFx_ExportLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
-    GUNUSED(tagInfo);
+    const UInt count = p->ReadU16();
+    p->LogParse("  export: count = %d\n", count);
 
-    UInt countVar = p->ReadU16();
-    p->LogParse("  export: count = %d\n", countVar);
-
-    for (UInt iVar = 0; iVar < countVar; iVar++)
+    for (UInt i = 0; i < count; i++)
     {
-        UInt16 idVar = p->ReadU16();
-        char *symbolNameVar = p->GetStream()->ReadString();
-        p->LogParse("  export: id = %d, name = %s\n", idVar, symbolNameVar);
+        const UInt16 id = p->ReadU16();
+        char *symbolName = p->GetStream()->ReadString();
+        p->LogParse("  export: id = %d, name = %s\n", id, symbolName);
 
-        GFxResourceId ridVar(idVar);
-        GFxResourceHandle hresVar;
-        if (p->GetResourceHandle(&hresVar, ridVar))
-        {
-            p->ExportResource(GFxString(symbolNameVar), ridVar, hresVar);
-        }
+        GFxResourceId rid(id);
+        GFxResourceHandle hres;
+        if (p->GetResourceHandle(&hres, rid))
+            p->ExportResource(GFxString(symbolName), rid, hres);
         else
-        {
-            p->LogError("Export error: don't know how to export GFxResource '%s'\n", symbolNameVar);
-        }
-        GFREE(symbolNameVar);
+            p->LogError("Export error: don't know how to export GFxResource '%s'\n", symbolName);
+        GFREE(symbolName);
     }
 }
 
 // FUNCTION: 0x00910F50
 void GSTDCALL GFx_FileAttributesLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
-    UInt16 flags = p->ReadU16();
+    const UInt16 flags = p->ReadU16();
     p->SetFileAttributes(flags);
     if (flags)
     {
         p->LogParse("  fileAttr:");
         char separator = ' ';
-        if (flags & 1)
+        if (flags & GFxMovieDef::FileAttr_UseNetwork)
         {
             p->LogParse("%cUseNetwork", separator);
             separator = ',';
         }
-        if (flags & 0x10)
+        if (flags & GFxMovieDef::FileAttr_HasMetadata)
             p->LogParse("%cHasMetadata", separator);
         p->LogParse("\n");
     }
@@ -301,9 +283,9 @@ void GSTDCALL GFx_FileAttributesLoader(GFxLoadProcess *p, const GFxTagInfo &)
 // FUNCTION: 0x00911000
 void GSTDCALL GFx_MetadataLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
-    int end = p->GetStream()->GetTagEndPosition();
-    int length = end - p->GetStream()->Tell();
-    UByte *data = static_cast<UByte *>(GMemory::Alloc(length + 1));
+    const int end = p->GetStream()->GetTagEndPosition();
+    const int length = end - p->GetStream()->Tell();
+    UByte *data = static_cast<UByte *>(GALLOC(length + 1));
     if (data)
     {
         for (int i = 0; i < length; ++i)
@@ -311,7 +293,7 @@ void GSTDCALL GFx_MetadataLoader(GFxLoadProcess *p, const GFxTagInfo &)
         p->SetMetadata(data, length);
         data[length >= 255 ? 255 : length] = 0;
         p->LogParse("  metadata: %s\n", data);
-        GMemory::Free(data);
+        GFREE(data);
     }
 }
 
@@ -319,24 +301,148 @@ void GSTDCALL GFx_MetadataLoader(GFxLoadProcess *p, const GFxTagInfo &)
 void GSTDCALL GFx_DefineExternalImageLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
     GFxStream *stream = load->GetStream();
-    UInt16 id = load->ReadU16();
-    GFxResourceId resourceId(id);
-    UInt16 format = load->ReadU16();
-    UInt16 width = load->ReadU16();
-    UInt16 height = load->ReadU16();
+    const GFxResourceId id(load->ReadU16());
+    const UInt16 format = load->ReadU16();
+    const UInt16 width = load->ReadU16();
+    const UInt16 height = load->ReadU16();
     char *exportName = stream->ReadStringWithLength();
     char *fileName = stream->ReadStringWithLength();
     stream->LogParse("  DefineExternalImage: tagInfo.TagType = %d, id = 0x%X, "
                      "fmt = %d, name = '%s', exp = '%s', w = %d, h = %d\n",
-                     tag.TagType, id, format, fileName, exportName, width, height);
-    GFx_CreateImageFileResource(load, resourceId, fileName, exportName, format, width, height);
+                     tag.TagType, id.GetIdValue(), format, fileName, exportName, width, height);
+    GFx_CreateImageFileResource(load, id, fileName, exportName, format, width, height);
     if (fileName)
         GFREE(fileName);
     if (exportName)
         GFREE(exportName);
 }
 
-UInt16 g_swfTagToLoaderIndex[256] = {
+// FUNCTION: 0x00911290
+void GSTDCALL GFx_DefineExternalGradientImageLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    GFxStream *in = p->GetStream();
+    const UInt gradientId = in->ReadU16();
+    const GFxResourceId rid(gradientId | GFxResourceId::IdType_GradientImage);
+    const UInt16 bitmapFormat = in->ReadU16();
+    const UInt16 gradSize = in->ReadU16();
+    char *pimageFileName = in->ReadStringWithLength();
+    in->LogParse("  DefineExternalGradientImage: tagInfo.TagType = %d, id = "
+                 "0x%X, fmt = %d, name = '%s', size = %d\n",
+                 tagInfo.TagType, rid.GetIdValue(), bitmapFormat, pimageFileName, gradSize);
+    GFx_CreateImageFileResource(p, rid, pimageFileName, "", bitmapFormat, gradSize, gradSize);
+    if (pimageFileName)
+        GFREE(pimageFileName);
+}
+
+// FUNCTION: 0x009113C0
+void GSTDCALL GFx_DefineGradientMapLoader(GFxLoadProcess *load, const GFxTagInfo &)
+{
+    load->LogWarning("Deprecated tag 1004 - DefineGradientMapLoader encountered, ignored\n");
+}
+
+// FUNCTION: 0x009113E0
+void GSTDCALL GFx_Scale9GridLoader(GFxLoadProcess *load, const GFxTagInfo &)
+{
+    GFxStream *stream = load->GetStream();
+    const GFxResourceId id(stream->ReadU16());
+    GRectF rect;
+    stream->ReadRect(&rect);
+    if (stream->IsVerboseParse())
+        load->LogParse("Scale9GridLoader, id=%d, x=%d, y=%d, w=%d, h=%d\n", id.GetIdValue(), int(rect.Left),
+                       int(rect.Top), int(rect.Right), int(rect.Bottom));
+
+    if (rect.Left >= rect.Right)
+    {
+        load->LogWarning("Scale9Grid has negative width %f\n", (rect.Right - rect.Left) / 20.0);
+        return;
+    }
+    if (rect.Top >= rect.Bottom)
+    {
+        load->LogWarning("Scale9Grid has negative height %f\n", (rect.Bottom - rect.Top) / 20.0);
+        return;
+    }
+
+    GFxResourceHandle handle;
+    if (!load->GetResourceHandle(&handle, id))
+        return;
+
+    GFxResource *resource = handle.GetResourcePtr();
+    if (!resource)
+        return;
+    if (resource->GetResourceType() == GFxResource::RT_SpriteDef)
+        static_cast<GFxSpriteDef *>(resource)->SetScale9Grid(rect);
+    else if (resource->GetResourceType() == GFxResource::RT_ButtonDef)
+        static_cast<GFxButtonCharacterDef *>(resource)->SetScale9Grid(rect);
+}
+
+// FUNCTION: 0x00911590 std::garray<unsigned char>::resize_impl
+
+// FUNCTION: 0x00911600 std::garray<GFxTextureGlyph>::resize_impl
+
+// FUNCTION: 0x009116F0 std::garray<GFxImportData::Symbol>::resize_impl
+
+// FUNCTION: 0x009117E0
+void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    const GFxResourceId characterId(p->ReadU16());
+    p->LogParse("  ShapeLoader: id = %d\n", characterId.GetIdValue());
+
+    GPtr<GFxConstShapeCharacterDef> definition = *new GFxConstShapeCharacterDef;
+    const int pos = p->Tell();
+    const int end = tagInfo.TagDataOffset + tagInfo.TagLength;
+    const GFxTagType tagType = tagInfo.TagType;
+    definition->shape.Read(p, tagType, end - pos, true);
+
+    GFxPreprocessParams *ppreprocess = p->GetLoadStates()->GetPreprocessParams();
+    if (ppreprocess)
+    {
+        GFxRenderConfig config(ppreprocess->GetTessellateEdgeAA() ? GFxRenderConfig::RF_EdgeAA : 0, ~0U, ~0U);
+        definition->vf10_0094C510(ppreprocess->GetTessellateScale(), config);
+    }
+
+    p->LogParse("  bound rect:");
+    p->GetStream()->LogParseClass(definition->shape.Bound);
+
+    p->AddResource(characterId, definition);
+}
+
+// FUNCTION: 0x00911970 GFxImportData::AddSymbol
+
+// FUNCTION: 0x00911A00
+void GSTDCALL GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &)
+{
+    GFxSetBackgroundColor *tag = p->AllocTag<GFxSetBackgroundColor>();
+    tag->Read(p);
+    p->AddExecuteTag(tag);
+}
+
+// FUNCTION: 0x00911A70
+void GSTDCALL GFx_PlaceObject2Loader(GFxLoadProcess *load, const GFxTagInfo &tag)
+{
+    if (tag.TagType == GFxTag_PlaceObject)
+        load->LogParse("  PlaceObject\n");
+    else if (tag.TagType == GFxTag_PlaceObject2)
+        load->LogParse("  PlaceObject2\n");
+    else if (tag.TagType == GFxTag_PlaceObject3)
+        load->LogParse("  PlaceObject3\n");
+    GFxPlaceObject2 *place = load->AllocTag<GFxPlaceObject2>();
+    place->Read(load, tag.TagType);
+    load->AddExecuteTag(place);
+}
+
+// FUNCTION: 0x00911B20
+void GSTDCALL GFx_RemoveObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    GFxRemoveObject2 *tag = p->AllocTag<GFxRemoveObject2>();
+    tag->Read(p, tagInfo.TagType);
+    p->LogParse("  RemoveObject2(%d)\n", tag->Depth);
+    p->AddExecuteTag(tag);
+}
+
+// FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
+
+// 0x00C16F20. Each entry is (255 << 8) / max(alpha, 1).
+UInt16 g_gfxAlphaReciprocal[256] = {
     0xFF00, 0xFF00, 0x7F80, 0x5500, 0x3FC0, 0x3300, 0x2A80, 0x246D, 0x1FE0, 0x1C55, 0x1980, 0x172E, 0x1540, 0x139D,
     0x1236, 0x1100, 0x0FF0, 0x0F00, 0x0E2A, 0x0D6B, 0x0CC0, 0x0C24, 0x0B97, 0x0B16, 0x0AA0, 0x0A33, 0x09CE, 0x0971,
     0x091B, 0x08CB, 0x0880, 0x0839, 0x07F8, 0x07BA, 0x0780, 0x0749, 0x0715, 0x06E4, 0x06B5, 0x0689, 0x0660, 0x0638,
@@ -359,138 +465,11 @@ UInt16 g_swfTagToLoaderIndex[256] = {
 
 static inline void UndoAlphaChannel(UByte *pixel, UByte alpha)
 {
-    UInt inv = g_swfTagToLoaderIndex[alpha];
+    const UInt inv = g_gfxAlphaReciprocal[alpha];
     pixel[0] = UByte((inv * ((pixel[0] <= alpha) ? pixel[0] : alpha)) >> 8);
     pixel[1] = UByte((inv * ((pixel[1] <= alpha) ? pixel[1] : alpha)) >> 8);
     pixel[2] = UByte((inv * ((pixel[2] <= alpha) ? pixel[2] : alpha)) >> 8);
 }
-
-// FUNCTION: 0x00911290
-void GSTDCALL GFx_DefineExternalGradientImageLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    GFxStream *in = p->GetStream();
-    UInt gradientId = in->ReadU16();
-    GFxResourceId rid(gradientId | GFxResourceId::IdType_GradientImage);
-    UInt16 bitmapFormat = in->ReadU16();
-    UInt16 gradSize = in->ReadU16();
-    char *pimageFileName = in->ReadStringWithLength();
-    in->LogParse("  DefineExternalGradientImage: tagInfo.TagType = %d, id = "
-                 "0x%X, fmt = %d, name = '%s', size = %d\n",
-                 tagInfo.TagType, rid.GetIdValue(), bitmapFormat, pimageFileName, gradSize);
-    GFx_CreateImageFileResource(p, rid, pimageFileName, "", bitmapFormat, gradSize, gradSize);
-    if (pimageFileName)
-        GFREE(pimageFileName);
-}
-
-// FUNCTION: 0x009113C0
-void GSTDCALL GFx_DefineGradientMapLoader(GFxLoadProcess *load, const GFxTagInfo &)
-{
-    load->LogWarning("Deprecated tag 1004 - DefineGradientMapLoader encountered, ignored\n");
-}
-
-// FUNCTION: 0x009113E0
-void GSTDCALL GFx_Scale9GridLoader(GFxLoadProcess *load, const GFxTagInfo &)
-{
-    GFxStream *stream = load->GetStream();
-    UInt id = stream->ReadU16();
-    GRectF rect;
-    stream->ReadRect(&rect);
-    if (stream->IsVerboseParse())
-        load->LogParse("Scale9GridLoader, id=%d, x=%d, y=%d, w=%d, h=%d\n", id, (int)rect.Left, (int)rect.Top,
-                       (int)rect.Right, (int)rect.Bottom);
-
-    if (rect.Left >= rect.Right)
-    {
-        load->LogWarning("Scale9Grid has negative width %f\n", (rect.Right - rect.Left) / 20.0);
-        return;
-    }
-    if (rect.Top >= rect.Bottom)
-    {
-        load->LogWarning("Scale9Grid has negative height %f\n", (rect.Bottom - rect.Top) / 20.0);
-        return;
-    }
-
-    GFxResourceHandle handle;
-    if (load->GetResourceHandle(&handle, GFxResourceId(id)))
-    {
-        GFxResource *resource = handle.GetResourcePtr();
-        if (!resource)
-            return;
-        if ((resource->GetResourceTypeCode() & 0xff00) == 0x8400)
-            static_cast<GFxSpriteDef *>(resource)->SetScale9Grid(rect);
-        else if ((resource->GetResourceTypeCode() & 0xff00) == 0x8100)
-            static_cast<GFxButtonCharacterDef *>(resource)->SetScale9Grid(rect);
-    }
-}
-
-// FUNCTION: 0x00911590 std::garray<unsigned char>::resize_impl
-
-void GFx_UndoAlphaPremultiply(GImage *pimage);
-
-void GFx_UndoAlphaPremultiply(GImage *pimage);
-
-// FUNCTION: 0x00911600 std::garray<GFxTextureGlyph>::resize_impl
-
-// FUNCTION: 0x009117E0
-void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    UInt16 characterId = p->ReadU16();
-    p->LogParse("  ShapeLoader: id = %d\n", characterId);
-
-    GFxConstShapeCharacterDef *ch = new GFxConstShapeCharacterDef;
-    int pos = p->Tell();
-    int end = tagInfo.TagDataOffset + tagInfo.TagLength;
-    GFxTagType tagType = tagInfo.TagType;
-    ch->shape.Read(p, tagType, end - pos, true);
-
-    GFxPreprocessParams *ppreprocess = p->GetLoadStates()->GetPreprocessParams();
-    if (ppreprocess)
-    {
-        GFxRenderConfig config(ppreprocess->GetTessellateEdgeAA() ? GFxRenderConfig::RF_EdgeAA : 0, ~0U, ~0U);
-        ch->vf10_0094C510(ppreprocess->GetTessellateScale(), config);
-    }
-
-    p->LogParse("  bound rect:");
-    p->GetStream()->LogParseClass(ch->shape.Bound);
-
-    p->AddResource(GFxResourceId(characterId), ch);
-    if (ch)
-        ch->Release();
-}
-
-// FUNCTION: 0x00911A00
-void GSTDCALL GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    GUNUSED(tagInfo);
-    GFxSetBackgroundColor *t = p->AllocTag<GFxSetBackgroundColor>();
-    t->Read(p);
-    p->AddExecuteTag(t);
-}
-
-// FUNCTION: 0x00911A70
-void GSTDCALL GFx_PlaceObject2Loader(GFxLoadProcess *load, const GFxTagInfo &tag)
-{
-    if (tag.TagType == 4)
-        load->LogParse("  PlaceObject\n");
-    else if (tag.TagType == 0x1a)
-        load->LogParse("  PlaceObject2\n");
-    else if (tag.TagType == 0x46)
-        load->LogParse("  PlaceObject3\n");
-    GFxPlaceObject2 *place = load->AllocTag<GFxPlaceObject2>();
-    place->Read(load, tag.TagType);
-    load->AddExecuteTag(place);
-}
-
-// FUNCTION: 0x00911B20
-void GSTDCALL GFx_RemoveObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    GFxRemoveObject2 *t = p->AllocTag<GFxRemoveObject2>();
-    t->Read(p, tagInfo.TagType);
-    p->LogParse("  RemoveObject2(%d)\n", t->Depth);
-    p->AddExecuteTag(t);
-}
-
-// FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
 
 // FUNCTION: 0x00911C10
 void GFx_UndoAlphaPremultiply(GImage *pimage)
@@ -499,7 +478,9 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
         return;
 
     UInt x, y;
-    UInt stride = pimage->Width * 4 + 8;
+
+    // A one-pixel transparent border keeps the 3x3 neighborhood valid at image edges.
+    const UInt stride = (pimage->Width + 2) * 4;
 
     GTL::garray<UByte> scratch;
     scratch.resize((pimage->Height + 2) * stride);
@@ -527,6 +508,7 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
             const UByte *c = srcRow + x * 4 + 4;
             UByte *out = imgRow + x * 4;
 
+            // For nearly transparent pixels use the neighborhood to avoid amplifying color noise.
             if (out[3] < 16)
             {
                 const UByte *tl = c - stride - 4;
@@ -538,12 +520,15 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
                 const UByte *bm = c + stride;
                 const UByte *br = c + stride + 4;
 
-                UInt alphaSum = UInt(tl[3]) + tm[3] + tr[3] + ml[3] + c[3] + mr[3] + bl[3] + bm[3] + br[3];
+                const UInt alphaSum = UInt(tl[3]) + tm[3] + tr[3] + ml[3] + c[3] + mr[3] + bl[3] + bm[3] + br[3];
                 if (alphaSum)
                 {
-                    UInt r = ((tl[0] + tm[0] + tr[0] + ml[0] + c[0] + mr[0] + bl[0] + bm[0] + br[0]) << 8) / alphaSum;
-                    UInt g = ((tl[1] + tm[1] + tr[1] + ml[1] + c[1] + mr[1] + bl[1] + bm[1] + br[1]) << 8) / alphaSum;
-                    UInt b = ((tl[2] + tm[2] + tr[2] + ml[2] + c[2] + mr[2] + bl[2] + bm[2] + br[2]) << 8) / alphaSum;
+                    const UInt r =
+                        ((tl[0] + tm[0] + tr[0] + ml[0] + c[0] + mr[0] + bl[0] + bm[0] + br[0]) << 8) / alphaSum;
+                    const UInt g =
+                        ((tl[1] + tm[1] + tr[1] + ml[1] + c[1] + mr[1] + bl[1] + bm[1] + br[1]) << 8) / alphaSum;
+                    const UInt b =
+                        ((tl[2] + tm[2] + tr[2] + ml[2] + c[2] + mr[2] + bl[2] + bm[2] + br[2]) << 8) / alphaSum;
                     out[0] = UByte((r <= 255) ? r : 255);
                     out[1] = UByte((g <= 255) ? g : 255);
                     out[2] = UByte((b <= 255) ? b : 255);
@@ -560,12 +545,12 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
 // FUNCTION: 0x00911F80
 void GSTDCALL GFx_DefineBitsJpeg3Loader(GFxLoadProcess *p, const GFxTagInfo &)
 {
-    UInt16 id = p->ReadU16();
+    const UInt16 id = p->ReadU16();
     p->LogParse("  GFx_DefineBitsJpeg3Loader: charid = %d pos = 0x%x\n", id, p->GetStream()->Tell());
-    UInt32 compressedOffset = p->ReadU32();
-    int end = p->GetStream()->Tell() + compressedOffset;
+    const UInt32 jpegSize = p->ReadU32();
+    const int alphaOffset = p->GetStream()->Tell() + jpegSize;
 
-    GImage *image = 0;
+    GPtr<GImage> image;
     GFxZlibSupport *zlib = p->GetLoadStates()->GetZlibSupport();
     if (!zlib)
         p->LogError("Error: GFxZlibState is not set - can't load zipped image data\n");
@@ -576,29 +561,34 @@ void GSTDCALL GFx_DefineBitsJpeg3Loader(GFxLoadProcess *p, const GFxTagInfo &)
             p->LogError("Error: Jpeg System is not installed - can't load jpeg image data\n");
         else
         {
-            image = jpeg->ReadSwfJpeg3(p->GetStream()->GetUnderlyingFile());
-            p->GetStream()->SetPosition(end);
-            int count = image->Height * image->Width;
-            UByte *alpha = static_cast<UByte *>(GMemory::Alloc(count));
+            image = *jpeg->ReadSwfJpeg3(p->GetStream()->GetUnderlyingFile());
+            p->GetStream()->SetPosition(alphaOffset);
+            const int count = image->Height * image->Width;
+            UByte *alpha = static_cast<UByte *>(GALLOC(count));
             zlib->InflateWrapper(p->GetStream(), alpha, count);
             for (int i = 0; i < count; ++i)
                 image->pData[i * 4 + 3] = alpha[i];
             GFx_UndoAlphaPremultiply(image);
-            GMemory::Free(alpha);
+            GFREE(alpha);
         }
     }
     p->AddImageResource(GFxResourceId(id), image);
-    if (image)
-        image->Release();
 }
 
 // FUNCTION: 0x00912110
 void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
-    UInt16 bitmapCharacterId = p->ReadU16();
-    UByte bitmapFormat = p->ReadU8();
-    UInt16 width = p->ReadU16();
-    UInt16 height = p->ReadU16();
+    enum BitmapFormat
+    {
+        ColorMapped = 3,
+        RGB15 = 4,
+        RGB32 = 5
+    };
+
+    const UInt16 bitmapCharacterId = p->ReadU16();
+    const UByte bitmapFormat = p->ReadU8();
+    const UInt16 width = p->ReadU16();
+    const UInt16 height = p->ReadU16();
 
     p->LogParse("  DefBitsLossless2: tagInfo.TagType = %d, id = %d, fmt = %d, w "
                 "= %d, h = %d\n",
@@ -615,19 +605,19 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     {
         pimage = *GImage::Create(GImage::Image_RGB_888, width, height);
 
-        if (bitmapFormat == 3)
+        if (bitmapFormat == ColorMapped)
         {
-            int colorTableSize = p->ReadU8() + 1;
-            int pitch = (width + 3) & ~3;
-            int bufferBytes = colorTableSize * 3 + pitch * height;
-            UByte *buffer = (UByte *)GALLOC(bufferBytes);
+            const int colorTableSize = p->ReadU8() + 1;
+            const int pitch = (width + 3) & ~3;
+            const int bufferBytes = colorTableSize * 3 + pitch * height;
+            UByte *buffer = static_cast<UByte *>(GALLOC(bufferBytes));
 
             pzlib->InflateWrapper(p->GetStream(), buffer, bufferBytes);
 
-            UByte *colorTable = buffer;
+            const UByte *colorTable = buffer;
             for (int j = 0; j < height; j++)
             {
-                UByte *imageInRow = buffer + colorTableSize * 3 + j * pitch;
+                const UByte *imageInRow = buffer + colorTableSize * 3 + j * pitch;
                 UByte *imageOutRow = pimage->GetScanline(j);
                 for (int i = 0; i < width; i++)
                 {
@@ -640,17 +630,17 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
 
             GFREE(buffer);
         }
-        else if (bitmapFormat == 4)
+        else if (bitmapFormat == RGB15)
         {
-            int pitch = (width * 2 + 3) & ~3;
-            int bufferBytes = pitch * height;
-            UByte *buffer = (UByte *)GALLOC(bufferBytes);
+            const int pitch = (width * 2 + 3) & ~3;
+            const int bufferBytes = pitch * height;
+            UByte *buffer = static_cast<UByte *>(GALLOC(bufferBytes));
 
             pzlib->InflateWrapper(p->GetStream(), buffer, bufferBytes);
 
             for (int j = 0; j < height; j++)
             {
-                UByte *imageInRow = buffer + j * pitch;
+                const UByte *imageInRow = buffer + j * pitch;
                 UByte *imageOutRow = pimage->GetScanline(j);
                 for (int i = 0; i < width; i++)
                 {
@@ -663,15 +653,15 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
 
             GFREE(buffer);
         }
-        else if (bitmapFormat == 5)
+        else if (bitmapFormat == RGB32)
         {
-            int pitch = width * 4;
-            int bufferBytes = pitch * height;
-            UByte *buffer = (UByte *)GALLOC(bufferBytes);
+            const int pitch = width * 4;
+            const int bufferBytes = pitch * height;
+            UByte *buffer = static_cast<UByte *>(GALLOC(bufferBytes));
 
             pzlib->InflateWrapper(p->GetStream(), buffer, bufferBytes);
 
-            UByte *imageInRow = buffer;
+            const UByte *imageInRow = buffer;
             for (int j = 0; j < height; j++, imageInRow += pitch)
             {
                 UByte *imageOutRow = pimage->GetScanline(j);
@@ -693,19 +683,19 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     {
         pimage = *GImage::Create(GImage::Image_ARGB_8888, width, height);
 
-        if (bitmapFormat == 3)
+        if (bitmapFormat == ColorMapped)
         {
-            int colorTableSize = p->ReadU8() + 1;
-            int pitch = (width + 3) & ~3;
-            int bufferBytes = colorTableSize * 4 + pitch * height;
-            UByte *buffer = (UByte *)GALLOC(bufferBytes);
+            const int colorTableSize = p->ReadU8() + 1;
+            const int pitch = (width + 3) & ~3;
+            const int bufferBytes = colorTableSize * 4 + pitch * height;
+            UByte *buffer = static_cast<UByte *>(GALLOC(bufferBytes));
 
             pzlib->InflateWrapper(p->GetStream(), buffer, bufferBytes);
 
-            UByte *colorTable = buffer;
+            const UByte *colorTable = buffer;
             for (int j = 0; j < height; j++)
             {
-                UByte *imageInRow = buffer + colorTableSize * 4 + j * pitch;
+                const UByte *imageInRow = buffer + colorTableSize * 4 + j * pitch;
                 UByte *imageOutRow = pimage->GetScanline(j);
                 for (int i = 0; i < width; i++)
                 {
@@ -719,17 +709,17 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
 
             GFREE(buffer);
         }
-        else if (bitmapFormat == 4)
+        else if (bitmapFormat == RGB15)
         {
-            int pitch = (width * 2 + 3) & ~3;
-            int bufferBytes = pitch * height;
-            UByte *buffer = (UByte *)GALLOC(bufferBytes);
+            const int pitch = (width * 2 + 3) & ~3;
+            const int bufferBytes = pitch * height;
+            UByte *buffer = static_cast<UByte *>(GALLOC(bufferBytes));
 
             pzlib->InflateWrapper(p->GetStream(), buffer, bufferBytes);
 
             for (int j = 0; j < height; j++)
             {
-                UByte *imageInRow = buffer + j * pitch;
+                const UByte *imageInRow = buffer + j * pitch;
                 UByte *imageOutRow = pimage->GetScanline(j);
                 for (int i = 0; i < width; i++)
                 {
@@ -743,7 +733,7 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
 
             GFREE(buffer);
         }
-        else if (bitmapFormat == 5)
+        else if (bitmapFormat == RGB32)
         {
             pzlib->InflateWrapper(p->GetStream(), pimage->pData, width * height * 4);
 
@@ -770,6 +760,130 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     p->AddImageResource(GFxResourceId(bitmapCharacterId), pimage);
 }
 
+// FUNCTION: 0x00912770
+void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    GFxStream *in = p->GetStream();
+    const GFxResourceId textureId(in->ReadU32());
+    const UInt16 bitmapFormat = in->ReadU16();
+    char *pimageFileName = in->ReadStringWithLength();
+
+    GFxFontPackParams::TextureConfig tconfig;
+    tconfig.TextureWidth = in->ReadU16();
+    tconfig.TextureHeight = in->ReadU16();
+    tconfig.PadPixels = in->ReadU8();
+    tconfig.NominalSize = in->ReadU16();
+
+    in->LogParse("  FontTextureInfo: tagInfo.TagType = %d, id = 0x%X, fmt = %d, "
+                 "name = '%s', w = %d, h = %d\n",
+                 tagInfo.TagType, textureId.GetIdValue(), bitmapFormat, pimageFileName, tconfig.TextureWidth,
+                 tconfig.TextureHeight);
+
+    GFxResourceHandle rh = GFx_CreateImageFileResource(p, textureId, pimageFileName, "", bitmapFormat,
+                                                       UInt16(tconfig.TextureWidth), UInt16(tconfig.TextureHeight));
+
+    GTL::garray<GPtr<GFxTextureGlyph> > texGlyphs;
+    const UInt numTexGlyphs = in->ReadU16();
+    in->LogParse("  PadPixels = %d, nominal glyph size = %d, numTexGlyphs = %d\n", tconfig.PadPixels,
+                 tconfig.NominalSize, numTexGlyphs);
+
+    for (UInt i = 0; i < numTexGlyphs; i++)
+    {
+        GRectF uvBounds;
+        uvBounds.Left = in->ReadFloat();
+        uvBounds.Top = in->ReadFloat();
+        uvBounds.Right = in->ReadFloat();
+        uvBounds.Bottom = in->ReadFloat();
+
+        GPointF uvOrigin;
+        uvOrigin.x = in->ReadFloat();
+        uvOrigin.y = in->ReadFloat();
+
+        in->LogParse("  TEXGLYPH[%d]: uvBnd.Left = %f, uvBnd.Top = %f, uvBnd.Right "
+                     "= %f, uvBnd.Bottom = %f\n",
+                     i, uvBounds.Left, uvBounds.Top, uvBounds.Right, uvBounds.Bottom);
+        in->LogParse("                uvOrigin.x = %f, uvOrigin.y = %f\n", uvOrigin.x, uvOrigin.y);
+
+        GPtr<GFxTextureGlyph> pglyph = *new GFxTextureGlyph;
+        pglyph->SetImageResource(rh);
+        pglyph->UvBounds = uvBounds;
+        pglyph->UvOrigin = uvOrigin;
+        texGlyphs.push_back(pglyph);
+    }
+
+    const UInt numFonts = in->ReadU16();
+    in->LogParse("  NumFonts = %d\n", numFonts);
+
+    for (UInt i = 0; i < numFonts; i++)
+    {
+        const GFxResourceId fontId(in->ReadU16());
+        GFxFontData *pfontData = p->GetFontData(fontId);
+        if (pfontData)
+        {
+            GPtr<GFxTextureGlyphData> pdata = pfontData->GetTextureGlyphData();
+            if (!pdata)
+            {
+                pdata = *new GFxTextureGlyphData(pfontData->GetGlyphShapeCount(), true);
+                if (pdata)
+                {
+                    pdata->SetTextureConfig(tconfig);
+                    pfontData->SetTextureGlyphData(pdata);
+                }
+            }
+            if (pdata)
+                pdata->AddTexture(textureId, rh);
+
+            const UInt numGlyphs = in->ReadU16();
+            for (UInt j = 0; j < numGlyphs; j++)
+            {
+                const UInt glyphIdx = in->ReadU16();
+                const UInt texGlyphIdx = in->ReadU16();
+                if (pdata)
+                    pdata->AddTextureGlyph(glyphIdx, *texGlyphs[texGlyphIdx]);
+            }
+        }
+    }
+
+    in->LogParse("\n");
+    if (pimageFileName)
+        GFREE(pimageFileName);
+}
+
+// FUNCTION: 0x00912F70 GFxLoadProcess::AllocMovieDefClass<GFxImportData>
+
+// FUNCTION: 0x00912FD0
+void GSTDCALL GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    GFxStream *pin = p->GetStream();
+    char *psourceUrl = pin->ReadString();
+    const int count = pin->ReadU16();
+    const char *format = tagInfo.TagType != GFxTag_Import2 ? "  importAssets: SourceUrl = %s, count = %d\n"
+                                                           : "  importAssets2: SourceUrl = %s, count = %d\n";
+    p->LogParse(format, psourceUrl, count);
+    if (tagInfo.TagType == GFxTag_Import2)
+        p->ReadU16(); // Reserved bytes.
+
+    GFxImportData *pimport = p->AllocMovieDefClass<GFxImportData>();
+    pimport->Frame = p->GetLoadingFrame();
+    pimport->SourceUrl = psourceUrl;
+
+    for (int i = 0; i < count; i++)
+    {
+        const UInt16 id = pin->ReadU16();
+        char *psymbolName = pin->ReadString();
+        p->LogParse("  import: id = %d, name = %s\n", id, psymbolName);
+        GFxResourceHandle hres = p->GetLoadTaskData()->AddNewResourceHandle(GFxResourceId(id));
+        pimport->AddSymbol(psymbolName, id, hres.GetBindIndex());
+        GFREE(psymbolName);
+    }
+
+    p->AddImportData(pimport);
+    GFREE(psourceUrl);
+
+    GFxInitImportActions *ptag = p->AllocTag<GFxInitImportActions>();
+    ptag->SetImportIndex(pimport->ImportIndex);
+    p->AddInitAction(GFxResourceId(), ptag);
+}
 
 // 0x00C16DB0. Null slots reach the caller's unhandled-tag path.
 GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
@@ -860,9 +974,8 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     GFx_DefineShapeMorphLoader,    // 84 DefineShapeMorph2
 };
 
-
 // 0x00C16F04, indexed from GFxTag_GFX_TagTableBegin.
-GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {
+GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[GFxTag_GFX_TagTableEnd - GFxTag_GFX_TagTableBegin] = {
     GFx_NullLoader,                        // 1000 ExporterInfo
     GFx_DefineExternalImageLoader,         // 1001 DefineExternalImage
     GFx_FontTextureInfoLoader,             // 1002 FontTextureInfo
@@ -870,136 +983,3 @@ GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {
     GFx_DefineGradientMapLoader,           // 1004 DefineGradientMap
     GFx_DefineFontLoader,                  // 1005 DefineCompactedFont
 };
-
-// FUNCTION: 0x00912770
-void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    GFxStream *in = p->GetStream();
-    GFxResourceId textureId(in->ReadU32());
-    UInt16 bitmapFormat = in->ReadU16();
-    char *pimageFileName = in->ReadStringWithLength();
-
-    GFxFontPackParams::TextureConfig tconfig;
-    tconfig.TextureWidth = in->ReadU16();
-    tconfig.TextureHeight = in->ReadU16();
-    tconfig.PadPixels = in->ReadU8();
-    tconfig.NominalSize = in->ReadU16();
-
-    in->LogParse("  FontTextureInfo: tagInfo.TagType = %d, id = 0x%X, fmt = %d, "
-                 "name = '%s', w = %d, h = %d\n",
-                 tagInfo.TagType, textureId.GetIdValue(), bitmapFormat, pimageFileName, tconfig.TextureWidth,
-                 tconfig.TextureHeight);
-
-    GFxResourceHandle rh = GFx_CreateImageFileResource(p, textureId, pimageFileName, "", bitmapFormat,
-                                                       (UInt16)tconfig.TextureWidth, (UInt16)tconfig.TextureHeight);
-
-    GTL::garray<GPtr<GFxTextureGlyph> > texGlyphs;
-    UInt numTexGlyphs = in->ReadU16();
-    in->LogParse("  PadPixels = %d, nominal glyph size = %d, numTexGlyphs = %d\n", tconfig.PadPixels,
-                 tconfig.NominalSize, numTexGlyphs);
-
-    for (UInt i = 0; i < numTexGlyphs; i++)
-    {
-        GRectF uvBounds;
-        uvBounds.Left = in->ReadFloat();
-        uvBounds.Top = in->ReadFloat();
-        uvBounds.Right = in->ReadFloat();
-        uvBounds.Bottom = in->ReadFloat();
-
-        GPointF uvOrigin;
-        uvOrigin.x = in->ReadFloat();
-        uvOrigin.y = in->ReadFloat();
-
-        in->LogParse("  TEXGLYPH[%d]: uvBnd.Left = %f, uvBnd.Top = %f, uvBnd.Right "
-                     "= %f, uvBnd.Bottom = %f\n",
-                     i, uvBounds.Left, uvBounds.Top, uvBounds.Right, uvBounds.Bottom);
-        in->LogParse("                uvOrigin.x = %f, uvOrigin.y = %f\n", uvOrigin.x, uvOrigin.y);
-
-        GPtr<GFxTextureGlyph> pglyph = *new GFxTextureGlyph();
-        pglyph->SetImageResource(rh);
-        pglyph->UvBounds = uvBounds;
-        pglyph->UvOrigin = uvOrigin;
-        texGlyphs.push_back(pglyph);
-    }
-
-    UInt numFonts = in->ReadU16();
-    in->LogParse("  NumFonts = %d\n", numFonts);
-
-    for (UInt i = 0; i < numFonts; i++)
-    {
-        UInt fontId = in->ReadU16();
-        GFxFontData *pfontData = p->GetFontData(GFxResourceId(fontId));
-        if (pfontData)
-        {
-            GPtr<GFxTextureGlyphData> pdata = pfontData->GetTextureGlyphData();
-            if (!pdata)
-            {
-                pdata = *new GFxTextureGlyphData(pfontData->GetGlyphShapeCount(), true);
-                if (pdata)
-                {
-                    pdata->SetTextureConfig(tconfig);
-                    pfontData->SetTextureGlyphData(pdata);
-                }
-            }
-            if (pdata)
-                pdata->AddTexture(textureId, rh);
-
-            UInt numGlyphs = in->ReadU16();
-            for (UInt j = 0; j < numGlyphs; j++)
-            {
-                UInt glyphIdx = in->ReadU16();
-                UInt texGlyphIdx = in->ReadU16();
-                if (pdata)
-                    pdata->AddTextureGlyph(glyphIdx, *texGlyphs[texGlyphIdx]);
-            }
-        }
-    }
-
-    in->LogParse("\n");
-    if (pimageFileName)
-        GFREE(pimageFileName);
-}
-
-// FUNCTION: 0x009116F0 std::garray<GFxImportData::Symbol>::resize_impl
-// FUNCTION: 0x00911970 GFxImportData::AddSymbol
-// FUNCTION: 0x00912F70 GFxLoadProcess::AllocMovieDefClass<GFxImportData>
-
-// FUNCTION: 0x00912FD0
-void GSTDCALL GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    GFxStream *pin = p->GetStream();
-    char *psourceUrl = pin->ReadString();
-    int count = pin->ReadU16();
-    const char *pformat = (tagInfo.TagType != GFxTag_Import2) ? "  importAssets: SourceUrl = %s, count = %d\n"
-                                                              : "  importAssets2: SourceUrl = %s, count = %d\n";
-    p->LogParse(pformat, psourceUrl, count);
-    if (tagInfo.TagType == GFxTag_Import2)
-        p->ReadU16();
-
-    GFxImportData *pimport = p->AllocMovieDefClass<GFxImportData>();
-    pimport->Frame = p->GetLoadingFrame();
-    pimport->SourceUrl = psourceUrl;
-
-    for (int i = 0; i < count; i++)
-    {
-        UInt16 id = pin->ReadU16();
-        char *psymbolName = pin->ReadString();
-        p->LogParse("  import: id = %d, name = %s\n", id, psymbolName);
-        GFxResourceHandle hres = p->GetLoadTaskData()->AddNewResourceHandle(GFxResourceId(id));
-        pimport->AddSymbol(psymbolName, id, hres.GetBindIndex());
-        GFREE(psymbolName);
-    }
-
-    p->AddImportData(pimport);
-    GFREE(psourceUrl);
-
-    GFxInitImportActions *ptag = p->AllocTag<GFxInitImportActions>();
-    ptag->SetImportIndex(pimport->ImportIndex);
-    p->AddInitAction(GFxResourceId(), ptag);
-}
-
-// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8
-
-// FUNCTION: 0x00910220 GFxLoadProcess::Tell
-
-// FUNCTION: 0x009106D0 GFxCharacterDef::GetBoundsLocal

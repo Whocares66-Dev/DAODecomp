@@ -144,21 +144,22 @@ void Math::Matrix4x4f::SetRow(unsigned int row, float *v)
 }
 
 // FUNCTION: 0x004D3730
-float *__cdecl Math::Matrix4x4f::MultiplyVector4(float *out, float *matrix, float *v)
+Math::Vector4f *__cdecl Math::Matrix4x4f::MultiplyVector4(Vector4f *out, const Matrix4x4f &matrix,
+                                                          const Vector4f &input)
 {
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 0.0f;
-    out[3] = 1.0f;
-    Math::Vector4f p;
-    p.v = _mm_mul_ps(_mm_load_ps(matrix), _mm_load_ps(v));
-    out[0] = p.x + p.y + p.z + p.w;
-    p.v = _mm_mul_ps(_mm_load_ps(matrix + 4), _mm_load_ps(v));
-    out[1] = p.x + p.y + p.z + p.w;
-    p.v = _mm_mul_ps(_mm_load_ps(matrix + 8), _mm_load_ps(v));
-    out[2] = p.x + p.y + p.z + p.w;
-    p.v = _mm_mul_ps(_mm_load_ps(matrix + 12), _mm_load_ps(v));
-    out[3] = p.x + p.y + p.z + p.w;
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    out->w = 1.0f;
+    Vector4f product;
+    product.v = _mm_mul_ps(matrix.row[0], input.v);
+    out->x = product.x + product.y + product.z + product.w;
+    product.v = _mm_mul_ps(matrix.row[1], input.v);
+    out->y = product.x + product.y + product.z + product.w;
+    product.v = _mm_mul_ps(matrix.row[2], input.v);
+    out->z = product.x + product.y + product.z + product.w;
+    product.v = _mm_mul_ps(matrix.row[3], input.v);
+    out->w = product.x + product.y + product.z + product.w;
     return out;
 }
 

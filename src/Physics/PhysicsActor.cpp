@@ -1,90 +1,61 @@
 // The original translation unit of the object 0x0081CCE0..0x00820E20.
 
-#ifndef WIN32
-#define WIN32
-#endif
-#include "Math/MathEpsilon.h"
-#ifndef WIN32
-#define WIN32
-#endif
-#include "Physics/MaterialPrototype.h"
-#include <stddef.h>
-
+#include "PCH/PhysicsPCH.h"
 #include "Physics/PhysicsActor.h"
-#include "Quaternion.h"
-#include "Physics/ISimulatableNode.h"
-#include "Physics/PhysicsObject.h"
-#include "Physics/PhysicsScene.h"
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxPhysics.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
-#include "Physics/ShapePrototype.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/JointPrototype.h"
-#include "Physics/BoxShapePrototype.h"
-#include "Physics/CapsuleShapePrototype.h"
-#include "Physics/SphereShapePrototype.h"
-#include "Physics/Joint.h"
-#include "Physics/PhysicsCloth.h"
-#include <string.h>
-#include <math.h>
-#include "Physics/PhysicsManager.h"
-#include "dao_vc8_intrin.h"
-#include <xmmintrin.h>
+
+#include "D3DDriver/D3DTexture2D.h"
+#include "ECBase/ECDynArray.h"
+#include "GeodesicSphere.h"
+#include "Math/MathEpsilon.h"
+#include "Math/Matrix4x4f.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
-#include "GeodesicSphere.h"
-#include "ECBase/ECDynArray.h"
-#include "Math/Matrix4x4f.h"
 #include "Multithreading/Mutex.h"
+#include "Physics/BoxShapePrototype.h"
+#include "Physics/CapsuleShapePrototype.h"
 #include "Physics/ISimulatable.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/PhysicsAllocator.h"
-#include "D3DDriver/D3DTexture2D.h"
+#include "Physics/ISimulatableNode.h"
+#include "Physics/Joint.h"
+#include "Physics/JointPrototype.h"
+#include "Physics/MaterialPrototype.h"
+#include "Physics/MeshShapePrototype.h"
 #include "Physics/NxConversions.h"
+#include "Physics/PhysicsAllocator.h"
+#include "Physics/PhysicsManager.h"
+#include "Physics/PhysicsObject.h"
+#include "Physics/PhysicsScene.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/ShapePrototype.h"
+#include "Physics/SphereShapePrototype.h"
+#include "Quaternion.h"
+#include <math.h>
+#include <string.h>
+#include <xmmintrin.h>
 
-class NxQuat;
-
+// CreateTriggerShapes calls the resize specialization out of line.
 template __declspec(noinline) void std::vector<Physics::ShapeRef>::resize(size_type count);
+
+float RandomUnitFloat();
 
 namespace Physics
 {
 NxShapeDesc *__fastcall MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin);
+GeodesicSphere *GetGeodesicSphere();
 
 float __cdecl GetShapeVolume(NxShape *shape);
-
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
-
 IPhysicsActor *__cdecl GetShapeOwner(NxShape *shape);
-
 void __cdecl SetShapeVolume(NxShape *shape, float volume);
-
 void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
-
 void __cdecl SetShapeOwner(NxShape *shape, IPhysicsActor *owner);
-
-void __cdecl SetActorRoomId(NxActor *actor, int roomId);
-
-void __cdecl DestroyActorUserRecord(NxActor *actor);
-
 void __cdecl DestroyShapeUserRecord(NxShape *shape);
 
-unsigned int s_randomSeed; // 0x00C398A0
-
-} // namespace Physics
-
-namespace Physics
-{
-unsigned int __cdecl GetActorObjectId(NxActor *actor); // 0x0081C970
+void __cdecl SetActorRoomId(NxActor *actor, int roomId);
 void __cdecl SetActorObjectId(NxActor *actor, int id);
 void __cdecl SetActorOwner(NxActor *actor, IPhysicsActor *owner);
+void __cdecl DestroyActorUserRecord(NxActor *actor);
+
+unsigned int s_randomSeed; // 0x00C398A0
 
 inline const float *PositionOf(RigidBodyPrototype *p)
 {
@@ -105,16 +76,24 @@ __forceinline void AddDescShape(NxActorDesc_Template<PhysicsAllocator> &d, NxSha
 {
     d.shapes.pushBack(s);
 }
+
+static __forceinline PhysicsScene *SceneOwner(PhysicsScene *scene)
+{
+    return static_cast<PhysicsScene *>(scene->nxScene->userData);
+}
+
+static __forceinline NxForceMode ToNxForceMode(int &mode)
+{
+    return static_cast<NxForceMode>(ToNxEnum(&mode));
+}
 } // namespace Physics
 
-// From src/Physics/0x0081CCE0_Physics_MaterialPrototype_IsAnisotropic.cpp
 // FUNCTION: 0x0081CCE0
 int Physics::MaterialPrototype::IsAnisotropic()
 {
     return materialFlags & 1;
 }
 
-// From src/Physics/0x0081CCF0_Physics_MaterialPrototype_MaterialPrototype.cpp
 // FUNCTION: 0x0081CCF0
 Physics::MaterialPrototype::MaterialPrototype()
     : dynamicFriction(0.0f), staticFriction(0.0f), restitution(0.0f), dynamicFrictionV(0.0f), staticFrictionV(0.0f),
@@ -159,38 +138,18 @@ bool Physics::PhysicsActor::IsDynamic()
     return bodyType == 0;
 }
 
-float RandomUnitFloat();
-
-template <class V> inline Math::Vector4f Scale(const V &v, float k)
-{
-    Math::Vector4f r;
-    r.x = v.x * k;
-    r.y = v.y * k;
-    r.z = v.z * k;
-    return r;
-}
-
-template <class V> inline void ScaleInto(Math::Vector4f &r, const V &v, float k)
+static inline void ScaleInto(Math::Vector4f &r, const Vector3f &v, float k)
 {
     r.x = v.x * k;
     r.y = v.y * k;
     r.z = v.z * k;
 }
 
-namespace Physics
+static inline Math::Vector4f Scale(const Vector3f &v, float k)
 {
-GeodesicSphere *GetGeodesicSphere();
-
-}
-
-struct __declspec(align(16)) AlignedNxVec3
-{
-    NxVec3 v;
-};
-
-static inline NxVec3 FromNxV(const NxVec3 &v)
-{
-    return Physics::ToNxVec3(&v.x);
+    Math::Vector4f result;
+    ScaleInto(result, v, k);
+    return result;
 }
 
 // The scale taken by value (Vector3f::operator* takes a reference; the two order their loads differently).
@@ -282,29 +241,29 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
         shape->isCapsule()->getWorldCapsule(cap);
         Vector3f lo = ToNxVec3(cap.p0);
         Vector3f hi = ToNxVec3(cap.p1);
-        float a = RandomUnitFloat();
-        float b = RandomUnitFloat() * cap.radius;
-        float c = 1.0f - a;
-        Math::Vector4f v40;
-        ScaleInto(v40, hi, c);
-        Math::Vector4f v50 = Scale(lo, a);
-        const Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
-        Math::Vector4f v30 = Scale(*v, b);
-        *(__m128 *)out = _mm_add_ps(_mm_add_ps(v50.v, v40.v), v30.v);
+        float t = RandomUnitFloat();
+        float radius = RandomUnitFloat() * cap.radius;
+        float complement = 1.0f - t;
+        Math::Vector4f weightedEnd;
+        ScaleInto(weightedEnd, hi, complement);
+        Math::Vector4f weightedStart = Scale(lo, t);
+        const Vector3f *direction = GetGeodesicSphere()->GetRandomVertex();
+        Math::Vector4f radialOffset = Scale(*direction, radius);
+        _mm_store_ps(out, _mm_add_ps(_mm_add_ps(weightedStart.v, weightedEnd.v), radialOffset.v));
         return out;
     }
     if (shape->isSphere())
     {
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
-        NxVec3 center = FromNxV(sphere.center);
+        Vector3f center = ToNxVec3(sphere.center);
         float radius = sphere.radius;
         float a = RandomUnitFloat();
-        const Vector3f *v = GetGeodesicSphere()->GetRandomVertex();
+        const Vector3f *direction = GetGeodesicSphere()->GetRandomVertex();
         float t = a * radius;
         Math::Vector4f vec;
-        ScaleInto(vec, *v, t);
-        *(__m128 *)out = _mm_add_ps(*(__m128 *)&center, vec.v);
+        ScaleInto(vec, *direction, t);
+        _mm_store_ps(out, _mm_add_ps(center.simd, vec.v));
         return out;
     }
     const Vector3f &z = Vector3f::Zero();
@@ -313,6 +272,12 @@ float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
     out[2] = z.z;
     return out;
 }
+
+// PhysX returns 12-byte vectors. The box sampling code holds them in aligned locals.
+struct __declspec(align(16)) AlignedNxVec3
+{
+    NxVec3 v;
+};
 
 // FUNCTION: 0x0081D190
 void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal)
@@ -383,8 +348,7 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
         float segmentLength = Length(p1 - p0);
         float t = RandomUnit();
         float radius = RandomUnit() * capsule.radius;
-        Vector3f point = Scaled(*GetGeodesicSphere()->GetRandomVertex(), radius) +
-                         (p0 * t + Scaled(p1, 1.0f - t));
+        Vector3f point = Scaled(*GetGeodesicSphere()->GetRandomVertex(), radius) + (p0 * t + Scaled(p1, 1.0f - t));
         Vector3f normal;
         if (segmentLength > 0.0f)
         {
@@ -425,8 +389,6 @@ void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vecto
     }
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
 // FUNCTION: 0x0081DD10
 Math::Matrix4x4f *Physics::PhysicsActor::GetGlobalPose(Math::Matrix4x4f *out)
 {
@@ -438,14 +400,13 @@ Math::Matrix4x4f *Physics::PhysicsActor::GetGlobalPose(Math::Matrix4x4f *out)
 // FUNCTION: 0x0081DD70
 void Physics::PhysicsActor::AddForceAtPos(const float *force, const float *pos, int mode)
 {
-    // the scene that owns this actor's NxScene (its user data)
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addForceAtPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -455,14 +416,13 @@ void Physics::PhysicsActor::AddForceAtPos(const float *force, const float *pos, 
 // FUNCTION: 0x0081DE30
 void Physics::PhysicsActor::AddForceAtLocalPos(const float *force, const float *pos, int mode)
 {
-    // the scene that owns this actor's NxScene (its user data)
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addForceAtLocalPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -472,14 +432,13 @@ void Physics::PhysicsActor::AddForceAtLocalPos(const float *force, const float *
 // FUNCTION: 0x0081DEF0
 void Physics::PhysicsActor::AddLocalForceAtPos(const float *force, const float *pos, int mode)
 {
-    // the scene that owns this actor's NxScene (its user data)
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addLocalForceAtPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -489,14 +448,13 @@ void Physics::PhysicsActor::AddLocalForceAtPos(const float *force, const float *
 // FUNCTION: 0x0081DFB0
 void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float *force, const float *pos, int mode)
 {
-    // the scene that owns this actor's NxScene (its user data)
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
     NxVec3 p = ToNxVec3(pos);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addLocalForceAtLocalPos(f, p, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -506,13 +464,12 @@ void Physics::PhysicsActor::AddLocalForceAtLocalPos(const float *force, const fl
 // FUNCTION: 0x0081E070
 void Physics::PhysicsActor::AddForce(const float *force, int mode)
 {
-    // the scene that owns this actor's NxScene (its user data)
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addForce(f, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -522,13 +479,12 @@ void Physics::PhysicsActor::AddForce(const float *force, int mode)
 // FUNCTION: 0x0081E120
 void Physics::PhysicsActor::AddLocalForce(const float *force, int mode)
 {
-    // the scene that owns this actor's NxScene (its user data)
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 f = ToNxVec3(force);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addLocalForce(f, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -538,12 +494,12 @@ void Physics::PhysicsActor::AddLocalForce(const float *force, int mode)
 // FUNCTION: 0x0081E1D0
 void Physics::PhysicsActor::AddTorque(const float *torque, int mode)
 {
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 t = ToNxVec3(torque);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addTorque(t, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -553,12 +509,12 @@ void Physics::PhysicsActor::AddTorque(const float *torque, int mode)
 // FUNCTION: 0x0081E280
 void Physics::PhysicsActor::AddLocalTorque(const float *torque, int mode)
 {
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
     NxVec3 t = ToNxVec3(torque);
-    NxForceMode m = (NxForceMode)ToNxEnum(&mode);
+    NxForceMode m = ToNxForceMode(mode);
     nxActors[0]->addLocalTorque(t, m, true);
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -591,8 +547,8 @@ void Physics::PhysicsActor::GetMemoryFootprint(int *size, int *extra)
 {
     *size = 0;
     *extra = 0;
-    *size = *size + 0xcc;
-    *size = *size + name.size() * 2;
+    *size += sizeof(*this);
+    *size += name.size() * sizeof(wchar_t);
 }
 
 // FUNCTION: 0x0081E420
@@ -702,7 +658,6 @@ void Physics::PhysicsActor::SetGlobalPose(const float *pose)
     }
 }
 
-// From src/Physics/0x0081E920_Physics_PhysicsActor_GetNxActor.cpp
 // FUNCTION: 0x0081E920
 NxActor *Physics::PhysicsActor::GetNxActor(unsigned int index)
 {
@@ -715,8 +670,7 @@ NxActor *Physics::PhysicsActor::GetNxActor(unsigned int index)
 float *Physics::PhysicsActor::GetRandomPointInside(float *out)
 {
     unsigned int count = nxActors.size();
-    s_randomSeed = s_randomSeed * 0x343fd + 0x269ec3;
-    unsigned int r = ((s_randomSeed >> 16) & 0x7fff) % count;
+    unsigned int r = Random15() % count;
     NxActor *__restrict actor = nxActors[r];
     unsigned int n = actor->getNbShapes();
     unsigned int seed = s_randomSeed * 0x343fd + 0x269ec3;
@@ -756,11 +710,11 @@ void Physics::PhysicsActor::ReleaseNxActorAt(unsigned int index)
         {
             const char *shapeName = shapes[j]->getName();
             shapes[j]->setName(0);
-            ::operator delete((void *)shapeName);
+            ::operator delete(const_cast<char *>(shapeName));
         }
         const char *actorName = actor->getName();
         actor->setName(0);
-        ::operator delete((void *)actorName);
+        ::operator delete(const_cast<char *>(actorName));
         PhysicsScene *s = scene;
         if (s != 0)
         {
@@ -802,9 +756,9 @@ void Physics::PhysicsActor::ReleaseNxActor(NxActor *actor)
 
 // FUNCTION: 0x0081EFC0
 Physics::PhysicsActor::PhysicsActor(PhysicsObject *objectArg, PhysicsScene *sceneArg)
-    : object(objectArg), scene(sceneArg), nxActors(0), node(0), forceStatic(false), name(), bodyType(-1),
-      unk44(-1), shapes(0), triggerShapes(0), convexMeshes(0), triangleMeshes(0), jointPrototypes(0),
-      linkedObjectPrototypes(0), joints(0), linkedObjects(0)
+    : object(objectArg), scene(sceneArg), nxActors(0), node(0), forceStatic(false), name(), bodyType(-1), unk44(-1),
+      shapes(0), triggerShapes(0), convexMeshes(0), triangleMeshes(0), jointPrototypes(0), linkedObjectPrototypes(0),
+      joints(0), linkedObjects(0)
 {
 }
 
@@ -861,24 +815,32 @@ Physics::PhysicsActor::~PhysicsActor()
         scene->RemoveDynamicActor(this);
 }
 
+static __forceinline void AllocateShapeName(NxShapeDesc &desc, int length)
+{
+    desc.name = static_cast<char *>(::operator new(length + 1));
+}
+
+static __forceinline void CopyShapeName(NxShapeDesc &desc, const ECBase::PoolCharString &name)
+{
+    strcpy(const_cast<char *>(desc.name), name.c_str());
+}
+
 // FUNCTION: 0x0081F320
 bool Physics::PhysicsActor::MakeBoxShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out, ShapePrototype *proto)
 {
     BoxShapePrototype *box = static_cast<BoxShapePrototype *>(proto);
-    const Vector3 &dims = *(const Vector3 *)&box->vec0E0;
-    if (!(dims.x <= 0.0f) && !(dims.y <= 0.0f) && !(dims.z <= 0.0f))
+    if (!(box->dimensions.x <= 0.0f) && !(box->dimensions.y <= 0.0f) && !(box->dimensions.z <= 0.0f))
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
-        if (static_cast<int>(proto->name8.size()) > 0)
+        int length = static_cast<int>(proto->name8.size());
+        if (length > 0)
         {
-            p->name = (char *)operator new(static_cast<int>(proto->name8.size()) + 1);
+            AllocateShapeName(*p, length);
             if (p->name)
-            {
-                strcpy((char *)p->name, proto->name8.ToNarrow().c_str());
-            }
+                CopyShapeName(*p, proto->name8.ToNarrow());
         }
-        p->shapeFlags |= forceStatic ? 7u : 0u;
-        p->dimensions = ToNxVec3(&dims.x);
+        p->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
+        p->dimensions = ToNxVec3(&box->dimensions.x);
         Math::Matrix4x4f pose;
         p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
         out->push_back(p);
@@ -897,20 +859,18 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
         {
             NxCapsuleShapeDesc *desc = new NxCapsuleShapeDesc;
             Math::Matrix4x4f pose;
-            int len = static_cast<int>(proto->name8.size());
-            if (len > 0)
+            int length = static_cast<int>(proto->name8.size());
+            if (length > 0)
             {
-                desc->name = (char *)::operator new(len + 1);
+                AllocateShapeName(*desc, length);
                 if (desc->name)
-                {
-                    strcpy((char *)desc->name, proto->name8.ToNarrow().c_str());
-                }
+                    CopyShapeName(*desc, proto->name8.ToNarrow());
             }
             desc->radius = capsule->radius;
             desc->height = capsule->height;
             desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
-            desc->shapeFlags |= forceStatic ? 7 : 0;
-            out->push_back((NxShapeDesc *const &)desc);
+            desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
+            out->push_back(desc);
             return true;
         }
     }
@@ -920,83 +880,79 @@ bool Physics::PhysicsActor::MakeCapsuleShapeDesc(ECBase::ECDynArray<NxShapeDesc 
 // FUNCTION: 0x0081F730
 bool Physics::PhysicsActor::MakeSphereShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out, ShapePrototype *proto)
 {
-    if (static_cast<SphereShapePrototype *>(proto)->radius <= 0.0f)
+    SphereShapePrototype *sphere = static_cast<SphereShapePrototype *>(proto);
+    if (sphere->radius <= 0.0f)
         return false;
     NxSphereShapeDesc *p = new NxSphereShapeDesc;
-    if (static_cast<int>(proto->name8.size()) > 0)
+    int length = static_cast<int>(proto->name8.size());
+    if (length > 0)
     {
-        p->name = (char *)operator new(static_cast<int>(proto->name8.size()) + 1);
+        AllocateShapeName(*p, length);
         if (p->name)
-        {
-            strcpy((char *)p->name, proto->name8.ToNarrow().c_str());
-        }
+            CopyShapeName(*p, proto->name8.ToNarrow());
     }
-    p->radius = static_cast<SphereShapePrototype *>(proto)->radius;
+    p->radius = sphere->radius;
     Math::Matrix4x4f pose;
     p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
-    p->shapeFlags |= forceStatic ? 7 : 0;
-    out->push_back((NxShapeDesc *)p);
+    p->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
+    out->push_back(p);
     return true;
 }
 
 // FUNCTION: 0x0081F910
 void Physics::PhysicsActor::MakeTriangleMeshShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out, ShapePrototype *proto)
 {
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
-    __assume(owner != 0);
-    Multithreading::Mutex *mutex = &owner->mutex;
-    mutex->Lock(-1);
+    PhysicsScene *owner = SceneOwner(scene);
+    owner->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
     NxTriangleMeshShapeDesc *desc = new NxTriangleMeshShapeDesc;
-    if (static_cast<int>(proto->name8.size()) > 0)
+    int length = static_cast<int>(proto->name8.size());
+    if (length > 0)
     {
-        desc->name = (char *)operator new(static_cast<int>(proto->name8.size()) + 1);
+        AllocateShapeName(*desc, length);
         if (desc->name)
-        {
-            strcpy((char *)desc->name, proto->name8.ToNarrow().c_str());
-        }
+            CopyShapeName(*desc, proto->name8.ToNarrow());
     }
-    desc->shapeFlags |= forceStatic ? 7 : 0;
-    desc->meshFlags = ((MeshShapePrototype *)proto)->smoothSphereCollisions == 1;
-    MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
+    desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
+    MeshShapePrototype *meshProto = static_cast<MeshShapePrototype *>(proto);
+    desc->meshFlags = meshProto->smoothSphereCollisions == 1 ? NX_MESH_SMOOTH_SPHERE_COLLISIONS : 0;
+    MemoryStream *data = meshProto->GetMesh();
     NxTriangleMesh *mesh = PhysicsManager::Get()->CreateTriangleMesh(data);
     Math::Matrix4x4f pose;
     desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
     desc->meshData = mesh;
     triangleMeshes.push_back(mesh);
-    out->push_back((NxShapeDesc *const &)desc);
+    out->push_back(desc);
     PhysicsManager::Get()->Unlock();
-    mutex->Unlock();
+    owner->mutex.Unlock();
 }
 
 // FUNCTION: 0x0081FB50
 void Physics::PhysicsActor::MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out, ShapePrototype *proto)
 {
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
-    __assume(owner != 0);
-    Multithreading::Mutex *mutex = &owner->mutex;
-    mutex->Lock(-1);
+    PhysicsScene *owner = SceneOwner(scene);
+    owner->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
     NxConvexShapeDesc *desc = new NxConvexShapeDesc;
-    if (static_cast<int>(proto->name8.size()) > 0)
+    int length = static_cast<int>(proto->name8.size());
+    if (length > 0)
     {
-        desc->name = (char *)operator new(static_cast<int>(proto->name8.size()) + 1);
+        AllocateShapeName(*desc, length);
         if (desc->name)
-        {
-            strcpy((char *)desc->name, proto->name8.ToNarrow().c_str());
-        }
+            CopyShapeName(*desc, proto->name8.ToNarrow());
     }
-    desc->shapeFlags |= forceStatic ? 7 : 0;
-    desc->meshFlags = ((MeshShapePrototype *)proto)->smoothSphereCollisions == 1;
-    MemoryStream *data = ((MeshShapePrototype *)proto)->GetMesh();
+    desc->shapeFlags |= forceStatic ? NX_TRIGGER_ENABLE : 0;
+    MeshShapePrototype *meshProto = static_cast<MeshShapePrototype *>(proto);
+    desc->meshFlags = meshProto->smoothSphereCollisions == 1 ? NX_MESH_SMOOTH_SPHERE_COLLISIONS : 0;
+    MemoryStream *data = meshProto->GetMesh();
     NxConvexMesh *mesh = PhysicsManager::Get()->CreateConvexMesh(data);
     Math::Matrix4x4f pose;
     desc->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
     desc->meshData = mesh;
     convexMeshes.push_back(mesh);
-    out->push_back((NxShapeDesc *const &)desc);
+    out->push_back(desc);
     PhysicsManager::Get()->Unlock();
-    mutex->Unlock();
+    owner->mutex.Unlock();
 }
 
 // FUNCTION: 0x0081FD90
@@ -1015,7 +971,7 @@ void Physics::PhysicsActor::AddShapesOf(NxActor *actor)
 // FUNCTION: 0x0081FDF0
 void Physics::PhysicsActor::CreateJoints()
 {
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
 
@@ -1035,7 +991,7 @@ void Physics::PhysicsActor::CreateJoints()
 // FUNCTION: 0x0081FF00
 void Physics::PhysicsActor::CreateLinkedObjects()
 {
-    PhysicsScene *owner = (PhysicsScene *)scene->nxScene->userData;
+    PhysicsScene *owner = SceneOwner(scene);
     owner->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
 
@@ -1055,9 +1011,6 @@ void Physics::PhysicsActor::CreateLinkedObjects()
 // FUNCTION: 0x00820010
 void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector<unsigned int> &out)
 {
-    // the caller's list of joints (std::vector<Joint*>::push_back is out of line
-    // in this file, this one inline)
-    std::vector<unsigned int> &found = out;
     for (unsigned i = 0; i < joints.size(); ++i)
     {
         IPhysicsActor *a;
@@ -1066,7 +1019,7 @@ void Physics::PhysicsActor::GetJointsWithActor(IPhysicsActor *actor, std::vector
         if (a == actor || b == actor)
         {
             Joint *joint = joints[i];
-            found.push_back((unsigned int)joint);
+            out.push_back(reinterpret_cast<unsigned int>(joint));
         }
     }
 }
@@ -1091,14 +1044,14 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
             NxShapeDesc *desc = MakeTriggerBoxShapeDesc(slot->ptr, margin);
             if (desc)
             {
-                char *name = (char *)::operator new(8);
+                char *name = static_cast<char *>(::operator new(sizeof("Trigger")));
                 desc->name = name;
                 if (name)
-                    memcpy(name, "Trigger", 8);
+                    memcpy(name, "Trigger", sizeof("Trigger"));
                 desc->group = 3;
                 desc->mass = -1.0f;
                 desc->groupsMask = slot->ptr->getGroupsMask();
-                desc->shapeFlags |= 7;
+                desc->shapeFlags |= NX_TRIGGER_ENABLE;
                 NxShape *shape = slot->ptr->getActor().createShape(*desc);
                 ShapeRef storedShape;
                 storedShape.ptr = shape;
@@ -1126,8 +1079,7 @@ Physics::PhysicsActor *Physics::PhysicsActor::DeletingDestructor(unsigned char f
 // FUNCTION: 0x00820300
 bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out, ShapePrototype *proto)
 {
-    // the scene that owns this actor's NxScene (its user data)
-    PhysicsScene *scene = (PhysicsScene *)this->scene->nxScene->userData;
+    PhysicsScene *scene = SceneOwner(this->scene);
     scene->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
     bool ok = true;
@@ -1160,14 +1112,14 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
         PhysicsScene *owner = this->scene;
         unsigned int materialIndex = owner->materialNames.map[proto->name74];
         NxShapeDesc *sd = out->Back();
-        sd->materialIndex = (unsigned short)materialIndex;
+        sd->materialIndex = static_cast<NxMaterialIndex>(materialIndex);
     }
     if (proto->collisionMask != 0)
     {
         NxShapeDesc *sd = out->Back();
         const NxGroupsMask &oldMask = sd->groupsMask;
         NxGroupsMask mask;
-        memcpy((void *)&mask, &oldMask, sizeof(mask));
+        memcpy(&mask, &oldMask, sizeof(mask));
         mask.bits0 |= proto->collisionMask;
         mask.bits1 = 0;
         mask.bits2 = 0;
@@ -1177,7 +1129,7 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
     }
     unsigned int group = proto->collisionGroup;
     NxShapeDesc *sd = out->Back();
-    sd->group = (unsigned short)group;
+    sd->group = static_cast<NxCollisionGroup>(group);
     PhysicsManager::Get()->Unlock();
     scene->mutex.Unlock();
     return true;
@@ -1264,10 +1216,10 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, ISimulatableNode *
             desc.globalPose = ToNxMat34(&pose.m00);
         }
         desc.flags |= NX_AF_USER_ACTOR_PAIR_FILTERING;
-        desc.group = (NxActorGroup)group;
+        desc.group = static_cast<NxActorGroup>(group);
         actorGroup = group;
 
-        int len = (int)body->GetName().size();
+        int len = static_cast<int>(body->GetName().size());
         if (len > 0)
         {
             desc.name = new char[len + 1];

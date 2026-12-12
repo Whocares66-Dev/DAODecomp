@@ -27,13 +27,13 @@ typedef FxList<FxActorInstance *> FxActorInstanceList;
 // The list of mounted anim groups: FxAnimGroupNode elements (0x1C bytes) whose
 // sentinel is built by FxAnimGroupNode::Construct 0x0084E900
 // (FxActor::MountAnimSet 0x00A0A930, FxActor::UnmountAnimSet 0x00A0B1D0).
-class FxAnimGroupList
+template <> class FxList<FxAnimGroup>
 {
   public:
     struct Iterator
     {
         FxAnimGroupNode *node;
-        __forceinline Iterator(FxAnimGroupNode *n) : node(n)
+        Iterator(FxAnimGroupNode *n) : node(n)
         {
         }
     };
@@ -42,15 +42,15 @@ class FxAnimGroupList
     unsigned int count;    // +0x4
 
     // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x6078 and +0x607C.
-    FxAnimGroupList() : head(0), count(0)
+    FxList() : head(0), count(0)
     {
     }
 
-    __forceinline FxAnimGroupNode *GetHead()
+    FxAnimGroupNode *GetHead()
     {
         if (!head)
         {
-            head = (FxAnimGroupNode *)FxAlloc(sizeof(FxAnimGroupNode));
+            head = static_cast<FxAnimGroupNode *>(FxAlloc(sizeof(*head)));
             FxAnimGroupNode::Construct(head);
             head->next = head;
             head->prev = head;
@@ -60,17 +60,20 @@ class FxAnimGroupList
 
     void Clear();                                              // 0x00A0A8D0
     Iterator Insert(const FxAnimGroup &element, Iterator pos); // 0x00A0A4F0
-    __forceinline ~FxAnimGroupList()
+    void Remove(Iterator pos);
+    ~FxList()
     {
         Clear();
         if (head)
         {
-            head->FxAnimGroupNode::~FxAnimGroupNode();
-            FxFree(head, sizeof(FxAnimGroupNode));
+            head->~FxAnimGroupNode();
+            FxFree(head, sizeof(*head));
             head = 0;
         }
     }
 };
+
+typedef FxList<FxAnimGroup> FxAnimGroupList;
 
 class FxArchive;
 class FxAnimSet;
@@ -85,7 +88,7 @@ class FxActor : public FxNamedObject
     FxFaceGraph graph;               // +0x1C
     FxCompiledFaceGraph compiled;    // +0x3C
     FxAnimGroup defaultGroup;        // +0x6058
-    FxArray<FxAnimGroup> animGroups; // +0x606C (destructor 0x00A0A240)
+    FxArray<FxAnimGroup> animGroups; // +0x606C
     FxAnimGroupList animGroupList;   // +0x6078
     FxActorInstanceList instances;   // +0x6080
     FxPhonemeMap phonemeMap;         // +0x6088
@@ -112,22 +115,8 @@ class FxActor : public FxNamedObject
                                          // a new actor
 };
 
-} // namespace Face
-} // namespace OC3Ent
-
-// Free functions defined in FxActor.cpp, declared here once for all users.
-namespace OC3Ent
-{
-namespace Face
-{
 void FUN_00A0A210();
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
 void FUN_00A0B4D0();
+
 } // namespace Face
 } // namespace OC3Ent

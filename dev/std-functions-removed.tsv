@@ -731,7 +731,6 @@ address	name	former_file
 0x004DB520	std::_Push_heap<Gff4::Field *,int,Gff4::Field,Gff4::File::FieldLess>	src/ThirdParty_STL/0x004DB520_std__Push_heap.cpp
 0x004DB640	std::map<?,?>::insert	src/ThirdParty_STL/0x004DB640_std_map_insert.cpp
 0x004DB870	std::vector<?>::operator=	src/ThirdParty_STL/0x004DB870_std_vector_operator.cpp
-0x004DBA00	std::vector<Gff4::Template>::operator=	src/ThirdParty_STL/0x004DBA00_std_vector_operator.cpp
 0x004DBDE0	std::vector<Gff4::Template>::vector	src/ThirdParty_STL/0x004DBDE0_std_vector_vector.cpp
 0x004DD990	std::vector<Gff4::Template>::erase	src/ThirdParty_STL/0x004DD990_std_vector_erase.cpp
 0x004DDA00	std::_Copy_backward<Gff4::Template *,Gff4::Template *>	src/ThirdParty_STL/0x004DDA00_std__Copy_backward.cpp
@@ -2175,7 +2174,6 @@ address	name	former_file
 0x0076AC30	std::vector<GameModePartyPicker::StageEntry>::resize(unsigned int)	src/ThirdParty_STL/0x0076AC30_std_vector_resize_unsignedint.cpp
 0x0076ACB0	std::vector<GameModePartyPicker::StageEntry>::push_back	src/ThirdParty_STL/0x0076ACB0_std_vector_push_back.cpp
 0x0076AD50	std::_Sort<CCWayPoint **,int,Pred>	src/ThirdParty_STL/0x0076AD50_std__Sort.cpp
-0x0076B3F0	std::vector<GameModePartyPicker::StageEntry>::vector	src/ThirdParty_STL/0x0076B3F0_std_vector_vector.cpp
 0x007974D0	std::vector<EquipmentSet>::operator[]	src/ThirdParty_STL/0x007974D0_std_vector_operator.cpp
 0x00797FF0	std::vector<EquipmentSet>::_Tidy	src/ThirdParty_STL/0x00797FF0_std_vector__Tidy.cpp
 0x007982F0	std::_Copy_opt<EquipmentSet*,EquipmentSet*>	src/ThirdParty_STL/0x007982F0_std__Copy_opt.cpp
@@ -3447,7 +3445,6 @@ address	name	former_file
 0x004BDD80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004BDD80_FUN_004BDD80.cpp
 0x004BDE40	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004BDE40_FUN_004BDE40.cpp
 0x004C03C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C03C0_FUN_004C03C0.cpp
-0x004C08D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C08D0_FUN_004C08D0.cpp
 0x004C0930	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C0930_FUN_004C0930.cpp
 0x004C0E80	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C0E80_FUN_004C0E80.cpp
 0x004C0F10	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004C0F10_FUN_004C0F10.cpp
@@ -3494,8 +3491,6 @@ address	name	former_file
 0x004D2710	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D2710_FUN_004D2710.cpp
 0x004D2870	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D2870_FUN_004D2870.cpp
 0x004D29D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D29D0_FUN_004D29D0.cpp
-0x004D5070	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5070_FUN_004D5070.cpp
-0x004D50E0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D50E0_FUN_004D50E0.cpp
 0x004D5150	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5150_FUN_004D5150.cpp
 0x004D5190	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5190_FUN_004D5190.cpp
 0x004D5CA0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D5CA0_FUN_004D5CA0.cpp
@@ -3510,11 +3505,8 @@ address	name	former_file
 0x004D8C70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8C70_FUN_004D8C70.cpp
 0x004D8EF0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D8EF0_FUN_004D8EF0.cpp
 0x004D9170	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004D9170_FUN_004D9170.cpp
-0x004DB5C0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB5C0_FUN_004DB5C0.cpp
 0x004DB700	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB700_FUN_004DB700.cpp
 0x004DB7B0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB7B0_FUN_004DB7B0.cpp
-0x004DB9D0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DB9D0_FUN_004DB9D0.cpp
-0x004DBA20	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBA20_FUN_004DBA20.cpp
 0x004DBAB0	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBAB0_FUN_004DBAB0.cpp
 0x004DBD70	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBD70_FUN_004DBD70.cpp
 0x004DBE50	(unnamed, ThirdParty:STL)	src/ThirdParty_STL/0x004DBE50_FUN_004DBE50.cpp

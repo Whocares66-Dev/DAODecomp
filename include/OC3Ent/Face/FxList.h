@@ -121,7 +121,6 @@ template <class T> class FxList
 
     void PushBack(const T &element); // FxList<FxActor*> 0x00A0A320
     void RemoveAll(const T &value);  // FxList<FxRefString*> 0x00A08C30
-    void Destroy();                  // FxList<FxActor*> 0x00A0A870
     void Remove(Iterator pos);       // FxList<FxActor*> 0x00A0A8A0
 };
 

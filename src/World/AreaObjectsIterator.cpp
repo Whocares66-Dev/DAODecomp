@@ -53,11 +53,6 @@ static inline float DistanceSquared(const Math::Vector4f &point, const Math::Vec
     return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
 }
 
-static inline float *ProjectablePosition(const Math::Vector4f &position)
-{
-    return const_cast<float *>(&position.x);
-}
-
 // FUNCTION: 0x007C4C30
 __declspec(noinline) TargetIterator::TargetIterator(int referenceId)
 {
@@ -115,7 +110,7 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
             q.y = p.y;
             q.z = p.z;
             q.w = 1.0f;
-            camera->ProjectToScreenInt(&q.x, &sx, &sy, &ok);
+            camera->ProjectToScreenInt(q, &sx, &sy, &ok);
         }
         if (ok)
         {
@@ -150,9 +145,8 @@ int __cdecl World::ObjectScreenX(CCObject *object)
     char inFront = 0;
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
     Graphics::ICamera *camera = scene->GetCamera();
-    camera->ProjectToScreenInt(
-        ProjectablePosition(Math::Vector4f(object->position.x, object->position.y, object->position.z, 1.0f)), &x, &y,
-        &inFront);
+    camera->ProjectToScreenInt(Math::Vector4f(object->position.x, object->position.y, object->position.z, 1.0f), &x, &y,
+                               &inFront);
     return x;
 }
 

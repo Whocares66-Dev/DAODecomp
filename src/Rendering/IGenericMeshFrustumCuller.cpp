@@ -333,7 +333,7 @@ bool Renderer::IGenericMeshFrustumCuller::TestNode(Graphics::IRenderableNode *co
             v.z = sphere.center.z;
             v.w = 1.0f;
             rows.row[3] = m->row[3];
-            c.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, rows.m, &v.x));
+            c.NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&out, rows, v)->x);
             return TestSphere(&c.x, sphere.radius) != 0;
         }
         return true;
@@ -523,7 +523,7 @@ bool Renderer::CShadowCasterCuller::TestNode(Graphics::IRenderableNode *node)
                 v.z = sphere.center.z;
                 v.w = 1.0f;
                 rows.row[3] = m->row[3];
-                center.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, rows.m, &v.x));
+                center.NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&out, rows, v)->x);
                 radius = sphere.radius;
                 if (!MatchesCategory(object->owner))
                 {

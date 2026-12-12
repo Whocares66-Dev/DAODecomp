@@ -2,18 +2,12 @@
 #define INC_GFXSTREAM_H
 
 #include "GTLTypes.h"
-
 #include "GRenderer.h"
-
 #include "GFxLog.h"
 #include "GFxString.h"
-
 #include "GFxTags.h"
 
-class GFxStream;
-
 class GFile;
-class GColor;
 class GFxParseControl;
 
 struct GFxTagInfo
@@ -51,7 +45,7 @@ class GFxStream : public GFxLogBase<GFxStream>
     GINLINE SInt32 ReadS32();
     GINLINE Float ReadFloat();
 
-    GINLINE bool ReadU32(UInt32 *);
+    GINLINE bool ReadU32(UInt32 *dest);
 
     GINLINE int Tell();
     int GetTagEndPosition();
@@ -66,7 +60,6 @@ class GFxStream : public GFxLogBase<GFxStream>
     GINLINE GFile *GetUnderlyingFile();
 
     char *ReadString();
-
     char *ReadStringWithLength();
 
     void SyncFileStream();
@@ -158,7 +151,6 @@ class GFxStream : public GFxLogBase<GFxStream>
     UByte BuiltinBuffer[Stream_BufferSize];
 
     GINLINE bool EnsureBufferSize1();
-
     GINLINE bool EnsureBufferSize(SInt size);
 
     bool PopulateBuffer(SInt size);
@@ -168,16 +160,16 @@ class GFxStream : public GFxLogBase<GFxStream>
 bool GFxStream::EnsureBufferSize1()
 {
     Align();
-    if (((SInt)DataSize - (SInt)Pos) < 1)
+    if ((static_cast<SInt>(DataSize) - static_cast<SInt>(Pos)) < 1)
         return PopulateBuffer1();
     return true;
 }
 
-bool GFxStream::EnsureBufferSize(SInt sizeArg)
+bool GFxStream::EnsureBufferSize(SInt size)
 {
     Align();
-    if (((SInt)DataSize - (SInt)Pos) < sizeArg)
-        return PopulateBuffer(sizeArg);
+    if ((static_cast<SInt>(DataSize) - static_cast<SInt>(Pos)) < size)
+        return PopulateBuffer(size);
     return true;
 }
 
@@ -190,27 +182,27 @@ UByte GFxStream::ReadU8()
 UInt16 GFxStream::ReadU16()
 {
     EnsureBufferSize(sizeof(UInt16));
-    UInt16 valVar = (UInt16(pBuffer[Pos])) | (UInt16(pBuffer[Pos + 1] << 8));
+    UInt16 value = UInt16(pBuffer[Pos]) | UInt16(pBuffer[Pos + 1] << 8);
     Pos += sizeof(UInt16);
-    return valVar;
+    return value;
 }
 
 UInt32 GFxStream::ReadU32()
 {
     EnsureBufferSize(sizeof(UInt32));
-    UInt32 valVar = (UInt32(pBuffer[Pos])) | (UInt32(pBuffer[Pos + 1]) << 8) | (UInt32(pBuffer[Pos + 2]) << 16) |
-                    (UInt32(pBuffer[Pos + 3]) << 24);
+    UInt32 value = UInt32(pBuffer[Pos]) | (UInt32(pBuffer[Pos + 1]) << 8) | (UInt32(pBuffer[Pos + 2]) << 16) |
+                   (UInt32(pBuffer[Pos + 3]) << 24);
     Pos += sizeof(UInt32);
-    return valVar;
+    return value;
 }
 
-bool GFxStream::ReadU32(UInt32 *destArg)
+bool GFxStream::ReadU32(UInt32 *dest)
 {
     if (!EnsureBufferSize(sizeof(UInt32)))
         return false;
-    UInt32 vVar = ReadU32();
-    if (destArg)
-        *destArg = vVar;
+    UInt32 value = ReadU32();
+    if (dest)
+        *dest = value;
     return true;
 }
 
@@ -224,7 +216,7 @@ Float GFxStream::ReadFloat()
         UInt32 ival;
         Float fval;
     };
-    ival = (UInt32(pBuffer[Pos])) | (UInt32(pBuffer[Pos + 1]) << 8) | (UInt32(pBuffer[Pos + 2]) << 16) |
+    ival = UInt32(pBuffer[Pos]) | (UInt32(pBuffer[Pos + 1]) << 8) | (UInt32(pBuffer[Pos + 2]) << 16) |
            (UInt32(pBuffer[Pos + 3]) << 24);
     Pos += sizeof(Float);
     return fval;
@@ -232,23 +224,25 @@ Float GFxStream::ReadFloat()
 
 SInt8 GFxStream::ReadS8()
 {
-    return (SInt8)ReadU8();
+    return static_cast<SInt8>(ReadU8());
 }
+
 SInt16 GFxStream::ReadS16()
 {
-    return (SInt16)ReadU16();
+    return static_cast<SInt16>(ReadU16());
 }
+
 SInt32 GFxStream::ReadS32()
 {
-    return (SInt32)ReadU32();
+    return static_cast<SInt32>(ReadU32());
 }
 
 UInt GFxStream::ReadVariableCount()
 {
-    UInt countVar = ReadU8();
-    if (countVar == 0xFF)
-        countVar = ReadU16();
-    return countVar;
+    UInt count = ReadU8();
+    if (count == 0xFF)
+        count = ReadU16();
+    return count;
 }
 
 int GFxStream::Tell()

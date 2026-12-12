@@ -16,8 +16,6 @@
 #include "Gff4/Template.h"
 #include "Gff4/Block.h"
 
-// out of line in the exe: the template array's assignment
-// (RootedFile::CommitRootBlock 0x004DEB60 calls it)
 namespace Gff4
 {
 class TemplateView;
@@ -50,8 +48,8 @@ class File
     // ~File is implicit: RootedFile::~RootedFile 0x004DF490 inlines it (destroys
     // templates through 0x004DDC20); 0x004DDC70 is its out-of-line copy, emitted
     // where a caller did not inline it.
-    int DefineRootTemplate(void *templateByValue); // 0x004DEA20
-    int AddTemplate(void *templateByValue);        // 0x004DF230
+    int DefineRootTemplate(const Template &value); // 0x004DEA20
+    int AddTemplate(const Template &value);        // 0x004DF230
     void Reset();                                  // 0x004DEF00
     bool ConvertValue(File *srcFile, Block *src, unsigned srcOffset, TypeWord srcType, File *dstFile, Block *dst,
                       unsigned dstOffset, TypeWord dstType);                                 // 0x004DCF00
@@ -61,10 +59,10 @@ class File
                        Block **out); // 0x004DCB70
     Block *NewBlock(File *ctx, TypeWord typeWord, unsigned int count,
                     const void *data);                       // 0x004DA9B0
-    bool ReadTemplates(const void *data, unsigned int size); // 0x004DEF20
-    bool ReadBlockFromImage(const unsigned char *data, unsigned int size, unsigned int zero, TypeWord id,
+    bool ReadTemplates(FileHeader *data, unsigned int size); // 0x004DEF20
+    bool ReadBlockFromImage(const char *data, unsigned int size, unsigned int offset, TypeWord typeWord,
                             Block **out); // 0x004DD320
-    bool ReadValueFromImage(const unsigned char *data, unsigned int size, Block *block, unsigned int offset,
+    bool ReadValueFromImage(const char *data, unsigned int size, Block *block, unsigned int offset,
                             TypeWord typeWord); // 0x004DD520
     // the signatures each member's own matched file compiles to
     unsigned int GetStructAlignment(TemplateView *view); // 0x004D96A0
@@ -109,8 +107,8 @@ class File
         return def;
     }
     bool ExpandStructTemplates(unsigned int templateIndex); // 0x004DE0D0
-    int SetRootTemplate(void *templateByValue);             // 0x004DE780
-    int AddBuiltTemplate(const Template *templateByValue);  // 0x004DF060
+    int SetRootTemplate(const Template &value);             // 0x004DE780
+    int AddBuiltTemplate(const Template &value);            // 0x004DF060
     Block *NewInt32Value(const int *value);                 // 0x007025B0
     void *NewFloatValue(const float *value);                // 0x007025E0
     Block *NewUInt32Value(const unsigned int *value);       // 0x007028A0

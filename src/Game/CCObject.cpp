@@ -1232,7 +1232,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
     world.w = 1.0f;
     world.z += GetHeight(false);
     char inFront;
-    float *worldCoords = &world.x;
+    const Math::Vector4f &worldCoords = world;
     camera->ProjectToScreenInt(worldCoords, outX, outY, &inFront);
 
     if (!HasActiveCamera())
@@ -1284,7 +1284,7 @@ void CCObject::GetOffscreenIndicatorPosition(int *outX, int *outY)
         edge.z = nearestPoint.z;
         edge.w = 1.0f;
         char edgeInFront;
-        camera->ProjectToScreenInt(&edge.x, outX, outY, &edgeInFront);
+        camera->ProjectToScreenInt(edge, outX, outY, &edgeInFront);
     }
 }
 

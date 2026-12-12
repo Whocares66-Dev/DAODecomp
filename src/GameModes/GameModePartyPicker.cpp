@@ -7,7 +7,6 @@
 #include "AnimBase.h"
 #include "CCCreature.h"
 #include "VfxManager.h"
-
 #include "CCVisualEffect.h"
 #include "SmartData/Attribute.h"
 #include "VisualEffectParams.h"
@@ -70,14 +69,20 @@
 #include "Math/Vector4f.h"
 #include "ModuleResourceManager.h"
 #include "ECBase/ECDynArray.h"
-
 #include "Messages/DataStream.h"
 
-namespace Physics { class IPhysicsScene; }
+namespace GUI
+{
+void CopyEquipmentToPaperCreature(GraphicsStructures::Object *source, GraphicsStructures::Object *previous,
+                                  CCCreature *creature);
+}
+
+extern LodManager g_lodManager;
+extern CRules *g_rules;
+extern ECBase::ECString g_partyPickerName;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
 Vector3 g_partyPickerMouseOverTint;
-
-template <> void std::vector<unsigned int>::resize(size_type);
 
 Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
 
@@ -85,24 +90,10 @@ Messages::ClassInfo PanCameraLeftMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PanCameraRightMessage::s_classInfo = {-1, 0};
 
-extern LodManager g_lodManager;
-
 typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
 
-template <> inline std::vector<unsigned int>::~vector() throw()
-{
-    _Tidy();
-}
-
-template __declspec(noinline) GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int);
-
-namespace ECBase
-{
-template <> inline void ECDynArrayResizeDefault(std::vector<GameModePartyPicker::StageEntry> &v, unsigned int n)
-{
-    v.resize(n);
-}
-} // namespace ECBase
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);                          // 0x0063D330
+template __declspec(noinline) GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int); // 0x00765BF0
 
 inline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryArray &entries, unsigned int index)
 {
@@ -117,15 +108,6 @@ inline GameModePartyPicker::StageEntry *StageEntryOrDefault(StageEntryArray &ent
         return &entries.ElementAt(index);
     return &StageEntryArray::s_default;
 }
-
-inline const unsigned int &ObjIdConstAt(const ECBase::ECDynArray<unsigned int> &a, unsigned int n)
-{
-    if (n < a.size())
-        return static_cast<const std::vector<unsigned int> &>(a)[n];
-    return a.s_default;
-}
-
-extern CClientExoApp *g_clientExoApp;
 
 // FUNCTION: 0x00765360
 GameModePartyPicker::StageEntry::StageEntry()
@@ -432,7 +414,7 @@ void GameModePartyPicker::SelectEntry(StageEntry *entry)
         const ECBase::ECDynArray<unsigned int> &selected = *selectedPartyMember.GetValueAddress();
         for (; i < 4; ++i)
         {
-            if (ObjIdConstAt(selected, i) == 0xffffffffu)
+            if (selected[i] == 0xffffffffu)
                 break;
         }
         unsigned int creature = entry->creature;
@@ -467,16 +449,6 @@ void GameModePartyPicker::DeselectEntry(StageEntry *entry)
         chosenCount = chosenCount - 1;
         entry->RefreshTint();
     }
-}
-
-// From
-// src/GameModes/0x00766570_GameModePartyPicker_RegisterHandler_ExitPartyPickerMessage.cpp
-
-namespace GUI
-{
-void CopyEquipmentToPaperCreature(GraphicsStructures::Object *source, GraphicsStructures::Object *previous,
-                                  CCCreature *creature);
-
 }
 
 static inline GraphicsStructures::Object *EquipmentFromAnimation(AnimBase *animation)
@@ -723,12 +695,6 @@ bool GameModePartyPicker::HandleMessage(const ClearPartyPickerMessage &msg)
     return true;
 }
 
-extern CRules *g_rules;
-
-extern ECBase::ECString g_partyPickerName;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
 union PackedValue {
     __m128d doubles;
     __m128 floats;
@@ -788,9 +754,8 @@ void GameModePartyPicker::SetStageCamera()
     }
 
     float distance = s_distanceNarrow;
-    Graphics::ICamera *camera =
-        stageScene->GetCamera();
-    if (camera && camera->GetAspectRatio() >= 1.600000023841858)
+    Graphics::ICamera *camera = stageScene->GetCamera();
+    if (camera && camera->GetAspectRatio() >= 1.6f)
         distance = s_distanceWide;
 
     Math::Vector4f side, height, lateral, pos;
@@ -888,12 +853,12 @@ bool GameModePartyPicker::HandleMessage(const SelectPartyMemberUnderCursorMessag
 GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
 {
     World *world = g_clientExoApp->world;
-        Math::Vector4f vA;
-        Input::AxisPoint out;
-        Math::Vector4f vB;
-        Math::Vector4f vD;
-        Math::Vector4f dir;
-        World::RaycastHit hits[32];
+    Math::Vector4f vA;
+    Input::AxisPoint out;
+    Math::Vector4f vB;
+    Math::Vector4f vD;
+    Math::Vector4f dir;
+    World::RaycastHit hits[32];
     int id = 0x2b;
     Input::Get()->AxisPair(&out, &id);
     Graphics::ICamera *q = g_graphics->GetCurrentScene()->GetCamera();
@@ -1020,13 +985,7 @@ void GameModePartyPicker::ReadEntryRows()
 
 // FUNCTION: 0x0076A250 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
 
-// FUNCTION: 0x0076A270
-template <>
-inline SmartData::IAttribute *SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> > >::GetValue()
-{
-    return &(*container)[index];
-}
+// FUNCTION: 0x0076A270 SmartData::ArrayMemberIteratorImpl<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::GetValue
 
 // FUNCTION: 0x0076A2A0 ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator!=
 
@@ -1067,20 +1026,9 @@ inline void GameModePartyPicker::RegisterClass()
     }
 }
 
-// This copy constructor assigns the vector base after default construction.
-template <>
-
-// FUNCTION: 0x0076AB70
-ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(
-    const ECBase::ECDynArray<GameModePartyPicker::StageEntry> &other)
-{
-    std::vector<GameModePartyPicker::StageEntry>::operator=(other);
-}
+// FUNCTION: 0x0076AB70 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray
 
 // FUNCTION: 0x0076ABD0 ECBase::ECDynArray::Sort
-template void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
-    const PartyPickerEntryLess &);
-
 // FUNCTION: 0x0076AE60
 ECBase::ECDynArray<CCWayPoint *> SharedCharacterStage::GetObjectList()
 {
@@ -1181,6 +1129,14 @@ void GameModePartyPicker::SortAndPlaceEntries()
     }
 }
 
+// Stage entries use the one-argument vector resize at 0x0076AC30.
+// FUNCTION: 0x0076B3F0
+template <> ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+        resize(count);
+}
+
 // FUNCTION: 0x0076B450 ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear
 
 // FUNCTION: 0x0076B540 ECBase::ECDynArray<?>::FindOrAppend
@@ -1201,8 +1157,7 @@ void GameModePartyPicker::SortAndPlaceEntries()
 GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
     : GameMode(other), stageScene(other.stageScene), entries(other.entries), finished(other.finished),
       hoveredEntry(other.hoveredEntry), showing(other.showing), leaving(other.leaving), chosenCount(other.chosenCount),
-      savedCameraPosX(other.savedCameraPosX), savedCameraPosY(other.savedCameraPosY),
-      savedCameraPosZ(other.savedCameraPosZ), savedCameraOrientation(other.savedCameraOrientation),
+      savedCameraPosition(other.savedCameraPosition), savedCameraOrientation(other.savedCameraOrientation),
       savedCameraFov(other.savedCameraFov), phaseTimer(other.phaseTimer), lastSoundTime(other.lastSoundTime),
       scratchWaypoint(other.scratchWaypoint), v0e4(other.v0e4), v0f4(other.v0f4), v104(other.v104), v114(other.v114),
       selectedPartyMember(other.selectedPartyMember), mouseOverName(other.mouseOverName),
@@ -1212,10 +1167,9 @@ GameModePartyPicker::GameModePartyPicker(const GameModePartyPicker &other)
 
 // FUNCTION: 0x0076BAB0
 GameModePartyPicker::GameModePartyPicker(GameModeController *a, CameraRig *b)
-    : GameMode(a, b), entries(), savedCameraPosX(0.0f), savedCameraPosY(0.0f), savedCameraPosZ(0.0f),
-      savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f), lastSoundTime(0.0), v0e4(), v0f4(), v104(), v114(),
-      selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)), mouseOverName(ECBase::ECString()),
-      mouseOverDescription(ECBase::ECString()),
+    : GameMode(a, b), entries(), savedCameraPosition(), savedCameraOrientation(0.0f, 0.0f, 0.0f, 1.0f),
+      lastSoundTime(0.0), v0e4(), v0f4(), v104(), v114(), selectedPartyMember(ECBase::ECDynArray<unsigned int>(0)),
+      mouseOverName(ECBase::ECString()), mouseOverDescription(ECBase::ECString()),
       lockedPartyMembers(ECBase::ECDynArray<SmartData::Attribute<unsigned int> >(0))
 {
     modeNumber = 12;
@@ -1263,7 +1217,7 @@ void GameModePartyPicker::Leave(int arg)
     lockedPartyMembers.GetValueAddress()->Clear(0);
     lockedPartyMembers.NotifyObservers();
     cameraRig->ClearBehaviours();
-    cameraRig->SetPosition((const Math::Vector4f *)&savedCameraPosX, 0.0f, 0);
+    cameraRig->SetPosition(reinterpret_cast<const Math::Vector4f *>(&savedCameraPosition), 0.0f, 0);
     cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
     cameraRig->SetFOV(savedCameraFov, 0.0f, 0);
     CCModule *mod = g_clientExoApp->GetModule();
@@ -1278,13 +1232,6 @@ void GameModePartyPicker::Leave(int arg)
         DeactivateInputMode(0, L"GameModePartyPicker");
     }
     GameMode::Leave(arg);
-}
-
-template <>
-inline __declspec(noinline) SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Attribute(
-    unsigned int const &value) throw()
-    : InternalStorage<unsigned int>(value)
-{
 }
 
 static inline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute<unsigned> > &list,
@@ -1310,9 +1257,6 @@ static inline void SetSelectedPartyMember(
 // FUNCTION: 0x0076C170
 void GameModePartyPicker::BuildEntries()
 {
-    extern CRules *g_rules;
-    extern ECBase::ECString g_partyPickerName;
-
     CCParty *party = g_clientExoApp->GetParty();
     ECBase::ECString tableName = g_partyPickerName;
     if (g_clientExoApp->GetModule())
@@ -1383,7 +1327,7 @@ void GameModePartyPicker::BuildEntries()
 // FUNCTION: 0x0076C6B0
 SmartData::SmartObject *GameModePartyPicker::Clone()
 {
-    return (SmartData::SmartObject *)(new GameModePartyPicker(*this));
+    return new GameModePartyPicker(*this);
 }
 
 // FUNCTION: 0x0076C720
@@ -1473,19 +1417,11 @@ void GameModePartyPicker::Update(float dt)
 // Orders the stage marks by tag.
 struct Pred
 {
-    bool operator()(CCWayPoint *a, CCWayPoint *b) const
+    bool operator()(const CCWayPoint *a, const CCWayPoint *b) const
     {
-        return static_cast<const CCWayPoint *>(a)->tagText < (b)->tagText;
+        return a->tagText < b->tagText;
     }
 };
-
-static inline void SortStageMarks(ECBase::ECDynArray<CCWayPoint *> &marks, Pred pred)
-{
-    CCWayPoint **first;
-    CCWayPoint **last = std::_Checked_base(marks.end());
-    first = std::_Checked_base(marks.begin());
-    std::_Sort(first, last, last - first, pred);
-}
 
 static inline SharedCharacterStage *StageArea()
 {
@@ -1497,13 +1433,11 @@ void GameModePartyPicker::GatherStageMarks()
 {
     for (unsigned int i = 0; i < StageArea()->GetObjectList().size(); ++i)
     {
-        CCWayPoint *mark;
-        CCWayPoint *found;
-        mark = found = *StageArea()->GetObjectList().GetOrDefault(i);
-        if (found != 0)
+        CCWayPoint *mark = *StageArea()->GetObjectList().GetOrDefault(i);
+        if (mark != 0)
         {
-            const ECBase::ECString *source = &found->tagText;
-            ECBase::ECString tag = *source;
+            const ECBase::ECString &name = mark->tagText;
+            ECBase::ECString tag = name;
             if (tag.EqualsNoCase(L"char_tall", 9))
             {
                 if (v104.IndexOf(mark) == -1)
@@ -1524,9 +1458,9 @@ void GameModePartyPicker::GatherStageMarks()
             }
         }
     }
-    SortStageMarks(v0e4, Pred());
-    SortStageMarks(v0f4, Pred());
-    SortStageMarks(v104, Pred());
+    v0e4.Sort(Pred());
+    v0f4.Sort(Pred());
+    v104.Sort(Pred());
 }
 
 // FUNCTION: 0x0076CF40
@@ -1551,7 +1485,7 @@ void GameModePartyPicker::Enter()
 
     stageScene = g_clientExoApp->GetModule()->overrideArea->scene;
     GatherStageMarks();
-    _mm_store_ps(&savedCameraPosX, cameraRig->finalPosition.v);
+    _mm_store_ps(&savedCameraPosition.x, cameraRig->finalPosition.v);
     savedCameraOrientation = cameraRig->GetOrientation();
     savedCameraFov = cameraRig->GetFOV();
     g_clientExoApp->GetGUISystem()->ShowScene(0x22);
@@ -1586,10 +1520,3 @@ MapWithDescriptor DAT_00c3752c((LocString()));
 // FUNCTION: 0x00AD29B0 `dynamic initializer for 'DAT_00c37564''
 // FUNCTION: 0x00AD7D30 `dynamic atexit destructor for 'DAT_00c37564''
 MapWithDescriptor DAT_00c37564((LocString()));
-
-template <>
-inline bool SmartData::ArrayMemberIteratorImpl<
-    ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> > >::IsValid()
-{
-    return index >= 0 && index < (int)container->size();
-}

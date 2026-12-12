@@ -37,9 +37,9 @@ class SceneCamera : public Graphics::ICamera
     virtual float GetFar();                    // override slot 16, matched, 0x005377C0
     virtual void UnprojectScreenPoint(int x, int y, Math::Vector4f *outNear,
                                       Math::Vector4f *outFar); // override slot 17, matched, 0x00537870
-    virtual void ProjectToScreenInt(float *worldPoint, int *outX, int *outY,
+    virtual void ProjectToScreenInt(const Math::Vector4f &worldPoint, int *outX, int *outY,
                                     char *arg4); // override slot 18, matched, 0x00537850
-    virtual void ProjectToScreen(float *worldPoint, float *outX, float *outY,
+    virtual void ProjectToScreen(const Math::Vector4f &worldPoint, float *outX, float *outY,
                                  char *outClipZNotNegative);    // override slot 19, matched, 0x00537860
     virtual void GetFrustumCorners(Math::Vector4f *outCorners); // override slot 20, matched, 0x00537880
     virtual void GetFrustumPlanes(Math::Plane *planesOut);             // override slot 21, matched, 0x00A21F40

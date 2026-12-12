@@ -193,16 +193,6 @@ static inline void Dispatch(Fesl::MemberCallback *callback, Fesl::TxnPacket *res
         callback->storage.contextPlain(response, context);
 }
 
-static inline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, const void *bytes, unsigned size)
-{
-    Fesl::MemberCallback mcb;
-    memcpy(&mcb, &cb, sizeof(mcb));
-    if (mcb.statusDispatch)
-        mcb.statusDispatch(&mcb, data, bytes, size);
-    else if (mcb.storage.statusPlain)
-        mcb.storage.statusPlain(data, bytes, size);
-}
-
 static inline void Dispatch(Fesl::MemberCallback callback, Fesl::TxnPacket *response, void *context)
 {
     if (callback.contextDispatch)
@@ -211,12 +201,12 @@ static inline void Dispatch(Fesl::MemberCallback callback, Fesl::TxnPacket *resp
         callback.storage.contextPlain(response, context);
 }
 
-static inline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *value, void *data, int extra)
+static inline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *value, const void *data, unsigned size)
 {
     if (cb->statusDispatch)
-        cb->statusDispatch(cb, value, data, extra);
+        cb->statusDispatch(cb, value, data, size);
     else if (cb->storage.statusPlain)
-        cb->storage.statusPlain(value, data, extra);
+        cb->storage.statusPlain(value, data, size);
 }
 
 extern const char *DAT_00BF1490;
@@ -3969,7 +3959,7 @@ bool ErrorQueue::Pop(ErrorCase *out)
         out->statusCallback = cases[count].statusCallback;
         out->code = cases[count].code;
         out->statusCallbackContext = cases[count].statusCallbackContext;
-        out->callback = cases[count].callback;
+        out->payloadCallback = cases[count].payloadCallback;
         out->size = cases[count].size;
         memcpy(out->payload, cases[count].payload, out->size);
         return true;
@@ -3979,17 +3969,18 @@ bool ErrorQueue::Pop(ErrorCase *out)
 }
 
 // FUNCTION: 0x00420F30
-bool ErrorQueue::AddNewErrorCase(int code, FeslCallback callback, const void *payload, volatile unsigned size)
+bool ErrorQueue::AddNewErrorCase(int code, Fesl::MemberCallback callback, const void *payload, volatile unsigned size)
 {
     if (count == -1)
         count = 0;
     if (count < 10)
     {
         cases[count].code = code;
-        FeslCallback &dest = cases[count].callback;
-        dest.prefix = callback.prefix;
+        Fesl::MemberCallback &dest = cases[count].payloadCallback;
+        // The payload size is read before the final word of the callback is stored.
+        memcpy(&dest, &callback, sizeof(callback) - sizeof(callback.storage.words[3]));
         unsigned requested = size;
-        dest.word5 = callback.word5;
+        dest.storage.words[3] = callback.storage.words[3];
         unsigned length = requested;
         if (requested > 16)
         {
@@ -5133,9 +5124,9 @@ inline Fesl::Transactor::Transactor()
 {
 }
 
-static inline bool Valid(const FeslCallback &cb)
+static inline bool Valid(const Fesl::MemberCallback &cb)
 {
-    return cb.prefix.dispatchThunk || cb.prefix.callbackFunction;
+    return cb.dispatch || cb.storage.plain;
 }
 
 namespace Fesl
@@ -9814,7 +9805,7 @@ ErrorQueue::ErrorQueue()
     do
     {
         errorCase->statusCallback.Clear();
-        errorCase->callback.Clear();
+        errorCase->payloadCallback.Clear();
         errorCase->code = 0;
         errorCase->payload[0] = 0;
         errorCase->statusCallbackContext = 0;
@@ -11339,9 +11330,9 @@ void Fesl::TelemetryManagerImpl::vf10()
 {
     char buffer[0x100];
     TxnPacket request(buffer, 0x100);
-    static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf34(&request);
+    DAT_00C1D9E4->GetService0()->vf34(&request);
     void (TelemetryManagerImpl::*method)(TxnPacket *, int) = &TelemetryManagerImpl::FUN_004236F0;
-    TransactorImpl *transactor = static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00();
+    TransactorImpl *transactor = DAT_00C1D9E4->GetService0()->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
@@ -12036,8 +12027,8 @@ void FUN_0042EBD0()
 void Fesl::TelemetryManagerImpl::vf18()
 {
     DirtySDK::TelemApiStop(telemetry);
-    if (DAT_00C1D9E4->GetService0() && static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00())
-        static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00()->CancelByOwner(this);
+    if (DAT_00C1D9E4->GetService0() && DAT_00C1D9E4->GetService0()->vf00())
+        DAT_00C1D9E4->GetService0()->vf00()->CancelByOwner(this);
     connectionState = 2;
 }
 
@@ -12186,13 +12177,8 @@ void TransactorImpl::Idle(int now)
         FUN_004250D0();
 
     ErrorCase rec;
-    memset(rec.statusCallback.storage.words, 0, sizeof(rec.statusCallback.storage.words));
-    memset(&rec.callback.prefix.callbackFunction, 0,
-           sizeof(FeslCallback) - offsetof(FeslCallback, prefix.callbackFunction));
-    rec.statusCallback.dispatch = 0;
-    rec.statusCallback.receiver = 0;
-    rec.callback.prefix.dispatchThunk = 0;
-    rec.callback.prefix.callbackObject = 0;
+    rec.statusCallback.Clear();
+    rec.payloadCallback.Clear();
     rec.code = 0;
     rec.payload[0] = 0;
     rec.statusCallbackContext = 0;
@@ -12201,9 +12187,12 @@ void TransactorImpl::Idle(int now)
     {
         TxnPacket data;
         data.SetStatus(rec.code);
-        if (Valid(rec.callback))
-            Dispatch(rec.callback, &data, rec.payload, rec.size);
-        else if (rec.statusCallback.dispatch || rec.statusCallback.storage.plain)
+        if (Valid(rec.payloadCallback))
+        {
+            Fesl::MemberCallback callback = rec.payloadCallback;
+            DispatchStatus(&callback, &data, rec.payload, rec.size);
+        }
+        else if (Valid(rec.statusCallback))
             Dispatch(rec.statusCallback, &data, rec.statusCallbackContext);
     }
 
@@ -12248,9 +12237,9 @@ Fesl::TitleParametersImpl *ServiceHubImpl::GetTitleParameters()
 typedef ServiceHubImpl::Registrations::fixed_allocator_type RegistrationPool;
 
 // FUNCTION: 0x0042F930
-void *ServiceHubImpl::GetService0()
+Fesl::AccountService *ServiceHubImpl::GetService0()
 {
-    return services[0];
+    return static_cast<Fesl::AccountService *>(services[0]);
 }
 
 // FUNCTION: 0x0042F940
@@ -12717,17 +12706,16 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
                              "payload truncated from %d down to %d bytes\n",
                              size, 16);
     }
-    const FeslCallback &queued = *reinterpret_cast<const FeslCallback *>(callback);
     if (request->GetStatusValue())
     {
-        errors.AddNewErrorCase(-0x67, queued, payload, length);
+        errors.AddNewErrorCase(-0x67, *callback, payload, length);
         return;
     }
 
     int owner = request->GetUnk28();
     if (owner != stateNotifier->GetValue())
     {
-        errors.AddNewErrorCase(-0x69, queued, payload, length);
+        errors.AddNewErrorCase(-0x69, *callback, payload, length);
     }
     else
     {
@@ -12747,7 +12735,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         if (!transaction->debugError)
         {
             if (FUN_0042FB90(request, "->N"))
-                errors.AddNewErrorCase(-0x6f, queued, payload, length);
+                errors.AddNewErrorCase(-0x6f, *callback, payload, length);
         }
         else
         {

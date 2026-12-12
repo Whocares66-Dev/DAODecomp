@@ -105,7 +105,7 @@ Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 
 // From src/Rendering/0x00465700_Renderer_ICameraInternal_ProjectToScreenInt.cpp
 // FUNCTION: 0x00465700
-void Renderer::ICameraInternal::ProjectToScreenInt(float *world, int *x, int *y, char *inFront)
+void Renderer::ICameraInternal::ProjectToScreenInt(const Math::Vector4f &world, int *x, int *y, char *inFront)
 {
     {
         float screenX, screenY;
@@ -292,29 +292,21 @@ float *Renderer::ICameraInternal::GetRight(float *out)
 
 // From src/Rendering/0x00465BB0_Renderer_ICameraInternal_ProjectToScreen.cpp
 // FUNCTION: 0x00465BB0
-void Renderer::ICameraInternal::ProjectToScreen(float *world, float *x, float *y, char *inFront)
+void Renderer::ICameraInternal::ProjectToScreen(const Math::Vector4f &world, float *x, float *y, char *inFront)
 {
     Math::Vector4f v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
     v.w = 1.0f;
-    int tmp[4];
-    Math::Vector4f *r = (Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4((float *)tmp, view.m, world);
-    if (&v != r)
-    {
-        v = *r;
-    }
+    Math::Vector4f tmp;
+    v = *Math::Matrix4x4f::MultiplyVector4(&tmp, view, world);
     if (projectionDirty)
     {
         BuildProjection();
         projectionDirty = false;
     }
-    r = (Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4((float *)tmp, projection.m, &v.x);
-    if (&v != r)
-    {
-        v = *r;
-    }
+    v = *Math::Matrix4x4f::MultiplyVector4(&tmp, projection, v);
     float zero = 0.0f;
     int front = (v.z >= zero);
     *inFront = (char)front;

@@ -1,9 +1,7 @@
 #pragma once
-// Drafted by tools/gen_headers.py for GraphicsStructures::MeshParticle: verify
-// and fix; every line is from what matched files prove. sizeof 0x60
-// (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// GraphicsStructures::MeshParticle, 0x60 bytes, 16-byte aligned. The emitter
+// copies each field separately, leaving the alignment gaps untouched.
 #include "Math/Vector4f.h"
-#include <stddef.h>
 class Quaternion;
 
 namespace GraphicsStructures
@@ -16,11 +14,11 @@ class MeshParticle
   public:
     static float s_twoPi; // 0x00BF9380
     void ApplyMovementSpread(const EmitterParameters *parameters, const EmitterUpdateContext *__restrict emitter,
-                             float dt) __restrict;         // 0x005ACB00
-    void GetOrientation(Quaternion *outQuat, const float *dir); // 0x005ACA20
-    void InitRoll(void *unused, const EmitterParameters *params, float base, float range,
+                             float dt) __restrict;                             // 0x005ACB00
+    void GetOrientation(Quaternion *outQuat, const Math::Vector4f *direction); // 0x005ACA20
+    void InitRoll(const EmitterUpdateContext *emitter, const EmitterParameters *params, float base, float range,
                   const Quaternion *emitterRotation); // 0x005AC9A0
-    __forceinline MeshParticle &operator=(const MeshParticle &o)
+    MeshParticle &operator=(const MeshParticle &o)
     {
         position.v = o.position.v;
         velocity.v = o.velocity.v;
@@ -40,16 +38,16 @@ class MeshParticle
     void UpdateSpinAndMovementSpread(const EmitterUpdateContext *emitter, const EmitterParameters *params,
                                      float dt); // 0x005ACCE0
 
-    Math::Vector4f position;     // +0x0 structs.csv
-    Math::Vector4f velocity;     // +0x10 structs.csv
-    float age;                   // +0x20 structs.csv
-    float inverseLife;           // +0x24 structs.csv
-    float scale;                 // +0x28 structs.csv
-    float rotationSpeed;         // +0x2C structs.csv
-    float flipbookPosition;      // +0x30 structs.csv
+    Math::Vector4f position;     // +0x00
+    Math::Vector4f velocity;     // +0x10
+    float age;                   // +0x20
+    float inverseLife;           // +0x24
+    float scale;                 // +0x28
+    float rotationSpeed;         // +0x2C
+    float flipbookPosition;      // +0x30
                                  // +0x34 alignment padding (a copy leaves it)
-    Math::Vector4f spinAxis;     // +0x40 structs.csv
-    float spinAngle;             // +0x50 structs.csv
-    bool movementSpreadDisabled; // +0x54 structs.csv
+    Math::Vector4f spinAxis;     // +0x40
+    float spinAngle;             // +0x50
+    bool movementSpreadDisabled; // +0x54
 };
 } // namespace GraphicsStructures

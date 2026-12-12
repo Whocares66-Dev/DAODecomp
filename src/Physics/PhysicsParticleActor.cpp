@@ -420,8 +420,7 @@ float *Physics::PhysicsParticleActor::GetRandomPointInside(float *out)
 // FUNCTION: 0x0081A880
 bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePrototype *proto)
 {
-    BoxShapePrototype *boxProto = (BoxShapePrototype *)proto;
-    Vector3 &dims = *(Vector3 *)&boxProto->vec0E0;
+    const Vector3f &dims = static_cast<BoxShapePrototype *>(proto)->dimensions;
     if (!(dims.x <= 0.0f) && !(dims.y <= 0.0f) && !(dims.z <= 0.0f))
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;

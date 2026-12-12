@@ -10,6 +10,7 @@
 
 #include "GraphicsStructures/SpeedTreeForest.h"
 
+#include "SpeedTree.h"
 #include "CClientExoApp.h"
 #include "CInstancePhysicsNode.h"
 #include "CSpeedTreeRT.h"
@@ -66,7 +67,6 @@
 #include "Renderer/SOSMResetInvisibles.h"
 #include "Renderer/VertexStreamList.h"
 #include "Resources.h"
-#include "SpeedTree.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "SpeedTree/FartherFromPoint.h"
 #include "String/String.h"
@@ -1038,12 +1038,9 @@ Physics::ShapePrototype::~ShapePrototype()
 }
 
 // FUNCTION: 0x0052D2E0
-Physics::BoxShapePrototype::BoxShapePrototype(float *src)
-    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f))
+Physics::BoxShapePrototype::BoxShapePrototype(const Vector3f &src)
+    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f)), dimensions(src)
 {
-    unkE0 = src[0];
-    unkE4 = src[1];
-    unkE8 = src[2];
 }
 
 // FUNCTION: 0x0052D380
@@ -2384,7 +2381,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                     dims.x = dx;
                     dims.y = dy;
                     dims.z = dz;
-                    shape = new Physics::BoxShapePrototype(&dims.x);
+                    shape = new Physics::BoxShapePrototype(dims);
                     break;
                 }
                 case 0:

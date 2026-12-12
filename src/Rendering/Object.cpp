@@ -865,54 +865,54 @@ void GraphicsStructures::Object::GetWorldBoundingBoxCorners(Math::Vector4f *c0, 
     v.z = boundsMax.z;
     v.w = 1.0f;
     *c1 = v;
-    *c1 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c1->x);
+    *c1 = *Math::Matrix4x4f::MultiplyVector4(&v, mat, *c1);
 
     v.x = boundsMin.x;
     v.y = boundsMin.y;
     v.z = boundsMax.z;
     v.w = 1.0f;
     *c2 = v;
-    *c2 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c2->x);
+    *c2 = *Math::Matrix4x4f::MultiplyVector4(&v, mat, *c2);
 
     v.x = boundsMin.x;
     v.y = boundsMax.y;
     v.z = boundsMax.z;
     v.w = 1.0f;
     *c3 = v;
-    *c3 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c3->x);
+    *c3 = *Math::Matrix4x4f::MultiplyVector4(&v, mat, *c3);
 
     v.x = boundsMax.x;
     v.y = boundsMax.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
     *c4 = v;
-    *c4 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c4->x);
+    *c4 = *Math::Matrix4x4f::MultiplyVector4(&v, mat, *c4);
 
     v.x = boundsMax.x;
     v.y = boundsMin.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
     *c5 = v;
-    *c5 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c5->x);
+    *c5 = *Math::Matrix4x4f::MultiplyVector4(&v, mat, *c5);
 
     v.x = boundsMin.x;
     v.y = boundsMax.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
     *c7 = v;
-    *c7 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&v.x, mat.m, &c7->x);
+    *c7 = *Math::Matrix4x4f::MultiplyVector4(&v, mat, *c7);
 
     Math::Vector4f tmp2;
     v.x = boundsMax.x;
     v.y = boundsMax.y;
     v.z = boundsMax.z;
     v.w = 1.0f;
-    *c0 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&tmp2.x, mat.m, &v.x);
+    *c0 = *Math::Matrix4x4f::MultiplyVector4(&tmp2, mat, v);
     v.x = boundsMin.x;
     v.y = boundsMin.y;
     v.z = boundsMin.z;
     v.w = 1.0f;
-    *c6 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&tmp2.x, mat.m, &v.x);
+    *c6 = *Math::Matrix4x4f::MultiplyVector4(&tmp2, mat, v);
 }
 
 // FUNCTION: 0x00543400 GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor
@@ -1968,13 +1968,11 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
         sc.x = scale;
         sc.y = scale;
         sc.z = scale;
-        // Raw output storage avoids the header's nontrivial default constructor.
-        int matrixStorage[16];
-        Math::Matrix4x4f &matrix = *(Math::Matrix4x4f *)matrixStorage;
+        Math::Matrix4x4f matrix;
         Math::Matrix4x4f::FromQuaternionTranslationScale(&matrix, &orientation.x, &pos.x, &sc.x);
-        Math::Matrix4x4f::Row mid = {Midpoint(boundsMin.x, diff.x), Midpoint(boundsMin.y, diff.y),
-                                     Midpoint(boundsMin.z, diff.z), 1.0f};
-        outCenter->NormalizedW(Math::Matrix4x4f::MultiplyVector4(&diff.x, matrix.m, &mid.x));
+        Math::Vector4f mid(Midpoint(boundsMin.x, diff.x), Midpoint(boundsMin.y, diff.y), Midpoint(boundsMin.z, diff.z),
+                           1.0f);
+        outCenter->NormalizedW(&Math::Matrix4x4f::MultiplyVector4(&diff, matrix, mid)->x);
         if (tracked && trackedNode)
         {
             diff.x = place.x;
@@ -2210,11 +2208,8 @@ void GraphicsStructures::Object::BakeStatic()
         c.y = (diff.y / 2.0) + boundsMin.y;
         c.z = (diff.z / 2.0) + boundsMin.z;
         c.w = 1.0f;
-        float *r = Math::Matrix4x4f::MultiplyVector4(&diff.x, mat.Floats(), &c.x);
-        if (&boundingSphereCenter != (Math::Vector4f *)r)
-        {
-            boundingSphereCenter = *(Math::Vector4f *)r;
-        }
+        Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&diff, mat, c);
+        boundingSphereCenter = *r;
         boundingSphereRadius = (float)(len * 0.5);
         SetFlagBits(0x20000);
     }
@@ -3945,20 +3940,20 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         sc.x = scale;
         sc.y = scale;
         sc.z = scale;
-        Math::Vector4f m[4];
-        Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)&m, &orientation.x, &place.x, &sc.x);
+        Math::Matrix4x4f m;
+        Math::Matrix4x4f::FromQuaternionTranslationScale(&m, &orientation.x, &place.x, &sc.x);
         Math::Vector4f v;
         v.x = minOut[0];
         v.y = minOut[1];
         v.z = minOut[2];
         v.w = 1.0f;
         Math::Vector4f res;
-        float *r = Math::Matrix4x4f::MultiplyVector4(&res.x, (float *)&m, &v.x);
+        Math::Vector4f *r = Math::Matrix4x4f::MultiplyVector4(&res, m, v);
         Math::Vector4f q;
-        q.x = r[0];
-        q.y = r[1];
-        q.z = r[2];
-        q.w = r[3];
+        q.x = r->x;
+        q.y = r->y;
+        q.z = r->z;
+        q.w = r->w;
         q.NormalizeW();
         *(__m128 *)minOut = q.v;
 
@@ -3966,11 +3961,11 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
         v.y = maxOut[1];
         v.z = maxOut[2];
         v.w = 1.0f;
-        r = Math::Matrix4x4f::MultiplyVector4(&res.x, (float *)&m, &v.x);
-        q.x = r[0];
-        q.y = r[1];
-        q.z = r[2];
-        q.w = r[3];
+        r = Math::Matrix4x4f::MultiplyVector4(&res, m, v);
+        q.x = r->x;
+        q.y = r->y;
+        q.z = r->z;
+        q.w = r->w;
         q.NormalizeW();
         *(__m128 *)maxOut = q.v;
     }
