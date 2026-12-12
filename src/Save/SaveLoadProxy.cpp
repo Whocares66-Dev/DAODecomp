@@ -263,6 +263,10 @@ SaveFileInfo::~SaveFileInfo()
 {
 }
 
+// FUNCTION: 0x006CBBF0 [thunk]:SaveFileInfo::`vector deleting destructor'
+// FUNCTION: 0x006CBC00 [thunk]:SaveFileInfo::`vector deleting destructor'
+// FUNCTION: 0x006CBC10 [thunk]:SaveFileInfo::`vector deleting destructor'
+
 // FUNCTION: 0x006CBC20
 HeroInfo::~HeroInfo()
 {
@@ -287,6 +291,10 @@ template <class T> inline T &DynArrayAt(ECBase::ECDynArray<T> &arr, unsigned ind
         return DynArrayElementAt(arr, index, begin);
     return ECBase::ECDynArray<T>::s_default;
 }
+
+// FUNCTION: 0x006CBD40 [thunk]:HeroInfo::`vector deleting destructor'
+// FUNCTION: 0x006CBD50 [thunk]:HeroInfo::`vector deleting destructor'
+// FUNCTION: 0x006CBD60 [thunk]:HeroInfo::`vector deleting destructor'
 
 // From src/Save/0x006CBF10_SaveLoadProxy_ChooseHero.cpp
 // FUNCTION: 0x006CBF10
@@ -486,6 +494,8 @@ SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned __int64 ke
     AddNamedMember(L"LastPlayed", &lastPlayed);
 }
 
+// FUNCTION: 0x006CCF10 SaveFileInfo::`scalar deleting destructor'
+
 // FUNCTION: 0x006CCF30
 HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
     : timestamp(time), m60(0), m70(ECBase::ECString()), m98(name), mB4(LocString()), mE8(0), mF8(LocString()),
@@ -505,6 +515,8 @@ HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
     AddNamedMember(L"Screenshot", &m1E4);
 }
 
+// FUNCTION: 0x006CD590 HeroInfo::`scalar deleting destructor'
+
 // FUNCTION: 0x006CD760 DefaultSet<int>::Contains
 
 // An attribute's value reset in place; the pointer stays for the reads below.
@@ -522,6 +534,8 @@ template <class A> static inline LocString *ResetText(A &attribute, const LocStr
 
 // FUNCTION: 0x006CD7A0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
+// FUNCTION: 0x006CD810 [thunk]:SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x006CD820 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
 
 // FUNCTION: 0x006CD870 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName
@@ -532,7 +546,11 @@ template <class A> static inline LocString *ResetText(A &attribute, const LocStr
 
 // FUNCTION: 0x006CD940 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<SaveFileInfo *> >::GetValue
 
+// FUNCTION: 0x006CD980 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+
 // FUNCTION: 0x006CDA00 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
+// FUNCTION: 0x006CDA70 [thunk]:SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
 // FUNCTION: 0x006CDA80 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName
 
@@ -541,6 +559,8 @@ template <class A> static inline LocString *ResetText(A &attribute, const LocStr
 // FUNCTION: 0x006CDB40 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x006CDB60 SmartData::Attribute<ECBase::ECDynArray<HeroInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// FUNCTION: 0x006CDB90 SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x006CDE50
 void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
@@ -886,6 +906,10 @@ SaveLoadProxy::~SaveLoadProxy()
     ClearHeroList();
 }
 
+// FUNCTION: 0x006D03F0 [thunk]:SaveLoadProxy::`vector deleting destructor'
+// FUNCTION: 0x006D0400 [thunk]:SaveLoadProxy::`vector deleting destructor'
+// FUNCTION: 0x006D0410 [thunk]:SaveLoadProxy::`vector deleting destructor'
+
 // From src/Save/0x006D0420_SaveLoadProxy_GetClassInfo.cpp
 // FUNCTION: 0x006D0420
 inline Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
@@ -1142,6 +1166,8 @@ void SaveLoadProxy::RefreshSaves()
 // From
 // src/Save/0x006D14B0_SaveLoadProxy_RegisterHandler_RefreshHeroesForImportMessage.cpp
 
+// FUNCTION: 0x006D15B0 SaveLoadProxy::`scalar deleting destructor'
+
 // From src/Save/0x006D15D0_SaveLoadProxy_ChooseHeroAndRefreshSaves.cpp
 // FUNCTION: 0x006D15D0
 void SaveLoadProxy::ChooseHeroAndRefreshSaves()
@@ -1360,8 +1386,7 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
         return done;
     if (kind != ManualSave)
         saveName.Set(g_emptyString);
-    ECBase::ECString *flag = saveName.GetValueAddress();
-    g_clientExoApp->BeginSave(slot, kind, const_cast<ECBase::ECString *>(&message.name), flag);
+    g_clientExoApp->BeginSave(slot, kind, message.name, *saveName.GetValueAddress());
     saveName.Set(g_emptyString);
     SetMode(0);
     done = true;
@@ -1517,3 +1542,8 @@ SaveLoadProxy::SaveLoadProxy()
         SaveLoadProxy::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x00AD7210 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<HeroInfo *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7220 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<SaveFileInfo *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD15B0 `dynamic initializer for 'ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::s_default''
+// FUNCTION: 0x00AD7230 `dynamic atexit destructor for 'ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::s_default''

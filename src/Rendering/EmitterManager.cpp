@@ -115,7 +115,7 @@ void Renderer::EmitterManager::BeginUpdate(Graphics::ISceneInstance *scene, ICam
                 }
                 if (p)
                 {
-                    p->OnContact(&contacts[i].point.x, &contacts[i].normal.x);
+                    p->OnContact(contacts[i].point, contacts[i].normal);
                 }
             }
         }

@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x00571520..0x00572500 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The first two getters share code with other classes. The first distinct blueprint function is at 0x00571520.
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
@@ -37,7 +36,18 @@ extern template void std::vector<GraphicsStructures::ModelExport>::resize(unsign
                                                                           GraphicsStructures::ModelExport);
 
 template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
-template __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Reserve(unsigned int);
+
+// FUNCTION: 0x00571500
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetBindMatrix()
+{
+    return &bindMatrix;
+}
+
+// FUNCTION: 0x00571510
+ECBase::ECString *GraphicsStructures::ObjectNodeBlueprint::GetName()
+{
+    return &name;
+}
 
 // FUNCTION: 0x00571520
 void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(Graphics::MemoryFootprintTally *collector)
@@ -96,7 +106,7 @@ int GraphicsStructures::ObjectNodeBlueprint::GetFilteredTreeSize()
 bool GraphicsStructures::ObjectNodeBlueprint::UpdateNodeTree(ObjectNode *node, char **a, Object *b, ObjectBlueprint *c,
                                                              Graphics::GraphicsDriver *d)
 {
-    bool result = *GetAddress_0xC0() == *node->blueprint->GetAddress_0xC0();
+    bool result = *GetName() == *node->blueprint->GetName();
     unsigned ni = 0;
     unsigned bi = 0;
     unsigned nodeCount = node->children.size();
@@ -207,6 +217,8 @@ bool GraphicsStructures::Morph::HasNode(const ECBase::ECString *name)
     return nodes.HasKey(*name);
 }
 
+// FUNCTION: 0x00571B80 std::vector<GraphicsStructures::Object::ExportCopy>::reserve
+
 // FUNCTION: 0x00571CA0
 GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
 {
@@ -226,6 +238,160 @@ GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
     }
 }
 
+// Base node type queries return false or null unless the derived blueprint overrides them.
+namespace GraphicsStructures
+{
+bool ObjectNodeBlueprint::vf20()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsMesh()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsBone()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsPointLight()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsAmbientLight()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsLightProbe()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsEmitter()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsTerrain()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsCloth()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsCrust()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsUsePoint()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsSnaptoPoint()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsEmitterTarget()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsWeapontrail()
+{
+    return false;
+}
+
+bool ObjectNodeBlueprint::IsEmitterGroup()
+{
+    return false;
+}
+
+ObjectNodeMeshBlueprint *ObjectNodeBlueprint::vf68()
+{
+    return 0;
+}
+
+ObjectNodeMeshBlueprint *ObjectNodeBlueprint::GetMeshBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetBoneBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetPointLightBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetAmbientLightBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeLightProbeBlueprint *ObjectNodeBlueprint::GetLightProbeBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetEmitterBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetTerrainBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeClothBlueprint *ObjectNodeBlueprint::GetClothBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetCrustBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetUsePointBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetSnaptoPointBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetEmitterTargetBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetWeapontrailBlueprint()
+{
+    return 0;
+}
+
+ObjectNodeBlueprint *ObjectNodeBlueprint::GetEmitterGroupBlueprint()
+{
+    return 0;
+}
+} // namespace GraphicsStructures
+
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
 {
@@ -237,22 +403,10 @@ void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(Object *, GraphicsS
 {
 }
 
-// folded in the exe with Stub::GetAddress_0x40 (0x00571500)
-Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
-{
-    return &bindMatrix;
-}
-
 // folded in the exe with Stub::GetAddress_0x80 (0x00533030)
-Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x80()
+Math::Matrix4x4f *GraphicsStructures::ObjectNodeBlueprint::GetInverseBindMatrix()
 {
     return &bindInverseMatrix;
-}
-
-// folded in the exe with Stub::GetAddress_0xC0 (0x00571510)
-ECBase::ECString *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0xC0()
-{
-    return &name;
 }
 
 // folded in the exe with 0x006EF100
@@ -381,7 +535,7 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(const Multithreading::S
     }
 
     Vector3 sum(0.0f, 0.0f, 0.0f);
-    ECBase::ECString *key = GetAddress_0xC0();
+    ECBase::ECString *key = GetName();
     bool hasNode = morph.Get()->HasNode(key);
     const ModelWeights &modelWeights = *weights;
     for (unsigned i = 0; i < modelWeights.size(); ++i)

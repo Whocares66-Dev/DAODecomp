@@ -32,6 +32,7 @@ namespace GdaTables
 ECBase::ECHashMap<int, ECBase::ECString> s_animNameById;
 
 // FUNCTION: 0x00AD0150 GdaTables::`dynamic initializer for 's_animIdByName''
+// FUNCTION: 0x00AD6330 GdaTables::`dynamic atexit destructor for 's_animIdByName''
 ECBase::ECHashMap<ECBase::ECString, int> s_animIdByName;
 
 } // namespace GdaTables

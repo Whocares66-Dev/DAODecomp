@@ -1996,3 +1996,8 @@ bool AddInsManager::LoadAddIns()
     hasCompletedAddInLoad = true;
     return result;
 }
+
+// FUNCTION: 0x00AD03A0 `dynamic initializer for 'g_addInsManager''
+// FUNCTION: 0x00AD03C0 `dynamic initializer for 'ECBase::ECDynArray<AddInXmlEntry>::s_default''
+// FUNCTION: 0x00AD6490 `dynamic atexit destructor for 'ECBase::ECDynArray<AddInXmlEntry>::s_default''
+// FUNCTION: 0x00AD64A0 `dynamic atexit destructor for 'g_addInsManager''

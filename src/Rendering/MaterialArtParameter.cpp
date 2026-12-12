@@ -374,3 +374,8 @@ ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialArtVector4f::GetValuePoi
 {
     return &values;
 }
+
+ECBase::PoolCharString *Graphics::MaterialArtTexture::GetSamplerName()
+{
+    return &samplerName;
+}

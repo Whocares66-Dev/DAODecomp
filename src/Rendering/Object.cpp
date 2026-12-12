@@ -65,7 +65,8 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Material.h"
-#include "Umbra/ReferenceCount.h"
+#include "Renderer/UmbraBinding.h"
+#include "Umbra/OBBModel.h"
 #include "GraphicsStructures/LightmapRecord.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "FacialAnimation/FacialAnimationManager.h"
@@ -303,23 +304,6 @@ static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst
 
 template __declspec(noinline) void std::vector<Animation::ModelAnimationTree *>::resize(size_type);
 
-namespace
-{
-struct ObjectUmbraProxy
-{
-    union {
-        Umbra::Object *primaryObject;
-        Umbra::ReferenceCount *primaryRef;
-    };
-    union {
-        Umbra::Object *secondaryObject;
-        Umbra::ReferenceCount *secondaryRef;
-    };
-    Umbra::ReferenceCount *model;
-    bool castsShadow;
-};
-
-} // namespace
 __forceinline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
 {
     if (value.valueType > 3)
@@ -394,7 +378,7 @@ Physics::PhysicsObject *GraphicsStructures::Object::DetachPhysicsObject()
 // FUNCTION: 0x005427B0
 bool GraphicsStructures::Object::AttachToObjectNodeByHandle(ECBase::ECString *handle, const ECBase::ECString *nodeName)
 {
-    Object *object = static_cast<Object *>(GraphicsStructures::GetManager()->GetObject(handle));
+    Object *object = GraphicsStructures::GetManager()->GetObject(handle);
     if (object == 0)
     {
         return false;
@@ -414,7 +398,7 @@ bool GraphicsStructures::Object::DetachFromObjectNodeByHandle(ECBase::ECString *
                                                               const ECBase::ECString *nodeName)
 {
     GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
-    Object *target = static_cast<Object *>(manager->GetObject(handle));
+    Object *target = manager->GetObject(handle);
     if (target == 0)
         return false;
     ObjectNode *node = target->FindNodeByName(nodeName);
@@ -429,7 +413,7 @@ bool GraphicsStructures::Object::AttachEmitterTargetToObjectNode(const ECBase::E
                                                                  const ECBase::ECString *targetNodeName)
 {
     GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
-    Object *target = static_cast<Object *>(manager->GetObject(targetHandle));
+    Object *target = manager->GetObject(targetHandle);
     if (target == 0)
     {
         return false;
@@ -1006,22 +990,22 @@ int GraphicsStructures::Object::IntersectTriggerPolygonSegment(const Math::Vecto
 // FUNCTION: 0x00543B40
 void GraphicsStructures::Object::SyncUmbraProxyVisibility()
 {
-    ObjectUmbraProxy *p = static_cast<ObjectUmbraProxy *>(umbraProxy);
+    Renderer::UmbraBinding *p = umbraProxy;
     if (p == 0)
     {
         return;
     }
     bool visible = (flags & 1) != 0 && (flags & 2) == 0;
     bool shadow = (flags & 0x4000) == 0x4000;
-    p->primaryObject->set(0, visible);
-    if (p->castsShadow != 0)
+    p->object->set(0, visible);
+    if (p->enabled != 0)
     {
-        p->primaryObject->set(8, shadow);
+        p->object->set(8, shadow);
     }
-    if (p->secondaryObject != 0)
+    if (p->shadowObject != 0)
     {
         bool both = visible && shadow;
-        p->secondaryObject->set(0, both);
+        p->shadowObject->set(0, both);
     }
 }
 
@@ -1981,7 +1965,7 @@ void GraphicsStructures::Object::vfunction12(int value)
 // From
 // src/Rendering/0x00545C90_GraphicsStructures_Object_GetSingleMeshInterface.cpp
 // FUNCTION: 0x00545C90
-void *GraphicsStructures::Object::GetSingleMeshInterface()
+GraphicsStructures::IObjectNodeMesh *GraphicsStructures::Object::GetSingleMeshInterface()
 {
     ObjectNodeMesh *found = 0;
     int count = renderableNodes.InlineSize();
@@ -1995,7 +1979,7 @@ void *GraphicsStructures::Object::GetSingleMeshInterface()
             found = static_cast<ObjectNodeMesh *>(node);
         }
     }
-    return static_cast<IObjectNodeMesh *>(found);
+    return found;
 }
 
 // From src/Rendering/0x00545D20_GraphicsStructures_Object_HasNodeOfKind.cpp
@@ -3517,7 +3501,7 @@ done:
         float radius;
         if (GetWorldBoundingSphere(&center, &radius))
         {
-            Umbra::Object *proxy = static_cast<ObjectUmbraProxy *>(umbraProxy)->primaryObject;
+            Umbra::Object *proxy = umbraProxy->object;
             Math::Matrix4x4f m2;
             Math::Vector4f rs;
             rs.x = radius;
@@ -3529,8 +3513,8 @@ done:
             m2.m32 = center.z;
             Math::Matrix4x4f cell = m2;
             proxy->setObjectToCellMatrix(cell.m);
-            if (static_cast<ObjectUmbraProxy *>(umbraProxy)->secondaryObject != 0)
-                static_cast<ObjectUmbraProxy *>(umbraProxy)->secondaryObject->setObjectToCellMatrix(cell.m);
+            if (umbraProxy->shadowObject != 0)
+                umbraProxy->shadowObject->setObjectToCellMatrix(cell.m);
         }
     }
     return result;
@@ -5017,24 +5001,24 @@ GraphicsStructures::Object::~Object()
         scene->RemoveObject(this, 0);
         scene = 0;
     }
-    ObjectUmbraProxy *p = static_cast<ObjectUmbraProxy *>(umbraProxy);
+    Renderer::UmbraBinding *p = umbraProxy;
     if (p)
     {
-        if (p->primaryObject)
+        if (p->object)
         {
-            operator delete(p->primaryRef->getUserPointer());
-            p->primaryRef->release();
+            operator delete(p->object->getUserPointer());
+            p->object->release();
         }
         if (p->model)
         {
             p->model->release();
         }
-        if (p->secondaryObject)
+        if (p->shadowObject)
         {
-            operator delete(p->secondaryRef->getUserPointer());
-            p->secondaryRef->release();
+            operator delete(p->shadowObject->getUserPointer());
+            p->shadowObject->release();
         }
-        operator delete(p);
+        delete p;
     }
     umbraProxy = 0;
     if (animationTask)

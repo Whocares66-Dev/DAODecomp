@@ -73,8 +73,7 @@ void AnimBase::AddModelToScene(Graphics::IBaseObject *model)
 {
     if (sceneInstance != 0 && model != 0)
     {
-        GraphicsStructures::Object *obj =
-            &static_cast<GraphicsStructures::Object &>(*model);
+        GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(model);
         if (obj->GetScene() == 0)
         {
             sceneInstance->AddObject(model, true);
@@ -318,15 +317,15 @@ bool AnimBase::SetFacingFromDirection(const Math::Vector4f *direction, bool useE
     Graphics::IBaseObject *cur = modelLods->currentModel;
     if (cur != 0)
     {
-        GraphicsStructures::Object *base = &static_cast<GraphicsStructures::Object &>(*cur);
+        GraphicsStructures::Object *base = static_cast<GraphicsStructures::Object *>(cur);
         if (base != 0)
         {
-            Graphics::IRenderable *part = (base);
+            Graphics::IRenderable *part = base;
             Quaternion q = part->GetOrientation();
             float yaw = Vector3::ToAngle(*direction);
             float pitch = useElevation ? Vector3::Elevation(direction) : Quaternion::Pitch(&q);
             float roll = Quaternion::Roll(q);
-            Graphics::IBaseObject *model = (base);
+            Graphics::IBaseObject *model = base;
             model->SetOrientation(&Quaternion::FromYawPitchRoll(yaw, pitch, roll));
             return true;
         }
@@ -393,18 +392,17 @@ bool AnimBase::SetPosition(Math::Vector4f *position)
     return result;
 }
 
-// From src/Animation/0x00A5CDF0_AnimBase_SetPosition_Vector3.cpp
 // FUNCTION: 0x00A5CDF0
-bool AnimBase::SetPosition(Vector3 *position)
+bool AnimBase::SetPosition(const Math::Vector4f &position)
 {
     bool result = false;
     if (modelLods->currentModel != 0)
     {
         Graphics::IBaseObject *model = modelLods->currentModel;
         Math::Vector4f p;
-        p.x = position->x;
-        p.y = position->y;
-        p.z = position->z;
+        p.x = position.x;
+        p.y = position.y;
+        p.z = position.z;
         p.w = 1.0f;
         model->SetPlaceTeleport(&p);
         result = true;
@@ -412,7 +410,7 @@ bool AnimBase::SetPosition(Vector3 *position)
     SoundEmitter *e = voiceEmitter;
     if (e != 0 && !voiceAtListener)
     {
-        __m128 p = *(__m128 *)position;
+        __m128 p = position.v;
         Math::Vector4f v(0.0f, 0.0f, 1.8f);
         v.v = _mm_add_ps(p, v.v);
         e->SetPosition(v);

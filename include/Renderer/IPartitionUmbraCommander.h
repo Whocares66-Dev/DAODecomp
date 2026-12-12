@@ -13,11 +13,6 @@ namespace Math
 {
 class Sphere;
 }
-struct __declspec(align(16)) Vector4
-{
-    float x, y, z, w;
-};
-
 struct UserPointer
 {
     Graphics::IRenderableNode *node;

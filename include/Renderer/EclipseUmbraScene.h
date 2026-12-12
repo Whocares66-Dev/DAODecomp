@@ -4,6 +4,7 @@
 // SetMeshObjectsUmbraProperty0). Members from constructor 0x00467750,
 // destructor 0x004672D0, UpdateEmitters 0x00467380, RemoveNode 0x004675D0.
 #include "Renderer/ICameraInternal.h"
+#include "Renderer/UmbraBinding.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector4f.h"
 
@@ -26,27 +27,14 @@ namespace Umbra
 {
 class Camera;
 class Cell;
-class Object;
 class Matrix4x4;
 class OBBModel;
-class ReferenceCount;
 class SphereModel;
 } // namespace Umbra
 
 namespace Renderer
 {
 class EclipseUmbraCommander;
-
-struct UmbraBinding
-{
-    UmbraBinding() : object(0), ref4(0), ref8(0), enabled(false)
-    {
-    }
-    Umbra::Object *object;
-    Umbra::Object *ref4; // +0x04: the second Umbra object (AddObject's shadow-cell twin)
-    Umbra::ReferenceCount *ref8;
-    bool enabled; // +0x0C
-};
 
 class EclipseUmbraScene
 {

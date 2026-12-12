@@ -249,7 +249,7 @@ bool ECPrivate::Pool::TryMerge(Block *a, Block *b)
         block = a;
         other = b;
     }
-    if (block != 0 && other != 0 && block->Plus(block->size) == other)
+    if (block != 0 && other != 0 && block->OffsetBy(block->size) == other)
     {
         unsigned int size = other->size + block->size;
         block->size = size;
@@ -274,7 +274,7 @@ ECPrivate::Block *ECPrivate::Pool::GetNextBlock(Block *block)
     {
         return firstBlock;
     }
-    Block *p = block->Plus(block->size);
+    Block *p = block->OffsetBy(block->size);
     return ContainsAddress(p) ? p : 0;
 }
 
@@ -286,7 +286,7 @@ ECPrivate::Block *ECPrivate::Pool::GetPreviousBlock(Block *block)
         Block::Footer *ftr = firstBlock->FooterBefore(usableSize);
         if (ContainsAddress(ftr))
         {
-            Block *p = firstBlock->Plus(usableSize - ftr->size);
+            Block *p = firstBlock->OffsetBy(usableSize - ftr->size);
             if (ContainsAddress(p))
             {
                 return p;
@@ -298,7 +298,8 @@ ECPrivate::Block *ECPrivate::Pool::GetPreviousBlock(Block *block)
         Block::Footer *ftr = block->FooterBefore(0);
         if (ContainsAddress(ftr))
         {
-            Block *p = block->Minus(ftr->size);
+            const ptrdiff_t previousSize = ftr->size;
+            Block *p = block->OffsetBy(-previousSize);
             if (ContainsAddress(p))
             {
                 return p;

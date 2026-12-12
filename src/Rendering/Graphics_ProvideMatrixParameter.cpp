@@ -224,7 +224,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
     }
     case 0x2f: {
         Eclipse::IGraphicsInternal *g = g_graphics;
-        (g->GetCurrentScene())->GetWaterFogParameters(outData, (int *)outSize);
+        (g->GetCurrentScene())->GetWaterFogParameters(outData, outSize);
         return true;
     }
     case 0x11: {
@@ -291,7 +291,7 @@ bool __cdecl Graphics::ProvideBufferParameter(int usage, bool flag, Renderer::Re
             (renderContext->currentNode)->GetOwnerObject();
         GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(owner);
         sb->SetBoolean(4, flag, object->hasAppliedRemoteMaterial);
-        sb->SetBoolean(5, flag, *reinterpret_cast<bool *>(&g_depthPassColorWrite));
+        sb->SetBoolean(5, flag, g_depthPassColorWrite);
         sb->GetShaderControlData(outData, outSize);
         return true;
     }

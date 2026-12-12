@@ -3,6 +3,7 @@
 
 #include "PCH/AnimationPCH.h"
 #include "Animation/AnimationManager.h"
+#include "AnimationEvent.h"
 #include "Animation/ModelAnimation.h"
 #include "Animation/ModelAnimationNode.h"
 #include "Clip.h"
@@ -33,22 +34,21 @@ static inline double ReadDoubleAt(Gff4::StructReader *reader, int index, double 
 // FUNCTION: 0x00815800
 Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
 {
-    Gff4::GenericRef *ref = out;
     if (arg != 0)
     {
         unsigned tmp;
         unsigned typeWord = static_cast<unsigned short>(*GetFieldTypeWord(&tmp, arg));
         unsigned raw = GetFieldRawDword(arg);
-        ref->image = image;
-        ref->typeIndex = typeWord;
-        ref->imageSize = imageSize;
-        ref->a = raw;
+        out->image = image;
+        out->typeIndex = typeWord;
+        out->imageSize = imageSize;
+        out->a = raw;
         return out;
     }
-    ref->image = 0;
-    ref->imageSize = 0;
-    ref->typeIndex = 0xffffffff;
-    ref->a = 0xffffffff;
+    out->image = 0;
+    out->imageSize = 0;
+    out->typeIndex = 0xffffffff;
+    out->a = 0xffffffff;
     return out;
 }
 
@@ -133,7 +133,7 @@ struct SampledEvent
 
     __forceinline void Emit(unsigned owner, const wchar_t *nodeName)
     {
-        AnimEvent *event = new AnimEvent(owner, nodeName, time, key.GetString(), key.GetId());
+        AnimationEvent *event = new AnimationEvent(owner, nodeName, time, key.GetString(), key.GetId());
         Animation::AnimationManager::Get()->AddEvent(event, key.GetTarget());
     }
 };
@@ -223,7 +223,7 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
             {
                 if (blendStart > previousTime && blendStart <= currentTime)
                 {
-                    AnimEvent *event = new AnimEvent(owner, nodeName, blendStart, L"", 11);
+                    AnimationEvent *event = new AnimationEvent(owner, nodeName, blendStart, L"", 11);
                     AnimationManager::Get()->AddEvent(event, 1);
                 }
             }
@@ -232,7 +232,7 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
                 float threshold = clipLength - blendStart;
                 if (threshold < previousTime && threshold >= currentTime)
                 {
-                    AnimEvent *event = new AnimEvent(owner, nodeName, blendStart, L"", 11);
+                    AnimationEvent *event = new AnimationEvent(owner, nodeName, blendStart, L"", 11);
                     AnimationManager::Get()->AddEvent(event, 1);
                 }
             }
@@ -241,13 +241,13 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
         {
             if (clipLength > previousTime && clipLength <= currentTime)
             {
-                AnimEvent *event = new AnimEvent(owner, nodeName, clipLength, L"", 13);
+                AnimationEvent *event = new AnimationEvent(owner, nodeName, clipLength, L"", 13);
                 AnimationManager::Get()->AddEvent(event, 1);
             }
         }
         else if (previousTime > 0.0 && currentTime <= 0.0)
         {
-            AnimEvent *event = new AnimEvent(owner, nodeName, clipLength, L"", 13);
+            AnimationEvent *event = new AnimationEvent(owner, nodeName, clipLength, L"", 13);
             AnimationManager::Get()->AddEvent(event, 1);
         }
     }
@@ -280,28 +280,6 @@ int Animation::ModelAnimation::FindEventIndex(double t)
         }
     }
     return result;
-}
-
-static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &reader, const Gff4::Field *field)
-{
-    Gff4::ListReader list;
-    unsigned int raw;
-    if (field && (raw = Gff4::ReadListOffset(reader, field)) != ~0u)
-    {
-        Gff4::FileHeader *image = reader.image;
-        list.elementType = static_cast<unsigned short>(field->typeWord);
-        list.base = image->Data() + raw;
-        list.image = image;
-        list.imageSize = reader.imageSize;
-    }
-    else
-    {
-        list.base = 0;
-        list.image = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-    return list;
 }
 
 static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float def)
@@ -341,7 +319,7 @@ void Animation::ModelAnimation::Load()
         if (image.IsValid())
         {
             Gff4::StructReader root;
-            reader = *(image.GetRootStructReader(&root));
+            reader = *image.GetRootStructReader(&root);
         }
         float duration = ReadFloatField(reader, Gff4::FieldId::AnimationAnimLength, 0);
         clipLength = duration;
@@ -352,8 +330,8 @@ void Animation::ModelAnimation::Load()
         name.Assign(ReadStringField(reader, Gff4::FieldId::AnimationName, 0));
         Gff4::ListReader list;
         Gff4::ReadListField(list, reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeList));
-        unsigned int count = list.first ? *list.first : 0;
-        ModelAnimationNode *nodes = new ModelAnimationNode[list.first ? *list.first : 0];
+        unsigned int count = Gff4::ListCount(list);
+        ModelAnimationNode *nodes = new ModelAnimationNode[Gff4::ListCount(list)];
         ModelAnimationNode *node = nodes;
         if (count > 0)
         {
@@ -371,8 +349,9 @@ void Animation::ModelAnimation::Load()
                 item.GetGenericRef(&ref, item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
                 Gff4::StructReader track;
                 ref.GetStructReader(&track);
-                const Gff4::ListReader keys =
-                    ResolveList(track, track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
+                Gff4::ListReader keys;
+                Gff4::ReadListField(keys, track,
+                                    track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
                 unsigned int keyCount = Gff4::ListCount(keys);
                 ::Animation::KeyTrack &keyTrack = node->keyTrack;
                 node->name = trackName;
@@ -394,7 +373,19 @@ void Animation::ModelAnimation::Load()
         {
             Gff4::StructReader reader;
             image.GetRootStructReader(&reader);
-            eventList = ResolveList(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationEventList));
+            const Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationEventList);
+            Gff4::ListReader events;
+            const unsigned int offset = field ? Gff4::ReadListOffset(reader, field) : ~0u;
+            if (offset != ~0u)
+            {
+                events.elementType = static_cast<unsigned short>(field->typeWord);
+                events.base = reader.image->Data() + offset;
+                events.image = reader.image;
+                events.imageSize = reader.imageSize;
+            }
+            else
+                events = Gff4::ListReader(0, 0, 0, ~0u);
+            eventList = events;
         }
     }
     isLoaded = 1;

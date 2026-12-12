@@ -19,14 +19,16 @@
 #define GASSERT_ON_GRADIENT_BITMAP_GEN ((void)0)
 #endif
 
+// FUNCTION: 0x00AD4650 `dynamic initializer for 'g_gfxGradientImageResourceCreator''
+// FUNCTION: 0x00AD9210 `dynamic atexit destructor for 'g_gfxGradientImageResourceCreator''
+GFxGradientImageResourceCreator g_gfxGradientImageResourceCreator;
+
 // The gradient key interface object (0x00C1B7B0). Its class has the implicit
 // destructor, so the compiler makes its deleting destructor (with the vftable)
 // and the atexit destructor of this object.
+// FUNCTION: 0x00AD4660 `dynamic initializer for 'g_GFxGradientImageResourceKey''
 // FUNCTION: 0x00AD9220 `dynamic atexit destructor for 'g_GFxGradientImageResourceKey''
 GFxGradientImageResourceKey g_GFxGradientImageResourceKey;
-
-// FUNCTION: 0x00AD9210 `dynamic atexit destructor for 'g_gfxGradientImageResourceCreator''
-GFxGradientImageResourceCreator g_gfxGradientImageResourceCreator;
 
 GFxGradientRecord::GFxGradientRecord() : Ratio(0)
 {

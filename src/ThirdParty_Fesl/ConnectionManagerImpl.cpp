@@ -2542,7 +2542,7 @@ Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, u
 Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 {
     const HandlerMap &handlers = table;
-    for (HandlerMap::ConstIterator it = handlers.begin(); it != handlers.end(); ++it)
+    for (HandlerMap::const_iterator it = handlers.begin(); it != handlers.end(); ++it)
     {
         if (it->second)
             delete it->second;

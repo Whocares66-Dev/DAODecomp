@@ -74,7 +74,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture); // 0x00559F80
     virtual bool RemoveTextureParameter(ECBase::ECString *name);             // 0x005B0CB0
     virtual bool GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out);   // 0x0055AFA0
-    virtual Renderer::LightState *GetLightState();               // 0x004F6A90
+    virtual Renderer::LightStateOwner *GetLightState();                                  // 0x004F6A90
     virtual int GetRoomId();                                     // 0x00564950
     // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and
     // 0x005B2450.

@@ -319,10 +319,10 @@ void Graphics::ISceneInstance::SetCutoff(float value, bool flag)
 }
 
 // FUNCTION: 0x005380B0
-void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, int *outSize)
+void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, unsigned int *outBytes)
 {
     *outData = &waterFogParameters;
-    *outSize = 0x10;
+    *outBytes = sizeof(waterFogParameters);
 }
 
 // From src/World/0x005380D0_EC_ModelPlacementArray_GetAt.cpp

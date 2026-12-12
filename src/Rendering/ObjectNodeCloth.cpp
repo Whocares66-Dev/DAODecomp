@@ -870,7 +870,7 @@ Math::Matrix4x4f *GraphicsStructures::ObjectNodeCloth::GetModelWorldMatrix()
 }
 
 // folded in the exe with Graphics::MaterialTechnique::GetPasses (0x0050FC90)
-Renderer::LightState *GraphicsStructures::ObjectNodeCloth::GetLightState()
+Renderer::LightStateOwner *GraphicsStructures::ObjectNodeCloth::GetLightState()
 {
     return &lightState;
 }

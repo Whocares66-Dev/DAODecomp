@@ -1,12 +1,13 @@
 #include "PCH/GUIPCH.h"
 #include "Messages/GFxValueDataStream.h"
 #include "ECBase/ECString.h"
+#include "gfx/GFxPlayer.h"
 
 // From src/Messaging/0x00527080_Messages_GFxValueDataStream_SetValues.cpp
 // FUNCTION: 0x00527080
-void Messages::GFxValueDataStream::SetValues(void *values, unsigned int count)
+void Messages::GFxValueDataStream::SetValues(const GFxValue *values, unsigned int count)
 {
-    this->values = static_cast<char *>(values);
+    this->values = values;
     this->count = count;
     index = 0;
 }
@@ -18,7 +19,7 @@ void Messages::GFxValueDataStream::ReadString(ECBase::ECString *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        out->Assign(this->entries[i].str);
+        out->Assign(this->values[i].GetStringW());
         this->index = this->index + 1;
     }
 }
@@ -41,7 +42,7 @@ void GFxValueDataStream::ReadBool(bool *out)
 {
     if (index < count)
     {
-        *(unsigned char *)out = *(unsigned char *)&entries[index].value;
+        *out = values[index].GetBool();
         index = index + 1;
     }
 }
@@ -54,8 +55,8 @@ void Messages::GFxValueDataStream::ReadUInt8(unsigned char *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        double v = this->entries[i].value;
-        *out = (unsigned char)(int)v;
+        double v = this->values[i].GetNumber();
+        *out = static_cast<unsigned char>(static_cast<int>(v));
         this->index = this->index + 1;
     }
 }
@@ -66,7 +67,7 @@ void Messages::GFxValueDataStream::ReadInt16(short *out)
 {
     if (this->index < this->count)
     {
-        *out = (short)this->entries[this->index].value;
+        *out = static_cast<short>(this->values[this->index].GetNumber());
         this->index = this->index + 1;
     }
 }
@@ -77,7 +78,7 @@ void Messages::GFxValueDataStream::ReadUInt16(unsigned short *out)
 {
     if (this->index < this->count)
     {
-        *out = (unsigned short)(int)this->entries[this->index].value;
+        *out = static_cast<unsigned short>(static_cast<int>(this->values[this->index].GetNumber()));
         this->index = this->index + 1;
     }
 }
@@ -89,7 +90,7 @@ void Messages::GFxValueDataStream::ReadInt32(int *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        *out = (int)this->entries[i].value;
+        *out = static_cast<int>(this->values[i].GetNumber());
         this->index = this->index + 1;
     }
 }
@@ -101,7 +102,7 @@ void Messages::GFxValueDataStream::ReadUInt32(unsigned int *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        *out = (unsigned int)this->entries[i].value;
+        *out = static_cast<unsigned int>(this->values[i].GetNumber());
         this->index = this->index + 1;
     }
 }
@@ -115,11 +116,13 @@ void GFxValueDataStream::ReadFloat(float *out)
     unsigned int i = index;
     if (i < count)
     {
-        *out = (float)entries[i].value;
+        *out = static_cast<float>(values[i].GetNumber());
         index = index + 1;
     }
 }
 } // namespace Messages
+
+// FUNCTION: 0x00527280 Messages::GFxValueDataStream::`scalar deleting destructor'
 
 Messages::GFxValueDataStream::~GFxValueDataStream()
 {
@@ -147,7 +150,7 @@ void Messages::GFxValueDataStream::ReadLine(ECBase::ECString *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        out->Assign(this->entries[i].str);
+        out->Assign(this->values[i].GetStringW());
         this->index = this->index + 1;
     }
 }

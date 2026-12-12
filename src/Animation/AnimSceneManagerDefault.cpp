@@ -55,8 +55,7 @@ void Animation::AnimSceneManagerDefault::AddObject(Graphics::IBaseObject *object
         unsigned int flags = object->GetFlags();
         if ((flags & 0x40) == 0)
         {
-            Multithreading::Task *task = anim->GetAnimationTask();
-            taskGroup.tasks.push_back(task);
+            taskGroup.tasks.push_back(anim->GetAnimationTask());
         }
     }
 }
@@ -66,10 +65,9 @@ void Animation::AnimSceneManagerDefault::AddObject(Graphics::IBaseObject *object
 // FUNCTION: 0x00810E00
 void Animation::AnimSceneManagerDefault::RemoveObject(Graphics::IBaseObject *object)
 {
-    Graphics::IAnimatable *id = object->AsAnimatable();
-    if (id != 0)
+    Graphics::IAnimatable *anim = object->AsAnimatable();
+    if (anim != 0)
     {
-        Multithreading::Task *task = id->GetAnimationTask();
-        taskGroup.tasks.RemoveValueUnordered(task);
+        taskGroup.tasks.RemoveValueUnordered(anim->GetAnimationTask());
     }
 }

@@ -40,7 +40,7 @@ class ObjectNodeLightProbeBlueprint : public ObjectNodeBlueprint
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetLightProbeBlueprint() // folded return this 0x0079AF30
+    virtual ObjectNodeLightProbeBlueprint *GetLightProbeBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

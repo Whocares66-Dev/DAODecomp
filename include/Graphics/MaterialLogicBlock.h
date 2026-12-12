@@ -25,7 +25,7 @@ class MaterialLogicBlock : public IMemoryFootprint
     MaterialTechnique *SelectTechnique(Graphics::GraphicsDriver *);    // 0x005073C0
     void VisitShaders(MemoryFootprintTally *tally);                    // 0x00507500
     MaterialLogicBlock();                          // 0x00507650
-    void AddChild(MaterialLogicBlock *child);      // 0x005076C0 (the library's signature: void* child)
+    void AddChild(MaterialLogicBlock *child);      // 0x005076C0
     // Build calls these two; each is one of the folded tiny bodies: SetName does
     // nothing (folded no-op (ret 4) 0x00455850), SetTestFlags stores +0x1C
     // (folded set dword 0x1C 0x0081CDD0)
@@ -33,8 +33,8 @@ class MaterialLogicBlock : public IMemoryFootprint
     void SetTestFlags(unsigned int flags);
 
     ECBase::ECDynArray<MaterialLogicBlock *> children; // +0x04
-    MaterialTechnique *technique14;                    // +0x14
-    bool flag18;                                       // +0x18
-    int unk1C;                                         // +0x1C, the test flags
+    MaterialTechnique *technique;                      // +0x14
+    bool valid;                                        // +0x18
+    unsigned int testFlags;                            // +0x1C, the test flags
 };
 } // namespace Graphics

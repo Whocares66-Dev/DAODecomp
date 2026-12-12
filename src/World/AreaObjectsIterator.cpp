@@ -32,7 +32,7 @@
 #include <new>
 
 // Out of line in the exe (one folded body each).
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+extern template bool std::vector<unsigned int>::empty() const;
 
 // Out of line in the exe (one folded body each).
 template __declspec(noinline) bool std::vector<CCObject *>::empty() const;

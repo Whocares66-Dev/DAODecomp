@@ -581,4 +581,6 @@ GJPEGOutput *GJPEGSystem_jpeglib::CreateOutput(GFile *stream)
 }
 
 // The jpeglib-based system installed by GFxJpegSupport::GFxJpegSupport.
+// FUNCTION: 0x00AD44F0 `dynamic initializer for 'g_jpegSystemInstance''
+// FUNCTION: 0x00AD9020 `dynamic atexit destructor for 'g_jpegSystemInstance''
 GJPEGSystem_jpeglib g_jpegSystemInstance;

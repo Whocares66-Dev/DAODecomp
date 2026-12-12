@@ -119,7 +119,6 @@
 #include <stddef.h>
 #include "ErrorQueue.h"
 #include <EASTL/internal/fixed_pool.h>
-#include "Fesl/HandlerMap.h"
 #include "Fesl/CountryListReader.h"
 #include "Fesl/CountryRecord.h"
 #include "Fesl/ErrorContainerReader.h"
@@ -3457,20 +3456,6 @@ unsigned Fesl::TheaterTransactionTransport::vf18(const Fesl::TxnPacket *, char e
     return result;
 }
 
-namespace Fesl
-{
-// Sibling of TheaterTransactionTransport: stateless global 0x00BF1DE4 (vftable 0x00AE279C).
-class TheaterTransactionTransportV2 : public TheaterTransactionTransport
-{
-  public:
-    virtual void vf04(TxnPacket *request, int id);                                     // 0x004254E0
-    virtual int vf08(TxnPacket *packet);                                               // 0x00420A90
-    virtual int vf0C(const TxnPacket *packet);                                         // 0x00420AC0
-    virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented); // 0x00420AE0
-    virtual bool vf1C(const TxnPacket *packet);                                        // 0x00420B00
-};
-} // namespace Fesl
-
 // FUNCTION: 0x00420A90
 int Fesl::TheaterTransactionTransportV2::vf08(Fesl::TxnPacket *fields)
 {
@@ -3936,39 +3921,9 @@ void Fesl::MemberCallback::Invoke(TxnPacket *fields, void *context)
         storage.contextPlain(fields, context);
 }
 
-// FUNCTION: 0x00421420
-void Fesl::HandlerMap::FUN_00421420(FeslHandlerNode **table, unsigned count)
-{
-    for (unsigned i = 0; i < count; ++i)
-    {
-        FeslHandlerNode *node = table[i];
-        while (node)
-        {
-            FeslHandlerNode *current = node;
-            node = node->mpNext;
-            if (!DAT_00C1D9E0)
-                printf("no FESL allocator defined\n");
-            if (DAT_00C1D9E0)
-                DAT_00C1D9E0->vf08_Free(current, 0);
-            else
-                free(current);
-        }
-        table[i] = 0;
-    }
-}
+// FUNCTION: 0x00421420 eastl::hashtable<unsigned int,eastl::pair<unsigned int const,Fesl::StateHandler *> >::DoFreeNodes
 
-// FUNCTION: 0x004214A0
-Fesl::FeslHandlerNode **__stdcall FUN_004214A0(unsigned n)
-{
-    unsigned size = (n + 1) * sizeof(Fesl::FeslHandlerNode *);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    Fesl::FeslHandlerNode **buckets =
-        static_cast<Fesl::FeslHandlerNode **>(DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(size, 0) : malloc(size));
-    memset(buckets, 0, n * sizeof(*buckets));
-    buckets[n] = reinterpret_cast<Fesl::FeslHandlerNode *>(-1);
-    return buckets;
-}
+// FUNCTION: 0x004214A0 eastl::hashtable<unsigned int,eastl::pair<unsigned int const,Fesl::StateHandler *> >::DoAllocateBuckets
 
 // FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>::fixed_node_pool
 // FUNCTION: 0x00421550 eastl::basic_string<char,eastl::allocator>::DoAllocate
@@ -4919,12 +4874,7 @@ clear:
 
 void ConnectionStateNotifier::operator delete(void *memory)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        DAT_00C1D9E0->vf08_Free(memory, 0);
-    else
-        free(memory);
+    FeslFreeImpl(memory);
 }
 
 // FUNCTION: 0x004235B0 Fesl::ConnectionStateNotifier::`scalar deleting destructor'
@@ -4950,13 +4900,7 @@ ConnectionStateNotifier::ConnectionStateNotifier()
 // FUNCTION: 0x00423620
 ConnectionStateNotifier *FUN_00423620()
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory;
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(ConnectionStateNotifier), 0);
-    else
-        memory = malloc(sizeof(ConnectionStateNotifier));
+    void *memory = FeslAllocImpl(sizeof(ConnectionStateNotifier));
     if (memory)
         return new (memory) ConnectionStateNotifier;
     return 0;
@@ -5493,65 +5437,35 @@ void TitleInfoImpl::Dump() const
 // FUNCTION: 0x004241F0
 void ServiceRegistrar::RegisterCoreServices()
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory;
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(CoreServicesRegistration), 0);
-    else
-        memory = malloc(sizeof(CoreServicesRegistration));
+    void *memory = FeslAllocImpl(sizeof(CoreServicesRegistration));
     FUN_0041F530(memory ? new (memory) CoreServicesRegistration : 0);
 }
 
 // FUNCTION: 0x00424260
 void ServiceRegistrar::RegisterGameSummaryService()
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory;
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(GameSummaryServiceRegistration), 0);
-    else
-        memory = malloc(sizeof(GameSummaryServiceRegistration));
+    void *memory = FeslAllocImpl(sizeof(GameSummaryServiceRegistration));
     FUN_0041F530(memory ? new (memory) GameSummaryServiceRegistration : 0);
 }
 
 // FUNCTION: 0x004242D0
 void ServiceRegistrar::RegisterRankingService()
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory;
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(RankingServiceRegistration), 0);
-    else
-        memory = malloc(sizeof(RankingServiceRegistration));
+    void *memory = FeslAllocImpl(sizeof(RankingServiceRegistration));
     FUN_0041F530(memory ? new (memory) RankingServiceRegistration : 0);
 }
 
 // FUNCTION: 0x00424340
 void ServiceRegistrar::RegisterAchievementManager()
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory;
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(AchievementManagerRegistration), 0);
-    else
-        memory = malloc(sizeof(AchievementManagerRegistration));
+    void *memory = FeslAllocImpl(sizeof(AchievementManagerRegistration));
     FUN_0041F4A0(memory ? new (memory) AchievementManagerRegistration : 0);
 }
 
 // FUNCTION: 0x004243B0
 void ServiceRegistrar::RegisterTelemetryManager()
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory;
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(TelemetryManagerRegistration), 0);
-    else
-        memory = malloc(sizeof(TelemetryManagerRegistration));
+    void *memory = FeslAllocImpl(sizeof(TelemetryManagerRegistration));
     FUN_0041F4A0(memory ? new (memory) TelemetryManagerRegistration : 0);
 }
 
@@ -5861,10 +5775,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     Fesl::TransactionPayload *b = req->block;
     if (!b)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        void *p = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TransactionPayload), 0)
-                               : malloc(sizeof(Fesl::TransactionPayload));
+        void *p = FeslAllocImpl(sizeof(Fesl::TransactionPayload));
         b = p ? new (p) Fesl::TransactionPayload : 0;
         req->block = b;
         b->expectedSize = transactionTransport->vf24(msg);
@@ -5895,8 +5806,8 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
 }
 
 // FUNCTION: 0x00424EC0
-void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, void *), void *context,
-                             unsigned timeout)
+void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(Fesl::TxnPacket *, void *),
+                             void *context, unsigned timeout)
 {
     Fesl::MemberCallback cb(callback);
     SendWithCallback(request, cb, context, timeout);
@@ -5917,8 +5828,8 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 
 // Registers a plain callback for a legacy command through virtual slot 6.
 // FUNCTION: 0x00424F80
-void TransactorImpl::RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
-                                            void *context)
+void TransactorImpl::RegisterCommandHandler(const Fesl::LegacyCommand *command,
+                                            void(__cdecl *callback)(Fesl::TxnPacket *, void *), void *context)
 {
     Fesl::MemberCallback descriptor(callback);
     RegisterHandler(command, descriptor, context);
@@ -6592,7 +6503,7 @@ namespace
 void (*s_feslAssertHandler)(const char *) = FUN_00421060;
 } // namespace
 
-Fesl::FeslHandlerNode *DAT_00BF149C[2] = {0, reinterpret_cast<Fesl::FeslHandlerNode *>(-1)};
+eastl::void_may_alias eastl::gpEmptyBucketArray[2] = {0, reinterpret_cast<void *>(-1)};
 
 // --- Pass 2: Constructed command records and global singletons (0x00BF14A4..0x00BF1DEB) ---
 
@@ -7159,48 +7070,9 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
 // FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>::fixed_node_pool
 // FUNCTION: 0x00425940 eastl::basic_string<char,eastl::allocator>::DeallocateSelf
 
-// FUNCTION: 0x00425990
-Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const HandlerEntry &value)
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    FeslHandlerNode *node = static_cast<FeslHandlerNode *>(
-        DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(FeslHandlerNode), 0) : malloc(sizeof(FeslHandlerNode)));
-    if (node)
-    {
-        new (&node->mValue) HandlerEntry(value);
-    }
-    node->mpNext = 0;
-    return node;
-}
+// FUNCTION: 0x00425990 eastl::hashtable<unsigned int,eastl::pair<unsigned int const,Fesl::StateHandler *> >::DoAllocateNode
 
-// FUNCTION: 0x004259F0
-void Fesl::HandlerMap::FUN_004259F0(unsigned size)
-{
-    FeslHandlerNode **newBuckets = FUN_004214A0(size);
-    for (unsigned i = 0; i < bucketCount; ++i)
-    {
-        while (FeslHandlerNode *node = buckets[i])
-        {
-            unsigned index = node->mValue.first % size;
-            buckets[i] = node->mpNext;
-            node->mpNext = newBuckets[index];
-            newBuckets[index] = node;
-        }
-    }
-    FeslHandlerNode **old = buckets;
-    if (bucketCount > 1)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(old, 0);
-        else
-            free(old);
-    }
-    bucketCount = size;
-    buckets = newBuckets;
-}
+// FUNCTION: 0x004259F0 eastl::hashtable<unsigned int,eastl::pair<unsigned int const,Fesl::StateHandler *> >::DoRehash
 
 // FUNCTION: 0x00425AB0 eastl::basic_string<char,eastl::allocator>::append(const char *,const char *)
 
@@ -7353,13 +7225,7 @@ inline Fesl::AchievementService::AchievementService(ServiceHubImpl *hub) : HubSe
 // FUNCTION: 0x00426140
 Fesl::AchievementService *FUN_00426140(ServiceHubImpl *hub)
 {
-    void *memory;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::AchievementService), 0);
-    else
-        memory = malloc(sizeof(Fesl::AchievementService));
+    void *memory = FeslAllocImpl(sizeof(Fesl::AchievementService));
     if (memory)
         return new (memory) Fesl::AchievementService(hub);
     return 0;
@@ -7677,11 +7543,7 @@ inline Fesl::AriesConnection::AriesConnection(int size)
 // FUNCTION: 0x00426D60
 Fesl::AriesConnection *FUN_00426D60(int size)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::AriesConnection), 0)
-                                : malloc(sizeof(Fesl::AriesConnection));
+    void *memory = FeslAllocImpl(sizeof(Fesl::AriesConnection));
     if (memory)
         return new (memory) Fesl::AriesConnection(size);
     return 0;
@@ -7775,7 +7637,7 @@ Fesl::LegacyCommand *Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
 
 // Constructs and dispatches a temporary message.
 // FUNCTION: 0x00427090
-void Fesl::SystemService::HandlePing(void *)
+void Fesl::SystemService::HandlePing(TxnPacket *)
 {
     char buffer[32];
     TxnPacket fields(buffer, 32);
@@ -7785,9 +7647,8 @@ void Fesl::SystemService::HandlePing(void *)
 
 // Maps the goodbye reason to an error and reports it.
 // FUNCTION: 0x00427130
-void Fesl::SystemService::HandleGoodbye(void *value)
+void Fesl::SystemService::HandleGoodbye(TxnPacket *owner)
 {
-    TxnPacket *owner = static_cast<TxnPacket *>(value);
     char buffer[256];
     int reason = owner->GetNumber("reason", 0);
     int error = 0;
@@ -7882,14 +7743,14 @@ Fesl::SystemService *FUN_00427400(::ServiceHubImpl *owner)
 }
 
 // FUNCTION: 0x00427480
-void __cdecl FUN_00427480(void *value, void *context)
+void __cdecl FUN_00427480(Fesl::TxnPacket *value, void *context)
 {
     static_cast<Fesl::SystemService *>(context)->HandlePing(value);
 }
 
 // Forwards the first argument to HandleGoodbye on the second argument.
 // FUNCTION: 0x00427490
-void __cdecl FUN_00427490(void *value, void *object)
+void __cdecl FUN_00427490(Fesl::TxnPacket *value, void *object)
 {
     static_cast<Fesl::SystemService *>(object)->HandleGoodbye(value);
 }
@@ -8183,13 +8044,7 @@ inline Fesl::GameSummaryService::GameSummaryService(::ServiceHubImpl *hub) : Hub
 // FUNCTION: 0x00427DB0
 Fesl::GameSummaryService *FUN_00427DB0(ServiceHubImpl *param)
 {
-    void *mem;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        mem = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::GameSummaryService), 0);
-    else
-        mem = malloc(sizeof(Fesl::GameSummaryService));
+    void *mem = FeslAllocImpl(sizeof(Fesl::GameSummaryService));
     if (mem)
         return new (mem) Fesl::GameSummaryService(param);
     return 0;
@@ -8379,10 +8234,7 @@ void Fesl::HostResolverImpl::Idle(int)
 // FUNCTION: 0x00428400
 Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::HostResolverImpl), 0)
-                                : malloc(sizeof(Fesl::HostResolverImpl));
+    void *memory = FeslAllocImpl(sizeof(Fesl::HostResolverImpl));
     return memory ? new (memory) Fesl::HostResolverImpl(hub) : 0;
 }
 
@@ -8511,10 +8363,7 @@ inline Fesl::RankingService::RankingService(::ServiceHubImpl *hub) : HubService(
 // FUNCTION: 0x00428870
 Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::RankingService), 0)
-                                : malloc(sizeof(Fesl::RankingService));
+    void *memory = FeslAllocImpl(sizeof(Fesl::RankingService));
     return memory ? new (memory) Fesl::RankingService(hub) : 0;
 }
 
@@ -8990,10 +8839,7 @@ inline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : HubService(
 // FUNCTION: 0x004297C0
 Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TheaterService), 0)
-                                : malloc(sizeof(Fesl::TheaterService));
+    void *memory = FeslAllocImpl(sizeof(Fesl::TheaterService));
     return memory ? new (memory) Fesl::TheaterService(hub) : 0;
 }
 
@@ -9115,26 +8961,13 @@ void AchievementManagerRegistration::Initialize()
     hub->managers[0] = manager;
 }
 
-static inline Fesl::TelemetryManagerImpl *MakeTelemetryManager(ServiceHubImpl *hub)
-{
-    void *p;
-    if (DAT_00C1D9E0)
-        p = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TelemetryManagerImpl), 0);
-    else
-        p = malloc(sizeof(Fesl::TelemetryManagerImpl));
-    if (p)
-        return new (p) Fesl::TelemetryManagerImpl(hub);
-    return 0;
-}
-
 // Allocates and initializes the telemetry manager held at offset 0xd4 (managers[7]).
 // FUNCTION: 0x00429B90
 void TelemetryManagerRegistration::Initialize()
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E4->managers[7] = MakeTelemetryManager(hub);
+    void *memory = FeslAllocImpl(sizeof(TelemetryManagerImpl));
+    DAT_00C1D9E4->managers[7] = memory ? new (memory) TelemetryManagerImpl(hub) : 0;
 }
 
 } // namespace Fesl
@@ -9290,44 +9123,9 @@ ErrorQueue::ErrorQueue()
     this->count = -1;
 }
 
-// FUNCTION: 0x0042A150
-void Fesl::HandlerMap::FUN_0042A150()
-{
-    FUN_00421420(buckets, bucketCount);
-    FeslHandlerNode **buffer = buckets;
-    count = 0;
-    if (bucketCount > 1)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(buffer, 0);
-        else
-            free(buffer);
-    }
-}
+// FUNCTION: 0x0042A150 eastl::hashtable<unsigned int,eastl::pair<unsigned int const,Fesl::StateHandler *> >::~hashtable
 
-inline Fesl::HandlerMap::~HandlerMap()
-{
-    FUN_0042A150();
-}
-
-// FUNCTION: 0x0042A1B0
-Fesl::HandlerMap::Iterator Fesl::HandlerMap::Find(const unsigned &key)
-{
-    unsigned k = key;
-    unsigned count = bucketCount;
-    FeslHandlerNode **array = buckets;
-    FeslHandlerNode **slot = &array[k % count];
-    FeslHandlerNode *entry = *slot;
-    while (entry)
-    {
-        if (k == entry->mValue.first)
-            break;
-        entry = entry->mpNext;
-    }
-    return entry ? Iterator(entry, slot) : Iterator(array[count], &array[count]);
-}
+// FUNCTION: 0x0042A1B0 eastl::hashtable<unsigned int,eastl::pair<unsigned int const,Fesl::StateHandler *> >::find
 
 // FUNCTION: 0x0042A210 eastl::lower_bound<unsigned int const *,unsigned int>
 
@@ -10050,10 +9848,7 @@ inline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hu
 // FUNCTION: 0x0042B8B0
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::AccountService), 0)
-                                : malloc(sizeof(Fesl::AccountService));
+    void *memory = FeslAllocImpl(sizeof(Fesl::AccountService));
     return memory ? new (memory) Fesl::AccountService(hub) : 0;
 }
 
@@ -10347,16 +10142,16 @@ void Fesl::SystemService::HandleHelloResponse(TxnPacket *fields)
 
 // From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
 // FUNCTION: 0x0042C2B0
-void __cdecl FUN_0042C2B0(void *value, void *userData)
+void __cdecl FUN_0042C2B0(Fesl::TxnPacket *value, void *userData)
 {
-    static_cast<Fesl::SystemService *>(userData)->HandleHelloResponse(static_cast<Fesl::TxnPacket *>(value));
+    static_cast<Fesl::SystemService *>(userData)->HandleHelloResponse(value);
 }
 
 // From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp
 // FUNCTION: 0x0042C2C0
-void __cdecl FUN_0042C2C0(void *value, void *userData)
+void __cdecl FUN_0042C2C0(Fesl::TxnPacket *value, void *userData)
 {
-    static_cast<Fesl::SystemService *>(userData)->HandleMemCheck(static_cast<Fesl::TxnPacket *>(value));
+    static_cast<Fesl::SystemService *>(userData)->HandleMemCheck(value);
 }
 
 // FUNCTION: 0x0042C2D0
@@ -10415,7 +10210,7 @@ void Fesl::StateMachine::EnterState(unsigned key, const void *arg)
         activeHandler = 0;
     }
     unsigned saved = key;
-    HandlerMap::Iterator result = table.Find(saved);
+    HandlerMap::iterator result = table.find(saved);
     ConnectionStateHandler *handler = result == table.end() ? 0 : static_cast<ConnectionStateHandler *>(result->second);
     activeHandler = handler;
     if (handler)
@@ -11109,13 +10904,7 @@ void FUN_0042E130()
 {
     if (!DAT_00C1DA08)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        void *memory;
-        if (DAT_00C1D9E0)
-            memory = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TitleParametersImpl), 0);
-        else
-            memory = malloc(sizeof(Fesl::TitleParametersImpl));
+        void *memory = FeslAllocImpl(sizeof(Fesl::TitleParametersImpl));
         if (memory)
             DAT_00C1DA08 = new (memory) Fesl::TitleParametersImpl;
         else
@@ -11235,6 +11024,13 @@ void TransactorImpl::CancelByOwner(const void *owner)
     }
 }
 
+uint32_t eastl::prime_rehash_policy::GetNextBucketCount(uint32_t hint) const
+{
+    const uint32_t selected = *eastl::lower_bound(DAT_00AE12A0, DAT_00AE12A0 + 256, hint);
+    mnNextResize = static_cast<uint32_t>(ceil(selected * mfMaxLoadFactor));
+    return selected;
+}
+
 // FUNCTION: 0x0042E400
 eastl::pair<bool, uint32_t> eastl::prime_rehash_policy::GetRehashRequired(uint32_t count, uint32_t entries,
                                                                           uint32_t added) const
@@ -11265,31 +11061,7 @@ eastl::pair<bool, uint32_t> eastl::prime_rehash_policy::GetRehashRequired(uint32
 
 // FUNCTION: 0x0042E5A0 eastl::rbtree<int,eastl::pair<int const,ServiceHubImpl::Registration>,eastl::less<int>,eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<int const,ServiceHubImpl::Registration> >,1,1>::DoNukeSubtree
 
-// FUNCTION: 0x0042E620
-Fesl::HandlerMap::InsertResult Fesl::HandlerMap::Insert(const HandlerEntry &value, eastl::true_type)
-{
-    unsigned key = value.first;
-    unsigned bucket = key % bucketCount;
-    FeslHandlerNode **slot = &buckets[bucket];
-    FeslHandlerNode *node = *slot;
-    while (node)
-    {
-        if (key == node->mValue.first)
-            return InsertResult(Iterator(node, slot), false);
-        node = node->mpNext;
-    }
-    const eastl::pair<bool, uint32_t> resize = growth.GetRehashRequired(bucketCount, count, 1);
-    node = FUN_00425990(value);
-    if (resize.first)
-    {
-        bucket = key % resize.second;
-        FUN_004259F0(resize.second);
-    }
-    node->mpNext = buckets[bucket];
-    buckets[bucket] = node;
-    ++count;
-    return InsertResult(Iterator(node, &buckets[bucket]), true);
-}
+// FUNCTION: 0x0042E620 eastl::hashtable<unsigned int,eastl::pair<unsigned int const,Fesl::StateHandler *> >::DoInsertValue
 
 // FUNCTION: 0x0042E6E0 eastl::basic_string<char,eastl::fixed_vector_allocator<1,256,1,0,1,eastl::allocator> >::append(const char *,const char *)
 
@@ -11439,10 +11211,6 @@ Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, co
 // FUNCTION: 0x0042EF70 Fesl::StateMachine::StateMachine
 Fesl::StateMachine::StateMachine()
 {
-    table.bucketCount = 1;
-    table.buckets = DAT_00BF149C;
-    table.count = 0;
-    table.growth.mnNextResize = 0;
     activeHandler = 0;
     unk28 = -1;
 }
@@ -11450,8 +11218,7 @@ Fesl::StateMachine::StateMachine()
 // FUNCTION: 0x0042EFB0
 void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
 {
-    HandlerEntry value(key, handler);
-    table.Insert(value, eastl::true_type());
+    table.insert(HandlerMap::value_type(key, handler));
     handler->key = key;
 }
 
@@ -11804,9 +11571,7 @@ void ServiceHubImpl::InitializeTransport()
     hostResolver = FUN_00428400(this);
     feslConnection = FUN_00426D60(DAT_00C1DA08->GetFrameworkParameters()->GetPacketFragmentationSize());
     feslConnection->SetTimeout(0);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *mem = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(0x36d0, 0) : malloc(0x36d0);
+    void *mem = FeslAllocImpl(sizeof(TransactorImpl));
     TransactorImpl *transactor = mem ? new (mem) TransactorImpl(this) : 0;
     feslTransactor = transactor;
     feslConnection->SetListener(transactor);
@@ -11822,13 +11587,7 @@ void ServiceHubImpl::FUN_00430100()
         goto done;
     theaterConnection = FUN_00426D60(0x1fa0);
     theaterConnection->SetTimeout(0);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *p;
-    if (DAT_00C1D9E0)
-        p = DAT_00C1D9E0->vf07_Allocate(0x36d0, 0);
-    else
-        p = malloc(0x36d0);
+    void *p = FeslAllocImpl(sizeof(TransactorImpl));
     theaterTransactor = p ? new (p) TransactorImpl(this) : 0;
     theaterConnection->SetListener(theaterTransactor);
     theaterTransactor->transport = theaterConnection;
@@ -11884,9 +11643,7 @@ void CoreServicesRegistration::Initialize()
     ServiceHubImpl *first = DAT_00C1D9E4;
     first->services[6] = FUN_00427400(DAT_00C1D9E4);
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *mem = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(12, 0) : malloc(12);
+    void *mem = FeslAllocImpl(sizeof(ChunkService));
     DAT_00C1D9E4->services[4] = mem ? new (mem) ChunkService(hub) : 0;
     ServiceHubImpl *second = DAT_00C1D9E4;
     second->services[0] = FUN_0042B8B0(DAT_00C1D9E4);
@@ -12125,13 +11882,7 @@ ServiceHubImpl *FUN_00430B10()
 {
     if (!DAT_00C1D9E4)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        void *memory;
-        if (DAT_00C1D9E0)
-            memory = DAT_00C1D9E0->vf07_Allocate(sizeof(ServiceHubImpl), 0);
-        else
-            memory = malloc(sizeof(ServiceHubImpl));
+        void *memory = FeslAllocImpl(sizeof(ServiceHubImpl));
         if (memory)
             DAT_00C1D9E4 = new (memory) ServiceHubImpl;
         else

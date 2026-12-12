@@ -225,13 +225,13 @@ int AIMaster::EventPending(int param_1, int param_2)
 
 // From src/AI/0x0064A8A0_AIMaster_PopEvent.cpp
 // FUNCTION: 0x0064A8A0
-void *AIMaster::PopEvent()
+CAIEvent *AIMaster::PopEvent()
 {
     if (eventQueue.IsEmpty() == 1)
     {
         return 0;
     }
-    return eventQueue.PopFront();
+    return static_cast<CAIEvent *>(eventQueue.PopFront());
 }
 
 // From src/AI/0x0064A8C0_AIMaster_ProcessEvent.cpp
@@ -478,7 +478,7 @@ void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
                 return;
             }
         }
-        CAIEvent *ev = static_cast<CAIEvent *>(PopEvent());
+        CAIEvent *ev = PopEvent();
         ProcessEvent(&ev);
         bVar1 = false;
         iVar4 = EventPending(param_1, param_2);
@@ -499,11 +499,9 @@ void AIMaster::Update(unsigned char param_1)
 // FUNCTION: 0x0064AF50
 AIMaster::~AIMaster()
 {
-    EffectsManager *em = effectsManager;
-    if (em != 0)
+    if (effectsManager != 0)
     {
-        em->~EffectsManager();
-        ::operator delete(em);
+        delete effectsManager;
         effectsManager = 0;
     }
     if (commandHandler != 0)

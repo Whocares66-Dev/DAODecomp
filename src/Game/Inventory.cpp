@@ -433,5 +433,5 @@ void Inventory::RemoveItem(CCItem *)
 {
 }
 
-template bool SmartData::PointerArrayMemberIteratorImpl<Inventory>::IsValid();
-template SmartData::IAttribute *SmartData::PointerArrayMemberIteratorImpl<Inventory>::GetValue();
+// FUNCTION: 0x00AD79B0 `SmartData::IndexedPointerMemberLookup<PlotItems *>::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD79C0 `SmartData::IndexedPointerMemberLookup<Backpack *>::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''

@@ -48,6 +48,7 @@ class HeadPreset;
 namespace Renderer
 {
 class LightStateOwner;
+struct UmbraBinding;
 }
 
 namespace Animation
@@ -240,7 +241,7 @@ class Object : public Graphics::IAnimatable,
     virtual Graphics::IRenderable *AsRenderable();                // slot 23, 0x0054F780
     virtual const Graphics::IRenderable *AsRenderable() const;    // slot 22, 0x0054F780
     virtual FacialAnimation::IFaceAnimatable *AsFaceAnimatable(); // slot 24, 0x0054F7A0
-    virtual void *GetSingleMeshInterface();                       // slot 25, 0x00545C90
+    virtual IObjectNodeMesh *GetSingleMeshInterface();            // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(
         int kind,
         ECBase::ECDynArray<Graphics::IRenderableNode *> *outNodes); // slot 26, 0x0054B6C0
@@ -552,7 +553,7 @@ class Object : public Graphics::IAnimatable,
     RemoteMaterial *appliedRemoteMaterial; // +0x2F8
     bool hasAppliedRemoteMaterial;         // +0x2FC
     char pad2FD[0x300 - 0x2FD];
-    void *umbraProxy;                 // +0x300
+    Renderer::UmbraBinding *umbraProxy; // +0x300
     int roomId1;                      // +0x304
     int roomId2;                      // +0x308
     Renderer::LightStateOwner *lightState; // +0x30C

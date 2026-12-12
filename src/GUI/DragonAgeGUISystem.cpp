@@ -2,64 +2,10 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "SmartData/AttributeFormatters.h"
-#include "Messages/DataStream.h"
-#include "ECBase/ECString.h"
-#include "VC8StringOperations.h"
-#include "CreatureAbilities.h"
-#include "CodexEntry.h"
-
-#include "RotatePaperdollLeftMessage.h"
-#include "RotatePaperdollRightMessage.h"
-#include "RotatePaperdollCameraMessage.h"
-#include "UpdatePortraitMessage.h"
-#include "RepairItemMessage.h"
-#include "AttachRuneToItemMessage.h"
-#include "DetachRuneFromItemMessage.h"
-#include "SetSoundSetMessage.h"
-#include "GUI/DialogBoxClosedMessage.h"
-#include "SetFullScreenGUIMessage.h"
-#include "ToggleFullScreenGUIMessage.h"
-#include "PopGUIScreenMessage.h"
-#include "CycleFullScreenGUILeftMessage.h"
-#include "HideFullScreenGUIMessage.h"
-#include "ShowCraftingGUIMessage.h"
-#include "HideCraftingGUIMessage.h"
-#include "PlaySoundSetEntryMessage.h"
-#include "GUI/ShowInventoryGUIMessage.h"
-#include "GUI/HideInventoryGUIMessage.h"
-#include "GUI/ShowJournalGUIMessage.h"
-#include "GUI/HideJournalGUIMessage.h"
-#include "GUI/ShowConversationGUIMessage.h"
-#include "GUI/HideConversationGUIMessage.h"
-#include "GUI/ShowCharGenGUIMessage.h"
-#include "GUI/HideCharGenGUIMessage.h"
-#include "GUI/ShowContainerGUIMessage.h"
-#include "GUI/HideContainerGUIMessage.h"
-#include "GUI/UpdateFloatyLayerStageSizeMessage.h"
-#include "GUI/GoToQuestMessage.h"
-#include "GUI/GoToCodexMessage.h"
-#include "GUI/GoToJournalPRCTabMessage.h"
-#include "GUI/GoToItemMessage.h"
-#include "GUI/GoToLevelUpMessage.h"
-#include "GUI/GoToGuiWithFollowerMessage.h"
-#include "GUI/GoToStoreMessage.h"
-#include "GUI/GoToForumsMessage.h"
-#include "GUI/GoToOnlineProfileMessage.h"
-#include "GUI/GoToForgotPasswordMessage.h"
-#include "GUI/ShowDialogBoxMessage.h"
-#include "GUI/ShowItemSplitDialogMessage.h"
-#include "GUI/TestSoundSetMessage.h"
-#include "GUI/StartDraggingMessage.h"
-#include "GUI/StopDraggingMessage.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "MapWithDescriptor.h"
-#include "GUI/GUISystem.h"
-#include "GUI/GUIScene.h"
-#include "GUI/ScaleformManager.h"
-
 #include "AIMaster.h"
 #include "Ability.h"
+#include "AttachRuneToItemMessage.h"
 #include "CCArea.h"
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
@@ -68,13 +14,19 @@
 #include "CCParty.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
+#include "CodexEntry.h"
+#include "CreatureAbilities.h"
+#include "CycleFullScreenGUILeftMessage.h"
 #include "CycleFullScreenGUIRightMessage.h"
+#include "DetachRuneFromItemMessage.h"
 #include "DisplayContextMenuMessage.h"
 #include "DisplayLastFullScreenGUIMessage.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "FloatyLayer.h"
 #include "GFxMovieView.h"
+#include "GUI/DialogBoxClosedMessage.h"
 #include "GUI/DragData.h"
 #include "GUI/ForceInventoryRefreshMessage.h"
 #include "GUI/GUIAchievementUnlocked.h"
@@ -112,17 +64,46 @@
 #include "GUI/GUIPopupLayer.h"
 #include "GUI/GUIPurchaseConfirm.h"
 #include "GUI/GUISaveLoad.h"
+#include "GUI/GUIScene.h"
 #include "GUI/GUIScreenshots.h"
 #include "GUI/GUISkills.h"
 #include "GUI/GUISpellsTalents.h"
 #include "GUI/GUIStartMenu.h"
 #include "GUI/GUIStore.h"
+#include "GUI/GUISystem.h"
 #include "GUI/GUITactics.h"
 #include "GUI/GUITooltips.h"
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/GUIWorldMap.h"
+#include "GUI/GoToCodexMessage.h"
+#include "GUI/GoToForgotPasswordMessage.h"
+#include "GUI/GoToForumsMessage.h"
+#include "GUI/GoToGuiWithFollowerMessage.h"
+#include "GUI/GoToItemMessage.h"
+#include "GUI/GoToJournalPRCTabMessage.h"
+#include "GUI/GoToLevelUpMessage.h"
+#include "GUI/GoToOnlineProfileMessage.h"
+#include "GUI/GoToQuestMessage.h"
+#include "GUI/GoToStoreMessage.h"
+#include "GUI/HideCharGenGUIMessage.h"
+#include "GUI/HideContainerGUIMessage.h"
+#include "GUI/HideConversationGUIMessage.h"
+#include "GUI/HideInventoryGUIMessage.h"
+#include "GUI/HideJournalGUIMessage.h"
 #include "GUI/HighlightInfo.h"
 #include "GUI/InvokeCallbackMessage.h"
+#include "GUI/ScaleformManager.h"
+#include "GUI/ShowCharGenGUIMessage.h"
+#include "GUI/ShowContainerGUIMessage.h"
+#include "GUI/ShowConversationGUIMessage.h"
+#include "GUI/ShowDialogBoxMessage.h"
+#include "GUI/ShowInventoryGUIMessage.h"
+#include "GUI/ShowItemSplitDialogMessage.h"
+#include "GUI/ShowJournalGUIMessage.h"
+#include "GUI/StartDraggingMessage.h"
+#include "GUI/StopDraggingMessage.h"
+#include "GUI/TestSoundSetMessage.h"
+#include "GUI/UpdateFloatyLayerStageSizeMessage.h"
 #include "Game/ScriptConstants.h"
 #include "GameMode.h"
 #include "GameModeCharGen.h"
@@ -133,12 +114,16 @@
 #include "GuiCommands.h"
 #include "GuiMovie.h"
 #include "HideContextMenuMessage.h"
+#include "HideCraftingGUIMessage.h"
+#include "HideFullScreenGUIMessage.h"
 #include "HideGUIScreenMessage.h"
 #include "IGUISystem.h"
 #include "Input.h"
 #include "LocString.h"
+#include "MapWithDescriptor.h"
 #include "Math/Vector4f.h"
 #include "MessageRegistry.h"
+#include "Messages/DataStream.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
@@ -147,17 +132,30 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "Messages/Private/MessageHandler.h"
 #include "OnlineFeatures.h"
+#include "PlaySoundSetEntryMessage.h"
+#include "PopGUIScreenMessage.h"
 #include "PopupData.h"
 #include "PushGUIScreenMessage.h"
+#include "RepairItemMessage.h"
+#include "RotatePaperdollCameraMessage.h"
+#include "RotatePaperdollLeftMessage.h"
+#include "RotatePaperdollRightMessage.h"
 #include "SaveGame.h"
 #include "ScreenFade.h"
 #include "SelectNextCharacterMessage.h"
 #include "SelectPreviousCharacterMessage.h"
+#include "SetFullScreenGUIMessage.h"
+#include "SetSoundSetMessage.h"
+#include "ShowCraftingGUIMessage.h"
 #include "SmartData/Attribute.h"
+#include "SmartData/AttributeFormatters.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 #include "SmartData/TokenManager.h"
+#include "ToggleFullScreenGUIMessage.h"
 #include "ToggleMainInterfaceMessage.h"
 #include "TutorialControl.h"
+#include "UpdatePortraitMessage.h"
+#include "VC8StringOperations.h"
 #include "WorldMap.h"
 #include "dao_vc8_intrin.h"
 #include "gfx/GFxEvent.h"
@@ -218,8 +216,6 @@ enum AIEventKind
 };
 
 } // namespace
-
-bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
 Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
@@ -853,7 +849,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToForgotPasswordMessa
     ECBase::ECString text(*LocString(0x61bbd).GetText());
     if (EclipseGame::Get() != 0)
     {
-        OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), ECBase::ECString(text));
+        EclipseGame::Get()->GetOnlineFeatures()->OpenWebPage(ECBase::ECString(text));
     }
     return true;
 }
@@ -2462,7 +2458,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToStoreMessage &messa
     {
         text.append(ECBase::ECString(L"?token=") + token);
     }
-    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), ECBase::ECString(text));
+    EclipseGame::Get()->GetOnlineFeatures()->OpenWebPage(ECBase::ECString(text));
     return true;
 }
 
@@ -2481,7 +2477,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToOnlineProfileMessag
     }
     if (EclipseGame *game = EclipseGame::Get())
     {
-        OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+        EclipseGame::Get()->GetOnlineFeatures()->OpenWebPage(url);
         ECBase::ECString state(L"0");
         GUIScene *scene = Scene(SceneCommunityFeatures);
         if (scene && scene->shown)
@@ -2747,123 +2743,27 @@ ECBase::ECString *GUI::ForceInventoryRefreshMessage::GetName()
 // FUNCTION: 0x0060C0C0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
 // FUNCTION: 0x0060C110 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0060C150
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::FindMember(unsigned int token)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
-    if (object != 0)
-    {
-        return object->CallVirtualSlot0(token);
-    }
-    return &SmartData::g_nullAttribute;
-}
+// FUNCTION: 0x0060C150 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
 
 // FUNCTION: 0x0060C180 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x0060C1E0
-template <> bool SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::HasMember(unsigned int key)
-{
-    unsigned int id = Get();
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-        return object->HasMember(key);
-    return false;
-}
+// FUNCTION: 0x0060C1E0 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
 
-// FUNCTION: 0x0060C210
-template <>
-void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::AddMember(unsigned int id, SmartData::IAttribute *member)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
-    if (object != 0)
-    {
-        object->AddMember(id, static_cast<SmartData::IAttribute *const volatile &>(member));
-    }
-    NotifyObservers();
-}
+// FUNCTION: 0x0060C210 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::AddMember
 
-// FUNCTION: 0x0060C250
-template <> void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::RemoveMember(unsigned int key)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
-    if (object != 0)
-    {
-        object->RemoveMember(static_cast<const volatile unsigned int &>(key));
-    }
-    NotifyObservers();
-}
+// FUNCTION: 0x0060C250 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RemoveMember
 
-// FUNCTION: 0x0060C290
-template <>
-void SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::SetMemberName(const ECBase::ECString *name,
-                                                                             unsigned int key)
-{
-    unsigned int id = *GetValueAddress();
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object)
-    {
-        object->SetMemberName(name, key);
-    }
-}
+// FUNCTION: 0x0060C290 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName
 
-// FUNCTION: 0x0060C2C0
-template <>
-unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberId(const ECBase::ECString *name)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(Get());
-    if (object != 0)
-    {
-        return object->GetMemberId(name);
-    }
-    return 0;
-}
+// FUNCTION: 0x0060C2C0 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId
 
-// FUNCTION: 0x0060C2F0
-template <> ECBase::ECString *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberName(unsigned int key)
-{
-    CCObject *object = g_clientExoApp->GetObjectById(Get());
-    if (object != 0)
-    {
-        return object->GetMemberName(key);
-    }
-    return &g_emptyString;
-}
+// FUNCTION: 0x0060C2F0 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
-// FUNCTION: 0x0060C320
-template <> int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetMemberCount()
-{
-    unsigned int id = *StoragePtr();
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-    {
-        return object->GetMemberCount();
-    }
-    return 0;
-}
+// FUNCTION: 0x0060C320 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
 
-// FUNCTION: 0x0060C340
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::CreateMemberIterator()
-{
-    unsigned int id = *StoragePtr();
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-    {
-        return object->CreateMemberIterator();
-    }
-    return 0;
-}
+// FUNCTION: 0x0060C340 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x0060C360
-template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetOwner()
-{
-    unsigned int id = *StoragePtr();
-    CCObject *object = g_clientExoApp->GetObjectById(id);
-    if (object != 0)
-    {
-        return object->GetOwner();
-    }
-    return 0;
-}
+// FUNCTION: 0x0060C360 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner
 
 // From src/GUI/0x0060C380_GUI_InvokeCallbackMessage_Create.cpp
 // FUNCTION: 0x0060C380
@@ -4040,14 +3940,7 @@ Messages::BindingTextRegistry *Messages::GetBindingTextRegistry()
     return &s_registry;
 }
 
-// FUNCTION: 0x00613AB0
-template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    unsigned int value = Get();
-    SmartData::ValueToString(&value, &result);
-    return result;
-}
+// FUNCTION: 0x00613AB0 SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
 // FUNCTION: 0x00613B40
 GUI::DragonAgeGUISystem::DragonAgeGUISystem()

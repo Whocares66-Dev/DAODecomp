@@ -151,51 +151,6 @@ static inline bool IteratorValid(const ItemIteratorHandle &it)
     return it.handle && it.handle->IsValid();
 }
 
-// RestoreFollowerInventory's gathering walk: the found iterator and the saved
-// flags share one slot.
-struct RestoreFlagsGuard
-{
-    typedef std::map<unsigned int, PartyStoredItem>::iterator Found;
-    union {
-        void *foundSlot[sizeof(Found) / sizeof(void *)];
-        unsigned int saved;
-    };
-    RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
-                      ECBase::ECDynArray<CCItem *> &list);
-    ~RestoreFlagsGuard()
-    {
-        g_inventoryFlags = saved;
-    }
-};
-
-__forceinline RestoreFlagsGuard::RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
-                                                   ECBase::ECDynArray<CCItem *> &list)
-{
-    {
-        ItemIteratorHandle it(container);
-        while (IteratorValid(it))
-        {
-            unsigned int currentId = it.CurrentId();
-            std::map<unsigned int, PartyStoredItem> *m = &party->storedItems.entries;
-            Found last = m->end();
-            if (*::new (static_cast<void *>(foundSlot)) Found(m->find(currentId)) != last)
-            {
-                currentId = it.CurrentId();
-                PartyStoredItem *item = &(*m)[currentId];
-                unsigned int attr = follower->CGameObject_data.Get();
-                if (item->ownerId == attr)
-                {
-                    CCItem *current = IteratorCurrent(it);
-                    list.push_back(current);
-                }
-            }
-            IteratorNext(it);
-        }
-    }
-    saved = g_inventoryFlags;
-    g_inventoryFlags |= 0x100;
-}
-
 // FUNCTION: 0x0062EA50
 bool Vector3::IsZeroXYZ() const
 {
@@ -1397,13 +1352,7 @@ template <class T> inline ECBase::ECString *ObjectIDArrayMemberLookup<T>::GetMem
     return &s_name;
 }
 
-// FUNCTION: 0x00631A10
-template <>
-inline ECBase::ECString *SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
-                                              ObjectIDArrayMemberLookup>::GetMemberName(unsigned int key)
-{
-    return this->ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(GetValueAddress(), key);
-}
+// FUNCTION: 0x00631A10 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x00631A30
 template <>
@@ -2306,15 +2255,7 @@ ECBase::ECDynArray<T> CCParty::VectorUniqueDifference(ECBase::ECDynArray<T> *exc
     return o;
 }
 
-// FUNCTION: 0x006354E0
-template <>
-void SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::SetFromText(
-    const ECBase::ECString *text)
-{
-    ECBase::ECDynArray<unsigned int> local(*GetValueAddress());
-    SmartData::ArrayFromText(text, &local);
-    Set(local);
-}
+// FUNCTION: 0x006354E0 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 // FUNCTION: 0x00635560 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
@@ -3583,7 +3524,22 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
         ItemLocation *container = *storage->inventory.GetValueAddress();
         ItemLocation *destination = *follower->equipment.GetValueAddress();
         ECBase::ECDynArray<CCItem *> list(0);
-        RestoreFlagsGuard guard(this, follower, container, list);
+        for (ItemIteratorHandle it(container); IteratorValid(it); IteratorNext(it))
+        {
+            unsigned int currentId = it.CurrentId();
+            if (storedItems.entries.find(currentId) != storedItems.entries.end())
+            {
+                currentId = it.CurrentId();
+                PartyStoredItem *item = &storedItems.entries[currentId];
+                unsigned int attr = follower->CGameObject_data.Get();
+                if (item->ownerId == attr)
+                {
+                    CCItem *current = IteratorCurrent(it);
+                    list.push_back(current);
+                }
+            }
+        }
+        InventoryFlagsGuard guard(0x100);
         for (unsigned int u = 0; u < list.size(); ++u)
         {
             CCItem *current = list[u];

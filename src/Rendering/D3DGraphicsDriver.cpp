@@ -28,6 +28,7 @@
 #include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DViewport.h"
+#include "D3DDriver/ShaderMember.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -49,6 +50,9 @@
 #include <math.h>
 #include <string.h>
 #include <windows.h>
+
+// FUNCTION: 0x00AD3BB0 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default''
+template <> D3DDriver::ShaderMember ECBase::ECDynArray<D3DDriver::ShaderMember>::s_default = D3DDriver::ShaderMember();
 
 typedef GraphicsStructures::Array<Math::Point4f> AttributeArray;
 

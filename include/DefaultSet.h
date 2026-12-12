@@ -47,13 +47,9 @@ template <class T, class Pr = std::less<T> > class DefaultSet
     Iterator Find(const T &key);                // 0x00823190 (<Physics::PhysicsActor*>)
     Iterator Erase(Iterator &it);               // 0x00824B30 (<Physics::PhysicsActor*>)
     MutableIterator Erase(MutableIterator &it); // 0x006AFF70 (<unsigned long>)
-    // Written per element type in the owner's unit, where the exe has them among
-    // its ordinary functions: DeleteAll deletes every element, then empties the
-    // set (0x00512000, <GuiMovie *, LayerLess>); Find(key) is the first element
-    // that the element type's matcher built from the key accepts, by
-    // std::find_if, with the key by value (a movie's GPtr<GFxMovieView>:
-    // 0x00512100 for <GuiMovie *, LayerLess>, 0x00528A30 for <GuiMovieEntry>,
-    // the same bytes and one unwind table).
+    // DefaultSetOps.h also defines DeleteAll (0x00512000 for <GuiMovie *, LayerLess>) and
+    // the predicate overload of Find (0x00512100). The <GuiMovieEntry> specialization
+    // in IGraphicsInternal.cpp constructs its own predicate from a movie view.
     void DeleteAll();
     template <class Key> Iterator Find(Key key);
     Set set;         // +0x00

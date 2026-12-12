@@ -46,7 +46,7 @@ unsigned int ECResMan::RIMSource::LoadDirectory()
 }
 
 // FUNCTION: 0x004CC1B0
-bool ECResMan::RIMSource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task * b, bool wait)
+bool ECResMan::RIMSource::RequestRead(Resource *resource, unsigned int a, Multithreading::Task *b, bool wait)
 {
     bool result = false;
     if (Lock(false))
@@ -153,7 +153,8 @@ bool ECResMan::RIMSource::Inflate()
 // FUNCTION: 0x004CC520 std::_Copy_backward_opt<Resource *,Resource *,std::forward_iterator_tag>
 
 // FUNCTION: 0x004CC5A0
-bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *continuationTask, ReadRequest *continuationStatus)
+bool ECResMan::RIMSource::StartLoad(bool noPendingUser, Multithreading::Task *continuationTask,
+                                    ReadRequest *continuationStatus)
 {
     AddReference();
     flag10E = 1;
@@ -234,8 +235,7 @@ void ECResMan::RIMSource::EndRun()
     ResourceSource::RemoveReference();
     if (GetLoadPhase() == 3)
     {
-        ECBase::ECString *p = &name;
-        Manager()->ReleaseSource(*p);
+        Manager()->ReleaseSource(name);
     }
 }
 
@@ -267,12 +267,7 @@ bool ECResMan::RIMSource::TryBeginRun(unsigned int *status)
         statusTask->mutex.Unlock();
         if (ok == true && code == 4)
         {
-            ReadRequest *p = statusTask;
-            if (p != 0)
-            {
-                p->mutex.~Mutex();
-                ::operator delete(p);
-            }
+            delete statusTask;
             statusTask = 0;
             SetLoadPhase(3);
         }
@@ -308,11 +303,9 @@ ECResMan::RIMSource::~RIMSource()
     }
     if (flag110 == 1)
     {
-        ReadRequest *req = statusTask;
-        if (req != 0)
+        if (statusTask != 0)
         {
-            req->mutex.~Mutex();
-            ::operator delete(req);
+            delete statusTask;
             statusTask = 0;
         }
     }
@@ -634,71 +627,53 @@ bool ECResMan::RIMSource::AttachBlock()
 // FUNCTION: 0x004CE970
 int ECResMan::RIMSource::Execute(float dt)
 {
-    volatile unsigned int status;
+    ECMemory::PoolScope scope(unk10[0]);
+    unsigned int status = 0;
+    if (!TryBeginRun(&status))
     {
-        ECMemory::PoolScope scope(unk10[0]);
-        status = 0;
-        RIMSource *s = this;
-        if (!s->TryBeginRun((unsigned int *)&status))
+        EndRun();
+        return status;
+    }
+    if (Lock(false))
+    {
+        if (GetLoadPhase() == 0)
         {
-            s->EndRun();
-            goto early;
+            const bool read = ReadBlock();
+            SetLoadPhase(read ? 1 : 3);
         }
-        unsigned int result;
-        if (s->Lock(false))
+        if (flag10E && index == 3 && GetLoadPhase() == 1)
         {
-            if (s->GetLoadPhase() == 0)
-            {
-                const unsigned char rb = s->ReadBlock();
-                s->SetLoadPhase((rb == 0) ? 3 : 1);
-            }
-            if (flag10E && index == 3 && s->GetLoadPhase() == 1)
-            {
-                index = 7;
-            }
-            else if (s->GetLoadPhase() == 1)
-            {
-                bool ok = s->Inflate();
-                if (ok)
-                    ok = s->AttachBlock();
-                if (ok)
-                    ok = s->FinishLoad();
-                s->SetLoadPhase(ok ? 2 : 3);
-            }
-            int phase = s->GetLoadPhase();
-            if (phase == 2)
-            {
-                result = 3;
-                s->SetManagerState(2);
-                goto cleanupBuffer;
-            }
-            else if (phase == 3)
-            {
-                result = 5;
-                s->SetManagerState(3);
-                if (!continuationTask)
-                    goto cleanupBuffer;
-                if (word10C & 0x10)
-                {
-                    s->FinishLoad();
-                    goto cleanupBuffer;
-                }
-                goto cleanupRest;
-            }
-            else
-            {
-                result = status;
-                if (result != 2)
-                    goto cleanupBuffer;
-                goto notifyTask;
-            }
-        cleanupBuffer:
+            index = 7;
+        }
+        else if (GetLoadPhase() == 1)
+        {
+            bool ok = Inflate();
+            if (ok)
+                ok = AttachBlock();
+            if (ok)
+                ok = FinishLoad();
+            SetLoadPhase(ok ? 2 : 3);
+        }
+        int phase = GetLoadPhase();
+        if (phase == 2)
+        {
+            status = 3;
+            SetManagerState(2);
+        }
+        else if (phase == 3)
+        {
+            status = 5;
+            SetManagerState(3);
+            if (continuationTask && (word10C & 0x10))
+                FinishLoad();
+        }
+        if (status != 2)
+        {
             if (word10C & 0x10)
             {
                 ::operator delete(blockData);
                 blockData = 0;
             }
-        cleanupRest:
             delete[] wstrArr;
             wstrArr = 0;
             if (continuationTask)
@@ -708,28 +683,20 @@ int ECResMan::RIMSource::Execute(float dt)
                 continuationStatus->status = 4;
                 continuationStatus = 0;
             }
-        notifyTask:
-            if (statusTask)
-            {
-                statusTask->mutex.Lock(-1);
-                if (flag111 == 1)
-                    statusTask->status = result;
-                Multithreading::Mutex *mutex = &statusTask->mutex;
-                flag10F = 0;
-                mutex->Unlock();
-            }
-            s->EndRun();
-            s->Unlock();
         }
-        else
+        if (statusTask)
         {
-            result = status;
+            statusTask->mutex.Lock(-1);
+            if (flag111 == 1)
+                statusTask->status = status;
+            flag10F = 0;
+            statusTask->mutex.Unlock();
         }
-        if (result == 3)
-            Manager()->NotifySourceListeners(1, s);
-        return result;
+        EndRun();
+        Unlock();
     }
-early:
+    if (status == 3)
+        Manager()->NotifySourceListeners(1, this);
     return status;
 }
 

@@ -442,13 +442,8 @@ template <> FixedArray<Math::Vector4f>::FixedArray(unsigned int size)
     }
 }
 
-// FUNCTION: 0x0074BF90
-template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const
-{
-    if (index >= count)
-        return &s_default;
-    return Data() + index;
-}
+// FUNCTION: 0x0074BF90 FixedArray<Math::Vector4f>::At
+template __declspec(noinline) Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int) const;
 
 // FUNCTION: 0x0074BFB0
 int CCPlaceable::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tag)

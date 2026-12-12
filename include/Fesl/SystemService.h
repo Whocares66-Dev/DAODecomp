@@ -43,8 +43,8 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error);
 
     void FUN_00422740();                      // 0x00422740: fills the shared "fsys" command table once
-    void HandlePing(void *value);             // 0x00427090
-    void HandleGoodbye(void *value);          // 0x00427130
+    void HandlePing(TxnPacket *value);        // 0x00427090
+    void HandleGoodbye(TxnPacket *owner);     // 0x00427130
     void HandleMemCheck(TxnPacket *response); // 0x004274A0 (MemCheck)
     // 0x0042C050: applies the Hello reply (server time, theater and messenger hosts, domain partition, connection
     // timeout); reached through the SendRaw callback 0x0042C2B0 that 0x0042E9D0 passes.

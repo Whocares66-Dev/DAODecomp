@@ -10,6 +10,7 @@ typedef const wchar_t *(*WideCommand)(const wchar_t *);
 
 // FUNCTION: 0x00AD3910 `dynamic initializer for 'Console::TemplateConsoleFunc<wchar_t const * (__cdecl*)(wchar_t const *)>::s_result''
 // FUNCTION: 0x00AD8AD0 `dynamic atexit destructor for 'Console::TemplateConsoleFunc<wchar_t const * (__cdecl*)(wchar_t const *)>::s_result''
+template <> ECBase::ECString TemplateConsoleFunc<WideCommand>::s_result = ECBase::ECString();
 
 // FUNCTION: 0x00844BF0
 template <> ECBase::ECString *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()

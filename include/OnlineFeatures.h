@@ -18,6 +18,7 @@ namespace Fesl { class SessionSettings; }
 namespace Fesl { class CountryTable; class TextList; }
 namespace Fesl { class TextListInterface; }
 
+class Offer;
 class OfferManager;
 class ContentManager;
 class LockerManager;
@@ -245,13 +246,13 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void Shutdown();                                             // 0x00486350
     void QueueGameRecord(const char *sessionId, const char *gameId, const int &state); // 0x00486640
     void InitializeOfflineAchievements();                        // 0x00486B80
-    static void __cdecl OnGameRecordCallback(void *response,
+    static void __cdecl OnGameRecordCallback(Fesl::TxnPacket *response,
                                              void *owner); // 0x00487730
     ECBase::ECString GetResultText(int key);               // 0x004877D0
     bool UnlockErfSource(ECResMan::ErfSource *erfSource);  // 0x00487840
     void UnlockPendingErfSources();                        // 0x004885D0
     void ProcessHttpResponses();                           // 0x00488CF0
-    void OnOfferBanned(void *offer);                       // 0x00455850 (Stub::NoOp_4)
+    void OnOfferBanned(Offer *offer);                      // 0x00455850 (Stub::NoOp_4)
     void RefreshEntitlements();                            // 0x005BDCF0 (folded no-op)
     void Update();                                         // 0x004896D0
     void DefineSaveprofileAddinStructFields(Gff4::Template *builder, Gff4::RootedFile *file);       // 0x00487570
@@ -274,7 +275,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
                        ECBase::ECString d, bool flag1, bool flag2);    // 0x0048BD00
     void LogoutByPlayer();                                             // 0x0048C590
     void CancelLogin();                                                // 0x0048C9B0
-    static void __fastcall RequestWalletBalance(ContentManager *self); // 0x004A9510
+    bool OpenWebPage(ECBase::ECString url);                            // 0x004796B0
     ECBase::ECString GetSku();                                         // 0x004B1C80
     int QueueLockerUpload(LockerUploadRequest req);                    // 0x004E2AC0
 

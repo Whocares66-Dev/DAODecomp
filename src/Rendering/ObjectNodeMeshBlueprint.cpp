@@ -325,7 +325,7 @@ void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics:
     morphHandle = node->owner->GetMorphSafePointer();
     if (morphHandle->IsValid())
     {
-        key = GetAddress_0xC0();
+        key = GetName();
         morph = morphHandle->Get();
         entry = morph->nodes.Find(*key);
         if (entry->vertexStream != 0)
@@ -533,7 +533,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
     void *source = driver->LockBuffer(vertexBuffer, sourceOffset, boundingShape->GetVertexDataSize(), 2);
     if (!source)
         return;
-    ECBase::ECString *name = GetAddress_0xC0();
+    ECBase::ECString *name = GetName();
     Morph *owner = morphHandle->Get();
     Morph::NodeInfo *info = owner->nodes.Find(*name);
     bool needsStream;
@@ -595,7 +595,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
             continue;
         // The executable checks the array index again for the node lookup.
         const Multithreading::SynchSafePointer<ObjectBlueprint> &target = (*weights)[weightIndex].handle;
-        ECBase::ECString *key = GetAddress_0xC0();
+        ECBase::ECString *key = GetName();
         ObjectNodeBlueprint *node = morphHandle->Get()->FindBlueprintNode(target, *key);
         if (!node)
             continue;
@@ -678,7 +678,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
                 delete[] elements;
                 return;
             }
-            ECBase::ECString *key = GetAddress_0xC0();
+            ECBase::ECString *key = GetName();
             Morph *morph = morphHandle->Get();
             Morph::NodeInfo &created = morph->nodes[*key];
             created.vertexDeclaration = elements;
@@ -704,155 +704,4 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(const Multithreadin
         info->hasVertexDeltas = hasWeightedDelta;
     }
     delete[] blendedVertices;
-}
-
-// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetAmbientLightBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetBoneBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeClothBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetClothBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetCrustBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetEmitterBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetEmitterGroupBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetEmitterTargetBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetLightProbeBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeMeshBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetMeshBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetPointLightBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetSnaptoPointBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetTerrainBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetUsePointBlueprint()
-{
-    return 0;
-}
-
-GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetWeapontrailBlueprint()
-{
-    return 0;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsAmbientLight()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsBone()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsCloth()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsCrust()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsEmitter()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsEmitterGroup()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsEmitterTarget()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsLightProbe()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsMesh()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsPointLight()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsSnaptoPoint()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsTerrain()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsUsePoint()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::IsWeapontrail()
-{
-    return false;
-}
-
-bool GraphicsStructures::ObjectNodeBlueprint::vf20()
-{
-    return false;
-}
-
-GraphicsStructures::ObjectNodeMeshBlueprint *GraphicsStructures::ObjectNodeBlueprint::vf68()
-{
-    return 0;
 }

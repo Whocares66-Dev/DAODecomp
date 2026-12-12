@@ -195,7 +195,6 @@
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ICamera.h"
-#include "Renderer/SubmissionQueue.h"
 #include "Renderer/TransformDistanceLess.h"
 #include "Renderer/NodePositionDistanceLess.h"
 #include <stdlib.h>
@@ -221,7 +220,7 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
     __pragma(inline_depth(255)) return n;
 }
 
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+extern template bool std::vector<unsigned int>::empty() const;
 
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 
@@ -403,9 +402,6 @@ Messages::ClassInfo OnMinimapScaleChangedMessage::s_classInfo = {-1, 0};
 #ifdef GetObject
 #undef GetObject
 #endif
-
-// its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
-template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -3792,11 +3788,6 @@ bool CCArea::RaycastAllSegmentWalk(const Math::Vector4f *start, const Math::Vect
     return true;
 }
 
-namespace Renderer
-{
-extern SubmissionQueue *g_umbraSubmissionQueue;
-
-} // namespace Renderer
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern Renderer::RenderContext g_viewState;

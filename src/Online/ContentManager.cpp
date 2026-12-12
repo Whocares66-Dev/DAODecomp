@@ -68,43 +68,21 @@ void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 
 } // namespace Online
 
-bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
-
-typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
-
-static inline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
+static inline PRCInstalledContent *&ContentIndex(ECBase::ECDynArray<PRCInstalledContent *> *contents, unsigned index)
 {
-    PRCInstalledContent **slot = &a->ElementAt(n);
-    return *slot;
-}
-
-static inline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigned n)
-{
-    if (!(n < a->InlineSize()))
+    if (!(index < contents->InlineSize()))
         _invalid_parameter_noinfo();
-    if (n < a->InlineSize())
-        return ContentAt(a, n);
-    return ContentArray::s_default;
-}
-
-static __forceinline void RegisterOfferMember(PRCOffer &offer, ECBase::ECString name, SmartData::IAttribute &field)
-{
-    offer.AddNamedMember(name, &field);
+    if (index < contents->InlineSize())
+        return contents->ElementAt(index);
+    return ECBase::ECDynArray<PRCInstalledContent *>::s_default;
 }
 
 using ECBase::ECDynArray;
 
 using ECBase::ECString;
 
-static inline bool HasRegionalOffer(DADM *dadm, const ECString &region, const ECString &content)
-{
-    OfferManager::OfferStringArg regionArg = {&region};
-    OfferManager::OfferStringArg contentArg = {&content};
-    return OfferManager::HasOffer(dadm, regionArg, contentArg);
-}
-
 // FUNCTION: 0x004A9510
-void __fastcall OnlineFeatures::RequestWalletBalance(ContentManager *)
+void ContentManager::RequestWalletBalance()
 {
     if (EclipseGame::Get() != 0)
     {
@@ -136,7 +114,7 @@ bool ContentManager::OpenRedeemCodePage()
     {
         url.append(ECBase::ECString(L"?token=") + token);
     }
-    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+    EclipseGame::Get()->GetOnlineFeatures()->OpenWebPage(url);
     return true;
 }
 
@@ -180,12 +158,6 @@ PRCContent::PRCContent()
     detailsViewed.Set(false);
 }
 
-static __forceinline void RegisterDownloadMember(PRCDownloadingContent *content, ECBase::ECString name,
-                                                 SmartData::IAttribute *field)
-{
-    content->AddNamedMember(name, field);
-}
-
 // From src/Data/0x004A9C40_SmartData_SmartObject_GetClassInfo.cpp
 // FUNCTION: 0x004A9C40
 Messages::ClassInfo *SmartData::SmartObject::GetClassInfo()
@@ -211,19 +183,19 @@ PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString *contentId, int st
       a178(ECBase::ECString()), a1a0(ECBase::ECString()), a1c8(ECBase::ECString()), a1f0(ECBase::ECString()),
       a218(ECBase::ECString()), a240(0), a250(0)
 {
-    RegisterDownloadMember(this, L"Name", &a0e0);
-    RegisterDownloadMember(this, L"Status", &a108);
-    RegisterDownloadMember(this, L"DownloadPercent", &a118);
-    RegisterDownloadMember(this, L"DADMRequestId", &a0d0);
-    RegisterDownloadMember(this, L"Image", &a128);
-    RegisterDownloadMember(this, L"Title", &a150);
-    RegisterDownloadMember(this, L"Rating", &a178);
-    RegisterDownloadMember(this, L"Publisher", &a1a0);
-    RegisterDownloadMember(this, L"ReleaseDate", &a1c8);
-    RegisterDownloadMember(this, L"Description", &a1f0);
-    RegisterDownloadMember(this, L"FileSize", &a218);
-    RegisterDownloadMember(this, L"DownloadFailCount", &a240);
-    RegisterDownloadMember(this, L"InstallFailCount", &a250);
+    AddNamedMember(L"Name", &a0e0);
+    AddNamedMember(L"Status", &a108);
+    AddNamedMember(L"DownloadPercent", &a118);
+    AddNamedMember(L"DADMRequestId", &a0d0);
+    AddNamedMember(L"Image", &a128);
+    AddNamedMember(L"Title", &a150);
+    AddNamedMember(L"Rating", &a178);
+    AddNamedMember(L"Publisher", &a1a0);
+    AddNamedMember(L"ReleaseDate", &a1c8);
+    AddNamedMember(L"Description", &a1f0);
+    AddNamedMember(L"FileSize", &a218);
+    AddNamedMember(L"DownloadFailCount", &a240);
+    AddNamedMember(L"InstallFailCount", &a250);
     a240.Set(0);
     a250.Set(0);
     *a0e0.GetValueAddress() = *contentId;
@@ -345,13 +317,13 @@ template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int inde
 PRCInstalledContent *ContentManager::ContentIdAt(unsigned index)
 {
     PRCInstalledContent *result = 0;
-    ContentArray *a = installedContentList.GetValueAddress();
+    ECDynArray<PRCInstalledContent *> *a = installedContentList.GetValueAddress();
     if (index < a->InlineSize())
     {
         if (index < a->InlineSize())
             result = ContentIndex(a, index);
         else
-            result = ContentArray::s_default;
+            result = ECDynArray<PRCInstalledContent *>::s_default;
     }
     return result;
 }
@@ -832,26 +804,25 @@ PRCOffer::PRCOffer(AddInItem *record)
       prerequisiteTitles(ECBase::ECDynArray<ECBase::ECString>(0)), prcIds(ECBase::ECDynArray<int>(0)),
       prcMicroContentIds(ECBase::ECDynArray<ECBase::ECString>(0))
 {
-    RegisterOfferMember(*this, L"ID", id);
-    RegisterOfferMember(*this, L"Title", title);
-    RegisterOfferMember(*this, L"ReleaseDate", releaseDate);
-    RegisterOfferMember(*this, L"Languages", languages);
-    RegisterOfferMember(*this, L"Version", version);
-    RegisterOfferMember(*this, L"Publisher", publisher);
-    RegisterOfferMember(*this, L"Rating", rating);
-    RegisterOfferMember(*this, L"RatingDescription", ratingDescription);
-    RegisterOfferMember(*this, L"Description", description);
-    RegisterOfferMember(*this, L"Image", image);
-    RegisterOfferMember(*this, L"Price", price);
-    RegisterOfferMember(*this, L"PresentationFlags", presentationFlags);
-    RegisterOfferMember(*this, L"Comments", comments);
-    RegisterOfferMember(*this, L"PreRequisites", prerequisites);
-    RegisterOfferMember(*this, L"PreRequisiteMicroContentIDs", prerequisiteMicroContentIds);
-    RegisterOfferMember(*this, L"PreRequisiteTitles", prerequisiteTitles);
-    // Register the two parallel ID arrays in one full expression.
-    RegisterOfferMember(*this, L"PRCIDs", prcIds),
-        RegisterOfferMember(*this, L"PRCMicroContentIDs", prcMicroContentIds);
-    RegisterOfferMember(*this, L"FileSize", fileSize);
+    AddNamedMember(L"ID", &id);
+    AddNamedMember(L"Title", &title);
+    AddNamedMember(L"ReleaseDate", &releaseDate);
+    AddNamedMember(L"Languages", &languages);
+    AddNamedMember(L"Version", &version);
+    AddNamedMember(L"Publisher", &publisher);
+    AddNamedMember(L"Rating", &rating);
+    AddNamedMember(L"RatingDescription", &ratingDescription);
+    AddNamedMember(L"Description", &description);
+    AddNamedMember(L"Image", &image);
+    AddNamedMember(L"Price", &price);
+    AddNamedMember(L"PresentationFlags", &presentationFlags);
+    AddNamedMember(L"Comments", &comments);
+    AddNamedMember(L"PreRequisites", &prerequisites);
+    AddNamedMember(L"PreRequisiteMicroContentIDs", &prerequisiteMicroContentIds);
+    AddNamedMember(L"PreRequisiteTitles", &prerequisiteTitles);
+    AddNamedMember(L"PRCIDs", &prcIds);
+    AddNamedMember(L"PRCMicroContentIDs", &prcMicroContentIds);
+    AddNamedMember(L"FileSize", &fileSize);
 
     *id.GetValueAddress() = record->w38;
     *title.GetValueAddress() = record->w00;
@@ -1202,7 +1173,7 @@ void ContentManager::Refresh(char refresh_wallet, char refresh_content)
     }
     if (refresh_wallet != 0)
     {
-        OnlineFeatures::RequestWalletBalance(this);
+        RequestWalletBalance();
     }
 }
 
@@ -1439,7 +1410,7 @@ int ContentManager::ValidatePurchase()
                 bool missingOffer;
                 {
                     ECString region(L"dragonage_na");
-                    missingOffer = !HasRegionalOffer(downloadManager, region, contents[itemIndex].name);
+                    missingOffer = !downloadManager->HasOffer(region, contents[itemIndex].name);
                 }
                 if (missingOffer)
                 {
@@ -1497,7 +1468,7 @@ int ContentManager::ValidatePurchase()
         {
             OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
             DADM *downloadManager = &features->dadm;
-            if (downloadManager && HasRegionalOffer(downloadManager, L"dragonage_na", prerequisites[itemIndex].w00))
+            if (downloadManager && downloadManager->HasOffer(L"dragonage_na", prerequisites[itemIndex].w00))
                 installed = true;
         }
         if (!installed)

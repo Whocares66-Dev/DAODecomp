@@ -684,7 +684,7 @@ void OfferManager::SendAddInTelemetry()
 }
 
 // FUNCTION: 0x0049B420
-ECBase::ECString OfferManager::GetOfferXmlText(TiXmlElement *xmlElement)
+ECBase::ECString OfferManager::GetOfferXmlText(const TiXmlElement *xmlElement)
 {
     ECBase::ECString result(L"");
     ECBase::ECString text;
@@ -876,7 +876,7 @@ template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *v
 template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0049E130
-void AddInItem::ParsePRCItem(TiXmlAttribute *element)
+void AddInItem::ParsePRCItem(const TiXmlAttribute *element)
 {
     PRCItem item;
     int flags = 0;
@@ -911,7 +911,7 @@ void AddInItem::ParsePRCItem(TiXmlAttribute *element)
 }
 
 // FUNCTION: 0x0049E290
-void AddInItem::ParsePrereqItem(TiXmlAttribute *element, TiXmlElement *context)
+void AddInItem::ParsePrereqItem(const TiXmlAttribute *element, const TiXmlElement *context)
 {
     PrereqItem info;
     int state = 0;
@@ -1222,7 +1222,7 @@ void OfferManager::ClearOffers()
 }
 
 // FUNCTION: 0x004A0010
-bool AddInItem::ParseOfferFields(TiXmlElement *root)
+bool AddInItem::ParseOfferFields(const TiXmlElement *root)
 {
     bool result = false;
     if (root)
@@ -1258,22 +1258,22 @@ bool AddInItem::ParseOfferFields(TiXmlElement *root)
         node = root->FirstChild("Type");
         if (node && node->ToElement())
             offerType = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
-        TiXmlElement *list = root->FirstChildElement("PRCList");
+        const TiXmlElement *list = root->FirstChildElement("PRCList");
         if (list)
-            for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
+            for (const TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
                  item = item->NextSiblingElement("PRCItem"))
             {
-                TiXmlAttribute *attr = item->FirstAttribute();
+                const TiXmlAttribute *attr = item->FirstAttribute();
                 const char *value = item->Value();
                 if (value && !strcmp(value, "PRCItem"))
                     ParsePRCItem(attr);
             }
         list = root->FirstChildElement("PrereqList");
         if (list)
-            for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
+            for (const TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
                  item = item->NextSiblingElement("PrereqItem"))
             {
-                TiXmlAttribute *attr = item->FirstAttribute();
+                const TiXmlAttribute *attr = item->FirstAttribute();
                 const char *value = item->Value();
                 if (value && !strcmp(value, "PrereqItem"))
                     ParsePrereqItem(attr, item);
@@ -1288,7 +1288,7 @@ bool AddInItem::ParseOfferFields(TiXmlElement *root)
 // FUNCTION: 0x004A0770 SmartData::ValueToString<short>
 
 // FUNCTION: 0x004A1080
-bool AddInItem::ParseXml(TiXmlElement *element)
+bool AddInItem::ParseXml(const TiXmlElement *element)
 {
     // Keep the null path explicit to reproduce VC8's register allocation.
     if (element == 0)
@@ -1761,7 +1761,7 @@ bool OfferManager::LoadOffers()
         while (elem != 0)
         {
             AddInItem item;
-            if (item.ParseXml(const_cast<TiXmlElement *>(elem->ToElement())))
+            if (item.ParseXml(elem->ToElement()))
             {
                 addIns0.push_back(item);
             }

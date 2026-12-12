@@ -107,22 +107,46 @@ double DAT_00c398e0 = std::numeric_limits<double>::infinity();
 
 // The CRT registers the filter's destructor at startup (0x00AD3710). Its vptr is already
 // present in the data image before any PhysicsScene is constructed.
+// FUNCTION: 0x00AD3710 `dynamic initializer for 'Physics::PhysicsScene::s_actorPairFiltering''
+// FUNCTION: 0x00AD89E0 `dynamic atexit destructor for 'Physics::PhysicsScene::s_actorPairFiltering''
 Physics::PhysicsActorPairFiltering Physics::PhysicsScene::s_actorPairFiltering;
 
+// FUNCTION: 0x00AD3720 `dynamic initializer for 'Physics::PhysicsScene::s_nxMat34VariableSetPool''
+// FUNCTION: 0x00AD8A20 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxMat34VariableSetPool''
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(
     30);
 
+// FUNCTION: 0x00AD3740 `dynamic initializer for 'Physics::PhysicsScene::s_nxQuatVariableSetPool''
+// FUNCTION: 0x00AD8A30 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxQuatVariableSetPool''
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
     30);
 
+// FUNCTION: 0x00AD3760 `dynamic initializer for 'Physics::PhysicsScene::s_nxVec3VariableSetPool''
+// FUNCTION: 0x00AD8A40 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxVec3VariableSetPool''
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(
     30);
 
+// FUNCTION: 0x00AD3780 `dynamic initializer for 'Physics::PhysicsScene::s_nxUnknown16VariableSetPool''
+// FUNCTION: 0x00AD8A50 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxUnknown16VariableSetPool''
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::
     s_nxUnknown16VariableSetPool(30);
 
+// FUNCTION: 0x00AD37A0 `dynamic initializer for 'Physics::PhysicsScene::s_nxClothFloatVariableSetPool''
+// FUNCTION: 0x00AD8A60 `dynamic atexit destructor for 'Physics::PhysicsScene::s_nxClothFloatVariableSetPool''
 Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::
     s_nxClothFloatVariableSetPool(30);
+
+// FUNCTION: 0x00AD37C0 `dynamic initializer for 'ECBase::ECDynArray<NxGroupsMask>::s_default''
+// FUNCTION: 0x00AD8A10 `dynamic atexit destructor for 'ECBase::ECDynArray<NxGroupsMask>::s_default''
+template NxGroupsMask ECBase::ECDynArray<NxGroupsMask>::s_default;
+
+// FUNCTION: 0x00AD37D0 `dynamic initializer for 'ECBase::ECDynArray<Physics::ActorUserRecord>::s_default''
+// FUNCTION: 0x00AD8A00 `dynamic atexit destructor for 'ECBase::ECDynArray<Physics::ActorUserRecord>::s_default''
+template Physics::ActorUserRecord ECBase::ECDynArray<Physics::ActorUserRecord>::s_default;
+
+// FUNCTION: 0x00AD37F0 `dynamic initializer for 'ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default''
+// FUNCTION: 0x00AD89F0 `dynamic atexit destructor for 'ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default''
+template Physics::ShapeUserRecord ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default;
 
 namespace Physics
 {
@@ -628,26 +652,21 @@ void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
 {
     if (g_ClientOptions->debugOptions.useOptimizedPhysics.Get())
     {
-        union {
-            Gff4::TemplateView view;
-            Gff4::StructReader::ListPointer list;
-        } ref;
-        Gff4::Field *gridField = in->GetTemplateView(&ref.view)->FindFieldById(Gff4::FieldId::AreaGridArea);
-        if (gridField != 0)
-        {
-            Gff4::StructReader gridArea = in->GetStructField(gridField);
-            Gff4::Field *physicsField = gridArea.GetTemplateView(&ref.view)->FindFieldById(Gff4::FieldId::EnvStatPhys);
-            if (physicsField != 0)
-            {
-                Gff4::StructReader staticPhysics = gridArea.GetStructField(physicsField);
-                void *data = 0;
-                staticPhysics.GetListReaderById(&ref.list, Gff4::FieldId::EnvStatPhysData);
-                unsigned int offset = ref.list.offset;
-                if (ref.list.data != 0 && offset != 0xffffffffu)
-                    data = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(ref.list.data, offset);
-                this->LoadStaticPhysics(data, false);
-            }
-        }
+        Gff4::Field *gridField = FindField(*in, Gff4::FieldId::AreaGridArea);
+        if (!gridField)
+            return;
+        Gff4::StructReader gridArea = in->GetStructField(gridField);
+        Gff4::Field *physicsField = FindField(gridArea, Gff4::FieldId::EnvStatPhys);
+        if (!physicsField)
+            return;
+        Gff4::StructReader staticPhysics = gridArea.GetStructField(physicsField);
+        Gff4::StructReader::ListPointer list;
+        void *data = 0;
+        staticPhysics.GetListReaderById(&list, Gff4::FieldId::EnvStatPhysData);
+        unsigned int offset = list.offset;
+        if (list.data != 0 && offset != 0xffffffffu)
+            data = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(list.data, offset);
+        this->LoadStaticPhysics(data, false);
     }
 }
 
@@ -2053,21 +2072,20 @@ void Physics::PhysicsScene::Simulate()
     static float s_sdkParam8 = 0;
     static float s_sdkParam68 = 0;
     static float s_sdkParam69 = 0;
-    register int one = 1;
-    if (s_applySdkParameters == one)
+    if (s_applySdkParameters == 1)
     {
         s_applySdkParameters = false;
         NxPhysicsSDK &p = nxScene->getPhysicsSDK();
-        p.setParameter((NxParameter)one, s_skinWidth);
-        p.setParameter((NxParameter)2, s_sleepLinVelSquared);
-        p.setParameter((NxParameter)3, s_sleepAngVelSquared);
-        p.setParameter((NxParameter)4, s_bounceThreshold);
-        p.setParameter((NxParameter)5, s_dynFrictScaling);
-        p.setParameter((NxParameter)6, s_staFrictScaling);
-        p.setParameter((NxParameter)8, s_sdkParam8);
-        p.setParameter((NxParameter)0x44, s_sdkParam68);
-        p.setParameter((NxParameter)0x45, s_sdkParam69);
-        p.setParameter((NxParameter)0x49, s_sdkParam73);
+        p.setParameter(NX_SKIN_WIDTH, s_skinWidth);
+        p.setParameter(NX_DEFAULT_SLEEP_LIN_VEL_SQUARED, s_sleepLinVelSquared);
+        p.setParameter(NX_DEFAULT_SLEEP_ANG_VEL_SQUARED, s_sleepAngVelSquared);
+        p.setParameter(NX_BOUNCE_THRESHOLD, s_bounceThreshold);
+        p.setParameter(NX_DYN_FRICT_SCALING, s_dynFrictScaling);
+        p.setParameter(NX_STA_FRICT_SCALING, s_staFrictScaling);
+        p.setParameter(NX_CONTINUOUS_CD, s_sdkParam8);
+        p.setParameter(NX_ADAPTIVE_FORCE, s_sdkParam68);
+        p.setParameter(NX_COLL_VETO_JOINTED, s_sdkParam69);
+        p.setParameter(NX_CCD_EPSILON, s_sdkParam73);
         nxScene->setTiming(s_maxTimestep, s_maxIterations,
                            s_accumulateTimeSteps == 1 ? NX_TIMESTEP_VARIABLE : NX_TIMESTEP_FIXED);
         NxMaterial *m = nxScene->getMaterialFromIndex(0);
@@ -2142,7 +2160,7 @@ void Physics::PhysicsScene::Simulate()
             nxScene->simulate(dt);
             nxScene->flushStream();
         }
-        resultsPending = one;
+        resultsPending = true;
     }
 }
 

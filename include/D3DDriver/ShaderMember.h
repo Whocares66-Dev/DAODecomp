@@ -1,11 +1,21 @@
 #pragma once
+#include "ECBase/ECDynArray.h"
 namespace D3DDriver
 {
 // Constant-table member descriptor; PackData proves a 0x1C-byte stride.
 struct ShaderMember
 {
-    int f0, f4, f8;
+    int packing;
+    unsigned registerIndex, registerCount;
     unsigned rows, columns, elements;
-    int f18;
+    unsigned bytes;
 };
 } // namespace D3DDriver
+
+namespace ECBase
+{
+template <> inline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase

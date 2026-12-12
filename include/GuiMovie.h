@@ -93,16 +93,11 @@ class GuiMovie
     void Reset();                               // 0x0051A2F0
     void Step(float dt, float dt2, bool gated); // 0x0051ADA0, ret 0xC
 
-    // Token observers. The label map (+0x3C) and the id map (+0x84) both store
-    // the object made by operator new 0xA0 (0x0051A421) and constructed by
-    // 0x00524A80 (GUI::ScaleformTokenObserver::ScaleformTokenObserver); their
-    // value type is void* in the library's own names
-    // (hash_map<ECString,void*>::operator[] 0x0084A670).
+    // AddTokenObserver stores the same observer in both maps (0x0051A421..0x0051A480).
+    // Reset clears the labels and calls Map::DeleteValues on the ID map (0x00519230).
     bool HasTokenObserver(ECBase::ECString *label); // 0x00519340, ret 4
     bool HasTokenObserverWithID(unsigned int id);   // 0x005191E0
-    void DeleteTokenObserversByID();                // 0x00519230
-    void QueueTokenValue(unsigned int id,
-                         ECBase::ECString *value); // 0x00519AA0, ret 8
+    void QueueTokenValue(unsigned int id, const ECBase::ECString &value); // 0x00519AA0, ret 8
     void DeliverTokens(bool force);                // 0x00519B00
     unsigned int AddTokenObserver(ECBase::ECString *label, ECBase::ECString *tokenPath,
                                   ECBase::ECString *extra); // 0x0051A3C0, ret 0xC
@@ -138,14 +133,10 @@ class GuiMovie
                                   // bits, MouseDown 0x00518A39
     int state;                    // +0x38: 0 in the constructor; 1 in FinishSceneFromGame, 2 in
                                   // Rewind
-    // +0x3C, 0x48 bytes: the constructor 0x0084A7D0 (ECHashMap<ECString,?>::ECHashMap, one
-    // argument pushed 0 at 0x0051A0A6) on +0x3C, 0x28 (hash_map) + a string at
-    // +0x28 (ECString, 0x0084A814) + the default at +0x44 (4 bytes); destroyed by
-    // 0x00519760 (the hash_map's tidy, the string at +0x28 with 0x004C0DB0).
-    // Lookups through ECHashMap<?>::Find 0x00680000 and
-    // hash_map<ECString,void*>::operator[] 0x0084A670 (AddTokenObserver
-    // 0x0051A459).
-    ECBase::ECHashMap<ECBase::ECString, void *> observersByLabel; // +0x3C
+    // The label map uses a 0x28-byte hash table, an ECString key at +0x28 and
+    // a default observer pointer at +0x44. Its constructor (0x0084A7D0), Find
+    // (0x00680000) and operator[] (0x0084A670) fold with other four-byte values.
+    ECBase::ECHashMap<ECBase::ECString, GUI::ScaleformTokenObserver *> observersByLabel; // +0x3C
     // +0x84, 0x14 bytes: a std::map head built by _Buynode 0x0051F0D0 (0x0051A0D8
     // into +0x88, size at +0x8C), the key at +0x90 and the default 0 at +0x94
     // (0x0051A0F8: mov [edi+0x10],ebx): Map<unsigned int,?>, whose FindValue

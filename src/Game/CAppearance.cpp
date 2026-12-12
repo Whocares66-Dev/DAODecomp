@@ -1601,3 +1601,10 @@ void CAppearance::ResetHead()
     headPartVariation[1] = on;
     headPartVariation[2] = on;
 }
+
+// FUNCTION: 0x00AD1FF0 `dynamic initializer for 's_equipmentPartNames''
+// FUNCTION: 0x00AD20C0 `dynamic initializer for 's_headPartNames''
+// FUNCTION: 0x00AD2180 `dynamic initializer for 'g_appearanceCache''
+// FUNCTION: 0x00AD79D0 `dynamic atexit destructor for 's_equipmentPartNames''
+// FUNCTION: 0x00AD79F0 `dynamic atexit destructor for 's_headPartNames''
+// FUNCTION: 0x00AD7A20 `dynamic atexit destructor for 'g_appearanceCache''

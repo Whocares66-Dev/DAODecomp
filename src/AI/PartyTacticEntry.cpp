@@ -1028,33 +1028,27 @@ bool PartyTactics::HandleMessage(const SavePresetMessage &message)
 bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<unsigned int> *ids,
                                   std::vector<unsigned int> *objects)
 {
-    struct
-    {
-        int followerAI;
-        int conditionBase;
-        unsigned object;
-        int count;
-    } values;
     bool result = false;
     C2DASource *table = g_rules->gdaStore->FindTable(0x89);
     if (table != 0)
     {
         CCParty *party = g_clientExoApp->GetParty();
-        values.count = table->vf14();
+        const int count = table->vf14();
         int row = 0;
-        if (values.count > 0)
+        if (count > 0)
             do
             {
                 unsigned int rowId = 0;
+                int followerAI;
+                int baseCondition;
                 unsigned char generatePerFollower;
                 unsigned char showOnSelf;
                 table->GetIntByRowIndex(row, 0x66fbc936, (int *)&rowId);
-                bool ok = table->GetIntByRowId(rowId, 0x2a1af533, &values.followerAI);
-                ok = ok & table->GetIntByRowId(rowId, 0x56bb2ec7, &values.conditionBase);
+                bool ok = table->GetIntByRowId(rowId, 0x2a1af533, &followerAI);
+                ok = ok & table->GetIntByRowId(rowId, 0x56bb2ec7, &baseCondition);
                 ok = ok & table->GetBoolByRowId(rowId, 0x1f36ea4e, &generatePerFollower);
                 ok = ok & table->GetBoolByRowId(rowId, 0x0a7453a1, &showOnSelf);
-                if (ok && values.followerAI != 0 && values.conditionBase == conditionBase &&
-                    (showOnSelf == 1 || target != 1))
+                if (ok && followerAI != 0 && baseCondition == conditionBase && (showOnSelf == 1 || target != 1))
                 {
                     if (generatePerFollower != 0)
                     {
@@ -1072,8 +1066,8 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
                                 ids->push_back(rowId);
                                 if (objects != 0)
                                 {
-                                    values.object = memberId;
-                                    objects->push_back(values.object);
+                                    const unsigned int object = memberId;
+                                    objects->push_back(object);
                                 }
                             }
                         }
@@ -1088,13 +1082,12 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
                         ids->push_back(rowId);
                         if (objects != 0)
                         {
-                            values.object = 0xffffffff;
-                            objects->push_back(values.object);
+                            objects->push_back(0xffffffffu);
                         }
                     }
                 }
                 ++row;
-            } while (row < values.count);
+            } while (row < count);
     }
     return result;
 }

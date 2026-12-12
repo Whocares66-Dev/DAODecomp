@@ -4,6 +4,7 @@
 #include "gfx/GTimer.h"
 
 // The process-wide generator (constructed by the CRT initializer 0x00AD4600).
+// FUNCTION: 0x00AD4600 `dynamic initializer for 'g_gfxRandomGenerator''
 GFxRandom::Generator g_gfxRandomGenerator;
 
 // FUNCTION: 0x009B39E0

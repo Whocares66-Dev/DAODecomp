@@ -267,6 +267,7 @@ inline float ReadFloatById(Gff4::StructReader &r, unsigned int id, float def)
 
 } // namespace
 
+// FUNCTION: 0x00ACFEC0 `dynamic initializer for 's_unlimited''
 static float s_unlimited = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x0058A550

@@ -66,7 +66,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     virtual void RenderPasses(Renderer::RenderContext *context, Graphics::MaterialPass *pass, unsigned int index);                      // 0x00564760
     virtual bool SetTextureParameter(ECBase::ECString *name, ECBase::ECString *texture); // 0x005B2260
     virtual bool RemoveTextureParameter(ECBase::ECString *name);             // 0x005B0CB0
-    virtual Renderer::LightState *GetLightState();               // 0x0050FC90
+    virtual Renderer::LightStateOwner *GetLightState();                      // 0x0050FC90
     virtual int GetRoomId();                                     // 0x00564950
     virtual Graphics::IRenderable *GetOwnerRenderable();         // 0x0053D9A0
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384,

@@ -247,9 +247,7 @@ int CNetLayerInternal::CloseTcpSocket(unsigned int index)
 // FUNCTION: 0x00A43D10
 int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigned int port, int flag)
 {
-    Multithreading::Task *waiter;
     sockaddr_in address;
-    sockaddr_in secondAddress;
 
     openUdpFlag = flag;
     if (kind == DAT_00B58E00 && sockets[DAT_00B58DE4] == INVALID_SOCKET && sockets[DAT_00B58DE8] == INVALID_SOCKET)
@@ -264,36 +262,32 @@ int CNetLayerInternal::OpenUdpSockets(int kind, unsigned int secondPort, unsigne
             address.sin_port = htons(static_cast<unsigned short>(port));
             if (bind(sockets[DAT_00B58DE4], SocketAddress(address), sizeof(address)) != SOCKET_ERROR)
             {
-                waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], owner);
+                BOOL broadcast;
+                ReceiveUDPTask *waiter = new ReceiveUDPTask(sockets[DAT_00B58DE4], owner);
                 if (Multithreading::ThreadManager::Get()->QueueTask(waiter, 0))
                 {
-                    struct
-                    {
-                        int len;
-                        int optval;
-                    } storage;
                     if (port == 0)
                     {
-                        storage.len = sizeof(sockaddr_in);
-                        if (getsockname(sockets[DAT_00B58DE4], SocketAddress(address), &storage.len) == SOCKET_ERROR)
+                        int addressSize = sizeof(address);
+                        if (getsockname(sockets[DAT_00B58DE4], SocketAddress(address), &addressSize) == SOCKET_ERROR)
                         {
                             CloseUdpSockets(kind);
                             return 0;
                         }
                         port = ntohs(address.sin_port);
                     }
-                    storage.optval = TRUE;
+                    broadcast = TRUE;
                     if (setsockopt(sockets[DAT_00B58DE8], SOL_SOCKET, SO_BROADCAST,
-                                   reinterpret_cast<const char *>(&storage.optval),
-                                   sizeof(storage.optval)) == SOCKET_ERROR)
+                                   reinterpret_cast<const char *>(&broadcast), sizeof(broadcast)) == SOCKET_ERROR)
                     {
                         CloseUdpSockets(kind);
                         return 0;
                     }
                     if (secondPort == 0)
                     {
-                        storage.len = sizeof(sockaddr_in);
-                        if (getsockname(sockets[DAT_00B58DE8], SocketAddress(secondAddress), &storage.len) ==
+                        sockaddr_in secondAddress;
+                        int addressSize = sizeof(secondAddress);
+                        if (getsockname(sockets[DAT_00B58DE8], SocketAddress(secondAddress), &addressSize) ==
                             SOCKET_ERROR)
                         {
                             CloseUdpSockets(kind);
@@ -346,9 +340,8 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
         hostent *h = gethostbyname(buf);
         if (h != 0)
         {
-            char *text = inet_ntoa(*reinterpret_cast<const in_addr *>(h->h_addr_list[0]));
-            ECBase::ECString tmp(text);
-            s_text = tmp;
+            const ECBase::ECString addressText(inet_ntoa(*reinterpret_cast<const in_addr *>(h->h_addr_list[0])));
+            s_text = addressText;
         }
     }
     if (started)
@@ -381,17 +374,18 @@ void CNetLayerInternal::BeginResolveHost(const ECBase::ECString &host)
     resolving = 1;
     resolveFinished = 0;
     resolveSucceeded = 0;
-    ECBase::PoolCharString tmp = host.ToNarrow();
-    if ((*tmp.c_str() >= 'A' && *tmp.c_str() <= 'Z') || (*tmp.c_str() >= 'a' && *tmp.c_str() <= 'z'))
+    ECBase::PoolCharString hostName = host.ToNarrow();
+    if ((*hostName.c_str() >= 'A' && *hostName.c_str() <= 'Z') ||
+        (*hostName.c_str() >= 'a' && *hostName.c_str() <= 'z'))
     {
-        Multithreading::Task *waiter = new AddressTranslationTask(owner, tmp);
+        AddressTranslationTask *waiter = new AddressTranslationTask(owner, hostName);
         bool ok = Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
         if (!ok)
             resolving = 0;
     }
     else
     {
-        u_long addr = inet_addr(tmp.c_str());
+        u_long addr = inet_addr(hostName.c_str());
         resolveSucceeded = 1;
         resolveFinished = 1;
         resolvedRecord = sockaddr_in();

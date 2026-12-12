@@ -50,6 +50,7 @@ inline GraphicsStructures::ClothAttachment &GetElement(
 
 namespace Physics
 {
+NxGroupsMask __cdecl ToNxGroupsMask(const NxGroupsMask &mask);
 NxMeshData __cdecl CopyNamedDesc(const MeshFootprint *src);
 }
 
@@ -277,8 +278,7 @@ bool Physics::PhysicsCloth::CreateNxCloth()
         mask.bits1 = 0;
         mask.bits2 = 0;
         mask.bits3 = 0;
-        Math::Vector4f gm;
-        memcpy(&desc.groupsMask, Math::Vector4f::Copy(&gm, (const Math::Vector4f *)&mask), sizeof(desc.groupsMask));
+        desc.groupsMask = ToNxGroupsMask(mask);
     }
     desc.flags = (description->flags & ~0x208) | 4;
     desc.meshData = CopyNamedDesc(meshData);

@@ -44,6 +44,8 @@ enum
     GFx_CompactedFontBufSize = 4096
 };
 
+// FUNCTION: 0x00AD4540 `dynamic initializer for 'g_GFxSystemFontResourceKeyInterface''
+// FUNCTION: 0x00AD90C0 `dynamic atexit destructor for 'g_GFxSystemFontResourceKeyInterface''
 GFxSystemFontResourceKeyInterface g_GFxSystemFontResourceKeyInterface;
 
 static inline SInt16 CompactCoordinate(Float coordinate, UInt nominalSize)

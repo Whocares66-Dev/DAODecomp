@@ -26,12 +26,12 @@ struct MemberCallback
 
     // A plain-function callback: the descriptor is cleared, then the function
     // goes in the first storage word (0x00424EC0, 0x00424F80).
-    template <class Arg1, class Arg2> __forceinline explicit MemberCallback(void(__cdecl *callback)(Arg1, Arg2))
+    __forceinline explicit MemberCallback(void(__cdecl *callback)(TxnPacket *, void *))
     {
         dispatch = 0;
         receiver = 0;
         memset(storage.words, 0, sizeof(storage.words));
-        memcpy(storage.words, &callback, sizeof(callback));
+        storage.contextPlain = callback;
     }
 
     __forceinline void Clear()

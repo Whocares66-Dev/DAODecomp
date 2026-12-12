@@ -392,10 +392,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
                         for (unsigned int k = n; k > 0; --k)
                         {
                             if (it->spawnOnSurface)
-                                actor->GetRandomPointAndNormalInShape(shape->ptr, &spawnPosition, &spawnDirection);
+                                actor->GetRandomPointAndNormalInShape(shape->Get(), &spawnPosition, &spawnDirection);
                             else
                             {
-                                NxShape *target = shape->ptr;
+                                NxShape *target = shape->Get();
                                 Vector3f point(Vector3f::Uninitialized);
                                 spawnPosition.simd = actor->GetRandomPointInShape(&point, target)->simd;
                             }

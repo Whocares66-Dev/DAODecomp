@@ -14,6 +14,8 @@ CExoGFF::~CExoGFF()
 {
 }
 
+// FUNCTION: 0x00A388D0 CExoGFF::`scalar deleting destructor'
+
 // From src/Resources/0x00A388F0_CExoGFF_CExoGFF.cpp
 // FUNCTION: 0x00A388F0
 CExoGFF::CExoGFF(const ResRef *filename, unsigned short type)

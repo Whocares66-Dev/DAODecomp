@@ -1,5 +1,5 @@
 #include "PCH/PhysicsPCH.h"
-#include <string>
+#include <NxVec3.h>
 #include "Math/Matrix4x4f.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
@@ -110,19 +110,21 @@ void GraphicsStructures::PhysicsSpriteParticle::UpdateFromPhysics(EmitterUpdateC
 }
 
 // FUNCTION: 0x00554280
-void GraphicsStructures::PhysicsSpriteParticle::OnContact(float *contactPoint, float *contactNormal)
+void GraphicsStructures::PhysicsSpriteParticle::OnContact(const NxVec3 &contactPoint, const NxVec3 &contactNormal)
 {
     touchedWorld = 1;
+    const double offset = 0.01f;
+    const float *pointData = &contactPoint.x;
+    const float *normalData = &contactNormal.x;
     const Vector3 *b = reinterpret_cast<const Vector3 *>(&axisB);
     const Vector3 *a = reinterpret_cast<const Vector3 *>(&axisA);
     Math::Vector4f particleNormal;
     Math::Vector4f scratch;
 
     particleNormal.x = a->y * b->z - a->z * b->y;
-    particleNormal.y = static_cast<const volatile float &>(a->z) * b->x - a->x * b->z;
-    particleNormal.z =
-        static_cast<const volatile float &>(b->y) * a->x - static_cast<const volatile float &>(a->y) * b->x;
-    float *normalComponents = scratch.CopyXYZ(contactNormal);
+    particleNormal.y = a->z * b->x - a->x * b->z;
+    particleNormal.z = a->x * b->y - a->y * b->x;
+    const float *normalComponents = scratch.CopyXYZ(normalData);
     Math::Vector4f surfaceNormal;
     surfaceNormal.x = -normalComponents[0];
     surfaceNormal.y = -normalComponents[1];
@@ -143,8 +145,7 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(float *contactPoint, f
     axisA = rotated->v;
     rotated = Quaternion::RotateVector(&scratch, &q, b);
     axisB = rotated->v;
-    particleNormal.CopyXYZ(contactPoint);
-    const double offset = 0.01f;
+    particleNormal.CopyXYZ(pointData);
     scratch.x = surfaceNormal.x * offset;
     scratch.y = surfaceNormal.y * offset;
     scratch.z = surfaceNormal.z * offset;

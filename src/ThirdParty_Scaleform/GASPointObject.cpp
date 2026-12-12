@@ -5,9 +5,13 @@
 #include <math.h>
 
 // x = 0, y = 0: what a new Point starts with (0x00C1B470)
+// FUNCTION: 0x00AD4610 `dynamic initializer for 'GASPointDefaults''
+// FUNCTION: 0x00AD91B0 `dynamic atexit destructor for 'GASPointDefaults''
 static const GASValue GASPointDefaults[GFxPoint_NumProperties] = {GASValue(0), GASValue(0)};
 
 // The properties a new point gets: x and y undefined (NaN).
+// FUNCTION: 0x00AD4620 `dynamic initializer for 'GFxPoint_NanParams''
+// FUNCTION: 0x00AD91E0 `dynamic atexit destructor for 'GFxPoint_NanParams''
 extern const GASValue GFxPoint_NanParams[GFxPoint_NumProperties] = {GASValue(GASNumberUtil::NaN()),
                                                                     GASValue(GASNumberUtil::NaN())};
 

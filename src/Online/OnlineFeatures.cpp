@@ -1738,7 +1738,7 @@ void OnlineFeatures::ApplyOnlineOptions()
 }
 
 // FUNCTION: 0x004796B0
-bool __fastcall OpenWebPage(OnlineFeatures *, ECBase::ECString url)
+bool OnlineFeatures::OpenWebPage(ECBase::ECString url)
 {
     if (url.Find(L"http", 0) >= 0)
     {
@@ -5174,10 +5174,9 @@ void OnlineFeatures::DefineSaveprofileAchievementStructFields(Gff4::Template *bu
 }
 
 // FUNCTION: 0x00487730
-void __cdecl OnlineFeatures::OnGameRecordCallback(void *packet, void *owner)
+void __cdecl OnlineFeatures::OnGameRecordCallback(Fesl::TxnPacket *response, void *owner)
 {
     OnlineFeatures *self = static_cast<OnlineFeatures *>(owner);
-    Fesl::TxnPacket *response = static_cast<Fesl::TxnPacket *>(packet);
     if (response != 0)
     {
         if (!response->HasError())
@@ -5633,7 +5632,7 @@ void OnlineFeatures::vf54(int)
 {
 }
 
-void OnlineFeatures::OnOfferBanned(void *)
+void OnlineFeatures::OnOfferBanned(Offer *)
 {
 }
 

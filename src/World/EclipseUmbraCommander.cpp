@@ -97,7 +97,7 @@ bool g_inUmbraDepthPass;
 
 namespace Renderer
 {
-SubmissionQueue *g_umbraSubmissionQueue;
+SubmissionQueueNULL *g_umbraSubmissionQueue;
 
 void InitUmbra(bool toolset);
 
@@ -172,12 +172,12 @@ void __cdecl Renderer::ResolveUmbraDepthPassIds(bool flag)
     ECBase::ECString depthWrite(L"DepthWrite");
     ECBase::ECString opaque(L"OpaqueDepthWrite");
     ECBase::ECString lowLod(L"DepthWriteLowLOD");
-    int a = Graphics::MaterialSemantic::NameToId(depthWrite);
-    int b = Graphics::MaterialSemantic::NameToId(opaque);
-    int c = Graphics::MaterialSemantic::NameToId(lowLod);
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f8 = a;
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->fC = b;
-    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
+    int depthWriteId = Graphics::MaterialSemantic::NameToId(depthWrite);
+    int opaqueDepthWriteId = Graphics::MaterialSemantic::NameToId(opaque);
+    int depthWriteLowLodId = Graphics::MaterialSemantic::NameToId(lowLod);
+    g_umbraSubmissionQueue->depthWriteId = depthWriteId;
+    g_umbraSubmissionQueue->opaqueDepthWriteId = opaqueDepthWriteId;
+    g_umbraSubmissionQueue->depthWriteLowLodId = depthWriteLowLodId;
 }
 
 // FUNCTION: 0x0045B2E0 std::_Med3<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
@@ -276,20 +276,14 @@ void Renderer::EclipseUmbraCommander::DrawVisibleOnDirectDriver()
 }
 
 // From src/Rendering/0x0045C190_Renderer_SetDepthPassColorWrite.cpp
-unsigned char g_depthPassColorWrite = 1;
-
-namespace Renderer
-{
-void __cdecl SetDepthPassColorWrite(unsigned char enable);
-
-}
+bool g_depthPassColorWrite = true;
 
 // FUNCTION: 0x0045BF00 std::_Unguarded_partition<Graphics::IRenderableNode * *,Renderer::TransformDistanceLess>
 // FUNCTION: 0x0045C0D0 std::_Make_heap<Graphics::IRenderableNode * *,int,Graphics::IRenderableNode *,Renderer::TransformDistanceLess>
 // FUNCTION: 0x0045C130 std::_Sort_heap<Graphics::IRenderableNode * *,Renderer::NodePositionDistanceLess>
 
 // FUNCTION: 0x0045C190
-void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
+void __cdecl Renderer::SetDepthPassColorWrite(bool enable)
 {
     if (g_depthPassColorWrite != enable)
     {
@@ -337,12 +331,6 @@ Renderer::EclipseUmbraCommander::EclipseUmbraCommander(EclipseUmbraScene *owner)
 }
 
 template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
-
-namespace Renderer
-{
-extern SubmissionQueue *g_umbraSubmissionQueue;
-
-}
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

@@ -59,6 +59,8 @@ const char *GFxImageFileKeyInterface::GetFileURL(GFxResourceKey::KeyHandle hdata
     return static_cast<const GFxImageFileInfoKeyData *>(hdata)->pFileInfo->FileName.ToCStr();
 }
 
+// FUNCTION: 0x00AD4570 `dynamic initializer for 'g_GFxImageFileKeyInterface''
+// FUNCTION: 0x00AD90D0 `dynamic atexit destructor for 'g_GFxImageFileKeyInterface''
 GFxImageFileKeyInterface g_GFxImageFileKeyInterface;
 
 // FUNCTION: 0x0097AEE0

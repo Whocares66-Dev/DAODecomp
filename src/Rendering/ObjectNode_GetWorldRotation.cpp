@@ -31,7 +31,7 @@ namespace GraphicsStructures
 // FUNCTION: 0x0055D760
 ECBase::ECString *ObjectNode::GetName()
 {
-    return blueprint->GetAddress_0xC0();
+    return blueprint->GetName();
 }
 
 // FUNCTION: 0x0055D770
@@ -226,8 +226,8 @@ Graphics::Batch *GraphicsStructures::ObjectNode::GetDrawBatch()
 // FUNCTION: 0x0055DD70
 void GraphicsStructures::ObjectNode::GetBindMatrices(Math::Matrix4x4f *bind, Math::Matrix4x4f *inverseBind)
 {
-    *bind = *blueprint->GetAddress_0x40();
-    *inverseBind = *blueprint->GetAddress_0x80();
+    *bind = *blueprint->GetBindMatrix();
+    *inverseBind = *blueprint->GetInverseBindMatrix();
 }
 
 // FUNCTION: 0x0055DDE0
@@ -635,7 +635,7 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(Morph *morph, bool highLod, int 
     ObjectNodeBlueprint *const restPose = blueprint;
     localRotation = restPose->rotation;
 
-    Morph::NodeInfo *nodeInfo = morph->nodes.Find(*restPose->GetAddress_0xC0());
+    Morph::NodeInfo *nodeInfo = morph->nodes.Find(*restPose->GetName());
     if (mode < 0)
         return true;
     if (mode > 1)

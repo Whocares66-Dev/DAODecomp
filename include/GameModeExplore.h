@@ -83,13 +83,13 @@ class GameModeExplore : public GameMode
     static bool s_movePressed;                                 // 0x00C35E77
     static float s_postCutsceneInputFilterTimer;               // 0x00C35E78
     static CursorTarget g_abilityTargeting;                    // 0x00C35F60
-    static SmartData::Attribute<int> s_guiTargetedPlayer;      // 0x00C35FF0
+    static SmartData::Attribute<unsigned int> s_guiTargetedPlayer; // 0x00C35FF0
     static SmartData::Attribute<float> s_targetRadius;         // 0x00C36000
     static Input::AxisPoint s_dragSelectStart;                      // 0x00C36010
     static ECBase::ECDynArray<unsigned int> s_dragSelection;   // 0x00C36018
     static SmartData::Attribute<int> s_crossHairPosX;          // 0x00C36028
     static SmartData::Attribute<int> s_crossHairPosY;          // 0x00C36038
-    static SmartData::Attribute<int> s_pendingTargetId;        // 0x00C36048
+    static SmartData::Attribute<unsigned int, ObjectIDMemberLookup> s_pendingTargetId; // 0x00C36048
     static SmartData::Attribute<float> s_cameraPositionX;      // 0x00C36058
     static SmartData::Attribute<float> s_cameraPositionY;      // 0x00C36068
     static SmartData::Attribute<float> s_cameraOrientationY;   // 0x00C36078
@@ -155,7 +155,7 @@ class GameModeExplore : public GameMode
     void RefreshObjectGlow();                                          // 0x0070D2B0
     void SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1,
                                 unsigned char param_2); // 0x0070C900
-    void SetHoverObject(int param_1);                   // 0x0070C040
+    void SetHoverObject(ObjectId id);                   // 0x0070C040
     void TeleportPlayerToCursor();                      // 0x0070D490
     void UpdateAim();                                   // 0x00710F80
     void UpdateCursor();                                // 0x0070F270

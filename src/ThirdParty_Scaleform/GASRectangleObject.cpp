@@ -9,12 +9,16 @@
 #include "gfx/GASRectangleCtorFunction.h"
 
 // The properties a new rectangle gets: x, y, width and height undefined (NaN) or zero.
+// FUNCTION: 0x00AD4590 `dynamic initializer for 'GFxRectangle_DefaultParams''
+// FUNCTION: 0x00AD9150 `dynamic atexit destructor for 'GFxRectangle_DefaultParams''
+extern const GASValue GFxRectangle_DefaultParams[GFxRectangle_NumProperties] = {GASValue(0), GASValue(0), GASValue(0),
+                                                                                GASValue(0)};
+
+// FUNCTION: 0x00AD45A0 `dynamic initializer for 'GFxRectangle_NanParams''
+// FUNCTION: 0x00AD9180 `dynamic atexit destructor for 'GFxRectangle_NanParams''
 extern const GASValue GFxRectangle_NanParams[GFxRectangle_NumProperties] = {
     GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()),
     GASValue(GASNumberUtil::NaN())};
-
-extern const GASValue GFxRectangle_DefaultParams[GFxRectangle_NumProperties] = {GASValue(0), GASValue(0), GASValue(0),
-                                                                                GASValue(0)};
 
 // FUNCTION: 0x009A5F20
 static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj,

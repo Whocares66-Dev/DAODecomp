@@ -20,16 +20,6 @@ extern template void std::vector<int>::resize(size_type);
 
 template __declspec(noinline) void std::vector<GFxValue>::resize(size_type);
 
-namespace ProcessAddTokenObserverBatch
-{
-GFxValue s_defaultValue;
-}
-
-static inline const GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, unsigned index)
-{
-    return index < values.InlineSize() ? values.CheckedAt(index) : ProcessAddTokenObserverBatch::s_defaultValue;
-}
-
 extern Multithreading::Mutex g_observerMutex;
 
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
@@ -320,16 +310,16 @@ bool GuiMovie::HasTokenObserver(ECBase::ECString *label)
 // FUNCTION: 0x00519A20 std::vector<GFxValue>::resize
 
 // FUNCTION: 0x00519AA0
-void GuiMovie::QueueTokenValue(unsigned int id, ECBase::ECString *value)
+void GuiMovie::QueueTokenValue(unsigned int id, const ECBase::ECString &value)
 {
     int index = pendingTokenIds.IndexOf(id);
     if (index == -1)
     {
         pendingTokenIds.push_back(id);
-        pendingTokenValues.push_back(*value);
+        pendingTokenValues.push_back(value);
         return;
     }
-    *pendingTokenValues.At(index) = *value;
+    *pendingTokenValues.At(index) = value;
 }
 
 // FUNCTION: 0x00519B00
@@ -370,7 +360,7 @@ GuiMovie::~GuiMovie()
     renderTarget = 0;
 }
 
-// FUNCTION: 0x00519FD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,void *,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,void *> >,0> >::erase(const ECBase::ECString &)
+// FUNCTION: 0x00519FD0 stdext::_Hash<ECBase::ECString,GUI::ScaleformTokenObserver *>::erase(const ECBase::ECString &)
 
 static inline int ScreenWidth(const GUI::ScreenRect &rect)
 {
@@ -420,8 +410,7 @@ unsigned int GuiMovie::AddTokenObserver(ECBase::ECString *label, ECBase::ECStrin
 {
     if (HasTokenObserver(label))
     {
-        GUI::ScaleformTokenObserver *observer =
-            static_cast<GUI::ScaleformTokenObserver *>(*observersByLabel.Find(*label));
+        GUI::ScaleformTokenObserver *observer = *observersByLabel.Find(*label);
         unsigned int id = observer->id;
         observer->Rebind(*extra);
         return id;
@@ -497,12 +486,11 @@ void GuiMovie::ProcessAddTokenObserverBatch()
                                          tokenObserverAddBatch.Begin(), tokenObserverAddBatch.size());
         for (unsigned i = 0; i < count; ++i)
         {
-            unsigned id = static_cast<unsigned>(BatchValueAt(tokenObserverAddBatch, 3 * i).GetNumber());
-            if (BatchValueAt(tokenObserverAddBatch, 3 * i + 1).GetType() == GFxValue::VT_String)
+            unsigned id = static_cast<unsigned>(tokenObserverAddBatch[3 * i].GetNumber());
+            if (tokenObserverAddBatch[3 * i + 1].GetType() == GFxValue::VT_String)
             {
-                ECBase::ECString label(BatchValueAt(tokenObserverAddBatch, 3 * i + 1).GetString());
-                AddTokenObserverWithID(id, &label,
-                                       static_cast<float>(BatchValueAt(tokenObserverAddBatch, 3 * i + 2).GetNumber()));
+                ECBase::ECString label(tokenObserverAddBatch[3 * i + 1].GetString());
+                AddTokenObserverWithID(id, &label, static_cast<float>(tokenObserverAddBatch[3 * i + 2].GetNumber()));
             }
         }
         GetMovieView()->SetVariableArraySize("TokenManager.AddTokenObserverBatchData", 0);
@@ -512,7 +500,7 @@ void GuiMovie::ProcessAddTokenObserverBatch()
 // FUNCTION: 0x0051AB70
 void GuiMovie::RemoveTokenObserver(ECBase::ECString *label)
 {
-    GUI::ScaleformTokenObserver *observer = static_cast<GUI::ScaleformTokenObserver *>(*observersByLabel.Find(*label));
+    GUI::ScaleformTokenObserver *observer = *observersByLabel.Find(*label);
     if (observer)
     {
         unsigned int id = observer->id;

@@ -30,8 +30,8 @@ class MaterialSemantic : public IMemoryFootprint
     static int NameToId(const ECBase::ECString &);
     void SetName(const ECBase::ECString &);
     static int s_nextInstanceId;
-    static int s_nextNameId;
-    static WStringMap<int> s_idsByName;
+    static unsigned int s_nextNameId;
+    static WStringMap<unsigned int> s_idsByName;
     ECBase::ECString name;
 
     MaterialLogicBlock *techniqueTree;

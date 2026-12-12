@@ -16,6 +16,7 @@ namespace Face
 {
 
 FxList<FxRefString *> *g_fxNameList;
+FxName FxName::NullName(FxName::kNullName);
 FxUnknown_00A09060 g_fxNameHashTable;
 
 static inline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list, FxListNode<FxRefString *> *position,
@@ -530,7 +531,11 @@ FxUnknown_00A09060::~FxUnknown_00A09060()
     Clear();
 }
 
-FxName FxName::NullName(FxName::kNullName);
-
 } // namespace Face
 } // namespace OC3Ent
+
+// FUNCTION: 0x00AD46B0 `dynamic initializer for 'OC3Ent::Face::FxName::NullName''
+// FUNCTION: 0x00AD92C0 `dynamic atexit destructor for 'OC3Ent::Face::FxName::NullName''
+
+// FUNCTION: 0x00AD46C0 OC3Ent::Face::`dynamic initializer for 'g_fxNameHashTable''
+// FUNCTION: 0x00AD92D0 OC3Ent::Face::`dynamic atexit destructor for 'g_fxNameHashTable''

@@ -60,6 +60,7 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
 #include "Quaternion.h"
+#include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/LightSlot.h"
@@ -174,9 +175,6 @@ Math::Vector4f g_speedTreeCameraPosition;
 
 unsigned char g_captureMovie;
 
-extern unsigned char g_depthPassColorWrite;
-
-extern bool g_inUmbraDepthPass;
 extern bool g_shadowPartitionActive;
 
 float g_debugSpeedTreeWorldTime;
@@ -3055,6 +3053,12 @@ inline Math::Matrix4x4f *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
     return &matA;
 }
 
+// Folded with the blueprint name getter at 0x00571510.
+Math::Matrix4x4f *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
+{
+    return &matB;
+}
+
 // FUNCTION: 0x00533040
 inline int GraphicsStructures::SpeedTreeForest::GetKind()
 {
@@ -4409,7 +4413,7 @@ void SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance *instanc
 // FUNCTION: 0x005370D0
 void SpeedTreeForest::Render(Renderer::RenderContext *renderContext)
 {
-    if (g_inUmbraDepthPass == 0 || (g_depthPassColorWrite != 0 && this->allBillboards == 0))
+    if (g_inUmbraDepthPass == 0 || (g_depthPassColorWrite && this->allBillboards == 0))
     {
         if (!this->TryDrawStaticBillboards(renderContext))
         {

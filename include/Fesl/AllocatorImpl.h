@@ -3,14 +3,11 @@
 // 0x00C1D9E0; GetInstance 0x00422470, Init 0x00426A10, Shutdown 0x004269C0). No
 // RTTI in the exe, so everything below is read from the instructions.
 //
-// Size 0xC: Init allocates `push 0xC` with operator new (0x00426A4B,
-// 0x008E47AA) or through the caller's allocation callback (`push 0xC; call
-// esi`, 0x00426A29). Both paths store the vftable 0x00AE2DD4 at +0 (0x00426A3E,
-// 0x00426A67), the allocation callback at +4 and the free callback at +8.
-// vftable 0x00AE2DD4, 9 slots (the word after the ninth is string data): the
-// destructor 0x0041CB70 stores the vftable 0x00AE1770 of an unnamed abstract
-// base (slot 0 = the same function, 6 purecall slots after it); that base has
-// no RTTI here and is not modelled.
+// Init allocates 0xC bytes through the caller's callback at 0x00426A2B or
+// calls malloc at 0x00426A4D. Both paths store the vftable 0x00AE2DD4 at +0,
+// the allocation callback at +4 and the free callback at +8.
+// The nine slots extend Allocator's seven-slot table at 0x00AE1770. Both
+// tables share the scalar deleting destructor at 0x0041CB70.
 
 #include "Fesl/Allocator.h"
 
@@ -52,7 +49,7 @@ class AllocatorImpl : public Allocator
 
   protected:
     void *(__cdecl *pAllocFn)(unsigned size, const char *what,
-                              int flags); // +4 (Init's default: 0x0041CDD0, a jump into operator new)
+                              int flags); // +4 (Init's default: 0x0041CDD0, calls malloc)
     void(__cdecl *pFreeFn)(void *p,
                            int flags); // +8 (Init's default: 0x0041CDE0, free)
 };

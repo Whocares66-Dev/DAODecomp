@@ -10,7 +10,7 @@ namespace Face
 {
 
 // The policy FxSDKStartup installs (copied in by 0x00A08650) and the small-object pools.
-FxMemoryAllocationPolicy gAllocationPolicy(0, 0, 0, 0, 0);
+FxMemoryAllocationPolicy gAllocationPolicy;
 FxUnknown_00A084E0 gMemoryPools[16];
 
 static inline void AllocateBlock(FxUnknown_00A08540 *&block)
@@ -249,3 +249,9 @@ void *__cdecl FxAlloc(unsigned int size)
 
 } // namespace Face
 } // namespace OC3Ent
+
+// FUNCTION: 0x00AD4670 OC3Ent::Face::`dynamic initializer for 'gAllocationPolicy''
+// FUNCTION: 0x00AD9290 OC3Ent::Face::`dynamic atexit destructor for 'gAllocationPolicy''
+
+// FUNCTION: 0x00AD4680 OC3Ent::Face::`dynamic initializer for 'gMemoryPools''
+// FUNCTION: 0x00AD92A0 OC3Ent::Face::`dynamic atexit destructor for 'gMemoryPools''

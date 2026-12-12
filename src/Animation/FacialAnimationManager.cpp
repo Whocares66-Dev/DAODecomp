@@ -746,12 +746,6 @@ void FacialAnimation::FacialAnimationManager::vf38()
 {
 }
 
-ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");
-
-ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");
-
-// FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
-
 #pragma bss_seg(push, ".bss$inf1")
 static float DAT_00c39ee4 = std::numeric_limits<float>::infinity();
 #pragma bss_seg(pop)
@@ -762,3 +756,15 @@ static double DAT_00c39ee8 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD3B00 `dynamic initializer for 'DAT_00c39ee4''
 // FUNCTION: 0x00AD3B10 `dynamic initializer for 'DAT_00c39ee8''
+
+ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");
+
+ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");
+
+// FUNCTION: 0x00AD3B20 `dynamic initializer for 'FacialAnimation::FacialAnimationManager::s_fxaExtension''
+// FUNCTION: 0x00AD8BC0 `dynamic atexit destructor for 'FacialAnimation::FacialAnimationManager::s_fxaExtension''
+
+// FUNCTION: 0x00AD3B40 `dynamic initializer for 'FacialAnimation::FacialAnimationManager::s_fxeExtension''
+// FUNCTION: 0x00AD8BD0 `dynamic atexit destructor for 'FacialAnimation::FacialAnimationManager::s_fxeExtension''
+
+// FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''

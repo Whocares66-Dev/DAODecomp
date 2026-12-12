@@ -176,6 +176,8 @@ EquipmentItemIteratorImpl::EquipmentItemIteratorImpl(Equipment *eq)
 {
 }
 
+// FUNCTION: 0x007975D0 EquipmentItemIteratorImpl::`scalar deleting destructor'
+
 // From src/Game/0x007975F0_EquipmentItemIteratorImpl_Next.cpp
 // FUNCTION: 0x007975F0
 void EquipmentItemIteratorImpl::Next()
@@ -456,6 +458,8 @@ inline void Equipment::Load(Gff4::BlockRef *saveStruct)
 
 // FUNCTION: 0x00798040 DirtyFlaggable::~DirtyFlaggable
 
+// FUNCTION: 0x00798060 DirtyFlaggable::`scalar deleting destructor'
+
 // FUNCTION: 0x007980A0 ECBase::ECDynArray<EquipmentSet>::~ECDynArray
 
 // From src/Game/0x007980B0_Equipment_Equipment.cpp
@@ -470,6 +474,10 @@ inline CCItem *Equipment::GetItemByIndex(unsigned int index)
 {
     return slots.GetItemByIndex(index);
 }
+
+// FUNCTION: 0x00798160 [thunk]:Equipment::`vector deleting destructor'
+
+// FUNCTION: 0x00798170 Equipment::`scalar deleting destructor'
 
 // FUNCTION: 0x00798190
 void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
@@ -520,6 +528,8 @@ int SlotItemLocation::GetItemCount()
     return static_cast<int>(slots.entries.size());
 }
 
+// FUNCTION: 0x00798AD0 std::vector<EquipmentSet>::resize(unsigned int, EquipmentSet)
+
 // From src/Game/0x00798C60_Equipment_Equipment.cpp
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
@@ -531,6 +541,8 @@ static inline unsigned int OwnerIdOf(CCCreature *o)
 }
 
 // FUNCTION: 0x00798BC0 ECBase::ECDynArray<EquipmentSet>::ECDynArray(unsigned int)
+
+// FUNCTION: 0x00798C30 std::vector<EquipmentSet>::resize(unsigned int)
 
 // FUNCTION: 0x00798C60
 Equipment::Equipment(CCCreature *ownerObj)
@@ -579,3 +591,6 @@ Math::Vector4f *Equipment::LocationToPosition(Math::Vector4f *__restrict out, co
     out->z = 0.0f;
     return out;
 }
+
+// FUNCTION: 0x00AD2E30 `dynamic initializer for 'ECBase::ECDynArray<EquipmentSet>::s_default''
+// FUNCTION: 0x00AD85F0 `dynamic atexit destructor for 'ECBase::ECDynArray<EquipmentSet>::s_default''

@@ -9,7 +9,7 @@
 
 // From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0
-ScaleformAtlasReader::ScaleformAtlasReader(ECBase::ECString *xmlName, GUI::ScaleformAtlas *atlas,
+ScaleformAtlasReader::ScaleformAtlasReader(const ECBase::ECString &xmlName, GUI::ScaleformAtlas *atlas,
                                            ECBase::ECDynArray<ECBase::ECString> *textureNames)
     : XMLParser2::SimpleXMLBuilder(xmlName, true, 0)
 {
@@ -23,7 +23,14 @@ ScaleformAtlasReader::~ScaleformAtlasReader()
 {
 }
 
-// FUNCTION: 0x00526830 stdext::_Hash::insert
+// FUNCTION: 0x00526640 [thunk]:ScaleformAtlasReader::`vector deleting destructor'
+// FUNCTION: 0x00526650 ScaleformAtlasReader::`scalar deleting destructor'
+
+// FUNCTION: 0x00526670 std::_Construct<std::pair<ECBase::ECString const,GUI::AtlasEntry>,std::pair<ECBase::ECString const,GUI::AtlasEntry> >
+// FUNCTION: 0x005266F0 std::list<std::pair<ECBase::ECString const,GUI::AtlasEntry> >::_Buynode
+// FUNCTION: 0x00526790 std::list<std::pair<ECBase::ECString const,GUI::AtlasEntry> >::_Incsize
+// FUNCTION: 0x00526830 stdext::_Hash<ECBase::ECString,GUI::AtlasEntry>::insert
+
 // From src/GUI/0x00526DE0_ScaleformAtlasMap_Insert.cpp
 // FUNCTION: 0x00526DE0 ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::Insert
 

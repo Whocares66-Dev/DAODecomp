@@ -527,6 +527,7 @@ inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::
     }
 }
 
+// FUNCTION: 0x004F9390
 ECBase::ECString *Graphics::MaterialState::GetName()
 {
     return &name;

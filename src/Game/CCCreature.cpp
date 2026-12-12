@@ -184,8 +184,8 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 // PlayAnimationEventSound calls the import thunk at 0x0041E870 directly.
 extern "C" unsigned long __stdcall GetTickCount();
 
-template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-template __declspec(noinline) void std::vector<int>::push_back(const int &);
+extern template void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+extern template void std::vector<int>::push_back(const int &);
 // ChunkPool<ChunkRecord8>::Grow calls the one-argument overload at 0x0063D330.
 template __declspec(noinline) void std::vector<ChunkRecord8 *>::resize(size_type);
 // LockedQueue's constructor (0x006B9CB0) inlines the pool constructor.
@@ -280,8 +280,6 @@ static __forceinline const ResRef *TemplateResourceAddress(const ResRef &resourc
     return &resource;
 }
 
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
-
 template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintBlock &value);
 
 static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
@@ -303,10 +301,6 @@ template __declspec(noinline) SoundSetMap::iterator SoundSetMap::_Mybase::lower_
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern LodManager g_lodManager;
-
-template __declspec(noinline) void std::list<unsigned int>::pop_front();
-template __declspec(noinline) void std::list<SubAction *>::push_front(SubAction *const &);
-template __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &);
 
 namespace Items
 {
@@ -1687,13 +1681,8 @@ void CCCreature::ReleaseAnimationState()
 void CCCreature::ReloadHeldItemModels()
 {
     AnimBase *anim = GetAnimation();
-    if (anim != 0)
-    {
-        if (anim->flags & 2)
-        {
-            ((AnimBaseWield *)anim)->UnloadWeapons();
-        }
-    }
+    if (anim != 0 && (anim->flags & 2) != 0)
+        static_cast<AnimBaseWield *>(anim)->UnloadWeapons();
 }
 
 // FUNCTION: 0x006A0730
@@ -5403,9 +5392,7 @@ void CCCreature::AddAbility(int abilityId, CCItem *sourceObject)
 // FUNCTION: 0x006A8AA0
 unsigned char CCCreature::GetAppearanceHasTurnAttacks()
 {
-    unsigned int key = appearance->appearanceType;
-    void *p = g_appearanceCache.GetEntry(key);
-    return static_cast<AppearanceCache::AppearanceEntry *>(p)->flag98.v;
+    return AppearanceRow(appearance)->flag98.v;
 }
 
 // FUNCTION: 0x006A8AC0
@@ -5575,8 +5562,7 @@ unsigned int CCCreature::GetDefaultEffectFlags()
     unsigned int result = 0;
     if (a != 0)
     {
-        void *entry = g_appearanceCache.GetEntry(a->appearanceType);
-        result = static_cast<unsigned int>(static_cast<AppearanceCache::AppearanceEntry *>(entry)->iA0.v);
+        result = AppearanceRow(a)->iA0.v;
     }
     return result;
 }
@@ -9904,7 +9890,7 @@ loadProjectile:
 // FUNCTION: 0x006B7330
 void CCCreature::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVector)
 {
-    AnimBaseWield *anim = (AnimBaseWield *)GetAnimation();
+    AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
         Graphics::IBaseObject *model;
@@ -9919,7 +9905,7 @@ void CCCreature::AppendModelObjects(std::vector<Graphics::IBaseObject *> *outVec
             int count = 2;
             do
             {
-                Graphics::IBaseObject *weapon = anim->GetWeapon(slot);
+                Graphics::IBaseObject *weapon = static_cast<AnimBaseWield *>(anim)->GetWeapon(slot);
                 if (weapon != 0)
                 {
                     outVector->push_back(weapon);

@@ -14,7 +14,7 @@
 //   +0x80/+0x88 their frame deltas +0x90 unk90       owned object, deleted
 //   through its vftable slot 0 with 1 (0x00810360) +0x94 paused byte, +0x98
 //   timeScale double (1.0) +0xA0/+0xB0 the two event queues
-//   (Core::ListQueue<void*>, fallback 0), +0xC0 the cache mutex, +0xE0 the
+//   (Core::ListQueue<AnimationEvent *>, fallback 0), +0xC0 the cache mutex, +0xE0 the
 //   event mutex
 // Base IMemoryFootprint carries the vftable (the constructor's unwind funclet
 // calls 0x00815870 on it).
@@ -71,9 +71,9 @@ class AnimationManager : public IAnimationManager
     unsigned char unk96;
     unsigned char unk97;
     double timeScale;               // +0x98
-    Core::ListQueue<void *> listA0; // +0xA0: events for bit 0 of ClearEvents/PopEvent/TakeEventsFor's
-                                    // selector
-    Core::ListQueue<void *> listB0; // +0xB0: bit 1
+    Core::ListQueue<AnimationEvent *> listA0; // +0xA0: events for bit 0 of ClearEvents/PopEvent/TakeEventsFor's
+                                              // selector
+    Core::ListQueue<AnimationEvent *> listB0; // +0xB0: bit 1
     Multithreading::Mutex mutexC0;
     Multithreading::Mutex mutexE0;
 
@@ -93,8 +93,8 @@ class AnimationManager : public IAnimationManager
                                                                               unsigned int size); // 0x0080FC50
     virtual bool ListTreeClips(const ECBase::ECString &treeName, ECBase::ECDynArray<ECBase::ECString> *nodeNames,
                                ECBase::ECDynArray<ECBase::ECString> *clipNames); // 0x0080ECF0
-    virtual void *PopEvent(unsigned char which);               // 0x0080E8C0
-    virtual void AddEvent(void *event, unsigned char targets); // 0x0080EFF0
+    virtual AnimationEvent *PopEvent(unsigned char which);                       // 0x0080E8C0
+    virtual void AddEvent(AnimationEvent *event, unsigned char targets);         // 0x0080EFF0
     virtual void TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out,
                                unsigned char which); // 0x0080F380; which: bit 0 selects listA0
     virtual void ClearEvents(unsigned char which);                      // 0x0080E3A0

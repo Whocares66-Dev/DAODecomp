@@ -81,11 +81,7 @@ void GUI::GUIDebugOptions::Close()
 
 // The float attribute's type tag (the address library files this under another attribute type): the
 // address of an .rdata constant. OnShow calls it.
-// FUNCTION: 0x0072A510
-template <> inline __declspec(noinline) const int *SmartData::Attribute<float>::GetTypeTag()
-{
-    return SmartData::Detail::AttributeTag<SmartData::Attribute<float> >::Get(this);
-}
+// FUNCTION: 0x0072A510 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTypeTag
 
 // FUNCTION: 0x0072A530 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 

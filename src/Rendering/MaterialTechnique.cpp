@@ -2,7 +2,6 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialLogicBlock.h"
 
 // FUNCTION: 0x00506E30
 bool Graphics::MaterialTechnique::IsValid()
@@ -137,15 +136,5 @@ void Graphics::MaterialTechnique::AddPass(MaterialPass *pass)
         }
         pr.Merge(*pass->GetVertexStreamMask());
         passes.push_back(pass);
-    }
-}
-
-// From src/Rendering/0x00507260_Graphics_MaterialLogicBlock_SetTechnique.cpp
-// FUNCTION: 0x00507260
-void Graphics::MaterialLogicBlock::SetTechnique(MaterialTechnique *technique)
-{
-    if (technique14 == 0)
-    {
-        technique14 = technique;
     }
 }

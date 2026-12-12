@@ -1729,7 +1729,7 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
 
 // From src/App/0x005D7FC0_CClientExoApp_BeginSave.cpp
 // FUNCTION: 0x005D7FC0
-bool CClientExoApp::BeginSave(int slot, int kind, ECBase::ECString *name, ECBase::ECString *flag)
+bool CClientExoApp::BeginSave(int slot, int kind, const ECBase::ECString &path, const ECBase::ECString &name)
 {
     if (saveGame == 0)
     {
@@ -1737,7 +1737,7 @@ bool CClientExoApp::BeginSave(int slot, int kind, ECBase::ECString *name, ECBase
     }
     saveGame->timestamp = Clock::Microseconds();
     RaiseModulePresave();
-    GameModeData *data = new GameModeLoadingData(3, slot, kind, name, flag);
+    GameModeData *data = new GameModeLoadingData(3, slot, kind, path, name);
     SetGameMode(9, 1, data);
     return true;
 }
@@ -1787,6 +1787,8 @@ RIMTreeManager::~RIMTreeManager()
 {
     Clear();
 }
+
+// FUNCTION: 0x005D8320 RIMTreeManager::`scalar deleting destructor'
 
 // FUNCTION: 0x005D83A0 SmartData::Attribute<ECBase::ECDynArray<ModuleInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -2424,6 +2426,8 @@ ModuleResourceManager::ModuleResourceManager() : packageNames(0)
 
 // FUNCTION: 0x005DB760 ModuleResourceManager::~ModuleResourceManager
 
+// FUNCTION: 0x005DB7D0 ModuleResourceManager::`scalar deleting destructor'
+
 // FUNCTION: 0x005DB7F0
 bool CClientExoApp::Initialize()
 {
@@ -2733,3 +2737,7 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
     }
     ReturnToStartMenu(0);
 }
+
+// FUNCTION: 0x00AD0210 `dynamic initializer for 'ECBase::ECDynArray<SaveGame::AddInNames>::s_default''
+// FUNCTION: 0x00AD63A0 `SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::GetMemberName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD63E0 `dynamic atexit destructor for 'ECBase::ECDynArray<SaveGame::AddInNames>::s_default''

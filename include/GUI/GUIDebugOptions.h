@@ -3,6 +3,7 @@
 #include "GUI/GUIScene.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
+#include "SmartData/ObjectIDMemberLookup.h"
 #include <stddef.h>
 #include "CCCreature.h"
 

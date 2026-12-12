@@ -14,11 +14,6 @@
 
 extern template void std::vector<ECBase::ECDynArray<unsigned int> >::resize(size_type); // 0x0053B720
 
-// FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
-template <>
-__declspec(selectany) GraphicsStructures::TriangleIndices16
-    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
-
 extern const int DAT_00AF7EA0;
 
 // FUNCTION: 0x0055FFE0

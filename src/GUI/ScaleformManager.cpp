@@ -610,30 +610,8 @@ void GUI::ScaleformManager::UpdateAllLayouts()
 
 // FUNCTION: 0x00511E90 std::_Tree<std::_Tmap_traits<ECBase::ECString, GPtr<GFxMovieView> > >::_Erase
 
-// From src/GUI/0x00512000_GuiMovieSet_DeleteAll.cpp
-// FUNCTION: 0x00512000
-template <> void DefaultSet<GuiMovie *, LayerLess>::DeleteAll()
-{
-    for (Set::const_iterator it = set.begin(); it != set.end(); ++it)
-    {
-        GuiMovie *m = *it;
-        delete m;
-    }
-    set.clear();
-}
-
-// From src/GUI/0x00512100_GuiMovieSet_Find.cpp
-// FUNCTION: 0x00512100
-template <>
-template <>
-DefaultSet<GuiMovie *, LayerLess>::Iterator DefaultSet<GuiMovie *, LayerLess>::Find(GPtr<GFxMovieView> view)
-{
-    Iterator found;
-    found.first = std::find_if(set.begin(), set.end(), GUI::MovieViewEquals(view));
-    if (found.first != set.end())
-        found.second = true;
-    return found;
-}
+// FUNCTION: 0x00512000 DefaultSet<GuiMovie *, LayerLess>::DeleteAll
+// FUNCTION: 0x00512100 DefaultSet<GuiMovie *, LayerLess>::Find<GUI::MovieViewEquals>
 
 // FUNCTION: 0x005122A0 MessageRegistry::RegisterHandler<GUI::ScaleformManager,StopMovieMessage,{ScaleformManager::HandleMessage,0}>
 
@@ -1189,20 +1167,6 @@ void GUI::ScaleformManager::CollectUnshownMovies(std::vector<GuiMovie *> *outVec
     }
 }
 
-// The view reference RemoveUnshownMovies looks a movie up by (always inlined, no exe address). The exe's
-// unwind map for 0x00515320 puts the GetMovieView result (state 1) and this object (state 2) both under
-// state 0: the result is the constructor's by-value argument, destroyed before the object is complete. Of
-// the shapes tried, only a forced-inline constructor taking the view by value gives that and the result's
-// reload after AddRef with GetMovieView's body visible here (a plain inline one is called out of line, as
-// IGraphicsInternal's GuiMovieRef 0x00528100 is).
-struct MovieViewRef
-{
-    __forceinline explicit MovieViewRef(GPtr<GFxMovieView> view) : view(view)
-    {
-    }
-    GPtr<GFxMovieView> view;
-};
-
 // From src/GUI/0x00515320_GUI_ScaleformManager_RemoveUnshownMovies.cpp
 // FUNCTION: 0x00515320
 void GUI::ScaleformManager::RemoveUnshownMovies()
@@ -1219,7 +1183,7 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
     {
         (*unshown.GetOrDefault(i))->Reset();
         DefaultSet<GuiMovie *, LayerLess>::Iterator found =
-            movies.Find(MovieViewRef((*unshown.GetOrDefault(i))->GetMovieView()).view);
+            movies.Find(GUI::MovieViewEquals((*unshown.GetOrDefault(i))->GetMovieView()));
         movies.Erase(found);
         hoveredMovies.RemoveValue(*unshown.GetOrDefault(i));
         draggedMovies.RemoveValue(*unshown.GetOrDefault(i));

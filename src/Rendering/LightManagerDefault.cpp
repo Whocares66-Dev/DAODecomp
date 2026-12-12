@@ -776,7 +776,7 @@ void Renderer::LightManagerDefault::ChooseForLevel(Graphics::IRenderableNode **p
                                                    bool p5)
 {
     Graphics::IRenderableNode *renderable = *pr;
-    LightStateOwner *state = static_cast<LightStateOwner *>(renderable->GetLightState());
+    LightStateOwner *state = renderable->GetLightState();
     if (state == 0)
     {
         return;
@@ -859,7 +859,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
 {
 
     GraphicsStructures::ObjectNodeMesh *mesh = static_cast<GraphicsStructures::ObjectNodeMesh *>(*pr);
-    LightStateOwner *state = static_cast<LightStateOwner *>(mesh->GetLightState());
+    LightStateOwner *state = mesh->GetLightState();
     if (!state || state->frameStamp == frameStamp)
         return;
     state->frameStamp = frameStamp;

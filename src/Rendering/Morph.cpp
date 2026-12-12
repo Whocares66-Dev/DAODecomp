@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x00569090..0x00571520 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The Morph functions end before the two shared ObjectNodeBlueprint getters at 0x00571500.
 
 #include "PCH/GraphicsPCH.h"
 #include "ECBase/ECDynArray.h"
@@ -22,13 +21,11 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Gff4/FlatListRef.h"
 #include "Gff4/FieldIds.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
 #include "Math/Point4f.h"
 #include "Gff4/TypeWord.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GUI/HeadPreset.h"
 #include "Math/Vector4f.h"
-#include "Graphics/MaterialPassTemp.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECStringHashParams.h"
@@ -1219,16 +1216,4 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
         else
             node.material->SetTextureParameterByName(&param.parameter, const_cast<ECBase::ECString *>(&param.texture));
     }
-}
-
-// FUNCTION: 0x00571500
-const ECBase::ECString *Graphics::MaterialPassTemp::GetPixelShader()
-{
-    return &pixelShader;
-}
-
-// FUNCTION: 0x00571510
-Math::Matrix4x4f *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
-{
-    return &matB;
 }

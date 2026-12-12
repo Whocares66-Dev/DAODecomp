@@ -1,8 +1,6 @@
 #pragma once
-// Drafted by tools/gen_headers.py for
-// GraphicsStructures::SplatObjectVertexPool: verify and fix; every line is from
-// what matched files prove. sizeof 0x68 (structs.csv / matched files), 0
-// virtual slots own, 3 overrides.
+// GraphicsStructures::SplatObjectVertexPool, 0x68 bytes. The source array owns the unmodified
+// vertices. Each locked slot receives a copy before its color and flipbook frame are applied.
 #include "GraphicsStructures/VertexPool.h"
 #include "Map.h"
 #include <stddef.h>
@@ -24,7 +22,7 @@ class SplatObjectVertexPool : public GraphicsStructures::VertexPool
     virtual ~SplatObjectVertexPool();        // override slot 0, 0x00562DE0
     virtual void Lock();                     // override slot 1, 0x005624D0
     virtual bool Unlock();                   // override slot 2, 0x00562640
-    void *AllocateSlot(unsigned int *outId); // 0x00562B40
+    SplatVertex *AllocateSlot(unsigned int *outId); // 0x00562B40
     unsigned int GetFirstIndex();            // 0x005626A0
     unsigned int GetFirstVertex();           // 0x00562680
     unsigned int GetIndexCount();            // 0x005626B0
@@ -43,6 +41,6 @@ class SplatObjectVertexPool : public GraphicsStructures::VertexPool
     unsigned int nextSlot;                    // +0x48
     Map<unsigned int, unsigned int> slotById; // +0x4C: slot id -> slot index
     unsigned int nextSlotId;                  // +0x60
-    unsigned char *sourceVertices;            // +0x64
+    SplatVertex *sourceVertices;              // +0x64
 };
 } // namespace GraphicsStructures

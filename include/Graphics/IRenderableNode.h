@@ -13,10 +13,6 @@
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/UserParamMap.h"
 
-namespace Renderer
-{
-struct UmbraBinding;
-}
 namespace Math
 {
 class Sphere;
@@ -26,7 +22,7 @@ class Matrix4x4f;
 namespace Renderer
 {
 struct UmbraBinding;
-class LightState;
+class LightStateOwner;
 class RenderContext;
 }
 namespace ECBase
@@ -76,7 +72,7 @@ class IRenderableNode
     virtual bool RemoveTextureParameter(ECBase::ECString *name);                    // 0x005B0CB0 (slot 0x5C)
     virtual bool GetTextureDefaultName(ECBase::ECString *name, ECBase::ECString *out);          // 0x60
     virtual void SetFlagBit4(unsigned char on);                         // 0x64
-    virtual Renderer::LightState *GetLightState();                      // 0x68
+    virtual Renderer::LightStateOwner *GetLightState();                 // 0x68
     virtual int GetRoomId();                                            // 0x00564950 (slot 0x6C)
     virtual Math::Sphere *GetBoundingSphere();                                  // 0x70
     virtual void GetWorldPosition(float *out);                          // 0x74

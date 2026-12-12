@@ -9,15 +9,12 @@
 #include "Physics/NxConversions.h"
 #include "Physics/PhysicsUserRecord.h"
 
-// From
-// src/Physics/0x0083A0D0_Physics_PhysicsContactReport_PhysicsContactReport.cpp
 // FUNCTION: 0x0083A0D0
 Physics::PhysicsContactReport::~PhysicsContactReport()
 {
 }
 
-// From
-// src/Physics/0x0083A110_Physics_PhysicsContactReport_PhysicsContactReport.cpp
+// FUNCTION: 0x0083A0F0 Physics::PhysicsContactReport::`scalar deleting destructor'
 // FUNCTION: 0x0083A110
 Physics::PhysicsContactReport::PhysicsContactReport()
 {

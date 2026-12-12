@@ -237,7 +237,7 @@ Math::Sphere *Graphics::IRenderableNode::GetBoundingSphere()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-Renderer::LightState *Graphics::IRenderableNode::GetLightState()
+Renderer::LightStateOwner *Graphics::IRenderableNode::GetLightState()
 {
     return 0;
 }
@@ -417,7 +417,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::slot1E()
 }
 
 // FUNCTION: 0x005B2470
-Renderer::LightState *GraphicsStructures::ObjectNodeTerrain::GetLightState()
+Renderer::LightStateOwner *GraphicsStructures::ObjectNodeTerrain::GetLightState()
 {
     return &lightState;
 }

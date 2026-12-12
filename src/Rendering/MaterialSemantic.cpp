@@ -179,9 +179,11 @@ unsigned long long __cdecl Graphics::ParseMaterialCategories(const wchar_t *list
 
 int Graphics::MaterialSemantic::s_nextInstanceId;
 
-int Graphics::MaterialSemantic::s_nextNameId;
+unsigned int Graphics::MaterialSemantic::s_nextNameId;
 
-WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
+// FUNCTION: 0x00ACEFE0 `dynamic initializer for 'Graphics::MaterialSemantic::s_idsByName''
+// FUNCTION: 0x00AD59A0 `dynamic atexit destructor for 'Graphics::MaterialSemantic::s_idsByName''
+WStringMap<unsigned int> Graphics::MaterialSemantic::s_idsByName(-1);
 
 // From src/Rendering/0x004F6BC0_Graphics_MaterialSemantic_MaterialSemantic.cpp
 // FUNCTION: 0x004F6BC0

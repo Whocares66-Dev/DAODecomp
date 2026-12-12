@@ -47,12 +47,9 @@ unsigned char IsModelLevelAtMost2(CCObject *object)
 int __cdecl AI::AdjustAILevelForBand(CCCreature *creature, int baseLevel)
 {
     int level = baseLevel;
-    CCCreature *c = creature;
-    int r = c->IsDead();
-    if (r == 0)
+    if (!creature->IsDead())
     {
-        int s = static_cast<SEffectsHolder *>(c)->GetModelLodLevel();
-        switch (s)
+        switch (creature->GetModelLodLevel())
         {
         case 0:
             level = level + 2;
@@ -113,12 +110,9 @@ unsigned char __cdecl EffectsHolder::ShouldStartEffectVisual(CGameEffect *effect
 // FUNCTION: 0x007C4A80
 unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
 {
-    int iVar1;
-
     if (creature->movementSoundMaterial == 0xd0ed12a || creature->movementSoundMaterial == -0x31f5ac98)
     {
-        iVar1 = static_cast<SEffectsHolder *>(creature)->GetModelLodLevel();
-        if (iVar1 == 3)
+        if (creature->GetModelLodLevel() == 3)
         {
             if (g_clientExoApp == 0 || (g_clientExoApp->GetGameMode() != 5 && g_clientExoApp->GetGameMode() != 4))
             {

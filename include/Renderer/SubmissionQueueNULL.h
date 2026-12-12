@@ -18,7 +18,9 @@ class SubmissionQueueNULL : public SubmissionQueue
     virtual void Remove(ECBase::ECDynArray<Graphics::IRenderableNode *> *objects);
     virtual void Render(RenderContext *drawContext);
     virtual void Clear();
-    int f8, fC, f10;
+    int depthWriteId;                                      // +0x08
+    int opaqueDepthWriteId;                                // +0x0C
+    int depthWriteLowLodId;                                // +0x10
     unsigned __int64 lowLodMask;                           // +0x18
     ECBase::ECDynArray<Graphics::IRenderableNode *> items; // +0x20 (Remove: RemoveValue 0x004E9640, Clear 0x0086B9A0)
 };

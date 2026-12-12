@@ -22,9 +22,9 @@
 
 // GOG calls push_back (0x0054B3E0), the event cursor constructor (0x005389F0) and
 // size (0x007B51E0) out of line.
-template __declspec(noinline) void std::list<void *>::push_back(void *const &);
-template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
-template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
+template __declspec(noinline) void std::list<AnimationEvent *>::push_back(AnimationEvent *const &);
+template __declspec(noinline) std::pair<std::list<AnimationEvent *>::iterator, bool>::pair();
+template __declspec(noinline) std::list<AnimationEvent *>::size_type std::list<AnimationEvent *>::size() const;
 
 // The AnimationTree and ModelAnimation caches share these helper bodies in GOG.
 // FUNCTION: 0x0080E140 std::_Tree<std::_Tmap_traits<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree> > >::const_iterator::operator==
@@ -60,17 +60,7 @@ void Animation::AnimationManager::FlushCache()
     PurgeReleased();
 }
 
-// FUNCTION: 0x0080E2F0
-template <> void Core::ListQueue<void *>::DeleteAll() throw()
-{
-    for (iterator it = begin(); it != end(); ++it)
-    {
-        void *event = *it;
-        if (event)
-            ::operator delete(event);
-    }
-    clear();
-}
+// FUNCTION: 0x0080E2F0 Core::ListQueue<AnimationEvent *>::DeleteAll
 
 static inline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
 {
@@ -89,7 +79,7 @@ unsigned int Clip::EventKey::GetId()
 void Animation::AnimationManager::ClearEvents(unsigned char which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
-    Core::ListQueue<void *> &events = (which & 1) ? listA0 : listB0;
+    Core::ListQueue<AnimationEvent *> &events = (which & 1) ? listA0 : listB0;
     if (!events.empty())
     {
         events.DeleteAll();
@@ -176,16 +166,16 @@ void Animation::AnimationManager::GetMemoryFootprint(int *a, int *b)
         *b += subB;
     }
 
-    *a += listA0.size() * sizeof(void *);
-    *a += listB0.size() * sizeof(void *);
+    *a += listA0.size() * sizeof(AnimationEvent *);
+    *a += listB0.size() * sizeof(AnimationEvent *);
 }
 
 // FUNCTION: 0x0080E8C0
-void *Animation::AnimationManager::PopEvent(unsigned char which)
+AnimationEvent *Animation::AnimationManager::PopEvent(unsigned char which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
-    void *result = 0;
-    Core::ListQueue<void *> &events = (which & 1) ? listA0 : listB0;
+    AnimationEvent *result = 0;
+    Core::ListQueue<AnimationEvent *> &events = (which & 1) ? listA0 : listB0;
     if (!events.empty())
     {
         result = events.PopFront();
@@ -275,7 +265,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
 }
 
 // FUNCTION: 0x0080EFF0
-void Animation::AnimationManager::AddEvent(void *event, unsigned char targets)
+void Animation::AnimationManager::AddEvent(AnimationEvent *event, unsigned char targets)
 {
     if (event != 0)
     {
@@ -354,23 +344,23 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
                                                 unsigned char which)
 {
     Multithreading::ScopedLock lock(&mutexE0, true);
-    Core::ListQueue<void *>::Cursor found;
-    Core::ListQueue<void *>::Cursor key;
-    Core::ListQueue<void *> &events = (which & 1) ? listA0 : listB0;
-    AnimationEvent *event = static_cast<AnimationEvent *>(*events.GetFirst(&found));
+    Core::ListQueue<AnimationEvent *>::Cursor found;
+    Core::ListQueue<AnimationEvent *>::Cursor key;
+    Core::ListQueue<AnimationEvent *> &events = (which & 1) ? listA0 : listB0;
+    AnimationEvent *event = *events.GetFirst(&found);
     while (found.second == true)
     {
         if (event != 0 && event->owner == static_cast<unsigned int>(owner))
         {
             ECBase::AssignCursor(key, found);
-            AnimationEvent *next = static_cast<AnimationEvent *>(*events.GetNext_0xC(&found));
+            AnimationEvent *next = *events.GetNext_0xC(&found);
             out.push_back(event);
             events.erase(&key);
             event = next;
         }
         else
         {
-            event = static_cast<AnimationEvent *>(*events.GetNext_0xC(&found));
+            event = *events.GetNext_0xC(&found);
         }
     }
 }

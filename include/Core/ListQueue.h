@@ -43,10 +43,7 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // 0x00649CF0 (<CAIEvent*>, ClientAIMaster::AddEventLater): inserts value
     // after a valid position, else appends; returns the new element's position
     Cursor InsertListElementAfter(const T &value, const Cursor &position);
-    // 0x0080E2F0 (<void*>, the address library's ListQueue<?>::DeleteAll): frees
-    // every element with operator delete, then clears the list; ecx is the queue
-    // (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two
-    // queues).
+    // 0x0080E2F0 (AnimationEvent *): AnimationManager::ClearEvents frees the events in one queue.
     void DeleteAll() throw();
     // 0x00749590 (<TwoDimArrayCache::Entry*>): destroys every entry through its virtual destructor, then clears the
     // list; ecx is TwoDimArrayCache::entryList (~TwoDimArrayCache 0x00749D10).
@@ -78,6 +75,17 @@ template <class T> ListQueue<T> &ListQueue<T>::operator=(const ListQueue &other)
 {
     ECBase::ECList<T>::operator=(other);
     return *this;
+}
+
+template <class T> void ListQueue<T>::DeleteAll() throw()
+{
+    for (iterator it = begin(); it != end(); ++it)
+    {
+        T value = *it;
+        if (value)
+            delete value;
+    }
+    clear();
 }
 
 template <class T> T ListQueue<T>::PopFront()

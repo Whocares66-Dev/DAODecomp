@@ -55,7 +55,7 @@ bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(Graphics::IBas
 // From
 // src/Rendering/0x00572590_GraphicsStructures_GraphicsStructuresManager_GetObject.cpp
 // FUNCTION: 0x00572590
-void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString *handle)
+GraphicsStructures::Object *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString *handle)
 {
     return static_cast<Object *>(FindByName(handle));
 }
@@ -63,17 +63,16 @@ void *GraphicsStructures::GraphicsStructuresManager::GetObject(ECBase::ECString 
 // From
 // src/Rendering/0x005725B0_GraphicsStructures_GraphicsStructuresManager_GetRenderable.cpp
 // FUNCTION: 0x005725B0
-void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString *handle)
+Graphics::IRenderable *GraphicsStructures::GraphicsStructuresManager::GetRenderable(ECBase::ECString *handle)
 {
-    Graphics::IRenderable *renderable = static_cast<Object *>(FindByName(handle));
-    return renderable;
+    return static_cast<Object *>(FindByName(handle));
 }
 
 // FUNCTION: 0x005725D0
 void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(Graphics::IBaseObject *objectIface,
                                                                          ECBase::ECString *mesh)
 {
-    IObjectNodeMesh *node = static_cast<IObjectNodeMesh *>(objectIface->GetSingleMeshInterface());
+    IObjectNodeMesh *node = objectIface->GetSingleMeshInterface();
     if (node != 0)
     {
         node->ReplaceMesh(mesh);

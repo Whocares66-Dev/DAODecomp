@@ -16,17 +16,6 @@ extern CRules *g_rules;
 // the node lists' resize(n) is out of line
 extern template void std::vector<Graphics::IRenderableNode *>::resize(size_type);
 
-// The parameter name is the caller's temporary, built before the material is
-// reached (no /GS buffer cookie).
-static inline void SetHeraldryTexture(const ECBase::ECString &name,
-                                             ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int i,
-                                             const ECBase::ECString &heraldryMap)
-{
-    Graphics::IRenderableNode **pp;
-    pp = list.GetOrDefault(i);Graphics::IRenderableNode *obj = *pp;
-    obj->GetMaterialInstance()->SetTextureParameter(name, heraldryMap);
-}
-
 // FUNCTION: 0x00A66880
 AnimBaseWield::AnimBaseWield() : AnimBase()
 {
@@ -111,6 +100,14 @@ void AnimBaseWield::RequestModelLod(int lod, bool keep, bool async)
     }
 }
 
+static inline Graphics::IBaseObject *WeaponModel(AnimModelLods *lod)
+{
+    Graphics::IBaseObject *model = 0;
+    if (lod)
+        model = lod->currentModel;
+    return model;
+}
+
 // FUNCTION: 0x00A66A90
 void AnimBaseWield::AddToScene(Graphics::ISceneInstance *scene)
 {
@@ -120,14 +117,9 @@ void AnimBaseWield::AddToScene(Graphics::ISceneInstance *scene)
         int n = 2;
         do
         {
-            AnimModelLods *lod = *p;
-            if (lod != 0 && lod->currentModel != 0)
+            if (WeaponModel(*p))
             {
-                Graphics::IBaseObject *model = 0;
-                AnimModelLods *currentLods = *p;
-                if (currentLods)
-                    model = currentLods->currentModel;
-                ((Graphics::ISceneInstance *)scene)->AddObject(model, true);
+                scene->AddObject(WeaponModel(*p), true);
             }
             ++p;
             --n;
@@ -145,14 +137,9 @@ void AnimBaseWield::RemoveWeaponsFromScene()
         AnimModelLods **p = weaponLods;
         for (int i = 2; i != 0; --i)
         {
-            AnimModelLods *lod = *p;
-            if (lod != 0 && lod->currentModel != 0)
+            if (WeaponModel(*p))
             {
-                Graphics::IBaseObject *model = 0;
-                AnimModelLods *&other = *p;
-                if (other)
-                    model = other->currentModel;
-                scene->RemoveObject(model, 0);
+                scene->RemoveObject(WeaponModel(*p), 0);
             }
             ++p;
         }
@@ -585,15 +572,14 @@ bool AnimBaseWield::ApplyWeaponTint(TintBlock *tint, unsigned char slot)
 {
     if ((unsigned char)(slot - 3) <= 1)
     {
-        Graphics::IBaseObject *weapon = GetWeapon((int)slot);
+        Graphics::IBaseObject *weapon = GetWeapon(slot);
         if (weapon != 0)
         {
             ECBase::ECDynArray<Graphics::IRenderableNode *> list(0);
             weapon->GetNodesOfKind(1, &list);
             for (unsigned int i = 0; i < list.InlineSize(); ++i)
             {
-                Graphics::IRenderableNode **p = &list[i];
-                SetTintMaskColors(*p, tint);
+                SetTintMaskColors(list[i], tint);
             }
         }
     }
@@ -612,7 +598,7 @@ bool AnimBaseWield::SetWeaponHeraldryMap(unsigned char slot, const ECBase::ECStr
             w->GetNodesOfKind(1, &list);
             for (unsigned int i = 0; i < list.InlineSize(); i++)
             {
-                SetHeraldryTexture(L"mml_tHeraldryMap", list, i, heraldryMap);
+                list[i]->GetMaterialInstance()->SetTextureParameter(L"mml_tHeraldryMap", heraldryMap);
             }
         }
     }

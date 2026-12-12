@@ -62,6 +62,7 @@ class GameMode : public SmartData::SmartObject
     GameMode(GameModeController *controller, CameraRig *camera); // 0x00694210
     bool HandleMessage(const ::ShowPartyPickerMessage &message); // 0x007183A0
     void ProcessGUIRequest();                                    // 0x006949A0
+    void RequestCameraReset();                                   // 0x006949C0
     static void ResetTimeInModes();                              // 0x00694340
     static void SendTimeInModesTelemetry();                      // 0x00694390
     static unsigned int s_timeInModes[13];                       // 0x00C35140 (bss)

@@ -74,6 +74,20 @@ static inline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
+typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
+
+typedef ECBase::ECDynArray<GUI::AppearanceSlider<float> *> AppearanceSliders;
+
+static inline void BindSliderAccessors(GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper,
+                                       AppearanceSliderEntry::Setter setter,
+                                       const AppearanceSliderEntry::Getter &getter)
+{
+    slider->attr9c.getter =
+        SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, getter);
+    slider->attr9c.setter =
+        SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, setter);
+}
+
 inline void SetSliderGroupEnabled(GUI::AppearanceSliderGroup *group, bool enabled)
 {
     SmartData::Attribute<bool> *sub = &group->sub;
@@ -170,6 +184,8 @@ void CharGenUpdateBeardMessage::Read(Messages::DataStream *stream)
 
 // FUNCTION: 0x00734560 GUI::GUIPaperdoll::SliderEntry::SliderEntry(const GUI::GUIPaperdoll::SliderEntry &)
 // FUNCTION: 0x007345D0 GUI::GUIPaperdoll::SliderEntry::operator=
+
+// FUNCTION: 0x00734640 std::_Copy_backward_opt<GUI::GUIPaperdoll::SliderEntry *,GUI::GUIPaperdoll::SliderEntry *,std::forward_iterator_tag>
 
 // FUNCTION: 0x007346E0
 Messages::ClassInfo *CharGenResetCreatureMessage::GetType() const
@@ -602,6 +618,8 @@ void CharGenSelectAppearanceAndSoundSetMessage::vf20(int, int, int, int)
 {
 }
 
+// FUNCTION: 0x00735140 CharGenSelectAppearanceAndSoundSetMessage::~CharGenSelectAppearanceAndSoundSetMessage
+
 // FUNCTION: 0x007351A0
 Messages::ClassInfo *CharGenSelectNameMessage::GetType() const
 {
@@ -924,6 +942,48 @@ template <> int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData
     return 0;
 }
 
+// FUNCTION: 0x0073B300
+template <>
+void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::SetFromText(
+    const ECBase::ECString *text)
+{
+    float value = Get();
+    String::ToFloat(*text, &value);
+    Set(value);
+}
+
+// FUNCTION: 0x0073B340
+template <>
+ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetTextInto(
+    ECBase::ECString *out)
+{
+    float v = Get();
+    String::FromFloat(&v, out);
+    return out;
+}
+
+// FUNCTION: 0x0073B370
+template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetText()
+{
+    ECBase::ECString text;
+    float value = Get();
+    String::FromFloat(&value, &text);
+    return text;
+}
+
+template <>
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::CreateMemberIterator()
+{
+    getter->Call();
+    return 0;
+}
+
+template <> void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetOwner()
+{
+    getter->Call();
+    return 0;
+}
+
 // FUNCTION: 0x00735AF0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
 // FUNCTION: 0x00735B10 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
@@ -1001,6 +1061,9 @@ Messages::Message *CharGenSaveInfoMessage::Create()
 
 // FUNCTION: 0x00736070 SmartData::CustomPolicyHelpers::MemberSetterFunctor<float,GUI::GUIPaperdoll>::`scalar deleting destructor'
 
+// FUNCTION: 0x00736090 std::_Copy_opt<GUI::GUIPaperdoll::SliderEntry *,GUI::GUIPaperdoll::SliderEntry *>
+// FUNCTION: 0x007360E0 std::_Copy_backward_opt<GUI::GUIPaperdoll::SliderEntry *,GUI::GUIPaperdoll::SliderEntry *>
+
 // FUNCTION: 0x00736140
 Messages::Message *CharGenResetCreatureMessage::Clone()
 {
@@ -1048,6 +1111,8 @@ Messages::Message *CharGenSelectAppearanceAndSoundSetMessage::Clone()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage(*this);
 }
+
+// FUNCTION: 0x00736510 CharGenSelectAppearanceAndSoundSetMessage::`scalar deleting destructor'
 
 // FUNCTION: 0x00736530
 Messages::Message *CharGenSelectNameMessage::Clone()
@@ -1387,6 +1452,9 @@ GUI::AppearanceSlider<float>::~AppearanceSlider()
 
 // FUNCTION: 0x007380D0 SmartData::CustomPolicyHelpers::MemberSetterFunctor<float,GUI::GUIPaperdoll>::Create
 
+// FUNCTION: 0x00738100 std::fill<GUI::GUIPaperdoll::SliderEntry *,GUI::GUIPaperdoll::SliderEntry>
+// FUNCTION: 0x00738130 std::_Uninit_copy<GUI::GUIPaperdoll::SliderEntry *,GUI::GUIPaperdoll::SliderEntry *,std::allocator<GUI::GUIPaperdoll::SliderEntry> >
+
 // FUNCTION: 0x007381D0
 GUI::AppearanceSliderGroup::AppearanceSliderGroup(const LocString &name) : attr58(name), sub(true)
 {
@@ -1483,6 +1551,11 @@ void GUI::GUICharGen::_purecall()
     }
 }
 
+// FUNCTION: 0x00738AD0 stdext::_Unchecked_move_backward<GUI::GUIPaperdoll::SliderEntry *,GUI::GUIPaperdoll::SliderEntry *>
+// FUNCTION: 0x00738B00 std::_Uninit_fill_n<GUI::GUIPaperdoll::SliderEntry *,unsigned int,GUI::GUIPaperdoll::SliderEntry,std::allocator<GUI::GUIPaperdoll::SliderEntry> >
+// FUNCTION: 0x00738BA0 std::vector<GUI::GUIPaperdoll::SliderEntry>::_Destroy
+// FUNCTION: 0x00738BD0 std::vector<GUI::GUIPaperdoll::SliderEntry>::_Ufill
+
 // FUNCTION: 0x00738C10 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 // FUNCTION: 0x00738C80 [thunk]:SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
 
@@ -1490,15 +1563,31 @@ void GUI::GUICharGen::_purecall()
 // FUNCTION: 0x00738D20 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x00738D40 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x00738D70 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::GetValue
+// FUNCTION: 0x00738DB0 std::_Equal<GUI::AppearanceSliderGroup * const *,std::_Vector_const_iterator<GUI::AppearanceSliderGroup *,std::allocator<GUI::AppearanceSliderGroup *> > >
+// FUNCTION: 0x00738E10 std::operator==<GUI::AppearanceSliderGroup *,std::allocator<GUI::AppearanceSliderGroup *> >
+
 // FUNCTION: 0x00738EA0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+// FUNCTION: 0x00738F10 [thunk]:SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float>*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`vector deleting destructor'
+
 // FUNCTION: 0x00738F20 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::GetMemberName
 // FUNCTION: 0x00738FA0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 // FUNCTION: 0x00738FC0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 // FUNCTION: 0x00738FF0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::GetValue
 // FUNCTION: 0x00739030 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
+// FUNCTION: 0x00739050 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float>*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
+// FUNCTION: 0x00739070 std::vector<GUI::GUIPaperdoll::SliderEntry>::_Tidy
+// FUNCTION: 0x007390C0 std::vector<GUI::GUIPaperdoll::SliderEntry>::erase
+// FUNCTION: 0x00739140 std::vector<GUI::GUIPaperdoll::SliderEntry>::_Umove<GUI::GUIPaperdoll::SliderEntry *>
+// FUNCTION: 0x00739170 ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::operator==
+// FUNCTION: 0x00739190 ECBase::ECDynArray<GUI::GUIPaperdoll::SliderEntry>::~ECDynArray
+// FUNCTION: 0x007391A0 std::vector<GUI::GUIPaperdoll::SliderEntry>::_Insert_n
+// FUNCTION: 0x007394A0 std::vector<GUI::GUIPaperdoll::SliderEntry>::resize
+
 // FUNCTION: 0x007395C0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x00739640 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+
+// FUNCTION: 0x007396C0 ECBase::ECDynArray<GUI::GUIPaperdoll::SliderEntry>::ECDynArray(unsigned int)
 
 // FUNCTION: 0x00739730
 GUI::GUICharGen::~GUICharGen()
@@ -1534,20 +1623,6 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
       beardSliderIndex(other.beardSliderIndex), appearanceSliderGroups(other.appearanceSliderGroups),
       appearanceSliders(other.appearanceSliders), beardSliderObserver(other.beardSliderObserver)
 {
-}
-
-typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
-
-typedef ECBase::ECDynArray<GUI::AppearanceSlider<float> *> AppearanceSliders;
-
-static inline void BindSliderAccessors(GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper,
-                                       AppearanceSliderEntry::Setter setter,
-                                       const AppearanceSliderEntry::Getter &getter)
-{
-    slider->attr9c.getter =
-        SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, getter);
-    slider->attr9c.setter =
-        SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI::GUIPaperdoll>::Create(paper, setter);
 }
 
 // FUNCTION: 0x00739B10
@@ -1748,8 +1823,6 @@ SmartData::SmartObject *GUI::GUICharGen::Clone()
 
 // FUNCTION: 0x0073AEE0 MessageFactoryRegistry::RegisterText<CharGenSaveInfoMessage>
 
-extern ECBase::ECString g_emptyString;
-
 namespace SmartData
 {
 // FUNCTION: 0x0073AFA0
@@ -1839,35 +1912,6 @@ void GUI::GUICharGen::RegisterMessageHandlers()
 
 // FUNCTION: 0x0073B270 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
-// FUNCTION: 0x0073B300
-template <>
-void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::SetFromText(
-    const ECBase::ECString *text)
-{
-    float value = Get();
-    String::ToFloat(*text, &value);
-    Set(value);
-}
-
-// FUNCTION: 0x0073B340
-template <>
-ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetTextInto(
-    ECBase::ECString *out)
-{
-    float v = Get();
-    String::FromFloat(&v, out);
-    return out;
-}
-
-// FUNCTION: 0x0073B370
-template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetText()
-{
-    ECBase::ECString text;
-    float value = Get();
-    String::FromFloat(&value, &text);
-    return text;
-}
-
 // FUNCTION: 0x0073B400
 void GUI::GUICharGen::RegisterClass()
 {
@@ -1917,17 +1961,4 @@ GUI::GUICharGen::GUICharGen()
     MessageFactoryRegistry::Get()->RegisterText<CharGenUpdateBeardMessage>(L"CharGenUpdateBeardMessage");
     MessageFactoryRegistry::Get()->RegisterText<CharGenUploadInfoMessage>(L"CharGenUploadInfoMessage");
     MessageFactoryRegistry::Get()->RegisterText<CharGenSaveInfoMessage>(L"CharGenSaveInfoMessage");
-}
-
-template <>
-void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::CreateMemberIterator()
-{
-    getter->Call();
-    return 0;
-}
-
-template <> void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetOwner()
-{
-    getter->Call();
-    return 0;
 }

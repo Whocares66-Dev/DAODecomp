@@ -28,7 +28,7 @@ class CNetLayerInternal
     int GetEndpointAddress(unsigned int endpointId, int *outKind, unsigned int **outAddress, int unused,
                            unsigned int *outPort);
     int FillLocalAddressList(int kind);
-    int IsLocalAddress(int kind, void *address, int unused);
+    int IsLocalAddress(int kind, const in_addr &address, int unused);
     int GetLocalAddressCount(int kind);
     int TouchEndpoint(unsigned int endpointId);
     void ClearEndpointPins();

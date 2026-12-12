@@ -785,6 +785,10 @@ InputWord::InputWord(const unsigned int &encoded)
     value = encoded;
 }
 
+// FUNCTION: 0x00AD4010 `dynamic initializer for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD4040 `dynamic initializer for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD4070 `dynamic initializer for 'g_axisTexts''
+// FUNCTION: 0x00AD40A0 `dynamic initializer for 'g_triggerTexts''
 // FUNCTION: 0x00AD40D0 `dynamic initializer for 'g_shiftPrefixText''
 // FUNCTION: 0x00AD40F0 `dynamic initializer for 'g_ctrlPrefixText''
 // FUNCTION: 0x00AD4110 `dynamic initializer for 'g_altPrefixText''
@@ -794,5 +798,9 @@ InputWord::InputWord(const unsigned int &encoded)
 // FUNCTION: 0x00AD8E00 `dynamic atexit destructor for 'g_ctrlPrefixText''
 // FUNCTION: 0x00AD8E10 `dynamic atexit destructor for 'g_altPrefixText''
 // FUNCTION: 0x00AD8E20 `dynamic atexit destructor for 'g_unknownKeyText''
+// FUNCTION: 0x00AD8E30 `dynamic atexit destructor for 'g_keyboardKeyTexts''
+// FUNCTION: 0x00AD8E40 `dynamic atexit destructor for 'g_mouseKeyTexts''
+// FUNCTION: 0x00AD8E50 `dynamic atexit destructor for 'g_axisTexts''
+// FUNCTION: 0x00AD8E60 `dynamic atexit destructor for 'g_triggerTexts''
 // FUNCTION: 0x00AD8E70 `dynamic atexit destructor for 'InputMapper::s_keyCodesByName''
 // FUNCTION: 0x00AD8E80 `InputNames::Get'::`2'::`dynamic atexit destructor for 's_instance''

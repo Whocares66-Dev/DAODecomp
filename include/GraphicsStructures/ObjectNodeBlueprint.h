@@ -31,6 +31,7 @@ class Object;
 class ObjectBlueprint;
 class ObjectNode;
 class ObjectNodeClothBlueprint;
+class ObjectNodeLightProbeBlueprint;
 class ObjectNodeMeshBlueprint;
 class MeshChunk;
 class Morph;
@@ -121,10 +122,10 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
                                                               // Graphics::IMemoryFootprint at 0x004137B0;
                                                               // ObjectNodeAmbientLightBlueprint's table returns this
                                                               // (folded return this);
-    virtual ObjectNodeBlueprint *GetLightProbeBlueprint();    // new: slot 31 (+0x7C) of the table for
-                                                              // Graphics::IMemoryFootprint at 0x004137B0;
-                                                              // ObjectNodeLightProbeBlueprint's table returns this
-                                                              // (folded return this);
+    virtual ObjectNodeLightProbeBlueprint *GetLightProbeBlueprint(); // new: slot 31 (+0x7C) of the table for
+                                                                     // Graphics::IMemoryFootprint at 0x004137B0;
+                                                                     // ObjectNodeLightProbeBlueprint's table returns
+                                                                     // this (folded return this);
     virtual ObjectNodeBlueprint *GetEmitterBlueprint();       // new: slot 32 (+0x80) of the table for
                                                               // Graphics::IMemoryFootprint at 0x004137B0;
                                                               // ObjectNodeEmitterBlueprint's table returns this
@@ -182,11 +183,9 @@ class __declspec(align(16)) ObjectNodeBlueprint : public Graphics::IMemoryFootpr
     ObjectNodeBlueprint(); // 0x00571ED0
     void InitNode(Object *owner, void *context, ObjectNode *node,
                   Graphics::GraphicsDriver *readerData); // 0x00572230
-    // the address getters the exe shares between classes (folded get address 0x40,
-    // _0x80, _0xC0)
-    Math::Matrix4x4f *GetAddress_0x40();
-    Math::Matrix4x4f *GetAddress_0x80();
-    ECBase::ECString *GetAddress_0xC0();
+    Math::Matrix4x4f *GetBindMatrix();                   // 0x00571500
+    Math::Matrix4x4f *GetInverseBindMatrix();            // 0x00533030
+    ECBase::ECString *GetName();                         // 0x00571510
     const Quaternion &GetRestRotation() const;
     void ComputeBindMatrices(const Quaternion &rotation, const Vector3f &position); // 0x005718A0
     // matches the node tree to this blueprint tree, instantiating the children

@@ -56,7 +56,7 @@ class AIMaster
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5,
                           void *a6);                                    // 0x0064ACE0
     int EventPending(int param_1, int param_2);                         // 0x0064A850
-    void *PopEvent();                                                   // 0x0064A8A0
+    CAIEvent *PopEvent();                                               // 0x0064A8A0
     int StartCommand(CCObject *object, Command *command);                      // 0x0064A500
     int EndCommand(CCObject *object, Command *command, int result, int extra); // 0x0064A510
     void ProcessEvent(CAIEvent **ev);                                   // 0x0064A8C0

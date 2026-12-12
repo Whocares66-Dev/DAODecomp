@@ -7,8 +7,8 @@
 #include <string.h>
 
 // FUNCTION: 0x0087A080
-unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int rows, unsigned int columns, int elements,
-                                                              unsigned int bytes)
+unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(unsigned int rows, unsigned int columns,
+                                                              unsigned int elements, unsigned int bytes)
 {
     if (columns <= 4)
     {
@@ -75,23 +75,23 @@ bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, D3DX
 
     if (desc.RegisterSet == D3DXRS_SAMPLER)
     {
-        member.f4 = table->GetSamplerIndex(handle);
-        member.f8 = 0;
+        member.registerIndex = table->GetSamplerIndex(handle);
+        member.registerCount = 0;
     }
     else
     {
-        member.f4 = desc.RegisterIndex;
-        member.f8 = GetRegisterCount(desc.Rows, desc.Columns, desc.Elements, desc.Bytes);
+        member.registerIndex = desc.RegisterIndex;
+        member.registerCount = GetRegisterCount(desc.Rows, desc.Columns, desc.Elements, desc.Bytes);
     }
 
     if (desc.Class == D3DXPC_MATRIX_COLUMNS)
-        member.f0 = 2;
+        member.packing = 2;
     else if (desc.Columns >= 4 || (desc.Rows == 1 && desc.Elements == 1))
-        member.f0 = 1;
+        member.packing = 1;
     else
-        member.f0 = 0;
+        member.packing = 0;
 
-    member.f18 = member.elements * member.columns * member.rows * sizeof(float);
+    member.bytes = member.elements * member.columns * member.rows * sizeof(float);
     parameter->members.push_back(member);
     if (desc.Class == D3DXPC_STRUCT)
     {
@@ -172,16 +172,16 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
         switch (cd.RegisterSet)
         {
         case D3DXRS_BOOL:
-            param->kind = 3;
+            param->kind = ShaderParameter::Boolean;
             break;
         case D3DXRS_INT4:
-            param->kind = 2;
+            param->kind = ShaderParameter::Int4;
             break;
         case D3DXRS_FLOAT4:
-            param->kind = 1;
+            param->kind = ShaderParameter::Float4;
             break;
         case D3DXRS_SAMPLER:
-            param->kind = 4;
+            param->kind = ShaderParameter::Sampler;
             break;
         default:
             return false;
@@ -208,9 +208,9 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
 
         if (cd.DefaultValue != 0)
         {
-            param->v2c.Resize(param->registerCount * 4 * sizeof(float), 0);
+            param->defaultValue.Resize(param->registerCount * 4 * sizeof(float), 0);
             const unsigned int bytes = param->registerCount * 4 * sizeof(float);
-            memcpy(param->v2c.DataOrNull(), cd.DefaultValue, bytes);
+            memcpy(param->defaultValue.DataOrNull(), cd.DefaultValue, bytes);
         }
 
         ReadMembers(table, handle, param);

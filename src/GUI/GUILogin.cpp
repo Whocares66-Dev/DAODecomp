@@ -1039,6 +1039,12 @@ GUI::GUILogin::~GUILogin()
     ClearLanguageList();
 }
 
+// FUNCTION: 0x0061C950 [thunk]:GUI::GUILogin::`vector deleting destructor'
+
+// FUNCTION: 0x0061C960 [thunk]:GUI::GUILogin::`vector deleting destructor'
+
+// FUNCTION: 0x0061C970 [thunk]:GUI::GUILogin::`vector deleting destructor'
+
 // FUNCTION: 0x0061C980
 inline Messages::ClassInfo *GUI::GUILogin::GetClassInfo()
 {
@@ -1062,6 +1068,9 @@ GUI::GUIScene::GUIScene(const GUIScene &other)
 {
 }
 
+// The GUIScene deleting destructor and its three thunks also serve GUICharGenBase.
+// FUNCTION: 0x0061CAD0 [thunk]:GUI::GUIScene::`vector deleting destructor'
+
 // FUNCTION: 0x0061CAE0
 inline Messages::ClassInfo *GUI::GUIScene::GetClassInfo()
 {
@@ -1073,6 +1082,12 @@ SmartData::SmartObject *GUI::GUIScene::Clone()
 {
     return new GUIScene(*this);
 }
+
+// FUNCTION: 0x00733C40 [thunk]:GUI::GUIScene::`vector deleting destructor'
+
+// FUNCTION: 0x00733C50 [thunk]:GUI::GUIScene::`vector deleting destructor'
+
+// FUNCTION: 0x00733C90 GUI::GUIScene::`scalar deleting destructor'
 
 // FUNCTION: 0x0061CB60 SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -1306,6 +1321,8 @@ void GUI::GUILogin::FillLanguageList()
 // FUNCTION: 0x0061E270 MessageFactoryRegistry::RegisterText<HandleOptionChangesMessage>
 
 // FUNCTION: 0x0061E330 MessageFactoryRegistry::RegisterText<SetForwardingIdMessage>
+
+// FUNCTION: 0x0061E570 GUI::GUILogin::`scalar deleting destructor'
 
 // FUNCTION: 0x0061E590
 void GUI::GUILogin::ShowErrorResult(int result, int count, const Fesl::FieldError *errors)

@@ -64,7 +64,7 @@ class Store : public CCObject, public ItemPossessor
     bool SellItem(CCCreature *creature, CCItem *item, int count); // 0x007EC2C0
     Store(const Store &source);                                   // 0x007EC4F0
     Store();                                                      // 0x007ED830
-    int WillBuy(CCItem *item, int unused, int count);             // 0x007EBD00
+    bool WillBuy(CCItem *item, CCCreature *creature, int count);  // 0x007EBD00
 
     SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup> inventory; // +0x444
     SmartData::Attribute<int> markUp;                                                        // +0x454

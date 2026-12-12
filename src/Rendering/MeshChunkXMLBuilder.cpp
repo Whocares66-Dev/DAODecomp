@@ -874,24 +874,6 @@ int __cdecl ParseVertexElement(const wchar_t *text, int declType, void *out)
 
 } // namespace GraphicsStructures
 
-// folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
-int GraphicsStructures::StreamDataXMLBuilder::GetStride()
-{
-    return stride;
-}
-
-// folded in the exe with Stub::GetDword_0x38 (0x00870300)
-int GraphicsStructures::StreamDataXMLBuilder::GetPrimitiveType()
-{
-    return primitiveType;
-}
-
-// folded in the exe with GEvent::IsSignaled (0x00507270)
-bool GraphicsStructures::StreamDataXMLBuilder::IsIndexData()
-{
-    return isIndexData;
-}
-
 // FUNCTION: 0x005810F0
 GraphicsStructures::MeshXMLBuilder::MeshXMLBuilder(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &modelPointer, Gff4::FlatRef flatRef)

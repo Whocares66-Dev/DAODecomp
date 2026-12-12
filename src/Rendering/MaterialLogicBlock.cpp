@@ -7,68 +7,73 @@
 
 extern int g_graphicsDetailLevel;
 
+// FUNCTION: 0x00507260
+void Graphics::MaterialLogicBlock::SetTechnique(MaterialTechnique *value)
+{
+    if (technique == 0)
+    {
+        technique = value;
+    }
+}
+
 // folded in the exe with GEvent::IsSignaled (0x00507270)
 bool Graphics::MaterialLogicBlock::IsValid()
 {
-    return flag18;
+    return valid;
 }
 
 // From src/Rendering/0x00507280_Graphics_MaterialLogicBlock_TestsPass.cpp
 // FUNCTION: 0x00507280
 unsigned char Graphics::MaterialLogicBlock::TestsPass(Graphics::GraphicsDriver *device)
 {
-    unsigned char bl = 1;
-    Graphics::GraphicsCapabilitiesDriver *t = device->GetCapabilities();
+    unsigned char passed = 1;
+    Graphics::GraphicsCapabilitiesDriver *caps = device->GetCapabilities();
     unsigned char noDetail = g_graphicsDetailLevel == 0;
-    if (unk1C & 3)
+    if (testFlags & 3)
     {
-        if (unk1C & 2)
+        if (testFlags & 2)
         {
-            bl = (bl == noDetail) ? bl : (t->IsShaderModel(2) & 1);
+            passed = noDetail == 1 ? passed : (caps->IsShaderModel(2) & 1);
         }
-        if (unk1C & 1)
+        if (testFlags & 1)
         {
             if (noDetail == 1)
             {
                 return 0;
             }
-            bl = bl & t->IsShaderModel(3);
-        }
-        if (bl == 0)
-        {
-            goto done;
+            const unsigned char supportsSM3 = caps->IsShaderModel(3);
+            passed &= supportsSM3;
         }
     }
-    if (unk1C & 0x1c)
+    if (passed && (testFlags & 0x1c))
     {
-        unsigned char r = 0;
+        unsigned char detailMask = 0;
         switch (g_graphicsDetailLevel)
         {
         case 3:
-            r = ((unsigned)unk1C >> 2) & 1;
+            detailMask = (testFlags >> 2) & 1;
         case 2:
-            r |= ((unsigned)unk1C >> 3) & 1;
+            detailMask |= (testFlags >> 3) & 1;
         case 1:
-            r |= ((unsigned)unk1C >> 4) & 1;
+            detailMask |= (testFlags >> 4) & 1;
         }
-        bl &= r;
+        passed &= detailMask;
     }
-done:
-    return bl;
+    return passed;
 }
 
 // From src/Rendering/0x00507330_Graphics_MaterialLogicBlock_Validate.cpp
 // FUNCTION: 0x00507330
 bool Graphics::MaterialLogicBlock::Validate()
 {
-    if (technique14)
+    if (technique)
     {
         if (children.size())
-            flag18 = false;
-        if (!technique14->IsValid())
-            flag18 = false;
+            valid = false;
+        if (!technique->IsValid())
+            valid = false;
     }
-    if (flag18)
+    if (valid)
     {
         unsigned i = children.size();
         while (i)
@@ -76,12 +81,12 @@ bool Graphics::MaterialLogicBlock::Validate()
             --i;
             if (!children[i]->Validate())
             {
-                flag18 = false;
+                valid = false;
                 break;
             }
         }
     }
-    return flag18;
+    return valid;
 }
 
 // From src/Rendering/0x005073C0_Graphics_MaterialLogicBlock_SelectTechnique.cpp
@@ -92,27 +97,27 @@ Graphics::MaterialTechnique *Graphics::MaterialLogicBlock::SelectTechnique(Graph
     {
         return 0;
     }
-    if (technique14 != 0)
+    if (technique != 0)
     {
-        bool ok = technique14->ValidatePasses();
+        bool ok = technique->ValidatePasses();
         if (ok == 0)
         {
-            flag18 = ok;
+            valid = ok;
             return 0;
         }
-        return technique14;
+        return technique;
     }
     unsigned int count = children.size();
     for (unsigned int i = 0; i < count; ++i)
     {
         MaterialLogicBlock *child = children[i];
-        MaterialTechnique *r = child->SelectTechnique(device);
-        if (r != 0)
+        MaterialTechnique *detailMask = child->SelectTechnique(device);
+        if (detailMask != 0)
         {
-            return r;
+            return detailMask;
         }
     }
-    flag18 = false;
+    valid = false;
     return 0;
 }
 
@@ -132,9 +137,9 @@ void Graphics::MaterialLogicBlock::GetMemoryFootprint(int *systemBytes, int *oth
         *systemBytes += system;
         *otherBytes += other;
     }
-    if (technique14)
+    if (technique)
     {
-        technique14->GetMemoryFootprint(&system, &other);
+        technique->GetMemoryFootprint(&system, &other);
         *systemBytes += system;
         *otherBytes += other;
     }
@@ -144,8 +149,8 @@ void Graphics::MaterialLogicBlock::GetMemoryFootprint(int *systemBytes, int *oth
 // FUNCTION: 0x00507500
 void Graphics::MaterialLogicBlock::VisitShaders(MemoryFootprintTally *tally)
 {
-    if (technique14)
-        technique14->VisitShaders(tally);
+    if (technique)
+        technique->VisitShaders(tally);
     for (unsigned i = 0; i < children.size(); ++i)
     {
         children[i]->VisitShaders(tally);
@@ -157,10 +162,10 @@ void Graphics::MaterialLogicBlock::VisitShaders(MemoryFootprintTally *tally)
 // FUNCTION: 0x00507570
 Graphics::MaterialLogicBlock::~MaterialLogicBlock()
 {
-    if (technique14)
+    if (technique)
     {
-        delete technique14;
-        technique14 = 0;
+        delete technique;
+        technique = 0;
     }
     unsigned i = children.size();
     while (i)
@@ -175,9 +180,9 @@ Graphics::MaterialLogicBlock::~MaterialLogicBlock()
 // FUNCTION: 0x00507650
 Graphics::MaterialLogicBlock::MaterialLogicBlock() : children(0)
 {
-    unk1C = 0;
-    technique14 = 0;
-    flag18 = true;
+    testFlags = 0;
+    technique = 0;
+    valid = true;
 }
 
 // From src/Rendering/0x005076C0_Graphics_MaterialLogicBlock_AddChild.cpp
@@ -192,7 +197,7 @@ void Graphics::MaterialLogicBlock::AddChild(MaterialLogicBlock *child)
 
 void Graphics::MaterialLogicBlock::SetTestFlags(unsigned int flags)
 {
-    unk1C = flags;
+    testFlags = flags;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

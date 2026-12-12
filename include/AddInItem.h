@@ -54,10 +54,10 @@ class AddInItem
     bool CheckGameVersion();                      // 0x00497570
     bool IsComplete();                            // 0x00498D90
     AddInItem &operator=(const AddInItem &other); // 0x0049CDA0
-    void ParsePRCItem(TiXmlAttribute *attribute); // 0x0049E130
-    void ParsePrereqItem(TiXmlAttribute *attribute,
-                         TiXmlElement *element); // 0x0049E290
-    bool ParseOfferFields(TiXmlElement *root);        // 0x004A0010
-    bool ParseXml(TiXmlElement *element);        // 0x004A1080
+    void ParsePRCItem(const TiXmlAttribute *attribute); // 0x0049E130
+    void ParsePrereqItem(const TiXmlAttribute *attribute,
+                         const TiXmlElement *element); // 0x0049E290
+    bool ParseOfferFields(const TiXmlElement *root);   // 0x004A0010
+    bool ParseXml(const TiXmlElement *element);        // 0x004A1080
     static wchar_t *s_trimChars;
 };

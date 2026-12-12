@@ -84,7 +84,8 @@ class GFxShapeBase : public GNewOverrideBase
                 St_Setup = 0,
                 St_NewPath = 1,
                 St_NewShape = 2,
-                St_Edge = 3
+                St_Edge = 3,
+                St_End = 4
             };
             StateType State;
             union {

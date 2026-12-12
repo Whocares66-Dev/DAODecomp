@@ -14,8 +14,6 @@
 
 typedef std::map<unsigned int, unsigned int> SplatSlotMap;
 
-// From
-// src/Rendering/0x00562640_GraphicsStructures_SplatObjectVertexPool_Unlock.cpp
 // FUNCTION: 0x00562640
 bool GraphicsStructures::SplatObjectVertexPool::Unlock()
 {
@@ -30,32 +28,24 @@ bool GraphicsStructures::SplatObjectVertexPool::Unlock()
     return false;
 }
 
-// From
-// src/Rendering/0x00562680_GraphicsStructures_SplatObjectVertexPool_GetFirstVertex.cpp
 // FUNCTION: 0x00562680
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetFirstVertex()
 {
     return firstSlot * verticesPerSlot;
 }
 
-// From
-// src/Rendering/0x00562690_GraphicsStructures_SplatObjectVertexPool_GetVertexCount.cpp
 // FUNCTION: 0x00562690
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetVertexCount()
 {
     return usedSlotCount * verticesPerSlot;
 }
 
-// From
-// src/Rendering/0x005626A0_GraphicsStructures_SplatObjectVertexPool_GetFirstIndex.cpp
 // FUNCTION: 0x005626A0
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetFirstIndex()
 {
     return firstSlot * indicesPerSlot;
 }
 
-// From
-// src/Rendering/0x005626B0_GraphicsStructures_SplatObjectVertexPool_GetIndexCount.cpp
 // FUNCTION: 0x005626B0
 unsigned int GraphicsStructures::SplatObjectVertexPool::GetIndexCount()
 {
@@ -114,7 +104,7 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
     }
     unsigned total = verticesPerSlot * slots;
     SplatVertex *v = new SplatVertex[total];
-    sourceVertices = reinterpret_cast<unsigned char *>(v);
+    sourceVertices = v;
     for (unsigned s = 0; s < slots; ++s)
     {
         for (unsigned y = 0; y < rows; y++)
@@ -140,16 +130,20 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
     delete[] indices;
 }
 
-// From
-// src/Rendering/0x00562AA0_GraphicsStructures_SplatObjectVertexPool_SplatObjectVertexPool.cpp
 // FUNCTION: 0x00562AA0
 GraphicsStructures::SplatObjectVertexPool::~SplatObjectVertexPool()
 {
     delete[] sourceVertices;
 }
 
+// VertexPool::vertexStride and the offsets into both buffers are in bytes.
+static inline GraphicsStructures::SplatVertex *SplatVerticesAt(void *buffer, unsigned int offset)
+{
+    return reinterpret_cast<GraphicsStructures::SplatVertex *>(static_cast<unsigned char *>(buffer) + offset);
+}
+
 // FUNCTION: 0x00562B40
-void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outId)
+GraphicsStructures::SplatVertex *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outId)
 {
     if (slotCapacity <= usedSlotCount)
     {
@@ -189,11 +183,11 @@ void *GraphicsStructures::SplatObjectVertexPool::AllocateSlot(unsigned int *outI
                 valid = it.valid;
             } while (valid);
         }
-        memmove(sourceVertices, sourceVertices + firstSlot * stride, usedSlotCount * stride);
+        memmove(sourceVertices, SplatVerticesAt(sourceVertices, firstSlot * stride), usedSlotCount * stride);
         firstSlot = 0;
         nextSlot = usedSlotCount;
     }
-    void *base = sourceVertices + nextSlot * stride;
+    SplatVertex *base = SplatVerticesAt(sourceVertices, nextSlot * stride);
     unsigned int &slot = slotById.entries[nextSlotId];
     slot = nextSlot;
     *outId = nextSlotId;
@@ -212,15 +206,14 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     unsigned int &slot = slotById.entries[id];
     unsigned int bytes = vertexStride * verticesPerSlot;
     unsigned int offset = slot * bytes;
-    unsigned char *dst = (unsigned char *)lockedVertices + offset;
-    memcpy(dst, sourceVertices + offset, bytes);
+    SplatVertex *verts = SplatVerticesAt(lockedVertices, offset);
+    memcpy(verts, SplatVerticesAt(sourceVertices, offset), bytes);
 
     float red = (float)((argb >> 16) & 0xFF);
     float green = (float)((argb >> 8) & 0xFF);
     float blue = (float)(argb & 0xFF);
     float alpha = (float)(argb >> 24);
 
-    SplatVertex *verts = (SplatVertex *)dst;
     for (unsigned int i = 0; i < verticesPerSlot; ++i)
     {
         float scaledAlpha = verts[i].v2 * alpha;

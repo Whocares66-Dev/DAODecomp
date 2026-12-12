@@ -254,9 +254,8 @@ void GameMode::ProcessGUIRequest()
     }
 }
 
-// From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
 // FUNCTION: 0x006949C0
-void __fastcall GameModeController::RequestCameraReset(GameMode *)
+void GameMode::RequestCameraReset()
 {
     g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }

@@ -78,7 +78,7 @@ template <> inline __declspec(noinline) FixedArray<std::pair<unsigned int, float
     this->count = count;
     if (count > 0)
     {
-        data = reinterpret_cast<std::pair<unsigned int, float> *>(new unsigned __int64[count]());
+        data = new unsigned __int64[count]();
     }
 }
 
@@ -321,7 +321,7 @@ template <> FixedArray<double>::FixedArray(unsigned int count)
     }
 }
 
-// FUNCTION: 0x007CB2F0 FixedArray<unsigned int>::Resize
+// FUNCTION: 0x007CB2F0 FixedArray<Math::Vector4f*>::Resize
 
 // From src/Game/0x007CB370_FixedArray_Resize.cpp
 // FUNCTION: 0x007CB370
@@ -366,7 +366,7 @@ void MeleeRing::BuildPlaces()
     float fVar1 = (float)count;
     degreesPerPlace = 360.0 / fVar1;
     corners.DeleteAllRaw();
-    ((FixedArray<unsigned int> *)&corners)->Resize(count);
+    corners.Resize(count);
     i = 0;
     if (count > 0)
     {
@@ -381,17 +381,17 @@ void MeleeRing::BuildPlaces()
             float vx = v->x;
             float vy = v->y;
             float vz = v->z;
-            __declspec(align(16)) float tmp[4];
-            tmp[0] = vx * r;
-            tmp[1] = vy * r;
-            tmp[2] = r * vz;
-            Math::Vector4f *p = (Math::Vector4f *)::operator new(sizeof(Math::Vector4f));
+            Math::Vector4f tmp;
+            tmp.x = vx * r;
+            tmp.y = vy * r;
+            tmp.z = r * vz;
+            Math::Vector4f *p = new Math::Vector4f;
             if (p != 0)
             {
                 p->x = 0.0f;
                 p->y = 0.0f;
                 p->z = 0.0f;
-                p->v = *(__m128 *)tmp;
+                p->v = tmp.v;
             }
             else
             {
@@ -408,14 +408,14 @@ void MeleeRing::BuildPlaces()
     }
     FixedArray<Place *> *placeArray = &places;
     placeArray->DeleteAllRaw();
-    ((FixedArray<unsigned int> *)placeArray)->Resize(count);
+    placeArray->Resize(count);
     unsigned int j = 0;
     unsigned int last = count - 1;
     if (last != 0)
     {
         do
         {
-            MeleeRing::Place *pl = (MeleeRing::Place *)::operator new(0x20);
+            MeleeRing::Place *pl = static_cast<MeleeRing::Place *>(::operator new(sizeof(MeleeRing::Place)));
             if (pl != 0)
             {
                 pl->slot.Slot::Slot();
@@ -440,7 +440,7 @@ void MeleeRing::BuildPlaces()
             *pp = pl;
         } while (j < last);
     }
-    MeleeRing::Place *__restrict pl = (MeleeRing::Place *)::operator new(0x20);
+    MeleeRing::Place *__restrict pl = static_cast<MeleeRing::Place *>(::operator new(sizeof(MeleeRing::Place)));
     if (pl != 0)
     {
         pl->slot.Slot::Slot();
@@ -486,7 +486,7 @@ Math::Vector4f *MeleeRing::PlaceMiddle(Math::Vector4f *param_1, unsigned int *pa
 
 // From src/Game/0x007CB6B0_MeleeRing_PlaceDirection.cpp
 // FUNCTION: 0x007CB6B0
-Vector3 *MeleeRing::PlaceDirection(Vector3 *out, unsigned int *index)
+Math::Vector4f *MeleeRing::PlaceDirection(Math::Vector4f *out, unsigned int *index)
 {
     __m128 d;
     {
@@ -495,7 +495,7 @@ Vector3 *MeleeRing::PlaceDirection(Vector3 *out, unsigned int *index)
     }
     {
         Math::Vector4f local(d);
-    Vector3::Normalized(out, (const Vector3 *)&local);
+        Vector3::Normalized(out, &local);
     }
     return out;
 }
@@ -505,7 +505,7 @@ Vector3 *MeleeRing::PlaceDirection(Vector3 *out, unsigned int *index)
 bool MeleeRing::PlaceFacesAway(unsigned int *index, const Math::Vector4f *point)
 {
     Math::Vector4f dir;
-    PlaceDirection((Vector3 *)&dir, index);
+    PlaceDirection(&dir, index);
     Math::Vector4f diff;
     diff.v = _mm_sub_ps(point->v, centre.v);
     Math::Vector4f norm;
@@ -594,16 +594,16 @@ unsigned int MeleeRing::WidthInPlaces(float width)
     if (places.Size() > 0)
         pp = places.Data();
     float r = radius;
-    float dir[4];
-    float *d = &PlaceDirection((Vector3 *)dir, &(*pp)->lowCorner)->x;
+    Math::Vector4f dir;
+    Math::Vector4f *d = PlaceDirection(&dir, &(*pp)->lowCorner);
     unsigned int result = 1;
     unsigned int i = 1;
-    __declspec(align(16)) float tmp[4];
-    tmp[0] = d[0] * r;
-    tmp[1] = d[1] * r;
-    tmp[2] = r * d[2];
+    Math::Vector4f tmp;
+    tmp.x = d->x * r;
+    tmp.y = d->y * r;
+    tmp.z = r * d->z;
     Math::Vector4f sum;
-    sum.v = _mm_add_ps(centre.v, _mm_load_ps(tmp));
+    sum.v = _mm_add_ps(centre.v, tmp.v);
     for (; i < places.Size(); ++i)
     {
         MeleeRing::Place **slot = &PlaceSlot(i);
@@ -632,7 +632,7 @@ bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int
         pp = places.Data() + index;
 
     Math::Vector4f dir;
-    PlaceDirection((Vector3 *)&dir, &(*pp)->index);
+    PlaceDirection(&dir, &(*pp)->index);
 
     Math::Vector4f sc = ScaledXYZ(dir, den);
 

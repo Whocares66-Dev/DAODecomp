@@ -42,6 +42,7 @@ namespace GraphicsStructures
 {
 class CrustHookMap;
 class ILight;
+class IObjectNodeMesh;
 class Morph;
 class Object;
 class ObjectNode;
@@ -94,7 +95,7 @@ class IBaseObject : public IMemoryFootprint
     virtual IRenderable *AsRenderable() = 0;                          // slot 23, 0x0054F780
     virtual const IRenderable *AsRenderable() const = 0;              // slot 22, 0x0054F780
     virtual FacialAnimation::IFaceAnimatable *AsFaceAnimatable() = 0; // slot 24, 0x0054F7A0
-    virtual void *GetSingleMeshInterface() = 0;                       // slot 25, 0x00545C90
+    virtual GraphicsStructures::IObjectNodeMesh *GetSingleMeshInterface() = 0; // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(int kind,
                                         ECBase::ECDynArray<IRenderableNode *> *outNodes) = 0; // slot 26, 0x0054B6C0
     virtual GraphicsStructures::CrustHookMap *GetCrustMap() = 0; // slot 27, 0x0054F800 (crustMap, Object +0x274)

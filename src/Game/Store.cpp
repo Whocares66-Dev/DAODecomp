@@ -3,10 +3,15 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
-#include "BuyItemMessage.h"
+#include "CCObject.h"
 #include "CCCreature.h"
 #include "CCItem.h"
-#include "CCObject.h"
+#include "Store.h"
+#include "CCModule.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+
+#include "BuyItemMessage.h"
 #include "CExoGFF.h"
 #include "CloseStoreMessage.h"
 #include "CResGFF.h"
@@ -43,11 +48,6 @@
 #include "SetFullScreenGUIMessage.h"
 #include "SmartData/IAttribute.h"
 #include "SmartData/TokenManager.h"
-#include "Store.h"
-
-#include "CCModule.h"
-#include "CClientExoApp.h"
-#include "CCParty.h"
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
@@ -324,7 +324,7 @@ inline unsigned int Store::GetOwnerId()
 }
 
 // FUNCTION: 0x007EBD00
-int Store::WillBuy(CCItem *item, int unused, int count)
+bool Store::WillBuy(CCItem *item, CCCreature *creature, int count)
 {
     bool listed = true;
     if (!willNotBuy.empty())
@@ -343,9 +343,7 @@ int Store::WillBuy(CCItem *item, int unused, int count)
         ok = true;
     else
         ok = false;
-    if (listed && ok)
-        return 1;
-    return 0;
+    return listed && ok;
 }
 
 // FUNCTION: 0x007EBDD0
@@ -446,7 +444,7 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
 {
     if (creature != 0 && item != 0)
     {
-        if ((unsigned char)WillBuy(item, (int)creature, count))
+        if (WillBuy(item, creature, count))
         {
             InventoryFlagsGuard guard(0x400);
             int price = GetSellPrice(item, count);
@@ -510,11 +508,7 @@ unsigned int __cdecl SaveSchema::MakeSTO1Template(Gff4::RootedFile *schema)
 bool Store::HandleMessage(const ::SellItemMessage &message)
 {
     CCCreature *creature = g_clientExoApp->GetCreatureById(message.creatureId);
-    union {
-        CCItem *item;
-        ItemLocation *location;
-    };
-    item = g_clientExoApp->GetItemById(message.itemId);
+    CCItem *item = g_clientExoApp->GetItemById(message.itemId);
     if (!creature || !item)
         return false;
     if (message.count <= 1 || item->IsStackable())
@@ -522,7 +516,7 @@ bool Store::HandleMessage(const ::SellItemMessage &message)
 
     int group = item->stackingGroupId.Get();
     int count = 0;
-    location = item->location;
+    ItemLocation *location = item->location;
     ItemIteratorHandle it(location);
     for (;; IteratorNext(it))
     {

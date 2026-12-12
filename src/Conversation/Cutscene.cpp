@@ -397,16 +397,30 @@ typedef WStringMap<FollowerEntry> FollowerMap;
 template <> FollowerMap::WStringMap(FollowerEntry value);
 template <> FollowerMap::~WStringMap();
 
+// FUNCTION: 0x00AD3290 `dynamic initializer for 's_followerAniHackEntries''
+// FUNCTION: 0x00AD87D0 `dynamic atexit destructor for 's_followerAniHackEntries''
 FollowerMap s_followerAniHackEntries((FollowerEntry()));
+
+// FUNCTION: 0x00AD32C0 `dynamic initializer for 'FixedArray<ECBase::ECString>::s_default''
+// FUNCTION: 0x00AD87B0 `dynamic atexit destructor for 'FixedArray<ECBase::ECString>::s_default''
+__declspec(selectany) ECBase::ECString FixedArray<ECBase::ECString>::s_default;
 
 typedef EC::Cutscene::Actor::ActionFrameBufferEffect::Key FrameBufferKey;
 typedef EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue FrameBufferParameter;
+
+// FUNCTION: 0x00AD32E0 `dynamic initializer for 'ECBase::ECDynArray<CutscenePlayer::BindRecord>::s_default''
+// FUNCTION: 0x00AD87C0 `dynamic atexit destructor for 'ECBase::ECDynArray<CutscenePlayer::BindRecord>::s_default''
+template <>
+CutscenePlayer::BindRecord ECBase::ECDynArray<CutscenePlayer::BindRecord>::s_default = CutscenePlayer::BindRecord();
 
 // FUNCTION: 0x00AD3300 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::Key>::s_default''
 template <> FrameBufferKey ECBase::ECDynArray<FrameBufferKey>::s_default = FrameBufferKey();
 
 // FUNCTION: 0x00AD3320 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::s_default''
 template <> FrameBufferParameter ECBase::ECDynArray<FrameBufferParameter>::s_default = FrameBufferParameter();
+
+// FUNCTION: 0x00AD3350 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default''
+// FUNCTION: 0x00AD87A0 `dynamic atexit destructor for 'ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default''
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
@@ -723,16 +737,13 @@ void SoundEmitter::SetFromRotation(const Quaternion *quat)
 
 // FUNCTION: 0x007CD730 std::vector<CutscenePlayer::BindRecord>::size
 
-// From src/Core/0x007CD750_WStringArray_WStringArray.cpp
 // FUNCTION: 0x007CD750
-WStringArray::WStringArray(unsigned int count)
+FixedArray<ECBase::ECString>::FixedArray(unsigned int count)
 {
-    this->items = 0;
+    items = 0;
     this->count = count;
     if (count > 0)
-    {
-        this->items = new ECBase::ECString[count];
-    }
+        items = new ECBase::ECString[count];
 }
 
 // From src/Conversation/0x007CD7F0_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
@@ -1448,21 +1459,19 @@ double Gff4::StructReader::ReadDouble(Gff4::Field *field, double *default_)
     return *default_;
 }
 
-// From src/Core/0x007CECE0_WStringArray_Clear.cpp
 // FUNCTION: 0x007CECE0
-void WStringArray::Clear()
+void FixedArray<ECBase::ECString>::Clear()
 {
-    if (this->items)
+    if (items)
     {
-        delete[] this->items;
+        delete[] items;
     }
-    this->items = 0;
+    items = 0;
     this->count = 0;
 }
 
-// From src/Core/0x007CED20_WStringArray_Resize.cpp
 // FUNCTION: 0x007CED20
-void WStringArray::Resize(unsigned int count)
+void FixedArray<ECBase::ECString>::Resize(unsigned int count)
 {
     if (count > 0)
     {
@@ -1474,14 +1483,14 @@ void WStringArray::Resize(unsigned int count)
         }
         for (unsigned int i = 0; i < n; ++i)
         {
-            newItems[i] = this->items[i];
+            newItems[i] = items[i];
         }
-        if (this->items)
+        if (items)
         {
-            delete[] this->items;
+            delete[] items;
         }
         this->count = count;
-        this->items = newItems;
+        items = newItems;
     }
     else
     {
@@ -1496,7 +1505,7 @@ void WStringArray::Resize(unsigned int count)
 // FUNCTION: 0x007CEF80 std::list<EC::Cutscene::Actor*>::_Const_iterator<1>::operator!=
 
 // FUNCTION: 0x007CEFB0
-WStringArray::~WStringArray()
+FixedArray<ECBase::ECString>::~FixedArray()
 {
     Clear();
 }
@@ -2871,35 +2880,19 @@ float EC::Cutscene::Curve::ValueAt(float time)
             return GetVertexValue(last - 1);
         }
         int index = 0;
-        int i = 1;
-        if (GetVertexCount() > 1)
+        for (int i = 1; i < GetVertexCount(); ++i)
         {
-            const double lowerBound = time - 0.0001;
-            do
+            float vt = GetVertexTime(i);
+            if (time - 0.0001 < vt && vt < time + 0.0001)
+                return GetVertexValue(i);
+            if (time < vt)
             {
-                float vt = GetVertexTime(i);
-                if (lowerBound < vt && vt < time + 0.0001)
-                {
-                    return GetVertexValue(i);
-                }
-                if (time < vt)
-                {
-                    index = i - 1;
-                    break;
-                }
-                ++i;
-            } while (i < GetVertexCount());
+                index = i - 1;
+                break;
+            }
         }
         unsigned char defaultKind = 0;
-        Gff4::StructReader transition;
-        Gff4::StructReader *s = transitions.GetStructElement(&transition, index);
-        unsigned char kind;
-        {
-            Gff4::TemplateView view;
-            Gff4::Field *field = s->GetTemplateView(&view)->FindFieldById(0x1504);
-            kind = s->ReadByte(field, &defaultKind);
-        }
-        switch (kind)
+        switch (Gff4::ByteById(transitions.GetStructElement(index), 0x1504, defaultKind))
         {
         case 0: {
             Gff4::StructReader firstControl = transitions.GetStructElement(index).ReadStructById(0x1505);
@@ -2961,19 +2954,13 @@ float EC::Cutscene::Curve::SlopeAt(float t)
             t = GetVertexTime(((vertices.elements != 0) ? *vertices.elements : 0) - 1);
         }
         unsigned int index = 0;
-        int i = 1;
-        if (GetVertexCount() > 1)
+        for (int i = 1; i < GetVertexCount(); ++i)
         {
-            do
+            if (GetVertexTime(i) >= t)
             {
-                float v = GetVertexTime(i);
-                if (v >= t)
-                {
-                    index = i - 1;
-                    break;
-                }
-                i++;
-            } while (i < GetVertexCount());
+                index = i - 1;
+                break;
+            }
         }
         unsigned int next = index + 1;
         double d = GetVertexTime(next);
@@ -2981,10 +2968,8 @@ float EC::Cutscene::Curve::SlopeAt(float t)
         if (seg <= Math::EPSILON)
             return 0.0f;
         {
-            Gff4::StructReader transition;
             unsigned char kindDefault = 0;
-            unsigned char k = Gff4::ByteById(*transitions.GetStructElement(&transition, index), 0x1504, kindDefault);
-            switch (k)
+            switch (Gff4::ByteById(transitions.GetStructElement(index), 0x1504, kindDefault))
             {
             case 0: {
                 Gff4::StructReader a = Gff4::StructById(transitions.GetStructElement(index), 0x1505);
@@ -5451,15 +5436,15 @@ EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(Gff4::StructReader *
     {
         unsigned char fallback = 0;
         Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x15c2);
-        flag44 = reader->ReadByte(field, &fallback) != 0; // isDefaultStageCamera
+        isDefaultStageCamera = reader->ReadByte(field, &fallback) != 0;
     }
     {
         unsigned char fallback = 0;
         Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x15c3);
-        flag45 = reader->ReadByte(field, &fallback) != 0; // isHenchmanStageCamera
+        isHenchmanStageCamera = reader->ReadByte(field, &fallback) != 0;
     }
     fov = 60.0f;
-    flag46 = 0;
+    resolved = 0;
 }
 
 // FUNCTION: 0x007DC580
@@ -5989,19 +5974,10 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         {
             Math::Vector4f toTarget;
             toTarget.v = _mm_sub_ps(targetWorld, _mm_load_ps(&position.x));
-            // flag44 = isDefaultStageCamera, flag45 = isHenchmanStageCamera; in the original exe both
-            // branches of each `if` compute the same expression.
-            float ratio;
-            if (flag45)
-                ratio = static_cast<float>(sourceHeight / 1.75);
-            else
-                ratio = static_cast<float>(sourceHeight / 1.75);
+            float ratio = static_cast<float>(sourceHeight / 1.75);
             float product = dz * ratio;
             float diff = product - dz;
-            if (flag44)
-                dz = diff + sourceGround;
-            else
-                dz = diff + sourceGround;
+            dz = diff + sourceGround;
             Math::Vector4f yAxis;
             Vector3::ProjectOnto(&sourceWorld, &toTarget, orientation.GetYAxis(&yAxis));
         }
@@ -6463,8 +6439,7 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
         return;
     }
 
-    // flag45 = isHenchmanStageCamera, flag44 = isDefaultStageCamera
-    if (self->flag45)
+    if (self->isHenchmanStageCamera)
     {
         EC::Cutscene::Actor *henchman = player->henchmanActor;
         if (henchman)
@@ -6487,7 +6462,7 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
             self->name.Assign(L"");
         }
     }
-    else if (self->flag44)
+    else if (self->isDefaultStageCamera)
     {
         self->name = owner->player->stage.GetPlaceDefaultCamera(self->name);
     }
@@ -6497,10 +6472,10 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
 // FUNCTION: 0x007DF2F0
 void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
 {
-    if (!flag46)
+    if (!resolved)
     {
         InitStageCamera(this);
-        flag46 = true;
+        resolved = true;
     }
 
     actor->SetModelPlace(&position, true);

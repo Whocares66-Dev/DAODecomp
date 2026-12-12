@@ -86,9 +86,9 @@ class DADM
         MessageEntry();
         ~MessageEntry();
         int requestId;
-        ECBase::ECString name4;
-        ECBase::ECString name20;
-        ECBase::ECString name3c;
+        ECBase::ECString region;
+        ECBase::ECString contentId;
+        ECBase::ECString version;
         int state;
     };
     // 0x70 bytes: four strings (ctor 0x004A5470, dtor 0x004A53F0);
@@ -98,10 +98,10 @@ class DADM
       public:
         OfferEntry();
         ~OfferEntry();
-        ECBase::ECString first;
-        ECBase::ECString second;
-        ECBase::ECString third;
-        ECBase::ECString fourth;
+        ECBase::ECString parentContentId;
+        ECBase::ECString contentId;
+        ECBase::ECString version;
+        ECBase::ECString dadmp;
     };
 
     DADM();                  // 0x004A69B0
@@ -123,18 +123,20 @@ class DADM
     void RequestEntitlementRefresh();                        // 0x004A52C0
     bool LastContentOperationSucceeded();                    // 0x004A52D0
     bool IsGameModePregame();                                // 0x004A52F0
+    bool IsReady(); // Inferred name. Update calls the folded return-true member at 0x004A941C.
     void SetBusy();                                          // 0x004A54E0
     void ClearBusy(int a0);                                  // 0x004A54F0
     bool Initialize(bool a, bool b, bool c, bool d, bool e); // 0x004A5790
     void UpdateContentProgress(bool isNew, int index);       // 0x004A5980, ret 8
     void RestartToInstall();                                 // 0x004A5C50
+    bool HasOffer(const ECBase::ECString &region, const ECBase::ECString &name); // 0x004A5F10
     void ApplyPendingInstall();                              // 0x004A5FE0
     int CountMessagesOfKind(int kind, bool onlyUnknown);     // 0x004A61A0, ret 8
     void RemoveContentEntry(int requestId, int kind);        // 0x004A63D0, ret 8
     void HandleDisconnect();                                 // 0x004A6BA0
     bool QueueCommand5(int value);                           // 0x004A6D60, ret 4
-    bool QueueCommand8(int value, int unused, bool flag);    // 0x004A6E00, ret 0xC
-    bool QueueCommand10(int value, int unused);              // 0x004A6EB0, ret 8
+    bool QueueCommand8(int value, DADM *, bool flag);        // 0x004A6E00, ret 0xC
+    bool QueueCommand10(int value, DADM *);                  // 0x004A6EB0, ret 8
     void ClearContentEntries();                              // 0x004A6F50
     void ClearMessageEntries();                              // 0x004A7020
     void ClearOfferEntries();                                // 0x004A7110

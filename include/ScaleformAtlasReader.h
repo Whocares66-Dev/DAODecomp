@@ -13,7 +13,7 @@ class ScaleformAtlas;
 class ScaleformAtlasReader : public XMLParser2::SimpleXMLBuilder
 {
   public:
-    ScaleformAtlasReader(ECBase::ECString *xmlName, GUI::ScaleformAtlas *atlas,
+    ScaleformAtlasReader(const ECBase::ECString &xmlName, GUI::ScaleformAtlas *atlas,
                          ECBase::ECDynArray<ECBase::ECString> *textureNames); // 0x005265E0
     virtual ~ScaleformAtlasReader();          // 0x00526620
     virtual void StartElement(const ECBase::ECString &elementName,

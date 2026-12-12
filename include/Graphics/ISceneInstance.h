@@ -75,7 +75,7 @@ class ISceneInstance
     bool ObjectLacksFlag0x100(IBaseObject *, EC::ModelPlacement *);
     void SetObjectDetached(IBaseObject *, int);
     void SetCutoff(float, bool);
-    void GetWaterFogParameters(void **, int *);
+    void GetWaterFogParameters(void **, unsigned *);
     void CopyLayoutVector4ToGlobal();
     void SetPlayerPosition(const Math::Vector4f *);
     void GetPlayerPosition(Math::Vector4f *);

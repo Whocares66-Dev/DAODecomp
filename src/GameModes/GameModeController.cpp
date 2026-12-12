@@ -90,6 +90,27 @@
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
 
+// FUNCTION: 0x00AD0A50 `dynamic initializer for 'DAT_00c34690''
+// FUNCTION: 0x00AD6CB0 `dynamic atexit destructor for 'DAT_00c34690''
+MapWithDescriptor DAT_00c34690((LocString()));
+// FUNCTION: 0x00AD0A80 `dynamic initializer for 'DAT_00c346c8''
+// FUNCTION: 0x00AD6CC0 `dynamic atexit destructor for 'DAT_00c346c8''
+MapWithDescriptor DAT_00c346c8((LocString()));
+// FUNCTION: 0x00AD0AB0 `dynamic initializer for 'DAT_00c34700''
+// FUNCTION: 0x00AD6CD0 `dynamic atexit destructor for 'DAT_00c34700''
+MapWithDescriptor DAT_00c34700((LocString()));
+// FUNCTION: 0x00AD0AE0 `dynamic initializer for 'DAT_00c34738''
+// FUNCTION: 0x00AD6CE0 `dynamic atexit destructor for 'DAT_00c34738''
+MapWithDescriptor DAT_00c34738((LocString()));
+
+// FUNCTION: 0x00AD0B10 `dynamic initializer for 'GameModeController::s_screenshotPrefix''
+// FUNCTION: 0x00AD6C90 `dynamic atexit destructor for 'GameModeController::s_screenshotPrefix''
+ECBase::ECString GameModeController::s_screenshotPrefix(L"Screenshot");
+
+// FUNCTION: 0x00AD0B30 `dynamic initializer for 'g_screenshotJpgExtension''
+// FUNCTION: 0x00AD6CA0 `dynamic atexit destructor for 'g_screenshotJpgExtension''
+extern const ECBase::ECString g_screenshotJpgExtension(L".jpg");
+
 // The exe folds this trivial body with Stub::NoOp (0x005BDCF0).
 void TakeScreenshotMessage::vf0C()
 {
@@ -841,8 +862,6 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 
 }
 
-extern const ECBase::ECString g_screenshotJpgExtension(L".jpg");
-
 static inline void SetLocalized(ECFileAccess::ImageTextInfo *info, const LocString &value,
                                        const ECBase::ECString &key)
 {
@@ -999,18 +1018,3 @@ void GameModeController::RegisterClass()
         GameModeController::RegisterMessageHandlers();
     }
 }
-
-ECBase::ECString GameModeController::s_screenshotPrefix(L"Screenshot");
-
-// FUNCTION: 0x00AD0A50 `dynamic initializer for 'DAT_00c34690''
-// FUNCTION: 0x00AD6CB0 `dynamic atexit destructor for 'DAT_00c34690''
-MapWithDescriptor DAT_00c34690((LocString()));
-// FUNCTION: 0x00AD0A80 `dynamic initializer for 'DAT_00c346c8''
-// FUNCTION: 0x00AD6CC0 `dynamic atexit destructor for 'DAT_00c346c8''
-MapWithDescriptor DAT_00c346c8((LocString()));
-// FUNCTION: 0x00AD0AB0 `dynamic initializer for 'DAT_00c34700''
-// FUNCTION: 0x00AD6CD0 `dynamic atexit destructor for 'DAT_00c34700''
-MapWithDescriptor DAT_00c34700((LocString()));
-// FUNCTION: 0x00AD0AE0 `dynamic initializer for 'DAT_00c34738''
-// FUNCTION: 0x00AD6CE0 `dynamic atexit destructor for 'DAT_00c34738''
-MapWithDescriptor DAT_00c34738((LocString()));

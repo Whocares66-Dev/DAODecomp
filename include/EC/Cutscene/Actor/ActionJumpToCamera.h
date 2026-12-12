@@ -31,9 +31,9 @@ class Actor::ActionJumpToCamera : public Actor::Action
 
     ECBase::ECString name;   // +0x28: wstring constructor 0x004C0D90, assigned from
                              // GFF field 1 (0x007DC4ED)
-    bool flag44;             // +0x44: GFF field 0x15C2 != 0 (0x007DC52C)
-    bool flag45;             // +0x45: GFF field 0x15C3 != 0 (0x007DC55A)
-    bool flag46;             // +0x46: cleared (0x007DC55D)
+    bool isDefaultStageCamera;  // +0x44: GFF field 0x15C2 != 0 (0x007DC52C)
+    bool isHenchmanStageCamera; // +0x45: GFF field 0x15C3 != 0 (0x007DC55A)
+    bool resolved;              // +0x46: cleared (0x007DC55D)
     char pad47[9];           // +0x47
     Math::Vector4f position; // +0x50: 0.0, 0.0, 0.0 (0x007DC4A4)
     Quaternion orientation;  // +0x60: 0.0, 0.0, 0.0, 1.0 (0x007DC4CC)

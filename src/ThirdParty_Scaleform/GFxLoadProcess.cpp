@@ -15,6 +15,7 @@
 #include "GFxPNGSupport.h"
 #include "GFxLoader.h"
 
+// FUNCTION: 0x00AD4530 `dynamic initializer for 'g_gfxFontResourceCreator''
 GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator
 
 // FUNCTION: 0x00AD9060 `dynamic atexit destructor for 'g_gfxFontResourceCreator''
@@ -241,6 +242,8 @@ bool GFxImageResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindDa
     pimageInfo->Release();
     return true;
 }
+
+// FUNCTION: 0x00AD9080 `GFxImageResourceCreator::CreateImageResourceData'::`2'::`dynamic atexit destructor for 'creator''
 
 // FUNCTION: 0x0091E5B0
 GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)

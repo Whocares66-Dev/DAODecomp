@@ -85,9 +85,9 @@
 # 2026-12-12. With the six FloatyPool types using ECDynArray::At, keep GUIPCH.h and
 # FloatyLayer.h first, then sort the remaining includes in FloatyLayer.cpp. The previous
 # order reversed the EBP and ESI iterator loads at 0x0063E740 in FloatyLayer::Update.
-# 2026-12-12. In DragonAgeGUISystem.cpp keep the initial header group through
-# GUI/ScaleformManager.h, then sort the remaining includes. The previous order made
-# 0x00610D50 load EBX with 1 before the first static guard instead of testing the
-# immediate 1. This order also keeps the original HighlightInfo guard symbol.
+# 2026-12-12. In DragonAgeGUISystem.cpp include GUIPCH.h and DragonAgeGUISystem.h
+# first, then sort the other quoted headers. With the OpenWebPage member and the
+# typed GUI callbacks, the earlier order loads EBX with 1 before the first static
+# guard in UpdateSharedMapCreatures (0x00610D50) instead of testing the immediate 1.
 # In GFxAction.cpp, GASTextFieldCtorFunction.h includes GFxText.h. Including it earlier
 # as well changes 46 bytes in 0x0093BF20 when ResetAltProto is defined in the class.

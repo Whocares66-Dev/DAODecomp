@@ -1,14 +1,16 @@
 #include "PCH/GUIPCH.h"
 #include "FloatyLayer.h"
 
-#include "MapWithDescriptor.h"
-
 #include "ActionBarFloaty.h"
 #include "DebugWorldSpaceTextFloaty.h"
 #include "IconFloaty.h"
 #include "MessageFloaty.h"
 #include "OffscreenIndicatorFloaty.h"
 #include "StatsFloaty.h"
+
+#include "CCCreature.h"
+#include "CClientExoApp.h"
+#include "EC/WorldTimer.h"
 
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
@@ -18,9 +20,8 @@
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
 
-#include "CCCreature.h"
-#include "CClientExoApp.h"
-#include "EC/WorldTimer.h"
+#include "LocString.h"
+#include "Map.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -860,22 +861,10 @@ void FloatyLayer::ShowFloatyIcon(CCObject *owner, const ECBase::ECString *icon)
     }
 }
 
-GUI::FloatyPool<StatsFloaty> FloatyLayer::s_statsFloatyPool(12);
-
-GUI::FloatyPool<MessageFloaty> FloatyLayer::s_messageFloatyPool(12);
-
-GUI::FloatyPool<IconFloaty> FloatyLayer::s_iconFloatyPool(5);
-
-GUI::FloatyPool<ActionBarFloaty> FloatyLayer::s_actionBarFloatyPool(5);
-
-GUI::FloatyPool<OffscreenIndicatorFloaty> FloatyLayer::s_offscreenIndicatorFloatyPool(5);
-
-GUI::FloatyPool<DebugWorldSpaceTextFloaty> FloatyLayer::s_debugWorldSpaceTextFloatyPool(2);
-
-MapWithDescriptor DAT_00c343c8((LocString()));
-MapWithDescriptor DAT_00c34400((LocString()));
-MapWithDescriptor DAT_00c34438((LocString()));
-MapWithDescriptor DAT_00c34470((LocString()));
+Map<int, LocString> DAT_00c343c8((LocString()));
+Map<int, LocString> DAT_00c34400((LocString()));
+Map<int, LocString> DAT_00c34438((LocString()));
+Map<int, LocString> DAT_00c34470((LocString()));
 
 // FUNCTION: 0x00AD08D0 `dynamic initializer for 'DAT_00c343c8''
 // FUNCTION: 0x00AD0900 `dynamic initializer for 'DAT_00c34400''
@@ -885,3 +874,27 @@ MapWithDescriptor DAT_00c34470((LocString()));
 // FUNCTION: 0x00AD6C60 `dynamic atexit destructor for 'DAT_00c34400''
 // FUNCTION: 0x00AD6C70 `dynamic atexit destructor for 'DAT_00c34438''
 // FUNCTION: 0x00AD6C80 `dynamic atexit destructor for 'DAT_00c34470''
+
+// FUNCTION: 0x00AD0990 `dynamic initializer for 'FloatyLayer::s_statsFloatyPool''
+// FUNCTION: 0x00AD6BF0 `dynamic atexit destructor for 'FloatyLayer::s_statsFloatyPool''
+GUI::FloatyPool<StatsFloaty> FloatyLayer::s_statsFloatyPool(12);
+
+// FUNCTION: 0x00AD09B0 `dynamic initializer for 'FloatyLayer::s_messageFloatyPool''
+// FUNCTION: 0x00AD6C00 `dynamic atexit destructor for 'FloatyLayer::s_messageFloatyPool''
+GUI::FloatyPool<MessageFloaty> FloatyLayer::s_messageFloatyPool(12);
+
+// FUNCTION: 0x00AD09D0 `dynamic initializer for 'FloatyLayer::s_iconFloatyPool''
+// FUNCTION: 0x00AD6C10 `dynamic atexit destructor for 'FloatyLayer::s_iconFloatyPool''
+GUI::FloatyPool<IconFloaty> FloatyLayer::s_iconFloatyPool(5);
+
+// FUNCTION: 0x00AD09F0 `dynamic initializer for 'FloatyLayer::s_actionBarFloatyPool''
+// FUNCTION: 0x00AD6C20 `dynamic atexit destructor for 'FloatyLayer::s_actionBarFloatyPool''
+GUI::FloatyPool<ActionBarFloaty> FloatyLayer::s_actionBarFloatyPool(5);
+
+// FUNCTION: 0x00AD0A10 `dynamic initializer for 'FloatyLayer::s_offscreenIndicatorFloatyPool''
+// FUNCTION: 0x00AD6C30 `dynamic atexit destructor for 'FloatyLayer::s_offscreenIndicatorFloatyPool''
+GUI::FloatyPool<OffscreenIndicatorFloaty> FloatyLayer::s_offscreenIndicatorFloatyPool(5);
+
+// FUNCTION: 0x00AD0A30 `dynamic initializer for 'FloatyLayer::s_debugWorldSpaceTextFloatyPool''
+// FUNCTION: 0x00AD6C40 `dynamic atexit destructor for 'FloatyLayer::s_debugWorldSpaceTextFloatyPool''
+GUI::FloatyPool<DebugWorldSpaceTextFloaty> FloatyLayer::s_debugWorldSpaceTextFloatyPool(2);

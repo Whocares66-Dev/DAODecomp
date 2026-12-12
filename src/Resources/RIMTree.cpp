@@ -18,7 +18,7 @@
 template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
 
 // The executable calls the out-of-line resize at 0x00616F20.
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int);
+extern template void std::vector<ECBase::ECString>::resize(unsigned int);
 
 // FUNCTION: 0x00A58300
 ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetRimNames()
@@ -467,12 +467,7 @@ void RIMTreeManager::Clear()
         loadingTrees.Clear(false);
         queuedTrees.Clear(false);
         unloadingTrees.Clear(false);
-        RIMTree *t = rootTree;
-        if (t != 0)
-        {
-            t->~RIMTree();
-            ::operator delete(t);
-        }
+        delete rootTree;
         rootTree = 0;
         childTrees.DeleteAll(false);
     }

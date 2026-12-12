@@ -1,7 +1,7 @@
 #pragma once
 // FESL::Alloc / FESL::Free: the FESL library's allocation front ends, over the
 // allocator object whose pointer is at 0x00C1D9E0 (Fesl::Allocator slots 7 and
-// 8; Free falls back to free() and Alloc to nothing when no allocator is set).
+// 8). With no allocator, Free falls back to free() and Alloc to malloc().
 // All __cdecl. Alloc takes a size, a tag (four ASCII characters such as 'ncon')
 // and a memory group and reads only the size; its malloc fallback is a normal
 // call, not a sibling jump, because the argument blocks differ in size. Callers

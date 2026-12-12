@@ -8,6 +8,7 @@
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 extern template bool std::vector<ECBase::ECString>::empty() const;
+extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
 extern const unsigned int DAT_00AF046C;
 extern const unsigned int DAT_00AF0458;
@@ -38,13 +39,13 @@ bool XMLParser2::SimpleXMLBuilder::Parse()
 }
 
 // FUNCTION: 0x00852080
-XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *name, bool fromResources)
+XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(const ECBase::ECString &name, bool fromResources)
     : xmlFileBuffer(0)
 {
     xmlParser = 0;
     if (fromResources == true)
     {
-        xmlResource = Resources::Find(*name, DAT_00AF046C);
+        xmlResource = Resources::Find(name, DAT_00AF046C);
         if (xmlResource.resource != 0)
         {
             xmlParser = XMLParser2::CreateXMLParser(xmlResource.Data(), xmlResource.Size());
@@ -52,7 +53,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *nam
     }
     else
     {
-        ECFileAccess::FileAccess f(*name, DAT_00AF0444, DAT_00AF0458, 2);
+        ECFileAccess::FileAccess f(name, DAT_00AF0444, DAT_00AF0458, 2);
         if (f.handle != INVALID_HANDLE_VALUE)
         {
             unsigned int sz = f.Size();
@@ -66,7 +67,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(ECBase::ECString *nam
     }
 }
 
-extern template ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+// FUNCTION: 0x008521B0 XMLParser2::SimpleXMLBuilderHelper::`scalar deleting destructor'
 
 // FUNCTION: 0x008521D0
 XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
@@ -75,6 +76,8 @@ XMLParser2::SimpleXMLBuilder::~SimpleXMLBuilder()
     void *p = xmlFileBuffer;
     ::operator delete(p);
 }
+
+// FUNCTION: 0x00852270 [thunk]:XMLParser2::SimpleXMLBuilder::`vector deleting destructor'
 
 // FUNCTION: 0x00852280
 void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
@@ -89,9 +92,11 @@ void XMLParser2::SimpleXMLBuilder::EndElement(const wchar_t *name)
     }
 }
 
+// FUNCTION: 0x008522C0 XMLParser2::SimpleXMLBuilder::`scalar deleting destructor'
+
 // FUNCTION: 0x008522E0
-XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(ECBase::ECString *arg1, bool arg2, void *arg3)
-    : SimpleXMLBuilderHelper(arg1, arg2), XMLBuilderBase(xmlParser), text(*arg1), stack(0)
+XMLParser2::SimpleXMLBuilder::SimpleXMLBuilder(const ECBase::ECString &name, bool fromResources, void *arg3)
+    : SimpleXMLBuilderHelper(name, fromResources), XMLBuilderBase(xmlParser), text(name), stack(0)
 {
 }
 

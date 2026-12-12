@@ -98,7 +98,7 @@ inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap:
     return result;
 }
 
-// FUNCTION: 0x004F9390
+// Folded with MaterialState::GetName at 0x004F9390.
 Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
 {
     return &handle;

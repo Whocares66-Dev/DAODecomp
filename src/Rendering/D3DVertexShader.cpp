@@ -10,8 +10,6 @@
 #include <string.h>
 #include "Graphics/Shader.h"
 
-template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();
-
 // folded in the exe with D3DPixelShader::IsValid (0x008740B0)
 bool D3DDriver::D3DVertexShader::IsValid() const
 {
@@ -100,13 +98,13 @@ void D3DDriver::D3DVertexShader::SetParameterData(ShaderParameter *param, const 
     {
         switch (param->kind)
         {
-        case 1:
+        case ShaderParameter::Float4:
             SetFloatConstant(param, a, b);
             return;
-        case 2:
+        case ShaderParameter::Int4:
             SetIntConstant(param, a, b);
             return;
-        case 3:
+        case ShaderParameter::Boolean:
             SetBoolConstant(param, a, b);
             return;
         }

@@ -58,8 +58,8 @@
 
 extern const unsigned char DAT_00B593FE;
 
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
+extern template std::pair<std::list<unsigned int>::iterator, bool>::pair();
+extern template void std::list<unsigned int>::push_back(const unsigned int &value);
 
 static inline float LengthXYZ(const Math::Vector4f &v)
 {

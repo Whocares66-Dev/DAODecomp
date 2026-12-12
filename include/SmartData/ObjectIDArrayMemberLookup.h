@@ -65,12 +65,6 @@ template <>
 void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
                 ObserverNotification>::FindMember(unsigned int);
 template <>
-ECBase::ECString *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
-                ObserverNotification>::GetMemberName(unsigned int);
-template <>
-void Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
-               ObserverNotification>::SetFromText(const ECBase::ECString *);
-template <>
 void *Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup, InternalStorage,
                 ObserverNotification>::CreateMemberIterator();
 } // namespace SmartData

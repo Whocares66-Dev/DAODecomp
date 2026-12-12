@@ -17,8 +17,6 @@
 #include "Math/Vector3f.h"
 #include "dao_x87.h"
 
-extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned count);
-
 static __forceinline bool SelectSemanticNamed(Graphics::MaterialObjectInstance *m, const ECBase::ECString &name)
 {
     return m->SelectSemantic(&name);
@@ -42,14 +40,12 @@ void Physics::DebugLineBatch::FillVertexElements(GraphicsStructures::VertexEleme
     out[2].stream = -1;
 }
 
-// From src/Physics/0x0053BA50_Physics_DebugLineBatch_Clear.cpp
 // FUNCTION: 0x0053BA50
 void Physics::DebugLineBatch::Clear()
 {
     this->usedLines = 0;
 }
 
-// From src/Physics/0x0053BA60_Physics_DebugLineBatch_Draw.cpp
 // FUNCTION: 0x0053BA60
 void Physics::DebugLineBatch::Draw(Graphics::MaterialObjectInstance *materialInstance, Renderer::RenderContext *context)
 {
@@ -66,7 +62,6 @@ void Physics::DebugLineBatch::Draw(Graphics::MaterialObjectInstance *materialIns
     }
 }
 
-// From src/Physics/0x0053BB40_Physics_DebugLineBatch_GrowBuffer.cpp
 // FUNCTION: 0x0053BB40
 void Physics::DebugLineBatch::GrowBuffer(unsigned int count)
 {
@@ -83,7 +78,7 @@ void Physics::DebugLineBatch::GrowBuffer(unsigned int count)
 }
 
 // FUNCTION: 0x0053BBE0
-void Physics::DebugLineBatch::AddStream(void *stream, unsigned int stride,
+void Physics::DebugLineBatch::AddStream(Graphics::VertexRenderStream *stream, unsigned int stride,
                                         ECBase::ECDynArray<Renderer::VertexStreamEntry> *streams)
 {
     Renderer::VertexStreamEntry entry;
@@ -94,7 +89,6 @@ void Physics::DebugLineBatch::AddStream(void *stream, unsigned int stride,
     streams->push_back(entry);
 }
 
-// From src/Physics/0x0053BC10_Physics_DebugLineBatch_DebugLineBatch.cpp
 // FUNCTION: 0x0053BC10
 Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mutex(true, 0)
 {
@@ -111,7 +105,6 @@ Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mute
     vertexDeclaration = device->CreateBatchWithPrimitive(&vec, 5000, 3, 0, 0, elems, 1);
 }
 
-// From src/Physics/0x0053BD30_Physics_DebugLineBatch_Get.cpp
 // FUNCTION: 0x0053BD30
 Physics::DebugLineBatch *Physics::DebugLineBatch::Get()
 {
@@ -147,12 +140,12 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, Vector3f *vertice
         }
         const Vector3f *verts = vertices;
         const unsigned int *cols = colours;
-        unsigned int *out = (unsigned int *)((char *)cpuBuffer + usedLines * vertexStride * 2);
+        char *out = static_cast<char *>(cpuBuffer) + usedLines * vertexStride * 2;
         for (unsigned int i = 0; i < lineCount * 2; ++i)
         {
             memcpy(out, verts, 3 * sizeof(float));
-            out[3] = *cols;
-            out = reinterpret_cast<unsigned int *>(reinterpret_cast<char *>(out) + vertexStride);
+            memcpy(out + 3 * sizeof(float), cols, sizeof(*cols));
+            out += vertexStride;
             ++verts;
             if (i & 1)
             {

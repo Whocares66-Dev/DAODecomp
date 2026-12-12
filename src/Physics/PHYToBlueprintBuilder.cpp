@@ -1029,7 +1029,7 @@ GraphicsStructures::PHYToBlueprintBuilder::~PHYToBlueprintBuilder()
 static __forceinline void SetNodeRigidBodyName(GraphicsStructures::ObjectNodeBlueprint *node,
                                                const ECBase::ECString &rootName, const ECBase::ECString &sep)
 {
-    node->physicsDescription->SetName((rootName + sep) + *node->GetAddress_0xC0());
+    node->physicsDescription->SetName((rootName + sep) + *node->GetName());
 }
 
 // FUNCTION: 0x005B00D0

@@ -14,6 +14,10 @@
 #undef DeleteFile
 #undef CopyFile
 
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
+    const ECFileAccess::DirectoryEntry &);
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+
 extern EngineServices *g_services;
 
 unsigned __int64 g_FileReadBytes;
@@ -448,14 +452,10 @@ unsigned int ECFileAccess::FileAccess::WriteWString(const ECBase::ECString &s, u
 // FUNCTION: 0x004C9390 std::list<ECFileAccess::DirectoryEntry>::_Splice
 
 // FUNCTION: 0x004C93E0 std::list<ECFileAccess::DirectoryEntry>::push_back
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
-    const ECFileAccess::DirectoryEntry &);
 
 // FUNCTION: 0x004C9420 std::list<ECFileAccess::DirectoryEntry>::merge
 
 // FUNCTION: 0x004C9550 std::list<ECFileAccess::DirectoryEntry>::sort
-
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace ECFileAccess
 {

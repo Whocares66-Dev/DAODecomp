@@ -140,6 +140,7 @@ void Physics::PhysicsAllocator::free(void *memory)
 // FUNCTION: 0x008187E0
 GeodesicSphere *Physics::GetGeodesicSphere()
 {
+    // FUNCTION: 0x00AD89B0 `Physics::GetGeodesicSphere'::`2'::`dynamic atexit destructor for 's_sphere''
     static GeodesicSphere s_sphere(2);
     return &s_sphere;
 }
@@ -397,6 +398,7 @@ void *Physics::PhysicsAllocator::realloc(void *memory, unsigned int size)
 
 // Initialize calls PhysicsAllocator::Get() out of line at 0x00819515, emitting the copy at 0x008192E0.
 // FUNCTION: 0x008192E0 Physics::PhysicsAllocator::Get
+// FUNCTION: 0x00AD89C0 `Physics::PhysicsAllocator::Get'::`2'::`dynamic atexit destructor for 's_instance''
 
 // FUNCTION: 0x00819310
 Physics::PhysicsManager::PhysicsManager()
@@ -441,6 +443,7 @@ bool Physics::PhysicsManager::Initialize(bool buildSphere, bool lockAfter)
 // FUNCTION: 0x00819550
 Physics::PhysicsManager *Physics::PhysicsManager::Get()
 {
+    // FUNCTION: 0x00AD89D0 `Physics::PhysicsManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
     static Physics::PhysicsManager s_instance;
     return &s_instance;
 }

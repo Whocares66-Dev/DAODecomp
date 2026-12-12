@@ -101,7 +101,7 @@ unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *flags)
 } // namespace Physics
 
 // NxEffectorDesc's inline virtuals and NxSpringAndDamperEffectorDesc's vftable sit here, between
-// FromNxTriggerFlags and Vector4f::Copy, though their only users in the exe are NxuStream2's (the
+// FromNxTriggerFlags and ToNxGroupsMask, though their only users in the exe are NxuStream2's (the
 // unwind funclet 0x00AC7105 of 0x008C2C78, the vftable reference at 0x008C5D97): this object built a
 // spring-and-damper effector descriptor in a function the link removed (/OPT:REF), and its COMDATs came
 // first in link order. That function's body is not in the exe; this one stands for it.
@@ -113,15 +113,14 @@ bool Emit_NxSpringAndDamperEffectorDesc()
     return desc.isValid();
 }
 
-// FUNCTION: 0x008377B0
-Math::Vector4f *Math::Vector4f::Copy(Math::Vector4f *__restrict dst, const Math::Vector4f *__restrict src)
-{
-    memcpy(dst, src, sizeof *dst);
-    return dst;
-}
-
 namespace Physics
 {
+// FUNCTION: 0x008377B0
+NxGroupsMask __cdecl ToNxGroupsMask(const NxGroupsMask &mask)
+{
+    return mask;
+}
+
 // FUNCTION: 0x008377D0
 ControllersHit __cdecl FromNxControllersHit(const NxControllersHit *hit)
 {

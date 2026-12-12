@@ -108,8 +108,6 @@ class Vector4f
                                            const Vector4f &b); // 0x004D4750
     static Vector4f *__cdecl DivideXYZ(Vector4f *out, const Vector4f *v,
                                        float s); // 0x004D4820
-    static Vector4f *__cdecl Copy(Vector4f *dst,
-                                  const Vector4f *src); // 0x008377B0
 
     Vector4f *FromHomogeneous(const Vector4f *point); // 0x004CB4D0, writes xyz only
     Vector4f *NormalizedW(const float *source); // 0x00452EF0

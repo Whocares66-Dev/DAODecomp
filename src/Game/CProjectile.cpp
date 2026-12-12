@@ -825,7 +825,7 @@ void CProjectile::Launch()
     {
         SetPosition(GetSourcePosition(&Math::Vector4f()), false);
         SetModelRotation(&GetLaunchRotation());
-        animBase->SetPosition((Vector3 *)&position);
+        animBase->SetPosition(position);
     }
     if (GetAttackRecord()->result == 3)
     {

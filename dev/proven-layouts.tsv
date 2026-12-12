@@ -13612,7 +13612,6 @@ BlendLayer	0x2A	2	unsigned short track,	time	1	0	src/Animation/0x00544700_Animat
 BlendLayer	0x2C	4	?	unk2C	1	0	src/Animation/0x00544700_Animation_BlendTreeRotation.cpp	used
 Blob	0x0	4	?	v0	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
 Blob	0x4	4	?	v1	1	1	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
-Blob	0x4	64	Half	lo	1	1	src/Online/0x00487730_OnlineFeatures_OnGameRecordCallback.cpp	used
 Blob	0x8	4	?	v2	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
 Blob	0xC	4	?	v3	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
 Blob	0x10	4	?	v4	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
@@ -13622,8 +13621,6 @@ Blob	0x1C	4	?	v7	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
 Blob	0x20	4	?	v8	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
 Blob	0x24	4	?	v9	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
 Blob	0x28	4	int v0, v1, v2, v3, v4, v5, v6, v7, v8, v9,	v10	1	0	src/Audio/0x005BAC80_SoundEventInstance_Start.cpp	used
-Blob	0x44	64	Half	hi	1	1	src/Online/0x00487730_OnlineFeatures_OnGameRecordCallback.cpp	used
-Blob	0x84	4	int	tail	1	1	src/Online/0x00487730_OnlineFeatures_OnGameRecordCallback.cpp	used
 Blob140	0x0	27200	?	d	1	0	src/Online/0x0048EC80_OnlineFeatures_OnlineFeatures_constOnlineFeatures.cpp	used
 Blob41	0x0	65	unsigned char[0x41]	b	1	0	src/Game/0x007515D0_CCObject_CCObject_constCCObject.cpp	used
 Blob44	0x0	4	?	v0	1	1	src/ThirdParty_Scaleform/0x009325D0_FUN_009325D0.cpp	used
@@ -22417,28 +22414,20 @@ DADM::MessageEntry	0x0	4	?	requestId	1	1	src/Online/0x004A5BA0_DADM_FindMessageB
 DADM::MessageEntry	0x0	4	int	field0	1	1	src/Online/0x004A5C50_DADM_RestartToInstall.cpp	used
 DADM::MessageEntry	0x0	4	int	requestId	4	1	src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp	used
 DADM::MessageEntry	0x0	4	?	unk0	2	0	src/Online/0x004A5380_DADM_MessageEntry_MessageEntry.cpp	own
-DADM::MessageEntry	0x4	28	std::wstring	s1	3	3	src/Online/0x004A78A0_DADM_AddMessageEntry.cpp	used
-DADM::MessageEntry	0x4	28	?	unk4	1	1	src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp	used
-DADM::MessageEntry	0x4	28	std::wstring	name4	2	0	src/Online/0x004A5380_DADM_MessageEntry_MessageEntry.cpp	own
-DADM::MessageEntry	0x20	28	std::wstring	s2	3	3	src/Online/0x004A78A0_DADM_AddMessageEntry.cpp	used
-DADM::MessageEntry	0x20	28	?	unk20	1	1	src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp	used
-DADM::MessageEntry	0x20	28	std::wstring	name20	2	0	src/Online/0x004A5380_DADM_MessageEntry_MessageEntry.cpp	own
-DADM::MessageEntry	0x3C	28	std::wstring	s3	3	3	src/Online/0x004A78A0_DADM_AddMessageEntry.cpp	used
-DADM::MessageEntry	0x3C	28	std::wstring unk4, unk20,	unk3C	1	1	src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp	used
-DADM::MessageEntry	0x3C	28	std::wstring	name3c	2	0	src/Online/0x004A5380_DADM_MessageEntry_MessageEntry.cpp	own
+DADM::MessageEntry	0x4	28	ECBase::ECString	region	1	1	src/Online/DADM.cpp	own
+DADM::MessageEntry	0x20	28	ECBase::ECString	contentId	1	1	src/Online/DADM.cpp	own
+DADM::MessageEntry	0x3C	28	ECBase::ECString	version	1	1	src/Online/DADM.cpp	own
 DADM::MessageEntry	0x58	4	int	kind	4	4	src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp	used
 DADM::MessageEntry	0x58	4	int	type58	2	2	src/Online/0x004A5C50_DADM_RestartToInstall.cpp	used
 DADM::MessageEntry	0x58	4	int	unk58	1	1	src/Online/0x004A8440_DADM_StartQueuedDownloads.cpp	used
-DADM::OfferEntry	0x0	28	ECBase::ECString	name	1	1	src/Online/0x004A5DF0_DADM_IsOfferKnown.cpp	used
-DADM::OfferEntry	0x0	28	std::wstring	first	2	0	src/Online/0x004A53F0_DADM_OfferEntry_OfferEntry.cpp	own
-DADM::OfferEntry	0x1C	28	ECBase::ECString	key	1	1	src/Online/0x004A5DF0_DADM_IsOfferKnown.cpp	used
-DADM::OfferEntry	0x1C	28	std::wstring	second	2	0	src/Online/0x004A53F0_DADM_OfferEntry_OfferEntry.cpp	own
-DADM::OfferEntry	0x38	28	std::wstring	third	2	0	src/Online/0x004A53F0_DADM_OfferEntry_OfferEntry.cpp	own
-DADM::OfferEntry	0x54	28	std::wstring	fourth	2	0	src/Online/0x004A53F0_DADM_OfferEntry_OfferEntry.cpp	own
-DADM::PacketBuffer	0x0	4	int	unk0	3	3	src/Online/0x004A6D60_DADM_QueueCommand5.cpp	used
-DADM::PacketBuffer	0x4	4	unsigned char*	cursor	3	0	src/Online/0x004A6D60_DADM_QueueCommand5.cpp	used
-DADM::PacketBuffer	0x8	4	int	unk8	3	3	src/Online/0x004A6D60_DADM_QueueCommand5.cpp	used
-DADM::PacketBuffer	0xC	4	int	consumed	3	0	src/Online/0x004A6D60_DADM_QueueCommand5.cpp	used
+DADM::OfferEntry	0x0	28	ECBase::ECString	parentContentId	1	1	src/Online/DADM.cpp	own
+DADM::OfferEntry	0x1C	28	ECBase::ECString	contentId	1	1	src/Online/DADM.cpp	own
+DADM::OfferEntry	0x38	28	ECBase::ECString	version	1	1	src/Online/DADM.cpp	own
+DADM::OfferEntry	0x54	28	ECBase::ECString	dadmp	1	1	src/Online/DADM.cpp	own
+DADM::PacketBuffer	0x0	4	char *	data	1	1	src/Online/DADM.cpp	own
+DADM::PacketBuffer	0x4	4	char *	cursor	1	1	src/Online/DADM.cpp	own
+DADM::PacketBuffer	0x8	4	unsigned int	size	1	1	src/Online/DADM.cpp	own
+DADM::PacketBuffer	0xC	4	int	consumed	1	1	src/Online/DADM.cpp	own
 DADMBlock	0x0	256	int[0x40]	v	1	0	src/Online/0x0048E840_DADM_DADM_constDADM.cpp	used
 DAOHashNode	0x0	4	unsigned	next	1	1	src/ThirdParty_Scaleform/0x009617F0_FUN_009617F0.cpp	used
 DAOHashNode	0x4	4	?	key	1	1	src/ThirdParty_Scaleform/0x009617F0_FUN_009617F0.cpp	used
@@ -24311,13 +24300,9 @@ EclipseGame	0x4	28	std::wstring	str4	2	1	src/App/0x00406E10_EclipseGame_EclipseG
 EclipseGame	0x18	4	int	unk18	1	1	src/App/0x00402E30_EclipseGame_SetTextureQuality.cpp	own
 EclipseGame	0x20	28	std::wstring	str20	3	2	src/App/0x00402E30_EclipseGame_SetTextureQuality.cpp	own
 EclipseGame	0x24	4	Eclipse::PlatformWin32*	platform	1	1	src/ThirdParty_Scaleform/0x0091FBE0_FUN_0091FBE0.cpp	own-unnamed
-EclipseGame	0x3C	16	std::list<void*>	scenes	3	2	src/App/0x004068C0_EclipseGame_DestroyScene.cpp	own
-EclipseGame	0x3C	16	Core::ListQueue<void*>	scenes	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
-EclipseGame	0x4C	4	Graphics::ISceneInstance*	mainScene	3	2	src/App/0x00402010_EclipseGame_ShutdownGraphics.cpp	own
-EclipseGame	0x4C	4	void*	mainScene	2	1	src/App/0x004028C0_EclipseGame_SetCurrentScene.cpp	own
-EclipseGame	0x4C	4	ISceneInstance*	mainScene	1	1	src/App/0x0040AFE0_EclipseGame_CreateScenes.cpp	own
-EclipseGame	0x50	4	void*	guiScene	3	1	src/App/0x00406E10_EclipseGame_EclipseGame.cpp	own
-EclipseGame	0x50	4	Graphics::ISceneInstance*	guiScene	1	1	src/App/0x0040AE60_EclipseGame_CreateScene.cpp	own
+EclipseGame	0x3C	16	Core::ListQueue<Graphics::ISceneInstance*>	scenes	1	1	src/App/EclipseGame_Main.cpp	own
+EclipseGame	0x4C	4	Graphics::ISceneInstance*	mainScene	1	1	src/App/EclipseGame_Main.cpp	own
+EclipseGame	0x50	4	Graphics::ISceneInstance*	guiScene	1	1	src/App/EclipseGame_Main.cpp	own
 EclipseGame	0x54	16	Math::Vector4f	vec54	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x70	4	float	unk70	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
 EclipseGame	0x74	4	float	unk74	1	1	src/App/0x0040DCB0_EclipseGame_EclipseGame.cpp	own
@@ -26024,11 +26009,6 @@ FBTextureResource	0x34	28	?	text	1	1	src/Rendering/FBTextureResource.cpp	own
 FBTextureResource	0x34	28	?	text	1	0	src/Rendering/0x00461990_Renderer_CreateFrameBufferResource.cpp	used
 FBVector4fResource	0x2C	16	?	vecRaw	2	1	src/App/0x0064C630_ScreenFade_CreateEffects.cpp	used
 FBVector4fResource	0x2C	16	?	vecRaw	1	1	src/Rendering/FBVector4fResource.cpp	own
-FESLBuffer	0x0	4	void*	first	1	1	src/ThirdParty_Fesl/0x00421500_FUN_00421500.cpp	own-unnamed
-FESLBuffer	0x0	20	int[5]	unk0	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	used
-FESLBuffer	0x8	4	void*	begin	1	1	src/ThirdParty_Fesl/0x00421500_FUN_00421500.cpp	own-unnamed
-FESLBuffer	0xC	4	void*	end	1	1	src/ThirdParty_Fesl/0x00421500_FUN_00421500.cpp	own-unnamed
-FESLBuffer	0x10	4	int	stride	1	1	src/ThirdParty_Fesl/0x00421500_FUN_00421500.cpp	own-unnamed
 FILE_ID_DESCRIPTOR	0x0	4	unsigned int	dwSize	1	1	src/Input/RawInputWin32.cpp	used
 FILE_ID_DESCRIPTOR	0x0	4	?	dwSize	2504	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 FILE_ID_DESCRIPTOR	0x4	4	?	Type	2503	13	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
@@ -26280,12 +26260,6 @@ FUN_00424FC0_Type	0x24	4	?	unk24	2	1	src/ThirdParty_Fesl/0x004209A0_FUN_004209A0
 FUN_00424FC0_Type	0x28	4	int unk00, unk04, unk08, unk0C, unk10, unk14, unk18, unk1C, unk20, unk24,	unk28	2	1	src/ThirdParty_Fesl/0x004209A0_FUN_004209A0.cpp	used
 FUN_00424FC0_Type	0x28	4	?	unk28	1	1	src/ThirdParty_Fesl/0x00424B90_FUN_00424B90.cpp	used
 FUN_00425240_Data	0x1C	4	unsigned int	unk1C	1	1	src/ThirdParty_Fesl/0x00425240_FUN_00425240.cpp	used
-FUN_004258F0	0x0	4	unsigned*	first	1	1	src/ThirdParty_Fesl/0x004258F0_FUN_004258F0.cpp	own-unnamed
-FUN_004258F0	0x0	20	int[5]	unk0	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	used
-FUN_004258F0	0x4	4	int	unk4	1	0	src/ThirdParty_Fesl/0x004258F0_FUN_004258F0.cpp	own-unnamed
-FUN_004258F0	0x8	4	unsigned*	buffer	1	1	src/ThirdParty_Fesl/0x004258F0_FUN_004258F0.cpp	own-unnamed
-FUN_004258F0	0xC	4	unsigned*	end	1	1	src/ThirdParty_Fesl/0x004258F0_FUN_004258F0.cpp	own-unnamed
-FUN_004258F0	0x10	4	unsigned	capacity	1	1	src/ThirdParty_Fesl/0x004258F0_FUN_004258F0.cpp	own-unnamed
 FUN_00426AE0Class	0x8	4	void*	unk8	1	1	src/ThirdParty_Fesl/0x00426AE0_FUN_00426AE0.cpp	own-unnamed
 FUN_00426AE0Class	0x18	4	unsigned char	unk18	1	1	src/ThirdParty_Fesl/0x00426AE0_FUN_00426AE0.cpp	own-unnamed
 FUN_00427EC0	0x8	128	Entry[4]	entries	1	0	src/ThirdParty_Fesl/0x00427EC0_FUN_00427EC0.cpp	own-unnamed
@@ -28240,6 +28214,8 @@ FakeRoot	0x9B8	4	unsigned int	count	1	1	src/ThirdParty_Scaleform/0x009507D0_FUN_
 Fallback	0x78	4	?	result	1	1	src/ThirdParty_Scaleform/0x00982D00_FUN_00982D00.cpp	used
 Fallback	0x78	4	?	context	1	1	src/ThirdParty_Scaleform/0x0099B360_FUN_0099B360.cpp	used
 Fesl	0x8	64	?	entries	1	1	src/ThirdParty_Fesl/0x00423550_FUN_00423550.cpp	own-unnamed
+Fesl::AllocatorImpl	0x4	4	Fesl::Allocator::AllocFn	pAllocFn	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+Fesl::AllocatorImpl	0x8	4	Fesl::Allocator::FreeFn	pFreeFn	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
 Fesl::Block	0x0	32	?	x	2	0	src/ThirdParty_Fesl/0x00437A50_FUN_00437A50.cpp	used
 Fesl::Debug	0x0	4	?	v	1	1	src/ThirdParty_Fesl/0x004335D0_FUN_004335D0.cpp	used
 Fesl::Entry	0x0	4	?	key	1	1	src/ThirdParty_Fesl/0x00423550_FUN_00423550.cpp	used
@@ -28411,6 +28387,10 @@ Fesl::FeslDate_data	0x8	1	?	field_0x8	1	1	src/ThirdParty_Fesl/0x0041DBE0_FUN_004
 Fesl::FeslDate_data	0x9	1	?	field_0x9	1	1	src/ThirdParty_Fesl/0x0041DBE0_FUN_0041DBE0.cpp	used
 Fesl::FeslDate_data	0xA	2	?	field_0xA	1	1	src/ThirdParty_Fesl/0x0041DBE0_FUN_0041DBE0.cpp	used
 Fesl::FeslOwner	0xA0	8	?	unkA0	1	1	src/ThirdParty_Fesl/0x00431950_FUN_00431950.cpp	own-unnamed
+Fesl::GameRecord	0x0	4	Fesl::TxnPacket *	owner	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+Fesl::GameRecord	0x4	64	char[64]	gameId	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+Fesl::GameRecord	0x44	64	char[64]	sessionId	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+Fesl::GameRecord	0x84	4	int	state	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
 FeslAddress	0x0	4	void*	unk0	1	1	src/ThirdParty_Fesl/0x00426B10_FUN_00426B10.cpp	used
 FeslAddress	0x4	4	unsigned	ip	1	1	src/ThirdParty_Fesl/0x00426B10_FUN_00426B10.cpp	used
 FeslAddress	0x8	4	unsigned short	port	1	1	src/ThirdParty_Fesl/0x00426B10_FUN_00426B10.cpp	used
@@ -28913,10 +28893,6 @@ FeslFilter	0x8	32	char[32]	unk8	1	1	src/ThirdParty_Fesl/0x0041D2C0_FUN_0041D2C0.
 FeslFilter	0x28	1	char[1]	unk28	1	1	src/ThirdParty_Fesl/0x0041D2C0_FUN_0041D2C0.cpp	own-unnamed
 FeslFlags	0x0	4	?	unk0	1	0	src/ThirdParty_Fesl/0x00423F30_FUN_00423F30.cpp	own-unnamed
 FeslFlags	0x4	4	?	unk4	1	1	src/ThirdParty_Fesl/0x00423F30_FUN_00423F30.cpp	own-unnamed
-FeslGameInfo	0x0	4	?	owner	1	1	src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp	own-unnamed
-FeslGameInfo	0x4	64	?	gameId	1	1	src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp	own-unnamed
-FeslGameInfo	0x44	64	?	sessionId	1	1	src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp	own-unnamed
-FeslGameInfo	0x84	4	?	state	1	1	src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp	own-unnamed
 FeslGlobal	0x70	4	?	unk70	1	1	src/ThirdParty_Fesl/0x00429B60_FUN_00429B60.cpp	used
 FeslGlobal	0x94	4	?	obj	1	1	src/ThirdParty_Fesl/0x0041F7B0_FUN_0041F7B0.cpp	used
 FeslGlobal	0xAC	4	?	obj	1	1	src/ThirdParty_Fesl/0x0041F7F0_FUN_0041F7F0.cpp	used
@@ -29840,25 +29816,6 @@ FeslWrapper	0x4	4	?	object	1	1	src/ThirdParty_Fesl/0x00431CE0_FUN_00431CE0.cpp	u
 FeslWrapper	0x4	4	?	unk4	1	1	src/ThirdParty_Fesl/0x00433340_FUN_00433340.cpp	used
 FeslWrapper	0x4	4	FeslTarget*	target	1	1	src/ThirdParty_Fesl/0x00433E30_FUN_00433E30.cpp	own-unnamed
 FeslWrapper	0x4	4	FeslStream*	unk4	1	1	src/ThirdParty_Fesl/0x00436D30_FUN_00436D30.cpp	own-unnamed
-Fesl_0042FE80	0x4	4	int	unk4	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x8	64	short	unk8	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x48	1	char	unk48	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x68	4	int	unk68	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x6C	76	char[76]	unk6C	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0xB8	36	int[9]	unkB8	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0xDC	4	?	unkDC	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0xE0	4	int unkDC,	unkE0	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0xE4	12	Part	unkE4	1	0	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0xF0	4	?	unkF0	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0xF4	4	int unkF0,	unkF4	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0xF8	12	Part	unkF8	1	0	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x104	660	Array	unk104	1	0	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x398	4	int	unk398	1	0	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x39C	16	ListHead	unk39C	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x3AC	4	int	unk3AC	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x3B0	20	FESLBuffer	unk3B0	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x3C4	924	char[0x39c]	unk3C4	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
-Fesl_0042FE80	0x760	4	int	unk760	1	1	src/ThirdParty_Fesl/0x0042FE80_FUN_0042FE80.cpp	own-unnamed
 Fesl_Buffer	0x0	4	?	unk0	1	1	src/ThirdParty_Fesl/0x00442DD0_FUN_00442DD0.cpp	own-unnamed
 Fesl_Buffer	0x0	4	?	unk0	1	0	src/ThirdParty_Fesl/0x00433970_FUN_00433970.cpp	used
 Fesl_Buffer	0x0	52	?	data	1	0	src/ThirdParty_Fesl/0x00435190_FUN_00435190.cpp	used
@@ -30180,7 +30137,6 @@ FirstMember12	0x8	4	?	c	1	0	src/ThirdParty_FaceFX/0x00A0E710_FUN_00A0E710.cpp	us
 FixedArray	0x0	4	unsigned int*	_Data	4	4	src/Core/0x00455B30_FixedArray_FixedArray.cpp	own
 FixedArray	0x0	4	Pair*	_Data	1	1	src/Game/0x007CB370_FixedArray_Resize.cpp	own
 FixedArray	0x4	4	unsigned int	_Count	5	5	src/Core/0x00455B30_FixedArray_FixedArray.cpp	own
-FixedPool	0x0	4	void*	unk0	1	1	src/ThirdParty_Fesl/0x00421070_FUN_00421070.cpp	own-unnamed
 FixedPool	0x0	4	int	mpHead	2	1	src/ThirdParty_Fesl/0x00438140_FUN_00438140.cpp	used
 FixedPool	0x0	4	Links	head	1	0	src/ThirdParty_Fesl/0x0043E900_FUN_0043E900.cpp	used
 FixedPool	0x4	4	?	stream	2	1	src/ThirdParty_Fesl/0x00438140_FUN_00438140.cpp	used
@@ -37695,10 +37651,9 @@ Graphics::IRenderableNode	0x10	16	std::vector<unsigned int>	items	1	0	src/Render
 Graphics::IRenderableNode	0x10	16	std::vector<void*>	items	1	0	src/Rendering/0x0053AE30_Graphics_IRenderableNode_IRenderableNode.cpp	own
 Graphics::IRenderableNode	0x10	16	?	items	1	0	src/Rendering/0x00541E00_GraphicsStructures_ObjectNodeEmitter_ObjectNodeEmitter.cpp	base-of-matched
 Graphics::IRenderableNode	0x10	16	?	vec190	1	0	src/Rendering/0x0055B860_GraphicsStructures_ObjectNodeMesh_ObjectNodeMesh.cpp	base-of-matched
-Graphics::IRenderableNode	0x20	4	void**	umbraBlock	1	1	src/Rendering/0x0053AD40_Graphics_IRenderableNode_SyncUmbraProperties.cpp	own
-Graphics::IRenderableNode	0x20	4	void*	umbraBlock	1	1	src/Rendering/0x0053AE30_Graphics_IRenderableNode_IRenderableNode.cpp	own
-Graphics::IRenderableNode	0x20	4	void*	umbraBlock	1	0	src/Rendering/0x00535BB0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	base-of-matched
-Graphics::IRenderableNode	0x20	4	?	umbraBlock	1	0	src/Rendering/0x00541E00_GraphicsStructures_ObjectNodeEmitter_ObjectNodeEmitter.cpp	base-of-matched
+Graphics::IRenderableNode	0x20	4	Renderer::UmbraBinding*	umbraBlock	1	1	src/Rendering/IRenderableNode.cpp	own
+Graphics::IRenderableNode	0x20	4	Renderer::UmbraBinding*	umbraBlock	1	0	src/Rendering/0x00535BB0_GraphicsStructures_SpeedTreeForest_SpeedTreeForest.cpp	base-of-matched
+Graphics::IRenderableNode	0x20	4	Renderer::UmbraBinding*	umbraBlock	1	0	src/Rendering/0x00541E00_GraphicsStructures_ObjectNodeEmitter_ObjectNodeEmitter.cpp	base-of-matched
 Graphics::IRenderableNode	0x20	4	?	i1a0	1	0	src/Rendering/0x0055B860_GraphicsStructures_ObjectNodeMesh_ObjectNodeMesh.cpp	base-of-matched
 Graphics::IRenderableNode	0x24	4	unsigned int	flags	5	4	src/Game/0x006A6B90_CAppearance_UpdateHeadPartVisibility.cpp	used
 Graphics::IRenderableNode	0x24	4	unsigned	flags	3	3	src/Animation/0x00A61280_AnimBase_ApplyModelOpacity.cpp	used
@@ -38978,10 +38933,10 @@ GraphicsStructures::Object	0x2F4	4	bool	hasAppliedRemoteMaterial	1	1	src/Renderi
 GraphicsStructures::Object	0x2F4	4	RemoteMaterial*	remoteMaterial	1	1	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	used
 GraphicsStructures::Object	0x2F8	4	void*	appliedRemoteMaterial	1	1	src/Rendering/0x00546350_GraphicsStructures_Object_ApplyRemoteMaterial.cpp	own
 GraphicsStructures::Object	0x2F8	8	?	appliedRemoteMaterial	1	1	src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp	own
-GraphicsStructures::Object	0x2FC	4	int	unk2FC	2	2	src/Rendering/0x0054F670_GraphicsStructures_Object_SetRoomIds.cpp	own
-GraphicsStructures::Object	0x2FC	4	bool	hasAppliedRemoteMaterial	1	1	src/Rendering/0x00546350_GraphicsStructures_Object_ApplyRemoteMaterial.cpp	own
-GraphicsStructures::Object	0x2FC	4	bool	unk2FC	1	1	src/Rendering/Graphics.cpp	used
-GraphicsStructures::Object	0x300	4	int	unk300	2	2	src/Rendering/0x0054F670_GraphicsStructures_Object_SetRoomIds.cpp	own
+GraphicsStructures::Object	0x2FC	1	bool	hasAppliedRemoteMaterial	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x300	4	Renderer::UmbraBinding*	umbraProxy	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x304	4	int	roomId1	1	1	src/Rendering/Object.cpp	own
+GraphicsStructures::Object	0x308	4	int	roomId2	1	1	src/Rendering/Object.cpp	own
 GraphicsStructures::Object	0x30C	4	void*	lightState	1	1	src/Rendering/0x00542AA0_GraphicsStructures_Object_SetLightState.cpp	own
 GraphicsStructures::Object::ExportCopy	0x0	4	unsigned char	size	1	1	src/Rendering/0x00571E20_GraphicsStructures_AddExportBinding.cpp	used
 GraphicsStructures::Object::ExportCopy	0x0	4	?	flag	1	0	src/Core/0x0054C960_ECBase_ECDynArray_ECDynArray.cpp	used
@@ -39030,7 +38985,7 @@ GraphicsStructures::ObjectBlueprint	0x4C	28	std::wstring	faceFxActorName	2	1	src
 GraphicsStructures::ObjectBlueprint	0x68	4	void*	faceFxActor	1	1	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0x6C	4	?	unk6c	1	1	src/Rendering/0x00557590_GraphicsStructures_BuildPrimitiveBlueprint.cpp	used
 GraphicsStructures::ObjectBlueprint	0x6C	4	int	unk6C	1	1	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
-GraphicsStructures::ObjectBlueprint	0x70	4	int	instanceCount	2	2	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	own
+GraphicsStructures::ObjectBlueprint	0x70	4	long	instanceCount	2	2	src/Rendering/ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0x74	4	unsigned int	intArraySize	1	1	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0x78	4	bool	sortExportValues	1	1	src/Rendering/0x00568A30_GraphicsStructures_ObjectBlueprint_ObjectBlueprint.cpp	own
 GraphicsStructures::ObjectBlueprint	0x7C	4	unsigned	exportValueCount	1	1	src/Rendering/0x00567F80_GraphicsStructures_ObjectBlueprint_InstantiateAsCrust.cpp	own
@@ -40227,8 +40182,6 @@ GraphicsStructures::TriangleIndices16	0x0	2	?	a	2	1	src/Rendering/0x0058E3A0_Gra
 GraphicsStructures::TriangleIndices16	0x2	2	?	b	2	1	src/Rendering/0x0058E3A0_GraphicsStructures_SpawnVolumeMesh_SpawnVolumeMesh.cpp	used
 GraphicsStructures::TriangleIndices16	0x4	2	unsigned short a, b,	c	1	1	src/Rendering/0x0058F8E0_GraphicsStructures_ReadSpawnVolumeMeshData.cpp	used
 GraphicsStructures::TriangleIndices16	0x4	2	?	c	1	0	src/Rendering/0x0058E3A0_GraphicsStructures_SpawnVolumeMesh_SpawnVolumeMesh.cpp	used
-GraphicsStructures::UmbraProxy	0x0	4	void*	first	1	1	src/Rendering/0x00548ED0_GraphicsStructures_Object_UpdateTransforms.cpp	used
-GraphicsStructures::UmbraProxy	0x4	4	void*	second	1	1	src/Rendering/0x00548ED0_GraphicsStructures_Object_UpdateTransforms.cpp	used
 GraphicsStructures::UsePointFields	0x20	4	ObjectNode*	rootNode	1	1	src/Rendering/0x0054BBC0_GraphicsStructures_Object_GetUsePointCount.cpp	used
 GraphicsStructures::UsePointFields	0x98	16	ObjectNodeStorage::Array<unsigned>	usePointNodes	1	1	src/Rendering/0x0054BBC0_GraphicsStructures_Object_GetUsePointCount.cpp	used
 GraphicsStructures::UsePointFields	0xAA	2	bool	usePointsBuilt	1	1	src/Rendering/0x0054BBC0_GraphicsStructures_Object_GetUsePointCount.cpp	used
@@ -40650,7 +40603,6 @@ HWINSTA__	0x0	4	?	unused	2504	66	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster
 HWINSTA__	0x0	4	std::wstring	unused	1	1	src/Online/HttpManager.cpp	used
 HWND__	0x0	4	?	unused	2504	66	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 HWND__	0x0	4	std::wstring	unused	1	1	src/Online/HttpManager.cpp	used
-Half	0x0	64	int[16]	w	1	0	src/Online/0x00487730_OnlineFeatures_OnGameRecordCallback.cpp	used
 Handle	0x0	4	?	vtbl	1	1	src/Audio/CContentBank_FMOD.cpp	used
 Handle	0x0	4	?	value	3	1	src/ThirdParty_Scaleform/0x0097BA20_FUN_0097BA20.cpp	used
 Handle	0x0	4	int	a	1	1	src/ThirdParty_Scaleform/0x00985F10_FUN_00985F10.cpp	own-unnamed
@@ -48606,8 +48558,6 @@ Object	0x2EC	36	?	unk2EC	1	1	src/ThirdParty_Scaleform/0x0091E8E0_FUN_0091E8E0.cp
 Object	0x2EC	4	?	unk2EC	1	0	src/ThirdParty_Scaleform/0x0096AE60_FUN_0096AE60.cpp	used
 Object	0x2F0	24	?	unk2f0	1	1	src/ThirdParty_Scaleform/0x0091D370_FUN_0091D370.cpp	used
 Object	0x2F0	24	?	unk2F0	1	1	src/ThirdParty_Scaleform/0x0096AE60_FUN_0096AE60.cpp	used
-Object	0x2FC	4	UmbraProxy*	umbraProxy	1	1	src/Rendering/0x00548ED0_GraphicsStructures_Object_UpdateTransforms.cpp	own
-Object	0x300	4	UmbraProxy*	umbraProxy	1	1	src/Rendering/0x00543B40_GraphicsStructures_Object_SyncUmbraProxyVisibility.cpp	own
 Object	0x308	4	?	unk308	2	2	src/ThirdParty_Scaleform/0x0091D370_FUN_0091D370.cpp	used
 Object	0x30C	4	?	unk30C	1	0	src/ThirdParty_Scaleform/0x0096AE60_FUN_0096AE60.cpp	used
 Object	0x310	4	?	unk310	3	3	src/ThirdParty_Scaleform/0x0091D370_FUN_0091D370.cpp	used
@@ -49060,7 +49010,7 @@ ObserverClassInfo	0x4	4	?	parent	2	2	src/AI/0x007B0810_PartyTactics_RegisterHand
 Offer	0x0	28	std::wstring	unk00	4	2	src/Online/0x00497360_Offer_Offer.cpp	own
 Offer	0x0	28	std::wstring	unk00	2	1	src/Core/0x0049DA50_ECBase_ECDynArray_Clear.cpp	used
 Offer	0x0	28	ECBase::ECString	uid	2	1	src/Online/0x0049A730_OfferManager_SetOfferSeen.cpp	used
-Offer	0x0	28	ECBase::ECString	name	1	1	src/Online/0x004A5F10_OfferManager_HasOffer.cpp	used
+Offer	0x0	28	ECBase::ECString	contentId	1	1	src/Online/DADM.cpp	used
 Offer	0x0	28	?	id	1	1	src/Online/0x004AB470_ContentManager_RefreshPurchaseState.cpp	used
 Offer	0x1C	28	std::wstring	unk1C	4	2	src/Online/0x00497360_Offer_Offer.cpp	own
 Offer	0x1C	28	std::wstring	unk1C	2	1	src/Core/0x0049DA50_ECBase_ECDynArray_Clear.cpp	used
@@ -49386,7 +49336,7 @@ OnlineFeatures	0x6D1C	4	Stub*	offerMgr	3	3	src/Online/0x004AAAB0_ContentManager_
 OnlineFeatures	0x6D1C	4	void*	offerMgr	1	1	src/Game/0x006F46A0_Journal_BuildChanterBoard.cpp	used
 OnlineFeatures	0x6D1C	4	void*	offerMgr	1	1	src/Online/0x0048EC80_OnlineFeatures_OnlineFeatures_constOnlineFeatures.cpp	own
 OnlineFeatures	0x6D1C	4	?	offerMgr	1	1	src/Online/0x004A9060_DADM_Update.cpp	used
-OnlineFeatures	0x6D1C	4	OfferManager*	offerManager	1	1	src/Online/0x004A9510_OnlineFeatures_RequestWalletBalance.cpp	own
+OnlineFeatures	0x6D1C	4	OfferManager*	offerMgr	1	1	src/Online/ContentManager.cpp	used
 OnlineFeatures	0x6D20	4	ContentManager*	contentManager	19	19	src/GUI/0x0061AE50_GUI_GUILogin_HandleMessage_DoLogoutMessage.cpp	used
 OnlineFeatures	0x6D20	4	ContentManager*	contentManager	4	4	src/Online/0x00486350_OnlineFeatures_Shutdown.cpp	own
 OnlineFeatures	0x6D20	4	GUI::GUIContentManager*	contentManager	2	2	src/GUI/0x007239C0_GUI_GUIContentManager_HandleMessage_GUIPRCDialogResultMessage.cpp	used
@@ -54203,6 +54153,9 @@ Renderer::ShadowNode	0x180	4	ShadowSubObject	sub	1	1	src/Rendering/CShadowCaster
 Renderer::StageVector	0x0	4	FrameBufferStage**	first	1	1	src/Rendering/0x0045F820_Renderer_FrameBufferEffect_Refresh.cpp	used
 Renderer::StageVector	0x4	4	FrameBufferStage**	last	1	0	src/Rendering/0x0045F820_Renderer_FrameBufferEffect_Refresh.cpp	used
 Renderer::Stub	0x0	4	?	unk0	2	2	src/Rendering/0x00459860_Renderer_Renderer_CollectResourceFootprint.cpp	used
+Renderer::SubmissionQueueNULL	0x8	4	int	depthWriteId	1	1	src/Rendering/SubmissionQueueNULL.cpp	own
+Renderer::SubmissionQueueNULL	0xC	4	int	opaqueDepthWriteId	1	1	src/Rendering/SubmissionQueueNULL.cpp	own
+Renderer::SubmissionQueueNULL	0x10	4	int	depthWriteLowLodId	1	1	src/Rendering/SubmissionQueueNULL.cpp	own
 Renderer::SubmissionStage	0x0	16	ECBase::ECDynArray<Renderer::IAffinityDirective*>	items0	1	1	src/Rendering/ISubmissionOperation.cpp	own
 Renderer::SubmissionStage	0x10	16	ECBase::ECDynArray<Graphics::IRenderableNode*>	items10	1	1	src/Rendering/ISubmissionOperation.cpp	own
 Renderer::SubmissionStage	0x20	16	ECBase::ECDynArray<Renderer::ISubmissionOperation*>	items20	1	1	src/Rendering/ISubmissionOperation.cpp	own
@@ -54219,6 +54172,10 @@ Renderer::TexNode	0x8	4	int	link08	1	0	src/GUI/0x00A20550_Renderer_ScaleformRend
 Renderer::TexNode	0xC	4	int	nextLink	1	1	src/GUI/0x00A20550_Renderer_ScaleformRenderer_RefreshTextureHandles.cpp	used
 Renderer::TexNode	0x38	4	int	attr	1	1	src/GUI/0x00A20550_Renderer_ScaleformRenderer_RefreshTextureHandles.cpp	used
 Renderer::TexNode	0x40	4	int	result	1	1	src/GUI/0x00A20550_Renderer_ScaleformRenderer_RefreshTextureHandles.cpp	used
+Renderer::UmbraBinding	0x0	4	Umbra::Object*	object	3	3	src/World/EclipseUmbraScene.cpp	used
+Renderer::UmbraBinding	0x4	4	Umbra::Object*	shadowObject	3	3	src/World/EclipseUmbraScene.cpp	used
+Renderer::UmbraBinding	0x8	4	Umbra::OBBModel*	model	3	3	src/World/EclipseUmbraScene.cpp	used
+Renderer::UmbraBinding	0xC	1	bool	enabled	3	3	src/World/EclipseUmbraScene.cpp	used
 Renderer::Vec4	0x0	4	?	x	1	1	src/Rendering/NodePositionDistanceLess.cpp	used
 Renderer::Vec4	0x4	4	?	y	1	1	src/Rendering/NodePositionDistanceLess.cpp	used
 Renderer::Vec4	0x8	4	?	z	1	1	src/Rendering/NodePositionDistanceLess.cpp	used
@@ -56230,20 +56187,20 @@ Service	0x7C	4	?	context	1	1	src/ThirdParty_Fesl/0x004328C0_FUN_004328C0.cpp	use
 Service	0xA0	1	?	container	1	1	src/ThirdParty_Fesl/0x00438C30_FUN_00438C30.cpp	used
 ServiceContext	0x38	4	int	status	1	1	src/ThirdParty_Fesl/0x0043E900_FUN_0043E900.cpp	used
 ServiceHolder	0x6C	4	PoolOwner*	owner	1	1	src/Game/CommandPool.cpp	used
-ServiceHubImpl	0x4	4	?	unk4	1	1	src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp	own-unnamed
-ServiceHubImpl	0x8	64	?	services	1	1	src/ThirdParty_Fesl/0x0042D310_ServiceHubImpl_Idle.cpp	own
-ServiceHubImpl	0x8	64	?	services	1	1	src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp	own-unnamed
-ServiceHubImpl	0x8	64	void*[16]	unk8	1	1	src/ThirdParty_Fesl/0x00430100_FUN_00430100.cpp	own-unnamed
-ServiceHubImpl	0x68	4	?	unk68	1	1	src/ThirdParty_Fesl/0x0042D310_ServiceHubImpl_Idle.cpp	own
-ServiceHubImpl	0x6C	4	?	unk6C	1	1	src/ThirdParty_Fesl/0x00430320_FUN_00430320.cpp	used
-ServiceHubImpl	0x7C	4	?	unk7C	1	1	src/ThirdParty_Fesl/0x00430320_FUN_00430320.cpp	used
-ServiceHubImpl	0x84	4	?	unk84	1	1	src/ThirdParty_Fesl/0x00430320_FUN_00430320.cpp	used
-ServiceHubImpl	0xB4	4	void*	unkB4	1	1	src/ThirdParty_Fesl/0x00430100_FUN_00430100.cpp	own-unnamed
-ServiceHubImpl	0xCC	4	?	unkCC	1	1	src/ThirdParty_Fesl/0x00430320_FUN_00430320.cpp	used
-ServiceHubImpl	0xDC	4	?	unkDC	1	1	src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp	own-unnamed
-ServiceHubImpl	0xE0	4	?	unkE0	1	1	src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp	own-unnamed
-ServiceHubImpl	0xF0	4	FeslObject*	unkF0	1	1	src/ThirdParty_Fesl/0x00430100_FUN_00430100.cpp	own-unnamed
-ServiceHubImpl	0xF4	4	TransactorImpl*	unkF4	1	1	src/ThirdParty_Fesl/0x00430100_FUN_00430100.cpp	own-unnamed
+ServiceHubImpl	0x4	4	Fesl::HostResolverImpl*	hostResolver	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0x8	64	Fesl::IdleListener*[16]	listeners	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0x48	32	char[0x20]	macAddress	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0x68	4	unsigned	lastIdleTick	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0x6C	76	void*[19]	services	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0xB8	36	Fesl::ManagerBase*[9]	managers	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0xDC	4	Fesl::AriesConnection*	feslConnection	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0xE0	4	TransactorImpl*	feslTransactor	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0xE4	12	Fesl::EndpointAddress	feslFields	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0xF0	4	Fesl::AriesConnection*	theaterConnection	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0xF4	4	TransactorImpl*	theaterTransactor	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0xF8	12	Fesl::EndpointAddress	theaterFields	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0x104	660	eastl::fixed_vector<ServiceHubImpl::DeferredCall, 8>	deferredCalls	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+ServiceHubImpl	0x398	968	ServiceHubImpl::Registrations	registrations	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
 SessionListEntry	0x0	4	?	endpointId	1	1	src/Network/0x00A33F30_CNetLayer_JoinSession.cpp	used
 SetActiveQuestMessage	0x4	28	?	name	2	1	src/Game/0x006F5D20_Journal_RegisterHandler_SetActiveQuestMessage.cpp	used
 SetActiveQuestMessage	0x4	28	?	name	1	1	src/Messaging/SetActiveQuestMessage.cpp	own
@@ -58819,12 +58776,6 @@ SubmissionQueue	0x4	0	?	kind	1	0	src/Rendering/SubmissionQueueNULL.cpp	base-of-m
 SubmissionQueue	0x4	4	?	unk4	1	0	src/Rendering/SubmissionQueueNULL.cpp	base-of-matched
 SubmissionQueue	0x4	4	?	kind	1	0	src/Rendering/SubmissionQueueProgram.cpp	base-of-matched
 SubmissionQueueGroup	0x10	16	?	items	7	3	src/Rendering/0x00583340_GraphicsStructures_ObjectNodeEmitterMesh_ObjectNodeEmitterMesh.cpp	used
-SubmissionQueueNULL	0x8	4	?	f8	1	1	src/Rendering/SubmissionQueueNULL.cpp	own
-SubmissionQueueNULL	0x8	4	?	f8	1	0	src/Rendering/SubmissionQueue.cpp	used
-SubmissionQueueNULL	0xC	4	?	fC	1	1	src/Rendering/SubmissionQueueNULL.cpp	own
-SubmissionQueueNULL	0xC	4	?	fC	1	0	src/Rendering/SubmissionQueue.cpp	used
-SubmissionQueueNULL	0x10	4	?	f10	1	1	src/Rendering/SubmissionQueueNULL.cpp	own
-SubmissionQueueNULL	0x10	4	?	f10	1	0	src/Rendering/SubmissionQueue.cpp	used
 SubmissionQueueNULL	0x14	4	?	f14	1	0	src/Rendering/SubmissionQueue.cpp	used
 SubmissionQueueNULL	0x14	4	?	f14	1	0	src/Rendering/SubmissionQueueNULL.cpp	own
 SubmissionQueueNULL	0x18	4	?	f18	1	1	src/Rendering/SubmissionQueueNULL.cpp	own
@@ -60181,12 +60132,6 @@ Umbra::Frustum	0xC	4	?	bottom	1	1	src/Rendering/0x00452F90_Renderer_ShadowMaps_P
 Umbra::Frustum	0x10	4	?	nearPlane	1	1	src/Rendering/0x00452F90_Renderer_ShadowMaps_Partition_SetUpLightCamera.cpp	used
 Umbra::Frustum	0x14	4	float left, right, top, bottom, nearPlane,	farPlane	1	1	src/Rendering/0x00452F90_Renderer_ShadowMaps_Partition_SetUpLightCamera.cpp	used
 Umbra::Frustum	0x18	4	?	ortho	1	1	src/Rendering/0x00452F90_Renderer_ShadowMaps_Partition_SetUpLightCamera.cpp	used
-UmbraBlock	0x0	4	Umbra::ReferenceCount*	a	1	1	src/Rendering/0x0053AE30_Graphics_IRenderableNode_IRenderableNode.cpp	used
-UmbraBlock	0x4	4	Umbra::ReferenceCount*	b	1	1	src/Rendering/0x0053AE30_Graphics_IRenderableNode_IRenderableNode.cpp	used
-UmbraBlock	0x8	4	Umbra::ReferenceCount*	c	1	1	src/Rendering/0x0053AE30_Graphics_IRenderableNode_IRenderableNode.cpp	used
-UmbraProxy	0x0	4	Umbra::Object*	first	1	1	src/Rendering/0x00543B40_GraphicsStructures_Object_SyncUmbraProxyVisibility.cpp	used
-UmbraProxy	0x4	4	Umbra::Object*	second	1	1	src/Rendering/0x00543B40_GraphicsStructures_Object_SyncUmbraProxyVisibility.cpp	used
-UmbraProxy	0xC	4	unsigned char	flag	1	1	src/Rendering/0x00543B40_GraphicsStructures_Object_SyncUmbraProxyVisibility.cpp	used
 UnequipItemMessage	0x4	4	?	unk4	3	0	src/Game/0x006BD420_CCCreature_RegisterHandler_UnequipItemMessage.cpp	used
 UnequipItemMessage	0x4	4	?	unk4	1	0	src/Messaging/UnequipItemMessage.cpp	own
 UnequipMessage	0x0	4	int	unk0	1	0	src/Game/0x006BC050_CCCreature_HandleMessage_UnequipItemMessage.cpp	used
@@ -69486,6 +69431,12 @@ const_iterator	0x4	4	?	ptr	2	0	src/AI/AbstractSearch.cpp	used
 const_iterator	0x4	4	?	_Ptr	122	0	src/AI/AreaGridMap.cpp	used
 const_iterator	0x4	4	?	_Myptr	1	0	src/Rendering/ObjectNodeLight.cpp	used
 const_iterator	0x8	4	?	valid	1	1	src/Game/MapItemIteratorImpl.cpp	used
+eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>	0x0	20	eastl::fixed_pool_with_overflow<eastl::allocator>	mPool	6	0	src/ThirdParty_Fesl/FeslCore.cpp	used
+eastl::fixed_pool_base	0x0	4	eastl::fixed_pool_base::Link*	mpHead	1	1	src/ThirdParty_Fesl/FeslCore.cpp	own
+eastl::fixed_pool_with_overflow<eastl::allocator>	0x4	4	eastl::allocator	mOverflowAllocator	6	0	src/ThirdParty_Fesl/FeslCore.cpp	used
+eastl::fixed_pool_with_overflow<eastl::allocator>	0x8	4	void*	mpPoolBegin	6	0	src/ThirdParty_Fesl/FeslCore.cpp	used
+eastl::fixed_pool_with_overflow<eastl::allocator>	0xC	4	void*	mpPoolEnd	6	0	src/ThirdParty_Fesl/FeslCore.cpp	used
+eastl::fixed_pool_with_overflow<eastl::allocator>	0x10	4	eastl_size_t	mnNodeSize	6	0	src/ThirdParty_Fesl/FeslCore.cpp	used
 exception	0x4	4	?	_m_what	2636	0	src/AI/0x0064B010_AIMaster_UpdateObjects.cpp	used
 exception	0x8	4	?	_m_doFree	2636	0	src/AI/0x0064B010_AIMaster_UpdateObjects.cpp	used
 facet	0x4	4	?	_Refs	922	0	src/AI/0x0064B010_AIMaster_UpdateObjects.cpp	used

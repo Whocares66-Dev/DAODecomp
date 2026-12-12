@@ -733,15 +733,12 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
   public:
     // Registers a built-in class that is created on first use (LazyClasses) and names it in pdest.
     template <GASBuiltinType ClassId, class CtorFunction>
-    void AddBuiltinClassRegistry(GASStringContext *psc, GASObject *pdest);
+    void AddBuiltinClassRegistry(GASStringContext *psc, GASObject *pdest)
+    {
+        LazyClasses.add(GetBuiltin(ClassId), GASLazyClassFactory(CtorFunction::Register));
+        pdest->SetMemberRaw(psc, GetBuiltin(ClassId), GASValue(GetBuiltin(ClassId), GASValue::FUNCTION_11));
+    }
 };
-
-template <GASBuiltinType ClassId, class CtorFunction>
-void GASGlobalContext::AddBuiltinClassRegistry(GASStringContext *psc, GASObject *pdest)
-{
-    LazyClasses.add(GetBuiltin(ClassId), GASLazyClassFactory(CtorFunction::Register));
-    pdest->SetMemberRaw(psc, GetBuiltin(ClassId), GASValue(GetBuiltin(ClassId), GASValue::FUNCTION_11));
-}
 
 inline const GASString &GASEnvironment::GetBuiltin(GASBuiltinType btypeArg) const
 {

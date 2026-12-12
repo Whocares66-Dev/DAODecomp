@@ -11,88 +11,26 @@ extern const unsigned char s_pngScreenshotTagChunk[0x36];
 // FUNCTION: 0x00A39560
 void ECFileAccess::PNGFileAccess::BuildCrcTable()
 {
-    unsigned int n = 0;
-    do
+    for (int n = 0; n < 256; ++n)
     {
-        unsigned int c = n >> 1;
-        if (n & 1)
+        unsigned int c = n;
+        for (int bit = 0; bit < 8; ++bit)
         {
-            c ^= 0xedb88320;
-        }
-        if (c & 1)
-        {
-            c = (c >> 1) ^ 0xedb88320;
-        }
-        else
-        {
-            c = c >> 1;
-        }
-        if (c & 1)
-        {
-            c = (c >> 1) ^ 0xedb88320;
-        }
-        else
-        {
-            c = c >> 1;
-        }
-        if (c & 1)
-        {
-            c = (c >> 1) ^ 0xedb88320;
-        }
-        else
-        {
-            c = c >> 1;
-        }
-        if (c & 1)
-        {
-            c = (c >> 1) ^ 0xedb88320;
-        }
-        else
-        {
-            c = c >> 1;
-        }
-        if (c & 1)
-        {
-            c = (c >> 1) ^ 0xedb88320;
-        }
-        else
-        {
-            c = c >> 1;
-        }
-        if (c & 1)
-        {
-            c = (c >> 1) ^ 0xedb88320;
-        }
-        else
-        {
-            c = c >> 1;
-        }
-        if (c & 1)
-        {
-            c = (c >> 1) ^ 0xedb88320;
-        }
-        else
-        {
-            c = c >> 1;
+            if (c & 1)
+                c = (c >> 1) ^ 0xedb88320;
+            else
+                c >>= 1;
         }
         crcTable[n] = c;
-        n = n + 1;
-    } while ((int)n < 256);
+    }
 }
 
 // FUNCTION: 0x00A39600
 unsigned int ECFileAccess::PNGFileAccess::ComputeCrc(unsigned char *data, unsigned int length)
 {
     unsigned int crc = 0xffffffff;
-    unsigned int i = 0;
-    if (length > 0)
-    {
-        do
-        {
-            crc = (crc >> 8) ^ crcTable[(data[i] ^ crc) & 0xff];
-            i = i + 1;
-        } while (i < length);
-    }
+    for (unsigned int i = 0; i < length; ++i)
+        crc = (crc >> 8) ^ crcTable[(data[i] ^ crc) & 0xff];
     return ~crc;
 }
 
@@ -243,8 +181,8 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
 {
     unsigned int savedPosition = Tell();
     Seek(DAT_00AF0460, 0, 0);
-    int valueLen = value.GetLength();
-    int keyLen = key.GetLength();
+    const unsigned int valueLen = value.GetLength();
+    const unsigned int keyLen = key.GetLength();
     if (handle != INVALID_HANDLE_VALUE && descriptionWritten == 1)
     {
         unsigned int readOffset;
@@ -287,7 +225,7 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
         }
         unsigned char *buffer = new unsigned char[writeSize];
         LARGE_INTEGER tailDistance;
-        tailDistance.QuadPart = -(int)readSize;
+        tailDistance.QuadPart = -static_cast<int>(readSize);
         Seek(DAT_00AF0462, tailDistance.LowPart, tailDistance.HighPart);
         Read(buffer + readOffset, readSize, 1);
         if (moveTail == 1)
@@ -295,10 +233,10 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
             memmove(buffer + moveDestination, buffer + moveSource, moveSize);
         }
         buffer[keyLen + 8] = 0;
-        buffer[3] = (unsigned char)(valueLen + keyLen + 1);
-        buffer[2] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 8);
-        buffer[1] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 16);
-        buffer[0] = (unsigned char)((unsigned int)(keyLen + 1 + valueLen) >> 24);
+        buffer[3] = static_cast<unsigned char>(valueLen + keyLen + 1);
+        buffer[2] = static_cast<unsigned char>((keyLen + 1 + valueLen) >> 8);
+        buffer[1] = static_cast<unsigned char>((keyLen + 1 + valueLen) >> 16);
+        buffer[0] = static_cast<unsigned char>((keyLen + 1 + valueLen) >> 24);
         unsigned char *afterKey = buffer + keyLen;
         memcpy(buffer + 4, "tEXt", 4);
         memcpy(buffer + 8, key.ToNarrow().c_str(), keyLen);

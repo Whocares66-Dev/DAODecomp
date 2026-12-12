@@ -1,8 +1,8 @@
 #include "PCH/GraphicsPCH.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/ObjectNode.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "Umbra/ReferenceCount.h"
+#include "Renderer/UmbraBinding.h"
+#include "Umbra/OBBModel.h"
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
@@ -21,7 +21,7 @@ void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
     if (binding != 0)
     {
         Umbra::Object *object = binding->object;
-        Umbra::Object *secondary = binding->ref4;
+        Umbra::Object *secondary = binding->shadowObject;
         unsigned int newFlags = flags;
         if (MaskedFlagsDiffer(0x400, oldFlags, newFlags) || MaskedFlagsDiffer(0x100, oldFlags, newFlags) ||
             MaskedFlagsDiffer(0x200, oldFlags, newFlags))
@@ -64,16 +64,16 @@ Graphics::IRenderableNode::~IRenderableNode()
             object->setUserPointer(0);
             object->release();
         }
-        if (binding->ref4 != 0)
+        if (binding->shadowObject != 0)
         {
-            void *userPointer = binding->ref4->getUserPointer();
+            void *userPointer = binding->shadowObject->getUserPointer();
             if (userPointer != 0)
                 operator delete(userPointer);
-            binding->ref4->release();
-            binding->ref4 = 0;
+            binding->shadowObject->release();
+            binding->shadowObject = 0;
         }
-        if (binding->ref8 != 0)
-            binding->ref8->release();
+        if (binding->model != 0)
+            binding->model->release();
         delete binding;
     }
     umbraBlock = 0;

@@ -77,8 +77,8 @@ struct Block
     }
     unsigned int AlignmentPadding(__int64 mask) const
     {
-        const uintptr_t address = reinterpret_cast<uintptr_t>(this);
-        return (mask - address - (sizeof(Block) - 1)) & mask;
+        const uintptr_t payload = reinterpret_cast<uintptr_t>(this + 1);
+        return (mask + 1 - payload) & mask;
     }
 
     unsigned int AvailableSize()
@@ -93,13 +93,9 @@ struct Block
     {
         return reinterpret_cast<char *>(this);
     }
-    Block *Plus(unsigned int bytes)
+    Block *OffsetBy(ptrdiff_t bytes)
     {
         return reinterpret_cast<Block *>(Bytes() + bytes);
-    }
-    Block *Minus(unsigned int bytes)
-    {
-        return reinterpret_cast<Block *>(Bytes() - bytes);
     }
     // The boundary can be the start of another block or the end of the arena.
     Footer *FooterBefore(unsigned int boundary)

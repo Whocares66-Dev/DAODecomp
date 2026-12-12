@@ -3,7 +3,6 @@
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "GraphicsStructures/StreamData.h"
-#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 #include "XML_Document_Node.h"
 #include "WideStringStream.h"
 #include "ECBase/ECString.h"
@@ -333,13 +332,4 @@ GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLS
     }
     data->name50 = xmlNode->GetText();
     return data;
-}
-
-// FUNCTION: 0x005B4D80
-bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *,
-                                                                                  XMLParser3000::XMLNodeBuilder *,
-                                                                                  bool *handled)
-{
-    *handled = false;
-    return true;
 }

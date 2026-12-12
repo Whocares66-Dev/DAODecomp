@@ -53,14 +53,16 @@ void GUI::ScaleformTokenObserver::Rebind(const ECBase::ECString &label)
 
 // From src/GUI/0x00524BA0_GUI_ScaleformTokenObserver_OnTokenChanged.cpp
 // FUNCTION: 0x00524BA0
-void GUI::ScaleformTokenObserver::OnTokenChanged(void *value)
+void GUI::ScaleformTokenObserver::OnTokenChanged(const ECBase::ECString &value)
 {
     GuiMovie *m = this->movie;
     if (m != 0)
     {
-        m->QueueTokenValue(this->id, static_cast<ECBase::ECString *>(value));
+        m->QueueTokenValue(this->id, value);
     }
 }
+
+// FUNCTION: 0x00524BC0 GUI::ScaleformTokenObserver::`scalar deleting destructor'
 
 // From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp
 
@@ -88,7 +90,7 @@ Messages::PostedMessage Messages::FromCallbackText(const ECBase::ECString &text)
 namespace Messages
 {
 // FUNCTION: 0x00524D40
-Message *FromGFxValues(const ECBase::ECString &name, void *values, unsigned int count)
+Message *FromGFxValues(const ECBase::ECString &name, const GFxValue *values, unsigned int count)
 {
     GFxValueDataStream stream;
     stream.SetValues(values, count);
@@ -118,7 +120,7 @@ GuiExternal::SendMessageResult GuiExternal::BuildSendMessage(const GFxValue *arg
             Messages::MessageReceiver *receiver = (Messages::MessageReceiver *)token->GetOwner();
             if (receiver != 0)
             {
-                Messages::Message *message = Messages::FromGFxValues(tail, (void *)(args + 1), count - 1);
+                Messages::Message *message = Messages::FromGFxValues(tail, args + 1, count - 1);
                 if (message != 0)
                 {
                     return SendMessageResult(receiver, message);

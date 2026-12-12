@@ -15,6 +15,10 @@ class FxMemoryAllocationPolicy
     typedef void *(__cdecl *AllocateDebug)(size_t, const char *);
     typedef void(__cdecl *Free)(void *, size_t);
 
+    FxMemoryAllocationPolicy()
+        : allocationType(0), useMemoryPools(0), userAllocate(0), userAllocateDebug(0), userFree(0)
+    {
+    }
     FxMemoryAllocationPolicy(unsigned int kind, unsigned char usePools, Allocate allocate, AllocateDebug allocateDebug,
                              Free free); // 0x00A08470
     ~FxMemoryAllocationPolicy();         // folded Stub::NoOp (0x005BDCF0)

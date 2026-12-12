@@ -18,6 +18,12 @@ static const ECBase::ECString s_fileExtension(L".xml");
 
 ECBase::ECString Graphics::MaterialStateManager::s_defaultStateName(L"DefaultState.sta");
 
+// FUNCTION: 0x00ACF100 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default''
+// FUNCTION: 0x00AD5A40 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default''
+template <>
+Multithreading::SynchSafePointer<Graphics::MaterialState> ECBase::ECDynArray<
+    Multithreading::SynchSafePointer<Graphics::MaterialState> >::s_default(0);
+
 // FUNCTION: 0x00ACF120 `dynamic initializer for 'ECBase::ECDynArray<Graphics::DeviceStatePair>::s_default''
 template <>
 Graphics::DeviceStatePair ECBase::ECDynArray<Graphics::DeviceStatePair>::s_default = Graphics::DeviceStatePair();

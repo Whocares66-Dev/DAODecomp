@@ -116,6 +116,8 @@ bool ModuleResourceManager::GetAreaListName(ECBase::ECString *outName)
     return false;
 }
 
+// FUNCTION: 0x005FBBF0 LoadModuleResourcesTask::`scalar deleting destructor'
+
 // FUNCTION: 0x005FBC10
 bool ModuleResourceManager::IsPackageLoaded(ECBase::ECString *name)
 {
@@ -453,3 +455,5 @@ int LoadModuleResourcesTask::Execute(float dt)
     delete this;
     return 3;
 }
+
+// FUNCTION: 0x00AD64B0 `ModuleResourceManager::LoadModuleResources'::`5'::`dynamic atexit destructor for 's_mutex''

@@ -65,7 +65,7 @@ extern const unsigned int DAT_00AF046C;
 // The exe calls these out of line.
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
 
-template __declspec(noinline) void std::vector<int>::resize(size_type); // 0x005AE960
+extern template void std::vector<int>::resize(size_type); // 0x005AE960
 
 template __declspec(noinline) void std::vector<Graphics::IBaseObject *>::resize(size_type); // 0x005AE960
 
@@ -688,6 +688,25 @@ CRoom::CRoom(int index, int roomNumber)
     rimName = "";
 }
 
+template <class T>
+static __forceinline void CopyRoomList(const Gff4::StructReader::ListPointer &list, unsigned int count,
+                                       ECBase::ECDynArray<T> &values)
+{
+    values.resize(count);
+    if (count > 0)
+    {
+        const T *src = Gff4::StructReader::ListPointer::EntriesAt<T>(list.data, list.offset);
+        memcpy(values.Begin(), src, count * sizeof(T));
+    }
+}
+
+static __forceinline Gff4::StructReader::ListPointer ReadRoomList(Gff4::StructReader &root, unsigned int id)
+{
+    Gff4::StructReader::ListPointer list;
+    root.MakeListReader(&list, root.GetTemplateView().FindFieldById(id));
+    return list;
+}
+
 // FUNCTION: 0x005D3750
 bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
 {
@@ -762,49 +781,16 @@ bool CRoom::LoadRml(const ResRef &filename, EC::ChunkManager *owner)
     objects->resize(placementCount);
     NoOp();
     {
-        Gff4::StructReader::ListPointer list;
-        {
-            Gff4::StructReader::ListPointer tmp;
-            root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomVisibilityList));
-            list = tmp;
-        }
-        unsigned int count = list.Count();
-        visibilityList.resize(count);
-        if (count > 0)
-        {
-            const unsigned int *src = Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(list.data, list.offset);
-            memcpy(visibilityList.Begin(), src, count * sizeof(unsigned int));
-        }
+        const Gff4::StructReader::ListPointer list = ReadRoomList(root, Gff4::FieldId::EnvRoomVisibilityList);
+        CopyRoomList(list, list.Count(), visibilityList);
     }
     {
-        Gff4::StructReader::ListPointer list;
-        {
-            Gff4::StructReader::ListPointer tmp;
-            root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomConnectivityList));
-            list = tmp;
-        }
-        unsigned int count = list.Count();
-        connectivityList.resize(count);
-        if (count > 0)
-        {
-            const unsigned int *src = Gff4::StructReader::ListPointer::EntriesAt<unsigned int>(list.data, list.offset);
-            memcpy(connectivityList.Begin(), src, count * sizeof(unsigned int));
-        }
+        const Gff4::StructReader::ListPointer list = ReadRoomList(root, Gff4::FieldId::EnvRoomConnectivityList);
+        CopyRoomList(list, list.Count(), connectivityList);
     }
     {
-        Gff4::StructReader::ListPointer list;
-        {
-            Gff4::StructReader::ListPointer tmp;
-            root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomLightVisList));
-            list = tmp;
-        }
-        unsigned int count = list.Count();
-        lightVisList.resize(count);
-        if (count > 0)
-        {
-            const int *src = Gff4::StructReader::ListPointer::EntriesAt<int>(list.data, list.offset);
-            memcpy(lightVisList.Begin(), src, count * sizeof(int));
-        }
+        const Gff4::StructReader::ListPointer list = ReadRoomList(root, Gff4::FieldId::EnvRoomLightVisList);
+        CopyRoomList(list, list.Count(), lightVisList);
     }
     byteDefault = 0;
     Gff4::Field *fogEnabled = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvFogEnabled);

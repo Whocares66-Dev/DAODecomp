@@ -1412,6 +1412,8 @@ static const wchar_t *__cdecl LookupKeyword(const wchar_t **atts, int count, con
 
 namespace GUI
 {
+// FUNCTION: 0x008005C0 std::vector<GUI::GUIPaperdoll::SliderEntry>::insert
+
 // FUNCTION: 0x00800670
 void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
                                        ECBase::ECDynArray<ECBase::ECString> *partNames,
@@ -1456,6 +1458,8 @@ void ComposeMorphTask::ReloadPartModel(GraphicsStructures::Object **model,
 // FUNCTION: 0x008007E0 ECBase::ECDynArray<GUI::HeadPreset::MaterialVector>::operator=
 
 // FUNCTION: 0x00800800 ECBase::ECDynArray<GUI::HeadPreset::Texture>::operator=
+
+// FUNCTION: 0x00800A80 std::vector<GUI::GUIPaperdoll::SliderEntry>::push_back
 
 // FUNCTION: 0x00800B20
 void GUI::CharGenMorphConfig::HandleElement(const wchar_t *name, const wchar_t **atts, int count)

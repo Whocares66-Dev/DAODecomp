@@ -18,9 +18,13 @@
 #include <string.h>
 #include <vector>
 
+// FUNCTION: 0x00AD12F0 `dynamic initializer for 'ECBase::ECDynArray<CScriptEvent::ResourceName>::s_default''
+// FUNCTION: 0x00AD7080 `dynamic atexit destructor for 'ECBase::ECDynArray<CScriptEvent::ResourceName>::s_default''
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int index);
 
+// FUNCTION: 0x0069C960 std::vector<CScriptEvent::ResourceName>::resize(unsigned int, CScriptEvent::ResourceName)
+// FUNCTION: 0x0069CC70 std::vector<CScriptEvent::ResourceName>::resize(unsigned int)
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
 
 template __declspec(noinline) void std::vector<void *>::resize(size_type count);
@@ -197,6 +201,7 @@ CScriptEvent::~CScriptEvent()
     }
 }
 
+// FUNCTION: 0x0069C7D0 std::vector<CScriptEvent::ResourceName>::operator=
 // FUNCTION: 0x0069CAB0 ECBase::ECDynArray<CScriptEvent::ResourceName>::ECDynArray
 template ECBase::ECDynArray<CScriptEvent::ResourceName>::ECDynArray(const ECDynArray &);
 
@@ -215,6 +220,8 @@ CScriptEvent::CScriptEvent(const CScriptEvent &other)
         attachedPointers = new ECBase::ECDynArray<void *>(*other.attachedPointers);
     }
 }
+
+// FUNCTION: 0x0069CC00 ECBase::ECDynArray<CScriptEvent::ResourceName>::ECDynArray(unsigned int)
 
 // From src/Scripting/0x0069CCA0_CScriptEvent_DefineSaveStruct.cpp
 // FUNCTION: 0x0069CCA0
@@ -275,8 +282,6 @@ void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECStri
         *name = *value;
     }
 }
-
-// From src/Scripting/0x006D9070_ClientScriptCommand_ADDABILITY.cpp
 
 // FUNCTION: 0x0069D050
 void CScriptEvent::GrowEffectList(unsigned int count)

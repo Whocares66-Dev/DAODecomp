@@ -58,7 +58,7 @@ class MeleeRing
     };
     void BuildPlaces();
     Math::Vector4f *PlaceMiddle(Math::Vector4f *param_1, unsigned int *param_2);
-    Vector3 *PlaceDirection(Vector3 *out, unsigned int *index);
+    Math::Vector4f *PlaceDirection(Math::Vector4f *out, unsigned int *index);
     bool PlaceFacesAway(unsigned int *index, const Math::Vector4f *point);
     bool PlaceCoveredByCircle(unsigned int *idx, Math::Vector4f *circle, float radius);
     static unsigned int s_claimMarginPlaces;
@@ -92,13 +92,7 @@ class MeleeRing
     // end
     __forceinline Place *&PlaceSlot(unsigned int i)
     {
-        struct View
-        {
-            Place **data;
-            unsigned int count;
-        };
-        View &v = (View &)places;
-        return i >= v.count ? FixedArray<Place *>::s_default : v.data[i];
+        return places[i];
     }
     __forceinline static void SetId(int *dst)
     {

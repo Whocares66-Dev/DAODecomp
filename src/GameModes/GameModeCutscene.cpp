@@ -301,7 +301,7 @@ void GameModeCutscene::Leave(int arg)
     g_clientExoApp->guiSystem->CloseConversation();
     ClearTokenObject(L"Cutscene");
     DeactivateInputMode(0, L"GameModeCutscene");
-    GameModeController::RequestCameraReset(this);
+    RequestCameraReset();
     g_clientExoApp->gameModeController->ShowRoofsForScene(true);
     GameMode::Leave(arg);
     const EclipseGame &game = *GetEclipseGame();

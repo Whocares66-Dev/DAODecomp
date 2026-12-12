@@ -1530,20 +1530,6 @@ void GameModePartyPicker::Enter()
     leaving = false;
 }
 
-float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
-
-// The friendly glow colour (120, 100, 50) / 255: the exe keeps it as static data (0x00C02218) and copies it into the
-// tint at start-up.
-Vector3 DAT_00c02218(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
-
-Vector3 GameModePartyPicker::s_mouseOverTint(DAT_00c02218);
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameModePartyPicker::RunsWorld()
-{
-    return false;
-}
-
 // FUNCTION: 0x00AD2920 `dynamic initializer for 'DAT_00c374bc''
 // FUNCTION: 0x00AD7D00 `dynamic atexit destructor for 'DAT_00c374bc''
 MapWithDescriptor DAT_00c374bc((LocString()));
@@ -1556,6 +1542,21 @@ MapWithDescriptor DAT_00c3752c((LocString()));
 // FUNCTION: 0x00AD29B0 `dynamic initializer for 'DAT_00c37564''
 // FUNCTION: 0x00AD7D30 `dynamic atexit destructor for 'DAT_00c37564''
 MapWithDescriptor DAT_00c37564((LocString()));
+
+float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
+
+// The friendly glow colour (120, 100, 50) / 255: the exe keeps it as static data (0x00C02218) and copies it into the
+// tint at start-up.
+Vector3 DAT_00c02218(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
+
+// FUNCTION: 0x00AD29E0 `dynamic initializer for 'GameModePartyPicker::s_mouseOverTint''
+Vector3 GameModePartyPicker::s_mouseOverTint(DAT_00c02218);
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModePartyPicker::RunsWorld()
+{
+    return false;
+}
 
 // FUNCTION: 0x00AD7CC0 `ExitPartyPickerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD7CD0 `UnselectPartyMemberMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

@@ -6,7 +6,7 @@
 
 // A shape's path data walked as a stream of StateInfo records (setup, edges, end of
 // shape); GetPathsIterator of GFxShapeNoStyles (0x00948CA0, 0x74 bytes) and
-// GFxConstShapeNoStyles (0x0094A1E0, 0xA4 bytes) return one. State 4 ends the walk.
+// GFxConstShapeNoStyles (0x0094A1E0, 0xA4 bytes) return one. St_End ends the walk.
 template <class ShapeDef, class PathData> class GFxVirtualPathIterator : public GFxShapeBase::PathsIterator
 {
     typename PathData::PathsIterator PathIter;
@@ -23,7 +23,7 @@ GFxVirtualPathIterator<ShapeDef, PathData>::GFxVirtualPathIterator(const GFxShap
 {
     if (PathIter.IsFinished())
     {
-        State.State = (StateInfo::StateType)4;
+        State.State = StateInfo::St_End;
         return;
     }
     State.State = StateInfo::St_Setup;
@@ -59,7 +59,7 @@ template <class ShapeDef, class PathData> bool GFxVirtualPathIterator<ShapeDef, 
     case StateInfo::St_NewShape:
         if (PathIter.IsFinished())
         {
-            State.State = (StateInfo::StateType)4;
+            State.State = StateInfo::St_End;
             break;
         }
         if (PathIter.IsNewShape())
@@ -70,7 +70,7 @@ template <class ShapeDef, class PathData> bool GFxVirtualPathIterator<ShapeDef, 
         EdgeIter.GetMoveXY(&State.Setup.MoveX, &State.Setup.MoveY);
         break;
     }
-    return pinfo->State != 4;
+    return pinfo->State != StateInfo::St_End;
 }
 
 #endif

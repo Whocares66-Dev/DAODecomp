@@ -255,8 +255,6 @@ unsigned char g_eclipseStartupFlag;
 
 int EclipseGame::s_exitCode;
 
-extern template std::pair<std::list<void *>::iterator, bool>::pair();
-
 namespace Console
 {
 const wchar_t *__cdecl ExecuteFile(const wchar_t *args);
@@ -346,7 +344,8 @@ bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *
 } // namespace ECFileAccess
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-extern template void std::list<void *>::push_back(void *const &);
+template __declspec(noinline) std::pair<std::list<Graphics::ISceneInstance *>::iterator, bool>::pair();
+template __declspec(noinline) void std::list<Graphics::ISceneInstance *>::push_back(Graphics::ISceneInstance *const &);
 
 static inline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
@@ -1345,11 +1344,10 @@ bool EclipseGame::CreateGUISystem()
 void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
 {
     bool bl = false;
-    ECBase::ECList<void *>::Cursor it;
+    Core::ListQueue<Graphics::ISceneInstance *>::Cursor it;
     if (scene != 0)
     {
-        void *front = scenes.GetFirst(&it);
-        Graphics::ISceneInstance *cur = *(Graphics::ISceneInstance **)front;
+        Graphics::ISceneInstance *cur = *scenes.GetFirst(&it);
         while (it.second)
         {
             if (cur == scene)
@@ -1362,12 +1360,12 @@ void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
                 scenes.erase(&it);
                 if (bl)
                 {
-                    void *top = *scenes.Top(&it);
-                    g_graphics->SetCurrentScene(static_cast<Graphics::ISceneInstance *>(top));
+                    Graphics::ISceneInstance *top = *scenes.Top(&it);
+                    g_graphics->SetCurrentScene(top);
                 }
                 break;
             }
-            cur = *(Graphics::ISceneInstance **)scenes.GetNext_0xC(&it);
+            cur = *scenes.GetNext_0xC(&it);
         }
         g_graphics->DestroyScene(scene);
     }
@@ -1615,7 +1613,6 @@ bool EclipseGame::FindLanguageEntry(const ECBase::ECString &path, const ECBase::
 Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg2)
 {
     Graphics::ISceneInstance *scene = g_graphics->CreateScene();
-    void *sceneValue = scene;
     if (createGuiScene || !mainScene)
     {
         Graphics::ICamera *camera =
@@ -1633,7 +1630,7 @@ Graphics::ISceneInstance *EclipseGame::CreateScene(bool createGuiScene, bool arg
     {
         scene->SetCamera(mainScene->GetCamera(), false, true);
     }
-    scenes.push_back(sceneValue);
+    scenes.push_back(scene);
     return scene;
 }
 
@@ -2162,16 +2159,8 @@ void EclipseGame::RemoveQueuedSceneObjects()
     vec1F8.Clear(false);
 }
 
-// FUNCTION: 0x00411280
-MapWithDescriptor::MapWithDescriptor(LocString d)
-{
-    descriptor = d;
-}
-
-// FUNCTION: 0x00411340
-MapWithDescriptor::~MapWithDescriptor()
-{
-}
+// FUNCTION: 0x00411280 Map<int, LocString>::Map
+// FUNCTION: 0x00411340 Map<int, LocString>::~Map
 
 // FUNCTION: 0x00412E20 ECBase::ECHashMap<unsigned int,ECBase::ECString>::Insert
 
@@ -2343,23 +2332,9 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
 // in the same unit.
 // The member table attribute's out-of-line members and Attribute<int>'s text, in the order the exe has them at the end
 // of this object (the vftables of NullGUISystem 0x00ADDF3C and Attribute<int> 0x00ADE4D0 are emitted here).
-// FUNCTION: 0x004133C0
-template <>
-inline void SmartData::Attribute<int, SmartData::NoMemberLookup>::SetFromText(const ECBase::ECString *text)
-{
-    int value = Get();
-    String::TextToInt(*text, &value);
-    Set(value);
-}
+// FUNCTION: 0x004133C0 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
-// FUNCTION: 0x00413400
-template <>
-inline ECBase::ECString *SmartData::Attribute<int, SmartData::NoMemberLookup>::GetTextInto(ECBase::ECString *out)
-{
-    int value = Get();
-    String::IntToText(&value, out);
-    return out;
-}
+// FUNCTION: 0x00413400 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
 // FUNCTION: 0x00413430
 template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup>::GetText()
@@ -2434,3 +2409,10 @@ bool EclipseGame::IsConsoleEnabled()
 // FUNCTION: 0x00AD5210 `dynamic atexit destructor for 'g_resourceSourceSkipNames''
 // FUNCTION: 0x00ACE1E0 `dynamic initializer for 'DAT_00c1d1a4''
 // FUNCTION: 0x00AD5200 `dynamic atexit destructor for 'DAT_00c1d1a4''
+// FUNCTION: 0x00ACE200 `dynamic initializer for 'ECBase::ECDynArray<ECBase::ECString>::s_default''
+// FUNCTION: 0x00AD51D0 `dynamic atexit destructor for 'ECBase::ECDynArray<ECBase::ECString>::s_default''
+// FUNCTION: 0x00ACE220 `dynamic initializer for 'ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::s_default''
+// FUNCTION: 0x00AD51E0 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::s_default''
+// FUNCTION: 0x00ACE290 `dynamic initializer for 'ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::s_default''
+// FUNCTION: 0x00AD51F0 `dynamic atexit destructor for 'ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::s_default''
+// FUNCTION: 0x00AD51C0 `Input::DeviceStates::Get'::`2'::`dynamic atexit destructor for 's_instance''

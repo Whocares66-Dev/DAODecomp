@@ -226,7 +226,6 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "RimLoadedMessage.h"
 #include "Pathfinding/AreaGridMap.h"
-#include "ClientScriptCommand.h"
 #include "CastRecord.h"
 #include "MovementController.h"
 #include "LockerUploadRequest.h"

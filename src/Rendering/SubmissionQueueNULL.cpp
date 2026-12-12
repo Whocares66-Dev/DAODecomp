@@ -37,12 +37,12 @@ void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
             ctx->partMatrix.row[2] = world->row[2];
             ctx->partMatrix.row[3] = world->row[3];
 
-            if (f8 != -1)
+            if (depthWriteId != -1)
             {
                 Graphics::MaterialSemantic *material;
                 if ((obj->GetCategories() & lowLodMask) != 0)
                 {
-                    material = obj->FindMaterialById(f10);
+                    material = obj->FindMaterialById(depthWriteLowLodId);
                 }
                 else
                 {
@@ -52,10 +52,10 @@ void Renderer::SubmissionQueueNULL::Render(RenderContext *drawContext)
                     {
                         unsigned __int64 mask = EclipseUmbraScene::s_nonOpaquePassMask;
                         if ((semantic->GetCategories() & mask) == 0)
-                            material = obj->FindMaterialById(fC);
+                            material = obj->FindMaterialById(opaqueDepthWriteId);
                     }
                     if (material == 0)
-                        material = obj->FindMaterialById(f8);
+                        material = obj->FindMaterialById(depthWriteId);
                 }
                 if (material == 0)
                     goto next;
@@ -108,7 +108,8 @@ void Renderer::SubmissionQueueNULL::Remove(ECBase::ECDynArray<Graphics::IRendera
 // From
 // src/Rendering/0x004697D0_Renderer_SubmissionQueueNULL_SubmissionQueueNULL.cpp
 // FUNCTION: 0x004697D0
-Renderer::SubmissionQueueNULL::SubmissionQueueNULL() : SubmissionQueue(0), f8(-1), fC(-1), f10(-1), items(0)
+Renderer::SubmissionQueueNULL::SubmissionQueueNULL()
+    : SubmissionQueue(0), depthWriteId(-1), opaqueDepthWriteId(-1), depthWriteLowLodId(-1), items(0)
 {
     lowLodMask = Graphics::ParseMaterialCategory(L"LowLOD");
 }

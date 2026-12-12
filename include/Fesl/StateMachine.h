@@ -1,12 +1,15 @@
 #pragma once
 
-#include "Fesl/HandlerMap.h"
+#include <EASTL/hash_map.h>
+#include "Fesl/AllocatorImpl.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 namespace Fesl
 {
 
-class StateHandler;
 class ConnectionStateHandler;
+class StateHandler;
 
 // The executable installs vftable 0x00AE4580. The constructor at
 // 0x00435190 initializes its next base at +0x2C.
@@ -30,7 +33,8 @@ class StateMachine
     }
 
   protected:
-    HandlerMap table;
+    typedef eastl::hash_map<unsigned, StateHandler *> HandlerMap;
+    HandlerMap table; // +0x04
 
   public:
     ConnectionStateHandler *activeHandler; // +0x24

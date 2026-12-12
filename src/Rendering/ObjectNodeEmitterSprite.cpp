@@ -1134,10 +1134,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                         Physics::PhysicsActor *actor = it->actor;
                         if (actor == 0)
                             continue;
-                        Physics::ShapeRef *shape = RandomShape(actor);
+                        const Physics::ShapeRef *shape = RandomShape(actor);
                         if (shape == 0)
                             continue;
-                        NxShape *nx = shape->ptr;
+                        NxShape *nx = shape->Get();
                         float volume = Physics::GetShapeVolume(nx);
                         float accumulated = count * (volume / attachmentTotalVolume) + it->spawnAccumulator;
                         it->spawnAccumulator = accumulated;
@@ -1149,11 +1149,12 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Update(b
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    actor->GetRandomPointAndNormalInShape(shape->ptr, &spawnPosition, &spawnDirection);
+                                    actor->GetRandomPointAndNormalInShape(shape->Get(), &spawnPosition,
+                                                                          &spawnDirection);
                                 }
                                 else
                                 {
-                                    NxShape *target = shape->ptr;
+                                    NxShape *target = shape->Get();
                                     Vector3f point(Vector3f::Uninitialized);
                                     spawnPosition.simd = actor->GetRandomPointInShape(&point, target)->simd;
                                 }

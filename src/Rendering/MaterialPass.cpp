@@ -454,11 +454,6 @@ void Graphics::MaterialParameterBlock::UploadConstantRanges(GraphicsDriver *devi
     }
 }
 
-inline __declspec(noinline) ECBase::PoolCharString *Graphics::MaterialArtTexture::GetSamplerName()
-{
-    return &samplerName;
-}
-
 namespace Graphics
 {
 // FUNCTION: 0x00504660 FindParameterRecord

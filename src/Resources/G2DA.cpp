@@ -212,6 +212,8 @@ static __forceinline int FindTableEntry(Gff4::ListReader &entries, unsigned int 
     return -1;
 }
 
+// FUNCTION: 0x004ED140 G2DA::`scalar deleting destructor'
+
 // FUNCTION: 0x004ED160
 int G2DA::FindColumn(unsigned int columnHash)
 {

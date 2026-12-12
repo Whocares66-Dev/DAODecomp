@@ -54,8 +54,7 @@
 
 typedef ECBase::ECDynArray<CCCreature *> CreatureList;
 
-template __declspec(noinline) CCCreature *&CreatureList::operator[](
-    unsigned int); // out of line in the exe (0x0062F560)
+extern template CCCreature *&CreatureList::operator[](unsigned int); // CCParty.cpp, 0x0062F560
 // CCObjectCommandQueue.cpp owns the pool operations used here.
 extern template bool ChunkPool<SubAction>::Grow(unsigned int);
 extern template void ChunkPool<SubAction>::Release(SubAction **);
@@ -1164,7 +1163,7 @@ void __cdecl CSSubActionHandler::ReactToCreatureInTheWay(CCCreature *creature, C
 }
 
 // FUNCTION: 0x007A3B90
-void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *creature, float *direction)
+void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *creature, const Math::Vector4f &direction)
 {
     if (g_clientExoApp->GetGameMode() != 4)
         return;
@@ -1174,7 +1173,7 @@ void __cdecl CSSubActionHandler::KeepWalkerOutOfConversation(CCCreature *creatur
     GameModeDialog *dlg = static_cast<GameModeDialog *>(g_clientExoApp->gameModeController->modes[4]);
 
     float distance = creature->PersonalSpace() * 2.0f;
-    Math::Vector4f off(direction[0] * distance, direction[1] * distance, direction[2] * distance);
+    Math::Vector4f off(direction.x * distance, direction.y * distance, direction.z * distance);
     Math::Vector4f sum;
     __m128 pos = _mm_load_ps(&creature->position.x);
     sum.v = _mm_add_ps(pos, off.v);
@@ -3434,7 +3433,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *creature, CDataArrays *data, floa
             else if (r == 2)
                 return FilterMoveResult(creature, 1);
         }
-        KeepWalkerOutOfConversation(creature, &creature->orientation.x);
+        KeepWalkerOutOfConversation(creature, creature->orientation);
         float band = data->GetFloat(2);
         unsigned char within = SubActions::WithinBand(&frame.position, &vectors.goal, band, 0.0f);
         int checkSight = data->GetFlag(7);

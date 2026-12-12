@@ -18,11 +18,11 @@ class Transactor
     virtual void SendWithCallback(TxnPacket *request, const MemberCallback &callback, void *context,
                                   unsigned timeout) = 0;
     virtual int Send(TxnPacket *request) = 0;
-    virtual void SendRaw(TxnPacket *request, void(__cdecl *callback)(void *, void *), void *context,
+    virtual void SendRaw(TxnPacket *request, void(__cdecl *callback)(TxnPacket *, void *), void *context,
                          unsigned timeout) = 0;
     virtual int SendResponse(TxnPacket *request) = 0;
     virtual void RegisterHandler(const LegacyCommand *key, const MemberCallback &callback, void *context) = 0;
-    virtual void RegisterCommandHandler(const LegacyCommand *command, void(__cdecl *callback)(void *, void *),
+    virtual void RegisterCommandHandler(const LegacyCommand *command, void(__cdecl *callback)(TxnPacket *, void *),
                                         void *context) = 0;
     virtual void FUN_0042E340(int value) = 0;
 };

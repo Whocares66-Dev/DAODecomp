@@ -25,8 +25,6 @@ extern CRules *g_rules;
 
 VisualEffectCache g_visualEffectCache;
 
-ECBase::ECString g_emptyWString;
-
 namespace
 {
 typedef VisualEffectCache::VisualEffectEntry VisualEffectCacheEntry;
@@ -108,7 +106,7 @@ void CCVisualEffect::SetPosition(const Math::Vector4f *pos)
         AnimBase *anim = GetAnimation();
         if (anim != 0)
         {
-            anim->SetPosition(reinterpret_cast<Vector3 *>(const_cast<Math::Vector4f *>(pos)));
+            anim->SetPosition(*pos);
         }
     }
     else

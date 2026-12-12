@@ -635,7 +635,7 @@ address	template	element	size	kind
 0x00824BA0	std::vector<?>::reserve	?	32	struct trivial
 0x0087E7A0	std::vector<?>::reserve	?	16	struct trivial
 0x00A5F690	std::vector<Math::VectorUA4f>::reserve	Math::VectorUA4f	16	struct trivial
-0x00571B80	std::vector<?>::reserve	?	12	struct trivial
+0x00571B80	std::vector<GraphicsStructures::Object::ExportCopy>::reserve	GraphicsStructures::Object::ExportCopy	12	struct trivial
 0x008486A0	std::vector<?>::reserve	?	24	struct trivial
 0x00681930	std::vector<?>::operator=	?	8	scalar __int64
 0x004DB870	std::vector<?>::operator=	?	12	struct trivial

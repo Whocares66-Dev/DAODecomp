@@ -318,6 +318,8 @@ GFxMovieDataDefFileKeyData::GFxMovieDataDefFileKeyData(const char *filenameArg, 
 
 // FUNCTION: 0x00917A80 GFxMovieDataDefFileKeyInterface::GetHashCode
 
+// FUNCTION: 0x00AD4510 `dynamic initializer for 'GFxMovieDataDefFileKeyInterface_Instance''
+// FUNCTION: 0x00AD9040 `dynamic atexit destructor for 'GFxMovieDataDefFileKeyInterface_Instance''
 static GFxMovieDataDefFileKeyInterface GFxMovieDataDefFileKeyInterface_Instance;
 
 // FUNCTION: 0x00917AC0 GFxMovieDataDefFileKeyInterface::KeyEquals
@@ -448,6 +450,8 @@ size_t GFxMovieDefImplKeyInterface::GetHashCode(KeyHandle hdataArg) const
     return static_cast<GFxMovieDefImplKey *>(hdataArg)->GetHashCode();
 }
 
+// FUNCTION: 0x00AD4520 `dynamic initializer for 'GFxMovieDefImplKeyInterface_Instance''
+// FUNCTION: 0x00AD9050 `dynamic atexit destructor for 'GFxMovieDefImplKeyInterface_Instance''
 static GFxMovieDefImplKeyInterface GFxMovieDefImplKeyInterface_Instance;
 
 // FUNCTION: 0x00917E80

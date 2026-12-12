@@ -413,6 +413,12 @@ bool DADM::IsGameModePregame()
     return result;
 }
 
+// Folded with Stub::ReturnTrue in GOG. The EA copy follows IsGameModePregame.
+bool DADM::IsReady()
+{
+    return true;
+}
+
 // From src/Online/0x004A5310_DADM_ContentEntry_ContentEntry.cpp
 // FUNCTION: 0x004A5310
 DADM::ContentEntry::~ContentEntry()
@@ -699,7 +705,7 @@ bool DADM::IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &ke
     for (unsigned int i = 0; i < offers.InlineSize(); ++i)
     {
         OfferEntry *entry = offers[i];
-        if (entry && entry->first == name && entry->second == key)
+        if (entry && entry->parentContentId == name && entry->contentId == key)
         {
             known = true;
             break;
@@ -728,7 +734,7 @@ bool DADM::IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &ke
 }
 
 // FUNCTION: 0x004A5F10
-bool __fastcall OfferManager::HasOffer(DADM *, OfferStringArg, OfferStringArg name)
+bool DADM::HasOffer(const ECBase::ECString &region, const ECBase::ECString &name)
 {
     bool result = false;
     if (EclipseGame::Get() != 0)
@@ -741,7 +747,7 @@ bool __fastcall OfferManager::HasOffer(DADM *, OfferStringArg, OfferStringArg na
             {
                 for (unsigned int i = 0; i < list->size(); ++i)
                 {
-                    if ((*list)[i].contentId == *name.value)
+                    if ((*list)[i].contentId == name)
                     {
                         result = true;
                         break;
@@ -771,8 +777,8 @@ bool DADM::IsOfferAvailable(const Offer &offer)
 
     for (unsigned int i = 0; i < messages.InlineSize(); ++i)
     {
-        if (messages[i]->name4 == L"dragonage_na" && messages[i]->name20 == offer.contentId &&
-            messages[i]->name3c == offer.version)
+        if (messages[i]->region == L"dragonage_na" && messages[i]->contentId == offer.contentId &&
+            messages[i]->version == offer.version)
         {
             available = false;
             break;
@@ -804,7 +810,7 @@ int DADM::CountMessagesOfKind(int kind, bool onlyUnknown)
     {
         if (messages[i] && messages[i]->state == kind)
         {
-            if (!onlyUnknown || !IsOfferKnown(messages[i]->name4, messages[i]->name20, messages[i]->name3c))
+            if (!onlyUnknown || !IsOfferKnown(messages[i]->region, messages[i]->contentId, messages[i]->version))
                 ++count;
         }
     }
@@ -993,7 +999,7 @@ bool DADM::QueueCommand5(int value)
 
 // From src/Online/0x004A6E00_DADM_QueueCommand8.cpp
 // FUNCTION: 0x004A6E00
-bool DADM::QueueCommand8(int value, int unused, bool flag)
+bool DADM::QueueCommand8(int value, DADM *, bool flag)
 {
     PacketBuffer *a = new PacketBuffer();
     a->Allocate(6);
@@ -1010,7 +1016,7 @@ bool DADM::QueueCommand8(int value, int unused, bool flag)
 
 // From src/Online/0x004A6EB0_DADM_QueueCommand10.cpp
 // FUNCTION: 0x004A6EB0
-bool DADM::QueueCommand10(int value, int unused)
+bool DADM::QueueCommand10(int value, DADM *)
 {
     PacketBuffer *a = new PacketBuffer();
     a->Allocate(5);
@@ -1034,10 +1040,10 @@ static __forceinline void ReadOfferField(TiXmlElement *offer, const char *key, D
 
 static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXmlElement *offer)
 {
-    ReadOfferField(offer, "ParentContentID", entry, &DADM::OfferEntry::first);
-    ReadOfferField(offer, "ContentID", entry, &DADM::OfferEntry::second);
-    ReadOfferField(offer, "Version", entry, &DADM::OfferEntry::third);
-    ReadOfferField(offer, "DADMP", entry, &DADM::OfferEntry::fourth);
+    ReadOfferField(offer, "ParentContentID", entry, &DADM::OfferEntry::parentContentId);
+    ReadOfferField(offer, "ContentID", entry, &DADM::OfferEntry::contentId);
+    ReadOfferField(offer, "Version", entry, &DADM::OfferEntry::version);
+    ReadOfferField(offer, "DADMP", entry, &DADM::OfferEntry::dadmp);
 
     if (EclipseGame::Get())
     {
@@ -1049,7 +1055,7 @@ static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXm
             {
                 for (unsigned i = 0; i < items->GetCount(); ++i)
                 {
-                    if (items->At(i)->w38 == entry->second)
+                    if (items->At(i)->w38 == entry->contentId)
                         return;
                 }
             }
@@ -1072,11 +1078,6 @@ void DADM::ClearContentEntries()
         }
     }
     contentEntries.Clear(false);
-}
-
-static __forceinline DADM::MessageEntry *NewMessageEntry()
-{
-    return new DADM::MessageEntry();
 }
 
 // From src/Online/0x004A7020_DADM_ClearMessageEntries.cpp
@@ -1228,11 +1229,11 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
 DADM::MessageEntry *DADM::AddMessageEntry(int requestId, const ECBase::ECString &region,
                                           const ECBase::ECString &contentId, const ECBase::ECString &version, int kind)
 {
-    MessageEntry *entry = NewMessageEntry();
+    MessageEntry *entry = new MessageEntry();
     entry->requestId = requestId;
-    entry->name4 = region;
-    entry->name20 = contentId;
-    entry->name3c = version;
+    entry->region = region;
+    entry->contentId = contentId;
+    entry->version = version;
     entry->state = kind;
     messages.push_back(entry);
     return entry;
@@ -1319,7 +1320,7 @@ void DADM::RequestDownloadOf(MessageEntry *message)
     if (message)
     {
         SetBusy();
-        bool ok = QueueCommand10(message->requestId, (int)this);
+        bool ok = QueueCommand10(message->requestId, this);
         if (!ok)
         {
             ClearBusy(0);
@@ -1333,9 +1334,9 @@ void DADM::RequestInstall(MessageEntry *message)
 {
     if (message != 0)
     {
-        bool installed = IsOfferKnown(message->name4, message->name20, message->name3c);
+        bool installed = IsOfferKnown(message->region, message->contentId, message->version);
         BeginContentEvent(installed);
-        bool ok = QueueCommand8(message->requestId, (int)this, false);
+        bool ok = QueueCommand8(message->requestId, this, false);
         if (!ok)
         {
             ApplyInstalledContent(false, installed);
@@ -1367,7 +1368,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
     }
     for (i = 0; i < messages.size(); ++i)
     {
-        if (messages[i] && messages[i]->name4 == *s1 && messages[i]->name20 == *s2 && messages[i]->name3c == *s3)
+        if (messages[i] && messages[i]->region == *s1 && messages[i]->contentId == *s2 && messages[i]->version == *s3)
         {
             if (messages[i]->requestId == -1)
                 messages[i]->requestId = requestId;
@@ -1419,7 +1420,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
             {
                 if (EclipseGame::Get())
                     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50434943, *s2, 0);
-                ApplyInstalledContent(true, IsOfferKnown(message->name4, message->name20, message->name3c));
+                ApplyInstalledContent(true, IsOfferKnown(message->region, message->contentId, message->version));
             }
             else if (kind == 6)
             {
@@ -1429,11 +1430,11 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
                     if (popup && failures >= 2)
                         DADM::ShowDownloadFailedPopup(popup);
                 }
-                ApplyInstalledContent(false, IsOfferKnown(message->name4, message->name20, message->name3c));
+                ApplyInstalledContent(false, IsOfferKnown(message->region, message->contentId, message->version));
             }
             else if (kind == 7)
             {
-                ApplyInstalledContent(false, IsOfferKnown(message->name4, message->name20, message->name3c));
+                ApplyInstalledContent(false, IsOfferKnown(message->region, message->contentId, message->version));
             }
             else if (kind == 10)
             {
@@ -1609,7 +1610,7 @@ void DADM::RetryInstall(int contentId)
         MessageEntry *entry = FindMessageByRequestId(contentId);
         if (entry && (entry->state == 6 || entry->state == 13))
         {
-            ProcessStatusMessage(contentId, &entry->name4, &entry->name20, &entry->name3c, 3);
+            ProcessStatusMessage(contentId, &entry->region, &entry->contentId, &entry->version, 3);
             QueueCommand5(contentId);
         }
     }
@@ -1633,7 +1634,7 @@ void DADM::RetryDownload(int contentId)
         MessageEntry *msg = FindMessageByRequestId(contentId);
         if (msg && (msg->state == 1 || msg->state == 10))
         {
-            ProcessStatusMessage(contentId, &msg->name4, &msg->name20, &msg->name3c, 3);
+            ProcessStatusMessage(contentId, &msg->region, &msg->contentId, &msg->version, 3);
             QueueCommand5(contentId);
         }
     }
@@ -1760,13 +1761,8 @@ void DADM::AddRequestsForOfferEntries()
     {
         OfferEntry *e = offers[i];
         if (e != 0)
-            AddOfferRequest(e->first, e->second, e->third, e->fourth, true);
+            AddOfferRequest(e->parentContentId, e->contentId, e->version, e->dadmp, true);
     }
-}
-
-bool __fastcall IsDadmReady(void *)
-{
-    return true;
 }
 
 // From src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp
@@ -2006,7 +2002,7 @@ void DADM::Update()
 
     if (state == 4)
     {
-        if (IsDadmReady(this))
+        if (IsReady())
         {
             if (offerXmlRequestPending)
             {

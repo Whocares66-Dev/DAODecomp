@@ -58,7 +58,7 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     ECBase::ECString faceFxActorName;                                   // +0x4C
     FacialAnimation::FacialAnimationBlueprint *faceFxActor;                                                  // +0x68
     int isReady;                                                        // +0x6C (1 after the constructor)
-    int instanceCount;                                                  // +0x70
+    long instanceCount;                                                 // +0x70
     unsigned int intArraySize;                                          // +0x74
     bool sortExportValues;                                              // +0x78
     unsigned int exportValueCount;                                      // +0x7C

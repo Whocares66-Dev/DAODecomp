@@ -1,5 +1,9 @@
 #include "PCH/GraphicsPCH.h"
 #include "Renderer/EclipseUmbraScene.h"
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Renderer/IPartitionUmbraCommander.h"
+#include "Renderer/OrthogonalCamera.h"
+#include "Renderer/ShadowMaps.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -7,10 +11,7 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Renderer/IPartitionUmbraCommander.h"
-#include "Renderer/OrthogonalCamera.h"
-#include "Renderer/ShadowMaps.h"
+#include "GraphicsStructures/TriangleIndices16.h"
 #include "Math/AABBAssignment.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Sphere.h"
@@ -30,10 +31,17 @@ typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 
 typedef ECBase::ECDynArray<Graphics::IRenderableNode *> RenderableNodes;
 
-// These template members are called out of line in the executable.
-template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
+// The emitter triangle default at 0x00C1EF64 follows this unit's renderable-node default
+// and precedes FBEffectBuilderXML2's s_text. Its initializer occupies .CRT$XCU 0x00ADA9E0.
+// FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
+template <>
+__declspec(selectany) GraphicsStructures::TriangleIndices16
+    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
 
-template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
+// These template members are called out of line in the executable.
+extern template std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
+
+extern template bool std::vector<Graphics::IRenderableNode *>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -172,7 +180,7 @@ void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
 {
     if (binding != 0)
     {
-        Umbra::ReferenceCount *ref = binding->ref4;
+        Umbra::ReferenceCount *ref = binding->shadowObject;
         if (ref != 0)
         {
             void *user = ref->getUserPointer();
@@ -181,7 +189,7 @@ void EclipseUmbraScene::ReleaseUmbraBinding(UmbraBinding *binding)
                 delete static_cast<UserPointer *>(user);
             }
             ref->release();
-            binding->ref4 = 0;
+            binding->shadowObject = 0;
         }
     }
 }
@@ -479,7 +487,7 @@ static __forceinline void UpdateEmitterBounds(Umbra::Object *object, Math::AABB 
 {
     const Math::Vector4f &upper = bounds.max;
     const Math::Vector4f &lower = bounds.min;
-    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&upper), reinterpret_cast<const Vector3 *>(&lower)))
+    if (Vector3::NotEquals(&upper, &lower))
     {
         object->set(7, false);
         Math::Matrix4x4f matrix;
@@ -589,10 +597,10 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
             ref->release();
         }
         ReleaseUmbraBinding(node->umbraBlock);
-        Umbra::ReferenceCount *ref8 = node->umbraBlock->ref8;
-        if (ref8 != 0)
+        Umbra::OBBModel *model = node->umbraBlock->model;
+        if (model != 0)
         {
-            ref8->release();
+            model->release();
         }
         delete node->umbraBlock;
         node->umbraBlock = 0;
@@ -606,7 +614,7 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
     unsigned int flags = object->GetFlags();
     if ((flags & 0x100) != 0 && object->umbraProxy != 0)
     {
-        UmbraBinding *binding = static_cast<UmbraBinding *>(object->umbraProxy);
+        UmbraBinding *binding = object->umbraProxy;
         Umbra::ReferenceCount *ref = binding->object;
         if (ref != 0)
         {
@@ -614,8 +622,8 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
             ref->setUserPointer(0);
             ref->release();
         }
-        ReleaseUmbraBinding(static_cast<UmbraBinding *>(object->umbraProxy));
-        delete static_cast<UmbraBinding *>(object->umbraProxy);
+        ReleaseUmbraBinding(object->umbraProxy);
+        delete object->umbraProxy;
         object->umbraProxy = 0;
         return;
     }
@@ -849,9 +857,9 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         RemoveNode(node);
     }
     UmbraBinding *binding = new UmbraBinding();
-    binding->ref4 = secondary;
+    binding->shadowObject = secondary;
     binding->object = object;
-    binding->ref8 = model;
+    binding->model = model;
     binding->enabled = enabled;
     node->umbraBlock = binding;
 }
@@ -875,8 +883,8 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         BindObject(second, objectInterface);
         UmbraBinding *binding = new UmbraBinding();
         binding->object = first;
-        binding->ref4 = second;
-        binding->ref8 = 0;
+        binding->shadowObject = second;
+        binding->model = 0;
         first->set(8, true);
         second->set(8, false);
         binding->enabled = true;

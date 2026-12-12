@@ -24,11 +24,11 @@ void SmartData::TokenStringReplacer::RefreshText()
     if (finalAttribute != 0 && finalAttribute != &g_nullAttribute)
     {
         finalAttribute->GetTextInto(&text44);
-        OnTokenChanged(&text44);
+        OnTokenChanged(text44);
         return;
     }
     text44.Assign(L"");
-    OnTokenChanged(&text44);
+    OnTokenChanged(text44);
 }
 
 // FUNCTION: 0x005C7FA0 SmartData::TokenStringReplacer::`scalar deleting destructor'
@@ -37,7 +37,7 @@ void SmartData::TokenStringReplacer::RefreshText()
 void SmartData::TokenStringReplacer::RefreshEmbeddedText(std::vector<TokenPath> *paths)
 {
     text44 = TokenManager::Get()->ReplaceTokens(text, paths);
-    OnTokenChanged(&text44);
+    OnTokenChanged(text44);
 }
 
 // FUNCTION: 0x005C8050

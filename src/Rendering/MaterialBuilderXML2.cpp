@@ -1686,6 +1686,12 @@ read:
     stack.Back()->ReadAttributes(attrs);
 }
 
+// Folded with the blueprint bind matrix getter at 0x00571500.
+const ECBase::ECString *Graphics::MaterialPassTemp::GetPixelShader()
+{
+    return &pixelShader;
+}
+
 // Folded with CCObject::GetEffectList at 0x0069A0D0.
 Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 {

@@ -77,7 +77,7 @@ template <> Array<Vector3>::~Array() throw();
 float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
 
 // Original ECDynArray<T>::s_default = T() value-initializes POD structs dynamically (0x00ACE770);
-// selectany matches ObjectNodeEmitterBlueprint.cpp's COMDAT and emits the trailing .CRT$XCU zero slot (0x00ADB0B0).
+// selectany matches EclipseUmbraScene.cpp's COMDAT and emits the trailing .CRT$XCU zero slot (0x00ADB0B0).
 template <>
 __declspec(selectany) GraphicsStructures::TriangleIndices16
     ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
@@ -1074,7 +1074,7 @@ gridDone:
     }
 
     unsigned slot;
-    SplatVertex *vertex = static_cast<SplatVertex *>(splatObject->vertexPool->AllocateSlot(&slot));
+    SplatVertex *vertex = splatObject->vertexPool->AllocateSlot(&slot);
 
     if (vertex)
     {
@@ -1336,7 +1336,7 @@ bool GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes(Physics::Physics
         unsigned int count = physActor->shapes.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            NxShape *shape = physActor->shapes[i].ptr;
+            NxShape *shape = physActor->shapes[i].Get();
             if (shape != 0 && Physics::GetShapeAllowEmitterSpawn(shape))
             {
                 unsigned int bindingIndex = shapes.size();

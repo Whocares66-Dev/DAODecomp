@@ -97,7 +97,7 @@ class AnimBase
     Math::Vector4f *GetPosition(Math::Vector4f *outPosition); // 0x00A5D9B0
     bool SetOrientation(const Quaternion *orientation);       // 0x00A5CCC0
     bool SetPosition(Math::Vector4f *position);               // 0x00A5CD50
-    bool SetPosition(Vector3 *position);                      // 0x00A5CDF0
+    bool SetPosition(const Math::Vector4f &position);         // 0x00A5CDF0
     bool SetFacingFromDirection(const Math::Vector4f *direction,
                                 bool useElevation);                                 // 0x00A5CBE0
     void AddLodModelName(ECBase::ECString *name, unsigned int level);               // 0x00A60B30

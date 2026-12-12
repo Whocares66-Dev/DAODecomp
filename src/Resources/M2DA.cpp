@@ -150,6 +150,8 @@ unsigned char ReadByte(void *base, int fieldOffset)
 // 0x00A7C953).
 // FUNCTION: 0x004EBD50 C2DASource::~C2DASource
 
+// FUNCTION: 0x004EBD60 C2DASource::`scalar deleting destructor'
+
 // FUNCTION: 0x004EBD80
 bool M2DA::GetStringByRowId(int rowId, unsigned int columnHash, ECBase::ECString *outWString)
 {
@@ -516,6 +518,8 @@ static inline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *
         return *pos.first;
     return list->defaultValue;
 }
+
+// FUNCTION: 0x004ECC70 M2DA::`scalar deleting destructor'
 
 // FUNCTION: 0x004ECC90
 int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool reserveRows)

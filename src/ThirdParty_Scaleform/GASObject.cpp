@@ -9,6 +9,8 @@
 
 // === FROM GASObject.cpp ===
 
+// FUNCTION: 0x00AD4580 `dynamic initializer for 'UnsetValue''
+// FUNCTION: 0x00AD9100 `dynamic atexit destructor for 'UnsetValue''
 extern const GASValue UnsetValue(GASValue::UNSET);
 
 // FUNCTION: 0x0099AD70

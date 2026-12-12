@@ -8650,7 +8650,7 @@ Bits4	16	3
 BlendCurve	28	1	
 BlendGadRecord	1	1	
 BlendLayer	48	1	
-Blob	1	3	44(1) 136(1)
+Blob	1	3	44(1)
 Blob140	27200	1	
 Blob41	65	1	
 Blob44	44	3	
@@ -9180,7 +9180,6 @@ ClientOptionsBlock	4	1
 ClientOptionsData	280	1	
 ClientOptionsHandlerDeclarations	1	1	
 ClientOptionsSub	4	4	
-ClientScriptCommand	1	82	4(53) 24(9) 8(1)
 ClientSub	4	1	
 Clip	12	2	20(1) 112(1)
 Clip::EventKey	16	3	
@@ -10335,7 +10334,6 @@ FBVector4fResource	60	3
 FESL	1	3	
 FESL::FUN_00440880_Class	1	1	
 FESL::Object	1	1	
-FESLBuffer	20	2	
 FESLObject	1	1	
 FESLSub	1	1	
 FILE_ID_DESCRIPTOR	24	3741	
@@ -10397,7 +10395,6 @@ FUN_004244C0_Class	1	22	64(1)
 FUN_00424FC0_Class	1	3	11840(1) 13268(1)
 FUN_00424FC0_Type	44	3	
 FUN_00425240_Data	32	1	
-FUN_004258F0	20	2	
 FUN_00426AE0Class	28	1	
 FUN_00427090	1	1	
 FUN_00427EC0	380	1	
@@ -10923,9 +10920,10 @@ FakeRoot	2492	1
 Fallback	124	2	
 Fesl	72	1	
 Fesl::AchievementManagerListener	4	4	
-Fesl::Allocator	4	32	1(5)
-Fesl::AllocatorImpl	12	1	
+Fesl::Allocator	4	6	""
+Fesl::AllocatorImpl	12	6	""
 Fesl::Block	32	2	
+Fesl::ChunkService	12	2	""
 Fesl::ConnectionListener	4	5	
 Fesl::Debug	4	3	1(2)
 Fesl::Entry	8	1	
@@ -10934,6 +10932,7 @@ Fesl::FeslDateData	8	3
 Fesl::FeslDateTime	12	31	120(8) 1(6) 8(4) 4(3) 80(2) 112(2) 16(2) 44(1) 124(1) 100(1)
 Fesl::FeslDate_data	12	1	
 Fesl::FeslOwner	168	1	
+Fesl::GameRecord	136	2	""
 FeslAchievement	4	1	
 FeslAchievementCategory	4	1	
 FeslAchievementList	4	1	
@@ -10985,7 +10984,6 @@ FeslFields	64	26	76(1)
 FeslFilter	41	1	4(1)
 FeslFlags	8	1	
 FeslForwardTarget	1	1	
-FeslGameInfo	136	1	
 FeslGlobal	152	1	176(1) 188(1) 272(1)
 FeslGroup	1	3	100(1)
 FeslHandler	20	2	4(1) 12(1) 1216(1) 40(1) 164(1)
@@ -11113,7 +11111,6 @@ FeslVerify	4	1
 FeslVirtual	4	1	
 FeslVtable	12	1	56(1)
 FeslWrapper	8	4	1(2) 4(1)
-Fesl_0042FE80	1892	1	
 Fesl_Buffer	52	5	
 Fesl_Holder	1	3	260(1)
 Field	12	140	1(1)
@@ -11173,7 +11170,7 @@ FirstMember12	12	1
 FixedArray	8	5	
 FixedJoint	4	1	
 FixedJointPrototype	160	3	
-FixedPool	20	3	4(1)
+FixedPool	20	3	""
 Flag	1	3	4(1) 40(1)
 FlagAssistTag	28	1	
 FlagGuard	4	3	
@@ -12879,7 +12876,6 @@ GraphicsStructures::Sub	4	1
 GraphicsStructures::Tail7	4	1	
 GraphicsStructures::TrailState	24	1	
 GraphicsStructures::TriangleIndices16	6	2	
-GraphicsStructures::UmbraProxy	8	1	
 GraphicsStructures::UpdateTask	4	1	
 GraphicsStructures::UsePointFields	172	1	
 GraphicsStructures::VBOwner	48	1	
@@ -13015,7 +13011,6 @@ HWAVE__	4	3516
 HWINEVENTHOOK__	4	3741	
 HWINSTA__	4	3741	
 HWND__	4	3741	
-Half	64	1	
 Handle	12	8	4(5) 32(1)
 HandleAccess	1	1	
 HandleNode	8	1	
@@ -16561,7 +16556,7 @@ Renderer::Target	4	2
 Renderer::TexNode	68	1	
 Renderer::ThreadedGraphicsDriver	12	76	1(11) 8(3) 24(1)
 Renderer::TripleSource	4	1	
-Renderer::UmbraBinding	8	1	12(1)
+Renderer::UmbraBinding	16	3	""
 Renderer::UnkObj58	4	1	
 Renderer::Vec4	16	1	
 Renderer::VectorAtOrEmpty	12	1	
@@ -17079,7 +17074,7 @@ Service	4	48	1(4) 112(2) 128(1) 161(1)
 Service2	4	1	
 ServiceContext	60	1	
 ServiceHolder	112	1	
-ServiceHubImpl	108	1	1(1) 228(1) 248(1) 208(1)
+ServiceHubImpl	1892	6	""
 ServiceManager	4	1	
 Services	4	2	
 SessionListEntry	140	1	
@@ -18009,7 +18004,7 @@ TrackTree	4	1
 TrailVector	16	1	
 Transaction	92	1	
 TransactionOwner	1	1	
-TransactorImpl	14032	2	44(2) 13264(1)
+TransactorImpl	14032	6	""
 Transform	32	4	64(1)
 TransformBuilder	160	2	
 TransformDistanceLess	12	1	
@@ -18093,10 +18088,8 @@ Umbra::Object	1	5
 Umbra::ReferenceCount	1	7	
 Umbra::SphereModel	1	1	
 Umbra::Vector3	12	1	
-UmbraBlock	12	1	
 UmbraDriverView	432	1	
 UmbraObject	4	1	
-UmbraProxy	16	1	
 UmbraRenderer	4	1	
 UmbraStateCacheView	1	1	
 UnequipItemMessage	8	4	
@@ -19805,6 +19798,9 @@ conjure_data::CDataArrays	4	1
 const_iterator	8	153	0(51) 12(1)
 ctype_base	8	1130	
 domain_error	40	2294	
+eastl::fixed_node_pool<28,32,4,0,1,eastl::allocator>	20	6	""
+eastl::fixed_pool_base	4	6	""
+eastl::fixed_pool_with_overflow<eastl::allocator>	20	6	""
 exception	12	3184	
 facet	8	1130	
 failure	40	1130	

@@ -125,8 +125,8 @@ class CSSubActionHandler : public CSubActionController
     bool HasCreatureAndSubAction(CCCreature *creature,
                                  SubAction *subAction);    // 0x007A2240
     bool HasData(CDataArrays *data, CCCreature *creature); // 0x007A2260
-    static void __cdecl KeepWalkerOutOfConversation(CCCreature *__restrict creature,
-                                                    float *param); // 0x007A3B90
+    static void __cdecl KeepWalkerOutOfConversation(CCCreature *creature,
+                                                    const Math::Vector4f &direction); // 0x007A3B90
     bool MoveBlockedByHoldPosition(CCCreature *creature);                // 0x007A2AE0
     Math::Vector4f *PlainApproachGoal(Math::Vector4f *out, CCArea *area, CCCreature *creature,
                                       const Math::Vector4f *place, float distance,

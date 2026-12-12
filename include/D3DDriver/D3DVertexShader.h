@@ -4,7 +4,6 @@
 #include <string>
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "D3DDriver/ShaderArrayOperations.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"

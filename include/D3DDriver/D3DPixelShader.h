@@ -6,7 +6,6 @@
 #include <string>
 #include <d3d9.h>
 #include "D3DStateCache.h"
-#include "D3DDriver/ShaderArrayOperations.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include "ECBase/ECString.h"
 #include "Graphics/Shader.h"

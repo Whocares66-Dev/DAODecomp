@@ -103,4 +103,5 @@ GColor GRenderer::Cxform::Transform(const GColor in) const
     return result;
 }
 
+// FUNCTION: 0x00AD4560 `dynamic initializer for 'GRenderer::Cxform::Identity''
 GRenderer::Cxform GRenderer::Cxform::Identity;

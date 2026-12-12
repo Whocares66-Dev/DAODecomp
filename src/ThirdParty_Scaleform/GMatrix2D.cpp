@@ -234,6 +234,7 @@ GMatrix2D &GMatrix2D::SetRectToParl(Float x1, Float y1, Float x2, Float y2, cons
     return SetParlToParl(corners, dst);
 }
 
+// FUNCTION: 0x00AD4550 `dynamic initializer for 'GMatrix2D::Identity''
 GMatrix2D GMatrix2D::Identity;
 
 // FUNCTION: 0x00978020

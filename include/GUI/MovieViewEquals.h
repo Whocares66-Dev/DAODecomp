@@ -16,7 +16,7 @@ namespace GUI
 class MovieViewEquals
 {
   public:
-    explicit MovieViewEquals(const GPtr<GFxMovieView> &view) : view(view)
+    __forceinline explicit MovieViewEquals(GPtr<GFxMovieView> view) : view(view)
     {
     }
     bool operator()(GuiMovie *movie); // 0x00511070, ret 4

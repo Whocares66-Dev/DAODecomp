@@ -414,15 +414,16 @@ GameModeLoadingData::GameModeLoadingData(int kind, ArrivalPoint *request)
 // From
 // src/GameModes/0x006C56F0_GameModeLoadingData_GameModeLoadingData_save.cpp
 // FUNCTION: 0x006C56F0
-GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, ECBase::ECString *name, ECBase::ECString *desc)
+GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, const ECBase::ECString &path,
+                                         const ECBase::ECString &name)
     : moduleName(), arrivalPoint(), copyToPath(), saveName()
 {
     InitDefaults();
     kind4 = kind;
     saveSlot = a;
     saveKind = b;
-    copyToPath = *name;
-    saveName = *desc;
+    copyToPath = path;
+    saveName = name;
 }
 
 // Preserve the original destructor's omitted derived vftable store.  The
@@ -2124,7 +2125,7 @@ void GameModeLoading::AreaLoadSteps()
         g_clientExoApp->GetWorldMap()->RefreshPlayerPins();
         RegisterAreaToken();
         g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_EXPLORE, 1, 0);
-        GameModeController::RequestCameraReset(g_clientExoApp->gameModeController->modes[ScriptConst::GM_EXPLORE]);
+        g_clientExoApp->gameModeController->modes[ScriptConst::GM_EXPLORE]->RequestCameraReset();
         s->SetAreaStep(AreaLoadNotifyWorldMap);
         break;
     case AreaLoadNotifyWorldMap: {

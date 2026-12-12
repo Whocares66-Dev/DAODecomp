@@ -9,6 +9,7 @@
 // carried.
 #include "NoWinClassMacros.h"
 #include "SmartData/SmartObject.h"
+#include "SmartData/ObjectIDMemberLookup.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include <stddef.h>

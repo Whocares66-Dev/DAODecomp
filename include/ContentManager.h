@@ -71,6 +71,7 @@ class ContentManager : public SmartData::SmartObject
     void RefreshPurchaseState();                                            // 0x004AB470
     void RemoveDownloadingContent(ECBase::ECString *contentId);                         // 0x004AB7C0
     void SelectPurchaseOffer(const ECBase::ECString &offerId);                          // 0x004AB430
+    void RequestWalletBalance();                                                        // 0x004A9510
     void SetWalletBalance(int value);                                       // 0x004A9550
     void ShowPendingPopup();                                                // 0x004AA820
     int UpdateDownloadProgress(ECBase::ECString *contentId, int status, int percent, int requestId, bool update,

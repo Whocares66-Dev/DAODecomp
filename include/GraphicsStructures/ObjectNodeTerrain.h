@@ -55,7 +55,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual bool SetVector4ArrayParameter(ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *array); // 0x005B1EF0
     virtual unsigned char SetVectorParameter(ECBase::ECString *name, Math::VectorUA4f *value); // 0x005B1EC0
     virtual unsigned char SetFloatParameter(ECBase::ECString *name, float value); // 0x005B1E90
-    virtual Renderer::LightState *GetLightState();        // 0x005B2470
+    virtual Renderer::LightStateOwner *GetLightState();                           // 0x005B2470
     // IObjectNodeTerrain's own slots (unnamed there): bodies take the interface
     // pointer as "this".
     virtual bool SetMatrixParameter(ECBase::ECString *name, const float *matrix); // 0x005B1F20

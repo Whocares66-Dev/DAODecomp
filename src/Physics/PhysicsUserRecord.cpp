@@ -474,6 +474,6 @@ ECBase::ECString &Physics::ShapeRef::GetShapeName(ECBase::ECString *out)
         *out = ptr->getName();
         return *out;
     }
-    *const_cast<wchar_t *>(out->c_str()) = 0;
+    (*out)[0] = L'\0';
     return *out;
 }

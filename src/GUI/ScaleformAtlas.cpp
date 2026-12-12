@@ -2,13 +2,11 @@
 #include "GUI/ScaleformAtlas.h"
 #include "ScaleformAtlasReader.h"
 
-typedef ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::Base AtlasEntryTable;
-
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0
 bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)
 {
-    ScaleformAtlasReader reader(const_cast<ECBase::ECString *>(&xmlName), this, &textureNames);
+    ScaleformAtlasReader reader(xmlName, this, &textureNames);
     bool result = reader.ParseAtlas();
     return result;
 }
@@ -43,14 +41,8 @@ GUI::ScaleformAtlas::~ScaleformAtlas()
 {
 }
 
-// FUNCTION: 0x00523690 stdext::_Hash<GUI::AtlasEntry>::_Hash
+// FUNCTION: 0x00523690 stdext::_Hash<ECBase::ECString,GUI::AtlasEntry>::_Hash
 // FUNCTION: 0x00523710 ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::ECHashMap
-template <>
-ECBase::ECHashMap<ECBase::ECString, GUI::AtlasEntry>::ECHashMap(GUI::AtlasEntry value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey()
-{
-    defaultValue = value;
-}
 
 // From src/GUI/0x005237A0_GUI_ScaleformAtlas_ScaleformAtlas.cpp
 // FUNCTION: 0x005237A0

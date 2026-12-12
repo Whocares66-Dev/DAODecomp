@@ -647,6 +647,24 @@ void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
     indexCount = value;
 }
 
+// folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
+int GraphicsStructures::StreamDataXMLBuilder::GetStride()
+{
+    return stride;
+}
+
+// folded in the exe with Stub::GetDword_0x38 (0x00870300)
+int GraphicsStructures::StreamDataXMLBuilder::GetPrimitiveType()
+{
+    return primitiveType;
+}
+
+// folded in the exe with GEvent::IsSignaled (0x00507270)
+bool GraphicsStructures::StreamDataXMLBuilder::IsIndexData()
+{
+    return isIndexData;
+}
+
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
 int GraphicsStructures::StreamDataXMLBuilder::GetDataSize()
 {

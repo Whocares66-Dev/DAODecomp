@@ -779,7 +779,7 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(Morph *morph, bool highLod, 
     ObjectNodeMeshBlueprint *meshBlueprint = static_cast<ObjectNodeMeshBlueprint *>(blueprint);
     if (meshBlueprint->boundingShape != 0)
     {
-        const ECBase::ECString *key = meshBlueprint->GetAddress_0xC0();
+        const ECBase::ECString *key = meshBlueprint->GetName();
         Morph::NodeInfo *info = morph->nodes.Find(*key);
         switch (mode)
         {
@@ -1027,7 +1027,7 @@ int GraphicsStructures::ObjectNodeMesh::GetKind()
 }
 
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
-Renderer::LightState *GraphicsStructures::ObjectNodeMesh::GetLightState()
+Renderer::LightStateOwner *GraphicsStructures::ObjectNodeMesh::GetLightState()
 {
     return lightState1BC;
 }

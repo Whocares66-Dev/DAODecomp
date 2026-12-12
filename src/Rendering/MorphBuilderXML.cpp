@@ -103,6 +103,15 @@ void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes
     StartChildElement(L"MaterialObject", attributeMap);
 }
 
+// FUNCTION: 0x005B4D80
+bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *,
+                                                                                  XMLParser3000::XMLNodeBuilder *,
+                                                                                  bool *handled)
+{
+    *handled = false;
+    return true;
+}
+
 // FUNCTION: 0x00587CF0
 void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(const wchar_t *name)
 {

@@ -1043,13 +1043,13 @@ void GameModeExplore::UpdatePartyFollowers()
 }
 
 // FUNCTION: 0x0070C040
-void GameModeExplore::SetHoverObject(int param_1)
+void GameModeExplore::SetHoverObject(ObjectId id)
 {
-    int cur = s_pendingTargetId.Get();
-    if (param_1 != cur)
+    unsigned int cur = s_pendingTargetId.Get();
+    if (id != cur)
     {
         CCObject *a = g_clientExoApp->GetObjectById(cur);
-        CCObject *b = g_clientExoApp->GetObjectById(param_1);
+        CCObject *b = g_clientExoApp->GetObjectById(id);
         if (a != 0)
         {
             a->SetMouseOver(0);
@@ -1058,8 +1058,8 @@ void GameModeExplore::SetHoverObject(int param_1)
         {
             b->SetMouseOver(1);
         }
-        SmartData::Attribute<int> *p = &s_pendingTargetId;
-        p->Set(param_1);
+        SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *pendingTarget = &s_pendingTargetId;
+        pendingTarget->Set(id);
     }
 }
 
@@ -2187,7 +2187,7 @@ void GameModeExplore::UpdateCursor()
     cursorObject = -1;
     cursorHit = 0;
     groundWalkable = false;
-    int id = s_guiTargetedPlayer.Get();
+    unsigned int id = s_guiTargetedPlayer.Get();
     if (id != 0 && id != -1)
     {
         cursorObject = id;
@@ -3913,28 +3913,65 @@ GameModeExplore::GameModeExplore(GameModeController *a, CameraRig *b)
     RegisterMessageText<SetQuickslotMessage>(L"SetQuickslotMessage");
 }
 
+// FUNCTION: 0x00AD1B50 `dynamic initializer for 'DAT_00c35e7c''
+// FUNCTION: 0x00AD7590 `dynamic atexit destructor for 'DAT_00c35e7c''
+MapWithDescriptor DAT_00c35e7c((LocString()));
+// FUNCTION: 0x00AD1B80 `dynamic initializer for 'DAT_00c35eb4''
+// FUNCTION: 0x00AD75A0 `dynamic atexit destructor for 'DAT_00c35eb4''
+MapWithDescriptor DAT_00c35eb4((LocString()));
+// FUNCTION: 0x00AD1BB0 `dynamic initializer for 'DAT_00c35eec''
+// FUNCTION: 0x00AD75B0 `dynamic atexit destructor for 'DAT_00c35eec''
+MapWithDescriptor DAT_00c35eec((LocString()));
+// FUNCTION: 0x00AD1BE0 `dynamic initializer for 'DAT_00c35f24''
+// FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'DAT_00c35f24''
+MapWithDescriptor DAT_00c35f24((LocString()));
+
+// FUNCTION: 0x00AD1C10 `dynamic initializer for 'GameModeExplore::g_abilityTargeting''
+// FUNCTION: 0x00AD7570 `dynamic atexit destructor for 'GameModeExplore::g_abilityTargeting''
 CursorTarget GameModeExplore::g_abilityTargeting;
 
-SmartData::Attribute<int> GameModeExplore::s_guiTargetedPlayer(0);
+// FUNCTION: 0x00AD1C30 `dynamic initializer for 'GameModeExplore::s_guiTargetedPlayer''
+// FUNCTION: 0x00AD74D0 `dynamic atexit destructor for 'GameModeExplore::s_guiTargetedPlayer''
+SmartData::Attribute<unsigned int> GameModeExplore::s_guiTargetedPlayer(0);
 
+// FUNCTION: 0x00AD1C60 `dynamic initializer for 'GameModeExplore::s_targetRadius''
+// FUNCTION: 0x00AD74E0 `dynamic atexit destructor for 'GameModeExplore::s_targetRadius''
 SmartData::Attribute<float> GameModeExplore::s_targetRadius(40.0f);
 
+// FUNCTION: 0x00AD1C90 `dynamic initializer for 'GameModeExplore::s_dragSelection''
+// FUNCTION: 0x00AD7580 `dynamic atexit destructor for 'GameModeExplore::s_dragSelection''
 ECBase::ECDynArray<unsigned int> GameModeExplore::s_dragSelection(0);
 
+// FUNCTION: 0x00AD1CB0 `dynamic initializer for 'GameModeExplore::s_crossHairPosX''
+// FUNCTION: 0x00AD74F0 `dynamic atexit destructor for 'GameModeExplore::s_crossHairPosX''
 SmartData::Attribute<int> GameModeExplore::s_crossHairPosX(-90);
 
+// FUNCTION: 0x00AD1CE0 `dynamic initializer for 'GameModeExplore::s_crossHairPosY''
+// FUNCTION: 0x00AD7500 `dynamic atexit destructor for 'GameModeExplore::s_crossHairPosY''
 SmartData::Attribute<int> GameModeExplore::s_crossHairPosY(-90);
 
-SmartData::Attribute<int> GameModeExplore::s_pendingTargetId(-1);
+// FUNCTION: 0x00AD1D10 `dynamic initializer for 'GameModeExplore::s_pendingTargetId''
+// FUNCTION: 0x00AD7510 `dynamic atexit destructor for 'GameModeExplore::s_pendingTargetId''
+SmartData::Attribute<unsigned int, ObjectIDMemberLookup> GameModeExplore::s_pendingTargetId(-1);
 
+// FUNCTION: 0x00AD1D40 `dynamic initializer for 'GameModeExplore::s_cameraPositionX''
+// FUNCTION: 0x00AD7520 `dynamic atexit destructor for 'GameModeExplore::s_cameraPositionX''
 SmartData::Attribute<float> GameModeExplore::s_cameraPositionX(0.0f);
 
+// FUNCTION: 0x00AD1D70 `dynamic initializer for 'GameModeExplore::s_cameraPositionY''
+// FUNCTION: 0x00AD7530 `dynamic atexit destructor for 'GameModeExplore::s_cameraPositionY''
 SmartData::Attribute<float> GameModeExplore::s_cameraPositionY(0.0f);
 
+// FUNCTION: 0x00AD1DA0 `dynamic initializer for 'GameModeExplore::s_cameraOrientationY''
+// FUNCTION: 0x00AD7540 `dynamic atexit destructor for 'GameModeExplore::s_cameraOrientationY''
 SmartData::Attribute<float> GameModeExplore::s_cameraOrientationY(0.0f);
 
+// FUNCTION: 0x00AD1DD0 `dynamic initializer for 'GameModeExplore::s_cameraPivotPositionX''
+// FUNCTION: 0x00AD7550 `dynamic atexit destructor for 'GameModeExplore::s_cameraPivotPositionX''
 SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionX(0.0f);
 
+// FUNCTION: 0x00AD1E00 `dynamic initializer for 'GameModeExplore::s_cameraPivotPositionY''
+// FUNCTION: 0x00AD7560 `dynamic atexit destructor for 'GameModeExplore::s_cameraPivotPositionY''
 SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionY(0.0f);
 
 int GameModeExplore::g_aimRing = -1;
@@ -3973,19 +4010,6 @@ bool GameModeExplore::RunsPerception()
 }
 
 Input::AxisPoint GameModeExplore::s_dragSelectStart;
-
-// FUNCTION: 0x00AD1B50 `dynamic initializer for 'DAT_00c35e7c''
-// FUNCTION: 0x00AD7590 `dynamic atexit destructor for 'DAT_00c35e7c''
-MapWithDescriptor DAT_00c35e7c((LocString()));
-// FUNCTION: 0x00AD1B80 `dynamic initializer for 'DAT_00c35eb4''
-// FUNCTION: 0x00AD75A0 `dynamic atexit destructor for 'DAT_00c35eb4''
-MapWithDescriptor DAT_00c35eb4((LocString()));
-// FUNCTION: 0x00AD1BB0 `dynamic initializer for 'DAT_00c35eec''
-// FUNCTION: 0x00AD75B0 `dynamic atexit destructor for 'DAT_00c35eec''
-MapWithDescriptor DAT_00c35eec((LocString()));
-// FUNCTION: 0x00AD1BE0 `dynamic initializer for 'DAT_00c35f24''
-// FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'DAT_00c35f24''
-MapWithDescriptor DAT_00c35f24((LocString()));
 
 // FUNCTION: 0x00AD7480 `SelectPartyMemberIndexMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
 // FUNCTION: 0x00AD7490 `PerformPrimaryActionOnTargetUnderCursorMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

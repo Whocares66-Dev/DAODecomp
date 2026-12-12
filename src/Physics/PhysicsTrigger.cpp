@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00838CF0..0x00838E60 (tools/tu_map.py; one object with
+// The original translation unit of the object 0x00838CA0..0x00838E60 (tools/tu_map.py; one object with
 // 0x00838E60..0x00838FF0: GetActorUserData, the deleting destructors and onTrigger, whose only out-of-line helper
 // ~TriggerEventObjImp 0x00838DD0 and TriggerEventObjImp's vftable 0x00B27780 sit in this object), functions in exe
 // order (tools/tu_restore.py).
@@ -22,9 +22,14 @@
 #include "Physics/TriggerEventObj.h"
 #include "Physics/NxConversions.h"
 
-// From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp
+namespace Physics
+{
+unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *flags);
+} // namespace Physics
+
+// FUNCTION: 0x00838CA0 Physics::TriggerEventObj::`scalar deleting destructor'
 // FUNCTION: 0x00838CC0 Physics::IPhysicsTrigger::~IPhysicsTrigger
-// From src/Physics/0x00838CF0_Physics_TriggerEventObjImp_ReadShape.cpp
+// FUNCTION: 0x00838CD0 Physics::IPhysicsTrigger::`scalar deleting destructor'
 // FUNCTION: 0x00838CF0
 void Physics::TriggerEventObjImp::ReadShape()
 {
@@ -65,18 +70,11 @@ Physics::PhysicsTrigger::PhysicsTrigger(Physics::PhysicsActor *p)
     actor = p;
 }
 
-// From src/Physics/0x00838E00_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838E00
 Physics::PhysicsTrigger::~PhysicsTrigger()
 {
     delete actor;
 }
-
-namespace Physics
-{
-unsigned int __cdecl FromNxTriggerFlags(NxTriggerFlag *);
-
-} // namespace Physics
 
 // FUNCTION: 0x00838E80
 void *Physics::TriggerEventObjImp::GetActorUserData()

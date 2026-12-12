@@ -73,8 +73,6 @@ class GameModeController : public SmartData::SmartObject
     bool IsLoading();                   // 0x00640070
     void OnPausedChanged(bool paused);  // 0x006402F0
     static ECBase::ECString s_screenshotPrefix;
-    // All direct callers pass their game mode in ECX. The body uses the global controller.
-    static void __fastcall RequestCameraReset(GameMode *mode); // 0x006949C0
     void SetGameMode(int mode, int force, GameModeData *data); // 0x006414A0
     void SetRoofFade(bool on, float length, bool flag);        // 0x00640250
     void ShowRoofsForScene(bool restore);                      // 0x006403F0

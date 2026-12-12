@@ -622,8 +622,8 @@ bool AnimModelLods::ActivatePendingModel(int mode, int level)
     bool hadPending = pending != 0;
     if ((mode == 0 || mode == 1) && pending != 0 && currentModel != 0)
     {
-        GraphicsStructures::Object *pendingObj = &static_cast<GraphicsStructures::Object &>(*pending);
-        GraphicsStructures::Object *sourceObject = &static_cast<GraphicsStructures::Object &>(*currentModel);
+        GraphicsStructures::Object *pendingObj = static_cast<GraphicsStructures::Object *>(pending);
+        GraphicsStructures::Object *sourceObject = static_cast<GraphicsStructures::Object *>(currentModel);
         bool transferMorph = mode == 1;
         if (transferMorph && sourceObject->GetMorphSafePointer()->IsValid() &&
             !pendingObj->GetMorphSafePointer()->IsValid())

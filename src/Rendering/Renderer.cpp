@@ -87,7 +87,6 @@ class RenderContext;
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void __cdecl ProcessFBEffectRequests();
-void __cdecl SetDepthPassColorWrite(unsigned char enable);
 void SetLowEndHardwareMode(bool lowEnd);
 void __cdecl AutoDetectVideoSettings();
 void SelectDepthPath();
@@ -292,12 +291,12 @@ void Renderer::SelectDepthPath()
     bool cond = (g_ClientOptions != 0) && g_ClientOptions->disableMRT.Get();
     if ((g_multisampleRequest > 0u || cond || caps->aaOverrideEnabled != 0) == true)
     {
-        SetDepthPassColorWrite(1);
+        SetDepthPassColorWrite(true);
         fx->SetEnabled(false);
     }
     else
     {
-        SetDepthPassColorWrite(0);
+        SetDepthPassColorWrite(false);
         fx->SetEnabled(true);
     }
 }

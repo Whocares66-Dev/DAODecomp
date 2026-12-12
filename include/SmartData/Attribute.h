@@ -12,7 +12,6 @@
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/IndexedMemberLookup.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
-#include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/ExplicitObjectIDMemberLookup.h"
 #include "SmartData/InternalStorage.h"
 #include "SmartData/CustomStorage.h"
@@ -1187,34 +1186,9 @@ inline __declspec(noinline) short Attribute<short, NoMemberLookup, InternalStora
     return value;
 }
 
-// Explicit specialization declarations for builtin-type custom policies defined in src/Data/.
-template <> const int *Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetTypeTag();
 template <> ECBase::ECString Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> ECBase::ECString Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
-
-template <>
-void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::FindMember(unsigned int);
-template <>
-bool Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::HasMember(unsigned int);
-template <>
-void Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::AddMember(unsigned int,
-                                                                                                     SmartData::IAttribute *);
-template <>
-void Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::RemoveMember(unsigned int);
-template <>
-void Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::SetMemberName(const ECBase::ECString *,
-                                                                                                         unsigned int);
-template <>
-unsigned int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberId(const ECBase::ECString *);
-template <>
-ECBase::ECString *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(unsigned int);
-template <>
-ECBase::ECString Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetText();
-template <> int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberCount();
-template <>
-void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::CreateMemberIterator();
-template <> void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetOwner();
 
 template <>
 void *Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, ObserverNotification>::FindMember(

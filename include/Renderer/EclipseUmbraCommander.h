@@ -32,7 +32,8 @@ FBRenderTargetResource *__cdecl GetPreallocatedResource(int);
 unsigned __cdecl GetMinOfLimits();
 } // namespace Renderer
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
-extern unsigned char g_depthPassColorWrite, g_rendererSceneEnabled;
+extern bool g_depthPassColorWrite;
+extern unsigned char g_rendererSceneEnabled;
 extern bool g_inUmbraDepthPass, g_umbraDrawDisabled;
 
 // Free functions defined in EclipseUmbraCommander.cpp, declared here once for all users.
@@ -43,5 +44,6 @@ class RenderContext;
 
 namespace Renderer
 {
+void __cdecl SetDepthPassColorWrite(bool enable);
 RenderContext * GetViewState();
 } // namespace Renderer

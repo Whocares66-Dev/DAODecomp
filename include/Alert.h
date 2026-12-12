@@ -5,6 +5,7 @@
 // ~Alert 0x00628400 destroys, in reverse order, which fill 0x58..0x180 without
 // a gap.
 #include "SmartData/Attribute.h"
+#include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>

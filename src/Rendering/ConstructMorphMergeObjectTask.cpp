@@ -1653,8 +1653,8 @@ Graphics::IBaseObject *GraphicsStructures::GraphicsStructuresManager::CreateObje
     {
         inst->CacheSoundMaterial();
         if (replaceNode->size() != 0)
-            ReplaceFirstMeshNode(static_cast<Graphics::IBaseObject *>(inst), replaceNode);
-        result = static_cast<Graphics::IBaseObject *>(inst);
+            ReplaceFirstMeshNode(inst, replaceNode);
+        result = inst;
         ApplyLightmapsOrTextureVariant(result, lightmaps, variant);
     }
     else

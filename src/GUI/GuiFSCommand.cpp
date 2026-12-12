@@ -641,6 +641,10 @@ void GuiExternal::AbilityExists(GuiMovie *movie, const GFxValue *args, unsigned 
     SetReturnValue(movie, GFxValue((double)found));
 }
 
+// FUNCTION: 0x0051D200 std::basic_string<char,std::char_traits<char>,ECMemory::StringAllocator<char> >::find(const char *, unsigned int, unsigned int)
+
+// FUNCTION: 0x0051D2C0 std::vector<ECBase::ECString>::empty
+
 // FUNCTION: 0x0051D300
 void GuiFSCommand::PlaySound(GuiMovie *, const char *name)
 {
@@ -915,6 +919,8 @@ void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsig
     SetReturnValue(movie, GFxValue(name.c_str()));
 }
 
+// FUNCTION: 0x0051F0D0 std::_Tree<std::_Tmap_traits<unsigned int,void (__cdecl*)(GuiMovie *,char const *),std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,void (__cdecl*)(GuiMovie *,char const *)> >,0> >::_Buynode()
+
 // FUNCTION: 0x0051F110
 void ReplaceDesignerTags(ECBase::ECString *param_1)
 {
@@ -1009,6 +1015,8 @@ void GuiCommands::DispatchExternalInterface(GuiMovie *movie, const char *name, c
         handler(movie, args, count);
 }
 
+// FUNCTION: 0x0051F6A0 std::basic_string<char,std::char_traits<char>,ECMemory::StringAllocator<char> >::substr
+
 // FUNCTION: 0x0051F6E0
 void GuiFSCommand::SetValueUnicode(GuiMovie *, const char *text)
 {
@@ -1054,6 +1062,14 @@ void GuiFSCommand::PopContext(GuiMovie *, const char *text)
         }
     }
 }
+
+// FUNCTION: 0x0051FB90 std::_Tree<std::_Tmap_traits<ECBase::ECString,unsigned int> >::insert
+
+// FUNCTION: 0x0051FD90 std::map<unsigned int,void (__cdecl*)(GuiMovie *,char const *),std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,void (__cdecl*)(GuiMovie *,char const *)> > >::operator[]
+
+// FUNCTION: 0x0051FE10 std::map<ECBase::ECString,unsigned int>::operator[]
+
+// FUNCTION: 0x0051FEF0 std::operator<<<wchar_t,std::char_traits<wchar_t> >
 
 // From src/GUI/0x005201C0_GuiCommands_RegisterFSCommand.cpp
 // FUNCTION: 0x005201C0
@@ -1120,6 +1136,8 @@ void GuiFSCommand::PushContext(GuiMovie *, const char *text)
     int flag = 1;
     InputModes::Get()->Activate(&flag, name);
 }
+
+// FUNCTION: 0x00520660 WideStringStream::operator<<<char const *>
 
 // FUNCTION: 0x005206A0
 int Input::InputNameTable::GetId(const ECBase::ECString &name)

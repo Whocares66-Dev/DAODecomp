@@ -1231,14 +1231,6 @@ template <class T> class GRect
     }
 };
 
-template <> GINLINE void GRect<double>::SetRect(const GRect<double> &rc)
-{
-    Left = rc.Left;
-    Top = rc.Top;
-    Right = rc.Right;
-    Bottom = rc.Bottom;
-}
-
 template <class T> GINLINE void GRect<T>::SetRect(BoundsType bt)
 {
     switch (bt)

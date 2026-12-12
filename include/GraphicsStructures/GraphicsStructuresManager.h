@@ -37,6 +37,7 @@ namespace Graphics { class GraphicsDriver; }
 namespace Graphics
 {
 class IBaseObject;
+class IRenderable;
 }
 namespace ECBase
 {
@@ -111,9 +112,9 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                             unsigned int *outSize); // slot 18, 0x0057A180 (ret 0x14)
     virtual bool FindObjectsByModelName(ECBase::ECString *name,
                                         ECBase::ECDynArray<Graphics::IBaseObject *> *outVector); // slot 19, 0x00578780 (ret 8)
-    virtual void *GetObject(ECBase::ECString * handle);                  // slot 20, 0x00572590 (ret 4): calls this->slot 10
-                                                          // (FindByName) and returns the result minus 8
-    virtual void *GetRenderable(ECBase::ECString * handle);              // slot 21, 0x005725B0 (ret 4)
+    virtual Object *GetObject(ECBase::ECString *handle); // slot 20, 0x00572590 (ret 4): calls this->slot 10
+                                                         // (FindByName) and returns the result minus 8
+    virtual Graphics::IRenderable *GetRenderable(ECBase::ECString *handle); // slot 21, 0x005725B0 (ret 4)
     virtual bool DestroyObject(Graphics::IBaseObject *objectIface,
                                Graphics::ISceneInstance * batched); // slot 22, 0x00572530 (ret 8)
     virtual void vf23();                     // slot 23, folded no op 0x005BDCF0 (a plain ret; the

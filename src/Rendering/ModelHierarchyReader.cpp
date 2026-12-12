@@ -341,7 +341,7 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
         else if (child->IsAmbientLight())
             VisitChildNode(child->GetAmbientLightBlueprint());
         else if (child->IsLightProbe())
-            VisitLightProbeNode(static_cast<ObjectNodeLightProbeBlueprint *>(child->GetLightProbeBlueprint()));
+            VisitLightProbeNode(child->GetLightProbeBlueprint());
         else if (child->IsEmitter())
             VisitChildNodeAndFinish(child->GetEmitterBlueprint());
         else if (child->IsEmitterGroup())
@@ -3037,7 +3037,7 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
     else if (n->IsAmbientLight())
         VisitChildNode(n->GetAmbientLightBlueprint());
     else if (n->IsLightProbe())
-        VisitLightProbeNode(static_cast<ObjectNodeLightProbeBlueprint *>(n->GetLightProbeBlueprint()));
+        VisitLightProbeNode(n->GetLightProbeBlueprint());
     else if (n->IsEmitter())
         VisitChildNodeAndFinish(n->GetEmitterBlueprint());
     else if (n->IsEmitterGroup())

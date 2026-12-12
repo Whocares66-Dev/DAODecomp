@@ -9,6 +9,8 @@
 // ObjectNodeEmitterSpriteLinked.h.
 #include "GraphicsStructures/SpriteParticle.h"
 
+class NxVec3;
+
 namespace Physics
 {
 class PhysicsParticleActor;
@@ -33,7 +35,7 @@ class PhysicsSpriteParticle : public SpriteParticle
                             ObjectNodeEmitter *emitter); // 0x00554080
     void UpdateFromPhysics(EmitterUpdateContext *updateContext, EmitterParameters *params,
                            float dt);                        // 0x00554220
-    void OnContact(float *contactPoint, float *contactNormal); // 0x00554280
+    void OnContact(const NxVec3 &contactPoint, const NxVec3 &contactNormal); // 0x00554280
 
     Physics::PhysicsParticleActor *actor; // +0x80
     Physics::PhysicsScene *physicsScene;  // +0x84

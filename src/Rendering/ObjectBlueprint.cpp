@@ -162,7 +162,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectBlueprint::Fi
     ObjectNodeBlueprint *node = rootNodeBlueprint;
     while (node)
     {
-        if (*node->GetAddress_0xC0() == name)
+        if (*node->GetName() == name)
             return node;
         ECBase::ECDynArray<ObjectNodeBlueprint *> &children = node->children;
         for (ObjectNodeBlueprint **it = children.Begin(); it != children.End(); ++it)
@@ -213,7 +213,7 @@ static __forceinline void SetDefaultObjectName(GraphicsStructures::ObjectBluepri
         if (dot != ECBase::ECString::npos)
             name = name.CheckedSubstring(0, dot);
         if (blueprint.instanceCount > 1)
-            name = name + static_cast<long>(blueprint.instanceCount);
+            name = name + blueprint.instanceCount;
     }
 }
 

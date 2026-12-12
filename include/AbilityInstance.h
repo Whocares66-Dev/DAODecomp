@@ -1,5 +1,6 @@
 #pragma once
 #include "SmartData/SmartObject.h"
+#include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/Attribute.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>

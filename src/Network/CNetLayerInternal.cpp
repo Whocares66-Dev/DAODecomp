@@ -292,9 +292,8 @@ int CNetLayerInternal::GetEndpointAddress(unsigned int endpointId, int *outKind,
 
 // From src/Network/0x00A40F90_CNetLayerInternal_IsLocalAddress.cpp
 // FUNCTION: 0x00A40F90
-int CNetLayerInternal::IsLocalAddress(int kind, void *address, int unused)
+int CNetLayerInternal::IsLocalAddress(int kind, const in_addr &address, int unused)
 {
-    __assume(address != 0);
     if (kind == 1)
     {
         if (!localAddressesFilled)
@@ -305,7 +304,7 @@ int CNetLayerInternal::IsLocalAddress(int kind, void *address, int unused)
         }
         for (int i = 0; i < localAddressCount; ++i)
         {
-            if (memcmp(address, &localAddresses[i].sin_addr, sizeof(localAddresses[i].sin_addr)) == 0)
+            if (memcmp(&address.s_addr, &localAddresses[i].sin_addr.s_addr, sizeof(address.s_addr)) == 0)
                 return 1;
         }
     }
@@ -513,7 +512,7 @@ int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
 {
     if (endpointId < endpointCapacity && endpointKinds[endpointId] != 0 && endpointKinds[endpointId] == 1)
     {
-        return IsLocalAddress(1, &endpointRecords[endpointId].sin_addr, 0);
+        return IsLocalAddress(1, endpointRecords[endpointId].sin_addr, 0);
     }
     return 0;
 }

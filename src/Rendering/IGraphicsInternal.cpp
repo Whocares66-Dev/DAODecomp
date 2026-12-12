@@ -173,7 +173,6 @@ namespace SpeedTree
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
-extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
 {

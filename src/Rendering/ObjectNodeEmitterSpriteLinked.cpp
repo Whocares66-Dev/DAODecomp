@@ -442,9 +442,9 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                             float width = scaleY;
                             const Math::Vector4f *unit = Vector3::Normalized(
                                 &Math::Vector4f(),
-                                static_cast<const Math::Vector4f *>(Vector3::DivideScalar(
-                                    &Math::Vector4f(), &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)),
-                                    2.0f)));
+                                Vector3::DivideScalar(&Math::Vector4f(),
+                                                      &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)),
+                                                      2.0f));
                             up.simd = ScaleAxis(unit->v, width);
                             currentPosition.simd = next->position;
                             emitterBlueprint->EvaluateAgeMap(

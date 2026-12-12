@@ -14,7 +14,6 @@
 #include <wchar.h>
 #include <string.h>
 #include "ECMemory/PoolScope.h"
-#include "ECPrivate/Block.h"
 
 ECPrivate::MemoryManager *g_memoryManager;
 
@@ -324,19 +323,6 @@ ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
     return poolSlots[i];
 }
 
-// From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
-
-namespace
-{
-// Bytes ahead of the payload (size word, tags, free-list links) and the footer
-// after it.
-enum
-{
-    kBlockHeaderSize = 0x10,
-    kBlockFooterSize = 8
-};
-
-} // namespace
 // FUNCTION: 0x004B9140
 bool __cdecl ECMemory::Statistics(unsigned int *a, unsigned int *b, const wchar_t **c, int poolId)
 {

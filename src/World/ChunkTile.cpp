@@ -109,7 +109,9 @@ __forceinline float LenSq(V4 &d)
 
 template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
 
-template __declspec(noinline) void std::vector<int>::resize(unsigned int);
+extern template void std::vector<int>::resize(unsigned int);
+extern template std::vector<Graphics::IRenderableNode *>::size_type std::vector<Graphics::IRenderableNode *>::size()
+    const;
 
 extern float g_cutoffFade;
 
@@ -485,10 +487,6 @@ void ChunkTile::RemoveOtherDetailModels(ChunkManager *layout)
 }
 
 } // namespace EC
-
-// From src/World/0x005CC7D0_EC_ChunkTile_SetModelOpacity.cpp
-template __declspec(noinline) std::vector<Graphics::IRenderableNode *>::size_type std::vector<
-    Graphics::IRenderableNode *>::size() const;
 
 namespace EC
 {

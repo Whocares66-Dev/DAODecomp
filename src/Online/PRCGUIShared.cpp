@@ -37,8 +37,6 @@ extern const float kPrcGuiSharedZero = 0.0f; // 0x00AEE578
 
 Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 
-bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
-
 Messages::ClassInfo GUI::DialogBoxClosedMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo RefreshBalanceAndEntitlementsMessage::s_classInfo = {-1, 0};
@@ -254,7 +252,7 @@ bool PRCGUIShared::HandleMessage(const RefreshBalanceAndEntitlementsMessage &)
             ContentManager *content = of->contentManager;
             if (content != 0)
             {
-                OnlineFeatures::RequestWalletBalance(content);
+                content->RequestWalletBalance();
             }
             of = EclipseGame::Get()->GetOnlineFeatures();
             DADM *d = &of->dadm;
@@ -322,7 +320,7 @@ bool PRCGUIShared::HandleMessage(const OpenTechnicalHelpMessage &)
         if (EclipseGame::Get() != 0)
         {
             ECBase::ECString url(*LocString(0x6150a).GetText());
-            OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+            EclipseGame::Get()->GetOnlineFeatures()->OpenWebPage(url);
             IGUISystem *guiSystem = g_clientExoApp->guiSystem;
             if (guiSystem != 0)
             {

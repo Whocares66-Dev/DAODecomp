@@ -77,7 +77,7 @@ unsigned int EC::ChunkManager::s_globalFlags;
 
 const double EC::ChunkManager::s_viewerJumpDistanceSquared = 900.0;
 
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+extern template bool std::vector<unsigned int>::empty() const;
 
 static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
                                                    const ECBase::ECString &objectName)

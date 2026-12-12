@@ -6,5 +6,9 @@
 class AnimationEvent : public AnimEvent
 {
   public:
+    AnimationEvent(unsigned int owner, const wchar_t *name, double time, const wchar_t *value, int type)
+        : AnimEvent(owner, name, time, value, type)
+    {
+    }
     int GetAnimationId();
 };
