@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <xmmintrin.h>
 
+struct Vector3f;
+class Quaternion;
 namespace Math
 {
 class PointUA4f;
@@ -26,8 +28,8 @@ class KeyTrack
     }
     void FindKeyPair(void *key0, void *key1, float *blend, unsigned short time, unsigned short *cache);
     float SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry);                    // 0x00811330
-    float *SampleRotation(float *out, unsigned short time, unsigned short *cache, const void *entry); // 0x008118D0
-    void *SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry);       // 0x00811A60
+    Quaternion SampleRotation(unsigned short time, unsigned short *cache, const void *entry);         // 0x008118D0
+    Vector3f SampleVector3Track(unsigned int time, unsigned short *cache, const float *scale);        // 0x00811A60
     Math::PointUA4f SampleVector4Track(unsigned int time, unsigned short *cache, void *entry);        // 0x00811B20
 };
 } // namespace Animation

@@ -6,21 +6,6 @@
 #include "Animation/AnimationTask.h"
 #include "Animation/RandomWaveController.h"
 #include "GraphicsStructures/Object.h"
-#include "Animation/ModelAnimationNode.h"
-
-namespace Animation
-{
-extern const unsigned char g_keySizeByTarget[12];
-
-void __cdecl DecodeRotation32(unsigned int packed, float *out);
-
-void __cdecl DecodeRotation48(unsigned short *packed, float *out);
-
-void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float *out);
-
-typedef ::Animation::KeyTrack KeyTrack;
-
-} // namespace Animation
 
 // From src/Animation/0x008154A0_Animation_AnimationTask_AnimationTask.cpp
 // FUNCTION: 0x008154A0
@@ -117,5 +102,3 @@ template <class T> void RandomWaveController<T>::Update(double delta)
 template class RandomWaveController<float>;
 
 } // namespace Animation
-
-// Points list at the list a struct field names, or empties it.

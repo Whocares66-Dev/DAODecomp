@@ -19,20 +19,6 @@
 
 namespace Animation
 {
-extern const unsigned char g_keySizeByTarget[12];
-
-void __cdecl DecodeRotation32(unsigned int packed, float *out);
-
-void __cdecl DecodeRotation48(unsigned short *packed, float *out);
-
-void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float *out);
-
-typedef ::Animation::KeyTrack KeyTrack;
-
-} // namespace Animation
-
-namespace Animation
-{
 extern const unsigned char g_keySizeByTarget[12] = {0x00, 0x12, 0x06, 0x08, 0x0A, 0x00,
                                                     0x0E, 0x12, 0x06, 0x06, 0x12, 0x00};
 

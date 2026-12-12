@@ -2,165 +2,123 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GraphicsPCH.h"
-#include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
-#include "GraphicsStructures/ObjectNodeSnaptoPointBlueprint.h"
-#include "GraphicsStructures/ObjectNodeUsePoint.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "GraphicsStructures/Object.h"
-#include "Math/VectorUA4f.h"
-#include <new>
-#include "GUI/HeadPreset.h"
-#include "Graphics/Batch.h"
-#include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
-#include "Math/Matrix4x4f.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Quaternion.h"
-#include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
+#include "Math/PointUA4f.h"
+#include "Math/Vector3f.h"
+#include "Quaternion.h"
 
-// From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x005657D0
-inline void GraphicsStructures::ExportValue::Set(float *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(float *source)
 {
     target = source;
     value = *source;
 }
 
-// From src/Rendering/0x00565A00_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A00
-void GraphicsStructures::ExportValue::InitScalar2(float *source, wchar_t *name)
+void GraphicsStructures::ExportValue::Init(float *source, const wchar_t *name)
 {
-    Set(source);
+    Init(source);
     unk18 = -1;
     unk1C = -1;
     this->name = name;
     value = *source;
 }
 
-// From src/Rendering/0x00565A30_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A30
-inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(void *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(Vector3f *source)
 {
-    target = (float *)source;
-    row = *(const __m128 *)source;
+    vectorTarget = source;
+    _mm_store_ps(&x, source->simd);
 }
 
-// From src/Rendering/0x00565A50_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A50
-inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(const float *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(Quaternion *source)
 {
-    target = (float *)source;
-    x = source[0];
-    y = source[1];
-    z = source[2];
-    w = source[3];
+    rotationTarget = source;
+    x = source->x;
+    y = source->y;
+    z = source->z;
+    w = source->w;
 }
 
-// From src/Rendering/0x00565A70_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A70
-inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(int *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(Math::PointUA4f *source)
 {
-    intTarget = source;
-    irow[0] = source[0];
-    irow[1] = source[1];
-    irow[2] = source[2];
-    irow[3] = source[3];
+    pointTarget = source;
+    memcpy(&x, source, sizeof(*source));
 }
 
-// From src/Rendering/0x00565D60_GraphicsStructures_ExportValue_operator.cpp
 // FUNCTION: 0x00565D60
 bool GraphicsStructures::ExportValue::operator<(const ExportValue &other) const
 {
-    const wchar_t *pwVar2;
-    const wchar_t *pwVar3;
+    const wchar_t *leftName;
+    const wchar_t *rightName;
     switch (other.valueType)
     {
     case 0:
-        pwVar3 = other.GetName<0>();
+        rightName = other.GetName<0>();
         break;
     case 1:
-        pwVar3 = other.GetName<1>();
+        rightName = other.GetName<1>();
         break;
     case 2:
-        pwVar3 = other.GetName<2>();
+        rightName = other.GetName<2>();
         break;
     case 3:
-        pwVar3 = other.GetName<3>();
+        rightName = other.GetName<3>();
         break;
     default:
-        pwVar3 = L"";
+        rightName = L"";
     }
     switch (valueType)
     {
     case 0:
-        pwVar2 = GetName<0>();
+        leftName = GetName<0>();
         break;
     case 1:
-        pwVar2 = GetName<1>();
+        leftName = GetName<1>();
         break;
     case 2:
-        pwVar2 = GetName<2>();
+        leftName = GetName<2>();
         break;
     case 3:
-        pwVar2 = GetName<3>();
+        leftName = GetName<3>();
         break;
     default:
-        pwVar2 = L"";
+        leftName = L"";
     }
-    return wcscmp(pwVar2, pwVar3) < 0;
+    return wcscmp(leftName, rightName) < 0;
 }
 
-// From src/Rendering/0x00565E50_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565E50
-void GraphicsStructures::ExportValue::Init2(void *source, wchar_t *name)
+void GraphicsStructures::ExportValue::Init(Vector3f *source, const wchar_t *name)
 {
     Init(source);
     unk18 = -1;
     unk1C = -1;
     this->name = name;
-    row = *(const __m128 *)source;
+    _mm_store_ps(&x, source->simd);
 }
 
-// From src/Rendering/0x00565E90_GraphicsStructures_ExportValue_Init.cpp
 // FUNCTION: 0x00565E90
-void GraphicsStructures::ExportValue::Init2(float *source, wchar_t *name)
-{
-    Init(const_cast<const float *>(source));
-    unk18 = -1;
-    unk1C = -1;
-    this->name = name;
-    x = source[0];
-    y = source[1];
-    z = source[2];
-    w = source[3];
-}
-
-// From src/Rendering/0x00565ED0_GraphicsStructures_ExportValue_ExportValue.cpp
-// FUNCTION: 0x00565ED0
-void GraphicsStructures::ExportValue::Init(int *source, wchar_t *name)
+void GraphicsStructures::ExportValue::Init(Quaternion *source, const wchar_t *name)
 {
     Init(source);
     unk18 = -1;
     unk1C = -1;
     this->name = name;
-    irow[0] = source[0];
-    irow[1] = source[1];
-    irow[2] = source[2];
-    irow[3] = source[3];
+    x = source->x;
+    y = source->y;
+    z = source->z;
+    w = source->w;
 }
 
-// folded in the exe with Stub::GetDword_0x20 (0x009601A0)
-template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::GetName() const
+// FUNCTION: 0x00565ED0
+void GraphicsStructures::ExportValue::Init(Math::PointUA4f *source, const wchar_t *name)
 {
-    return name;
+    Init(source);
+    unk18 = -1;
+    unk1C = -1;
+    this->name = name;
+    memcpy(&x, source, sizeof(*source));
 }
-
-template const wchar_t *GraphicsStructures::ExportValue::GetName<0>() const;
-
-template const wchar_t *GraphicsStructures::ExportValue::GetName<1>() const;
-
-template const wchar_t *GraphicsStructures::ExportValue::GetName<2>() const;
-
-template const wchar_t *GraphicsStructures::ExportValue::GetName<3>() const;

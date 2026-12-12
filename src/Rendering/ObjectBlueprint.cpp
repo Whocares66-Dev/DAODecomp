@@ -140,37 +140,38 @@ void GraphicsStructures::ObjectBlueprint::BuildExportValues(Object *object)
             switch (exp.controllerType)
             {
             case 0: {
-                void *p = object->GetRemoteMaterialField(exp.variableType, &unused);
+                Vector3f *p = static_cast<Vector3f *>(object->GetRemoteMaterialField(exp.variableType, &unused));
                 if (p != 0)
                 {
-                    val->Init2(p, const_cast<wchar_t *>(exp.name.c_str()));
+                    val->Init(p, exp.name.c_str());
                     val->valueType = 1;
                 }
                 break;
             }
             case 2: {
-                float *p = (float *)object->GetRemoteMaterialField(exp.variableType, &unused);
+                Quaternion *p = static_cast<Quaternion *>(object->GetRemoteMaterialField(exp.variableType, &unused));
                 if (p != 0)
                 {
-                    val->Init2(p, const_cast<wchar_t *>(exp.name.c_str()));
+                    val->Init(p, exp.name.c_str());
                     val->valueType = 2;
                 }
                 break;
             }
             case 3: {
-                float *p = (float *)object->GetRemoteMaterialField(exp.variableType, &unused);
+                float *p = static_cast<float *>(object->GetRemoteMaterialField(exp.variableType, &unused));
                 if (p != 0)
                 {
-                    val->InitScalar2(p, const_cast<wchar_t *>(exp.name.c_str()));
+                    val->Init(p, exp.name.c_str());
                     val->valueType = 0;
                 }
                 break;
             }
             case 9: {
-                int *p = (int *)object->GetRemoteMaterialField(exp.variableType, &unused);
+                Math::PointUA4f *p =
+                    static_cast<Math::PointUA4f *>(object->GetRemoteMaterialField(exp.variableType, &unused));
                 if (p != 0)
                 {
-                    val->Init(p, const_cast<wchar_t *>(exp.name.c_str()));
+                    val->Init(p, exp.name.c_str());
                     val->valueType = 3;
                 }
                 break;

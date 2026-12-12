@@ -2,8 +2,7 @@
 
 #include "PCH/AnimationPCH.h"
 #include "Animation/ModelAnimationNode.h"
-
-extern "C" void *memcpy(void *dst, const void *src, size_t count);
+#include <string.h>
 
 static inline float FastRecip(float x)
 {
@@ -13,48 +12,47 @@ static inline float FastRecip(float x)
     return rc;
 }
 
-// From src/Animation/0x00818490_Animation_KeyTrack_FindKeyPair.cpp
 // FUNCTION: 0x00818490
 void Animation::KeyTrack::FindKeyPair(void *key0, void *key1, float *blend, unsigned short time, unsigned short *cache)
 {
     unsigned short idx = *cache;
-    unsigned short *p7 = Key(idx);
-    unsigned short *p5 = Key((idx + 1) % (unsigned int)count);
-    int sd = (int)time - (int)*p7;
-    if ((0x7fff < abs(sd)) ^ (sd < 0))
+    const unsigned short *current = Key(idx);
+    const unsigned short *previous = Key((idx + 1) % (unsigned int)count);
+    int delta = time - *current;
+    if ((0x7fff < abs(delta)) ^ (delta < 0))
     {
-        if (time > *p7)
+        if (time > *current)
         {
             idx = (unsigned short)(count - 1);
-            p5 = p7;
-            p7 = Key(idx);
+            previous = current;
+            current = Key(idx);
         }
-        while (idx > 0 && *p7 > time)
+        while (idx > 0 && *current > time)
         {
             --idx;
-            p5 = p7;
-            p7 = Key(idx);
+            previous = current;
+            current = Key(idx);
         }
     }
     else
     {
-        if (time < *p7)
+        if (time < *current)
         {
-            p5 = p7;
-            p7 = (unsigned short *)data;
+            previous = current;
+            current = Key(0);
             idx = 0;
         }
-        while ((idx + 1) < count && *p7 < time)
+        while ((idx + 1) < count && *current < time)
         {
             ++idx;
-            p5 = p7;
-            p7 = Key(idx);
+            previous = current;
+            current = Key(idx);
         }
     }
-    float b = (float)((int)time - (int)*p5) * FastRecip((float)((int)*p7 - (int)*p5));
-    memcpy(key0, p5 + 1, stride - 2);
-    memcpy(key1, p7 + 1, stride - 2);
-    *blend = b;
+    float fraction = (time - *previous) * FastRecip(static_cast<float>(*current - *previous));
+    memcpy(key0, previous + 1, stride - 2);
+    memcpy(key1, current + 1, stride - 2);
+    *blend = fraction;
     *cache = idx;
 }
 

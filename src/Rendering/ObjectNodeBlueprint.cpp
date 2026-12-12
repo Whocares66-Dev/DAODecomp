@@ -61,11 +61,11 @@ void *GraphicsStructures::ExportValue::GetValuePointer()
     case 0:
         return target;
     case 1:
-        return target;
+        return vectorTarget;
     case 2:
-        return target;
+        return rotationTarget;
     case 3:
-        return target;
+        return pointTarget;
     default:
         return 0;
     }
@@ -328,23 +328,24 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
             switch (entry.controllerType)
             {
             case 0: {
-                void *source = node->GetExportValue(entry.variableType, &isObjectLevel);
+                Vector3f *source = static_cast<Vector3f *>(node->GetExportValue(entry.variableType, &isObjectLevel));
                 if (bound)
                     AddExportBinding(target, value.GetValuePointer(), source, 16);
                 else
                 {
-                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.Init(source, entry.name.c_str());
                     value.valueType = 1;
                 }
                 break;
             }
             case 2: {
-                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                Quaternion *source =
+                    static_cast<Quaternion *>(node->GetExportValue(entry.variableType, &isObjectLevel));
                 if (bound)
                     AddExportBinding(target, value.GetValuePointer(), source, 16);
                 else
                 {
-                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.Init(source, entry.name.c_str());
                     value.valueType = 2;
                 }
                 break;
@@ -355,18 +356,19 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
                     AddExportBinding(target, value.GetValuePointer(), source, 4);
                 else
                 {
-                    value.InitScalar2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.Init(source, entry.name.c_str());
                     value.valueType = 0;
                 }
                 break;
             }
             case 9: {
-                int *source = static_cast<int *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                Math::PointUA4f *source =
+                    static_cast<Math::PointUA4f *>(node->GetExportValue(entry.variableType, &isObjectLevel));
                 if (bound)
                     AddExportBinding(target, value.GetValuePointer(), source, 16);
                 else
                 {
-                    value.Init(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.Init(source, entry.name.c_str());
                     value.valueType = 3;
                 }
                 break;

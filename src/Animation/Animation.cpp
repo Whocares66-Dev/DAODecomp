@@ -4,19 +4,13 @@
 #include "PCH/AnimationPCH.h"
 #include "Animation/ModelAnimationNode.h"
 #include "Math/PointUA4f.h"
+#include "Math/Vector3f.h"
 #include "Math/Float4.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/ExportValue.h"
 
 namespace
 {
-inline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
-{
-    result.x = value.x * scalar;
-    result.y = value.y * scalar;
-    result.z = value.z * scalar;
-}
-
 inline float InverseRoot(float value)
 {
     float result;
@@ -112,43 +106,28 @@ void GraphicsStructures::ExportValue::AddScaledVector4(Math::PointUA4f *dest, co
 }
 
 // FUNCTION: 0x00811030
-void GraphicsStructures::ExportValue::AccumulateWeightedVector3(void *accum, void *sample, float *totalWeight,
-                                                                float weight)
+void GraphicsStructures::ExportValue::AccumulateWeightedVector3(Vector3f *accum, const Vector3f *sample,
+                                                                float *totalWeight, float weight)
 {
-    Math::Vector4f *a = (Math::Vector4f *)accum;
-    float *pw = totalWeight;
-    Math::Vector4f *s = (Math::Vector4f *)sample;
-    float tw = *pw;
-    Math::Vector4f t;
-    t.x = a->x * tw;
-    t.y = a->y * tw;
-    t.z = a->z * tw;
-    a->v = t.v;
-    float sum = *pw + weight;
-    *pw = sum;
-    Math::Vector4f t2;
-    ScaleXYZ(t2, *s, weight);
-    __m128 acc = _mm_add_ps(a->v, t2.v);
-    Math::Vector4f t3;
-    t3.v = acc;
-    float r = 1.0f / sum;
-    Math::Vector4f u;
-    ScaleXYZ(u, t3, r);
-    a->v = u.v;
+    float oldWeight = *totalWeight;
+    *accum = *accum * oldWeight;
+    float sum = *totalWeight + weight;
+    *totalWeight = sum;
+    Vector3f weighted(sample->x * weight, sample->y * weight, sample->z * weight);
+    Vector3f blended = *accum + weighted;
+    float inverse = 1.0f / sum;
+    *accum = blended * inverse;
 }
 
 // FUNCTION: 0x008110F0
-void GraphicsStructures::ExportValue::AddScaledVector3(void *dest, void *vec, float scale)
+void GraphicsStructures::ExportValue::AddScaledVector3(Vector3f *dest, const Vector3f *vec, float scale)
 {
-    const Math::Vector4f &source = *static_cast<const Math::Vector4f *>(vec);
-    Math::Vector4f scaled(source.x * scale, source.y * scale, source.z * scale);
-    Math::Vector4f *destination = static_cast<Math::Vector4f *>(dest);
-    destination->v = _mm_add_ps(destination->v, scaled.v);
+    dest->simd = _mm_add_ps(dest->simd, (*vec * scale).simd);
 }
 
 // FUNCTION: 0x00811130
-void *GraphicsStructures::ExportValue::AccumulateWeightedRotation(void *accum, void *quat, float *totalWeight,
-                                                                  float weight)
+void GraphicsStructures::ExportValue::AccumulateWeightedRotation(Quaternion *accum, const Quaternion *quat,
+                                                                 float *totalWeight, float weight)
 {
     *totalWeight = weight + *totalWeight;
     Quaternion buf;
@@ -157,43 +136,23 @@ void *GraphicsStructures::ExportValue::AccumulateWeightedRotation(void *accum, v
     buf.x = (float)((2.0 - d * buf.x) * buf.x);
     float y = (float)(buf.x * (2.0 - buf.x * d));
     float t = weight * y;
-    Quaternion *s =
-        Quaternion::Slerp(&buf, static_cast<const Quaternion *>(accum), static_cast<const Quaternion *>(quat), t);
-    float *out = static_cast<float *>(accum);
-    out[0] = s->x;
-    out[1] = s->y;
-    out[2] = s->z;
-    out[3] = s->w;
-    return s;
+    *accum = *Quaternion::Slerp(&buf, accum, quat, t);
 }
 
 // FUNCTION: 0x008111E0
-void GraphicsStructures::ExportValue::ComposeAdditiveRotation(void *dest, void *quat, float weight)
+void GraphicsStructures::ExportValue::ComposeAdditiveRotation(Quaternion *dest, const Quaternion *quat, float weight)
 {
-    Quaternion local_20;
-    Quaternion local_10;
-    local_20.x = 0.0f;
-    local_20.y = 0.0f;
-    local_20.z = 0.0f;
-    local_20.w = 1.0f;
-    Quaternion *p = Quaternion::Slerp(&local_10, &local_20, static_cast<const Quaternion *>(quat), weight);
-    local_20.x = p->x;
-    local_20.y = p->y;
-    local_20.z = p->z;
-    local_20.w = p->w;
-    Quaternion *r = Quaternion::Multiply(&local_10, local_20, *static_cast<const Quaternion *>(dest));
-    float *d = static_cast<float *>(dest);
-    d[0] = r->x;
-    d[1] = r->y;
-    d[2] = r->z;
-    d[3] = r->w;
+    Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
+    Quaternion result;
+    rotation = *Quaternion::Slerp(&result, &rotation, quat, weight);
+    *dest = *Quaternion::Multiply(&result, rotation, *dest);
 }
 
 // FUNCTION: 0x00811270
-float *GraphicsStructures::ExportValue::GetNeutralVector3()
+const Vector3f &GraphicsStructures::ExportValue::GetNeutralVector3()
 {
-    static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f);
-    return &s_zero.x;
+    static Vector3f s_zero;
+    return s_zero;
 }
 
 // FUNCTION: 0x008112A0
@@ -204,10 +163,10 @@ const Math::PointUA4f &GraphicsStructures::ExportValue::GetNeutralVector4()
 }
 
 // FUNCTION: 0x008112E0
-float *GraphicsStructures::ExportValue::GetNeutralRotation()
+const Quaternion &GraphicsStructures::ExportValue::GetNeutralRotation()
 {
     static Quaternion s_identity(0.0f, 0.0f, 0.0f, 1.0f);
-    return &s_identity.x;
+    return s_identity;
 }
 
 // FUNCTION: 0x00811330
@@ -362,20 +321,13 @@ void Animation::DecodeRotation64(unsigned __int64 q, float *out)
 }
 
 // FUNCTION: 0x008118D0
-float *Animation::KeyTrack::SampleRotation(float *out, unsigned short time, unsigned short *cache, const void *entry)
+Quaternion Animation::KeyTrack::SampleRotation(unsigned short time, unsigned short *cache, const void *entry)
 {
     float blend;
-    Quaternion key0;
-    Quaternion key1;
-
-    key0.x = 0.0f;
-    key0.y = 0.0f;
-    key0.z = 0.0f;
-    key0.w = 1.0f;
-    key1.w = 1.0f;
-    key1.x = 0.0f;
-    key1.y = 0.0f;
-    key1.z = 0.0f;
+    Quaternion key0(0.0f, 0.0f, 0.0f, 1.0f);
+    Quaternion key1(0.0f, 0.0f, 0.0f, 1.0f);
+    Quaternion result;
+    bool interpolate = true;
     if (stride == 0x12)
     {
         FindKeyPair(&key0, &key1, &blend, time, cache);
@@ -403,44 +355,29 @@ float *Animation::KeyTrack::SampleRotation(float *out, unsigned short time, unsi
     }
     else
     {
-        out[0] = key0.x;
-        out[1] = key0.y;
-        out[2] = key0.z;
-        out[3] = key0.w;
-        return out;
+        interpolate = false;
     }
-    Quaternion::Slerp((Quaternion *)out, &key0, &key1, blend);
-    return out;
+    if (interpolate)
+        Quaternion::Slerp(&result, &key0, &key1, blend);
+    else
+        result = key0;
+    return result;
 }
 
 // FUNCTION: 0x00811A60
-void *Animation::KeyTrack::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
+Vector3f Animation::KeyTrack::SampleVector3Track(unsigned int time, unsigned short *cache, const float *scale)
 {
     Math::Vector4f key0;
     Math::Vector4f key1;
     float blend;
-    FindKeyPair(&key0, &key1, &blend, (unsigned short)time, cache);
-    float *o = (float *)out;
-    const float *e = (const float *)entry;
-    o[0] = key0.x;
-    o[1] = key0.y;
-    o[2] = key0.z;
-    Math::Vector4f t1;
-    Math::Vector4f t2;
-    t1.x = blend * key1.x;
-    t1.y = blend * key1.y;
-    t1.z = blend * key1.z;
-    float nb = 1.0f - blend;
-    t2.x = nb * key0.x;
-    t2.y = nb * key0.y;
-    t2.z = nb * key0.z;
-    *(__m128 *)out = _mm_add_ps(t2.v, t1.v);
-    double oldx = o[0];
-    o[0] = e[0];
-    o[0] *= oldx;
-    o[1] = e[1] * o[1];
-    o[2] = e[2] * o[2];
-    return out;
+    FindKeyPair(&key0, &key1, &blend, static_cast<unsigned short>(time), cache);
+    Vector3f result(key0.x, key0.y, key0.z);
+    Vector3f right(blend * key1.x, blend * key1.y, blend * key1.z);
+    result = result * (1.0f - blend) + right;
+    result.x *= scale[0];
+    result.y *= scale[1];
+    result.z *= scale[2];
+    return result;
 }
 
 // FUNCTION: 0x00811B20

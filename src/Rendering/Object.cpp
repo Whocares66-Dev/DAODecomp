@@ -80,7 +80,6 @@ class ObjectNodeCrust;
 #include "ECBase/ECDynArrayOps.h"
 #include <string.h>
 #include "Animation/ModelAnimationNode.h"
-#include "Math/Float4.h"
 #include "Math/PointUA4f.h"
 #include "Gff4/FlatFile.h"
 #include "EC/ModelPlacementOverrides.h"
@@ -118,7 +117,7 @@ template <> Animation::BlendNode ECBase::ECDynArray<Animation::BlendNode>::s_def
 
 namespace
 {
-__forceinline void CopyRotation(Math::Float4 &dest, const float *src)
+__forceinline void CopyRotation(Quaternion &dest, const float *src)
 {
     dest.x = src[0];
     dest.y = src[1];
@@ -134,7 +133,7 @@ __forceinline void CopyRotation(float *dest, const float *src)
     dest[3] = src[3];
 }
 
-__forceinline void CopyRotation(float *dest, const Math::Float4 &src)
+__forceinline void CopyRotation(float *dest, const Quaternion &src)
 {
     dest[0] = src.x;
     dest[1] = src.y;
@@ -477,11 +476,11 @@ __forceinline bool IsTarget(const GraphicsStructures::ExportValue &value, const 
     case 0:
         return target == value.target;
     case 1:
-        return target == value.target;
+        return target == value.vectorTarget;
     case 2:
-        return target == value.target;
+        return target == value.rotationTarget;
     case 3:
-        return target == value.intTarget;
+        return target == value.pointTarget;
     default:
         _invalid_parameter_noinfo();
     }
@@ -1382,38 +1381,14 @@ unsigned int GraphicsStructures::Object::vf20()
 
 // FUNCTION: 0x00543F80 std::vector<GraphicsStructures::LightmapRecord>::empty
 
-namespace
-{
-__declspec(align(16)) struct RawVec
-{
-    float x, y, z, w;
-};
-
-__declspec(align(16)) struct ZeroVec4
-{
-    float x, y, z, w;
-    ZeroVec4() : x(0.0f), y(0.0f), z(0.0f)
-    {
-    }
-};
-
-} // namespace
-
-// From src/Animation/0x00543FC0_Animation_AccumulateOverrideVector3.cpp
 // FUNCTION: 0x00543FC0
-float GraphicsStructures::ExportValue::AccumulateOverrideVector3(void *out, ::Animation::ClipContribution *entries,
+float GraphicsStructures::ExportValue::AccumulateOverrideVector3(Vector3f *out, ::Animation::ClipContribution *entries,
                                                                  unsigned int count, ::Animation::TrackCursor *tracks,
                                                                  unsigned int base)
 {
-    ::Animation::BlendNode::Vector4 sample;
-    float total;
-    ::Animation::BlendNode::Vector4 scratch;
-    float *n = GetNeutralVector3();
-    sample.x = n[0];
-    sample.y = n[1];
-    sample.z = n[2];
-    total = 0.0f;
-    *(__m128 *)out = *(__m128 *)GetNeutralVector3();
+    Vector3f sample = GetNeutralVector3();
+    float total = 0.0f;
+    *out = GetNeutralVector3();
     for (unsigned int i = 0; i < count; i++)
     {
         int idx = entries[i].track;
@@ -1424,8 +1399,7 @@ float GraphicsStructures::ExportValue::AccumulateOverrideVector3(void *out, ::An
             ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
-                *(__m128 *)&sample =
-                    *(__m128 *)keys->SampleVector3Track(&scratch, entries[i].time, &track->key, &entries[i]);
+                sample = keys->SampleVector3Track(entries[i].time, &track->key, entries[i].scale);
                 AccumulateWeightedVector3(out, &sample, &total, weight);
             }
         }
@@ -1433,18 +1407,12 @@ float GraphicsStructures::ExportValue::AccumulateOverrideVector3(void *out, ::An
     return total;
 }
 
-// From src/Animation/0x00544090_Animation_ApplyAdditiveVector3.cpp
 // FUNCTION: 0x00544090
-void GraphicsStructures::ExportValue::ApplyAdditiveVector3(void *out, ::Animation::ClipContribution *entries,
+void GraphicsStructures::ExportValue::ApplyAdditiveVector3(Vector3f *out, ::Animation::ClipContribution *entries,
                                                            unsigned int count, ::Animation::TrackCursor *tracks,
                                                            unsigned int base)
 {
-    Math::Vector4f tmp;
-    Math::Vector4f cur;
-    float *nv = GetNeutralVector3();
-    cur.x = nv[0];
-    cur.y = nv[1];
-    cur.z = nv[2];
+    Vector3f cur = GetNeutralVector3();
     for (unsigned int i = 0; i < count; i++)
     {
         float scale = entries[i].weight;
@@ -1454,49 +1422,46 @@ void GraphicsStructures::ExportValue::ApplyAdditiveVector3(void *out, ::Animatio
             ::Animation::KeyTrack *k = track->keys;
             if (k != 0)
             {
-                cur.v = *(__m128 *)k->SampleVector3Track(&tmp, entries[i].time, &track->key, &entries[i]);
+                cur = k->SampleVector3Track(entries[i].time, &track->key, entries[i].scale);
                 AddScaledVector3(out, &cur, scale);
             }
         }
     }
 }
 
-// From src/Animation/0x00544140_Animation_BlendTreeVector3.cpp
 // FUNCTION: 0x00544140
-void GraphicsStructures::ExportValue::BlendTreeVector3(void *out, ::Animation::BlendNode *nodes, unsigned int count,
+void GraphicsStructures::ExportValue::BlendTreeVector3(Vector3f *out, ::Animation::BlendNode *nodes, unsigned int count,
                                                        ::Animation::TrackCursor *tracks, unsigned int base)
 {
-    ZeroVec4 accum;
-    ZeroVec4 v;
+    Vector3f accum;
+    Vector3f v;
     float total = 0.0f;
-    *(__m128 *)out = *(__m128 *)&x;
+    out->simd = *(__m128 *)&x;
     for (unsigned int i = 0; i < count; i++)
     {
         ::Animation::BlendNode *node = &nodes[i];
         if (node->childCount == 0)
         {
             ::Animation::TrackCursor *t = &tracks[node->track + base];
-            RawVec tmp;
             if (t->keys != 0)
-                *(__m128 *)node->rotation =
-                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, &t->key, node->sample);
+                _mm_store_ps(node->rotation, t->keys->SampleVector3Track(node->time, &t->key, node->sample).simd);
             else
-                *(__m128 *)node->rotation = *(__m128 *)&x;
+                _mm_store_ps(node->rotation, *(__m128 *)&x);
         }
         else
         {
-            *(__m128 *)&accum = *(__m128 *)nodes[node->firstChild].rotation;
+            accum.simd = *(__m128 *)nodes[node->firstChild].rotation;
             total = nodes[node->firstChild].weight;
             for (unsigned int k = 1; k < node->childCount; k++)
             {
-                *(__m128 *)&v = *(__m128 *)nodes[node->firstChild + k].rotation;
+                v.simd = *(__m128 *)nodes[node->firstChild + k].rotation;
                 AccumulateWeightedVector3(&accum, &v, &total, nodes[node->firstChild + k].weight);
             }
-            *(__m128 *)node->rotation = *(__m128 *)&accum;
+            _mm_store_ps(node->rotation, accum.simd);
         }
     }
     if (count > 0)
-        *(__m128 *)out = *(__m128 *)nodes[count - 1].rotation;
+        out->simd = *(__m128 *)nodes[count - 1].rotation;
 }
 
 // FUNCTION: 0x00544270
@@ -1600,25 +1565,13 @@ void GraphicsStructures::ExportValue::BlendTreeFloat(float *out, ::Animation::Bl
 }
 
 // FUNCTION: 0x00544510
-float GraphicsStructures::ExportValue::BlendRotations(void *outValue, ::Animation::ClipContribution *entries,
+float GraphicsStructures::ExportValue::BlendRotations(Quaternion *out, ::Animation::ClipContribution *entries,
                                                       unsigned int count, ::Animation::TrackCursor *tracks,
                                                       unsigned int trackBase)
 {
-    float *out = (float *)outValue;
-    float total;
-    ::Animation::BlendNode::Vector4 sample;
-    ::Animation::BlendNode::Vector4 buf;
-    float *n = GetNeutralRotation();
-    sample.x = n[0];
-    sample.y = n[1];
-    sample.z = n[2];
-    sample.w = n[3];
-    total = 0.0f;
-    n = GetNeutralRotation();
-    out[0] = n[0];
-    out[1] = n[1];
-    out[2] = n[2];
-    out[3] = n[3];
+    Quaternion sample = GetNeutralRotation();
+    float total = 0.0f;
+    *out = GetNeutralRotation();
     for (unsigned int i = 0; i < count; i++)
     {
         unsigned int idx = entries[i].track;
@@ -1629,11 +1582,7 @@ float GraphicsStructures::ExportValue::BlendRotations(void *outValue, ::Animatio
             ::Animation::KeyTrack *keys = track->keys;
             if (keys != 0)
             {
-                float *s = keys->SampleRotation(&buf.x, entries[i].time, &track->key, &entries[i]);
-                sample.x = s[0];
-                sample.y = s[1];
-                sample.z = s[2];
-                sample.w = s[3];
+                sample = keys->SampleRotation(entries[i].time, &track->key, &entries[i]);
                 AccumulateWeightedRotation(out, &sample, &total, weight);
             }
         }
@@ -1642,17 +1591,11 @@ float GraphicsStructures::ExportValue::BlendRotations(void *outValue, ::Animatio
 }
 
 // FUNCTION: 0x00544620
-void GraphicsStructures::ExportValue::ApplyAdditiveRotation(void *output, ::Animation::ClipContribution *entries,
+void GraphicsStructures::ExportValue::ApplyAdditiveRotation(Quaternion *output, ::Animation::ClipContribution *entries,
                                                             unsigned int count, ::Animation::TrackCursor *tracks,
                                                             unsigned int base)
 {
-    float *n = GetNeutralRotation();
-    ::Animation::BlendNode::Vector4 sample;
-    ::Animation::BlendNode::Vector4 buf;
-    sample.x = n[0];
-    sample.y = n[1];
-    sample.z = n[2];
-    sample.w = n[3];
+    Quaternion sample = GetNeutralRotation();
     for (unsigned int i = 0; i < count; i++)
     {
         float weight = entries[i].weight;
@@ -1662,11 +1605,7 @@ void GraphicsStructures::ExportValue::ApplyAdditiveRotation(void *output, ::Anim
             ::Animation::KeyTrack *keys = track->keys;
             if (keys)
             {
-                n = keys->SampleRotation(&buf.x, entries[i].time, &track->key, &entries[i]);
-                sample.x = n[0];
-                sample.y = n[1];
-                sample.z = n[2];
-                sample.w = n[3];
+                sample = keys->SampleRotation(entries[i].time, &track->key, &entries[i]);
                 ComposeAdditiveRotation(output, &sample, weight);
             }
         }
@@ -1674,23 +1613,14 @@ void GraphicsStructures::ExportValue::ApplyAdditiveRotation(void *output, ::Anim
 }
 
 // FUNCTION: 0x00544700
-void GraphicsStructures::ExportValue::BlendTreeRotation(void *output, ::Animation::BlendNode *nodes, unsigned int count,
-                                                        ::Animation::TrackCursor *tracks, unsigned int base)
+void GraphicsStructures::ExportValue::BlendTreeRotation(Quaternion *output, ::Animation::BlendNode *nodes,
+                                                        unsigned int count, ::Animation::TrackCursor *tracks,
+                                                        unsigned int base)
 {
-    Math::Float4 sample;
-    Math::Float4 accum;
-    float total;
-    Math::Float4 &out = *static_cast<Math::Float4 *>(output);
-    CopyRotation(out, &x);
-    accum.x = 0.0f;
-    accum.y = 0.0f;
-    accum.z = 0.0f;
-    accum.w = 1.0f;
-    sample.x = 0.0f;
-    sample.y = 0.0f;
-    sample.z = 0.0f;
-    sample.w = 1.0f;
-    *(&total) = 0.0f;
+    CopyRotation(*output, &x);
+    Quaternion accum(0.0f, 0.0f, 0.0f, 1.0f);
+    Quaternion sample(0.0f, 0.0f, 0.0f, 1.0f);
+    float total = 0.0f;
     {
         ::Animation::BlendNode *node = nodes;
         for (unsigned int i = 0; i < count; ++i)
@@ -1700,10 +1630,7 @@ void GraphicsStructures::ExportValue::BlendTreeRotation(void *output, ::Animatio
                 ::Animation::TrackCursor *track = &tracks[node->track + base];
                 if (track->keys != 0)
                 {
-                    Math::Float4 buffer;
-                    const Math::Float4 *rotation = (const Math::Float4 *)(track->keys->SampleRotation(
-                        &buffer.x, node->time, &track->key, node->sample));
-                    CopyRotation(node->rotation, *rotation);
+                    CopyRotation(node->rotation, track->keys->SampleRotation(node->time, &track->key, node->sample));
                 }
                 else
                 {
@@ -1731,7 +1658,7 @@ void GraphicsStructures::ExportValue::BlendTreeRotation(void *output, ::Animatio
         }
     }
     if (count > 0)
-        CopyRotation(out, nodes[count - 1].rotation);
+        CopyRotation(*output, nodes[count - 1].rotation);
 }
 
 // FUNCTION: 0x005448C0
@@ -1824,7 +1751,6 @@ void GraphicsStructures::ExportValue::BlendTreeVector4(Math::PointUA4f *out, ::A
 
 // FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
 
-// From src/Animation/0x00544E20_Animation_UpdateVectorController.cpp
 // FUNCTION: 0x00544E20
 void GraphicsStructures::ExportValue::UpdateVectorController(
     ::Animation::BlendNode *nodes, unsigned int nodeCount, ::Animation::ClipContribution *overrides,
@@ -1832,18 +1758,10 @@ void GraphicsStructures::ExportValue::UpdateVectorController(
     ::Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride, const Math::Vector4f *animationScale,
     unsigned int trackBase)
 {
-    RawVec a;
-    RawVec b;
     if (AnyTrackHasKey(tracks, trackCount, trackStride, trackBase) == 1)
     {
-        float *n = GetNeutralVector3();
-        a.x = n[0];
-        a.y = n[1];
-        a.z = n[2];
-        n = GetNeutralVector3();
-        b.x = n[0];
-        b.y = n[1];
-        b.z = n[2];
+        Vector3f a = GetNeutralVector3();
+        Vector3f b = GetNeutralVector3();
         float w = AccumulateOverrideVector3(&a, overrides, overrideCount, tracks, trackBase);
         if (w < 1.0f)
         {
@@ -1857,10 +1775,10 @@ void GraphicsStructures::ExportValue::UpdateVectorController(
         }
         else
         {
-            *(__m128 *)&b = *(__m128 *)&a;
+            b = a;
         }
         ApplyAdditiveVector3(&b, additives, additiveCount, tracks, trackBase);
-        *(__m128 *)target = *(__m128 *)&b;
+        *vectorTarget = b;
     }
 }
 
@@ -1905,44 +1823,27 @@ void GraphicsStructures::ExportValue::UpdateRotationController(
     ::Animation::TrackCursor *tracks, unsigned int trackCount, int trackStride, const Math::Vector4f *animationScale,
     unsigned int trackBase)
 {
-    float a[4];
-    float b[4];
     if (AnyTrackHasKey(tracks, trackCount, trackStride, trackBase) == 1)
     {
-        float *n = GetNeutralRotation();
-        a[0] = n[0];
-        a[1] = n[1];
-        a[2] = n[2];
-        a[3] = n[3];
-        n = GetNeutralRotation();
-        b[0] = n[0];
-        b[1] = n[1];
-        b[2] = n[2];
-        b[3] = n[3];
-        float w = BlendRotations(a, overrides, overrideCount, tracks, trackBase);
+        Quaternion a = GetNeutralRotation();
+        Quaternion b = GetNeutralRotation();
+        float w = BlendRotations(&a, overrides, overrideCount, tracks, trackBase);
         if (w < 1.0f)
         {
-            BlendTreeRotation(b, nodes, nodeCount, tracks, trackBase);
+            BlendTreeRotation(&b, nodes, nodeCount, tracks, trackBase);
             if (w > 0.0f)
             {
                 float weight = w;
                 float total = 1.0f - w;
-                AccumulateWeightedRotation(b, a, &total, weight);
+                AccumulateWeightedRotation(&b, &a, &total, weight);
             }
         }
         else
         {
-            b[0] = a[0];
-            b[1] = a[1];
-            b[2] = a[2];
-            b[3] = a[3];
+            b = a;
         }
-        ApplyAdditiveRotation(b, additives, additiveCount, tracks, trackBase);
-        float *o = target;
-        o[0] = b[0];
-        o[1] = b[1];
-        o[2] = b[2];
-        o[3] = b[3];
+        ApplyAdditiveRotation(&b, additives, additiveCount, tracks, trackBase);
+        *rotationTarget = b;
     }
 }
 
@@ -1973,7 +1874,7 @@ void GraphicsStructures::ExportValue::UpdateVector4Controller(
             b = a;
         }
         ApplyAdditiveVector4(&b, additives, additiveCount, tracks, trackBase);
-        memcpy(target, &b, sizeof(b));
+        *pointTarget = b;
     }
 }
 

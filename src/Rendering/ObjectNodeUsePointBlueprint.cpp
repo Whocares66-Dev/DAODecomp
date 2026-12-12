@@ -19,7 +19,6 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/ModelExport.h"
-#include "GraphicsStructures/ExportValue.h"
 
 template <> inline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
 {
@@ -164,16 +163,4 @@ void GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetMemoryFootprint(int 
     ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
     main += baseMain;
     other += baseOther;
-}
-
-// Folded in the exe with GraphicsStructures::ExportValue::Init(void *) (0x00565A30).
-GraphicsStructures::ExportValue::ExportValue(void *source)
-{
-    Init(source);
-}
-
-// Folded in the exe with GraphicsStructures::ExportValue::Init(int *) (0x00565A70).
-GraphicsStructures::ExportValue::ExportValue(int *source)
-{
-    Init(source);
 }
