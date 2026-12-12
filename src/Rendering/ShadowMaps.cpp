@@ -369,7 +369,7 @@ void Renderer::ShadowMaps::Partition::BuildFrustum(ICameraInternal *camera, floa
 
     float aspect = camera->GetAspectRatio();
     float halfFov = camera->GetFieldOfView() * 0.5f;
-    float halfTan = static_cast<float>(tan(static_cast<double>(halfFov)));
+    float halfTan = tan(static_cast<double>(halfFov));
     float nearHeight, nearWidth, farHeight, farWidth;
     nearHeight = halfTan * sliceStart;
     nearWidth = aspect * nearHeight;
@@ -520,10 +520,10 @@ void SetLightDirection(const Math::Float4 &direction)
     Math::Vector4f *n = Vector3::Normalized(&out, &in);
     float limit = s_lightAngleLimit;
     s_lightDirection.v = n->v;
-    float angle = static_cast<float>(acos(static_cast<double>(s_lightDirection.z)));
+    float angle = acos(s_lightDirection.z);
     if (angle > limit)
     {
-        s_lightDirection.z = -static_cast<float>(cos(static_cast<double>(limit)));
+        s_lightDirection.z = -cos(limit);
         n = Vector3::Normalized(&out, &s_lightDirection);
         s_lightDirection.v = n->v;
     }
@@ -543,25 +543,25 @@ void SetLightDirection(const Math::Float4 &direction)
     n = Vector3::Normalized(&r, &out);
     out.v = n->v;
 
-    Math::Matrix4x4f::Row rows[4];
-    rows[0].x = out.x;
-    rows[0].y = out.y;
-    rows[0].z = out.z;
-    rows[0].w = 0.0f;
-    rows[1].x = in.x;
-    rows[1].y = in.y;
-    rows[1].z = in.z;
-    rows[1].w = 0.0f;
-    rows[2].x = -d.x;
-    rows[2].y = -d.y;
-    rows[2].z = -d.z;
-    rows[2].w = 0.0f;
-    rows[3].x = 0.0f;
-    rows[3].y = 0.0f;
-    rows[3].z = 0.0f;
-    rows[3].w = 1.0f;
+    Math::Matrix4x4f basis;
+    basis.row0.x = out.x;
+    basis.row0.y = out.y;
+    basis.row0.z = out.z;
+    basis.row0.w = 0.0f;
+    basis.row1.x = in.x;
+    basis.row1.y = in.y;
+    basis.row1.z = in.z;
+    basis.row1.w = 0.0f;
+    basis.row2.x = -d.x;
+    basis.row2.y = -d.y;
+    basis.row2.z = -d.z;
+    basis.row2.w = 0.0f;
+    basis.row3.x = 0.0f;
+    basis.row3.y = 0.0f;
+    basis.row3.z = 0.0f;
+    basis.row3.w = 1.0f;
     Math::Matrix4x4f temp;
-    s_lightViewMatrix = temp = &rows[0].x;
+    s_lightViewMatrix = temp = basis.m;
 }
 
 // FUNCTION: 0x00452CB0
@@ -1284,16 +1284,6 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-static inline void SetShadowWidth(FBRenderTargetResource *resource, int width)
-{
-    resource->width = width;
-}
-
-static inline void SetShadowHeight(FBRenderTargetResource *resource, int height)
-{
-    resource->height = height;
-}
-
 // FUNCTION: 0x00454F60
 void CreateTargets()
 {
@@ -1314,8 +1304,10 @@ void CreateTargets()
             const wchar_t *textureName = name.c_str();
             FBRenderTargetResource *resource =
                 static_cast<FBRenderTargetResource *>(CreateFrameBufferResource(textureName, 0));
-            SetShadowWidth(resource, s_partitionDescriptions[i].mapSize);
-            SetShadowHeight(resource, s_partitionDescriptions[i].mapSize);
+            int width = s_partitionDescriptions[i].mapSize;
+            resource->width = width;
+            int height = s_partitionDescriptions[i].mapSize;
+            resource->height = height;
             resource->SetFormat(s_partitionDescriptions[i].format);
             resource->SetDepthFormat(0x1c);
             if (resource->Create())

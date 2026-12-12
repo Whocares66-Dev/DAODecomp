@@ -36,7 +36,7 @@ bool WideStringStream::AtEnd()
 
 // Reads a number from the wide stream and keeps its low byte.
 // FUNCTION: 0x004D29F0
-std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value)
+std::wistream &__cdecl operator>>(std::wistream &stream, unsigned char &value)
 {
     unsigned int number = 0;
     stream >> number;

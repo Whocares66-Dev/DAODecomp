@@ -225,7 +225,6 @@ class GFxIMECandidateListStyle : public GNewOverrideBase
 class GFxIMEManager : public GFxState
 {
     friend class GFxMovieRoot;
-    friend bool __fastcall FUN_009AE730(const GFxIMEManager *self);
 
     class GFxIMEManagerImpl *pImpl;
 
@@ -272,7 +271,7 @@ class GFxIMEManager : public GFxState
 
     bool IsTextFieldFocused(GFxASCharacter *ptextfield) const;
 
-    bool IsCandidateListLoaded() const;
+    bool IsCandidateListLoaded() const; // 0x009AE730
 
     void SetIMEMoviePath(const char *pcandidateSwfPath);
 

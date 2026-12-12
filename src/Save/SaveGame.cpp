@@ -415,6 +415,20 @@ Gff4::BlockRef Gff4::Handle::ResolveReference()
     return r;
 }
 
+static inline bool IsScalarField(Gff4::TypeWord type)
+{
+    bool isList = ((type >> 31) & 1) != 0;
+    if (isList)
+        return false;
+    bool isReference = ((type >> 29) & 1) != 0;
+    if (isReference)
+        return false;
+    bool isStruct = ((type >> 30) & 1) != 0;
+    if (isStruct)
+        return false;
+    return true;
+}
+
 // FUNCTION: 0x006432A0
 void Gff4::BlockRef::SetWideString(int fieldId, const wchar_t **text)
 {
@@ -423,17 +437,10 @@ void Gff4::BlockRef::SetWideString(int fieldId, const wchar_t **text)
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
+        Gff4::TypeWord type = field->typeWord;
+        if (!IsScalarField(type))
             return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) == 0xe)
+        if ((type & 0xffff) == 0xe)
         {
             block->SetStringPtr(GetFieldOffset(field) + blockOffset, text);
         }
@@ -452,7 +459,7 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
         bool ref = (tw.value & 0x20000000) != 0;
         if (ref)
         {
-            tw.value &= 0xdfffffff;
+            tw.value &= ~0x20000000u;
             return Gff4::Handle(block, GetFieldOffset(field) + blockOffset, tw);
         }
     }
@@ -467,17 +474,10 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &v
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
+        Gff4::TypeWord type = field->typeWord;
+        if (!IsScalarField(type))
             return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) != 6)
+        if ((type & 0xffff) != 6)
             return;
         block->WriteUInt64(GetFieldOffset(field) + blockOffset, &value);
     }
@@ -529,22 +529,21 @@ fail:
 // FUNCTION: 0x006434F0
 void SaveGame::StampVersion()
 {
-    Gff4::BlockRef local_c;
-    int local_10;
-    unsigned char local_11;
+    Gff4::BlockRef version;
+    int number;
+    unsigned char cheatUsed;
 
-    GetVersionStruct(&local_c);
-    if (local_c.block != 0)
+    GetVersionStruct(&version);
+    if (version.block != 0)
     {
-        local_10 = EngineServices::GetBuildVersion()->GetBuildNumber();
-        local_c.SetInt32(Gff4::FieldId::SavegameBuildNumber, local_10);
-        local_10 = 1;
-        local_c.SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, local_10);
-        bool bVar1 = local_c.HasField(Gff4::FieldId::SavegameCheatUsed);
-        if (bVar1)
+        number = EngineServices::GetBuildVersion()->GetBuildNumber();
+        version.SetInt32(Gff4::FieldId::SavegameBuildNumber, number);
+        number = 1;
+        version.SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, number);
+        if (version.HasField(Gff4::FieldId::SavegameCheatUsed))
         {
-            local_11 = 0;
-            local_c.SetUInt8(Gff4::FieldId::SavegameCheatUsed, local_11);
+            cheatUsed = 0;
+            version.SetUInt8(Gff4::FieldId::SavegameCheatUsed, cheatUsed);
         }
     }
 }
@@ -641,7 +640,7 @@ float CreatureProperties::GetModifier(unsigned int id)
 // FUNCTION: 0x00643980
 unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset, TypeWord typeWord)
 {
-    if (offset + 8 <= this->size)
+    if (offset + sizeof(unsigned long long) <= size)
     {
         return Gff4::Block::ReadUInt64(this, offset);
     }
@@ -1085,8 +1084,7 @@ ECBase::ECString SaveGame::GetCampaignResource()
     image.GetRootStructReader(&root);
     if (root.dataPtr != 0)
     {
-        Gff4::TemplateView tmpl;
-        Gff4::Field *desc = root.GetTemplateView(&tmpl)->FindFieldById(Gff4::FieldId::SavegameCampaign);
+        Gff4::Field *desc = FindField(root, Gff4::FieldId::SavegameCampaign);
         Gff4::StructReader field = root.GetStructField(desc);
         if (field.dataPtr != 0)
         {
@@ -1114,7 +1112,6 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
     Gff4::ImageView image(data, size);
     Gff4::StructReader root;
 
-    Gff4::TemplateView tv;
     int buildNumber = -1;
     bool result;
 
@@ -1122,7 +1119,7 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
     if (root.dataPtr == 0)
         goto fail;
     {
-        Gff4::Field *versionField = root.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameVersion);
+        Gff4::Field *versionField = FindField(root, Gff4::FieldId::SavegameVersion);
         Gff4::StructReader section = root.GetStructField(versionField);
         if (section.dataPtr == 0)
             goto fail;
@@ -1130,19 +1127,17 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
             int saveVersion;
             {
                 unsigned int defaultValue = buildNumber;
-                Gff4::Field *buildField =
-                    section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
+                Gff4::Field *buildField = FindField(section, Gff4::FieldId::SavegameBuildNumber);
                 buildNumber = section.ReadDword(buildField, &defaultValue);
             }
             {
                 unsigned int defaultValue = 0xffffffff;
-                Gff4::Field *internalVersionField =
-                    section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
+                Gff4::Field *internalVersionField = FindField(section, Gff4::FieldId::SavegameSaveVersionInternal);
                 saveVersion = section.ReadDword(internalVersionField, &defaultValue);
             }
             {
                 unsigned char defaultValue = 0;
-                Gff4::Field *cheatField = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
+                Gff4::Field *cheatField = FindField(section, Gff4::FieldId::SavegameCheatUsed);
                 section.ReadByte(cheatField, &defaultValue);
             }
             if (saveVersion == -1)
@@ -1671,11 +1666,11 @@ unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile *file)
 // FUNCTION: 0x006478B0
 unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
 {
-    unsigned int uVar1 = AIMaster::DefineSaveStruct(file);
-    unsigned int uVar2 = EC::WorldTimer::DefineSaveStruct(file);
+    unsigned int aiMasterType = AIMaster::DefineSaveStruct(file);
+    unsigned int worldTimerType = EC::WorldTimer::DefineSaveStruct(file);
     Gff4::Template tmpl(0x54534d47);
-    AddField(tmpl, Gff4::FieldId::SavegameWorldTimer, uVar2 | 0x40000000);
-    AddField(tmpl, Gff4::FieldId::SavegameAIMaster, uVar1 | 0x40000000);
+    AddField(tmpl, Gff4::FieldId::SavegameWorldTimer, worldTimerType | 0x40000000);
+    AddField(tmpl, Gff4::FieldId::SavegameAIMaster, aiMasterType | 0x40000000);
     AddField(tmpl, Gff4::FieldId::SavegameEffectStartingID, 5U);
     return file->AddTemplate(&tmpl);
 }
@@ -1854,11 +1849,11 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
 // FUNCTION: 0x00648460
 unsigned int SaveGame::BuildStorySoFarTemplate(Gff4::RootedFile *file)
 {
-    unsigned int uVar1 = BuildStoryEventTemplate(file);
-    unsigned int uVar2 = BuildStoryLevelUpTemplate(file);
+    unsigned int eventType = BuildStoryEventTemplate(file);
+    unsigned int levelUpType = BuildStoryLevelUpTemplate(file);
     Gff4::Template tmpl(0x31465353);
-    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarEventList, uVar1 | 0xc0000000);
-    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarLevelUpList, uVar2 | 0xc0000000);
+    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarEventList, eventType | 0xc0000000);
+    AddField(tmpl, Gff4::FieldId::SavegameStorySoFarLevelUpList, levelUpType | 0xc0000000);
     return file->AddTemplate(&tmpl);
 }
 
@@ -1867,18 +1862,18 @@ unsigned char SaveGame::BuildRootTemplate(Gff4::RootedFile *file)
 {
     unsigned int moduleType = Gff4::DefineModuleStruct(file);
     CCArea::BuildSaveTemplate(file);
-    unsigned int uVar3 = Gff4::DefinePlayerStruct(file);
-    unsigned int uVar4 = CCParty::DefineSaveStruct(file);
-    unsigned int uVar5 = BuildGameStateTemplate(file);
-    unsigned int uVar6 = BuildVersionTemplate(file);
+    unsigned int playerType = Gff4::DefinePlayerStruct(file);
+    unsigned int partyType = CCParty::DefineSaveStruct(file);
+    unsigned int gameStateType = BuildGameStateTemplate(file);
+    unsigned int versionType = BuildVersionTemplate(file);
     Gff4::Template local(0);
     AddField(local, Gff4::FieldId::SavegameCampaign, moduleType | 0x40000000);
     AddField(local, Gff4::FieldId::SavegameAreaList, 0xa000ffff);
-    AddField(local, Gff4::FieldId::SavegamePlayerchar, uVar3 | 0x40000000);
-    AddField(local, Gff4::FieldId::SavegamePartyList, uVar4 | 0x40000000);
-    AddField(local, Gff4::FieldId::SavegameGameState, uVar5 | 0x40000000);
+    AddField(local, Gff4::FieldId::SavegamePlayerchar, playerType | 0x40000000);
+    AddField(local, Gff4::FieldId::SavegamePartyList, partyType | 0x40000000);
+    AddField(local, Gff4::FieldId::SavegameGameState, gameStateType | 0x40000000);
     WorldDatabase::DefineSaveStruct(&local, file);
-    AddField(local, Gff4::FieldId::SavegameVersion, uVar6 | 0x40000000);
+    AddField(local, Gff4::FieldId::SavegameVersion, versionType | 0x40000000);
     AddField(local, Gff4::FieldId::SavegameAddinsList, BuildAddInTemplate(file) | 0xc0000000);
     AddField(local, Gff4::FieldId::SavegameStorySoFar, BuildStorySoFarTemplate(file) | 0x40000000);
     file->DefineRootTemplate(&local);
@@ -1892,8 +1887,8 @@ bool SaveGame::PrepareTemplates()
     if (saveFile != 0)
     {
         Gff4::BlockRef version;
-        unsigned int local_10 = 0;
-        int n = GetVersionStruct(&version)->GetRawDword(Gff4::FieldId::SavegameSaveVersionInternal, local_10);
+        unsigned int defaultVersion = 0;
+        int n = GetVersionStruct(&version)->GetRawDword(Gff4::FieldId::SavegameSaveVersionInternal, defaultVersion);
         if (n >= 1)
         {
             if (BuildRootTemplate(saveFile) == 0)

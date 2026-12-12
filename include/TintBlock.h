@@ -13,12 +13,6 @@ class TintBlock
     TintBlock();                                   // 0x00748280
     TintBlock(const TintBlock &src);               // 0x0069EC70
     TintBlock &operator=(const TintBlock &source); // 0x0069F6A0
-    static void __thiscall CopyColors(void *context, TintBlock *dest,
-                                      TintBlock *source); // 0x007481A0
-    static void __thiscall CopySkinColor(void *context, TintBlock *dest,
-                                         TintBlock *source); // 0x007488F0
-    static void __thiscall CopyOtherColors(void *context, TintBlock *dest,
-                                           TintBlock *source); // 0x00748930
 
     ECBase::ECString name;        // +0x0
     Math::VectorUA4f colours[10]; // +0x1C

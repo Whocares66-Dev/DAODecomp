@@ -50,7 +50,7 @@ extern "C" void _ReadBarrier();
 static inline int RandomRange(int low, int high)
 {
     g_randomSymmetricSeed = g_randomSymmetricSeed * 0x343fd + 0x269ec3;
-    int value = (int)(g_randomSymmetricSeed >> 16 & 0x7fff);
+    int value = (g_randomSymmetricSeed >> 16) & 0x7fff;
     return value % (high - low + 1) + low;
 }
 
@@ -64,39 +64,34 @@ float CCArea::GetGroundHeight(const Math::Vector4f *position)
 int RandomSymmetric(int n)
 {
     g_randomSymmetricSeed = g_randomSymmetricSeed * 0x343fd + 0x269ec3;
-    int r = (int)((g_randomSymmetricSeed >> 0x10) & 0x7fff);
+    int r = (g_randomSymmetricSeed >> 16) & 0x7fff;
     return r % (n * 2) - n;
 }
 
 // FUNCTION: 0x0073D570
-int CCArea::CreatureContactTest(MovementPath *mover, const float *position, unsigned int id, float x, float y,
-                                float radius, int distanceMode, int discMode, unsigned int *outId)
+int CCArea::CreatureContactTest(MovementPath *mover, const Math::Vector4f *position, unsigned int id, float x, float y,
+                                float radius, int limitToStartRadii, int testWalkTarget, unsigned int *outId)
 {
-    if (distanceMode != 0)
+    if (limitToStartRadii != 0)
     {
         Math::Vector4f c;
         c.x = x;
         c.y = y;
         c.z = 0.0f;
         Math::Vector4f d;
-        d.v = _mm_sub_ps(_mm_load_ps(position), c.v);
+        d.v = _mm_sub_ps(position->v, c.v);
         float dx = d.x;
         float dy = d.y;
         float dz = d.z;
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        if (dist > radius)
-        {
-        }
-        else
-        {
+        if (!(dist > radius))
             goto yes;
-        }
     }
     if (outId != 0)
     {
         *outId = id;
     }
-    if (discMode == 1 && mover != 0)
+    if (testWalkTarget == 1 && mover != 0)
     {
         unsigned int moverId = mover->targetId;
         CClientExoApp *app = g_clientExoApp;
@@ -235,7 +230,7 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                     {
                         Math::Vector4f endpoint(minx, miny, 0.0f);
                         if (Vector3::Magnitude(Sub(endpoint, p)) <= radius &&
-                            !CreatureContactTest(path, &p.x, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
+                            !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
                                                  blocker))
                             return false;
                     }
@@ -243,12 +238,12 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                     {
                         Math::Vector4f endpoint(maxx, maxy, 0.0f);
                         if (Vector3::Magnitude(Sub(endpoint, p)) <= radius &&
-                            !CreatureContactTest(path, &p.x, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
+                            !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
                                                  blocker))
                             return false;
                     }
                     else if (p.x >= minx - radius && p.x <= maxx + radius &&
-                             !CreatureContactTest(path, &p.x, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
+                             !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
                                                   blocker))
                         return false;
                 }
@@ -266,7 +261,7 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                         float span = sqrtf(radius * radius - d * d) * inv;
                         double left = q - span;
                         if ((minx <= left || minx <= q + span) && (left <= maxx || q + span <= maxx) &&
-                            !CreatureContactTest(path, &p.x, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
+                            !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
                                                  blocker))
                             return false;
                     }
@@ -296,25 +291,25 @@ float CCArea::GetGridCellSize()
 }
 
 // FUNCTION: 0x0073DE70
-int CCArea::IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2, bool param_3)
+int CCArea::IsLocationSafe(Math::Vector4f *position, MovementPath *path, bool checkCreatures)
 {
     int areaId = CGameObject_data.Get();
-    if (param_2->IsFree(param_1, areaId, 0, 0))
+    if (path->IsFree(position, areaId, 0, 0))
     {
-        float r = param_2->parameters->radius;
+        float r = path->parameters->radius;
         Math::Vector4f hi;
         Math::Vector4f lo;
         hi.x = -r;
         hi.y = -r;
         hi.z = 0.0f;
-        lo.v = _mm_add_ps(param_1->v, hi.v);
+        lo.v = _mm_add_ps(position->v, hi.v);
         hi.x = r;
         hi.y = r;
         hi.z = r + r;
-        hi.v = _mm_add_ps(param_1->v, hi.v);
-        if (IsSegmentClearExceptMover(&lo, &hi, param_2, false))
+        hi.v = _mm_add_ps(position->v, hi.v);
+        if (IsSegmentClearExceptMover(&lo, &hi, path, false))
         {
-            if (!param_3 || IsSegmentClearOfCreatures(lo.x, lo.y, hi.x, hi.y, param_2, 0, 0, 0, 0))
+            if (!checkCreatures || IsSegmentClearOfCreatures(lo.x, lo.y, hi.x, hi.y, path, 0, 0, 0, 0))
                 return 1;
         }
     }

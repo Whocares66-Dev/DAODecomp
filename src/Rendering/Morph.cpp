@@ -88,8 +88,7 @@ static __forceinline void WriteMorphXmlFloat(WideStringStream *s, float v)
 namespace GraphicsStructures
 {
 unsigned int GetVertexStride(VertexElement *);
-
-}
+} // namespace GraphicsStructures
 
 static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s, const float &v)
 {
@@ -119,17 +118,8 @@ typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
 // Vector components accumulate by node name and then by material parameter name.
-typedef ECBase::ECDynArray<Math::VectorUA4f> ParameterArray;
-
-typedef ECBase::ECHashMap<ECBase::ECString, ParameterArray> ParameterMap;
-
+typedef ECBase::ECHashMap<ECBase::ECString, VectorParameterArray> ParameterMap;
 typedef ECBase::ECHashMap<ECBase::ECString, ParameterMap> NodeParameters;
-
-template <>
-inline ParameterMap::ECHashMap(ParameterArray value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
-{
-}
 
 template <class M>
 static __forceinline typename M::Base::mapped_type *FindParameter(M &parameters, const ECBase::ECString &key)
@@ -156,17 +146,16 @@ ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter
 // FUNCTION: 0x005690B0
 void Morph::NodeInfo::GetMemoryFootprint(int *main, int *other)
 {
-    int *bytes = main;
     if (vertexStream)
     {
-        vertexStream->GetMemoryFootprint(bytes, other);
+        vertexStream->GetMemoryFootprint(main, other);
     }
     else
     {
-        *bytes = 0;
+        *main = 0;
         *other = 0;
     }
-    *bytes += (vertexDeclaration ? 0x18 : 0) + 0x24;
+    *main += (vertexDeclaration ? 0x18 : 0) + 0x24;
 }
 
 // FUNCTION: 0x00569110
@@ -385,13 +374,7 @@ typedef GraphicsStructures::Morph::NodeMap::Base MorphNodeTable;
 // FUNCTION: 0x0056AF20 stdext::hash_map<ECBase::ECString,GraphicsStructures::Morph::NodeInfo,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo> > >::operator[]
 template MorphNodeTable::mapped_type &MorphNodeTable::operator[](const ECBase::ECString &);
 
-// FUNCTION: 0x0056B040
-template <>
-ECBase::ECHashMap<ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::ECHashMap(
-    GraphicsStructures::Morph::NodeInfo value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(), defaultValue(value)
-{
-}
+// FUNCTION: 0x0056B040 ECBase::ECHashMap<ECBase::ECString,GraphicsStructures::Morph::NodeInfo>::ECHashMap
 
 // FUNCTION: 0x0056B110 Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList
 
@@ -1145,7 +1128,7 @@ template NodeParameters::~ECHashMap();
 // FUNCTION: 0x00570B30
 void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *preset)
 {
-    NodeParameters values(ParameterMap(ParameterArray(0u)));
+    NodeParameters values(ParameterMap(VectorParameterArray(0u)));
 
     for (unsigned i = 0; i < preset->values.size(); ++i)
     {
@@ -1161,15 +1144,15 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
         {
             if (!values.HasKey(param.name))
             {
-                ParameterMap initial(ParameterArray(0u));
+                ParameterMap initial(VectorParameterArray(0u));
                 values.Insert(param.name, initial);
             }
             if (!values.Find(param.name)->HasKey(param.value))
             {
-                ParameterArray initial(0u);
+                VectorParameterArray initial(0u);
                 values.Find(param.name)->Insert(param.value, initial);
             }
-            ParameterArray *array = values.Find(param.name)->Find(param.value);
+            VectorParameterArray *array = values.Find(param.name)->Find(param.value);
             if (array->InlineSize() <= static_cast<unsigned>(param.component) / 4)
                 array->Resize(param.component / 4 + 1, Math::VectorUA4f::Zero());
             Math::VectorUA4f &vector = (*array)[param.component / 4];
@@ -1199,15 +1182,15 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
             node.material = new Graphics::MaterialObject(manager);
         if (!values.HasKey(param.material))
         {
-            ParameterMap initial(ParameterArray(0u));
+            ParameterMap initial(VectorParameterArray(0u));
             values.Insert(param.material, initial);
         }
         if (!FindParameter(values, param.material)->HasKey(param.parameter))
         {
-            ParameterArray initial(0u);
+            VectorParameterArray initial(0u);
             FindParameter(values, param.material)->Insert(param.parameter, initial);
         }
-        ParameterArray *array = FindParameter(*FindParameter(values, param.material), param.parameter);
+        VectorParameterArray *array = FindParameter(*FindParameter(values, param.material), param.parameter);
         if (array->InlineSize() <= static_cast<unsigned>(param.component))
             array->Resize(param.component + 1, Math::VectorUA4f::Zero());
         (*array)[param.component] = param.vector;
@@ -1221,7 +1204,7 @@ void GraphicsStructures::Morph::ApplyMaterialParameters(const GUI::HeadPreset *p
         ParameterMap::Cursor parameterCursor = inner.First();
         while (parameterCursor.second)
         {
-            ParameterArray &array = inner.GetValue(parameterCursor);
+            VectorParameterArray &array = inner.GetValue(parameterCursor);
             if (array.InlineSize() == 1)
                 node.material->SetVector4Parameter(&inner.GetKey(parameterCursor), array[0]);
             else

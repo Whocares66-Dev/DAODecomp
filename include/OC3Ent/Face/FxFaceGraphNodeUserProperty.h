@@ -74,7 +74,7 @@ template <> struct FxArrayStorage<FxFaceGraphNodeUserProperty> : public FxArrayF
     ~FxArrayStorage();
 };
 
-// Out of line in its users (folded with FxArray<FxFaceGraphNodeUserProperty>::Clear at 0x00A140E0).
+// Out of line at 0x00A140E0.
 inline __declspec(noinline) FxArrayStorage<FxFaceGraphNodeUserProperty>::~FxArrayStorage()
 {
     FxFaceGraphNodeUserProperty *end = data + count;

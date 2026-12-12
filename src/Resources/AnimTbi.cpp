@@ -26,7 +26,7 @@ template AnimTbi::BlendCurves::Tree::iterator AnimTbi::BlendCurves::Tree::_Mybas
 // FUNCTION: 0x00A692A0 Map<AnimTbi::BlendKey,float *>::FindValue
 
 // FUNCTION: 0x00A69300
-float *AnimTbi::FindBlendCurve(wchar_t *fromClip, wchar_t *toClip)
+float *AnimTbi::FindBlendCurve(const wchar_t *fromClip, const wchar_t *toClip)
 {
     const BlendKey key = {fromClip, toClip};
     return blendCurves.FindValue(key);

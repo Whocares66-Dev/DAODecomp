@@ -4845,17 +4845,25 @@ void CCCreature::UpdateTerrainTilt()
         Math::Vector4f back(
             AddVectors(position, Vector3::Scale3(Vector3f(-direction.x, -direction.y, -direction.z), PersonalSpace())));
         bool found = false;
-        Vector3f normal1(Vector3f::UnitZ());
+        const Vector3f &up1 = Vector3f::UnitZ();
+        Math::Vector4f normal1;
+        normal1.x = up1.x;
+        normal1.y = up1.y;
+        normal1.z = up1.z;
         {
             Math::Vector4f probe = AddVectors(offset, front);
-            area->GroundHeight(&probe, &found, &normal1.simd);
+            area->GroundHeight(&probe, &found, &normal1);
         }
         if (found)
         {
-            Vector3f normal2(Vector3f::UnitZ());
+            const Vector3f &up2 = Vector3f::UnitZ();
+            Math::Vector4f normal2;
+            normal2.x = up2.x;
+            normal2.y = up2.y;
+            normal2.z = up2.z;
             {
                 Math::Vector4f probe = AddVectors(offset, back);
-                area->GroundHeight(&probe, &found, &normal2.simd);
+                area->GroundHeight(&probe, &found, &normal2);
             }
             if (found)
             {
@@ -11948,9 +11956,9 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
         }
     }
 
-    TintBlock::CopySkinColor(appearance, &blocks[1], &blocks[0]);
-    TintBlock::CopySkinColor(appearance, &blocks[2], &blocks[0]);
-    TintBlock::CopySkinColor(appearance, &blocks[3], &blocks[0]);
+    appearance->CopySkinColor(&blocks[1], &blocks[0]);
+    appearance->CopySkinColor(&blocks[2], &blocks[0]);
+    appearance->CopySkinColor(&blocks[3], &blocks[0]);
     blocks[1].Colour(4).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(4));
     blocks[1].Colour(8).Math::VectorUA4f::VectorUA4f(blocks[4].Colour(8));
     blocks[1].Colour(0).y = blocks[4].Colour(0).y;

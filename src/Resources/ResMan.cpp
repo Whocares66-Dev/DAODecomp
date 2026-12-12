@@ -232,10 +232,7 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
 
 // FUNCTION: 0x004C5BF0 ECBase::ECHashMap<ECBase::ECString,ECResMan::RimEntry,ECBase::ECHashParams<ECBase::ECString> >::FindCursor
 
-// FUNCTION: 0x004C5C60
-template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<void *>(CopyFallback(), fallback)
-{
-}
+// FUNCTION: 0x004C5C60 Core::ListQueue<ECResMan::ResourceSource *>::ListQueue
 
 // FUNCTION: 0x004C5C80
 Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, Multithreading::Task *arg3, bool wait)

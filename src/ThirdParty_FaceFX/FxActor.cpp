@@ -12,11 +12,6 @@ namespace OC3Ent
 namespace Face
 {
 
-template <> FxArray<FxAnimGroup>::FxArray(unsigned int length)
-{
-    Initialize(length);
-}
-
 // The index of the named anim group: 0 the default group, 1..numGroups the
 // array, then the mounted list.
 __forceinline unsigned int FxActor::FindAnimGroupIndex(const FxName &name, unsigned int numGroups)

@@ -55,8 +55,6 @@ Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
 
 Messages::ClassInfo DoLoginMessage::s_classInfo = {-1, 0};
 
-void FUN_00AD6940();
-
 Messages::ClassInfo DoLogoutMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo DoCancelLoginMessage::s_classInfo = {-1, 0};
@@ -1494,3 +1492,18 @@ GUI::GUILogin::GUILogin()
     b288.Set(false);
     b210.Set(true);
 }
+
+// FUNCTION: 0x00AD68B0 `DoLoginMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD68C0 `DoLogoutMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD68D0 `DoCancelLoginMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD68E0 `BeginAccountCreationFlowMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD68F0 `DoCreateAccountMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6900 `CancelAccountCreationMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6910 `ViewTOSMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6920 `CancelTOSMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6930 `AcceptTOSMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6940 `UpdateCountrySelectionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6950 `UpdateLanguageSelectionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6960 `ErrorResultMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6970 `HandleOptionChangesMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD6980 `SetForwardingIdMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

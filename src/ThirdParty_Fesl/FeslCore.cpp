@@ -56,7 +56,7 @@
 #include "Fesl/FeslUnknown_0041DD20.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "ServiceHubImpl.h"
-#include "Fesl/TreeNode.h"
+#include <EASTL/internal/red_black_tree.h>
 #include "Fesl/FeslUnknown_00442DD0.h"
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/AchievementManagerParametersImpl.h"
@@ -353,6 +353,8 @@ extern Fesl::LegacyCommand DAT_00BF172C;
 extern Fesl::LegacyCommand DAT_00BF1738;
 
 extern Fesl::LegacyCommand DAT_00BF1744;
+
+typedef eastl::rbtree_node_base FeslTreeNode;
 
 static inline void RotateRight(FeslTreeNode *node, FeslTreeNode *&root)
 {
@@ -953,14 +955,7 @@ int Fesl::TagFieldReader::Deserialize(TagArchive *archive)
     return archive->stream->error;
 }
 
-// Emit the shared inline destructor for independent byte verification.
-// FUNCTION: 0x0041D1B0 Fesl::Serializable::~Serializable
-#pragma inline_depth(0)
-void DestroyFeslUnknown_0041D1B0(Fesl::Serializable *object)
-{
-    object->Fesl::Serializable::~Serializable();
-}
-#pragma inline_depth()
+// FUNCTION: 0x0041D1B0 Fesl::TagFieldReader::~TagFieldReader
 
 // FUNCTION: 0x0041D1C0
 unsigned TagFieldReader::FUN_0041D1C0() const
@@ -3788,9 +3783,27 @@ void eastl::fixed_pool_base::init(void *pMemory, size_t memorySize, size_t nodeS
 }
 
 // FUNCTION: 0x004210E0
-FeslTreeNode *FUN_004210E0(FeslTreeNode *node)
+eastl::rbtree_node_base *eastl::RBTreeIncrement(const rbtree_node_base *position)
 {
-    return eastl::RBTreeIncrement(node);
+    rbtree_node_base *node = const_cast<rbtree_node_base *>(position);
+    if (node->mpNodeRight)
+    {
+        node = node->mpNodeRight;
+        while (node->mpNodeLeft)
+            node = node->mpNodeLeft;
+    }
+    else
+    {
+        rbtree_node_base *parent = node->mpNodeParent;
+        while (node == parent->mpNodeRight)
+        {
+            node = parent;
+            parent = parent->mpNodeParent;
+        }
+        if (node->mpNodeRight != parent)
+            node = parent;
+    }
+    return node;
 }
 
 // FUNCTION: 0x00421120
@@ -11692,9 +11705,9 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
     if (packet->subtype & 0x80000000)
     {
         if (packet->subtype & 0x40000000)
-            line += "req ";
+            line.append("req ");
         else
-            line += "res ";
+            line.append("res ");
     }
     char a = static_cast<int>(packet->type) >> 24;
     char b = static_cast<int>(packet->type) >> 16;
@@ -11703,7 +11716,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
     if (isprint(a) && isprint(b) && isprint(c) && isprint(d))
     {
         sprintf(text, "%c%c%c%c ", a, b, c, d);
-        line += text;
+        line.append(text);
     }
     else
     {

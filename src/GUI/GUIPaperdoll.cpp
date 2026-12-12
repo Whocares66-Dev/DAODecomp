@@ -975,11 +975,7 @@ void GUI::GUIPaperdoll::SliderWeightFromValue(int id, float *value, bool invert,
     *value = (*value + 1.0) * 0.5 * (lo + hi) - lo;
 }
 
-// FUNCTION: 0x007FEC70
-__declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase::ECString name, int component)
-{
-    return GUI::GUIPaperdoll::TattooEntry(name, component);
-}
+// FUNCTION: 0x007FEC70 std::make_pair<ECBase::ECString,unsigned int>
 
 // FUNCTION: 0x007FECF0
 void GUI::GUIPaperdoll::SavePortraitSettingsToPlayerChar()
@@ -2214,13 +2210,13 @@ void GUI::GUIPaperdoll::SetTattoo(float value)
     }
     else
     {
-        int component = tattoos[(unsigned)tattoo].component;
+        int component = tattoos[(unsigned)tattoo].second;
         SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component, 0.0f);
         tattoo = value;
         TattooEntry &entry = tattoos[(unsigned)tattoo];
-        SetMorphTexture(L"FaceM1", L"mml_tTattooMask", entry.name);
-        int component2 = tattoos[(unsigned)tattoo].component;
-        if (entry.name.size() > 0)
+        SetMorphTexture(L"FaceM1", L"mml_tTattooMask", entry.first);
+        int component2 = tattoos[(unsigned)tattoo].second;
+        if (entry.first.size() > 0)
         {
             SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", component2, tattooIntensity);
         }
@@ -2237,7 +2233,7 @@ void GUI::GUIPaperdoll::SetTattooIntensity(float value)
     {
         if (tattoos.size() != 0)
         {
-            int comp = tattoos[(unsigned)tattoo].component;
+            int comp = tattoos[(unsigned)tattoo].second;
             SetMorphMaterialFloat(L"FaceM1", L"mml_vTattooParameters", comp, tattooIntensity);
             QueueMorphUpdate();
         }
@@ -2331,57 +2327,57 @@ static __forceinline const ECBase::ECString &ConfigTattooAt(const GUI::CharGenMo
 void GUI::GUIPaperdoll::BuildTattooList(std::vector<TattooEntry> *list)
 {
     list->resize(0);
-    list->push_back(TattooEntry(L"", 0));
+    list->push_back(std::make_pair(L"", 0));
     if (sourceCreature)
     {
         int background = sourceCreature->stats.Get()->GetBackground();
         int race = sourceCreature->GetRacialType();
         if (race == 3 || (race == 2 && background != 1))
         {
-            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 0));
-            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 1));
-            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 2));
-            list->push_back(TattooEntry(L"UH_PCT_H01_0T", 3));
-            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 0));
-            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 1));
-            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 2));
-            list->push_back(TattooEntry(L"UH_PCT_H02_0T", 3));
+            list->push_back(std::make_pair(L"UH_PCT_H01_0T", 0));
+            list->push_back(std::make_pair(L"UH_PCT_H01_0T", 1));
+            list->push_back(std::make_pair(L"UH_PCT_H01_0T", 2));
+            list->push_back(std::make_pair(L"UH_PCT_H01_0T", 3));
+            list->push_back(std::make_pair(L"UH_PCT_H02_0T", 0));
+            list->push_back(std::make_pair(L"UH_PCT_H02_0T", 1));
+            list->push_back(std::make_pair(L"UH_PCT_H02_0T", 2));
+            list->push_back(std::make_pair(L"UH_PCT_H02_0T", 3));
         }
         if (race == 2 && (background == 1 || background == 6))
         {
-            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 2));
-            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 3));
-            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 0));
-            list->push_back(TattooEntry(L"UH_TAT_ED1_0T", 1));
-            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 0));
-            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 1));
-            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 2));
-            list->push_back(TattooEntry(L"UH_TAT_ED2_0T", 3));
-            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 0));
-            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 1));
-            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 2));
-            list->push_back(TattooEntry(L"UH_TAT_ED3_0T", 3));
-            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 0));
-            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 1));
-            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 2));
-            list->push_back(TattooEntry(L"UH_TAT_ED4_0T", 3));
+            list->push_back(std::make_pair(L"UH_TAT_ED1_0T", 2));
+            list->push_back(std::make_pair(L"UH_TAT_ED1_0T", 3));
+            list->push_back(std::make_pair(L"UH_TAT_ED1_0T", 0));
+            list->push_back(std::make_pair(L"UH_TAT_ED1_0T", 1));
+            list->push_back(std::make_pair(L"UH_TAT_ED2_0T", 0));
+            list->push_back(std::make_pair(L"UH_TAT_ED2_0T", 1));
+            list->push_back(std::make_pair(L"UH_TAT_ED2_0T", 2));
+            list->push_back(std::make_pair(L"UH_TAT_ED2_0T", 3));
+            list->push_back(std::make_pair(L"UH_TAT_ED3_0T", 0));
+            list->push_back(std::make_pair(L"UH_TAT_ED3_0T", 1));
+            list->push_back(std::make_pair(L"UH_TAT_ED3_0T", 2));
+            list->push_back(std::make_pair(L"UH_TAT_ED3_0T", 3));
+            list->push_back(std::make_pair(L"UH_TAT_ED4_0T", 0));
+            list->push_back(std::make_pair(L"UH_TAT_ED4_0T", 1));
+            list->push_back(std::make_pair(L"UH_TAT_ED4_0T", 2));
+            list->push_back(std::make_pair(L"UH_TAT_ED4_0T", 3));
         }
         if (race == 1)
         {
             if (background == 5 || background == 6)
             {
-                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 0));
-                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 1));
-                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 2));
-                list->push_back(TattooEntry(L"UH_PCT_DN1_0T", 3));
+                list->push_back(std::make_pair(L"UH_PCT_DN1_0T", 0));
+                list->push_back(std::make_pair(L"UH_PCT_DN1_0T", 1));
+                list->push_back(std::make_pair(L"UH_PCT_DN1_0T", 2));
+                list->push_back(std::make_pair(L"UH_PCT_DN1_0T", 3));
             }
             if (background == 2 || background == 6)
             {
-                list->push_back(TattooEntry(L"UH_PMT_001_0T", 3));
-                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 0));
-                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 1));
-                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 2));
-                list->push_back(TattooEntry(L"UH_PCT_DC1_0T", 3));
+                list->push_back(std::make_pair(L"UH_PMT_001_0T", 3));
+                list->push_back(std::make_pair(L"UH_PCT_DC1_0T", 0));
+                list->push_back(std::make_pair(L"UH_PCT_DC1_0T", 1));
+                list->push_back(std::make_pair(L"UH_PCT_DC1_0T", 2));
+                list->push_back(std::make_pair(L"UH_PCT_DC1_0T", 3));
             }
         }
     }
@@ -2390,7 +2386,7 @@ void GUI::GUIPaperdoll::BuildTattooList(std::vector<TattooEntry> *list)
         for (unsigned i = 0; i < ConfigTattooCount(CharGenMorphConfig::Get()); ++i)
         {
             for (unsigned j = 0; j < 4; ++j)
-                list->push_back(FUN_007FEC70(ConfigTattooAt(CharGenMorphConfig::Get(), i), j));
+                list->push_back(std::make_pair(ConfigTattooAt(CharGenMorphConfig::Get(), i), j));
         }
     }
 }
@@ -2673,7 +2669,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
     neckThickness = -GetMorphTargetWeight(L"UH_NEC_02a_0") + GetMorphTargetWeight(L"UH_NEC_03a_0");
 
     tattoo = 0.0f;
-    int tattooChannel = 0;
+    unsigned int tattooChannel = 0;
     index = FindMorphTexture(L"FaceM1", L"mml_tTattooMask");
     if (index >= 0)
     {
@@ -2688,7 +2684,7 @@ void GUI::GUIPaperdoll::ReadSlidersFromRecipe()
         }
         for (unsigned int j = 0; j < tattoos.InlineSize(); ++j)
         {
-            if (morphRecipe->textures[index].texture == tattoos[j].name && tattooChannel == tattoos[j].component)
+            if (morphRecipe->textures[index].texture == tattoos[j].first && tattooChannel == tattoos[j].second)
             {
                 tattoo = j;
             }

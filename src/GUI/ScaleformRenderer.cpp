@@ -467,20 +467,15 @@ void Renderer::ScaleformRenderer::ReleaseCachedData(CachedData *data, CachedData
 // FUNCTION: 0x00A20550
 void Renderer::ScaleformRenderer::RefreshTextureHandles()
 {
-    GTextureD3D9Impl *node = textures.pNext ? static_cast<GTextureD3D9Impl *>(textures.pNext) : 0;
-    for (;;)
+    GTextureD3D9Impl *node = static_cast<GTextureD3D9Impl *>(textures.pNext);
+    while (node != &textures)
     {
-        GRendererNode *cur = node ? (node) : 0;
-        if (cur == &textures)
-        {
-            break;
-        }
         if (node->resource.target != 0)
         {
             Graphics::Texture *tex = node->resource.Get();
             node->d3dTexture = tex->GetNativeTexture();
         }
-        node = node->pNext ? static_cast<GTextureD3D9Impl *>(node->pNext) : 0;
+        node = static_cast<GTextureD3D9Impl *>(node->pNext);
     }
 }
 
@@ -688,16 +683,8 @@ void Renderer::ScaleformRenderer::DrawBitmaps(BitmapDesc *bitmaps, int listSize,
 void Renderer::ScaleformRenderer::FillStyle::Apply(ScaleformRenderer *r)
 {
     r->ApplyBlendMode(r->blendMode);
-    int uVar1;
-    if (color.Channels.Alpha == 0xff && r->blendMode <= 1 && mode != 3)
-    {
-        uVar1 = 0;
-    }
-    else
-    {
-        uVar1 = 1;
-    }
-    r->driver->SetRenderState(0xb, uVar1);
+    int alphaBlend = color.Channels.Alpha == 0xff && r->blendMode <= 1 && mode != 3 ? 0 : 1;
+    r->driver->SetRenderState(0xb, alphaBlend);
 
     if (mode == 1)
     {
@@ -858,23 +845,6 @@ static inline void SetViewport(Graphics::IViewport *viewport, int left, int top,
     viewport->Set(left, top, width, height, 0, 0);
 }
 
-static inline void CopyViewport(GViewport &d, const GViewport &a)
-{
-    d.BufferWidth = a.BufferWidth;
-    d.BufferHeight = a.BufferHeight;
-    d.Left = a.Left;
-    d.Top = a.Top;
-    d.Width = a.Width;
-    d.Height = a.Height;
-    d.ScissorLeft = a.ScissorLeft;
-    d.Flags = a.Flags;
-    d.ScissorTop = a.ScissorTop;
-    d.ScissorWidth = a.ScissorWidth;
-    d.ScissorHeight = a.ScissorHeight;
-    d.Scale = a.Scale;
-    d.AspectRatio = a.AspectRatio;
-}
-
 // FUNCTION: 0x00A20F10
 void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GViewport &viewport, float x0, float x1,
                                                float y0, float y1)
@@ -900,8 +870,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
         h = 1.0f;
 
     float bx0 = x0, bx1 = x1, by0 = y0, by1 = y1;
-    GViewport v;
-    CopyViewport(v, viewport);
+    GViewport v(viewport);
     int left = v.Left, top = v.Top, width = v.Width, height = v.Height;
     if (left < 0)
     {

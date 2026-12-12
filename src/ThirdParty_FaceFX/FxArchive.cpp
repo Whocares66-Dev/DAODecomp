@@ -416,11 +416,6 @@ template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
     Clear();
 }
 
-template <> inline FxArray<FxArchive::NameEntry>::FxArray(unsigned int length)
-{
-    Initialize(length);
-}
-
 // FUNCTION: 0x00A0EB00
 template <> void FxArray<FxArchive::NameEntry>::PushBack(const FxArchive::NameEntry &value)
 {

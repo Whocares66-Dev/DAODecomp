@@ -86,8 +86,7 @@ bool PlotManager::IsTutorialType(int entryType)
     C2DASource *table = g_rules->gdaStore->FindTable(0x6c);
     if (table != 0)
     {
-        int *out = &result;
-        table->GetIntByRowId(entryType, 0x12e4743c, out);
+        table->GetIntByRowId(entryType, 0x12e4743c, &result);
     }
     return result != 0;
 }
@@ -116,7 +115,7 @@ LocString __cdecl ReadGFF4(const void *base, int offset)
             break;
         default:
             // The UTF-16 text follows a four-byte length.
-            chars = reinterpret_cast<const wchar_t *>(data + textOffset + 4);
+            chars = Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(data, textOffset);
             break;
         }
         result.SetText(chars);
@@ -131,6 +130,8 @@ LocString __cdecl ReadGFF4(const char *base, int offset)
 }
 
 } // namespace LocalisedString
+
+// FUNCTION: 0x0075BDE0 std::_Construct<std::pair<ECBase::ECString const,PlotEntry>,std::pair<ECBase::ECString const,PlotEntry> >
 
 // FUNCTION: 0x0075BEA0
 bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
@@ -174,6 +175,8 @@ bool PlotManager::RunPlotScript(int eventType, const ECBase::ECString &script, c
     return r;
 }
 
+// FUNCTION: 0x0075C010 std::list<std::pair<ECBase::ECString const,PlotEntry> >::_Buynode
+
 // FUNCTION: 0x0075C030
 LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const LocString &defaultValue)
 {
@@ -187,6 +190,8 @@ LocString Gff4::StructReader::ReadLocalisedString(const Field *descriptor, const
     }
     return defaultValue;
 }
+
+// FUNCTION: 0x0075C0C0 std::list<std::pair<ECBase::ECString const,PlotEntry> >::_Buynode
 
 // FUNCTION: 0x0075C160
 LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
@@ -516,6 +521,10 @@ static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
     dest.offset = offset;
 }
 
+// FUNCTION: 0x0075CCD0 std::list<std::pair<ECBase::ECString const,PlotEntry> >::_Incsize
+
+// FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap
+
 // FUNCTION: 0x0075CE00
 void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
 {
@@ -566,7 +575,9 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
     }
 }
 
-// FUNCTION: 0x0075D0D0 stdext::_Hash<PlotEntry>::_Hash
+// FUNCTION: 0x0075D0D0 stdext::_Hash<ECBase::ECString,PlotEntry>::_Hash
+// FUNCTION: 0x0075D150 stdext::_Hash<ECBase::ECString,PlotEntry>::insert
+
 // FUNCTION: 0x0075D700 ECBase::ECDynArray<Resources>::Clear
 
 // FUNCTION: 0x0075D7F0
@@ -583,6 +594,8 @@ unsigned int PlotManager::BuildSaveTemplate(Gff4::RootedFile *registry)
     AddField(t2, Gff4::FieldId::SavegameJournalUnreadCodexList, 0x8000000e);
     return registry->AddTemplate(&t2);
 }
+
+// FUNCTION: 0x0075D950 stdext::hash_map<ECBase::ECString,PlotEntry>::operator[]
 
 // FUNCTION: 0x0075DA30
 template <>
@@ -802,7 +815,6 @@ PlotEntry *PlotManager::FindPlot(const ECBase::ECString *key)
     return 0;
 }
 
-// FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotEntry>::~ECHashMap
 // FUNCTION: 0x0075E9F0
 PlotManager::~PlotManager()
 {

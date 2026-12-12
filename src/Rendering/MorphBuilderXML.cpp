@@ -3,13 +3,6 @@
 
 #include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
-#include "GraphicsStructures/Morph.h"
-#include "GraphicsStructures/MorphNodeXMLBuilder.h"
-#include "GraphicsStructures/MorphPartXMLBuilder.h"
-#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
-#include "GraphicsStructures/TransformBuilder.h"
-#include "GraphicsStructures/VertexElement.h"
 
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -22,6 +15,13 @@
 #include "Gff4/TemplateView.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialObject.h"
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "GraphicsStructures/MorphPartXMLBuilder.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/TransformBuilder.h"
+#include "GraphicsStructures/VertexElement.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -40,8 +40,8 @@ inline void StoreVector(Math::Vector4f &out, const float &x, const float &y, con
     out.v = v.v;
 }
 
-// out of line in the exe (0x004D29A0)
-template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
+// FontBuilderXML2.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
+extern template std::wistream &std::wistream::get(wchar_t &ch);
 
 namespace GraphicsStructures
 {

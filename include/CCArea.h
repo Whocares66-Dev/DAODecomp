@@ -179,8 +179,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
                            ECBase::ECDynArray<CCCreature *> *out); // 0x0073F230 (filter passed on to
                                                                    // ObjectsNearCreature as pushed)
-    int CreatureContactTest(MovementPath *mover, const float *position, unsigned int id, float x, float y, float radius,
-                            int distanceMode, int discMode,
+    int CreatureContactTest(MovementPath *mover, const Math::Vector4f *position, unsigned int id, float x, float y,
+                            float radius, int limitToStartRadii, int testWalkTarget,
                             unsigned int *outId); // 0x0073D570
     void DeleteListedObjects();                   // 0x0067CBA0
     void DeleteObjectById(unsigned int id);       // 0x0067AE60 (DeleteListedObjects
@@ -216,8 +216,8 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     float GetGridHeightAt(const Math::Vector4f *position);                    // 0x0073DE20
     float GetGroundHeight(const Math::Vector4f *position);                    // 0x0073D520
     float GroundHeight(const Math::Vector4f *position, bool *found,
-                       __m128 *outNormal);    // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
-                                              // arguments, ret 0xC, the height in st0)
+                       Math::Vector4f *outNormal); // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
+                                                   // arguments, ret 0xC, the height in st0)
     int GetNextObjectId(unsigned int *outId); // 0x0067CC80
     IRoomLayout *GetRoomById(int id);                // 0x0067B430
     IRoomLayout *GetRoomByIndex(int index);   // 0x0067B3F0
@@ -254,8 +254,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     bool IsChunkedLayout();                 // 0x0067B4D0
     static bool IsCurrentAreaRoomLevel();   // 0x0067B860
     int IsEventTypeEnabled(int eventType);  // 0x006800F0
-    int IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2,
-                       bool param_3);          // 0x0073DE70
+    int IsLocationSafe(Math::Vector4f *position, MovementPath *path, bool checkCreatures); // 0x0073DE70
     bool IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to); // 0x0067C530
     bool IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::Vector4f *to, MovementPath *controller,
                                    bool excludeCreatures); // 0x0067CFA0

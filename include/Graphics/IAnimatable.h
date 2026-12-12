@@ -79,8 +79,8 @@ class IAnimatable
                                          const ECBase::ECString &nodeName) = 0; // slot 21, 0x005471C0
     virtual bool SetAnimationNodeNotifyTime(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                             float time) = 0; // slot 22, 0x00547170
-    virtual wchar_t *GetAnimationNodeClipName(ECBase::ECString *treeName,
-                                           ECBase::ECString *nodeName) = 0; // slot 23, 0x00549D80
+    virtual const wchar_t *GetAnimationNodeClipName(const ECBase::ECString *treeName,
+                                                    const ECBase::ECString *nodeName) = 0; // slot 23, 0x00549D80
     virtual void RemoveAllAnimationTrees() = 0;                 // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t,
                              unsigned int phase) = 0; // slot 25, 0x00546B90

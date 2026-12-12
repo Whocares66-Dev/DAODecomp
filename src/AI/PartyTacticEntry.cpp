@@ -128,11 +128,7 @@ unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
     return result;
 }
 
-extern "C" int __cdecl atexit(void(__cdecl *func)(void));
-
 Messages::ClassInfo DirtyPresetMessage::s_classInfo = {-1, 0};
-
-void FUN_00AD8660();
 
 // From src/Messaging/0x007AC020_DirtyPresetMessage_GetType.cpp
 // FUNCTION: 0x007AC020
@@ -437,8 +433,6 @@ void SetBehaviourMessage::Read(Messages::DataStream *stream)
     stream->ReadInt32(&behaviour);
 }
 
-extern "C" int __cdecl atexit(void(__cdecl *func)(void));
-
 // From src/Messaging/0x007AC920_SavePresetMessage_Clone.cpp
 // FUNCTION: 0x007AC920
 Messages::Message *SavePresetMessage::Clone()
@@ -494,8 +488,6 @@ void RefreshTacticsDataMessage::Read(Messages::DataStream *stream)
 {
     stream->ReadInt32(&readItemTemplateFallback);
 }
-
-void FUN_00AD8660();
 
 // From src/Messaging/0x007ACAE0_RefreshTacticsDataMessage_Clone.cpp
 // FUNCTION: 0x007ACAE0
@@ -1803,3 +1795,10 @@ PartyTactics::PartyTactics(unsigned int ownerId)
     customPresets.resize(numCustomSlots.Get());
     SetNumTactics(4);
 }
+
+// FUNCTION: 0x00AD8610 `DirtyPresetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8620 `LoadPresetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8630 `SavePresetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8640 `SetBehaviourMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8650 `RefreshTacticsDataMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8660 `ValidateActionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

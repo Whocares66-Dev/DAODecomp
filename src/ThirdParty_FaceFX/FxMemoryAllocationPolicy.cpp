@@ -194,6 +194,7 @@ void __cdecl FxFree(void *p, unsigned size)
     gAllocationPolicy.userFree(p, size);
 }
 
+// Installs the allocation callbacks and initializes the small-object pools when enabled.
 // FUNCTION: 0x00A08650
 void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
 {

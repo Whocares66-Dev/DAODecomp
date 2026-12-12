@@ -613,7 +613,7 @@ void WorldDatabase::Reset(bool recreatePools)
 
 // From src/World/0x004D6760_WorldDatabase_AddObject.cpp
 // FUNCTION: 0x004D6760
-unsigned int WorldDatabase::AddObject(unsigned int id, void *obj)
+unsigned int WorldDatabase::AddObject(unsigned int id, CGameObject *obj)
 {
     EC::GameObjectProxy *proxy = new EC::GameObjectProxy(id);
     proxy->SetObject(obj);

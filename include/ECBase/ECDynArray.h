@@ -219,6 +219,7 @@ template <class T> class ECDynArray : public std::vector<T>
     // ObjectBlueprint::Instantiate 0x00568590): __thiscall, ret 4: operator=
     // 0x00568430 from the other array, then returns this
     ECDynArray &Assign(const ECDynArray &other);
+    void Assign(T *items, unsigned int count);
     // 0x0062A150 (<std::pair<unsigned int,unsigned int>>): the null start tested,
     // then the count compared with 0
     bool IsEmpty();
@@ -285,6 +286,15 @@ template <class T> void ECDynArray<T>::Resize(unsigned int count, T value)
 template <class T> void ECDynArray<T>::ResizeZeroFilled(unsigned int count)
 {
     this->resize(count, T());
+}
+
+// The mesh reader assigns the list of bone indices at 0x0058E2B0. A null source leaves the array intact.
+template <class T> void ECDynArray<T>::Assign(T *items, unsigned int count)
+{
+    if (items)
+    {
+        this->assign(items, items + count);
+    }
 }
 
 template <class T> ECDynArray<T> &ECDynArray<T>::Assign(const ECDynArray &other)

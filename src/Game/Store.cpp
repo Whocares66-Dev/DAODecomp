@@ -473,7 +473,7 @@ bool Store::SellItem(CCCreature *creature, CCItem *item, int count)
                     removed.item->storeFlag.Set(flag);
                 }
             }
-            return *(&removed.success);
+            return removed.success;
         }
     }
     return false;
@@ -656,7 +656,7 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
                         g_clientExoApp->GetGUISystem());
                 }
             }
-            return *(&removed.success);
+            return removed.success;
         }
     }
     return false;
@@ -763,8 +763,8 @@ extern const unsigned char DAT_00B59403;
 
 // FUNCTION: 0x007ED830
 Store::Store()
-    : CCObject(DAT_00B59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),
-      maxBuyPrice(-1), willNotBuy(), willOnlyBuy()
+    : CCObject(DAT_00B59403, -1), inventory(0), markUp(100), markDown(100), money(-1), maxBuyPrice(-1), willNotBuy(),
+      willOnlyBuy()
 {
     inventory.Set(new ItemRepository(CGameObject_data.Get()));
     AddNamedMember(L"Inventory", &inventory);

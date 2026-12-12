@@ -15,9 +15,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-// The engine's wide-stream byte extractor reads an int and stores its low byte.
-std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);
-
 // FUNCTION: 0x005B3AF0
 int __cdecl GraphicsStructures::ParseVertexSemantic(const ECBase::ECString &semanticName)
 {
@@ -108,7 +105,7 @@ int GraphicsStructures::ParseIndexType(const ECBase::ECString &indexType)
 // FUNCTION: 0x005B3E30
 std::wistream &GraphicsStructures::XMLToGff4Converter::ReadByteFromStream(std::wistream &stream, unsigned char &out)
 {
-    return FUN_004D29F0(stream, out);
+    return stream >> out;
 }
 
 // FUNCTION: 0x005B3EB0 std::vector<unsigned short>::resize

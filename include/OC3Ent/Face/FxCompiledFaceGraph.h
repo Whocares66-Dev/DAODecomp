@@ -78,6 +78,13 @@ struct FxCompiledFaceGraphNode
     ~FxCompiledFaceGraphNode();                                                 // 0x00A1B4A0
 };
 
+template <> inline FxArrayStorage<FxCompiledFaceGraphNode>::FxArrayStorage(unsigned length)
+{
+    Initialize(length);
+}
+
+template <> FxArrayStorage<FxCompiledFaceGraphNode>::~FxArrayStorage();
+
 struct FxChannelNodeState
 {
     float startValue;   // +0x00

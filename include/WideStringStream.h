@@ -16,6 +16,10 @@
 #include <sstream>
 #include "ECBase/ECString.h"
 
+// VC8 only extracts unsigned char directly on narrow streams.
+// The engine reads an unsigned integer on wide streams and stores its low byte.
+std::wistream &__cdecl operator>>(std::wistream &stream, unsigned char &value); // 0x004D29F0
+
 class WideStringStream
 {
   public:

@@ -27,13 +27,6 @@ Messages::ClassInfo TestMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo GUI::GUIDebugOptions::s_classInfo = {-1, 0};
 
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<unsigned int> >::InternalStorage(
-    const ECBase::ECDynArray<unsigned int> &initialValue)
-    : value(initialValue)
-{
-}
-
 bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
 {
     return true;
@@ -42,8 +35,7 @@ bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)
 // FUNCTION: 0x0072A2C0
 Messages::Message *TestMessage::Create()
 {
-    TestMessage *p = new TestMessage();
-    return p;
+    return new TestMessage();
 }
 
 // FUNCTION: 0x0072A340
@@ -55,8 +47,7 @@ Messages::ClassInfo *TestMessage::GetType() const
 // FUNCTION: 0x0072A370
 Messages::Message *TestMessage::Clone()
 {
-    TestMessage *p = new TestMessage(*this);
-    return p;
+    return new TestMessage(*this);
 }
 
 // FUNCTION: 0x0072A3E0
@@ -111,7 +102,7 @@ void GUI::GUIDebugOptions::OnShow()
         SmartData::Attribute<int> attrI(0);
         SmartData::Attribute<float> attrF(0.0f);
         DebugOptions *options = &g_ClientOptions->debugOptions;
-        SmartData::MemberIterator it(static_cast<SmartData::IAttribute *>(options));
+        SmartData::MemberIterator it(options);
         if (it.IsValid())
         {
             const int *boolTag = attrB.GetTypeTag();
@@ -164,6 +155,10 @@ GUI::GUIDebugOptions::~GUIDebugOptions()
 {
 }
 
+// FUNCTION: 0x0072AB20 [thunk]:GUI::GUIDebugOptions::`vector deleting destructor'
+// FUNCTION: 0x0072AB30 [thunk]:GUI::GUIDebugOptions::`vector deleting destructor'
+// FUNCTION: 0x0072AB40 [thunk]:GUI::GUIDebugOptions::`vector deleting destructor'
+
 // FUNCTION: 0x0072AB50
 Messages::ClassInfo *GUI::GUIDebugOptions::GetClassInfo()
 {
@@ -174,8 +169,6 @@ Messages::ClassInfo *GUI::GUIDebugOptions::GetClassInfo()
 
 // FUNCTION: 0x0072ABB0 SmartData::Attribute<CCCreature*,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// The inherited declaration returns int, but this override leaves EAX
-// unspecified.
 // FUNCTION: 0x0072ABE0
 void GUI::GUIDebugOptions::RegisterClass()
 {
@@ -188,6 +181,8 @@ void GUI::GUIDebugOptions::RegisterClass()
         GUIDebugOptions::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x0072AC30 GUI::GUIDebugOptions::`scalar deleting destructor'
 
 // FUNCTION: 0x0072AC50 SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
@@ -214,11 +209,8 @@ SmartData::SmartObject *GUI::GUIDebugOptions::Clone()
 
 // FUNCTION: 0x0072AFC0
 GUI::GUIDebugOptions::GUIDebugOptions()
-    : GUIScene(L"DebugOptions", L"DebugOptions", 8, 0, 0), debugFlag(false),
-      reservedCreatureD0(static_cast<CCCreature *>(0)), reservedCreatureE0(static_cast<CCCreature *>(0)),
-      reservedCreatureF0(static_cast<CCCreature *>(0)), reservedCreature100(static_cast<CCCreature *>(0)),
-      reservedCreatureList110(ECBase::ECDynArray<CCCreature *>(0)), reservedObjectId12C(0u), reservedObjectId13C(0u),
-      reservedObjectRef14C(0u), reservedObjectRef15C(0u), reservedObjectIdList16C(ECBase::ECDynArray<unsigned int>(0))
+    : GUIScene(L"DebugOptions", L"DebugOptions", 8, 0, 0), reservedCreatureList110(ECBase::ECDynArray<CCCreature *>()),
+      reservedObjectIdList16C(ECBase::ECDynArray<unsigned int>())
 {
     MessageFactoryRegistry::Get()->RegisterText<TestMessage>(L"TestMessage");
 }

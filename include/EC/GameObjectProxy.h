@@ -1,19 +1,19 @@
 #pragma once
 #include "EC/WDObject.h"
-#pragma auto_inline(off)
+
+class CGameObject;
 
 namespace EC
 {
-class TypedObject;
-
 class GameObjectProxy : public WDObject
 {
   public:
     GameObjectProxy(int id);
     virtual ~GameObjectProxy();
-    virtual GameObjectProxy *vf1C();
+    virtual GameObjectProxy *AsGameObjectProxy();
     virtual void GetTypeName(ECBase::ECString *outString);
-    void SetObject(void *obj);
-    TypedObject *unkC;
+    void SetObject(CGameObject *obj);
+    CGameObject *GetObject() const;
+    CGameObject *object; // +0xC
 };
 } // namespace EC

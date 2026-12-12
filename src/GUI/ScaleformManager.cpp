@@ -214,7 +214,7 @@ GUI::GUIManager *GUI::GUIManager::Get()
 
 // FUNCTION: 0x00510E10 GFxState::GFxState
 
-// FUNCTION: 0x00510E70 GFxState::~GFxState
+// FUNCTION: 0x00510E70 GFxJpegSupportBase::~GFxJpegSupportBase
 
 // FUNCTION: 0x00510E80
 GFxJpegSupport::GFxJpegSupport()

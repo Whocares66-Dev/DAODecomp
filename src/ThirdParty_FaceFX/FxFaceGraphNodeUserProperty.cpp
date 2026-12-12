@@ -128,12 +128,7 @@ template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive)
     return archive;
 }
 
-// FUNCTION: 0x00A13940
-template <> void FxArray<FxString>::Clear()
-{
-    FxArray<FxString>::DestroyRange(data, data + count);
-    ReleaseStorage();
-}
+// FUNCTION: 0x00A13940 OC3Ent::Face::FxArray<OC3Ent::Face::FxString>::~FxArray
 
 // FUNCTION: 0x00A13980
 FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(const FxFaceGraphNodeUserProperty &other)

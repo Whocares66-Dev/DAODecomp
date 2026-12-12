@@ -91,9 +91,7 @@
 
 extern template eastl::string &eastl::string::assign(const char *, const char *);
 
-template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
-{
-}
+template __forceinline eastl::vector<eastl::string *>::vector();
 
 Fesl::StateHandler::~StateHandler()
 {

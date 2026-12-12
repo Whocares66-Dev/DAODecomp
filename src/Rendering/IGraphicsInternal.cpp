@@ -83,8 +83,6 @@
 #include "Resources.h"
 #include "DefaultSetOps.h"
 
-// 0x00542970, the setter for the graphics option at 0x00BF7B74
-
 extern unsigned char g_gameRenderingEnabled;
 
 extern ECBase::ECString g_emptyString;
@@ -537,9 +535,9 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBas
 }
 
 // FUNCTION: 0x00527750
-void Eclipse::IGraphicsInternal::SetFlag_BF7B74(bool value)
+void Eclipse::IGraphicsInternal::SetAnimationEnabled(bool enabled)
 {
-    FUN_00542970(value);
+    GraphicsStructures::SetAnimationEnabled(enabled);
 }
 
 // FUNCTION: 0x00527760

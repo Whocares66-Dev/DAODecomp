@@ -128,8 +128,8 @@ static inline Math::Vector4f ReadSpawnVector(Gff4::StructReader *reader, unsigne
 static inline Graphics::IBaseObject *CreateParticleModel(GraphicsStructures::GraphicsStructuresManager *mgr,
                                                          ECBase::ECString &meshName, const ECBase::ECString &objectName)
 {
-    return mgr->CreateObjectDirect(&meshName, const_cast<ECBase::ECString *>(&objectName), GetMaxInt(), PoolIdTop(), -1,
-                                   -1, 0, &g_emptyString, &g_emptyString, 0);
+    return mgr->CreateObjectDirect(&meshName, &objectName, GetMaxInt(), PoolIdTop(), -1, -1, 0, &g_emptyString,
+                                   &g_emptyString, 0);
 }
 
 // FUNCTION: 0x0058C1A0
@@ -172,6 +172,10 @@ Math::Matrix4x4f *__cdecl ReadMatrix4x4(Math::Matrix4x4f *dst, const char *base,
 }
 
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x0058C3A0 std::_Copy_opt<GraphicsStructures::ClothAttachment *,GraphicsStructures::ClothAttachment *,std::forward_iterator_tag>
+// FUNCTION: 0x0058C400 std::_Copy_backward_opt<GraphicsStructures::ClothAttachment *,GraphicsStructures::ClothAttachment *,std::forward_iterator_tag>
+
 // FUNCTION: 0x0058C460
 GraphicsStructures::ObjectNodeTerrainBlueprint::ObjectNodeTerrainBlueprint()
 {
@@ -492,22 +496,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
 // FUNCTION: 0x0058E0D0 std::vector<GraphicsStructures::EmitterPhysicsBindRule>::push_back
 // FUNCTION: 0x0058E170 std::vector<GraphicsStructures::ClothAttachment>::push_back
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x0058E220 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::ECDynArray
 // FUNCTION: 0x0058E290 std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int)
-
-// FUNCTION: 0x0058E2B0
-void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *, unsigned int *array,
-                                          unsigned int count)
-{
-    if (array != 0)
-    {
-        vec->assign(array, array + count);
-    }
-}
-} // namespace GraphicsStructures
-
+// FUNCTION: 0x0058E2B0 ECBase::ECDynArray<unsigned int>::Assign(unsigned int *,unsigned int)
 // FUNCTION: 0x0058E2D0 ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray
 
 // FUNCTION: 0x0058E340 std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int)
@@ -1125,9 +1116,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
         one.z = 1.0f;
         one.w = 1.0f;
         Math::Float4 out;
-        const Math::Float4 *color = static_cast<const Math::Float4 *>(
-            reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one));
-        memcpy(&splat.colourMultiplier, color, sizeof(*color));
+        const void *color =
+            reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one);
+        memcpy(&splat.colourMultiplier, color, sizeof(out));
     }
     splat.flip.flag0 = ReadSplatByte(reader, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType);
     splat.flip.framesPerSecond =
@@ -2551,9 +2542,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         reader->MakeListReader(&indices, reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshBonesUsed));
         if (indices.data && indices.offset != ~0u)
         {
-            const unsigned *words = Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset);
+            unsigned *words = Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset);
             if (*words > 0)
-                AssignUIntVectorFromArray(&node->boneIndices, indices.data, const_cast<unsigned *>(words + 1), *words);
+                node->boneIndices.Assign(words + 1, *words);
         }
     }
 
@@ -2878,14 +2869,13 @@ static inline void ReadChildList(Gff4::StructReader *reader, Gff4::TemplateView 
     if (field)
     {
         unsigned base = field->offset;
-        int offset = static_cast<int>(ReadUInt32At(reader->dataPtr, base));
-        if (offset != -1)
+        unsigned offset = ReadUInt32At(reader->dataPtr, base);
+        if (offset != ~0u)
         {
             Gff4::FileHeader *image = reader->image;
             unsigned size = reader->imageSize;
-            const char *list = image->Data() + offset;
             Gff4::ListPtr *out = result;
-            out->list = Gff4::StructReader::ListPointer::HeaderAt(list, 0);
+            out->list = Gff4::StructReader::ListPointer::HeaderAt(image->Data(), offset);
             out->image = image;
             out->imageSize = size;
             return;

@@ -692,7 +692,6 @@ address	name	former_file
 0x004D0A90	std::vector<Resource>::operator[]	src/ThirdParty_STL/0x004D0A90_std_vector_operator.cpp
 0x004D0C50	std::vector<Resource>::resize	src/ThirdParty_STL/0x004D0C50_std_vector_resize.cpp
 0x004D29A0	std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get	src/ThirdParty_STL/0x004D29A0_std_basic_istream_get.cpp
-0x004D29F0	std::operator>>(std::basic_istream<wchar_t,std::char_traits<wchar_t>>&,unsigned char&)	src/ThirdParty_STL/0x004D29F0_std_operatorwchar_t.cpp
 0x004D3710	std::basic_streambuf<?>::_Pnavail	src/ThirdParty_STL/0x004D3710_std_basic_streambuf__Pnavail.cpp
 0x004D4060	std::basic_ostream<char,std::char_traits<char>>::flush	src/ThirdParty_STL/0x004D4060_std_basic_ostream_flush.cpp
 0x004D40B0	std::basic_ostream<char,std::char_traits<char>>::sentry::sentry	src/ThirdParty_STL/0x004D40B0_std_basic_ostream_sentry_sentry.cpp

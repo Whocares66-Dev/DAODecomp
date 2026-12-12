@@ -25,17 +25,15 @@ class GFxIMEManagerImpl : public GNewOverrideBase
     bool IMEDisabled;
 };
 
-// 0x009AE730: DAOAddressLibrary still names this GFxIMEHelper::IsCandidateListActive;
-// it is GFxIMEManager::IsCandidateListLoaded() const.
 // FUNCTION: 0x009AE730
-bool __fastcall FUN_009AE730(const GFxIMEManager *self)
+bool GFxIMEManager::IsCandidateListLoaded() const
 {
-    if (self->pImpl->pMovie)
+    if (pImpl->pMovie)
     {
         GFxValue v;
-        if (!self->pImpl->pMovie->GetVariable(&v, "_global.gfx_ime_candidate_list_state"))
+        if (!pImpl->pMovie->GetVariable(&v, "_global.gfx_ime_candidate_list_state"))
             v.SetNumber(0.0);
-        return self->pImpl->pMovie->GetLevelMovie(9999) && v.GetNumber() == 2.0;
+        return pImpl->pMovie->GetLevelMovie(9999) && v.GetNumber() == 2.0;
     }
     return false;
 }
@@ -50,13 +48,12 @@ void GFxIMEManager::EnableIME(bool enable)
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009AE7E0_FUN_009AE7E0.cpp
 // FUNCTION: 0x009AE7E0
 bool GFxIMEManager::SetCandidateListStyle(const GFxIMECandidateListStyle &st)
 {
     if (pImpl->pMovie)
         pImpl->pMovie->SetIMECandidateListStyle(st);
-    if (FUN_009AE730(this))
+    if (IsCandidateListLoaded())
     {
         OnCandidateListStyleChanged(st);
         return true;
@@ -64,11 +61,10 @@ bool GFxIMEManager::SetCandidateListStyle(const GFxIMECandidateListStyle &st)
     return false;
 }
 
-// From src/ThirdParty_Scaleform/0x009AE820_FUN_009AE820.cpp
 // FUNCTION: 0x009AE820
 bool GFxIMEManager::GetCandidateListStyle(GFxIMECandidateListStyle *pst) const
 {
-    if (FUN_009AE730(this))
+    if (IsCandidateListLoaded())
     {
         OnCandidateListStyleRequest(pst);
         return true;

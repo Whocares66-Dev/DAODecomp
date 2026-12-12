@@ -68,8 +68,6 @@ extern const unsigned int DAT_00AF0458;
 
 extern CClientOptions *g_ClientOptions;
 
-extern ECBase::ECString g_emptyString;
-
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 namespace ECFileAccess
@@ -270,10 +268,7 @@ HeroInfo::~HeroInfo()
 {
 }
 
-// Used only by HandleMessage(SelectHeroMessage) 0x006D1790, kept: the exe computes a zero count on the null start
-// and compares it (jae). The plain `(unsigned)idx < heroList.GetValueAddress()->size()` lets VC8 send the null start
-// straight to the exit (173 bytes, exe 180); `idx < (int)...->size()` keeps the zero count but compares signed (jge,
-// 1 byte differs).
+// SelectHeroMessage retains the original start pointer across the read barrier.
 template <class T> inline unsigned DynArrayGetCount(const ECBase::ECDynArray<T> &arr, T *begin)
 {
     return begin == 0 ? 0 : static_cast<unsigned>(arr.RawLast() - begin);
@@ -320,11 +315,9 @@ void SaveLoadProxy::ChooseHero()
 // FUNCTION: 0x006CC040
 void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    unsigned int local_14;
-    Gff4::TemplateView local_10;
-    local_14 = 0;
-    Gff4::Field *field = reader.GetTemplateView(&local_10)->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
-    int seconds = reader.ReadDword(field, &local_14);
+    unsigned int defaultSeconds = 0;
+    Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaTimePlayed);
+    int seconds = reader.ReadDword(field, &defaultSeconds);
     DateTimeLocalization::FormatElapsedTime(seconds, dest);
 }
 
@@ -362,8 +355,7 @@ void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, LocString *destLocS
     LocString *d = LocString().CopyTo(destLocString);
     {
         unsigned int defaultValue = 0;
-        Gff4::TemplateView buf;
-        Gff4::Field *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
+        Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaClass);
         *outClassId = reader.ReadDword(field, &defaultValue);
     }
     C2DASource *table = g_rules->gdaStore->FindTable(3);
@@ -385,8 +377,7 @@ void SaveLoadProxy::ReadMetaRace(Gff4::StructReader reader, LocString *dest)
     int rowId;
     {
         unsigned int defaultRow = 0;
-        Gff4::TemplateView view;
-        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaRace);
+        Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaRace);
         rowId = reader.ReadDword(field, &defaultRow);
     }
     C2DASource *table = g_rules->gdaStore->FindTable(0x5);
@@ -407,8 +398,7 @@ void SaveLoadProxy::ReadMetaGender(Gff4::StructReader reader, LocString *dest)
     int rowId;
     {
         unsigned int defaultRow = 0;
-        Gff4::TemplateView view;
-        Gff4::Field *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaGender);
+        Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaGender);
         rowId = reader.ReadDword(field, &defaultRow);
     }
     C2DASource *table = g_rules->gdaStore->FindTable(0x5c);
@@ -427,17 +417,10 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
 {
     LocString *out = LocString().CopyTo(dest);
     unsigned int defaultRow = 0;
-    Gff4::Field *field;
-    {
-        Gff4::TemplateView view;
-        field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaRace);
-    }
+    Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaRace);
     int id1 = reader.ReadDword(field, &defaultRow);
     defaultRow = 0;
-    {
-        Gff4::TemplateView view;
-        field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaBackground);
-    }
+    field = FindField(reader, Gff4::FieldId::SavegameMetaBackground);
     int rowId = reader.ReadDword(field, &defaultRow);
     C2DASource *t1 = g_rules->gdaStore->FindTable(5);
     C2DASource *t2 = g_rules->gdaStore->FindTable(0xd2);
@@ -447,7 +430,7 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
         if (t1->GetStringByRowId(id1, 0xb49ca166, &key))
         {
             int value;
-            bool ok = (unsigned char)t2->GetIntByRowId(rowId, key.ToLowerAscii().Crc32(), &value) != 0;
+            bool ok = t2->GetIntByRowId(rowId, key.ToLowerAscii().Crc32(), &value) != 0;
             if (ok)
             {
                 *out = LocString(value);
@@ -541,11 +524,6 @@ template <class A> static inline LocString *ResetText(A &attribute, const LocStr
     return value.CopyTo(attribute.GetValueAddress());
 }
 
-static inline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *field, unsigned int value)
-{
-    return reader.ReadDword(field, &value);
-}
-
 // FUNCTION: 0x006CD7A0 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x006CD820 SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
@@ -592,7 +570,7 @@ void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, 
             ECFileAccess::DirectoryEntry &fileEntry = innerFiles.front();
             if (!fileEntry.isDirectory && fileEntry.fileSize > 0 && fileEntry.lastWriteTime > *bestTime)
             {
-                ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
+                ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, ECBase::ECString::npos);
                 *outSlot = slotStr.WideToLongSigned();
                 *outKind = kind;
                 *bestTime = fileEntry.lastWriteTime;
@@ -644,8 +622,9 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
         ReadMetaRace(reader, race);
         ReadMetaBackground(reader, background);
         ReadMetaAreaName(reader, area);
-        Gff4::TemplateView view;
-        *level = ReadDwordOr(reader, reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::SavegameMetaLevel), 0);
+        unsigned int defaultLevel = 0;
+        Gff4::Field *field = FindField(reader, Gff4::FieldId::SavegameMetaLevel);
+        *level = reader.ReadDword(field, &defaultLevel);
     }
     if (hero->m70.GetValueAddress()->size() == 0)
         *heroName = name;
@@ -967,7 +946,7 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesMessage &)
 static inline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
 {
     _ReadWriteBarrier();
-    return *arr.GetOrDefault(n);
+    return arr[n];
 }
 
 // From
@@ -1050,7 +1029,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
             ECFileAccess::DirectoryEntry &fileEntry = files.front();
             if (!fileEntry.isDirectory && fileEntry.fileSize > 0)
             {
-                ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
+                ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, ECBase::ECString::npos);
                 int slotNum = slotStr.WideToLongSigned();
                 usedSlots.Insert(slotNum);
 
@@ -1226,9 +1205,9 @@ bool SaveLoadProxy::HandleMessage(const SelectHeroMessage &msg)
     {
         ECBase::ECDynArray<HeroInfo *> *list = heroList.GetValueAddress();
         HeroInfo **first = list->RawFirst();
-        unsigned count = DynArrayGetCount(*list, first);
+        unsigned count = list->InlineSize();
         _ReadWriteBarrier();
-        if ((unsigned)idx < count)
+        if (static_cast<unsigned>(idx) < count)
         {
             HeroInfo *h = DynArrayAt(*list, idx, first);
             if (h != 0)
@@ -1342,22 +1321,22 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
     int kind = message.kind;
     if (!CanSaveOrLoad() && kind != PostCampaignSave)
         return done;
-    unsigned slot = message.slot;
+    int slot = message.slot;
     bool canSave = false;
     switch (kind)
     {
     case ManualSave:
         GUI::GUIManager::Get()->PlayGUISound(0x46, L"Click");
-        if ((int)slot < 0)
+        if (slot < 0)
             slot = nextManualSlot.Get();
-        canSave = slot <= 500 && savingEnabled.Get();
+        canSave = static_cast<unsigned>(slot) <= 500 && savingEnabled.Get();
         break;
     case AutoSave:
         ChooseHeroAndRefreshSaves();
         slot = nextAutoSlot.Get();
-        if ((int)slot < 1)
+        if (slot < 1)
             return done;
-        if ((int)slot < 5)
+        if (slot < 5)
             canSave = true;
         else
         {
@@ -1370,12 +1349,12 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
         GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
         ChooseHeroAndRefreshSaves();
         slot = nextQuickSlot.Get();
-        canSave = slot - 1 <= 0 && savingEnabled.Get();
+        canSave = slot - 1u <= 0 && savingEnabled.Get();
         break;
     case PostCampaignSave:
         ChooseHeroAndRefreshSaves();
         slot = nextPostCampaignSlot.Get();
-        if (slot - 1 <= 0)
+        if (slot - 1u <= 0)
             canSave = true;
         break;
     default:

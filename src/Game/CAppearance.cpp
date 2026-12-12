@@ -443,7 +443,7 @@ bool CAppearance::HeadPartName(ECBase::ECString *out, unsigned char part)
 }
 
 // FUNCTION: 0x007481A0
-void __thiscall TintBlock::CopyColors(void *, TintBlock *d, TintBlock *s)
+void CAppearance::CopyColors(TintBlock *d, const TintBlock *s)
 {
     d->Colour(0) = s->Colour(0);
     d->Colour(1) = s->Colour(1);
@@ -659,7 +659,7 @@ ECBase::ECString __cdecl TintFile::GetFileNameFromGdaRow(int row, int table)
 }
 
 // FUNCTION: 0x007488F0
-void __thiscall TintBlock::CopySkinColor(void *, TintBlock *d, TintBlock *s)
+void CAppearance::CopySkinColor(TintBlock *d, const TintBlock *s)
 {
     d->Colour(0).w = s->Colour(0).w;
     d->Colour(1).w = s->Colour(1).w;
@@ -668,7 +668,7 @@ void __thiscall TintBlock::CopySkinColor(void *, TintBlock *d, TintBlock *s)
 }
 
 // FUNCTION: 0x00748930
-void __thiscall TintBlock::CopyOtherColors(void *, TintBlock *d, TintBlock *s)
+void CAppearance::CopyOtherColors(TintBlock *d, const TintBlock *s)
 {
     d->Colour(0).x = s->Colour(0).x;
     d->Colour(0).y = s->Colour(0).y;
@@ -967,7 +967,7 @@ ECBase::ECString CAppearance::VariationModelName(C2DASource *table, unsigned cha
 void CAppearance::ApplySkinTintToParts(TintBlock tint, ECBase::ECDynArray<TintBlock> *parts)
 {
     for (unsigned int i = 0; i < parts->size(); ++i)
-        TintBlock::CopySkinColor(this, &(*parts)[i], &tint);
+        CopySkinColor(&(*parts)[i], &tint);
 }
 
 // From src/Resources/0x00749590_TwoDimArrayCache_DeleteEntries.cpp
@@ -1074,7 +1074,7 @@ bool CAppearance::LoadTintFromGdaRowAndMerge(TintBlock *out, int row, int tableI
         {
             if (mergeFn != 0)
             {
-                mergeFn(this, out, &block);
+                (this->*mergeFn)(out, &block);
             }
             return true;
         }
@@ -1089,8 +1089,7 @@ bool CAppearance::LoadMaterialTypeTint(TintBlock *out, int row)
     {
         return true;
     }
-    // CopyColors uses the same two stack arguments and ignores the ECX receiver.
-    return LoadTintFromGdaRowAndMerge(out, row, 0x59, &TintBlock::CopyColors);
+    return LoadTintFromGdaRowAndMerge(out, row, 0x59, &CAppearance::CopyColors);
 }
 
 // FUNCTION: 0x00749B10
@@ -1100,7 +1099,7 @@ bool CAppearance::LoadTintOverride(TintBlock *out, int row)
     {
         return true;
     }
-    return LoadTintFromGdaRowAndMerge(out, row, 0x57, &TintBlock::CopyColors);
+    return LoadTintFromGdaRowAndMerge(out, row, 0x57, &CAppearance::CopyColors);
 }
 
 // FUNCTION: 0x00749B40
@@ -1109,8 +1108,7 @@ bool CAppearance::LoadSkinTint(TintBlock *dest)
     bool ok = true;
     if (static_cast<int>(skinTint) > 0)
     {
-        ok = LoadTintFromGdaRowAndMerge(dest, skinTint, 0x55,
-                                                                        &TintBlock::CopySkinColor);
+        ok = LoadTintFromGdaRowAndMerge(dest, skinTint, 0x55, &CAppearance::CopySkinColor);
     }
     return ok;
 }
@@ -1118,15 +1116,13 @@ bool CAppearance::LoadSkinTint(TintBlock *dest)
 // FUNCTION: 0x00749B60
 bool CAppearance::LoadTattooTint(TintBlock *dest)
 {
-    return LoadTintFromGdaRowAndMerge(dest, tattooTint, 0x56,
-                                                                      &TintBlock::CopyOtherColors);
+    return LoadTintFromGdaRowAndMerge(dest, tattooTint, 0x56, &CAppearance::CopyOtherColors);
 }
 
 // FUNCTION: 0x00749B80
 bool CAppearance::LoadBodyTint(TintBlock *dest)
 {
-    return LoadTintFromGdaRowAndMerge(dest, bodyTint, 0x58,
-                                                                      &TintBlock::CopyColors);
+    return LoadTintFromGdaRowAndMerge(dest, bodyTint, 0x58, &CAppearance::CopyColors);
 }
 
 // FUNCTION: 0x00749BA0

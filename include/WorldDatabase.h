@@ -49,7 +49,7 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
     int AddObjectWithId(EC::WDObject *proxy, int askedId);        // 0x004D6610
     void DeleteAllObjects();                              // 0x004D66A0
     void Reset(bool recreatePools);                       // 0x004D6700
-    unsigned int AddObject(unsigned int id, void *obj);   // 0x004D6760
+    unsigned int AddObject(unsigned int id, CGameObject *obj); // 0x004D6760
     void ReleaseObjectById(unsigned int id);              // 0x004D67E0
     void ReleaseObjectRef(EC::WDObject **slot);           // 0x004D6840
     void ReleaseObject(EC::WDObject *object, int unused); // 0x004D68A0

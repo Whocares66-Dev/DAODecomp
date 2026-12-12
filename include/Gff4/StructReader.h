@@ -131,9 +131,13 @@ class StructReader
         ECBase::ECString GetElement(unsigned int index) const; // 0x0058C970
 
         // The list is a count word followed by its entries
+        static unsigned int *HeaderAt(char *data, unsigned int offset)
+        {
+            return reinterpret_cast<unsigned int *>(data + offset);
+        }
         static const unsigned int *HeaderAt(const char *data, unsigned int offset)
         {
-            return (const unsigned int *)(data + offset);
+            return reinterpret_cast<const unsigned int *>(data + offset);
         }
         template <class T> static const T *EntriesAt(const char *data, unsigned int offset)
         {

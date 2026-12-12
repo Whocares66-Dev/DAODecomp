@@ -154,8 +154,8 @@ class Object : public Graphics::IAnimatable,
                                          const ECBase::ECString &nodeName); // slot 21, 0x005471C0
     virtual bool SetAnimationNodeNotifyTime(const ECBase::ECString *treeName, const ECBase::ECString *nodeName,
                                             float time); // slot 22, 0x00547170
-    virtual wchar_t *GetAnimationNodeClipName(ECBase::ECString *treeName,
-                                              ECBase::ECString *nodeName); // slot 23, 0x00549D80
+    virtual const wchar_t *GetAnimationNodeClipName(const ECBase::ECString *treeName,
+                                                    const ECBase::ECString *nodeName); // slot 23, 0x00549D80
     virtual void RemoveAllAnimationTrees();                                // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t, unsigned int phase);                // slot 25, 0x00546B90
     virtual GraphicsStructures::ObjectNode *slot26();                      // slot 26, 0x0052AE60 (rootNode)
@@ -555,7 +555,6 @@ class Object : public Graphics::IAnimatable,
     int roomId2;                      // +0x308
     Renderer::LightStateOwner *lightState; // +0x30C
 };
-} // namespace GraphicsStructures
 
-// Free functions defined in Object.cpp, declared here once for all users.
-void FUN_00542970(bool);
+void SetAnimationEnabled(bool enabled); // 0x00542970
+} // namespace GraphicsStructures

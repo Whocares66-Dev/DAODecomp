@@ -2681,6 +2681,75 @@ void GFxSwfPathData::PathsIterator::ReadNextEdge()
     }
 }
 
+template <class PathData>
+void GFxShapeBase::TessellatePaths(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
+                                   Float margin) const
+{
+    GCompoundShape cs;
+    cs.SetCurveTolerance(tolerance);
+    cs.SetNonZeroFill((Flags2C & Flags_NonZeroFill) != 0);
+
+    if (Flags2C & Flags_ValidBounds)
+        mesh->SetShapeBounds(Bound, margin);
+
+    if (s9g)
+    {
+        s9g->Compute();
+        if (Flags2C & Flags_ValidBounds)
+            mesh->SetShapeBounds(s9g->AdjustBounds(Bound), margin);
+    }
+
+    typename PathData::PathsIterator it(this);
+    while (!it.IsFinished())
+    {
+        if (it.IsNewShape())
+        {
+            TessellateImpl(mesh, &cs, ctx, s9g);
+            cs.RemoveAll();
+            it.Skip();
+        }
+        else
+        {
+            it.AddForTessellation(&cs);
+        }
+    }
+    TessellateImpl(mesh, &cs, ctx, s9g);
+
+    if (s9g && s9g->ImgAdjustments.size())
+    {
+        s9g->ComputeImgAdjustMatrices();
+        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
+    }
+}
+
+// FUNCTION: 0x0094A480 GFxShapeBase::TessellatePaths<GFxSwfPathData>
+
+// FUNCTION: 0x0094A5E0
+void GFxConstShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
+{
+    cs->RemoveAll();
+    cs->SetCurveTolerance(tolerance);
+    cs->SetNonZeroFill((Flags2C & Flags_NonZeroFill) != 0);
+    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
+    while (!it.IsFinished())
+    {
+        it.AddForTessellation(cs);
+    }
+}
+
+// FUNCTION: 0x0094A640 GFxShapeBase::TessellatePaths<GFxPathData>
+
+// FUNCTION: 0x0094A7D0
+void GFxShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
+{
+    cs->RemoveAll();
+    cs->SetCurveTolerance(tolerance);
+    cs->SetNonZeroFill((Flags2C & Flags_NonZeroFill) != 0);
+    GFxPathData::PathsIterator it(this);
+    while (!it.IsFinished())
+        it.AddForTessellation(cs);
+}
+
 // FUNCTION: 0x0094B950
 GFxShapeBase::GFxShapeBase() : RefCount(1)
 {
@@ -2788,7 +2857,7 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
     meshSet = new GFxMeshSet(screenPixelSize, curveError, !useEdgeAA, rconfig.IsOptimizingTriangles());
 
     meshSet->SetAllowCxformAddAlpha(cxformHasAddAlpha);
-    vf04(meshSet, curveError, params.Context, s9g);
+    Tessellate(meshSet, curveError, params.Context, s9g);
     if (cachedMeshesS9g)
     {
         meshSet->SetScale9GridKey(scale9GridKey, inst);
@@ -2972,10 +3041,10 @@ void GFxPathPacker::ClosePath()
 }
 
 // FUNCTION: 0x0094C300
-void GFxConstShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                                 GFxScale9GridInfo *s9g) const
+void GFxConstShapeNoStyles::Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                       GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A480(mesh, tolerance, ctx, s9g, 100.0f);
+    TessellatePaths<GFxSwfPathData>(mesh, tolerance, ctx, s9g, 100.0f);
 }
 
 // FUNCTION: 0x0094C330
@@ -3006,9 +3075,10 @@ inline const UByte *GFxShapeNoStyles::vf16() const
 // FUNCTION: 0x0094C3C0 GFxShapeNoStyles::`scalar deleting destructor'
 
 // FUNCTION: 0x0094C3F0
-void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
+void GFxShapeNoStyles::Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                  GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A640(mesh, tolerance, ctx, s9g, 100.0f);
+    TessellatePaths<GFxPathData>(mesh, tolerance, ctx, s9g, 100.0f);
 }
 
 // FUNCTION: 0x0094C420
@@ -3018,16 +3088,17 @@ void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) co
 }
 
 // FUNCTION: 0x0094C440
-void GFxConstShapeWithStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                                   GFxScale9GridInfo *s9g) const
+void GFxConstShapeWithStyles::Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                         GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A480(mesh, tolerance, ctx, s9g, MaxStrokeExtent);
+    TessellatePaths<GFxSwfPathData>(mesh, tolerance, ctx, s9g, MaxStrokeExtent);
 }
 
 // FUNCTION: 0x0094C470
-void GFxShapeWithStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
+void GFxShapeWithStyles::Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                    GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A640(mesh, tolerance, ctx, s9g, MaxStrokeExtent);
+    TessellatePaths<GFxPathData>(mesh, tolerance, ctx, s9g, MaxStrokeExtent);
 }
 
 // FUNCTION: 0x0094C4A0
@@ -3437,117 +3508,6 @@ bool GFxConstShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testSh
     return shape.PointTestLocal(pt, testShape, pinst);
 }
 
-// FUNCTION: 0x0094A480
-void GFxConstShapeNoStyles::FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                                         GFxScale9GridInfo *s9g, Float margin) const
-{
-    GCompoundShape cs;
-    cs.SetCurveTolerance(tolerance);
-    cs.SetNonZeroFill((Flags2C & Flags_NonZeroFill) != 0);
-
-    if (Flags2C & Flags_ValidBounds)
-        mesh->SetShapeBounds(Bound, margin);
-
-    if (s9g)
-    {
-        s9g->Compute();
-        if (Flags2C & Flags_ValidBounds)
-            mesh->SetShapeBounds(s9g->AdjustBounds(Bound), margin);
-    }
-
-    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
-    while (!it.IsFinished())
-    {
-        if (it.IsNewShape())
-        {
-            TessellateImpl(mesh, &cs, ctx, s9g);
-            cs.RemoveAll();
-            it.Skip();
-        }
-        else
-        {
-            it.AddForTessellation(&cs);
-        }
-    }
-    TessellateImpl(mesh, &cs, ctx, s9g);
-
-    if (s9g && s9g->ImgAdjustments.size())
-    {
-        s9g->ComputeImgAdjustMatrices();
-        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
-    }
-}
-
-// FUNCTION: 0x0094A5E0
-void GFxConstShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
-{
-    cs->RemoveAll();
-    cs->SetCurveTolerance(tolerance);
-    cs->SetNonZeroFill((Flags2C & Flags_NonZeroFill) != 0);
-    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
-    while (!it.IsFinished())
-    {
-        it.AddForTessellation(cs);
-    }
-}
-
-// FUNCTION: 0x0094A640
-void GFxShapeNoStyles::FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
-                                    Float margin) const
-{
-    GCompoundShape cs;
-    cs.SetCurveTolerance(tolerance);
-    cs.SetNonZeroFill((Flags2C & Flags_NonZeroFill) != 0);
-    if (Flags2C & Flags_ValidBounds)
-        mesh->SetShapeBounds(Bound, margin);
-    if (s9g)
-    {
-        s9g->Compute();
-        if (Flags2C & Flags_ValidBounds)
-            mesh->SetShapeBounds(s9g->AdjustBounds(Bound), margin);
-    }
-    GFxPathData::PathsIterator reader(this);
-    UInt end = reader.Count;
-    while (reader.CurIndex < end)
-    {
-        if (reader.IsNewShape())
-        {
-            TessellateImpl(mesh, &cs, ctx, s9g);
-            cs.RemoveAll();
-            if (reader.CurIndex >= end)
-                break;
-            if (reader.IsNewShape())
-                ++reader.CurPathsPtr;
-            else
-                reader.SkipComplex();
-            ++reader.CurIndex;
-            reader.CheckPage();
-        }
-        else
-        {
-            reader.AddForTessellation(&cs);
-        }
-        end = reader.Count;
-    }
-    TessellateImpl(mesh, &cs, ctx, s9g);
-    if (s9g && s9g->ImgAdjustments.size())
-    {
-        s9g->ComputeImgAdjustMatrices();
-        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
-    }
-}
-
-// FUNCTION: 0x0094A7D0
-void GFxShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
-{
-    cs->RemoveAll();
-    cs->SetCurveTolerance(tolerance);
-    cs->SetNonZeroFill((Flags2C & Flags_NonZeroFill) != 0);
-    GFxPathData::PathsIterator it(this);
-    while (!it.IsFinished())
-        it.AddForTessellation(cs);
-}
-
 // FUNCTION: 0x0094A830
 void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke)
 {
@@ -3567,28 +3527,19 @@ void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &confi
 
     UInt fillStylesNum = 0;
     const GFxFillStyle *pfillStyles = vf10_00944580(&fillStylesNum);
-    UInt end = reader.Count;
-    while (reader.CurIndex < end)
+    while (!reader.IsFinished())
     {
         if (reader.IsNewShape())
         {
             cs.RemoveShortSegments((Float)(tolerance * 0.25));
             mesh->AddTessellatedShape(cs, pfillStyles, fillStylesNum, NULL, config);
             cs.RemoveAll();
-            if (reader.CurIndex >= end)
-                break;
-            if (reader.IsNewShape())
-                ++reader.CurPathsPtr;
-            else
-                reader.SkipComplex();
-            ++reader.CurIndex;
-            reader.CheckPage();
+            reader.Skip();
         }
         else
         {
             reader.AddForTessellation(&cs);
         }
-        end = reader.Count;
     }
     cs.RemoveShortSegments((Float)(tolerance * 0.25));
     mesh->AddTessellatedShape(cs, pfillStyles, fillStylesNum, NULL, config);

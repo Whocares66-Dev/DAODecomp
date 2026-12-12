@@ -1,9 +1,8 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArraySerialize.h"
 #include "OC3Ent/Face/FxLinkFn.h"
-#include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
-#include <new>
 #include "OC3Ent/Face/FxNullLinkFn.h"
 #include "OC3Ent/Face/FxLinearLinkFn.h"
 #include "OC3Ent/Face/FxQuadraticLinkFn.h"
@@ -15,19 +14,12 @@
 #include "OC3Ent/Face/FxConstantLinkFn.h"
 #include "OC3Ent/Face/FxCorrectiveLinkFn.h"
 #include "OC3Ent/Face/FxClampedLinearLinkFn.h"
+#include <new>
 
 namespace OC3Ent
 {
 namespace Face
 {
-
-template <class T> inline FxArray<T>::FxArray(const unsigned int &length, ReserveStorage)
-{
-    unsigned n = length;
-    data = AllocateArrayStorage<T>(n);
-    capacity = n;
-    count = 0;
-}
 
 template <class T> static inline void FxConstruct(T *where)
 {
@@ -102,54 +94,6 @@ static inline void RegisterLinkFunction(FxLinkFn *p)
     }
 }
 
-// FUNCTION: 0x00A10880
-void CopyConstructNamedValue(FxAnim::NamedValue *destination, const FxAnim::NamedValue &source)
-{
-    new (destination) FxAnim::NamedValue(source);
-}
-
-// FUNCTION: 0x00A108E0
-template <> void FxArray<FxAnim::NamedValue>::Reserve(unsigned n)
-{
-    if (n > capacity)
-    {
-        FxArrayStorage<FxAnim::NamedValue> temp(n);
-        while (temp.count < count)
-        {
-            const FxAnim::NamedValue *source = data + temp.count;
-            FxAnim::NamedValue *destination = temp.data + temp.count;
-            new (destination) FxAnim::NamedValue(*source);
-            ++temp.count;
-        }
-        Swap(temp);
-    }
-}
-
-// FUNCTION: 0x00A109D0
-template <> void FxArray<FxAnim::NamedValue>::PushBack(const FxAnim::NamedValue &value)
-{
-    if (count >= capacity)
-    {
-        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
-        FxArrayStorage<FxAnim::NamedValue> temp(newCapacity);
-        while (temp.count < count)
-        {
-            const FxAnim::NamedValue *source = data + temp.count;
-            FxAnim::NamedValue *destination = temp.data + temp.count;
-            new (destination) FxAnim::NamedValue(*source);
-            ++temp.count;
-        }
-        CopyConstructNamedValue(temp.data + temp.count, value);
-        ++temp.count;
-        Swap(temp);
-    }
-    else
-    {
-        CopyConstructNamedValue(data + count, value);
-        ++count;
-    }
-}
-
 // This unit instantiates the word-array reserve path for scalars and pointers.
 template <class T> void FxArray<T>::Reserve(unsigned length)
 {
@@ -163,20 +107,15 @@ template void FxArray<float>::Reserve(unsigned);
 // The 32-bit POD arrays share the archive's bulk transfer path.
 template <class T> FxArchive &FxArray<T>::Serialize(FxArchive &archive)
 {
-    if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
-    {
-        unsigned short version = 0;
-        archive << version;
-    }
-    unsigned length = count;
-    archive << length;
+    unsigned length;
+    SerializeArrayLength(archive, count, length);
     if (archive.IsSaving())
     {
         archive.SerializePODArray(data, length);
     }
     else
     {
-        FxArray pending(length, reserveStorage);
+        FxArray pending(length);
         archive.SerializePODArray(pending.data, length);
         pending.count = length;
         Swap(pending);
@@ -200,22 +139,22 @@ template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *con
     FxPushBackPointer(*this, value);
 }
 
-// Folded with FxArray<FxAnim::NamedValue>::Clear at 0x00A0CCF0.
+// Folded with the animation bone-weight array cleanup at 0x00A0CCF0.
 template <> FxArray<FxLinkFn::Param>::~FxArray()
 {
     FxLinkFn::Param *end = data + count;
     for (FxLinkFn::Param *element = data; element != end; ++element)
         if (element)
-            element->name.~FxName();
+            element->~Param();
     ReleaseStorage();
 }
 
-// Folded with FxArray<FxAnim::NamedValue>::Reserve at 0x00A108E0.
+// FUNCTION: 0x00A108E0
 template <> void FxArray<FxLinkFn::Param>::Reserve(unsigned n)
 {
     if (n > capacity)
     {
-        FxArray temp(n, reserveStorage);
+        FxArray temp(n);
         while (temp.count < count)
         {
             const FxLinkFn::Param *source = data + temp.count;
@@ -227,18 +166,19 @@ template <> void FxArray<FxLinkFn::Param>::Reserve(unsigned n)
     }
 }
 
+// FUNCTION: 0x00A10880
 void CopyConstructLinkFnParam(FxLinkFn::Param *destination, const FxLinkFn::Param &source)
 {
     new (destination) FxLinkFn::Param(source);
 }
 
-// Folded with FxArray<FxAnim::NamedValue>::PushBack at 0x00A109D0.
+// FUNCTION: 0x00A109D0
 template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value)
 {
     if (count >= capacity)
     {
         unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
-        FxArray temp(newCapacity, reserveStorage);
+        FxArray temp(newCapacity);
         while (temp.count < count)
         {
             const FxLinkFn::Param *source = data + temp.count;
@@ -261,22 +201,21 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
 // FUNCTION: 0x00A11620
 FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
 {
-    FxArchive *ar = &archive;
-    if (ar->IsLoading())
+    if (archive.IsLoading())
     {
         unsigned index = -1;
-        ar->operator<<(index);
+        archive << index;
         if (index != -1)
         {
-            FxFaceGraphNode *found = static_cast<FxFaceGraphNode *>(ar->GetObject(index));
+            FxFaceGraphNode *found = static_cast<FxFaceGraphNode *>(archive.GetObject(index));
             if (found)
             {
                 node = found;
-                return *ar;
+                return archive;
             }
 
             FxClass *item;
-            if (ar->GetArchiveVersion() >= 0x640)
+            if (archive.GetArchiveVersion() >= 0x640)
             {
                 FxName name;
                 archive << name;
@@ -291,7 +230,7 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
             }
 
             unsigned version;
-            *ar << version;
+            archive << version;
             if (item)
             {
                 FxFaceGraphNode *obj = static_cast<FxFaceGraphNode *>(item->ConstructObject());
@@ -299,7 +238,7 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
                 {
                     obj->Serialize(archive);
                     node = obj;
-                    ar->AddObject(obj, index);
+                    archive.AddObject(obj, index);
                 }
             }
         }
@@ -312,24 +251,24 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
     {
         if (node)
         {
-            bool missing = ar->FindObject(node) == -1;
-            unsigned index = ar->AddObject(node, -1);
-            ar->operator<<(index);
+            bool missing = archive.FindObject(node) == -1;
+            unsigned index = archive.AddObject(node, -1);
+            archive << index;
             if (missing)
             {
                 FxName name(node->vf00()->GetName());
                 unsigned version = node->vf00()->GetSize();
-                (archive << name).operator<<(version);
+                archive << name << version;
                 node->Serialize(archive);
             }
         }
         else
         {
             unsigned index = -1;
-            ar->operator<<(index);
+            archive << index;
         }
     }
-    return *ar;
+    return archive;
 }
 
 // FUNCTION: 0x00A118E0
@@ -830,11 +769,7 @@ FxClass *CreateFxLinkFnClass()
                        sizeof(FxLinkFn), ReturnNullObject);
 }
 
-// FUNCTION: 0x00A101B0
-void __fastcall DestroyLinkFunctionName(FxName *name)
-{
-    name->~FxName();
-}
+// FUNCTION: 0x00A101B0 OC3Ent::Face::FxLinkFn::Param::~Param
 
 // FUNCTION: 0x00A101C0
 FxLinkFn *FindLinkFunction(const FxName &name)

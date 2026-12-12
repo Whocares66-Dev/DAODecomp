@@ -23,8 +23,8 @@ class GFxShapeWithStyles : public GFxShapeNoStyles
 
     virtual void vf01_00948970(GRectF *out) const; // 0x0094CE80: copies the floats at +0x78
     virtual void vf02_00455850(const GRectF *in);  // 0x0094CEB0: stores them at +0x78
-    virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                      GFxScale9GridInfo *s9g) const;            // 0x0094C470
+    virtual void Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                            GFxScale9GridInfo *s9g) const;      // 0x0094C470
     virtual GTL::garray<GFxMeshSet *> *vf09_004137B0();         // 0x0094CEF0
     virtual const GFxFillStyle *vf10_00944580(UInt *num) const; // 0x0094CDB0
     virtual const GFxLineStyle *vf11_00944580(UInt *num) const; // 0x0094CDD0

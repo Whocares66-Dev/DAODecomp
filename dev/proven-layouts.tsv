@@ -3678,11 +3678,11 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$ECDynArray@UStageEntry@GameModePartyPicker@@	0xC	4	T*	capacity	1	0	src/GameModes/0x00766C10_GameModePartyPicker_ApplyPartyChanges.cpp	used
 ?$ECDynArray@UTagIndexEntry@CCModule@@	0x4	4	T*	first	1	1	src/Core/0x005FFEF0_ECBase_ECDynArray_RemoveAt.cpp	used
 ?$ECDynArray@UTagIndexEntry@CCModule@@	0x8	4	T*	last	1	1	src/Core/0x005FFEF0_ECBase_ECDynArray_RemoveAt.cpp	used
-?$ECDynArray@UTattooEntry@GUIPaperdoll@GUI@@	0x0	4	int[5]	unk0	1	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
-?$ECDynArray@UTattooEntry@GUIPaperdoll@GUI@@	0x0	4	int	unk0	1	0	src/GUI/0x00803C80_GUI_GUIPaperdoll_SetTattooIntensity.cpp	used
-?$ECDynArray@UTattooEntry@GUIPaperdoll@GUI@@	0x4	4	?	first	2	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
-?$ECDynArray@UTattooEntry@GUIPaperdoll@GUI@@	0x8	4	?	last	2	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
-?$ECDynArray@UTattooEntry@GUIPaperdoll@GUI@@	0xC	4	?	capacity	2	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
+?$ECDynArray@U?$pair@VECString@ECBase@@I@std@@	0x0	4	int[5]	unk0	1	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
+?$ECDynArray@U?$pair@VECString@ECBase@@I@std@@	0x0	4	int	unk0	1	0	src/GUI/0x00803C80_GUI_GUIPaperdoll_SetTattooIntensity.cpp	used
+?$ECDynArray@U?$pair@VECString@ECBase@@I@std@@	0x4	4	?	first	2	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
+?$ECDynArray@U?$pair@VECString@ECBase@@I@std@@	0x8	4	?	last	2	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
+?$ECDynArray@U?$pair@VECString@ECBase@@I@std@@	0xC	4	?	capacity	2	0	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
 ?$ECDynArray@UTintBlock@@	0x0	16	wchar_t[8]	data	1	0	src/Game/0x006BFCD0_CAppearance_SetupHeadParts.cpp	used
 ?$ECDynArray@UTlkEntry@CTlkTable@@	0x0	16	?	storage	1	0	src/Resources/CTlkTable.cpp	used
 ?$ECDynArray@UVector3@@	0x0	4	?	unk0	1	0	src/AI/Path.cpp	used
@@ -10246,9 +10246,9 @@ class	offset	width	type	field	files	used_in_bodies	example_file	role
 ?$vector@UTagIndexEntry@CCModule@@	0x4	4	T*	first	1	0	src/Core/0x005FE5E0_ECBase_ECDynArray_At.cpp	used
 ?$vector@UTagIndexEntry@CCModule@@	0x8	4	T*	last	1	0	src/Core/0x005FE5E0_ECBase_ECDynArray_At.cpp	used
 ?$vector@UTagIndexEntry@CCModule@@	0xC	4	T*	end	1	0	src/Core/0x005FE5E0_ECBase_ECDynArray_At.cpp	used
-?$vector@UTattooEntry@GUIPaperdoll@GUI@@	0x4	4	?	first	1	0	src/GUI/0x00804390_GUI_GUIPaperdoll_BuildTattooList.cpp	used
-?$vector@UTattooEntry@GUIPaperdoll@GUI@@	0x8	4	?	last	1	0	src/GUI/0x00804390_GUI_GUIPaperdoll_BuildTattooList.cpp	used
-?$vector@UTattooEntry@GUIPaperdoll@GUI@@	0xC	4	?	end	1	0	src/GUI/0x00804390_GUI_GUIPaperdoll_BuildTattooList.cpp	used
+?$vector@U?$pair@VECString@ECBase@@I@std@@	0x4	4	?	first	1	0	src/GUI/0x00804390_GUI_GUIPaperdoll_BuildTattooList.cpp	used
+?$vector@U?$pair@VECString@ECBase@@I@std@@	0x8	4	?	last	1	0	src/GUI/0x00804390_GUI_GUIPaperdoll_BuildTattooList.cpp	used
+?$vector@U?$pair@VECString@ECBase@@I@std@@	0xC	4	?	end	1	0	src/GUI/0x00804390_GUI_GUIPaperdoll_BuildTattooList.cpp	used
 ?$vector@UTexture@HeadPreset@GUI@@	0x0	4	?	_Myfirst	2	0	src/GUI/0x007BC080_GUI_HeadPreset_HeadPreset.cpp	used
 ?$vector@UTexture@HeadPreset@GUI@@	0x0	4	?	unk0	1	0	src/GUI/0x00802870_GUI_GUIPaperdoll_SetMorphTexture.cpp	used
 ?$vector@UTexture@HeadPreset@GUI@@	0x4	4	?	_Mylast	2	0	src/GUI/0x007BC080_GUI_HeadPreset_HeadPreset.cpp	used
@@ -14611,8 +14611,7 @@ CCAreaOfEffectObject	0x4B8	4	unsigned int	durationMs	3	3	src/Game/0x007E4AF0_CCA
 CCAreaOfEffectObject	0x4BC	1	unsigned char	durationType	3	3	src/Game/0x007E4AF0_CCAreaOfEffectObject_Update.cpp	own
 CCAreaOfEffectObject	0x4C0	4	int	spellLevel	1	1	src/Game/0x007E5060_CCAreaOfEffectObject_ReadFields.cpp	own
 CCAreaOfEffectObject	0x4C4	4	int	placeAtOwnerPending	4	4	src/Game/0x007E4AF0_CCAreaOfEffectObject_Update.cpp	own
-CCAreaOfEffectObject	0x4C8	4	Math::Vector4f*	corners	2	2	src/Game/0x007E4920_CCAreaOfEffectObject_SetShape.cpp	own
-CCAreaOfEffectObject	0x4C8	8	Math::Vector4f*	corners	1	1	src/Game/0x007E4810_CCAreaOfEffectObject_ContainsPoint.cpp	own
+CCAreaOfEffectObject	0x4C8	4	Vector3f*	corners	1	1	src/Game/CCAreaOfEffectObject.cpp	own
 CCAreaOfEffectObject	0x4CC	4	int	areaEffectId	3	3	src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp	own
 CCAreaOfEffectObject	0x4D4	4	int	abilityId	5	5	src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp	own
 CCAreaOfEffectObject	0x4D8	4	bool	heartbeatPending	2	2	src/Game/0x007E4AF0_CCAreaOfEffectObject_Update.cpp	own
@@ -16388,7 +16387,7 @@ CCParty	0x11C	28	?	summonSelected	1	1	src/Game/0x006398B0_CCParty_CCParty_Clone.
 CCParty	0x138	28	?	unk138	1	1	src/Game/0x006398B0_CCParty_CCParty_Clone.cpp	own
 CCParty	0x154	16	?	selectableMemberCount	1	1	src/Game/0x006398B0_CCParty_CCParty_Clone.cpp	own
 CCParty	0x164	16	IntAttr selectableMemberCount,	selectedCount	1	1	src/Game/0x006398B0_CCParty_CCParty_Clone.cpp	own
-CCParty	0x174	16	?	selectedChar	1	1	src/Game/0x006398B0_CCParty_CCParty_Clone.cpp	own
+CCParty	0x174	16	SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	selectedChar	2	2	src/Game/CCParty.cpp	own
 CCParty	0x184	16	ECBase::ECDynArray<unsigned int>	selectedIds	2	2	src/Game/0x00635630_CCParty_SetSelection.cpp	own
 CCParty	0x184	16	?	selectedIds	2	2	src/Game/0x006368F0_CCParty_SetSelection.cpp	own
 CCParty	0x184	16	std::vector<unsigned int>	selectedIds	1	1	src/Game/0x006355A0_CCParty_AppendToSelection.cpp	own
@@ -24065,8 +24064,16 @@ ECResMan::NameList	0xC	28	?	defaultValue	1	0	src/World/CSAreaList.cpp	used
 ECResMan::ReadState	0x0	4	ReadRequestTask*	req	1	1	src/Resources/ReadRequestTask.cpp	used
 ECResMan::ReadState	0x4	4	int	status	1	1	src/Resources/ReadRequestTask.cpp	used
 ECResMan::ReadState	0x8	4	Multithreading::Mutex	mutex	1	1	src/Resources/ReadRequestTask.cpp	used
-ECResMan::ResMan	0x0	4	int	count	2	2	src/Online/0x004A6BA0_DADM_HandleDisconnect.cpp	used
-ECResMan::ResMan	0x0	4	int	unk0	1	0	src/Online/0x004A84F0_DADM_StartQueuedInstalls.cpp	used
+ECResMan::ResMan	0x0	4	int	sweepSuspendCount	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x4	16	Core::ListQueue<ECResMan::ResourceSource*>	sourceList	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x14	72	ECBase::ECHashMap<ECBase::ECString,Core::ListQueue<ECResMan::ResourceSource*>*>	typeMap	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x5C	32	Multithreading::Mutex	lockMutex	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x7C	20	Map<unsigned int,ECResMan::ResMan::SourceMakerFn>	makerMap	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x90	88	ECResMan::RimMap	rimMap	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0xE8	32	Multithreading::Mutex	rimMutex	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x108	4	ECBase::ECDynArray<ECBase::ECString>*	sourcesOut	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x10C	32	Multithreading::Mutex	mutex	1	1	src/Resources/ResMan.cpp	own
+ECResMan::ResMan	0x12C	16	ECBase::ECDynArray<ECResMan::ResMan::SourceListener>	sourceListeners	1	1	src/Resources/ResMan.cpp	own
 ECResMan::ResourceMap	0x28	4	?	unk28	1	0	src/Core/0x008170B0_ECBase_ECHashMap_Find.cpp	own
 ECResMan::ResourceMap	0x2C	4	int	unk2C	1	1	src/Core/0x008170B0_ECBase_ECHashMap_Find.cpp	own
 ECResMan::ResourceSource	0x0	4	unsigned	unk0	1	0	src/Conversation/0x007E10A0_CutscenePlayer_CutscenePlayer.cpp	used
@@ -35909,7 +35916,7 @@ GUI::GUIPaperdoll	0x2B8	4	float	unk2B8	2	2	src/GUI/0x007FDC70_GUI_GUIPaperdoll_G
 GUI::GUIPaperdoll	0x2BC	4	float	unk2BC	2	2	src/GUI/0x007FDC80_GUI_GUIPaperdoll_GetLipIntensity.cpp	own
 GUI::GUIPaperdoll	0x2BC	4	?	unk2BC	1	1	src/GUI/0x008041D0_GUI_GUIPaperdoll_SetLipIntensity.cpp	own
 GUI::GUIPaperdoll	0x2BC	4	float	f2BC	1	1	src/GUI/0x00808040_GUI_GUIPaperdoll_ResetMorphEditor.cpp	own
-GUI::GUIPaperdoll	0x2C0	16	ECBase::ECDynArray<TattooEntry>	tattoos	2	2	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	own
+GUI::GUIPaperdoll	0x2C0	16	ECBase::ECDynArray<std::pair<ECBase::ECString, unsigned int> >	tattoos	2	2	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	own
 GUI::GUIPaperdoll	0x2C0	16	std::vector<std::pair<std::wstring,int> >	vec2C0	1	1	src/GUI/0x007BFE10_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 GUI::GUIPaperdoll	0x2D0	4	IPaperdollLister*	lister2d0	3	3	src/GUI/0x007B8470_GUI_GUIPaperdoll_Refresh.cpp	own
 GUI::GUIPaperdoll	0x2D0	4	IPaperdollLister*	lister2d0	1	1	src/GUI/0x007354D0_GUI_GUICharGen_OnShow.cpp	used
@@ -35996,7 +36003,7 @@ GUI::GUIPaperdoll::GUIPaperdoll	0x1D0	4	MorphModel*	field1D0	1	1	src/GUI/0x007BC
 GUI::GUIPaperdoll::GUIPaperdoll	0x1D4	16	std::vector<std::wstring>	vec1D4	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 GUI::GUIPaperdoll::GUIPaperdoll	0x1E4	4	HeadPreset*	headPreset	1	1	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 GUI::GUIPaperdoll::GUIPaperdoll	0x1E8	16	std::vector<HeadPreset::ModelWeight>	vec1E8	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
-GUI::GUIPaperdoll::GUIPaperdoll	0x2C0	16	std::vector<std::pair<std::wstring, int> >	tattoos	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
+GUI::GUIPaperdoll::GUIPaperdoll	0x2C0	16	ECBase::ECDynArray<std::pair<ECBase::ECString, unsigned int> >	tattoos	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 GUI::GUIPaperdoll::GUIPaperdoll	0x2DC	12	ECBase::ECDynArray<GUI::GUIPaperdoll::Command*>	field2DC	1	1	src/GUI/0x007B4BB0_GUI_GUIPaperdoll_Update.cpp	own
 GUI::GUIPaperdoll::GUIPaperdoll	0x2DC	16	ECBase::ECDynArray<Command*>	commands	1	1	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 GUI::GUIPaperdoll::GUIPaperdoll	0x2DC	16	ECBase::ECDynArray<Command*>	commands2dc	1	1	src/GUI/0x00803000_GUI_GUIPaperdoll_CommitHeadMorph.cpp	own
@@ -36006,10 +36013,8 @@ GUI::GUIPaperdoll::GUIPaperdoll	0x2F8	4	VObj*	unk2F8	1	1	src/GUI/0x007BCAA0_GUI_
 GUI::GUIPaperdoll::GUIPaperdoll	0x2FC	16	std::vector<std::wstring>	vec2FC	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 GUI::GUIPaperdoll::GUIPaperdoll	0x30C	4	int	unk30C	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
 GUI::GUIPaperdoll::GUIPaperdoll	0x310	8	Multithreading::SynchSafePointer<int>	sync310	1	0	src/GUI/0x007BCAA0_GUI_GUIPaperdoll_GUIPaperdoll.cpp	own
-GUI::GUIPaperdoll::TattooEntry	0x0	28	std::wstring	name	1	1	src/GUI/0x007FEC70_GUI_GUIPaperdoll_TattooEntry_TattooEntry.cpp	used
-GUI::GUIPaperdoll::TattooEntry	0x0	28	?	name	3	1	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
-GUI::GUIPaperdoll::TattooEntry	0x1C	4	?	component	3	2	src/GUI/0x008039B0_GUI_GUIPaperdoll_SetTattoo.cpp	used
-GUI::GUIPaperdoll::TattooEntry	0x1C	4	int	component	1	1	src/GUI/0x007FEC70_GUI_GUIPaperdoll_TattooEntry_TattooEntry.cpp	used
+?$pair@VECString@ECBase@@I@std@@	0x0	28	ECBase::ECString	first	4	2	src/GUI/GUIPaperdoll.cpp	used
+?$pair@VECString@ECBase@@I@std@@	0x1C	4	unsigned int	second	4	3	src/GUI/GUIPaperdoll.cpp	used
 GUI::GUIPartyPicker	0xC0	4	?	paused	1	1	src/GUI/0x0072B550_GUI_GUIPartyPicker_Close.cpp	own
 GUI::GUIPartyPicker	0xC0	4	?	unkC0	1	1	src/GUI/0x0072B5B0_GUI_GUIPartyPicker_OnShow.cpp	own
 GUI::GUIPartyPicker	0xC0	4	unsigned char	unkC0	1	0	src/GUI/0x0072B600_GUI_GUIPartyPicker_Clone.cpp	own
@@ -37612,7 +37617,7 @@ GameObject	0x7F0	4	int	unk7f0	1	1	src/GameModes/0x0070CAD0_GameModeExplore_GetPr
 GameObject	0x860	1	unsigned char	unk860	1	1	src/GameModes/0x0070CAD0_GameModeExplore_GetPrimaryActionKind.cpp	used
 GameObject	0xC60	4	int*	unkC60	1	1	src/GameModes/0x0070CAD0_GameModeExplore_GetPrimaryActionKind.cpp	used
 GameObjectBase	0x34	4	Component	sub34	1	1	src/Data/0x0060C360_SmartData_Attribute_vfunction20.cpp	used
-GameObjectProxy	0xC	4	?	unkC	1	1	src/World/GameObjectProxy.cpp	own
+GameObjectProxy	0xC	4	CGameObject*	object	1	1	src/World/WDObject.cpp	own
 GameObjectStub	0x14	4	unsigned char	typeByte	1	1	src/App/0x005D5A00_CClientExoApp_GetMapObjectById.cpp	used
 GameRules	0x0	8	RulesData	CRules_data	1	1	src/GUI/0x00520870_GuiFSCommand_GetM2DAValueByIndex.cpp	used
 GameRules	0x0	4	int	unk0	2	0	src/Game/0x00751FB0_CCPlaceable_OnModelReady.cpp	used
@@ -51201,9 +51206,7 @@ PartyHandler	0x0	4	?	vptr	1	1	src/GameModes/0x00767B60_GameModePartyPicker_Regis
 PartyHandler	0x8	8	?	target	1	1	src/GameModes/0x00767B60_GameModePartyPicker_RegisterHandler_UnselectPartyMemberMessage.cpp	used
 PartyHandler::Target	0x0	4	void*	fn	1	1	src/GameModes/0x00767B60_GameModePartyPicker_RegisterHandler_UnselectPartyMemberMessage.cpp	used
 PartyHandler::Target	0x4	4	int	adj	1	1	src/GameModes/0x00767B60_GameModePartyPicker_RegisterHandler_UnselectPartyMemberMessage.cpp	used
-PartyMemberApproval	0x58	16	SmartData::Attribute<int>	objectId	2	2	src/Game/0x006311A0_CCParty_ModifyFollowerApproval.cpp	used
-PartyMemberApproval	0x58	16	ObjectIdAttr	objectId	1	1	src/Game/0x00630580_PartyMemberApproval_PartyMemberApproval.cpp	own
-PartyMemberApproval	0x58	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	objectId	1	0	src/Game/0x00630790_PartyMemberApproval_PartyMemberApproval.cpp	own
+PartyMemberApproval	0x58	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	objectId	2	1	src/Game/CCParty.cpp	own
 PartyMemberApproval	0x68	16	ApprovalAttr	approval	1	1	src/Game/0x00630580_PartyMemberApproval_PartyMemberApproval.cpp	own
 PartyMemberApproval	0x68	16	SmartData::Attribute<int>	approval	1	1	src/Game/0x006311A0_CCParty_ModifyFollowerApproval.cpp	used
 PartyMemberApproval	0x68	16	SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	approval	1	0	src/Game/0x00630790_PartyMemberApproval_PartyMemberApproval.cpp	own
@@ -51218,9 +51221,7 @@ PartyMemberRecord	0x10	4	?	unk10	1	1	src/Game/PartyMemberRecord.cpp	own
 PartyMemberRecord	0x14	4	?	unk14	1	1	src/Game/PartyMemberRecord.cpp	own
 PartyMemberRecord	0x18	4	?	unk18	1	1	src/Game/PartyMemberRecord.cpp	own
 PartyMemberRecord	0x1C	4	?	unk1C	1	1	src/Game/PartyMemberRecord.cpp	own
-PartyPickerEntry	0x58	16	SmartData::Attribute<unsigned int>	id	1	1	src/Game/0x00636F50_CCParty_HandleMessage_ApplyPartyPickerChangesMessage.cpp	used
-PartyPickerEntry	0x58	16	SmartData::Attribute<unsigned int>	objectId	1	1	src/Game/0x00638580_CCParty_BuildPartyPickerList.cpp	used
-PartyPickerEntry	0x58	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification, 0x10>	objectId	2	1	src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp	own
+PartyPickerEntry	0x58	16	SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>	id	2	1	src/Game/CCParty.cpp	own
 PartyPickerEntry	0x68	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification, 0x28>	tag	1	1	src/Game/0x00638580_CCParty_BuildPartyPickerList.cpp	used
 PartyPickerEntry	0x68	40	SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification, 0x28>	tag	2	1	src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp	own
 PartyPickerEntry	0x90	16	SmartData::Attribute<int>	wantState	1	1	src/Game/0x00636F50_CCParty_HandleMessage_ApplyPartyPickerChangesMessage.cpp	used
@@ -61874,10 +61875,8 @@ Vtx	0x18	4	?	v2	1	1	src/Rendering/0x00562760_GraphicsStructures_SplatObjectVerte
 Vtx	0x1C	4	unsigned char	color	1	1	src/Rendering/0x00562760_GraphicsStructures_SplatObjectVertexPool_SplatObjectVertexPool.cpp	used
 W	0x0	4	V3	a	2	0	src/Physics/0x00832370_Physics_RevoluteJointPrototype_RevoluteJointPrototype.cpp	used
 W	0x4	4	V3	b	2	0	src/Physics/0x00832370_Physics_RevoluteJointPrototype_RevoluteJointPrototype.cpp	used
-WDObject	0x4	4	?	id	1	1	src/World/GameObjectProxy.cpp	base-of-matched
-WDObject	0x4	4	?	unk4	1	1	src/World/WDObject.cpp	own
-WDObject	0x8	4	?	refs	1	1	src/World/GameObjectProxy.cpp	base-of-matched
-WDObject	0x8	4	?	unk8	1	1	src/World/WDObject.cpp	own
+WDObject	0x4	4	int	objectId	1	1	src/World/WDObject.cpp	own
+WDObject	0x8	4	int	refCount	1	1	src/World/WDObject.cpp	own
 WSAData	0x0	2	?	wVersion	2292	1	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 WSAData	0x2	2	?	wHighVersion	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used
 WSAData	0x4	257	?	szDescription	2292	0	src/AI/0x00649A40_ClientAIMaster_ClientAIMaster.cpp	used

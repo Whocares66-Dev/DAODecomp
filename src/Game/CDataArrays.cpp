@@ -33,10 +33,10 @@ using ECBase::ECDynArray;
 using ECBase::ECString;
 
 // The exe calls these template members out of line.
-template __declspec(noinline) void std::vector<int>::resize(size_type count);
-template __declspec(noinline) void std::vector<float>::resize(size_type count);
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type count);
-template __declspec(noinline) void std::vector<ECString>::resize(size_type count);
+extern template void std::vector<int>::resize(size_type count);
+extern template void std::vector<float>::resize(size_type count);
+extern template void std::vector<unsigned int>::resize(size_type count);
+extern template void std::vector<ECString>::resize(size_type count);
 
 // FUNCTION: 0x00A59E10
 CDataArrays::CDataArrays()
@@ -58,8 +58,7 @@ int CDataArrays::NotEquals(const CDataArrays *other)
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x00A59E50
-template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other)
+template <class T> Array<T> &Array<T>::operator=(const Array &other)
 {
     size = other.size;
     capacity = other.capacity;
@@ -67,11 +66,13 @@ template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other)
     {
         delete[] data;
     }
-    data = new Vector3f[other.capacity];
+    data = new T[other.capacity];
     memcpy(data, other.data, size * sizeof(*data));
     return *this;
 }
 
+// FUNCTION: 0x00A59E50 GraphicsStructures::Array<Vector3f>::operator=
+template Array<Vector3f> &Array<Vector3f>::operator=(const Array &);
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00A59F10
@@ -110,8 +111,7 @@ template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigne
 
 // The header's generic PushBack compiles differently for this element type (the exe copies it member by member).
 // FUNCTION: 0x00A5A0B0
-template <>
-inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
+template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
 {
     if (size == capacity)
     {
@@ -126,21 +126,9 @@ inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::Pus
     dest->w = value.w;
 }
 
-// From src/Rendering/0x00A5A140_GraphicsStructures_Array_operator.cpp
-// FUNCTION: 0x00A5A140
-template <>
-GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::PointUA4f>::operator=(const Array &other)
-{
-    size = other.size;
-    capacity = other.capacity;
-    if (data != 0)
-    {
-        delete[] data;
-    }
-    data = new Math::PointUA4f[other.capacity];
-    memcpy(data, other.data, size * sizeof(*data));
-    return *this;
-}
+// FUNCTION: 0x00A5A140 GraphicsStructures::Array<Math::PointUA4f>::operator=
+template GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::PointUA4f>::operator=(
+    const Array &);
 
 // FUNCTION: 0x00A5A220
 int CDataArrays::GetInteger(unsigned int index)
@@ -296,14 +284,18 @@ int CDataArrays::Equals(const CDataArrays *other)
 
 // FUNCTION: 0x00A5A860 GraphicsStructures::Array<Math::PointUA4f>::Array(unsigned int)
 
-// From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp
+static inline unsigned int GetElementSize(const Gff4::BlockRef &list)
+{
+    return list.block->file->GetTypeSizeFwd(Gff4::TypeWord(list.offset));
+}
+
 // FUNCTION: 0x00A5A890
 void Gff4::BlockRef::SetListElementFloat(unsigned int index, const float &value)
 {
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
+        unsigned int size = GetElementSize(*this);
         child->StoreFloat(size * index + 4, &value);
     }
 }
@@ -341,7 +333,7 @@ void Gff4::BlockRef::SetListElementVector4(unsigned int index, const float *vec4
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
+        unsigned int size = GetElementSize(*this);
         child->WriteVector4At(size * index + 4, vec4);
     }
 }
@@ -558,15 +550,10 @@ float Gff4::BlockRef::GetListElementFloat(unsigned int index)
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        unsigned int size = GetElementSize(*this);
         return child->ReadFloatAt(size * index + 4, TypeWord(offset));
     }
     return 0.0f;
-}
-
-static inline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block *const &block)
-{
-    return block->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
 }
 
 // FUNCTION: 0x00A5B330
@@ -575,7 +562,7 @@ Quaternion Gff4::BlockRef::GetListElementQuaternion(unsigned int index)
     Block *child = 0;
     if (block->FindChild(blockOffset, &child))
     {
-        unsigned int size = GetElementSize(offset, block);
+        unsigned int size = GetElementSize(*this);
         index = size * index + 4;
         return child->ReadQuaternionChecked(index, TypeWord(offset));
     }

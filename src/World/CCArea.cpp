@@ -3869,7 +3869,7 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
 }
 
 // FUNCTION: 0x00685430
-float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, __m128 *outNormal)
+float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, Math::Vector4f *outNormal)
 {
     const Math::Vector4f &pos = *position;
     bool *hasGround = found;
@@ -3949,7 +3949,7 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, __m128 *
                 if (outNormal)
                 {
                     CopyHitNormal(aligned, hit);
-                    *outNormal = aligned.v;
+                    outNormal->v = aligned.v;
                 }
             }
         }

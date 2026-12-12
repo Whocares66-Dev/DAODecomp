@@ -592,7 +592,7 @@ void CCObject::RefreshGroundCache()
         CCArea *area = GetArea();
         if (area != 0)
         {
-            groundHeight = area->GroundHeight(&position, 0, &groundVector.v);
+            groundHeight = area->GroundHeight(&position, 0, &groundVector);
             groundCacheValid = 1;
         }
     }

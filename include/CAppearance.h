@@ -108,7 +108,10 @@ class CAppearance
     static bool IsCombatHumanoid(unsigned int aprRow);    // 0x0069F030
     unsigned int GetRestrictionGroup();                   // 0x0071A210
     // The tint loaders (0x00749600..0x00749B10) never read `this`; they pass it on to the merge callback.
-    typedef void(__thiscall *Merge)(void *, TintBlock *, TintBlock *);
+    typedef void (CAppearance::*Merge)(TintBlock *, const TintBlock *);
+    void CopyColors(TintBlock *dest, const TintBlock *source);                                     // 0x007481A0
+    void CopySkinColor(TintBlock *dest, const TintBlock *source);                                  // 0x007488F0
+    void CopyOtherColors(TintBlock *dest, const TintBlock *source);                                // 0x00748930
     bool LoadTint(TintBlock *block, ECBase::ECString *name);                                       // 0x00749600, ret 8
     bool LoadTintFromGdaRow(TintBlock *block, int row, int tableId);                               // 0x007498F0, ret 0xC
     bool LoadTintFromGdaRowAndMerge(TintBlock *out, int row, int tableId, Merge merge);            // 0x007499B0

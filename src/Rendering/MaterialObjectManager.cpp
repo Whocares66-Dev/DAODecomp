@@ -37,7 +37,7 @@ void Graphics::MaterialObjectManager::ReloadAll()
     MaterialMap::Iterator i;
     for (materials.Begin(i); i.valid; materials.Next(i))
     {
-        Handle &h = const_cast<Handle &>(materials.Value(i));
+        const Handle &h = materials.Value(i);
         if (h.target != 0)
         {
             h.Get()->Load();
@@ -60,7 +60,7 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int *first, int *second
     {
         const ECBase::ECString &key = i.valid ? i.it->first : materials.name;
         *first += key.length() * sizeof(wchar_t);
-        Handle &h = const_cast<Handle &>(materials.Value(i));
+        const Handle &h = materials.Value(i);
         if (h.target != 0)
         {
             int objectBytes;
@@ -133,7 +133,6 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
         MaterialObjectBuilderXML2 *builder =
             new MaterialObjectBuilderXML2(parser, D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
         parser->Parse();
-        // SynchSafePointer<?>::operator=(T*) 0x00458420 (the +4 family)
         obj = builder->TakeMaterialObject();
         delete builder;
         XMLParser2::DestroyXMLParser(parser);

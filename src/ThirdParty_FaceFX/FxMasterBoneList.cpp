@@ -78,11 +78,6 @@ template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &val
     }
 }
 
-template <> inline FxArray<FxMasterBoneListEntry>::FxArray(unsigned int length)
-{
-    Initialize(length);
-}
-
 // Serializes each pose's index and bone, replacing the array when loading.
 // FUNCTION: 0x00A18AD0
 template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)

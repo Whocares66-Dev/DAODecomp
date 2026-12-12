@@ -95,7 +95,7 @@ class IGraphicsInternal : public IGraphics
     virtual void SetScreenshotSequence(const ECBase::ECString &name);
     virtual void SetWorldVisible(bool visible);
     virtual void SetShadowsEnabled(bool enabled);
-    virtual void SetFlag_BF7B74(bool value);
+    virtual void SetAnimationEnabled(bool enabled);
     virtual void SetSimplePixelShaders(bool value);
     virtual void SetFrameEffectsEnabled(bool enabled);
     virtual void SetFlag_0xC6(bool value);

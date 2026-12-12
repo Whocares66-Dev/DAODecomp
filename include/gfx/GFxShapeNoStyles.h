@@ -17,8 +17,8 @@ class GFxShapeNoStyles : public GFxShapeBase
 
     virtual bool DefPointTestLocal(const GPointF &pt, bool testShape,
                                    const GFxCharacter *pinst) const; // slot 3, 0x0094CA90 (forwards to 0x0094C720)
-    virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                      GFxScale9GridInfo *s9g) const; // 0x0094C3F0
+    virtual void Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                            GFxScale9GridInfo *s9g) const; // 0x0094C3F0
     virtual void ComputeBound(GRectF *out) const;    // 0x00948C90 -> 0x009482B0
     virtual void MakeCompoundShape(GCompoundShape *cs,
                                    Float tolerance) const; // 0x0094C420
@@ -40,9 +40,6 @@ class GFxShapeNoStyles : public GFxShapeBase
     UInt32 ComputeGeometryHash() const;                       // 0x00947E20
     bool GetBoundsAndCounts(const GFxShapeBase &other) const; // 0x00947F50
     void ComputeBoundImpl(GRectF *out) const;                 // 0x009482B0
-    // Workers slots 4 and 6 forward to (the library leaves them unnamed).
-    void FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
-                      Float margin) const;                                 // 0x0094A640
     void MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const; // 0x0094A7D0
     bool PointTestLocal(const GPointF &pt, bool testShape,
                         const GFxCharacter *pinst) const; // 0x0094C720

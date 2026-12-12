@@ -46,29 +46,17 @@
 
 Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
 
-extern Eclipse::IGraphicsInternal *g_graphics;
-
 extern CClientOptions *g_ClientOptions;
 
 CClientOptions *g_ClientOptionsSaved;
 
 CClientOptions *g_ClientOptionsDefaults;
 
-namespace Renderer
-{
-
-}
-
 extern bool g_useVSync;
 
 static inline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
 {
     return value != &other;
-}
-
-static inline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
-{
-    return static_cast<SmartData::IAttribute *>(attribute->CallVirtualSlot0(id));
 }
 
 static inline SmartData::IAttribute *TabAttribute(SmartData::SmartObject *tab)
@@ -88,10 +76,6 @@ bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
 void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
-
-#ifdef CreateDirectory
-#undef CreateDirectory
-#endif
 
 template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
 
@@ -283,31 +267,22 @@ template <> inline ECBase::ECString *SmartData::Attribute<TlkString, SmartData::
 
 // FUNCTION: 0x005DDF60 SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
-static inline void RefreshAudioOptions(CClientOptions *self);
-
 // FUNCTION: 0x005DE180
 bool CClientOptions::HandleMessage(const ::SetClientOptionMessage &message)
 {
-    ::SetClientOptionMessage *msg = const_cast< ::SetClientOptionMessage *>(&message);
-    ECBase::ECString *name = &msg->name;
+    const ECBase::ECString *name = &message.name;
     int dot = name->find(L'.', 0);
     if (dot >= 0)
     {
         ECBase::ECString prefix = name->CheckedSubstring(0, dot);
         ECBase::ECString rest = name->CheckedSubstring(dot + 1, 0xffffffff);
-        unsigned int id = GetMemberId(&prefix);
-        SmartData::IAttribute *sub = FindOptionMember(this, id);
-        unsigned int id2 = sub->GetMemberId(&rest);
-        SmartData::IAttribute *sub2 = FindOptionMember(sub, id2);
-        sub2->SetFromText(&msg->value);
+        FindMemberByName(prefix)->FindMemberByName(rest)->SetFromText(&message.value);
     }
     else
     {
-        unsigned int id = GetMemberId(name);
-        SmartData::IAttribute *sub = FindOptionMember(this, id);
-        sub->SetFromText(&msg->value);
+        FindMemberByName(*name)->SetFromText(&message.value);
     }
-    RefreshAudioOptions(this);
+    ApplyAudioOptions();
     return true;
 }
 
@@ -326,14 +301,8 @@ bool CClientOptions::LoadGroupFromIni(unsigned int group, IniFile *ini)
     for (unsigned int index = 0; index < v874[group].InlineSize(); ++index)
     {
         ECBase::ECString &key = v874[group][index];
-        SmartData::SmartObject *object = *tabs.GetOrDefault(group);
-        __assume(object != 0);
-        SmartData::IAttribute &tab = *object;
-        unsigned int id = tab.GetMemberId(&key);
-        SmartData::IAttribute *attribute = FindOptionMember(&tab, id);
-        bool read;
-        static_cast<volatile bool &>(read) =
-            ini->ReadIniString(value, str550 + L"DragonAge.ini", s_groupNames[group], key);
+        SmartData::IAttribute *attribute = (*tabs.GetOrDefault(group))->FindMemberByName(key);
+        bool read = ini->ReadIniString(value, str550 + L"DragonAge.ini", s_groupNames[group], key);
         if (read)
         {
             attribute->SetFromText(&value);
@@ -837,7 +806,7 @@ void CClientOptions::CopyToSaved(bool rebuildVideoModes)
     {
         {
             SmartData::SmartObject *e = *tabs.GetOrDefault(i);
-            SmartData::MemberIterator it(static_cast<SmartData::IAttribute *>(e));
+            SmartData::MemberIterator it(e);
             if (it.IsValid())
             {
                 do
@@ -865,7 +834,7 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
     {
         {
             SmartData::SmartObject *e = *tabs.GetOrDefault(group);
-            SmartData::MemberIterator it(static_cast<SmartData::IAttribute *>(e));
+            SmartData::MemberIterator it(e);
             if (it.IsValid())
             {
                 do
@@ -892,13 +861,11 @@ void CClientOptions::CopyTabFrom(CClientOptions *source, unsigned group)
 
 // FUNCTION: 0x005E4C10 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
-static inline void DestroyOptionTabs(ECBase::ECDynArray<SmartData::SmartObject *> &tabs);
-
 // FUNCTION: 0x005E4CA0
 CClientOptions::~CClientOptions()
 {
     ClearToken(L"ClientOptions");
-    DestroyOptionTabs(tabs);
+    tabs.DestroyAll(0);
 }
 
 // FUNCTION: 0x005E52A0
@@ -1409,13 +1376,3 @@ Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_def
 // FUNCTION: 0x00AD6470 `dynamic atexit destructor for 'DAT_00c329ec''
 
 // FUNCTION: 0x0062BBC0 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
-
-static inline void RefreshAudioOptions(CClientOptions *self)
-{
-    self->ApplyAudioOptions();
-}
-
-static inline void DestroyOptionTabs(ECBase::ECDynArray<SmartData::SmartObject *> &tabs)
-{
-    tabs.DestroyAll(0);
-}

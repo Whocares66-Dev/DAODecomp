@@ -66,11 +66,6 @@ inline bool HasRunes(ScriptVariableTable *table)
     return table->ForScript_GetLocalInt(&key) != 0;
 }
 
-inline bool ItemMatchesWearer(CCItem *item, CCItem *self)
-{
-    return item->CGameObject_data.Get() == self->CGameObject_data.Get();
-}
-
 __forceinline float GetCreaturePropertyValue(CreatureProperties &props, unsigned int index)
 {
     if (index < props.InlineSize() && *props.GetOrDefault(index) != 0)
@@ -114,7 +109,7 @@ inline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial,
 template <class U> inline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
 {
     storage.word = initial;
-    storage.byte = source->GetUInt8(id, storage.byte) != 0;
+    storage.flag = source->GetUInt8(id, storage.byte) != 0;
     return storage.flag;
 }
 
@@ -195,13 +190,13 @@ bool CCItem::GetShowMaterial()
 }
 
 // FUNCTION: 0x00752C90
-void CCItem::ForScript_DestroyObject(int param_1)
+void CCItem::ForScript_DestroyObject(int delay)
 {
-    if (param_1 == 0)
+    if (delay == 0)
     {
         ItemLocation::RemoveItemFromItsLocation(this, -1);
     }
-    CCObject::ForScript_DestroyObject(param_1);
+    CCObject::ForScript_DestroyObject(delay);
 }
 
 // FUNCTION: 0x00752CD0
@@ -244,7 +239,7 @@ void CCItem::InitDefaults(int baseItem)
 {
     vf68();
     RegisterClass();
-    SetBaseItem((unsigned short)baseItem);
+    SetBaseItem(baseItem);
     abilityId.Set(200000);
     if (location != 0)
     {
@@ -566,14 +561,13 @@ bool CCItem::IsStackable()
 // FUNCTION: 0x00753C90
 int CCItem::GetMaterialTypeMaterial()
 {
-    SmartData::Attribute<int> *a = &materialType;
-    int local_4 = 0;
+    int material = 0;
     C2DASource *table = g_rules->gdaStore->FindTable(0x59);
     if (table != 0)
     {
-        table->GetIntByRowId(a->Get(), 0x56bce3d9, &local_4);
+        table->GetIntByRowId(materialType.Get(), 0x56bce3d9, &material);
     }
-    return local_4;
+    return material;
 }
 
 // FUNCTION: 0x00753CE0
@@ -634,22 +628,22 @@ Graphics::IBaseObject *CCItem::GetModelObject()
         return 0;
     }
     CCCreature *creature = g_clientExoApp->GetCreatureById(wearerId);
-    Equipment *eq0 = creature->equipment.Get();
-    CCItem *i0 = eq0->slots.ItemIn(0);
-    Equipment *eq1 = creature->equipment.Get();
-    CCItem *i1 = eq1->slots.ItemIn(1);
-    Equipment *eq2 = creature->equipment.Get();
-    CCItem *i2 = eq2->slots.ItemIn(2);
+    Equipment *equipment = creature->equipment.Get();
+    CCItem *mainHand = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_MAIN);
+    equipment = creature->equipment.Get();
+    CCItem *offHand = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_OFFHAND);
+    equipment = creature->equipment.Get();
+    CCItem *ammunition = equipment->slots.ItemIn(ScriptConst::INVENTORY_SLOT_RANGEDAMMO);
     int slot = -1;
-    if (i0 != 0 && ItemMatchesWearer(i0, this))
+    if (mainHand && mainHand->CGameObject_data.Get() == CGameObject_data.Get())
     {
         slot = 3;
     }
-    else if (i1 != 0 && ItemMatchesWearer(i1, this))
+    else if (offHand && offHand->CGameObject_data.Get() == CGameObject_data.Get())
     {
         slot = 4;
     }
-    else if (i2 != 0 && ItemMatchesWearer(i2, this))
+    else if (ammunition && ammunition->CGameObject_data.Get() == CGameObject_data.Get())
     {
         slot = 4;
     }
@@ -695,7 +689,7 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
         }
         if (block->HasField(Gff4::FieldId::SavegameItemDamaged))
         {
-            byte = (unsigned char)damaged.Get();
+            byte = damaged.Get();
             block->SetUInt8(Gff4::FieldId::SavegameItemDamaged, byte);
         }
     }
@@ -927,17 +921,17 @@ void CCItem::GetRequirement(int index, int *property, float *value, CCCreature *
                 *value = *value + tmp;
             }
         }
-        if (creature != 0 && *property == 1)
+        if (creature != 0 && *property == ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH)
         {
             SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr = &creature->stats;
             CCCreatureStats *stats = attr->Get();
             if (stats->HasAbility(0x427f, 2))
             {
-                float b;
-                float a = GetCreaturePropertyValue(attr->Get()->properties, 1);
-                b = GetCreaturePropertyValue(attr->Get()->properties, 4);
-                if (b > a)
-                    *property = 4;
+                float strength =
+                    GetCreaturePropertyValue(attr->Get()->properties, ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH);
+                float magic = GetCreaturePropertyValue(attr->Get()->properties, ScriptConst::PROPERTY_ATTRIBUTE_MAGIC);
+                if (magic > strength)
+                    *property = ScriptConst::PROPERTY_ATTRIBUTE_MAGIC;
             }
         }
     }
@@ -1097,16 +1091,15 @@ bool CCItem::CanMergeWith(CCItem *other)
 // FUNCTION: 0x00755CB0
 int CCItem::CanStack(CCItem *other)
 {
-    CCItem *o = other;
-    if (o->IsStackable())
+    if (other->IsStackable())
     {
         if (IsStackable())
         {
-            int a = o->stackSize.Get();
-            int b = o->GetMaxStackSize();
+            int a = other->stackSize.Get();
+            int b = other->GetMaxStackSize();
             if (a < b)
             {
-                if (CanMergeWith(o))
+                if (CanMergeWith(other))
                 {
                     return 1;
                 }
@@ -1154,14 +1147,7 @@ bool CCItem::IgnoresRequirements()
     return properties.GetValueAddress()->Contains(value);
 }
 
-// FUNCTION: 0x00755EB0
-template <> inline void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
-{
-    if (this->RawFirst() && index < this->size())
-    {
-        this->erase(this->begin() + index, this->begin() + index + 1);
-    }
-}
+// FUNCTION: 0x00755EB0 ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt
 
 // FUNCTION: 0x00755F60
 CCItem::~CCItem()
@@ -1951,8 +1937,8 @@ void CCItem::ApplyPropertyVfx(CCItem *item, int index, unsigned int propertyId, 
             if (rowId != static_cast<unsigned int>(item->currentVfxPropertyId))
             {
                 unsigned char flag = 0;
-                unsigned int base = item->baseItemRow;
-                g_rules->GetBool(6, (unsigned short)base, 0x6e6f65b3, &flag);
+                unsigned short base = item->baseItemRow;
+                g_rules->GetBool(6, base, 0x6e6f65b3, &flag);
                 if (static_cast<unsigned int>(power) < item->currentVfxPower || flag != 0)
                 {
                     this->SetPropertyVfxId(index, -1);
@@ -2132,49 +2118,35 @@ CCItem *CCItem::SplitOff(int count)
 // FUNCTION: 0x00759880
 bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
 {
-    ECBase::ECDynArray<SmartData::Attribute<int> > *propertyArray;
-    C2DASource *table;
-    bool applied;
-
-    int propertyType;
-    table = g_rules->gdaStore->FindTable(0x6b);
-    propertyArray = properties.GetValueAddress();
+    C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
+    PropertyArray *propertyArray = properties.GetValueAddress();
     int propertyCount = propertyArray->InlineSize();
-    applied = false;
-    unsigned int index = propertyCount - 1;
-    if ((int)index >= 0)
+    bool applied = false;
+    int propertyType;
+    for (int index = propertyCount - 1; index >= 0 && !applied; --index)
     {
-        while ((int)index >= 0)
+        propertyType = 0;
+        unsigned int propertyId = (*propertyArray)[index].Get();
+        table->GetIntByRowId(propertyId, 0x4fe5e973, &propertyType);
+        switch (propertyType)
         {
-            if (applied)
-                break;
-            propertyType = 0;
-            unsigned int propertyId = (*propertyArray)[index].Get();
-            table->GetIntByRowId(propertyId, 0x4fe5e973, &propertyType);
-            switch (propertyType)
-            {
-            case 2: {
-                ECBase::ECDynArray<SmartData::Attribute<int> > *powers = propertyPowers.GetValueAddress();
-                ApplyPropertyVfx(outer_item, index, propertyId, (*powers)[index].Get());
-                applied = true;
-                break;
-            }
-            }
-            --index;
+        case 2: {
+            PropertyArray *powers = propertyPowers.GetValueAddress();
+            ApplyPropertyVfx(outer_item, index, propertyId, (*powers)[index].Get());
+            applied = true;
+            break;
+        }
         }
     }
     if (!applied)
     {
         ECBase::ECDynArray<unsigned int> *runeArray = runeSlots.GetValueAddress();
         int runeCount = runeArray->InlineSize();
-        unsigned int runeIndex = 0;
-        for (; (int)runeIndex < runeCount && !applied;)
+        for (int runeIndex = 0; runeIndex < runeCount && !applied; ++runeIndex)
         {
-            unsigned int *slot = &(*runeArray)[runeIndex];
-            CCItem *rune = g_clientExoApp->GetItemById(*slot);
-            if (rune != 0)
+            CCItem *rune = g_clientExoApp->GetItemById((*runeArray)[runeIndex]);
+            if (rune)
                 applied = rune->ApplyLastOnHitPropertyVfx(outer_item);
-            ++runeIndex;
         }
     }
     return applied;
@@ -2184,10 +2156,10 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
 void CCItem::ApplyProperties(CCObject *wearer, CCItem *outer_item)
 {
     unsigned int i = 0;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *attr = properties.GetValueAddress();
+    PropertyArray *attr = properties.GetValueAddress();
     for (; i < attr->InlineSize(); ++i)
     {
-        ApplyProperty(wearer, outer_item, (int)i);
+        ApplyProperty(wearer, outer_item, i);
     }
 
     unsigned long j = 0;

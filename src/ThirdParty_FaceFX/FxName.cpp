@@ -500,6 +500,7 @@ FxName::~FxName()
         ReleaseName(entry);
 }
 
+// Creates the interned name list and the three predefined names once per SDK startup.
 // FUNCTION: 0x00A09B50
 void FUN_00A09B50()
 {

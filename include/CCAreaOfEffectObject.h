@@ -27,7 +27,8 @@ class CCAreaOfEffectObject : public CCObject
     // matched methods not in the vtable listing above (exact signatures)
     void AttachToObject(unsigned int ownerId);                                                     // 0x007E64D0
     CCAreaOfEffectObject(unsigned int id);                                                         // 0x007E5F10
-    static void CornerFromLocal(const __m128 *base, const Quaternion *q, float x, float y, __m128 *out); // 0x007E4730
+    static void CornerFromLocal(const Math::Vector4f *base, const Quaternion *q, float x, float y,
+                                Vector3f *out);                                                    // 0x007E4730
     void ExitListedCreatures(int unused);                                                          // 0x007E5560
     void FreeStateBuffers();                                                                       // 0x007E45E0
     void GetCreaturesInside(ECBase::ECDynArray<unsigned int> *outIds);                                                       // 0x007E5E60

@@ -34,7 +34,8 @@ class GFxShapeBase : public GNewOverrideBase
     // 0x0094C540); ret 0xC.
     virtual bool DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const = 0;
     // slot 4: ret 0x10 (4 arguments).
-    virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const = 0;
+    virtual void Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                            GFxScale9GridInfo *s9g) const = 0;
     // slot 5: ret 4 (one out pointer: NoStyles 0x009482B0 writes a 4-float
     // rectangle).
     virtual void ComputeBound(GRectF *out) const = 0;
@@ -149,6 +150,10 @@ class GFxShapeBase : public GNewOverrideBase
     void Display(GFxDisplayContext &context, GFxCharacter *inst); // 0x0094C8F0
     void Display(GFxDisplayParams &params, bool edgeAADisabled,
                  GFxCharacter *inst); // 0x0094B9A0
+
+    template <class PathData>
+    void TessellatePaths(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
+                         Float margin) const;
 
     // Tessellates the collected paths into the mesh set (0x009489C0).
     void TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g) const;

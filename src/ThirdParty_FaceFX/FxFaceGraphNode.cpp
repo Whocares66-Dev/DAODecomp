@@ -14,11 +14,6 @@ static FxObject *ReturnNullObject()
     return 0;
 }
 
-template <> inline FxArray<FxFaceGraphNodeLink>::FxArray(unsigned int reserve)
-{
-    Initialize(reserve);
-}
-
 extern FxClass *g_fxNamedObjectClass;
 
 FxClass *g_fxFaceGraphNodeClass;
@@ -116,17 +111,7 @@ template <> inline FxArray<FxFaceGraphNodeLink>::~FxArray()
     Clear();
 }
 
-// FUNCTION: 0x00A140E0
-template <> void FxArray<FxFaceGraphNodeUserProperty>::Clear()
-{
-    FxFaceGraphNodeUserProperty *end = data + count;
-    for (FxFaceGraphNodeUserProperty *property = data; property != end; ++property)
-    {
-        if (property)
-            property->~FxFaceGraphNodeUserProperty();
-    }
-    ReleaseStorage();
-}
+// FUNCTION: 0x00A140E0 OC3Ent::Face::FxArrayStorage<OC3Ent::Face::FxFaceGraphNodeUserProperty>::~FxArrayStorage
 
 // FUNCTION: 0x00A14140
 template <> void FxArray<FxFaceGraphNodeLink>::PushBack(const FxFaceGraphNodeLink &value)
@@ -159,7 +144,7 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::PushBack(const FxFaceGrap
     if (count >= capacity)
     {
         unsigned length = capacity == 0 ? 1 : capacity * 2;
-        FxArray replacement(length);
+        FxArrayStorage<FxFaceGraphNodeUserProperty> replacement(length);
         FxFaceGraphNodeUserProperty *storage = replacement.data;
         while (replacement.count < count)
         {
@@ -193,7 +178,8 @@ template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray(*this, arc, length, ConstructDefaultUserProperty);
+    return SerializeObjectArray<FxArrayStorage<FxFaceGraphNodeUserProperty> >(*this, arc, length,
+                                                                              ConstructDefaultUserProperty);
 }
 
 // FUNCTION: 0x00A14670 OC3Ent::Face::FxArray<OC3Ent::Face::FxFaceGraphNodeUserProperty>::~FxArray

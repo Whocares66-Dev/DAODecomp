@@ -67,8 +67,6 @@ extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 
 extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
-typedef Map<unsigned int, Floaty *> FloatyMap;
-
 extern template bool std::vector<unsigned int>::empty() const;
 
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
@@ -343,7 +341,7 @@ void FloatyLayer::DisplayStatusMessage(ECBase::ECString *text, unsigned int colo
 // FUNCTION: 0x0063C320
 bool FloatyLayer::HasDescriptionFloaty(CCObject *owner)
 {
-    FloatyMap::Iterator i;
+    Map<unsigned int, Floaty *>::Iterator i;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
         Floaty *f = floaties.Value(i);
@@ -357,7 +355,7 @@ bool FloatyLayer::HasDescriptionFloaty(CCObject *owner)
 unsigned int FloatyLayer::CountFloatiesOfKind(CCObject *objectId, int type)
 {
     unsigned int count = 0;
-    FloatyMap::Iterator i;
+    Map<unsigned int, Floaty *>::Iterator i;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
         Floaty *f = floaties.Value(i);
@@ -443,7 +441,7 @@ void FloatyLayer::ReleaseFloaty(Floaty **slot)
 // FUNCTION: 0x0063DD00
 void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 {
-    FloatyMap::Tree::iterator end = floaties.entries.end();
+    Map<unsigned int, Floaty *>::Tree::iterator end = floaties.entries.end();
     if (floaties.entries.find(floatyId) != end)
     {
         Floaty *floaty = floaties.FindValue(floatyId);
@@ -459,7 +457,7 @@ void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 // FUNCTION: 0x0063DD70
 void FloatyLayer::RemoveFloatiesOfOwner(CCObject *owner)
 {
-    FloatyMap::Iterator it;
+    Map<unsigned int, Floaty *>::Iterator it;
     floaties.Begin(it);
     while (it.valid)
     {
@@ -547,7 +545,7 @@ unsigned int FloatyLayer::AddFloaty(CCObject *owner, int kind)
         if (floaty != 0)
         {
             floaty->Init(true, owner, s_lastFloatyId);
-            floaties.entries.insert(FloatyMap::Tree::value_type(s_lastFloatyId, floaty));
+            floaties.entries.insert(Map<unsigned int, Floaty *>::Tree::value_type(s_lastFloatyId, floaty));
         }
         return s_lastFloatyId;
     }
@@ -575,7 +573,7 @@ void FloatyLayer::Update()
     Map<unsigned int, unsigned int> messageCounts;
 
     {
-        FloatyMap::Iterator it;
+        Map<unsigned int, Floaty *>::Iterator it;
         for (floaties.Begin(it); it.valid; floaties.Next(it))
         {
             Floaty *f = floaties.Value(it);
@@ -824,7 +822,7 @@ int FloatyLayer::AddMessageFloaty(CCObject *object, const ECBase::ECString *text
 // FUNCTION: 0x0063FB80
 void FloatyLayer::SignalDamage(CCObject *owner)
 {
-    FloatyMap::Iterator i;
+    Map<unsigned int, Floaty *>::Iterator i;
     unsigned int id;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
@@ -838,7 +836,7 @@ void FloatyLayer::SignalDamage(CCObject *owner)
     }
     id = AddFloaty(owner, 5);
 found:
-    FloatyMap::Tree::iterator entry;
+    Map<unsigned int, Floaty *>::Tree::iterator entry;
     entry = floaties.entries.find(id);
     Floaty *const &floaty = entry != floaties.entries.end() ? entry->second : floaties.defaultValue;
     floaty->OnSignalDamage(owner);
@@ -848,7 +846,7 @@ found:
 // FUNCTION: 0x0063FCF0
 void FloatyLayer::ShowFloatyIcon(CCObject *owner, void *icon)
 {
-    FloatyMap::Iterator i;
+    Map<unsigned int, Floaty *>::Iterator i;
     for (floaties.Begin(i); i.valid; floaties.Next(i))
     {
         if (floaties.Value(i)->targetObject == owner && floaties.Value(i)->IsKind(3))

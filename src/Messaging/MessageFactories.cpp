@@ -1916,10 +1916,6 @@ void GUICursorMovedMessage::vf20(int, int, int, int)
 {
 }
 
-extern "C" int atexit(void(__cdecl *func)(void));
-
-void FUN_00AD7FC0();
-
 // From src/Messaging/0x00772E90_HideGUIScreenMessage_HideGUIScreenMessage.cpp
 // FUNCTION: 0x00772E90
 HideGUIScreenMessage::HideGUIScreenMessage()
@@ -5338,8 +5334,6 @@ void SwitchWeaponSetNowMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo DisplayContextMenuMessage::s_classInfo = {-1, 0};
 
-void FUN_00AD8230();
-
 // From src/Messaging/0x00776070_GiftItemMessage_Create.cpp
 // FUNCTION: 0x00776070
 Messages::Message *GiftItemMessage::Create()
@@ -7448,8 +7442,6 @@ void ShowAllGuiLabelsMessage::Read(Messages::DataStream *stream)
 
 Messages::ClassInfo RawInputMessage::s_classInfo = {-1, 0};
 
-void *operator new(unsigned int size);
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void RawInputMessage::vf28(int)
 {
@@ -7823,25 +7815,11 @@ void ClearPartyPickerMessage::vf20(int, int, int, int)
 
 Messages::ClassInfo SelectPartyMemberIndexMessage::s_classInfo = {-1, 0};
 
-extern "C" int atexit(void(__cdecl *func)(void));
-
-void FUN_00AD7FC0();
-
-int __cdecl atexit(void(__cdecl *func)(void));
-
 Messages::ClassInfo PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo = {-1, 0};
-
-void FUN_00AD8230();
-
-// namespace
-
-// namespace
 
 Messages::ClassInfo EnableObjectGlowMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo DisableObjectGlowMessage::s_classInfo = {-1, 0};
-
-void *operator new(unsigned int size);
 
 Messages::ClassInfo ExitPartyPickerMessage::s_classInfo = {-1, 0};
 
@@ -8658,3 +8636,121 @@ Messages::Message *Messages::BindingTextRegistry::CreateByHash(unsigned int hash
     }
     return 0;
 }
+
+// FUNCTION: 0x00AD7E80 `SetGameModeMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7E90 `PerformDefaultActionOnTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7EA0 `PerformSecondaryActionOnTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7EB0 `PreMoveCharacterToLocationMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7EC0 `MoveCharacterToLocationMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7ED0 `ToggleRunWalkMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7EE0 `ToggleTacticalCameraMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7EF0 `CursorMovedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F00 `NextPageMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F10 `PrevPageMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F20 `GUICursorLeftButtonDownMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F30 `GUICursorLeftButtonUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F40 `GUICursorLeftButtonDblClickMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F50 `GUICursorMiddleButtonDownMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F60 `GUICursorMiddleButtonUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F70 `GUICursorMiddleButtonDblClickMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F80 `GUICursorRightButtonDownMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7F90 `GUICursorRightButtonUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7FA0 `GUICursorRightButtonDblClickMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7FB0 `GUICursorMovedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7FC0 `GUICursorScrollUpMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7FD0 `GUICursorScrollDownMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7FE0 `ActivateLinearTargetModeMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD7FF0 `ActivateAnalogTargetModeMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8000 `SkipDialogMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8010 `SelectResponseMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8020 `RequestTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8030 `PerformAbilityMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8040 `GiftItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8050 `IsValidTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8060 `SelectNextHostileTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8070 `SelectPreviousHostileTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8080 `SelectNextUsableObjectMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8090 `SelectPreviousUsableObjectMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD80A0 `SelectNextCreatureTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD80B0 `SelectPreviousCreatureTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD80C0 `ToggleFullScreenGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD80D0 `DisplayLastFullScreenGUIMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD80E0 `ToggleMainInterfaceMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD80F0 `PopGUIScreenMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8100 `ConsumeTutorialMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8110 `CycleFullScreenGUILeftMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8120 `CycleFullScreenGUIRightMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8130 `SetSaveLoadModeMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8140 `DeleteSaveGameMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8150 `SaveKeyFrameMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8160 `RefreshHeroesMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8170 `RefreshHeroesForImportMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8180 `SelectHeroMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8190 `DeleteHeroMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD81A0 `UpdateHeroAppearanceMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD81B0 `ImportHeroMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD81C0 `UsePlotActionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD81D0 `AcquireItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD81E0 `AcquireAllItemsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD81F0 `DropItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8200 `EquipItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8210 `UnequipItemMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8220 `SwitchWeaponSetNowMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8230 `DisplayContextMenuMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8240 `HideContextMenuMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8250 `PerformUseObjectMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8260 `InventoryClosedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8270 `SelectCharacterMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8280 `SelectNextCharacterMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8290 `SelectPreviousCharacterMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD82A0 `ToggleFullPartySelectMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD82B0 `ToggleHoldPartyMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD82C0 `SelectPartyMemberUnderCursorMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD82D0 `SelectHostileUnderCursorMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD82E0 `CenterOnObjectUnderCursorMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD82F0 `CenterOnMainPartyMemberMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8300 `CenterOnObjectMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8310 `AcceptChantersQuestMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8320 `ClearChanterBoardMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8330 `ApplyPartyPickerChangesMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8340 `MakeDonationMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8350 `MarkCodexAsReadMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8360 `MarkAllCodexAsReadMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8370 `PauseMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8380 `UnpauseMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8390 `UserTogglePauseMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD83A0 `RefreshCreditEntriesMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD83B0 `ShowCreditsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD83C0 `RimLoadedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD83D0 `RimUnloadedMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD83E0 `CameraZoomInMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD83F0 `CameraZoomOutMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8400 `PerformAbilityOnTargetUnderCursorMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8410 `CancelAbilityTargetingMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8420 `PerformSecondaryActionOnTargetUnderCursorMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8430 `PerformAbilityOnSelectedTargetMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8440 `PerformAbilityOnPlayerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8450 `ShowFloatyMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8460 `HideFloatyMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8470 `ShowAllFloatiesMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8480 `HideAllFloatiesMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8490 `SkipCutsceneMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD84A0 `SkipMovieMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD84B0 `ShutDownToStartMenuMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD84C0 `LeftThumbstickMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD84D0 `RightThumbstickMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD84E0 `TeleportPlayerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD84F0 `DeathResurrectPartyMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8500 `ExitToStartMenuMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8510 `SetClientOptionMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8520 `RestoreDefaultsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8530 `CharGenGoBackMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8540 `HideAbilityHeaderMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8550 `ShowAbilityHeaderMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8560 `ShowAllGuiLabelsMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8570 `RawInputMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8580 `EnableKeyRemappingMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD8590 `DisableKeyRemappingMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD85A0 `SubmitPartyChangesMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD85B0 `ClearPartyPickerMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''
+// FUNCTION: 0x00AD85C0 `OpenConsoleMessage::GetName'::`2'::`dynamic atexit destructor for 's_name''

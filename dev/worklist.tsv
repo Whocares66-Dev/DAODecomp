@@ -4556,7 +4556,7 @@ address	name	where	decompiled
 0x00527530	Eclipse::IGraphicsInternal::CreateSceneCamera	cpp	yes
 0x005275B0	Eclipse::IGraphicsInternal::DestroyScene	cpp	yes
 0x005275C0	Eclipse::IGraphicsInternal::CreateModelNodeFromFile	cpp	yes
-0x00527750	Eclipse::IGraphicsInternal::SetFlag_BF7B74	cpp	yes
+0x00527750	Eclipse::IGraphicsInternal::SetAnimationEnabled	cpp	yes
 0x00527760	Eclipse::IGraphicsInternal::SetSimplePixelShaders	cpp	yes
 0x00527770	Eclipse::IGraphicsInternal::SetFlag_0xC6	cpp	yes
 0x00527780	Eclipse::IGraphicsInternal::SetFlag_0xC7	cpp	yes
@@ -5032,6 +5032,7 @@ address	name	where	decompiled
 0x00542920	GraphicsStructures::Object::SetGroupsMask	cpp	yes
 0x00542950	GraphicsStructures::Object::HasTriggerSubObject	cpp	yes
 0x00542960	GraphicsStructures::Object::SetForceUpdate	cpp	yes
+0x00542970	GraphicsStructures::SetAnimationEnabled	cpp	yes
 0x00542980	GraphicsStructures::Object::MarkDirtyIfShown	cpp	yes
 0x005429C0	GraphicsStructures::Object::GetSoundMaterial	cpp	yes
 0x005429E0	GraphicsStructures::Object::SetClothSimulationInTree	cpp	yes
@@ -5904,7 +5905,7 @@ address	name	where	decompiled
 0x0058D060	Gff4::StructReader::ReadVector4ById	cpp	yes
 0x0058D0A0	GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement	cpp	yes
 0x0058D2F0	GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox	cpp	yes
-0x0058E2B0	GraphicsStructures::AssignUIntVectorFromArray	cpp	yes
+0x0058E2B0	ECBase::ECDynArray<unsigned int>::Assign	cpp	yes
 0x0058E3A0	GraphicsStructures::SpawnVolumeMesh::SpawnVolumeMesh	cpp	yes
 0x0058E460	GraphicsStructures::ClothDescription::ClothDescription	cpp	yes
 0x0058E5D0	GraphicsStructures::ModelHierarchyReader::ReadLightProbeEnvMapNode	cpp	yes

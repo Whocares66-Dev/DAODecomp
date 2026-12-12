@@ -117,31 +117,18 @@ void FxArchive::SerializePODArray(void *buf, unsigned int count)
     }
 }
 
-static __forceinline void ClearAnimArray(FxArrayFields<FxAnim> &array)
-{
-    FxAnim *end = array.data + array.count;
-    for (FxAnim *element = array.data; element != end; ++element)
-        if (element)
-            element->~FxAnim();
-    FxFree(array.data, array.capacity * sizeof(*array.data));
-    array.data = 0;
-    array.count = 0;
-    array.capacity = 0;
-}
-
+// FUNCTION: 0x00A0C980 OC3Ent::Face::FxArrayStorage<OC3Ent::Face::FxAnim>::~FxArrayStorage
 FxArrayStorage<FxAnim>::~FxArrayStorage()
 {
-    ClearAnimArray(*this);
+    FxAnim *end = data + count;
+    for (FxAnim *element = data; element != end; ++element)
+        if (element)
+            element->~FxAnim();
+    ReleaseStorage();
 }
 
 template <> inline FxArray<FxAnim>::~FxArray()
 {
-}
-
-// FUNCTION: 0x00A0C980
-template <> void FxArray<FxAnim>::Clear()
-{
-    ClearAnimArray(*this);
 }
 
 // FUNCTION: 0x00A0C9E0
@@ -161,17 +148,10 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnimCurve);
+    return SerializeObjectArray<FxArrayStorage<FxAnimCurve> >(*this, arc, length, ConstructAtFxAnimCurve);
 }
 
-// FUNCTION: 0x00A0CBF0
-template <> void FxArray<FxClass *>::Clear()
-{
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
+// FUNCTION: 0x00A0CBF0 OC3Ent::Face::FxArray<unsigned int>::~FxArray
 
 // FUNCTION: 0x00A0CC20
 FxAnimGroup::~FxAnimGroup()
@@ -185,18 +165,7 @@ FxAnimGroup::FxAnimGroup() : anims(0)
 
 // FUNCTION: 0x00A0CCD0 OC3Ent::Face::FxAnimGroup::`scalar deleting destructor'
 
-// FUNCTION: 0x00A0CCF0
-template <> void FxArray<FxAnim::NamedValue>::Clear()
-{
-    FxAnim::NamedValue *end = data + count;
-    for (FxAnim::NamedValue *element = data; element != end; ++element)
-        if (element)
-            element->~FxAnimBoneWeight();
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
+// FUNCTION: 0x00A0CCF0 OC3Ent::Face::FxArrayStorage<OC3Ent::Face::FxAnimBoneWeight>::~FxArrayStorage
 
 template <> FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
 {
@@ -230,7 +199,7 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &arc)
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnimBoneWeight);
+    return SerializeObjectArray<FxArrayStorage<FxAnimBoneWeight> >(*this, arc, length, ConstructAtFxAnimBoneWeight);
 }
 
 // FUNCTION: 0x00A0CFA0
@@ -457,7 +426,7 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray(*this, arc, length, ConstructAtFxAnim);
+    return SerializeObjectArray<FxArrayStorage<FxAnim> >(*this, arc, length, ConstructAtFxAnim);
 }
 
 // FUNCTION: 0x00A0DB10
@@ -483,21 +452,6 @@ void FxAnimGroup::Serialize(FxArchive &arc)
     FxNamedObject::Serialize(arc);
     arc.SerializeClassVersion("FxAnimGroup", 0, 0);
     anims.Serialize(arc);
-}
-
-// Folded with the user-property array cleanup at 0x00A140E0.
-template <> void FxArray<FxAnimCurve>::Clear()
-{
-    FxAnimCurve *end = data + count;
-    for (FxAnimCurve *curve = data; curve != end; ++curve)
-    {
-        if (curve)
-            curve->~FxAnimCurve();
-    }
-    FxFree(data, capacity * sizeof(FxAnimCurve));
-    data = 0;
-    count = 0;
-    capacity = 0;
 }
 
 } // namespace Face

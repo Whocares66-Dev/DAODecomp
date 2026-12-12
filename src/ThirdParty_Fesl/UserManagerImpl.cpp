@@ -27,7 +27,6 @@
 #include "Fesl/AccountService.h"
 #include "Fesl/UserLookup.h"
 #include "TransactorImpl.h"
-#include "Fesl/TreeNode.h"
 #include "FeslCore.h"
 
 typedef Fesl::UserKeySet::base_type UserKeyTree;
@@ -42,13 +41,12 @@ extern template eastl::pair<UserKeyTree::iterator, bool> UserKeyTree::DoInsertVa
                                                                                     eastl::true_type);
 
 // Avoid emitting duplicate DoFreeNode/~rbtree_node<UserKey> COMDATs (which differ in ~UserKey inlining
-// from UserKeySet.cpp's copy and would trip comdat_gate's dtor_odr check), and call FUN_004210E0
-// (FeslCore.cpp's symbol for 0x004210E0) so no RBTreeIncrement COMDAT or name split is introduced.
+// from UserKeySet.cpp's copy and would trip comdat_gate's dtor_odr check).
 template <> inline UserKeyTree::iterator UserKeyTree::erase(UserKeyTree::iterator position)
 {
     const iterator iErase(position);
     --mnSize;
-    position.mpNode = static_cast<node_type *>(FUN_004210E0(position.mpNode));
+    position.mpNode = static_cast<node_type *>(eastl::RBTreeIncrement(position.mpNode));
     eastl::RBTreeErase(iErase.mpNode, &mAnchor);
     iErase.mpNode->mValue.Fesl::UserKey::~UserKey();
     mAllocator.deallocate(iErase.mpNode, sizeof(node_type));

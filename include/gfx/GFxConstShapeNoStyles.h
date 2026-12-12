@@ -17,8 +17,8 @@ class GFxConstShapeNoStyles : public GFxShapeBase
 
     virtual bool DefPointTestLocal(const GPointF &pt, bool testShape,
                                    const GFxCharacter *pinst) const; // slot 3, 0x0094CA80 (forwards to 0x0094C540)
-    virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                      GFxScale9GridInfo *s9g) const; // 0x0094C300
+    virtual void Tessellate(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                            GFxScale9GridInfo *s9g) const; // 0x0094C300
     virtual void ComputeBound(GRectF *out) const;    // 0x00949730 -> 0x00948F80
     virtual void MakeCompoundShape(GCompoundShape *cs,
                                    Float tolerance) const; // 0x0094C330
@@ -35,9 +35,6 @@ class GFxConstShapeNoStyles : public GFxShapeBase
     }
     UInt32 ComputeGeometryHash() const;       // 0x00948830
     void ComputeBoundImpl(GRectF *out) const; // 0x00948F80: the bounds worker slot 5 forwards to
-    // Workers the slots 4, 8 and 6 forward to.
-    void FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
-                      Float margin) const;                                 // 0x0094A480
     bool IsEqualGeometryImpl(const GFxShapeBase *other) const;             // 0x00947B00
     void MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const; // 0x0094A5E0
     bool PointTestLocal(const GPointF &pt, bool testShape,

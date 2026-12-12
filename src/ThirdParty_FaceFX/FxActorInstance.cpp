@@ -362,11 +362,7 @@ template <> void FxArray<FxChannelNodeState>::PushBack(const FxChannelNodeState 
     }
 }
 
-// FUNCTION: 0x00A0BF90
-template <> void FxArray<FxChannelNodeState>::Clear()
-{
-    ReleaseStorage();
-}
+// FUNCTION: 0x00A0BF90 OC3Ent::Face::FxArray<OC3Ent::Face::FxChannelNodeState>::~FxArray
 
 // FUNCTION: 0x00A0BFC0
 FxActorInstance::~FxActorInstance()

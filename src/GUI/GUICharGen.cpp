@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
+#include "WideStringStream.h"
 #include "SmartData/Attribute.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "GUI/GUIPaperdoll.h"
@@ -1723,7 +1724,6 @@ SmartData::SmartObject *GUI::GUICharGen::Clone()
 // FUNCTION: 0x0073AEE0 MessageFactoryRegistry::RegisterText<CharGenSaveInfoMessage>
 
 extern ECBase::ECString g_emptyString;
-std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);
 
 namespace SmartData
 {
@@ -1732,7 +1732,7 @@ void ConvertBoolFromString(const ECBase::ECString *text, unsigned char *out)
 {
     std::wstringstream stream;
     text->WriteTo(stream);
-    FUN_004D29F0(stream, *out);
+    stream >> *out;
 }
 
 // FUNCTION: 0x0073B050

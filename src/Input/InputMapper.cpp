@@ -2,11 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
+#include "MapWithDescriptor.h"
 #include "InputMapper.h"
 #include "Input/DeviceStates.h"
 #include "InputModes.h"
 #include "RawInputMessage.h"
-#include "MapWithDescriptor.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 

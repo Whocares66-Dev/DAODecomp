@@ -43,13 +43,6 @@ enum FieldTypeCode
 };
 } // namespace
 
-static inline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef source)
-{
-    destination.block = source.block;
-    destination.blockOffset = source.blockOffset;
-    destination.offset = source.offset;
-}
-
 // FUNCTION: 0x007C5510 ECBase::ECDynArray<MapTrail>::At
 
 // FUNCTION: 0x007C5550 SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
@@ -143,13 +136,13 @@ MapTravelPoint::MapTravelPoint(float fx, float fy) : x(fx), y(fy)
 bool MapObject::SetPlayerLocationByArea(const ECBase::ECString &areaTag)
 {
     bool found = false;
-    ECBase::ECDynArray<MapLocation *> *arr = locations.GetValueAddress();
-    unsigned int count = arr->size();
+    ECBase::ECDynArray<MapLocation *> &pins = *locations.GetValueAddress();
+    unsigned int count = pins.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (areaTag == *(*arr->GetOrDefault(i))->areaTag.GetValueAddress())
+        if (areaTag == *pins[i]->areaTag.GetValueAddress())
         {
-            playerLocation.Set(*arr->GetOrDefault(i));
+            playerLocation.Set(pins[i]);
             found = true;
             break;
         }
@@ -158,7 +151,7 @@ bool MapObject::SetPlayerLocationByArea(const ECBase::ECString &areaTag)
 }
 
 // FUNCTION: 0x007C5E30
-MapLocation *MapObject::FindPinByString(ECBase::ECString *areaTag)
+MapLocation *MapObject::FindPinByString(const ECBase::ECString *areaTag)
 {
     ECBase::ECDynArray<MapLocation *> *arr = locations.GetValueAddress();
     unsigned int count = arr->size();
@@ -175,9 +168,8 @@ MapLocation *MapObject::FindPinByString(ECBase::ECString *areaTag)
 // FUNCTION: 0x007C5EE0
 MapLocation *MapObject::PinAt(unsigned int index)
 {
-    ECBase::ECDynArray<MapLocation *> *arr = locations.GetValueAddress();
-    if (index < arr->InlineSize())
-        return *locations.GetValueAddress()->GetOrDefault(index);
+    if (index < locations.GetValueAddress()->InlineSize())
+        return (*locations.GetValueAddress())[index];
     return 0;
 }
 
@@ -187,11 +179,11 @@ bool MapObject::FindPinIndexByTag(const ECBase::ECString &tag, unsigned int *out
     bool found = false;
     if (outIndex != 0)
     {
-        ECBase::ECDynArray<MapLocation *> *arr = locations.GetValueAddress();
-        unsigned int count = arr->size();
+        ECBase::ECDynArray<MapLocation *> &pins = *locations.GetValueAddress();
+        unsigned int count = pins.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (tag == *(*arr->GetOrDefault(i))->tag.GetValueAddress())
+            if (tag == *pins[i]->tag.GetValueAddress())
             {
                 *outIndex = i;
                 found = true;
@@ -228,13 +220,13 @@ void MapObject::ResolveRouteConnections()
 MapLocation *MapObject::FindPinByTag(const ECBase::ECString &tag)
 {
     MapLocation *result = 0;
-    ECBase::ECDynArray<MapLocation *> *arr = locations.GetValueAddress();
-    unsigned int count = arr->size();
+    ECBase::ECDynArray<MapLocation *> &pins = *locations.GetValueAddress();
+    unsigned int count = pins.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        const ECBase::ECString *other = (*arr->GetOrDefault(i))->tag.GetValueAddress();
+        const ECBase::ECString *other = pins[i]->tag.GetValueAddress();
         if (tag == *other)
-            result = *arr->GetOrDefault(i);
+            result = pins[i];
     }
     return result;
 }
@@ -300,11 +292,10 @@ void MapObject::RegisterObjects()
     CGameObject_data.Set(arr->AddObject(CGameObject_data.Get(), this));
     int objId = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), objId);
-    ECBase::ECDynArray<MapLocation *> *vec = locations.GetValueAddress();
-    for (unsigned int i = 0; i < vec->size(); ++i)
+    ECBase::ECDynArray<MapLocation *> &pins = *locations.GetValueAddress();
+    for (unsigned int i = 0; i < pins.size(); ++i)
     {
-        MapLocation **p = vec->GetOrDefault(i);
-        (*p)->RegisterObject(CGameObject_data.Get());
+        pins[i]->RegisterObject(CGameObject_data.Get());
     }
 }
 
@@ -464,10 +455,10 @@ bool MapObject::GetTrail(unsigned int index, MapTrail *outTrail)
     bool result = false;
     if (outTrail != 0)
     {
-        ECBase::ECDynArray<MapTrail> *v = &trails;
-        if (v->RawFirst() && index < v->InlineSize())
+        ECBase::ECDynArray<MapTrail> &routes = trails;
+        if (routes.RawFirst() && index < routes.InlineSize())
         {
-            *outTrail = *v->At(index);
+            *outTrail = *routes.At(index);
             result = true;
         }
     }
@@ -547,7 +538,7 @@ void MapObject::BuildTravelPath(unsigned int destIndex, bool buildPath, MapLocat
         if (count)
         {
             unsigned int third = count / 3;
-            unsigned int remaining = static_cast<unsigned int>(rand()) % (count - 2 * third) + 1 + third;
+            unsigned int remaining = rand() % (count - 2 * third) + 1 + third;
             for (unsigned int n = 0; n < remaining; ++n)
             {
                 before->push_back((*path)[0]);
@@ -561,9 +552,9 @@ void MapObject::BuildTravelPath(unsigned int destIndex, bool buildPath, MapLocat
             if (player && dest)
             {
                 float px = player->x.Get();
-                float x = static_cast<float>((dest->x.Get() + px) * 0.5);
+                float x = (dest->x.Get() + px) * 0.5f;
                 float py = player->y.Get();
-                float y = static_cast<float>((dest->y.Get() + py) * 0.5);
+                float y = (dest->y.Get() + py) * 0.5f;
                 before->push_back(new MapTravelPoint(x, y));
             }
         }
@@ -638,8 +629,8 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         unsigned int count = blocks.before.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
-            Gff4::BlockRef element;
-            CopyElement(element, *blocks.before.GetStructListElement(&blocks.element, i));
+            const Gff4::BlockRef *__restrict source = blocks.before.GetStructListElement(&blocks.element, i);
+            Gff4::BlockRef element = *source;
             if (element.block)
             {
                 MapTravelPoint *point = new MapTravelPoint;
@@ -659,7 +650,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::BlockRef &element = blocks.element;
-            Gff4::BlockRef *__restrict source = blocks.after.GetStructListElement(&blocks.afterElement, i);
+            const Gff4::BlockRef *__restrict source = blocks.after.GetStructListElement(&blocks.afterElement, i);
             element = *source;
             if (element.block)
             {
@@ -697,13 +688,12 @@ static inline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gff4::Fie
 {
     if (field)
     {
-        int fieldOffset = field->offset;
-        char *fields = root.dataPtr;
-        int listOffset;
-        memcpy(&listOffset, fields + fieldOffset, sizeof(listOffset));
-        if (listOffset != -1)
+        const unsigned int fieldOffset = Gff4::GetFieldOffset(field);
+        unsigned int listOffset;
+        memcpy(&listOffset, root.dataPtr + fieldOffset, sizeof(listOffset));
+        if (listOffset != ~0u)
         {
-            unsigned elementType = static_cast<unsigned short>(field->typeWord);
+            unsigned elementType = Gff4::FieldType(field->typeWord).lo;
             char *list = root.image->Data() + listOffset;
             return Gff4::ListReader(list, root.image, root.imageSize, elementType);
         }
@@ -731,7 +721,7 @@ void MapObject::LoadFromResource(Resources *resource)
     table->GetStringByRowId(type.Get(), 0xa90d54b7, &base);
     ECBase::ECString language(*g_ClientOptions->attr118.GetValueAddress());
     resourceName.Set(base + "_" + language + ".dds");
-    if (!ECResMan::Manager()->HasResource(*(resourceName.GetValueAddress())))
+    if (!ECResMan::Manager()->HasResource(*resourceName.GetValueAddress()))
         resourceName.Set(base + "_en-us.dds");
 
     Gff4::ListReader pins = ReadListField(root, FindField(root, Gff4::FieldId::MapPinList));
@@ -759,24 +749,24 @@ void MapObject::CopyPinsFrom(MapObject *other)
 {
     if (other != 0)
     {
-        ECBase::ECDynArray<MapLocation *> *source = other->locations.GetValueAddress();
-        ECBase::ECDynArray<MapLocation *> *target = locations.GetValueAddress();
-        for (unsigned int i = 0; i < source->size(); ++i)
+        ECBase::ECDynArray<MapLocation *> &source = *other->locations.GetValueAddress();
+        ECBase::ECDynArray<MapLocation *> &target = *locations.GetValueAddress();
+        for (unsigned int i = 0; i < source.size(); ++i)
         {
-            MapLocation *pin = *source->GetOrDefault(i);
+            MapLocation *pin = source[i];
             pin->ownerMapId = CGameObject_data.Get();
-            target->push_back(pin);
+            target.push_back(pin);
         }
-        source->Clear(false);
+        source.Clear(false);
         other->locations.NotifyObservers();
         locations.NotifyObservers();
 
-        ECBase::ECDynArray<MapTrail> *sourceTrails = &other->trails;
-        ECBase::ECDynArray<MapTrail> *targetTrails = &trails;
-        for (unsigned int i = 0; i < sourceTrails->size(); ++i)
+        ECBase::ECDynArray<MapTrail> &sourceTrails = other->trails;
+        ECBase::ECDynArray<MapTrail> &targetTrails = trails;
+        for (unsigned int i = 0; i < sourceTrails.size(); ++i)
         {
-            targetTrails->push_back((*sourceTrails)[i]);
+            targetTrails.push_back(sourceTrails[i]);
         }
-        sourceTrails->Clear(false);
+        sourceTrails.Clear(false);
     }
 }

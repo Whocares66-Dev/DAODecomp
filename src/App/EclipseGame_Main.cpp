@@ -1751,7 +1751,7 @@ bool EclipseGame::InitializeGraphics()
             GetEclipseGame()->CreateScenes();
             D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->vfunction8();
             d410 = opts->debugOptions.enableAnimation.Get();
-            static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetFlag_BF7B74(d410);
+            static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetAnimationEnabled(d410);
             d410 = opts->debugOptions.enableFullPixelShaders.Get();
             static_cast<Eclipse::IGraphicsInternal *const volatile &>(g_graphics)->SetSimplePixelShaders(!d410);
             if (opts->debugOptions.enableAdaptiveLod.Get())

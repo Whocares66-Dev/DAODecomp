@@ -1521,8 +1521,8 @@ float *AnimBase::FindBlendCurve(int idA, int idB, ECBase::ECString *treeA, ECBas
                 }
                 if (tA != 0 && tB != 0)
                 {
-                    wchar_t *curveA = lod->GetAnimationNodeClipName(tA, clipA);
-                    wchar_t *curveB = lod->GetAnimationNodeClipName(tB, clipB);
+                    const wchar_t *curveA = lod->GetAnimationNodeClipName(tA, clipA);
+                    const wchar_t *curveB = lod->GetAnimationNodeClipName(tB, clipB);
                     if (curveA != 0 && curveB != 0)
                     {
                         result = self->transitionMap->FindBlendCurve(curveA, curveB);

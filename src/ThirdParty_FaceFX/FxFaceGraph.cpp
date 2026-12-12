@@ -12,11 +12,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-template <> inline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length)
-{
-    Initialize(length);
-}
-
 template <class T> inline void AppendCopy(FxArray<T> &array, const T &value)
 {
     T *item = array.data + array.count;
@@ -24,8 +19,6 @@ template <class T> inline void AppendCopy(FxArray<T> &array, const T &value)
     ++array.count;
 }
 
-// This object instantiates the array copy for node pointers and dwords.
-// The linker folds the two copies at 0x00A156C0.
 template <class T> FxArray<T>::FxArray(const FxArray &source)
 {
     unsigned length = source.count;
@@ -46,9 +39,7 @@ int FxFaceGraph::FindNodeTypeIndex(FxClass *key)
     return FindNodeType(key);
 }
 
-// FUNCTION: 0x00A156C0 OC3Ent::Face::FxArray<unsigned int>::FxArray
-template FxArray<unsigned int>::FxArray(const FxArray &);
-template FxArray<FxFaceGraphNode *>::FxArray(const FxArray &);
+// FUNCTION: 0x00A156C0 OC3Ent::Face::FxArray<OC3Ent::Face::FxFaceGraphNode *>::FxArray
 
 // FUNCTION: 0x00A15730 OC3Ent::Face::FxFaceGraphNodeGroup::~FxFaceGraphNodeGroup
 

@@ -1,13 +1,9 @@
 #include <xlocale>
 #include "ECBase/ECString.h"
 #include "Messages/InputStringDataStream.h"
+#include "WideStringStream.h"
 
 extern template class std::basic_istream<wchar_t>;
-
-// 0x004D29F0: engine wide-stream byte extractor (reads an unsigned int and
-// stores its low byte; no standard <istream> template matches
-// basic_istream<wchar_t> + unsigned char&).
-std::wistream &__cdecl FUN_004D29F0(std::wistream &s, unsigned char &v);
 
 namespace Messages
 {
@@ -34,7 +30,7 @@ InputStringDataStream::~InputStringDataStream()
 // FUNCTION: 0x004EA430
 void InputStringDataStream::ReadUInt8(unsigned char *out)
 {
-    FUN_004D29F0(InputStringDataStream_data, *out);
+    InputStringDataStream_data >> *out;
 }
 
 // From src/Messaging/0x004EA450_Messages_InputStringDataStream_ReadInt2.cpp

@@ -59,9 +59,9 @@ extern FxClass *g_fxActorInstanceClass;
 extern FxClass *g_fxPhonemeMapClass;
 
 // FUNCTION: 0x00A09D70
-void FxSDKStartup(const FxMemoryAllocationPolicy *p)
+void FxSDKStartup(const FxMemoryAllocationPolicy *policy)
 {
-    FUN_00A08650(p);
+    FUN_00A08650(policy);
     FUN_00A0DD00();
     FUN_00A09B50();
     if (!g_fxObjectClass)

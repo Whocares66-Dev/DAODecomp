@@ -118,16 +118,9 @@ template <class T> class FxArray : public FxArrayStorage<T>
         capacity = 0;
         count = 0;
     }
-    // Inlined: zeroed, then the requested size reserved; a constant 0 allocates
-    // nothing but leaves the exception frame the allocation needed
-    // (FxAnimGroup::FxAnimGroup 0x00A0CC80).
-    explicit FxArray(unsigned int reserve)
+    explicit FxArray(unsigned int length)
     {
-        data = 0;
-        capacity = 0;
-        count = 0;
-        if (reserve)
-            Reserve(reserve);
+        Initialize(length);
     }
 
     unsigned Length() const
@@ -155,12 +148,6 @@ template <class T> class FxArray : public FxArrayStorage<T>
 
   private:
     FxArray *InitializeCopy(const FxArray &other); // FxArray<float> 0x00A12EE0
-
-    enum ReserveStorage
-    {
-        reserveStorage
-    };
-    FxArray(const unsigned int &length, ReserveStorage);
 };
 
 // FxString advances by 12 bytes at 0x00A133A0. The 16-byte entries fold at 0x00A1AB10.
@@ -188,11 +175,6 @@ template <> inline FxArray<unsigned int>::~FxArray()
 template <> inline FxArray<float>::~FxArray()
 {
     ReleaseStorage();
-}
-
-template <> inline FxArray<FxFaceGraphNode *>::FxArray(unsigned int length)
-{
-    Initialize(length);
 }
 
 template <> inline FxArray<FxFaceGraphNode *>::~FxArray()

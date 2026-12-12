@@ -27,7 +27,7 @@
 #include "Math/Vector3f.h"
 #pragma intrinsic(sqrt)
 
-static inline float StoreCost(float *out, float value)
+static inline float StoreCost(volatile float *out, float value)
 {
     *out = value;
     return value;
@@ -276,7 +276,6 @@ void LodManager::PutInBand(DistanceEntry *entry, int band, CCObject *obj)
     {
         return;
     }
-    float *totalCost = &bands[band].fC;
     do
     {
         if (obj == 0)
@@ -287,24 +286,23 @@ void LodManager::PutInBand(DistanceEntry *entry, int band, CCObject *obj)
         {
             return;
         }
-        float previousCost = *totalCost;
-        float sum;
-        *totalCost = StoreCost(&sum, obj->lodCost + *totalCost);
+        float previousCost = bands[band].fC;
+        volatile float sum;
+        bands[band].fC = StoreCost(&sum, obj->lodCost + bands[band].fC);
         if (band == 3)
         {
             goto placed;
         }
-        if (totalCost[1] + (volatile float &)sum > totalCost[-1])
+        if (bands[band].f10 + sum > bands[band].f8)
         {
-            reinterpret_cast<LodBand *>(reinterpret_cast<char *>(totalCost) - offsetof(LodBand, fC))->EvictOverBudget();
+            bands[band].EvictOverBudget();
         }
-        if (*totalCost <= totalCost[-1])
+        if (bands[band].fC <= bands[band].f8)
         {
             goto placed;
         }
-        *totalCost = previousCost;
+        bands[band].fC = previousCost;
         band++;
-        totalCost += sizeof(LodBand) / sizeof(float);
         entryId = entry->first;
     } while (entryId != -1);
     return;
@@ -426,15 +424,11 @@ void LodManager::BandOfDistance(DistanceEntry *entry)
     if (obj != 0)
     {
         int band = 3;
-        int i = 0;
-        float *upperEdge = &bands[0].f4;
-        for (; i < 3; ++i)
+        for (int i = 0; i < 3; ++i)
         {
-            LodBand *currentBand =
-                reinterpret_cast<LodBand *>(reinterpret_cast<char *>(upperEdge) - offsetof(LodBand, f4));
-            if (!(entry->second < currentBand->f0))
+            if (!(entry->second < bands[i].f0))
             {
-                if (entry->second < *upperEdge)
+                if (entry->second < bands[i].f4)
                 {
                     band = static_cast<SEffectsHolder *>(obj)->GetModelLodLevel();
                     if (band != i && band != i + 1)
@@ -449,7 +443,6 @@ void LodManager::BandOfDistance(DistanceEntry *entry)
                 band = i;
                 break;
             }
-            upperEdge = &(currentBand + 1)->f4;
         }
         PutInBand(entry, band, obj);
     }
@@ -524,7 +517,7 @@ void LodManager::RebuildBands()
         }
         while (it.valid)
         {
-            LodEntry &entry = const_cast<LodEntry &>(band.entries.Value(it));
+            LodEntry &entry = it.valid ? it.it->second : band.entries.defaultValue;
             band.entries.Next(it);
             CCObject *obj = g_clientExoApp->GetObjectById(entry.id);
             if (obj != 0)

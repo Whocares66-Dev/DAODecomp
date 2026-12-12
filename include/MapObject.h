@@ -40,7 +40,7 @@ class MapObject : public CGameObject, public SmartData::SmartObject
     void LoadFromSave(Gff4::BlockRef *save);                // 0x007C7DD0
     void LoadFromResource(Resources *resource);             // 0x007C8E40
     void CopyPinsFrom(MapObject *other);                    // 0x007C9440
-    MapLocation *FindPinByString(ECBase::ECString *areaTag);            // 0x007C5E30
+    MapLocation *FindPinByString(const ECBase::ECString *areaTag); // 0x007C5E30
     MapLocation *FindPinByTag(const ECBase::ECString &tag); // 0x007C6110
     bool FindPinIndexByTag(const ECBase::ECString &tag,
                            unsigned *outIndex);                    // 0x007C5F40

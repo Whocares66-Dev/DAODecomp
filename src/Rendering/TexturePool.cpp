@@ -10,6 +10,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture2D.h"
 #include "Multithreading/ScopedLock.h"
+#include <string.h>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -21,6 +22,17 @@ namespace TexManager
 {
 extern bool g_texturePoolEnabled;
 }
+
+namespace ECBase
+{
+// the default element is all zero words
+template <> inline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
+{
+    TexManager::TexturePool::Spec zero;
+    memset(&zero, 0, sizeof zero);
+    v.resize(n, zero);
+}
+} // namespace ECBase
 
 static inline TexManager::TexturePool::Spec DefaultTexturePoolSpec()
 {
@@ -111,7 +123,7 @@ void TexManager::TexturePool::RecreateTextures()
         ShapeTable::Iterator it;
         for (shapes.Begin(it); it.valid; shapes.Next(it))
         {
-            PoolEntries &entries = const_cast<PoolEntries &>(shapes.Value(it));
+            PoolEntries &entries = it.valid ? *shapes.ValuePtr(it) : shapes.defaultValue;
             for (unsigned i = 0; i < entries.size(); ++i)
             {
                 if (entries[i].inUse)
@@ -119,11 +131,7 @@ void TexManager::TexturePool::RecreateTextures()
                     entries[i].texture->flag1C = false;
                     Graphics::GetSubmitDriver()->DestroyTexture(entries[i].texture);
                     D3DDriver::D3DGraphicsDriverManager *manager = D3DDriver::D3DGraphicsDriverManager::Get();
-                    const TextureShape *shape;
-                    if (it.valid)
-                        shape = &it.it->first;
-                    else
-                        shape = &shapes.key;
+                    const TextureShape *shape = &shapes.Key(it);
                     PoolEntry &entry = entries[i];
                     entry.texture = CreatePooledDeviceTexture(shape, manager->GetCurrentDriver());
                 }
@@ -151,7 +159,7 @@ void TexManager::TexturePool::DestroyFreeTextures(int limit)
     shapes.Begin(cursor);
     while (cursor.valid)
     {
-        PoolEntries &entries = const_cast<PoolEntries &>(shapes.Value(cursor));
+        PoolEntries &entries = cursor.valid ? *shapes.ValuePtr(cursor) : shapes.defaultValue;
         for (unsigned index = 0; index < entries.size(); ++index)
         {
             if (entries[index].inUse == true)
@@ -237,19 +245,7 @@ void TexManager::TexturePool::ReleaseTexture(Graphics::TextureInternal *ptr)
 
 // FUNCTION: 0x008488A0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::Reserve
 
-namespace ECBase
-{
 // FUNCTION: 0x008488E0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray
-// the default element is all zero words
-
-template <> inline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
-{
-    TexManager::TexturePool::Spec zero;
-    memset(&zero, 0, sizeof zero);
-    v.resize(n, zero);
-}
-} // namespace ECBase
-
 // FUNCTION: 0x00848960 ECBase::ECDynArray<TexManager::PoolEntry>::ECDynArray
 // FUNCTION: 0x008489C0 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::erase
 // FUNCTION: 0x00848C90 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::_Erase
@@ -267,7 +263,7 @@ void TexManager::TexturePool::DestroyAll()
     shapes.Begin(cursor);
     while (cursor.valid)
     {
-        PoolEntries &entries = const_cast<PoolEntries &>(shapes.Value(cursor));
+        PoolEntries &entries = cursor.valid ? *shapes.ValuePtr(cursor) : shapes.defaultValue;
         for (unsigned i = 0; i < entries.size(); ++i)
         {
             entries[i].texture->flag1C = false;
@@ -287,8 +283,6 @@ void TexManager::TexturePool::DestroyAll()
 // FUNCTION: 0x008493C0 std::_Tree<std::_Tmap_traits<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> > >::insert
 
 // FUNCTION: 0x008495B0 Map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::Map
-template __declspec(noinline) ShapeTable::Map(PoolEntries value);
-
 // FUNCTION: 0x00849650 Map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::~Map
 // FUNCTION: 0x00849690 std::map<TexManager::TextureShape,ECBase::ECDynArray<TexManager::PoolEntry> >::operator[]
 
@@ -344,7 +338,8 @@ bool TexManager::TexturePool::Initialize(const ECBase::ECString &)
 }
 
 // FUNCTION: 0x00849980
-Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format, int flags)
+Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, int height, int mips, int format,
+                                                                   int flags)
 {
     TextureShape shape;
     shape.a = width;
@@ -366,7 +361,7 @@ Graphics::TextureInternal *TexManager::TexturePool::AcquireTexture(int width, in
     r = shapes.TryFind(shape);
     if (r.valid)
     {
-        ECBase::ECDynArray<PoolEntry> &entries = r.it->second;
+        PoolEntries &entries = *shapes.ValuePtr(r);
         for (unsigned int i = 0; i < entries.size(); ++i)
         {
             if (entries[i].inUse)

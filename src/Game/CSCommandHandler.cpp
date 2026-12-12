@@ -451,6 +451,7 @@ int CSCommandHandler::FlyStart(Command *command, CCObject *object)
 
 // 0x00742CE0 is the compiler-emitted COMDAT base destructor instantiated in this TU.
 // FUNCTION: 0x00742CE0 CCommandController::~CCommandController
+// FUNCTION: 0x00742CF0 CCommandController::`scalar deleting destructor'
 
 // FUNCTION: 0x00742D10
 bool EffectMatcherVector::VfxIs(CGameEffect *effect, int value)
@@ -1675,6 +1676,8 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
     }
 }
 
+// FUNCTION: 0x00745DD0 CSCommandHandler::`scalar deleting destructor'
+
 // From src/App/0x00745DF0_CClientExoApp_AcquireTimeScale.cpp
 // FUNCTION: 0x00745DF0
 void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
@@ -2359,7 +2362,7 @@ void CSCommandHandler::Initialize()
     endHandlers[1] = &CSCommandHandler::AttackEnd;
     startHandlers[0x19] = &CSCommandHandler::UseAbilityStart;
     endHandlers[0x19] = &CSCommandHandler::UseAbilityEnd;
-    startHandlers[0x1a] = &CSCommandHandler::FUN_007421D0;
+    startHandlers[0x1a] = &CSCommandHandler::Command1AStart;
     endHandlers[0x1a] = &CSCommandHandler::EndShared;
     startHandlers[0x12] = &CSCommandHandler::StartConversationStart;
     endHandlers[0x12] = &CSCommandHandler::EndShared;
@@ -2482,8 +2485,8 @@ int CSCommandHandler::DisappearStart(Command *, CCObject *)
     return 0;
 }
 
-// the exe folds this trivial body with Stub::ReturnTrue_8 (0x007421D0)
-int CSCommandHandler::FUN_007421D0(Command *, CCObject *)
+// Command type 0x1A shares the return-1 body with EquipItemStart and UnequipItemStart.
+int CSCommandHandler::Command1AStart(Command *, CCObject *)
 {
     return 1;
 }

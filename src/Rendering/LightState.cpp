@@ -22,8 +22,6 @@
 #include "General/SafePointerList.h"
 #include "General/SafePointer.h"
 
-template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned int);
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_defaultBlackCubemapName;
@@ -39,26 +37,6 @@ static const int s_dynamicColourRegisters[] = {11, 12, 0};
 static const float s_fadeOutSeconds = 0.25f;
 static const float s_jitterScale = 0.01f;
 
-// whether a slot holds a light (an inline test of the pointer's target)
-static inline bool IsSet(const General::SafePointer<Renderer::ObjectNodeLightReference> &light)
-{
-    return light.target != 0;
-}
-
-static inline void SetVector(Math::Vector4f &v, float x, float y, float z, float w)
-{
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-}
-
-static inline void AddVector(Math::Vector4f &v, float x, float y)
-{
-    v.x += x;
-    v.y = y + v.y;
-}
-
 static inline Math::Vector4f *LightRegister(Math::Vector4f *const &base, int index)
 {
     return base + index;
@@ -70,8 +48,7 @@ struct LightSlotLess
 {
     bool operator()(LightSlot *left, LightSlot *right) const
     {
-        return LightList::LightBefore(left->light.Get()->node,
-                                      right->light.Get()->node);
+        return LightList::LightBefore(left->light.Get()->node, right->light.Get()->node);
     }
 };
 
@@ -132,10 +109,10 @@ void Renderer::LightState::Reset(int value)
     switch (value)
     {
     case 1:
-        memset(lightParams, 0, 0xd0);
+        memset(lightParams, 0, sizeof(lightParams));
         break;
     default:
-        memset(lightParams, 0, 0xd0);
+        memset(lightParams, 0, sizeof(lightParams));
         break;
     }
 }
@@ -221,8 +198,7 @@ LightSlot::~LightSlot()
 // FUNCTION: 0x0046AD40
 void Renderer::LightGroup::RemoveSlot(unsigned int index)
 {
-    LightSlot *slot = slots[index];
-    delete slot;
+    delete slots[index];
     slots.RemoveAt(index);
 }
 
@@ -233,8 +209,7 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
     if (size() == 0)
         return 0;
     int removed = 0;
-    int i = (int)size() - 1;
-    while (i >= 0)
+    for (int i = static_cast<int>(size()) - 1; i >= 0; --i)
     {
         LightSlot *slot = slots[i];
         if (slot->light.target == 0)
@@ -259,12 +234,11 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
                     else if (st == 3)
                     {
                         RemoveSlot(i);
-                        removed = removed + 1;
+                        ++removed;
                     }
                 }
             }
         }
-        i = i - 1;
     }
     return removed;
 }
@@ -280,10 +254,7 @@ void Renderer::LightGroup::Clear(unsigned char freeStorage)
 {
     unsigned int count = slots.size();
     for (unsigned int i = 0; i < count; ++i)
-    {
-        LightSlot *slot = slots.ElementAt(i);
-        delete slot;
-    }
+        delete slots.ElementAt(i);
     if (freeStorage != 0)
     {
         slots.clear();
@@ -356,11 +327,14 @@ void Renderer::LightState::SetDefaultProbeCube()
 void Renderer::LightState::Fill(float *ambient)
 {
     filledGeneration = g_materialApplyGeneration;
-    SetVector(lightParams[4], 0.0, 0.0, 0.0, 1.0);
-    float *ambientColour = ambient;
-    lightParams[4].x = ambientColour[0] + 0.0f;
-    lightParams[4].y = ambientColour[1] + 0.0f;
-    lightParams[4].z = ambientColour[2] + 0.0f;
+    Math::Vector4f &ambientParam = lightParams[4];
+    ambientParam.x = 0.0f;
+    ambientParam.y = 0.0f;
+    ambientParam.z = 0.0f;
+    ambientParam.w = 1.0f;
+    ambientParam.x += ambient[0];
+    ambientParam.y += ambient[1];
+    ambientParam.z += ambient[2];
 
     unsigned ambientCount = ambientGroup.size();
     if (ambientCount)
@@ -374,8 +348,9 @@ void Renderer::LightState::Fill(float *ambient)
                     static_cast<GraphicsStructures::ObjectNodeAmbientLight *>(slot->light.Get()->node);
                 Math::Vector4f color(0, 0, 0, 0);
                 light->Color(&color.x);
-                AddVector(lightParams[4], color.x, color.y);
-                lightParams[4].z += color.z;
+                ambientParam.x += color.x;
+                ambientParam.y += color.y;
+                ambientParam.z += color.z;
             }
         }
     }
@@ -383,12 +358,8 @@ void Renderer::LightState::Fill(float *ambient)
     flag1f0 = 1;
     GraphicsStructures::ObjectNodePointLight *light;
     unsigned index;
-    unsigned dynamicCount;
-    dynamicCount = dynamicGroup.slots.size();
-    Math::Vector4f pos;
-    pos.x = 0.0;
-    pos.y = 0.0;
-    pos.z = 0.0;
+    unsigned dynamicCount = dynamicGroup.size();
+    Math::Vector4f pos(0.0f, 0.0f, 0.0f);
 
     Math::Vector4f *const &colourBase = lightParams;
     for (index = 0; index < dynamicCount; ++index)
@@ -430,8 +401,7 @@ void Renderer::LightState::Fill(float *ambient)
         colourParam->w = 0.0;
     }
 
-    unsigned staticCount;
-    staticCount = staticGroup.slots.size();
+    unsigned staticCount = staticGroup.size();
     for (index = 0; index < staticCount; ++index)
     {
         LightSlot *slot = staticGroup[index];
@@ -472,11 +442,11 @@ void Renderer::LightState::Fill(float *ambient)
         colourParam->w = 0.0;
     }
 
-    unsigned probeCount;
-    probeCount = probeGroup.slots.size();
+    unsigned probeCount = probeGroup.size();
     if (probeCount)
     {
-        if (IsSet(probeGroup[0]->light))
+        const General::SafePointer<ObjectNodeLightReference> &probeLight = probeGroup[0]->light;
+        if (probeLight.target != 0)
         {
             GraphicsStructures::ObjectNodeLightProbe *probe =
                 static_cast<GraphicsStructures::ObjectNodeLightProbe *>(probeGroup[0]->light.Get()->node);
@@ -513,12 +483,9 @@ Renderer::LightState::LightState()
     filledGeneration = -1;
     int r = rand() / 0x7fff;
     unk204 = r * s_jitterScale;
-    Math::Matrix4x4f *p = &irradianceRed;
-    blocks.push_back(p);
-    p = &irradianceGreen;
-    blocks.push_back(p);
-    p = &irradianceBlue;
-    blocks.push_back(p);
+    blocks.push_back(&irradianceRed);
+    blocks.push_back(&irradianceGreen);
+    blocks.push_back(&irradianceBlue);
     SetDefaultProbeCube();
     irradianceRed = *Math::Matrix4x4f::GetZero();
     irradianceGreen = *Math::Matrix4x4f::GetZero();
@@ -528,12 +495,12 @@ Renderer::LightState::LightState()
 
 float Renderer::LightState::s_fadeRate = 4.0f;
 
-static inline void CopyIrradianceBlock(__m128 *d, const __m128 *s)
+static inline void CopyIrradianceBlock(__m128 *d, const Math::Matrix4x4f &matrix)
 {
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
+    d[0] = matrix.row[0];
+    d[1] = matrix.row[1];
+    d[2] = matrix.row[2];
+    d[3] = matrix.row[3];
 }
 
 ECBase::ECDynArray<Math::Float4> g_lightStateVec4Array13(0), g_lightStateVec4Array14(0);
@@ -556,7 +523,7 @@ void Renderer::LightState::ProvideLightParams(void *node, void **outData, unsign
         Fill(ambient);
     }
     *outData = lightParams;
-    *outSize = 0xd0;
+    *outSize = sizeof(lightParams);
 }
 
 // From src/Rendering/0x0046BB30_Renderer_LightState_ProvideLightProbeCube.cpp
@@ -568,7 +535,7 @@ void Renderer::LightState::ProvideLightProbeCube(void **outData, unsigned int *o
         Fill(ambient);
     }
     *outData = &envMapHandle;
-    *outSize = 8;
+    *outSize = sizeof(envMapHandle);
 }
 
 // FUNCTION: 0x0046BB70
@@ -596,19 +563,20 @@ void Renderer::LightState::SetSun(float *direction, float *colour)
 // From
 // src/Rendering/0x0046BC40_Renderer_LightState_ProvideLightProbeIrradiance.cpp
 // FUNCTION: 0x0046BC40
-void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outData, unsigned int *outSize, float *ambient)
+void Renderer::LightState::ProvideLightProbeIrradiance(void *node, void **outData, unsigned int *outSize,
+                                                       float *ambient)
 {
     static __m128 s_irradiance[12];
     if (g_materialApplyGeneration != filledGeneration)
     {
         Fill(ambient);
     }
-    CopyIrradianceBlock(s_irradiance, blocks[0]->row);
-    CopyIrradianceBlock(s_irradiance + 4, blocks[1]->row);
-    CopyIrradianceBlock(s_irradiance + 8, blocks[2]->row);
+    CopyIrradianceBlock(s_irradiance, *blocks[0]);
+    CopyIrradianceBlock(s_irradiance + 4, *blocks[1]);
+    CopyIrradianceBlock(s_irradiance + 8, *blocks[2]);
 
     *outData = s_irradiance;
-    *outSize = 0xc0;
+    *outSize = sizeof(s_irradiance);
 }
 
 // FUNCTION: 0x0046BD80 stdext::unchecked_copy<Math::Float4 *,Math::Float4 *>
@@ -638,6 +606,7 @@ void Renderer::LightState::SetShaderControlBooleans(Graphics::MaterialObjectInst
 // FUNCTION: 0x0046C2F0 std::vector<Math::Float4>::resize(unsigned int,Math::Float4)
 // FUNCTION: 0x0046C3B0 ECBase::ECDynArray<Math::Float4>::ECDynArray
 // FUNCTION: 0x0046C420 std::vector<Math::Float4>::resize(unsigned int)
+template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned int);
 
 // From src/Rendering/0x0046C440_Renderer_LightState_LightState_Complete.cpp
 // FUNCTION: 0x0046C440

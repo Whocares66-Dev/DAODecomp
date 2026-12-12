@@ -22,7 +22,6 @@
 #include "Graphics/Texture.h"
 #include <d3d9.h>
 #include <string.h>
-#include <ddraw.h>
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/LockedRect.h"
 #include "TexManager/TextureManager.h"
@@ -156,8 +155,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
-
-extern const unsigned int DAT_00AF046C;
 
 extern const unsigned int DAT_00AF0468;
 

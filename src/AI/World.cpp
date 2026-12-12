@@ -5,23 +5,21 @@
 #include <limits>
 #include "Pathfinding/World.h"
 
+namespace
+{
+// Only CreateInstance allocates the singleton. Destroy it as its concrete type
+// because Pathfinding::World has a nonvirtual destructor.
+struct Instance : Pathfinding::World
+{
+};
+} // namespace
+
 // From src/AI/0x00A454D0_Pathfinding_World_CreateInstance.cpp
 // FUNCTION: 0x00A454D0
 Pathfinding::World *Pathfinding::World::CreateInstance()
 {
     if (!s_instance)
-    {
-        // Inlined derived/wrapper ctor keeps `esi` live across `World::World`
-        // while letting `new` emit the exact compiler-generated `operator delete`
-        // unwind funclet at 0x00ACBE50 (instead of an AllocationGuard dtor).
-        struct Instance : World
-        {
-            __forceinline Instance()
-            {
-            }
-        };
-        s_instance = new Instance();
-    }
+        s_instance = new Instance;
     return s_instance;
 }
 
@@ -31,7 +29,7 @@ void Pathfinding::World::DestroyInstance()
 {
     if (s_instance != 0)
     {
-        delete s_instance;
+        delete static_cast<Instance *>(s_instance);
         s_instance = 0;
     }
 }

@@ -133,17 +133,6 @@ static inline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
     return &s;
 }
 
-struct ClearColorInit : Renderer::ClearColor
-{
-    inline ClearColorInit(float r_, float g_, float b_, float a_)
-    {
-        r = r_;
-        g = g_;
-        b = b_;
-        a = a_;
-    }
-};
-
 static inline void SetRendererFlag7C(Renderer::Renderer *r, bool enabled)
 {
     r->flag7C = enabled;
@@ -1327,9 +1316,10 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
 }
 
 // Adds each value of a list of scalars to the attribute's array, once.
-static __forceinline void ReadUniqueInts(
+template <class T, class Read>
+static __forceinline void ReadUniqueValues(
     Gff4::StructReader &reader, unsigned int id,
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> &attr)
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<T> >, SmartData::IndexedMemberLookup> &attr, Read read)
 {
     Gff4::StructReader::ListPointer list;
     reader.MakeListReader(&list, FindField(reader, id));
@@ -1338,34 +1328,10 @@ static __forceinline void ReadUniqueInts(
         const char *data = list.data;
         unsigned int offset = list.offset;
         unsigned int count = data && offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(data, offset) : 0;
-        ECBase::ECDynArray<SmartData::Attribute<int> > *values = attr.GetValueAddress();
+        ECBase::ECDynArray<SmartData::Attribute<T> > *values = attr.GetValueAddress();
         for (unsigned i = 0; i < count; ++i)
         {
-            SmartData::Attribute<int> value(
-                static_cast<int>(Gff4::ReadDwordAt(list.data, offset + (i + 1) * sizeof(int))));
-            if (values->IndexOf(value) != -1)
-                continue;
-            values->push_back(value);
-        }
-        attr.NotifyObservers();
-    }
-}
-
-static __forceinline void ReadUniqueFloats(
-    Gff4::StructReader &reader, unsigned int id,
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float> >, SmartData::IndexedMemberLookup> &attr)
-{
-    Gff4::StructReader::ListPointer list;
-    reader.MakeListReader(&list, FindField(reader, id));
-    if (reader.dataPtr != 0)
-    {
-        const char *data = list.data;
-        unsigned int offset = list.offset;
-        unsigned int count = data && offset != ~0u ? *Gff4::StructReader::ListPointer::HeaderAt(data, offset) : 0;
-        ECBase::ECDynArray<SmartData::Attribute<float> > *values = attr.GetValueAddress();
-        for (unsigned i = 0; i < count; ++i)
-        {
-            SmartData::Attribute<float> value(Gff4::ReadFloat(list.data, offset + (i + 1) * sizeof(float)));
+            SmartData::Attribute<T> value(static_cast<T>(read(list.data, offset + (i + 1) * sizeof(T))));
             if (values->IndexOf(value) != -1)
                 continue;
             values->push_back(value);
@@ -1901,8 +1867,8 @@ void GUI::GUIPaperdoll::ReadCharFile(ECBase::ECString *fileName, CharData *out)
         out->aC0.NotifyObservers();
         out->aDC.NotifyObservers();
     }
-    ReadUniqueInts(character, Gff4::FieldId::CharAbilities, out->aF8);
-    ReadUniqueFloats(character, Gff4::FieldId::CharPortrait, out->a114);
+    ReadUniqueValues(character, Gff4::FieldId::CharAbilities, out->aF8, Gff4::ReadDwordAt);
+    ReadUniqueValues(character, Gff4::FieldId::CharPortrait, out->a114, Gff4::ReadFloat);
     out->a130.Set(name);
 }
 
@@ -2151,7 +2117,10 @@ void GUI::GUIPaperdoll::Setup()
         return;
     Eclipse::IGraphicsInternal *graphics = g_graphics;
     p80 = Renderer::Renderer::CreateForTexture(Graphics::GetDirectDriver(), renderTargetHandle);
-    p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 1.0f));
+    {
+        Renderer::ClearColor clearColor = {0.0f, 0.0f, 0.0f, 1.0f};
+        p80->SetClearColor(clearColor);
+    }
     SetRendererFlag7C(p80, false);
     p84 = g_graphics->CreateScene();
     sceneCamera = new GraphicsStructures::SceneCamera(AsECStringPtr(L"SceneCamera"), false, 0);
@@ -2733,7 +2702,10 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
             screenshotPaperdoll->Setup();
             screenshotPaperdoll->p84->drawEnabled = 0;
             SetPaperdollSceneFlag8C(screenshotPaperdoll, true);
-            screenshotPaperdoll->p80->SetClearColor(ClearColorInit(0.0f, 0.0f, 0.0f, 0.0f));
+            {
+                Renderer::ClearColor clearColor = {0.0f, 0.0f, 0.0f, 0.0f};
+                screenshotPaperdoll->p80->SetClearColor(clearColor);
+            }
         }
         CCObject *o = paperCreature.Get();
         Graphics::IBaseObject *mo = o->CCObject::GetCurrentModel();

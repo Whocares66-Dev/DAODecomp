@@ -94,8 +94,8 @@ class CSCommandHandler : public CCommandController
                  CCObject *object); // folded into MoveToObjectEnd (0x00746DD0)
     int UnequipItemEnd(Command *command,
                        CCObject *object); // folded into EquipItemEnd (0x00746E70)
-    int FUN_007421D0(Command *command,
-                     CCObject *object); // folded Stub::ReturnTrue_8 (0x007421D0)
+    int Command1AStart(Command *command,
+                       CCObject *object); // folded Stub::ReturnTrue_8 (0x007421D0)
     int EquipItemStart(Command *command,
                        CCObject *object); // folded Stub::ReturnTrue_8 (0x007421D0)
     int UnequipItemStart(Command *command,

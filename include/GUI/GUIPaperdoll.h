@@ -24,6 +24,7 @@
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenStringNotifier.h"
 #include <stddef.h>
+#include <utility>
 #include <vector>
 #include "CCCreature.h"
 
@@ -76,21 +77,7 @@ class GUIPaperdoll : public SmartData::SmartObject
 
     // One tattoo of the list BuildTattooList (0x00804390) fills: the name, then
     // its component (0x20 bytes).
-    class TattooEntry
-    {
-      public:
-        TattooEntry() : component(0)
-        {
-        }
-        TattooEntry(const ECBase::ECString &value, int part) : name(value), component(part)
-        {
-        }
-        TattooEntry(const wchar_t *value, int part) : name(value), component(part)
-        {
-        }
-        ECBase::ECString name; // +0x0
-        int component;         // +0x1C
-    };
+    typedef std::pair<ECBase::ECString, unsigned int> TattooEntry;
 
     // A saved character of the seeded-characters list (0x158 bytes: allocation at
     // 0x007BB293, CharData() 0x007B7A60).

@@ -35,7 +35,6 @@
 #include "GUI/GUIScene.h"
 #include "EC/WorldTimer.h"
 #include "ArrivalPoint.h"
-#include "VC8VectorAccess.h"
 #include "Gff4/BlockRef.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/NameList.h"
@@ -54,6 +53,7 @@
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 
@@ -80,8 +80,6 @@ Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo WorldMapPreTransitionMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo WorldMapSwapMapsMessage::s_classInfo = {-1, 0};
-
-extern const int DAT_00B5940C;
 
 namespace
 {
@@ -385,12 +383,12 @@ bool WorldMap::HandleMessage(const WorldMapClosedMessage &message)
     *guiTravelStatus.GetValueAddress() = 0;
     guiTravelStatus.NotifyObservers();
     CCModule *mod = g_clientExoApp->GetModule();
-    unsigned int pv = mod->CGameObject_data.Get();
+    unsigned int moduleId = mod->CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
-    ev->creator = pv;
-    ev->type = 0x4b;
+    ev->creator = moduleId;
+    ev->type = ScriptConst::EVENT_TYPE_WORLD_MAP_CLOSED;
     ev->SetInteger(0, message.value);
-    g_clientExoApp->aiMaster->DeliverNow(pv, pv, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, ev);
     return true;
 }
 
@@ -399,10 +397,10 @@ bool WorldMap::HandleMessage(const WorldMapClosedMessage &message)
 void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
 {
     CCModule *mod = g_clientExoApp->GetModule();
-    unsigned int pv2 = mod->CGameObject_data.Get();
+    unsigned int moduleId = mod->CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x5b;
-    ev->target = pv2;
+    ev->type = ScriptConst::EVENT_TYPE_BEGIN_TRAVEL;
+    ev->target = moduleId;
     ev->SetString(0, from->areaTag.GetValueAddress());
     ev->SetString(1, to->areaTag.GetValueAddress());
     ev->SetString(2, to->waypointOverride.GetValueAddress());
@@ -415,8 +413,7 @@ void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
     {
         ev->SetInteger(2, obj->type.Get());
     }
-    CClientExoApp *app = g_clientExoApp;
-    app->aiMaster->DeliverNow(pv2, pv2, 10, ev);
+    g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, ev);
 }
 
 // From src/World/0x00700830_WorldMap_RaisePreTransitionEvent.cpp
@@ -424,10 +421,9 @@ void WorldMap::RaiseBeginTravelEvent(MapLocation *from, MapLocation *to)
 void WorldMap::RaisePreTransitionEvent()
 {
     CCModule *module = g_clientExoApp->GetModule();
-    SmartData::Attribute<unsigned int> *attr = &module->CGameObject_data;
-    unsigned int target = attr->Get();
+    unsigned int target = module->CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x5c;
+    ev->type = ScriptConst::EVENT_TYPE_WORLDMAP_PRETRANSITION;
     ev->target = target;
     g_clientExoApp->aiMaster->DeliverNow(target, target, 10, ev);
 }
@@ -439,12 +435,12 @@ void WorldMap::RaisePostTransitionEvent()
     CCModule *module = g_clientExoApp->GetModule();
     unsigned int target = module->CGameObject_data.Get();
     CScriptEvent *ev = new CScriptEvent();
-    ev->type = 0x67;
+    ev->type = ScriptConst::EVENT_TYPE_WORLDMAP_POSTTRANSITION;
     ev->target = target;
-    int a;
-    unsigned int b;
-    g_clientExoApp->worldTimer->WorldTime(&a, &b);
-    g_clientExoApp->GetModule()->EventHandler(10, target, ev, a, b);
+    int day;
+    unsigned int milliseconds;
+    g_clientExoApp->worldTimer->WorldTime(&day, &milliseconds);
+    g_clientExoApp->GetModule()->EventHandler(10, target, ev, day, milliseconds);
 }
 
 // From src/World/0x00700990_WorldMap_StartTravelling.cpp
@@ -466,7 +462,7 @@ void WorldMap::StartTravelling(const ECBase::ECString &area, const ECBase::ECStr
     }
     guiTravelStatus.NotifyObservers();
     IGUISystem *guiSystem = g_clientExoApp->guiSystem;
-    GUI::GUIScene *ui = guiSystem->Scene(0x10);
+    GUI::GUIScene *ui = guiSystem->Scene(ScriptConst::GUI_WORLD_MAP);
     if (!ui->shown)
     {
         ForScript_OpenPrimaryWorldMap();
@@ -504,11 +500,6 @@ void WorldMap::RefreshPlayerPins()
     }
 }
 
-static inline const ECBase::ECString &AsStringArg(const unsigned int &slot)
-{
-    return *reinterpret_cast<const ECBase::ECString *>(&slot);
-}
-
 // From
 // src/World/0x00700B90_WorldMap_HandleMessage_WorldMapPreTransitionMessage.cpp
 // FUNCTION: 0x00700B90
@@ -537,15 +528,13 @@ bool WorldMap::HandleMessage(const WorldMapPreTransitionMessage &message)
 
 // From src/World/0x00700CA0_WorldMap_BeginTravelFromAreaTransition.cpp
 // FUNCTION: 0x00700CA0
-void WorldMap::BeginTravelFromAreaTransition(ECBase::ECString *param_1, unsigned int param_2)
+void WorldMap::BeginTravelFromAreaTransition(const ECBase::ECString *fromAreaTag, unsigned int toPinIndex)
 {
-    MapLocation *fromLocation;
-    MapLocation *toLocation;
     if (primaryMap.Get() != 0)
     {
         MapLocation loc(0xffffffff);
-        fromLocation = primaryMap.Get()->FindPinByString(param_1);
-        toLocation = primaryMap.Get()->PinAt(param_2);
+        MapLocation *fromLocation = primaryMap.Get()->FindPinByString(fromAreaTag);
+        MapLocation *toLocation = primaryMap.Get()->PinAt(toPinIndex);
         if (fromLocation == 0)
         {
             fromLocation = &loc;
@@ -601,8 +590,7 @@ void WorldMap::ResolveMapConnections()
 {
     for (unsigned int i = 0; i < maps.size(); ++i)
     {
-        MapObject **p = (i < maps.size()) ? &VC8VectorFirst(maps)[i] : &ECBase::ECDynArray<MapObject *>::s_default;
-        (*p)->ResolveRouteConnections();
+        maps[i]->ResolveRouteConnections();
     }
 }
 
@@ -644,43 +632,34 @@ MapObject *WorldMap::FindLoadedMapByName(ECBase::ECString *name)
 // FUNCTION: 0x00700FE0
 void WorldMap::WriteToSave(Gff4::BlockRef *saveStruct)
 {
-    Gff4::BlockRef *save = saveStruct;
     if (saveStruct->block != 0)
     {
-        MapObject *secondary;
         MapObject *primary = primaryMap.Get();
-        secondary = secondaryMap.Get();
+        MapObject *secondary = secondaryMap.Get();
         if (primary)
-            save->SetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, primary->tag.GetValueAddress());
+            saveStruct->SetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, primary->tag.GetValueAddress());
         else
-            save->SetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, &g_emptyString);
+            saveStruct->SetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, &g_emptyString);
         if (secondary)
-            save->SetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, secondary->tag.GetValueAddress());
+            saveStruct->SetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, secondary->tag.GetValueAddress());
         else
-            save->SetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, &g_emptyString);
+            saveStruct->SetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, &g_emptyString);
 
         Gff4::BlockRef list;
         Gff4::BlockRef elem;
-        save->GetStructListField(&list, Gff4::FieldId::SavegameWorldmapMapList);
+        saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameWorldmapMapList);
         if (list.block != 0)
         {
             unsigned count = maps.size();
             list.ResizeList(count);
-            unsigned int index = 0;
-            if (index < count)
+            for (unsigned int index = 0; index < count; ++index)
             {
-                do
-                {
-                    list.GetStructListElement(&elem, index);
-                    maps[index]->SaveToStruct(&elem);
-                    index = index + 1;
-                } while (index < count);
+                list.GetStructListElement(&elem, index);
+                maps[index]->SaveToStruct(&elem);
             }
         }
-        unsigned int value = guiStatus.Get();
-        save->SetUInt32(Gff4::FieldId::SavegameWorldmapGUIStatus, value);
-        value = lastClickedPinIndex.Get();
-        save->SetUInt32(Gff4::FieldId::SavegameWorldmapLastPinClicked, value);
+        saveStruct->SetUInt32(Gff4::FieldId::SavegameWorldmapGUIStatus, guiStatus.Get());
+        saveStruct->SetUInt32(Gff4::FieldId::SavegameWorldmapLastPinClicked, lastClickedPinIndex.Get());
     }
 }
 
@@ -690,8 +669,7 @@ void WorldMap::ApplyLoadedMaps()
 {
     for (unsigned int i = 0; i < maps.size(); ++i)
     {
-        MapObject **p = (i < maps.size()) ? &VC8VectorFirst(maps)[i] : &ECBase::ECDynArray<MapObject *>::s_default;
-        (*p)->RegisterObjects();
+        maps[i]->RegisterObjects();
     }
     if (primaryMap.Get())
         ForScript_SetWorldMapPrimary(primaryMap.Get()->CGameObject_data.Get());
@@ -707,60 +685,47 @@ bool WorldMap::HandleMessage(const WorldMapSwapMapsMessage &message)
     return true;
 }
 
+// The three string reads in ReadFromSave pass a single zero word (0x0070131E,
+// 0x0070137F, 0x007013C4). If a field is missing, GetStringById copies a full
+// ECString from that slot and reads past the word.
+static inline const ECBase::ECString &MapStringDefault(const unsigned int &word = 0)
+{
+    return reinterpret_cast<const ECBase::ECString &>(word);
+}
+
 // FUNCTION: 0x00701250
 void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
-    unsigned int vals[3];
-    unsigned int index = 0;
-    if (saveStruct->block != 0)
+    if (!saveStruct->block)
+        return;
+    Gff4::BlockRef list;
+    saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameWorldmapMapList);
+    if (list.block)
     {
-        Gff4::BlockRef list;
-        saveStruct->GetStructListField(&list, Gff4::FieldId::SavegameWorldmapMapList);
-        if (list.block != 0)
+        Gff4::BlockRef element(0, 0, 0);
+        unsigned int count = list.GetListCount();
+        for (unsigned int index = 0; index < count; ++index)
         {
-            Gff4::BlockRef elem;
-            elem.block = 0;
-            elem.blockOffset = 0;
-            elem.offset = 0;
-            vals[0] = list.GetListCount();
-            index = 0;
-            if (vals[0] > 0)
-                do
-                {
-                    Gff4::BlockRef tmp;
-                    elem = *list.GetStructListElement(&tmp, index);
-                    if (!elem.block)
-                    {
-                        ++index;
-                        continue;
-                    }
-                    else
-                    {
-                        vals[2] = 0;
-                        ECBase::ECString name =
-                            elem.GetStringById(Gff4::FieldId::SavegameWorldmapMapTag, AsStringArg(vals[2]));
-                        MapObject *m = FindMapByName(name);
-                        if (m == 0)
-                            goto next;
-                        m->LoadFromSave(&elem);
-                    }
-                next:
-                    index++;
-                } while (index < vals[0]);
+            Gff4::BlockRef temp;
+            element = *list.GetStructListElement(&temp, index);
+            if (element.block)
+            {
+                ECBase::ECString name =
+                    element.GetStringById(Gff4::FieldId::SavegameWorldmapMapTag, MapStringDefault());
+                MapObject *map = FindMapByName(name);
+                if (map)
+                    map->LoadFromSave(&element);
+            }
         }
-        vals[0] = 0;
-        ECBase::ECString primaryName =
-            saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, AsStringArg(vals[0]));
-        primaryMap.Set(FindMapByName(primaryName));
-        vals[2] = 0;
-        ECBase::ECString secondaryName =
-            saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, AsStringArg(vals[2]));
-        secondaryMap.Set(FindMapByName(secondaryName));
-        vals[1] = 0;
-        guiStatus.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapGUIStatus, vals[1]));
-        vals[1] = 0;
-        lastClickedPinIndex.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapLastPinClicked, vals[1]));
     }
+    ECBase::ECString primaryName =
+        saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapPrimaryMap, MapStringDefault());
+    primaryMap.Set(FindMapByName(primaryName));
+    ECBase::ECString secondaryName =
+        saveStruct->GetStringById(Gff4::FieldId::SavegameWorldmapSecondaryMap, MapStringDefault());
+    secondaryMap.Set(FindMapByName(secondaryName));
+    guiStatus.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapGUIStatus, 0));
+    lastClickedPinIndex.Set(saveStruct->GetRawDword(Gff4::FieldId::SavegameWorldmapLastPinClicked, 0));
 }
 
 // FUNCTION: 0x00700B10 MessageRegistry::RegisterHandler<WorldMap,WorldMapClosedMessage,{WorldMap::HandleMessage,0}>

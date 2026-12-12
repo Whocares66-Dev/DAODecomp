@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "PCH/GraphicsPCH.h"
 #include <d3dx9shader.h>
+#include <algorithm>
 #include <functional>
 #include <new>
 #include "ECBase/ECString.h"
@@ -29,6 +30,20 @@ D3DDriver::ShaderParameter *D3DDriver::ShaderConstantTable::FindParameterByName(
     }
     return 0;
 }
+
+// FUNCTION: 0x0087A160 std::swap<D3DDriver::ShaderConstant>
+// FUNCTION: 0x0087A270 std::_Push_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A370 std::_Rotate<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant>
+// FUNCTION: 0x0087A560 std::_Med3<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A5D0 std::_Adjust_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A750 std::_Pop_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A850 std::_Median<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A910 std::_Make_heap<D3DDriver::ShaderConstant *,int,D3DDriver::ShaderConstant,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087A9B0 std::vector<D3DDriver::ShaderMember>::insert
+// FUNCTION: 0x0087AA70 std::_Unguarded_partition<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087AC70 std::_Insertion_sort<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087AD00 std::vector<D3DDriver::ShaderMember>::push_back
+// FUNCTION: 0x0087ADB0 std::_Sort_heap<D3DDriver::ShaderConstant *,std::less<D3DDriver::ShaderConstant> >
 
 // FUNCTION: 0x0087AE70
 bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, D3DXHANDLE handle,
@@ -110,13 +125,18 @@ struct ScopedShaderConstant
     }
     inline ~ScopedShaderConstant()
     {
-        if (value().name.capacity() >= 16)
-            ::operator delete(const_cast<char *>(value().name.c_str()));
+        ECBase::PoolCharString &name = value().name;
+        if (name.capacity() >= 16)
+            name.get_allocator().deallocate(&name[0], name.capacity() + 1);
     }
 };
 } // namespace
 
 static const unsigned int s_registerSetKind[3] = {2, 1, 0};
+
+// FUNCTION: 0x0087AFE0 std::vector<D3DDriver::ShaderConstant>::insert
+// FUNCTION: 0x0087B090 std::_Sort<D3DDriver::ShaderConstant *,int,std::less<D3DDriver::ShaderConstant> >
+// FUNCTION: 0x0087B1E0 std::vector<D3DDriver::ShaderConstant>::push_back
 
 // FUNCTION: 0x0087B280
 void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, ECBase::ECDynArray<ShaderConstant> *out)

@@ -96,7 +96,7 @@ class IGraphics
     virtual void SetScreenshotSequence(const ECBase::ECString &name) = 0;
     virtual void SetWorldVisible(bool visible) = 0;
     virtual void SetShadowsEnabled(bool enabled) = 0;
-    virtual void SetFlag_BF7B74(bool value) = 0;
+    virtual void SetAnimationEnabled(bool enabled) = 0;
     virtual void SetSimplePixelShaders(bool value) = 0;
     virtual void SetFrameEffectsEnabled(bool enabled) = 0;
     virtual void SetFlag_0xC6(bool value) = 0;

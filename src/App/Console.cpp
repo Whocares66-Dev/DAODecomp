@@ -8,30 +8,21 @@
 #include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
-#include <limits>
 #include "ECResMan.h"
+#include <limits>
 
 // The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
 // The exe calls _Tree::_Erase 0x004D94A0 out of line; without this line VC8 inlines it into clear().
 template __declspec(noinline) void Map<int, Console::ConsoleString *>::Tree::_Mybase::_Erase(
     Map<int, Console::ConsoleString *>::Tree::_Nodeptr);
 
+// Update calls both empty() instantiations out of line.
+template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
+extern template bool std::vector<ECBase::ECString>::empty() const;
+
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
-
-static inline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
-{
-    if (i > text.size())
-        return 0;
-    return text[i];
-}
-
-static inline const wchar_t *ConsoleText(const ECBase::ECString &text)
-{
-    const wchar_t *value = text.c_str();
-    return value;
-}
 
 static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
 {
@@ -40,25 +31,18 @@ static inline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int 
     return s[s.length()];
 }
 
-extern const int DAT_00B190A4;
+extern const unsigned int DAT_00AF046C;
+extern const unsigned short DAT_00AF02C0;
 
 extern const wchar_t g_consoleLineBreak[]; // "["
 
 extern const wchar_t g_consolePromptDelim[]; // "]"
-
-extern CVirtualMachine *g_pVirtualMachine;
 
 static inline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
                                       float seconds)
 {
     self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
 }
-
-namespace ECResMan
-{
-
-} // namespace ECResMan
-template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
 
 static inline void BeginConsoleLines(Map<int, Console::ConsoleString *> &lines, Map<int, Console::ConsoleString *>::Iterator &it)
 {
@@ -79,7 +63,7 @@ static inline void BeginConsoleLines(Map<int, Console::ConsoleString *> &lines, 
 // FUNCTION: 0x00840B30
 void Console::Console::ClearInput()
 {
-    inputLine.Assign(reinterpret_cast<const wchar_t *>(&DAT_00B190A4));
+    inputLine.Assign(L"");
 }
 
 // FUNCTION: 0x00840B50
@@ -166,15 +150,6 @@ const ECBase::ECString &Console::Console::ExecuteStream(WideStringStream *stream
     }
     s_result.Assign(L"Executed stream");
     return s_result;
-}
-
-static inline const wchar_t &TraceChar(const ECBase::ECString &text, unsigned int index)
-{
-    if (!(index <= text.size()))
-    {
-        _invalid_parameter_noinfo();
-    }
-    return text.c_str()[index];
 }
 
 // From src/App/0x00841160_Console_Console_PrintQueuedLines.cpp
@@ -343,7 +318,7 @@ bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
 {
     unsigned n = text.size();
     unsigned i = 0;
-    wchar_t c = TraceChar(text, 0);
+    wchar_t c = text[0];
     while (i < n)
     {
         if (c != L' ' && c != L'\t' && c != L'\n')
@@ -353,7 +328,7 @@ bool Console::Console::IsNotTraceCommand(const ECBase::ECString &text)
         ++i;
         if (i <= text.size())
         {
-            c = TraceChar(text, i);
+            c = text[i];
         }
         else
         {
@@ -410,7 +385,7 @@ void Console::Console::RemoveMessage(int id)
     {
         if (messages[index]->GetId() != id)
             continue;
-        ::operator delete(messagePositions[index]);
+        delete messagePositions[index];
         ConsoleString *s = messages[index];
         if (s != 0)
             delete s;
@@ -583,14 +558,14 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
     unsigned int i = 0;
     for (;;)
     {
-        if (ConsoleCharAt(*text, i) == L'\n' || ConsoleCharAt(*text, i) == 0)
+        if (ScanCharacter(*text, i) == L'\n' || ScanCharacter(*text, i) == 0)
         {
             static ECBase::ECString s_line;
             s_line = text->CheckedSubstring(start, i - start + 1);
             lines.push_back(s_line);
             start = i + 1;
         }
-        if (ConsoleCharAt(*text, i) == 0)
+        if (ScanCharacter(*text, i) == 0)
             break;
         ++i;
     }
@@ -613,15 +588,15 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
         {
             break;
         }
-        ConsoleString *line = static_cast<ConsoleString *>(rows->entries[row]);
+        ConsoleString *line = rows->entries[row];
         if (line != 0)
         {
-            line->SetText(ConsoleText(lines[k]));
+            line->SetText(lines[k].c_str());
             line->SetTimeToLive(seconds);
         }
         else
         {
-            line = new ConsoleString(ConsoleText(lines[k]), seconds);
+            line = new ConsoleString(lines[k].c_str(), seconds);
             rows->entries[row] = line;
         }
         if (fromBottom == 0)
@@ -653,22 +628,6 @@ int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, flo
     return s->GetId();
 }
 
-// Update calls both empty() instantiations out of line.
-extern template bool std::vector<ECBase::ECString>::empty() const;
-
-static inline void BeginStrings(Map<int, Console::ConsoleString *> &strings, Map<int, Console::ConsoleString *>::Iterator &it)
-{
-    if (strings.entries.size() == 0)
-    {
-        it.valid = false;
-    }
-    else
-    {
-        it.it = strings.entries.begin();
-        it.valid = true;
-    }
-}
-
 // FUNCTION: 0x008435F0
 void Console::Console::ExpireStrings()
 {
@@ -681,7 +640,7 @@ void Console::Console::ExpireStrings()
     float dt = timer->GetDeltaSeconds();
 
     Map<int, ConsoleString *>::Iterator it;
-    BeginStrings(treeA, it);
+    BeginConsoleLines(treeA, it);
     while (it.valid)
     {
         ConsoleString *s = treeA.Value(it);
@@ -712,10 +671,10 @@ void Console::Console::ExpireStrings()
         ConsoleString *s = messages[i];
         if (s != 0 && !s->Update(dt))
         {
-            void *data = messagePositions[i];
+            MessagePosition *position = messagePositions[i];
             messagePositions.RemoveAt(i);
             messages.RemoveAt(i);
-            ::operator delete(data);
+            delete position;
             delete s;
         }
     }
@@ -777,8 +736,6 @@ Console::Console::~Console()
         timer = 0;
     }
 }
-
-extern const unsigned short DAT_00AF02C0;
 
 // From src/App/0x00844420_Console_Console_OnCharacter.cpp
 // FUNCTION: 0x00844420
@@ -970,8 +927,6 @@ Console::Console *Console::Console::Get()
     static ::Console::Console s_instance;
     return &s_instance;
 }
-
-extern const unsigned int DAT_00AF046C;
 
 typedef const wchar_t *(*WideCommand)(const wchar_t *);
 

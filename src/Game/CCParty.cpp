@@ -99,10 +99,10 @@ extern template ItemRepository **SmartData::Attribute<ItemRepository *,
 extern template ECBase::ECDynArray<unsigned int> *SmartData::Attribute<
     ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetValueAddressForChange();
 
-template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+template <class T> static inline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
+    __pragma(inline_depth()) return n;
 }
 
 extern template void std::vector<unsigned int>::resize(size_type);
@@ -124,7 +124,7 @@ extern const bool DAT_00AF1111;
 struct FocusMessageScope
 {
     FocusCameraOnObject msg;
-    __forceinline FocusMessageScope(unsigned int id)
+    FocusMessageScope(unsigned int id)
     {
         msg.targetObjectId = id;
     }
@@ -135,7 +135,7 @@ struct FocusMessageScope
 
 static inline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
-    return it.handle ? static_cast<unsigned int>(it.handle->CurrentId()) : 0xffffffff;
+    return it.handle ? it.handle->CurrentId() : 0xffffffff;
 }
 
 static inline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m, const unsigned int &key)
@@ -165,9 +165,9 @@ struct RestoreFlagsGuard
         void *foundSlot[sizeof(Found) / sizeof(void *)];
         unsigned int saved;
     };
-    __forceinline RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
-                                    ECBase::ECDynArray<CCItem *> &list);
-    __forceinline ~RestoreFlagsGuard()
+    RestoreFlagsGuard(CCParty *party, CCCreature *follower, ItemLocation *container,
+                      ECBase::ECDynArray<CCItem *> &list);
+    ~RestoreFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -458,7 +458,7 @@ void Gff4::Block::StoreFloat(int offset, const float *value)
 // FUNCTION: 0x0062F0E0
 LocString __cdecl Data::StructAccessor::ReadFieldNameSet(Gff4::Block *accessor, int offset)
 {
-    return TlkString::ReadFromStruct(accessor, static_cast<unsigned int>(offset));
+    return TlkString::ReadFromStruct(accessor, offset);
 }
 
 // From src/Messaging/0x0062F110_FocusCameraOnObject_Clone.cpp
@@ -1025,7 +1025,7 @@ int CCCreature::GetLevel()
 // FUNCTION: 0x00630540 std::_Tree<std::_Tmap_traits<unsigned int,PartyStoredItem,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,PartyStoredItem> >,0> >::_Buynode
 
 // FUNCTION: 0x00630580
-PartyMemberApproval::PartyMemberApproval() : objectId(0u), approval(0), desc(LocString())
+PartyMemberApproval::PartyMemberApproval()
 {
     AddNamedMember(L"ObjectID", &objectId);
     AddNamedMember(L"Approval", &approval);
@@ -1104,7 +1104,7 @@ float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
 
 // From src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp
 // FUNCTION: 0x00630B80
-PartyPickerEntry::PartyPickerEntry() : id(0), tag(ECBase::ECString()), wantState(0), name(LocString()), creature(0)
+PartyPickerEntry::PartyPickerEntry()
 {
     AddNamedMember(L"ObjectID", &id);
     AddNamedMember(L"Tag", &tag);
@@ -1590,7 +1590,7 @@ void CCParty::UpdateSurvival()
             {
                 level = skill;
             }
-            int value = (int)(*creature->attributes.GetValueAddress())[15]->total.Get();
+            int value = static_cast<int>((*creature->attributes.GetValueAddress())[15]->total.Get());
             if (value > total)
             {
                 total = value;
@@ -1989,11 +1989,7 @@ int CCParty::ForScript_GetFollowerApproval(unsigned int key)
 {
     ECBase::ECDynArray<PartyMemberApproval *> list(*approval.GetValueAddress());
     PartyMemberApproval **first = static_cast<PartyMemberApproval **volatile &>(list.RawFirstRef());
-    unsigned int count;
-    if (!first)
-        count = 0;
-    else
-        count = (unsigned int)(list.RawLast() - first);
+    unsigned int count = !first ? 0 : list.RawLast() - first;
     unsigned int i = 0;
     while (i < count)
     {
@@ -2751,7 +2747,7 @@ static inline float Distance2DSq(const Math::Vector4f &a, const Math::Vector4f &
 // FUNCTION: 0x00636E40
 bool CCParty::HandleMessage(const ToggleFullPartySelectMessage &message)
 {
-    int count = 0;
+    unsigned int count = 0;
     unsigned int i = 0;
     for (;;)
     {
@@ -2765,7 +2761,7 @@ bool CCParty::HandleMessage(const ToggleFullPartySelectMessage &message)
         }
         i++;
     }
-    if ((int)selectedIds.InlineSize() == count)
+    if (selectedIds.InlineSize() == count)
     {
         if (0 < selectedIds.InlineSize())
         {
@@ -2834,10 +2830,10 @@ bool CCParty::HandleMessage(const ApplyPartyPickerChangesMessage &message)
     return true;
 }
 
-static inline SmartData::Attribute<unsigned> *FindSelectionToken(const ECBase::ECString &name)
+static inline SmartData::IAttribute *FindSelectionToken(const ECBase::ECString &name)
 {
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    return static_cast<SmartData::Attribute<unsigned> *>(manager->FindRoot(manager->tokens.GetMemberId(&name)));
+    return manager->FindRoot(manager->tokens.GetMemberId(&name));
 }
 
 // FUNCTION: 0x00637220
@@ -2878,15 +2874,15 @@ void CCParty::OnSelectionChanged()
             g_clientExoApp->keyboard.UpdateCharacterInfo(this, 0.0f, 1);
     }
     RebuildBar();
-    SmartData::Attribute<unsigned> *root = FindSelectionToken(L"SelectedChar");
-    if (static_cast<SmartData::IAttribute *>(root) != &SmartData::g_nullAttribute)
+    SmartData::IAttribute *root = FindSelectionToken(L"SelectedChar");
+    if (root != &SmartData::g_nullAttribute)
     {
         int id;
         if (!g_clientExoApp)
             id = -1;
         else
             id = g_clientExoApp->GetControlledCreatureId();
-        root->Set(id);
+        static_cast<SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *>(root)->Set(id);
     }
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui)

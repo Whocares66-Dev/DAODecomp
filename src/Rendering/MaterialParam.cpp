@@ -360,16 +360,9 @@ template <> void TemplateShaderParam<float>::SetValue(const void *data, unsigned
     block->WriteFloatParameter(this, data);
 }
 
-// FUNCTION: 0x0050FF70
-template <>
-void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
-{
-    block->WriteVector4Parameter(this, data);
-}
-
-// folded in the exe with Graphics::TemplateShaderParam<Math::Vector4f>::SetValue (0x0050FF70)
-template <>
-void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
+// Vector4f and Color4f share the four-component write. Float and matrix values use the specializations above.
+// FUNCTION: 0x0050FF70 Graphics::TemplateShaderParam<Math::Vector4f>::SetValue
+template <class T> void TemplateShaderParam<T>::SetValue(const void *data, unsigned int, MaterialParameterBlock *block)
 {
     block->WriteVector4Parameter(this, data);
 }

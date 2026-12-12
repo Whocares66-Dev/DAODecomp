@@ -512,13 +512,13 @@ __declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
     forceUpdate = force;
 }
 
-unsigned char g_objectDefaultVisibleFlag = 1;
+bool g_objectAnimationEnabled = true;
 
-// The setter IGraphicsInternal::SetFlag_BF7B74 calls.
+// InitializeGraphics forwards the EnableAnimation debug option through IGraphicsInternal slot 40.
 // FUNCTION: 0x00542970
-void __cdecl FUN_00542970(bool value)
+void GraphicsStructures::SetAnimationEnabled(bool enabled)
 {
-    g_objectDefaultVisibleFlag = value;
+    g_objectAnimationEnabled = enabled;
 }
 
 // From src/Rendering/0x00542980_GraphicsStructures_Object_MarkDirtyIfShown.cpp
@@ -784,7 +784,7 @@ void GraphicsStructures::Object::GetWorldBoundingBoxCorners(Math::Vector4f *c0, 
     *c6 = *Math::Matrix4x4f::MultiplyVector4(&tmp2, mat, v);
 }
 
-// FUNCTION: 0x00543400 GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor
+// FUNCTION: 0x00543400 GraphicsStructures::PhysicsNodeFunctor::~PhysicsNodeFunctor
 
 // From
 // src/Rendering/0x00543410_GraphicsStructures_Object_ResetHeadBaseNodeToRest.cpp
@@ -3816,9 +3816,10 @@ void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool to
 
 // From src/Rendering/0x00549D80_GraphicsStructures_Object_GetAnimationNodeClipName.cpp
 // FUNCTION: 0x00549D80
-wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(ECBase::ECString *treeName, ECBase::ECString *nodeName)
+const wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(const ECBase::ECString *treeName,
+                                                                    const ECBase::ECString *nodeName)
 {
-    wchar_t *result = 0;
+    const wchar_t *result = 0;
     Animation::ModelAnimationTree *tree = FindAnimationTree(*treeName);
     if (tree != 0)
     {

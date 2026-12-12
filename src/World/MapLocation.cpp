@@ -99,9 +99,9 @@ bool MapLocation::GetConnection(unsigned int index, MapLocationConnection *out)
 // FUNCTION: 0x007F6CE0
 void MapLocation::LoadFromResource(Gff4::StructReader *reader)
 {
-    unsigned char byte = 0;
+    unsigned char defaultState = 0;
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MapPinState);
-    unsigned char initialState = reader->ReadByte(field, &byte);
+    unsigned char initialState = reader->ReadByte(field, &defaultState);
     state.Set(initialState);
 
     lastState = state;

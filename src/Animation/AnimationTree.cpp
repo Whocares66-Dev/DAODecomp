@@ -164,14 +164,14 @@ const wchar_t *Animation::AnimationTree::GetNodeName(unsigned int index)
 }
 
 // FUNCTION: 0x00811FA0
-wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
+const wchar_t *Animation::AnimationTree::GetNodeClipName(unsigned int index)
 {
     const int offset = nodes[index].clipOffset;
     if (offset == -1)
     {
         return 0;
     }
-    return const_cast<wchar_t *>(Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(nameBase, offset));
+    return Gff4::StructReader::ListPointer::EntriesAt<wchar_t>(nameBase, offset);
 }
 
 // FUNCTION: 0x00811FD0 std::_Allocate<Animation::ModelAnimationTree::Entry>
@@ -286,7 +286,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
         Gff4::ImageView image;
         Gff4::FileHeader *const header = gff->GetQword_0x0(&image)->data;
         const unsigned int offset = header->dataOffset;
-        char *const strings = (char *)header + offset;
+        const char *const strings = (const char *)header + offset;
         nameBase = strings;
     }
 

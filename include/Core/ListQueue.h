@@ -63,7 +63,6 @@ template <> unsigned int ListQueue<unsigned int>::PopFront();
 template <> void ListQueue<void *>::DeleteAll() throw();
 
 // The constructor stores the fallback (0x004C5C60, one body for every pointer queue: the linker folds them).
-template <> ListQueue<void *>::ListQueue(void *fallback);
 template <class T>
 ListQueue<T>::ListQueue(T fallback) : ECBase::ECList<T>(typename ECBase::ECList<T>::CopyFallback(), fallback)
 {

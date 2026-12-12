@@ -5,7 +5,6 @@
 #include "EC/GameObjectProxy.h"
 #include "CGameObjectArray.h"
 #include "WorldDatabase.h"
-namespace Gff4 { class Template; }
 
 // Game object type ids the exe compares against from memory (0x00B593FA..0x00B5940C,
 // immediately preceding L"CGameObject" at 0x00B59410 in GOG .rdata).
@@ -27,7 +26,6 @@ extern const unsigned char DAT_00B59408 = 0x13;
 extern const bool DAT_00B59409 = false;
 extern const int DAT_00B5940C = -1;
 
-// From src/Game/0x00A57F70_CGameObject_GetDebugString.cpp
 // FUNCTION: 0x00A57F70
 void CGameObject::GetDebugString(ECBase::ECString *outString)
 {
@@ -89,7 +87,6 @@ void CGameObject::GetDebugString(ECBase::ECString *outString)
     outString->Assign(L"CGameObject");
 }
 
-// From src/Game/0x00A580E0_CGameObjectArray_AddObject.cpp
 // FUNCTION: 0x00A580E0
 unsigned int CGameObjectArray::AddObject(unsigned int id, CGameObject *obj)
 {
@@ -103,17 +100,16 @@ unsigned int CGameObjectArray::AddObject(unsigned int id, CGameObject *obj)
 }
 
 // FUNCTION: 0x00A58120
-bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
+bool CGameObjectArray::RemoveObject(unsigned int id, CGameObject **out)
 {
     *out = 0;
     EC::WDObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
-        EC::GameObjectProxy *proxy = static_cast<EC::GameObjectProxy *>(obj->vf1C());
+        EC::GameObjectProxy *proxy = obj->AsGameObjectProxy();
         if (proxy != 0)
         {
-            // the object's getter is the exe's shared [this+0xC] body, named SmartData::Attribute::Get
-            *out = reinterpret_cast<SmartData::Attribute<int> *>(proxy)->Get();
+            *out = proxy->GetObject();
             proxy->SetObject(0);
         }
         WorldDatabase::Get()->ReleaseObjectPtr(&obj);
@@ -129,10 +125,10 @@ bool CGameObjectArray::GetGameObject(unsigned int id, CGameObject **out)
     EC::WDObject *obj = WorldDatabase::Get()->FindObject(id, true);
     if (obj != 0)
     {
-        EC::GameObjectProxy *proxy = static_cast<EC::GameObjectProxy *>(obj->vf1C());
+        EC::GameObjectProxy *proxy = obj->AsGameObjectProxy();
         if (proxy != 0)
         {
-            *out = reinterpret_cast<SmartData::Attribute<CGameObject *> *>(proxy)->Get();
+            *out = proxy->GetObject();
         }
         WorldDatabase::Get()->ReleaseObjectPtr(&obj);
     }
@@ -140,27 +136,24 @@ bool CGameObjectArray::GetGameObject(unsigned int id, CGameObject **out)
     return ok;
 }
 
-// From src/Game/0x00A581F0_CGameObject_IsOfTypeMask.cpp
 // FUNCTION: 0x00A581F0
 bool CGameObject::IsOfTypeMask(unsigned int mask)
 {
     return ((1u << (typeId - 1)) & mask) != 0;
 }
 
-// From src/Game/0x00A58210_CGameObjectArray_RemoveObject.cpp
 // FUNCTION: 0x00A58210
 bool CGameObjectArray::RemoveObject(unsigned int id)
 {
-    return RemoveObject(id, &id);
+    CGameObject *object;
+    return RemoveObject(id, &object);
 }
 
-// From src/Game/0x00A58230_CGameObject_CGameObject.cpp
 // FUNCTION: 0x00A58230
 CGameObject::~CGameObject()
 {
 }
 
-// From src/Game/0x00A58240_CGameObject_CGameObject.cpp
 // FUNCTION: 0x00A58240
 CGameObject::CGameObject(unsigned char objectType, unsigned int objectId) : CGameObject_data(0u)
 {
@@ -168,7 +161,6 @@ CGameObject::CGameObject(unsigned char objectType, unsigned int objectId) : CGam
     this->objectType = objectType;
 }
 
-// From src/Game/0x00A582C0_CGameObject_SaveToStruct.cpp
 // FUNCTION: 0x00A582C0
 void CGameObject::SaveToStruct(Gff4::BlockRef *saveBlock)
 {
@@ -176,7 +168,6 @@ void CGameObject::SaveToStruct(Gff4::BlockRef *saveBlock)
     saveBlock->SetInt32(0x17, value);
 }
 
-// From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
 void CGameObject::DefineObjectIdField(Gff4::Template *saveTemplate, Gff4::RootedFile *registry)
 {

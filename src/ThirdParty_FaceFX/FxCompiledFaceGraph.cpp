@@ -359,7 +359,7 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
 {
     if (n > capacity)
     {
-        FxArray pending(n);
+        FxArrayStorage<FxFaceGraphNodeUserProperty> pending(n);
         while (pending.count < count)
         {
             const FxFaceGraphNodeUserProperty *source = data + pending.count;
@@ -720,13 +720,8 @@ void FUN_00A1B9C0(FxCompiledFaceGraphNode *storage)
     new (storage) FxCompiledFaceGraphNode;
 }
 
-template <> FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
-{
-    Initialize(length);
-}
-
 // FUNCTION: 0x00A1BA10
-template <> FxArray<FxCompiledFaceGraphNode>::~FxArray()
+template <> FxArrayStorage<FxCompiledFaceGraphNode>::~FxArrayStorage()
 {
     FxCompiledFaceGraphNode *node = data;
     FxCompiledFaceGraphNode *end = node + count;
@@ -747,7 +742,7 @@ template <> void FxArray<FxCompiledFaceGraphNode>::Reserve(unsigned n)
 {
     if (n > capacity)
     {
-        FxArray temp(n);
+        FxArrayStorage<FxCompiledFaceGraphNode> temp(n);
         while (temp.count < count)
         {
             const FxCompiledFaceGraphNode *source = data + temp.count;
@@ -765,7 +760,7 @@ template <> void FxArray<FxCompiledFaceGraphNode>::PushBack(const FxCompiledFace
     if (count >= capacity)
     {
         unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
-        FxArray temp(newCapacity);
+        FxArrayStorage<FxCompiledFaceGraphNode> temp(newCapacity);
         while (temp.count < count)
         {
             const FxCompiledFaceGraphNode *source = data + temp.count;
@@ -794,13 +789,12 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar
 {
     unsigned int length;
     SerializeArrayLength(arc, count, length);
-    return SerializeObjectArray(*this, arc, length, FUN_00A1B9C0);
+    return SerializeObjectArray<FxArrayStorage<FxCompiledFaceGraphNode> >(*this, arc, length, FUN_00A1B9C0);
 }
 
-// FUNCTION: 0x00A1BE00
-void __fastcall FUN_00A1BE00(FxArray<FxCompiledFaceGraphNode> *nodes)
+// FUNCTION: 0x00A1BE00 OC3Ent::Face::FxArray<OC3Ent::Face::FxCompiledFaceGraphNode>::~FxArray
+template <> inline FxArray<FxCompiledFaceGraphNode>::~FxArray()
 {
-    nodes->FxArray<FxCompiledFaceGraphNode>::~FxArray();
 }
 
 // FUNCTION: 0x00A1BE10

@@ -64,7 +64,7 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
     virtual void GetMemoryFootprint(int *bytes, int *other);                // 0x00812030
     virtual ~AnimationTree();                                               // 0x00813030
     const wchar_t *GetNodeName(unsigned int index);                         // 0x00811F70
-    wchar_t *GetNodeClipName(unsigned int index);                              // 0x00811FA0
+    const wchar_t *GetNodeClipName(unsigned int index);                     // 0x00811FA0
     bool GetClipNames(ECBase::ECDynArray<const wchar_t *> *out);               // 0x00812830
     unsigned char GetNodesWithClips(ECBase::ECDynArray<const wchar_t *> &out); // 0x00812880
     bool GetNodeNames(ECBase::ECDynArray<const wchar_t *> *out);            // 0x008128E0
@@ -74,7 +74,7 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
 
     Resources source;                                        // +0x08
     void *ownedBuffer;                                       // +0x0C
-    char *nameBase;                                           // +0x10
+    const char *nameBase;                                    // +0x10
     const wchar_t *treeName;                                 // +0x14
     const Node *nodes;                                       // +0x18
     unsigned int nodeCount;                                  // +0x1C

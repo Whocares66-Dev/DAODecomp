@@ -20,8 +20,8 @@ inline void SerializeArrayLength(FxArchive &arc, const unsigned int &count, unsi
 }
 
 // Object arrays load into fresh storage and replace the old elements after the last read.
-template <class T>
-__forceinline FxArchive &SerializeObjectArray(FxArray<T> &array, FxArchive &arc, const unsigned int &length,
+template <class Array, class T>
+__forceinline FxArchive &SerializeObjectArray(Array &array, FxArchive &arc, const unsigned int &length,
                                               void (*construct)(T *))
 {
     if (arc.IsSaving())
@@ -31,7 +31,7 @@ __forceinline FxArchive &SerializeObjectArray(FxArray<T> &array, FxArchive &arc,
     }
     else
     {
-        FxArray<T> pending(length);
+        Array pending(length);
         for (unsigned int i = 0; i < length; ++i)
         {
             T *item = pending.data + i;

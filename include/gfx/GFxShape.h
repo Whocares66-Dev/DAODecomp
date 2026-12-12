@@ -240,6 +240,7 @@ class GFxPathData
     class PathsIterator
     {
         friend class EdgesIterator;
+        friend class GFxShapeBase;
         friend class GFxShapeCharacterDef;
         friend class GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>;
         friend class GFxShapeNoStyles;
@@ -356,6 +357,7 @@ class GFxSwfPathData
     };
     class PathsIterator
     {
+        friend class GFxShapeBase;
         friend class GFxShapeCharacterDef;
         friend class GFxConstShapeNoStyles;
         friend class GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>;

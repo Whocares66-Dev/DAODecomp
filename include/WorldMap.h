@@ -36,8 +36,7 @@ class WorldMap : public SmartData::SmartObject
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()   // StaticClassInfo 0x006FFEE0
     void ForScript_ClosePrimaryWorldMap(); // 0x006FFFF0
     void ApplyLoadedMaps();                // 0x00701120
-    void BeginTravelFromAreaTransition(ECBase::ECString *param_1,
-                                       unsigned int param_2); // 0x00700CA0
+    void BeginTravelFromAreaTransition(const ECBase::ECString *fromAreaTag, unsigned int toPinIndex); // 0x00700CA0
     MapObject *FindLoadedMapByName(ECBase::ECString *name);   // 0x00700F50
     MapObject *FindMapByName(const ECBase::ECString &name);   // 0x00700EB0
     void ForScript_OpenFadeMap();                             // 0x007000A0

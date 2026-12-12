@@ -19,16 +19,6 @@ static inline void SerializeRecord(FxArchive &arc, FxPhonemeMap::Record &entry)
     entry.phoneme = phoneme;
 }
 
-template <> inline FxArray<FxPhonemeMap::Record>::FxArray(unsigned int reserved)
-{
-    Initialize(reserved);
-}
-
-template <> inline FxArray<FxName>::FxArray(unsigned int reserved)
-{
-    Initialize(reserved);
-}
-
 extern FxClass *g_fxObjectClass;
 
 FxClass *g_fxPhonemeMapClass;

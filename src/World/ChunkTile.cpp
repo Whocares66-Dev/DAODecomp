@@ -256,10 +256,9 @@ void EC::CExteriorChunk::BuildTreeForests(ChunkManager *mgr)
                     if (modelPtr != 0)
                     {
                         GraphicsStructures::SpeedTreeInstance *inst = modelPtr->CreateInstance();
-                        Math::Vector4f rotated;
-                        Math::Vector4f *rv = Quaternion::RotateVector(
-                            &rotated, &rotation, reinterpret_cast<const Vector3 *>(&rec->position));
-                        placed.v = _mm_add_ps(_mm_load_ps(&position.x), _mm_load_ps(&rv->x));
+                        Vector3f rotated(Vector3f::Uninitialized);
+                        Vector3f *rv = Quaternion::RotateVector(&rotated, &rotation, &rec->position);
+                        placed.v = _mm_add_ps(position.simd, rv->simd);
                         Quaternion product;
                         orient = *Quaternion::Multiply(&product, rec->orientation, rotation);
                         inst->SetPosition(&placed.x);
@@ -937,9 +936,10 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
             SetBounds(&pos, &defA);
             tmp.v = _mm_add_ps(_mm_load_ps(&pos.x), defA.v);
             // The division result and the following field lookup share the aligned slot at esp + 0x50.
-            Math::Vector4f *d = Vector3::DivideScalar(new (&view) Math::Vector4f, &tmp, 2.0f);
+            void *storage = &view;
+            Math::Vector4f *d = Vector3::DivideScalar(new (storage) Math::Vector4f, &tmp, 2.0f);
             layoutBoundsCenter.simd = d->v;
-            new (&view) Gff4::TemplateView;
+            new (storage) Gff4::TemplateView;
         }
         unsigned char def = 1;
         Gff4::Field *fld0 = reader->GetTemplateView(&view)->FindFieldById(0xbef);

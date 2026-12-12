@@ -314,7 +314,7 @@ address	template	element	size	kind
 0x007B6F40	std::vector<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::push_back	SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
 0x007F79E0	std::vector<MapLocationConnection>::push_back	MapLocationConnection	16	struct trivial
 0x00800820	std::vector<GUI::HeadPreset::MaterialValue>::push_back	GUI::HeadPreset::MaterialValue	64	struct trivial
-0x008009F0	std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back	GUI::GUIPaperdoll::TattooEntry	32	struct trivial
+0x008009F0	std::vector<std::pair<ECBase::ECString,unsigned int>>::push_back	std::pair<ECBase::ECString,unsigned int>	32	struct ECBase::ECString member
 0x00825F40	std::vector<?>::push_back	?	32	struct trivial
 0x00826AA0	std::vector<NxGroupsMask>::push_back	NxGroupsMask	16	struct trivial
 0x0087EBD0	std::vector<?>::push_back	?	16	struct trivial
@@ -335,7 +335,7 @@ address	template	element	size	kind
 0x007F7950	std::vector<MapLocationConnection>::insert	MapLocationConnection	16	struct trivial
 0x007B6580	std::vector<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>>::insert	SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>	16	struct trivial
 0x00800340	std::vector<GUI::HeadPreset::MaterialValue>::insert	GUI::HeadPreset::MaterialValue	64	struct trivial
-0x00800530	std::vector<GUI::GUIPaperdoll::TattooEntry>::insert	GUI::GUIPaperdoll::TattooEntry	32	struct trivial
+0x00800530	std::vector<std::pair<ECBase::ECString,unsigned int>>::insert	std::pair<ECBase::ECString,unsigned int>	32	struct ECBase::ECString member
 0x00826080	std::vector<NxGroupsMask>::insert	NxGroupsMask	16	struct trivial
 0x0088FE90	std::map<std::wstring,InputModeGroup>::_Buynode	InputModeGroup	136	struct std::wstring member
 0x00538240	std::_Rotate<?*,int,?>	?	4	scalar int

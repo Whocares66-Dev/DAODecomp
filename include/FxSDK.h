@@ -1,65 +1,18 @@
 #pragma once
 
-// Free functions defined in FxSDK.cpp, declared here once for all users.
 namespace OC3Ent
 {
 namespace Face
 {
 class FxMemoryAllocationPolicy;
-} // namespace Face
-} // namespace OC3Ent
-namespace OC3Ent
-{
-namespace Face
-{
 class FxString;
-} // namespace Face
-} // namespace OC3Ent
 
-namespace OC3Ent
-{
-namespace Face
-{
-void FxSDKStartup(const FxMemoryAllocationPolicy *);
-} // namespace Face
-} // namespace OC3Ent
+void FxSDKStartup(const FxMemoryAllocationPolicy *policy); // 0x00A09D70
+void FxSDKShutdown();                                      // 0x00A09F50
+unsigned int FUN_00A09F70();                               // 0x00A09F70
+unsigned int FUN_00A09F80();                               // 0x00A09F80
+FxString FUN_00A09F90();                                   // 0x00A09F90
+FxString FUN_00A09FC0();                                   // 0x00A09FC0
 
-namespace OC3Ent
-{
-namespace Face
-{
-void FxSDKShutdown();
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
-unsigned int FUN_00A09F70();
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
-unsigned int FUN_00A09F80();
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
-FxString FUN_00A09F90();
-} // namespace Face
-} // namespace OC3Ent
-
-namespace OC3Ent
-{
-namespace Face
-{
-FxString FUN_00A09FC0();
 } // namespace Face
 } // namespace OC3Ent
