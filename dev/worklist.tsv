@@ -612,7 +612,7 @@ address	name	where	decompiled
 0x00420E20	FUN_00420E20	cpp	yes
 0x00420E70	FUN_00420E70	cpp	yes
 0x00420F30	ErrorQueue::AddNewErrorCase	cpp	yes
-0x00420FF0	FUN_00420FF0	cpp	yes
+0x00420FF0	ErrorQueue::AddNewErrorCase	cpp	yes
 0x00421060	FUN_00421060	cpp	yes
 0x00421070	FUN_00421070	cpp	yes
 0x004210E0	FUN_004210E0	cpp	yes

@@ -29,7 +29,7 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointerListBase.h"
-#include "Multithreading/SynchSafePointer.h"
+#include "Multithreading/SynchSafePointerAssign.h"
 
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/Morph.h"
@@ -867,22 +867,7 @@ Graphics::MaterialObjectInstance::Vector4ArrayProvider *Graphics::MaterialObject
 // SynchSafePointerListBase sits behind the target's vbtable at +4 (the linker
 // folds the instantiations); defined here for its first user,
 // FBTextureResource's texture.
-// FUNCTION: 0x004F4710
-template <class T>
-inline __declspec(noinline) Multithreading::SynchSafePointer<T> &Multithreading::SynchSafePointer<T>::operator=(
-    const SynchSafePointer &other)
-{
-    if (target != other.target)
-    {
-        if (target != 0)
-            target->Remove(reinterpret_cast<unsigned int>(this), weak);
-        target = other.target;
-        weak = other.weak;
-        if (target != 0)
-            static_cast<const T *>(target)->AddHolder(this, weak);
-    }
-    return *this;
-}
+// FUNCTION: 0x004F4710 Multithreading::SynchSafePointer<Graphics::Texture>::operator=
 template Multithreading::SynchSafePointer<Graphics::Texture> &Multithreading::SynchSafePointer<
     Graphics::Texture>::operator=(const Multithreading::SynchSafePointer<Graphics::Texture> &);
 template Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &Multithreading::SynchSafePointer<

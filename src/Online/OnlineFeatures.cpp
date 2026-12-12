@@ -1324,11 +1324,12 @@ ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, const Fes
 }
 
 // FUNCTION: 0x00477E60
-void OnlineFeatures::OnClientError(int code, int a, int b)
+void OnlineFeatures::OnClientError(Fesl::AchievementGrantList *list, int status,
+                                   Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *results)
 {
-    if (a != FeslSuccess)
+    if (status != FeslSuccess)
     {
-        ECBase::ECString msg = GetFeslErrorText(a, 0, 0);
+        ECBase::ECString msg = GetFeslErrorText(status, 0, 0);
     }
 }
 

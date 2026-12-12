@@ -151,7 +151,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf24(int status);
     virtual void OnAchievementListReceived(Fesl::AchievementGrantList *list, int result,
                                            Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *errors); // 0x0048C610
-    virtual void OnClientError(int code, int a, int b);                                               // 0x00477E60
+    virtual void OnClientError(Fesl::AchievementGrantList *list, int status,
+                               Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *results); // 0x00477E60
     virtual void vf30(void *awards, int status, void *results);
     virtual void vf34(void *awards, int status, void *results);
 

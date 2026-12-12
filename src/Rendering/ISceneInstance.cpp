@@ -52,14 +52,10 @@
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
 
-namespace std
-{
-template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
+template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type count);
 
-template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
+template __declspec(noinline) void std::list<GraphicsStructures::Object *>::push_back(
     GraphicsStructures::Object *const &value);
-
-} // namespace std
 
 #pragma inline_depth(0)
 static inline void ClearObjectList(ECBase::ECList<GraphicsStructures::Object *> &list)
@@ -70,15 +66,6 @@ static inline void ClearObjectList(ECBase::ECList<GraphicsStructures::Object *> 
 
 // The executable calls these iterator-pair constructors out of line.
 template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
-
-namespace Graphics
-{
-
-}
-
-namespace ECBase
-{
-} // namespace ECBase
 
 static inline void SetState(unsigned char v)
 {
@@ -781,27 +768,18 @@ void Graphics::SetFogOverride(const FogOverride *fog_or_null)
 // FUNCTION: 0x00538C00
 void Graphics::ISceneInstance::DetachAllObjects()
 {
+    ECBase::ECList<GraphicsStructures::Object *>::Cursor cursor;
+    GraphicsStructures::Object *object = *objects.GetFirst(&cursor);
+    while (object)
     {
-        ECBase::ECList<GraphicsStructures::Object *>::Cursor local;
-        GraphicsStructures::Object *obj;
-        void **puVar2 = (void **)this->objects.GetFirst(&local);
-        obj = *(GraphicsStructures::Object **)puVar2;
-        if (obj != 0)
-        {
-            do
-            {
-                obj->SetScene(0);
-                puVar2 = (void **)this->objects.GetNext_0xC(&local);
-                obj = *(GraphicsStructures::Object **)puVar2;
-            } while (obj != 0);
-        }
+        object->SetScene(0);
+        object = *objects.GetNext_0xC(&cursor);
     }
     ClearObjectList(this->objects);
 }
 
-// From src/Core/0x00538C90_Multithreading_SynchSafePointerListBase_Remove.cpp
 // FUNCTION: 0x00538C90
-void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag)
+void Multithreading::SynchSafePointerListBase::Remove(const void *id, bool flag)
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -810,7 +788,7 @@ void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag
     holders.GetRange(&begin, &end);
     for (Multithreading::SynchSafePointer<void> **p = begin; p < end; ++p)
     {
-        if ((unsigned int)*p == id)
+        if (*p == id)
         {
             holders.RemoveAt((unsigned int)(p - begin));
             break;
@@ -864,7 +842,7 @@ template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Re
     GraphicsStructures::Morph *t = target;
     if (t != 0)
     {
-        t->Remove((unsigned int)this, weak);
+        t->Remove(this, weak);
     }
     target = 0;
 }

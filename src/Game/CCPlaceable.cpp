@@ -176,6 +176,8 @@ extern const unsigned char DAT_00B59400;
 // Out-of-line STL/engine specializations present in the game binary.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
+template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 namespace
 {
@@ -324,16 +326,7 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-typedef ECBase::ECList<Command *>::Cursor CommandCursor;
-
 extern CVirtualMachine *g_pVirtualMachine;
-
-template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
-
-template std::pair<std::list<SubAction *>::iterator, bool>::pair();
-
-// The Tag attribute's copy (the call goes to 0x007510E0, folded with its value
-// constructor) does not throw: no unwinding state is kept around it.
 
 // The copy constructor copies only x, y and z of its Vector4f members (never w),
 // each in member order: done in place in the following member's initializer.
@@ -978,7 +971,8 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
 
 // FUNCTION: 0x0074D3F0
 template <>
-ECBase::ECString *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *, unsigned int index)
+ECBase::ECString *SmartData::IndexedPointerMemberLookup<ItemRepository *>::GetMemberName(ItemRepository *,
+                                                                                         unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -1253,7 +1247,7 @@ void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
 // FUNCTION: 0x0074DC40
 bool CCPlaceable::Covers(float *point)
 {
-    unsigned int count = *(volatile unsigned int *)&walkPatches.count;
+    unsigned int count = static_cast<volatile unsigned int &>(walkPatches.count);
     if (state < count)
     {
         Pathfinding::AreaGridEntry *const *slot = &static_cast<Pathfinding::AreaGridEntry **>(walkPatches.data)[state];
@@ -1285,21 +1279,24 @@ bool CCPlaceable::Covers(float *point)
                 pts.At(3)->x -= half;
                 float &y3 = pts.At(3)->y;
                 y3 = (volatile float &)y3 + half;
-                Quaternion rotation = Quaternion::FromTo(Vector3::UnitY(), (Vector3 *)&orientation);
+                Quaternion rotation =
+                    Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&orientation));
                 Math::Vector4f rotated;
-                tmp.v = _mm_add_ps(
-                    *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &rotation, (Vector3 *)pts.At(0)),
-                    position.v);
+                Math::Vector4f *corner =
+                    Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(0)));
+                tmp.v = _mm_add_ps(corner->v, position.v);
                 pts.At(0)->v = tmp.v;
-                tmp.v = _mm_add_ps(*(__m128 *)&position, *(__m128 *)Quaternion::RotateVector(
-                                                             (Vector3 *)&rotated, &rotation, (Vector3 *)pts.At(1)));
+                tmp.v = _mm_add_ps(
+                    Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(1)))->v,
+                    position.v);
                 pts.At(1)->v = tmp.v;
                 tmp.v = _mm_add_ps(
-                    *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &rotation, (Vector3 *)pts.At(2)),
-                    *(__m128 *)&position);
+                    Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(2)))->v,
+                    position.v);
                 pts.At(2)->v = tmp.v;
-                tmp.v = _mm_add_ps(position.v, *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &rotation,
-                                                                                   (Vector3 *)pts.At(3)));
+                tmp.v = _mm_add_ps(
+                    position.v,
+                    Quaternion::RotateVector(&rotated, &rotation, reinterpret_cast<const Vector3 *>(pts.At(3)))->v);
                 pts.At(3)->v = tmp.v;
                 return Geometry::PointInPolygon2D(point, &pts);
             }
@@ -1634,7 +1631,8 @@ typedef SmartData::Attribute<
     SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
     NamedMembersAttr;
 
-static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name, SmartData::IAttribute *attr)
+static __forceinline void RegisterNamedMember(NamedMembersAttr *table, const ECBase::ECString &name,
+                                              SmartData::IAttribute *attr)
 {
     unsigned int h = Crc32Wide(name.c_str(), name.size());
     table->AddMember(h, attr);
@@ -1722,16 +1720,14 @@ void CCPlaceable::InitFields()
 
 // FUNCTION: 0x0074EFE0
 unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *structHandle, Gff4::BlockRef *blockRef,
-                                               unsigned int param4, ECBase::ECString * param5)
+                                               unsigned int param4, ECBase::ECString *param5)
 {
     int success;
     ResRef templateRef;
     unsigned int result = 0;
     if (gff)
     {
-        templateRef
-            .CopyLowered(
-                gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
+        templateRef.CopyLowered(gff->ReadFieldCResRef(structHandle, "TemplateResRef", &success, ResRef("")));
         if (success)
             result = LoadTemplate(&templateRef, false, param5);
         if (CResRef(gff->ref68).IsNotEqual(&templateRef))
@@ -1745,8 +1741,7 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
             goto done;
         InventoryFlagsGuard guard(2);
         unsigned int defaultValue = 0;
-        templateRef
-            .CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
+        templateRef.CopyLowered(CResRef(blockRef->GetStringById(3, *(const ECBase::ECString *)&defaultValue)));
         result = LoadTemplate(&templateRef, true, param5);
         result |= LoadFromStruct(blockRef);
     }
@@ -2215,9 +2210,8 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, unsigned int *ref)
                 walkPatches.Resize(n);
                 for (unsigned int i = 0; i < n; ++i)
                 {
-                    Gff4::StructReader raw = lr.GetStructElement(i);
-                    Gff4::StructReader &el = (Gff4::StructReader &)raw;
-                    walkPatches[i] = new Pathfinding::AreaGridEntry(el, false, (void *)filename.c_str());
+                    Gff4::StructReader el = lr.GetStructElement(i);
+                    walkPatches[i] = new Pathfinding::AreaGridEntry(el, false, const_cast<wchar_t *>(filename.c_str()));
                 }
             }
         }
@@ -2256,8 +2250,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     isStatic = staticValue;
     if (staticValue == 1)
         ForScript_SetPlot(true);
-    artMode.CopyLowered(
-        gff->ReadFieldCResRef(h, "ArtMode", &ok, ResRef(artMode)));
+    artMode.CopyLowered(gff->ReadFieldCResRef(h, "ArtMode", &ok, ResRef(artMode)));
     appearance = (unsigned short)ReadDword(gff, h, "Appearance", &ok, appearance);
     pickLock = ReadInt(gff, h, "PickLock", &ok, pickLock);
     keyRequired = ReadByte(gff, h, "KeyRequired", &ok, keyRequired);
@@ -2413,8 +2406,7 @@ void CCPlaceable::SetLocation(CCArea *area, const Math::Vector4f *position, int 
 // FUNCTION: 0x00750CE0
 CCPlaceable::CCPlaceable(int id)
     : CCObject(DAT_00B59400, id), ItemPossessor(), isPlaceable(true), placeableName(LocString()),
-      primaryAction(LocString()), secondaryAction(LocString()), inventory((ItemRepository *)0), walkPatches(0),
-      positionList(0)
+      primaryAction(LocString()), secondaryAction(LocString()), inventory(0), walkPatches(0), positionList(0)
 {
     loadFinished = 0;
     InitFields();
@@ -2509,6 +2501,8 @@ inline ItemLocation *CCPlaceable::GetItemLocation()
     return inventory.Get();
 }
 
+// The Tag attribute's copy (the call goes to 0x007510E0, folded with its value
+// constructor) does not throw: no unwinding state is kept around it.
 // FUNCTION: 0x007510E0
 template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
@@ -2539,7 +2533,7 @@ CCPlaceable::~CCPlaceable()
 {
     SetPlotGiver(false);
     g_clientExoApp->aiMaster->ClearAILevel(this);
-    bool same = GetTokenObject(L"Container") == static_cast<SmartData::SmartObject *>(this);
+    bool same = GetTokenObject(L"Container") == this;
     if (same)
     {
         {
@@ -2878,30 +2872,30 @@ void CCPlaceable::FinishLoad(unsigned int param_1)
     RefreshActionLabels(true);
     int v = (int)CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, v);
-    bool cStack49 = false;
+    bool loadingModel = false;
     if (isBodyBag == 0)
     {
-        ECBase::ECString s34;
+        ECBase::ECString modelName;
         if (GetPlaceableLootableObjectId(this) != 0xffffffff)
         {
-            GetBodyBagModelName(&s34, 0);
+            GetBodyBagModelName(&modelName, 0);
         }
         else
         {
-            g_rules->GetString(0x5d, GetPlaceableAppearance(this), 0xfd8403d5, &s34);
+            g_rules->GetString(0x5d, GetPlaceableAppearance(this), 0xfd8403d5, &modelName);
         }
-        if (s34.size() != 0)
+        if (modelName.size() != 0)
         {
-            if (LoadModelByRef(this, s34.c_str(), param_1) == 0)
+            if (LoadModelByRef(this, modelName.c_str(), param_1) == 0)
             {
             }
             else
             {
-                cStack49 = true;
+                loadingModel = true;
             }
         }
     }
-    if (!cStack49)
+    if (!loadingModel)
     {
         ForScript_SetPlaceableState(state, 1);
         SEffectsHolder *fx = this;

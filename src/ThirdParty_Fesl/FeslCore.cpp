@@ -204,10 +204,8 @@ static inline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, const void *
         mcb.storage.statusPlain(data, bytes, size);
 }
 
-static inline void Dispatch(FeslCallback cb, Fesl::TxnPacket *data, int arg)
+static inline void Dispatch(Fesl::MemberCallback mcb, Fesl::TxnPacket *data, int arg)
 {
-    Fesl::MemberCallback mcb;
-    memcpy(&mcb, &cb, sizeof(mcb));
     if (mcb.packetDispatch)
         mcb.packetDispatch(&mcb, data, arg);
     else if (mcb.storage.packetPlain)
@@ -867,8 +865,6 @@ extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub);
 
 Fesl::AriesConnection *FUN_00426D60(int size);
-
-typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, void *context);
 
 namespace Fesl
 {
@@ -3870,10 +3866,10 @@ int UserInfoImpl::FUN_00420BA0(int index) const
 } // namespace Fesl
 
 // FUNCTION: 0x00420BC0
-__int64 FUN_00420BC0(short *words, unsigned int count)
+__int64 FUN_00420BC0(const void *bytes, unsigned int count)
 {
     __int64 sum = 0;
-    short *p = words;
+    const short *p = static_cast<const short *>(bytes);
     count -= count & 1;
     for (; count != 0; count -= 2)
     {
@@ -4022,8 +4018,7 @@ bool ErrorQueue::AddNewErrorCase(int code, FeslCallback callback, const void *pa
 }
 
 // FUNCTION: 0x00420FF0
-bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c, unsigned d, unsigned e, unsigned f,
-                              unsigned state)
+bool ErrorQueue::AddNewErrorCase(int code, Fesl::MemberCallback callback, void *context)
 {
     if (count == -1)
     {
@@ -4038,15 +4033,8 @@ bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c,
         return false;
     }
     cases[count].code = code;
-    int i = count;
-    cases[i].statusCallback.prefix.dispatchThunk = a;
-    FeslCallback *callback = &cases[i].statusCallback;
-    callback->prefix.callbackObject = b;
-    callback->prefix.callbackFunction = c;
-    callback->prefix.word3 = d;
-    callback->prefix.word4 = e;
-    callback->word5 = f;
-    cases[count].statusCallbackContext = state;
+    cases[count].statusCallback = callback;
+    cases[count].statusCallbackContext = reinterpret_cast<int>(context);
     ++count;
     return true;
 }
@@ -12220,12 +12208,11 @@ void TransactorImpl::Idle(int now)
         FUN_004250D0();
 
     ErrorCase rec;
-    memset(&rec.statusCallback.prefix.callbackFunction, 0,
-           sizeof(FeslCallback) - offsetof(FeslCallback, prefix.callbackFunction));
+    memset(rec.statusCallback.storage.words, 0, sizeof(rec.statusCallback.storage.words));
     memset(&rec.callback.prefix.callbackFunction, 0,
            sizeof(FeslCallback) - offsetof(FeslCallback, prefix.callbackFunction));
-    rec.statusCallback.prefix.dispatchThunk = 0;
-    rec.statusCallback.prefix.callbackObject = 0;
+    rec.statusCallback.dispatch = 0;
+    rec.statusCallback.receiver = 0;
     rec.callback.prefix.dispatchThunk = 0;
     rec.callback.prefix.callbackObject = 0;
     rec.code = 0;
@@ -12238,7 +12225,7 @@ void TransactorImpl::Idle(int now)
         data.SetStatus(rec.code);
         if (Valid(rec.callback))
             Dispatch(rec.callback, &data, rec.payload, rec.size);
-        else if (Valid(rec.statusCallback))
+        else if (rec.statusCallback.dispatch || rec.statusCallback.storage.plain)
             Dispatch(rec.statusCallback, &data, rec.statusCallbackContext);
     }
 
@@ -12696,16 +12683,15 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
         Send(request);
         return;
     }
-    QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
     if (request->GetStatusValue())
     {
-        (errors.*queue)(-103, callback, context);
+        errors.AddNewErrorCase(-103, callback, context);
         return;
     }
     int version = request->GetUnk28();
     if (version != stateNotifier->GetValue())
     {
-        (errors.*queue)(-105, callback, context);
+        errors.AddNewErrorCase(-105, callback, context);
         return;
     }
     Fesl::PendingTransaction *transaction = FUN_0042FC80();
@@ -12718,7 +12704,7 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     transaction->debugError = Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!transaction->debugError ? FUN_0042FB90(request, "->N") : (++submittedTransactionCount, 0))
-        (errors.*queue)(-111, callback, context);
+        errors.AddNewErrorCase(-111, callback, context);
 }
 
 // From src/ThirdParty_Fesl/0x00430720_FUN_00430720.cpp

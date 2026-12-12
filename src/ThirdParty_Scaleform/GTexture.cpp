@@ -1,15 +1,10 @@
-#include "gfx/GRenderer.h"
-#include "gfx/GTLTypes.h"
 #include "GTextureImplNode.h"
 
 // FUNCTION: 0x00A278A0
 GTextureImplNode::~GTextureImplNode()
 {
-    GTL::garray<ChangeHandler *> *p = reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray);
-    if (p && HandlerArrayFlag)
-    {
-        delete p;
-    }
+    if (pHandlerArray && HandlerArrayFlag)
+        delete pHandlerArray;
     if (pNext)
     {
         RemoveNode();
@@ -25,7 +20,7 @@ void GTextureImplNode::CallOnChange(int event)
     const ChangeHandler::EventType change = static_cast<ChangeHandler::EventType>(event);
     if (HandlerArrayFlag)
     {
-        for (UPInt i = 0; i < pHandlerArray->Size; ++i)
+        for (UPInt i = 0; i < pHandlerArray->size(); ++i)
             (*pHandlerArray)[i]->OnChange(renderer, change);
     }
     else if (pHandler)
@@ -40,7 +35,7 @@ bool GTextureImplNode::CallRecreate()
     GRenderer *renderer = GetRenderer();
     if (HandlerArrayFlag)
     {
-        for (UPInt i = 0; i < pHandlerArray->Size; ++i)
+        for (UPInt i = 0; i < pHandlerArray->size(); ++i)
             if ((*pHandlerArray)[i]->Recreate(renderer))
                 return true;
     }
@@ -69,13 +64,13 @@ void GTextureImplNode::AddChangeHandler(ChangeHandler *phandler)
         if (!HandlerArrayFlag)
         {
             GTL::garray<ChangeHandler *> *handlers = new GTL::garray<ChangeHandler *>;
-            pHandlerArray = reinterpret_cast<GArrayDataBase<ChangeHandler *> *>(handlers);
+            pHandlerArray = handlers;
             if (!handlers)
                 return;
             handlers->push_back(phandler);
             HandlerArrayFlag = true;
         }
-        reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->push_back(phandler);
+        pHandlerArray->push_back(phandler);
     }
     else
         pHandler = phandler;
@@ -86,14 +81,14 @@ void GTextureImplNode::RemoveChangeHandler(ChangeHandler *phandler)
 {
     if (HandlerArrayFlag)
     {
-        for (UInt i = 0; i < reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->size(); i++)
-            if ((*reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray))[i] == phandler)
+        for (UInt i = 0; i < pHandlerArray->size(); i++)
+            if ((*pHandlerArray)[i] == phandler)
             {
-                reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->remove(i);
-                if (reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray)->size() == 1)
+                pHandlerArray->remove(i);
+                if (pHandlerArray->size() == 1)
                 {
-                    ChangeHandler *poldHandler = (*reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray))[0];
-                    delete reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray);
+                    ChangeHandler *poldHandler = (*pHandlerArray)[0];
+                    delete pHandlerArray;
                     pHandler = poldHandler;
                     HandlerArrayFlag = 0;
                 }

@@ -1101,13 +1101,6 @@ bool Graphics::MaterialEffectPass::AddAllStages()
     return false;
 }
 
-template <class T>
-static __forceinline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
-                                       const Multithreading::SynchSafePointer<Graphics::MaterialShader> &src)
-{
-    reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialShader> &>(dst) = src;
-}
-
 // FUNCTION: 0x00505EC0
 bool Graphics::MaterialEffectPass::Load()
 {
@@ -1166,7 +1159,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
     if (vertexShader.target == 0 && !vertexShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
-        Multithreading::SynchSafePointer<MaterialShader> shader = manager->GetVertexShader(vertexShaderName);
+        Multithreading::SynchSafePointer<MaterialVertexShader> shader = manager->GetVertexShader(vertexShaderName);
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
@@ -1176,7 +1169,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
                 valid = isValid;
                 return false;
             }
-            AssignShader(vertexShader, shader);
+            vertexShader = shader;
             deviceVertexShader = vertexShader.Get()->GetDeviceShader();
             return true;
         }
@@ -1191,7 +1184,7 @@ bool Graphics::MaterialPass::LoadPixelShader()
     if (pixelShader.target == 0 && !pixelShaderName.empty())
     {
         MaterialShaderManager *manager = MaterialShaderManager::Get();
-        Multithreading::SynchSafePointer<MaterialShader> shader = manager->GetPixelShader(pixelShaderName);
+        Multithreading::SynchSafePointer<MaterialPixelShader> shader = manager->GetPixelShader(pixelShaderName);
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
@@ -1201,7 +1194,7 @@ bool Graphics::MaterialPass::LoadPixelShader()
                 valid = isValid;
                 return false;
             }
-            AssignShader(pixelShader, shader);
+            pixelShader = shader;
             devicePixelShader = pixelShader.Get()->GetDeviceShader();
             return true;
         }

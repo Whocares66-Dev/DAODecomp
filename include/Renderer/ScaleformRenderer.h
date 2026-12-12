@@ -19,7 +19,8 @@ namespace D3DDriver { class D3DViewport; }
 namespace Graphics
 {
 class GraphicsDriver;
-class MaterialShader;
+class MaterialVertexShader;
+class MaterialPixelShader;
 class Shader;
 } // namespace Graphics
 
@@ -35,24 +36,22 @@ class ScaleformRenderer : public GRenderer
     // Common shader slot fields (the constructor's two __ehvec_ctor calls use
     // strides 0x1C and 0x20 with the element constructor 0x00A217F0, which builds
     // a SynchSafePointer from null, and the destructor 0x00A216B0 releases it).
-    class ShaderRecord
+    template <class T> class ShaderRecord
     {
       public:
-        inline ShaderRecord();                                             // 0x00A217F0
-        inline ~ShaderRecord();                                            // 0x00A216B0
-        Multithreading::SynchSafePointer<Graphics::MaterialShader> handle; // +0x00
+        Multithreading::SynchSafePointer<T> handle;                        // +0x00
         Graphics::Shader *shader;                                          // +0x08
         D3DDriver::ShaderParameter *primaryParam;                                                  // +0x0C ("mvp" for VS, "cmul" for PS)
     };
 
-    struct PixelShaderRecord : public ShaderRecord
+    struct PixelShaderRecord : public ShaderRecord<Graphics::MaterialPixelShader>
     {
         D3DDriver::ShaderParameter *colorAddParam; // +0x10 ("cadd")
         D3DDriver::ShaderParameter *texture0;      // +0x14
         D3DDriver::ShaderParameter *texture1;      // +0x18
     };
 
-    struct VertexShaderRecord : public ShaderRecord
+    struct VertexShaderRecord : public ShaderRecord<Graphics::MaterialVertexShader>
     {
         D3DDriver::ShaderParameter *texgenX[2]; // +0x10: LoadShaders binds texgenx0 and texgenx1
         D3DDriver::ShaderParameter *texgenY[2]; // +0x18: LoadShaders binds texgeny0 and texgeny1
@@ -168,9 +167,9 @@ class ScaleformRenderer : public GRenderer
                                                           // D3DGraphicsDriverManager::Get()'s slot 7 GetCurrentDriver;
                                                           // FillStyle::Apply calls its slot 39 SetRenderState)
     int unk3C;                                            // +0x3C
-    PixelShaderRecord vertexShaders[7];                   // +0x40 (7 * 0x1C)
+    PixelShaderRecord pixelShaders[7];                    // +0x40 (7 * 0x1C)
     int currentPixelShader;                               // +0x104
-    VertexShaderRecord shaderSlotsB[5];                   // +0x108 (5 * 0x20)
+    VertexShaderRecord vertexShaders[5];                  // +0x108 (5 * 0x20)
     int currentShader;                                    // +0x1A8 (-1)
     int deviceViewport;                                   // +0x1AC (the driver's slot 15 result)
     unsigned char unk1B0, unk1B1, unk1B2, unk1B3;         // +0x1B0..+0x1B3

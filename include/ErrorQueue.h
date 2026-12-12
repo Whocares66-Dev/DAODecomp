@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string.h>
+#include "Fesl/MemberCallback.h"
 
 struct FeslCallback
 {
@@ -23,7 +24,7 @@ struct ErrorCase
     int code;
     int statusCallbackContext;
     char payload[16];
-    FeslCallback statusCallback;
+    Fesl::MemberCallback statusCallback;
     FeslCallback callback;
     unsigned size;
 };
@@ -35,8 +36,7 @@ class ErrorQueue
     bool AddNewErrorCase(int code, FeslCallback callback, const void *payload,
                          unsigned size);          // 0x00420F30
     bool Pop(ErrorCase *out);                     // 0x00420E70
-    bool FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c, unsigned d, unsigned e, unsigned f,
-                      unsigned state); // 0x00420FF0
+    bool AddNewErrorCase(int code, Fesl::MemberCallback callback, void *context); // 0x00420FF0
     int count;                         // +0x0
     ErrorCase cases[10];               // +0x4
 };

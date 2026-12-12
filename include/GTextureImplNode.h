@@ -3,7 +3,7 @@
 // (GRendererNode at +8); 0x1C bytes.
 #include "gfx/GRenderer.h"
 #include "GRendererNode.h"
-#include "gfx/GArray.h"
+#include "gfx/GTLTypes.h"
 
 class GTextureImplNode : public GTexture, public GRendererNode
 {
@@ -24,6 +24,6 @@ class GTextureImplNode : public GTexture, public GRendererNode
     union                  // +0x18
     {
         ChangeHandler *pHandler;
-        GArrayDataBase<ChangeHandler *> *pHandlerArray;
+        GTL::garray<ChangeHandler *> *pHandlerArray;
     };
 };

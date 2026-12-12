@@ -47,20 +47,21 @@
 #include "String/String.h"
 #include "SmartData/IndexedPointerArrayTraits.h"
 
-typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> CharGenMessageFactoryMap;
-template <> void CharGenMessageFactoryMap::_Mylist::_Incsize(CharGenMessageFactoryMap::_Mylist::size_type);
-
 Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
 
 extern CRules *g_rules;
 
-// Defined in src/Data/Attribute.cpp; keep body unseen here so VC8 does not CSE GetValueAddress calls.
+// Keep the separate GetValueAddress calls in HandleMessage(CharGenSelectNameMessage).
 template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
 
-// Defined in src/Data/SmartData_Funcs.cpp (0x0073B270).
+template <> SmartData::Attribute<TlkString>::Attribute(const LocString &);
+template <> SmartData::Attribute<TlkString>::~Attribute();
 template <>
-ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                      SmartData::ObserverNotification>::GetText();
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Attribute(const float &) throw();
+template <> SmartData::Attribute<float>::Attribute(const float &);
+template <> SmartData::Attribute<float>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString>::~Attribute();
+template <> SmartData::Attribute<ECBase::ECString>::Attribute(const SmartData::Attribute<ECBase::ECString> &);
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
@@ -69,11 +70,10 @@ static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
-inline void CharGenBeardCall(GUI::AppearanceSliderGroup **g, int arg)
+inline void SetSliderGroupEnabled(GUI::AppearanceSliderGroup *group, bool enabled)
 {
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        *sub = &(*g)->sub;
-    sub->Set(arg != 0);
+    SmartData::Attribute<bool> *sub = &group->sub;
+    sub->Set(enabled);
     sub->NotifyObservers();
 }
 
@@ -99,14 +99,11 @@ Messages::ClassInfo CharGenUploadInfoMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo CharGenSaveInfoMessage::s_classInfo = {-1, 0};
 
-// From src/GUI/0x00734360_GUI_IPaperdollLister_IPaperdollLister.cpp
 // FUNCTION: 0x00734360
 inline GUI::IPaperdollLister::~IPaperdollLister()
 {
 }
 
-// From
-// src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
 // FUNCTION: 0x00734390
 bool GUI::GUICharGen::HandleMessage(const ::CharGenUploadInfoMessage &message)
 {
@@ -119,7 +116,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenUploadInfoMessage &message)
     return false;
 }
 
-// From src/GUI/0x007343C0_GUI_GUICharGen_UpdatePaperdoll.cpp
 // FUNCTION: 0x007343C0
 void GUI::GUICharGen::UpdatePaperdoll(float dt)
 {
@@ -129,21 +125,18 @@ void GUI::GUICharGen::UpdatePaperdoll(float dt)
     }
 }
 
-// From src/Messaging/0x007343E0_UpdateHeroAppearanceMessage_GetType.cpp
 // FUNCTION: 0x007343E0
 Messages::ClassInfo *UpdateHeroAppearanceMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734420_ImportHeroMessage_GetType.cpp
 // FUNCTION: 0x00734420
 Messages::ClassInfo *ImportHeroMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734460_CharGenUpdateBeardMessage_GetType.cpp
 // FUNCTION: 0x00734460
 Messages::ClassInfo *CharGenUpdateBeardMessage::GetType() const
 {
@@ -152,7 +145,6 @@ Messages::ClassInfo *CharGenUpdateBeardMessage::GetType() const
 
 // FUNCTION: 0x007344A0 CharGenUpdateBeardMessage::CharGenUpdateBeardMessage
 
-// From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
 // FUNCTION: 0x007344C0
 void CharGenUpdateBeardMessage::InitType()
 {
@@ -188,14 +180,12 @@ GUI::GUICharGen::SliderEntry &GUI::GUICharGen::SliderEntry::operator=(const Slid
     return *this;
 }
 
-// From src/Messaging/0x007346E0_CharGenResetCreatureMessage_GetType.cpp
 // FUNCTION: 0x007346E0
 Messages::ClassInfo *CharGenResetCreatureMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734720_CharGenResetCreatureMessage_InitType.cpp
 // FUNCTION: 0x00734720
 void CharGenResetCreatureMessage::InitType()
 {
@@ -205,7 +195,6 @@ void CharGenResetCreatureMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00734780_CharGenResetCreatureMessage_GetName.cpp
 // FUNCTION: 0x00734780
 ECBase::ECString *CharGenResetCreatureMessage::GetName()
 {
@@ -213,8 +202,6 @@ ECBase::ECString *CharGenResetCreatureMessage::GetName()
     return &s_name;
 }
 
-// From
-// src/Messaging/0x007347F0_CharGenSelectGenderMessage_CharGenSelectGenderMessage.cpp
 // FUNCTION: 0x007347F0
 inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
 {
@@ -224,14 +211,12 @@ inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
     rebuildPaperdoll = 0;
 }
 
-// From src/Messaging/0x00734810_CharGenSelectGenderMessage_GetType.cpp
 // FUNCTION: 0x00734810
 Messages::ClassInfo *CharGenSelectGenderMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734850_CharGenSelectGenderMessage_InitType.cpp
 // FUNCTION: 0x00734850
 void CharGenSelectGenderMessage::InitType()
 {
@@ -241,7 +226,6 @@ void CharGenSelectGenderMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007348B0_CharGenSelectGenderMessage_GetName.cpp
 // FUNCTION: 0x007348B0
 ECBase::ECString *CharGenSelectGenderMessage::GetName()
 {
@@ -278,8 +262,6 @@ void CharGenSelectGenderMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&rebuildPaperdoll);
 }
 
-// From
-// src/Messaging/0x00734920_CharGenSelectRaceMessage_CharGenSelectRaceMessage.cpp
 // FUNCTION: 0x00734920
 inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
 {
@@ -289,14 +271,12 @@ inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
     rebuildPaperdoll = 0;
 }
 
-// From src/Messaging/0x00734940_CharGenSelectRaceMessage_GetType.cpp
 // FUNCTION: 0x00734940
 Messages::ClassInfo *CharGenSelectRaceMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734980_CharGenSelectRaceMessage_InitType.cpp
 // FUNCTION: 0x00734980
 void CharGenSelectRaceMessage::InitType()
 {
@@ -306,7 +286,6 @@ void CharGenSelectRaceMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007349E0_CharGenSelectRaceMessage_GetName.cpp
 // FUNCTION: 0x007349E0
 ECBase::ECString *CharGenSelectRaceMessage::GetName()
 {
@@ -343,22 +322,18 @@ void CharGenSelectRaceMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&rebuildPaperdoll);
 }
 
-// From
-// src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x00734A50
 inline CharGenSelectClassMessage::CharGenSelectClassMessage()
     : creatureId(0), previousClassId(0), classId(0), rebuildPaperdoll(0)
 {
 }
 
-// From src/Messaging/0x00734A70_CharGenSelectClassMessage_GetType.cpp
 // FUNCTION: 0x00734A70
 Messages::ClassInfo *CharGenSelectClassMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734AB0_CharGenSelectClassMessage_InitType.cpp
 // FUNCTION: 0x00734AB0
 void CharGenSelectClassMessage::InitType()
 {
@@ -368,7 +343,6 @@ void CharGenSelectClassMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00734B10_CharGenSelectClassMessage_GetName.cpp
 // FUNCTION: 0x00734B10
 ECBase::ECString *CharGenSelectClassMessage::GetName()
 {
@@ -405,14 +379,12 @@ void CharGenSelectClassMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&rebuildPaperdoll);
 }
 
-// From src/Messaging/0x00734B80_CharGenSelectSpecializationMessage_GetType.cpp
 // FUNCTION: 0x00734B80
 Messages::ClassInfo *CharGenSelectSpecializationMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734BC0_CharGenSelectSpecializationMessage_InitType.cpp
 // FUNCTION: 0x00734BC0
 void CharGenSelectSpecializationMessage::InitType()
 {
@@ -422,7 +394,6 @@ void CharGenSelectSpecializationMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00734C20_CharGenSelectSpecializationMessage_GetName.cpp
 // FUNCTION: 0x00734C20
 ECBase::ECString *CharGenSelectSpecializationMessage::GetName()
 {
@@ -463,8 +434,6 @@ void CharGenSelectSpecializationMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&rebuildPaperdoll);
 }
 
-// From
-// src/Messaging/0x00734C90_CharGenSelectBackgroundMessage_CharGenSelectBackgroundMessage.cpp
 // FUNCTION: 0x00734C90
 inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
 {
@@ -474,14 +443,12 @@ inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
     rebuildPaperdoll = 0;
 }
 
-// From src/Messaging/0x00734CB0_CharGenSelectBackgroundMessage_GetType.cpp
 // FUNCTION: 0x00734CB0
 Messages::ClassInfo *CharGenSelectBackgroundMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734CF0_CharGenSelectBackgroundMessage_InitType.cpp
 // FUNCTION: 0x00734CF0
 void CharGenSelectBackgroundMessage::InitType()
 {
@@ -500,7 +467,6 @@ void CharGenSelectBackgroundMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&rebuildPaperdoll);
 }
 
-// From src/Messaging/0x00734DA0_CharGenSelectBackgroundMessage_GetName.cpp
 // FUNCTION: 0x00734DA0
 ECBase::ECString *CharGenSelectBackgroundMessage::GetName()
 {
@@ -533,14 +499,12 @@ void CharGenSelectBackgroundMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00734E10_CharGenStartAppearanceSceneMessage_GetType.cpp
 // FUNCTION: 0x00734E10
 Messages::ClassInfo *CharGenStartAppearanceSceneMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00734E50_CharGenStartAppearanceSceneMessage_InitType.cpp
 // FUNCTION: 0x00734E50
 void CharGenStartAppearanceSceneMessage::InitType()
 {
@@ -550,7 +514,6 @@ void CharGenStartAppearanceSceneMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00734EB0_CharGenStartAppearanceSceneMessage_GetName.cpp
 // FUNCTION: 0x00734EB0
 ECBase::ECString *CharGenStartAppearanceSceneMessage::GetName()
 {
@@ -585,24 +548,18 @@ void CharGenStartAppearanceSceneMessage::Read(Messages::DataStream *input)
     input->ReadUInt32(&skipDefaultAppearance);
 }
 
-// From
-// src/Messaging/0x00734F20_CharGenSelectAppearanceAndSoundSetMessage_CharGenSelectAppearanceAndSoundSetMess.cpp
 // FUNCTION: 0x00734F20
 CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage()
     : Messages::GameMessage(), creatureId(0), appearanceId(0)
 {
 }
 
-// From
-// src/Messaging/0x00734F80_CharGenSelectAppearanceAndSoundSetMessage_GetType.cpp
 // FUNCTION: 0x00734F80
 Messages::ClassInfo *CharGenSelectAppearanceAndSoundSetMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From
-// src/Messaging/0x00734FC0_CharGenSelectAppearanceAndSoundSetMessage_InitType.cpp
 // FUNCTION: 0x00734FC0
 void CharGenSelectAppearanceAndSoundSetMessage::InitType()
 {
@@ -612,8 +569,6 @@ void CharGenSelectAppearanceAndSoundSetMessage::InitType()
     }
 }
 
-// From
-// src/Messaging/0x00735020_CharGenSelectAppearanceAndSoundSetMessage_Read.cpp
 // FUNCTION: 0x00735020
 void CharGenSelectAppearanceAndSoundSetMessage::Read(Messages::DataStream *stream)
 {
@@ -622,8 +577,6 @@ void CharGenSelectAppearanceAndSoundSetMessage::Read(Messages::DataStream *strea
     stream->ReadString(&this->name);
 }
 
-// From
-// src/Messaging/0x00735060_CharGenSelectAppearanceAndSoundSetMessage_GetName.cpp
 // FUNCTION: 0x00735060
 ECBase::ECString *CharGenSelectAppearanceAndSoundSetMessage::GetName()
 {
@@ -631,7 +584,6 @@ ECBase::ECString *CharGenSelectAppearanceAndSoundSetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007350D0_CharGenSelectAppearanceAndSoundSetMessage_CharGenSelectAppearanceAndSoundSetMess.cpp
 // FUNCTION: 0x007350D0
 CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMessage(
     const CharGenSelectAppearanceAndSoundSetMessage &other)
@@ -659,14 +611,12 @@ void CharGenSelectAppearanceAndSoundSetMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x007351A0_CharGenSelectNameMessage_GetType.cpp
 // FUNCTION: 0x007351A0
 Messages::ClassInfo *CharGenSelectNameMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007351E0_CharGenSelectNameMessage_InitType.cpp
 // FUNCTION: 0x007351E0
 void CharGenSelectNameMessage::InitType()
 {
@@ -676,7 +626,6 @@ void CharGenSelectNameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00735240_CharGenSelectNameMessage_GetName.cpp
 // FUNCTION: 0x00735240
 ECBase::ECString *CharGenSelectNameMessage::GetName()
 {
@@ -710,14 +659,12 @@ void CharGenSelectNameMessage::Read(Messages::DataStream *stream)
     stream->ReadUInt32(&creatureId);
 }
 
-// From src/Messaging/0x007352B0_CharGenUploadInfoMessage_GetType.cpp
 // FUNCTION: 0x007352B0
 Messages::ClassInfo *CharGenUploadInfoMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x007352F0_CharGenUploadInfoMessage_InitType.cpp
 // FUNCTION: 0x007352F0
 void CharGenUploadInfoMessage::InitType()
 {
@@ -727,7 +674,6 @@ void CharGenUploadInfoMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00735350_CharGenUploadInfoMessage_GetName.cpp
 // FUNCTION: 0x00735350
 ECBase::ECString *CharGenUploadInfoMessage::GetName()
 {
@@ -755,14 +701,12 @@ void CharGenUploadInfoMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x007353C0_CharGenSaveInfoMessage_GetType.cpp
 // FUNCTION: 0x007353C0
 Messages::ClassInfo *CharGenSaveInfoMessage::GetType() const
 {
     return StaticClassInfo();
 }
 
-// From src/Messaging/0x00735400_CharGenSaveInfoMessage_InitType.cpp
 // FUNCTION: 0x00735400
 void CharGenSaveInfoMessage::InitType()
 {
@@ -772,7 +716,6 @@ void CharGenSaveInfoMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00735460_CharGenSaveInfoMessage_GetName.cpp
 // FUNCTION: 0x00735460
 ECBase::ECString *CharGenSaveInfoMessage::GetName()
 {
@@ -800,7 +743,6 @@ void CharGenSaveInfoMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/GUI/0x007354D0_GUI_GUICharGen_OnShow.cpp
 // FUNCTION: 0x007354D0
 void GUI::GUICharGen::OnShow()
 {
@@ -824,7 +766,6 @@ void GUI::GUICharGen::OnShow()
     }
 }
 
-// From src/GUI/0x007355D0_GUI_GUICharGen_Close.cpp
 // FUNCTION: 0x007355D0
 void GUI::GUICharGen::Close()
 {
@@ -857,7 +798,6 @@ void GUI::GUICharGen::Close()
     }
 }
 
-// From src/GUI/0x007356F0_GUI_GUICharGen_RebuildPaperCreature.cpp
 // FUNCTION: 0x007356F0
 void GUI::GUICharGen::RebuildPaperCreature(int arg)
 {
@@ -872,14 +812,12 @@ void GUI::GUICharGen::RebuildPaperCreature(int arg)
     }
 }
 
-// From src/Messaging/0x00735740_CharGenUpdateBeardMessage_Clone.cpp
 // FUNCTION: 0x00735740
 Messages::Message *CharGenUpdateBeardMessage::Clone()
 {
     return new CharGenUpdateBeardMessage(*this);
 }
 
-// From src/Messaging/0x007357B0_CharGenUpdateBeardMessage_GetName.cpp
 // FUNCTION: 0x007357B0
 ECBase::ECString *CharGenUpdateBeardMessage::GetName()
 {
@@ -907,79 +845,28 @@ void CharGenUpdateBeardMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/Messaging/0x00735B30_CharGenResetCreatureMessage_Create.cpp
 // FUNCTION: 0x00735820 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-template <>
-bool SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                          SmartData::ObserverNotification>::Get() const throw();
+// FUNCTION: 0x00735860 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x00735860
-template <>
-inline SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                            SmartData::ObserverNotification>::~Attribute()
-{
-}
+// FUNCTION: 0x007358C0 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Set
 
-// FUNCTION: 0x007358C0
-template <>
-inline SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                            SmartData::ObserverNotification> *
-SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::Set(
-    bool newValue)
-{
-    __assume(this != 0);
-    SmartData::InternalStorage<bool> *storage = static_cast<SmartData::InternalStorage<bool> *>(this);
-    if (storage->value != newValue)
-    {
-        storage->value = newValue;
-        ObserverNotification::TailCallNotifyObservers(this);
-    }
-    return this;
-}
+// FUNCTION: 0x007358E0 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
-// FUNCTION: 0x007358E0
-template <>
-inline double SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                   SmartData::ObserverNotification>::GetNumber()
-{
-    return static_cast<double>(Get());
-}
+// FUNCTION: 0x00735900 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromAttribute
 
-// FUNCTION: 0x00735900
-template <>
-inline bool SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                 SmartData::ObserverNotification>::SetFromAttribute(SmartData::IAttribute *other)
-{
-    SmartData::IAttribute *o = static_cast<SmartData::IAttribute *>(other);
-    if (GetTypeTag() == o->GetTypeTag())
-    {
-        Set(static_cast<Attribute *>(other)->Get());
-        return true;
-    }
-    return false;
-}
-
-// FUNCTION: 0x00735990
-template <>
-inline SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                            SmartData::ObserverNotification>::~Attribute()
-{
-}
+// FUNCTION: 0x00735990 SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::~Attribute
 
 // FUNCTION: 0x007359F0
-template <>
-float SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::Get() const throw()
+template <> float SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Get() const throw()
 {
     return getter->Call();
 }
 
 // FUNCTION: 0x00735A00
 template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage, SmartData::ObserverNotification> *
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage, SmartData::ObserverNotification>::Set(
-    float value)
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage> *SmartData::Attribute<
+    float, SmartData::NoMemberLookup, SmartData::CustomStorage>::Set(float value)
 {
     if (getter->Call() != value)
     {
@@ -990,23 +877,20 @@ SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
 }
 
 // FUNCTION: 0x00735A50
-template <>
-double SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                            SmartData::ObserverNotification>::GetNumber()
+template <> double SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetNumber()
 {
     return Get();
 }
 
 // FUNCTION: 0x00735A60
 template <>
-bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                          SmartData::ObserverNotification>::SetFromAttribute(SmartData::IAttribute *other)
+bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::SetFromAttribute(
+    SmartData::IAttribute *other)
 {
-    Attribute *attribute = static_cast<Attribute *>(other);
-    int *type = attribute->GetTypeTag();
+    int *type = other->GetTypeTag();
     if (GetTypeTag() == type)
     {
-        Set(attribute->Get());
+        Set(static_cast<Attribute *>(other)->Get());
         return true;
     }
     return false;
@@ -1014,8 +898,7 @@ bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSto
 
 // FUNCTION: 0x00735AB0
 template <>
-bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                          SmartData::ObserverNotification>::HasMember(unsigned int)
+bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::HasMember(unsigned int)
 {
     Get();
     return false;
@@ -1023,8 +906,8 @@ bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSto
 
 // FUNCTION: 0x00735AC0
 template <>
-unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                  SmartData::ObserverNotification>::GetMemberId(const ECBase::ECString *)
+unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetMemberId(
+    const ECBase::ECString *)
 {
     Get();
     return 0;
@@ -1032,17 +915,15 @@ unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::C
 
 // FUNCTION: 0x00735AD0
 template <>
-ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetMemberName(
+    unsigned int key)
 {
     Get();
     return &g_emptyString;
 }
 
 // FUNCTION: 0x00735AE0
-template <>
-int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                         SmartData::ObserverNotification>::GetMemberCount()
+template <> int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetMemberCount()
 {
     getter->Call();
     return 0;
@@ -1054,35 +935,30 @@ Messages::Message *CharGenResetCreatureMessage::Create()
     return new CharGenResetCreatureMessage();
 }
 
-// From src/Messaging/0x00735B90_CharGenSelectGenderMessage_Create.cpp
 // FUNCTION: 0x00735B90
 Messages::Message *CharGenSelectGenderMessage::Create()
 {
     return new CharGenSelectGenderMessage();
 }
 
-// From src/Messaging/0x00735C10_CharGenSelectRaceMessage_Create.cpp
 // FUNCTION: 0x00735C10
 Messages::Message *CharGenSelectRaceMessage::Create()
 {
     return new CharGenSelectRaceMessage();
 }
 
-// From src/Messaging/0x00735C90_CharGenSelectClassMessage_Create.cpp
 // FUNCTION: 0x00735C90
 Messages::Message *CharGenSelectClassMessage::Create()
 {
     return new CharGenSelectClassMessage();
 }
 
-// From src/Messaging/0x00735D10_CharGenSelectSpecializationMessage_Create.cpp
 // FUNCTION: 0x00735D10
 Messages::Message *CharGenSelectSpecializationMessage::Create()
 {
     return new CharGenSelectSpecializationMessage();
 }
 
-// From src/Messaging/0x00735D90_CharGenSelectBackgroundMessage_Create.cpp
 // FUNCTION: 0x00735D90
 Messages::Message *CharGenSelectBackgroundMessage::Create()
 {
@@ -1090,36 +966,30 @@ Messages::Message *CharGenSelectBackgroundMessage::Create()
     return p;
 }
 
-// From src/Messaging/0x00735E10_CharGenStartAppearanceSceneMessage_Create.cpp
 // FUNCTION: 0x00735E10
 Messages::Message *CharGenStartAppearanceSceneMessage::Create(void)
 {
     return new CharGenStartAppearanceSceneMessage();
 }
 
-// From
-// src/Messaging/0x00735E90_CharGenSelectAppearanceAndSoundSetMessage_Create.cpp
 // FUNCTION: 0x00735E90
 Messages::Message *CharGenSelectAppearanceAndSoundSetMessage::Create()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage();
 }
 
-// From src/Messaging/0x00735F00_CharGenSelectNameMessage_Create.cpp
 // FUNCTION: 0x00735F00
 Messages::Message *CharGenSelectNameMessage::Create()
 {
     return new CharGenSelectNameMessage();
 }
 
-// From src/Messaging/0x00735F80_CharGenUploadInfoMessage_Create.cpp
 // FUNCTION: 0x00735F80
 Messages::Message *CharGenUploadInfoMessage::Create()
 {
     return new CharGenUploadInfoMessage();
 }
 
-// From src/Messaging/0x00735FE0_CharGenSaveInfoMessage_Create.cpp
 // FUNCTION: 0x00735FE0
 Messages::Message *CharGenSaveInfoMessage::Create()
 {
@@ -1138,78 +1008,66 @@ template <> void SmartData::CustomPolicyHelpers::MemberSetterFunctor<float, GUI:
     (object->*function)(value);
 }
 
-// From src/Messaging/0x00736140_CharGenResetCreatureMessage_Clone.cpp
 // FUNCTION: 0x00736140
 Messages::Message *CharGenResetCreatureMessage::Clone()
 {
     return new CharGenResetCreatureMessage(*this);
 }
 
-// From src/Messaging/0x007361B0_CharGenSelectGenderMessage_Clone.cpp
 // FUNCTION: 0x007361B0
 Messages::Message *CharGenSelectGenderMessage::Clone()
 {
     return new CharGenSelectGenderMessage(*this);
 }
 
-// From src/Messaging/0x00736230_CharGenSelectRaceMessage_Clone.cpp
 // FUNCTION: 0x00736230
 Messages::Message *CharGenSelectRaceMessage::Clone()
 {
     return new CharGenSelectRaceMessage(*this);
 }
 
-// From src/Messaging/0x007362B0_CharGenSelectClassMessage_Clone.cpp
 // FUNCTION: 0x007362B0
 Messages::Message *CharGenSelectClassMessage::Clone()
 {
     return new CharGenSelectClassMessage(*this);
 }
 
-// From src/Messaging/0x00736330_CharGenSelectSpecializationMessage_Clone.cpp
 // FUNCTION: 0x00736330
 Messages::Message *CharGenSelectSpecializationMessage::Clone()
 {
     return new CharGenSelectSpecializationMessage(*this);
 }
 
-// From src/Messaging/0x007363B0_CharGenSelectBackgroundMessage_Clone.cpp
 // FUNCTION: 0x007363B0
 Messages::Message *CharGenSelectBackgroundMessage::Clone()
 {
     return new CharGenSelectBackgroundMessage(*this);
 }
 
-// From src/Messaging/0x00736430_CharGenStartAppearanceSceneMessage_Clone.cpp
 // FUNCTION: 0x00736430
 Messages::Message *CharGenStartAppearanceSceneMessage::Clone()
 {
     return new CharGenStartAppearanceSceneMessage(*this);
 }
 
-// From
-// src/Messaging/0x007364A0_CharGenSelectAppearanceAndSoundSetMessage_Clone.cpp
 // FUNCTION: 0x007364A0
 Messages::Message *CharGenSelectAppearanceAndSoundSetMessage::Clone()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage(*this);
 }
 
-// From src/Messaging/0x00736530_CharGenSelectNameMessage_Clone.cpp
 // FUNCTION: 0x00736530
 Messages::Message *CharGenSelectNameMessage::Clone()
 {
     return new CharGenSelectNameMessage(*this);
 }
 
-// From src/Messaging/0x007365A0_CharGenUploadInfoMessage_Clone.cpp
 // FUNCTION: 0x007365A0
 Messages::Message *CharGenUploadInfoMessage::Clone()
 {
     return new CharGenUploadInfoMessage(*this);
 }
 
-// From src/Messaging/0x00736610_CharGenSaveInfoMessage_Clone.cpp
 // FUNCTION: 0x00736610
 Messages::Message *CharGenSaveInfoMessage::Clone()
 {
@@ -1241,7 +1099,6 @@ void CharGenResetCreatureMessage::vf20(int, int, int, int)
 {
 }
 
-// From src/GUI/0x00736680_GUI_GUICharGen_HandleMessage_CharGenStartMessage.cpp
 // FUNCTION: 0x00736680
 bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
 {
@@ -1264,8 +1121,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartMessage &message)
     return true;
 }
 
-// From
-// src/GUI/0x00736760_GUI_GUICharGen_HandleMessage_CharGenSelectGenderMessage.cpp
 // FUNCTION: 0x00736760
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectGenderMessage &message)
 {
@@ -1292,8 +1147,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectGenderMessage &message)
     return true;
 }
 
-// From
-// src/GUI/0x00736860_GUI_GUICharGen_HandleMessage_CharGenSelectRaceMessage.cpp
 // FUNCTION: 0x00736860
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectRaceMessage &message)
 {
@@ -1334,8 +1187,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectRaceMessage &message)
     return true;
 }
 
-// From
-// src/GUI/0x007369F0_GUI_GUICharGen_HandleMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x007369F0
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectClassMessage &message)
 {
@@ -1377,8 +1228,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectClassMessage &message)
     return true;
 }
 
-// From
-// src/GUI/0x00736B80_GUI_GUICharGen_HandleMessage_CharGenSelectSpecializationMessage.cpp
 // FUNCTION: 0x00736B80
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectSpecializationMessage &message)
 {
@@ -1409,8 +1258,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectSpecializationMessage &
     return true;
 }
 
-// From
-// src/GUI/0x00736C80_GUI_GUICharGen_HandleMessage_CharGenSelectBackgroundMessage.cpp
 // FUNCTION: 0x00736C80
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectBackgroundMessage &message)
 {
@@ -1452,8 +1299,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectBackgroundMessage &mess
     return true;
 }
 
-// From
-// src/GUI/0x00736E10_GUI_GUICharGen_HandleMessage_CharGenSelectAppearanceAndSoundSetMessage.cpp
 // FUNCTION: 0x00736E10
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMessage &message)
 {
@@ -1477,8 +1322,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectAppearanceAndSoundSetMe
     return true;
 }
 
-// From
-// src/GUI/0x00736F00_GUI_GUICharGen_HandleMessage_CharGenSelectNameMessage.cpp
 // FUNCTION: 0x00736F00
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
 {
@@ -1506,24 +1349,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSelectNameMessage &message)
     return true;
 }
 
-template <>
-inline GUI::AppearanceSlider<float> *&ECBase::ECDynArray<GUI::AppearanceSlider<float> *>::operator[](unsigned int n)
-{
-    if (n < InlineSize())
-        return CheckedAt(n);
-    return s_default;
-}
-
-template <>
-inline GUI::AppearanceSliderGroup *&ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::operator[](unsigned int n)
-{
-    if (n < InlineSize())
-        return CheckedAt(n);
-    return s_default;
-}
-
-// From
-// src/GUI/0x00737050_GUI_GUICharGen_HandleMessage_CharGenUpdateBeardMessage.cpp
 // FUNCTION: 0x00737050
 bool GUI::GUICharGen::HandleMessage(const ::CharGenUpdateBeardMessage &message)
 {
@@ -1538,29 +1363,21 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenUpdateBeardMessage &message)
             ECBase::ECDynArray<AppearanceSliderGroup *> *h2 = attr118.GetValueAddress();
             GUI::AppearanceSliderGroup **g;
             g = &(*h2)[5];
-            SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                 SmartData::ObserverNotification> *sub = &(*g)->sub;
-            sub->Set(false);
-            sub->NotifyObservers();
+            SetSliderGroupEnabled(*g, false);
             g = &(*h2)[6];
-            CharGenBeardCall(g, 0);
+            SetSliderGroupEnabled(*g, false);
             return true;
         }
     }
     ECBase::ECDynArray<AppearanceSliderGroup *> *h3 = attr118.GetValueAddress();
     GUI::AppearanceSliderGroup **g3;
     g3 = &(*h3)[5];
-    SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-        *sub = &(*g3)->sub;
-    sub->Set(true);
-    sub->NotifyObservers();
+    SetSliderGroupEnabled(*g3, true);
     g3 = &(*h3)[6];
-    CharGenBeardCall(g3, 1);
+    SetSliderGroupEnabled(*g3, true);
     return true;
 }
 
-// From
-// src/GUI/0x007371C0_GUI_GUICharGen_HandleMessage_CharGenSaveInfoMessage.cpp
 // FUNCTION: 0x007371C0
 bool GUI::GUICharGen::HandleMessage(const ::CharGenSaveInfoMessage &message)
 {
@@ -1583,58 +1400,12 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenSaveInfoMessage &message)
     return true;
 }
 
-template <>
-SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const LocString &);
-template <>
-SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                     SmartData::ObserverNotification>::Attribute(const float &);
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::Attribute(const float &);
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::~Attribute();
-template <>
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>::
-    Attribute(const SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                         SmartData::ObserverNotification> &);
-
-namespace
-{
-inline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECString &name, SmartData::IAttribute *member,
-                                 unsigned int &key)
-{
-    key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(&name, key);
-}
-
-} // namespace
-
 // FUNCTION: 0x00737460
-GUI::AppearanceSlider<float>::AppearanceSlider(unsigned int group, const TlkString *name, float value, bool integral,
+GUI::AppearanceSlider<float>::AppearanceSlider(unsigned char group, const LocString &name, float value, bool integral,
                                                float min, float max)
-    : attr58(reinterpret_cast<const unsigned char &>(group)), attr68(*static_cast<const LocString *>(name)),
-      attr9c(value), attrb0(min), attrc0(max), attrd0(reinterpret_cast<bool &>(group) = true), attre0(integral)
+    : attr58(group), attr68(name), attr9c(value), attrb0(min), attrc0(max), attrd0(true), attre0(integral)
 {
-    RegisterGroup(this, L"Group", &attr58, group);
+    RegisterNamedMember(this, L"Group", &attr58);
     RegisterNamedMember(this, L"Name", &attr68);
     RegisterNamedMember(this, L"Value", &attr9c);
     RegisterNamedMember(this, L"Min", &attrb0);
@@ -1665,7 +1436,7 @@ SmartData::CustomPolicyHelpers::SetterFunctor<float> *SmartData::CustomPolicyHel
 }
 
 // FUNCTION: 0x007381D0
-GUI::AppearanceSliderGroup::AppearanceSliderGroup(LocString *name) : attr58(*name), sub(true)
+GUI::AppearanceSliderGroup::AppearanceSliderGroup(const LocString &name) : attr58(name), sub(true)
 {
     RegisterNamedMember(this, L"Name", &attr58);
     RegisterNamedMember(this, L"Enabled", &sub);
@@ -1676,8 +1447,6 @@ GUI::AppearanceSliderGroup::~AppearanceSliderGroup()
 {
 }
 
-// From
-// src/GUI/0x00738410_GUI_GUICharGen_HandleMessage_CharGenResetCreatureMessage.cpp
 // FUNCTION: 0x00738410
 bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message)
 {
@@ -1702,8 +1471,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenResetCreatureMessage &message
     return true;
 }
 
-// From
-// src/GUI/0x00738550_GUI_GUICharGen_HandleMessage_UpdateHeroAppearanceMessage.cpp
 // FUNCTION: 0x00738550
 bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message)
 {
@@ -1726,7 +1493,6 @@ bool GUI::GUICharGen::HandleMessage(const ::UpdateHeroAppearanceMessage &message
     return true;
 }
 
-// From src/GUI/0x007386B0_GUI_GUICharGen_HandleMessage_ImportHeroMessage.cpp
 // FUNCTION: 0x007386B0
 bool GUI::GUICharGen::HandleMessage(const ::ImportHeroMessage &message)
 {
@@ -1773,7 +1539,6 @@ inline void RefreshSliderAttr(SmartData::IAttribute *a)
     a->NotifyObservers();
 }
 
-// From src/GUI/0x00738860_GUI_GUICharGen_OnPaperdollChanged.cpp
 // FUNCTION: 0x00738860 GUI::GUICharGen::_purecall
 void GUI::GUICharGen::_purecall()
 {
@@ -1781,28 +1546,6 @@ void GUI::GUICharGen::_purecall()
     {
         RefreshSliderAttr(&(*attr134.GetValueAddress())[i]->attr9c);
     }
-}
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::~ECDynArray()
-{
-}
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSlider<float> *>::~ECDynArray()
-{
-}
-
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::InternalStorage(
-    const ECBase::ECDynArray<GUI::AppearanceSliderGroup *> &initialValue)
-    : value(initialValue)
-{
-}
-
-template <>
-inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::InternalStorage(
-    const ECBase::ECDynArray<GUI::AppearanceSlider<float> *> &initialValue)
-    : value(initialValue)
-{
 }
 
 // FUNCTION: 0x00738C10 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
@@ -1818,7 +1561,6 @@ inline SmartData::InternalStorage<ECBase::ECDynArray<GUI::AppearanceSlider<float
 // FUNCTION: 0x007395C0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x00739640 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/GUI/0x00739730_GUI_GUICharGen_GUICharGen.cpp
 // FUNCTION: 0x00739730
 GUI::GUICharGen::~GUICharGen()
 {
@@ -1834,12 +1576,10 @@ GUI::GUICharGen::~GUICharGen()
     attr134.GetValueAddress()->DestroyAll(0);
 }
 
-// From src/GUI/0x00739890_GUI_GUICharGen_GetClassInfo.cpp
 // FUNCTION: 0x00739890 GUI::GUICharGen::GetClassInfo
 // FUNCTION: 0x007398D0 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x00739950 SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// From src/GUI/0x007399D0_GUI_GUICharGen_GUICharGen.cpp
 // FUNCTION: 0x007399D0
 GUI::GUICharGen::GUICharGen(const GUICharGen &other)
     : GUICharGenBase(other), IPaperdollLister(), attrC8(other.attrC8), attrD8(other.attrD8), attrE8(other.attrE8),
@@ -1899,9 +1639,9 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group,
     }
     if (selected != 0)
     {
-        AppearanceSlider<float> *slider = new AppearanceSlider<float>(
-            group, static_cast<const TlkString *>(&selected->text), (paperdoll110->*selected->getter)(),
-            selected->isInteger, selected->rangeMin, selected->rangeMax);
+        AppearanceSlider<float> *slider =
+            new AppearanceSlider<float>(group, selected->text, (paperdoll110->*selected->getter)(), selected->isInteger,
+                                        selected->rangeMin, selected->rangeMax);
         BindSliderAccessors(slider, paperdoll110, selected->setter.fn, selected->getter);
         AppearanceSliders *arr = attr134.GetValueAddress();
         arr->push_back(slider);
@@ -1913,8 +1653,6 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group,
     }
 }
 
-// From
-// src/GUI/0x0073A560_GUI_GUICharGen_RegisterHandler_CharGenStartAppearanceSceneMessage.cpp
 // FUNCTION: 0x00739D20
 bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &message)
 {
@@ -2057,7 +1795,6 @@ bool GUI::GUICharGen::HandleMessage(const ::CharGenStartAppearanceSceneMessage &
     return true;
 }
 
-// From src/GUI/0x0073A610_GUI_GUICharGen_Clone.cpp
 // FUNCTION: 0x0073A610
 SmartData::SmartObject *GUI::GUICharGen::Clone()
 {
@@ -2140,7 +1877,6 @@ void __cdecl ConvertBoolToString(const unsigned char *value, ECBase::ECString *o
 
 // FUNCTION: 0x0073A560 MessageRegistry::RegisterHandler<GUI::GUICharGen,CharGenStartAppearanceSceneMessage,{GUI::GUICharGen::HandleMessage,0}>
 
-// From src/GUI/0x0073B140_GUI_GUICharGen_RegisterMessageHandlers.cpp
 // FUNCTION: 0x0073B140
 void GUI::GUICharGen::RegisterMessageHandlers()
 {
@@ -2177,40 +1913,16 @@ void GUI::GUICharGen::RegisterMessageHandlers()
         ->RegisterHandler<GUI::GUICharGen, CharGenSaveInfoMessage, &GUI::GUICharGen::HandleMessage>();
 }
 
-// FUNCTION: 0x0073B200
-template <>
-inline void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                 SmartData::ObserverNotification>::SetFromText(const ECBase::ECString *text)
-{
-    unsigned char val = Get();
-    SmartData::ConvertBoolFromString(text, &val);
-    Set(val);
-}
+// FUNCTION: 0x0073B200 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
-// FUNCTION: 0x0073B240
-template <>
-inline ECBase::ECString *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
-{
-    unsigned char val = Get();
-    SmartData::ConvertBoolToString(&val, out);
-    return out;
-}
+// FUNCTION: 0x0073B240 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
-// FUNCTION: 0x0073B270
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString text;
-    unsigned char value = Get();
-    SmartData::ConvertBoolToString(&value, &text);
-    return text;
-}
+// FUNCTION: 0x0073B270 SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetText
 
 // FUNCTION: 0x0073B300
 template <>
-void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                          SmartData::ObserverNotification>::SetFromText(const ECBase::ECString *text)
+void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::SetFromText(
+    const ECBase::ECString *text)
 {
     float value = Get();
     String::ToFloat(*text, &value);
@@ -2219,8 +1931,8 @@ void SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSto
 
 // FUNCTION: 0x0073B340
 template <>
-ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::GetTextInto(ECBase::ECString *out)
+ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetTextInto(
+    ECBase::ECString *out)
 {
     float v = Get();
     String::FromFloat(&v, out);
@@ -2228,19 +1940,14 @@ ECBase::ECString *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartDa
 }
 
 // FUNCTION: 0x0073B370
-template <>
-ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                      SmartData::ObserverNotification>::GetText()
+template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetText()
 {
-    char buffer[8];
-    *buffer = 0;
     ECBase::ECString text;
     float value = Get();
     String::FromFloat(&value, &text);
     return text;
 }
 
-// From src/GUI/0x0073B400_GUI_GUICharGen_RegisterClass.cpp
 // FUNCTION: 0x0073B400
 void GUI::GUICharGen::RegisterClass()
 {
@@ -2252,26 +1959,10 @@ void GUI::GUICharGen::RegisterClass()
     }
 }
 
-static __forceinline void AppendSliderGroup(ECBase::ECDynArray<GUI::AppearanceSliderGroup *> &groups,
-                                            GUI::AppearanceSliderGroup *group)
-{
-    groups.push_back(group);
-}
-
-static __forceinline const ECBase::ECString &CharGenSceneName(const ECBase::ECString &name)
-{
-    return name;
-}
-
-static __forceinline const LocString *SliderGroupName(const LocString &name)
-{
-    return &name;
-}
-
 // FUNCTION: 0x0073B460
 GUI::GUICharGen::GUICharGen()
-    : GUICharGenBase(CharGenSceneName(L"CharGen"), 0), attrC8(false), attrD8(false), attrE8(ECBase::ECString()),
-      paperdoll110(0), beardSliderIndex(-1), attr118(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
+    : GUICharGenBase(L"CharGen", 0), attrC8(false), attrD8(false), attrE8(ECBase::ECString()), paperdoll110(0),
+      beardSliderIndex(-1), attr118(ECBase::ECDynArray<AppearanceSliderGroup *>(0)),
       attr134(ECBase::ECDynArray<AppearanceSlider<float> *>(0)), beardSliderObserver(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICharGen", this);
@@ -2280,26 +1971,16 @@ GUI::GUICharGen::GUICharGen()
     AddNamedMember(L"AppearanceSliderGroups", &attr118);
     AddNamedMember(L"AppearanceSliders", &attr134);
     AddNamedMember(L"TempCharName", &attrE8);
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7a3)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7a4)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7b0)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7b8)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7c1)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7cb)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7d0)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7da)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7de)))));
-    AppendSliderGroup(*attr118.GetValueAddress(),
-                      new AppearanceSliderGroup(const_cast<LocString *>(SliderGroupName(LocString(0x5b7e6)))));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7a3)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7a4)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7b0)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7b8)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7c1)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7cb)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7d0)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7da)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7de)));
+    attr118.GetValueAddress()->push_back(new AppearanceSliderGroup(LocString(0x5b7e6)));
 
     MessageFactoryRegistry::Get()->RegisterText<CharGenResetCreatureMessage>(L"CharGenResetCreatureMessage");
     MessageFactoryRegistry::Get()->RegisterText<CharGenSelectGenderMessage>(L"CharGenSelectGenderMessage");
@@ -2319,29 +2000,14 @@ GUI::GUICharGen::GUICharGen()
 }
 
 template <>
-void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::CreateMemberIterator()
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::CreateMemberIterator()
 {
     getter->Call();
     return 0;
 }
 
-template <>
-void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                           SmartData::ObserverNotification>::GetOwner()
+template <> void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage>::GetOwner()
 {
     getter->Call();
     return 0;
 }
-
-namespace SmartData
-{
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSlider<float> *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::AppearanceSliderGroup *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
-} // namespace SmartData

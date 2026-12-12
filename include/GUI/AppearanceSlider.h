@@ -18,7 +18,7 @@ template <class T> class AppearanceSlider;
 template <> class AppearanceSlider<float> : public SmartData::SmartObject
 {
   public:
-    AppearanceSlider(unsigned int group, const TlkString *name, float value, bool integral, float min,
+    AppearanceSlider(unsigned char group, const LocString &name, float value, bool integral, float min,
                      float max); // 0x00737460
     virtual ~AppearanceSlider();
     SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,

@@ -22,7 +22,7 @@ class SynchSafePointerListBase
   public:
     virtual ~SynchSafePointerListBase();
     virtual bool IsUnreferenced() const;
-    void RemoveHolder(unsigned int, bool);
+    void RemoveHolder(const void *holder, bool weak); // 0x004D7220
     // the holder's address goes into the list as its id (0x004D7360; 0x004F45B0
     // is the const copy): the exe converts it into a temporary in the argument's
     // slot before the push
@@ -31,7 +31,7 @@ class SynchSafePointerListBase
     unsigned int ReleaseStrong();
     unsigned int AcquireStrong();
     SynchSafePointerListBase();
-    void Remove(unsigned int, bool);
+    void Remove(const void *holder, bool weak); // 0x00538C90
     // the holder list's size in bytes (Material::GetMemoryFootprint 0x00503410
     // calls it on its list base). The body 0x004D7C20 is folded with other
     // byte-size getters (the address library's Stub::GetVectorByteSize_0x8).

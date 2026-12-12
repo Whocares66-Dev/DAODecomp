@@ -101,7 +101,7 @@ class FxAnim : public FxNamedObject, public FxDataContainer
     FxArray<NamedValue> values;     // +0x28
     FxString audioAssetPath;        // +0x34
     FxString audioAssetName;        // +0x40
-    int audioAssetIndex;            // +0x4C (-1)
+    unsigned int audioAssetIndex;   // +0x4C (-1)
     unsigned int audioAssetPointer; // +0x50
 };
 template <> struct FxArrayStorage<FxAnim> : public FxArrayFields<FxAnim>
@@ -172,7 +172,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-FxClass * FUN_00A0D1A0();
+FxClass *FUN_00A0D1A0();
 } // namespace Face
 } // namespace OC3Ent
 
@@ -180,6 +180,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-FxClass * FUN_00A0D880();
+FxClass *FUN_00A0D880();
 } // namespace Face
 } // namespace OC3Ent

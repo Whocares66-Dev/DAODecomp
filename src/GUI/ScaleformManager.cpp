@@ -1789,16 +1789,3 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 // FUNCTION: 0x00AD5BC0 `dynamic atexit destructor for 'DAT_00c312dc''
 
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
-
-template <class T, class Pr> typename DefaultSet<T, Pr>::Iterator DefaultSet<T, Pr>::Erase(Iterator &it)
-{
-    Iterator next;
-    if (it.second)
-    {
-        it.second = false;
-        next.first = set.erase(reinterpret_cast<typename Set::iterator &>(it.first));
-        if (next.first != set.end())
-            next.second = true;
-    }
-    return next;
-}

@@ -29,22 +29,26 @@
 #include "CCTriggerAreaTransition.h"
 #include "CCTriggerAudioVolume.h"
 #include "CCTriggerAudioMusicVolume.h"
-#include <tinyxml.h>
 #include "CRules.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "LockerUploadRequest.h"
 #include "CCPlaceable.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include <time.h>
+#include <tinyxml.h>
+
 #ifdef CreateFile
 #undef CreateFile
 #endif
 #ifdef CreateMetaFile
 #undef CreateMetaFile
 #endif
+#ifdef CopyFile
+#undef CopyFile
+#endif
 
 using ECBase::ECString;
-
 using Gff4::BlockRef;
 
 static inline void SetText(BlockRef &item, unsigned field, const ECString &value)
@@ -122,28 +126,20 @@ bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
 
+bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
+
 } // namespace ECFileAccess
 
 extern CClientOptions *g_ClientOptions;
-
 extern CRules *g_rules;
-
-extern ECBase::ECString g_emptyString;
-
 extern unsigned int g_scriptVarTemplateSVI1;
-
 extern unsigned int g_scriptVarTemplateSVF1;
-
 extern unsigned int g_scriptVarTemplateSVS1;
-
 extern unsigned int g_scriptVarTemplateSVO1;
-
 extern unsigned int g_scriptVarTemplateSVR1;
 
 // the cursor of ECList::front is built by a call (0x005389F0)
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
-extern "C" __int64 __cdecl _time64(__int64 *timer);
 
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 
@@ -156,6 +152,10 @@ unsigned int __cdecl DefinePlayerStruct(Gff4::RootedFile *builder);
 } // namespace Gff4
 
 extern const double DAT_00ADE210;
+extern const unsigned int DAT_00AF0440;
+extern const unsigned int DAT_00AF0444;
+extern const int DAT_00AF0454;
+extern const unsigned int DAT_00AF0458;
 
 // FUNCTION: 0x00899700
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
@@ -196,14 +196,12 @@ bool SaveGame::IsFileValid()
     return true;
 }
 
-// From src/Save/0x00642BE0_SaveGame_PlayersFolder.cpp
 // FUNCTION: 0x00642BE0
 ECBase::ECString __cdecl SaveGame::PlayersFolder()
 {
     return ECBase::ECString(ECFileAccess::Aliases::Get()->Find(L"PLAYERS"));
 }
 
-// From src/Save/0x00642C70_SaveGame_SlotPrefix.cpp
 // FUNCTION: 0x00642C70
 ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
 {
@@ -222,7 +220,6 @@ ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
     }
 }
 
-// From src/Resources/0x00642D10_Gff4_BlockRef_ResolveStruct.cpp
 // FUNCTION: 0x00642D10
 Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
 {
@@ -249,7 +246,6 @@ Gff4::BlockRef *Gff4::GenericBlockRef::ResolveStruct(Gff4::BlockRef *out)
     return out;
 }
 
-// From src/Resources/0x00642D90_Gff4_BlockRef_AllocateReferenced.cpp
 // FUNCTION: 0x00642D90
 void Gff4::Handle::AllocateReferenced()
 {
@@ -257,7 +253,6 @@ void Gff4::Handle::AllocateReferenced()
     block->SetChild(blockOffset, p);
 }
 
-// From src/Resources/0x00642DC0_Gff4_BlockRef_IsReferenceNull.cpp
 // FUNCTION: 0x00642DC0
 bool Gff4::Handle::IsReferenceNull()
 {
@@ -269,10 +264,9 @@ bool Gff4::Handle::IsReferenceNull()
 // FUNCTION: 0x00642DF0
 void Gff4::Block::WriteUInt64(unsigned int offset, const unsigned long long *value)
 {
-    *(unsigned long long *)(data + offset) = *value;
+    *reinterpret_cast<unsigned long long *>(data + offset) = *value;
 }
 
-// From src/Resources/0x00642E10_Gff4_BlockRef_GetTypeWord.cpp
 // FUNCTION: 0x00642E10
 int *Gff4::Handle::GetTypeWord(int *out)
 {
@@ -282,7 +276,6 @@ int *Gff4::Handle::GetTypeWord(int *out)
 
 // FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
 
-// From src/Save/0x00642E50_SaveGame_SaveGame.cpp
 // FUNCTION: 0x00642E50
 SaveGame::~SaveGame()
 {
@@ -308,7 +301,6 @@ SaveGame::~SaveGame()
     }
 }
 
-// From src/Save/0x00642EF0_SaveGame_GetCampaignStruct.cpp
 // FUNCTION: 0x00642EF0
 void SaveGame::GetCampaignStruct(Gff4::BlockRef *outHandle)
 {
@@ -331,7 +323,6 @@ void SaveGame::GetCampaignStruct(Gff4::BlockRef *outHandle)
     out->offset = 0;
 }
 
-// From src/Save/0x00642F60_SaveGame_GetPartyListStruct.cpp
 // FUNCTION: 0x00642F60
 void SaveGame::GetPartyListStruct(Gff4::BlockRef *outHandle)
 {
@@ -353,7 +344,6 @@ void SaveGame::GetPartyListStruct(Gff4::BlockRef *outHandle)
     outHandle->offset = 0;
 }
 
-// From src/Save/0x00642FD0_SaveGame_GetPlayerCharStruct.cpp
 // FUNCTION: 0x00642FD0
 void SaveGame::GetPlayerCharStruct(Gff4::BlockRef *outHandle)
 {
@@ -375,7 +365,6 @@ void SaveGame::GetPlayerCharStruct(Gff4::BlockRef *outHandle)
     outHandle->offset = 0;
 }
 
-// From src/Save/0x00643040_SaveGame_GetGameStateStruct.cpp
 // FUNCTION: 0x00643040
 void SaveGame::GetGameStateStruct(Gff4::BlockRef *outHandle)
 {
@@ -397,7 +386,6 @@ void SaveGame::GetGameStateStruct(Gff4::BlockRef *outHandle)
     outHandle->offset = 0;
 }
 
-// From src/Save/0x006430B0_SaveGame_GetVersionStruct.cpp
 // FUNCTION: 0x006430B0
 Gff4::BlockRef *SaveGame::GetVersionStruct(Gff4::BlockRef *outHandle)
 {
@@ -420,7 +408,6 @@ Gff4::BlockRef *SaveGame::GetVersionStruct(Gff4::BlockRef *outHandle)
     return outHandle;
 }
 
-// From src/Save/0x00643120_SaveGame_GetMetaRootStruct.cpp
 // FUNCTION: 0x00643120
 void SaveGame::GetMetaRootStruct(Gff4::BlockRef *outHandle)
 {
@@ -438,7 +425,6 @@ void SaveGame::GetMetaRootStruct(Gff4::BlockRef *outHandle)
     outHandle->offset = 0;
 }
 
-// From src/Save/0x00643180_SaveGame_GetRootStruct.cpp
 // FUNCTION: 0x00643180
 Gff4::BlockRef SaveGame::GetRootStruct()
 {
@@ -449,7 +435,6 @@ Gff4::BlockRef SaveGame::GetRootStruct()
     return Gff4::BlockRef(0, 0, 0);
 }
 
-// From src/Save/0x006431B0_SaveGame_GetStorySoFarStruct.cpp
 // FUNCTION: 0x006431B0
 void SaveGame::GetStorySoFarStruct(Gff4::BlockRef *outHandle)
 {
@@ -545,7 +530,6 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
     return Gff4::Handle(0);
 }
 
-// From src/Resources/0x00643390_Gff4_BlockRef_SetUInt64.cpp
 // FUNCTION: 0x00643390
 void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &value)
 {
@@ -573,7 +557,7 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &v
 // FUNCTION: 0x00643400
 unsigned long long Gff4::Block::ReadUInt64(Gff4::Block *file, int offset)
 {
-    return *(const unsigned long long *)(file->data + offset);
+    return *reinterpret_cast<const unsigned long long *>(file->data + offset);
 }
 
 // FUNCTION: 0x00643420
@@ -613,7 +597,6 @@ fail:
     return Gff4::BlockRef(0, 0, Gff4::TypeWord(0));
 }
 
-// From src/Save/0x006434F0_SaveGame_StampVersion.cpp
 // FUNCTION: 0x006434F0
 void SaveGame::StampVersion()
 {
@@ -654,7 +637,6 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
     }
 }
 
-// From src/Game/0x006435C0_CreatureProperties_GetTotal.cpp
 // FUNCTION: 0x006435C0
 float CreatureProperties::GetTotal(unsigned int id)
 {
@@ -866,7 +848,6 @@ missing:
     return out;
 }
 
-// From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
 void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b)
 {
@@ -903,7 +884,6 @@ void SaveGame::ForScript_LogStoryEvent(unsigned int a, const ECBase::ECString *b
     }
 }
 
-// From src/Save/0x00643D00_SaveGame_CharacterSavesFolder.cpp
 // FUNCTION: 0x00643D00
 ECBase::ECString __cdecl SaveGame::CharacterSavesFolder(const ECBase::ECString *characterFolder)
 {
@@ -923,7 +903,6 @@ ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character,
     return result;
 }
 
-// From src/Resources/0x00643ED0_Gff4_BlockRef_GetUInt64.cpp
 // FUNCTION: 0x00643ED0
 unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, const unsigned long long &defaultValue)
 {
@@ -946,6 +925,13 @@ void Gff4::FileHeader::SetPlatform(int value)
 static inline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
+}
+
+// GOG passes a single zero word for both defaults. If a field is missing, the
+// getter reads beyond that word when it copies the timestamp or string.
+template <class T> static inline const T &StoryDefault(const unsigned int &word = 0)
+{
+    return reinterpret_cast<const T &>(word);
 }
 
 static inline unsigned int GetDword(Gff4::BlockRef &r, unsigned int id, unsigned int def)
@@ -1006,8 +992,6 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             root->SetAttribute("Module", g_clientExoApp->GetModule()->ForScript_GetName().ToUtf8().c_str());
         }
     }
-    // The executable passes one zero dword by reference for both the timestamp and string
-    // defaults in these loops. A missing field would make the callee read beyond that word.
     Gff4::BlockRef record;
     Gff4::BlockRef events;
     story.GetStructListField(&events, Gff4::FieldId::SavegameStorySoFarEventList);
@@ -1021,11 +1005,10 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             ECBase::ECString utc;
             int id = GetDword(record, Gff4::FieldId::SavegameStorySoFarEventID, 0u);
             int playTime = GetDword(record, Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
-            unsigned long long timestamp = record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC,
-                                                            *(const unsigned long long *)&((const unsigned int &)0u));
+            unsigned long long timestamp =
+                record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, StoryDefault<unsigned long long>());
             ECBase::ECString screenshot =
-                record.GetStringById(Gff4::FieldId::SavegameStorySoFarScreenshot,
-                                     reinterpret_cast<const ECBase::ECString &>((const int &)0));
+                record.GetStringById(Gff4::FieldId::SavegameStorySoFarScreenshot, StoryDefault<ECString>());
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -1050,8 +1033,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             ECBase::ECString utc;
             int id = GetDword(record, Gff4::FieldId::SavegameStorySoFarEventID, 0u);
             int playTime = GetDword(record, Gff4::FieldId::SavegameStorySoFarGameTime, 0u);
-            unsigned long long timestamp = record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC,
-                                                            *(const unsigned long long *)&((const unsigned int &)0u));
+            unsigned long long timestamp =
+                record.GetUInt64(Gff4::FieldId::SavegameStorySoFarUTC, StoryDefault<unsigned long long>());
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -1059,8 +1042,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             event->SetAttribute("utc", utc.ToUtf8().c_str());
             event->SetAttribute("L", heroLevel);
             TiXmlElement *data = new TiXmlElement("LevelData");
-            ECBase::ECString area = record.GetStringById(Gff4::FieldId::SavegameStorySoFarArea,
-                                                         reinterpret_cast<const ECBase::ECString &>((const int &)0));
+            ECBase::ECString area =
+                record.GetStringById(Gff4::FieldId::SavegameStorySoFarArea, StoryDefault<ECString>());
             int level = GetDword(record, Gff4::FieldId::SavegameStorySoFarLevel, 0u);
             int money = GetDword(record, Gff4::FieldId::SavegameStorySoFarMoney, 0u);
             int currentHealth = GetDword(record, Gff4::FieldId::SavegameStorySoFarCurrentHealth, 0u);
@@ -1118,12 +1101,12 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                         TiXmlElement *slotEl = new TiXmlElement("Slot");
                         slotEl->SetAttribute("Index",
                                              GetDword(itemEntry, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, 0u));
-                        slotEl->SetAttribute(
-                            "ResRef", itemEntry
-                                          .GetStringById(Gff4::FieldId::SavegameStorySoFarEquipmentResRef,
-                                                         reinterpret_cast<const ECBase::ECString &>((const int &)0))
-                                          .ToUtf8()
-                                          .c_str());
+                        slotEl->SetAttribute("ResRef",
+                                             itemEntry
+                                                 .GetStringById(Gff4::FieldId::SavegameStorySoFarEquipmentResRef,
+                                                                StoryDefault<ECString>())
+                                                 .ToUtf8()
+                                                 .c_str());
                         slotEl->SetAttribute(
                             "StackSize", GetDword(itemEntry, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, 0u));
                         equipped->LinkEndChild(slotEl);
@@ -1204,20 +1187,6 @@ ECBase::ECString SaveGame::GetCampaignResource()
     return g_emptyString;
 }
 
-#ifdef CopyFile
-#undef CopyFile
-#endif
-
-namespace ECFileAccess
-{
-bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
-
-}
-
-extern const unsigned int DAT_00AF0444;
-
-extern const unsigned int DAT_00AF0458;
-
 // FUNCTION: 0x006454D0
 bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
 {
@@ -1229,7 +1198,6 @@ bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
     return r;
 }
 
-// From src/Save/0x00645510_SaveGame_IsSupportedVersion.cpp
 // FUNCTION: 0x00645510
 bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
 {
@@ -1431,7 +1399,6 @@ ECBase::ECString __cdecl SaveGame::FindSave(const ECBase::ECString &character, i
     return result;
 }
 
-// From src/Save/0x00645FC0_SaveGame_CreateCharacterFolder.cpp
 // FUNCTION: 0x00645FC0
 bool SaveGame::CreateCharacterFolder()
 {
@@ -1480,10 +1447,6 @@ bool SaveGame::LoadFromSlot(ECBase::ECString *character, int slot, int kind)
     }
     return false;
 }
-
-extern const unsigned int DAT_00AF0440;
-
-extern const int DAT_00AF0454;
 
 // FUNCTION: 0x00646280
 void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECString *copyToPath)
@@ -1612,11 +1575,12 @@ void SaveGame::RecordStorySoFarLevelUp()
         SetInt(entry, Gff4::FieldId::SavegameStorySoFarMoney, total);
     }
     CreatureProperties &properties = stats->properties;
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentHealth, int(PropertyValue(properties, 7, true)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalHealth, int(PropertyValue(properties, 7, false)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentStamina, int(PropertyValue(properties, 8, true)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalStamina, int(PropertyValue(properties, 8, false)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentXP, int(PropertyValue(properties, 19, false)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentHealth, static_cast<int>(PropertyValue(properties, 7, true)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalHealth, static_cast<int>(PropertyValue(properties, 7, false)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentStamina,
+           static_cast<int>(PropertyValue(properties, 8, true)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalStamina, static_cast<int>(PropertyValue(properties, 8, false)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentXP, static_cast<int>(PropertyValue(properties, 19, false)));
     BlockRef spells;
     entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
     if (spells.block)
@@ -1656,9 +1620,9 @@ void SaveGame::RecordStorySoFarLevelUp()
             if (attribute.block)
             {
                 SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeBase,
-                       int(properties.GetBase(attributeIds[i])));
+                       static_cast<int>(properties.GetBase(attributeIds[i])));
                 SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeModifier,
-                       int(properties.GetModifier(attributeIds[i])));
+                       static_cast<int>(properties.GetModifier(attributeIds[i])));
             }
         }
     }
@@ -1784,7 +1748,6 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
     return false;
 }
 
-// From src/Save/0x00647710_SaveGame_BuildMetaTemplate.cpp
 // FUNCTION: 0x00647710
 unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile *file)
 {
@@ -1805,7 +1768,6 @@ unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile *file)
     return file->CommitRootBlock();
 }
 
-// From src/Save/0x006478B0_SaveGame_BuildGameStateTemplate.cpp
 // FUNCTION: 0x006478B0
 unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
 {
@@ -1818,7 +1780,6 @@ unsigned int SaveGame::BuildGameStateTemplate(Gff4::RootedFile *file)
     return file->AddTemplate(&tmpl);
 }
 
-// From src/Save/0x00647990_SaveGame_BuildVersionTemplate.cpp
 // FUNCTION: 0x00647990
 unsigned int SaveGame::BuildVersionTemplate(Gff4::RootedFile *file)
 {
@@ -1829,7 +1790,6 @@ unsigned int SaveGame::BuildVersionTemplate(Gff4::RootedFile *file)
     return file->AddTemplate(&tmpl);
 }
 
-// From src/Save/0x00647A60_SaveGame_BuildStoryEventTemplate.cpp
 // FUNCTION: 0x00647A60
 unsigned int SaveGame::BuildStoryEventTemplate(Gff4::RootedFile *file)
 {
@@ -1841,7 +1801,6 @@ unsigned int SaveGame::BuildStoryEventTemplate(Gff4::RootedFile *file)
     return file->AddTemplate(&tmpl);
 }
 
-// From src/Save/0x00647B40_SaveGame_BuildStoryLevelUpTemplate.cpp
 // FUNCTION: 0x00647B40
 unsigned int SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile *file)
 {
@@ -1879,7 +1838,6 @@ unsigned int SaveGame::BuildStoryLevelUpTemplate(Gff4::RootedFile *file)
     return file->AddTemplate(&root);
 }
 
-// From src/Save/0x00647ED0_SaveGame_BuildAddInTemplate.cpp
 // FUNCTION: 0x00647ED0
 unsigned int SaveGame::BuildAddInTemplate(Gff4::RootedFile *file)
 {
@@ -1917,7 +1875,6 @@ void SaveGame::CreateMetaFile()
     }
 }
 
-// From src/Save/0x00648110_SaveGame_WriteMetadata.cpp
 // FUNCTION: 0x00648110
 void SaveGame::WriteMetadata(ECBase::ECString *saveName)
 {
@@ -2077,7 +2034,6 @@ bool SaveGame::PrepareTemplates()
     return ok;
 }
 
-// From src/Save/0x006488A0_SaveGame_ParseData.cpp
 // FUNCTION: 0x006488A0
 bool SaveGame::ParseData()
 {
@@ -2124,7 +2080,6 @@ bool SaveGame::ParseData()
     return ok;
 }
 
-// From src/Save/0x006489A0_SaveGame_CreateFile.cpp
 // FUNCTION: 0x006489A0
 void SaveGame::CreateFile()
 {

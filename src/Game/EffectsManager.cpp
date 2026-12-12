@@ -2,9 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
-#define DAO_ANIMBASE_CLASS_DECLARED
-#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
-#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
 #include "EffectsManager.h"
 #include "CClientExoApp.h"
@@ -48,28 +45,9 @@ extern const float kEffectsManagerMaxVisualParam = 80.0f;               // 0x00B
 
 extern CClientOptions *g_ClientOptions;
 
-class DeathRemoveMatchers : public EffectMatcherVector
-{
-  public:
-    __forceinline DeathRemoveMatchers(EffectMatcher &matcher, EffectMatcher::Predicate fn, int value, bool flag)
-        : EffectMatcherVector(0)
-    {
-        matcher.fn = fn;
-        matcher.arg = value;
-        matcher.flag = flag;
-        push_back(matcher);
-    }
-};
+template __declspec(noinline) bool std::vector<CGameEffect *>::empty() const;
 
 extern CRules *g_rules;
-
-namespace Gff4 { class BlockRef; }
-namespace Math { class Vector4f; }
-#undef DAO_ANIMBASE_CLASS_DECLARED
-
-extern CClientExoApp *g_clientExoApp;
-
-extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 // FUNCTION: 0x0075A0A0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
@@ -323,7 +301,7 @@ bool SEffectsHolder::HasTopDeathEffect(bool requireFlag3)
 bool SEffectsHolder::IsHolderCreator(CGameEffect *effect)
 {
     int c = effect->creatorId;
-    return c == (int)Get();
+    return c == static_cast<int>(Get());
 }
 
 // FUNCTION: 0x0079F510
@@ -340,10 +318,8 @@ void SEffectsHolder::GetVisualParams(CGameEffect *self, VisualEffectParams *para
     CDataArrays *a = &self->engineParams;
     if (a->GetInteger(4) != 0)
     {
-        float local[4];
-        float w = 1.0f;
-        void *t = ((Math::VectorUA4f *)local)->SetFromVector3W(&a->GetVector(3)->x, w);
-        param_2->SetTint(t);
+        Math::VectorUA4f tint;
+        param_2->SetTint(tint.SetFromVector3W(&a->GetVector(3)->x, 1.0f));
     }
     float s = a->GetFloat(3);
     param_2->scale = s;
@@ -370,8 +346,7 @@ void EffectsManager::ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcher
     for (unsigned i = 0; i < effects.size(); i++)
     {
         CGameEffect *effect = effects[i];
-        if (effect != 0 && filter->MatchesAll(effect) &&
-            (this->*callback)(holder, effect) == 1)
+        if (effect != 0 && filter->MatchesAll(effect) && (this->*callback)(holder, effect) == 1)
         {
             list->RemoveEffect(&effect);
             changed = true;
@@ -389,7 +364,7 @@ bool SEffectsHolder::HasEffectOfType(int type)
 {
     EffectMatcherVector matchers(0);
     matchers.push_back(EffectMatcher(&EffectMatcherVector::TypeIs, type, 0));
-    ECBase::ECDynArray<void *> pattern(0);
+    ECBase::ECDynArray<CGameEffect *> pattern(0);
     if (this->GetEffectList() != 0)
     {
         this->GetEffectList()->CollectEffectsMatchingPattern(&pattern, &matchers);
@@ -551,7 +526,7 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
 
 // From src/Game/0x0079FC10_EffectsManager_StartEffectVisual.cpp
 // FUNCTION: 0x0079FC10
-void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, Math::Vector4f * flag)
+void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, Math::Vector4f *flag)
 {
     if (effect->engineParams.GetInteger(2) > 0 && effect->invalid == 0 &&
         EffectsHolder::ShouldStartEffectVisual(effect, holder))
@@ -587,12 +562,6 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
     }
 }
 
-template <class T> static bool CallVectorEmpty(const std::vector<T> *v)
-{
-    __pragma(inline_depth(0)) bool b = v->empty();
-    __pragma(inline_depth()) return b;
-}
-
 // From src/Game/0x0079FD80_EffectsHolder_HasSimulateDeath.cpp
 // FUNCTION: 0x0079FD80
 bool EffectsHolder::HasSimulateDeath(bool param_1)
@@ -611,10 +580,9 @@ bool EffectsHolder::HasSimulateDeath(bool param_1)
     t.flag = false;
     matchers.push_back(t);
     EffectList *list = vf04();
-    ECBase::ECDynArray<void *> result(0);
+    ECBase::ECDynArray<CGameEffect *> result(0);
     list->CollectEffectsMatchingPattern(&result, &matchers);
-    bool empty = CallVectorEmpty(&result);
-    return !empty;
+    return !result.empty();
 }
 
 // From src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp
@@ -634,8 +602,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                     EffectList *list = holder->GetEffectList();
                     if (list != 0)
                     {
-                        EffectMatcherVector filter(
-                            &EffectMatcherVector::AbilityIsInjury, 0, false);
+                        EffectMatcherVector filter(&EffectMatcherVector::AbilityIsInjury, 0, false);
                         filter.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
                         ECBase::ECDynArray<CGameEffect *> out(0);
                         list->CollectEffectsMatchingPattern(&out, &filter);
@@ -776,8 +743,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
             {
                 StartEffectVisual(holder, effect, &position);
                 unsigned areaOfEffectId = effect->aoeObjectId;
-                CCAreaOfEffectObject *found =
-                    g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId);
+                CCAreaOfEffectObject *found = g_clientExoApp->GetAreaOfEffectObjectById(areaOfEffectId);
                 if (found != 0 && found->attachedToId == -1)
                 {
                     found->AttachToObject(ownerId);
@@ -937,8 +903,9 @@ void SEffectsHolder::StopAllEffectVisuals()
     }
     if (mgr)
     {
-        VisualEffectMatchers filter;
-        mgr->ForEachMatchingEffect(this, &filter.matchers, &EffectsManager::RemoveVisualEffectKeep);
+        EffectMatcher matcher;
+        EffectMatcherVector filter(matcher, &EffectMatcherVector::InvalidWordIs, 0, false);
+        mgr->ForEachMatchingEffect(this, &filter, &EffectsManager::RemoveVisualEffectKeep);
     }
 }
 
@@ -1183,7 +1150,7 @@ void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bo
             matcherVector->push_back(EffectMatcher(&EffectMatcherVector::DurationTypeIs, 5, true));
             matcherVector->push_back(EffectMatcher(&EffectMatcherVector::DurationTypeIs, 4, true));
         }
-        mgr->EndMatchingEffects((SEffectsHolder *)this, matcherVector);
+        mgr->EndMatchingEffects(static_cast<SEffectsHolder *>(this), matcherVector);
     }
 }
 
@@ -1191,8 +1158,9 @@ void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bo
 // FUNCTION: 0x007A0D30
 void SEffectsHolder::RemoveDeathEffects()
 {
-    DeathEffectMatchers matchers;
-    RemoveMatchingEffects(&matchers.matchers, true);
+    EffectMatcher matcher;
+    EffectMatcherVector matchers(matcher, &EffectMatcherVector::DurationTypeIs, 6, false);
+    RemoveMatchingEffects(&matchers, true);
 }
 
 // From src/Game/0x007A0DC0_EffectsHolder_RemoveSyncEffects.cpp
@@ -1394,7 +1362,7 @@ int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect
 {
     RaiseRemoveEffect(holder, effect);
     EffectMatcher matcher;
-    DeathRemoveMatchers matchers(matcher, &EffectMatcherVector::DurationTypeIs, 5, false);
+    EffectMatcherVector matchers(matcher, &EffectMatcherVector::DurationTypeIs, 5, false);
     matcher.fn = &EffectMatcherVector::TypeIs;
     matcher.arg = EffectTypeVisual;
     matcher.flag = false;
@@ -1475,7 +1443,8 @@ void SEffectsHolder::RemoveAllEffects()
 // FUNCTION: 0x007A1740
 void SEffectsHolder::RemoveEffectById(int effectId)
 {
-    IdMatchers matchers(effectId);
+    EffectMatcher matcher;
+    EffectMatcherVector matchers(matcher, &EffectMatcherVector::IdIs, effectId, false);
     RemoveMatchingEffects(&matchers, false);
 }
 
@@ -1511,8 +1480,8 @@ void SEffectsHolder::UpdateEffects()
 // FUNCTION: 0x007A1820
 void EffectsManager::InitHandlerTables()
 {
-    applyHandlers = (Handler *)::operator new(0x30);
-    removeHandlers = (Handler *)::operator new(0x30);
+    applyHandlers = static_cast<Handler *>(::operator new(sizeof(Handler) * 12));
+    removeHandlers = static_cast<Handler *>(::operator new(sizeof(Handler) * 12));
     for (int i = 0; i < 12; ++i)
     {
         applyHandlers[i] = 0;

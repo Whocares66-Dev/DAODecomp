@@ -4,19 +4,13 @@
 #include "Animation/ModelAnimation.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialObject.h"
-#include "Graphics/MaterialPixelShader.h"
 #include "Graphics/MaterialState.h"
 #include "Graphics/Texture.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "Graphics/MaterialVertexShader.h"
 #include "GraphicsStructures/Morph.h"
 #include "Multithreading/SynchSafePointerBodies.h"
-
-namespace Graphics
-{
-class MaterialShader;
-}
+#include "Multithreading/SynchSafePointerAssign.h"
 
 namespace Multithreading
 {
@@ -32,14 +26,6 @@ template <> void SynchSafePointer<void>::CopyFrom(const SynchSafePointer &other)
 template <> SynchSafePointer<void>::~SynchSafePointer();
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(void *object);
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(const SynchSafePointer &other);
-
-template <> SynchSafePointer<Graphics::MaterialShader>::SynchSafePointer(Graphics::MaterialShader *object);
-template <> void SynchSafePointer<Graphics::MaterialShader>::CopyFrom(const SynchSafePointer &other);
-template <> SynchSafePointer<Graphics::MaterialShader>::~SynchSafePointer();
-template <> void SynchSafePointer<Graphics::MaterialShader>::MakeStrong();
-template <>
-SynchSafePointer<Graphics::MaterialShader> &SynchSafePointer<Graphics::MaterialShader>::operator=(
-    Graphics::MaterialShader *object);
 } // namespace Multithreading
 
 // Targets with the vbptr at +4 use the Remove and const AddHolder entry points.
@@ -62,23 +48,9 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer(Gr
 }
 
 // The +4 vbptr family uses the const AddHolder at 0x004F45B0 and Remove at
-// 0x00538C90. The pixel shader uses the +0x30 family like the vertex shader.
+// 0x00538C90.
 namespace Multithreading
 {
-
-template <class T> SynchSafePointer<T> &SynchSafePointer<T>::operator=(const SynchSafePointer &other)
-{
-    if (target != other.target)
-    {
-        if (target != 0)
-            target->Remove((unsigned int)this, weak);
-        target = other.target;
-        weak = other.weak;
-        if (target != 0)
-            static_cast<const T *>(target)->AddHolder(this, weak);
-    }
-    return *this;
-}
 
 template <class T> static inline void RegisterStrong(SynchSafePointer<T> *holder, T *object)
 {
@@ -104,7 +76,7 @@ template <class T> static inline SynchSafePointer<T> &AssignPtrStrong(SynchSafeP
     if (holder->target != object)
     {
         if (holder->target != 0)
-            holder->target->Remove(reinterpret_cast<unsigned int>(holder), holder->weak);
+            holder->target->Remove(holder, holder->weak);
         holder->target = object;
         holder->weak = false;
         if (object != 0)
@@ -117,7 +89,7 @@ template <class T> static inline void Unregister(SynchSafePointer<T> *holder)
 {
     T *target = holder->target;
     if (target)
-        target->Remove(reinterpret_cast<unsigned int>(holder), holder->weak);
+        target->Remove(holder, holder->weak);
     holder->target = 0;
 }
 
@@ -281,10 +253,7 @@ template <> SynchSafePointer<GraphicsStructures::Morph>::~SynchSafePointer()
     Unregister(this);
 }
 
-// Explicit instantiations for concrete +0x04 vbptr targets (MakeWeak/MakeStrong/operator=(const&)).
-// (Ctor(void*)/CopyFrom/operator=(T*)/Release/~dtor are specialized above to call Bucket B const AddHolder/Remove;
-// Morph::CopyFrom/Release are in TemplateInstantiations.cpp;
-// Texture/Mesh/Morph/MaterialState/ObjectBlueprint::operator=(const&) are in MaterialObjectInstance.cpp.)
+// The +4 family uses Remove and the const AddHolder for copy assignment too.
 template void SynchSafePointer<Animation::AnimationTree>::MakeWeak();
 template void SynchSafePointer<Animation::AnimationTree>::MakeStrong();
 template SynchSafePointer<Animation::AnimationTree> &SynchSafePointer<Animation::AnimationTree>::operator=(
@@ -315,76 +284,6 @@ template void SynchSafePointer<GraphicsStructures::Mesh>::MakeStrong();
 
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeWeak();
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeStrong();
-
-// Explicit instantiations for concrete +0x30 vbptr shader targets.
-template SynchSafePointer<Graphics::MaterialPixelShader>::~SynchSafePointer();
-template void SynchSafePointer<Graphics::MaterialPixelShader>::CopyFrom(
-    const SynchSafePointer<Graphics::MaterialPixelShader> &);
-template void SynchSafePointer<Graphics::MaterialPixelShader>::MakeWeak();
-template SynchSafePointer<Graphics::MaterialPixelShader> &SynchSafePointer<Graphics::MaterialPixelShader>::operator=(
-    Graphics::MaterialPixelShader *);
-
-// Graphics::MaterialShader is the abstract base of MaterialVertexShader and MaterialPixelShader;
-// both concrete subclasses place SynchSafePointerList at +0x30 with the same vbtable (0x00AF40C8).
-// (operator=(const&) is already specialized in MaterialShaderManager.cpp.)
-static inline Graphics::MaterialPixelShader *AsConcreteShader(Graphics::MaterialShader *shader)
-{
-    return static_cast<Graphics::MaterialPixelShader *>(shader);
-}
-
-template <> SynchSafePointer<Graphics::MaterialShader>::SynchSafePointer(Graphics::MaterialShader *object)
-{
-    target = object;
-    weak = false;
-    if (target != 0)
-        AsConcreteShader(target)->AddHolder(this, false);
-}
-
-template <> void SynchSafePointer<Graphics::MaterialShader>::CopyFrom(const SynchSafePointer &other)
-{
-    if (this != &other)
-    {
-        target = other.target;
-        weak = other.weak;
-        if (target != 0)
-            AsConcreteShader(target)->AddHolder(this, weak);
-    }
-}
-
-template <> SynchSafePointer<Graphics::MaterialShader>::~SynchSafePointer()
-{
-    Graphics::MaterialShader *t = target;
-    if (t != 0)
-        AsConcreteShader(t)->RemoveHolder((unsigned int)this, weak);
-    target = 0;
-}
-
-template <> void SynchSafePointer<Graphics::MaterialShader>::MakeStrong()
-{
-    if (weak == true)
-    {
-        Graphics::MaterialShader *t = target;
-        weak = false;
-        if (t != 0)
-            AsConcreteShader(t)->AcquireStrong();
-    }
-}
-
-template <>
-SynchSafePointer<Graphics::MaterialShader> &SynchSafePointer<Graphics::MaterialShader>::operator=(
-    Graphics::MaterialShader *object)
-{
-    if (target != object)
-    {
-        if (target != 0)
-            AsConcreteShader(target)->RemoveHolder((unsigned int)this, weak);
-        target = object;
-        weak = false;
-        if (object != 0)
-            AsConcreteShader(object)->AddHolder(this, false);
-    }
-    return *this;
-}
 
 // Type-erased holders (SynchSafePointer<int>, SynchSafePointer<void>, SynchSafePointer<::ObjectNode>)
 // point to targets in the +0x04 vbptr family (Texture, Morph, AnimationTree, ObjectBlueprint, etc.),
@@ -422,7 +321,7 @@ template <class T> static inline void ErasedRelease(SynchSafePointer<T> *holder)
 {
     T *t = holder->target;
     if (t != 0)
-        AsErasedTarget(t)->Remove((unsigned int)holder, holder->weak);
+        AsErasedTarget(t)->Remove(holder, holder->weak);
     holder->target = 0;
 }
 
@@ -441,7 +340,7 @@ template <class T> static inline SynchSafePointer<T> &ErasedAssignPtr(SynchSafeP
     if (holder->target != object)
     {
         if (holder->target != 0)
-            AsErasedTarget(holder->target)->Remove((unsigned int)holder, holder->weak);
+            AsErasedTarget(holder->target)->Remove(holder, holder->weak);
         holder->target = object;
         holder->weak = false;
         if (object != 0)
@@ -456,7 +355,7 @@ static inline SynchSafePointer<T> &ErasedAssignRef(SynchSafePointer<T> *holder, 
     if (holder->target != other.target)
     {
         if (holder->target != 0)
-            AsErasedTarget(holder->target)->Remove((unsigned int)holder, holder->weak);
+            AsErasedTarget(holder->target)->Remove(holder, holder->weak);
         holder->target = other.target;
         holder->weak = other.weak;
         if (holder->target != 0)

@@ -6,11 +6,12 @@
 #include "GRenderer.h"
 #include "GContainers.h"
 #include "GStroker.h"
-class GFxShapeBase;
 
 #ifndef GFC_NO_GLYPH_CACHE
 #include "GFxGlyphCache.h"
 #endif
+
+class GFxShapeBase;
 
 struct GFxBatchPackageData : public GNewOverrideBase
 {
@@ -250,11 +251,11 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
 #endif
     }
 
-    GFxShapeCharacterDef *GetGlyphShape(GFxFontResource *font, UInt index, UInt glyphSize, bool fauxBold,
-                                        bool fauxItalic, GFxLog *log);
+    GFxShapeNoStyles *GetGlyphShape(GFxFontResource *font, UInt index, UInt glyphSize, bool fauxBold, bool fauxItalic,
+                                    GFxLog *log);
 
-    GFxShapeCharacterDef *GetGlyphShape_NoLock(GFxFontResource *font, UInt index, UInt glyphSize, bool fauxBold,
-                                               bool fauxItalic, GFxLog *log);
+    GFxShapeNoStyles *GetGlyphShape_NoLock(GFxFontResource *font, UInt index, UInt glyphSize, bool fauxBold,
+                                           bool fauxItalic, GFxLog *log);
 
     const GRectF &AdjustBounds(GRectF *bounds, bool fauxBold, bool fauxItalic) const;
 
@@ -268,7 +269,7 @@ class GFxFontCacheManagerImpl : public GNewOverrideBase
 
     void setRenderer(GRenderer *pRenderer);
     bool resolveTextureGlyph(GFxBatchPackageData::GlyphVerifier *gv, const GFxGlyphParam &gp, bool canUseRaster,
-                             const GFxShapeCharacterDef *shape, GFxDisplayContext &context, bool canUseTgd);
+                             const GFxShapeBase *shape, GFxDisplayContext &context, bool canUseTgd);
 
     void fillBatchPackage(GFxBatchPackageData *pd, const GFxTextLineBuffer::Iterator &linesIt,
                           GFxDisplayContext &context, const GPointF &lnOffset, GFxLineBufferGeometry *geom,

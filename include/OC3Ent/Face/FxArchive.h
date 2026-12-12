@@ -39,12 +39,12 @@ class FxArchive
     unsigned int FindObject(const FxObject *object);                   // 0x00A0E220
     FxRefString **GetNameTableEntry(unsigned int index);               // 0x00A0E250
     unsigned int AddObject(FxObject *object, unsigned int index);      // 0x00A0E590
-    unsigned short SerializeClassVersion(const char *className, unsigned int arg1,
-                                         unsigned short arg2); // 0x00A0F520
-    FxArchive &operator<<(unsigned int &value);                // 0x00A0E350
+    unsigned short SerializeClassVersion(const char *className, bool update,
+                                         unsigned short value); // 0x00A0F520
+    FxArchive &operator<<(unsigned int &value);                 // 0x00A0E350
     // Finds a name's string in the name directory, appending it when absent;
     // returns its index (-1 for none).
-    int AddName(const FxString *name); // 0x00A0F010
+    int AddName(FxString *name); // 0x00A0F010
 
     __forceinline bool IsLoading() const
     {
@@ -103,7 +103,7 @@ class FxArchive
     unsigned int licenseeNameLength;        // +0x18
     char *licenseeProjectName;              // +0x1C
     unsigned int licenseeProjectNameLength; // +0x20
-    unsigned int licenseeVersion;                  // +0x24
+    unsigned int licenseeVersion;           // +0x24
     struct NameEntry
     {
         explicit NameEntry(const FxString &text); // 0x00A0E530

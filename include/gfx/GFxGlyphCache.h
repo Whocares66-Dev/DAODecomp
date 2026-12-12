@@ -13,7 +13,6 @@
 #include "GFxLog.h"
 
 class GFxFontResource;
-class GFxShapeCharacterDef;
 class GFxShapeBase;
 class GFxGlyphRaster;
 
@@ -390,8 +389,8 @@ class GFxGlyphRasterCache : public GNewOverrideBase
                         const GFxGlyphParam &textParam, GFxGlyphParam *glyphParam, UInt16 *subpixelSize,
                         UInt16 *glyphScale) const;
 
-    GFxGlyphNode *GetGlyph(GRenderer *ren, const GFxGlyphParam &gp, bool canUseRaster,
-                           const GFxShapeCharacterDef *shape, UInt subpixelSize, GFxLog *log);
+    GFxGlyphNode *GetGlyph(GRenderer *ren, const GFxGlyphParam &gp, bool canUseRaster, const GFxShapeBase *shape,
+                           UInt subpixelSize, GFxLog *log);
     GTexture *GetGlyphTexture(const GFxGlyphNode *glyphArg) const
     {
         return Textures[glyphArg->pSlot->TextureId & ~GFxGlyphDynaSlot::Mask].pTexture;

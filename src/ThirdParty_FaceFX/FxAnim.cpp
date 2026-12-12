@@ -1,4 +1,5 @@
 #include "dao_vc8_intrin.h"
+#include <float.h>
 #include "OC3Ent/Face/FxClass.h"
 #include <new>
 #include "OC3Ent/Face/FxAnim.h"
@@ -11,18 +12,9 @@ namespace OC3Ent
 namespace Face
 {
 
-
 FxClass *g_fxAnimClass;
 FxClass *g_fxAnimGroupClass;
 extern FxClass *g_fxNamedObjectClass;
-
-void ConstructAtFxAnimCurve(FxAnimCurve *curve);
-
-template <class T> static void SerializeCurve(T *element, FxArchive &archive)
-{
-    element->Serialize(archive);
-}
-
 
 FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
 {
@@ -73,20 +65,20 @@ void FxArchive::ByteSwap32Array(void *buffer, unsigned int count)
 // FUNCTION: 0x00A0C7E0
 void FxAnim::FindBounds()
 {
-    startTime = 3.4028234663852886e+38f;
-    endTime = 1.1754943508222875e-38f;
+    startTime = FLT_MAX;
+    endTime = FLT_MIN;
     float low = 0.0f, high = 0.0f;
-    unsigned count = curves.count;
+    unsigned count = curves.Length();
 
     for (unsigned i = 0; i < count; ++i)
     {
-        curves.data[i].GetRange(&low, &high);
+        curves[i].GetRange(&low, &high);
         float a = low < startTime ? low : startTime;
         startTime = a;
         float b = high > endTime ? high : endTime;
         endTime = b;
     }
-    if (3.4028234663852886e+38 == startTime && 1.1754943508222875e-38 == endTime)
+    if (FLT_MAX == startTime && FLT_MIN == endTime)
     {
         startTime = 0.0f;
         endTime = 1.0f;
@@ -104,7 +96,7 @@ void FxArchive::SerializePODArray(void *buf, unsigned int count)
 {
     if (active)
     {
-        bool writing = (mode == 4 || mode == 2 || mode == 3);
+        bool writing = IsSaving();
         if (writing)
         {
             if (byteOrder == 1)
@@ -163,26 +155,21 @@ template <> FxArray<FxAnimCurve>::FxArray(const FxArray &other) : FxArrayStorage
     }
 }
 
-static inline void SerializeAnimCurve(FxAnimCurve *element, FxArchive &arc)
-{
-    element->Serialize(arc);
-}
-
 // FUNCTION: 0x00A0CA90
 template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned short version = 0;
-        arc.operator<<(version);
+        arc << version;
     }
     unsigned int length = count;
-    arc.operator<<(length);
-    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    arc << length;
+    bool saving = arc.IsSaving();
     if (saving)
     {
         for (unsigned int i = 0; i < length; ++i)
-            SerializeAnimCurve(data + i, arc);
+            SerializeArrayElement(data + i, arc);
     }
     if (!saving)
     {
@@ -234,22 +221,21 @@ template <> void FxArray<FxAnim::NamedValue>::Clear()
     FxAnim::NamedValue *end = data + count;
     for (FxAnim::NamedValue *element = data; element != end; ++element)
         if (element)
-            element->name.FxName::~FxName();
+            element->~FxAnimBoneWeight();
     FxFree(data, capacity * sizeof(*data));
     data = 0;
     count = 0;
     capacity = 0;
 }
 
-template <>
-FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
+template <> FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
 {
 }
 
 // FUNCTION: 0x00A0CD40
 template <> FxArray<FxAnimBoneWeight>::FxArray(const FxArray &other) : FxArrayStorage<FxAnimBoneWeight>(&other)
 {
-    for (; count < other.count;)
+    while (count < other.count)
     {
         const FxAnimBoneWeight *s = other.data + count;
         FxAnimBoneWeight *d = data + count;
@@ -261,7 +247,7 @@ template <> FxArray<FxAnimBoneWeight>::FxArray(const FxArray &other) : FxArraySt
 static inline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
 {
     archive.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
-    (archive << bone.name).operator<<(bone.value);
+    archive << bone.name << bone.value;
 }
 
 // FUNCTION: 0x00A0CE00
@@ -271,11 +257,11 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive
     {
         VersionSlot version;
         version.raw = 0;
-        archive.operator<<(version.value);
+        archive << version.value;
     }
     unsigned int length = count;
-    archive.operator<<(length);
-    bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
+    archive << length;
+    bool saving = archive.IsSaving();
     if (saving)
     {
         for (unsigned int i = 0; i < length; ++i)
@@ -363,42 +349,27 @@ template <> void FxArray<unsigned>::PushBack(const unsigned &value)
     FxPushBackPointer(*this, value);
 }
 
-template <> inline FxArray<unsigned int>::FxArray(DefaultConstruct)
-{
-    data = 0;
-    capacity = 0;
-    count = 0;
-}
-
 // FUNCTION: 0x00A0D330
 void FxAnim::Serialize(FxArchive &archive)
 {
-    FxArchive *ar = &archive;
     FxNamedObject::Serialize(archive);
-    unsigned short version = ar->SerializeClassVersion("FxAnim", 0, 0);
-    bool saving;
-    if (ar->mode == 4)
-        saving = true;
-    else if (ar->mode == 2 || ar->mode == 3)
-        saving = true;
-    else
-        saving = false;
-    if (saving)
+    unsigned short version = archive.SerializeClassVersion("FxAnim", 0, 0);
+    if (archive.IsSaving())
     {
         curves.Serialize(archive);
-        unsigned n = curves.count, total = 0;
+        unsigned n = curves.Length(), total = 0;
         FxArray<unsigned> counts;
         counts.Reserve(n);
         for (unsigned i = 0; i < n; i++)
         {
-            const unsigned c = curves.data[i].keys.count;
+            const unsigned c = curves[i].keys.Length();
             counts.PushBack(c);
             total += c;
         }
-        ar->operator<<(total);
+        archive << total;
         if (total > 0)
         {
-            float *values = (float *)FxAlloc(total * 16);
+            float *keys = static_cast<float *>(FxAlloc(total * 4 * sizeof(float)));
             unsigned k = 0;
             unsigned i = 0;
             if (i < n)
@@ -408,67 +379,67 @@ void FxAnim::Serialize(FxArchive &archive)
                 {
                     for (unsigned j = 0; j < *count; j++)
                     {
-                        const FxAnimCurve::Key &key = curves.data[i].keys.data[j];
-                        values[k++] = key.time;
-                        values[k++] = key.value;
-                        values[k++] = key.inSlope;
-                        values[k++] = key.outSlope;
+                        const FxAnimCurve::Key &key = curves[i].keys[j];
+                        keys[k++] = key.time;
+                        keys[k++] = key.value;
+                        keys[k++] = key.inSlope;
+                        keys[k++] = key.outSlope;
                     }
                     ++count;
                 } while (++i < n);
             }
-            ar->SerializePODArray(values, total * 4);
+            archive.SerializePODArray(keys, total * 4);
             counts.Serialize(archive);
-            FxFree(values, total * 16);
+            FxFree(keys, total * 4 * sizeof(*keys));
         }
-        FxArchive *a = &ar->operator<<(fadeInTime).operator<<(fadeOutTime);
+        FxArchive *a = &(archive << fadeInTime << fadeOutTime);
         a = &values.Serialize(*a);
         a = audioAssetPath.Serialize(a);
-        audioAssetName.Serialize(a)->operator<<(reinterpret_cast<unsigned &>(audioAssetIndex));
+        *audioAssetName.Serialize(a) << audioAssetIndex;
     }
     else
     {
         if (version < 4)
         {
             unsigned v;
-            ar->operator<<(v);
+            archive << v;
         }
         curves.Serialize(archive);
         if (version >= 6)
         {
             unsigned total;
-            ar->operator<<(total);
+            archive << total;
             if (total > 0)
             {
-                float *values = (float *)FxAlloc(total * 16);
-                ar->SerializePODArray(values, total * 4);
+                float *keys = static_cast<float *>(FxAlloc(total * 4 * sizeof(float)));
+                archive.SerializePODArray(keys, total * 4);
                 FxArray<unsigned> counts;
                 counts.Serialize(archive);
-                unsigned n = curves.count, k = 0;
+                unsigned n = curves.Length(), k = 0;
                 for (unsigned i = 0; i < n; i++)
                 {
                     _ReadWriteBarrier();
-                    curves.data[i].InsertKeys(values + k, counts.data[i]);
-                    k += counts.data[i] * 4;
+                    curves[i].InsertKeys(keys + k, counts[i]);
+                    k += counts[i] * 4;
                 }
-                FxFree(values, total * 16);
+                FxFree(keys, total * 4 * sizeof(*keys));
             }
         }
         if (version < 5)
         {
             unsigned short a = 0;
             unsigned b = 0;
-            ar->operator<<(a).operator<<(b);
+            archive << a << b;
         }
-        ar->operator<<(fadeInTime).operator<<(fadeOutTime);
+        archive << fadeInTime << fadeOutTime;
         if (version >= 2)
             values.Serialize(archive);
         if (version >= 1)
         {
-            audioAssetName.Serialize(audioAssetPath.Serialize(ar));
+            audioAssetName.Serialize(audioAssetPath.Serialize(&archive));
         }
         if (version >= 3)
-            ar->operator<<(reinterpret_cast<unsigned &>(audioAssetIndex));
+            archive << audioAssetIndex;
         FindBounds();
     }
 }
@@ -539,11 +510,11 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
     {
         VersionSlot version;
         version.raw = 0;
-        arc.operator<<(version.value);
+        arc << version.value;
     }
     unsigned int length = count;
-    arc.operator<<(length);
-    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    arc << length;
+    bool saving = arc.IsSaving();
     if (saving)
     {
         for (unsigned int i = 0; i < length; ++i)

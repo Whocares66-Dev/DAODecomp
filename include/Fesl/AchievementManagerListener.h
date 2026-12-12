@@ -32,8 +32,8 @@ class AchievementManagerListener
     virtual void vf24(int status) = 0;                 // new slot 9, 0x008E17D6
     virtual void OnAchievementListReceived(AchievementGrantList *list, int result,
                                            AwardResultMapImpl<AchievementGrant> *errors) = 0; // new slot 10, 0x008E17D6
-    virtual void OnClientError(int code, int a,
-                               int b) = 0;                          // new slot 11, 0x008E17D6
+    virtual void OnClientError(AchievementGrantList *list, int status,
+                               AwardResultMapImpl<AchievementGrant> *results) = 0; // new slot 11, 0x008E17D6
     virtual void vf30(void *awards, int status, void *results) = 0; // new slot 12, 0x008E17D6
     virtual void vf34(void *awards, int status, void *results) = 0; // new slot 13, 0x008E17D6
 };

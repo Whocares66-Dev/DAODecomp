@@ -70,18 +70,13 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
         memcpy(callback.storage.words, words, sizeof(words));
         SendWithCallback(request, callback, (void *)flags, timeout);
     }
-    // ErrorQueue::FUN_00420FF0 receives the six-word callback by value; ErrorQueue.h spells those words as six
-    // parameters, which share the by-value layout.
-    typedef bool (ErrorQueue::*QueueStatus)(int code, Fesl::MemberCallback callback, unsigned context);
-
     // Queues an error status for a receiver's response method (0x00438420); one body serves every receiver type.
     template <class Receiver>
     __declspec(noinline) void QueueMemberError(int status, Receiver *receiver,
-                                               void (Receiver::*method)(Fesl::TxnPacket *, int), unsigned context)
+                                               void (Receiver::*method)(Fesl::TxnPacket *, int), void *context)
     {
         void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
-        QueueStatus queue = reinterpret_cast<QueueStatus>(&ErrorQueue::FUN_00420FF0);
-        (errors.*queue)(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
+        errors.AddNewErrorCase(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
     }
     // Sends a request whose reply goes to a receiver's response method (0x00438470); one body serves every receiver.
     template <class Receiver>

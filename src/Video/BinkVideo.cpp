@@ -8,25 +8,21 @@
 #include "PCH/GraphicsPCH.h"
 #include "BinkVideo.h"
 #include "Graphics/MaterialShaderManager.h"
-#include "Graphics/MaterialPixelShader.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DVertexShader.h"
-#include "Graphics/MaterialVertexShader.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "Graphics/Texture2D.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Gff4/FlatFile.h"
 #include "Multithreading/ScopedLock.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Graphics/MaterialShaderPointer.h"
 
-typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
+Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> g_binkNoAlphaPixelShader(0);
 
-ShaderPointer g_binkNoAlphaPixelShader(0);
+Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> g_binkAlphaPixelShader(0);
 
-ShaderPointer g_binkAlphaPixelShader(0);
-
-ShaderPointer g_binkVertexShader(0);
+Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> g_binkVertexShader(0);
 
 Graphics::VertexRenderStream *g_binkQuadVertexBuffer;
 
@@ -232,11 +228,8 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
     const bool hasAlpha = planes[3] != 0;
     if (hasAlpha)
     {
-        dev->SetPixelShader(
-            static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader());
-        dev->SetShaderParameterScalar(
-            static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader(),
-            BinkVideo::s_alphaPsAlpha, &f5);
+        dev->SetPixelShader(g_binkAlphaPixelShader.Get()->GetDeviceShader());
+        dev->SetShaderParameterScalar(g_binkAlphaPixelShader.Get()->GetDeviceShader(), BinkVideo::s_alphaPsAlpha, &f5);
         dev->vfunction72(planes[0], BinkVideo::s_alphaPsYplane);
         dev->vfunction72(planes[1], BinkVideo::s_alphaPsCrplane);
         dev->vfunction72(planes[2], BinkVideo::s_alphaPsCbplane);
@@ -267,11 +260,9 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
     }
     else
     {
-        dev->SetPixelShader(
-            static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader());
-        dev->SetShaderParameterScalar(
-            static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader(),
-            BinkVideo::s_noAlphaPsAlpha, &f5);
+        dev->SetPixelShader(g_binkNoAlphaPixelShader.Get()->GetDeviceShader());
+        dev->SetShaderParameterScalar(g_binkNoAlphaPixelShader.Get()->GetDeviceShader(), BinkVideo::s_noAlphaPsAlpha,
+                                      &f5);
         dev->vfunction72(planes[0], BinkVideo::s_noAlphaPsYplane);
         dev->vfunction72(planes[1], BinkVideo::s_noAlphaPsCrplane);
         dev->vfunction72(planes[2], BinkVideo::s_noAlphaPsCbplane);
@@ -322,10 +313,8 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, FrameBuffers *frame, in
     dev->DrawBatch(g_binkVertexDeclaration, 1, -1, 0, 0);
 }
 
-// From
-// src/Core/0x004D7220_Multithreading_SynchSafePointerListBase_RemoveHolder.cpp
 // FUNCTION: 0x004D7220
-void Multithreading::SynchSafePointerListBase::RemoveHolder(unsigned int id, bool flag)
+void Multithreading::SynchSafePointerListBase::RemoveHolder(const void *id, bool flag)
 {
     ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -334,7 +323,7 @@ void Multithreading::SynchSafePointerListBase::RemoveHolder(unsigned int id, boo
     holders.GetRange(&begin, &end);
     for (Multithreading::SynchSafePointer<void> **p = begin; p < end; ++p)
     {
-        if ((unsigned int)*p == id)
+        if (*p == id)
         {
             holders.RemoveAt((unsigned int)(p - begin));
             break;
@@ -358,91 +347,22 @@ void Multithreading::SynchSafePointerListBase::RemoveHolder(unsigned int id, boo
     }
 }
 
-// FUNCTION: 0x004D7310 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::Release
-template <> void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::Release()
-{
-    Graphics::MaterialVertexShader *t = target;
-    if (t != 0)
-        t->RemoveHolder((unsigned int)this, weak);
-    target = 0;
-}
+// FUNCTION: 0x004D7310 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::~SynchSafePointer
 
-// From
-// src/Core/0x004D7360_Multithreading_SynchSafePointerListBase_AddHolder.cpp
-// FUNCTION: 0x004D7360
-void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool flag)
-{
-    ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    holders.push_back((Multithreading::SynchSafePointer<void> *)id);
-    if (strongCount == 0)
-    {
-        if (flag)
-            goto done;
-        SynchSafeDeleteQueue::Get()->Remove(this);
-    }
-    else if (flag)
-    {
-        goto done;
-    }
-    ++strongCount;
-done:
-    lock.Unlock();
-}
+// FUNCTION: 0x004D7360 Multithreading::SynchSafePointerListBase::AddHolder
 
 // FUNCTION: 0x004D7420 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer
-template <> Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer(Graphics::MaterialVertexShader *object)
-{
-    target = object;
-    weak = false;
-    if (target != 0)
-        target->AddHolder(this, false);
-}
 
 // FUNCTION: 0x004D7450 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::operator=
-template <>
-Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading::SynchSafePointer<
-    Graphics::MaterialVertexShader>::operator=(Graphics::MaterialVertexShader *object)
-{
-    if (target != object)
-    {
-        if (target != 0)
-            target->RemoveHolder((unsigned int)this, weak);
-        target = object;
-        weak = false;
-        if (object != 0)
-            object->AddHolder(this, false);
-    }
-    return *this;
-}
 
-// FUNCTION: 0x004D74A0
-template <>
-Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading::SynchSafePointer<
-    Graphics::MaterialVertexShader>::operator=(const SynchSafePointer &other)
-{
-    if (target != other.target)
-    {
-        if (target != 0)
-        {
-            target->RemoveHolder((unsigned int)this, weak);
-        }
-        target = other.target;
-        weak = other.weak;
-        if (target != 0)
-        {
-            target->AddHolder(this, weak);
-        }
-    }
-    return *this;
-}
+// FUNCTION: 0x004D74A0 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::operator=
 
 // FUNCTION: 0x004D74F0
 void BinkVideo::ReleaseDrawResources(Graphics::GraphicsDriver *driver)
 {
-    g_binkNoAlphaPixelShader = static_cast<Graphics::MaterialShader *>(0);
-    g_binkAlphaPixelShader = static_cast<Graphics::MaterialShader *>(0);
-    g_binkVertexShader = static_cast<Graphics::MaterialShader *>(0);
+    g_binkNoAlphaPixelShader = 0;
+    g_binkAlphaPixelShader = 0;
+    g_binkVertexShader = 0;
     Graphics::GetSubmitDriver()->DestroyBatch(g_binkVertexDeclaration);
     Graphics::GetSubmitDriver()->DestroyStream(g_binkQuadVertexBuffer);
 }
@@ -478,22 +398,20 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     g_binkAlphaPixelShader = Graphics::MaterialShaderManager::Get()->GetPixelShader(L"binkAlpha.psh");
     g_binkVertexShader = Graphics::MaterialShaderManager::Get()->GetVertexShader(L"bink.vsh");
 
-    Graphics::PixelShader *shader =
-        static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader();
+    Graphics::PixelShader *shader = g_binkNoAlphaPixelShader.Get()->GetDeviceShader();
     s_noAlphaPsYplane = device->vfunction69(shader, "YplaneNPA");
     s_noAlphaPsCrplane = device->vfunction69(shader, "cRplaneNPA");
     s_noAlphaPsCbplane = device->vfunction69(shader, "cBplaneNPA");
     s_noAlphaPsAlpha = device->vfunction70(shader, "AlphaNPA");
 
-    shader = static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader();
+    shader = g_binkAlphaPixelShader.Get()->GetDeviceShader();
     s_alphaPsYplane = device->vfunction69(shader, "Yplane");
     s_alphaPsCrplane = device->vfunction69(shader, "cRplane");
     s_alphaPsCbplane = device->vfunction69(shader, "cBplane");
     s_alphaPsAplane = device->vfunction69(shader, "Aplane");
     s_alphaPsAlpha = device->vfunction70(shader, "Alpha");
 
-    s_vsAdjustParam = device->vfunction70(
-        static_cast<Graphics::MaterialVertexShader *>(g_binkVertexShader.Get())->GetDeviceShader(), "AdjustParam");
+    s_vsAdjustParam = device->vfunction70(g_binkVertexShader.Get()->GetDeviceShader(), "AdjustParam");
 }
 
 // FUNCTION: 0x00ACED10 `dynamic initializer for 'ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default''

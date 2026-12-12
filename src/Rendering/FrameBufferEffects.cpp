@@ -1297,7 +1297,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::Syn
     {
         if (target != 0)
         {
-            target->Remove((unsigned int)this, weak);
+            target->Remove(this, weak);
         }
         target = object;
         weak = false;

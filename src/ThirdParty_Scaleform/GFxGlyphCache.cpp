@@ -4,7 +4,6 @@
 #include "gfx/GFxGlyphCache.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxShape.h"
-#include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxFont.h"
 #include "gfx/GFxFontResource.h"
 #include "gfx/GFxShapeBase.h"
@@ -1508,7 +1507,7 @@ GFxGlyphNode *GFxGlyphRasterCache::rasterizeAndPack(GRenderer *renderer, const G
 
 // FUNCTION: 0x009E0FB0
 GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphParam &gpArg, bool canUseRasterArg,
-                                            const GFxShapeCharacterDef *shapeArg, UInt subpixelSizeArg, GFxLog *logArg)
+                                            const GFxShapeBase *shapeArg, UInt subpixelSizeArg, GFxLog *logArg)
 {
     GFxGlyphNode *glyphVar = SlotQueue.FindGlyph(gpArg);
     if (glyphVar)
@@ -1517,8 +1516,7 @@ GFxGlyphNode *GFxGlyphRasterCache::GetGlyph(GRenderer *renArg, const GFxGlyphPar
         SlotQueue.SendGlyphToBack(glyphVar);
         return glyphVar;
     }
-    glyphVar = rasterizeAndPack(renArg, gpArg, canUseRasterArg, reinterpret_cast<const GFxShapeBase *>(shapeArg),
-                                subpixelSizeArg, logArg);
+    glyphVar = rasterizeAndPack(renArg, gpArg, canUseRasterArg, shapeArg, subpixelSizeArg, logArg);
     return glyphVar;
 }
 

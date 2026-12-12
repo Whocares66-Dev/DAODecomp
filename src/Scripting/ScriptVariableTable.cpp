@@ -3,75 +3,55 @@
 
 #include "PCH/ScriptingPCH.h"
 #include "ScriptVariableTable.h"
-#include "Command.h"
+#include "CDataArrays.h"
 #include "CGameEffect.h"
 #include "CResGFF.h"
 #include "CScriptEvent.h"
 #include "CScriptLocation.h"
+#include "Command.h"
+#include "Diagnostics.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "ECMemory/ECMemory.h"
+#include "Gff4/Block.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/File.h"
 #include "Gff4/GenericRef.h"
+#include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/ValueRef.h"
-#include "dao_vc8_intrin.h"
-#include <string.h>
-#include <utility>
-#include <vector>
-#include "Gff4/FieldIds.h"
-#include <string>
-#include "ECBase/ECString.h"
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
-#include "StringTable.h"
-#include <wchar.h>
-#include "VC8StringOperations.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Field.h"
-#include "ECBase/ECDynArray.h"
-#include "ECMemory/Pools.h"
-#include "Map.h"
-#include "CLCDBase.h"
-#include <algorithm>
-#include "Gff4/ImageView.h"
-#include "CDataArrays.h"
-#include "ECMemory/ECMemory.h"
 #include "ScriptVariableKey.h"
 #include "ScriptVariableNames.h"
-#include <stddef.h>
-#include "Math/VectorUA4f.h"
-#include "NameEntryPool.h"
+#include "StringTable.h"
+#include "dao_vc8_intrin.h"
 #include <new>
-#include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
-#include <xmmintrin.h>
-#include "CVirtualMachine.h"
-#include "ClientScriptCommand.h"
-#include "Diagnostics.h"
+#include <string.h>
+#include <utility>
+#include <wchar.h>
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+extern ECBase::ECString g_emptyString;
+extern const int DAT_00B5940C;
+
 unsigned int g_scriptVarTemplateSVI1;
-
 unsigned int g_scriptVarTemplateSVF1;
-
 unsigned int g_scriptVarTemplateSVS1;
-
 unsigned int g_scriptVarTemplateSVO1;
-
 unsigned int g_scriptVarTemplateSVR1;
 
-template <class T> __forceinline T &DynArrayGet(ECBase::ECDynArray<T> &arr, unsigned int i)
+static __forceinline ScriptVariable &GetScriptVariable(ECBase::ECDynArray<ScriptVariable> &arr, unsigned int i)
 {
     if (i < arr.InlineSize())
     {
-        if (sizeof(T) == 20)
-            _ReadWriteBarrier();
+        _ReadWriteBarrier();
         return arr.RawFirstRef()[i];
     }
-    return ECBase::ECDynArray<T>::s_default;
+    return ECBase::ECDynArray<ScriptVariable>::s_default;
 }
 
 __forceinline const ECBase::ECString &AsRef(const ECBase::ECString &s)
@@ -83,31 +63,6 @@ __forceinline const ECBase::ECString &AsString(const wchar_t *const &pointer)
 {
     return *reinterpret_cast<const ECBase::ECString *>(&pointer);
 }
-
-#pragma intrinsic(_ReadBarrier, _ReadWriteBarrier)
-
-namespace Gff4
-{
-unsigned int __cdecl GetPrimitiveAlignment(unsigned int type);
-
-unsigned int __cdecl GetPrimitiveSize(unsigned int type);
-
-} // namespace Gff4
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-class CGameEffect;
-
-extern ECBase::ECString g_emptyString;
-
-extern unsigned char g_scriptVarNamePoolInit;
-
-extern NameEntryPool g_scriptVarNameEntryPool;
-
-extern const int DAT_00B5940C;
-
-
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string();
 
 // From src/Scripting/ScriptVariableTable.cpp
 // FUNCTION: 0x00702490
@@ -157,9 +112,9 @@ unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
     {
         return 4;
     }
-    char c = (char)(label != 0x31525653);
+    char c = static_cast<char>(label != 0x31525653);
     c = c - 1;
-    return (unsigned char)(c & 0xc);
+    return static_cast<unsigned char>(c & 0xc);
 }
 
 // FUNCTION: 0x00702560
@@ -185,7 +140,7 @@ Gff4::Block *Gff4::File::NewInt32Value(const int *value)
 void *Gff4::File::NewFloatValue(const float *value)
 {
     Gff4::Field *f = (Gff4::Field *)NewBlockFwd(Gff4::TypeWord(8), 0, 0);
-    f->StoreFloat(0, (float *)value);
+    f->StoreFloat(0, value);
     return f;
 }
 
@@ -283,8 +238,8 @@ void Gff4::GenericBlockRef::SetInt32(int value)
     File *f = block->file;
     Block *child = f->NewInt32Value(&value);
     block->SetChild(offset + 4, child);
-    value = 5;
-    block->WriteUint32(offset, (unsigned int *)&value);
+    unsigned int type = 5;
+    block->WriteUint32(offset, &type);
 }
 
 // FUNCTION: 0x00702800
@@ -318,7 +273,9 @@ int Gff4::GenericBlockRef::GetInt32()
     Block *local = 0;
     if (block->FindChild(offset + 4, &local))
     {
-        return *(int *)local->data;
+        int value;
+        memcpy(&value, local->data, sizeof(value));
+        return value;
     }
     return 0;
 }
@@ -431,9 +388,11 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *record, Gff4::BlockRef
 {
     switch (record->type)
     {
-    case 1:
-        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, (int)record->value);
+    case 1: {
+        int value = record->intValue;
+        saveStruct->SetInt32(Gff4::FieldId::ScriptVarTableValue, value);
         return;
+    }
     case 2:
         saveStruct->SetFloat(Gff4::FieldId::ScriptVarTableValue, record->floatValue);
         return;
@@ -441,9 +400,11 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *record, Gff4::BlockRef
         saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue,
                                   static_cast<const ECBase::ECString *>(record->value));
         return;
-    case 4:
-        saveStruct->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (unsigned int)record->value);
+    case 4: {
+        unsigned int value = record->uintValue;
+        saveStruct->SetUInt32(Gff4::FieldId::ScriptVarTableValue, value);
         return;
+    }
     case 12:
         saveStruct->SetStringById(Gff4::FieldId::ScriptVarTableValue,
                                   static_cast<const ECBase::ECString *>(record->value));
@@ -477,12 +438,13 @@ void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *
 
 // From src/Scripting/0x00702D50_ScriptVariableTable_FindVariable.cpp
 // FUNCTION: 0x00702D50
-ScriptVariable *ScriptVariableTable::FindVariable(ScriptVariableKey *key, unsigned char variableType)
+ScriptVariable *ScriptVariableTable::FindVariable(const ScriptVariableKey *key, unsigned char variableType)
 {
+    // Equality resolves both names through the non-const ScriptVariableKey::GetName (0x00702760).
     unsigned int typeIndex = variableType;
     for (unsigned int i = 0; i < byType[typeIndex].Count(); ++i)
     {
-        if (byType[typeIndex].GetOrDefault(i)->id == key)
+        if (byType[typeIndex].GetOrDefault(i)->id == const_cast<ScriptVariableKey *>(key))
         {
             return byType[typeIndex].GetOrDefault(i);
         }
@@ -509,12 +471,11 @@ ECBase::ECString ValueRef::ReadString()
 }
 } // namespace Gff4
 
-
 // FUNCTION: 0x00702E90
 int ScriptVariableTable::ForScript_GetLocalInt(const ScriptVariableKey *key)
 {
     int result = 0;
-    ScriptVariable *found = FindVariable(const_cast<ScriptVariableKey *>(key), 1);
+    ScriptVariable *found = FindVariable(key, 1);
     if (found)
     {
         result = found->intValue;
@@ -530,7 +491,7 @@ int ScriptVariableTable::ForScript_GetLocalInt(const ScriptVariableKey *key)
 float ScriptVariableTable::ForScript_GetLocalFloat(const ScriptVariableKey *key)
 {
     float result = 0.0f;
-    ScriptVariable *found = FindVariable(const_cast<ScriptVariableKey *>(key), 2);
+    ScriptVariable *found = FindVariable(key, 2);
     if (found)
     {
         result = found->floatValue;
@@ -546,7 +507,7 @@ float ScriptVariableTable::ForScript_GetLocalFloat(const ScriptVariableKey *key)
 ECBase::ECString ScriptVariableTable::ForScript_GetLocalString(const ScriptVariableKey *key)
 {
     ECBase::ECString tmp;
-    ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 3);
+    ScriptVariable *var = FindVariable(key, 3);
     if (var != 0)
         return *static_cast<ECBase::ECString *>(var->value);
     IsLogSuppressed();
@@ -557,7 +518,7 @@ ECBase::ECString ScriptVariableTable::ForScript_GetLocalString(const ScriptVaria
 int ScriptVariableTable::ForScript_GetLocalObject(const ScriptVariableKey *key)
 {
     int result = DAT_00B5940C;
-    ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 4);
+    ScriptVariable *var = FindVariable(key, 4);
     if (var != 0)
         return var->intValue;
     IsLogSuppressed();
@@ -567,7 +528,7 @@ int ScriptVariableTable::ForScript_GetLocalObject(const ScriptVariableKey *key)
 // FUNCTION: 0x00702FE0
 CScriptLocation *ScriptVariableTable::ForScript_GetLocalLocation(const ScriptVariableKey *key)
 {
-    ScriptVariable *entry = FindVariable(const_cast<ScriptVariableKey *>(key), 5);
+    ScriptVariable *entry = FindVariable(key, 5);
     if (entry != 0)
     {
         CScriptLocation *result = static_cast<CScriptLocation *>(::operator new(sizeof(CScriptLocation)));
@@ -592,7 +553,7 @@ CScriptLocation *ScriptVariableTable::ForScript_GetLocalLocation(const ScriptVar
 unsigned int ScriptVariableTable::ForScript_GetLocalPlayer(const ScriptVariableKey *key)
 {
     unsigned int result = 0;
-    ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 6);
+    ScriptVariable *var = FindVariable(key, 6);
     if (var != 0)
         result = var->uintValue;
     return result;
@@ -601,7 +562,7 @@ unsigned int ScriptVariableTable::ForScript_GetLocalPlayer(const ScriptVariableK
 // FUNCTION: 0x007030C0
 CScriptEvent *ScriptVariableTable::ForScript_GetLocalEvent(const ScriptVariableKey *key)
 {
-    ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 8);
+    ScriptVariable *var = FindVariable(key, 8);
     return var ? new CScriptEvent(*static_cast<CScriptEvent *>(var->value)) : new CScriptEvent();
 }
 
@@ -611,7 +572,7 @@ CScriptEvent *ScriptVariableTable::ForScript_GetLocalEvent(const ScriptVariableK
 Command *ScriptVariableTable::ForScript_GetLocalCommand(const ScriptVariableKey *key)
 {
     Command *result = 0;
-    ScriptVariable *entry = FindVariable(const_cast<ScriptVariableKey *>(key), 9);
+    ScriptVariable *entry = FindVariable(key, 9);
     if (entry != 0)
     {
         result = new Command(*static_cast<Command *>(entry->value));
@@ -622,7 +583,7 @@ Command *ScriptVariableTable::ForScript_GetLocalCommand(const ScriptVariableKey 
 // FUNCTION: 0x00703210
 CGameEffect *ScriptVariableTable::ForScript_GetLocalEffect(const ScriptVariableKey *key)
 {
-    ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 10);
+    ScriptVariable *var = FindVariable(key, 10);
     if (var)
         return new CGameEffect(*static_cast<CGameEffect *>(var->value));
     return new CGameEffect(0);
@@ -631,7 +592,7 @@ CGameEffect *ScriptVariableTable::ForScript_GetLocalEffect(const ScriptVariableK
 // FUNCTION: 0x007032C0
 CGameEffect *ScriptVariableTable::ForScript_GetLocalItemProperty(const ScriptVariableKey *key)
 {
-    ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 11);
+    ScriptVariable *var = FindVariable(key, 11);
     if (var != 0)
         return new CGameEffect(*static_cast<CGameEffect *>(var->value));
     return new CGameEffect(0);
@@ -643,7 +604,7 @@ CGameEffect *ScriptVariableTable::ForScript_GetLocalItemProperty(const ScriptVar
 ECBase::ECString ScriptVariableTable::ForScript_GetLocalResource(const ScriptVariableKey *key)
 {
     ECBase::ECString result;
-    ScriptVariable *v = FindVariable(const_cast<ScriptVariableKey *>(key), 12);
+    ScriptVariable *v = FindVariable(key, 12);
     if (v)
     {
         const ECBase::ECString *src = static_cast<const ECBase::ECString *>(v->value);
@@ -671,7 +632,7 @@ ScriptVariableTable::~ScriptVariableTable()
 }
 
 // FUNCTION: 0x00703A00
-ScriptVariable *ScriptVariableTable::CreateVariable(ScriptVariableKey *name, unsigned char type)
+ScriptVariable *ScriptVariableTable::CreateVariable(const ScriptVariableKey *name, unsigned char type)
 {
     ScriptVariable local;
     local.id = *name;
@@ -698,16 +659,9 @@ ScriptVariable *ScriptVariableTable::CreateVariable(ScriptVariableKey *name, uns
     case 11:
         local.value = new CGameEffect(0);
         break;
-    case 12: {
-        struct PoolStringBox : ECBase::PoolString
-        {
-            __forceinline PoolStringBox()
-            {
-            }
-        };
-        local.value = new PoolStringBox();
+    case 12:
+        local.value = new CScriptEvent::ResourceName();
         break;
-    }
     }
     byType[type].push_back(local);
     return &byType[type].Back();
@@ -715,12 +669,12 @@ ScriptVariable *ScriptVariableTable::CreateVariable(ScriptVariableKey *name, uns
 
 // From src/Scripting/0x00703BF0_ScriptVariableTable_FindOrCreateVariable.cpp
 // FUNCTION: 0x00703BF0
-ScriptVariable *ScriptVariableTable::FindOrCreateVariable(ScriptVariableKey *name, int type, int create)
+ScriptVariable *ScriptVariableTable::FindOrCreateVariable(const ScriptVariableKey *name, int type, int create)
 {
-    ScriptVariable *found = FindVariable(name, (unsigned char)type);
-    if (found == 0 && (char)create != 0)
+    ScriptVariable *found = FindVariable(name, static_cast<unsigned char>(type));
+    if (found == 0 && static_cast<char>(create) != 0)
     {
-        return CreateVariable(name, (unsigned char)type);
+        return CreateVariable(name, static_cast<unsigned char>(type));
     }
     return found;
 }
@@ -735,7 +689,7 @@ ScriptVariableTable::ScriptVariableTable()
 // FUNCTION: 0x00703DB0
 void ScriptVariableTable::ForScript_SetLocalInt(const ScriptVariableKey *key, int value, int create, bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 1, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 1, create);
     if (var != 0)
     {
         var->intValue = value;
@@ -751,7 +705,7 @@ void ScriptVariableTable::ForScript_SetLocalInt(const ScriptVariableKey *key, in
 // FUNCTION: 0x00703DF0
 void ScriptVariableTable::ForScript_SetLocalFloat(const ScriptVariableKey *key, float value, int create, bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 2, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 2, create);
     if (var != 0)
     {
         memcpy(&var->value, &value, sizeof(value));
@@ -768,7 +722,7 @@ void ScriptVariableTable::ForScript_SetLocalFloat(const ScriptVariableKey *key, 
 void ScriptVariableTable::ForScript_SetLocalString(const ScriptVariableKey *key, ECBase::ECString *value, int create,
                                                    bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 3, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 3, create);
     if (var != 0)
     {
         *static_cast<ECBase::ECString *>(var->value) = *value;
@@ -784,7 +738,7 @@ void ScriptVariableTable::ForScript_SetLocalString(const ScriptVariableKey *key,
 // FUNCTION: 0x00703E70
 void ScriptVariableTable::ForScript_SetLocalObject(const ScriptVariableKey *key, int value, int create, bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 4, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 4, create);
     if (var != 0)
     {
         var->intValue = value;
@@ -801,7 +755,7 @@ void ScriptVariableTable::ForScript_SetLocalObject(const ScriptVariableKey *key,
 void ScriptVariableTable::ForScript_SetLocalLocation(const ScriptVariableKey *key, CScriptLocation *value, int create,
                                                      bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 5, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 5, create);
     if (var != 0)
     {
         CScriptLocation *cur = static_cast<CScriptLocation *>(var->value);
@@ -839,7 +793,7 @@ void ScriptVariableTable::ForScript_SetLocalLocation(const ScriptVariableKey *ke
 void ScriptVariableTable::ForScript_SetLocalPlayer(const ScriptVariableKey *key, unsigned int value, int create,
                                                    bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 6, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 6, create);
     if (var != 0)
     {
         var->uintValue = value;
@@ -852,7 +806,7 @@ void ScriptVariableTable::ForScript_SetLocalPlayer(const ScriptVariableKey *key,
 void ScriptVariableTable::ForScript_SetLocalEvent(const ScriptVariableKey *key, CScriptEvent *value, int create,
                                                   bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 8, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 8, create);
     if (var != 0)
     {
         CScriptEvent *current = static_cast<CScriptEvent *>(var->value);
@@ -868,7 +822,7 @@ void ScriptVariableTable::ForScript_SetLocalEvent(const ScriptVariableKey *key, 
 // FUNCTION: 0x00704020
 void ScriptVariableTable::ForScript_SetLocalCommand(const ScriptVariableKey *key, Command *value, int create, bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 9, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 9, create);
     if (var != 0)
     {
         Command *current = static_cast<Command *>(var->value);
@@ -885,7 +839,7 @@ void ScriptVariableTable::ForScript_SetLocalCommand(const ScriptVariableKey *key
 void ScriptVariableTable::ForScript_SetLocalEffect(const ScriptVariableKey *key, CGameEffect *value, int create,
                                                    bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 10, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 10, create);
     if (var != 0)
     {
         CGameEffect *current = static_cast<CGameEffect *>(var->value);
@@ -902,7 +856,7 @@ void ScriptVariableTable::ForScript_SetLocalEffect(const ScriptVariableKey *key,
 void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey *key, CGameEffect *value, int create,
                                                          bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 11, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 11, create);
     if (var != 0)
     {
         CGameEffect *current = static_cast<CGameEffect *>(var->value);
@@ -919,7 +873,7 @@ void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey
 void ScriptVariableTable::ForScript_SetLocalResource(const ScriptVariableKey *key, ECBase::ECString *value, int create,
                                                      bool flag)
 {
-    ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 12, create);
+    ScriptVariable *var = FindOrCreateVariable(key, 12, create);
     if (var != 0)
     {
         *static_cast<ECBase::ECString *>(var->value) = *value;
@@ -929,7 +883,7 @@ void ScriptVariableTable::ForScript_SetLocalResource(const ScriptVariableKey *ke
 }
 
 // FUNCTION: 0x00704240
-void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int * structRef, int create, bool flag)
+void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int *structRef, int create, bool flag)
 {
     unsigned int locationHandle;
     unsigned int effectHandle;
@@ -1089,8 +1043,8 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                     do
                     {
                         j = 0;
-                        key = DynArrayGet(*cell, idx);
-                        if ((unsigned char)key.flag)
+                        key = GetScriptVariable(*cell, idx);
+                        if (key.flag)
                         {
                             const unsigned int count = list.GetListCount();
                             if (count)
@@ -1132,8 +1086,8 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                 list.ResizeList(base + extra);
                 for (unsigned int i = 0; i < extra; ++i)
                 {
-                    std::pair<unsigned int, unsigned int> p = DynArrayGet(missing, i);
-                    key = DynArrayGet(byType[p.first], p.second);
+                    std::pair<unsigned int, unsigned int> p = missing[i];
+                    key = GetScriptVariable(byType[p.first], p.second);
                     Gff4::BlockRef tmp;
                     elem = *list.GetStructListElement(&tmp, base + i);
                     elem.SetUInt8(Gff4::FieldId::ScriptVarTableType, key.type);
@@ -1299,11 +1253,6 @@ void ScriptVariableTable::ReadFromSaveFixedList(Gff4::BlockRef *save, int create
     }
 }
 
-static __forceinline ECBase::ECString *VariableCopyValue(const ECBase::ECString &value)
-{
-    return const_cast<ECBase::ECString *>(&value);
-}
-
 // FUNCTION: 0x00705760
 void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
 {
@@ -1322,51 +1271,39 @@ void ScriptVariableTable::CopyFrom(ScriptVariableTable *source)
                 this->ForScript_SetLocalFloat(&var.id, source->ForScript_GetLocalFloat(&var.id), 1, var.flag);
                 break;
             case 3: {
-                this->ForScript_SetLocalString(&var.id, VariableCopyValue(source->ForScript_GetLocalString(&var.id)), 1,
-                                               var.flag);
+                this->ForScript_SetLocalString(&var.id, &source->ForScript_GetLocalString(&var.id), 1, var.flag);
                 break;
-                }
-                case 4:
-                    this->ForScript_SetLocalObject(&var.id, source->ForScript_GetLocalObject(&var.id), 1, var.flag);
-                    break;
-                case 5:
-                    this->ForScript_SetLocalLocation(&var.id, source->ForScript_GetLocalLocation(&var.id), 1, var.flag);
-                    break;
-                case 6:
-                    this->ForScript_SetLocalPlayer(&var.id, source->ForScript_GetLocalPlayer(&var.id), 1, var.flag);
-                    break;
-                case 8:
-                    this->ForScript_SetLocalEvent(&var.id, source->ForScript_GetLocalEvent(&var.id), 1, var.flag);
-                    break;
-                case 9:
-                    this->ForScript_SetLocalCommand(&var.id, source->ForScript_GetLocalCommand(&var.id), 1, var.flag);
-                    break;
-                case 10:
-                    this->ForScript_SetLocalEffect(&var.id, source->ForScript_GetLocalEffect(&var.id), 1, var.flag);
-                    break;
-                case 11:
-                    this->ForScript_SetLocalItemProperty(&var.id, source->ForScript_GetLocalItemProperty(&var.id), 1,
-                                                         var.flag);
-                    break;
-                case 12: {
-                    this->ForScript_SetLocalResource(
-                        &var.id, VariableCopyValue(source->ForScript_GetLocalResource(&var.id)), 1, var.flag);
-                    break;
-                }
-                }
+            }
+            case 4:
+                this->ForScript_SetLocalObject(&var.id, source->ForScript_GetLocalObject(&var.id), 1, var.flag);
+                break;
+            case 5:
+                this->ForScript_SetLocalLocation(&var.id, source->ForScript_GetLocalLocation(&var.id), 1, var.flag);
+                break;
+            case 6:
+                this->ForScript_SetLocalPlayer(&var.id, source->ForScript_GetLocalPlayer(&var.id), 1, var.flag);
+                break;
+            case 8:
+                this->ForScript_SetLocalEvent(&var.id, source->ForScript_GetLocalEvent(&var.id), 1, var.flag);
+                break;
+            case 9:
+                this->ForScript_SetLocalCommand(&var.id, source->ForScript_GetLocalCommand(&var.id), 1, var.flag);
+                break;
+            case 10:
+                this->ForScript_SetLocalEffect(&var.id, source->ForScript_GetLocalEffect(&var.id), 1, var.flag);
+                break;
+            case 11:
+                this->ForScript_SetLocalItemProperty(&var.id, source->ForScript_GetLocalItemProperty(&var.id), 1,
+                                                     var.flag);
+                break;
+            case 12: {
+                this->ForScript_SetLocalResource(&var.id, &source->ForScript_GetLocalResource(&var.id), 1, var.flag);
+                break;
+            }
+            }
         }
     }
 }
-
-extern unsigned int g_scriptVarTemplateSVI1;
-
-extern unsigned int g_scriptVarTemplateSVF1;
-
-extern unsigned int g_scriptVarTemplateSVS1;
-
-extern unsigned int g_scriptVarTemplateSVO1;
-
-extern unsigned int g_scriptVarTemplateSVR1;
 
 typedef std::pair<unsigned int, unsigned int> IndexPair;
 
@@ -1415,8 +1352,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                     element.offset = source->offset;
                                 }
                                 const wchar_t *fallback;
-                                if (element.block &&
-                                    ReadLabel(generic) == GetSaveLabelForType(variable.type) &&
+                                if (element.block && ReadLabel(generic) == GetSaveLabelForType(variable.type) &&
                                     variable.id.NameEquals_wstring(&element.GetStringById(
                                         Gff4::FieldId::ScriptVarTableName, AsString(fallback = 0))))
                                 {
@@ -1442,7 +1378,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
             for (unsigned int i = 0; i < extra; ++i)
             {
                 __declspec(align(8)) IndexPair p = missing[i];
-                variable = byType[p.first][p.second];
+                variable = GetScriptVariable(byType[p.first], p.second);
                 Gff4::GenericBlockRef generic = list.GetGenericListElement(i + base);
                 generic.NewStructBlock(GetSaveLabelForType(variable.type));
                 {
@@ -1486,7 +1422,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
             list.GetGenericListElement(i).ResolveStruct(&resolved);
             Gff4::BlockRef &element = resolved;
 
-            name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString((const wchar_t *)0));
+            name = element.GetStringById(Gff4::FieldId::ScriptVarTableName, AsString(0));
             unsigned char type = GetTypeForSaveLabel(element.GetStructLabel());
             ScriptVariableKey key(GetDword_0xD0(), &name, 1);
             switch (type)
@@ -1508,7 +1444,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
                 break;
             }
             case 3:
-                value = element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString((const wchar_t *)0));
+                value = element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString(0));
                 ForScript_SetLocalString(&key, &value, create, flag);
                 break;
             case 4: {
@@ -1519,7 +1455,7 @@ void ScriptVariableTable::ReadFromSave(Gff4::BlockRef *save, int create, bool fl
             }
             case 12: {
                 ECBase::ECString resource(
-                    AsRef(element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString((const wchar_t *)0))));
+                    AsRef(element.GetStringById(Gff4::FieldId::ScriptVarTableValue, AsString(0))));
                 ForScript_SetLocalResource(&key, &resource, create, flag);
                 break;
             }

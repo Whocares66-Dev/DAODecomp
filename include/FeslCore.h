@@ -22,7 +22,7 @@ int FUN_004310B0(const ::Fesl::TitleParameters *);
 
 int FUN_0041E7B0(int, int, const char *);
 
-long long FUN_00420BC0(short *, unsigned int);
+long long FUN_00420BC0(const void *, unsigned int);
 
 long long FUN_00420D40();
 

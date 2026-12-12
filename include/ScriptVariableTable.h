@@ -47,11 +47,11 @@ class ScriptVariableTable
   public:
     ScriptVariableTable();                                          // 0x00703D80
     ~ScriptVariableTable();                                         // 0x00703480
-    ScriptVariable *CreateVariable(ScriptVariableKey *name, unsigned char type); // 0x00703A00
+    ScriptVariable *CreateVariable(const ScriptVariableKey *name, unsigned char type); // 0x00703A00
     void CopyFrom(ScriptVariableTable *source);                     // 0x00705760
-    ScriptVariable *FindVariable(ScriptVariableKey *key,
+    ScriptVariable *FindVariable(const ScriptVariableKey *key,
                                  unsigned char variableType); // 0x00702D50
-    ScriptVariable *FindOrCreateVariable(ScriptVariableKey *name, int type,
+    ScriptVariable *FindOrCreateVariable(const ScriptVariableKey *name, int type,
                                          int create);                                               // 0x00703BF0
     int ForScript_GetLocalInt(const ScriptVariableKey *key);                                        // 0x00702E90
     float ForScript_GetLocalFloat(const ScriptVariableKey *key);                                    // 0x00702EC0

@@ -76,9 +76,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "GameModeController.h"
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
-
 Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
 Messages::ClassInfo HideAlertMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo HideUberAlertMessage::s_classInfo = {-1, 0};
@@ -90,8 +87,6 @@ namespace Data
 {
 float __cdecl ReadFloatAtOffset(Gff4::Block *buffer, unsigned int offset);
 } // namespace Data
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 // Emitted by src/Data/Attribute.cpp, AttributeLinkDefs.cpp, Inventory.cpp, CCPlaceable.cpp;
 // keep bodies unseen here so VC8 preserves original register allocation and call scheduling.
@@ -123,13 +118,12 @@ template <class T> static __forceinline typename std::vector<T>::size_type CallV
     __pragma(inline_depth(255)) return n;
 }
 
+// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
 template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
 
-template __declspec(noinline) void std::vector<CCCreature *>::push_back(CCCreature *const &);
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
+template void ECBase::ECDynArray<void *>::DeleteAll(bool);
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -144,12 +138,6 @@ extern ECBase::ECString g_partyPickerName;
 extern const bool DAT_00AF1110;
 
 extern const bool DAT_00AF1111;
-
-namespace SaveSchema
-{
-
-}
-
 
 struct FocusMessageScope
 {
@@ -189,42 +177,7 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
 
 static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
-    return it.handle ? (unsigned int)it.handle->CurrentId() : (unsigned int)-1;
-}
-
-template <class T> static __forceinline void PushBackUniquePtr(ECBase::ECDynArray<T> &sel, T *p)
-{
-    if (sel.IndexOf(*p) == -1)
-    {
-        if (sel.InlineSize() < sel.capacity())
-        {
-            T *q = sel.RawLast();
-            *q = *p;
-            sel.RawLastRef() = q + 1;
-        }
-        else
-        {
-            sel.insert(sel.end(), *p);
-        }
-    }
-}
-
-template <class T> static __forceinline void AppendUnique(ECBase::ECDynArray<T> *array, T value)
-{
-    T key = value;
-    if (array->IndexOf(key) == -1)
-    {
-        if (array->InlineSize() < array->capacity())
-        {
-            T *q = array->RawLast();
-            *q = value;
-            array->RawLastRef() = q + 1;
-        }
-        else
-        {
-            array->insert(array->end(), key);
-        }
-    }
+    return it.handle ? (unsigned int)it.handle->CurrentId() : 0xffffffff;
 }
 
 static __forceinline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int, FollowerInfo> &m,
@@ -263,15 +216,6 @@ inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(FollowerInfo val
 }
 
 extern const unsigned char DAT_00B59405;
-
-// The count as these callers read it: the start tested, a compiler barrier on
-// the empty path.
-template <class T> static __forceinline unsigned int BarrierCount(ECBase::ECDynArray<T> &a)
-{
-    if (!a.RawFirstRef())
-        return 0;
-    return (unsigned int)(a.RawLastRef() - a.RawFirstRef());
-}
 
 template <class T> static __forceinline unsigned int BarrierCountFrom(const ECBase::ECDynArray<T> &a, T *begin)
 {
@@ -742,17 +686,7 @@ ECBase::ECString *HideUberAlertMessage::GetName()
     return &s_name;
 }
 
-// FUNCTION: 0x0062F560
-template <> inline CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int n)
-{
-    if (n < InlineSize())
-    {
-        if (!(n < InlineSize()))
-            _invalid_parameter_noinfo();
-        return *(this->_Myfirst + n);
-    }
-    return s_default;
-}
+// FUNCTION: 0x0062F560 ECBase::ECDynArray<CCCreature *>::operator[]
 
 // FUNCTION: 0x0062F590 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 // FUNCTION: 0x0062F5C0 SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
@@ -941,45 +875,41 @@ void CCParty::RemoveItemAbilityFromMembers(CCItem *item)
         if (abilityId != 200000)
         {
             ECBase::ECDynArray<unsigned int> *ids = &this->activePartyIds;
-            if (ids->RawFirstRef() != 0)
+            if (ids->InlineSize())
             {
-                int count = ((int)ids->RawLastRef() - (int)ids->RawFirstRef()) >> 2;
-                if (count != 0)
+                CClientExoApp *app = g_clientExoApp;
+                CCCreature *c0 = app->GetCreatureById(*ids->At(0));
+                unsigned int a3 = obj->CGameObject_data.Get();
+                CCCreatureStats *st = c0->stats.Get();
+                ECBase::ECString *tag = &obj->tagText;
+                if (st->HasAbilitySource(abilityId, tag, a3))
                 {
-                    CClientExoApp *app = g_clientExoApp;
-                    CCCreature *c0 = app->GetCreatureById(*ids->At(0));
-                    unsigned int a3 = obj->CGameObject_data.Get();
-                    CCCreatureStats *st = c0->stats.Get();
-                    ECBase::ECString *tag = &obj->tagText;
-                    if (st->HasAbilitySource(abilityId, tag, a3))
+                    CCItem *found = c0->FindAbilityItem(abilityId, tag, true);
+                    if (found != 0)
                     {
-                        CCItem *found = c0->FindAbilityItem(abilityId, tag, true);
-                        if (found != 0)
+                        for (unsigned int i = 0; i < ids->InlineSize(); ++i)
                         {
-                            for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
+                            CClientExoApp *app = g_clientExoApp;
+                            CCCreature *c = app->GetCreatureById(*ids->At(i));
+                            if (c != 0)
                             {
-                                CClientExoApp *app = g_clientExoApp;
-                                CCCreature *c = app->GetCreatureById(*ids->At(i));
-                                if (c != 0)
-                                {
-                                    c->AddAbility(abilityId, found);
-                                }
+                                c->AddAbility(abilityId, found);
                             }
                         }
-                        else
+                    }
+                    else
+                    {
+                        bool other = c0->FindAbilityItem(abilityId, tag, false) != 0;
+                        for (unsigned int i = 0; i < ids->InlineSize(); ++i)
                         {
-                            bool other = c0->FindAbilityItem(abilityId, tag, false) != 0;
-                            for (unsigned int i = 0; i < BarrierCount(*ids); ++i)
+                            CClientExoApp *app = g_clientExoApp;
+                            CCCreature *c = app->GetCreatureById(*ids->At(i));
+                            if (c != 0)
                             {
-                                CClientExoApp *app = g_clientExoApp;
-                                CCCreature *c = app->GetCreatureById(*ids->At(i));
-                                if (c != 0)
-                                {
-                                    c->RemoveAbility(abilityId, tag, other);
-                                }
+                                c->RemoveAbility(abilityId, tag, other);
                             }
-                            Messages::Send(&GUI::ForceInventoryRefreshMessage(), g_clientExoApp->GetGUISystem());
                         }
+                        Messages::Send(&GUI::ForceInventoryRefreshMessage(), g_clientExoApp->GetGUISystem());
                     }
                 }
             }
@@ -1309,9 +1239,7 @@ void CCParty::RegisterWithTokenManager()
     RegisterClass();
     SmartData::TokenManager *tm;
     RegisterTokenObject(tm, L"Party", this);
-    typedef void *(__thiscall * GetObservableFn)(void *);
-    Messages::Observable *observable = static_cast<Messages::Observable *>((*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures));
-    Observe(observable);
+    Observe(selectedCreatures.GetObservable());
     vf64();
 }
 
@@ -1392,12 +1320,12 @@ void CCParty::OnItemAdded(CCItem *item)
         }
         else
         {
-            id = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+            id = g_clientExoApp->GetControlledCreatureId();
         }
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature != 0)
         {
-            static_cast<ItemPossessor *>(creature)->RaiseInventoryAddedEvent(item);
+            creature->RaiseInventoryAddedEvent(item);
         }
         if (((unsigned char)g_inventoryFlags & 4) == 0)
         {
@@ -1428,12 +1356,12 @@ void CCParty::OnItemRemoved(CCItem *item)
     }
     else
     {
-        id = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+        id = g_clientExoApp->GetControlledCreatureId();
     }
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
     {
-        static_cast<ItemPossessor *>(creature)->RaiseInventoryRemovedEvent(item);
+        creature->RaiseInventoryRemovedEvent(item);
     }
     unsigned int ability = item->abilityId.Get();
     if (ability != 200000)
@@ -1686,10 +1614,7 @@ int CCParty::ForScript_RemoveNonPartyFollower(unsigned int id)
     {
         return 0;
     }
-    unsigned int *p = list->RawFirst();
-    unsigned int n = 0;
-    if (p)
-        n = (unsigned int)(list->RawLast() - p);
+    unsigned int n = list->InlineSize();
     if (!n)
     {
         return 0;
@@ -1890,7 +1815,7 @@ bool CCParty::GetFollowerWouldBeLocation(unsigned int a, unsigned int b, float *
         CCCreature *follower = g_clientExoApp->GetCreatureById(a);
         CCCreature *leader = g_clientExoApp->GetCreatureById(b);
         WouldBeVec4 local;
-        float *r = this->partyFollow->WouldBeLocation((float *)&local, follower, leader, slot, 0);
+        float *r = this->partyFollow->WouldBeLocation(local.f, follower, leader, slot, 0);
         *(__m128 *)out = *(__m128 *)r;
         return true;
     }
@@ -1914,7 +1839,7 @@ void CCParty::CatchUpMembers()
             }
             else
             {
-                ctrl = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+                ctrl = g_clientExoApp->GetControlledCreatureId();
             }
             if (id != ctrl)
             {
@@ -1945,7 +1870,7 @@ void CCParty::CatchUpMembers()
                         }
                         else
                         {
-                            ctrl2 = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+                            ctrl2 = g_clientExoApp->GetControlledCreatureId();
                         }
                         if (this->GetFollowerWouldBeLocation(id, ctrl2, &pos.x))
                         {
@@ -2139,22 +2064,11 @@ void CCParty::UpdateHostileIndicators(float dt)
                 for (unsigned int j = 0; j < perceived.InlineSize(); ++j)
                 {
                     CCCreature *other = g_clientExoApp->GetCreatureById(perceived[j]);
-                    if (creature->IsHostileTo((int)perceived[j]) || (other && other->showAsAllyOnMap.Get()))
+                    if (creature->IsHostileTo(perceived[j]) || (other && other->showAsAllyOnMap.Get()))
                     {
-                        unsigned int *value = &perceived[j];
-                        if (tracked.IndexOf(*value) == -1)
-                        {
-                            if (tracked.InlineSize() < tracked.capacity())
-                            {
-                                unsigned int *q = tracked.RawLast();
-                                *q = *value;
-                                tracked.RawLastRef() = q + 1;
-                            }
-                            else
-                            {
-                                tracked.insert(tracked.end(), *value);
-                            }
-                        }
+                        unsigned int &value = perceived[j];
+                        if (tracked.IndexOf(value) == -1)
+                            tracked.push_back(value);
                     }
                 }
             }
@@ -2163,24 +2077,13 @@ void CCParty::UpdateHostileIndicators(float dt)
     {
         DefaultSet<unsigned long>::Iterator cursor;
         cursor.second = false;
-        unsigned int value = (unsigned int)survival.survivalSet.Begin(cursor);
+        unsigned int value = survival.survivalSet.Begin(cursor);
         unsigned int id = value;
         while (cursor.second == 1)
         {
             if (tracked.IndexOf(id) == -1)
-            {
-                if (tracked.InlineSize() < tracked.capacity())
-                {
-                    unsigned int *q = tracked.RawLast();
-                    *q = value;
-                    tracked.RawLastRef() = q + 1;
-                }
-                else
-                {
-                    tracked.insert(tracked.end(), id);
-                }
-            }
-            value = (unsigned int)survival.survivalSet.Next(cursor);
+                tracked.push_back(id);
+            value = survival.survivalSet.Next(cursor);
             id = value;
         }
     }
@@ -2190,7 +2093,7 @@ void CCParty::UpdateHostileIndicators(float dt)
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(app->guiSystem);
     if (gui && gui->attr148.Get() && app->GetControlledCreatureArea())
     {
-        unsigned int id = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+        unsigned int id = g_clientExoApp->GetControlledCreatureId();
         tracked.push_back(id);
         gui->UpdateSharedMapCreatures(42, &tracked, dt);
     }
@@ -2500,7 +2403,6 @@ void CCParty::WriteToSave()
 // FUNCTION: 0x00635240 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x006352C0 ECBase::ECDynArray<PartyMemberRecord *>::DeleteAll
-template void ECBase::ECDynArray<void *>::DeleteAll(bool);
 
 // FUNCTION: 0x006353D0
 template <>
@@ -2568,8 +2470,7 @@ static __forceinline CCCreature *&GetSelElem(ECBase::ECDynArray<CCCreature *> *s
 // FUNCTION: 0x00635630
 bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirst)
 {
-    int cnt = ids->RawFirst() == 0 ? 0 : (((int)ids->RawLast() - (int)ids->RawFirst()) >> 2);
-    if (cnt == 0)
+    if (!ids->InlineSize())
         return false;
     unsigned int i;
     for (i = 0; i < CallVectorSize(ids); i++)
@@ -2589,11 +2490,12 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
         ECBase::ECDynArray<CCCreature *> *av = selectedCreatures.GetValueAddress();
         do
         {
-            unsigned int *p = &(*ids)[i];
-            PushBackUniquePtr(sel, p);
+            unsigned int &entry = (*ids)[i];
+            if (sel.IndexOf(entry) == -1)
+                sel.push_back(entry);
             CCCreature *creature = g_clientExoApp->GetCreatureById((*ids)[i]);
-            ECBase::ECDynArray<CCCreature *> *selected = av;
-            AppendUnique<CCCreature *>(selected, creature);
+            if (av->IndexOf(creature) == -1)
+                av->push_back(creature);
             i++;
         } while (i < CallVectorSize(ids));
     }
@@ -2758,7 +2660,7 @@ void CCParty::ClearPartyPickerList()
 void CCParty::GetSelectionFiltered(unsigned int flags, std::vector<CCCreature *> *out)
 {
     ECBase::ECDynArray<CCCreature *> *sel = selectedCreatures.GetValueAddress();
-    for (unsigned i = 0; i < ((std::vector<unsigned int> *)sel)->size(); ++i)
+    for (unsigned i = 0; i < sel->size(); ++i)
     {
         CCCreature **a = &(*sel)[i];
         if (*a)
@@ -2843,7 +2745,7 @@ unsigned char CCParty::SetSelection(unsigned int id, unsigned char click, int ar
         }
         selectedIds.Clear(false);
     }
-    if (id != (unsigned int)-1)
+    if (id != 0xffffffff)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(id);
         if (creature)
@@ -2907,7 +2809,7 @@ bool CCParty::CycleSelection(int step)
     ECBase::ECDynArray<unsigned int> *vec = self->members.GetValueAddress();
     if (!self->members.GetValueAddress()->empty())
     {
-        volatile unsigned int local = (unsigned int)app->GetControlledCreatureId();
+        volatile unsigned int local = app->GetControlledCreatureId();
         unsigned int count = vec->InlineSize();
         unsigned int index = vec->IndexOf(const_cast<const unsigned int &>(local));
         if (index != 0xffffffff)
@@ -3234,7 +3136,7 @@ int CCParty::Remove(unsigned int id, int force)
     }
     else
     {
-        controlled = (unsigned int)g_clientExoApp->GetControlledCreatureId();
+        controlled = g_clientExoApp->GetControlledCreatureId();
     }
     if (id == controlled)
     {
@@ -3622,7 +3524,7 @@ void CCParty::BuildPartyPickerList()
                     PartyPickerEntry *e = slot;
                     if (e)
                     {
-                        e->id.Set((unsigned int)-1);
+                        e->id.Set(0xffffffff);
                         e->tag.Set(tag);
                         e->wantState.Set(0);
                         e->creature.Set((CCCreature *)0);
@@ -3641,7 +3543,7 @@ void CCParty::MoveGroupTo(Math::Vector4f *point, bool run)
 {
     ECBase::ECDynArray<CCCreature *> selection(0);
     GetSelectionFiltered(0x81, &selection);
-    if (!selection.RawFirst() || !selection.size())
+    if (!selection.InlineSize())
         return;
 
     CCCreature *leader = g_clientExoApp->GetControlledCreature();
@@ -3889,9 +3791,7 @@ void CCParty::Select(unsigned int id, bool add)
     {
         if (IsSelected(id))
         {
-            unsigned int n =
-                selectedIds.RawFirst() ? (unsigned int)(selectedIds.RawLast() - selectedIds.RawFirst()) : 0;
-            if (n > 1)
+            if (selectedIds.InlineSize() > 1)
                 Deselect(id);
         }
         else if (bVar2)
@@ -4173,7 +4073,7 @@ int CCParty::RemoveFromPartyPool(unsigned int id, bool force)
     }
     if (this->hero.Get() == id)
     {
-        this->hero.Set((unsigned int)-1);
+        this->hero.Set(0xffffffff);
     }
     this->vf64();
     return 1;
