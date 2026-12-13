@@ -97,7 +97,7 @@ int Pathfinding::MapAbstractionBuilder::SuperBlockCount()
 }
 
 // FUNCTION: 0x00A4E5B0
-inline __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
+int MapAbstractionBuilder::ParentBlock(int block)
 {
     int col = block % blocksX;
     int row = block / blocksX;
@@ -310,12 +310,12 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, 
 int MapAbstractionBuilder::AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int fromBlock,
                                        int fromEntrance, int toBlock, int toEntrance)
 {
-    unsigned char edge = EncodeEdgeByte(fromBlock, toBlock, toEntrance);
+    const signed char edge = EncodeEdgeByte(fromBlock, toBlock, toEntrance);
     int end = start + count;
     // GOG sign-extends the encoded byte for the duplicate check.
     for (; start < end; ++start)
     {
-        if ((*bytes)[start] == static_cast<signed char>(edge))
+        if ((*bytes)[start] == edge)
             return 0;
     }
     bytes->resize(end + 1);
@@ -330,8 +330,11 @@ int MapAbstractionBuilder::RemoveInteriorRegions(unsigned int col, int row)
     ECBase::ECDynArray<int> used;
     int i;
     for (i = 0; i < blockArea; ++i)
-        if (static_cast<int>(used.InlineSize()) <= regionLabels[block][i])
+    {
+        const int labelCount = used.InlineSize();
+        if (labelCount <= regionLabels[block][i])
             used.resize(regionLabels[block][i] + 1);
+    }
     for (i = 0; i < blockArea; ++i)
         if (regionLabels[block][i] > 0 &&
             (i < blockSide || i >= blockArea - blockSide || i % blockSide == 0 || i % blockSide == blockSide - 1))
@@ -414,7 +417,8 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
         }
     }
 
-    if (static_cast<int>(bytes->size()) < offset + 2)
+    const int byteCount = bytes->size();
+    if (byteCount < offset + 2)
         bytes->resize(offset + 2);
     if (index > 0)
         WriteByte(offset + 1, (*bytes)[offset - 1] + edgeCount, bytes);
@@ -425,8 +429,8 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
     // Average each coordinate in whole cells before packing the two 4-bit positions.
     float column = totalColumn / entranceCount - superBlockSide * (superBlock % width);
     float row = totalRow / entranceCount - superBlockSide * (superBlock / width);
-    int subColumn = static_cast<int>(16.0 * column / static_cast<float>(superBlockSide));
-    int subRow = static_cast<int>(row * 16.0 / static_cast<float>(superBlockSide));
+    const int subColumn = SuperCellCoordinate(column, superBlockSide);
+    const int subRow = SuperCellCoordinate(row, superBlockSide);
     WriteByte(offset, (subRow & 15) | (subColumn << 4), bytes);
     return edgeCount;
 }
@@ -611,7 +615,8 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, std::ve
                 continue;
             }
 
-            if (block >= static_cast<int>(counts.size()))
+            const int blockCount = counts.size();
+            if (block >= blockCount)
                 counts.resize(block + 1, 0);
             ++counts[block];
             component.push_back(pending.back());

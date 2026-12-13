@@ -116,7 +116,7 @@ int Pathfinding::MapAbstraction::ParentEntrance(int block, int k)
 void Pathfinding::MapAbstraction::SuperEntranceCell(int block, int entrance, int *outColumn, int *outRow)
 {
     int index = blockRows * blockColumns + block;
-    int count = static_cast<int>(blocks.size());
+    const int count = blocks.size();
     if (index >= count)
     {
         *outRow = 0;
@@ -285,8 +285,8 @@ void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int
     column -= superColumn * (blockSize + blockSize);
     row -= superRow * (blockSize + blockSize);
     // Each coordinate occupies four bits of the packed entrance cell.
-    column = static_cast<int>(column * 16.0 / static_cast<float>(blockSize + blockSize));
-    row = static_cast<int>(static_cast<float>(row) * 16.0 / static_cast<float>(blockSize + blockSize));
+    column = SuperCellCoordinate(column, blockSize + blockSize);
+    row = SuperCellCoordinate(row, blockSize + blockSize);
     memory[BlockOffset(index) + entranceOffset] = static_cast<unsigned char>((row & 0xf) | (column << 4));
 }
 
@@ -352,8 +352,9 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k, std::vector<EdgeR
     {
         unsigned int off = BlockOffset(block) + i + blocks[block].entranceCount * 2;
         const unsigned char edge = memory[off];
+        const signed char neighbourEntrance = edge & 0x1f;
         EdgeRef entry;
-        entry.entrance = static_cast<signed char>(edge & 0x1f);
+        entry.entrance = neighbourEntrance;
         switch (edge >> 5)
         {
         case 0:
@@ -392,8 +393,10 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
 {
     int index = blockColumns * blockRows + block;
     out->resize(0, EdgeRef());
-    if (index < blockColumns * blockRows || index >= static_cast<int>(blocks.size()) ||
-        entrance >= blocks[index].entranceCount)
+    if (index < blockColumns * blockRows)
+        return;
+    const int count = blocks.size();
+    if (index >= count || entrance >= blocks[index].entranceCount)
         return;
     unsigned int end = EdgesEnd(index, entrance);
     unsigned int begin = EdgesBegin(index, entrance);
@@ -403,8 +406,9 @@ void Pathfinding::MapAbstraction::SuperNeighbours(int block, int entrance, std::
         const Block &blockData = blocks[index];
         unsigned int off = BlockOffset(index) + begin + blockData.entranceCount * 2;
         const unsigned char edge = memory[off];
+        const signed char neighbourEntrance = edge & 0x1f;
         EdgeRef entry;
-        entry.entrance = static_cast<signed char>(edge & 0x1f);
+        entry.entrance = neighbourEntrance;
         switch (edge >> 5)
         {
         case 0:
@@ -448,18 +452,18 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
     floodVisited.clear();
     floodVisited.resize(blockSize * blockSize);
 
-    int colBase = (column / blockSize) * blockSize;
-    int rowBase = (row / blockSize) * blockSize;
-    unsigned int start = (row % blockSize) * blockSize + (column % blockSize);
+    const int colBase = (column / blockSize) * blockSize;
+    const int rowBase = (row / blockSize) * blockSize;
+    const unsigned int start = (row % blockSize) * blockSize + (column % blockSize);
 
     std::deque<unsigned int> queue;
     queue.push_back(start);
     floodVisited[start] = true;
 
-    // CanStepCoarse returns an int, but the four step tests use only AL.
+    // CanStepCoarse returns 0 or 1 in EAX. Flood fill tests only the low byte.
     while (!queue.empty())
     {
-        const int cur = static_cast<int>(queue.front());
+        const int cur = queue.front();
         queue.pop_front();
 
         for (int i = 0; i < EntranceCount(block); ++i)
@@ -487,27 +491,24 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         }
 
         if (cur + blockSize < blockSize * blockSize && !floodVisited[cur + blockSize] &&
-            static_cast<unsigned char>(grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize,
-                                                           rowBase + cur / blockSize + 1, colBase + cur % blockSize)) !=
-                0)
+            (0xff & grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize,
+                                        rowBase + cur / blockSize + 1, colBase + cur % blockSize)))
         {
             queue.push_back(cur + blockSize);
             floodVisited[cur + blockSize] = true;
         }
 
         if (cur - blockSize >= 0 && !floodVisited[cur - blockSize] &&
-            static_cast<unsigned char>(grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize,
-                                                           rowBase + cur / blockSize - 1, colBase + cur % blockSize)) !=
-                0)
+            (0xff & grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize,
+                                        rowBase + cur / blockSize - 1, colBase + cur % blockSize)))
         {
             queue.push_back(cur - blockSize);
             floodVisited[cur - blockSize] = true;
         }
 
         if (cur % blockSize > 0 && !floodVisited[cur - 1] &&
-            static_cast<unsigned char>(grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize,
-                                                           rowBase + cur / blockSize, colBase + cur % blockSize - 1)) !=
-                0)
+            (0xff & grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize, rowBase + cur / blockSize,
+                                        colBase + cur % blockSize - 1)))
         {
             int left = cur - 1;
             queue.push_back(left);
@@ -515,9 +516,8 @@ int Pathfinding::MapAbstraction::FloodFindRegion(int column, int row, int block)
         }
 
         if (cur % blockSize < blockSize - 1 && !floodVisited[cur + 1] &&
-            static_cast<unsigned char>(grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize,
-                                                           rowBase + cur / blockSize, colBase + cur % blockSize + 1)) !=
-                0)
+            (0xff & grid->CanStepCoarse(rowBase + cur / blockSize, colBase + cur % blockSize, rowBase + cur / blockSize,
+                                        colBase + cur % blockSize + 1)))
         {
             queue.push_back(cur + 1);
             floodVisited[cur + 1] = true;

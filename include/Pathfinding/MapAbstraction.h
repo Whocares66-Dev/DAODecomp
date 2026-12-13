@@ -11,6 +11,12 @@ struct EdgeRef
     unsigned short entrance; // +0x02
 };
 
+// Map one local coordinate to the four bits used by a super-block entrance.
+inline int SuperCellCoordinate(float coordinate, float side)
+{
+    return static_cast<int>(coordinate * 16.0 / side);
+}
+
 struct SavedPlace
 {
     unsigned int index;
@@ -39,7 +45,8 @@ class MapAbstraction
     int HasSecondLevel();
     inline bool IsRoot()
     {
-        return static_cast<int>(blocks.size()) == blockRows * blockColumns;
+        const int count = blocks.size();
+        return count == blockRows * blockColumns;
     }
     int BlockOfCell(int column, int row);
     int SuperBlockCells();
