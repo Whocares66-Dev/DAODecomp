@@ -3752,6 +3752,19 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
 
 // FUNCTION: 0x00958600 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_ref>
 
+static inline GFxSprite *GetLoadMovieTarget(GFxMovieRoot *root, SInt level, GFxASCharacter *character,
+                                            bool resolveSticky)
+{
+    if (level == -1)
+    {
+        GFxSprite *target = static_cast<GFxSprite *>(character);
+        if (resolveSticky)
+            root->ResolveStickyVariables(target);
+        return target;
+    }
+    return root->GetLevelMovie(level);
+}
+
 // FUNCTION: 0x00958780
 bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
 {
@@ -3862,8 +3875,7 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
     if (checkExtensions && !FirstFrameLoaded &&
         (pmovieDef->pBindData->GetBindStateFlags() & GFxMovieDefImpl::BSF_Frame1Loaded))
     {
-        GFxSprite *ptarget = (pQueueEntry->Level == -1) ? static_cast<GFxSprite *>(pOldChar.GetPtr())
-                                                        : pMovieRoot->GetLevelMovie(pQueueEntry->Level);
+        GFxSprite *ptarget = GetLoadMovieTarget(pMovieRoot, pQueueEntry->Level, pOldChar, false);
         if (ptarget)
         {
             ptarget->SetPlayState(GFxMovie::Playing);
@@ -3881,16 +3893,7 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
     {
         if (pmovieDef->pBindData->GetBindState() & GFxMovieDefImpl::BS_Finished)
         {
-            GFxSprite *ptarget;
-            if (pQueueEntry->Level == -1)
-            {
-                ptarget = static_cast<GFxSprite *>(pOldChar.GetPtr());
-                pMovieRoot->ResolveStickyVariables(ptarget);
-            }
-            else
-            {
-                ptarget = pMovieRoot->GetLevelMovie(pQueueEntry->Level);
-            }
+            GFxSprite *ptarget = GetLoadMovieTarget(pMovieRoot, pQueueEntry->Level, pOldChar, true);
             if (ptarget)
             {
                 if (!checkExtensions)
