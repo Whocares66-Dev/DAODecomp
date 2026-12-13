@@ -52,23 +52,23 @@ GMatrix2D GASMatrixObject::GetMatrix(GASEnvironment *env)
 void GASMatrixObject::SetMatrix(GASEnvironment *env, const GMatrix2D &m)
 {
     GASStringContext *psc = env->GetSC();
-    SetConstMemberRaw(psc, "a", GASValue(m.M_[0][0]));
-    SetConstMemberRaw(psc, "b", GASValue(m.M_[1][0]));
-    SetConstMemberRaw(psc, "c", GASValue(m.M_[0][1]));
-    SetConstMemberRaw(psc, "d", GASValue(m.M_[1][1]));
-    SetConstMemberRaw(psc, "tx", GASValue(m.M_[0][2]));
-    SetConstMemberRaw(psc, "ty", GASValue(m.M_[1][2]));
+    SetConstMemberRaw(psc, "a", m.M_[0][0]);
+    SetConstMemberRaw(psc, "b", m.M_[1][0]);
+    SetConstMemberRaw(psc, "c", m.M_[0][1]);
+    SetConstMemberRaw(psc, "d", m.M_[1][1]);
+    SetConstMemberRaw(psc, "tx", m.M_[0][2]);
+    SetConstMemberRaw(psc, "ty", m.M_[1][2]);
 }
 
 // FUNCTION: 0x009C4F20
 void GASMatrixObject::SetMatrixTwips(GASStringContext *psc, const GMatrix2D &m)
 {
-    SetConstMemberRaw(psc, "a", GASValue(m.M_[0][0]));
-    SetConstMemberRaw(psc, "b", GASValue(m.M_[1][0]));
-    SetConstMemberRaw(psc, "c", GASValue(m.M_[0][1]));
-    SetConstMemberRaw(psc, "d", GASValue(m.M_[1][1]));
-    SetConstMemberRaw(psc, "tx", GASValue(TwipsToPixels(GASNumber(m.M_[0][2]))));
-    SetConstMemberRaw(psc, "ty", GASValue(TwipsToPixels(GASNumber(m.M_[1][2]))));
+    SetConstMemberRaw(psc, "a", m.M_[0][0]);
+    SetConstMemberRaw(psc, "b", m.M_[1][0]);
+    SetConstMemberRaw(psc, "c", m.M_[0][1]);
+    SetConstMemberRaw(psc, "d", m.M_[1][1]);
+    SetConstMemberRaw(psc, "tx", TwipsToPixels<GASNumber>(m.M_[0][2]));
+    SetConstMemberRaw(psc, "ty", TwipsToPixels<GASNumber>(m.M_[1][2]));
 }
 
 static inline bool GetMatrixReceiver(const GASFnCall &fn, GASMatrixObject *&receiver)
@@ -271,6 +271,12 @@ void GASMatrixProto::Translate(const GASFnCall &fn)
     }
 }
 
+static inline void ReadTransformPoint(GASObject *object, GASEnvironment *env,
+                                      GASValue (&values)[GFxPoint_NumProperties])
+{
+    static_cast<GASPointObject *>(object)->GetProperties(env->GetSC(), values);
+}
+
 // FUNCTION: 0x009C5B90
 void GASMatrixProto::TransformPoint(const GASFnCall &fn)
 {
@@ -284,7 +290,7 @@ void GASMatrixProto::TransformPoint(const GASFnCall &fn)
         {
             GMatrix2D matrix = self->GetMatrix(fn.Env);
             GASValue input[GFxPoint_NumProperties];
-            static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(), input);
+            ReadTransformPoint(object, fn.Env, input);
             GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
             GASValue output[GFxPoint_NumProperties];
 
@@ -292,15 +298,15 @@ void GASMatrixProto::TransformPoint(const GASFnCall &fn)
             x.Mul(fn.Env, input[GFxPoint_X]);
             GASValue y(matrix.M_[0][1]);
             y.Mul(fn.Env, input[GFxPoint_Y]);
-            output[GFxPoint_X] = GASValue(matrix.M_[0][2]);
+            output[GFxPoint_X] = matrix.M_[0][2];
             output[GFxPoint_X].Add(fn.Env, x);
             output[GFxPoint_X].Add(fn.Env, y);
 
-            x = GASValue(matrix.M_[1][0]);
+            x = matrix.M_[1][0];
             x.Mul(fn.Env, input[GFxPoint_X]);
-            y = GASValue(matrix.M_[1][1]);
+            y = matrix.M_[1][1];
             y.Mul(fn.Env, input[GFxPoint_Y]);
-            output[GFxPoint_Y] = GASValue(matrix.M_[1][2]);
+            output[GFxPoint_Y] = matrix.M_[1][2];
             output[GFxPoint_Y].Add(fn.Env, x);
             output[GFxPoint_Y].Add(fn.Env, y);
             result->SetProperties(fn.Env->GetSC(), output);
@@ -322,19 +328,19 @@ void GASMatrixProto::DeltaTransformPoint(const GASFnCall &fn)
         {
             GMatrix2D matrix = self->GetMatrix(fn.Env);
             GASValue input[GFxPoint_NumProperties];
-            static_cast<GASPointObject *>(object)->GetProperties(fn.Env->GetSC(), input);
+            ReadTransformPoint(object, fn.Env, input);
             GPtr<GASPointObject> result(new GASPointObject(fn.Env), GPtr<GASPointObject>::Adopt);
             GASValue output[GFxPoint_NumProperties];
 
             GASValue x(matrix.M_[0][0]);
             x.Mul(fn.Env, input[GFxPoint_X]);
-            output[GFxPoint_X] = GASValue(matrix.M_[0][1]);
+            output[GFxPoint_X] = matrix.M_[0][1];
             output[GFxPoint_X].Mul(fn.Env, input[GFxPoint_Y]);
             output[GFxPoint_X].Add(fn.Env, x);
 
-            x = GASValue(matrix.M_[1][0]);
+            x = matrix.M_[1][0];
             x.Mul(fn.Env, input[GFxPoint_X]);
-            output[GFxPoint_Y] = GASValue(matrix.M_[1][1]);
+            output[GFxPoint_Y] = matrix.M_[1][1];
             output[GFxPoint_Y].Mul(fn.Env, input[GFxPoint_Y]);
             output[GFxPoint_Y].Add(fn.Env, x);
             result->SetProperties(fn.Env->GetSC(), output);
