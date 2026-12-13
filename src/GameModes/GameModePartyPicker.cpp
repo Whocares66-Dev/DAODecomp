@@ -95,20 +95,6 @@ typedef ECBase::ECDynArray<GameModePartyPicker::StageEntry> StageEntryArray;
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);                          // 0x0063D330
 template __declspec(noinline) GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int); // 0x00765BF0
 
-inline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryArray &entries, unsigned int index)
-{
-    if (index < entries.InlineSize())
-        return entries.CheckedAt(index);
-    return StageEntryArray::s_default;
-}
-
-inline GameModePartyPicker::StageEntry *StageEntryOrDefault(StageEntryArray &entries, unsigned int index)
-{
-    if (entries.RawFirst() != 0 && index < entries.size())
-        return &entries.ElementAt(index);
-    return &StageEntryArray::s_default;
-}
-
 // FUNCTION: 0x00765360
 GameModePartyPicker::StageEntry::StageEntry()
 {
@@ -524,7 +510,7 @@ void GameModePartyPicker::SetOpeningPoses()
 {
     for (unsigned int i = 0; i < entries.size(); ++i)
     {
-        StageEntry *entry = &GetStageEntry(entries, i);
+        StageEntry *entry = entries.GetOrDefault(i);
         entry->RefreshTint();
         int transition;
         ECBase::ECString *treeName;
@@ -559,18 +545,17 @@ void GameModePartyPicker::ApplyPartyChanges()
     CCModule *module = g_clientExoApp->GetModule();
     unsigned moduleId = module->CGameObject_data.Get();
     CScriptEvent *events[4] = {};
-    StageEntryArray *stageEntries = &entries;
-    unsigned count = stageEntries->InlineSize();
+    unsigned count = entries.InlineSize();
     unsigned i = 0;
     if (count > 0)
     {
         do
         {
-            StageEntry *entry = StageEntryOrDefault(*stageEntries, i);
+            StageEntry *entry = entries.GetOrDefault(i);
             CCParty *party = g_clientExoApp->GetParty();
             if (EclipseGame::Get())
             {
-                unsigned id = StageEntryOrDefault(*stageEntries, i)->creature;
+                unsigned id = entries.GetOrDefault(i)->creature;
                 CCCreature *creature = g_clientExoApp->GetCreatureById(id);
                 unsigned int creatureId;
                 if (creature && creature->tagText.length() && party->IsInPartyPool(creature->CGameObject_data.Get()) &&
@@ -599,7 +584,7 @@ void GameModePartyPicker::ApplyPartyChanges()
 
                     if (EclipseGame::Get())
                     {
-                        unsigned selectedId = (*stageEntries)[i].creature;
+                        unsigned selectedId = entries[i].creature;
                         CCCreature *creature = g_clientExoApp->GetCreatureById(selectedId);
                         if (creature && creature->CGameObject_data.Get() != party->GetHero())
                         {
@@ -675,7 +660,7 @@ bool GameModePartyPicker::HandleMessage(const ::UnselectPartyMemberMessage &mess
     {
         for (unsigned int i = 0; i < entries.size(); ++i)
         {
-            StageEntry &entry = GetStageEntry(entries, i);
+            StageEntry &entry = *entries.GetOrDefault(i);
             if (FieldValue(entry.slot) == message.slot && !FieldValue(entry.isLeader) && FieldValue(entry.state) == 1)
             {
                 DeselectEntry(&entry);
@@ -717,23 +702,6 @@ static inline __m128 DifferenceOfPackedPoints(__m128d end, __m128d origin)
     return _mm_sub_ps(b.floats, a.floats);
 }
 
-// The count with the start read once through a volatile reference (the element
-// access reads it again), and the element by its start pointer when the index
-// is in range, else the static default (no checked access).
-static inline unsigned int PickedCount(StageEntryArray &entries)
-{
-    GameModePartyPicker::StageEntry *first =
-        static_cast<GameModePartyPicker::StageEntry *volatile &>(entries.RawFirstRef());
-    return first ? (unsigned int)(entries.RawLast() - first) : 0;
-}
-
-static __forceinline GameModePartyPicker::StageEntry &PickedEntry(StageEntryArray &entries, unsigned int index)
-{
-    if (index < PickedCount(entries))
-        return entries.RawFirst()[index];
-    return StageEntryArray::s_default;
-}
-
 // FUNCTION: 0x007672C0
 void GameModePartyPicker::SetStageCamera()
 {
@@ -754,10 +722,10 @@ void GameModePartyPicker::SetStageCamera()
     SetXYZ(forward, 1.0f, 0.0f, 0.0f);
     for (unsigned i = 0; i < entries.InlineSize(); ++i)
     {
-        if (GetStageEntry(entries, i).isLeader)
+        if (entries.GetOrDefault(i)->isLeader)
         {
-            forward.v = GetStageEntry(entries, i).clone->orientation.v;
-            center.v = GetStageEntry(entries, i).clone->position.v;
+            forward.v = entries.GetOrDefault(i)->clone->orientation.v;
+            center.v = entries.GetOrDefault(i)->clone->position.v;
             break;
         }
     }
@@ -876,37 +844,37 @@ bool GameModePartyPicker::HandleMessage(const SelectPartyMemberUnderCursorMessag
 GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
 {
     World *world = g_clientExoApp->world;
-    Math::Vector4f vA;
+    Math::Vector4f nearPoint;
     Input::AxisPoint out;
-    Math::Vector4f vB;
-    Math::Vector4f vD;
+    Math::Vector4f farPoint;
+    Math::Vector4f difference;
     Math::Vector4f dir;
     World::RaycastHit hits[32];
     int id = 0x2b;
     Input::Get()->AxisPair(&out, &id);
-    Graphics::ICamera *q = g_graphics->GetCurrentScene()->GetCamera();
+    Graphics::ICamera *camera = g_graphics->GetCurrentScene()->GetCamera();
     if (out.x <= -1)
         return 0;
     if (out.y <= -1)
         return 0;
-    if (q == 0)
+    if (camera == 0)
         return 0;
-    vA.x = 0.0f;
-    vA.y = 0.0f;
-    vA.z = 0.0f;
+    nearPoint.x = 0.0f;
+    nearPoint.y = 0.0f;
+    nearPoint.z = 0.0f;
 
-    vB.x = 0.0f;
-    vB.y = 0.0f;
-    vB.z = 0.0f;
+    farPoint.x = 0.0f;
+    farPoint.y = 0.0f;
+    farPoint.z = 0.0f;
 
-    q->UnprojectScreenPoint(out.x, out.y, &vA, &vB);
+    camera->UnprojectScreenPoint(out.x, out.y, &nearPoint, &farPoint);
     PackedValue origin, end;
-    origin.floats = _mm_load_ps(&vA.x);
-    end.floats = _mm_load_ps(&vB.x);
-    vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
-    Vector3::Normalized(&dir, &vD);
+    origin.floats = _mm_load_ps(&nearPoint.x);
+    end.floats = _mm_load_ps(&farPoint.x);
+    difference.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
+    Vector3::Normalized(&dir, &difference);
     Physics::IPhysicsScene *scene = stageScene->GetPhysicsScene(0);
-    int n = world->Raycast(hits, 0x20, &vA, &dir, 2, true, scene);
+    int n = world->Raycast(hits, 0x20, &nearPoint, &dir, 2, true, scene);
     if (n <= 0)
         return 0;
     qsort(hits, n, sizeof(World::RaycastHit), &World::CompareHitsByCameraDistance);
@@ -924,7 +892,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
         }
         if (preferredIndex == -1 || hit.objectId == s_preferredHitId)
             preferredIndex = i;
-        i = i + 1;
+        ++i;
     }
     if (preferredIndex != -1)
     {
@@ -933,11 +901,11 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     }
     if (id == 0xffffffff)
         return 0;
-    for (unsigned int i = 0; i < PickedCount(entries); ++i)
+    for (unsigned int i = 0; i < entries.Count(); ++i)
     {
-        StageEntry &e = PickedEntry(entries, i);
-        if (e.clone->CGameObject_data.Get() == id)
-            return &PickedEntry(entries, i);
+        StageEntry &entry = *entries.GetOrDefault(i);
+        if (entry.clone->CGameObject_data.Get() == id)
+            return entries.GetOrDefault(i);
     }
     return 0;
 }
@@ -958,7 +926,7 @@ void GameModePartyPicker::ReadEntryRows()
     }
     for (unsigned i = 0; i < entries.size(); ++i)
     {
-        StageEntry &entry = GetStageEntry(entries, i);
+        StageEntry &entry = *entries.GetOrDefault(i);
         ECBase::ECString rowName;
         ECBase::ECString creatureName(L"");
         int row = 0;
@@ -1240,8 +1208,8 @@ void GameModePartyPicker::Leave(int arg)
     unsigned int i = 0;
     while (i < entries.InlineSize())
     {
-        GetStageEntry(entries, i).clone->ResetVisualState();
-        StageEntry *e = &GetStageEntry(entries, i);
+        entries.GetOrDefault(i)->clone->ResetVisualState();
+        StageEntry *e = entries.GetOrDefault(i);
         if (e->clone)
         {
             delete e->clone;
@@ -1271,7 +1239,7 @@ void GameModePartyPicker::Leave(int arg)
 }
 
 static inline void AddUniqueLockedMember(ECBase::ECDynArray<SmartData::Attribute<unsigned> > &list,
-                                                const SmartData::Attribute<unsigned> &value)
+                                         const SmartData::Attribute<unsigned> &value)
 {
     if (list.IndexOf(value) == -1)
         list.push_back(value);
@@ -1339,7 +1307,7 @@ void GameModePartyPicker::BuildEntries()
     }
     for (unsigned index = 0; index < entries.size(); ++index)
     {
-        StageEntry &entry = GetStageEntry(entries, index);
+        StageEntry &entry = *entries.GetOrDefault(index);
         if (entry.state == 7 || entry.isLeader)
         {
             LockPartyMember(lockedPartyMembers, entry.creature);
@@ -1439,7 +1407,7 @@ void GameModePartyPicker::Update(float dt)
             }
         }
         for (unsigned i = 0; i < entries.InlineSize(); ++i)
-            GetStageEntry(entries, i).Update(dt);
+            entries.GetOrDefault(i)->Update(dt);
         UpdateCamera(dt);
         scratchWaypoint->SetPosition(&cameraRig->finalPosition, false);
         g_lodManager.Update(dt);
