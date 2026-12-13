@@ -33,21 +33,41 @@ extern CClientOptions *g_ClientOptions;
 #define DAO_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define CLAMP(v, lo, hi) DAO_MIN(DAO_MAX(v, lo), hi)
 
-static inline void HoldCursor(EclipseGame *game)
+// Input::RegisterInputNames registers these camera controls at 0x00895F10.
+namespace
 {
-    game->platform->HoldCursor();
-}
-
-static inline void ReleaseCursor(EclipseGame *game)
+enum CameraInput
 {
-    game->platform->ReleaseCursor();
-}
+    LookAndRunForward = 6,
+    ControlCameraYaw = 7,
+    ControlCameraZoom = 8,
+    ControlCameraIncreasePitch = 9,
+    ControlCameraDecreasePitch = 10,
+    CameraControlMode_Yaw = 11,
+    CameraControlMode_Pitch = 12,
+    CameraControlMode_Zoom = 13,
+    CameraControlMode = 14,
+    CameraControlMode_SuppressZoom = 15,
+    CameraPanMode = 16,
+    CameraPanMode_Horizontal = 17,
+    CameraPanMode_Vertical = 18,
+    ControlCameraUp = 19,
+    ControlCameraDown = 20,
+    ControlCameraLeft = 21,
+    ControlCameraRight = 22,
+    ControlCameraZoomIn = 23,
+    ControlCameraZoomOut = 24,
+    MoveCameraLeft = 26,
+    MoveCameraRight = 27,
+    CursorPosition = 43
+};
+} // namespace
 
+// Both wheel handlers check ControlCameraZoomIn (0x17).
 // FUNCTION: 0x007EDB60
 void CameraControllerBase::AddWheelZoomIn()
 {
-    int code = 0x17;
-    if (!Input::Get()->IsDown(&code))
+    if (!InputIsDown(ControlCameraZoomIn))
     {
         ++wheelNotches;
     }
@@ -56,8 +76,7 @@ void CameraControllerBase::AddWheelZoomIn()
 // FUNCTION: 0x007EDB90
 void CameraControllerBase::AddWheelZoomOut()
 {
-    int key = 0x17;
-    if (!Input::Get()->IsDown(&key))
+    if (!InputIsDown(ControlCameraZoomIn))
     {
         --wheelNotches;
     }
@@ -106,10 +125,10 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
 
     if (horizontal && vertical)
     {
-        bool up = InputIsDown(0x13);
-        bool down = InputIsDown(0x14);
-        bool left = InputIsDown(0x15);
-        bool right = InputIsDown(0x16);
+        bool up = InputIsDown(ControlCameraUp);
+        bool down = InputIsDown(ControlCameraDown);
+        bool left = InputIsDown(ControlCameraLeft);
+        bool right = InputIsDown(ControlCameraRight);
         if (directional)
             *directional = (up || down || left || right) ? 1 : 0;
         *horizontal = left ? -1 : right ? 1 : 0;
@@ -119,14 +138,14 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
     *zoom = 0.0f;
     *pitch = 0.0f;
     *yaw = 0.0f;
-    *yaw = InputFloat(7);
-    *zoom = InputFloat(8);
+    *yaw = InputFloat(ControlCameraYaw);
+    *zoom = InputFloat(ControlCameraZoom);
     if (*zoom != 0.0f)
         lastInputAnalog = 1;
 
     int dx = 0, dy = 0;
-    bool look = InputIsDown(14);
-    bool pan = InputIsDown(16);
+    bool look = InputIsDown(CameraControlMode);
+    bool pan = InputIsDown(CameraPanMode);
     if ((look || pan) && !lookLatched)
     {
         bool activate = true;
@@ -134,17 +153,17 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         int useTime = threshold > 0.0f;
         int distance = static_cast<int>(g_ClientOptions->debugOptions.delayCameraLookOffset.Get());
         int useDistance = distance > 0;
-        bool instant = pan || InputIsDown(6);
+        bool instant = pan || InputIsDown(LookAndRunForward);
         if ((useTime || useDistance) && !instant)
         {
             lookLatchTime += dt;
             if (look)
             {
-                lookLatchSum += InputInt(11);
+                lookLatchSum += InputInt(CameraControlMode_Yaw);
                 if (!IsTacticalView())
-                    lookLatchSum += InputInt(12);
-                if (!InputIsDown(15))
-                    lookLatchSum += InputInt(13);
+                    lookLatchSum += InputInt(CameraControlMode_Pitch);
+                if (!InputIsDown(CameraControlMode_SuppressZoom))
+                    lookLatchSum += InputInt(CameraControlMode_Zoom);
             }
             activate = (useTime && lookLatchTime > threshold) || (useDistance && lookLatchSum > distance) ||
                        lookLatchSum < -distance;
@@ -158,7 +177,8 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
     }
     else if (lookLatched && !look)
     {
-        ReleaseCursor(EclipseGame::Get());
+        EclipseGame *game = EclipseGame::Get();
+        game->platform->ReleaseCursor();
         if (!pan)
         {
             lookLatchTime = 0.0f;
@@ -171,19 +191,20 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
     {
         if (look)
         {
-            dx = InputInt(11);
+            dx = InputInt(CameraControlMode_Yaw);
             if (!IsTacticalView())
-                dy = InputInt(12);
-            if (!InputIsDown(15))
-                dy = InputInt(13);
-            HoldCursor(EclipseGame::Get());
+                dy = InputInt(CameraControlMode_Pitch);
+            if (!InputIsDown(CameraControlMode_SuppressZoom))
+                dy = InputInt(CameraControlMode_Zoom);
+            EclipseGame *game = EclipseGame::Get();
+            game->platform->HoldCursor();
         }
         else if (pan && (!directional || !*directional))
         {
             if (horizontal && vertical)
             {
-                *horizontal = -InputInt(17);
-                *vertical = -InputInt(18);
+                *horizontal = -InputInt(CameraPanMode_Horizontal);
+                *vertical = -InputInt(CameraPanMode_Vertical);
             }
         }
     }
@@ -214,9 +235,9 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         }
         else
         {
-            if (InputIsDown(23))
+            if (InputIsDown(ControlCameraZoomIn))
                 *zoom = g_ClientOptions->mouseZoomSensitivity.Get() * dt * kCameraKeyZoomSpeed;
-            else if (InputIsDown(24))
+            else if (InputIsDown(ControlCameraZoomOut))
                 *zoom = -dt * g_ClientOptions->mouseZoomSensitivity.Get() * kCameraKeyZoomSpeed;
             else
                 *zoom = wheelNotches;
@@ -225,12 +246,12 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
             lastInputAnalog = 0;
         if (*yaw == 0.0f)
         {
-            if (lookLatched != 1 && InputIsDown(26))
+            if (lookLatched != 1 && InputIsDown(MoveCameraLeft))
             {
                 keyTurnRate = keyTurnRate - dt * kCameraKeyTurnAccel;
                 *yaw = keyTurnRate = CLAMP(keyTurnRate, -kCameraKeyTurnMax, -kCameraKeyTurnMin);
             }
-            else if (lookLatched != 1 && InputIsDown(27))
+            else if (lookLatched != 1 && InputIsDown(MoveCameraRight))
             {
                 keyTurnRate = dt * kCameraKeyTurnAccel + keyTurnRate;
                 *yaw = keyTurnRate = CLAMP(keyTurnRate, kCameraKeyTurnMin, kCameraKeyTurnMax);
@@ -250,12 +271,12 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         *yaw *= -1.0f;
     if (g_ClientOptions->invertYAxis.Get())
         *pitch *= -1.0f;
-    if (InputIsDown(9))
+    if (InputIsDown(ControlCameraIncreasePitch))
     {
         *pitch = *pitch + 0.4f;
         lastInputAnalog = 0;
     }
-    else if (InputIsDown(10))
+    else if (InputIsDown(ControlCameraDecreasePitch))
     {
         *pitch = *pitch - 0.4f;
         lastInputAnalog = 0;
@@ -263,20 +284,21 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
 
     if (directional && !*directional && horizontal && vertical)
     {
-        int width = g_ClientOptions->debugOptions.screenEdgePanningPixels.Get();
-        if (g_ClientOptions->screenEdgePanning.Get() && width > 0 && !pan)
+        int edgeWidth = g_ClientOptions->debugOptions.screenEdgePanningPixels.Get();
+        if (g_ClientOptions->screenEdgePanning.Get() && edgeWidth > 0 && !pan)
         {
-            __declspec(align(16)) Rect rect;
+            // ReadInput passes a 16-byte-aligned client rectangle to the platform.
+            __declspec(align(16)) Rect clientRect;
             Input::AxisPoint cursor;
-            InputAxisPair(&cursor, 43);
+            InputAxisPair(&cursor, CursorPosition);
             EclipseGame *game = EclipseGame::Get();
-            game->platform->GetClientRect(&rect);
+            game->platform->GetClientRect(&clientRect);
             if (cursor.x != -1 && cursor.y != -1)
             {
-                bool top = cursor.y < rect.y + width;
-                bool bottom = cursor.y > rect.y + rect.h - width - 1;
-                bool left = cursor.x < rect.x + width;
-                bool right = cursor.x > rect.x + rect.w - width - 1;
+                bool top = cursor.y < clientRect.y + edgeWidth;
+                bool bottom = cursor.y > clientRect.y + clientRect.h - edgeWidth - 1;
+                bool left = cursor.x < clientRect.x + edgeWidth;
+                bool right = cursor.x > clientRect.x + clientRect.w - edgeWidth - 1;
                 *directional = (top || bottom || left || right) ? 1 : 0;
                 *horizontal = left ? -1 : right ? 1 : 0;
                 *vertical = top ? 1 : bottom ? -1 : 0;
