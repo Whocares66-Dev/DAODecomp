@@ -65,8 +65,6 @@ extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // The jpeglib-based system GFxJpegSupport installs (defined in GJPEGUtil.cpp).
@@ -976,15 +974,6 @@ GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &nam
     return created;
 }
 
-static inline GFxMovieView &DisableInvisibleAdvance(const GPtr<GFxMovieView> &view)
-{
-    if (view->IsNoInvisibleAdvanceFlagSet())
-        return *view;
-    _ReadWriteBarrier();
-    view->SetNoInvisibleAdvanceFlag(true);
-    return *view;
-}
-
 // FUNCTION: 0x00514940
 GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString &name)
 {
@@ -1008,7 +997,10 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
                 result.AdoptPtr(view);
                 if (view != 0)
                 {
-                    DisableInvisibleAdvance(result).SetBackgroundAlpha(0.0f);
+                    const bool noInvisibleAdvance = view->IsNoInvisibleAdvanceFlagSet();
+                    if (!noInvisibleAdvance)
+                        result->SetNoInvisibleAdvanceFlag(true);
+                    result->SetBackgroundAlpha(0.0f);
                     result->SetViewAlignment(GFxMovieView::Align_Center);
                     ResizeView(result.GetPtr());
                     movieViews.Insert(name, result);
