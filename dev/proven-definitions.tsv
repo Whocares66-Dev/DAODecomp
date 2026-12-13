@@ -22477,10 +22477,11 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009C0A50	GASMouseProto::GASMouseProto	member	__thiscall	??0GASMouseProto@@QAE@PAHHH@Z	GASMouseProto::GASMouseProto(int* a, int b, int c)	src/ThirdParty_Scaleform/0x009C0A50_GASMouseProto_GASMouseProto.cpp
 0x009C0A90		free	__cdecl	?FUN_009C0A90@@YA?AUUnknown980BD0@@RAUContext@@@Z	Unknown980BD0 FUN_009C0A90(Context* volatile context)	src/ThirdParty_Scaleform/0x009C0A90_FUN_009C0A90.cpp
 0x009C0BF0		free	__stdcall	?FUN_009C0BF0@@YGPB_WH@Z	const wchar_t* __stdcall FUN_009C0BF0(int ignored)	src/ThirdParty_Scaleform/0x009C0BF0_FUN_009C0BF0.cpp
-0x009C0C50		free	__fastcall	?FUN_009C0C50@@YIHH@Z	int __fastcall FUN_009C0C50(int t)	src/ThirdParty_Scaleform/0x009C0C50_FUN_009C0C50.cpp
+0x009C0C00	GASDate::IsLeapYear	static	__fastcall	?IsLeapYear@GASDate@@SI_NH@Z	bool __fastcall GASDate::IsLeapYear(SInt year)	src/ThirdParty_Scaleform/GASDate.cpp
+0x009C0C50	GASDate::DaysFromYear	static	__fastcall	?DaysFromYear@GASDate@@SIHH@Z	SInt __fastcall GASDate::DaysFromYear(SInt year)	src/ThirdParty_Scaleform/GASDate.cpp
 0x009C0CA0		member	__thiscall	?FUN_009C0CA0@GDateTime@@QAEXXZ	void GDateTime::FUN_009C0CA0()	src/ThirdParty_Scaleform/0x009C0CA0_FUN_009C0CA0.cpp
 0x009C0D50		member	__thiscall	?FUN_009C0D50@DateData@@QAEXXZ	void DateData::FUN_009C0D50()	src/ThirdParty_Scaleform/0x009C0D50_FUN_009C0D50.cpp
-0x009C0E00		member	__thiscall	?FUN_009C0E00@GDateTime@@QAEX_J@Z	void GDateTime::FUN_009C0E00(__int64 value)	src/ThirdParty_Scaleform/0x009C0E00_FUN_009C0E00.cpp
+0x009C0E00	GASDate::SetDate	member	__thiscall	?SetDate@GASDate@@QAEX_J@Z	void GASDate::SetDate(SInt64 utcMs)	src/ThirdParty_Scaleform/GASDate.cpp
 0x009C0F50	GASDateProto::getTimezoneOffset	static	__cdecl	?getTimezoneOffset@GASDateProto@@SAXPAUDateArg@@@Z	void GASDateProto::getTimezoneOffset(DateArg* arg)	src/ThirdParty_Scaleform/0x009C0F50_GASDateProto_getTimezoneOffset.cpp
 0x009C0FD0	GASDateProto::getMonth	static	__cdecl	?getMonth@GASDateProto@@SAXPAUDateArg@@@Z	void GASDateProto::getMonth(DateArg* arg)	src/ThirdParty_Scaleform/0x009C0FD0_GASDateProto_getMonth.cpp
 0x009C10D0	GASDateProto::getDate	static	__cdecl	?getDate@GASDateProto@@SAXPAUDateArg@@@Z	void GASDateProto::getDate(DateArg* arg)	src/ThirdParty_Scaleform/0x009C10D0_GASDateProto_getDate.cpp
