@@ -4825,8 +4825,6 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     SEffectsHolder::ReadFromSave(0, 0, saveStructPtr);
 }
 
-// GOG calls vector<unsigned int>::push_back for all three appends in RoomsSeen.
-#pragma inline_depth(0)
 // FUNCTION: 0x006886F0
 void CCArea::RoomsSeen(ECBase::ECDynArray<int> *roomIds)
 {
@@ -4908,8 +4906,6 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *roomIds)
         }
     }
 }
-
-#pragma inline_depth()
 
 static inline void ReadMinimapVector(Gff4::StructReader &sr, Math::Vector4f *out, unsigned int id,
                                      const Math::Vector4f &def)
