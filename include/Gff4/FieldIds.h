@@ -2084,6 +2084,9 @@ enum Enum
     SavegameMetaBackground = 16806,
     SavegameMetaName = 16807,
     SavegameMetaSaveName = 16808,
+    // The GOG save metadata writer (0x00648110) stores both lists as strings.
+    SavegameMetaModuleList = 16809,
+    SavegameMetaModuleOverrideList = 16810,
     SavegameTacticEntryTargetObjectID = 16818,
     SavegameTacticEntryConditionObjectID = 16819,
     SavegamePartyTacticsItemAbilities = 16820,

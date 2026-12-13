@@ -1624,8 +1624,8 @@ unsigned char SaveGame::BuildMetaTemplate(Gff4::RootedFile *file)
     AddField(t, Gff4::FieldId::SavegameMetaRace, Gff4::kFieldTypeSint32);
     AddField(t, Gff4::FieldId::SavegameMetaBackground, Gff4::kFieldTypeSint32);
     AddField(t, Gff4::FieldId::SavegameMetaSaveName, Gff4::kFieldTypeString);
-    AddField(t, 0x41a9, Gff4::kFieldTypeString);
-    AddField(t, 0x41aa, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameMetaModuleList, Gff4::kFieldTypeString);
+    AddField(t, Gff4::FieldId::SavegameMetaModuleOverrideList, Gff4::kFieldTypeString);
     file->DefineRootTemplate(&t);
     return file->CommitRootBlock();
 }
@@ -1760,13 +1760,14 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
         {
             if (g_clientExoApp->GetModule() != 0)
             {
-                if (root.HasField(0x41a9))
+                if (root.HasField(Gff4::FieldId::SavegameMetaModuleList))
                 {
-                    SetText(root, 0x41a9, abil->GetModuleListWithCurrent());
+                    SetText(root, Gff4::FieldId::SavegameMetaModuleList, abil->GetModuleListWithCurrent());
                 }
-                if (root.HasField(0x41aa))
+                if (root.HasField(Gff4::FieldId::SavegameMetaModuleOverrideList))
                 {
-                    SetText(root, 0x41aa, abil->GetModuleOverrideListWithCurrent());
+                    SetText(root, Gff4::FieldId::SavegameMetaModuleOverrideList,
+                            abil->GetModuleOverrideListWithCurrent());
                 }
             }
         }

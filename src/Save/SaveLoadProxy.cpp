@@ -850,11 +850,10 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
             reader = *image.GetRootStructReader(&rootBuf);
         }
 
-        // SaveGame stores the module list in 0x41a9 and the override list in 0x41aa.
         bool skipHero = false;
-        if (importing && reader.dataPtr && reader.HasField(0x41a9))
+        if (importing && reader.dataPtr && reader.HasField(Gff4::FieldId::SavegameMetaModuleList))
         {
-            ECBase::ECString overrides = reader.ReadWStringById(0x41aa, L"");
+            ECBase::ECString overrides = reader.ReadWStringById(Gff4::FieldId::SavegameMetaModuleOverrideList, L"");
             ECBase::ECDynArray<ECBase::ECString> required(0);
             overrides.Split(L";", &required);
             bool foundModule = false;
@@ -895,7 +894,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
 
             if (!foundModule && g_clientExoApp && g_clientExoApp->GetModule())
             {
-                ECBase::ECString modules = reader.ReadWStringById(0x41a9, L"");
+                ECBase::ECString modules = reader.ReadWStringById(Gff4::FieldId::SavegameMetaModuleList, L"");
                 if (modules.find(module, 0) != ECBase::ECString::npos)
                     skipHero = true;
             }
