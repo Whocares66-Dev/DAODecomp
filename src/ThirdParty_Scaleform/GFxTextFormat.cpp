@@ -1,19 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxTextCore.h"
-#include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-
-static inline UInt HashFormatWords(const UInt (&words)[4], UInt size)
-{
-    const UByte *bytes = reinterpret_cast<const UByte *>(words);
-    UInt hash = 5381;
-    do
-    {
-        --size;
-        hash = hash * 0x1003f + bytes[size];
-    } while (size > 0);
-    return hash;
-}
 
 // FUNCTION: 0x009A01D0
 void GFxTextFormat::SetUrl(const char *url, UPInt length)
@@ -104,7 +90,7 @@ bool GFxTextParagraphFormat::TabStopsEqual(const UInt *other) const
 size_t GFxTextHTMLImageTagDesc::GetHash() const
 {
     UInt words[4] = {VSpace, HSpace, ParaId, Alignment};
-    UInt hash = HashFormatWords(words, sizeof(words));
+    UInt hash = GTL::gfixed_size_hash<UInt>::sdbm_hash(words, sizeof(words));
     hash ^= GFxString::BernsteinHashFunctionCIS(Url.ToCStr(), Url.GetSize());
     return GFxString::BernsteinHashFunctionCIS(Id.ToCStr(), Id.GetSize()) ^ hash;
 }
@@ -126,24 +112,23 @@ size_t GFxTextFormat::HashFunctor::operator()(const GFxTextFormat &format) const
     words[0] = 0;
     words[2] = 0;
     words[3] = 0;
-    if ((static_cast<UByte>(format.PresentMask) & 1) ||
-        (static_cast<UByte>(static_cast<UInt16>(format.PresentMask >> 10)) & 1))
+    if (format.IsColorSet() || format.IsAlphaSet())
         words[0] = format.Color;
-    if (static_cast<UByte>(format.PresentMask >> 1) & 1)
+    if (format.IsLetterSpacingSet())
         words[1] = format.LetterSpacing;
-    if (static_cast<UByte>(format.PresentMask >> 3) & 1)
+    if (format.IsFontSizeSet())
         words[1] |= static_cast<UInt>(format.FontSize) << 16;
     words[0] |= static_cast<UInt>(format.FormatFlags) << 24;
     words[1] |= static_cast<UInt>(format.PresentMask) << 24;
     if (format.pFontHandle)
         words[2] = 1;
-    if ((static_cast<UByte>(format.PresentMask >> 9) & 1) && format.pImageDesc)
+    if (format.IsImageDescSet() && format.pImageDesc)
         words[3] = format.pImageDesc->GetHash();
 
-    UInt hash = HashFormatWords(words, sizeof(words));
-    if (static_cast<UByte>(format.PresentMask >> 2) & 1)
+    UInt hash = GTL::gfixed_size_hash<UInt>::sdbm_hash(words, sizeof(words));
+    if (format.IsFontListSet())
         hash ^= GFxString::BernsteinHashFunctionCIS(format.FontList.ToCStr(), format.FontList.GetSize());
-    if ((format.PresentMask & PresentMask_Url) && format.Url.GetLength())
+    if (format.IsUrlSet())
         hash ^= GFxString::BernsteinHashFunctionCIS(format.Url.ToCStr(), format.Url.GetSize());
     return hash;
 }
@@ -212,15 +197,15 @@ size_t GFxTextParagraphFormat::HashFunctor::operator()(const GFxTextParagraphFor
     if (fmt.IsBlockIndentSet())
         h ^= fmt.BlockIndent;
     if (fmt.IsIndentSet())
-        h ^= (size_t)fmt.Indent << 8;
+        h ^= static_cast<size_t>(fmt.Indent) << 8;
     if (fmt.IsLeadingSet())
-        h ^= (size_t)fmt.Leading << 12;
+        h ^= static_cast<size_t>(fmt.Leading) << 12;
     if (fmt.IsLeftMarginSet())
-        h ^= (size_t)fmt.LeftMargin << 16;
+        h ^= static_cast<size_t>(fmt.LeftMargin) << 16;
     if (fmt.IsRightMarginSet())
-        h ^= (size_t)fmt.RightMargin << 18;
-    size_t bits = ((((size_t)fmt.PresentMask << 8) | (size_t)fmt.GetAlignment()) << 1) | (size_t)fmt.IsBullet();
-    return bits ^ ((size_t)fmt.Display << 10) ^ h;
+        h ^= static_cast<size_t>(fmt.RightMargin) << 18;
+    size_t bits = (((fmt.PresentMask << 8) | fmt.GetAlignment()) << 1) | static_cast<size_t>(fmt.IsBullet());
+    return bits ^ (fmt.Display << 10) ^ h;
 }
 
 static inline int CompareFontNames(const GFxString &current, const GFxString &incoming)
