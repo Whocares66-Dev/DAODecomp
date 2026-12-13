@@ -80,18 +80,18 @@ void Renderer::SubmissionStage::SetKeepCopy(bool keep)
 {
     if (keep)
     {
-        stageFlags = stageFlags | 8;
+        stageFlags |= 8;
         return;
     }
-    stageFlags = stageFlags & 0xfffffff7;
+    stageFlags &= ~8u;
 }
 
 // From src/Rendering/0x0046F0A0_Renderer_SubmissionStage_KeepsCopy.cpp
 // FUNCTION: 0x0046F0A0
 bool Renderer::SubmissionStage::KeepsCopy() const
 {
-    bool b = (unsigned char)(stageFlags >> 3) & (unsigned char)1;
-    return b;
+    unsigned char keep = (stageFlags >> 3) & 1;
+    return keep;
 }
 
 // From src/Rendering/0x0046F0B0_Renderer_SubmissionStage_SetForceDraw.cpp
@@ -110,8 +110,8 @@ void Renderer::SubmissionStage::SetForceDraw(bool force)
 // FUNCTION: 0x0046F0D0
 bool Renderer::SubmissionStage::HasIncludes()
 {
-    unsigned char r = (unsigned char)(stageFlags >> 4) & (unsigned char)1;
-    return r;
+    unsigned char includes = (stageFlags >> 4) & 1;
+    return includes;
 }
 
 // From
