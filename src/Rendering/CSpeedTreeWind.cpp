@@ -19,6 +19,8 @@
 #include "Math/Vector3f.h"
 #include <dao_x87.h>
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
 #include <xmmintrin.h>
 
 // SpeedTree wind constants in .rdata (0x00B59354..0x00B59358; flanked by PI at 0x00B59350 and EPSILON at 0x00B5935C).
@@ -204,16 +206,8 @@ float GraphicsStructures::CSpeedTreeWind::GetGustFrequency()
 // FUNCTION: 0x00A55E30
 GraphicsStructures::CSpeedTreeWind::ClothParameters::ClothParameters()
 {
-    values[0] = 0.0f;
-    values[1] = 0.0f;
-    values[2] = 0.0f;
-    values[3] = 0.0f;
-    values[4] = 0.0f;
-    values[5] = 0.0f;
-    values[6] = 0.0f;
-    values[7] = 0.0f;
-    values[8] = 0.0f;
-    values[9] = 0.0f;
+    for (unsigned i = 0; i < _countof(values); ++i)
+        values[i] = 0.0f;
     const Vector3f &z = Vector3f::Zero();
     direction.x = z.x;
     direction.y = z.y;
@@ -233,26 +227,31 @@ inline Graphics::IWindInstanceContainer::~IWindInstanceContainer()
 {
 }
 
+static inline void ResetWindMatrix(Math::Matrix4x4fUA &m)
+{
+    m.row0.x = 1.0f;
+    m.row0.y = 0.0f;
+    m.row0.z = 0.0f;
+    m.row0.w = 0.0f;
+    m.row1.x = 0.0f;
+    m.row1.z = 0.0f;
+    m.row1.w = 0.0f;
+    m.row2.x = 0.0f;
+    m.row2.y = 0.0f;
+    m.row1.y = 1.0f;
+    m.row2.z = 1.1f;
+    m.row2.w = 0.0f;
+    m.row3.x = 0.0f;
+    m.row3.y = 0.0f;
+    m.row3.z = 0.0f;
+    m.row3.w = 1.0f;
+}
+
 // From src/Core/0x00A55F00_Math_Matrix4x4f_Matrix4x4f.cpp
 // FUNCTION: 0x00A55F00
 Math::Matrix4x4fUA::Matrix4x4fUA()
 {
-    row0.x = 1.0f;
-    row0.y = 0.0f;
-    row0.z = 0.0f;
-    row0.w = 0.0f;
-    row1.x = 0.0f;
-    row1.z = 0.0f;
-    row1.w = 0.0f;
-    row2.x = 0.0f;
-    row2.y = 0.0f;
-    row1.y = 1.0f;
-    row2.z = 1.1f;
-    row2.w = 0.0f;
-    row3.x = 0.0f;
-    row3.y = 0.0f;
-    row3.z = 0.0f;
-    row3.w = 1.0f;
+    ResetWindMatrix(*this);
 }
 
 // From src/Core/0x00A55F40_Math_Matrix4x4f_RotateAxis.cpp
@@ -328,7 +327,7 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(Oscilla
     float amplitude = params->lowWindAmplitude + strength * (params->highWindAmplitude - params->lowWindAmplitude);
     float frequency = params->lowWindFrequency + strength * (params->highWindFrequency - params->lowWindFrequency);
     phase = frequency * dt + phase;
-    unsigned angleCount = angles.count;
+    const unsigned angleCount = angles.Size();
     float spacing = 6.28318f / angleCount;
     for (unsigned i = 0; i < angleCount; ++i)
     {
@@ -374,13 +373,11 @@ Math::Matrix4x4fUA *GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAng
 // FUNCTION: 0x00A563D0
 bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(FixedArray<float> *out)
 {
-    unsigned int count = out->count;
+    const unsigned int count = out->Size();
     bool result = false;
-    if (count == leafRustle.angles.count)
+    if (count == leafRustle.angles.Size())
     {
-        float *src = leafRustle.angles.At(0);
-        float *dst = out->At(0);
-        memcpy(dst, src, count * sizeof(*dst));
+        memcpy(out->At(0), leafRustle.angles.At(0), count * sizeof(float));
         result = true;
     }
     return result;
@@ -391,13 +388,11 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(FixedArra
 // FUNCTION: 0x00A56410
 bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(FixedArray<float> *out)
 {
-    unsigned int n = out->count;
+    const unsigned int count = out->Size();
     bool result = false;
-    if (n == leafRock.angles.count)
+    if (count == leafRock.angles.Size())
     {
-        float *src = leafRock.angles.At(0);
-        float *dst = out->At(0);
-        memcpy(dst, src, n * sizeof(*dst));
+        memcpy(out->At(0), leafRock.angles.At(0), count * sizeof(float));
         result = true;
     }
     return result;
@@ -421,7 +416,7 @@ void GraphicsStructures::CSpeedTreeWind::SetStrengthAndDirection(float strength,
     Math::Vector4f normalized;
     ::Vector3::Normalized(&normalized, direction);
     _mm_store_ps(&this->direction.x, normalized.v);
-    unsigned int count = windInstances.count;
+    const unsigned int count = windInstances.Size();
     for (unsigned int i = 0; i < count; ++i)
     {
         WindInstance *instance = windInstances[i];
@@ -608,12 +603,13 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
     {
         gustStrength = 0.0f;
         double chance = owner->gustFrequency * dt;
-        if (rand() / 32767.0 < chance)
+        const double randomMax = RAND_MAX;
+        if (rand() / randomMax < chance)
         {
-            float sample = rand() / 32767.0;
+            float sample = rand() / randomMax;
             gustStrength =
                 ((owner->gustStrengthMax - owner->gustStrengthMin) * sample + owner->gustStrengthMin) * owner->strength;
-            sample = rand() / 32767.0;
+            sample = rand() / randomMax;
             float duration = (owner->gustDurationMax - owner->gustDurationMin) * sample + owner->gustDurationMin;
             gustEndTime = duration + time;
         }
@@ -651,8 +647,7 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
         unsigned count = windMatrices.count;
         for (unsigned i = 0; i < count; ++i)
         {
-            float &bend = branchOscillationY.angles[i];
-            windMatrices.At(i).RotateAxis(bend + bendAngle, x, y, 0.0f);
+            windMatrices.At(i).RotateAxis(branchOscillationY.angles[i] + bendAngle, x, y, 0.0f);
             temp.RotateAxis(branchOscillationX.angles[i], -y, x, 0.0f);
             windMatrices.At(i) = windMatrices.At(i).Multiply3x3(temp);
         }
@@ -665,22 +660,7 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
         for (unsigned i = 0; i < count; ++i)
         {
             Math::Matrix4x4fUA &m = leafAngleMatrices.At(i);
-            m.row0.x = 1;
-            m.row0.y = 0;
-            m.row0.z = 0;
-            m.row0.w = 0;
-            m.row1.x = 0;
-            m.row1.z = 0;
-            m.row1.w = 0;
-            m.row2.x = 0;
-            m.row2.y = 0;
-            m.row1.y = 1;
-            m.row2.z = 1.1f;
-            m.row2.w = 0;
-            m.row3.x = 0;
-            m.row3.y = 0;
-            m.row3.z = 0;
-            m.row3.w = 1;
+            ResetWindMatrix(m);
             m.RotateZ(z);
             m.RotateY(y);
             m.RotateZ(leafRustle.angles[i]);
@@ -695,19 +675,10 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
 // FUNCTION: 0x00A57150
 GraphicsStructures::CSpeedTreeWind::~CSpeedTreeWind()
 {
-    unsigned int count = windInstances.count;
-    unsigned int i = 0;
-    if (count > 0)
+    const unsigned int count = windInstances.Size();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
-        {
-            WindInstance *inst = windInstances[i];
-            if (inst != 0)
-            {
-                delete inst;
-            }
-            i = i + 1;
-        } while (i < count);
+        delete windInstances[i];
     }
 }
 
@@ -728,21 +699,16 @@ void GraphicsStructures::CSpeedTreeWind::SetNumWindMatricesAndLeafAngles(int mat
     {
         leafAngles = 1;
     }
-    unsigned int count = windInstances.count;
-    unsigned int i = 0;
+    const unsigned int count = windInstances.Size();
     windMatrixCount = matrices;
     leafAngleCount = leafAngles;
-    if (count > 0)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
+        WindInstance *instance = windInstances[i];
+        if (instance)
         {
-            WindInstance *p = windInstances[i];
-            if (p != 0)
-            {
-                p->SetMatrixAndLeafAngleCounts(windMatrixCount, leafAngleCount);
-            }
-            ++i;
-        } while (i < count);
+            instance->SetMatrixAndLeafAngleCounts(windMatrixCount, leafAngleCount);
+        }
     }
 }
 
@@ -751,19 +717,14 @@ void GraphicsStructures::CSpeedTreeWind::SetNumWindMatricesAndLeafAngles(int mat
 void GraphicsStructures::CSpeedTreeWind::Advance(float time, float *cameraDirection, bool updateWindMatrices,
                                                  bool updateLeafMatrices)
 {
-    unsigned int count = windInstances.count;
-    unsigned int i = 0;
-    if (count > 0)
+    const unsigned int count = windInstances.Size();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
+        WindInstance *instance = windInstances[i];
+        if (instance)
         {
-            WindInstance *instance = windInstances[i];
-            if (instance != 0)
-            {
-                instance->Advance(time, cameraDirection, updateWindMatrices, updateLeafMatrices);
-            }
-            ++i;
-        } while (i < count);
+            instance->Advance(time, cameraDirection, updateWindMatrices, updateLeafMatrices);
+        }
     }
 }
 
@@ -798,8 +759,6 @@ GraphicsStructures::CSpeedTreeWind::WindInstance::~WindInstance()
 {
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
 // From
 // src/Rendering/0x00A57490_GraphicsStructures_CSpeedTreeWind_CSpeedTreeWind.cpp
 // FUNCTION: 0x00A57490
@@ -809,7 +768,7 @@ GraphicsStructures::CSpeedTreeWind::CSpeedTreeWind(int count)
       strength(1.0f), direction(0.0f, 0.0f, 0.0f), windInstances(0)
 {
     SetNumWindMatricesAndLeafAngles(1, 1);
-    unsigned instanceCount = count;
+    const unsigned int instanceCount = count;
     windInstances.Resize(instanceCount);
     for (unsigned int i = 0; i < instanceCount; ++i)
         windInstances[i] = new WindInstance(this);
