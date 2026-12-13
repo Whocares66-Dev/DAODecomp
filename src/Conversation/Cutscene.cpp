@@ -2959,6 +2959,13 @@ struct StageFacingBuf
 };
 } // namespace
 
+static inline __m128 LoadStageVector(const Vector3 &source)
+{
+    Math::Vector4f value;
+    value.CopyXYZ(&source.x);
+    return value.v;
+}
+
 // FUNCTION: 0x007D2AA0
 bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
 {
@@ -2991,10 +2998,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
             if (entry->resource.size() == 0)
                 return false;
 
-            position.CopyXYZ(&entry->position.x);
-            __m128 entryPosition = position.v;
-            _ReadWriteBarrier();
-            position.v = entryPosition;
+            position.v = LoadStageVector(entry->position);
             up.CopyXYZ(&entry->direction.x);
             dir.v = up.v;
         }
@@ -3723,23 +3727,21 @@ void EC::Cutscene::Actor::ActionFrameBufferEffect::Reset()
 // FUNCTION: 0x007D5F60 std::list<EC::Cutscene::Actor*>::_Insert<std::list<EC::Cutscene::Actor*>::_Const_iterator<1> >
 
 // FUNCTION: 0x007D6080
-void EC::Cutscene::Actor::RemoveAnimationsNotCovering(volatile float time)
+void EC::Cutscene::Actor::RemoveAnimationsNotCovering(float time)
 {
     unsigned int i = 0;
     while (i < clipRecords.InlineSize())
     {
         ClipRecord *r = &clipRecords[i];
-        double start = r->f38;
-        double t = time;
-        if (!(t < start || t >= r->f3c))
-        {
-            ++i;
-        }
-        else
+        if (r->f38 > time || r->f3c <= time)
         {
             RemoveAnimation(&r->name, &r->desc);
             r->action->UndoAppliedGad();
             clipRecords.RemoveAt(i);
+        }
+        else
+        {
+            ++i;
         }
     }
 }
