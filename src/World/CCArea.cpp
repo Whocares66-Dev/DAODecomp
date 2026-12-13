@@ -1757,8 +1757,8 @@ CCArea::StageEntry *CCArea::FindNearestNamedEntry(const ECBase::ECString &name, 
             v.CopyXYZ(&src->position.x);
             Math::Vector4f d;
             _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(&position.x)));
-            float zero = 0.0f;
-            float sq = d.x * d.x + d.y * d.y + zero * zero;
+            d.z = 0.0f;
+            float sq = d.x * d.x + d.y * d.y + d.z * d.z;
             float dist = sqrtf(sq);
             if (dist < bestDist)
             {
@@ -3483,7 +3483,7 @@ AreaIdList CCArea::GetNearestObjects(CCObject *source, int typeMask, int count, 
     if (source && source->AsObject())
     {
         unsigned int sourceId = source->CGameObject_data.Get();
-        __m128 origin = source->position.v;
+        const Math::Vector4f origin(source->position.v);
         for (; center < static_cast<int>(ids->size()); ++center)
         {
             if ((*ids)[center] == sourceId)
@@ -3525,9 +3525,9 @@ AreaIdList CCArea::GetNearestObjects(CCObject *source, int typeMask, int count, 
                         // The executable reloads the lookup result after the filter call (0x00684C5C).
                         CCObject *object = static_cast<CCObject *>(found);
                         Math::Vector4f delta;
-                        delta.v = _mm_sub_ps(object->position.v, origin);
+                        delta.v = _mm_sub_ps(object->position.v, origin.v);
                         float squared = Vector3::Dot3(&delta.x, &delta.x);
-                        float dx = object->position.x - origin.m128_f32[0];
+                        float dx = object->position.x - origin.x;
                         if (static_cast<int>(distances.InlineSize()) >= count)
                         {
                             double xDistance = dx;
@@ -3877,12 +3877,12 @@ int CCArea::WalkLine(const Math::Vector4f &start, const Math::Vector4f &end, con
 
         static __forceinline Math::Vector4f &Add(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
         {
-            _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&a.x), b));
+            out.v = _mm_add_ps(_mm_load_ps(&a.x), b);
             return out;
         }
         static __forceinline Math::Vector4f &Subtract(Math::Vector4f &out, const Math::Vector4f &a, __m128 b)
         {
-            _mm_store_ps(&out.x, _mm_sub_ps(_mm_load_ps(&a.x), b));
+            out.v = _mm_sub_ps(_mm_load_ps(&a.x), b);
             return out;
         }
         __forceinline void ScalePerpendicular(float tangentX)
