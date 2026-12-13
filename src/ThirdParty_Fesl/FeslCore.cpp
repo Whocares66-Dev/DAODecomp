@@ -1003,7 +1003,7 @@ const char *TagFieldReader::GetPrefix() const
 }
 
 // FUNCTION: 0x0041D2C0
-bool TagFieldReader::ReadNextField(const char **input, char *volatile output, unsigned size)
+bool TagFieldReader::ReadNextField(const char **input, char *output, unsigned size)
 {
     char buffer[256];
     bool result = false;
@@ -1035,9 +1035,7 @@ bool TagFieldReader::ReadNextField(const char **input, char *volatile output, un
                     *output = 0;
                 else
                 {
-                    if (size < count)
-                        count = size;
-                    strncpy(output, start, count);
+                    strncpy(output, start, size < count ? size : count);
                 }
                 break;
             }
