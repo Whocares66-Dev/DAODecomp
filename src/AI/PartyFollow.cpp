@@ -201,33 +201,25 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
         float distance;
         Math::Vector4f delta;
     } separation;
-    Math::Vector4f target;
-
-    separation.delta.x = follower->position.x;
-    separation.delta.y = follower->position.y;
-    separation.delta.z = follower->position.z;
-    SetXYZ(target, leader->position.x, leader->position.y, leader->position.z);
+    SetXYZ(separation.delta, follower->position.x, follower->position.y, follower->position.z);
+    Math::Vector4f target(leader->position.x, leader->position.y, leader->position.z);
 
     MovementPath *movement = leader->Movement();
     if (movement)
     {
         const int waypointCount = movement->path->waypoints.size();
-        if (waypointCount > 1)
+        if (waypointCount > 1 && !leader->movementController.driven)
         {
-            if (leader->movementController.driven == 0)
-            {
-                int state = leader->movementController.state;
-                if (state != 0 && state != 4)
-                {
-                    SetXYZ(target, movement->goal.position.x, movement->goal.position.y, movement->goal.position.z);
-                }
-            }
+            const int state = leader->movementController.state;
+            if (state != 0 && state != 4)
+                SetXYZ(target, movement->goal.position.x, movement->goal.position.y, movement->goal.position.z);
         }
     }
 
-    separation.delta.v = _mm_sub_ps(separation.delta.v, _mm_load_ps(&target.x));
-    float zero = 0.0f;
-    float sum = separation.delta.y * separation.delta.y + separation.delta.x * separation.delta.x + zero * zero;
+    Math::Vector4f &delta = separation.delta;
+    delta.v = _mm_sub_ps(delta.v, _mm_load_ps(&target.x));
+    delta.z = 0.0f;
+    const float sum = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
     separation.distance = sqrt(sum);
 
     float threshold = (follower->PersonalSpace() + slotLength[slot]) + s_followSlack;
