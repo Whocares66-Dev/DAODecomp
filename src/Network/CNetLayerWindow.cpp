@@ -304,9 +304,9 @@ int CNetLayerWindow::FlushQueuedFrames()
     return 1;
 }
 
-static inline CNetLayerWindow::FrameHeader &GetFrameHeader(void *payload)
+static inline CNetLayerWindow::FrameHeader *GetFrameHeader(void *payload)
 {
-    return *static_cast<CNetLayerWindow::FrameHeader *>(payload);
+    return static_cast<CNetLayerWindow::FrameHeader *>(payload);
 }
 
 // FUNCTION: 0x00A41D00
@@ -333,17 +333,17 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
     }
     if (payload != 0 && size > 0)
     {
-        GetFrameHeader(payload).moreQueued = !primaryQueue.ids.empty();
-        GetFrameHeader(payload).type = type;
-        FrameHeader &outgoing = GetFrameHeader(payload);
-        outgoing.sequence[0] = sequence >> 8;
-        outgoing.sequence[1] = static_cast<unsigned char>(sequence);
+        GetFrameHeader(payload)->moreQueued = !primaryQueue.ids.empty();
+        GetFrameHeader(payload)->type = type;
+        FrameHeader *outgoing = GetFrameHeader(payload);
+        outgoing->sequence[0] = sequence >> 8;
+        outgoing->sequence[1] = sequence & 0xff;
         const unsigned short lastReceived = expectedRecvSeq - 1;
-        FrameHeader &ack = GetFrameHeader(payload);
-        ack.acknowledgement[0] = lastReceived >> 8;
-        ack.acknowledgement[1] = static_cast<unsigned char>(lastReceived);
+        FrameHeader *ack = GetFrameHeader(payload);
+        ack->acknowledgement[0] = lastReceived >> 8;
+        ack->acknowledgement[1] = lastReceived & 0xff;
         layer->StampFrameChecksum(payload, size);
-        GetFrameHeader(payload).marker = 'R';
+        GetFrameHeader(payload)->marker = 'R';
         if (kind == DAT_00B58E20)
         {
             unk30 = 0;
@@ -403,7 +403,7 @@ void CNetLayerWindow::SendQueuedFrame(unsigned short frameBufferId)
 {
     unk2C = unk2C + 1;
     slotFrameIds[unk20 % windowSize] = frameBufferId;
-    SendFrame(DAT_00B58E18, static_cast<unsigned short>(unk20), frameBufferId);
+    SendFrame(DAT_00B58E18, unk20, frameBufferId);
     unk20 = unk20 + 1;
     if (unk20 > 0xffffu)
         unk20 = 0;
@@ -508,9 +508,9 @@ void CNetLayerWindow::SendPendingFrames()
     }
 }
 
-static inline unsigned short ReadSequence(const unsigned char (&bytes)[2])
+static inline unsigned short ReadNetworkWord(const unsigned char (&bytes)[2])
 {
-    return static_cast<unsigned short>((bytes[0] << 8) + bytes[1]);
+    return (bytes[0] << 8) + bytes[1];
 }
 
 // FUNCTION: 0x00A42380
@@ -539,8 +539,7 @@ int CNetLayerWindow::Service(unsigned int code)
                 unsigned int aux;
                 unsigned short nextId;
                 layer->bufferPool->GetData(id, &data, &sz, &aux, &nextId, true);
-                const FrameHeader *header = static_cast<const FrameHeader *>(data);
-                seq = ReadSequence(header->sequence);
+                seq = ReadNetworkWord(GetFrameHeader(data)->sequence);
             }
             ++i;
             ++pd;
@@ -597,11 +596,9 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
     void *data;
     unsigned int dataSize;
     unsigned short index;
-    unsigned short count;
     unsigned short id;
     unsigned short nextId;
     unsigned int length;
-    void *block;
 
     {
         ReceiveCursor cursor;
@@ -620,8 +617,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
     if (data == 0)
         return 0;
 
-    const FrameHeader *header = static_cast<const FrameHeader *>(data);
-    count = (header->fragmentCount[0] << 8) + header->fragmentCount[1];
+    const unsigned short count = ReadNetworkWord(GetFrameHeader(data)->fragmentCount);
     if (count != 1)
     {
         // Every fragment must already be queued.
@@ -648,12 +644,15 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
     {
         for (unsigned int remaining = dataSize; remaining > 0; remaining -= length)
         {
-            block = static_cast<char *>(data) + (dataSize - remaining);
-            const FrameHeader *part = static_cast<const FrameHeader *>(block);
-            const unsigned char *bytes = static_cast<const unsigned char *>(block);
+            unsigned char *block = static_cast<unsigned char *>(data) + (dataSize - remaining);
+            const FrameHeader *part = GetFrameHeader(block);
             if (part->extendedLength)
-                length =
-                    (((bytes[12] * 256 + bytes[13]) * 256 + part->payloadLength[0]) * 256) + part->payloadLength[1];
+            {
+                const unsigned char *high = block + sizeof(FrameHeader);
+                length = (high[0] << 8) + high[1];
+                length = (length << 8) + part->payloadLength[0];
+                length = (length << 8) + part->payloadLength[1];
+            }
             else
                 length = (part->payloadLength[0] << 8) + part->payloadLength[1];
             length += DAT_00B58E10;
@@ -667,7 +666,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
         return 1;
     }
 
-    block = ::operator new(count * DAT_00B58E08 + DAT_00B58E10);
+    void *block = ::operator new(count * DAT_00B58E08 + DAT_00B58E10);
     length = 0;
     for (index = 1; index <= count; ++index)
     {
@@ -759,10 +758,10 @@ static inline bool IsNextFrameReady(const CNetLayerWindow &window)
 int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
 {
     StartIdleTimer();
-    const FrameHeader *header = static_cast<const FrameHeader *>(frame);
+    const FrameHeader *header = GetFrameHeader(frame);
     unsigned char frameType = header->type;
-    unsigned int sequence = ReadSequence(header->sequence);
-    unsigned int ack = ReadSequence(header->acknowledgement);
+    unsigned int sequence = ReadNetworkWord(header->sequence);
+    unsigned int ack = ReadNetworkWord(header->acknowledgement);
     unsigned int moreQueued = header->moreQueued;
 
     unsigned int dataType = DAT_00B58E18;
@@ -797,7 +796,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
                 {
                     unsigned short queued = d104[expectedRecvSeq % recvWindowSize];
                     CNetLayerBufferPool *pool = GetBufferPool(layer);
-                    const FrameHeader *ready = static_cast<const FrameHeader *>(pool->GetBuffer(queued, 1));
+                    const FrameHeader *ready = GetFrameHeader(pool->GetBuffer(queued, 1));
                     if (ready != 0 && (ready->messageFlags & 8) != 0)
                     {
                         unk184.ids.push_back(queued);
@@ -830,7 +829,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
         if (IsInWrappedRange(unk1C, sequence, unk20) != 0)
         {
             unsigned short frameId = slotFrameIds[sequence % windowSize];
-            SendFrame(dataType, static_cast<unsigned short>(sequence), frameId);
+            SendFrame(dataType, sequence, frameId);
         }
     }
 
