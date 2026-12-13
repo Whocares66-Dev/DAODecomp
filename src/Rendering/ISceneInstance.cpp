@@ -270,9 +270,8 @@ void GameModeLoadingState::SetGameLoadStep(int step)
 // FUNCTION: 0x00537F90
 bool Graphics::ISceneInstance::ObjectLacksFlag0x100(Graphics::IBaseObject *object, EC::ModelPlacement *)
 {
-    unsigned char high = static_cast<unsigned char>(object->GetFlags() >> 8);
-    unsigned char clear = static_cast<unsigned char>(~high & 1);
-    return clear;
+    const bool flagClear = (object->GetFlags() & 0x100) == 0;
+    return flagClear;
 }
 
 // FUNCTION: 0x00537FB0
@@ -280,26 +279,26 @@ void Graphics::ISceneInstance::SetObjectDetached(IBaseObject *objectInterface, i
 {
     if (objectInterface != 0)
     {
+        GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
         switch (mode)
         {
         case 2:
-            if ((static_cast<GraphicsStructures::Object *>(objectInterface)->GetFlags() & 2) != 0)
+            if ((object->GetFlags() & 2) != 0)
             {
-                this->HandleObjectEvent(objectInterface, 2);
+                HandleObjectEvent(objectInterface, 2);
                 objectInterface->ClearFlagBits(2);
                 if (physicsWorld != 0)
                 {
-                    GraphicsStructures::Object &object = static_cast<GraphicsStructures::Object &>(*objectInterface);
-                    object.UpdateTransforms(0);
-                    physicsWorld->vfunction5(physicsScene, &object);
+                    object->UpdateTransforms(0);
+                    physicsWorld->vfunction5(physicsScene, object);
                 }
             }
             break;
         case 1:
-            if ((static_cast<GraphicsStructures::Object *>(objectInterface)->GetFlags() & 2) == 0)
+            if ((object->GetFlags() & 2) == 0)
             {
                 objectInterface->SetFlagBits(2);
-                this->HandleObjectEvent(objectInterface, 1);
+                HandleObjectEvent(objectInterface, 1);
             }
             break;
         }
@@ -711,37 +710,27 @@ void Graphics::ISceneInstance::UpdateSky()
 }
 
 // FUNCTION: 0x005395B0
-void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *objectInterface, bool flag)
+void Graphics::ISceneInstance::RemoveObject(Graphics::IBaseObject *objectInterface, bool deleteObject)
 {
-    if (objectInterface == 0)
-    {
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
+    if (!object || !objects.Contains(&object))
         return;
-    }
-    GraphicsStructures::Object *obj = static_cast<GraphicsStructures::Object *>(objectInterface);
-    GraphicsStructures::Object *local = obj;
-    if (obj == 0)
+
+    if ((object->GetFlags() & 0x40) == 0)
     {
-        return;
+        updateObjects.RemoveValue(object);
     }
-    if (objects.Contains(&local))
+    objects.ListRemoveValue(&object);
+    OnObjectRemoved(object);
+    if (physicsWorld != 0 && physicsScene != 0 &&
+        (physicsScene->IsStaticPhysicsLoaded() == 0 || (object->GetFlags() & 0x40) == 0 || object->HasNodeOfKind(10)))
     {
-        Graphics::IBaseObject *iface = obj;
-        if ((iface->GetFlags() & 0x40) == 0)
-        {
-            updateObjects.RemoveValue(local);
-        }
-        objects.ListRemoveValue(&local);
-        this->OnObjectRemoved(iface);
-        if (physicsWorld != 0 && physicsScene != 0 &&
-            (physicsScene->IsStaticPhysicsLoaded() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))
-        {
-            physicsWorld->vfunction6(physicsScene, obj);
-        }
-        obj->SetScene(0);
-        if (flag)
-        {
-            delete objectInterface;
-        }
+        physicsWorld->vfunction6(physicsScene, object);
+    }
+    object->SetScene(0);
+    if (deleteObject)
+    {
+        delete objectInterface;
     }
 }
 
@@ -893,30 +882,26 @@ Graphics::ISceneInstance::ISceneInstance(bool deferring)
 }
 
 // FUNCTION: 0x0053A260
-void Graphics::ISceneInstance::AddObject(IBaseObject *obj, bool flag)
+void Graphics::ISceneInstance::AddObject(IBaseObject *objectInterface, bool attachToPhysics)
 {
-    if (obj != 0)
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
+    if (!object)
+        return;
+
+    objects.push_back(object);
+    OnObjectAdded(object);
+    object->SetScene(this);
+    if (attachToPhysics && physicsWorld != 0)
     {
-        GraphicsStructures::Object *p = static_cast<GraphicsStructures::Object *>(obj);
-        if (p != 0)
+        if (!physicsScene->IsStaticPhysicsLoaded() || (object->GetFlags() & 0x40) == 0 || object->HasNodeOfKind(10))
         {
-            objects.push_back(p);
-            IBaseObject *orig = p;
-            OnObjectAdded(orig);
-            p->SetScene(this);
-            if (flag && physicsWorld != 0)
-            {
-                if (!physicsScene->IsStaticPhysicsLoaded() || (orig->GetFlags() & 0x40) == 0 || orig->HasNodeOfKind(10))
-                {
-                    p->UpdateTransforms(0);
-                    physicsWorld->vfunction5(physicsScene, p);
-                }
-            }
-            if ((orig->GetFlags() & 0x40) == 0)
-                updateObjects.push_back(p);
-            orig->PresimulateEmitters();
+            object->UpdateTransforms(0);
+            physicsWorld->vfunction5(physicsScene, object);
         }
     }
+    if ((object->GetFlags() & 0x40) == 0)
+        updateObjects.push_back(object);
+    object->PresimulateEmitters();
 }
 
 // FUNCTION: 0x0053A340
@@ -939,10 +924,10 @@ void Graphics::ISceneInstance::HandleObjectEvent(Graphics::IBaseObject *objectIn
     switch (event)
     {
     case 1:
-        RemoveObject(objectInterface, 0);
+        RemoveObject(objectInterface, false);
         return;
     case 2:
-        AddObject(objectInterface, 1);
+        AddObject(objectInterface, true);
         return;
     }
 }
