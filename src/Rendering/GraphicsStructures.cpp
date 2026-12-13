@@ -21,6 +21,7 @@
 #include "Quaternion.h"
 #include "Renderer/VertexStreamList.h"
 #include <dao_x87.h>
+#include <limits.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -243,13 +244,13 @@ void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags)
 {
     if (node != 0)
     {
-        Graphics::IRenderableNode *r = node->vf2C();
-        if (r != 0)
+        Graphics::IRenderableNode *renderable = node->vf2C();
+        if (renderable != 0)
         {
-            unsigned int old = r->flags;
-            r->flags |= flags;
-            if (r->flags != old)
-                r->SyncUmbraProperties(old);
+            unsigned int previousFlags = renderable->flags;
+            renderable->flags |= flags;
+            if (renderable->flags != previousFlags)
+                renderable->SyncUmbraProperties(previousFlags);
         }
         for (unsigned int i = 0; i < node->children.size(); ++i)
         {
@@ -280,12 +281,12 @@ void __cdecl SetColor(Graphics::IBaseObject *object, const Math::VectorUA4f *col
 // FUNCTION: 0x00556250
 void __cdecl SetNodeTreeMaterial(ObjectNode *node, const ECBase::ECString *materialName)
 {
-    Graphics::MaterialObjectInstance *mat = node->materialInstance;
-    if (mat != 0)
+    Graphics::MaterialObjectInstance *material = node->materialInstance;
+    if (material != 0)
     {
-        Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
-        Graphics::MaterialObjectManager::Handle local = mgr->GetObject(materialName);
-        node->materialInstance->SetMaterialObject(&local);
+        Graphics::MaterialObjectManager *manager = Graphics::MaterialObjectManager::Get();
+        Graphics::MaterialObjectManager::Handle handle = manager->GetObject(materialName);
+        node->materialInstance->SetMaterialObject(&handle);
     }
     for (unsigned int i = 0; i < node->children.size(); ++i)
     {
@@ -294,13 +295,13 @@ void __cdecl SetNodeTreeMaterial(ObjectNode *node, const ECBase::ECString *mater
 }
 
 // FUNCTION: 0x00556330
-void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *object, bool wireframe, bool depthFlag)
+void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *object, bool wireframe, bool noDepth)
 {
     static const double s_opaqueAlphaThreshold = 0.9999990000000025;
-    ECBase::ECString name(GetPrimitiveMaterial(wireframe, depthFlag, false));
+    ECBase::ECString name(GetPrimitiveMaterial(wireframe, noDepth, false));
     SetNodeTreeMaterial(RootNodeOf(object), &name);
     unsigned int flags = 0;
-    if (g_primitiveMaterialNoD == 0)
+    if (!g_primitiveMaterialNoD)
     {
         flags = 0x80;
     }
@@ -311,36 +312,42 @@ void __cdecl SetPrimitiveMaterial(Graphics::IBaseObject *object, bool wireframe,
     AddNodeTreeRenderFlags(RootNodeOf(object), flags);
 }
 
+// Engine index formats and the write-only stream flag map to D3D9 values in D3DGraphicsDriver.cpp.
+const unsigned Index16 = 0;
+const unsigned Index32 = 1;
+const unsigned StreamWriteOnly = 2;
+
 // FUNCTION: 0x005568C0
 Graphics::Batch *__cdecl CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments)
 {
-    float *verts = 0;
+    float *vertices = 0;
     unsigned short *indices = 0;
-    int vcount = 0;
-    int icount = 0;
-    BuildSphereMesh(centre, radius, segments, &verts, &vcount, &indices, &icount);
-    VertexElement *elems = new VertexElement[2];
-    elems[1].stream = -1;
-    elems[0].stream = 0;
-    elems[0].usage = D3DDECLUSAGE_POSITION;
-    elems[0].type = D3DDECLTYPE_FLOAT3;
-    elems[0].method = D3DDECLMETHOD_DEFAULT;
-    elems[0].offset = 0;
-    elems[0].usageIndex = 0;
-    Graphics::RenderStream *vb =
-        g_primitiveGraphicsDriver->CreateVertexStream(verts, vcount * sizeof(Vector3), 2, 1, 0, 0);
-    g_primitiveSphereVertexBuffer = vb;
-    Renderer::VertexStreamEntry ref;
-    ref.byteOffset = 0;
-    ref.number = 0;
-    ref.stride = sizeof(Vector3);
-    ref.stream = vb;
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> vbs(0);
-    vbs.push_back(ref);
-    g_primitiveSphereIndexBuffer = g_primitiveGraphicsDriver->CreateIndexStream(indices, icount * 2, 2, 0);
-    Graphics::Batch *mesh = g_primitiveGraphicsDriver->CreateIndexedBatch(g_primitiveSphereIndexBuffer, &vbs, icount, 0,
-                                                                          0, 0, 0, elems, vcount, 0, 0);
-    delete[] verts;
+    int vertexCount = 0;
+    int indexCount = 0;
+    BuildSphereMesh(centre, radius, segments, &vertices, &vertexCount, &indices, &indexCount);
+    VertexElement *elements = new VertexElement[2];
+    elements[1].stream = -1;
+    elements[0].stream = 0;
+    elements[0].usage = D3DDECLUSAGE_POSITION;
+    elements[0].type = D3DDECLTYPE_FLOAT3;
+    elements[0].method = D3DDECLMETHOD_DEFAULT;
+    elements[0].offset = 0;
+    elements[0].usageIndex = 0;
+    Graphics::RenderStream *vertexStream = g_primitiveGraphicsDriver->CreateVertexStream(
+        vertices, vertexCount * sizeof(Vector3), StreamWriteOnly, 1, false, false);
+    g_primitiveSphereVertexBuffer = vertexStream;
+    Renderer::VertexStreamEntry entry;
+    entry.byteOffset = 0;
+    entry.number = 0;
+    entry.stride = sizeof(Vector3);
+    entry.stream = vertexStream;
+    ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
+    streams.push_back(entry);
+    g_primitiveSphereIndexBuffer =
+        g_primitiveGraphicsDriver->CreateIndexStream(indices, indexCount * sizeof(*indices), StreamWriteOnly, Index16);
+    Graphics::Batch *mesh = g_primitiveGraphicsDriver->CreateIndexedBatch(
+        g_primitiveSphereIndexBuffer, &streams, indexCount, 0, 0, 0, 0, elements, vertexCount, 0, false);
+    delete[] vertices;
     delete[] indices;
     return mesh;
 }
@@ -356,28 +363,30 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(float *corner0, float *corner1)
         {corner1[0], corner1[1], corner0[2]}, {corner0[0], corner1[1], corner1[2]},
         {corner1[0], corner0[1], corner1[2]}, {corner1[0], corner1[1], corner1[2]},
     };
-    VertexElement *decl = new VertexElement[2];
-    decl[0].stream = 0;
-    decl[0].usage = D3DDECLUSAGE_POSITION;
-    decl[0].type = D3DDECLTYPE_FLOAT3;
-    decl[0].method = D3DDECLMETHOD_DEFAULT;
-    decl[0].offset = 0;
-    decl[0].usageIndex = 0;
-    decl[1].stream = -1;
-    Graphics::RenderStream *vb =
-        g_primitiveGraphicsDriver->CreateVertexStream(s_corners, sizeof(s_corners), 2, 1, 0, 0);
-    g_primitiveBoxVertexBuffer = vb;
-    Renderer::VertexStreamEntry src;
-    src.byteOffset = 0;
-    src.number = 0;
-    src.stride = sizeof(Vector3);
-    src.stream = vb;
+    VertexElement *elements = new VertexElement[2];
+    elements[0].stream = 0;
+    elements[0].usage = D3DDECLUSAGE_POSITION;
+    elements[0].type = D3DDECLTYPE_FLOAT3;
+    elements[0].method = D3DDECLMETHOD_DEFAULT;
+    elements[0].offset = 0;
+    elements[0].usageIndex = 0;
+    elements[1].stream = -1;
+    Graphics::RenderStream *vertexStream =
+        g_primitiveGraphicsDriver->CreateVertexStream(s_corners, sizeof(s_corners), StreamWriteOnly, 1, false, false);
+    g_primitiveBoxVertexBuffer = vertexStream;
+    Renderer::VertexStreamEntry entry;
+    entry.byteOffset = 0;
+    entry.number = 0;
+    entry.stride = sizeof(Vector3);
+    entry.stream = vertexStream;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
-    streams.push_back(src);
-    Graphics::RenderStream *ib = g_primitiveGraphicsDriver->CreateIndexStream(s_boxIndices, sizeof(s_boxIndices), 2, 0);
-    g_primitiveBoxIndexBuffer = ib;
-    Graphics::Batch *result =
-        g_primitiveGraphicsDriver->CreateIndexedBatch(ib, &streams, 36, 0, 0, 0, 0, decl, 8, 0, 0);
+    streams.push_back(entry);
+    Graphics::RenderStream *indexStream =
+        g_primitiveGraphicsDriver->CreateIndexStream(s_boxIndices, sizeof(s_boxIndices), StreamWriteOnly, Index16);
+    g_primitiveBoxIndexBuffer = indexStream;
+    Graphics::Batch *result = g_primitiveGraphicsDriver->CreateIndexedBatch(
+        indexStream, &streams, sizeof(s_boxIndices) / sizeof(s_boxIndices[0]), 0, 0, 0, 0, elements,
+        sizeof(s_corners) / sizeof(s_corners[0]), 0, false);
     return result;
 }
 
@@ -425,7 +434,7 @@ static __forceinline void SetPrimitiveVertexElements(MeshChunk *chunk)
 {
     chunk->vertexElements = new VertexElement[3];
     chunk->vertexElements[0].stream = 0;
-    chunk->vertexElements[0].offset = 0;
+    chunk->vertexElements[0].offset = offsetof(PrimitiveVertex, pos);
     chunk->vertexElements[0].type = D3DDECLTYPE_FLOAT3;
     chunk->vertexElements[0].usage = D3DDECLUSAGE_POSITION;
     chunk->vertexElements[0].usageIndex = 0;
@@ -474,7 +483,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     }
 
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
-    mesh.Get()->indexFormat = 1;
+    mesh.Get()->indexFormat = Index32;
 
     for (int i = 0; i < triVertCount; ++i)
     {
@@ -486,8 +495,9 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     }
     indices[triCount * 3 + lineVertCount] = triVertCount;
 
-    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(verts, vbSize, 2, 1, false, false);
-    mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, 2, 1);
+    mesh.Get()->deviceBuffer0 =
+        g_primitiveGraphicsDriver->CreateVertexStream(verts, vbSize, StreamWriteOnly, 1, false, false);
+    mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, StreamWriteOnly, Index32);
     mesh.Get()->name = "Primitive";
     mesh.Get()->version = 1;
     mesh.Get()->driver = g_primitiveGraphicsDriver;
@@ -498,7 +508,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     fillChunk->storedVertexCount = triCount;
     fillChunk->indexCount = triCount * 3;
     fillChunk->primitiveType = 0;
-    fillChunk->indexFormat = 1;
+    fillChunk->indexFormat = Index32;
     fillChunk->baseVertex = 0;
     fillChunk->vertexByteOffset = 0;
     fillChunk->startIndex = 0;
@@ -512,7 +522,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     lineChunk->storedVertexCount = lineVertCount;
     lineChunk->indexCount = lineVertCount;
     lineChunk->primitiveType = 4;
-    lineChunk->indexFormat = 1;
+    lineChunk->indexFormat = Index32;
     lineChunk->baseVertex = 0;
     lineChunk->vertexByteOffset = 0;
     lineChunk->startIndex = triCount * 3;
@@ -654,11 +664,11 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         packed[n * 4 + 3] = PackedColor(white);
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
-    mesh.Get()->indexFormat = 0;
-    mesh.Get()->deviceBuffer0 =
-        g_primitiveGraphicsDriver->CreateVertexStream(packed, vertexCount * sizeof(PrimitiveVertex), 2, 1, 0, 0);
+    mesh.Get()->indexFormat = Index16;
+    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(
+        packed, vertexCount * sizeof(PrimitiveVertex), StreamWriteOnly, 1, false, false);
     mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(
-        indices, triangleCount * 3 * sizeof(unsigned short), 2, mesh.Get()->indexFormat);
+        indices, triangleCount * 3 * sizeof(*indices), StreamWriteOnly, mesh.Get()->indexFormat);
     delete[] vertices;
     delete[] indices;
     delete[] packed;
@@ -672,7 +682,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     bottomChunk->storedVertexCount = g_primitiveSegments * rings;
     bottomChunk->indexCount = g_primitiveSegments * rings * 3;
     bottomChunk->primitiveType = 0;
-    bottomChunk->indexFormat = 0;
+    bottomChunk->indexFormat = Index16;
     bottomChunk->baseVertex = 0;
     bottomChunk->vertexByteOffset = 0;
     bottomChunk->startIndex = 0;
@@ -688,7 +698,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         topChunk->storedVertexCount = g_primitiveSegments * rings;
         topChunk->indexCount = g_primitiveSegments * rings * 3;
         topChunk->primitiveType = 0;
-        topChunk->indexFormat = 0;
+        topChunk->indexFormat = Index16;
         topChunk->baseVertex = 0;
         topChunk->vertexByteOffset = 0;
         topChunk->startIndex = g_primitiveSegments * rings * 3;
@@ -706,7 +716,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         tubeChunk->storedVertexCount = g_primitiveSegments * 2;
         tubeChunk->indexCount = g_primitiveSegments * 6;
         tubeChunk->primitiveType = 0;
-        tubeChunk->indexFormat = 0;
+        tubeChunk->indexFormat = Index16;
         tubeChunk->baseVertex = 0;
         tubeChunk->vertexByteOffset = 0;
         tubeChunk->startIndex = g_primitiveSegments * rings * 6;
@@ -791,12 +801,12 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
         break;
     }
     Multithreading::SynchSafePointer<Mesh> mesh(new Mesh(g_primitiveGraphicsDriver));
-    mesh.Get()->indexFormat = 0;
-    mesh.Get()->deviceBuffer0 =
-        g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * sizeof(PrimitiveVertex), 2, 1, 0, 0);
+    mesh.Get()->indexFormat = Index16;
+    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(vertices, count * sizeof(PrimitiveVertex),
+                                                                              StreamWriteOnly, 1, false, false);
     if (indices && indexCount > 0)
         mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(
-            indices, indexCount * sizeof(unsigned short), 2, mesh.Get()->indexFormat);
+            indices, indexCount * sizeof(*indices), StreamWriteOnly, mesh.Get()->indexFormat);
     else
         mesh.Get()->deviceBuffer1 = 0;
     delete[] vertices;
@@ -810,7 +820,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     chunk->storedVertexCount = primitiveCount;
     chunk->indexCount = indexCount;
     chunk->primitiveType = type;
-    chunk->indexFormat = 0;
+    chunk->indexFormat = Index16;
     chunk->baseVertex = 0;
     chunk->vertexByteOffset = 0;
     chunk->startIndex = 0;
@@ -858,7 +868,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> CreateBoxMesh()
                                       1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
                                               2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
-    return CreatePrimitiveMesh(0, s_boxVertices, 8, s_boxIndices, 36);
+    return CreatePrimitiveMesh(0, s_boxVertices, sizeof(s_boxVertices) / sizeof(Vector3), s_boxIndices,
+                               sizeof(s_boxIndices) / sizeof(s_boxIndices[0]));
 }
 
 // FUNCTION: 0x00558B20
@@ -1159,13 +1170,13 @@ Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, uns
 // FUNCTION: 0x00559D40
 void AdvanceFrameStamp()
 {
-    unsigned int v = (s_frameStamp + 1) & 0xffff;
-    if (v == 0)
+    const unsigned next = (s_frameStamp + 1) & USHRT_MAX;
+    if (next == 0)
     {
         s_frameStamp = 1;
         return;
     }
-    s_frameStamp = v;
+    s_frameStamp = next;
 }
 
 } // namespace GraphicsStructures
