@@ -21,15 +21,14 @@ void GASColorProto::setTransform(const GASFnCall &fn)
     GASColorObject *color = static_cast<GASColorObject *>(fn.ThisPtr);
     if (color)
     {
-        GPtr<GFxASCharacter> strong = color->pCharacter;
-        GFxASCharacter *character = strong.GetPtr();
-        strong.NullWithoutRelease();
+        // VC8 emits a tail jump if the final character release is left to the destructor here.
+        GPtr<GFxASCharacter> character = color->pCharacter;
         if (fn.NArgs >= 1 && character)
         {
             GASObjectInterface *transform = fn.Arg(0).ToObjectInterface(fn.Env);
             if (!transform)
             {
-                character->Release();
+                character.Clear();
                 _ReadWriteBarrier();
                 return;
             }
@@ -39,32 +38,32 @@ void GASColorProto::setTransform(const GASFnCall &fn)
                 GASStringContext *context = fn.Env->GetSC();
                 GASValue value;
                 if (transform->GetConstMemberRaw(context, "ba", &value))
-                    cx.M_[2][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+                    cx.M_[2][0] = static_cast<Float>(value.ToNumber(fn.Env)) / 100.0f;
                 if (transform->GetConstMemberRaw(context, "ga", &value))
-                    cx.M_[1][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+                    cx.M_[1][0] = static_cast<Float>(value.ToNumber(fn.Env)) / 100.0f;
                 if (transform->GetConstMemberRaw(context, "ra", &value))
-                    cx.M_[0][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+                    cx.M_[0][0] = static_cast<Float>(value.ToNumber(fn.Env)) / 100.0f;
                 if (transform->GetConstMemberRaw(context, "aa", &value))
-                    cx.M_[3][0] = (Float)value.ToNumber(fn.Env) / 100.0;
+                    cx.M_[3][0] = static_cast<Float>(value.ToNumber(fn.Env)) / 100.0f;
                 if (transform->GetConstMemberRaw(context, "bb", &value))
-                    cx.M_[2][1] = (Float)value.ToNumber(fn.Env);
+                    cx.M_[2][1] = static_cast<Float>(value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "gb", &value))
-                    cx.M_[1][1] = (Float)value.ToNumber(fn.Env);
+                    cx.M_[1][1] = static_cast<Float>(value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "rb", &value))
-                    cx.M_[0][1] = (Float)value.ToNumber(fn.Env);
+                    cx.M_[0][1] = static_cast<Float>(value.ToNumber(fn.Env));
                 if (transform->GetConstMemberRaw(context, "ab", &value))
-                    cx.M_[3][1] = (Float)value.ToNumber(fn.Env);
+                    cx.M_[3][1] = static_cast<Float>(value.ToNumber(fn.Env));
 
                 character->SetCxform(cx);
                 character->SetAcceptAnimMoves(false);
             }
-            character->Release();
+            character.Clear();
             _ReadWriteBarrier();
             return;
         }
         if (character)
         {
-            character->Release();
+            character.Clear();
             _ReadWriteBarrier();
         }
     }
@@ -83,10 +82,10 @@ void GASColorProto::getTransform(const GASFnCall &fn)
             GRenderer::Cxform cx = character->GetCxform();
             GPtr<GASObject> result(new GASObject(), GPtr<GASObject>::Adopt);
             GASStringContext *context = fn.Env->GetSC();
-            result->SetConstMemberRaw(context, "ba", GASValue((Float)(cx.M_[2][0] * 100.0)));
-            result->SetConstMemberRaw(context, "ga", GASValue((Float)(cx.M_[1][0] * 100.0)));
-            result->SetConstMemberRaw(context, "ra", GASValue((Float)(cx.M_[0][0] * 100.0)));
-            result->SetConstMemberRaw(context, "aa", GASValue((Float)(cx.M_[3][0] * 100.0)));
+            result->SetConstMemberRaw(context, "ba", GASValue(cx.M_[2][0] * 100.0f));
+            result->SetConstMemberRaw(context, "ga", GASValue(cx.M_[1][0] * 100.0f));
+            result->SetConstMemberRaw(context, "ra", GASValue(cx.M_[0][0] * 100.0f));
+            result->SetConstMemberRaw(context, "aa", GASValue(cx.M_[3][0] * 100.0f));
             result->SetConstMemberRaw(context, "bb", GASValue(cx.M_[2][1]));
             result->SetConstMemberRaw(context, "gb", GASValue(cx.M_[1][1]));
             result->SetConstMemberRaw(context, "rb", GASValue(cx.M_[0][1]));
@@ -103,24 +102,19 @@ void GASColorProto::setRGB(const GASFnCall &fn)
     GASColorObject *color = static_cast<GASColorObject *>(fn.ThisPtr);
     if (color)
     {
-        GPtr<GFxASCharacter> strong = color->pCharacter;
-        GFxASCharacter *character = strong.GetPtr();
-        strong.NullWithoutRelease();
+        GPtr<GFxASCharacter> character = color->pCharacter;
         if (fn.NArgs >= 1 && character)
         {
-            UInt rgb = (UInt)fn.Arg(0).ToNumber(fn.Env);
+            const UInt rgb = static_cast<UInt>(fn.Arg(0).ToNumber(fn.Env));
             GRenderer::Cxform cx = character->GetCxform();
             cx.M_[0][0] = cx.M_[1][0] = cx.M_[2][0] = 0;
-            cx.M_[0][1] = (Float)((rgb >> 16) & 255);
-            cx.M_[1][1] = (Float)((rgb >> 8) & 255);
-            cx.M_[2][1] = (Float)(rgb & 255);
+            cx.M_[0][1] = (rgb >> 16) & 255;
+            cx.M_[1][1] = (rgb >> 8) & 255;
+            cx.M_[2][1] = rgb & 255;
             character->SetCxform(cx);
             character->SetAcceptAnimMoves(false);
-            character->Release();
             return;
         }
-        if (character)
-            character->Release();
     }
 }
 
@@ -135,7 +129,8 @@ void GASColorProto::getRGB(const GASFnCall &fn)
         if (character)
         {
             GRenderer::Cxform cx = character->GetCxform();
-            UInt rgb = (((UInt)cx.M_[0][1] & 255) << 16) | (((UInt)cx.M_[1][1] & 255) << 8) | ((UInt)cx.M_[2][1] & 255);
+            UInt rgb = ((static_cast<UInt>(cx.M_[0][1]) & 255) << 16) | ((static_cast<UInt>(cx.M_[1][1]) & 255) << 8) |
+                       (static_cast<UInt>(cx.M_[2][1]) & 255);
             fn.Result->SetUInt(rgb);
         }
     }
