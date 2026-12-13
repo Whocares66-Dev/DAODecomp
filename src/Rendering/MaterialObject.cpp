@@ -291,11 +291,11 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     }
 
     {
-        Map<unsigned int, void *>::ConstIterator it;
+        Map<unsigned int, Math::Matrix4x4f *>::ConstIterator it;
         matrixDefaults.Begin(it);
         while (it.valid)
         {
-            *size += sizeof(unsigned int) + sizeof(void *);
+            *size += sizeof(unsigned int) + sizeof(Math::Matrix4x4f *);
             matrixDefaults.Next(it);
         }
     }
@@ -368,7 +368,7 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, Mater
         break;
     }
     case 5: {
-        Map<unsigned int, void *>::Iterator pos = matrixDefaults.TryFind(key);
+        Map<unsigned int, Math::Matrix4x4f *>::Iterator pos = matrixDefaults.TryFind(key);
         if (pos.valid)
         {
             value = matrixDefaults.ValueOrDefault(pos);
@@ -447,7 +447,7 @@ void Graphics::MaterialObject::SetMatrixParameter(const ECBase::ECString *name, 
     MaterialParameterNames *names = MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(*name);
     if (matrixDefaults.TryFind(id).valid)
-        delete static_cast<Math::Matrix4x4f *>(matrixDefaults.entries[id]);
+        delete matrixDefaults.entries[id];
     Math::Matrix4x4f *value = new Math::Matrix4x4f(matrix);
     matrixDefaults.entries[id] = value;
 }
@@ -490,13 +490,13 @@ void Graphics::MaterialObject::SetVector4Parameter(const ECBase::ECString *name,
 void Graphics::MaterialObject::ClearParameters()
 {
     {
-        Map<unsigned int, void *>::Iterator it;
+        Map<unsigned int, Math::Matrix4x4f *>::Iterator it;
         matrixDefaults.Begin(it);
         if (it.valid)
         {
             do
             {
-                delete (Math::Matrix4x4f *)matrixDefaults.Value(it);
+                delete matrixDefaults.Value(it);
                 matrixDefaults.Next(it);
             } while (it.valid);
         }

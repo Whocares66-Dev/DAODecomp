@@ -109,7 +109,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     Map<unsigned int, Math::VectorUA4f> vector4Defaults;                           // +0xB0
     Map<unsigned int, float> floatDefaults;                                        // +0xD0
     Map<unsigned int, unsigned int> soundTypeDefaults;                             // +0xE4
-    Map<unsigned int, void *> matrixDefaults;                                      // +0xF8
+    Map<unsigned int, Math::Matrix4x4f *> matrixDefaults;                          // +0xF8
     ECBase::ECDynArray<MaterialTextureDeclaration> declaredTextures;               // +0x10C
     unsigned int serial;                                                           // +0x11C
 };

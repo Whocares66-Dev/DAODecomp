@@ -311,15 +311,18 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
         }
     }
     {
-        Map<unsigned, void *> &m = material->matrixDefaults;
-        Map<unsigned, void *>::Iterator it;
+        Map<unsigned, Math::Matrix4x4f *> &m = material->matrixDefaults;
+        Map<unsigned, Math::Matrix4x4f *>::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
             ECBase::ECString *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveMatrixParameter(name);
             else
-                instance->SetMatrixParameter(*name, static_cast<const float *>(m.Value(it)), false);
+            {
+                const Math::Matrix4x4f *matrix = m.Value(it);
+                instance->SetMatrixParameter(*name, matrix ? matrix->m : 0, false);
+            }
         }
     }
 }
