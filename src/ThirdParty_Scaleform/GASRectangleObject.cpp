@@ -119,6 +119,11 @@ static inline bool HasPointCoordinates(GASObject *object, const GASValue *point)
            (!point[GFxPoint_X].IsUndefined() && !point[GFxPoint_Y].IsUndefined());
 }
 
+static inline GASValue InvalidCoordinate()
+{
+    return GASValue(GASNumberUtil::NaN());
+}
+
 // FUNCTION: 0x009A6310
 void GASRectangleProto::OffsetPoint(const GASFnCall &fn)
 {
@@ -131,8 +136,8 @@ void GASRectangleProto::OffsetPoint(const GASFnCall &fn)
         if (!object)
         {
             self->GetProperties(fn.Env->GetSC(), values);
-            values[GFxRectangle_X] = GASValue(GASNumberUtil::NaN());
-            values[GFxRectangle_Y] = GASValue(GASNumberUtil::NaN());
+            values[GFxRectangle_X] = InvalidCoordinate();
+            values[GFxRectangle_Y] = InvalidCoordinate();
             self->SetProperties(fn.Env->GetSC(), values);
             return;
         }
@@ -142,8 +147,8 @@ void GASRectangleProto::OffsetPoint(const GASFnCall &fn)
         if (!HasPointCoordinates(object, point))
         {
             self->GetProperties(fn.Env->GetSC(), values);
-            values[GFxRectangle_X] = GASValue(GASNumberUtil::NaN());
-            values[GFxRectangle_Y] = GASValue(GASNumberUtil::NaN());
+            values[GFxRectangle_X] = InvalidCoordinate();
+            values[GFxRectangle_Y] = InvalidCoordinate();
             self->SetProperties(fn.Env->GetSC(), values);
             return;
         }
@@ -201,6 +206,13 @@ static void GFxRectangle_SetSize(GASEnvironment *penv, const GASValue &val, GASR
     }
 }
 
+// Rectangle.contains excludes the right and bottom edges.
+static inline void ExcludeFarEdge(GASNumber &coordinate, GASNumber edge)
+{
+    if (coordinate == edge)
+        coordinate += 1.0;
+}
+
 // FUNCTION: 0x009A6950
 void GASRectangleProto::Contains(const GASFnCall &fn)
 {
@@ -214,10 +226,8 @@ void GASRectangleProto::Contains(const GASFnCall &fn)
         self->GetProperties(fn.Env, rect);
         GASNumber px = x.ToNumber(fn.Env);
         GASNumber py = y.ToNumber(fn.Env);
-        if (px == rect.Right)
-            px += 1.0;
-        if (py == rect.Bottom)
-            py += 1.0;
+        ExcludeFarEdge(px, rect.Right);
+        ExcludeFarEdge(py, rect.Bottom);
         fn.Result->SetBool(rect.Contains(px, py));
     }
     else
@@ -247,10 +257,8 @@ void GASRectangleProto::ContainsPoint(const GASFnCall &fn)
             }
             GASPoint pt;
             o->GetPointProperties(fn.Env, pt);
-            if (pt.x == r1.Right)
-                pt.x += 1.0;
-            if (pt.y == r1.Bottom)
-                pt.y += 1.0;
+            ExcludeFarEdge(pt.x, r1.Right);
+            ExcludeFarEdge(pt.y, r1.Bottom);
             fn.Result->SetBool(r1.Contains(pt));
         }
     }
@@ -674,15 +682,15 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
     if (fn.NArgs > 0)
     {
         GASValue values[GFxRectangle_NumProperties];
-        values[0] = fn.Arg(0);
+        values[GFxRectangle_X] = fn.Arg(0);
         if (fn.NArgs > 1)
         {
-            values[1] = fn.Arg(1);
+            values[GFxRectangle_Y] = fn.Arg(1);
             if (fn.NArgs > 2)
             {
-                values[2] = fn.Arg(2);
+                values[GFxRectangle_Width] = fn.Arg(2);
                 if (fn.NArgs > 3)
-                    values[3] = fn.Arg(3);
+                    values[GFxRectangle_Height] = fn.Arg(3);
             }
         }
         object->SetProperties(fn.Env->GetSC(), values);
