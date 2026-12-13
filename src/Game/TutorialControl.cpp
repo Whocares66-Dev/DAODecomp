@@ -190,11 +190,6 @@ Tutorial::Tutorial(LocString *title, LocString *text, ECBase::ECString *codexRes
 }
 
 // FUNCTION: 0x00693590 Tutorial::~Tutorial
-static inline unsigned int TutorialCount(const ECBase::ECDynArray<Tutorial *> &tutorials, Tutorial **first)
-{
-    return first == 0 ? 0 : static_cast<unsigned int>(tutorials.RawLast() - first);
-}
-
 typedef ECBase::ECDynArray<Tutorial *> TutorialArray;
 
 static inline unsigned PendingTutorialCount(Tutorial **const &first, Tutorial **const &last)
@@ -210,7 +205,7 @@ static inline unsigned PendingTutorialCountFrom(Tutorial **const &last, Tutorial
 static inline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsigned index, Tutorial **first)
 {
     Tutorial **const &last = tutorials->RawLastRef();
-    if (first && index < PendingTutorialCountFrom(last, first))
+    if (index < PendingTutorialCountFrom(last, first))
     {
         if (!(index < PendingTutorialCountFrom(last, first)))
         {
@@ -226,26 +221,23 @@ static inline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsigned in
 // FUNCTION: 0x00693630
 bool TutorialControl::HandleMessage(const ConsumeTutorialMessage &message)
 {
-    TutorialControl *self = this;
-    SmartData::IAttribute *attr = &pendingList;
     TutorialArray *pending = pendingList.GetValueAddress();
-    Tutorial *tutorial;
     do
     {
         if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0)
         {
             break;
         }
-        tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
+        Tutorial *tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
         pendingList.GetValueAddressForChange()->RemoveAt(0);
-        attr->NotifyObservers();
+        pendingList.NotifyObservers();
         if (tutorial != 0)
         {
             delete tutorial;
         }
-        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0 && self->pausedByTutorial != 0)
+        if (pending->InlineSize() == 0 && pausedByTutorial != 0)
         {
-            self->pausedByTutorial = 0;
+            pausedByTutorial = 0;
             int mode = g_clientExoApp->GetGameMode();
             if (mode == 0 || mode == 1)
             {
@@ -280,17 +272,6 @@ static inline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase
     __pragma(inline_depth(255)) return n;
 }
 
-static inline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutorials, unsigned int index)
-{
-    unsigned int count = TutorialCount(tutorials, tutorials.RawFirst());
-    if (index < count)
-    {
-        Tutorial **&first = tutorials.RawFirstRef();
-        return first[index];
-    }
-    return ECBase::ECDynArray<Tutorial *>::s_default;
-}
-
 // FUNCTION: 0x00693960 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 __forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
@@ -300,7 +281,7 @@ __forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::E
     {
         do
         {
-            if (TutorialAt(*tutorials, index)->attrC0.GetValueAddress()->operator!=(&resRef))
+            if ((*tutorials)[index]->attrC0.GetValueAddress()->operator!=(&resRef))
             {
                 tutorials->InsertAt(tutorial, index);
                 return;
