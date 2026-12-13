@@ -60,8 +60,8 @@ void GFxMorphCharacterDef::Path::AddForTessellation(GCompoundShape *pcompoundSha
 {
     // the shape's style indices are zero-based
     pcompoundShape->BeginPath(Fill0 - 1, Fill1 - 1, Line - 1, Ax, Ay);
-    UInt count = (UInt)Edges.size();
-    for (UInt i = 0; i < count; i++)
+    const UPInt count = Edges.size();
+    for (UPInt i = 0; i < count; ++i)
         Edges[i].AddForTessellation(pcompoundShape);
 }
 
@@ -108,7 +108,7 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
             const GFxLineStyle &ls1 = Shape1LineStyles[i];
             const GFxLineStyle &ls2 = Shape2LineStyles[i];
             ls.StyleFlags = ls1.StyleFlags;
-            ls.Width = (UInt16)gfrnd(gflerp((Float)ls1.GetWidth(), (Float)ls2.GetWidth(), ratio));
+            ls.Width = gfrnd(gflerp(ls1.GetWidth(), ls2.GetWidth(), ratio));
             ls.Color = GColor::Blend(ls1.Color, ls2.Color, ratio);
             if (ls1.HasComplexFill())
             {
@@ -210,7 +210,7 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
     inst->GetWorldMatrix(&mat);
     inst->GetWorldCxform(&cx);
     Float pixelScale = context.GetPixelScale();
-    Float screenPixelSize = (Float)(20.0 / mat.GetMaxScale() / pixelScale);
+    const Float screenPixelSize = 20.0f / mat.GetMaxScale() / pixelScale;
     GPtr<GFxScale9GridInfo> s9g;
     if (inst->DoesScale9GridExist())
         s9g.AdoptPtr(inst->GetScale9GridInfo(context.GetPixelScale()));
@@ -236,7 +236,7 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
     {
         delete pMesh;
         LastRatio = ratio;
-        pMesh = new GFxMeshSet(screenPixelSize, Float(screenPixelSize * 0.75), (inst->GetClipDepth() > 0), true);
+        pMesh = new GFxMeshSet(screenPixelSize, screenPixelSize * 0.75f, (inst->GetClipDepth() > 0), true);
         vf21_0095CF80(pMesh, pMesh->GetCurveError(), context, s9g);
         if (s9g)
             pMesh->SetScale9GridKey(s9gKey, 0);
@@ -372,11 +372,11 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess *load, GFxTagType t
             (*start.pGradientData)[i].Read(load, tagType);
             (*end.pGradientData)[i].Read(load, tagType);
         }
-        stream->LogParse("morph fsr: numGradients = %d\n", UInt(count));
+        stream->LogParse("morph fsr: numGradients = %d\n", count);
         if (start.Type == GFxFill_FocalPointGradient)
         {
-            start.pGradientData->SetFocalRatio((Float)(SInt16)stream->ReadU16() * 0.00390625);
-            end.pGradientData->SetFocalRatio((Float)(SInt16)stream->ReadU16() * 0.00390625);
+            start.pGradientData->SetFocalRatio(stream->ReadS16() / 256.0f);
+            end.pGradientData->SetFocalRatio(stream->ReadS16() / 256.0f);
         }
     }
     else if (start.Type & GFxFill_Image_TestBit)
@@ -481,7 +481,7 @@ void GFxMorphCharacterDef::Read(GFxLoadProcess *load, const GFxTagInfo &tag, boo
 
             if (ls1.StyleFlags & GFxLineStyle::LineJoin_Miter)
             {
-                ls1.MiterSize = ls2.MiterSize = (Float)(stream->ReadU16()) / 256.0f;
+                ls1.MiterSize = ls2.MiterSize = stream->ReadU16() / 256.0f;
             }
         }
 
@@ -501,8 +501,8 @@ void GFxMorphCharacterDef::Read(GFxLoadProcess *load, const GFxTagInfo &tag, boo
             load->ReadRgbaTag(&ls2.Color, tag.TagType);
         }
     }
-    UInt beginShapeAbsOffset = (UInt)stream->Tell();
-    UInt endShapeAbsOffset = (UInt)(endShapeBase + endShapeOffset);
+    const UInt beginShapeAbsOffset = stream->Tell();
+    const UInt endShapeAbsOffset = endShapeBase + endShapeOffset;
 
     if (endShapeAbsOffset >= beginShapeAbsOffset)
     {
