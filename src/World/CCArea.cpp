@@ -242,7 +242,7 @@ template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
 
 template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
 
-template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
+template <> inline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 {
 }
 
@@ -260,46 +260,10 @@ extern const unsigned int DAT_00AF0458;
 
 extern CRules *g_rules;
 
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
-
-template <class T> static __forceinline unsigned int GetDword(T *b, unsigned int id, unsigned int def)
-{
-    return b->GetRawDword(id, def);
-}
-
-static inline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, Gff4::StructReader &buf)
-{
-    return *img.GetRootStructReader(&buf);
-}
-
-static __forceinline CCSoundObject *NewSound(int id)
-{
-    return new CCSoundObject(id);
-}
-
-static __forceinline CCWayPoint *NewWayPoint(unsigned int id)
-{
-    return new CCWayPoint(id);
-}
-
-static __forceinline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
-{
-    return new CCAreaOfEffectObject(id);
-}
-
 static inline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
 {
     to.it = from.it;
     to.valid = from.valid;
-}
-
-static __forceinline ECBase::ECDynArray<unsigned int> *NewPool()
-{
-    return new ECBase::ECDynArray<unsigned int>(0);
 }
 
 template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
@@ -783,39 +747,36 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
     elem.block = 0;
     elem.blockOffset = 0;
     elem.offset = 0;
-    if (structRef->block == 0)
-        goto fallback;
+    if (structRef->block != 0)
     {
         Gff4::BlockRef *r = structRef->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaStores);
         list.block = r->block;
         list.blockOffset = r->blockOffset;
         list.offset = r->offset;
-        if (list.block != 0)
+    }
+    if (list.block != 0)
+    {
+        unsigned int count = list.GetListCount();
+        for (unsigned int index = 0; index < count; ++index)
         {
-            unsigned int count = list.GetListCount();
-            for (unsigned int index = 0; index < count; ++index)
+            Gff4::BlockRef *e = list.GetStructListElement(&tmp, index);
+            elem.block = e->block;
+            elem.blockOffset = e->blockOffset;
+            elem.offset = e->offset;
+            if (elem.block != 0)
             {
-                Gff4::BlockRef *e = list.GetStructListElement(&tmp, index);
-                elem.block = e->block;
-                elem.blockOffset = e->blockOffset;
-                elem.offset = e->offset;
-                if (elem.block != 0)
+                Store *store = new Store();
+                if (store != 0)
                 {
-                    Store *store = new Store();
-                    if (store != 0)
-                    {
-                        if (store->LoadFromAreaStruct(0, 0, &elem) == 0)
-                            delete store;
-                        else
-                            store->SetLocation(area, &store->position, 0);
-                    }
+                    if (store->LoadFromAreaStruct(0, 0, &elem) == 0)
+                        delete store;
+                    else
+                        store->SetLocation(area, &store->position, 0);
                 }
             }
-            goto done;
         }
     }
-fallback: {
-    if (GetList(&listBuf, tree, "StoreList"))
+    else if (GetList(&listBuf, tree, "StoreList"))
     {
         for (unsigned int index = 0; index < GetListCount(&listBuf); ++index)
         {
@@ -833,8 +794,6 @@ fallback: {
             }
         }
     }
-}
-done:
     return 1;
 }
 
@@ -1361,14 +1320,13 @@ void CCArea::RunEventScript(CScriptEvent *event, ECBase::ECString *script)
 // FUNCTION: 0x0067C010
 EventListener *CCArea::FindEventListener(unsigned int eventId)
 {
-    for (unsigned int i = 0;; ++i)
+    for (unsigned int i = 0; i < eventListeners.InlineSize(); ++i)
     {
-        if (!(i < eventListeners.InlineSize()))
-            return 0;
         EventListener *e = *eventListeners.GetOrDefault(i);
         if (e && e->eventType == static_cast<int>(eventId))
             return e;
     }
+    return 0;
 }
 
 // FUNCTION: 0x0067C070
@@ -1474,7 +1432,7 @@ void CCArea::SetSceneActive(bool active)
     sceneActive = active;
 }
 
-template <class T> static __forceinline Physics::IPhysicsScene *GetLevelPhysicsScene(T *scene)
+static inline Physics::IPhysicsScene *GetLevelPhysicsScene(Graphics::ISceneInstance *scene)
 {
     return scene->GetPhysicsScene(0);
 }
@@ -1500,7 +1458,7 @@ bool CCArea::LineOfSight(const Math::Vector4f *from, const Math::Vector4f *to, M
     int result = 0;
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = GetLevelPhysicsScene(scene);
+        Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
             Math::CollisionOutputParameter co;
@@ -1541,7 +1499,7 @@ bool CCArea::IsSegmentClear(const Math::Vector4f *from, const Math::Vector4f *to
 {
     if (scene != 0)
     {
-        Physics::IPhysicsScene *ps = GetLevelPhysicsScene(scene);
+        Physics::IPhysicsScene *ps = scene->GetPhysicsScene(0);
         if (ps != 0)
         {
             Math::CollisionOutputParameter out;
@@ -1576,7 +1534,7 @@ bool CCArea::LineOfSightRaised(const Math::Vector4f *from, const Math::Vector4f 
     hitPoint.v = _mm_sub_ps(_mm_load_ps(&hitPoint.x), to->v);
     float distanceSquared = hitPoint.x * hitPoint.x + hitPoint.y * hitPoint.y + hitPoint.z * hitPoint.z;
     float distance = sqrtf(distanceSquared);
-    bool visible = hit | (distance < static_cast<double>(0.1f));
+    bool visible = hit | (distance < 0.1f);
     return visible;
 }
 
@@ -1706,8 +1664,8 @@ void CCArea::ResumeAfterCutscene()
     if (cm != 0)
     {
         int index = 0;
-        unsigned int n = cm->GetRoomCount();
-        if ((int)n > 0)
+        int roomCount = cm->GetRoomCount();
+        if (roomCount > 0)
         {
             do
             {
@@ -1716,9 +1674,9 @@ void CCArea::ResumeAfterCutscene()
                 {
                     room->SetFadeEnabled(true);
                 }
-                index = index + 1;
-                n = cm->GetRoomCount();
-            } while (index < (int)n);
+                ++index;
+                roomCount = cm->GetRoomCount();
+            } while (index < roomCount);
         }
     }
     count = objectIds.InlineSize();
@@ -1760,7 +1718,8 @@ int CCArea::GetFirstObjectId(unsigned int *outId)
 int CCArea::GetNextObjectId(unsigned int *outId)
 {
     ++objectCursor;
-    if (objectCursor < (int)objectIds.InlineSize())
+    const int count = objectIds.InlineSize();
+    if (objectCursor < count)
     {
         *outId = objectIds[objectCursor];
         return 1;
@@ -1810,36 +1769,27 @@ int CCArea::FindObjectIndexByX(unsigned int *outIndex, float x)
 CCArea::StageEntry *CCArea::FindNearestNamedEntry(const ECBase::ECString &name, const Math::Vector4f &position)
 {
     float bestDist = FLT_MAX;
-    int bestIdx = -1;
-    unsigned i = 0;
-    const ECBase::ECString *nm = &name;
-    const float *pos = &position.x;
-    float sq = 0.0f;
-    for (;;)
+    unsigned bestIdx = UINT_MAX;
+    for (unsigned i = 0; i < stages.InlineSize(); ++i)
     {
-        if (!(i < stages.InlineSize()))
-            break;
         StageEntry *src = stages.GetOrDefault(i);
-        ECBase::ECString *s = &src->tag;
-        const bool matches = *s == *nm;
-        if (matches)
+        if (src->tag == name)
         {
             Math::Vector4f v;
             v.CopyXYZ(&src->position.x);
             Math::Vector4f d;
-            _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(pos)));
+            _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&v.x), _mm_load_ps(&position.x)));
             float zero = 0.0f;
-            sq = d.x * d.x + d.y * d.y + zero * zero;
+            float sq = d.x * d.x + d.y * d.y + zero * zero;
             float dist = sqrtf(sq);
             if (dist < bestDist)
             {
-                bestIdx = (int)i;
+                bestIdx = i;
                 bestDist = dist;
             }
         }
-        i++;
     }
-    if ((unsigned)bestIdx < stages.InlineSize())
+    if (bestIdx < stages.InlineSize())
     {
         return stages.GetOrDefault(bestIdx);
     }
@@ -1865,8 +1815,8 @@ bool CCArea::IsSegmentClearExceptMover(const Math::Vector4f *from, const Math::V
             b.x = to->x;
             b.y = to->y;
             b.z = to->z;
-            a.z = (float)(a.z + s_segmentHeightOffset);
-            b.z = (float)(b.z + s_segmentHeightOffset);
+            a.z += s_segmentHeightOffset;
+            b.z += s_segmentHeightOffset;
             unsigned int mask = 0x2011124;
             if (!excludeCreatures)
             {
@@ -2019,40 +1969,37 @@ int CCArea::ReadSoundList(unsigned int *areStruct, Gff4::BlockRef *saveStructPtr
     elem.block = 0;
     elem.blockOffset = 0;
     elem.offset = 0;
-    if (saveStructPtr->block == 0)
-        goto fallback;
+    if (saveStructPtr->block != 0)
     {
         Gff4::BlockRef *r = saveStructPtr->GetStructListField(&tmp, Gff4::FieldId::SavegameAreaSounds);
         list.block = r->block;
         list.blockOffset = r->blockOffset;
         list.offset = r->offset;
-        if (list.block != 0)
+    }
+    if (list.block != 0)
+    {
+        unsigned int count = list.GetListCount();
+        for (unsigned int index = 0; index < count; ++index)
         {
-            unsigned int count = list.GetListCount();
-            for (unsigned int index = 0; index < count; ++index)
+            Gff4::BlockRef *e = list.GetStructListElement(&tmp, index);
+            elem.block = e->block;
+            elem.blockOffset = e->blockOffset;
+            elem.offset = e->offset;
+            if (elem.block != 0)
             {
-                Gff4::BlockRef *e = list.GetStructListElement(&tmp, index);
-                elem.block = e->block;
-                elem.blockOffset = e->blockOffset;
-                elem.offset = e->offset;
-                if (elem.block != 0)
+                int id = elem.GetRawDword(Gff4::FieldId::ObjectID, 0xffffffff);
+                CCSoundObject *obj = new CCSoundObject(id);
+                if (obj != 0)
                 {
-                    int id = GetDword(&elem, Gff4::FieldId::ObjectID, 0xffffffff);
-                    CCSoundObject *obj = NewSound(id);
-                    if (obj != 0)
-                    {
-                        if (obj->LoadFromSaveStruct(&elem))
-                            obj->AddToArea(area);
-                        else
-                            delete obj;
-                    }
+                    if (obj->LoadFromSaveStruct(&elem))
+                        obj->AddToArea(area);
+                    else
+                        delete obj;
                 }
             }
-            goto done;
         }
     }
-fallback: {
-    if (GetList(&listBuf, areStruct, "SoundList"))
+    else if (GetList(&listBuf, areStruct, "SoundList"))
     {
         slot = GetListCount(&listBuf);
         unsigned int index = 0;
@@ -2078,8 +2025,6 @@ fallback: {
             } while (index < slot);
         }
     }
-}
-done:
     return 1;
 }
 
@@ -2148,8 +2093,8 @@ int CCArea::ReadWaypointList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                     entry = *list.GetStructListElement(&tmp, i);
                     if (entry.block != 0)
                     {
-                        unsigned int id = GetDword(&entry, Gff4::FieldId::ObjectID, 0xffffffffU);
-                        CCWayPoint *p = NewWayPoint(id);
+                        unsigned int id = entry.GetRawDword(Gff4::FieldId::ObjectID, 0xffffffffU);
+                        CCWayPoint *p = new CCWayPoint(id);
                         if (p != 0)
                         {
                             if (p->Load(0, 0, &entry) == 0)
@@ -2233,8 +2178,8 @@ int CCArea::ReadAreaEffectList(unsigned int *areStruct, Gff4::BlockRef *saveStru
                     entry = *list.GetStructListElement(&tmp, i);
                     if (entry.block != 0)
                     {
-                        unsigned int id = GetDword(&entry, Gff4::FieldId::ObjectID, 0xffffffffU);
-                        CCAreaOfEffectObject *p = NewAreaEffect(id);
+                        unsigned int id = entry.GetRawDword(Gff4::FieldId::ObjectID, 0xffffffffU);
+                        CCAreaOfEffectObject *p = new CCAreaOfEffectObject(id);
                         if (p != 0)
                         {
                             if (p->ReadFields(0, 0, &entry) == 0)
@@ -3107,7 +3052,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                 item = *list.GetStructListElement(&temp, i);
                 if (!item.block)
                     continue;
-                int id = GetDword(&item, 0x17, ~0u);
+                int id = item.GetRawDword(0x17, ~0u);
                 CCPlaceable *placeable = new CCPlaceable(id);
                 if (!placeable)
                     continue;
@@ -3213,7 +3158,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
         if (saveStructPtr->HasField(Gff4::FieldId::SavegameAreaMinCreatureImportance) &&
             !saveStructPtr->IsFieldUnset(Gff4::FieldId::SavegameAreaMinCreatureImportance))
         {
-            savedFilter = GetDword(saveStructPtr, Gff4::FieldId::SavegameAreaMinCreatureImportance, 0xffffffffU);
+            savedFilter = saveStructPtr->GetRawDword(Gff4::FieldId::SavegameAreaMinCreatureImportance, 0xffffffffU);
         }
         if (savedFilter == 1)
         {
@@ -3253,11 +3198,11 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                 elem = *list.GetStructListElement(&tmp, i);
                 if (elem.block != 0)
                 {
-                    unsigned int id = GetDword(&elem, Gff4::FieldId::ObjectID, 0xffffffffU);
+                    unsigned int id = elem.GetRawDword(Gff4::FieldId::ObjectID, 0xffffffffU);
                     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
                     if (creature == 0)
                     {
-                        int importance = GetDword(&elem, Gff4::FieldId::SavegameObjectImportance, 0xffffffffU);
+                        int importance = elem.GetRawDword(Gff4::FieldId::SavegameObjectImportance, 0xffffffffU);
                         if (importance == -1 || ImportanceFilterMatches(importance, saveMinImportance, saveMode))
                         {
                             creature = new CCCreature(id, 0, 1);
@@ -3469,7 +3414,7 @@ void CCArea::DestroyContents()
     SetSceneActive(false);
 
     ClientAIMaster *aiMaster = g_clientExoApp->clientAIMaster;
-    int count = static_cast<int>(soundObjectIds.InlineSize());
+    int count = soundObjectIds.InlineSize();
     for (int i = 0; i < count; ++i)
     {
         CCSoundObject *sound = g_clientExoApp->GetSoundObjectById(soundObjectIds[i]);
@@ -3788,15 +3733,10 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern Renderer::RenderContext g_viewState;
 
-static __forceinline float AbsoluteValue(float value)
+static inline bool HasCollisionBit(const GroundHit &hit, int bit)
 {
-    return fabs(value);
-}
-
-static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
-{
-    unsigned mask = static_cast<unsigned>(hit.collisionMask);
-    return (static_cast<unsigned char>(mask >> bit) & 1) != 0;
+    const unsigned mask = hit.collisionMask;
+    return ((mask >> bit) & 1) != 0;
 }
 
 // FUNCTION: 0x00685430
@@ -3857,7 +3797,7 @@ float CCArea::GroundHeight(const Math::Vector4f *position, bool *found, Math::Ve
                         point.y = contact.y;
                         point.z = contact.z;
                         distance -= point.z;
-                        distance = AbsoluteValue(distance);
+                        distance = fabs(distance);
                         if (distance < bestDistance)
                         {
                             best = i;
@@ -4513,7 +4453,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
     {
         if (!creaturePools.Contains(templateName))
         {
-            creaturePools.Insert(templateName, NewPool());
+            creaturePools.Insert(templateName, new ECBase::ECDynArray<unsigned int>(0));
         }
         ECBase::ECDynArray<unsigned int> *ids = *creaturePools.Find(templateName);
         if (ids != 0)
@@ -4573,11 +4513,6 @@ void CCArea::CreatePoolCreatures()
         }
         creaturePools.Next(cursor);
     }
-}
-
-__forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
-{
-    *out = _mm_add_ps(*position, *offset);
 }
 
 // FUNCTION: 0x00687830
@@ -4834,8 +4769,8 @@ void CCArea::SetCurrent(bool current)
         }
         int width = TexManager::GetTextureWidth(*name);
         height = TexManager::GetTextureHeight(*name);
-        mapPixelsX = minimapWidth.Get() * (float)width;
-        mapPixelsY = minimapHeight.Get() * (float)height;
+        mapPixelsX = minimapWidth.Get() * width;
+        mapPixelsY = minimapHeight.Get() * height;
         return;
     }
     minimapTexture = 0;
@@ -5409,8 +5344,9 @@ int CCArea::Update(float dt)
                 {
                     room->UpdateDarkness(seconds);
                 }
-                index = index + 1;
-            } while (index < (int)GetRoomCount());
+                ++index;
+                count = GetRoomCount();
+            } while (index < count);
         }
     }
     UpdateLayout();
@@ -5575,22 +5511,22 @@ int CCArea::Load()
         Math::Vector4f vMin;
         {
             Gff4::StructReader srBuf;
-            ReadMinimapVector(GetRootReader(img, srBuf), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
+            ReadMinimapVector(*img.GetRootStructReader(&srBuf), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
                               Math::Vector4f(0.0f, 0.0f, 0.0f));
         }
         {
             Math::Vector4f vMax;
             {
                 Gff4::StructReader srBuf;
-                ReadMinimapVector(GetRootReader(img, srBuf), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
+                ReadMinimapVector(*img.GetRootStructReader(&srBuf), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
                                   Math::Vector4f(0.0f, 0.0f, 0.0f));
             }
             {
                 Math::Vector4f vSize;
                 {
                     Gff4::StructReader srBuf;
-                    ReadMinimapVector(GetRootReader(img, srBuf), &vSize, Gff4::FieldId::EnvMinimapTextureMapCoords,
-                                      Math::Vector4f(1.0f, 1.0f, 1.0f));
+                    ReadMinimapVector(*img.GetRootStructReader(&srBuf), &vSize,
+                                      Gff4::FieldId::EnvMinimapTextureMapCoords, Math::Vector4f(1.0f, 1.0f, 1.0f));
                 }
                 minimapBottom.Set(vMin.y);
                 minimapLeft.Set(vMin.x);
