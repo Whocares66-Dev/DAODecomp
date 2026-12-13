@@ -54,6 +54,11 @@ template __declspec(noinline) bool std::vector<CGameEffect *>::empty() const;
 
 // FUNCTION: 0x0075A0A0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
+static inline EffectMatcher ValidEffect()
+{
+    return EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false);
+}
+
 // From src/Game/0x0079F110_EffectsManager_MarkStaticsInitialized.cpp
 // FUNCTION: 0x0079F110
 void EffectsManager::MarkStaticsInitialized()
@@ -379,7 +384,7 @@ void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *
         ECBase::ECDynArray<CGameEffect *> matches(0);
         CGameEffect *top;
         EffectMatcherVector filter(&EffectMatcherVector::VfxIs, 0, true);
-        filter.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
+        filter.push_back(ValidEffect());
         if (effect && !includeEffect)
         {
             filter.push_back(EffectMatcher(&EffectMatcherVector::IdIs, effect->id, true));
@@ -423,7 +428,7 @@ float EffectsManager::GetEffectFloatProduct(SEffectsHolder *holder, int type, fl
     {
         ECBase::ECDynArray<CGameEffect *> found(0);
         EffectMatcherVector filters(&EffectMatcherVector::TypeIs, type, false);
-        filters.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
+        filters.push_back(ValidEffect());
         if (excludedId != -1)
         {
             filters.push_back(EffectMatcher(&EffectMatcherVector::IdIs, excludedId, true));
@@ -556,7 +561,7 @@ bool EffectsHolder::HasSimulateDeath(bool requireFlag4)
     {
         matchers.push_back(EffectMatcher(&EffectMatcherVector::EngineFlagIs, 4, false));
     }
-    matchers.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
+    matchers.push_back(ValidEffect());
     EffectList *list = vf04();
     ECBase::ECDynArray<CGameEffect *> result(0);
     list->CollectEffectsMatchingPattern(&result, &matchers);
@@ -581,7 +586,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                     if (list != 0)
                     {
                         EffectMatcherVector filter(&EffectMatcherVector::AbilityIsInjury, 0, false);
-                        filter.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
+                        filter.push_back(ValidEffect());
                         ECBase::ECDynArray<CGameEffect *> injuries(0);
                         list->CollectEffectsMatchingPattern(&injuries, &filter);
                         if (injuries.size() > 5)
@@ -900,7 +905,7 @@ void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
     }
     if (mgr != 0)
     {
-        filter->push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
+        filter->push_back(ValidEffect());
         mgr->ForEachMatchingEffect(this, filter, &EffectsManager::RemoveVisualEffectKeep);
     }
 }
@@ -1301,7 +1306,7 @@ int EffectsManager::ApplyDeathEffectHandler(SEffectsHolder *holder, CGameEffect 
     }
     EffectMatcherVector filter(&EffectMatcherVector::DurationTypeIs, 5, false);
     filter.push_back(EffectMatcher(&EffectMatcherVector::TypeIs, EffectTypeVisual, false));
-    filter.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
+    filter.push_back(ValidEffect());
     ForEachMatchingEffect(holder, &filter, &EffectsManager::RemoveEffectKeep);
     holder->QueueEffectAnimation(effect);
     return 0;
@@ -1315,7 +1320,7 @@ int EffectsManager::RemoveDeathEffectHandler(SEffectsHolder *holder, CGameEffect
     EffectMatcher matcher;
     EffectMatcherVector matchers(matcher, &EffectMatcherVector::DurationTypeIs, 5, false);
     matchers.push_back(EffectMatcher(&EffectMatcherVector::TypeIs, EffectTypeVisual, false));
-    matchers.push_back(EffectMatcher(&EffectMatcherVector::InvalidWordIs, 0, false));
+    matchers.push_back(ValidEffect());
     ForEachMatchingEffect(holder, &matchers, &EffectsManager::ApplyEffect);
     return 1;
 }
