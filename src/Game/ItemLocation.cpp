@@ -253,10 +253,9 @@ ItemMove ItemLocation::AddItemFindingPlace(CCItem *item)
 ItemMove ItemLocation::Remove(CCItem *item, int requestedCount)
 {
     ItemMove result;
-    ItemMove *out = &result;
     if (item != 0)
     {
-        out->key = FindItemLocationOrInvalid(item);
+        result.key = FindItemLocationOrInvalid(item);
         volatile int limitStorage = item->stackSize.Get();
         if (item->infiniteStock.Get())
         {
@@ -271,24 +270,24 @@ ItemMove ItemLocation::Remove(CCItem *item, int requestedCount)
         if (count <= 0 || count >= limit)
         {
             RemoveItem(item);
-            out->item = item;
+            result.item = item;
         }
         else
         {
-            out->item = item->SplitOff(count);
-            out->itemChanged = 1;
+            result.item = item->SplitOff(count);
+            result.itemChanged = 1;
         }
-        if (out->item != 0)
+        if (result.item != 0)
         {
-            out->item->location = 0;
-            OnItemRemoved(out);
+            result.item->location = 0;
+            OnItemRemoved(&result);
             ItemPossessor *p = g_clientExoApp->GetItemPossessorById(ownerId);
             if (p != 0)
             {
-                p->OnItemRemoved(out->item);
+                p->OnItemRemoved(result.item);
             }
-            out->count = count;
-            out->success = 1;
+            result.count = count;
+            result.success = 1;
         }
     }
     return result;
@@ -327,7 +326,7 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
             IteratorNext(iter);
         }
     }
-    *(&out.success) = noLimit || remaining == 0;
+    out.success = noLimit || remaining == 0;
     return out;
 }
 
