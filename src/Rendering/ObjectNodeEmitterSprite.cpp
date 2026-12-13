@@ -248,7 +248,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Fill()
     }
 }
 
-template <class T> __declspec(noinline) int GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertexStride()
+template <class T> int GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertexStride()
 {
     int stride = 0;
     switch (unk510)
@@ -386,8 +386,8 @@ static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
     return D3DCOLOR_ARGB(alpha, red, green, blue);
 }
 
-static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &p, const Math::Float4 &uv,
-                                            unsigned int color)
+static inline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &p, const Math::Float4 &uv,
+                                     unsigned int color)
 {
     float z = p.z;
     float y = p.y;
@@ -405,7 +405,7 @@ static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Vec
 }
 
 // A particle's age as a fraction of its life: 0 for one that never dies, 1 for a dead one.
-static __forceinline float PercentLifeElapsed(const SpriteParticle &particle)
+static inline float PercentLifeElapsed(const SpriteParticle &particle)
 {
     const float zero = 0.0f;
     float r;
