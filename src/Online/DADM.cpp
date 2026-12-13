@@ -236,34 +236,51 @@ bool DADM::SendToControlSocket(const char *data, unsigned int length)
 // FUNCTION: 0x004A4D00
 bool DADM::QueueStartServiceTask()
 {
-    bool ok = false;
-    ECResMan::ReadRequest *task = 0;
+    bool queued = false;
     if (EclipseGame::Get() != 0)
     {
-        EclipseGame *g = EclipseGame::Get();
-        OnlineFeatures *f = g->GetOnlineFeatures();
-        DADM *edi = &f->dadm;
-        if (edi != 0)
+        EclipseGame *game = EclipseGame::Get();
+        OnlineFeatures *features = game->GetOnlineFeatures();
+        DADM *manager = &features->dadm;
+        if (manager != 0)
         {
-            StartDADMServiceTask *t = new StartDADMServiceTask(edi);
-            Multithreading::ThreadManager::Get()->QueueTask(t, task);
-            ok = true;
+            StartDADMServiceTask *task = new StartDADMServiceTask(manager);
+            Multithreading::ThreadManager::Get()->QueueTask(task, 0);
+            queued = true;
         }
     }
-    return ok;
+    return queued;
+}
+
+static inline BOOL QueryProcessStatus(SC_HANDLE service, SERVICE_STATUS_PROCESS &status)
+{
+    DWORD needed;
+    return QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed);
+}
+
+static inline DWORD ServicePollInterval(const SERVICE_STATUS_PROCESS &status)
+{
+    DWORD wait = status.dwWaitHint / 10;
+    if (wait < 1000)
+        wait = 1000;
+    else if (wait > 10000)
+        wait = 10000;
+    return wait;
 }
 
 // From src/Online/0x004A4DC0_DADM_StartService.cpp
 // FUNCTION: 0x004A4DC0
 bool DADM::StartService()
 {
-    SC_HANDLE manager = OpenSCManagerW(0, 0, 0x20015);
+    SC_HANDLE manager = OpenSCManagerW(
+        0, 0, STANDARD_RIGHTS_READ | SC_MANAGER_CONNECT | SC_MANAGER_ENUMERATE_SERVICE | SC_MANAGER_QUERY_LOCK_STATUS);
     if (!manager)
     {
         LOG(0x6c4, L"OpenSCManager failed (%d)", GetLastError());
         return false;
     }
-    SC_HANDLE service = OpenServiceW(manager, L"DAUpdaterSvc", 0x20015);
+    SC_HANDLE service = OpenServiceW(
+        manager, L"DAUpdaterSvc", STANDARD_RIGHTS_READ | SERVICE_QUERY_CONFIG | SERVICE_QUERY_STATUS | SERVICE_START);
     if (!service)
     {
         LOG(0x6ce, L"OpenService failed (%d)", GetLastError());
@@ -271,8 +288,7 @@ bool DADM::StartService()
         return false;
     }
     SERVICE_STATUS_PROCESS status;
-    DWORD needed;
-    if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+    if (!QueryProcessStatus(service, status))
     {
         LOG(0x6dc, L"QueryServiceStatusEx failed (%d)", GetLastError());
         CloseServiceHandle(service);
@@ -292,13 +308,8 @@ bool DADM::StartService()
         {
             DWORD start = GetTickCount();
             DWORD checkpoint = status.dwCheckPoint;
-            DWORD wait = status.dwWaitHint / 10;
-            if (wait < 1000)
-                wait = 1000;
-            else if (wait > 10000)
-                wait = 10000;
-            Sleep(wait);
-            if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+            Sleep(ServicePollInterval(status));
+            if (!QueryProcessStatus(service, status))
             {
                 LOG(0x70d, L"QueryServiceStatusEx failed (%d)", GetLastError());
                 CloseServiceHandle(service);
@@ -327,7 +338,7 @@ bool DADM::StartService()
         return false;
     }
     LOG(0x731, L"Service start pending...");
-    if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+    if (!QueryProcessStatus(service, status))
     {
         LOG(0x73b, L"QueryServiceStatusEx failed (%d)", GetLastError());
         CloseServiceHandle(service);
@@ -338,13 +349,8 @@ bool DADM::StartService()
     DWORD checkpoint = status.dwCheckPoint;
     while (status.dwCurrentState == SERVICE_START_PENDING)
     {
-        DWORD wait = status.dwWaitHint / 10;
-        if (wait < 1000)
-            wait = 1000;
-        else if (wait > 10000)
-            wait = 10000;
-        Sleep(wait);
-        if (!QueryServiceStatusEx(service, SC_STATUS_PROCESS_INFO, (BYTE *)&status, sizeof(status), &needed))
+        Sleep(ServicePollInterval(status));
+        if (!QueryProcessStatus(service, status))
         {
             LOG(0x75e, L"QueryServiceStatusEx failed (%d)", GetLastError());
             break;
