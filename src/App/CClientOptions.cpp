@@ -72,20 +72,19 @@ void __cdecl SetTextureQuality(int level); // 0x00459060
 
 template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
 
+template <class T, class V> static inline void SetOptionDefault(SmartData::Attribute<T> &dest, V value)
+{
+    *dest.GetValueAddress() = value;
+}
+static inline void SetOptionDefault(SmartData::Attribute<ECBase::ECString> &dest, const wchar_t *value)
+{
+    dest.GetValueAddress()->Assign(value);
+}
 template <class T, class V>
 static __forceinline void RegisterOption(CClientOptions *options, unsigned int group, SmartData::Attribute<T> &option,
                                          V value, const char *name)
 {
-    *option.GetValueAddress() = value;
-    options->tabs[group]->AddNamedMember(name, &option);
-    options->groupOptionNames[group].push_back(name);
-}
-
-static __forceinline void RegisterStringOption(CClientOptions *options, unsigned int group,
-                                               SmartData::Attribute<ECBase::ECString> &option, const wchar_t *value,
-                                               const char *name)
-{
-    option.GetValueAddress()->Assign(value);
+    SetOptionDefault(option, value);
     options->tabs[group]->AddNamedMember(name, &option);
     options->groupOptionNames[group].push_back(name);
 }
@@ -1180,18 +1179,18 @@ CClientOptions::CClientOptions()
     RegisterOption(this, 0, showPartyDamageNumbers, true, "ShowPartyDamageNumbers");
     RegisterOption(this, 0, showHostileDamageNumbers, true, "ShowHostileDamageNumbers");
     RegisterOption(this, 0, showSpecialMoveFloaties, true, "ShowSpecialMoveFloaties");
-    RegisterStringOption(this, 0, locale, L"", "Locale");
-    RegisterStringOption(this, 0, voLanguage, L"", "VOLanguage");
-    RegisterStringOption(this, 0, lastCampaign, L"single player", "LastCampaign");
+    RegisterOption(this, 0, locale, L"", "Locale");
+    RegisterOption(this, 0, voLanguage, L"", "VOLanguage");
+    RegisterOption(this, 0, lastCampaign, L"single player", "LastCampaign");
     RegisterOption(this, 0, achievementDisplayTime, 5.0f, "AchievementDisplayTime");
-    RegisterStringOption(this, 0, lastPlayedGame, L"", "LastPlayedGame");
+    RegisterOption(this, 0, lastPlayedGame, L"", "LastPlayedGame");
     RegisterOption(this, 0, completedTraining, 0, "CompletedTraining");
     RegisterOption(this, 0, lootShimmer, true, "LootShimmer");
     RegisterOption(this, 0, skipWelcomeMessage, false, "SkipWelcomeMessage");
     RegisterOption(this, 0, screenEdgePanning, true, "ScreenEdgePanning");
 
     // Group 1: OnlineOptions
-    RegisterStringOption(this, 1, nucleusOnlineLoginAuthenticationToken, L"", "NucleusOnlineLoginAuthenticationToken");
+    RegisterOption(this, 1, nucleusOnlineLoginAuthenticationToken, L"", "NucleusOnlineLoginAuthenticationToken");
     RegisterOption(this, 1, enableOnlineAutoLogin, true, "EnableOnlineAutoLogin");
     RegisterOption(this, 1, enableOneTimeOnlineAutoLogin, false, "EnableOneTimeOnlineAutoLogin");
     RegisterOption(this, 1, enableOnlineFeatures, true, "EnableOnlineFeatures");
