@@ -34,7 +34,7 @@ template <class T> class WStringMap
     ~WStringMap();
     // Inline, with the self check around the whole copy
     // (InputModeGroup::operator= 0x0088FA20).
-    __forceinline WStringMap &operator=(const WStringMap &other)
+    WStringMap &operator=(const WStringMap &other)
     {
         if (this != &other)
         {
@@ -58,11 +58,10 @@ template <class T> class WStringMap
         typename Map::iterator it;
         bool found;
 
-        __forceinline FindResult()
+        FindResult()
         {
         }
-        __forceinline FindResult(const typename Map::iterator &position, bool succeeded)
-            : it(position), found(succeeded)
+        FindResult(const typename Map::iterator &position, bool succeeded) : it(position), found(succeeded)
         {
         }
         FindResult &operator=(const FindResult &other)
@@ -102,7 +101,7 @@ template <class T> class WStringMap
         typename Map::const_iterator it;
         bool valid;
     };
-    __forceinline void Begin(Iterator &i) const
+    void Begin(Iterator &i) const
     {
         if (map.size() != 0)
         {
@@ -114,15 +113,15 @@ template <class T> class WStringMap
             i.valid = false;
         }
     }
-    __forceinline const ECBase::ECString &Key(const Iterator &i) const
+    const ECBase::ECString &Key(const Iterator &i) const
     {
         return i.valid ? i.it->first : name;
     }
-    __forceinline const T &Value(const Iterator &i) const
+    const T &Value(const Iterator &i) const
     {
         return i.valid ? i.it->second : defaultValue;
     }
-    __forceinline void Next(Iterator &i) const
+    void Next(Iterator &i) const
     {
         if (i.valid)
         {

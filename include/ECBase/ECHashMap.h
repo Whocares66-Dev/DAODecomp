@@ -59,7 +59,7 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     bool Insert(const K &key, const V &value);
     // !empty() && find(key) != end(), out of line (0x005CAA60 for <int, ECString>)
     bool Contains(const K &key);
-    __forceinline bool HasKey(const K &key)
+    bool HasKey(const K &key)
     {
         return !this->empty() && this->find(key) != this->end();
     }
@@ -69,7 +69,7 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     // 0x00A2AEB0)
     V *Find(const K &key);
 
-    __forceinline void Last(Cursor *cursor)
+    void Last(Cursor *cursor)
     {
         cursor->second = false;
         if (!Base::empty())
@@ -80,7 +80,7 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
         Previous(cursor);
     }
 
-    __forceinline Cursor First()
+    Cursor First()
     {
         Cursor cursor;
         if (!Base::empty())
@@ -91,12 +91,12 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
         return cursor;
     }
 
-    __forceinline const K &GetKey(Cursor &cursor)
+    const K &GetKey(Cursor &cursor)
     {
         return cursor.second ? cursor.first->first : defaultKey;
     }
 
-    __forceinline V &GetValue(Cursor &cursor)
+    V &GetValue(Cursor &cursor)
     {
         return cursor.second ? cursor.first->second : defaultValue;
     }
@@ -105,7 +105,7 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
     V &GetValue(const Cursor &cursor);
     const V &GetValue(const ConstCursor &cursor) const;
 
-    __forceinline void Begin(Cursor &cursor)
+    void Begin(Cursor &cursor)
     {
         if (this->size() != 0)
         {
@@ -176,7 +176,7 @@ template <class K, class V, class P> typename ECHashMap<K, V, P>::Cursor ECHashM
     return r;
 }
 
-template <class K, class V, class P> __declspec(noinline) void ECHashMap<K, V, P>::Advance(Cursor *cursor)
+template <class K, class V, class P> void ECHashMap<K, V, P>::Advance(Cursor *cursor)
 {
     Next(*cursor);
 }

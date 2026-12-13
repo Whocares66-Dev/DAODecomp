@@ -49,13 +49,13 @@ template <class K, class V> class Map
     {
         typename Tree::iterator it;
         bool valid;
-        __forceinline Iterator() : valid(false)
+        Iterator() : valid(false)
         {
         }
         struct UninitTag
         {
         };
-        __forceinline explicit Iterator(UninitTag)
+        explicit Iterator(UninitTag)
         {
         }
     };
@@ -99,7 +99,7 @@ template <class K, class V> class Map
         typename Tree::const_iterator it;
         bool valid;
     };
-    __forceinline Iterator Begin()
+    Iterator Begin()
     {
         bool nonempty = entries.size() != 0;
         Iterator first((typename Iterator::UninitTag()));
@@ -114,7 +114,7 @@ template <class K, class V> class Map
         }
         return first;
     }
-    __forceinline void Begin(Iterator &i)
+    void Begin(Iterator &i)
     {
         if (entries.size() != 0)
         {
@@ -138,7 +138,7 @@ template <class K, class V> class Map
             i.valid = false;
         }
     }
-    template <class Position> __forceinline const V &Value(const Position &i) const
+    template <class Position> const V &Value(const Position &i) const
     {
         return i.valid ? i.it->second : defaultValue;
     }
@@ -146,7 +146,7 @@ template <class K, class V> class Map
     {
         return i.valid ? i.it->first : key;
     }
-    template <class Position> __forceinline void Next(Position &i) const
+    template <class Position> void Next(Position &i) const
     {
         if (i.valid)
         {
@@ -157,7 +157,7 @@ template <class K, class V> class Map
     }
     // the found entry's value, dereferenced inline (FindFloatParameter 0x004FF250
     // and its siblings): the checked iterator read
-    __forceinline V *ValuePtr(const Iterator &i)
+    V *ValuePtr(const Iterator &i)
     {
         return &i.it->second;
     }
