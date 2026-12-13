@@ -414,12 +414,13 @@ void Graphics::MaterialPass::AssignParameterRegisters(ECBase::ECDynArray<Materia
             case 4:
             case 5:
             case 6: {
-                unsigned int first = *offset;
-                *offset = first + registerCount;
+                const unsigned int start = *offset;
+                *offset = start + registerCount;
+                const unsigned short first = static_cast<unsigned short>(start);
                 if (vertex)
-                    parameter->vertexBlockOffset = static_cast<unsigned short>(first);
+                    parameter->vertexBlockOffset = first;
                 else
-                    parameter->pixelBlockOffset = static_cast<unsigned short>(first);
+                    parameter->pixelBlockOffset = first;
                 break;
             }
             }
@@ -726,15 +727,29 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
     }
 }
 
+static inline unsigned short ResolveSamplerStage(Graphics::GraphicsDriver *driver, Graphics::MaterialPass *pass,
+                                                 const ECBase::PoolCharString &samplerName)
+{
+    const int stage = driver->vfunction69(pass->GetPixelShaderHandle(), samplerName);
+    return static_cast<unsigned short>(stage);
+}
+
+static inline void SetShaderRegisters(unsigned short &first, unsigned short &count,
+                                      const D3DDriver::ShaderConstant &record)
+{
+    const unsigned int registerIndex = record.registerIndex;
+    first = static_cast<unsigned short>(registerIndex);
+    const unsigned int registerCount = record.registerCount;
+    count = static_cast<unsigned short>(registerCount);
+}
+
 // FUNCTION: 0x00505150
 void Graphics::MaterialPass::ResolveParameters()
 {
     GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     typedef ECBase::ECDynArray<D3DDriver::ShaderConstant> ShaderConstants;
-    VertexShader *vs = vertexShader.Get()->GetDeviceShader();
-    const ShaderConstants *vsRecords = vs->GetConstants();
-    PixelShader *ps = pixelShader.Get()->GetDeviceShader();
-    const ShaderConstants *psRecords = ps->GetConstants();
+    const ShaderConstants *vsRecords = vertexShader.Get()->GetDeviceShader()->GetConstants();
+    const ShaderConstants *psRecords = pixelShader.Get()->GetDeviceShader()->GetConstants();
 
     for (unsigned int listIndex = 0; listIndex < 2; ++listIndex)
     {
@@ -747,11 +762,11 @@ void Graphics::MaterialPass::ResolveParameters()
             bool unused = false;
             if (paramType == 0)
             {
-                int samplerIndex = driver->vfunction69(GetPixelShaderHandle(), param->GetSamplerName());
-                if (static_cast<unsigned short>(samplerIndex) != 0xFFFF)
+                const unsigned short samplerIndex = ResolveSamplerStage(driver, this, param->GetSamplerName());
+                if (samplerIndex != 0xFFFF)
                 {
                     const unsigned short currentIndex = param->GetSamplerIndex();
-                    if (currentIndex != static_cast<unsigned short>(samplerIndex))
+                    if (currentIndex != samplerIndex)
                     {
                         param->SetSamplerIndex(samplerIndex);
                     }
@@ -777,10 +792,7 @@ void Graphics::MaterialPass::ResolveParameters()
                         const D3DDriver::ShaderConstant *rec;
                         if (FindParameterRecord(*vsRecords, narrowName.c_str(), &rec))
                         {
-                            const unsigned int registerIndex = rec->registerIndex;
-                            param->vertexRegister = static_cast<unsigned short>(registerIndex);
-                            const unsigned int registerCount = rec->registerCount;
-                            param->vertexRegisterCount = static_cast<unsigned short>(registerCount);
+                            SetShaderRegisters(param->vertexRegister, param->vertexRegisterCount, *rec);
                             const bool columnMajor = rec->colMajor;
                             param->columnMajor = columnMajor;
                             const bool asFloat = paramType == 7 && rec->kind == 0;
@@ -792,10 +804,7 @@ void Graphics::MaterialPass::ResolveParameters()
                         const D3DDriver::ShaderConstant *rec;
                         if (FindParameterRecord(*psRecords, narrowName.c_str(), &rec))
                         {
-                            const unsigned int registerIndex = rec->registerIndex;
-                            param->pixelRegister = static_cast<unsigned short>(registerIndex);
-                            const unsigned int registerCount = rec->registerCount;
-                            param->pixelRegisterCount = static_cast<unsigned short>(registerCount);
+                            SetShaderRegisters(param->pixelRegister, param->pixelRegisterCount, *rec);
                             const bool columnMajor = rec->colMajor;
                             param->columnMajor = columnMajor;
                             const bool asFloat = paramType == 7 && rec->kind == 0;
@@ -855,8 +864,7 @@ void Graphics::MaterialPass::ResolveParameters()
             ECBase::PoolCharString *samplerName = texParam->GetSamplerName();
             if (stage == 0xFFFF)
             {
-                int resolved = driver->vfunction69(GetPixelShaderHandle(), *samplerName);
-                stage = static_cast<unsigned short>(resolved);
+                stage = ResolveSamplerStage(driver, this, *samplerName);
                 if (stage == 0xFFFF)
                 {
                     continue;
@@ -881,8 +889,7 @@ void Graphics::MaterialPass::ResolveParameters()
             unsigned short stage = effParam->GetStage();
             if (stage == 0xFFFF)
             {
-                int resolved = driver->vfunction69(GetPixelShaderHandle(), *samplerName);
-                stage = static_cast<unsigned short>(resolved);
+                stage = ResolveSamplerStage(driver, this, *samplerName);
                 if (stage == 0xFFFF)
                 {
                     continue;
@@ -942,10 +949,7 @@ void Graphics::MaterialPass::ResolveParameters()
                 const D3DDriver::ShaderConstant *rec;
                 if (FindParameterRecord(*vsRecords, narrowName.c_str(), &rec))
                 {
-                    const unsigned int index = rec->registerIndex;
-                    created->vertexRegister = static_cast<unsigned short>(index);
-                    const unsigned int count = rec->registerCount;
-                    created->vertexRegisterCount = static_cast<unsigned short>(count);
+                    SetShaderRegisters(created->vertexRegister, created->vertexRegisterCount, *rec);
                     const bool columnMajor = rec->colMajor;
                     created->columnMajor = columnMajor;
                 }
@@ -956,10 +960,7 @@ void Graphics::MaterialPass::ResolveParameters()
                 const D3DDriver::ShaderConstant *rec;
                 if (FindParameterRecord(*psRecords, narrowName.c_str(), &rec))
                 {
-                    const unsigned int index = rec->registerIndex;
-                    created->pixelRegister = static_cast<unsigned short>(index);
-                    const unsigned int count = rec->registerCount;
-                    created->pixelRegisterCount = static_cast<unsigned short>(count);
+                    SetShaderRegisters(created->pixelRegister, created->pixelRegisterCount, *rec);
                     const bool columnMajor = rec->colMajor;
                     created->columnMajor = columnMajor;
                 }
