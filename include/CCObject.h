@@ -602,7 +602,7 @@ inline void CCObject::RunEffectEventScript(CScriptEvent *event)
 }
 
 // Delivers an event to the object's script by the script's name.
-__forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
+__forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, ECBase::ECString name)
 {
-    owner->DeliverEventScript(event, const_cast<ECBase::ECString *>(&name));
+    owner->DeliverEventScript(event, &name);
 }
