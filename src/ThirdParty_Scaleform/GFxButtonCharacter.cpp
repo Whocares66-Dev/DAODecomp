@@ -388,7 +388,8 @@ GFxButtonCharacter::GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefIm
         {
             const Matrix &mat = pDef->ButtonRecords[r].ButtonMatrix;
             const Cxform &cx = pDef->ButtonRecords[r].ButtonCxform;
-            GPtr<GFxCharacter> ch = *ccinfo.pCharDef->CreateCharacterInstance(this, id, ccinfo.pBindDefImpl);
+            GPtr<GFxCharacter> ch(ccinfo.pCharDef->CreateCharacterInstance(this, id, ccinfo.pBindDefImpl),
+                                  GPtr<GFxCharacter>::Adopt);
             RecordCharacter[r] = ch;
             ch->SetMatrix(mat);
             ch->SetCxform(cx);
@@ -410,7 +411,7 @@ GFxButtonCharacter::GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefIm
         }
     }
 
-    pASButtonObj = *new GASButtonObject(GetGC(), this);
+    pASButtonObj.AdoptPtr(new GASButtonObject(GetGC(), this));
     pProto = pASButtonObj->Get__proto__();
 }
 
@@ -841,7 +842,7 @@ inline bool GFxButtonCharacter::GetStandardMember(StandardMember member, GASValu
             if (pScale9Grid)
             {
                 GASEnvironment *env = const_cast<GASEnvironment *>(GetASEnvironment());
-                GPtr<GASRectangleObject> rect = *new GASRectangleObject(env);
+                GPtr<GASRectangleObject> rect(new GASRectangleObject(env), GPtr<GASRectangleObject>::Adopt);
                 GASRect r(TwipsToPixels(pScale9Grid->x), TwipsToPixels(pScale9Grid->y),
                           TwipsToPixels(pScale9Grid->x + pScale9Grid->w),
                           TwipsToPixels(pScale9Grid->y + pScale9Grid->h));
@@ -1050,7 +1051,8 @@ inline bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
                     {
                         if (!pDef->ButtonActions[i].Actions[j]->IsNull())
                         {
-                            GPtr<GASActionBuffer> pbuff = *new GASActionBuffer(psc, pDef->ButtonActions[i].Actions[j]);
+                            GPtr<GASActionBuffer> pbuff(new GASActionBuffer(psc, pDef->ButtonActions[i].Actions[j]),
+                                                        GPtr<GASActionBuffer>::Adopt);
                             parent->AddActionBuffer(pbuff);
                         }
                     }
@@ -1129,7 +1131,7 @@ GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASButtonCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASButtonProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASButtonProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_Button, proto);
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Button), GASValue(ctor));
     return ctor;

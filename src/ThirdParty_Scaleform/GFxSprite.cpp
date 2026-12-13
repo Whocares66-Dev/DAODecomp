@@ -938,8 +938,9 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GA
     }
     SetDirtyFlag();
 
-    GPtr<GFxCharacter> chVar =
-        *ccinfoVar.pCharDef->CreateCharacterInstance(this, posArg.CharacterId, ccinfoVar.pBindDefImpl);
+    GPtr<GFxCharacter> chVar(
+        ccinfoVar.pCharDef->CreateCharacterInstance(this, posArg.CharacterId, ccinfoVar.pBindDefImpl),
+        GPtr<GFxCharacter>::Adopt);
     GFxASCharacter *scriptChVar = chVar->ToASCharacter();
     GFxSprite *spriteChVar = scriptChVar ? scriptChVar->ToSprite() : 0;
     bool nameSetVar = false;
@@ -995,8 +996,9 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &posArg, const GA
                         GFxMovieRoot::ActionEntry *peVar = rootVar->InsertEmptyAction(GFxMovieRoot::AP_Initialize);
                         if (peVar)
                         {
-                            GPtr<GASActionBuffer> buffVar =
-                                *new GASActionBuffer(scriptChVar->GetASEnvironment()->GetSC(), actionOpDataVar);
+                            GPtr<GASActionBuffer> buffVar(
+                                new GASActionBuffer(scriptChVar->GetASEnvironment()->GetSC(), actionOpDataVar),
+                                GPtr<GASActionBuffer>::Adopt);
                             peVar->SetAction(scriptChVar, buffVar);
                         }
                     }
@@ -1151,7 +1153,8 @@ bool GFxSprite::GetMember(GASEnvironment *penv, GASStringContext *psc, const GAS
         switch (member)
         {
         case M_transform: {
-            GPtr<GASTransformObject> transform = *new GASTransformObject(GetASEnvironment(), this);
+            GPtr<GASTransformObject> transform(new GASTransformObject(GetASEnvironment(), this),
+                                               GPtr<GASTransformObject>::Adopt);
             pval->SetAsObject(transform);
             return true;
         }
@@ -1399,7 +1402,7 @@ void GFxSprite::Clear()
 void GFxSprite::LineTo(Float xArg, Float yArg)
 {
     if (!pDrawingAPI)
-        pDrawingAPI = *new GFxDrawingContext;
+        pDrawingAPI.AdoptPtr(new GFxDrawingContext);
     pDrawingAPI->LineTo(PixelsToTwips(xArg), PixelsToTwips(yArg));
     InvalidatePointTestCache();
 }
@@ -1408,7 +1411,7 @@ void GFxSprite::LineTo(Float xArg, Float yArg)
 void GFxSprite::CurveTo(Float cxArg, Float cyArg, Float axArg, Float ayArg)
 {
     if (!pDrawingAPI)
-        pDrawingAPI = *new GFxDrawingContext;
+        pDrawingAPI.AdoptPtr(new GFxDrawingContext);
     pDrawingAPI->CurveTo(PixelsToTwips(cxArg), PixelsToTwips(cyArg), PixelsToTwips(axArg), PixelsToTwips(ayArg));
     InvalidatePointTestCache();
 }
@@ -1779,8 +1782,9 @@ void GFxSprite::ReplaceDisplayObject(const GFxCharPosInfo &posArg, const GASStri
     }
     GASSERT(ccinfoVar.pCharDef && ccinfoVar.pBindDefImpl);
 
-    GPtr<GFxCharacter> chVar =
-        *ccinfoVar.pCharDef->CreateCharacterInstance(this, posArg.CharacterId, ccinfoVar.pBindDefImpl);
+    GPtr<GFxCharacter> chVar(
+        ccinfoVar.pCharDef->CreateCharacterInstance(this, posArg.CharacterId, ccinfoVar.pBindDefImpl),
+        GPtr<GFxCharacter>::Adopt);
     GASSERT(chVar);
 
     ReplaceDisplayObject(posArg, chVar, nameArg);
@@ -1841,7 +1845,7 @@ bool GFxSprite::GetStandardMember(StandardMember memberArg, GASValue *valArg, bo
             if (pScale9Grid)
             {
                 GASEnvironment *envVar = const_cast<GASEnvironment *>(GetASEnvironment());
-                GPtr<GASRectangleObject> rectObjVar = *new GASRectangleObject(envVar);
+                GPtr<GASRectangleObject> rectObjVar(new GASRectangleObject(envVar), GPtr<GASRectangleObject>::Adopt);
                 GASRect grVar(TwipsToPixels(pScale9Grid->x), TwipsToPixels(pScale9Grid->y),
                               TwipsToPixels(pScale9Grid->x + pScale9Grid->w),
                               TwipsToPixels(pScale9Grid->y + pScale9Grid->h));
@@ -2189,7 +2193,7 @@ void GFx_SpriteGetBounds(const GASFnCall &fnArg)
         matrixVar.EncloseTransform(&bVar, spriteVar->GetBounds(GRenderer::Matrix()));
     }
 
-    GPtr<GASObject> resultVar = *new GASObject;
+    GPtr<GASObject> resultVar(new GASObject, GPtr<GASObject>::Adopt);
     GASStringContext *scVar = fnArg.Env->GetSC();
     resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_xMin), TwipsToPixels<Double>(bVar.Left));
     resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_xMax), TwipsToPixels<Double>(bVar.Right));
@@ -2330,7 +2334,7 @@ void GFx_SpriteHitTest(const GASFnCall &fnArg)
 void GFxSprite::SetNoLine()
 {
     if (!pDrawingAPI)
-        pDrawingAPI = *new GFxDrawingContext;
+        pDrawingAPI.AdoptPtr(new GFxDrawingContext);
     if (!pDrawingAPI->HasNoLine())
     {
         AcquirePath(false);
@@ -2350,7 +2354,7 @@ void GFxSprite::SetLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineSt
                              GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins, Float miterLimit)
 {
     if (!pDrawingAPI)
-        pDrawingAPI = *new GFxDrawingContext;
+        pDrawingAPI.AdoptPtr(new GFxDrawingContext);
     if (rgba & 0xFF000000)
     {
         if (lineWidth <= 0.0f)
@@ -2410,7 +2414,7 @@ void GFxSprite::MoveTo(Float xArg, Float yArg)
 bool GFxSprite::AcquirePath(bool newShapeFlagArg)
 {
     if (!pDrawingAPI)
-        pDrawingAPI = *new GFxDrawingContext;
+        pDrawingAPI.AdoptPtr(new GFxDrawingContext);
     SetDirtyFlag();
     InvalidatePointTestCache();
     return pDrawingAPI->AcquirePath(newShapeFlagArg);
@@ -2568,8 +2572,9 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 fillType = GFxFill_FocalPointGradient;
                         }
 
-                        GPtr<GFxGradientData> gradient =
-                            *new GFxGradientData(fillType, UInt16(colors->GetSize()), linearRGB);
+                        GPtr<GFxGradientData> gradient(
+                            new GFxGradientData(fillType, UInt16(colors->GetSize()), linearRGB),
+                            GPtr<GFxGradientData>::Adopt);
 
                         if (gradient)
                         {
@@ -3737,7 +3742,7 @@ GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMov
             pRootNode->BytesLoaded = pDefImpl->GetBytesLoaded();
             pRootNode->LoadingFrame = importFlagVar ? 0 : pDefImpl->GetLoadingFrame();
 
-            pRootNode->pFontManager = *new GFxFontManager(pDefImpl, prArg->pFontManagerStates);
+            pRootNode->pFontManager.AdoptPtr(new GFxFontManager(pDefImpl, prArg->pFontManagerStates));
             pRoot->RootMovieDefNodes.PushFront(pRootNode);
         }
     }
@@ -3865,7 +3870,7 @@ void GFxSprite::SetHasButtonHandlers(bool has)
 GASMovieClipObject *GFxSprite::CreateASObject()
 {
     if (!ASMovieClipObj)
-        ASMovieClipObj = *new GASMovieClipObject(GetGC(), this);
+        ASMovieClipObj.AdoptPtr(new GASMovieClipObject(GetGC(), this));
     return ASMovieClipObj;
 }
 
@@ -4012,13 +4017,15 @@ void GFx_SpriteAttachBitmap(const GASFnCall &fnArg)
 
     bool smoothingVar = (fnArg.NArgs >= 4) ? fnArg.Arg(3).ToBool(fnArg.Env) : false;
     GFxMovieRoot *mrootVar = fnArg.Env->GetMovieRoot();
-    GPtr<GFxMovieDefImpl> imageMovieDefVar = *mrootVar->CreateImageMovieDef(imageResVar, smoothingVar, "");
+    GPtr<GFxMovieDefImpl> imageMovieDefVar(mrootVar->CreateImageMovieDef(imageResVar, smoothingVar, ""),
+                                           GPtr<GFxMovieDefImpl>::Adopt);
 
     if (imageMovieDefVar)
     {
-        GPtr<GFxSprite> childSpriteVar =
-            *new GFxSprite(imageMovieDefVar->GetDataDef(), imageMovieDefVar, mrootVar, spriteVar,
-                           GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip), true);
+        GPtr<GFxSprite> childSpriteVar(new GFxSprite(imageMovieDefVar->GetDataDef(), imageMovieDefVar, mrootVar,
+                                                     spriteVar, GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip),
+                                                     true),
+                                       GPtr<GFxSprite>::Adopt);
 
         if (childSpriteVar)
         {

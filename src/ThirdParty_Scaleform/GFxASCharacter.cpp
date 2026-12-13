@@ -987,7 +987,7 @@ void GFxASCharacter::SetName(const GASString &name)
         pNameHandle->ChangeName(name, pParent);
         return;
     }
-    pNameHandle = *new GFxCharacterHandle(name, pParent, this);
+    pNameHandle.AdoptPtr(new GFxCharacterHandle(name, pParent, this));
 }
 
 // FUNCTION: 0x0097DF50
@@ -1007,11 +1007,11 @@ GFxCharacterHandle *GFxASCharacter::GetCharacterHandle() const
     {
         if (IsSprite() && static_cast<const GFxSprite *>(this)->IsUnloaded())
         {
-            pNameHandle = *new GFxCharacterHandle(GetASEnvironment()->GetBuiltin(GASBuiltin_empty_), 0);
+            pNameHandle.AdoptPtr(new GFxCharacterHandle(GetASEnvironment()->GetBuiltin(GASBuiltin_empty_), 0));
             return pNameHandle;
         }
         GASString name = GetMovieRoot()->CreateNewInstanceName();
-        pNameHandle = *new GFxCharacterHandle(name, pParent, const_cast<GFxASCharacter *>(this));
+        pNameHandle.AdoptPtr(new GFxCharacterHandle(name, pParent, const_cast<GFxASCharacter *>(this)));
     }
     return pNameHandle;
 }
