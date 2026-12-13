@@ -72,12 +72,8 @@ int CCArea::CreatureContactTest(MovementPath *mover, const Math::Vector4f *posit
 {
     if (limitToStartRadii != 0)
     {
-        Math::Vector4f c;
-        c.x = x;
-        c.y = y;
-        c.z = 0.0f;
-        Math::Vector4f d;
-        d.v = _mm_sub_ps(position->v, c.v);
+        Math::Vector4f center(x, y, 0.0f);
+        Math::Vector4f d(_mm_sub_ps(position->v, center.v));
         float dx = d.x;
         float dy = d.y;
         float dz = d.z;
@@ -99,9 +95,9 @@ int CCArea::CreatureContactTest(MovementPath *mover, const Math::Vector4f *posit
         {
             float firstRadius = a->Movement()->parameters->radius;
             float sumRadius = b->Movement()->parameters->radius + firstRadius;
-            __m128 d = _mm_sub_ps(a->position.v, b->position.v);
-            float dx = d.m128_f32[0];
-            float dy = d.m128_f32[1];
+            Math::Vector4f delta(_mm_sub_ps(a->position.v, b->position.v));
+            float dx = delta.x;
+            float dy = delta.y;
             float dz = 0.0f;
             float distanceSquared = dy * dy + dx * dx + dz * dz;
             float radiusSquared = sumRadius * sumRadius;
@@ -119,12 +115,7 @@ contact:
 // FUNCTION: 0x0073D6E0
 int MovementPath::HasPathSearch()
 {
-    Pathfinding::Path *p = path;
-    if (p != 0 && (p->hasValidSearch || p->superRoute.size() != 0))
-    {
-        return 1;
-    }
-    return 0;
+    return path && (path->hasValidSearch || !path->superRoute.empty());
 }
 
 // FUNCTION: 0x0073D710
@@ -162,7 +153,6 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                                        int limitToStartRadii, int testPushAside, unsigned int *outBlockerId,
                                        int testWalkTarget)
 {
-    unsigned int *blocker = outBlockerId;
     const double epsilon = 1e-6f;
     if (!(x1 + epsilon < x0) && x1 - epsilon <= x0 && !(y0 > y1 + epsilon) && y0 >= y1 - epsilon)
         return true;
@@ -221,7 +211,8 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
             Math::Vector4f toCreature = Sub(start, p);
             float distance = Vector3::Magnitude(toCreature);
             float length = Vector3::Magnitude(segment);
-            if (distance <= (float)(length + radius))
+            const float maxDistance = length + radius;
+            if (distance <= maxDistance)
             {
                 if (dx == 0.0f)
                 {
@@ -230,7 +221,7 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                         Math::Vector4f endpoint(minx, miny, 0.0f);
                         if (Vector3::Magnitude(Sub(endpoint, p)) <= radius &&
                             !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
-                                                 blocker))
+                                                 outBlockerId))
                             return false;
                     }
                     else if (p.y >= maxy)
@@ -238,18 +229,18 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                         Math::Vector4f endpoint(maxx, maxy, 0.0f);
                         if (Vector3::Magnitude(Sub(endpoint, p)) <= radius &&
                             !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
-                                                 blocker))
+                                                 outBlockerId))
                             return false;
                     }
                     else if (p.x >= minx - radius && p.x <= maxx + radius &&
                              !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
-                                                  blocker))
+                                                  outBlockerId))
                         return false;
                 }
                 else
                 {
                     double line = intercept + slope * p.x;
-                    float d = inv * fabsf((float)(p.y - line));
+                    float d = inv * fabsf(p.y - line);
                     if (d < radius)
                     {
                         const float one = 1.0f;
@@ -261,15 +252,15 @@ bool CCArea::IsSegmentClearOfCreatures(float x0, float y0, float x1, float y1, M
                         double left = q - span;
                         if ((minx <= left || minx <= q + span) && (left <= maxx || q + span <= maxx) &&
                             !CreatureContactTest(path, &p, id, x0, y0, radius, limitToStartRadii, testWalkTarget,
-                                                 blocker))
+                                                 outBlockerId))
                             return false;
                     }
                 }
             }
         }
     }
-    if (blocker)
-        *blocker = 0xffffffff;
+    if (outBlockerId)
+        *outBlockerId = 0xffffffff;
     return true;
 }
 
@@ -356,7 +347,7 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
     const double degreesToRadians = 0.01745328f;
     for (;;)
     {
-        int angularStep = __max(5, __min(120, (int)(stepNumerator / (radius * 8.0))));
+        int angularStep = __max(5, __min(120, static_cast<int>(stepNumerator / (radius * 8.0))));
         int jitter = RandomRange(-45, 14);
         int angle = 0;
         do
@@ -564,7 +555,7 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
         {
             do
             {
-                int halfWidth = (int)((distance + 0.01) / halfCell);
+                int halfWidth = static_cast<int>((distance + 0.01) / halfCell);
                 int index = -halfWidth;
                 if (index <= halfWidth)
                 {
@@ -621,7 +612,7 @@ int CCArea::RequestPath(CCCreature *creature, const Math::Vector4f *target, cons
     SetMoverClass(world, creature->ghost != 0);
     SetMoverSize(world, creature->PersonalSpace());
     Pathfinding::Vector4f start(0.0f, 0.0f, 0.0f), goal(0.0f, 0.0f, 0.0f), direction(0.0f, 0.0f, 0.0f);
-    if ((char)path->HasPathSearch())
+    if (static_cast<char>(path->HasPathSearch()))
     {
         Math::Vector4f temp;
         temp.x = path->start.position.x;
