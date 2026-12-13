@@ -59,12 +59,12 @@ GFxASCharacter *GFxMovieRoot::FindTarget(const GASString &path) const
 // FUNCTION: 0x0094D430
 SInt GFxMovieRoot::ParseLevelName(const char *s, const char **end, bool sensitive)
 {
+    char *digitsEnd;
     if (*s >= '0' && *s <= '9')
     {
-        const char *original = s;
-        s = 0;
-        long value = strtol(original, const_cast<char **>(&s), 10);
-        *end = s;
+        digitsEnd = 0;
+        long value = strtol(s, &digitsEnd, 10);
+        *end = digitsEnd;
         return value;
     }
 
@@ -84,9 +84,9 @@ SInt GFxMovieRoot::ParseLevelName(const char *s, const char **end, bool sensitiv
         const char *digits = s + 6;
         if (s[6] >= '0' && s[6] <= '9')
         {
-            char *p = 0;
-            long value = strtol(digits, &p, 10);
-            *end = p;
+            char *levelEnd = 0;
+            long value = strtol(digits, &levelEnd, 10);
+            *end = levelEnd;
             return value;
         }
     }
@@ -692,6 +692,17 @@ void GFxMovieRoot::GFxValue2ASValue(const GFxValue &input, GASValue *output) con
     }
 }
 
+static inline GASArrayObject *FindVariableArray(GASEnvironment *env, const GASString &path, GASValue &value)
+{
+    if (env->GetVariable(path, &value) && value.IsObject())
+    {
+        GASObject *object = value.ToObject(env);
+        if (object && object->GetObjectType() == GASObjectInterface::Object_Array)
+            return static_cast<GASArrayObject *>(object);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0094E8B0
 UInt GFxMovieRoot::GetVariableArraySize(const char *name)
 {
@@ -701,12 +712,8 @@ UInt GFxMovieRoot::GetVariableArraySize(const char *name)
     GASEnvironment *env = pLevel0Movie->GetASEnvironment();
     GASString path = env->CreateString(name);
     GASValue value;
-    if (env->GetVariable(path, &value) && value.IsObject())
-    {
-        GASObject *object = value.ToObject(env);
-        if (object && object->GetObjectType() == GASObjectInterface::Object_Array)
-            return static_cast<GASArrayObject *>(object)->GetSize();
-    }
+    if (GASArrayObject *array = FindVariableArray(env, path, value))
+        return array->GetSize();
     return 0;
 }
 
@@ -2270,128 +2277,108 @@ bool GFxMovieRoot::GetVariable(GFxValue *result, const char *name) const
     return false;
 }
 
+template <class T> static inline void ReadArrayNumber(GASValue *element, GASEnvironment *env, void *data, UInt i)
+{
+    T *values = static_cast<T *>(data);
+    if (element)
+        values[i] = T(element->ToNumber(env));
+    else
+        values[i] = 0;
+}
+
 // FUNCTION: 0x00954C20
-bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, UInt index, void *pdata, UInt count)
+bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *name, UInt index, void *data, UInt count)
 {
     if (!pLevel0Movie)
         return false;
 
-    GFxDoublePrecisionGuard dpg;
-    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-    GASString path = penv->CreateString(ppathToVar);
-    GASValue val;
-    if (penv->GetVariable(path, &val) && val.IsObject())
+    GFxDoublePrecisionGuard precision;
+    GASEnvironment *env = pLevel0Movie->GetASEnvironment();
+    GASString path = env->CreateString(name);
+    GASValue value;
+    if (GASArrayObject *array = FindVariableArray(env, path, value))
     {
-        GASObject *pobj = val.ToObject(penv);
-        if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array)
+        pRetValHolder->ResetPos();
+        pRetValHolder->ResizeStringArray(0);
+        const UInt size = array->GetSize();
+        switch (type)
         {
-            GASArrayObject *parr = static_cast<GASArrayObject *>(pobj);
-            pRetValHolder->ResetPos();
-            pRetValHolder->ResizeStringArray(0);
-            UInt sz = parr->GetSize();
-            switch (type)
+        case SA_Int:
+            for (UInt i = 0, length = GTL::gmin(size, count); i < length; ++i)
+                ReadArrayNumber<int>(array->GetElementPtr(index + i), env, data, i);
+            break;
+        case SA_Float:
+            for (UInt i = 0, length = GTL::gmin(size, count); i < length; ++i)
+                ReadArrayNumber<Float>(array->GetElementPtr(index + i), env, data, i);
+            break;
+        case SA_Double:
+            for (UInt i = 0, length = GTL::gmin(size, count); i < length; ++i)
+                ReadArrayNumber<Double>(array->GetElementPtr(index + i), env, data, i);
+            break;
+        case SA_Value: {
+            GFxValue *values = static_cast<GFxValue *>(data);
+            for (UInt i = 0, length = GTL::gmin(size, count); i < length; ++i)
             {
-            case SA_Int: {
-                int *pvals = static_cast<int *>(pdata);
-                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
-                {
-                    GASValue *pval = parr->GetElementPtr(index + i);
-                    if (pval)
-                        pvals[i] = int(pval->ToNumber(penv));
-                    else
-                        pvals[i] = 0;
-                }
+                GASValue *element = array->GetElementPtr(index + i);
+                values[i].SetUndefined();
+                if (element)
+                    ASValue2GFxValue(env, *element, &values[i]);
+                else
+                    values[i].SetUndefined();
             }
-            break;
-            case SA_Float: {
-                Float *pvals = static_cast<Float *>(pdata);
-                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
-                {
-                    GASValue *pval = parr->GetElementPtr(index + i);
-                    if (pval)
-                        pvals[i] = pval->ToNumber(penv);
-                    else
-                        pvals[i] = 0.0f;
-                }
-            }
-            break;
-            case SA_Double: {
-                Double *pvals = static_cast<Double *>(pdata);
-                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
-                {
-                    GASValue *pval = parr->GetElementPtr(index + i);
-                    if (pval)
-                        pvals[i] = pval->ToNumber(penv);
-                    else
-                        pvals[i] = 0.0;
-                }
-            }
-            break;
-            case SA_Value: {
-                GFxValue *pvals = static_cast<GFxValue *>(pdata);
-                for (UInt i = 0, n = GTL::gmin(sz, count); i < n; ++i)
-                {
-                    GASValue *pval = parr->GetElementPtr(index + i);
-                    pvals[i].SetUndefined();
-                    if (pval)
-                        ASValue2GFxValue(penv, *pval, &pvals[i]);
-                    else
-                        pvals[i].SetUndefined();
-                }
-            }
-            break;
-            case SA_String: {
-                const char **pvals = static_cast<const char **>(pdata);
-                UInt n = GTL::gmin(sz, count);
-                pRetValHolder->ResizeStringArray(n);
-                for (UInt i = 0; i < n; ++i)
-                {
-                    GASValue *pval = parr->GetElementPtr(index + i);
-                    if (pval)
-                    {
-                        GASString str = pval->ToString(penv);
-                        pvals[i] = str.ToCStr();
-                        pRetValHolder->StringArray[pRetValHolder->StringArrayPos++] = str;
-                    }
-                    else
-                        pvals[i] = 0;
-                }
-            }
-            break;
-            case SA_StringW: {
-                const wchar_t **pvals = static_cast<const wchar_t **>(pdata);
-                UInt bufSize = 0;
-                UInt n = GTL::gmin(sz, count);
-                pRetValHolder->ResizeStringArray(n);
-                for (UInt i = 0; i < sz; ++i)
-                {
-                    GASValue *pval = parr->GetElementPtr(index + i);
-                    if (pval)
-                    {
-                        GASString str = pval->ToString(penv);
-                        pRetValHolder->StringArray[i] = str;
-                        bufSize += str.GetLength() + 1;
-                    }
-                }
-                wchar_t *pbuf = pRetValHolder->PreAllocateBuffer(bufSize * sizeof(wchar_t));
-                for (UInt i = 0; i < n; ++i)
-                {
-                    const char *pstr = pRetValHolder->StringArray[i].ToCStr();
-                    wchar_t *pdst = pbuf;
-                    UInt32 ch;
-                    while ((ch = GUTF8Util::DecodeNextChar(&pstr)) != 0)
-                    {
-                        *pbuf++ = wchar_t(ch);
-                    }
-                    *pbuf++ = 0;
-                    pvals[i] = pdst;
-                }
-                pRetValHolder->ResizeStringArray(0);
-            }
-            break;
-            }
-            return true;
         }
+        break;
+        case SA_String: {
+            const char **values = static_cast<const char **>(data);
+            UInt length = GTL::gmin(size, count);
+            pRetValHolder->ResizeStringArray(length);
+            for (UInt i = 0; i < length; ++i)
+            {
+                GASValue *element = array->GetElementPtr(index + i);
+                if (element)
+                {
+                    GASString str = element->ToString(env);
+                    values[i] = str.ToCStr();
+                    pRetValHolder->StringArray[pRetValHolder->StringArrayPos++] = str;
+                }
+                else
+                    values[i] = 0;
+            }
+        }
+        break;
+        case SA_StringW: {
+            const wchar_t **values = static_cast<const wchar_t **>(data);
+            UInt bufferLength = 0;
+            UInt length = GTL::gmin(size, count);
+            pRetValHolder->ResizeStringArray(length);
+            for (UInt i = 0; i < size; ++i)
+            {
+                GASValue *element = array->GetElementPtr(index + i);
+                if (element)
+                {
+                    GASString str = element->ToString(env);
+                    pRetValHolder->StringArray[i] = str;
+                    bufferLength += str.GetLength() + 1;
+                }
+            }
+            wchar_t *buffer = pRetValHolder->PreAllocateBuffer(bufferLength * sizeof(wchar_t));
+            for (UInt i = 0; i < length; ++i)
+            {
+                const char *text = pRetValHolder->StringArray[i].ToCStr();
+                wchar_t *start = buffer;
+                UInt32 ch;
+                while ((ch = GUTF8Util::DecodeNextChar(&text)) != 0)
+                {
+                    *buffer++ = wchar_t(ch);
+                }
+                *buffer++ = 0;
+                values[i] = start;
+            }
+            pRetValHolder->ResizeStringArray(0);
+        }
+        break;
+        }
+        return true;
     }
     return false;
 }
@@ -4351,7 +4338,8 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
                 }
 
                 GFxEventId::IdCode buttonEvent = GFxEventId::Event_Invalid;
-                if (pev->Mouse.Buttons != 0 && (static_cast<UInt8>(pev->Mouse.Buttons) & MouseButton_Left))
+                const UInt8 leftButton = pev->Mouse.Buttons & MouseButton_Left;
+                if (pev->Mouse.Buttons != 0 && leftButton)
                     buttonEvent = pev->Mouse.IsButtonDown() ? GFxEventId::Event_MouseDown : GFxEventId::Event_MouseUp;
 
                 for (UInt movieIndex = MovieLevels.size(); movieIndex > 0; movieIndex--)
@@ -4527,6 +4515,12 @@ bool GFxMovieRoot::SetVariable(const char *name, const GFxValue &input, SetVarTy
     return result;
 }
 
+template <class T> static inline void WriteArrayNumber(GASArrayObject *array, UInt index, const void *data, UInt i)
+{
+    const T *values = static_cast<const T *>(data);
+    array->SetElement(index, GASValue(values[i]));
+}
+
 // FUNCTION: 0x0095A510
 bool GFxMovieRoot::SetVariableArray(SetArrayType type, const char *name, UInt index, const void *data, UInt count,
                                     SetVarType mode)
@@ -4539,11 +4533,9 @@ bool GFxMovieRoot::SetVariableArray(SetArrayType type, const char *name, UInt in
     GASString path = env->CreateString(name);
     GPtr<GASArrayObject> array;
     GASValue existing;
-    GASObject *object;
-    if (env->GetVariable(path, &existing) && existing.IsObject() && (object = existing.ToObject(env)) &&
-        object->GetObjectType() == GASObjectInterface::Object_Array)
+    if (GASArrayObject *object = FindVariableArray(env, path, existing))
     {
-        array = static_cast<GASArrayObject *>(object);
+        array = object;
     }
     else
     {
@@ -4556,15 +4548,15 @@ bool GFxMovieRoot::SetVariableArray(SetArrayType type, const char *name, UInt in
     {
     case SA_Int:
         for (UInt i = 0; i < count; ++i)
-            array->SetElement(index + i, GASValue(static_cast<const int *>(data)[i]));
+            WriteArrayNumber<int>(array, index + i, data, i);
         break;
     case SA_Float:
         for (UInt i = 0; i < count; ++i)
-            array->SetElement(index + i, GASValue(static_cast<const Float *>(data)[i]));
+            WriteArrayNumber<Float>(array, index + i, data, i);
         break;
     case SA_Double:
         for (UInt i = 0; i < count; ++i)
-            array->SetElement(index + i, GASValue(static_cast<const Double *>(data)[i]));
+            WriteArrayNumber<Double>(array, index + i, data, i);
         break;
     case SA_Value:
         for (UInt i = 0; i < count; ++i)
@@ -4604,16 +4596,12 @@ bool GFxMovieRoot::SetVariableArraySize(const char *name, UInt size, SetVarType 
     GASString path = env->CreateString(name);
     GPtr<GASArrayObject> array;
     GASValue existing;
-    if (env->GetVariable(path, &existing) && existing.IsObject())
+    if (GASArrayObject *object = FindVariableArray(env, path, existing))
     {
-        GASObject *object = existing.ToObject(env);
-        if (object && object->GetObjectType() == GASObjectInterface::Object_Array)
-        {
-            array = static_cast<GASArrayObject *>(object);
-            if (size != UInt(array->GetSize()))
-                array->Resize(size);
-            return true;
-        }
+        array = object;
+        if (size != UInt(array->GetSize()))
+            array->Resize(size);
+        return true;
     }
 
     array.AdoptPtr(new GASArrayObject(pLevel0Movie->GetASEnvironment()));
