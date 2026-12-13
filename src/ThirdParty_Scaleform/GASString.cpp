@@ -14,22 +14,23 @@ bool GASStringsDiffer(const GASString &first, const GASString &second)
 // FUNCTION: 0x0097FCD0
 UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)
 {
-    UInt32 hashed = (UInt32)GFxString::BernsteinHashFunctionCIS(charArg, lengthArg);
-    return hashed & Flag_HashMask;
+    return GFxString::BernsteinHashFunctionCIS(charArg, lengthArg) & Flag_HashMask;
 }
+
+// GetLength caches whether character indices can be used as byte offsets.
+static const UInt32 LengthEqualsSizeFlag = 0x08000000;
 
 // FUNCTION: 0x0097FCF0
 UInt GASString::GetLength() const
 {
-    UInt bytes = pNode->Size;
-    if (pNode->HashFlags & 0x08000000)
+    const UInt bytes = pNode->Size;
+    if (pNode->HashFlags & LengthEqualsSizeFlag)
         return bytes;
 
-    UInt length = GUTF8Util::GetLength(pNode->pData, bytes);
+    const UInt length = GUTF8Util::GetLength(pNode->pData, bytes);
     if (length != bytes)
         return length;
-    GASStringNode *node = pNode;
-    node->HashFlags |= 0x08000000;
+    pNode->HashFlags |= LengthEqualsSizeFlag;
     return length;
 }
 
@@ -37,18 +38,18 @@ UInt GASString::GetLength() const
 UInt32 GASString::GetCharAt(UInt index) const
 {
     GASStringNode *node = pNode;
-    if (node->HashFlags & 0x08000000)
+    if (node->HashFlags & LengthEqualsSizeFlag)
         return node->pData[index];
-    SPInt i = (SPInt)index;
+    SPInt remaining = (SPInt)index;
     const char *buf = node->pData;
     UInt32 c;
     do
     {
         c = GUTF8Util::DecodeNextChar(&buf);
-        i--;
+        --remaining;
         if (!c)
             return 0;
-    } while (i >= 0);
+    } while (remaining >= 0);
     return c;
 }
 
@@ -142,8 +143,6 @@ bool operator==(GASStringNode *nodeArg, const GASStringKey &strArg)
     return strncmp(nodeArg->pData, strArg.pStr, strArg.Length) == 0;
 }
 
-bool operator==(GASStringNode *node, const GASStringKey &key);
-
 // FUNCTION: 0x0097FED0 std::ghash_set<GASStringNode *>::find_index_core<GASStringKey>
 
 // FUNCTION: 0x0097FF40 GASStringManager::FreeStringNode
@@ -189,9 +188,9 @@ GASStringNode *GASStringManager::CreateConstStringNode(const char *strArg, size_
     if (found != 0)
     {
         found->RefCount = 0;
-        found->Size = (UInt)lengthArg;
+        found->Size = lengthArg;
         found->pData = strArg;
-        found->HashFlags = (UInt32)(probe.HashValue | GASString::Flag_ConstData | stringFlagsArg);
+        found->HashFlags = probe.HashValue | GASString::Flag_ConstData | stringFlagsArg;
         found->pLower = 0;
         StringSet.add(found);
         return found;
@@ -214,8 +213,8 @@ GASStringNode *GASStringManager::CreateStringNode(const char *strArg, size_t len
         if (found->pData != 0)
         {
             found->RefCount = 0;
-            found->Size = (UInt)lengthArg;
-            found->HashFlags = (UInt32)probe.HashValue;
+            found->Size = lengthArg;
+            found->HashFlags = probe.HashValue;
             found->pLower = 0;
             StringSet.add(found);
             return found;
@@ -242,39 +241,40 @@ GASStringNode *GASStringManager::CreateStringNode(const wchar_t *text)
 }
 
 // FUNCTION: 0x00980540
-GASStringNode *GASStringManager::CreateStringNode(const char *str1Arg, size_t l1Arg, const char *str2Arg, size_t l2Arg)
+GASStringNode *GASStringManager::CreateStringNode(const char *first, size_t firstLength, const char *second,
+                                                  size_t secondLength)
 {
-    size_t total = l1Arg + l2Arg;
+    const size_t total = firstLength + secondLength;
     char *joined = AllocTextBuffer(total);
-    if (joined != 0)
+    if (!joined)
+        return &EmptyStringNode;
+
+    if (firstLength > 0)
+        memcpy(joined, first, firstLength);
+    if (secondLength > 0)
+        memcpy(joined + firstLength, second, secondLength);
+    joined[total] = 0;
+
+    GASStringKey probe(joined, GASString::HashFunction(joined, total), total);
+    GASStringNode *found;
+    if (StringSet.get_alt(probe, &found))
     {
-        GASStringNode *found;
-        if (l1Arg > 0)
-            memcpy(joined, str1Arg, l1Arg);
-        if (l2Arg > 0)
-            memcpy(joined + l1Arg, str2Arg, l2Arg);
-        joined[total] = 0;
-
-        GASStringKey probe(joined, GASString::HashFunction(joined, total), total);
-        if (StringSet.get_alt(probe, &found))
-        {
-            FreeTextBuffer(joined, total);
-            return found;
-        }
-
-        found = AllocStringNode();
-        if (found != 0)
-        {
-            found->RefCount = 0;
-            found->Size = (UInt)total;
-            found->pData = joined;
-            found->HashFlags = (UInt32)probe.HashValue;
-            found->pLower = 0;
-            StringSet.add(found);
-            return found;
-        }
         FreeTextBuffer(joined, total);
+        return found;
     }
+
+    found = AllocStringNode();
+    if (found != 0)
+    {
+        found->RefCount = 0;
+        found->Size = total;
+        found->pData = joined;
+        found->HashFlags = probe.HashValue;
+        found->pLower = 0;
+        StringSet.add(found);
+        return found;
+    }
+    FreeTextBuffer(joined, total);
     return &EmptyStringNode;
 }
 
