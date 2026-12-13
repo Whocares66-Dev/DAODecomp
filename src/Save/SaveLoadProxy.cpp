@@ -89,14 +89,14 @@ bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bo
 // FUNCTION: 0x006CB330
 unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
 {
-    unsigned char r = 0;
-    keyFrameSeconds = keyFrameSeconds + dt;
+    unsigned char elapsed = 0;
+    keyFrameSeconds += dt;
     if (keyFrameSeconds > 0.5f)
     {
         keyFrameSeconds = 0;
-        r = 1;
+        elapsed = 1;
     }
-    return r;
+    return elapsed;
 }
 
 // From src/Save/0x006CB370_SaveLoadProxy_HandleMessage_SaveKeyFrameMessage.cpp
@@ -565,22 +565,30 @@ template <class A> static inline LocString *ResetText(A &attribute, const LocStr
 
 // FUNCTION: 0x006CDB90 SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::`scalar deleting destructor'
 
+typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryEntries;
+
+static inline ECFileAccess::DirectoryEntry &CurrentEntry(DirectoryEntries &entries,
+                                                         const DirectoryEntries::Cursor &cursor)
+{
+    return cursor.second ? *cursor.first : entries.defaultValue;
+}
+
 // FUNCTION: 0x006CDE50
 void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
                                          unsigned __int64 *bestTime, ECBase::ECString *outPath)
 {
     ECBase::ECString prefix = SaveGame::SlotPrefix(kind);
     unsigned int prefixLen = prefix.length();
-    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    DirectoryEntries files((ECFileAccess::DirectoryEntry()));
     ECFileAccess::FindFiles(dir, prefix + L"*", files, true);
 
-    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
+    DirectoryEntries::Cursor it;
     files.front(&it);
     while (it.second)
     {
         ECBase::ECString folder;
-        ECBase::ECList<ECFileAccess::DirectoryEntry> innerFiles((ECFileAccess::DirectoryEntry()));
-        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : files.defaultValue;
+        DirectoryEntries innerFiles((ECFileAccess::DirectoryEntry()));
+        ECFileAccess::DirectoryEntry &dirEntry = CurrentEntry(files, it);
         if (dirEntry.isDirectory)
         {
             innerFiles.Clear();
@@ -669,13 +677,13 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
 void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
 {
     ECBase::ECString players = SaveGame::PlayersFolder();
-    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    DirectoryEntries files((ECFileAccess::DirectoryEntry()));
     ECFileAccess::FindFiles(players, L"*", files, true);
-    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor cursor;
+    DirectoryEntries::Cursor cursor;
     files.front(&cursor);
     while (cursor.second)
     {
-        const ECBase::ECString &directory = (cursor.second ? *cursor.first : files.defaultValue).name;
+        const ECBase::ECString &directory = CurrentEntry(files, cursor).name;
         long slot = -1;
         int kind = ManualSave;
         unsigned __int64 time = 0;
@@ -722,7 +730,6 @@ void SaveLoadProxy::ClearSaves()
 void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString &fileName, unsigned __int64 timeVal,
                                     Gff4::StructReader meta, const ECBase::ECString &screenshotPath)
 {
-    SmartData::Attribute<int> &saveMode = mode;
     SaveFileInfo *info = new SaveFileInfo(number, kind, timeVal, screenshotPath);
 
     ECBase::ECString prefix, separator;
@@ -761,7 +768,7 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
         ECBase::ECString::Format(info->name.GetValueAddress(), L"%ls%ls%ls", prefix.c_str(),
                                  prefix != &g_emptyString ? separator.c_str() : L"", title);
         ReadMetaTimePlayed(meta, info->timePlayed.GetValueAddress());
-        if (saveMode.Get() == 2)
+        if (mode.Get() == 2)
             ReadMetaStoryText(meta, info->story.GetValueAddress());
 
         LocString className;
@@ -1046,15 +1053,15 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
 
     ECBase::ECString folder = SaveGame::CharacterSavesFolder(currentHeroDir.GetValueAddress()) + L"\\";
     ECBase::ECString subFolder;
-    ECBase::ECList<ECFileAccess::DirectoryEntry> dirs((ECFileAccess::DirectoryEntry()));
-    ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
+    DirectoryEntries dirs((ECFileAccess::DirectoryEntry()));
+    DirectoryEntries files((ECFileAccess::DirectoryEntry()));
     ECFileAccess::FindFiles(folder, prefix + L"*", dirs, true);
 
-    ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor it;
+    DirectoryEntries::Cursor it;
     dirs.front(&it);
     while (it.second)
     {
-        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : dirs.defaultValue;
+        ECFileAccess::DirectoryEntry &dirEntry = CurrentEntry(dirs, it);
         if (dirEntry.isDirectory)
         {
             files.Clear();
