@@ -2,10 +2,6 @@
 #include "EC/ITimer.h"
 #include "Clock.h"
 
-namespace Clock
-{
-}
-
 // From src/Core/0x004CB130_EC_ITimer_ITimer.cpp
 // FUNCTION: 0x004CB130
 EC::ITimer::ITimer()
@@ -17,16 +13,19 @@ EC::ITimer::ITimer()
 
 // From src/Core/0x004CB160_EC_ITimer_Update.cpp
 // FUNCTION: 0x004CB160
-double EC::ITimer::Update(float param_1)
+double EC::ITimer::Update(float frameRate)
 {
-    unsigned __int64 now = Clock::Microseconds();
-    if ((__int64)now >= (__int64)microseconds)
+    const unsigned __int64 now = Clock::Microseconds();
+    const __int64 current = now;
+    const __int64 previous = microseconds;
+    if (current >= previous)
     {
-        deltaSeconds = (float)((double)(__int64)(now - microseconds) / 1000000.0);
+        const __int64 elapsed = now - microseconds;
+        deltaSeconds = elapsed / 1000000.0;
     }
-    if (param_1 > 0.0f)
+    if (frameRate > 0.0f)
     {
-        deltaSeconds = 1.0f / param_1;
+        deltaSeconds = 1.0f / frameRate;
     }
     microseconds = now;
     totalSeconds += deltaSeconds;
@@ -37,8 +36,8 @@ double EC::ITimer::Update(float param_1)
 // FUNCTION: 0x004CB1D0
 float EC::ITimer::SinceUpdate()
 {
-    unsigned __int64 diff = Clock::Microseconds() - microseconds;
-    return (float)((double)diff / 1000000.0);
+    const unsigned __int64 elapsed = Clock::Microseconds() - microseconds;
+    return elapsed / 1000000.0;
 }
 
 // From src/Core/0x004CB220_EC_ITimer_ITimer.cpp
@@ -55,7 +54,7 @@ float EC::ITimer::GetDeltaSeconds()
 // FUNCTION: 0x004CB240
 int EC::ITimer::GetDeltaMilliseconds()
 {
-    return (int)(deltaSeconds * 1000.0);
+    return static_cast<int>(deltaSeconds * 1000.0);
 }
 
 // From src/Core/0x004CB250_EC_ITimer_GetTotalSeconds.cpp
