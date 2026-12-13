@@ -434,9 +434,6 @@ int Renderer::SOSemanticOverride::Get()
     return 3;
 }
 
-// Keep the VC8 pointer assignment out of line, as in the original constructor.
-#pragma inline_depth(0)
-
 // FUNCTION: 0x004CE270
 ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned char flg)
     : ErfSource(), Multithreading::Task(3)
@@ -463,8 +460,6 @@ ECResMan::RIMSource::RIMSource(const ECBase::ECString *path, int prio, unsigned 
     file = 0;
     open = true;
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x004CE370
 ECResMan::ResourceSource *__stdcall ECResMan::RIMSource::Create(const ECBase::ECString *path, int priority, void *, int,

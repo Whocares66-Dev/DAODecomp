@@ -309,28 +309,15 @@ RIMTree::~RIMTree()
     children.ClearAndDeleteValues();
 }
 
-// This method calls vector::size out of line, while AppendChildren inlines it.
-#pragma inline_depth(0)
-
 // From src/Resources/0x00A595B0_RIMTree_CollectDescendants.cpp
 // FUNCTION: 0x00A595B0
 void RIMTree::CollectDescendants(ECBase::ECDynArray<RIMTree *> *outVector)
 {
-    RIMTree *local = this;
-    outVector->push_back(local);
+    outVector->push_back(this);
     AppendChildren(outVector);
-    unsigned int i = 0;
-    if (outVector->size() > 0)
-    {
-        do
-        {
-            (*outVector)[i]->AppendChildren(outVector);
-            i = i + 1;
-        } while (i < outVector->size());
-    }
+    for (unsigned int i = 0; i < outVector->size(); ++i)
+        (*outVector)[i]->AppendChildren(outVector);
 }
-
-#pragma inline_depth(255)
 
 // From src/Resources/0x00A59620_RIMTreeManager_Unload.cpp
 // FUNCTION: 0x00A59620
@@ -391,25 +378,14 @@ static inline Gff4::ListReader ReadChildList(const Gff4::StructReader &reader, c
         if (index != -1)
         {
             Gff4::ListReader result;
-            Gff4::FileHeader *header = reader.image;
-            unsigned int size = reader.imageSize;
             result.elementType = static_cast<unsigned short>(field->typeWord);
-            result.base = header->Data() + index;
-            result.image = header;
-            result.imageSize = size;
+            result.base = reader.image->Data() + index;
+            result.image = reader.image;
+            result.imageSize = reader.imageSize;
             return result;
         }
     }
     return Gff4::ListReader(0, 0, 0, 0xffffffffu);
-}
-
-static inline void ReadRimChild(WStringMap<RIMTree *> &map, RIMTree *child, RIMTree *parent,
-                                Gff4::StructReader &element)
-{
-    RIMTree *value = child;
-    child->ReadFromStruct(&element, parent, 0);
-    if (!map.Insert(child->name, value))
-        delete child;
 }
 
 // FUNCTION: 0x00A59860 ECBase::ECDynArray<RIMTree *>::DeleteAll
@@ -443,7 +419,10 @@ void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, co
             Gff4::StructReader element = list.GetStructElement(i);
             if (element.dataPtr)
             {
-                ReadRimChild(children, new RIMTree(manager), this, element);
+                RIMTree *child = new RIMTree(manager);
+                child->ReadFromStruct(&element, this, 0);
+                if (!children.Insert(child->name, child))
+                    delete child;
             }
         }
     }
