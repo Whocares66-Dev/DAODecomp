@@ -481,7 +481,7 @@ void CCParty::LoadFromSave(Gff4::BlockRef *savedParty)
     Gff4::BlockRef *saveRef = savedParty;
     if (saveRef->block != 0)
     {
-        Gff4::BlockRef plotRef = saveRef->GetStructField(0x4010);
+        Gff4::BlockRef plotRef = saveRef->GetStructField(Gff4::FieldId::SavegamePlotManager);
         if (plotRef.block != 0)
         {
             EnsurePlotManager();
@@ -596,41 +596,41 @@ void CCParty::SendInventoryFullTelemetry(const ItemMove *move)
     {
         return;
     }
-    Inventory *inv = this->inventory;
-    if (inv == 0)
+    Inventory *partyInventory = this->inventory;
+    if (partyInventory == 0)
     {
         return;
     }
-    if (inv->backpack.Get() == 0)
+    if (partyInventory->backpack.Get() == 0)
     {
         return;
     }
-    Backpack *loc = inv->backpack.Get();
+    Backpack *backpack = partyInventory->backpack.Get();
     if (move->success)
     {
         return;
     }
-    int count2 = loc->maxItems.Get();
-    int n = loc->CountItems();
-    if (n < count2)
+    int maxItems = backpack->maxItems.Get();
+    int count = backpack->CountItems();
+    if (count < maxItems)
     {
         return;
     }
     CClientExoApp *app = g_clientExoApp;
     int id = ControlledCreatureId(this);
-    CCCreature *c = app->GetCreatureById(id);
-    if (c == 0)
+    CCCreature *creature = app->GetCreatureById(id);
+    if (creature == 0)
     {
         return;
     }
-    if (c->GetArea() == 0)
+    if (creature->GetArea() == 0)
     {
         return;
     }
-    ECBase::ECString str;
-    CCArea *o = c->GetArea();
-    ECBase::ECString::Format(&str, L"%s/%.2f/%.2f", o->tag.c_str(), (double)c->position.x, (double)c->position.y);
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x49425447, str, 0);
+    ECBase::ECString location;
+    CCArea *area = creature->GetArea();
+    ECBase::ECString::Format(&location, L"%s/%.2f/%.2f", area->tag.c_str(), creature->position.x, creature->position.y);
+    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x49425447, location, 0);
     this->inventoryFullTelemetrySent = true;
 }
 
@@ -1378,12 +1378,12 @@ int CCParty::GetFollowerSlot(unsigned int followerId, unsigned int leaderId)
     {
         return followerIndex - 1;
     }
-    unsigned int activeCount = GetActiveCount();
+    int activeCount = GetActiveCount();
     unsigned int id = followerId;
     followerIndex = nonPartyFollowerIds.IndexOf(id);
     if (followerIndex >= 0)
     {
-        return static_cast<int>(activeCount + followerIndex) - 1;
+        return activeCount + followerIndex - 1;
     }
     return -1;
 }
@@ -1523,7 +1523,7 @@ void CCParty::UpdateSurvival()
         survival.survivalTotal = bonusValue + total;
         survival.survivalFlags.low5 = ((e & 1) << 4) | ((d & 1) << 3) | ((c & 1) << 2) | ((b & 1) << 1) | (a & 1);
     }
-    survival.survivalRangeScaled = static_cast<float>(range / 100.0);
+    survival.survivalRangeScaled = range / 100.0;
 }
 
 // FUNCTION: 0x00632250 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::_Ufill

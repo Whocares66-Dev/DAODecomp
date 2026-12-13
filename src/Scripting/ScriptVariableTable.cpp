@@ -102,9 +102,11 @@ unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
     {
         return 4;
     }
-    char c = static_cast<char>(label != 0x31525653);
-    c = c - 1;
-    return static_cast<unsigned char>(c & 0xc);
+    if (label == 0x31525653)
+    {
+        return 12;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00702560
@@ -621,10 +623,11 @@ ScriptVariable *ScriptVariableTable::CreateVariable(const ScriptVariableKey *nam
 // FUNCTION: 0x00703BF0
 ScriptVariable *ScriptVariableTable::FindOrCreateVariable(const ScriptVariableKey *name, int type, int create)
 {
-    ScriptVariable *found = FindVariable(name, static_cast<unsigned char>(type));
+    const unsigned char variableType = static_cast<unsigned char>(type);
+    ScriptVariable *found = FindVariable(name, variableType);
     if (found == 0 && static_cast<char>(create) != 0)
     {
-        return CreateVariable(name, static_cast<unsigned char>(type));
+        return CreateVariable(name, variableType);
     }
     return found;
 }
@@ -924,28 +927,28 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int *structRef, in
 void ScriptVariableTable::DefineSaveStruct(Gff4::Template *builder, Gff4::RootedFile *registry)
 {
     Gff4::Template svi(0x31495653);
-    AddField(svi, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddField(svi, Gff4::FieldId::ScriptVarTableValue, 5);
+    AddField(svi, Gff4::FieldId::ScriptVarTableName, Gff4::kFieldTypeString);
+    AddField(svi, Gff4::FieldId::ScriptVarTableValue, Gff4::kFieldTypeSint32);
     g_scriptVarTemplateSVI1 = registry->AddTemplate(&svi);
 
     Gff4::Template svf(0x31465653);
-    AddField(svf, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddField(svf, Gff4::FieldId::ScriptVarTableValue, 8);
+    AddField(svf, Gff4::FieldId::ScriptVarTableName, Gff4::kFieldTypeString);
+    AddField(svf, Gff4::FieldId::ScriptVarTableValue, Gff4::kFieldTypeFloat32);
     g_scriptVarTemplateSVF1 = registry->AddTemplate(&svf);
 
     Gff4::Template svs(0x31535653);
-    AddField(svs, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddField(svs, Gff4::FieldId::ScriptVarTableValue, 0xe);
+    AddField(svs, Gff4::FieldId::ScriptVarTableName, Gff4::kFieldTypeString);
+    AddField(svs, Gff4::FieldId::ScriptVarTableValue, Gff4::kFieldTypeString);
     g_scriptVarTemplateSVS1 = registry->AddTemplate(&svs);
 
     Gff4::Template svo(0x314f5653);
-    AddField(svo, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddField(svo, Gff4::FieldId::ScriptVarTableValue, 4);
+    AddField(svo, Gff4::FieldId::ScriptVarTableName, Gff4::kFieldTypeString);
+    AddField(svo, Gff4::FieldId::ScriptVarTableValue, Gff4::kFieldTypeUint32);
     g_scriptVarTemplateSVO1 = registry->AddTemplate(&svo);
 
     Gff4::Template svr(0x31525653);
-    AddField(svr, Gff4::FieldId::ScriptVarTableName, 0xe);
-    AddField(svr, Gff4::FieldId::ScriptVarTableValue, 0xe);
+    AddField(svr, Gff4::FieldId::ScriptVarTableName, Gff4::kFieldTypeString);
+    AddField(svr, Gff4::FieldId::ScriptVarTableValue, Gff4::kFieldTypeString);
     g_scriptVarTemplateSVR1 = registry->AddTemplate(&svr);
 
     AddField(*builder, Gff4::FieldId::ScriptVarTable, 0xa000ffff);
