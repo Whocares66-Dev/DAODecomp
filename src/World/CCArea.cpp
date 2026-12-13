@@ -2979,7 +2979,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
 
     flags = ReadFieldDWORD(are_gff, "Flags", &success, 0);
     const unsigned previousNoRest = noRest;
-    noRest = ReadFieldBYTE(are_gff, "NoRest", &success, (unsigned char)previousNoRest);
+    noRest = ReadFieldBYTE(are_gff, "NoRest", &success, previousNoRest);
     loadScreenId = ReadFieldWORD(are_gff, "LoadScreenID", &success, 0);
 
     if (GetList(&list, are_gff, "StageList") == 1)
@@ -4679,7 +4679,7 @@ int CCArea::ReadTriggerList(unsigned int *areStruct, Gff4::BlockRef *saveStructP
                     int type = static_cast<CResGFF *>(this)->ReadFieldINT(&handle, "Type", &success, 0);
                     CCTrigger *trigger = CCTrigger::Create(type);
                     if (trigger)
-                        LoadTrigger(this, trigger, static_cast<CResGFF *>(this), &handle, &empty, id);
+                        LoadTrigger(this, trigger, this, &handle, &empty, id);
                 }
             }
         }
@@ -5478,7 +5478,7 @@ int CCArea::Load()
                 for (unsigned int i = 0; i < count; ++i)
                 {
                     int rid = listRef.GetListElementDword(i);
-                    roomsViewed.FindOrAppend((unsigned int)rid);
+                    roomsViewed.FindOrAppend(rid);
                     IRoomLayout *room = cm->FindRoomById(rid);
                     if (room != 0)
                     {
