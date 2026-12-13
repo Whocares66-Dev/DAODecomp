@@ -126,8 +126,8 @@ void Plane::SetFromPointNormal(const Vector3f *point, const Vector3f *src)
 void Math::Plane::SetFromNormalDistance(const __m128 *normal, float d, bool normalise)
 {
     const float *src = normal->m128_f32;
-    Math::Vector4f n4(src[0], src[1], src[2]);
-    volatile float r = d;
+    Math::Vector4f planeNormal(src[0], src[1], src[2]);
+    float distance = d;
     if (normalise)
     {
         float len = sqrtf(src[0] * src[0] + src[1] * src[1] + src[2] * src[2]);
@@ -135,12 +135,10 @@ void Math::Plane::SetFromNormalDistance(const __m128 *normal, float d, bool norm
         {
             float inv = 1.0f / len;
             Math::Vector4f s(inv, inv, inv);
-            this->normal.v = _mm_mul_ps(n4.v, s.v);
-            r = d / len;
-            this->normal.w = r;
-            return;
+            planeNormal.v = _mm_mul_ps(planeNormal.v, s.v);
+            distance /= len;
         }
     }
-    this->normal.v = n4.v;
-    this->normal.w = r;
+    this->normal.v = planeNormal.v;
+    this->normal.w = distance;
 }
