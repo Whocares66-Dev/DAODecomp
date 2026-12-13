@@ -42,7 +42,7 @@ void Renderer::PerspectiveCamera::SetViewport(int x, int y, int width, int heigh
     {
         ICameraInternal::SetViewport(x, y, width, height);
         this->projectionDirty = true;
-        this->aspectRatio = (float)width / (float)height;
+        this->aspectRatio = static_cast<float>(width) / height;
     }
 }
 
@@ -72,24 +72,23 @@ void Renderer::PerspectiveCamera::SetProjectionParameters(float fieldOfView, flo
 // FUNCTION: 0x00A25AA0
 float Renderer::PerspectiveCamera::GetAspectCorrection()
 {
-    float r;
+    float correction;
     if (this->useDriverAspect != 0)
     {
-        Graphics::GraphicsDriver *d = Graphics::GetCurrentDriver();
-        r = d->GetAspectCorrection();
+        correction = Graphics::GetCurrentDriver()->GetAspectCorrection();
     }
     else
     {
-        r = 1.0f;
+        correction = 1.0f;
     }
-    return r;
+    return correction;
 }
 
 // FUNCTION: 0x00A25AD0
 void Renderer::PerspectiveCamera::BuildProjection()
 {
-    float ac = GetAspectCorrection();
-    Math::Matrix4x4f::PerspectiveFovRH(&projection, fieldOfView, aspectRatio * ac, nearDistance, farDistance);
+    float correction = GetAspectCorrection();
+    Math::Matrix4x4f::PerspectiveFovRH(&projection, fieldOfView, aspectRatio * correction, nearDistance, farDistance);
     projectionDirty = false;
 }
 
@@ -153,37 +152,36 @@ __forceinline Vector4f transform(Math::Matrix4x4f &m, Vector4f &v, Vector4f &tmp
 void Renderer::PerspectiveCamera::GetFrustumCorners(Vector3f *out)
 {
     float correction = GetAspectCorrection();
-    Vector4f position, forward, right0, up0;
+    Vector4f position, forward, rightAxis, upAxis;
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
     forward.x = 0.0f;
-    float *f = &forward.x;
-    f[1] = 0.0f;
-    f[2] = 0.0f;
-    right0.x = -1.0f;
-    right0.y = 0.0f;
-    right0.z = 0.0f;
-    right0.w = 0.0f;
-    up0.x = 0.0f;
-    up0.y = -1.0f;
-    up0.z = 0.0f;
-    up0.w = 0.0f;
-    float half = (float)(fieldOfView * 0.5);
-    float t = tan(half);
+    float *forwardComponents = &forward.x;
+    forwardComponents[1] = 0.0f;
+    forwardComponents[2] = 0.0f;
+    rightAxis.x = -1.0f;
+    rightAxis.y = 0.0f;
+    rightAxis.z = 0.0f;
+    rightAxis.w = 0.0f;
+    upAxis.x = 0.0f;
+    upAxis.y = -1.0f;
+    upAxis.z = 0.0f;
+    upAxis.w = 0.0f;
+    float halfFov = fieldOfView * 0.5f;
+    float tangent = tan(halfFov);
     GetPosition(&position.x);
     GetForward(&forward.x);
-    Vector4f tmp;
-    Vector4f right = transform(cameraToWorld, right0, tmp);
-    Vector4f up = transform(cameraToWorld, up0, tmp);
+    Vector4f transformed;
+    Vector4f right = transform(cameraToWorld, rightAxis, transformed);
+    Vector4f up = transform(cameraToWorld, upAxis, transformed);
 
-    float h;
-    h = (volatile float &)nearDistance * t;
-    float w = (correction * (h * aspectRatio));
-    Vector4f dx = scale(right, w);
-    Vector4f dy = scale(up, h);
-    Vector4f dx2 = scale(dx, 2.0);
-    Vector4f dy2 = scale(dy, 2.0);
+    float halfHeight = nearDistance * tangent;
+    float halfWidth = halfHeight * aspectRatio * correction;
+    Vector4f dx = scale(right, halfWidth);
+    Vector4f dy = scale(up, halfHeight);
+    Vector4f dx2 = scale(dx, 2.0f);
+    Vector4f dy2 = scale(dy, 2.0f);
 
     out[0].simd = sub(sub(add(position, scale(forward, nearDistance)), dx), dy).v;
     _mm_store_ps(&out[1].x, _mm_add_ps(dx2.v, out[0].simd));
@@ -192,12 +190,12 @@ void Renderer::PerspectiveCamera::GetFrustumCorners(Vector3f *out)
     _mm_store_ps(&out[2].x, corner);
     _mm_store_ps(&out[3].x, _mm_add_ps(out[1].simd, dy2.v));
 
-    h = t * farDistance;
-    w = h * aspectRatio * correction;
-    dx = scale(right, w);
-    dy = scale(up, h);
-    dx2 = scale(dx, 2.0);
-    dy2 = scale(dy, 2.0);
+    halfHeight = tangent * farDistance;
+    halfWidth = halfHeight * aspectRatio * correction;
+    dx = scale(right, halfWidth);
+    dy = scale(up, halfHeight);
+    dx2 = scale(dx, 2.0f);
+    dy2 = scale(dy, 2.0f);
     _mm_store_ps(&out[4].x, sub(sub(add(scale(forward, farDistance), position), dx), dy).v);
     _mm_store_ps(&out[5].x, _mm_add_ps(dx2.v, out[4].simd));
     _mm_store_ps(&out[6].x, _mm_add_ps(dy2.v, out[4].simd));
@@ -281,58 +279,44 @@ void Renderer::PerspectiveCamera::GetFrustumPlanes(Math::Plane *planesOut)
 void Renderer::PerspectiveCamera::UnprojectScreenPoint(int x, int y, Math::Vector4f *nearPoint,
                                                        Math::Vector4f *farPoint)
 {
-    float aspect = GetAspectCorrection();
-    float yf = (float)y;
-    int h = viewport->GetHeight();
-    float yt = yf / (float)h;
-    float t1 = 1.0f - yt;
-    float fy = (float)((t1 - 0.5) * 2.0);
-    float xf = (float)x;
-    int w = viewport->GetWidth();
-    float xt = xf / (float)w;
-    float fx = (float)((xt - 0.5) * 2.0);
-    float nearD = (nearDistance == 0.0f) ? 0.1f : nearDistance;
-    float farD = (farDistance != 0.0f) ? farDistance : 0.1f;
-    float hf = (float)(fieldOfView * 0.5);
-    float tn = (float)tan((double)hf);
-    float halfHeight = nearD * tn;
-    float nw = halfHeight * aspectRatio * aspect;
+    float correction = GetAspectCorrection();
+    float pixelY = y;
+    int height = viewport->GetHeight();
+    float fractionY = pixelY / height;
+    float invertedY = 1.0f - fractionY;
+    float normalizedY = (invertedY - 0.5f) * 2.0f;
+    float pixelX = x;
+    int width = viewport->GetWidth();
+    float fractionX = pixelX / width;
+    float normalizedX = (fractionX - 0.5f) * 2.0f;
+    float nearDepth = (nearDistance == 0.0f) ? 0.1f : nearDistance;
+    float farDepth = (farDistance != 0.0f) ? farDistance : 0.1f;
+    float halfFov = fieldOfView * 0.5f;
+    float halfHeight = nearDepth * tan(halfFov);
+    float nearHalfWidth = halfHeight * aspectRatio * correction;
 
-    nearPoint->x = nw * fx;
-    nearPoint->y = halfHeight * fy;
-    nearPoint->z = -nearD;
-    hf = (float)(fieldOfView * 0.5);
-    float tf = (float)tan((double)hf);
-    halfHeight = farD * tf;
-    float fw = halfHeight * aspectRatio * aspect;
-    farPoint->x = fw * fx;
-    farPoint->y = halfHeight * fy;
-    farPoint->z = -farD;
+    nearPoint->x = nearHalfWidth * normalizedX;
+    nearPoint->y = halfHeight * normalizedY;
+    nearPoint->z = -nearDepth;
 
-    Math::Vector4f in;
-    Math::Vector4f out;
-    Math::Vector4f tmp;
-    in.x = nearPoint->x;
-    in.y = nearPoint->y;
-    in.z = nearPoint->z;
-    in.w = 1.0f;
-    Math::Vector4f *result = Math::Matrix4x4f::MultiplyVector4(&out, cameraToWorld, in);
-    tmp.x = result->x;
-    tmp.y = result->y;
-    tmp.z = result->z;
-    tmp.w = result->w;
-    tmp.NormalizeW();
-    nearPoint->v = tmp.v;
+    halfFov = fieldOfView * 0.5f;
+    halfHeight = farDepth * tan(halfFov);
+    float farHalfWidth = halfHeight * aspectRatio * correction;
+    farPoint->x = farHalfWidth * normalizedX;
+    farPoint->y = halfHeight * normalizedY;
+    farPoint->z = -farDepth;
 
-    in.x = farPoint->x;
-    in.y = farPoint->y;
-    in.z = farPoint->z;
-    in.w = 1.0f;
-    result = Math::Matrix4x4f::MultiplyVector4(&out, cameraToWorld, in);
-    tmp.x = result->x;
-    tmp.y = result->y;
-    tmp.z = result->z;
-    tmp.w = result->w;
-    tmp.NormalizeW();
-    farPoint->v = tmp.v;
+    Math::Vector4f result;
+    {
+        Math::Vector4f point(nearPoint->x, nearPoint->y, nearPoint->z, 1.0f);
+        Math::Vector4f world = *Math::Matrix4x4f::MultiplyVector4(&result, cameraToWorld, point);
+        world.NormalizeW();
+        nearPoint->v = world.v;
+    }
+    {
+        Math::Vector4f point(farPoint->x, farPoint->y, farPoint->z, 1.0f);
+        Math::Vector4f world = *Math::Matrix4x4f::MultiplyVector4(&result, cameraToWorld, point);
+        world.NormalizeW();
+        farPoint->v = world.v;
+    }
 }
