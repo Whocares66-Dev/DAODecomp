@@ -84,7 +84,7 @@ __forceinline eastl::basic_string<char>::basic_string(const this_type &source, s
     const char *first = source.begin() + position;
     if (count != npos && count < static_cast<size_type>(last - first))
         last = first + count;
-    AllocateSelf(static_cast<size_type>(last - first) + 1);
+    AllocateSelf(last - first + 1u);
     mpEnd = CharStringUninitializedCopy(first, last, mpBegin);
     *mpEnd = 0;
 }
@@ -200,9 +200,9 @@ __forceinline AchievementAward::AchievementAward()
     index = -1;
 }
 
-static AchievementManagerImpl *GetAchievementManager()
+static AchievementManagerImpl *GetAchievementManager(ServiceHubImpl *service = DAT_00C1D9E4)
 {
-    return static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    return static_cast<AchievementManagerImpl *>(service->GetManager0());
 }
 
 static void SetAwardIndex(AchievementAward &award, int i)
@@ -233,25 +233,6 @@ AchievementGrant::AchievementGrant()
     key[0] = 0;
     name[0] = 0;
     count = 0;
-}
-
-static __forceinline void AppendGroupEntries(GroupMap::iterator group, eastl::list<AchievementGrant> &out)
-{
-    for (DefinitionMap::iterator entry = group->second.entries.begin(); entry != group->second.entries.end();)
-    {
-        AchievementGrant data;
-        AssignText(data.key, entry->second.name);
-        AssignText(data.name, entry->second.key);
-        data.count = entry->second.count;
-        if (Fesl::IsOnline())
-        {
-            UserManager *users = DAT_00C1D9E4->GetManager5();
-            data.owner = AchievementService::Owner(users->GetCurrentUser()->GetUnk88());
-        }
-        data.SetDate(&entry->second.date);
-        out.push_back(data);
-        ++entry;
-    }
 }
 
 static AchievementDefinitionEntry *FindDefinition(GroupMap &groups, const char *key)
@@ -663,21 +644,6 @@ void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
     }
 }
 
-static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, char *out, char *storage)
-{
-    DefinitionMap::iterator entry = cursor->second.entries.begin();
-    DefinitionMap::iterator endEntry = cursor->second.entries.end();
-    DefinitionMap::iterator cursorEntry = entry;
-    for (; entry != endEntry; ++entry, ++cursorEntry)
-    {
-        if (cursorEntry->second.binary)
-        {
-            sprintf(storage, "%s;%s;%d@", cursorEntry->second.key, cursorEntry->second.name, cursorEntry->second.count);
-            strcat(out + 0x80, storage);
-        }
-    }
-}
-
 // FUNCTION: 0x00437C80
 void Fesl::AchievementManagerImpl::WriteLocalAchievementData(unsigned char *buffer, unsigned int size)
 {
@@ -692,7 +658,18 @@ void Fesl::AchievementManagerImpl::WriteLocalAchievementData(unsigned char *buff
         GroupMap::iterator cursor = group;
         for (; group != end; ++group, ++cursor)
         {
-            AppendEntriesLoop(cursor, out, storage);
+            DefinitionMap::iterator entry = cursor->second.entries.begin();
+            DefinitionMap::iterator endEntry = cursor->second.entries.end();
+            DefinitionMap::iterator cursorEntry = entry;
+            for (; entry != endEntry; ++entry, ++cursorEntry)
+            {
+                if (cursorEntry->second.binary)
+                {
+                    sprintf(storage, "%s;%s;%d@", cursorEntry->second.key, cursorEntry->second.name,
+                            cursorEntry->second.count);
+                    strcat(out + 0x80, storage);
+                }
+            }
         }
         __int64 checksum = FUN_00420BC0(out + 0x80, strlen(out + 0x80));
         sprintf(out, "%d;%I64d", 3, checksum);
@@ -1036,19 +1013,6 @@ static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int co
 {
     TransactorImpl *p = Fesl::GetAchievementService()->vf00();
     p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
-}
-
-static __forceinline bool SendAwardEntry(Fesl::AchievementAward *self, Fesl::AchievementDefinitionEntry *item)
-{
-    if (!item)
-        return false;
-    char buffer[256];
-    Fesl::TxnPacket fields(buffer, 256);
-    const char *value = item->key;
-    Fesl::AchievementManagerImpl *lookup = Fesl::GetAchievementManager();
-    Fesl::GetAchievementService()->UnsetAchievements(&fields, &self->owner, &value, 1, lookup->GetClient());
-    Fesl::GetAchievementService()->vf00()->SendToMember(&fields, self, &Fesl::AchievementAward::FUN_0043E640, 0, 10000);
-    return true;
 }
 
 // FUNCTION: 0x00439420 eastl::fixed_map<Fesl::AchievementGrant *,int,50,1,eastl::less<Fesl::AchievementGrant *>,eastl::allocator>::fixed_map
@@ -1550,8 +1514,23 @@ void AchievementManagerImpl::FUN_0043B390()
     granted.values.clear();
     for (GroupMap::iterator group = groups.begin(); group != groups.end(); ++group)
     {
-        if (group->second.indexed != 1)
-            AppendGroupEntries(group, granted.values);
+        if (group->second.indexed == 1)
+            continue;
+        for (DefinitionMap::iterator entry = group->second.entries.begin(); entry != group->second.entries.end();)
+        {
+            AchievementGrant data;
+            AssignText(data.key, entry->second.name);
+            AssignText(data.name, entry->second.key);
+            data.count = entry->second.count;
+            if (Fesl::IsOnline())
+            {
+                UserManager *users = DAT_00C1D9E4->GetManager5();
+                data.owner = AchievementService::Owner(users->GetCurrentUser()->GetUnk88());
+            }
+            data.SetDate(&entry->second.date);
+            granted.values.push_back(data);
+            ++entry;
+        }
     }
 }
 
@@ -2008,7 +1987,7 @@ void Fesl::AchievementGroupEntry::UpdateEntry(const Fesl::AchievementDefinitionE
     if (it != entries.end())
     {
         Fesl::AchievementDefinitionEntry *owner = &it->second;
-        *static_cast<Fesl::AttributedRecord *>(owner) = *input;
+        owner->AttributedRecord::operator=(*input);
         owner->awardIndex = input->awardIndex;
         owner->count = input->count;
         owner->date = input->date;
@@ -2383,7 +2362,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
             record.date = achievement.date;
             date = achievement.date;
             ServiceHubImpl *service = DAT_00C1D9E4;
-            static_cast<AchievementManagerImpl *>(service->GetManager0())->UpsertEntry(record);
+            GetAchievementManager(service)->UpsertEntry(record);
         }
         FUN_0041E7B0('ACHI', 'EVNG', 0);
         AchievementManagerImpl *object = GetAchievementManager();
@@ -2624,9 +2603,8 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         {
             if (!copy.count)
             {
-                ServiceHubImpl *hub = DAT_00C1D9E4;
                 copy.count = 1;
-                static_cast<AchievementManagerImpl *>(hub->GetManager0())->UpsertEntry(copy);
+                GetAchievementManager()->UpsertEntry(copy);
             }
             else
             {
@@ -2812,8 +2790,20 @@ void Fesl::AchievementAward::vf28()
     }
     AchievementManagerImpl *lookup0 = Fesl::GetAchievementManager();
     GroupMap::mapped_type *container = lookup0->FindGroup(name);
-    if (container && SendAwardEntry(this, container->GetEntryByIndex(index)))
-        return;
+    if (container)
+    {
+        AchievementDefinitionEntry *item = container->GetEntryByIndex(index);
+        if (item)
+        {
+            char buffer[256];
+            Fesl::TxnPacket fields(buffer, 256);
+            const char *value = item->key;
+            Fesl::AchievementManagerImpl *lookup = Fesl::GetAchievementManager();
+            GetAchievementService()->UnsetAchievements(&fields, &owner, &value, 1, lookup->GetClient());
+            GetAchievementService()->vf00()->SendToMember(&fields, this, &AchievementAward::FUN_0043E640, 0, 10000);
+            return;
+        }
+    }
     QueueAwardFailure(this, -715);
 }
 
@@ -3106,7 +3096,7 @@ void Fesl::AchievementManagerImpl::FUN_00440600(const char ***out, int *count)
 {
     RebuildGroupList();
     FUN_0043B6F0();
-    *count = static_cast<int>(groups.size());
+    *count = groups.size();
     const char **result =
         static_cast<const char **>(Allocator::GetInstance()->vf07_Allocate(*count * sizeof(const char *), 2));
     int i = 0;
@@ -3206,7 +3196,7 @@ void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *s)
     while (p != s->groups.end())
     {
         if (p->second.entries.size() == 0)
-            p = static_cast<GroupVector &>(s->groups).erase(p);
+            p = s->groups.GroupVector::erase(p);
         else
             ++p;
     }
