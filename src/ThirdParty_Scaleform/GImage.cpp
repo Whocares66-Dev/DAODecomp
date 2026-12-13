@@ -19,11 +19,16 @@ struct GImageColorMap
     } Entries[256];
 };
 
+static inline UByte PixelChannel(UInt32 pixel, UByte shift)
+{
+    return static_cast<UByte>(pixel >> shift);
+}
+
 // FUNCTION: 0x00419270
 void GImageBase::SetPixelRGBA(SInt x, SInt y, UInt32 color)
 {
-    const UInt column = static_cast<UInt>(x);
-    const UInt line = static_cast<UInt>(y);
+    const UInt column = x;
+    const UInt line = y;
     if (column >= Width || line >= Height)
         return;
     if (Format >= Image_DXT1)
@@ -41,15 +46,15 @@ void GImageBase::SetPixelRGBA(SInt x, SInt y, UInt32 color)
         break;
     }
     case Image_RGB_888:
-        row[column * 3] = static_cast<UByte>(color);
-        row[column * 3 + 1] = static_cast<UByte>(color >> 8);
-        row[column * 3 + 2] = static_cast<UByte>(color >> 16);
+        row[column * 3] = PixelChannel(color, 0);
+        row[column * 3 + 1] = PixelChannel(color, 8);
+        row[column * 3 + 2] = PixelChannel(color, 16);
         break;
     case Image_A_8:
-        row[column] = static_cast<UByte>(color >> 24);
+        row[column] = PixelChannel(color, 24);
         break;
     case Image_L_8:
-        row[column] = static_cast<UByte>(color);
+        row[column] = PixelChannel(color, 0);
         break;
     default:
         break;
@@ -93,6 +98,11 @@ UInt GImageBase::GetPitch(ImageFormat format, UInt width)
     return 0;
 }
 
+static inline UByte AverageRGB(UByte red, UByte green, UByte blue)
+{
+    return static_cast<UByte>((red + green + blue) / 3u);
+}
+
 // FUNCTION: 0x00419480
 static bool ConvertScanline(const UByte *src, UInt srcBitsPerPixel, GImage::ImageFormat srcFormat, UInt srcSize,
                             UByte *dst, UInt dstBitsPerPixel, GImage::ImageFormat dstFormat, UInt dstSize,
@@ -130,7 +140,7 @@ static bool ConvertScanline(const UByte *src, UInt srcBitsPerPixel, GImage::Imag
             for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
                  srcOffset += srcStride, dstOffset += dstStride)
             {
-                UByte alpha = static_cast<UByte>((src[srcOffset] + src[srcOffset + 1] + src[srcOffset + 2]) / 3u);
+                const UByte alpha = AverageRGB(src[srcOffset], src[srcOffset + 1], src[srcOffset + 2]);
                 dst[dstOffset] = alpha;
             }
             return true;
@@ -160,7 +170,7 @@ static bool ConvertScanline(const UByte *src, UInt srcBitsPerPixel, GImage::Imag
                 if (colorMap->HasAlpha)
                     alpha = entry.A;
                 else
-                    alpha = static_cast<UByte>((entry.R + entry.G + entry.B) / 3u);
+                    alpha = AverageRGB(entry.R, entry.G, entry.B);
                 dst[dstOffset] = alpha;
             }
             return true;
@@ -471,8 +481,8 @@ UByte *GImageBase::GetMipLevelData(UInt level, UInt *outWidth, UInt *outHeight, 
     for (UInt i = 0; i < level; ++i)
     {
         levelData += GetMipMapLevelSize(Format, width, height);
-        width = GTL::gmax(UInt32(1), width / 2);
-        height = GTL::gmax(UInt32(1), height / 2);
+        width = GTL::gmax<UInt32>(1, width / 2);
+        height = GTL::gmax<UInt32>(1, height / 2);
     }
     if (outWidth)
         *outWidth = width;
@@ -482,6 +492,18 @@ UByte *GImageBase::GetMipLevelData(UInt level, UInt *outWidth, UInt *outHeight, 
         *outPitch = GetPitch(Format, width);
     GASSERT(levelData < (pData + DataSize));
     return levelData < pData + DataSize ? levelData : 0;
+}
+
+static inline UInt32 ReadPixel24(const UByte *src)
+{
+    return src[0] | (src[1] << 8) | (src[2] << 16);
+}
+
+static inline void WriteRGB(UByte *dst, UInt32 pixel, UByte redShift, UByte greenShift, UByte blueShift)
+{
+    dst[2] = PixelChannel(pixel, blueShift);
+    dst[1] = PixelChannel(pixel, greenShift);
+    dst[0] = PixelChannel(pixel, redShift);
 }
 
 // FUNCTION: 0x00419AD0
@@ -510,25 +532,19 @@ bool PostProcessUDDSData(GImage *image, const GImage_DDSFormatDescr &ddsFormat)
                 {
                     for (UInt offset = 0, rowBytes = width * 3; offset < rowBytes; offset += 3)
                     {
-                        const UInt32 pixel = row[offset] | (static_cast<UInt32>(row[offset + 1]) << 8) |
-                                             (static_cast<UInt32>(row[offset + 2]) << 16);
-                        row[offset + 2] = static_cast<UByte>(pixel >> blueShift);
-                        row[offset + 1] = static_cast<UByte>(pixel >> greenShift);
-                        row[offset] = static_cast<UByte>(pixel >> redShift);
+                        const UInt32 pixel = ReadPixel24(row + offset);
+                        WriteRGB(row + offset, pixel, redShift, greenShift, blueShift);
                     }
                 }
                 else if (image->Format == GImage::Image_ARGB_8888)
                 {
                     for (UInt offset = 0, rowBytes = width * 4; offset < rowBytes; offset += 4)
                     {
-                        const UInt32 pixel = row[offset] | (static_cast<UInt32>(row[offset + 1]) << 8) |
-                                             (static_cast<UInt32>(row[offset + 2]) << 16) |
-                                             (static_cast<UInt32>(row[offset + 3]) << 24);
-                        row[offset + 2] = static_cast<UByte>(pixel >> blueShift);
-                        row[offset + 1] = static_cast<UByte>(pixel >> greenShift);
-                        row[offset] = static_cast<UByte>(pixel >> redShift);
+                        const UInt32 high = row[offset + 3];
+                        const UInt32 pixel = ReadPixel24(row + offset) | (high << 24);
+                        WriteRGB(row + offset, pixel, redShift, greenShift, blueShift);
                         if (ddsFormat.HasAlpha)
-                            row[offset + 3] = static_cast<UByte>(pixel >> alphaShift);
+                            row[offset + 3] = PixelChannel(pixel, alphaShift);
                         else
                             row[offset + 3] = 0xFF;
                     }
@@ -617,7 +633,7 @@ GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)
         in->SkipBytes(idLen);
 
     ImageFormat srcFormat;
-    SInt srcScanlineSize, dstScanlineSize;
+    UInt srcScanlineSize, dstScanlineSize;
     switch (bitsPerPixel)
     {
     case 8:
@@ -690,10 +706,7 @@ GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)
         UInt entryBytes = (colorMapEntrySize + 7) / 8;
         if (entryBytes * colorMap.NumEntries > sizeof(colorMap.Entries))
             return 0;
-        if (colorMapEntrySize == 32)
-            colorMap.HasAlpha = true;
-        else
-            colorMap.HasAlpha = false;
+        colorMap.HasAlpha = colorMapEntrySize == 32;
         for (UInt i = 0; i < colorMap.NumEntries; ++i)
         {
             colorMap.Entries[i].R = in->ReadUByte();
@@ -711,11 +724,12 @@ GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)
     {
         UByte *srcRow = 0;
         UByte rowBuffer[16384];
-        if (static_cast<UInt>(srcScanlineSize) > sizeof(rowBuffer))
+        if (srcScanlineSize > sizeof(rowBuffer))
             srcRow = static_cast<UByte *>(GALLOC(srcScanlineSize));
         else
             srcRow = rowBuffer;
 
+        const SInt bytesToRead = srcScanlineSize;
         int dstY = (imageDescriptor & 0x20) ? 0 : height - 1;
         UInt y;
         for (y = 0; y < height; y++)
@@ -726,7 +740,7 @@ GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)
                 row = dstRow;
             else
                 row = srcRow;
-            if (in->Read(row, srcScanlineSize) != srcScanlineSize)
+            if (in->Read(row, bytesToRead) != bytesToRead)
                 break;
 
             if (srcFormat == Image_ARGB_8888)

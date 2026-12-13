@@ -307,12 +307,13 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00419230	GMemory::Realloc	static	__stdcall	?Realloc@GMemory@@SGPAXPAXI@Z	void* __stdcall GMemory::Realloc(void* ptr, unsigned int newSize)	src/ThirdParty_Scaleform/0x00419230_GMemory_Realloc.cpp
 0x00419240	GMemory::Free	static	__stdcall	?Free@GMemory@@SGXPAX@Z	void __stdcall GMemory::Free(void* ptr)	src/ThirdParty_Scaleform/0x00419240_GMemory_Free.cpp
 0x00419260		free	__cdecl	?FUN_00419260@@YAHXZ	int FUN_00419260()	src/ThirdParty_Scaleform/0x00419260_FUN_00419260.cpp
-0x00419270		member	__thiscall	?FUN_00419270@GImageBase@@QAEXIII@Z	void GImageBase::FUN_00419270(unsigned x, unsigned y, unsigned color)	src/ThirdParty_Scaleform/0x00419270_FUN_00419270.cpp
+0x00419270	GImageBase::SetPixelRGBA	member	__thiscall	?SetPixelRGBA@GImageBase@@QAEXHHK@Z	void GImageBase::SetPixelRGBA(SInt x, SInt y, UInt32 color)	src/ThirdParty_Scaleform/GImage.cpp
 0x00419310	GImageBase::GetBytesPerPixel	static	__stdcall	?GetBytesPerPixel@GImageBase@@SGHH@Z	int __stdcall GImageBase::GetBytesPerPixel(int format)	src/ThirdParty_Scaleform/0x00419310_GImageBase_GetBytesPerPixel.cpp
 0x004193C0		free	__stdcall	?FUN_004193C0@@YGIII@Z	unsigned __stdcall FUN_004193C0(unsigned kind, unsigned value)	src/ThirdParty_Scaleform/0x004193C0_FUN_004193C0.cpp
+0x00419480		free	__cdecl	?ConvertScanline@@YA_NPBEIW4ImageFormat@GImageBase@@IPAEI1IPAUGImageColorMap@@@Z	static bool ConvertScanline(const UByte *src, UInt srcBitsPerPixel, GImage::ImageFormat srcFormat, UInt srcSize, UByte *dst, UInt dstBitsPerPixel, GImage::ImageFormat dstFormat, UInt dstSize, GImageColorMap *colorMap)	src/ThirdParty_Scaleform/GImage.cpp
 0x00419920		free	__fastcall	?FUN_00419920@@YIEI@Z	unsigned char __fastcall FUN_00419920(unsigned int v)	src/ThirdParty_Scaleform/0x00419920_FUN_00419920.cpp
-0x00419A00	GImageBase::GetMipLevelData	member	__thiscall	?GetMipLevelData@GImageBase@@QAEPAXIPAI00@Z	void* GImageBase::GetMipLevelData(unsigned level, unsigned* pWidth, unsigned* pHeight, unsigned* pPitch)	src/ThirdParty_Scaleform/0x00419A00_GImageBase_GetMipLevelData.cpp
-0x00419AD0		free	__cdecl	?FUN_00419AD0@@YA_NPADPAI@Z	bool FUN_00419AD0(char* image, unsigned* channels)	src/ThirdParty_Scaleform/0x00419AD0_FUN_00419AD0.cpp
+0x00419A00	GImageBase::GetMipLevelData	member	__thiscall	?GetMipLevelData@GImageBase@@QAEPAEIPAI00@Z	UByte *GImageBase::GetMipLevelData(UInt level, UInt *outWidth, UInt *outHeight, UInt *outPitch)	src/ThirdParty_Scaleform/GImage.cpp
+0x00419AD0		free	__cdecl	?PostProcessUDDSData@@YA_NPAVGImage@@ABUGImage_DDSFormatDescr@@@Z	bool PostProcessUDDSData(GImage *image, const GImage_DDSFormatDescr &ddsFormat)	src/ThirdParty_Scaleform/GImage.cpp
 0x00419CC0		member	__thiscall	??4?$garray@VGColor@@@std@@QAEXABV01@@Z	void GTL::garray<GColor>::operator=(const GTL::garray<GColor> &a)	src/ThirdParty_Scaleform/GImage.cpp
 0x00419CF0		free	__fastcall	?FUN_00419CF0@@YIXPAUData@@@Z	void __fastcall FUN_00419CF0(Data* p)	src/ThirdParty_Scaleform/0x00419CF0_FUN_00419CF0.cpp
 0x00419D50		member	__thiscall	??0Buffer@@QAE@ABU0@@Z	Buffer::Buffer(const Buffer& other)	src/ThirdParty_Scaleform/0x00419D50_FUN_00419D50.cpp
@@ -320,6 +321,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00419E60	GImage::GImage	member	__thiscall	??0GImage@@QAE@HII@Z	GImage::GImage(int format, unsigned width, unsigned height) throw()	src/ThirdParty_Scaleform/GImage.cpp
 0x00419EF0	GImage::~GImage	virtual	__thiscall	??1GImage@@UAE@XZ	GImage::~GImage()	src/ThirdParty_Scaleform/GImage.cpp
 0x00419F20	GImage::Create	static	__stdcall	?Create@GImage@@SGPAV1@HII@Z	GImage* __stdcall GImage::Create(int format, unsigned width, unsigned height)	src/ThirdParty_Scaleform/GImage.cpp
+0x00419F80	GImage::ReadTga	static	__stdcall	?ReadTga@GImage@@SGPAV1@PAVGFile@@W4ImageFormat@GImageBase@@@Z	GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)	src/ThirdParty_Scaleform/GImage.cpp
 0x0041A5B0	GImage::ReadJpeg	static	__stdcall	?ReadJpeg@GImage@@SGPAV1@PAVGFile@@@Z	GImage *__stdcall GImage::ReadJpeg(GFile *in)	src/ThirdParty_Scaleform/GImage.cpp
 0x0041A840	GLock::~GLock	member	__thiscall	??1GLock@@QAE@XZ	GLock::~GLock()	src/ThirdParty_Scaleform/0x0041A840_GLock_GLock.cpp
 0x0041A860		free	__fastcall	?FUN_0041A860@@YIXPAX0I@Z	void __fastcall FUN_0041A860(void* self, void*, unsigned value)	src/ThirdParty_Scaleform/0x0041A860_FUN_0041A860.cpp

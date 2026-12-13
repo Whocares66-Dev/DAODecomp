@@ -244,7 +244,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x00419210		ThirdParty:Scaleform	?FUN_00419210@@YAPAUAllocator@@XZ	free	__cdecl	4	?FUN_00419210@@YAPAUSysAlloc@@XZ
 0x00419250		ThirdParty:Scaleform	?FUN_00419250@@YGPAXIII@Z	free	__stdcall	1	
 0x00419970		ThirdParty:Scaleform	?FUN_00419970@@YGIIII@Z	free	__stdcall	3	
-0x00419F80		ThirdParty:Scaleform	?FUN_00419F80@@YGPAXPAUFile@@H@Z	free	__stdcall	1	
 0x0041A660		ThirdParty:Scaleform	?FUN_0041A660@@YGPAXPAUFile@@@Z	free	__stdcall	1	
 0x0041AAB0		ThirdParty:Scaleform	?FUN_0041AAB0@GStandardAllocator@@QAEXXZ	member	__thiscall	1	
 0x0041AED0		ThirdParty:Scaleform	?LoadItemList@ItemLocation@@QAEXPAXI@Z	member	__thiscall	2	

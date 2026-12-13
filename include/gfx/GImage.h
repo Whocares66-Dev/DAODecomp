@@ -95,8 +95,8 @@ class GImageBase
     void SetPixelRGBA(SInt x, SInt y, UInt32 color);
     void SetPixelRGBA(SInt xArg, SInt yArg, UByte rArg, UByte gArg, UByte bArg, UByte aArg)
     {
-        SetPixelRGBA(xArg, yArg,
-                     ((UInt32)rArg) | (((UInt32)gArg) << 8) | (((UInt32)bArg) << 16) | (((UInt32)aArg) << 24));
+        const UInt32 alpha = aArg;
+        SetPixelRGBA(xArg, yArg, rArg | (gArg << 8) | (bArg << 16) | (alpha << 24));
     }
 
     UPInt ComputeHash() const;
