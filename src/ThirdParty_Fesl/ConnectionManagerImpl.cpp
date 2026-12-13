@@ -2070,32 +2070,26 @@ ServiceHubImpl *FUN_0041E250();
 void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
 {
     pendingRequestId = 0;
-    SessionSettings *settings = &static_cast<ConnectionStateMachine *>(dispatcher)->session->settings;
+    const SessionSettings &settings = GetConnectionStateMachine()->session->settings;
     if (input->GetStatus() == 0)
     {
         LoginReply msg(input);
-        char *dst = static_cast<ConnectionStateMachine *>(dispatcher)->session->text46C;
-        __assume(dst != 0);
-        strncpy(dst, msg.encryptedLoginInfo, sizeof(msg.encryptedLoginInfo));
+        const char *encryptedLoginInfo = msg.encryptedLoginInfo;
+        CopyText(GetConnectionStateMachine()->session->text46C, encryptedLoginInfo, sizeof(msg.encryptedLoginInfo));
         UserManagerImpl *users = GetUserManager(FUN_0041E250());
         users->SetCurrentUser(msg.nuid, msg.userId);
-        char *sessionText = GetConnectionStateMachine()->sessionText;
-        __assume(sessionText != 0);
-        strncpy(sessionText, msg.lkey, sizeof(msg.lkey));
+        const char *loginKey = msg.lkey;
+        CopyText(GetConnectionStateMachine()->sessionText, loginKey, sizeof(msg.lkey));
         if (!GetConnectionStateMachine()->authBypassed)
         {
-            if (settings->names.shortText[0])
+            if (settings.names.shortText[0])
             {
                 ConnectionState12::Activation activation(2);
-                const char *p = settings->names.shortText;
-                if (!p)
-                    activation.name[0] = 0;
-                else
-                    strncpy(activation.name, p, sizeof(activation.name));
+                CopyText(activation.name, settings.names.shortText, sizeof(activation.name));
                 dispatcher->EnterState(12, &activation);
                 return;
             }
-            if (settings->mode == 0 || settings->mode == 1)
+            if (settings.mode == 0 || settings.mode == 1)
             {
                 FUN_00433F20(-220);
                 return;
@@ -2175,13 +2169,11 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
         char *text = replySession->AllocTermsOfService(len);
         if (text)
             reply.packet->GetString("tos", text, len);
-        char *__restrict destination = GetConnectionStateMachine()->tosVersion;
-        strncpy(destination, reply.version, sizeof(reply.version));
+        const char *version = reply.version;
+        CopyText(GetConnectionStateMachine()->tosVersion, version, sizeof(reply.version));
         ConnectionStateMachine *owner = GetConnectionStateMachine();
-        ConnectionSession *__restrict session = owner->session;
-        char *terms = session->termsOfService;
-        if (!terms)
-            terms = "";
+        const ConnectionSession *session = owner->session;
+        char *terms = session->termsOfService ? session->termsOfService : "";
         owner->GetListeners()->Notify1(&Fesl::ConnectionListener::OnTermsOfServiceReceived, terms);
     }
     else
