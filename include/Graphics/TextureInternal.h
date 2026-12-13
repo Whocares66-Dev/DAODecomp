@@ -2,7 +2,10 @@
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 struct tagRECT;
-namespace Graphics { class RenderTarget; }
+namespace Graphics
+{
+class RenderTarget;
+}
 namespace Multithreading
 {
 class Mutex;
@@ -47,13 +50,13 @@ class TextureInternal : public General::Token, public IMemoryFootprint
     virtual int GetPool()
     {
         return -1;
-    }                                                          // slot 9, -1 here; 2-D textures and cube maps
+    } // slot 9, -1 here; 2-D textures and cube maps
     virtual int GetBytesPerPixel() = 0;                        // slot 10
     virtual int vf2C();                                        // slot 11, returns format (+0x10) as slot 8 does
     virtual bool WriteLevel(void *src, int level, int unused); // slot 12
-    virtual bool ReadRect(int *rect, char *buffer, int level,
+    virtual bool ReadRect(const tagRECT *rect, char *buffer, int level,
                           int unused); // slot 13
-    virtual bool WriteRect(int *rect, char *buffer, int level,
+    virtual bool WriteRect(const tagRECT *rect, char *buffer, int level,
                            int unused); // slot 14
     virtual bool CopyRectFrom(Texture2D *source, const tagRECT *sourceRect, const tagRECT *destinationRect, int level,
                               int unused); // slot 15, 0x00554500
@@ -63,7 +66,7 @@ class TextureInternal : public General::Token, public IMemoryFootprint
     virtual Graphics::RenderTarget *GetNativeTexture()
     {
         return nativeTexture;
-    }                                                                       // slot 18, nativeTexture (+0x14)
+    } // slot 18, nativeTexture (+0x14)
     virtual void CollectResourceFootprint(MemoryFootprintTally *tally) = 0; // slot 19
     virtual bool HasDeviceTexture() = 0;                                    // slot 20
 
@@ -73,13 +76,13 @@ class TextureInternal : public General::Token, public IMemoryFootprint
     void SetFormat(int value);    // a folded setter of +0x10 (folded set dword 0x10)
     unsigned int GetLevels();     // 0x007B51E0 (folded get dword 0x8)
 
-    unsigned levels;              // +0x08
-    int kind;                     // +0x0C, 1 Texture2D, 2 TextureCubeMap, 3 TextureVolume
-    int format;                   // +0x10, the engine's format index
-    Graphics::RenderTarget *nativeTexture;          // +0x14
-    int registeredMemory;         // +0x18
-    bool flag1C;                  // +0x1C
-    Multithreading::Mutex *mutex; // +0x20
+    unsigned levels;                       // +0x08
+    int kind;                              // +0x0C, 1 Texture2D, 2 TextureCubeMap, 3 TextureVolume
+    int format;                            // +0x10, the engine's format index
+    Graphics::RenderTarget *nativeTexture; // +0x14
+    int registeredMemory;                  // +0x18
+    bool flag1C;                           // +0x1C
+    Multithreading::Mutex *mutex;          // +0x20
     static int s_totalTextureBytes;
 };
 } // namespace Graphics

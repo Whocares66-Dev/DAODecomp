@@ -179,7 +179,7 @@ bool Graphics::Texture2D::WriteLevel(void *src, int level, int unused)
 
 // From src/Rendering/0x005548C0_Graphics_Texture2D_ReadRect.cpp
 // FUNCTION: 0x005548C0
-bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unused)
+bool Graphics::Texture2D::ReadRect(const tagRECT *rect, char *buffer, int level, int unused)
 {
     Graphics::LockedRect lr;
     RECT lockRect;
@@ -195,12 +195,12 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
         return false;
     }
     int pixel = GetBytesPerPixel();
-    int count = (rect[2] - rect[0] + 1) * pixel;
+    int count = (rect->right - rect->left + 1) * pixel;
     ECBase::ECString text;
-    for (int y = rect[1]; y <= rect[3]; ++y)
+    for (int y = rect->top; y <= rect->bottom; ++y)
     {
-        char *src = bits + lr.Pitch * y + rect[0] * pixel;
-        char *dest = buffer + (y - rect[1]) * count;
+        char *src = bits + lr.Pitch * y + rect->left * pixel;
+        char *dest = buffer + (y - rect->top) * count;
         memcpy(dest, src, count);
     }
     UnlockLevel(level);
@@ -209,7 +209,7 @@ bool Graphics::Texture2D::ReadRect(int *rect, char *buffer, int level, int unuse
 
 // From src/Rendering/0x00554A10_Graphics_Texture2D_WriteRect.cpp
 // FUNCTION: 0x00554A10
-bool Graphics::Texture2D::WriteRect(int *rect, char *buffer, int level, int unused)
+bool Graphics::Texture2D::WriteRect(const tagRECT *rect, char *buffer, int level, int unused)
 {
     RECT area;
     LockedRect lr;
@@ -225,15 +225,15 @@ bool Graphics::Texture2D::WriteRect(int *rect, char *buffer, int level, int unus
         return false;
     }
     int scene = GetBytesPerPixel();
-    int count = (rect[2] - rect[0] + 1) * scene;
-    int y = rect[1];
-    if (y <= rect[3])
+    int count = (rect->right - rect->left + 1) * scene;
+    int y = rect->top;
+    if (y <= rect->bottom)
     {
         do
         {
-            memcpy(bits + rect[0] * scene + y * lr.Pitch, buffer + (y - rect[1]) * count, count);
+            memcpy(bits + rect->left * scene + y * lr.Pitch, buffer + (y - rect->top) * count, count);
             ++y;
-        } while (y <= rect[3]);
+        } while (y <= rect->bottom);
     }
     UnlockLevel(level);
     return true;
@@ -332,13 +332,13 @@ bool Graphics::TextureInternal::LockTopLevel(int *, int *, int *, void **)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
-bool Graphics::TextureInternal::ReadRect(int *, char *, int, int)
+bool Graphics::TextureInternal::ReadRect(const tagRECT *, char *, int, int)
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
-bool Graphics::TextureInternal::WriteRect(int *, char *, int, int)
+bool Graphics::TextureInternal::WriteRect(const tagRECT *, char *, int, int)
 {
     return 0;
 }

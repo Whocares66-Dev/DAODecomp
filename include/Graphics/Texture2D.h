@@ -17,9 +17,9 @@ class Texture2D : public TextureInternal
     virtual int GetPool() = 0;   // slot 9
     virtual bool WriteLevel(void *src, int level,
                             int unused); // slot 12, 0x00554800
-    virtual bool ReadRect(int *rect, char *buffer, int level,
+    virtual bool ReadRect(const tagRECT *rect, char *buffer, int level,
                           int unused); // slot 13, 0x005548C0
-    virtual bool WriteRect(int *rect, char *buffer, int level,
+    virtual bool WriteRect(const tagRECT *rect, char *buffer, int level,
                            int unused); // slot 14, 0x00554A10
     virtual bool CopyRectFrom(Texture2D *source, const tagRECT *sourceRect, const tagRECT *destinationRect, int level,
                               int unused); // slot 15, 0x00554B10
