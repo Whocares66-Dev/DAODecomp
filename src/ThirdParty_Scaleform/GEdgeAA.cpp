@@ -68,12 +68,11 @@ void GEdgeAA::correctCrossIntersection(const VertexType &iniVer, const MeshTriTy
 
     GCoordType x, y;
     GCoordType epsilon =
-        (fabsf(iniVer.x - newVer->x) + fabsf(iniVer.y - newVer->y) + fabsf(v1.x - v2.x) + fabsf(v1.y - v2.y)) *
-        (GCoordType)0.01; // the exe scales by 0.01f here, not G_IntersectionEpsilonAA
+        (fabsf(iniVer.x - newVer->x) + fabsf(iniVer.y - newVer->y) + fabsf(v1.x - v2.x) + fabsf(v1.y - v2.y)) * 0.01f;
     if (GMath2D::CalcIntersection(iniVer, *newVer, v1, v2, &x, &y, epsilon))
     {
-        x += (iniVer.x - x) * (GCoordType)0.25;
-        y += (iniVer.y - y) * (GCoordType)0.25;
+        x += (iniVer.x - x) * 0.25f;
+        y += (iniVer.y - y) * 0.25f;
         newVer->x = x;
         newVer->y = y;
     }
