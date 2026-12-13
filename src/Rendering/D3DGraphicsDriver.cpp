@@ -500,9 +500,9 @@ Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromSour
 }
 
 // FUNCTION: 0x00868CF0
-void D3DDriver::D3DGraphicsDriver::SetPixelShader(Graphics::Shader *obj_)
+void D3DDriver::D3DGraphicsDriver::SetPixelShader(Graphics::Shader *shader)
 {
-    D3DPixelShader *obj = static_cast<D3DPixelShader *>(obj_);
+    D3DPixelShader *obj = static_cast<D3DPixelShader *>(shader);
     IDirect3DPixelShader9 *pixelShader = obj->GetD3DPixelShader();
     stateCache.SetPixelShader(pixelShader, false);
 }
@@ -515,11 +515,10 @@ void D3DDriver::D3DGraphicsDriver::SetVertexShader(Graphics::Shader *obj)
 }
 
 // FUNCTION: 0x00868D30
-void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader_)
+void D3DDriver::D3DGraphicsDriver::DestroyShader(Graphics::Shader *shader)
 {
-    Graphics::Shader *shader = shader_;
     if (shader->vf04() == 1)
-        delete static_cast<D3DPixelShader *>(shader_);
+        delete static_cast<D3DPixelShader *>(shader);
     else
         delete shader;
 }
@@ -552,22 +551,24 @@ void D3DDriver::D3DGraphicsDriver::SetPixelShaderConstantsInt(int startRegister,
 void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, void *data, int count, bool vertex,
                                                       bool isFloat)
 {
+    const float *floatData = static_cast<const float *>(data);
+    const int *intData = static_cast<const int *>(data);
     if (vertex)
     {
         if (isFloat)
         {
-            device->SetVertexShaderConstantF(startRegister, static_cast<const float *>(data), count);
+            device->SetVertexShaderConstantF(startRegister, floatData, count);
             return;
         }
-        device->SetVertexShaderConstantI(startRegister, static_cast<const int *>(data), count);
+        device->SetVertexShaderConstantI(startRegister, intData, count);
         return;
     }
     if (isFloat)
     {
-        device->SetPixelShaderConstantF(startRegister, static_cast<const float *>(data), count);
+        device->SetPixelShaderConstantF(startRegister, floatData, count);
         return;
     }
-    device->SetPixelShaderConstantI(startRegister, static_cast<const int *>(data), count);
+    device->SetPixelShaderConstantI(startRegister, intData, count);
 }
 
 const D3DPRIMITIVETYPE D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {
@@ -1326,6 +1327,11 @@ Graphics::IndexRenderStream *D3DDriver::D3DGraphicsDriver::CreateIndexStream(con
     return new D3DIndexStreamDriver(ib, size, usage, fmt, initial, this);
 }
 
+static inline float AspectCorrection(float displayWidth, float bufferWidth, float displayHeight, float bufferHeight)
+{
+    return (displayWidth / bufferWidth) / (displayHeight / bufferHeight);
+}
+
 // FUNCTION: 0x0086A500
 void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
 {
@@ -1345,16 +1351,13 @@ void D3DDriver::D3DGraphicsDriver::UpdateAspectCorrection()
             if ((displayMode.dmFields & DM_DISPLAYORIENTATION) != 0)
             {
                 if (displayMode.dmOrientation == 0 || displayMode.dmOrientation == 2)
-                    correction = (static_cast<float>(displayMode.dmPelsWidth) / w) /
-                                 (static_cast<float>(displayMode.dmPelsHeight) / h);
+                    correction = AspectCorrection(displayMode.dmPelsWidth, w, displayMode.dmPelsHeight, h);
                 else
-                    correction = (static_cast<float>(displayMode.dmPelsHeight) / h) /
-                                 (static_cast<float>(displayMode.dmPelsWidth) / w);
+                    correction = AspectCorrection(displayMode.dmPelsHeight, h, displayMode.dmPelsWidth, w);
             }
             else
             {
-                correction = (static_cast<float>(displayMode.dmPelsWidth) / w) /
-                             (static_cast<float>(displayMode.dmPelsHeight) / h);
+                correction = AspectCorrection(displayMode.dmPelsWidth, w, displayMode.dmPelsHeight, h);
             }
         }
     }
@@ -1374,7 +1377,6 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(ECBase::ECDynArray<Re
 {
     typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
     Streams &streams = *streamList;
-    D3DBatch *batch = 0;
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
@@ -1385,7 +1387,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(ECBase::ECDynArray<Re
     D3DPRIMITIVETYPE type = s_primitiveTypeToD3D[primitiveType];
     unsigned primitiveCount = GetPrimitiveCount(vertexCount, type);
     D3DVertexDeclaration *declaration = new D3DVertexDeclaration(declarationElements, device, this);
-    batch = new D3DBatch(4, primitiveCount, type, firstVertex, declaration, false);
+    D3DBatch *batch = new D3DBatch(4, primitiveCount, type, firstVertex, declaration, false);
     batch->vertexStreamMask = mask;
     unsigned streamCount = streams.InlineSize();
     for (unsigned i = 0; i < streamCount; ++i)
