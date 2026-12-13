@@ -515,12 +515,15 @@ float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile pro
 // FUNCTION: 0x0079D000
 float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *properties)
 {
-    float values[3];
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_MAGIC, values[1]);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER, values[0]);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE, values[2]);
-    float &bonus = values[2];
-    bonus = (((values[1] - 10.0) + (values[0] - 10.0)) + bonus) - 10.0;
+    float attributes[3];
+    float &willpower = attributes[0];
+    float &magic = attributes[1];
+    float &intelligence = attributes[2];
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_MAGIC, magic);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER, willpower);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE, intelligence);
+    float &bonus = intelligence;
+    bonus = (((magic - 10.0) + (willpower - 10.0)) + intelligence) - 10.0;
     bonus *= 0.5;
     return bonus;
 }
@@ -529,12 +532,15 @@ float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *p
 // FUNCTION: 0x0079D0F0
 float __cdecl DerivedFunctionality::Formula_ResistancePhysical(CreatureProperties *properties)
 {
-    float values[3];
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH, values[1]);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION, values[0]);
-    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY, values[2]);
-    float &bonus = values[2];
-    bonus = ((values[1] - 10.0) + (values[0] - 10.0)) + (bonus - 10.0);
+    float attributes[3];
+    float &constitution = attributes[0];
+    float &strength = attributes[1];
+    float &dexterity = attributes[2];
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH, strength);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION, constitution);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY, dexterity);
+    float &bonus = dexterity;
+    bonus = ((strength - 10.0) + (constitution - 10.0)) + (dexterity - 10.0);
     bonus *= 0.5;
     return bonus;
 }
