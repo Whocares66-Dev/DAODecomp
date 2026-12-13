@@ -47,8 +47,7 @@ class ExploredAreaMap
     int bitsSize;                              // +0x14
     int width;                                 // +0x18
     int height;                                // +0x1C
-    int lastCellX;                             // +0x20
-    int lastCellY;                             // +0x24
+    int lastCell[2];                           // +0x20
     MinimapRenderOperation *renderOperation;   // +0x28
     MinimapRefreshOperation *refreshOperation; // +0x2C
 };

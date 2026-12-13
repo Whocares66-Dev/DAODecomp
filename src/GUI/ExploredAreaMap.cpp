@@ -15,8 +15,6 @@
 #include "Game/ScriptConstants.h"
 #include "GUI/GUIMain.h"
 
-#pragma intrinsic(_ReadWriteBarrier)
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientOptions *g_ClientOptions;
 
@@ -25,8 +23,8 @@ void ExploredAreaMap::Init(float worldLeft, float worldTop, float worldRight, fl
 {
     left = worldLeft;
     bottom = worldBottom;
-    lastCellX = -1;
-    lastCellY = -1;
+    lastCell[0] = -1;
+    lastCell[1] = -1;
     right = worldRight;
     top = worldTop;
     width = (worldRight - worldLeft) / 6.0;
@@ -139,19 +137,15 @@ void MinimapRenderOperation::Execute()
 ExploredAreaMap::ExploredAreaMap()
 {
     left = 0.0f;
-    _ReadWriteBarrier();
     bottom = 0.0f;
     bits = 0;
-    _ReadWriteBarrier();
     right = 0.0f;
     bitsSize = 0;
-    _ReadWriteBarrier();
     top = 0.0f;
     width = 0;
     height = 0;
-    _ReadWriteBarrier();
-    lastCellX = 0;
-    lastCellY = 0;
+    for (int i = 0; i < 2; ++i)
+        lastCell[i] = 0;
     renderOperation = new MinimapRenderOperation;
     refreshOperation = new MinimapRefreshOperation;
     g_graphics->AddEndFrameTask(refreshOperation);
@@ -310,10 +304,10 @@ void ExploredAreaMap::MarkPosition(const float *position)
     cell[0] = 0;
     cell[1] = 0;
     WorldToCell(position, cell);
-    if (cell[0] != lastCellX || cell[1] != lastCellY)
+    if (cell[0] != lastCell[0] || cell[1] != lastCell[1])
     {
-        lastCellY = cell[1];
-        lastCellX = cell[0];
+        lastCell[1] = cell[1];
+        lastCell[0] = cell[0];
         MarkCell(cell);
     }
 }
@@ -355,8 +349,8 @@ void MinimapRenderOperation::Restore()
 void ExploredAreaMap::MakeCurrent()
 {
     s_current = this;
-    lastCellX = -1;
-    lastCellY = -1;
+    lastCell[0] = -1;
+    lastCell[1] = -1;
     RequestMaskRepaint();
 }
 
