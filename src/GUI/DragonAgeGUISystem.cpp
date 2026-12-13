@@ -788,12 +788,17 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const UpdateFloatyLayerStageSizeMess
     return true;
 }
 
+static inline GUI::GUIJournal *JournalScene(GUI::GUISystem &gui)
+{
+    return static_cast<GUI::GUIJournal *>(gui.Scene(ScriptConst::GUI_JOURNAL));
+}
+
 // From
 // src/GUI/0x00606860_GUI_DragonAgeGUISystem_HandleMessage_GoToQuestMessage.cpp
 // FUNCTION: 0x00606860
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &message)
 {
-    GUIJournal *journal = static_cast<GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
+    GUIJournal *journal = JournalScene(*this);
     if (journal != 0)
     {
         journal->GoToQuest(message.text, message.flag);
@@ -807,7 +812,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &messa
 // FUNCTION: 0x00606910
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &message)
 {
-    GUIJournal *journal = static_cast<GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
+    GUIJournal *journal = JournalScene(*this);
     if (journal != 0)
     {
         journal->GoToCodex(message.text);
@@ -821,7 +826,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &messa
 // FUNCTION: 0x006069C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessage &message)
 {
-    GUIJournal *journal = static_cast<GUIJournal *>(Scene(ScriptConst::GUI_JOURNAL));
+    GUIJournal *journal = JournalScene(*this);
     if (journal != 0)
     {
         journal->GoToJournalPRCTab(message.name);
@@ -2236,6 +2241,11 @@ bool GUI::DragonAgeGUISystem::Initialize(ECBase::ECString *arg)
     return initialized;
 }
 
+static inline bool IsContainerInventory(GUI::GUIScene *scene)
+{
+    return static_cast<GUI::GUIInventory *>(scene)->isContainer.Get();
+}
+
 static __forceinline void SendSceneTutorial(int eventType)
 {
     if (g_clientExoApp->GetModule() && g_clientExoApp->GetModule()->tutorialControl)
@@ -2248,13 +2258,13 @@ static __forceinline void SendSceneTutorial(int eventType)
 static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int sceneId)
 {
 
-    if (sceneId != -1)
+    if (sceneId != InvalidSceneId)
     {
         if (sceneId == ScriptConst::GUI_LOGIN && EclipseGame::Get()->GetOnlineFeatures()->serverClosed == 1)
         {
             PopupData popup;
             popup.first.SetStringId(0x71df0);
-            popup.showInputBox = 0;
+            popup.showInputBox = false;
             popup.locs28[0].SetStringId(0x4f76b);
             popup.slots[0].Assign(L"GUI.DialogBoxClosed");
             gui->ShowPopup(&popup);
@@ -2274,20 +2284,19 @@ static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int s
                     CScriptEvent *event = new CScriptEvent;
                     event->type = ScriptConst::EVENT_TYPE_GUI_OPENED;
                     event->creator = moduleId;
-                    if (sceneId == ScriptConst::GUI_INVENTORY &&
-                        static_cast<GUI::GUIInventory *>(scene)->isContainer.Get())
+                    if (sceneId == ScriptConst::GUI_INVENTORY && IsContainerInventory(scene))
                         event->SetInteger(0, ScriptConst::GUI_CONTAINER_INVENTORY);
                     else
                         event->SetInteger(0, sceneId);
 
                     AIMaster *ai = g_clientExoApp->aiMaster;
                     if (ai)
-                        ai->DeliverNow(moduleId, moduleId, 10, event);
+                        ai->DeliverNow(moduleId, moduleId, AIEventKindScript, event);
                 }
 
                 if (sceneId == ScriptConst::GUI_INVENTORY)
                 {
-                    if (!static_cast<GUI::GUIInventory *>(scene)->isContainer.Get())
+                    if (!IsContainerInventory(scene))
                         SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_INVENTORY_OPENED);
                 }
                 else if (sceneId == ScriptConst::GUI_LEVEL_UP)
@@ -2327,6 +2336,29 @@ void GUI::DragonAgeGUISystem::SetShowBookBack(bool show)
     g_clientExoApp->screenFade->SetBlurState(!show);
 }
 
+static inline GameModeGUI *GetGUIMode(GameModeController *controller)
+{
+    return static_cast<GameModeGUI *>(controller->modes[ScriptConst::GM_GUI]);
+}
+
+static inline bool FinishGUIMode(GameModeController *controller)
+{
+    GameModeGUI *mode = GetGUIMode(controller);
+    if (mode)
+    {
+        mode->SetFinished();
+        return true;
+    }
+    return false;
+}
+
+static inline void SetGUIScreen(GameModeController *controller, int screenId)
+{
+    GameModeGUI *mode = GetGUIMode(controller);
+    if (mode)
+        mode->SetScreen(screenId);
+}
+
 // From src/GUI/0x0060B200_GUI_DragonAgeGUISystem_FinishFullScreenGUIForMode.cpp
 // FUNCTION: 0x0060B200
 void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()
@@ -2335,11 +2367,7 @@ void GUI::DragonAgeGUISystem::FinishFullScreenGUIForMode()
     switch (gmc->currentMode)
     {
     case ScriptConst::GM_GUI: {
-        GameModeGUI *gui = static_cast<GameModeGUI *>(gmc->modes[ScriptConst::GM_GUI]);
-        if (gui != 0)
-        {
-            gui->SetFinished();
-        }
+        FinishGUIMode(gmc);
         break;
     }
     case ScriptConst::GM_CHARGEN: {
@@ -2375,11 +2403,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::SetFullScreenGUIMessage &mes
             }
         }
         g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
-        GameModeGUI *gm = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI]);
-        if (gm != 0)
-        {
-            gm->SetScreen(screenId);
-        }
+        SetGUIScreen(g_clientExoApp->gameModeController, screenId);
     }
     else
     {
@@ -2514,20 +2538,22 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowItemSplitDialogMess
     return true;
 }
 
+static inline CCCreature *CharGenCreature(GUI::GUISystem &gui)
+{
+    GUI::GUICharGen *scene = dynamic_cast<GUI::GUICharGen *>(gui.Scene(ScriptConst::GUI_CHAR_GEN));
+    return scene ? scene->paperdoll110->paperCreature.Get() : 0;
+}
+
 // From
 // src/GUI/0x0060B9C0_GUI_DragonAgeGUISystem_HandleMessage_SetSoundSetMessage.cpp
 // FUNCTION: 0x0060B9C0
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::SetSoundSetMessage &message)
 {
-    GUICharGen *g = dynamic_cast<GUICharGen *>(Scene(ScriptConst::GUI_CHAR_GEN));
-    if (g != 0)
+    CCCreature *creature = CharGenCreature(*this);
+    if (creature)
     {
-        CCCreature *c = g->paperdoll110->paperCreature.Get();
-        if (c != 0)
-        {
-            c->ForScript_SetSoundSet(&message.name, false);
-            return true;
-        }
+        creature->ForScript_SetSoundSet(&message.name, false);
+        return true;
     }
     return false;
 }
@@ -2537,15 +2563,11 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::SetSoundSetMessage &message)
 // FUNCTION: 0x0060BA20
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::TestSoundSetMessage &message)
 {
-    GUICharGen *g = dynamic_cast<GUICharGen *>(Scene(ScriptConst::GUI_CHAR_GEN));
-    if (g != 0)
+    CCCreature *creature = CharGenCreature(*this);
+    if (creature)
     {
-        CCCreature *creature = g->paperdoll110->paperCreature.Get();
-        if (creature != 0)
-        {
-            creature->PlaySoundSet(message.soundSetId, 1.0f, true);
-            return true;
-        }
+        creature->PlaySoundSet(message.soundSetId, 1.0f, true);
+        return true;
     }
     return false;
 }
@@ -2554,7 +2576,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::TestSoundSetMessage &me
 // FUNCTION: 0x0060BA80
 bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
 {
-    GameModeGUI *gm;
     bool result = false;
     if (popupPending)
     {
@@ -2567,10 +2588,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
             mode != ScriptConst::GM_DEAD)
         {
             g_clientExoApp->SetGameMode(ScriptConst::GM_GUI, 0, 0);
-            gmc = g_clientExoApp->gameModeController;
-            gm = static_cast<GameModeGUI *>(gmc->modes[ScriptConst::GM_GUI]);
-            if (gm)
-                gm->SetScreen(ScriptConst::GUI_POPUP_LAYER);
+            SetGUIScreen(g_clientExoApp->gameModeController, ScriptConst::GUI_POPUP_LAYER);
         }
         GUI::ShowDialogBoxMessage msg;
         Messages::Send(&msg, this);
@@ -2636,8 +2654,8 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
     }
     else
     {
-        bool fullScreenPanelShown =
-            (gameMode == ScriptConst::GM_GUI || gameMode == ScriptConst::GM_CHARGEN) && (char)IsFullScreenPanelShown();
+        bool fullScreenPanelShown = (gameMode == ScriptConst::GM_GUI || gameMode == ScriptConst::GM_CHARGEN) &&
+                                    (IsFullScreenPanelShown() & 0xff);
         bool dialogShown = gameMode == ScriptConst::GM_GUI && dialogBoxUp;
         bool loadingSave = false;
         if (gameMode == ScriptConst::GM_LOADING)
@@ -3330,13 +3348,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::HideGUIScreenMessage &messag
         HideAndUnstack(id);
         if (fullScreens.empty())
         {
-            GameModeGUI *gui =
-                static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI]);
-            if (gui != 0)
-            {
-                gui->SetFinished();
-                return true;
-            }
+            return FinishGUIMode(g_clientExoApp->gameModeController);
         }
     }
     return false;
@@ -3351,11 +3363,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::DialogBoxClosedMessage 
     fullScreens.RemoveValue(id);
     if (fullScreens.empty())
     {
-        GameModeGUI *gui = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI]);
-        if (gui != 0)
-        {
-            gui->SetFinished();
-        }
+        FinishGUIMode(g_clientExoApp->gameModeController);
     }
     dialogBoxUp = false;
     return true;
@@ -4009,64 +4017,64 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
         (*highlights)[i] = new HighlightInfo();
     }
 
-    AddScene(0, new GUICharacterRecord());
-    AddScene(1, new GUICharGen());
-    AddScene(0x2e, new GUILevelUp());
-    AddScene(3, new GUIScene(L"ContextMenu", L"contextmenu", 7, 0, 0));
-    AddScene(4, new GUIConversation());
-    AddScene(0x30, new GUIScene(L"Slideshow", L"Slideshow", 5, 0, 0));
-    AddScene(5, new GUICutscene());
-    AddScene(6, new GUIScene(L"Debug", L"Debug", 8, 0, 0));
-    AddScene(7, new GUIMain());
-    AddScene(8, new GUIInventory());
-    AddScene(0x25, new GUIItemUpgrade());
-    AddScene(9, new GUIJournal());
-    AddScene(10, new GUISpellsTalents());
-    AddScene(0xd, new GUISkills());
-    AddScene(0xe, new GUILoading());
-    AddScene(0xf, new GUIMap());
-    AddScene(0x10, new GUIWorldMap());
-    AddScene(0x11, new GUIOptions());
-    AddScene(0x12, new GUIStartMenu());
-    AddScene(0x13, new GUIDeath());
-    AddScene(0x14, new GUIMainMenu());
-    AddScene(0x15, new GUISaveLoad());
-    AddScene(0x16, new GUIChanters());
-    AddScene(0x17, new GUITactics());
-    AddScene(0x18, new GUIGeneralScoreboard());
-    AddScene(0x19, new GUIChampionshipScoreboard());
-    AddScene(0x1a, new GUITournamentScoreboard());
-    AddScene(0x1b, new GUIPartyPicker());
-    AddScene(0x1c, new GUIArmyControl());
-    AddScene(0x1d, new GUIDebugOptions());
-    AddScene(0x1e, new GUIPopupLayer());
-    AddScene(0x1f, new GUIScene(L"FadeMap", L"FadeMap", 3, 0, 0));
-    AddScene(0x20, new GUIStore());
-    AddScene(0x21, new GUILightLoading());
-    AddScene(0x22, new GUIFadeToBlackLoading());
-    AddScene(0x23, new GUICustomLoading());
-    AddScene(0x24, new GUIScene(L"Saving", L"SaveScreen", 8, 6, 0x20));
-    AddScene(0x26, new GUICrafting());
-    AddScene(0x27, new GUILogin());
-    AddScene(0x28, new GUIScene(L"NavBar", L"NavBar", 4, 0, 0));
-    AddScene(0x29, new GUIScene(L"Quickbar", L"Quickbar", 4, 0, 0));
-    AddScene(0x2a, new GUIScene(L"Minimap", L"Minimap", 1, 0, 0));
-    AddScene(0x2b, new GUIScene(L"Portraits", L"Portraits", 1, 0, 0));
-    AddScene(0x2c, new GUIScene(L"Notifications", L"Notifications", 7, 0, 0));
-    AddScene(0x2d, new GUITooltips());
-    AddScene(0x2f, new GUIFloatyLayer());
-    AddScene(0x31, new GUIScene(L"LoginConnecting", L"LoginConnecting", 7, 0, 0x20));
-    AddScene(0x32, new GUIPurchaseConfirm());
-    AddScene(0x33, new GUIScene(L"LoginNewAccount", L"LoginNewAccount", 6, 0, 0x20));
-    AddScene(0x34, new GUIContentManager());
+    AddScene(ScriptConst::GUI_CHARACTER_RECORD, new GUICharacterRecord());
+    AddScene(ScriptConst::GUI_CHAR_GEN, new GUICharGen());
+    AddScene(ScriptConst::GUI_LEVEL_UP, new GUILevelUp());
+    AddScene(ScriptConst::GUI_CONTEXT_MENU, new GUIScene(L"ContextMenu", L"contextmenu", 7, 0, 0));
+    AddScene(ScriptConst::GUI_CONVERSATION, new GUIConversation());
+    AddScene(ScriptConst::GUI_SLIDESHOW, new GUIScene(L"Slideshow", L"Slideshow", 5, 0, 0));
+    AddScene(ScriptConst::GUI_CUTSCENE, new GUICutscene());
+    AddScene(ScriptConst::GUI_DEBUG, new GUIScene(L"Debug", L"Debug", 8, 0, 0));
+    AddScene(ScriptConst::GUI_MAIN, new GUIMain());
+    AddScene(ScriptConst::GUI_INVENTORY, new GUIInventory());
+    AddScene(ScriptConst::GUI_ITEM_UPGRADE, new GUIItemUpgrade());
+    AddScene(ScriptConst::GUI_JOURNAL, new GUIJournal());
+    AddScene(ScriptConst::GUI_SPELLS_TALENTS, new GUISpellsTalents());
+    AddScene(ScriptConst::GUI_SKILLS, new GUISkills());
+    AddScene(ScriptConst::GUI_LOADING, new GUILoading());
+    AddScene(ScriptConst::GUI_MAP, new GUIMap());
+    AddScene(ScriptConst::GUI_WORLD_MAP, new GUIWorldMap());
+    AddScene(ScriptConst::GUI_OPTIONS, new GUIOptions());
+    AddScene(ScriptConst::GUI_START_MENU, new GUIStartMenu());
+    AddScene(ScriptConst::GUI_DEATH_SCREEN, new GUIDeath());
+    AddScene(ScriptConst::GUI_MAIN_MENU, new GUIMainMenu());
+    AddScene(ScriptConst::GUI_SAVE_LOAD, new GUISaveLoad());
+    AddScene(ScriptConst::GUI_CHANTERS, new GUIChanters());
+    AddScene(ScriptConst::GUI_TACTICS, new GUITactics());
+    AddScene(ScriptConst::GUI_GENERAL_SCOREBOARD, new GUIGeneralScoreboard());
+    AddScene(ScriptConst::GUI_CHAMPIONSHIP_SCOREBOARD, new GUIChampionshipScoreboard());
+    AddScene(ScriptConst::GUI_TOURNAMENT_SCOREBOARD, new GUITournamentScoreboard());
+    AddScene(ScriptConst::GUI_PARTY_PICKER, new GUIPartyPicker());
+    AddScene(ScriptConst::GUI_ARMYCONTROL, new GUIArmyControl());
+    AddScene(ScriptConst::GUI_DEBUG_OPTIONS, new GUIDebugOptions());
+    AddScene(ScriptConst::GUI_POPUP_LAYER, new GUIPopupLayer());
+    AddScene(ScriptConst::GUI_FADE_MAP, new GUIScene(L"FadeMap", L"FadeMap", 3, 0, 0));
+    AddScene(ScriptConst::GUI_STORE, new GUIStore());
+    AddScene(ScriptConst::GUI_LIGHT_LOADING, new GUILightLoading());
+    AddScene(ScriptConst::GUI_FADETOBLACK_LOADING, new GUIFadeToBlackLoading());
+    AddScene(ScriptConst::GUI_CUSTOM_LOADING, new GUICustomLoading());
+    AddScene(ScriptConst::GUI_SAVING, new GUIScene(L"Saving", L"SaveScreen", 8, 6, 0x20));
+    AddScene(ScriptConst::GUI_CRAFTING, new GUICrafting());
+    AddScene(ScriptConst::GUI_LOGIN, new GUILogin());
+    AddScene(ScriptConst::GUI_NAVBAR, new GUIScene(L"NavBar", L"NavBar", 4, 0, 0));
+    AddScene(ScriptConst::GUI_QUICKBAR, new GUIScene(L"Quickbar", L"Quickbar", 4, 0, 0));
+    AddScene(ScriptConst::GUI_MINIMAP, new GUIScene(L"Minimap", L"Minimap", 1, 0, 0));
+    AddScene(ScriptConst::GUI_PORTRAITS, new GUIScene(L"Portraits", L"Portraits", 1, 0, 0));
+    AddScene(ScriptConst::GUI_NOTIFICATIONS, new GUIScene(L"Notifications", L"Notifications", 7, 0, 0));
+    AddScene(ScriptConst::GUI_TOOLTIPS, new GUITooltips());
+    AddScene(ScriptConst::GUI_FLOATY_LAYER, new GUIFloatyLayer());
+    AddScene(ScriptConst::GUI_LOGIN_CONNECTING, new GUIScene(L"LoginConnecting", L"LoginConnecting", 7, 0, 0x20));
+    AddScene(ScriptConst::GUI_LOGIN_CONNECTED, new GUIPurchaseConfirm());
+    AddScene(ScriptConst::GUI_LOGIN_NEW_ACCOUNT, new GUIScene(L"LoginNewAccount", L"LoginNewAccount", 6, 0, 0x20));
+    AddScene(SceneContentManager, new GUIContentManager());
     AddScene(0x35, new GUIScene(L"LoginViewTOS", L"LoginViewTOS", 7, 0, 0x20));
     AddScene(0x36, new GUIScreenshots());
-    AddScene(0x37, new GUIAchievementUnlocked(L"Title", L"Text", L"Icon", 5.0f));
-    AddScene(0x38, new GUICommunityFeatures());
+    AddScene(SceneAchievementUnlocked, new GUIAchievementUnlocked(L"Title", L"Text", L"Icon", 5.0f));
+    AddScene(SceneCommunityFeatures, new GUICommunityFeatures());
     AddScene(0x39, new GUIScene(L"ContentInstalling", L"ContentInstalling", 7, 0, 0x20));
     AddScene(0x3a, new GUIItemExamine());
-    AddScene(0x3b, new GUIBookback());
-    AddScene(0x3c, new GUIScene(L"BookFront", L"BookFront", 4, 0, 0));
+    AddScene(SceneBookback, new GUIBookback());
+    AddScene(SceneBookFront, new GUIScene(L"BookFront", L"BookFront", 4, 0, 0));
     AddScene(0x3d, new GUIScene(L"PurchasingContent", L"PurchasingContent", 7, 0, 0x20));
     AddScene(0x3e, new GUICredits());
     AddScene(0x3f, new GUIScene(L"NewGame", L"NewGame", 6, 0, 0x20));
