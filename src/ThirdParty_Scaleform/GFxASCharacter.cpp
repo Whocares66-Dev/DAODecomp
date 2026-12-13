@@ -819,12 +819,12 @@ bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, boo
     {
     case M_x: {
         GeomDataType geomData;
-        val->SetNumber(TwipsToPixels(Double(GetGeomData(geomData).X)));
+        val->SetNumber(TwipsToPixels<Double>(GetGeomData(geomData).X));
         return true;
     }
     case M_y: {
         GeomDataType geomData;
-        val->SetNumber(TwipsToPixels(Double(GetGeomData(geomData).Y)));
+        val->SetNumber(TwipsToPixels<Double>(GetGeomData(geomData).Y));
         return true;
     }
     case M_xscale: {
@@ -1042,11 +1042,11 @@ void GFxASCharacter::DoMouseDrag()
 
         SetAcceptAnimMoves(false);
         {
-            GASValue val(TwipsToPixels(Double(parentMouse.x)));
+            GASValue val(TwipsToPixels<Double>(parentMouse.x));
             SetStandardMember(M_x, val, false);
         }
         {
-            GASValue val(TwipsToPixels(Double(parentMouse.y)));
+            GASValue val(TwipsToPixels<Double>(parentMouse.y));
             SetStandardMember(M_y, val, false);
         }
     }
