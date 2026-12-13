@@ -72,6 +72,7 @@
 #include "GameModeLoading.h"
 #include "GameModeMovie.h"
 #include "TutorialControl.h"
+#include "Game/ScriptConstants.h"
 #include "BuildVersion.h"
 #include "World.h"
 #include "GraphicsDriver.h"
@@ -551,7 +552,7 @@ void CClientExoApp::UpdateGUI(float delta, float time)
 {
     guiSystem->Update(delta, time, 0);
     GameModeController *gmc = gameModeController;
-    if (gmc != 0 && gmc->currentMode != 9)
+    if (gmc != 0 && gmc->currentMode != ScriptConst::GM_LOADING)
     {
         FloatyLayer *layer = FloatyLayer::Get();
         layer->Update();
@@ -660,20 +661,20 @@ void CClientExoApp::SendShutdownTelemetry()
         IGUISystem *gui = guiSystem;
         if (gui != 0)
         {
-            GUI::GUIScene *src = gui->Scene(0x17);
-            if (src != 0)
+            GUI::GUIScene *tacticsScene = gui->Scene(0x17);
+            if (tacticsScene != 0)
             {
-                ECBase::ECString a;
-                int count = static_cast<int>(static_cast<GUI::GUITactics *>(src)->showCount);
-                ECBase::ECString::Format(&a, L"%d", count);
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43544143, a, 0);
+                ECBase::ECString tacticsCount;
+                int count = static_cast<GUI::GUITactics *>(tacticsScene)->showCount;
+                ECBase::ECString::Format(&tacticsCount, L"%d", count);
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43544143, tacticsCount, 0);
             }
         }
-        ECBase::ECString b;
-        ECBase::ECString::Format(&b, L"%u", pausedTotal);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43504155, b, 0);
-        ECBase::ECString c("");
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x53485444, c, 0);
+        ECBase::ECString pausedTime;
+        ECBase::ECString::Format(&pausedTime, L"%u", pausedTotal);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43504155, pausedTime, 0);
+        ECBase::ECString empty("");
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x53485444, empty, 0);
     }
 }
 
@@ -961,7 +962,7 @@ int CClientExoApp::GetGameMode()
     {
         return gameModeController->GetGameMode();
     }
-    return -1;
+    return ScriptConst::GM_INVALID;
 }
 
 // From src/App/0x005D5E90_CClientExoApp_SetGameMode.cpp
@@ -975,7 +976,7 @@ void CClientExoApp::SetGameMode(int mode, int force, GameModeData *data)
 // FUNCTION: 0x005D5EA0
 GameModeLoadingState *CClientExoApp::GetLoadingData()
 {
-    GameModeLoading *info = static_cast<GameModeLoading *>(gameModeController->modes[9]);
+    GameModeLoading *info = static_cast<GameModeLoading *>(gameModeController->modes[ScriptConst::GM_LOADING]);
     if (info != 0)
     {
         return info->state;
@@ -995,7 +996,7 @@ void CClientExoApp::AutosaveAndWaitForLoading()
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
     GameModeController *gmc = g_clientExoApp->gameModeController;
-    GameMode *mode = gmc->modes[9];
+    GameMode *mode = gmc->modes[ScriptConst::GM_LOADING];
     gmc->Update(s_updateSeconds);
     while (!mode->IsFinished())
     {
@@ -1097,64 +1098,48 @@ void __fastcall CTlkTable::CreateGlobal(CClientExoApp *)
 // FUNCTION: 0x005D6610
 void CClientExoApp::UpdateSoundListener()
 {
-    Quaternion orient;
-    Math::Vector4f vel;
-    Math::Vector4f pos;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
+    Math::Vector4f cameraPosition(0.0f, 0.0f, 0.0f);
 
     int mode = gameModeController->GetGameMode();
-    if (mode == 9 || mode == 8 || mode == -1)
+    if (mode == ScriptConst::GM_LOADING || mode == ScriptConst::GM_PREGAME || mode == ScriptConst::GM_INVALID)
     {
-        SoundManager::Get()->SetListenerPosition(&pos, 0);
-        goto flush;
+        SoundManager::Get()->SetListenerPosition(&cameraPosition, 0);
     }
-    else
+    else if (mode != ScriptConst::GM_CUTSCENE && mode != ScriptConst::GM_DIALOG)
     {
-        if (mode == 5 || mode == 4)
-        {
-            goto flush;
-        }
+        Math::Vector4f playerPosition(0.0f, 0.0f, 0.0f);
+        Quaternion orientation;
+        orientation.x = 0.0f;
+        orientation.y = 0.0f;
+        orientation.z = 0.0f;
+        orientation.w = 1.0f;
+        bool hasPlayer = false;
 
-        vel.x = 0.0f;
-        vel.y = 0.0f;
-        vel.z = 0.0f;
-        orient.x = 0.0f;
-        orient.y = 0.0f;
-        orient.z = 0.0f;
-        orient.w = 1.0f;
-        bool moved = false;
-
-        CameraRig *cam = GetCamera();
-        if (cam != 0)
+        CameraRig *camera = GetCamera();
+        if (camera != 0)
         {
-            pos.v = cam->finalPosition.v;
-            if (mode != 6 && mode != 12)
+            cameraPosition.v = camera->finalPosition.v;
+            if (mode != ScriptConst::GM_FLYCAM && mode != ScriptConst::GM_PARTYPICKER)
             {
                 CCCreature *creature = GetControlledCreature();
                 if (creature != 0)
                 {
-                    vel.v = creature->position.v;
-                    vel.z = vel.z + 1.7999999523162842;
-                    moved = true;
+                    playerPosition.v = creature->position.v;
+                    playerPosition.z += 1.8f;
+                    hasPlayer = true;
                 }
             }
-            orient.x = cam->orientation.x;
-            orient.y = cam->orientation.y;
-            orient.z = cam->orientation.z;
-            orient.w = cam->orientation.w;
-            SoundManager::Get()->SetListenerOrientationFromQuat(&orient);
+            orientation = camera->orientation;
+            SoundManager::Get()->SetListenerOrientationFromQuat(&orientation);
         }
-        SoundManager::Get()->SetListenerPosition(&pos, moved ? &vel : 0);
+        SoundManager::Get()->SetListenerPosition(&cameraPosition, hasPlayer ? &playerPosition : 0);
     }
-flush:
     SoundManager::Get()->FlushListenerPosition();
 }
 
 // From src/App/0x005D6740_CClientExoApp_SetPaused.cpp
 // FUNCTION: 0x005D6740
-void CClientExoApp::SetPaused(bool paused, bool param2)
+void CClientExoApp::SetPaused(bool paused, bool userInitiated)
 {
     if (pausedFlag.Get() == paused)
     {
@@ -1162,20 +1147,20 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
     }
     if (!paused)
     {
-        CCModule *m = g_clientExoApp->GetModule();
-        if (m != 0)
+        CCModule *module = g_clientExoApp->GetModule();
+        if (module != 0)
         {
-            m = g_clientExoApp->GetModule();
-            TutorialControl *tc = m->tutorialControl;
-            if (tc != 0 && tc->trainingMode != 0)
+            module = g_clientExoApp->GetModule();
+            TutorialControl *tutorial = module->tutorialControl;
+            if (tutorial != 0 && tutorial->trainingMode != 0)
             {
-                int ev = tc->waitEventKind;
-                if (ev != 0x42d || param2 == paused)
+                int waitEvent = tutorial->waitEventKind;
+                if (waitEvent != ScriptConst::EVENT_TYPE_TRAINING_UNPAUSE || userInitiated == paused)
                 {
-                    tc->RefreshPopup();
+                    tutorial->RefreshPopup();
                     return;
                 }
-                tc->SendEvent(0x42d, 0);
+                tutorial->SendEvent(ScriptConst::EVENT_TYPE_TRAINING_UNPAUSE, 0);
             }
         }
     }
@@ -1185,45 +1170,30 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
     {
         GameModeController *controller = gameModeController;
         int mode = controller->currentMode;
-        if (mode == 1 || mode == 0 || mode == 2 || mode == 4 || mode == 5)
+        if (mode == ScriptConst::GM_COMBAT || mode == ScriptConst::GM_EXPLORE || mode == ScriptConst::GM_DEAD ||
+            mode == ScriptConst::GM_DIALOG || mode == ScriptConst::GM_CUTSCENE)
         {
-            {
-                PlayPauseDucking(L"audio_categories/ducking/OnGamePause");
-            }
+            PlayPauseDucking(L"audio_categories/ducking/OnGamePause");
         }
-        if (mode == 3)
+        if (mode == ScriptConst::GM_GUI)
         {
-            {
-                SoundManager::Get()->SetCategoryPaused(L"VOambient", true);
-            }
-            {
-                SoundManager::Get()->SetCategoryPaused(L"VOconversation", true);
-            }
-            {
-                SoundManager::Get()->SetCategoryPaused(L"VOnarration", true);
-            }
+            SoundManager::Get()->SetCategoryPaused(L"VOambient", true);
+            SoundManager::Get()->SetCategoryPaused(L"VOconversation", true);
+            SoundManager::Get()->SetCategoryPaused(L"VOnarration", true);
         }
     }
     else
     {
-        {
-            StopPauseDucking(L"audio_categories/ducking/OnGamePause");
-        }
-        {
-            SoundManager::Get()->SetCategoryPaused(L"VOambient", false);
-        }
-        {
-            SoundManager::Get()->SetCategoryPaused(L"VOconversation", false);
-        }
-        {
-            SoundManager::Get()->SetCategoryPaused(L"VOnarration", false);
-        }
+        StopPauseDucking(L"audio_categories/ducking/OnGamePause");
+        SoundManager::Get()->SetCategoryPaused(L"VOambient", false);
+        SoundManager::Get()->SetCategoryPaused(L"VOconversation", false);
+        SoundManager::Get()->SetCategoryPaused(L"VOnarration", false);
     }
     pausedFlag.Set(paused);
-    secondPausedFlag.Set(param2);
+    secondPausedFlag.Set(userInitiated);
     if (paused)
     {
-        if (param2)
+        if (userInitiated)
             pausedSince = GetTickCount();
     }
     else if (pausedSince != 0)
@@ -1290,27 +1260,27 @@ CCArea *CClientExoApp::GetControlledCreatureArea()
 // FUNCTION: 0x005D6B50
 bool CClientExoApp::RunScriptOnControlledCreature(ECBase::ECString *scriptName)
 {
-    int attr = -1;
+    int objectId = -1;
     bool result = false;
-    ECBase::ECString local(*scriptName);
-    CCCreature *obj = GetControlledCreature();
-    int flag;
-    if (obj != 0)
+    ECBase::ECString script(*scriptName);
+    CCCreature *creature = GetControlledCreature();
+    int valid;
+    if (creature != 0)
     {
-        attr = (int)obj->CGameObject_data.Get();
-        flag = 1;
-        CCArea *area = obj->Area();
+        objectId = creature->CGameObject_data.Get();
+        valid = 1;
+        CCArea *area = creature->Area();
         if (area == 0)
         {
-            flag = 0;
+            valid = 0;
         }
     }
     else
     {
-        flag = 0;
+        valid = 0;
     }
-    int r = g_VirtualMachine->RunScript(&local, attr, flag, -1);
-    if (r == 1)
+    int scriptResult = g_VirtualMachine->RunScript(&script, objectId, valid, -1);
+    if (scriptResult == 1)
     {
         result = true;
     }
@@ -1567,19 +1537,16 @@ bool CClientExoApp::FrameUpdate()
     pos.y = cam->finalPosition.y;
     pos.z = cam->finalPosition.z;
     Quaternion orient;
-    orient.x = cam->orientation.x;
-    orient.y = cam->orientation.y;
-    orient.z = cam->orientation.z;
-    orient.w = cam->orientation.w;
+    orient = cam->orientation;
     Math::Vector4f *shake = cam->GetShakeOffset();
     Quaternion rotation;
     {
         Quaternion shaken;
-        Quaternion::Multiply(&rotation,
-                             *Quaternion::Multiply(&shaken, orient,
-                                                   Quaternion::FromYawPitchRoll((float)(shake->x * 50.0),
-                                                                                (float)(shake->y * 50.0), 0.0f)),
-                             Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
+        Quaternion::Multiply(
+            &rotation,
+            *Quaternion::Multiply(&shaken, orient,
+                                  Quaternion::FromYawPitchRoll(shake->x * 50.0f, shake->y * 50.0f, 0.0f)),
+            Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
     }
     {
         Quaternion conjugate;
@@ -1589,9 +1556,9 @@ bool CClientExoApp::FrameUpdate()
     if (renderer)
     {
         renderer->SetPositionOrientation(&pos.x, &rotation.x);
-        renderer->SetFieldOfView((float)(cam->fieldOfViewDegrees * 0.017453279346227646));
+        renderer->SetFieldOfView(cam->fieldOfViewDegrees * 0.017453279346227646f);
         renderer->SetVec120(&cam->GetShakeOffset()->x);
-        if (GetGameMode() == 5 || GetGameMode() == 4)
+        if (GetGameMode() == ScriptConst::GM_CUTSCENE || GetGameMode() == ScriptConst::GM_DIALOG)
             renderer->SetFloat138(0.0f);
         else if (cam->HasOrbit())
             renderer->SetFloat138(1.0f - cam->zoom);
@@ -1727,7 +1694,7 @@ bool CClientExoApp::BeginSave(int slot, int kind, const ECBase::ECString &path, 
     saveGame->timestamp = Clock::Microseconds();
     RaiseModulePresave();
     GameModeData *data = new GameModeLoadingData(3, slot, kind, path, name);
-    SetGameMode(9, 1, data);
+    SetGameMode(ScriptConst::GM_LOADING, 1, data);
     return true;
 }
 
@@ -1974,8 +1941,9 @@ Messages::ClassInfo *CClientExoApp::GetClassInfo()
 
 // From src/App/0x005D95C0_CClientExoApp_LoadModule.cpp
 // FUNCTION: 0x005D95C0
-int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
+int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int loadFromSave)
 {
+    const unsigned char fromSave = static_cast<unsigned char>(loadFromSave);
     ECBase::ECString originalName(name);
     if (EclipseGame::Get() != 0)
     {
@@ -2023,11 +1991,11 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
 
     if (file == 0 || file->handle == INVALID_HANDLE_VALUE)
     {
-        if ((unsigned char)a8 != 0)
+        if (fromSave != 0)
         {
             ECBase::ECDynArray<SaveGame::AddInNames> addIns(0);
-            SaveGame *sg = g_clientExoApp->saveGame;
-            sg->LoadAddInNames(&addIns);
+            SaveGame *save = g_clientExoApp->saveGame;
+            save->LoadAddInNames(&addIns);
             for (unsigned int i = 0; i < addIns.InlineSize(); ++i)
             {
                 if (addIns[i].first == originalName)
@@ -2056,7 +2024,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         return 0;
     }
 
-    if ((unsigned char)a8 != 0)
+    if (fromSave != 0)
     {
         if (!addInWarningAccepted)
         {
@@ -2077,7 +2045,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                 }
                 else
                 {
-                    int btnIdx = 1;
+                    int cancelButton = 1;
                     if (v278.size() > 0)
                     {
                         text = *LocString(0x590bb).GetText();
@@ -2095,16 +2063,16 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                             text.append(L"\n");
                             text.append(*v258.At(i));
                         }
-                        ECBase::ECString cmd;
-                        ECBase::ECString::Format(&cmd, L"CClientExoApp.GUIDialogResult 1 0");
+                        ECBase::ECString command;
+                        ECBase::ECString::Format(&command, L"CClientExoApp.GUIDialogResult 1 0");
                         popup.locs28[1].AssignText(*LocString(0x5debe).GetText());
-                        popup.slots[1] = cmd;
-                        btnIdx = 2;
+                        popup.slots[1] = command;
+                        cancelButton = 2;
                     }
                     popup.locs28[0].AssignText(*LocString(0x60afd).GetText());
                     popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult 2 0");
-                    popup.locs28[btnIdx].AssignText(*LocString(0x4f76c).GetText());
-                    popup.slots[btnIdx].Assign(L"CClientExoApp.GUIDialogResult");
+                    popup.locs28[cancelButton].AssignText(*LocString(0x4f76c).GetText());
+                    popup.slots[cancelButton].Assign(L"CClientExoApp.GUIDialogResult");
                 }
                 popup.first.AssignText(text);
                 popup.showInputBox = 0;
@@ -2154,8 +2122,8 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
     }
 
     delete file;
-    GameModeLoadingData *data = new GameModeLoadingData(((unsigned char)a8 != 0) ? 2 : 8, (unsigned char)a8, &name);
-    SetGameMode(9, 1, data);
+    GameModeLoadingData *data = new GameModeLoadingData((fromSave != 0) ? 2 : 8, fromSave, &name);
+    SetGameMode(ScriptConst::GM_LOADING, 1, data);
     if (addInWarningAccepted && EclipseGame::Get() != 0)
     {
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x50414946, name, 0);
@@ -2166,26 +2134,26 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
     return 1;
 }
 
-static inline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
+static inline void LoadSelectedSlot(ECBase::ECString &character, unsigned slot, unsigned kind)
 {
-    g_clientExoApp->LoadGameFromSlot(&slot, first, last);
+    g_clientExoApp->LoadGameFromSlot(&character, slot, kind);
 }
 
 // From src/App/0x005DA500_CClientExoApp_LoadGameFromSlot.cpp
 // FUNCTION: 0x005DA500
-bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *path, unsigned int a2, unsigned int a3)
+bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *character, unsigned int slot, unsigned int kind)
 {
-    ECBase::ECString slot;
-    SaveGame *pSave = new SaveGame();
-    if (pSave->LoadFromSlot(path, a2, a3) == 1)
+    ECBase::ECString campaign;
+    SaveGame *loadedSave = new SaveGame();
+    if (loadedSave->LoadFromSlot(character, slot, kind) == 1)
     {
-        slot = pSave->GetCampaignResource();
+        campaign = loadedSave->GetCampaignResource();
     }
-    if (slot.size() != 0)
+    if (campaign.size() != 0)
     {
         SaveGame *oldSave = this->saveGame;
-        this->saveGame = pSave;
-        if (LoadModule(slot, 1) == 0)
+        this->saveGame = loadedSave;
+        if (LoadModule(campaign, 1) == 0)
         {
             if (this->saveGame)
             {
@@ -2193,9 +2161,9 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *path, unsigned int a2, un
             }
             this->saveGame = oldSave;
             this->str218.Assign(L"");
-            this->str234 = *path;
-            this->pendingLoadSlot = a2;
-            this->pendingLoadSlotKind = a3;
+            this->str234 = *character;
+            this->pendingLoadSlot = slot;
+            this->pendingLoadSlotKind = kind;
             return false;
         }
         if (oldSave)
@@ -2205,19 +2173,19 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *path, unsigned int a2, un
     }
     else
     {
-        if (pSave)
+        if (loadedSave)
         {
-            delete pSave;
+            delete loadedSave;
         }
         PopupData popup;
         popup.first.SetStringId(0x5b697);
         popup.showInputBox = false;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
-        GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-        if (gs != 0)
+        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+        if (gui != 0)
         {
-            gs->ShowPopup(&popup);
+            gui->ShowPopup(&popup);
         }
     }
     if (this->saveGame == 0)
@@ -2322,7 +2290,7 @@ bool CClientExoApp::HandleMessage(const GUIDialogResultMessage &message)
             g_clientExoApp->LoadGameFromFile(str218);
         break;
     }
-    if (gui != 0 && GetGameMode() == 8)
+    if (gui != 0 && GetGameMode() == ScriptConst::GM_PREGAME)
     {
         GUI::GUIScene *scene = gui->Scene(0x12);
         if (scene->shown == 0)
@@ -2685,7 +2653,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
         }
         int credits = showCredits ? 62 : -1;
         GameModePregameData *p = new GameModePregameData(credits, 0);
-        gameModeController->SetGameMode(8, 0, p);
+        gameModeController->SetGameMode(ScriptConst::GM_PREGAME, 0, p);
     }
     if (EclipseGame::Get() != 0 && g_ClientOptions != 0)
     {
@@ -2705,7 +2673,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
 // FUNCTION: 0x005DD5A0
 void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
 {
-    GameModeMovie *movie = static_cast<GameModeMovie *>(gameModeController->modes[10]);
+    GameModeMovie *movie = static_cast<GameModeMovie *>(gameModeController->modes[ScriptConst::GM_MOVIE]);
     char b = EngineServices::Get()->GetByte_0xE4();
     if (b != 1 && movie != 0)
     {

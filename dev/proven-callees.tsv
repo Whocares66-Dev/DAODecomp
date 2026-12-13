@@ -1956,7 +1956,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x005D9510	CClientExoApp::`scalar deleting destructor'	App	??_ECClientExoApp@@WBM@AEPAXI@Z	?	?	3	
 0x005D9520	CClientExoApp::`scalar deleting destructor'	App	??_ECClientExoApp@@WCA@AEPAXI@Z	?	?	3	
 0x005D9530	CClientExoApp::`scalar deleting destructor'	App	??_ECClientExoApp@@W7AEPAXI@Z	?	?	3	
-0x005D95C0	CClientExoApp::LoadModule	App	?LoadModule@CClientExoApp@@QAEHVwstring@std@@I@Z	member	__thiscall	2	?LoadModule@CClientExoApp@@QAE_NVwstring@std@@I@Z ?LoadModule@CClientExoApp@@QAEHV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@I@Z
 0x005DAA30	CClientExoApp::HandleMessage_GUIDialogResultMessage	App	?HandleMessage_GUIDialogResultMessage@CClientExoApp@Registration@@QAE_NABVGUIDialogResultMessage@@@Z	member	__thiscall	1	
 0x005DB4A0	CClientExoApp::`scalar deleting destructor'	App	??_GCClientExoApp@@UAEPAXI@Z	virtual	__thiscall	3	
 0x005DB630	std::_Uninit_copy<AddInRecord*,AddInRecord*>	ThirdParty:STL	??$_Uninit_copy@PAVAddInRecord@@PAV1@V?$allocator@VAddInRecord@@@std@@@std@@YAPAVAddInRecord@@PAV1@00AAV?$allocator@VAddInRecord@@@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z	?	__cdecl	5	
