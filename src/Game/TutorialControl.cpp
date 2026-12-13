@@ -246,28 +246,19 @@ void TutorialControl::RegisterMessageHandlers()
     MessageRegistry::Get()->RegisterHandler<TutorialControl, ConsumeTutorialMessage, &TutorialControl::HandleMessage>();
 }
 
-static inline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase::ECDynArray<Tutorial *> *v)
-{
-    __pragma(inline_depth(0)) std::vector<Tutorial *>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
-}
-
 // FUNCTION: 0x00693960 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 __forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
 {
     ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
-    if (TutorialVectorSize(tutorials) > 0)
+    while (index < tutorials->size())
     {
-        do
+        if ((*tutorials)[index]->attrC0.GetValueAddress()->operator!=(&resRef))
         {
-            if ((*tutorials)[index]->attrC0.GetValueAddress()->operator!=(&resRef))
-            {
-                tutorials->InsertAt(tutorial, index);
-                return;
-            }
-            ++index;
-        } while (index < TutorialVectorSize(tutorials));
+            tutorials->InsertAt(tutorial, index);
+            return;
+        }
+        ++index;
     }
     tutorials->push_back(tutorial);
 }
