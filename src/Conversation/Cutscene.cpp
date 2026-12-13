@@ -2948,17 +2948,6 @@ float EC::Cutscene::Curve::SlopeAt(float t)
     return 0.0f;
 }
 
-namespace
-{
-struct StageFacingBuf
-{
-    Math::Vector4f up;
-    float pad0, pad1, pad2;
-    float angle;
-    Math::Vector4f direction;
-};
-} // namespace
-
 static inline __m128 LoadStageVector(const Vector3 &source)
 {
     Math::Vector4f value;
@@ -2975,22 +2964,17 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         unsigned int leaderId = party->leader.Get();
         CCCreature *__restrict creature = g_clientExoApp->GetCreatureById(leaderId);
         CCArea *area = creature->Area();
-        StageFacingBuf facing;
-        Math::Vector4f &up = facing.up;
-        Math::Vector4f &dir = facing.direction;
+        Math::Vector4f direction(0.0f, 0.0f, 0.0f);
         Math::Vector4f position;
-        dir.x = 0.0f;
-        dir.y = 0.0f;
-        dir.z = 0.0f;
         if (stageAtCurrentLocation)
         {
             CCCreature *spk = g_clientExoApp->GetCreatureById(stageSpeakerId);
             if (spk == 0)
                 return false;
             position.v = spk->position.v;
-            up.v = _mm_sub_ps(creature->position.v, position.v);
+            const Math::Vector4f offset(_mm_sub_ps(creature->position.v, position.v));
             Math::Vector4f normalized;
-            dir.v = Vector3::Normalized(&normalized, &up)->v;
+            direction.v = Vector3::Normalized(&normalized, &offset)->v;
         }
         else
         {
@@ -2999,17 +2983,15 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
                 return false;
 
             position.v = LoadStageVector(entry->position);
-            up.CopyXYZ(&entry->direction.x);
-            dir.v = up.v;
+            Math::Vector4f entryDirection;
+            entryDirection.CopyXYZ(&entry->direction.x);
+            direction.v = entryDirection.v;
         }
-        up.x = 0.0f;
-        up.y = 0.0f;
-        up.z = 1.0f;
-        facing.angle = Vector3::ToAngle(dir);
-        facing.angle = facing.angle * 0.017453279346227646;
         {
+            const Math::Vector4f up(0.0f, 0.0f, 1.0f);
+            const float angle = Vector3::ToAngle(direction) * 0.017453279346227646;
             Quaternion rotation;
-            SetStage(&position, rotation.FromAxisAngle(&up.x, facing.angle));
+            SetStage(&position, rotation.FromAxisAngle(&up.x, angle));
         }
         stageResource = Resources::Find(stageResRef, DAT_00AF046C);
         if (stageResource.resource != 0)
