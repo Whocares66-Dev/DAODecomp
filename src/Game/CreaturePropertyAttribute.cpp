@@ -12,29 +12,25 @@
 #include "Math/Math.h"
 #include "CreatureProperties.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/FieldTypeCode.h"
 #include "Gff4/Template.h"
+#include "Game/ScriptConstants.h"
 
 // VC8 emits these save template IDs in reverse order in .bss.
 int CreaturePropertyDepletable::s_saveTemplate;
 int CreaturePropertyAttribute::s_saveTemplate;
 int CreaturePropertySimple::s_saveTemplate;
 
-// Out-of-range property IDs have no value.
-static CreatureProperty *const s_none = 0;
-
-template <typename T> __forceinline void LookupValue(CreatureProperties &props, unsigned int id, T &out)
+template <typename T> static inline void LookupValue(CreatureProperties &props, unsigned int id, T &out)
 {
-    CreatureProperty *const *entry = &s_none;
-    if (id < props.size())
-        entry = &props.CheckedAt(id);
-    if (*entry != 0)
+    if (id < props.InlineSize() && props[id] != 0)
         out = (*props.GetProperty(id))->GetTotal();
     else
         out = 0.0f;
 }
 
-__forceinline float PropertyValue(CreatureProperties *properties, unsigned int id, volatile float &result)
+static inline float PropertyValue(CreatureProperties *properties, unsigned int id, volatile float &result)
 {
     LookupValue(*properties, id, result);
     return result;
@@ -184,10 +180,9 @@ DerivedFunctionality::DerivedFunctionality(CreatureProperties *stats, int linkIn
 // FUNCTION: 0x0079C580
 DerivedFunctionality::DerivedFunctionality(DerivedFunctionality *source, CreatureProperties *stats)
 {
-    DerivedFunctionality *src = source;
-    engineLink = src->engineLink;
-    owner = src->owner;
-    evaluating = src->evaluating;
+    engineLink = source->engineLink;
+    owner = source->owner;
+    evaluating = source->evaluating;
     if (stats != 0)
     {
         owner = stats;
@@ -254,9 +249,9 @@ void CreaturePropertySimple::SetBase(float value)
 // FUNCTION: 0x0079C6D0
 float CreaturePropertySimple::GetTotal()
 {
-    float lo = this->minimum;
-    float hi = this->maximum;
-    return Math::Clamp(DerivedFunctionality::Evaluate() + this->base, hi, lo);
+    float lo = minimum;
+    float hi = maximum;
+    return Math::Clamp(DerivedFunctionality::Evaluate() + base, hi, lo);
 }
 
 // From
@@ -273,10 +268,10 @@ CreaturePropertyAttribute::CreaturePropertyAttribute(CreaturePropertyAttribute *
 // FUNCTION: 0x0079C760
 float CreaturePropertyAttribute::GetTotal()
 {
-    float lo = this->minimum;
-    float hi = this->maximum;
-    double e = DerivedFunctionality::Evaluate();
-    return Math::Clamp(this->GetBase() + e + this->modifier, hi, lo);
+    float lo = minimum;
+    float hi = maximum;
+    double derived = DerivedFunctionality::Evaluate();
+    return Math::Clamp(GetBase() + derived + modifier, hi, lo);
 }
 
 // From src/Game/0x0079C7C0_CreaturePropertyDepletable_GetSaveStructType.cpp
@@ -292,7 +287,7 @@ int CreaturePropertyDepletable::GetSaveStructType()
 CreaturePropertyDepletable::CreaturePropertyDepletable(CreaturePropertyAttribute *source, CreatureProperties *stats)
     : CreaturePropertyAttribute(source, stats)
 {
-    CreaturePropertyDepletable *src = (CreaturePropertyDepletable *)source;
+    const CreaturePropertyDepletable *src = static_cast<const CreaturePropertyDepletable *>(source);
     current = src->current;
     currentAsCleared = src->currentAsCleared;
     regenerationPropertyNonCombat = src->regenerationPropertyNonCombat;
@@ -356,8 +351,8 @@ CreatureProperty *CreaturePropertyDerived::Clone(CreatureProperties *stats)
 // FUNCTION: 0x0079C970
 float CreaturePropertyDerived::GetTotal()
 {
-    float lo = this->minimum;
-    float hi = this->maximum;
+    float lo = minimum;
+    float hi = maximum;
     return Math::Clamp(DerivedFunctionality::Evaluate(), hi, lo);
 }
 
@@ -368,17 +363,17 @@ CreatureProperty *CreaturePropertySimple::Clone(CreatureProperties *stats)
 }
 
 // FUNCTION: 0x0079C9E0
-void CreaturePropertySimple::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
+void CreaturePropertySimple::WriteToSave(Gff4::BlockRef *save)
 {
-    structReaderOrWriter->SetFloat(0x3fac, base);
+    save->SetFloat(Gff4::FieldId::SavegameStatPropertyBase, base);
 }
 
 // From src/Game/0x0079CA00_CreaturePropertyAttribute_WriteToSave.cpp
 // FUNCTION: 0x0079CA00
-void CreaturePropertyAttribute::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
+void CreaturePropertyAttribute::WriteToSave(Gff4::BlockRef *save)
 {
-    CreaturePropertySimple::WriteToSave(structReaderOrWriter);
-    structReaderOrWriter->SetFloat(0x3fad, modifier);
+    CreaturePropertySimple::WriteToSave(save);
+    save->SetFloat(Gff4::FieldId::SavegameStatPropertyModifier, modifier);
 }
 
 // From
@@ -401,12 +396,12 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(CreatureProperties *stats
 
 // From src/Game/0x0079CA80_CreaturePropertyDepletable_WriteToSave.cpp
 // FUNCTION: 0x0079CA80
-void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *structReaderOrWriter)
+void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *save)
 {
-    CreaturePropertyAttribute::WriteToSave(structReaderOrWriter);
-    structReaderOrWriter->SetFloat(0x3fae, current);
-    structReaderOrWriter->SetInt32(0x3fb0, regenerationPropertyNonCombat);
-    structReaderOrWriter->SetInt32(0x3faf, regenerationPropertyCombat);
+    CreaturePropertyAttribute::WriteToSave(save);
+    save->SetFloat(Gff4::FieldId::SavegameStatPropertyCurrent, current);
+    save->SetInt32(Gff4::FieldId::SavegameStatPropertyRegen, regenerationPropertyNonCombat);
+    save->SetInt32(Gff4::FieldId::SavegameStatPropertyComRegen, regenerationPropertyCombat);
 }
 
 // From src/Game/0x0079CAD0_CreaturePropertyDepletable_Regenerate.cpp
@@ -418,19 +413,19 @@ void CreaturePropertyDepletable::Regenerate(int mode)
     {
         if (mode == 0)
         {
-            int n = regenerationPropertyNonCombat;
-            if (n > 0)
+            int propertyId = regenerationPropertyNonCombat;
+            if (propertyId > 0)
             {
-                AddCurrent(props->GetTotal(n));
+                AddCurrent(props->GetTotal(propertyId));
                 return;
             }
         }
         else if (mode == 1)
         {
-            int n = regenerationPropertyCombat;
-            if (n > 0)
+            int propertyId = regenerationPropertyCombat;
+            if (propertyId > 0)
             {
-                AddCurrent(props->GetTotal(n));
+                AddCurrent(props->GetTotal(propertyId));
             }
         }
     }
@@ -440,98 +435,108 @@ void CreaturePropertyDepletable::Regenerate(int mode)
 // FUNCTION: 0x0079CB30
 float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properties)
 {
-    float v;
-    double a = (PropertyValue(properties, 1, v) - 10.0) * 0.5 > 0.0
-                   ? (PropertyValue((CreatureProperties *&)properties, 1, v) - 10.0) * 0.5
-                   : 0.0;
-    double b = (PropertyValue((CreatureProperties *&)properties, 2, v) - 10.0) * 0.5 > 0.0
-                   ? (PropertyValue((CreatureProperties *&)properties, 2, v) - 10.0) * 0.5
-                   : 0.0;
-    v = (float)(a + b);
-    return v;
+    const unsigned int strengthId = ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH;
+    const unsigned int dexterityId = ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY;
+    float bonus;
+    double strengthBonus = (PropertyValue(properties, strengthId, bonus) - 10.0) * 0.5 > 0.0
+                               ? (PropertyValue((CreatureProperties *&)properties, strengthId, bonus) - 10.0) * 0.5
+                               : 0.0;
+    double dexterityBonus = (PropertyValue((CreatureProperties *&)properties, dexterityId, bonus) - 10.0) * 0.5 > 0.0
+                                ? (PropertyValue((CreatureProperties *&)properties, dexterityId, bonus) - 10.0) * 0.5
+                                : 0.0;
+    bonus = strengthBonus + dexterityBonus;
+    return bonus;
 }
 
 // From src/Game/0x0079CC90_DerivedFunctionality_Formula_Defense.cpp
 // FUNCTION: 0x0079CC90
 float DerivedFunctionality::Formula_Defense(CreatureProperties *volatile properties)
 {
-    float v;
-    v = (PropertyValue(properties, 2, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 2, v) - 10.0)
-                                                       : 0.0;
-    return v;
+    const unsigned int dexterityId = ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY;
+    float bonus;
+    bonus = (PropertyValue(properties, dexterityId, bonus) - 10.0) > 0.0
+                ? (PropertyValue((CreatureProperties *&)properties, dexterityId, bonus) - 10.0)
+                : 0.0;
+    return bonus;
 }
 
 // From src/Game/0x0079CD40_DerivedFunctionality_Formula_ApBonus.cpp
 // FUNCTION: 0x0079CD40
 float DerivedFunctionality::Formula_ApBonus(CreatureProperties *volatile properties)
 {
-    volatile float v;
-    v = (PropertyValue(properties, 5, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 5, v) - 10.0)
-                                                       : 0.0;
-    v = (float)(v / 7.0);
-    return v;
+    const unsigned int intelligenceId = ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE;
+    volatile float bonus;
+    bonus = (PropertyValue(properties, intelligenceId, bonus) - 10.0) > 0.0
+                ? (PropertyValue((CreatureProperties *&)properties, intelligenceId, bonus) - 10.0)
+                : 0.0;
+    bonus /= 7.0;
+    return bonus;
 }
 
 // From src/Game/0x0079CDF0_DerivedFunctionality_Formula_SpellPower.cpp
 // FUNCTION: 0x0079CDF0
 float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *volatile properties)
 {
-    float v;
-    v = (PropertyValue(properties, 4, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 4, v) - 10.0)
-                                                       : 0.0;
-    return v;
+    const unsigned int magicId = ScriptConst::PROPERTY_ATTRIBUTE_MAGIC;
+    float bonus;
+    bonus = (PropertyValue(properties, magicId, bonus) - 10.0) > 0.0
+                ? (PropertyValue((CreatureProperties *&)properties, magicId, bonus) - 10.0)
+                : 0.0;
+    return bonus;
 }
 
 // From src/Game/0x0079CEA0_DerivedFunctionality_Formula_Health.cpp
 // FUNCTION: 0x0079CEA0
 float DerivedFunctionality::Formula_Health(CreatureProperties *volatile properties)
 {
-    volatile float v;
-    v = (PropertyValue(properties, 6, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 6, v) - 10.0)
-                                                       : 0.0;
-    v = (float)(v * 5.0);
-    return v;
+    const unsigned int constitutionId = ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION;
+    volatile float bonus;
+    bonus = (PropertyValue(properties, constitutionId, bonus) - 10.0) > 0.0
+                ? (PropertyValue((CreatureProperties *&)properties, constitutionId, bonus) - 10.0)
+                : 0.0;
+    bonus *= 5.0;
+    return bonus;
 }
 
 // From src/Game/0x0079CF50_DerivedFunctionality_Formula_ManaStamina.cpp
 // FUNCTION: 0x0079CF50
 float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile properties)
 {
-    volatile float v;
-    v = (PropertyValue(properties, 3, v) - 10.0) > 0.0 ? (PropertyValue((CreatureProperties *&)properties, 3, v) - 10.0)
-                                                       : 0.0;
-    v = (float)(v * 5.0);
-    return v;
+    const unsigned int willpowerId = ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER;
+    volatile float bonus;
+    bonus = (PropertyValue(properties, willpowerId, bonus) - 10.0) > 0.0
+                ? (PropertyValue((CreatureProperties *&)properties, willpowerId, bonus) - 10.0)
+                : 0.0;
+    bonus *= 5.0;
+    return bonus;
 }
 
 // From src/Game/0x0079D000_DerivedFunctionality_Formula_ResistanceMind.cpp
 // FUNCTION: 0x0079D000
 float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *properties)
 {
-    CreatureProperties &p = *properties;
-    float v[3];
-    LookupValue(p, 4, v[1]);
-    LookupValue(p, 3, v[0]);
-    LookupValue(p, 5, v[2]);
-    float &c = v[2];
-    c = (((v[1] - 10.0) + (v[0] - 10.0)) + c) - 10.0;
-    c = c * 0.5;
-    return c;
+    float values[3];
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_MAGIC, values[1]);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER, values[0]);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE, values[2]);
+    float &bonus = values[2];
+    bonus = (((values[1] - 10.0) + (values[0] - 10.0)) + bonus) - 10.0;
+    bonus *= 0.5;
+    return bonus;
 }
 
 // From src/Game/0x0079D0F0_DerivedFunctionality_Formula_ResistancePhysical.cpp
 // FUNCTION: 0x0079D0F0
 float __cdecl DerivedFunctionality::Formula_ResistancePhysical(CreatureProperties *properties)
 {
-    CreatureProperties &p = *properties;
-    float v[3];
-    LookupValue(p, 1, v[1]);
-    LookupValue(p, 6, v[0]);
-    LookupValue(p, 2, v[2]);
-    float &c = v[2];
-    c = ((v[1] - 10.0) + (v[0] - 10.0)) + (c - 10.0);
-    c = c * 0.5;
-    return c;
+    float values[3];
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH, values[1]);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION, values[0]);
+    LookupValue(*properties, ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY, values[2]);
+    float &bonus = values[2];
+    bonus = ((values[1] - 10.0) + (values[0] - 10.0)) + (bonus - 10.0);
+    bonus *= 0.5;
+    return bonus;
 }
 
 // folded in the exe with Stub::ReturnZeroFloat (0x0083A430)
@@ -541,35 +546,36 @@ float __cdecl DerivedFunctionality::Formula_Zero(CreatureProperties *)
 }
 
 // FUNCTION: 0x0079D1E0
-void CreaturePropertySimple::ReadFromSave(Gff4::BlockRef *structReaderOrWriter)
+void CreaturePropertySimple::ReadFromSave(Gff4::BlockRef *save)
 {
-    base = structReaderOrWriter->GetFloat(0x3fac, base);
+    base = save->GetFloat(Gff4::FieldId::SavegameStatPropertyBase, base);
 }
 
 // From src/Game/0x0079D200_CreaturePropertyAttribute_ReadFromSave.cpp
 // FUNCTION: 0x0079D200
-void CreaturePropertyAttribute::ReadFromSave(Gff4::BlockRef *structReaderOrWriter)
+void CreaturePropertyAttribute::ReadFromSave(Gff4::BlockRef *save)
 {
-    CreaturePropertySimple::ReadFromSave(structReaderOrWriter);
-    modifier = structReaderOrWriter->GetFloat(0x3fad, modifier);
+    CreaturePropertySimple::ReadFromSave(save);
+    modifier = save->GetFloat(Gff4::FieldId::SavegameStatPropertyModifier, modifier);
 }
 
 // From src/Game/0x0079D230_CreaturePropertyDepletable_ReadFromSave.cpp
 // FUNCTION: 0x0079D230
-void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *structReaderOrWriter)
+void CreaturePropertyDepletable::ReadFromSave(Gff4::BlockRef *save)
 {
-    CreaturePropertyAttribute::ReadFromSave(structReaderOrWriter);
-    Gff4::BlockRef *r = structReaderOrWriter;
-    current = r->GetFloat(0x3fae, current);
-    regenerationPropertyNonCombat = r->GetInt32(0x3fb0, regenerationPropertyNonCombat);
-    regenerationPropertyCombat = r->GetInt32(0x3faf, regenerationPropertyCombat);
+    CreaturePropertyAttribute::ReadFromSave(save);
+    current = save->GetFloat(Gff4::FieldId::SavegameStatPropertyCurrent, current);
+    regenerationPropertyNonCombat =
+        save->GetInt32(Gff4::FieldId::SavegameStatPropertyRegen, regenerationPropertyNonCombat);
+    regenerationPropertyCombat =
+        save->GetInt32(Gff4::FieldId::SavegameStatPropertyComRegen, regenerationPropertyCombat);
 }
 
 // From src/Game/0x0079D280_CreatureProperty_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D280
 void CreatureProperty::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
-    templ->AddField(0x3fe1, Gff4::FieldType(Gff4::kFieldTypeUint16));
+    templ->AddField(Gff4::FieldId::SavegameStatPropertyIndex, Gff4::FieldType(Gff4::kFieldTypeUint16));
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
@@ -588,15 +594,11 @@ void CreatureProperty::SetMinimumCurrent(float)
 {
 }
 
-namespace
-{
-} // namespace
-
 // FUNCTION: 0x0079D2A0
 void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreatureProperty::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3fac, Gff4::FieldType(Gff4::kFieldTypeFloat32));
+    templ->AddField(Gff4::FieldId::SavegameStatPropertyBase, Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
 // From src/Game/0x0079D2D0_CreaturePropertyAttribute_DefineSaveStruct.cpp
@@ -604,7 +606,7 @@ void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, Gff4::Roote
 void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreaturePropertySimple::DefineSaveStruct(templ, registry);
-    templ->AddField(0x3fad, Gff4::FieldType(Gff4::kFieldTypeFloat32));
+    templ->AddField(Gff4::FieldId::SavegameStatPropertyModifier, Gff4::FieldType(Gff4::kFieldTypeFloat32));
 }
 
 // From src/Game/0x0079D300_CreaturePropertyDepletable_DefineSaveStruct.cpp
@@ -612,10 +614,9 @@ void CreaturePropertyAttribute::DefineSaveStruct(Gff4::Template *templ, Gff4::Ro
 void CreaturePropertyDepletable::DefineSaveStruct(Gff4::Template *templ, Gff4::RootedFile *registry)
 {
     CreaturePropertyAttribute::DefineSaveStruct(templ, registry);
-    Gff4::Template *schema = templ;
-    AddField(*schema, 0x3fae, 8);
-    AddField(*schema, 0x3faf, 5);
-    AddField(*schema, 0x3fb0, 5);
+    AddField(*templ, Gff4::FieldId::SavegameStatPropertyCurrent, Gff4::kFieldTypeFloat32);
+    AddField(*templ, Gff4::FieldId::SavegameStatPropertyComRegen, Gff4::kFieldTypeSint32);
+    AddField(*templ, Gff4::FieldId::SavegameStatPropertyRegen, Gff4::kFieldTypeSint32);
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
