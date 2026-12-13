@@ -104,7 +104,8 @@ unsigned char MovementController::IsMoving()
 // FUNCTION: 0x00A63100
 float MovementController::StepLength(int ms)
 {
-    return speed * (float)ms * (double)0.001f;
+    const double secondsPerMillisecond = 0.001f;
+    return speed * ms * secondsPerMillisecond;
 }
 
 // FUNCTION: 0x00A63120
@@ -221,7 +222,7 @@ float MovementController::SlopeFactor(float speed, float *dir)
     if (state == 2 && !combatSpeed)
     {
         float d = groundNormal.y * dir[1] + groundNormal.x * dir[0] + groundNormal.z * dir[2];
-        float penalty = -d * (double)kMovementSlopePenalty;
+        float penalty = -d * kMovementSlopePenalty;
         if (penalty > 0.0)
         {
             double t = 1.0f - penalty;
@@ -323,30 +324,27 @@ float MovementController::StopClipTravelLeft()
 // FUNCTION: 0x00A63770
 Math::Vector4f *MovementController::DirectionToTarget(Math::Vector4f *out, MoveUpdateFrame *input)
 {
-    Math::Vector4f t;
-    t.x = moveTargetPoint.x;
-    t.y = moveTargetPoint.y;
-    t.z = moveTargetPoint.z;
-    CCObject *obj = input->target;
-    __m128 v;
-    if (obj != 0)
+    Math::Vector4f target(moveTargetPoint.x, moveTargetPoint.y, moveTargetPoint.z);
+    CCObject *object = input->target;
+    __m128 targetPosition;
+    if (object != 0)
     {
         if (aimAtStrikePoint)
         {
-            Math::Vector4f *p = obj->GetStrikePoint(&t, &input->position);
-            v = p->v;
+            Math::Vector4f *strikePoint = object->GetStrikePoint(&target, &input->position);
+            targetPosition = strikePoint->v;
         }
         else
         {
-            v = obj->position.v;
+            targetPosition = object->position.v;
         }
     }
     else
     {
-        v = t.v;
+        targetPosition = target.v;
     }
-    t.v = _mm_sub_ps(v, input->position.v);
-    Vector3::Normalized(out, &t);
+    target.v = _mm_sub_ps(targetPosition, input->position.v);
+    Vector3::Normalized(out, &target);
     return out;
 }
 
@@ -393,14 +391,11 @@ void MovementController::SetDesiredFacing(float *dir)
     float len2 = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
     if (len2 > kMovementFacingEpsilon)
     {
-        Math::Vector4f n;
-        Math::Vector4f v;
-        v.x = dir[0];
-        v.y = dir[1];
-        v.z = 0.0f;
-        desiredFacing.v = Vector3::Normalized(&n, &v)->v;
+        Math::Vector4f normalized;
+        Math::Vector4f horizontal(dir[0], dir[1], 0.0f);
+        desiredFacing.v = Vector3::Normalized(&normalized, &horizontal)->v;
         float dot = Dot3(facing, facing);
-        if (dot <= kMovementFacingEpsilon || Vector3::AngleBetween(&desiredFacing, &facing) > (double)0.999999f)
+        if (dot <= kMovementFacingEpsilon || Vector3::AngleBetween(&desiredFacing, &facing) > 0.999999f)
         {
             if (state == 0 && (!visible || animationController->data.animBase->rootMotion.clip == 0))
             {
@@ -471,11 +466,8 @@ void MovementController::HardStop()
 // FUNCTION: 0x00A63B20
 void MovementController::TurnTowardMovement(MoveUpdateFrame *frame)
 {
-    Math::Vector4f desiredDirection;
+    Math::Vector4f desiredDirection(desiredFacing.x, desiredFacing.y, desiredFacing.z);
     Math::Vector4f rotatedDirection;
-    desiredDirection.x = desiredFacing.x;
-    desiredDirection.y = desiredFacing.y;
-    desiredDirection.z = desiredFacing.z;
     if (hasMoveTarget)
     {
         desiredDirection.v = DirectionToTarget(&rotatedDirection, frame)->v;
@@ -484,35 +476,35 @@ void MovementController::TurnTowardMovement(MoveUpdateFrame *frame)
     {
         return;
     }
-    Math::Vector4f *v = &frame->direction;
-    float a = Vector3::ToAngle(*v);
-    float b = Vector3::ToAngle(desiredDirection);
-    float d = Angle::Wrap(b - a, -180.0f, 180.0f);
+    Math::Vector4f &direction = frame->direction;
+    float currentAngle = Vector3::ToAngle(direction);
+    float desiredAngle = Vector3::ToAngle(desiredDirection);
+    float d = Angle::Wrap(desiredAngle - currentAngle, -180.0f, 180.0f);
     const float magnitude = fabsf(d);
     if (magnitude > kMovementFacingEpsilon)
     {
-        float elapsedSeconds = (float)frame->milliseconds * 0.001f;
-        float turnSeconds = (float)(kMovementMaxTurnSeconds -
-                                    (magnitude / 180.0) * (double)(kMovementMaxTurnSeconds - kMovementMinTurnSeconds));
+        float elapsedSeconds = frame->milliseconds * 0.001f;
+        float turnSeconds =
+            kMovementMaxTurnSeconds - (magnitude / 180.0) * (kMovementMaxTurnSeconds - kMovementMinTurnSeconds);
         float yaw;
         if (d > 0.0f)
         {
             double t = (elapsedSeconds / turnSeconds) * 180.0;
             if (d < t)
                 t = d;
-            yaw = (float)t;
+            yaw = t;
         }
         else
         {
             double t = (-elapsedSeconds / turnSeconds) * 180.0;
             if (d > t)
                 t = d;
-            yaw = (float)t;
+            yaw = t;
         }
-        Quaternion::RotateVector(&rotatedDirection, &Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f), v);
+        Quaternion::RotateVector(&rotatedDirection, &Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f), &direction);
         {
             Math::Vector4f normalized;
-            v->v = Vector3::Normalized(&normalized, &rotatedDirection)->v;
+            direction.v = Vector3::Normalized(&normalized, &rotatedDirection)->v;
         }
     }
 }
@@ -629,7 +621,6 @@ static inline void ScaleXYZ(Vec *result, const Vec *vector, float scale)
 bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, Vec *direction)
 {
     static bool s_blendAdvanceStep = true;
-    Vec *outputDirection = direction;
     MovementPath *movementPath = path;
     int count = movementPath->path->waypoints.size();
     if (count <= 0)
@@ -648,9 +639,10 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     currentDirection.y = movementDirection.y;
     currentDirection.z = movementDirection.z;
 
-    float blendSteps = (float)(step / 0.07500000298023224);
-    blendSteps = (float)ceil((double)blendSteps);
-    float blend = 1.0f - std::pow(0.9f, (int)blendSteps);
+    const double blendInterval = 0.075f;
+    float blendSteps = step / blendInterval;
+    blendSteps = ceil(static_cast<double>(blendSteps));
+    float blend = 1.0f - std::pow(0.9f, static_cast<int>(blendSteps));
     if (!s_blendAdvanceStep)
         blend = 1.0f;
 
@@ -688,7 +680,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
                 Vec *displacement = static_cast<Vec *>(
                     Vector3::Scale3(&delta, &Vector3::Normalized(&result, &delta)->x, travelDistance));
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
-                if (distance < 0.5f && path->NextWaypoint() < count - 1)
+                if (distance < kMovementWaypointAdvanceDist && path->NextWaypoint() < count - 1)
                 {
                     Vec *point = GetWaypoint(&result, path->NextWaypoint() + 1);
                     waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&position->x));
@@ -736,9 +728,9 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
     waypoint.z = blend;
     __m128 blendedHeading = _mm_mul_ps(heading, waypoint.v);
     ScaleXYZ(&waypoint, &movementDirection, 1.0f - blend);
-    outputDirection->v = waypoint.v;
+    direction->v = waypoint.v;
     waypoint.v = _mm_add_ps(_mm_load_ps(&waypoint.x), blendedHeading);
-    outputDirection->v = Vector3::Normalized(&result, &waypoint)->v;
+    direction->v = Vector3::Normalized(&result, &waypoint)->v;
     return static_cast<volatile bool &>(finished);
 }
 
@@ -757,7 +749,7 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
     }
     UpdateSpeed(p->milliseconds, distanceLeft);
     float step = StepLength(p->milliseconds);
-    if (distanceLeft < stop + 9.999999974752427e-07)
+    if (distanceLeft < stop + static_cast<double>(Math::EPSILON))
     {
         SetState(3);
     }
@@ -771,7 +763,7 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
         SetXYZ(movement.direction, p->direction.x, p->direction.y, p->direction.z);
         groundNormal.v = p->ground.v;
         step = SlopeFactor(step, &movement.direction.x);
-        bool moving = AdvanceAlongPath(p->area, step, &movement.position, &movement.direction);
+        bool finished = AdvanceAlongPath(p->area, step, &movement.position, &movement.direction);
         p->position.v = movement.position.v;
         _mm_store_ps(&movementDirection.x, Vector3::Normalized(&movement.position, &movement.direction)->v);
         if (hasMoveTarget)
@@ -783,7 +775,7 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
         {
             SetDesiredFacing(&movement.direction.x);
         }
-        if (moving)
+        if (finished)
         {
             SetState(3);
         }
@@ -836,7 +828,7 @@ bool MovementController::Update(MoveUpdateFrame *p)
     else if (st2 == 4)
     {
         bool turning = !((const Vector3 *)&desiredFacing)->IsZeroXYZ() &&
-                       !(Vector3::AngleBetween(&p->direction, &desiredFacing) < (double)0.999999f);
+                       !(Vector3::AngleBetween(&p->direction, &desiredFacing) < 0.999999f);
         if (!turning)
         {
             if (!visible || animationController->data.animBase == 0 ||
