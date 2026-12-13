@@ -57,7 +57,7 @@ class MaterialPass : public IMemoryFootprint
     virtual void ApplyParameter(MaterialParam *binding, MaterialParameterBlock *block); // 0x00503D40
     virtual bool vf1C();
 
-    bool IsValid();                                                                            // 0x00503970
+    bool IsValid(); // folded with MaterialEffectPass::Validate at 0x00503970
     Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef();                       // 0x00503950
     DeviceStatePair *FindStateBlockEntry(int state);                                           // 0x00503B50
     void SetStateOverride(const Multithreading::SynchSafePointer<MaterialState> &stateHandle); // 0x005060B0
