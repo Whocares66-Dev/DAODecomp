@@ -62,6 +62,12 @@ static inline unsigned MaxU(unsigned a, unsigned b)
 {
     return a > b ? a : b;
 }
+
+static inline unsigned NextMipDimension(unsigned dimension)
+{
+    const unsigned half = dimension >> 1;
+    return half ? half : 1;
+}
 } // namespace TexManager
 
 TexManager::DDSResourceHelper *CreateDDSResourceHelper()
@@ -403,11 +409,8 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
     const unsigned char *src = header->PixelData();
     Graphics::LockedRect locked;
     RECT rect;
-    unsigned face = 0;
-    do
+    for (unsigned face = 0; face < 6; ++face)
     {
-        // All ten formats in DDS::GetFormatInfo have a positive byte count.
-        __assume(format->sourceBytes > 0);
         unsigned width = header->width;
         unsigned height = header->height;
         unsigned byteCount = height * width * format->sourceBytes;
@@ -435,20 +438,11 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
             }
             texture->UnlockFace(face, level);
             src += byteCount;
-            unsigned halfWidth = width >> 1;
-            if (halfWidth)
-                width = halfWidth;
-            else
-                width = 1;
-            unsigned halfHeight = height >> 1;
-            if (halfHeight)
-                height = halfHeight;
-            else
-                height = 1;
-            __assume(format->sourceBytes > 0);
+            width = NextMipDimension(width);
+            height = NextMipDimension(height);
             byteCount = height * width * format->sourceBytes;
         }
-    } while (++face < 6);
+    }
     return texture;
 }
 
@@ -494,21 +488,9 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
         memcpy(locked.pBits, src, byteCount);
         texture->Unlock(level);
 
-        unsigned halfWidth = width >> 1;
-        if (halfWidth)
-            width = halfWidth;
-        else
-            width = 1;
-        unsigned halfHeight = height >> 1;
-        if (halfHeight)
-            height = halfHeight;
-        else
-            height = 1;
-        unsigned halfDepth = depth >> 1;
-        if (halfDepth)
-            depth = halfDepth;
-        else
-            depth = 1;
+        width = NextMipDimension(width);
+        height = NextMipDimension(height);
+        depth = NextMipDimension(depth);
         src += byteCount;
         byteCount = depth * height * width * format->destinationBytes;
     }
@@ -640,16 +622,8 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                         rowSrc += rowBytes;
                     }
                     tex->UnlockLevel(k);
-                    unsigned int halfWidth = width >> 1;
-                    if (halfWidth)
-                        width = halfWidth;
-                    else
-                        width = 1;
-                    unsigned int halfHeight = height >> 1;
-                    if (halfHeight)
-                        height = halfHeight;
-                    else
-                        height = 1;
+                    width = NextMipDimension(width);
+                    height = NextMipDimension(height);
                     src += byteCount;
                     byteCount = ((MaxU(format->blockDim, width) / format->blockDim) * MaxU(format->blockDim, height) /
                                  format->blockDim) *
@@ -699,12 +673,9 @@ Graphics::TextureInternal *TexManager::CreateCompressedVolumeTextureFromDDS(cons
         texture->Lock(level, &box, &locked, 0);
         memcpy(locked.pBits, src, byteCount);
         texture->Unlock(level);
-        unsigned halfWidth = width >> 1;
-        width = halfWidth ? halfWidth : 1;
-        unsigned halfHeight = height >> 1;
-        height = halfHeight ? halfHeight : 1;
-        unsigned halfDepth = depth >> 1;
-        depth = halfDepth ? halfDepth : 1;
+        width = NextMipDimension(width);
+        height = NextMipDimension(height);
+        depth = NextMipDimension(depth);
         src += byteCount;
         byteCount = (MaxU(format->blockDim, width) / format->blockDim * MaxU(format->blockDim, height) /
                      format->blockDim * MaxU(format->blockDim, depth) / format->blockDim) *
