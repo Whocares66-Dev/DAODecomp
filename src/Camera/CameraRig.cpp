@@ -49,14 +49,15 @@ float CameraRig::GetYawDegrees()
 // FUNCTION: 0x006C2220
 bool CameraRig::UpdateScalarBlend(float dt, CameraRigBehaviour *b)
 {
-    if ((unsigned)b->easeKind <= 3)
+    unsigned mode = b->easeKind;
+    if (mode <= 3)
     {
         b->blendProgress = dt / b->blendDuration + b->blendProgress;
     }
     if (b->blendDuration != 0.0f && !(b->blendProgress >= 1.0f))
     {
         float f = b->blendProgress;
-        switch (b->easeKind)
+        switch (mode)
         {
         case 1:
             f = Math::SineEaseLookup(f);
@@ -155,15 +156,15 @@ void CameraRigShake::Update(float dt)
         }
         else
         {
-            double d = 1.0 - ratio;
-            float ang = frequencyX * ratio;
-            float s = (float)sin((double)ang);
-            float ax = (float)(amplitudeX * d);
-            offset.x = s * ax;
-            float cang = frequencyY * ratio;
-            float c = (float)cos((double)cang);
-            float ay = (float)(amplitudeY * d);
-            offset.y = c * ay;
+            double decay = 1.0 - ratio;
+            float phaseX = frequencyX * ratio;
+            float sine = sinf(phaseX);
+            float scaleX = amplitudeX * decay;
+            offset.x = sine * scaleX;
+            float phaseY = frequencyY * ratio;
+            float cosine = cosf(phaseY);
+            float scaleY = amplitudeY * decay;
+            offset.y = cosine * scaleY;
             offset.z = 0.0f;
             elapsed = dt + elapsed;
         }
@@ -208,25 +209,25 @@ bool CameraRig::UpdatePositionBlend(float dt, CameraRigBehaviour *b)
         rawPosition.v = b->targetOrOffset.v;
         return true;
     }
-    float local = b->blendProgress;
+    float progress = b->blendProgress;
     switch (mode)
     {
     case 1:
-        local = Math::SineEaseLookup(local);
+        progress = Math::SineEaseLookup(progress);
         break;
     case 2: {
-        double s = Math::SineEaseLookup(local);
-        local = (float)(local * 0.5 + s * 0.5);
+        double s = Math::SineEaseLookup(progress);
+        progress = progress * 0.5f + s * 0.5f;
         break;
     }
     case 3: {
-        double s = Math::SineEaseLookup((float)(local * 0.5 + 0.5));
-        local = (float)((s - 0.5) + (s - 0.5));
+        double s = Math::SineEaseLookup(progress * 0.5f + 0.5f);
+        progress = (s - 0.5) + (s - 0.5);
         break;
     }
     }
     Math::Vector4f position;
-    rawPosition.v = Vector3::Lerp(&position, &b->startOrFocus, &b->targetOrOffset, local)->v;
+    rawPosition.v = Vector3::Lerp(&position, &b->startOrFocus, &b->targetOrOffset, progress)->v;
     return false;
 }
 
@@ -474,8 +475,10 @@ bool CameraRig::UpdateOrbit(float dt, CameraRigBehaviour *record)
     OrbitDisplacement(delta, position, centre);
     float yawVelocity = record->yawVelocity;
     float pitchVelocity = record->pitchVelocity;
-    yawVelocity = (float)(yawRate * 60.0 - yawVelocity * 20.0) * dt + yawVelocity;
-    pitchVelocity = (float)(pitchRate * 60.0 - pitchVelocity * 20.0) * dt + pitchVelocity;
+    float acceleration = yawRate * 60.0f - yawVelocity * 20.0f;
+    yawVelocity = acceleration * dt + yawVelocity;
+    acceleration = pitchRate * 60.0f - pitchVelocity * 20.0f;
+    pitchVelocity = acceleration * dt + pitchVelocity;
     Vector3f spherical = Vector3::ToSpherical(&delta);
     spherical.y += yawVelocity * dt;
     targetSpherical.z += pitchVelocity * dt;
@@ -635,8 +638,8 @@ Math::Vector4f *CameraRig::GetOrbitCentre(Math::Vector4f *out)
     CameraRigBehaviour *record = FindBehaviour(2, 0);
     if (record != 0)
     {
-        Math::Vector4f local;
-        out->v = GetBehaviourCentre(&local, record)->v;
+        Math::Vector4f centre;
+        out->v = GetBehaviourCentre(&centre, record)->v;
     }
     return out;
 }
@@ -1195,7 +1198,7 @@ void CameraRig::Update(float dtSeconds)
             if (remainingSeconds < step)
                 stepSeconds = remainingSeconds;
             else
-                stepSeconds = static_cast<float>(step);
+                stepSeconds = step;
             for (unsigned index = 0; index < list->InlineSize(); ++index)
             {
                 UpdateBehaviour(this, stepSeconds, index, completed);
@@ -1245,9 +1248,8 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool amountIsDurati
     float duration = 0.0f;
     if (!amountIsDuration)
     {
-        float c =
-            Math::VectorUA4f::Dot4(&orientation.x, &q->x) < 1.0f ? Math::VectorUA4f::Dot4(&orientation.x, &q->x) : 1.0f;
-        duration = (float)((float)acos((double)c) * 57.29582595825195);
+        float c = min(Math::VectorUA4f::Dot4(&orientation.x, &q->x), 1.0f);
+        duration = acosf(c) * 57.29582595825195f;
     }
     behaviours[i]->rotationAngle = duration;
 }

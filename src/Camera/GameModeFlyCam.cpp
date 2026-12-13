@@ -26,7 +26,7 @@ static inline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 
 // From src/GameModes/0x0076D3C0_GameModeFlyCam_GameModeFlyCam.cpp
 // FUNCTION: 0x0076D3C0
-GameModeFlyCam::GameModeFlyCam(GameModeController *a, CameraRig *b) : GameMode(a, b)
+GameModeFlyCam::GameModeFlyCam(GameModeController *controller, CameraRig *rig) : GameMode(controller, rig)
 {
     modeNumber = 6;
 }
@@ -70,8 +70,10 @@ void GameModeFlyCam::Leave(int arg)
 // FUNCTION: 0x0076D620
 int GameModeFlyCam::UpdateMouseLook()
 {
-    float yaw = -(float)InputInt(0x1c) * 0.5;
-    float pitch = -(float)InputInt(0x1d) * 0.5;
+    float mouseX = InputInt(0x1c);
+    float yaw = -mouseX * 0.5f;
+    float mouseY = InputInt(0x1d);
+    float pitch = -mouseY * 0.5f;
     if (InputIsDown(0x26))
     {
         Rect clientRect;
@@ -80,8 +82,8 @@ int GameModeFlyCam::UpdateMouseLook()
         yaw = Quaternion::Yaw(&yawOrientation) + yaw;
         Quaternion &pitchOrientation = cameraRig->orientation;
         pitch = Quaternion::Pitch(&pitchOrientation) + pitch;
-        float lower = -90.0 > (double)pitch ? g_minPitchDegrees : pitch;
-        pitch = 90.0 < (double)lower ? 90.0f : (-90.0 > (double)pitch ? g_minPitchDegrees : pitch);
+        float lower = g_minPitchDegrees > pitch ? g_minPitchDegrees : pitch;
+        pitch = 90.0f < lower ? 90.0f : (g_minPitchDegrees > pitch ? g_minPitchDegrees : pitch);
         Quaternion orientation = Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f);
         cameraRig->SetOrientation(&orientation, 0.0f, false);
         GetPlatform(EclipseGame::Get())->HoldCursor();
@@ -104,14 +106,14 @@ int GameModeFlyCam::UpdateMouseLook()
         direction.y = 0.0f;
         direction.z = 0.0f;
         direction.x = speed * -0.25 * yaw;
-        if (pitch > 0.10000000149011612 || pitch < -0.10000000149011612)
+        if (pitch > 0.1f || pitch < -0.1f)
         {
             if (InputIsDown(key))
                 direction.y = speed * 0.25 * pitch;
             else if (InputIsDown(0x25))
                 direction.z = pitch * (speed * -0.25);
         }
-        CameraRig *__restrict rig = cameraRig;
+        CameraRig *rig = cameraRig;
         const Quaternion *__restrict orientation = &rig->orientation;
         Math::Vector4f rotated;
         const Math::Vector4f *r = Quaternion::RotateVector(&rotated, orientation, &direction);
@@ -128,26 +130,10 @@ int GameModeFlyCam::UpdateMouseLook()
 // FUNCTION: 0x0076D950
 bool GameModeFlyCam::UpdateAnalogInput(float dt)
 {
-    static unsigned s_guard;
-    static __declspec(align(16)) float s_yawAxis[4];
-    static __declspec(align(16)) float s_pitchAxis[4];
+    static const Math::Vector4f s_yawAxis(0.0f, 0.0f, 1.0f);
+    static const Math::Vector4f s_pitchAxis(1.0f, 0.0f, 0.0f);
     static float s_moveSpeed = 6.0f;
     static float s_turnRate = 1.5f;
-
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_yawAxis[0] = 0;
-        s_yawAxis[1] = 0;
-        s_yawAxis[2] = 1;
-    }
-    if ((s_guard & 2) == 0)
-    {
-        s_pitchAxis[0] = 1;
-        s_guard = s_guard | 2;
-        s_pitchAxis[1] = 0;
-        s_pitchAxis[2] = 0;
-    }
 
     Quaternion orientation;
     Quaternion orientationCopy;
@@ -163,13 +149,13 @@ bool GameModeFlyCam::UpdateAnalogInput(float dt)
         if (yaw != 0.0f)
         {
             float angle = -yaw * s_turnRate * dt;
-            axis.FromAxisAngle(s_yawAxis, angle);
+            axis.FromAxisAngle(&s_yawAxis.x, angle);
             orientation = *Quaternion::Multiply(&product, axis, orientation);
         }
         if (pitch != 0.0f)
         {
             float angle = pitch * s_turnRate * dt;
-            axis.FromAxisAngle(s_pitchAxis, angle);
+            axis.FromAxisAngle(&s_pitchAxis.x, angle);
             orientation = *Quaternion::Multiply(&product, orientation, axis);
         }
         if (yaw != 0.0f || pitch != 0.0f)
@@ -326,7 +312,7 @@ void GameModeFlyCam::Update(float dt)
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool GameModeFlyCam::IsBaseMode()
 {
-    return 1;
+    return true;
 }
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)

@@ -14519,7 +14519,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0076D320	GameModeFixed::`scalar deleting destructor'	virtual	__thiscall	??_EGameModeFixed@@W7AEPAXI@Z	void *GameModeFixed::`vector deleting destructor'`adjustor{8}'(unsigned int flags)	src/GameModes/GameModeFixed.cpp
 0x0076D330	GameModeFixed::`scalar deleting destructor'	virtual	__thiscall	??_GGameModeFixed@@UAEPAXI@Z	void *GameModeFixed::`scalar deleting destructor'(unsigned int flags)	src/GameModes/GameModeFixed.cpp
 0x0076D350	GameModeFixed::GetCameraPose	virtual	__thiscall	?GetCameraPose@GameModeFixed@@UAEXPAX0@Z	void GameModeFixed::GetCameraPose(void* outPosition, void* outOrientation)	src/GameModes/0x0076D350_GameModeFixed_GetCameraPose.cpp
-0x0076D3C0	GameModeFlyCam::GameModeFlyCam	member	__thiscall	??0GameModeFlyCam@@QAE@HPAX@Z	GameModeFlyCam::GameModeFlyCam(int a, void* b)	src/GameModes/0x0076D3C0_GameModeFlyCam_GameModeFlyCam.cpp
+0x0076D3C0	GameModeFlyCam::GameModeFlyCam	member	__thiscall	??0GameModeFlyCam@@QAE@PAVGameModeController@@PAVCameraRig@@@Z	GameModeFlyCam::GameModeFlyCam(GameModeController *controller, CameraRig *rig)	src/Camera/GameModeFlyCam.cpp
 0x0076D400	GameModeFlyCam::~GameModeFlyCam	virtual	__thiscall	??1GameModeFlyCam@@UAE@XZ	GameModeFlyCam::~GameModeFlyCam()	src/GameModes/0x0076D400_GameModeFlyCam_GameModeFlyCam.cpp
 0x0076D450	GameModeFlyCam::GetClassInfo	member	__thiscall	?GetClassInfo@GameModeFlyCam@@QAEPAXXZ	void* GameModeFlyCam::GetClassInfo()	src/GameModes/0x0076D450_GameModeFlyCam_GetClassInfo.cpp
 0x0076D4A0	GameModeFlyCam::Enter	virtual	__thiscall	?Enter@GameModeFlyCam@@UAEXXZ	void GameModeFlyCam::Enter()	src/Camera/GameModeFlyCam.cpp
@@ -14532,7 +14532,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0076DFE0	GameModeDead::~GameModeDead	virtual	__thiscall	??1GameModeDead@@UAE@XZ	GameModeDead::~GameModeDead()	src/GameModes/0x0076DFE0_GameModeDead_GameModeDead.cpp
 0x0076E000	GameModeDead::Update	member	__thiscall	?Update@GameModeDead@@QAEXM@Z	void GameModeDead::Update(float dt)	src/GameModes/0x0076E000_GameModeDead_Update.cpp
 0x0076E050	GameModeDead::GetClassInfo	member	__thiscall	?GetClassInfo@GameModeDead@@QAEPAXXZ	void* GameModeDead::GetClassInfo()	src/GameModes/0x0076E050_GameModeDead_GetClassInfo.cpp
-0x0076E0A0	GameModeDead::GameModeDead	member	__thiscall	??0GameModeDead@@QAE@HH@Z	GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void*)b)	src/GameModes/0x0076E0A0_GameModeDead_GameModeDead.cpp
+0x0076E0A0	GameModeDead::GameModeDead	member	__thiscall	??0GameModeDead@@QAE@PAVGameModeController@@PAVCameraRig@@@Z	GameModeDead::GameModeDead(GameModeController *controller, CameraRig *rig)	src/Camera/GameModeDead.cpp
 0x0076E0F0	GameModeDead::Enter	member	__thiscall	?Enter@GameModeDead@@QAEXXZ	void GameModeDead::Enter()	src/GameModes/0x0076E0F0_GameModeDead_Enter.cpp
 0x0076E2D0	GameModeDead::Leave	member	__thiscall	?Leave@GameModeDead@@QAEXH@Z	void GameModeDead::Leave(int arg)	src/GameModes/0x0076E2D0_GameModeDead_Leave.cpp
 0x0076E380	GameModeDead::Clone	virtual	__thiscall	?Clone@GameModeDead@@UAEPAXXZ	void* GameModeDead::Clone()	src/GameModes/0x0076E380_GameModeDead_Clone.cpp

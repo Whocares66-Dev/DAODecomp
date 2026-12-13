@@ -39,7 +39,7 @@ Messages::ClassInfo *GameModeDead::GetClassInfo()
 }
 
 // FUNCTION: 0x0076E0A0
-GameModeDead::GameModeDead(GameModeController *a, CameraRig *b) : GameMode(a, b)
+GameModeDead::GameModeDead(GameModeController *controller, CameraRig *rig) : GameMode(controller, rig)
 {
     modeNumber = 2;
     disablesSaving = true;
@@ -57,8 +57,7 @@ void GameModeDead::Enter()
         float y = creature->position.y;
         float x = creature->position.x;
         ECBase::ECString::Format(&text, L"%hs/%.2f/%.2f/%.2f",
-                                 g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), (double)x,
-                                 (double)y, (double)z);
+                                 g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), x, y, z);
         EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43505444, text, 0);
     }
     GameMode::Enter();
