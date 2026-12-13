@@ -126,8 +126,9 @@ unsigned int ReadDwordAt(const char *base, unsigned int offset)
 // FUNCTION: 0x004EBD00
 ECBase::ECString __cdecl ReadWString(const char *base, int fieldOffset)
 {
-    const void *field = base + fieldOffset;
-    return ReadStringAt(base, *static_cast<const unsigned int *>(field));
+    unsigned int offset = 0;
+    memcpy(&offset, base + fieldOffset, sizeof(offset));
+    return ReadStringAt(base, offset);
 }
 
 // FUNCTION: 0x004EBD30
@@ -294,7 +295,8 @@ int M2DA::FindRow(int rowId)
     defaultValue = 0;
     Gff4::StructReader &row = rows[hi];
     Gff4::Field *idField = row.GetTemplateView(&layout)->FindFieldById(Gff4::FieldId::G2DAColumn1);
-    if (static_cast<int>(row.ReadDword(idField, &defaultValue)) == rowId)
+    int id = row.ReadDword(idField, &defaultValue);
+    if (id == rowId)
     {
         return hi;
     }
@@ -548,7 +550,7 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
 // Folded with Physics::PhysicsActor::GetUnk40 (0x00875210).
 unsigned int M2DA::GetColumnCount()
 {
-    return static_cast<unsigned int>(columnCount);
+    return columnCount;
 }
 
 // Folded with Fesl::GameManagerParametersImpl::GetDemanglerType (0x00424040).
