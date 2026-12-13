@@ -94,12 +94,7 @@ Graphics::TextureInternal::TextureInternal() : nativeTexture(0), registeredMemor
 // FUNCTION: 0x00554640
 Graphics::TextureInternal::~TextureInternal()
 {
-    Multithreading::Mutex *m = mutex;
-    if (m != 0)
-    {
-        m->~Mutex();
-        operator delete(m);
-    }
+    delete mutex;
     mutex = 0;
     if (nativeTexture != 0)
     {
