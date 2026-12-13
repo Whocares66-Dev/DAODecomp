@@ -241,9 +241,10 @@ void GUI::GUICrafting::RegisterMessageHandlers()
 // FUNCTION: 0x00726B80 SmartData::ArrayFromText<ECBase::ECDynArray<GUI::Ingredient *> >
 
 // FUNCTION: 0x00726BE0
-GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name, const ECBase::ECString *product)
-    : recipeId(id), recipeType(type), recipeSkill(skill), recipeName(*name),
-      ingredients(ECBase::ECDynArray<Ingredient *>(0)), productResRef(*product), productName(ECBase::ECString()),
+GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, const ECBase::ECString &name,
+                    const ECBase::ECString &product)
+    : recipeId(id), recipeType(type), recipeSkill(skill), recipeName(name),
+      ingredients(ECBase::ECDynArray<Ingredient *>(0)), productResRef(product), productName(ECBase::ECString()),
       productIcon(ECBase::ECString()), productDescription(ECBase::ECString()), productAbilityId(0),
       haveAllIngredients(false)
 {
@@ -259,7 +260,7 @@ GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *nam
     AddNamedMember(L"ProductAbilityID", &productAbilityId);
     AddNamedMember(L"HaveAllIngredients", &haveAllIngredients);
 
-    ItemTemplate::ReadDisplay(*product, productName.GetValueAddress(), productIcon.GetValueAddress(),
+    ItemTemplate::ReadDisplay(product, productName.GetValueAddress(), productIcon.GetValueAddress(),
                               productDescription.GetValueAddress(), productAbilityId.GetValueAddress());
 }
 
@@ -357,9 +358,7 @@ void GUI::GUICrafting::OnShow()
                         table->GetStringByRowId(rowId, 0x781ea8e1, &product);
                         if (type != 0)
                         {
-                            Recipe *r =
-                                new Recipe(rowId, type, skill, &name,
-                                           &static_cast<const ECBase::ECString &>(product.Left(product.size() - 4)));
+                            Recipe *r = new Recipe(rowId, type, skill, name, product.Left(product.size() - 4));
                             if (count1 > 0)
                                 r->AddIngredient(&ingredient1, count1);
                             if (count2 > 0)

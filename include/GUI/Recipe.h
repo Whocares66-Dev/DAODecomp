@@ -15,10 +15,10 @@ namespace GUI
 class Recipe : public SmartData::SmartObject
 {
   public:
-    virtual ~Recipe(); // override slot 4, 0x00727450
+    virtual ~Recipe();                                           // override slot 4, 0x00727450
     void AddIngredient(const ECBase::ECString *name, int count); // 0x007273C0
-    Recipe(int id, unsigned type, unsigned skill, ECBase::ECString *name,
-           const ECBase::ECString *product); // 0x00726BE0
+    Recipe(int id, unsigned type, unsigned skill, const ECBase::ECString &name,
+           const ECBase::ECString &product); // 0x00726BE0
 
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
