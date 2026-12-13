@@ -144,3 +144,7 @@
 # to TwipsToPixels and delegate scaled font size to GetFontSize(). Using explicit
 # TwipsToPixels<Float> in all three getters swaps the reference count constants in
 # EDI at 0x0093BF20 +0x133 (46 bytes). Both font size limits can use GFC_MAX_UINT16.
+# 2026-12-13. After converting GFxSprite::pHitArea to GPtr, sort the existing
+# project includes in GFxAction.cpp and keep the C headers together at the end.
+# The previous order assigned 0x56471E89 to EDI in GASGlobalContext instead of
+# 0x9FE1234A at 0x0093BF20 +0x133, changing 46 bytes. No headers were added.
