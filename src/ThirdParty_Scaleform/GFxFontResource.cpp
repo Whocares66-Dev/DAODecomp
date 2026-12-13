@@ -426,20 +426,24 @@ int GFxFontDataCompactedSwf::GetGlyphIndex(UInt16 code)
     return CompactedFont.GetGlyphIndex(code);
 }
 
+static inline Float ExpandFontMetric(Float value, UInt nominalSize)
+{
+    return Float(value * 1024.0 / Float(nominalSize));
+}
+
 // FUNCTION: 0x009600C0
 Float GFxFontDataCompactedSwf::GetAdvance(UInt glyphIndex) const
 {
     if (glyphIndex != GFC_MAX_UINT && glyphIndex < CompactedFont.GetNumGlyphs())
-        return Float(CompactedFont.GetAdvance(glyphIndex) * 1024.0 / Float(CompactedFont.GetNominalSize()));
+        return ExpandFontMetric(CompactedFont.GetAdvance(glyphIndex), CompactedFont.GetNominalSize());
     return 512.0f;
 }
 
 // FUNCTION: 0x00960110
 Float GFxFontDataCompactedSwf::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
 {
-    double adjustment = CompactedFont.GetKerningAdjustment(lastCode, thisCode) * 1024.0;
-    Float nominal = Float(CompactedFont.GetNominalSize());
-    return Float(adjustment / nominal);
+    const Float adjustment = CompactedFont.GetKerningAdjustment(lastCode, thisCode);
+    return ExpandFontMetric(adjustment, CompactedFont.GetNominalSize());
 }
 
 // FUNCTION: 0x00960150
@@ -458,14 +462,13 @@ Float GFxFontDataCompactedGfx::GetAdvance(UInt glyphIndex) const
 {
     if (glyphIndex == GFC_MAX_UINT)
         return 512.0f;
-    return Float(CompactedFont.GetAdvance(glyphIndex) * 1024.0 / Float(CompactedFont.GetNominalSize()));
+    return ExpandFontMetric(CompactedFont.GetAdvance(glyphIndex), CompactedFont.GetNominalSize());
 }
 
 // FUNCTION: 0x00960230
 Float GFxFontDataCompactedGfx::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
 {
-    return Float(CompactedFont.GetKerningAdjustment(lastCode, thisCode) * 1024.0 /
-                 Float(CompactedFont.GetNominalSize()));
+    return ExpandFontMetric(CompactedFont.GetKerningAdjustment(lastCode, thisCode), CompactedFont.GetNominalSize());
 }
 
 // FUNCTION: 0x00960270
@@ -547,11 +550,11 @@ template <class FontT> static GRectF *ScaleGlyphBounds(const FontT *font, UInt g
         prect->Right = 512.0f;
         prect->Bottom = 1024.0f;
     }
-    Float nominal = Float(font->CompactedFont.GetNominalSize());
-    prect->Left = Float(prect->Left * 1024.0 / nominal);
-    prect->Top = Float(prect->Top * 1024.0 / nominal);
-    prect->Right = Float(prect->Right * 1024.0 / nominal);
-    prect->Bottom = Float(prect->Bottom * 1024.0 / nominal);
+    const UInt nominal = font->CompactedFont.GetNominalSize();
+    prect->Left = ExpandFontMetric(prect->Left, nominal);
+    prect->Top = ExpandFontMetric(prect->Top, nominal);
+    prect->Right = ExpandFontMetric(prect->Right, nominal);
+    prect->Bottom = ExpandFontMetric(prect->Bottom, nominal);
     return prect;
 }
 
@@ -597,10 +600,7 @@ Float GFxFontDataCompactedSwf::GetGlyphWidth(UInt glyphIndex) const
     if (glyphIndex != GFC_MAX_UINT && glyphIndex < CompactedFont.GetNumGlyphs())
     {
         UInt nominal = CompactedFont.GetNominalSize();
-        long double width = CompactedFont.GetGlyphWidth(glyphIndex);
-        width *= 1024.0;
-        Float denominator = Float(nominal);
-        return Float(width / denominator);
+        return ExpandFontMetric(CompactedFont.GetGlyphWidth(glyphIndex), nominal);
     }
     return 512.0f;
 }
@@ -611,10 +611,7 @@ Float GFxFontDataCompactedSwf::GetGlyphHeight(UInt glyphIndex) const
     if (glyphIndex != GFC_MAX_UINT && glyphIndex < CompactedFont.GetNumGlyphs())
     {
         UInt nominal = CompactedFont.GetNominalSize();
-        long double height = CompactedFont.GetGlyphHeight(glyphIndex);
-        height *= 1024.0;
-        Float denominator = Float(nominal);
-        return Float(height / denominator);
+        return ExpandFontMetric(CompactedFont.GetGlyphHeight(glyphIndex), nominal);
     }
     return 1024.0f;
 }
@@ -630,9 +627,7 @@ Float GFxFontDataCompactedGfx::GetGlyphWidth(UInt glyphIndex) const
     if (glyphIndex == GFC_MAX_UINT)
         return 512.0f;
     UInt nominal = CompactedFont.GetNominalSize();
-    double width = CompactedFont.GetGlyphWidth(glyphIndex) * 1024.0;
-    Float denominator = Float(nominal);
-    return Float(width / denominator);
+    return ExpandFontMetric(CompactedFont.GetGlyphWidth(glyphIndex), nominal);
 }
 
 // FUNCTION: 0x009610F0
@@ -1111,13 +1106,14 @@ void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
         Ascent = in->ReadS16() * scale;
         Descent = in->ReadS16() * scale;
         Leading = in->ReadS16() * scale;
-        compactor.SetFontMetrics(SInt(Ascent) * SInt(nominalSize) / 1024, SInt(Descent) * SInt(nominalSize) / 1024,
-                                 SInt(Leading) * SInt(nominalSize) / 1024);
+        const SInt metricSize = SInt(nominalSize);
+        compactor.SetFontMetrics(SInt(Ascent) * metricSize / 1024, SInt(Descent) * metricSize / 1024,
+                                 SInt(Leading) * metricSize / 1024);
         if (in->IsVerboseParse())
             in->LogParse("  Ascent = %d, Descent = %d, Leading = %d\n", int(Ascent), int(Descent), int(Leading));
         for (UInt i = 0, n = GlyphCount; i < n; ++i)
         {
-            int advance = int(in->ReadU16() * scale) * int(nominalSize) / 1024;
+            int advance = int(in->ReadU16() * scale) * metricSize / 1024;
             compactor.SetAdvance(i, SInt16(advance));
         }
         GRectF bounds;
@@ -1142,7 +1138,7 @@ void GFxFontDataCompactedSwf::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
             Float adjustment = in->ReadS16() * scale;
             if (in->IsVerboseParse())
                 in->LogParse("     Pair: %d - %d,\tadj = %d\n", left, right, int(adjustment));
-            compactor.AddKerningPair(left, right, int(adjustment) * int(nominalSize) / 1024);
+            compactor.AddKerningPair(left, right, int(adjustment) * metricSize / 1024);
         }
     }
     compactor.EndFont();
