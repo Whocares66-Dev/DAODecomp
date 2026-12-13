@@ -328,8 +328,8 @@ void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float ra
 
 // From src/AI/0x00A46CC0_Pathfinding_World_StampPatch.cpp
 // FUNCTION: 0x00A46CC0
-void Pathfinding::World::StampPatch(int objectId, unsigned int areaId, Math::Vector4f *position, void *facing,
-                                    Pathfinding::Grid *patch, int mode)
+void Pathfinding::World::StampPatch(int objectId, unsigned int areaId, Math::Vector4f *position,
+                                    const Math::Vector4f *orientation, Pathfinding::Grid *patch, int mode)
 {
     AreaGridEntry *entry = areaGrids->Find(areaId);
     if (entry == 0)
@@ -342,7 +342,7 @@ void Pathfinding::World::StampPatch(int objectId, unsigned int areaId, Math::Vec
         return;
     }
     Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
-    rotation = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(facing));
+    rotation = Quaternion::FromTo(&Vector3::UnitY()->x, &orientation->x);
     for (int patchColumn = 0; patchColumn < patch->columns; ++patchColumn)
     {
         for (int patchRow = 0; patchRow < patch->rows; ++patchRow)
@@ -374,8 +374,8 @@ void Pathfinding::World::StampPatch(int objectId, unsigned int areaId, Math::Vec
 
 // From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
-void Pathfinding::World::StampPlaceablePatch(int objectId, int areaId, Math::Vector4f *position, void *orientation,
-                                             Pathfinding::Grid *patch, int mode)
+void Pathfinding::World::StampPlaceablePatch(int objectId, int areaId, Math::Vector4f *position,
+                                             const Math::Vector4f *orientation, Pathfinding::Grid *patch, int mode)
 {
     AreaGridEntry *entry = areaGrids->Find(areaId);
     if (entry == 0)
@@ -385,7 +385,7 @@ void Pathfinding::World::StampPlaceablePatch(int objectId, int areaId, Math::Vec
         return;
 
     Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
-    rotation = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(orientation));
+    rotation = Quaternion::FromTo(&Vector3::UnitY()->x, &orientation->x);
 
     for (int patchColumn = 0; patchColumn < patch->columns; ++patchColumn)
     {
