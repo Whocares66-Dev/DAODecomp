@@ -5,6 +5,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ImageView.h"
+#include "Gff4/ImageTable.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
@@ -179,12 +180,6 @@ Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out) cons
     out->imageSize = 0;
     out->dataPtr = 0;
     return out;
-}
-
-// Template and field tables both use offsets from the start of the GFF4 image.
-template <class T> static inline T *ImageTable(Gff4::FileHeader *header, unsigned int offset)
-{
-    return reinterpret_cast<T *>(header->Bytes() + offset);
 }
 
 // FUNCTION: 0x004D53A0

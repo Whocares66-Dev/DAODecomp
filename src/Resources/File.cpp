@@ -14,6 +14,7 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/Block.h"
 #include "Gff4/TemplateView.h"
+#include "Gff4/ImageTable.h"
 #include "Gff4/File.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/ImageView.h"
@@ -531,9 +532,8 @@ bool Gff4::File::WriteHeader(void *out)
     unsigned int count = templates.size();
     FileHeader *header = static_cast<FileHeader *>(out);
     *header = head;
-    void *records = header + 1;
-    TemplateRecord *entry = static_cast<TemplateRecord *>(records);
-    char *base = static_cast<char *>(out);
+    TemplateRecord *entry = ImageTable<TemplateRecord>(header, sizeof(FileHeader));
+    char *base = header->Bytes();
     char *cursor = base + sizeof(FileHeader) + count * sizeof(TemplateRecord);
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -1620,32 +1620,27 @@ bool Gff4::File::ReadBlockFromImage(const char *source, unsigned int limit, unsi
 // FUNCTION: 0x004DF3E0
 bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
 {
-    void *data = const_cast<void *>(image);
-    ImageView view(data, size);
+    FileHeader *header = static_cast<FileHeader *>(const_cast<void *>(image));
+    ImageView view(header, size);
     if (!view.IsValid())
-    {
         return false;
-    }
-    else
+    Reset();
+    bool ok = ReadTemplates(header, size);
+    Block *out = 0;
+    if (ok)
     {
-        Reset();
-        bool ok = ReadTemplates(static_cast<FileHeader *>(data), size);
-        Block *out = 0;
+        unsigned int dataOffset = view.data->dataOffset;
+        TemplateView tv;
+        view.GetTemplateView(&tv, 0);
+        unsigned int label = tv.GetLabel();
+        ok = ReadBlockFromImage(header->Bytes() + dataOffset, size - dataOffset, 0, TypeWord(label | (1u << StructBit)),
+                                &out);
         if (ok)
         {
-            unsigned int hdr = view.data->dataOffset;
-            TemplateView tv;
-            view.GetTemplateView(&tv, 0);
-            unsigned int label = tv.GetLabel();
-            ok = ReadBlockFromImage(static_cast<const char *>(data) + hdr, size - hdr, 0,
-                                    TypeWord(label | (1u << StructBit)), &out);
-            if (ok)
-            {
-                rootBlock = out;
-            }
+            rootBlock = out;
         }
-        return ok;
     }
+    return ok;
 }
 
 // FUNCTION: 0x004DD520
