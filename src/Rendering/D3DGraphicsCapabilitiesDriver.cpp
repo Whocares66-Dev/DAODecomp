@@ -14,8 +14,7 @@
 
 #define DAO_LOG(line, ...)                                                                                             \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
-    ECLog::Log(EngineServices::GetLog(), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
-               __VA_ARGS__)
+    ECLog::Log(EngineServices::GetLog(), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a, __VA_ARGS__)
 
 namespace D3DDriver
 {
@@ -48,7 +47,8 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset(IDirect3DDevice9 *t
 // FUNCTION: 0x0086E090
 bool D3DDriver::D3DGraphicsCapabilitiesDriver::IsShaderModel(unsigned int version)
 {
-    if (vertexShaderMajorVersion == version && pixelShaderMajorVersion == version)
+    if (D3DSHADER_VERSION_MAJOR(caps.VertexShaderVersion) == version &&
+        D3DSHADER_VERSION_MAJOR(caps.PixelShaderVersion) == version)
         return true;
     return false;
 }
@@ -58,7 +58,8 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::IsShaderModel(unsigned int versio
 // FUNCTION: 0x0086E0C0
 bool D3DDriver::D3DGraphicsCapabilitiesDriver::SupportsShaderModel(unsigned int version)
 {
-    if (vertexShaderMajorVersion >= version && pixelShaderMajorVersion >= version)
+    if (D3DSHADER_VERSION_MAJOR(caps.VertexShaderVersion) >= version &&
+        D3DSHADER_VERSION_MAJOR(caps.PixelShaderVersion) >= version)
         return true;
     return false;
 }

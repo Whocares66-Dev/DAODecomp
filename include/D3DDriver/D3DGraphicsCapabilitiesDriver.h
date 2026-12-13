@@ -18,17 +18,8 @@ class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDrive
     virtual unsigned int GetMaxAnisotropy();
     virtual void OnDeviceReset(IDirect3DDevice9 *target);
     virtual void OnDeviceLost(IDirect3DDevice9 *device);
-    union {
-        D3DCAPS9 caps;
-        struct
-        {
-            char padCaps[0xc5];
-            unsigned char vertexShaderMajorVersion;
-            char padCaps2[7];
-            unsigned char pixelShaderMajorVersion;
-        };
-    };
-    unsigned char capsInitialized;
+    D3DCAPS9 caps;                 // +0x28
+    unsigned char capsInitialized; // +0x158
     void Initialize(const D3DCAPS9 *c);
 };
 } // namespace D3DDriver
