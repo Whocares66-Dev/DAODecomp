@@ -891,7 +891,7 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     {
         DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
         guiMovies.Next(it);
-        valid = IsCurrentMovie(it);
+        valid = it.second;
     }
     return true;
 }
