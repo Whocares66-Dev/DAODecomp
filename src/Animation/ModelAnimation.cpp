@@ -36,11 +36,11 @@ Gff4::GenericRef *Gff4::StructReader::GetGenericRef(GenericRef *out, Field *arg)
 {
     if (arg != 0)
     {
-        unsigned tmp;
-        unsigned typeWord = static_cast<unsigned short>(*GetFieldTypeWord(&tmp, arg));
-        unsigned raw = GetFieldRawDword(arg);
+        unsigned typeWord;
+        const unsigned typeIndex = *GetFieldTypeWord(&typeWord, arg) & 0xffffu;
+        const unsigned raw = GetFieldRawDword(arg);
         out->image = image;
-        out->typeIndex = typeWord;
+        out->typeIndex = typeIndex;
         out->imageSize = imageSize;
         out->a = raw;
         return out;
@@ -257,7 +257,6 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
 // FUNCTION: 0x00815EE0
 int Animation::ModelAnimation::FindEventIndex(double t)
 {
-    unsigned i = 0;
     bool found = false;
     unsigned count = 0;
     int result = -1;
@@ -265,12 +264,12 @@ int Animation::ModelAnimation::FindEventIndex(double t)
     {
         count = Gff4::ListCount(eventList);
     }
-    for (; !found && t > 0.0 && i < count; ++i)
+    for (unsigned i = 0; !found && t > 0.0 && i < count; ++i)
     {
-        Gff4::StructReader rd;
-        rd = eventList.GetStructElement(i);
-        double dv = ReadDoubleAt(&rd, 0, 0.0);
-        if (t > dv)
+        Gff4::StructReader element;
+        element = eventList.GetStructElement(i);
+        const double eventTime = ReadDoubleAt(&element, 0, 0.0);
+        if (t > eventTime)
         {
             result = static_cast<int>(i);
         }
@@ -330,21 +329,20 @@ void Animation::ModelAnimation::Load()
         name.Assign(ReadStringField(reader, Gff4::FieldId::AnimationName, 0));
         Gff4::ListReader list;
         Gff4::ReadListField(list, reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeList));
-        unsigned int count = Gff4::ListCount(list);
+        const unsigned int count = Gff4::ListCount(list);
         ModelAnimationNode *nodes = new ModelAnimationNode[Gff4::ListCount(list)];
-        ModelAnimationNode *node = nodes;
         if (count > 0)
         {
             const wchar_t *defaultName = 0;
             unsigned char defaultTarget = 0;
-            for (unsigned int i = 0; i < count; i++, ++node)
+            for (unsigned int i = 0; i < count; ++i)
             {
                 Gff4::StructReader item = list.GetStructElement(i);
                 Gff4::Field *field = item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeName);
                 const wchar_t *trackName = item.ReadStringPtr(field, &defaultName);
                 field = item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationTarget);
                 unsigned char target = item.ReadByte(field, &defaultTarget);
-                unsigned int keySize = g_keySizeByTarget[target];
+                const unsigned int keySize = g_keySizeByTarget[target];
                 Gff4::GenericRef ref;
                 item.GetGenericRef(&ref, item.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
                 Gff4::StructReader track;
@@ -352,11 +350,12 @@ void Animation::ModelAnimation::Load()
                 Gff4::ListReader keys;
                 Gff4::ReadListField(keys, track,
                                     track.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeData));
-                unsigned int keyCount = Gff4::ListCount(keys);
-                ::Animation::KeyTrack &keyTrack = node->keyTrack;
-                node->name = trackName;
-                node->ownsKeyData = 1;
-                node->keyType = target;
+                const unsigned int keyCount = Gff4::ListCount(keys);
+                ModelAnimationNode &node = nodes[i];
+                ::Animation::KeyTrack &keyTrack = node.keyTrack;
+                node.name = trackName;
+                node.ownsKeyData = 1;
+                node.keyType = target;
                 keyTrack.count = keyCount;
                 keyTrack.stride = keySize;
                 keyTrack.duration = duration;
@@ -378,7 +377,7 @@ void Animation::ModelAnimation::Load()
             const unsigned int offset = field ? Gff4::ReadListOffset(reader, field) : ~0u;
             if (offset != ~0u)
             {
-                events.elementType = static_cast<unsigned short>(field->typeWord);
+                events.elementType = field->typeWord & 0xffffu;
                 events.base = reader.image->Data() + offset;
                 events.image = reader.image;
                 events.imageSize = reader.imageSize;
