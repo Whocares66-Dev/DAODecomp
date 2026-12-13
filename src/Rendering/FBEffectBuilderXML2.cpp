@@ -1,6 +1,4 @@
 #include "PCH/GraphicsPCH.h"
-#include "ECMemory/StringAllocator.h"
-#include <string>
 #include "Renderer/FBEffectBuilderXML2.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferStage.h"
@@ -11,9 +9,6 @@
 #include "Renderer/FrameBufferResource.h"
 #include "ECBase/ECString.h"
 #include <wchar.h>
-
-// Keep the pool string copy out of line when constructing the filter material.
-typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > EffectString;
 
 // SQProgramBuilderXML2 emits the shared state queue operation at 0x004729A0.
 extern template int Core::ListQueue<int>::PopBack();
