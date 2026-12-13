@@ -366,61 +366,68 @@ void ECPrivate::Pool::AccumulateUsedByTag(unsigned int *totals)
 // A printable run can start at any byte offset in the block.
 static inline wchar_t ReadWideChar(const char *src)
 {
-    return *reinterpret_cast<const wchar_t UNALIGNED *>(src);
+    wchar_t codeUnit[1];
+    memcpy(codeUnit, src, sizeof(codeUnit));
+    return codeUnit[0];
 }
 
 // FUNCTION: 0x004B9C80
 bool ECPrivate::Pool::ExtractPrintableText(Block *block, wchar_t *out, int maxChars)
 {
-    int remain = GetFooterTag(block);
-    int room = maxChars - 1;
+    int remainingBytes = GetFooterTag(block);
+    int charsAvailable = maxChars - 1;
     const char *src = block->Payload();
     wchar_t *dst = out;
-    const char *start = src;
+    const char *runStart = src;
     bool first = true;
     bool wrote = false;
 
-    int n = 0;
-    while (remain > 0)
+    int runLength = 0;
+    while (remainingBytes > 0)
     {
-        if (room <= 0)
+        if (charsAvailable <= 0)
             break;
-        if (ReadWideChar(src) >= L'!')
+        wchar_t current = ReadWideChar(src);
+        if (current >= L'!')
         {
             do
             {
-                if (ReadWideChar(src) > L'~' || remain <= 0)
+                if (current > L'~' || remainingBytes <= 0)
                     break;
                 src += sizeof(wchar_t);
-                n++;
-                remain -= sizeof(wchar_t);
-            } while (ReadWideChar(src) >= L'!');
-            if (n >= 3)
+                runLength++;
+                remainingBytes -= sizeof(wchar_t);
+                current = ReadWideChar(src);
+            } while (current >= L'!');
+            if (runLength >= 3)
             {
                 if (!first)
                 {
                     *dst++ = L' ';
-                    room--;
+                    charsAvailable--;
                 }
-                if (room > 0)
+                if (charsAvailable > 0)
                 {
-                    if (n >= room)
-                        n = room;
-                    memcpy(dst, start, n * sizeof(wchar_t));
-                    room -= n;
-                    dst += n;
+                    if (runLength >= charsAvailable)
+                        runLength = charsAvailable;
+                    memcpy(dst, runStart, runLength * sizeof(wchar_t));
+                    charsAvailable -= runLength;
+                    dst += runLength;
                     first = false;
                     wrote = true;
                 }
             }
         }
-        n = 0;
-        while ((ReadWideChar(src) < L'!' || ReadWideChar(src) > L'~') && remain > 0 && room > 0)
+        runLength = 0;
+        for (;;)
         {
+            current = ReadWideChar(src);
+            if ((current >= L'!' && current <= L'~') || remainingBytes <= 0 || charsAvailable <= 0)
+                break;
             ++src;
-            remain--;
+            remainingBytes--;
         }
-        start = src;
+        runStart = src;
     }
     *dst = L'\0';
     return wrote;

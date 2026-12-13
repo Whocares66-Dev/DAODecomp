@@ -64,57 +64,48 @@ Math::AABB::AABB(const ::Vector3f *points, unsigned int count) throw()
 // FUNCTION: 0x004D2D30
 float Math::AABB::DistanceSquared(const Vector4f *p)
 {
-    float dist = 0.0f;
+    float distanceSquared = 0.0f;
     Vector4f sum;
-    Vector4f center;
-    Vector4f ext;
-    Vector4f half;
+    Vector4f midpoint;
+    Vector4f extent;
+    Vector4f halfExtent;
     sum.v = _mm_add_ps(min.v, max.v);
-    Vector3::DivideScalar(&center, &sum, 2.0f);
-    sum.v = _mm_sub_ps(p->v, center.v);
-    ext.v = _mm_sub_ps(max.v, min.v);
-    Vector3::DivideScalar(&half, &ext, 2.0f);
-    float t;
-    if (sum.x > half.x)
+    Vector3::DivideScalar(&midpoint, &sum, 2.0f);
+    sum.v = _mm_sub_ps(p->v, midpoint.v);
+    extent.v = _mm_sub_ps(max.v, min.v);
+    Vector3::DivideScalar(&halfExtent, &extent, 2.0f);
+    float outside;
+    if (sum.x > halfExtent.x)
     {
-        t = sum.x - half.x;
-        dist = t * t + 0.0;
+        outside = sum.x - halfExtent.x;
+        distanceSquared = outside * outside + distanceSquared;
     }
-    else
+    else if (sum.x < -halfExtent.x)
     {
-        if (sum.x < -half.x)
-        {
-            t = half.x + sum.x;
-            dist = t * t + 0.0;
-        }
+        outside = halfExtent.x + sum.x;
+        distanceSquared = outside * outside + distanceSquared;
     }
-    if (sum.y > half.y)
+    if (sum.y > halfExtent.y)
     {
-        t = sum.y - half.y;
-        dist = t * t + dist;
+        outside = sum.y - halfExtent.y;
+        distanceSquared = outside * outside + distanceSquared;
     }
-    else
+    else if (sum.y < -halfExtent.y)
     {
-        if (sum.y < -half.y)
-        {
-            t = half.y + sum.y;
-            dist = t * t + dist;
-        }
+        outside = halfExtent.y + sum.y;
+        distanceSquared = outside * outside + distanceSquared;
     }
-    if (sum.z > half.z)
+    if (sum.z > halfExtent.z)
     {
-        t = sum.z - half.z;
-        dist = t * t + dist;
+        outside = sum.z - halfExtent.z;
+        distanceSquared = outside * outside + distanceSquared;
     }
-    else
+    else if (sum.z < -halfExtent.z)
     {
-        if (sum.z < -half.z)
-        {
-            t = half.z + sum.z;
-            dist = t * t + dist;
-        }
+        outside = halfExtent.z + sum.z;
+        distanceSquared = outside * outside + distanceSquared;
     }
-    return dist;
+    return distanceSquared;
 }
 
 // From src/Core/0x004D2EB0_Math_AABB_Merge.cpp
@@ -141,36 +132,34 @@ void Math::AABB::GetCenter(Vector4f *out)
 // FUNCTION: 0x004D3000
 void Math::AABB::SetFromPoints(const void *points, unsigned int stride, unsigned int count)
 {
-    Vector4f mn;
-    mn.x = s_infinity;
-    mn.y = s_infinity;
-    mn.z = s_infinity;
-    mn.w = 1.0f;
-    mn.NormalizeW();
-    float neg = -s_infinity;
-    min.v = mn.v;
+    Vector4f lower(s_infinity, s_infinity, s_infinity, 1.0f);
+    lower.NormalizeW();
+    float negativeInfinity = -s_infinity;
+    min.v = lower.v;
 
-    Vector4f mx;
-    mn.x = neg;
-    mn.y = neg;
-    mn.z = neg;
-    const volatile Vector4f &negative = mn;
-    mx.x = negative.x;
-    mx.y = negative.y;
-    mx.z = negative.z;
-    mx.w = 1.0f;
-    mx.NormalizeW();
-    max.v = mx.v;
+    Vector4f upper;
+    lower.x = negativeInfinity;
+    lower.y = negativeInfinity;
+    lower.z = negativeInfinity;
+    const volatile Vector4f &negative = lower;
+    upper.x = negative.x;
+    upper.y = negative.y;
+    upper.z = negative.z;
+    upper.w = 1.0f;
+    upper.NormalizeW();
+    max.v = upper.v;
 
     for (unsigned int i = 0; i < count; ++i)
     {
-        const ::Vector3 *p = reinterpret_cast<const ::Vector3 *>(static_cast<const char *>(points) + i * stride);
-        min.x = p->x < min.x ? p->x : min.x;
-        min.y = p->y < min.y ? p->y : min.y;
-        min.z = p->z < min.z ? p->z : min.z;
-        max.x = p->x > max.x ? p->x : max.x;
-        max.y = p->y > max.y ? p->y : max.y;
-        max.z = p->z > max.z ? p->z : max.z;
+        // TriggerSubObject passes a strided array of aligned Vector3f vertices at 0x005438C1.
+        const void *vertex = static_cast<const char *>(points) + i * stride;
+        const Vector3f &point = *static_cast<const Vector3f *>(vertex);
+        min.x = point.x < min.x ? point.x : min.x;
+        min.y = point.y < min.y ? point.y : min.y;
+        min.z = point.z < min.z ? point.z : min.z;
+        max.x = point.x > max.x ? point.x : max.x;
+        max.y = point.y > max.y ? point.y : max.y;
+        max.z = point.z > max.z ? point.z : max.z;
     }
     UpdateCenter();
 }

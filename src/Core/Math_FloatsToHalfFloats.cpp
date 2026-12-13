@@ -20,7 +20,8 @@ unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const flo
         half = 0;
         half |= (words[i] >> 16) & 0x8000;
 
-        int exponent = static_cast<int>((words[i] >> 23) & 0xff) - kExponentBiasDifference;
+        int exponent = (words[i] >> 23) & 0xff;
+        exponent -= kExponentBiasDifference;
         if (exponent < 0)
             exponent = 0;
         int exponentBits = (exponent & 0x1f) << 10;
@@ -41,8 +42,8 @@ unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const flo
                 ++exponentBits;
             }
         }
-        half |= static_cast<unsigned short>(exponentBits);
-        half |= static_cast<unsigned short>(mantissa);
+        half |= exponentBits;
+        half |= mantissa;
     }
     return dest;
 }
