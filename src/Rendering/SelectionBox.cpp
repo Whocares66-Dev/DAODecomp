@@ -53,23 +53,28 @@ GraphicsStructures::SelectionBox::~SelectionBox()
     this->ReleaseGraphics();
 }
 
+// The viewport getters return int, but SetCorners converts their results as unsigned dimensions.
+static inline double ScaleViewportPixel(int pixel, unsigned extent)
+{
+    const float dimension = extent;
+    return 2.0 * pixel / dimension;
+}
+
 // From src/Rendering/0x00554E80_GraphicsStructures_SelectionBox_SetCorners.cpp
 // FUNCTION: 0x00554E80
 void GraphicsStructures::SelectionBox::SetCorners(int *topLeft, int *bottomRight)
 {
-    int x0 = topLeft[0];
-    double twiceLeft = static_cast<double>(x0) + x0;
-    float left = (float)(twiceLeft / (float)(unsigned)g_graphics->vf40() - 1.0);
-    Eclipse::IGraphicsInternal *dev0 = g_graphics;
-    int y0 = topLeft[1];
-    float top = (float)-((static_cast<double>(y0) + y0) / (float)(unsigned)dev0->GetFrequency() - 1.0);
-    int x1 = bottomRight[0];
-    double twiceRight = static_cast<double>(x1) + x1;
-    float right = (float)(twiceRight / (float)(unsigned)g_graphics->vf40() - 1.0);
-    Eclipse::IGraphicsInternal *dev1 = g_graphics;
-    int y1 = bottomRight[1];
-    double twiceBottom = static_cast<double>(y1) + y1;
-    float bottom = (float)-(twiceBottom / (float)(unsigned)dev1->GetFrequency() - 1.0);
+    const int x0 = topLeft[0];
+    const float left = ScaleViewportPixel(x0, g_graphics->vf40()) - 1.0;
+    Eclipse::IGraphicsInternal *graphics = g_graphics;
+    const int y0 = topLeft[1];
+    const float top = -(ScaleViewportPixel(y0, graphics->GetFrequency()) - 1.0);
+
+    const int x1 = bottomRight[0];
+    const float right = ScaleViewportPixel(x1, g_graphics->vf40()) - 1.0;
+    graphics = g_graphics;
+    const int y1 = bottomRight[1];
+    const float bottom = -(ScaleViewportPixel(y1, graphics->GetFrequency()) - 1.0);
 
     vertices[0].position.x = left;
     vertices[0].position.y = top;
@@ -95,22 +100,22 @@ bool SelectionBox::CreateGraphics()
         this->materialInstance = CreateNamedMaterialInstance(mgr, L"ScreenSpace");
         if (this->materialInstance != 0)
         {
-            VertexElement *ptr = new VertexElement[3];
-            if (ptr != 0)
+            VertexElement *elements = new VertexElement[3];
+            if (elements != 0)
             {
-                ptr[0].type = 3;
-                ptr[0].usage = 0;
-                ptr[0].method = 0;
-                ptr[0].offset = 0;
-                ptr[0].stream = 0;
-                ptr[0].usageIndex = 0;
-                ptr[1].type = 4;
-                ptr[1].usage = 10;
-                ptr[1].method = 0;
-                ptr[1].offset = 0x10;
-                ptr[1].stream = 0;
-                ptr[1].usageIndex = 0;
-                ptr[2].stream = -1;
+                elements[0].type = D3DDECLTYPE_FLOAT4;
+                elements[0].usage = D3DDECLUSAGE_POSITION;
+                elements[0].method = D3DDECLMETHOD_DEFAULT;
+                elements[0].offset = offsetof(SelectionBoxVertex, position);
+                elements[0].stream = 0;
+                elements[0].usageIndex = 0;
+                elements[1].type = D3DDECLTYPE_D3DCOLOR;
+                elements[1].usage = D3DDECLUSAGE_COLOR;
+                elements[1].method = D3DDECLMETHOD_DEFAULT;
+                elements[1].offset = offsetof(SelectionBoxVertex, colorBgra);
+                elements[1].stream = 0;
+                elements[1].usageIndex = 0;
+                elements[2].stream = -1;
                 D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
                 Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
                 if (dev != 0)
@@ -121,11 +126,11 @@ bool SelectionBox::CreateGraphics()
                         Renderer::VertexStreamEntry entry;
                         entry.number = 0;
                         entry.byteOffset = 0;
-                        entry.stride = GraphicsStructures::GetVertexStride(ptr);
+                        entry.stride = GraphicsStructures::GetVertexStride(elements);
                         entry.stream = this->vertexBuffer;
                         ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
                         streams.push_back(entry);
-                        this->drawBatch = dev->CreateBatch(&streams, 5, 4, 0, ptr, 0);
+                        this->drawBatch = dev->CreateBatch(&streams, 5, 4, 0, elements, 0);
                         if (this->drawBatch == 0)
                         {
                             return false;
