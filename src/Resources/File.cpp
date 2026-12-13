@@ -582,12 +582,12 @@ unsigned int Gff4::File::GetTypeSize(TypeWord typeWord)
     {
         return TypeIndex(typeWord) == 0xffff ? 8 : 4;
     }
-    unsigned short idx = static_cast<unsigned short>(typeWord.value);
+    const unsigned short index = TypeIndex(typeWord);
     if (TypeFlag(typeWord, StructBit))
     {
-        return GetTemplateView(&buf, idx)->GetStructSize();
+        return GetTemplateView(&buf, index)->GetStructSize();
     }
-    return GetPrimitiveSize(idx);
+    return GetPrimitiveSize(index);
 }
 
 // FUNCTION: 0x004DA6B0
@@ -596,7 +596,8 @@ int Gff4::File::FindTemplateByLabel(unsigned int label)
     unsigned int n = templates.size();
     for (unsigned int i = 0; i < n; ++i)
     {
-        if (label == static_cast<unsigned int>(MakeTemplateView(templates[i]).GetLabel()))
+        const unsigned int templateLabel = MakeTemplateView(templates[i]).GetLabel();
+        if (label == templateLabel)
         {
             return i;
         }
@@ -768,7 +769,7 @@ bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
         char *p = data + offset;
         for (unsigned int i = 0; i < length; ++i, ++p)
         {
-            if (static_cast<unsigned char>(*p) != 0xff)
+            if (*p != '\xff')
                 return false;
         }
     }
@@ -949,11 +950,13 @@ unsigned int Gff4::BlockRef::GetListCount()
 // FUNCTION: 0x004DB2E0
 Gff4::BlockRef *Gff4::BlockRef::GetStructListElement(BlockRef *out, unsigned int index)
 {
-    Block *volatile child = 0;
-    if (block->FindChild(blockOffset, const_cast<Block **>(&child)))
+    Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
     {
         int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        SetStructListRef(out, child, size * index + 4, offset & 0xbfffffff);
+        // Only the final pointer read needs to be volatile for VC8 to preserve the register allocation.
+        Block *const volatile &entry = child;
+        SetStructListRef(out, entry, size * index + 4, offset & 0xbfffffff);
         return out;
     }
     out->block = 0;
@@ -1417,7 +1420,8 @@ static __forceinline bool AdoptChild(Gff4::File *self, Gff4::File *srcFile, Gff4
             delete child;
         }
     }
-    if (static_cast<unsigned char>(dstType.IsGenericReference()) && !dstList && result)
+    const unsigned char isGeneric = dstType.IsGenericReference();
+    if (isGeneric && !dstList && result)
     {
         unsigned actualType = result->typeWord;
         out->WriteUint32(dstOffset, &actualType);
@@ -1509,7 +1513,8 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
                 unsigned target = dstWord, input = srcOffset;
                 if (!srcList)
                 {
-                    if (static_cast<unsigned char>(srcType.IsGenericReference()))
+                    const unsigned char isGeneric = srcType.IsGenericReference();
+                    if (isGeneric)
                     {
                         unsigned actualType = src->ReadUint32Checked(input, srcType);
                         if (TypeFlag(actualType, StructBit))
