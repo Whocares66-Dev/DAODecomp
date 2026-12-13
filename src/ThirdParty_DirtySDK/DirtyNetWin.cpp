@@ -189,30 +189,28 @@ static const sockaddr *SocketTranslateAddress(const sockaddr *name, sockaddr *te
     for (unsigned int i = 0; i < 32; ++i)
     {
         SocketAddrMapEntry *e = &state->addrMap[i];
-        if (e->remap != 0 && e->addr == ((volatile unsigned int &)addr & e->mask) &&
-            (e->srcPort == 0 || port == 0 || e->srcPort == port))
+        if (e->remap != 0 && e->addr == (addr & e->mask) && (e->srcPort == 0 || port == 0 || e->srcPort == port))
         {
             unsigned int dstPort = e->dstPort ? e->dstPort : port;
             *temp = *name;
             unsigned char *out = (unsigned char *)temp;
-            unsigned int v = e->remap;
-            out[7] = v;
-            v >>= 8;
-            out[6] = v;
-            v >>= 8;
-            out[5] = v;
-            v >>= 8;
-            out[4] = v;
+
+            unsigned int value = e->remap;
+            for (int j = 7; j >= 4; --j)
+            {
+                out[j] = value;
+                value >>= 8;
+            }
+
             out[2] = dstPort >> 8;
             out[3] = dstPort;
-            v = e->service;
-            out[11] = v;
-            v >>= 8;
-            out[10] = v;
-            v >>= 8;
-            out[9] = v;
-            v >>= 8;
-            out[8] = v;
+
+            value = e->service;
+            for (int j = 11; j >= 8; --j)
+            {
+                out[j] = value;
+                value >>= 8;
+            }
             return temp;
         }
     }
