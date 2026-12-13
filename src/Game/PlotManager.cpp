@@ -27,7 +27,6 @@
 #include <cstring>
 #include <new>
 
-extern "C" void _ReadWriteBarrier();
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
@@ -511,16 +510,6 @@ bool PlotManager::GetPlotGuidByResRef(ECBase::ECString *resRef, ECBase::ECString
     return false;
 }
 
-static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
-{
-    Gff4::Block *block = src.block;
-    unsigned int blockOffset = src.blockOffset;
-    unsigned int offset = src.offset;
-    dest.block = block;
-    dest.blockOffset = blockOffset;
-    dest.offset = offset;
-}
-
 // FUNCTION: 0x0075CCD0 std::list<std::pair<ECBase::ECString const,PlotManager::PlotEntry> >::_Incsize
 
 // FUNCTION: 0x0075CD70 ECBase::ECHashMap<ECBase::ECString, PlotManager::PlotEntry>::~ECHashMap
@@ -528,7 +517,6 @@ static inline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRef &src)
 // FUNCTION: 0x0075CE00
 void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
 {
-    unsigned int index = 0;
     if (!plmr->block)
         return;
     Gff4::BlockRef list;
@@ -546,13 +534,12 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
             cursor.first = plots.begin();
             cursor.second = true;
         }
-        _ReadWriteBarrier();
+        unsigned int index = 0;
         while (cursor.second)
         {
             PlotEntry &entry = plots.GetValue(cursor);
             ECBase::ECString name(plots.GetKey(cursor));
-            Gff4::BlockRef element;
-            CopyBlockRef(element, *list.GetStructListElement(&Gff4::BlockRef(), index));
+            Gff4::BlockRef element = *list.GetStructListElement(&Gff4::BlockRef(), index);
             element.SetStringById(Gff4::FieldId::SavegamePlotGuid, &name);
             element.SetUInt32(Gff4::FieldId::SavegamePlotFlags1, entry.flags[0]);
             element.SetUInt32(Gff4::FieldId::SavegamePlotFlags2, entry.flags[1]);
