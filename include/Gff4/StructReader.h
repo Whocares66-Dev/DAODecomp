@@ -3,6 +3,7 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/TemplateView.h"
 #include <stddef.h>
+#include <string.h>
 
 namespace Math
 {
@@ -130,9 +131,11 @@ class StructReader
         ECBase::ECString GetElement(unsigned int index) const; // 0x0058C970
 
         // The list is a count word followed by its entries
-        static unsigned int *HeaderAt(char *data, unsigned int offset)
+        static unsigned int ReadCount(const char *data, unsigned int offset)
         {
-            return reinterpret_cast<unsigned int *>(data + offset);
+            unsigned int count;
+            memcpy(&count, data + offset, sizeof(count));
+            return count;
         }
         static const unsigned int *HeaderAt(const char *data, unsigned int offset)
         {
@@ -140,7 +143,7 @@ class StructReader
         }
         unsigned int Count() const
         {
-            return data && offset != ~0u ? *HeaderAt(data, offset) : 0;
+            return data && offset != ~0u ? ReadCount(data, offset) : 0;
         }
         template <class T> static T *EntriesAt(char *data, unsigned int offset)
         {

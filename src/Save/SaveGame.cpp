@@ -1597,7 +1597,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                 root.GetListReaderById(&oldList, Gff4::FieldId::SavegameAddinsList);
                 if (oldList.data && oldList.offset != ~0u)
                 {
-                    unsigned int count = *Gff4::StructReader::ListPointer::HeaderAt(oldList.data, oldList.offset);
+                    unsigned int count = Gff4::StructReader::ListPointer::ReadCount(oldList.data, oldList.offset);
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {

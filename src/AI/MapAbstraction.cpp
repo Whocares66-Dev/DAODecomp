@@ -312,8 +312,8 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
     if (!sectors)
         return 0;
     const unsigned char *memory = ListPointer::EntriesAt<unsigned char>(base, offset);
-    const unsigned int memorySize = *ListPointer::HeaderAt(base, offset);
-    const unsigned int &sectorCount = *new (&storage) unsigned int(*ListPointer::HeaderAt(sectors, 0));
+    const unsigned int memorySize = ListPointer::ReadCount(base, offset);
+    const unsigned int &sectorCount = *new (&storage) unsigned int(ListPointer::ReadCount(sectors, 0));
     const Block *blocks = ListPointer::EntriesAt<Block>(sectors, 0);
 
     unsigned int defaultSize = 0x10;

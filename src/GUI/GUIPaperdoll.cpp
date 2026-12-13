@@ -2727,7 +2727,7 @@ static inline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, Gff
 
 static inline unsigned int StringCount(const Gff4::StructReader::ListPointer &list, bool valid)
 {
-    return valid ? *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset) : 0;
+    return valid ? Gff4::StructReader::ListPointer::ReadCount(list.data, list.offset) : 0;
 }
 
 static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float defaultValue)

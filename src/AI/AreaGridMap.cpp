@@ -34,7 +34,7 @@ template <class T> static inline bool ListData(const ListPointer &list, T *&data
     // The grid borrows these mutable arrays from the image.
     data = ListPointer::EntriesAt<T>(list.data, list.offset);
     if (count)
-        *count = *ListPointer::HeaderAt(list.data, list.offset);
+        *count = ListPointer::ReadCount(list.data, list.offset);
     return true;
 }
 

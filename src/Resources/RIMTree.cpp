@@ -434,7 +434,7 @@ void RIMTree::ReadFromStruct(Gff4::StructReader *reader, RIMTree *parentTree, co
     reader->MakeListReader(&names, reader->GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRimList));
     if (names.data && names.offset != 0xffffffffu)
     {
-        const unsigned int count = *Gff4::StructReader::ListPointer::HeaderAt(names.data, names.offset);
+        const unsigned int count = Gff4::StructReader::ListPointer::ReadCount(names.data, names.offset);
         rimNames.resize(count);
         const int offset = names.offset;
         for (unsigned int i = 0; i < count; ++i)

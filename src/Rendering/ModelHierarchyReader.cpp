@@ -659,14 +659,14 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
         reader->MakeListReader(&indices, FindField(*reader, Gff4::FieldId::MeshIndexData));
         unsigned int size;
         if (vertices.data && vertices.offset != -1)
-            size = *Gff4::StructReader::ListPointer::HeaderAt(vertices.data, vertices.offset);
+            size = Gff4::StructReader::ListPointer::ReadCount(vertices.data, vertices.offset);
         else
             size = 0;
         mesh->vertexData = new char[size];
         memcpy(mesh->vertexData, Gff4::StructReader::ListPointer::EntriesAt<char>(vertices.data, vertices.offset),
                size);
         size = indices.data && indices.offset != -1
-                   ? *Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset)
+                   ? Gff4::StructReader::ListPointer::ReadCount(indices.data, indices.offset)
                    : 0;
         mesh->indexData = new char[size];
         memcpy(mesh->indexData, Gff4::StructReader::ListPointer::EntriesAt<char>(indices.data, indices.offset), size);
@@ -2550,7 +2550,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
         reader->MakeListReader(&indices, reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHMeshBonesUsed));
         if (indices.data && indices.offset != ~0u)
         {
-            const unsigned count = *Gff4::StructReader::ListPointer::HeaderAt(indices.data, indices.offset);
+            const unsigned count = Gff4::StructReader::ListPointer::ReadCount(indices.data, indices.offset);
             if (count > 0)
                 node->boneIndices.Assign(
                     Gff4::StructReader::ListPointer::EntriesAt<unsigned>(indices.data, indices.offset), count);

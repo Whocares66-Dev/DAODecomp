@@ -248,7 +248,7 @@ bool Animation::AnimationManager::ListTreeClips(const ECBase::ECString &treeName
         typedef Gff4::StructReader::ListPointer ListPointer;
         const char *list = ResolveClipList(root, FindField(root, Gff4::FieldId::AnimationTree));
         const AnimationTree::Node *treeNodes = ListPointer::EntriesAt<AnimationTree::Node>(list, 0);
-        unsigned int count = list ? *ListPointer::HeaderAt(list, 0) : 0;
+        unsigned int count = list ? ListPointer::ReadCount(list, 0) : 0;
         for (unsigned int i = 0; i < count; ++i)
         {
             if (treeNodes[i].clipOffset != -1)

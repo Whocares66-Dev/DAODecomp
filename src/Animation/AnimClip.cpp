@@ -168,7 +168,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
 
         ListPointer list;
         track.MakeListReader(&list, FindField(track, Gff4::FieldId::AnimationNodeData));
-        if (!list.data || list.offset == ~0u || *ListPointer::HeaderAt(list.data, list.offset) == 0)
+        if (!list.data || list.offset == ~0u || ListPointer::ReadCount(list.data, list.offset) == 0)
             return false;
         const ListPointer keys = list;
         unsigned int count = *ListPointer::HeaderAt(keys.data, keys.offset) / (sizeof(RotationKey) / sizeof(float));
@@ -197,10 +197,10 @@ bool AnimClip::GetGobTranslation(int timeMs, Math::Vector4f *out)
 
         ListPointer list;
         track.MakeListReader(&list, FindField(track, Gff4::FieldId::AnimationNodeData));
-        if (!list.data || list.offset == ~0u || *ListPointer::HeaderAt(list.data, list.offset) == 0)
+        if (!list.data || list.offset == ~0u || ListPointer::ReadCount(list.data, list.offset) == 0)
             return false;
         const ListPointer keys = list;
-        unsigned int count = *ListPointer::HeaderAt(keys.data, keys.offset) / (sizeof(VectorKey) / sizeof(float));
+        unsigned int count = ListPointer::ReadCount(keys.data, keys.offset) / (sizeof(VectorKey) / sizeof(float));
         out->v = SampleVectorKeys(ListPointer::EntriesAt<VectorKey>(keys.data, keys.offset), count, timeMs / 1000.0).v;
         return true;
     }

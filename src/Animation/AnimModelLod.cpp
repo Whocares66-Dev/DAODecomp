@@ -121,7 +121,7 @@ void AnimModelLod::Entry::RequestResources()
         DependencyEntry found = mgr->dependencies.FindNoCase(name + s_mmhExtension);
         if (found.data != 0 && found.offset != 0xFFFFFFFF)
         {
-            unsigned int count = *Gff4::StructReader::ListPointer::HeaderAt(found.data, found.offset);
+            unsigned int count = Gff4::StructReader::ListPointer::ReadCount(found.data, found.offset);
             for (unsigned int i = 0; i < count; ++i)
             {
                 const wchar_t *s = Gff4::ReadStringPtrAt(found.data, found.offset + 4 + i * 4);

@@ -322,7 +322,7 @@ unsigned int ConversationFile::GetStartingListCount()
     root.MakeListReader(&list, field);
     if (list.data != 0 && list.offset != 0xffffffff)
     {
-        return *Gff4::StructReader::ListPointer::HeaderAt(list.data, list.offset);
+        return Gff4::StructReader::ListPointer::ReadCount(list.data, list.offset);
     }
     return 0;
 }

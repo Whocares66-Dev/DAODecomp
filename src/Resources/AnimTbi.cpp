@@ -103,7 +103,7 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
                 typedef Gff4::StructReader::ListPointer ListPointer;
                 ListPointer curve;
                 element.MakeListReader(&curve, curveField);
-                if (curve.data && curve.offset != ~0u && *ListPointer::HeaderAt(curve.data, curve.offset) == 8)
+                if (curve.data && curve.offset != ~0u && ListPointer::ReadCount(curve.data, curve.offset) == 8)
                 {
                     const BlendKey key = {from, to};
                     float *data = ListPointer::EntriesAt<float>(curve.data, curve.offset);
