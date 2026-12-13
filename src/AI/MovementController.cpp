@@ -585,8 +585,7 @@ bool MovementController::AdvanceWaypoint()
 
 static inline float Distance2DInline(const Math::Vector4f &a, const Math::Vector4f &b)
 {
-    Math::Vector4f delta;
-    delta.v = _mm_sub_ps(a.v, b.v);
+    Math::Vector4f delta(_mm_sub_ps(a.v, b.v));
     delta.z = 0.0f;
     return sqrtf(Dot3(delta, delta));
 }
@@ -752,9 +751,8 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
     }
     if (distanceLeft > 0.0f)
     {
-        Math::Vector4f direction;
         Math::Vector4f position(p->position.x, p->position.y, p->position.z);
-        SetXYZ(direction, p->direction.x, p->direction.y, p->direction.z);
+        Math::Vector4f direction(p->direction.x, p->direction.y, p->direction.z);
         groundNormal.v = p->ground.v;
         step = SlopeFactor(step, &direction.x);
         const bool finished = AdvanceAlongPath(p->area, step, &position, &direction);
