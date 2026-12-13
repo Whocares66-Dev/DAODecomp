@@ -29,20 +29,24 @@
 
 extern CRules *g_rules;
 
+static inline unsigned int GetObjectId(const GFxValue &argument)
+{
+    return static_cast<unsigned int>(argument.GetNumber());
+}
+
 // FUNCTION: 0x00713F00
 void GuiExternal::IgnoreItemRequirements(GuiMovie *movie, const GFxValue *args, unsigned int flag)
 {
     if (flag == 1)
     {
-        double number = args->GetNumber();
+        const unsigned int id = GetObjectId(*args);
         CClientExoApp *app = g_clientExoApp;
-        unsigned int id = static_cast<unsigned int>(number);
         CCItem *item = app->GetItemById(id);
         if (item)
         {
             GFxValue value;
             value.SetBoolean(item->IgnoresRequirements());
-            movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+            GUI::SetExternalReturnValue(movie, value);
         }
     }
 }
@@ -53,13 +57,14 @@ void GuiExternal::CanLevelUpFromCharacterSheet(GuiMovie *movie, const GFxValue *
     if (mode == 1)
     {
         CClientExoApp *app = g_clientExoApp;
-        unsigned int id = static_cast<unsigned int>(static_cast<int>(args->GetNumber()));
+        // This command converts through a signed integer before looking up the creature.
+        const unsigned int id = static_cast<int>(args->GetNumber());
         CCCreature *creature = app->GetCreatureById(id);
         if (creature != 0)
         {
             GFxValue value;
             value.SetBoolean(creature->CanLevelUp());
-            movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+            GUI::SetExternalReturnValue(movie, value);
         }
     }
 }
@@ -70,14 +75,14 @@ void GuiExternal::GetGender(GuiMovie *movie, const GFxValue *args, unsigned int 
     if (count >= 1)
     {
         CClientExoApp *app = g_clientExoApp;
-        unsigned int id = static_cast<unsigned int>(args->GetNumber());
+        const unsigned int id = GetObjectId(*args);
         CCCreature *creature = app->GetCreatureById(id);
         int gender = 0;
         if (creature)
         {
             gender = creature->GetGender();
         }
-        GUI::SetExternalReturnValue(movie, GFxValue(static_cast<Double>(gender)));
+        GUI::SetExternalReturnValue(movie, GFxValue(gender));
     }
 }
 
@@ -90,7 +95,7 @@ LocString CCItem::GetDescription()
 // FUNCTION: 0x007141F0
 void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args, unsigned int)
 {
-    CCItem *item = g_clientExoApp->GetItemById(static_cast<unsigned int>(args->GetNumber()));
+    CCItem *item = g_clientExoApp->GetItemById(GetObjectId(*args));
     if (item)
     {
         GFxValue values[17];
@@ -111,8 +116,8 @@ void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args, unsig
         values[14].SetBoolean(item->newlyAcquired.Get());
         values[15].SetBoolean(item->irremovable.Get());
         values[16].SetBoolean(item->indestructible.Get());
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedItemAttributes", 0, values, 17,
-                                                GFxMovie::SV_Sticky);
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedItemAttributes", 0, values,
+                                                _countof(values), GFxMovie::SV_Sticky);
     }
 }
 
@@ -131,8 +136,8 @@ void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args, un
         values[3].SetNumber(ability->guiType.Get());
         values[4].SetNumber(ability->prereqAbilityId.Get());
         values[5].SetNumber(static_cast<int>(instance->error.Get()));
-        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedAbilityAttributes", 0, values, 6,
-                                                GFxMovie::SV_Sticky);
+        movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedAbilityAttributes", 0, values,
+                                                _countof(values), GFxMovie::SV_Sticky);
     }
 }
 
