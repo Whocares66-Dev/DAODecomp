@@ -55,9 +55,6 @@ Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
 Messages::ClassInfo Store::s_classInfo = {-1, 0};
 
-// Out-of-line VC8 template code the exe calls.
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
 // From src/Messaging/0x007EAF60_BuyItemMessage_Create.cpp
 // FUNCTION: 0x007EAF60
 Messages::Message *BuyItemMessage::Create()
@@ -330,12 +327,12 @@ inline unsigned int Store::GetOwnerId()
 bool Store::WillBuy(CCItem *item, CCCreature *creature, int count)
 {
     bool listed = true;
-    if (!willNotBuy.empty())
+    if (!willNotBuy.IsEmpty())
     {
         unsigned int key = item->baseItemRow;
         listed = !willNotBuy.VectorContains(key);
     }
-    else if (!willOnlyBuy.empty())
+    else if (!willOnlyBuy.IsEmpty())
     {
         unsigned int key = item->baseItemRow;
         listed = willOnlyBuy.VectorContains(key) == 1;
