@@ -12123,7 +12123,7 @@ void CCCreature::Update()
             heartbeatTimer = 0.0;
         }
     }
-    StepCommands(start, start >> 32);
+    StepCommands(start);
 }
 
 // FUNCTION: 0x006BE980

@@ -134,7 +134,7 @@ void CCItem::Update()
     unsigned __int64 t = Clock::Microseconds();
     objectTimer->Update();
     UpdateEffects();
-    StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
+    StepCommands(t);
 }
 
 // FUNCTION: 0x00752B80

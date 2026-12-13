@@ -239,7 +239,7 @@ void CCObject::SetPreviousCommand(Command *command)
 
 // From src/Game/0x0073CB60_CCObject_RunCurrentCommand.cpp
 // FUNCTION: 0x0073CB60
-int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
+int CCObject::RunCurrentCommand(unsigned __int64 now, unsigned int dt)
 {
     AIMaster *ai = g_clientExoApp->aiMaster;
     CSSubActionHandler *handler = ai->subActionHandler;
@@ -444,7 +444,7 @@ int CCObject::QueuePlayAnimation(CommandParameterBlock *block, int where, int is
 
 // From src/Game/0x0073D320_CCObject_StepCommands.cpp
 // FUNCTION: 0x0073D320
-void CCObject::StepCommands(int p1, int p2)
+void CCObject::StepCommands(unsigned __int64 now)
 {
     if (!active)
         return;
@@ -457,7 +457,7 @@ void CCObject::StepCommands(int p1, int p2)
         StartNextCommand();
     }
     int dt = objectTimer->deltaMilliseconds;
-    int result = RunCurrentCommand(p1, p2, dt);
+    int result = RunCurrentCommand(now, dt);
     if (result != ScriptConst::COMMAND_SUCCESSFUL && result != 0)
     {
         WideStringStream ss;

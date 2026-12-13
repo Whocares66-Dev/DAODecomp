@@ -89,7 +89,7 @@ void CCTrigger::Update()
 {
     unsigned __int64 t = Clock::Microseconds();
     this->objectTimer->Update();
-    this->StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
+    this->StepCommands(t);
 }
 
 static inline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)

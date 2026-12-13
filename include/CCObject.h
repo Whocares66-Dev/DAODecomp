@@ -315,7 +315,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void ResetFade();                                                                           // 0x006951D0
     void RestoreLodState();                                                                     // 0x006952C0
     void ResumeEffects();                                                                       // 0x006978F0
-    int RunCurrentCommand(int a, int b, unsigned int dt);                                       // 0x0073CB60
+    int RunCurrentCommand(unsigned __int64 now, unsigned int dt);                               // 0x0073CB60
     void RunScriptWithEvent(CScriptEvent *scriptEvent, ECBase::ECString *script);               // 0x00697310
     void SaveLodState();                                                                        // 0x006952A0
     static void __cdecl SaveSchema_EffectList(Gff4::Template *schema,
@@ -340,7 +340,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     void SetVisibilityImmediate(unsigned char visible);                             // 0x00695C20
     void SetVisibilityTarget(unsigned char visible);                                // 0x00695C00
     void StartNextCommand();                                                        // 0x0073C7D0
-    void StepCommands(int p1, int p2);                                              // 0x0073D320
+    void StepCommands(unsigned __int64 now);                                        // 0x0073D320
     void UnregisterEventListener(unsigned int listenerId,
                                  int eventType); // 0x006983A0
     void RegisterEventListener(unsigned int listener,

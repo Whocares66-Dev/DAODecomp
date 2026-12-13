@@ -13767,7 +13767,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0073C9E0	CCObject::ForScript_RemoveCommand	member	__thiscall	?ForScript_RemoveCommand@CCObject@@QAEXF@Z	void CCObject::ForScript_RemoveCommand(short commandId)	src/Game/CCObjectCommandQueue.cpp
 0x0073CA90	CCObject::ForScript_RemoveCommandByIndex	member	__thiscall	?ForScript_RemoveCommandByIndex@CCObject@@QAEXG@Z	void CCObject::ForScript_RemoveCommandByIndex(unsigned short index)	src/Game/CCObjectCommandQueue.cpp
 0x0073CB20	CCObject::SetPreviousCommand	member	__thiscall	?SetPreviousCommand@CCObject@@QAEXPAVCommand@@@Z	void CCObject::SetPreviousCommand(Command *command)	src/Game/CCObjectCommandQueue.cpp
-0x0073CB60	CCObject::RunCurrentCommand	member	__thiscall	?RunCurrentCommand@CCObject@@QAEHHHI@Z	int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)	src/Game/CCObjectCommandQueue.cpp
+0x0073CB60	CCObject::RunCurrentCommand	member	__thiscall	?RunCurrentCommand@CCObject@@QAEH_KI@Z	int CCObject::RunCurrentCommand(unsigned __int64 now, unsigned int dt)	src/Game/CCObjectCommandQueue.cpp
 0x0073CCD0	std::list<?>::push_front	member	__thiscall	?push_front@?$list@PAVCommand@@V?$allocator@PAVCommand@@@std@@@std@@QAEXABQAVCommand@@@Z	void std::list<Command *>::push_front(Command *const &_Val)	src/Game/CCObjectCommandQueue.cpp
 0x0073CD10	CCObject::AddCommand	member	__thiscall	?AddCommand@CCObject@@QAEHPAVCommand@@HH@Z	int CCObject::AddCommand(Command *command, int where, int mode)	src/Game/CCObjectCommandQueue.cpp
 0x0073CF20	CCObject::LinkSubAction	member	__thiscall	?LinkSubAction@CCObject@@QAEXPAVSubAction@@H@Z	void CCObject::LinkSubAction(SubAction *subAction, int front)	src/Game/CCObjectCommandQueue.cpp
@@ -13777,7 +13777,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0073D080	CCObject::QueueJumpToLocation	member	__thiscall	?QueueJumpToLocation@CCObject@@QAEHPAVVector4f@Math@@HHHH@Z	int CCObject::QueueJumpToLocation(Math::Vector4f *position, int area, int flag, int where, int isStatic)	src/Game/CCObjectCommandQueue.cpp
 0x0073D150	CCObject::QueuePlayAnimation	member	__thiscall	?QueuePlayAnimation@CCObject@@QAEHPAVCommandParameterBlock@@HHH@Z	int CCObject::QueuePlayAnimation(CommandParameterBlock *block, int where, int isStatic, int mode)	src/Game/CCObjectCommandQueue.cpp
 0x0073D230	ChunkPool<SubAction>::Acquire	member	__thiscall	?Acquire@?$ChunkPool@VSubAction@@@@QAEPAVSubAction@@XZ	SubAction *ChunkPool<SubAction>::Acquire()	src/Game/CCObjectCommandQueue.cpp
-0x0073D320	CCObject::StepCommands	member	__thiscall	?StepCommands@CCObject@@QAEXHH@Z	void CCObject::StepCommands(int p1, int p2)	src/Game/CCObjectCommandQueue.cpp
+0x0073D320	CCObject::StepCommands	member	__thiscall	?StepCommands@CCObject@@QAEX_K@Z	void CCObject::StepCommands(unsigned __int64 now)	src/Game/CCObjectCommandQueue.cpp
 0x0073D470	ChunkPool<SubAction>::AcquireAndInit	member	__thiscall	?AcquireAndInit@?$ChunkPool@VSubAction@@@@QAEPAVSubAction@@XZ	SubAction *ChunkPool<SubAction>::AcquireAndInit()	src/Game/CCObjectCommandQueue.cpp
 0x0073D4D0	CCObject::AddSubAction	member	__thiscall	?AddSubAction@CCObject@@QAEXHPAVCDataArrays@@HEH@Z	void CCObject::AddSubAction(int type, CDataArrays *data, int front, unsigned char uninterruptible, int durationMs)	src/Game/CCObjectCommandQueue.cpp
 0x0073D520	CCArea::GetGroundHeight	member	__thiscall	?GetGroundHeight@CCArea@@QAEMPBVVector4f@Math@@@Z	float CCArea::GetGroundHeight(const Math::Vector4f *position)	src/World/CCAreaPathing.cpp

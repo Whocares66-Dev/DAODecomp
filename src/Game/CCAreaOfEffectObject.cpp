@@ -246,7 +246,7 @@ void CCAreaOfEffectObject::Update()
         durationMs -= elapsed;
     }
     UpdateEffects();
-    StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
+    StepCommands(t);
 }
 
 // FUNCTION: 0x007E4C70

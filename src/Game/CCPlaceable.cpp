@@ -1074,7 +1074,7 @@ void CCPlaceable::Update()
     if (roomId == -1)
         CCObject::UpdateRoom();
     UpdateEffects();
-    CCObject::StepCommands(static_cast<int>(now), static_cast<int>(now >> 32));
+    CCObject::StepCommands(now);
     (*inventory.GetValueAddress())->UpdateIfDirty();
 }
 
