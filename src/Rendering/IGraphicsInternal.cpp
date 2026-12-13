@@ -1749,8 +1749,7 @@ __declspec(selectany) GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovi
 
 static inline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &movies, unsigned int index)
 {
-    return movies.RawFirst() && index < movies.size() ? movies.ElementAt(index)
-                                                      : Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
+    return index < movies.size() ? movies.ElementAt(index) : Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
 }
 
 // FUNCTION: 0x0052BBA0
@@ -1765,6 +1764,8 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
         const GuiMovieEntry *entry = &CurrentGuiMovie(guiMovies, it, it.second);
         if (entry->safePtr.target)
         {
+            // The original erases the node at 0x0052BC3F before copying its entry at 0x0052BC49.
+            // The copy reads through a dangling pointer. Keep the original call order for the byte match.
             set->Erase(it);
             movies.push_back(GuiMovieEntry(*entry));
             MixGuiMovieAt(movies, movies.size() - 1).dirty = true;
