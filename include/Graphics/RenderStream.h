@@ -32,14 +32,13 @@ class RenderStream : public General::Token, public Graphics::IMemoryFootprint
         return streamFlags;
     }
     virtual void *Lock(unsigned int offset, unsigned int size, unsigned int flags) = 0; // slot 2
-    virtual void Unlock() = 0;                                         // slot 3
-    virtual unsigned int GetSizeInBytes() = 0;                         // slot 4
-    virtual void CollectResourceFootprint(MemoryFootprintTally *) = 0; // slot 5
-    virtual char *GetShadowCopy() = 0;                                 // slot 6
+    virtual void Unlock() = 0;                                                          // slot 3
+    virtual unsigned int GetSizeInBytes() = 0;                                          // slot 4
+    virtual void CollectResourceFootprint(MemoryFootprintTally *) = 0;                  // slot 5
+    virtual char *GetShadowCopy() = 0;                                                  // slot 6
     virtual void GetMemoryFootprint(int *a, int *b) = 0;
 };
 inline RenderStream::~RenderStream()
 {
 }
-class __declspec(novtable) RenderStream;
 } // namespace Graphics
