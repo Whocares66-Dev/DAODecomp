@@ -189,8 +189,7 @@ void LockerManager::DeleteFileById(int id)
 // FUNCTION: 0x004917A0
 void LockerManager::UpdateDirectoryStats(LockerTransfer *event)
 {
-    DirtySDK::LockerDirectory *obj =
-        DirtySDK::LockerApiGetDirectory(event->api);
+    DirtySDK::LockerDirectory *obj = DirtySDK::LockerApiGetDirectory(event->api);
     int i = 0;
     if (obj != 0)
     {
@@ -297,7 +296,7 @@ bool LockerManager::WriteChunk(LockerTransfer *transfer, int count)
     if (fa != 0 && fa->handle != INVALID_HANDLE_VALUE)
     {
         unsigned int n = fa->Write(transfer->buffers[transfer->bufferIndex], count, 1);
-        if (n != (unsigned int)count)
+        if (n != count)
         {
             OnlineDebugOutput(0, "WriteChunk FAILED! Failed to write data.\n");
             return false;
@@ -320,17 +319,14 @@ void LockerManager::ShowTransferProgress(LockerTransfer *transfer, DirtySDK::Loc
             GUI::GUICommunityFeatures *obj = static_cast<GUI::GUICommunityFeatures *>(gui->Scene(0x38));
             if (obj != 0)
             {
-                float v = (float)transfer->received /
-                          (float)transfer->total;
-                obj->attr144.Set(v);
+                float received = transfer->received;
+                obj->attr144.Set(received / transfer->total);
             }
         }
     }
 }
 
 // FUNCTION: 0x00491A90 std::vector<LockerUploadRequest>::size
-
-#pragma strict_gs_check(push, on)
 
 // FUNCTION: 0x00491DA0 ECBase::ECDynArray<LockerUploadRequest>::At
 
@@ -374,8 +370,6 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
     strncpy(result.fileType, empty.ToNarrow().c_str(), 0x10);
     return result;
 }
-
-#pragma strict_gs_check(pop)
 
 // FUNCTION: 0x00492700
 bool LockerManager::StartNextDelete()
@@ -464,7 +458,8 @@ bool LockerManager::StartDownload()
     DirtySDK::LockerApiStartDownload(transfer.api, request.state);
     ECBase::ECString message, name;
     name.AssignUtf8(directory->files[request.state].info.fileName);
-    ECBase::ECString::Format(&message, L"Downloading file: %s : %d/%d", name.c_str(), transfer.received, transfer.total);
+    ECBase::ECString::Format(&message, L"Downloading file: %s : %d/%d", name.c_str(), transfer.received,
+                             transfer.total);
     OnlineDebugOutput(0, message.ToNarrow().c_str());
     return true;
 }
@@ -824,62 +819,49 @@ bool LockerManager::StartUpload()
 // FUNCTION: 0x004954D0
 int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
 {
-    DirtySDK::LockerApiRef **api = locker;
-    DirtySDK::LockerDirectory *directory =
-        api != 0 && *api != 0 ? DirtySDK::LockerApiGetDirectory(*api) : 0;
-    struct
-    {
-        int index;
-        DirtySDK::LockerFile *entry;
-        ECBase::ECDynArray<int> *list;
-        Multithreading::Mutex *mutex;
-    } state;
+    DirtySDK::LockerDirectory *directory = locker != 0 && *locker != 0 ? DirtySDK::LockerApiGetDirectory(*locker) : 0;
     int result = 0;
-    state.mutex = &deleteQueueMutex;
     {
-        Multithreading::ScopedLock lock(state.mutex, true);
-        state.list = &deleteQueue;
-        state.list->Clear(result);
+        Multithreading::ScopedLock lock(&deleteQueueMutex, true);
+        deleteQueue.Clear(false);
     }
     if (directory != 0 && directoryReceived == true)
     {
         ECBase::ECString message;
-        ECBase::ECString name;
-        ECBase::ECString other;
-        DirtySDK::LockerApiSortDirectory(*api, 4, -1);
+        ECBase::ECString fileName;
+        ECBase::ECString otherName;
+        DirtySDK::LockerApiSortDirectory(*locker, 4, -1);
         ECBase::ECString directoryName;
         directoryName.AssignUtf8(directory->pers);
         ECBase::ECString::Format(&message, L"QueueLockerCleanup running on the locker for \"%s\"...",
                                  directoryName.c_str());
         OnlineDebugOutput(0, message.ToNarrow().c_str());
-        state.index = 0;
-        if (state.index < directory->numFiles)
+        int index = 0;
+        if (index < directory->numFiles)
         {
-            state.entry = directory->files;
+            DirtySDK::LockerFile *entry = directory->files;
             do
             {
-                if (state.entry->info.version == 0)
+                if (entry->info.version == 0)
                 {
-                    name.AssignUtf8(state.entry->info.fileName);
+                    fileName.AssignUtf8(entry->info.fileName);
                     for (int j = 0; j < directory->numFiles; ++j)
                     {
-                        if (j != state.index)
+                        if (j != index)
                         {
-                            other.AssignUtf8(directory->files[j].info.fileName);
-                            if (name == other)
+                            otherName.AssignUtf8(directory->files[j].info.fileName);
+                            if (fileName == otherName)
                             {
-                                ECBase::ECString id(directory->files[j].info.identifier);
-                                int value = id.WideToLongSigned();
-                                if (!state.list->VectorContains(value))
+                                ECBase::ECString otherId(directory->files[j].info.identifier);
+                                if (!deleteQueue.VectorContains(otherId.WideToLongSigned()))
                                 {
-                                    Multithreading::ScopedLock lock(state.mutex, true);
-                                    ECBase::ECString currentId(state.entry->info.identifier);
-                                    int n = currentId.WideToLongSigned();
-                                    value = n;
-                                    state.list->push_back(value);
+                                    Multithreading::ScopedLock lock(&deleteQueueMutex, true);
+                                    ECBase::ECString currentId(entry->info.identifier);
+                                    int duplicateId = currentId.WideToLongSigned();
+                                    deleteQueue.push_back(duplicateId);
                                     ECBase::ECString::Format(&message,
                                                              L"QueueLockerCleanup:  file %d: \"%s\" to be removed...",
-                                                             n, other.c_str());
+                                                             duplicateId, otherName.c_str());
                                     OnlineDebugOutput(0, message.ToNarrow().c_str());
                                     break;
                                 }
@@ -887,13 +869,13 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
                         }
                     }
                 }
-                ++state.index;
-                ++state.entry;
-            } while (state.index < directory->numFiles);
+                ++index;
+                ++entry;
+            } while (index < directory->numFiles);
         }
         {
-            Multithreading::ScopedLock lock(state.mutex, true);
-            result = state.list->InlineSize();
+            Multithreading::ScopedLock lock(&deleteQueueMutex, true);
+            result = deleteQueue.InlineSize();
         }
         ECBase::ECString::Format(&message, L"QueueLockerCleanup:  %d duplicate files to be removed from locker",
                                  result);
