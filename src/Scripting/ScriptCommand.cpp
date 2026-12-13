@@ -11036,7 +11036,7 @@ int CVirtualMachineCommands::SHOWPOPUP(int, int argc)
                     ++i;
                 } while (i < 4);
             }
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             if (gui != 0)
                 gui->ShowPopup(&popup);
         }
@@ -11125,7 +11125,7 @@ int CVirtualMachineCommands::HIGHLIGHTGUIELEMENT(int, int argumentCount)
         if (g_pVirtualMachine->StackPopInteger(&arg) == 0)
             return Scripting::VMError::StackUnderflow;
     }
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (gui != 0)
         gui->SetGuiHighlight(index, true, arg);
     return 0;
