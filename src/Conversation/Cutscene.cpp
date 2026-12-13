@@ -147,16 +147,10 @@ static inline unsigned char GetFlagByte(const Math::CollisionOutputParameter *hi
     return static_cast<unsigned char>(mask >> 24);
 }
 
-static inline const unsigned int &CrustAt(const ECBase::ECDynArray<unsigned int> &values, unsigned int i)
+static inline const unsigned int &CrustAt(ECBase::ECDynArray<unsigned int> &values, unsigned int i)
 {
-    unsigned int *p = values.RawFirst();
-    if (p)
-    {
-        unsigned int count = (unsigned int)(values.RawLast() - p);
-        p += i;
-        if (i < count)
-            return *p;
-    }
+    if (i < values.InlineSize())
+        return values.CheckedAt(i);
     // DetachCrust takes signed IDs. The fallback here is the signed array's slot at 0x00C2A8D4.
     return reinterpret_cast<const unsigned int &>(ECBase::ECDynArray<int>::s_default);
 }
@@ -7354,8 +7348,7 @@ bool CutscenePlayer::Update(float dt)
                 g_clientExoApp->projectileManager->ClearProjectiles();
                 for (unsigned int i = 0; i < bindRecords.size(); ++i)
                 {
-                    BindRecord &record = (i < bindRecords.size()) ? bindRecords.RawFirst()[i]
-                                                                  : ECBase::ECDynArray<BindRecord>::s_default;
+                    BindRecord &record = *bindRecords.GetOrDefault(i);
                     CCObject *object = g_clientExoApp->GetObjectById(record.objectId);
                     if (object)
                         object->SetShownInRoom(true);
