@@ -73,14 +73,12 @@ static inline bool FindFocusPath(GASEnvironment *env, const GASString &path, GAS
 GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
     : GASCFunctionObject(GASSelectionProto::GlobalCtor)
 {
-    GASStringContext *__restrict saved = context;
-    GASObjectInterface *__restrict object = this;
-    GASAsBroadcaster::Initialize(context, object);
+    GASAsBroadcaster::Initialize(context, this);
     for (int i = 0; StaticFunctionTable[i].Name; ++i)
     {
         const GASPropFlags flags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete |
                                  GASPropFlags::PropFlag_ReadOnly);
-        object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
+        SetConstMemberRaw(context, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
     }
 }
 
