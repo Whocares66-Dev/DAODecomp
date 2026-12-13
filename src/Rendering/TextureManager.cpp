@@ -983,7 +983,7 @@ TexManager::TextureManager *TexManager::TextureManager::Get()
 }
 
 // FUNCTION: 0x00847330
-SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString *name, int width, int height, int mipLevels,
+SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString &name, int width, int height, int mipLevels,
                                                    int format, unsigned char clear, unsigned char flagA,
                                                    unsigned char flagB)
 {
@@ -993,7 +993,7 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString *name,
     {
         return SSP(0);
     }
-    SSP texture = CreateTexture(*name, width, height, mipLevels, 8, format);
+    SSP texture = CreateTexture(name, width, height, mipLevels, 8, format);
     if (!texture.target)
     {
         return SSP(0);

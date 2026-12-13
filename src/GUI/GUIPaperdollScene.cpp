@@ -2709,8 +2709,7 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
                 s_screenshotIndex = value + 1;
                 ss.stream.clear();
                 ss.stream << value;
-                sync310 = TexManager::TextureManager::Get()->CreateRenderTarget(AsECStringPtr(ss.str()), 0x100, 0x200,
-                                                                                1, 3, 0, 1, 0);
+                sync310 = TexManager::TextureManager::Get()->CreateRenderTarget(ss.str(), 0x100, 0x200, 1, 3, 0, 1, 0);
             }
             if (sync310.target == 0)
             {

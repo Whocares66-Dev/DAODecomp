@@ -332,7 +332,7 @@ void PortraitRenderer::Setup()
     _ReadWriteBarrier();
     unsigned number = s_counter++;
     textureName = (s_namePrefix + *GetTag(sourceCreature)) + (unsigned long)number;
-    targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(&textureName, 146, 146, 1, 3, 1, 0, 0);
+    targetTexture = TexManager::TextureManager::Get()->CreateRenderTarget(textureName, 146, 146, 1, 3, 1, 0, 0);
     sourceCreature->portrait.Set(textureName);
     unsigned short appearanceType = GetAppearance(sourceCreature).GetAppearanceType();
     creature.movementController.SetAppearanceType(appearanceType, sourceCreature->GetGender());

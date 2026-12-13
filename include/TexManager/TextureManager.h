@@ -56,20 +56,21 @@ class TextureManager : public Graphics::IMemoryFootprint
                                                                             int flag); // 0x00846B90
 
     Multithreading::SynchSafePointer<Graphics::Texture> Load(const ECBase::ECString &name, int flags,
-                                                             unsigned char allowAsync);           // 0x00845D80
-    TexturePtr CreateRenderTarget(const ECBase::ECString *name, int width, int height, int mipLevels, int format,
+                                                             unsigned char allowAsync); // 0x00845D80
+    TexturePtr CreateRenderTarget(const ECBase::ECString &name, int width, int height, int mipLevels, int format,
                                   unsigned char clear, unsigned char flagA,
                                   unsigned char flagB); // 0x00847330
     Multithreading::SynchSafePointer<Graphics::Texture> MakeTextureHandle(const void *ddsData, unsigned int size,
-                                                                          TexturePtr *existingHandle, int flag); // 0x008456D0
-    void SetFlag_0xA9(unsigned char flag, const wchar_t *name); // 0x00844F40
-    void FlushPendingLoads();                                   // 0x00844F60
-    void ColorizeMipLevels(TexturePtr &texture);                // 0x00845190
-    void PruneTextureCache();                                   // 0x00845A50 (ReleaseGraphicsCaches 0x006C5200 calls it
-                                                                // with no arguments)
-    void SetMipSkip(int mipSkip);                               // 0x00844F70
-    void SetNextTextureSize(int width, int height);             // 0x00844FB0
-    int GetImageFormat(const ECBase::ECString *path);           // 0x008450A0
+                                                                          TexturePtr *existingHandle,
+                                                                          int flag); // 0x008456D0
+    void SetFlag_0xA9(unsigned char flag, const wchar_t *name);                      // 0x00844F40
+    void FlushPendingLoads();                                                        // 0x00844F60
+    void ColorizeMipLevels(TexturePtr &texture);                                     // 0x00845190
+    void PruneTextureCache();                         // 0x00845A50 (ReleaseGraphicsCaches 0x006C5200 calls it
+                                                      // with no arguments)
+    void SetMipSkip(int mipSkip);                     // 0x00844F70
+    void SetNextTextureSize(int width, int height);   // 0x00844FB0
+    int GetImageFormat(const ECBase::ECString *path); // 0x008450A0
     TexturePtr LoadTGA(const void *data, const TexturePtr *existing,
                        int flags);                                                                       // 0x00845820
     TexturePtr LoadWithD3DX(const void *data, unsigned int size, const TexturePtr *existing, int flags); // 0x00845910

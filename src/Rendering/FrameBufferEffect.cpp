@@ -2312,7 +2312,7 @@ static __forceinline void CreateTargetTexture(Renderer::FBRenderTargetResource *
     const int format = target->surfaceFormat;
     const int height = target->height;
     const int width = target->width;
-    target->textureHandle = textures->CreateRenderTarget(&name, width, height, 1, format, clear, flagA, 0);
+    target->textureHandle = textures->CreateRenderTarget(name, width, height, 1, format, clear, flagA, 0);
 }
 
 // From src/Rendering/0x00461C00_Renderer_FBRenderTargetResource_Create.cpp
