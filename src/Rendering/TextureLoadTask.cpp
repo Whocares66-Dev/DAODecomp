@@ -9,6 +9,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECStringHashParams.h"
 #include "Graphics/Texture.h"
+#include "Graphics/Texture2D.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "Multithreading/ThreadManager.h"

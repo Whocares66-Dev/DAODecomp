@@ -11,6 +11,7 @@ class Resources;
 namespace Graphics
 {
 class Texture;
+class Texture2D;
 class TextureInternal;
 } // namespace Graphics
 
@@ -86,7 +87,7 @@ class TextureManager : public Graphics::IMemoryFootprint
     unsigned char flag75;                          // +0x75
     ECBase::ECString defaultTextureName;           // +0x78
     TexturePtr defaultTexture;                     // +0x94
-    Graphics::TextureInternal *submitResource;     // +0x9C
+    Graphics::Texture2D *submitResource;           // +0x9C
     TexturePool *texturePool;                      // +0xA0
     PendingLoads *pendingLoads;                    // +0xA4
     unsigned char field_0xa8;                      // +0xA8

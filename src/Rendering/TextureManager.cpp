@@ -963,9 +963,9 @@ TexManager::TextureManager::TextureManager()
     submitResource = driver->CreateTexture2D(1, 1, 1, 0, 3, 1);
     RECT rect = {0, 0, 1, 1};
     Graphics::LockedRect locked;
-    static_cast<Graphics::Texture2D *>(submitResource)->LockLevel(0, &rect, &locked, 0);
+    submitResource->LockLevel(0, &rect, &locked, 0);
     memset(locked.pBits, 0, sizeof(D3DCOLOR));
-    static_cast<Graphics::Texture2D *>(submitResource)->UnlockLevel(0);
+    submitResource->UnlockLevel(0);
 }
 
 // From src/Rendering/0x008472C0_TexManager_TextureManager_Get.cpp
