@@ -40,48 +40,40 @@ void GASColorProto::setTransform(const GASFnCall &fn)
     CHECK_THIS_PTR(fn, Color, "Color");
     if (GASColorObject *color = ColorReceiver(fn))
     {
-        // VC8 emits a tail jump if the final character release is left to the destructor here.
         GPtr<GFxASCharacter> character = color->pCharacter;
         if (fn.NArgs >= 1 && character)
         {
             GASObjectInterface *transform = fn.Arg(0).ToObjectInterface(fn.Env);
             if (!transform)
-            {
-                character.Clear();
-                _ReadWriteBarrier();
                 return;
-            }
 
-            {
-                GRenderer::Cxform cx = character->GetCxform();
-                GASStringContext *context = fn.Env->GetSC();
-                GASValue value;
-                if (transform->GetConstMemberRaw(context, "ba", &value))
-                    SetTransformValue(cx.M_[2], ColorMultiplier, value.ToNumber(fn.Env));
-                if (transform->GetConstMemberRaw(context, "ga", &value))
-                    SetTransformValue(cx.M_[1], ColorMultiplier, value.ToNumber(fn.Env));
-                if (transform->GetConstMemberRaw(context, "ra", &value))
-                    SetTransformValue(cx.M_[0], ColorMultiplier, value.ToNumber(fn.Env));
-                if (transform->GetConstMemberRaw(context, "aa", &value))
-                    SetTransformValue(cx.M_[3], ColorMultiplier, value.ToNumber(fn.Env));
-                if (transform->GetConstMemberRaw(context, "bb", &value))
-                    SetTransformValue(cx.M_[2], ColorOffset, value.ToNumber(fn.Env));
-                if (transform->GetConstMemberRaw(context, "gb", &value))
-                    SetTransformValue(cx.M_[1], ColorOffset, value.ToNumber(fn.Env));
-                if (transform->GetConstMemberRaw(context, "rb", &value))
-                    SetTransformValue(cx.M_[0], ColorOffset, value.ToNumber(fn.Env));
-                if (transform->GetConstMemberRaw(context, "ab", &value))
-                    SetTransformValue(cx.M_[3], ColorOffset, value.ToNumber(fn.Env));
+            GRenderer::Cxform cx = character->GetCxform();
+            GASStringContext *context = fn.Env->GetSC();
+            GASValue value;
+            if (transform->GetConstMemberRaw(context, "ba", &value))
+                SetTransformValue(cx.M_[2], ColorMultiplier, value.ToNumber(fn.Env));
+            if (transform->GetConstMemberRaw(context, "ga", &value))
+                SetTransformValue(cx.M_[1], ColorMultiplier, value.ToNumber(fn.Env));
+            if (transform->GetConstMemberRaw(context, "ra", &value))
+                SetTransformValue(cx.M_[0], ColorMultiplier, value.ToNumber(fn.Env));
+            if (transform->GetConstMemberRaw(context, "aa", &value))
+                SetTransformValue(cx.M_[3], ColorMultiplier, value.ToNumber(fn.Env));
+            if (transform->GetConstMemberRaw(context, "bb", &value))
+                SetTransformValue(cx.M_[2], ColorOffset, value.ToNumber(fn.Env));
+            if (transform->GetConstMemberRaw(context, "gb", &value))
+                SetTransformValue(cx.M_[1], ColorOffset, value.ToNumber(fn.Env));
+            if (transform->GetConstMemberRaw(context, "rb", &value))
+                SetTransformValue(cx.M_[0], ColorOffset, value.ToNumber(fn.Env));
+            if (transform->GetConstMemberRaw(context, "ab", &value))
+                SetTransformValue(cx.M_[3], ColorOffset, value.ToNumber(fn.Env));
 
-                character->SetCxform(cx);
-                character->SetAcceptAnimMoves(false);
-            }
-            character.Clear();
-            _ReadWriteBarrier();
+            character->SetCxform(cx);
+            character->SetAcceptAnimMoves(false);
             return;
         }
         if (character)
         {
+            // Keep the last release as a call on the no-argument path.
             character.Clear();
             _ReadWriteBarrier();
         }
