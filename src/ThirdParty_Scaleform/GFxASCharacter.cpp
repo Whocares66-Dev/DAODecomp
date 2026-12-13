@@ -145,9 +145,7 @@ void GFxCharacter::OnEventUnload()
 // FUNCTION: 0x0097B2A0
 int GFxCharacter::CheckPointTestCache(Float x, Float y) const
 {
-    if ((Flags & 0x0c) != 0 && x == PointTestX && y == PointTestY)
-        return 1;
-    return 0;
+    return (Flags & 0x0c) != 0 && x == PointTestX && y == PointTestY;
 }
 
 // Remembers the last point hit-tested and its result.
@@ -206,7 +204,7 @@ void GFxASCharacter::GetAbsolutePath(GFxString *ppath) const
     else if (IsSprite())
     {
         char nameBuff[64] = "";
-        gfc_sprintf(nameBuff, 64, "_level%d", static_cast<const GFxSprite *>(this)->GetLevel());
+        gfc_sprintf(nameBuff, sizeof(nameBuff), "_level%d", static_cast<const GFxSprite *>(this)->GetLevel());
         *ppath = nameBuff;
     }
     else
@@ -227,8 +225,8 @@ void GFxASCharacter::CharacterGetDepth(const GASFnCall &fn)
 // FUNCTION: 0x0097B4E0
 void GFxASCharacter_MatrixScaleAndRotate2x2(GMatrix2D &m, Float sx, Float sy, Float radians)
 {
-    Float cosA = (Float)cos(radians);
-    Float sinA = (Float)sin(radians);
+    const Float cosA = cos(radians);
+    const Float sinA = sin(radians);
     Float m00 = m.M_[0][0], m01 = m.M_[0][1];
     Float m10 = m.M_[1][0], m11 = m.M_[1][1];
     m.M_[0][0] = sx * (cosA * m00 - sinA * m10);
@@ -398,9 +396,9 @@ GFxASCharacter::GeomDataType &GFxASCharacter::GetGeomData(GeomDataType &geomData
         const Matrix &m = GetMatrix();
         geomData.X = int(m.GetX());
         geomData.Y = int(m.GetY());
-        geomData.XScale = m.GetXScale() * (Double)100.;
-        geomData.YScale = m.GetYScale() * (Double)100.;
-        geomData.Rotation = (m.GetRotation() * (Double)180.) / GFC_MATH_PI;
+        geomData.XScale = m.GetXScale() * 100.0;
+        geomData.YScale = m.GetYScale() * 100.0;
+        geomData.Rotation = (m.GetRotation() * 180.0) / GFC_MATH_PI;
         geomData.OrigMatrix = Matrix_1;
     }
     else
@@ -415,46 +413,32 @@ GFxASCharacter::GeomDataType &GFxASCharacter::GetGeomData(GeomDataType &geomData
 // FUNCTION: 0x0097BBE0
 void GFxASCharacter::VisitMembers(GASStringContext *psc, MemberVisitor *visitor, UInt flags) const
 {
-    GASObject *object = GetASObject();
+    GPtr<GASObject> object = GetASObject();
     if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        static_cast<GASObjectInterface *>(object)->VisitMembers(psc, visitor, flags);
-    }
+        object->VisitMembers(psc, visitor, flags);
 }
 
 // FUNCTION: 0x0097BC30
 bool GFxASCharacter::SetMemberFlags(GASStringContext *psc, const GASString &name, UByte flags)
 {
-    GASObject *object = GetASObject();
-    if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        return static_cast<GASObjectInterface *>(object)->SetMemberFlags(psc, name, flags);
-    }
-    return false;
+    GPtr<GASObject> object = GetASObject();
+    return object ? object->SetMemberFlags(psc, name, flags) : false;
 }
 
 // FUNCTION: 0x0097BC90
 bool GFxASCharacter::FindMember(GASStringContext *psc, const GASString &name, GASMember *member)
 {
-    GASObject *object = GetASObject();
-    if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        return static_cast<GASObjectInterface *>(object)->FindMember(psc, name, member);
-    }
-    return false;
+    GPtr<GASObject> object = GetASObject();
+    return object ? object->FindMember(psc, name, member) : false;
 }
 
 // FUNCTION: 0x0097BCF0
 void GFxASCharacter::Set__proto__(GASStringContext *psc, GASObject *prototype)
 {
-    GASObject *object = GetASObject();
+    GPtr<GASObject> object = GetASObject();
     if (object)
     {
-        GPtr<GASObject> keepAlive(object);
-        static_cast<GASObjectInterface *>(object)->Set__proto__(psc, prototype);
+        object->Set__proto__(psc, prototype);
         pProto = prototype;
     }
 }
@@ -462,13 +446,8 @@ void GFxASCharacter::Set__proto__(GASStringContext *psc, GASObject *prototype)
 // FUNCTION: 0x0097BD60
 bool GFxASCharacter::InstanceOf(GASEnvironment *penv, const GASObject *prototype, bool inclInterfaces) const
 {
-    GASObject *object = GetASObject();
-    if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        return object->InstanceOf(penv, prototype, inclInterfaces);
-    }
-    return false;
+    GPtr<GASObject> object = GetASObject();
+    return object ? object->InstanceOf(penv, prototype, inclInterfaces) : false;
 }
 
 // FUNCTION: 0x0097BDC0
@@ -517,17 +496,15 @@ GFxASCharacter *GFxGenericCharacter::GetTopMostMouseEntity(const GPointF &pt, bo
     m.TransformByInverse(&p, pt);
     if ((GetClipDepth() == 0) && pDef->DefPointTestLocal(p, true, this))
     {
-        GFxASCharacter *cur = GetParent();
-        while (cur)
+        for (GFxASCharacter *cur = GetParent(); cur; cur = cur->GetParent())
         {
-            if (static_cast<GASObjectInterface *>(cur)->GetObjectType() != GASObjectInterface::Object_Sprite)
+            if (!cur->IsSprite())
                 return 0;
             GFxSprite *sprite = static_cast<GFxSprite *>(cur);
             if ((testAll || sprite->ActsAsButton() ||
                  (sprite->GetHitAreaHolder() && sprite->GetHitAreaHolder()->ActsAsButton())) &&
                 (!ignoreMC || ignoreMC != cur))
                 return cur;
-            cur = cur->GetParent();
         }
     }
     return 0;
@@ -965,7 +942,7 @@ bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, boo
         GPointF localPos;
         Matrix m = GetWorldMatrix();
         m.TransformByInverse(&localPos, mousePos);
-        val->SetNumber(TwipsToPixels(floor(Double(localPos.x) + 0.5)));
+        val->SetNumber(TwipsToPixels(floor(localPos.x + 0.5)));
         return true;
     }
     case M_ymouse: {
@@ -973,7 +950,7 @@ bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, boo
         GPointF localPos;
         Matrix m = GetWorldMatrix();
         m.TransformByInverse(&localPos, mousePos);
-        val->SetNumber(TwipsToPixels(floor(Double(localPos.y) + 0.5)));
+        val->SetNumber(TwipsToPixels(floor(localPos.y + 0.5)));
         return true;
     }
     case M_tabEnabled:
@@ -1028,14 +1005,13 @@ GFxCharacterHandle *GFxASCharacter::GetCharacterHandle() const
 {
     if (!pNameHandle)
     {
-        GFxASCharacter *self = const_cast<GFxASCharacter *>(this);
         if (IsSprite() && static_cast<const GFxSprite *>(this)->IsUnloaded())
         {
             pNameHandle = *new GFxCharacterHandle(GetASEnvironment()->GetBuiltin(GASBuiltin_empty_), 0);
             return pNameHandle;
         }
         GASString name = GetMovieRoot()->CreateNewInstanceName();
-        pNameHandle = *new GFxCharacterHandle(name, pParent, self);
+        pNameHandle = *new GFxCharacterHandle(name, pParent, const_cast<GFxASCharacter *>(this));
     }
     return pNameHandle;
 }
@@ -1190,7 +1166,7 @@ bool GFxASCharacter::ExecuteFunction(const GASFunctionRef &function, const GASVa
     {
         GASValue result;
         GASEnvironment *penv = GetASEnvironment();
-        int nArgs = (int)params.size();
+        const int nArgs = params.size();
         if (nArgs > 0)
         {
             for (int i = nArgs - 1; i >= 0; --i)
@@ -1198,9 +1174,7 @@ bool GFxASCharacter::ExecuteFunction(const GASFunctionRef &function, const GASVa
         }
         function.Invoke(GASFnCall(&result, this, penv, nArgs, penv->GetTopIndex()));
         if (nArgs > 0)
-        {
             penv->Drop(nArgs);
-        }
         return true;
     }
     return false;
@@ -1213,7 +1187,7 @@ bool GFxASCharacter::ExecuteCFunction(const GASCFunctionPtr function, const GASV
     {
         GASValue result;
         GASEnvironment *penv = GetASEnvironment();
-        int nArgs = (int)params.size();
+        const int nArgs = params.size();
         if (nArgs > 0)
         {
             for (int i = nArgs - 1; i >= 0; --i)
@@ -1221,9 +1195,7 @@ bool GFxASCharacter::ExecuteCFunction(const GASCFunctionPtr function, const GASV
         }
         function(GASFnCall(&result, this, penv, nArgs, penv->GetTopIndex()));
         if (nArgs > 0)
-        {
             penv->Drop(nArgs);
-        }
         return true;
     }
     return false;
@@ -1281,7 +1253,7 @@ GFxASCharacter::StandardMember GFxASCharacter::GetStandardMemberConstant(const G
 GFxASCharacter *GFxASCharacter::CloneDisplayObject(const GASString &newname, SInt depth, GASObjectInterface *psource)
 {
     GFxSprite *parent = GetParent()->ToSprite();
-    if (parent && (UInt)depth <= 0x7EFFFFFD)
+    if (parent && depth >= 0 && depth <= 0x7EFFFFFD)
     {
         GTL::garray<GFxSwfEvent *> emptyEvents;
         GFxCharPosInfo pos(Id, depth, true, GetCxform(), true, GetMatrix(), GetRatio(), GetClipDepth(),
@@ -1308,13 +1280,9 @@ bool GFxASCharacter::DeleteMember(GASStringContext *psc, const GASString &name)
             return false;
         }
     }
-    GASObject *object = GetASObject();
-    if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        if (static_cast<GASObjectInterface *>(object)->DeleteMember(psc, name))
-            return true;
-    }
+    GPtr<GASObject> object = GetASObject();
+    if (object && object->DeleteMember(psc, name))
+        return true;
     return false;
 }
 
@@ -1374,18 +1342,12 @@ bool GFxASCharacter::HasMember(GASStringContext *psc, const GASString &name, boo
     if (IsStandardMember(name))
     {
         StandardMember member = GetStandardMemberConstant(name);
-        if (member != M_InvalidMember && member <= M_SharedPropertyEnd)
-        {
-            if ((1 << member) & GetStandardMemberBitMask())
-                return true;
-        }
+        if (member != M_InvalidMember && member <= M_SharedPropertyEnd && ((1 << member) & GetStandardMemberBitMask()))
+            return true;
     }
-    GASObject *object = GetASObject();
+    GPtr<GASObject> object = GetASObject();
     if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        return static_cast<GASObjectInterface *>(object)->HasMember(psc, name, inclPrototypes);
-    }
+        return object->HasMember(psc, name, inclPrototypes);
     return false;
 }
 
