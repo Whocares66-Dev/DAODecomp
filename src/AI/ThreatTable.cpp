@@ -138,37 +138,27 @@ void ThreatTable::UpdateAndSort(float amount, const Math::Vector4f *position)
     static float s_proximityMax = 100.0f;
     static float s_proximityRange = 60.0f;
     const Math::Vector4f *volatile pos = position;
-    // VC8 emits calls for these loop checks while inlining size() in the entry
-    // lookups.
-    std::vector<ThreatEntry>::size_type (std::vector<ThreatEntry>::*const entryCount)() const =
-        &std::vector<ThreatEntry>::size;
-    float clamped;
-    unsigned int i = 0;
-    if ((entries.*entryCount)() > 0)
+    for (unsigned int i = 0; i < entries.size(); ++i)
     {
-        do
+        ThreatEntry *entry = GetEntry(i);
+        float value = entry->threat + amount;
+        float clamped = value < DAT_00ADE210 ? 0.0f : value;
+        entry->threat = clamped;
+
+        float proximity = 0.0f;
+        unsigned int id = GetEntry(i)->id;
+        CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+        if (creature)
         {
-            ThreatEntry *entry = GetEntry(i);
-            float value = entry->threat + amount;
-            clamped = value < DAT_00ADE210 ? 0.0f : value;
-            entry->threat = clamped;
+            __m128 delta = _mm_sub_ps(pos->v, creature->position.v);
+            double z = 0.0;
+            clamped = static_cast<float>(PlanarDistance(delta, z) < DAT_00ADE210 ? 0.0 : PlanarDistance(delta, z));
+            if (clamped < s_proximityRange)
+                proximity = ((s_proximityRange - clamped) / s_proximityRange) * s_proximityMax;
+        }
 
-            value = 0.0f;
-            unsigned int id = GetEntry(i)->id;
-            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-            if (creature)
-            {
-                __m128 delta = _mm_sub_ps(pos->v, creature->position.v);
-                double z = 0.0;
-                clamped = static_cast<float>(PlanarDistance(delta, z) < DAT_00ADE210 ? 0.0 : PlanarDistance(delta, z));
-                if (clamped < s_proximityRange)
-                    value = ((s_proximityRange - clamped) / s_proximityRange) * s_proximityMax;
-            }
-
-            entry = GetEntry(i);
-            entry->proximity = value < DAT_00ADE210 ? 0.0f : value;
-            ++i;
-        } while (i < (entries.*entryCount)());
+        entry = GetEntry(i);
+        entry->proximity = proximity < DAT_00ADE210 ? 0.0f : proximity;
     }
     EntryLess comparer;
     ThreatEntry *first;
