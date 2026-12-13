@@ -765,6 +765,13 @@ Vector3f *Gff4::BlockRef::GetListElementVector3(Vector3f *out, unsigned int inde
     return out;
 }
 
+static inline Vector3f ReadTriggerPoint(Gff4::BlockRef &geometry, unsigned int index)
+{
+    Vector3f point(Vector3f::Uninitialized);
+    geometry.GetListElementVector3(&point, index);
+    return point;
+}
+
 // FUNCTION: 0x0079A7E0
 int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
 {
@@ -776,10 +783,10 @@ int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
         saveStruct->GetStructFieldRef(&local, Gff4::FieldId::SavegameAreaTriggerGeometry);
         if (local.block != 0)
         {
-            Math::Vector4f tmp;
-            tmp.x = this->position.x;
-            tmp.y = this->position.y;
-            tmp.z = this->position.z;
+            Vector3f origin(Vector3f::Uninitialized);
+            origin.x = position.x;
+            origin.y = position.y;
+            origin.z = position.z;
             this->pointCount = local.GetListCount();
             this->outlineCount = this->pointCount;
             if (this->points != 0)
@@ -796,9 +803,8 @@ int CCTrigger::LoadFromStruct(Gff4::BlockRef *saveStruct)
             this->outlineIndices = new unsigned int[this->pointCount];
             for (int i = 0; i < this->pointCount; ++i)
             {
-                Vector3f out(Vector3f::Uninitialized);
-                local.GetListElementVector3(&out, i);
-                (*(Vector3f *volatile *)&this->points)[i].simd = _mm_add_ps(out.simd, tmp.v);
+                const Vector3f point = ReadTriggerPoint(local, i) + origin;
+                this->points[i] = point;
                 this->outlineIndices[i] = i;
             }
         }
