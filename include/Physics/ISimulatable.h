@@ -8,12 +8,11 @@ namespace ECBase
 template <class T> class ECDynArray;
 }
 
-#ifndef DAO_GRAPHICS_HAS_NESTED_IANIMATABLE
 namespace Graphics
 {
 class IAnimatable;
 }
-#endif
+
 namespace ECBase
 {
 class ECString;
