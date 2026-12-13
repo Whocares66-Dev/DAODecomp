@@ -64,9 +64,6 @@ extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF046C;
 
-// The exe calls empty out of line (0x0086BEE0, folded across pointer element types).
-template __declspec(noinline) bool std::vector<MapObject *>::empty() const;
-
 // the name list's cursor is built by a call (0x005389F0); none of the cursor
 // calls lets the cursor's address escape
 extern template __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
@@ -756,7 +753,7 @@ inline SmartData::SmartObject *WorldMap::Clone()
 // FUNCTION: 0x00701990
 void WorldMap::LoadMapResources()
 {
-    if (maps.empty())
+    if (maps.IsEmpty())
     {
         ECResMan::NameList names((ECBase::ECString()));
         ECResMan::Manager()->ListNames(&names, L"", L"MAP", 0, g_emptyString);

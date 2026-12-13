@@ -66,8 +66,6 @@ unsigned int EC::ChunkManager::s_globalFlags;
 
 const double EC::ChunkManager::s_viewerJumpDistanceSquared = 900.0;
 
-extern template bool std::vector<unsigned int>::empty() const;
-
 static inline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
                                                    const ECBase::ECString &objectName)
 {
@@ -575,7 +573,7 @@ void EC::ChunkManager::LoadInteriorRooms()
 bool EC::ChunkManager::HasPendingRooms()
 {
     mutex4B0.Lock(-1);
-    bool result = !field4D0.empty();
+    bool result = !field4D0.IsEmpty();
     mutex4B0.Unlock();
     return result;
 }
@@ -623,12 +621,10 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     flag510 = true;
 }
 
-template __declspec(noinline) bool std::vector<EC::ChunkViewer *>::empty() const;
-
 // FUNCTION: 0x005C97F0
 void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
 {
-    if (!f581 && g_clientExoApp->GetGameMode() == 0 && !viewers.empty())
+    if (!f581 && g_clientExoApp->GetGameMode() == 0 && !viewers.IsEmpty())
     {
         Math::Vector4f next;
         Math::Vector4f previous;

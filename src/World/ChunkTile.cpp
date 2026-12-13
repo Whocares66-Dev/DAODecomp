@@ -108,8 +108,6 @@ inline float LenSq(V4 &d)
 
 } // namespace EC
 
-template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
-
 extern template void std::vector<int>::resize(unsigned int);
 extern template std::vector<Graphics::IRenderableNode *>::size_type std::vector<Graphics::IRenderableNode *>::size()
     const;
@@ -1318,7 +1316,7 @@ static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, 
 // FUNCTION: 0x005CF030
 bool EC::CExteriorChunk::LoadTileLevel(int level, const ResRef &resource, ChunkManager *layout)
 {
-    bool hasTiles = !chunks.empty();
+    bool hasTiles = !chunks.IsEmpty();
     if (!resource.IsNotEmpty())
         return false;
     const ResRef *name = &resource;
@@ -1393,7 +1391,7 @@ static inline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const 
 // FUNCTION: 0x005CF4D0
 bool EC::CExteriorChunk::LoadTiles(ChunkManager *layout)
 {
-    if (chunks.empty())
+    if (chunks.IsEmpty())
     {
         int level = 0;
         ECBase::ECString *name = &detailNames[0];
