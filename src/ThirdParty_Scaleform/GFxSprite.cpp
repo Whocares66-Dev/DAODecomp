@@ -465,35 +465,23 @@ void GFxSprite::SetVisible(bool visibleArg)
 // FUNCTION: 0x009655F0
 static GFxSprite *GFx_SpriteGetTarget(const GASFnCall &fnArg)
 {
-    GFxSprite *spriteVar = NULL;
-    if (fnArg.ThisPtr == NULL)
-    {
-        spriteVar = static_cast<GFxSprite *>(fnArg.Env->GetTarget());
-    }
-    else
-    {
-        if (fnArg.ThisPtr->IsSprite())
-            spriteVar = static_cast<GFxSprite *>(fnArg.ThisPtr);
-    }
-
-    return spriteVar;
+    GFxSprite *target = 0;
+    if (!fnArg.ThisPtr)
+        target = static_cast<GFxSprite *>(fnArg.Env->GetTarget());
+    else if (fnArg.ThisPtr->IsSprite())
+        target = static_cast<GFxSprite *>(fnArg.ThisPtr);
+    return target;
 }
 
 // FUNCTION: 0x00965630
 static GFxASCharacter *GFx_CharacterGetTarget(const GASFnCall &fnArg)
 {
-    GFxASCharacter *spriteVar = NULL;
-    if (fnArg.ThisPtr == NULL)
-    {
-        spriteVar = fnArg.Env->GetTarget();
-    }
-    else
-    {
-        if (fnArg.ThisPtr->IsASCharacter())
-            spriteVar = static_cast<GFxASCharacter *>(fnArg.ThisPtr);
-    }
-
-    return spriteVar;
+    GFxASCharacter *target = 0;
+    if (!fnArg.ThisPtr)
+        target = fnArg.Env->GetTarget();
+    else if (fnArg.ThisPtr->IsASCharacter())
+        target = static_cast<GFxASCharacter *>(fnArg.ThisPtr);
+    return target;
 }
 
 // FUNCTION: 0x00965670
@@ -723,7 +711,7 @@ void GASMovieClipObject::TrackMemberButtonHandler(GASStringContext *scArg, const
 // FUNCTION: 0x00965BF0
 bool GASMovieClipObject::DeleteMember(GASStringContext *scArg, const GASString &nameArg)
 {
-    TrackMemberButtonHandler(scArg, nameArg, 1);
+    TrackMemberButtonHandler(scArg, nameArg, true);
     return GASObject::DeleteMember(scArg, nameArg);
 }
 
@@ -800,7 +788,7 @@ void GFxSprite::ExecuteImportedInitActions(GFxMovieDefImpl *sourceMovieArg)
     for (UPInt fVar = 0, fcVar = dataDefVar->GetInitActionListSize(); fVar < fcVar; ++fVar)
     {
         Frame actionsListVar;
-        if (dataDefVar->GetInitActions(&actionsListVar, int(fVar)))
+        if (dataDefVar->GetInitActions(&actionsListVar, fVar))
         {
             for (UInt iVar = 0; iVar < actionsListVar.GetTagCount(); ++iVar)
             {
@@ -850,13 +838,13 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObject2(UInt *frameArg, int depthAr
             if (eVar->GetPlaceObject2_DepthId() == depthIdVar)
             {
 
-                *frameArg = UInt(fVar);
+                *frameArg = fVar;
                 return static_cast<GFxPlaceObject2 *>(eVar);
             }
         }
     }
 
-    *frameArg = UInt(fVar);
+    *frameArg = fVar;
     return NULL;
 }
 
@@ -1478,32 +1466,32 @@ void GFx_SpriteClear(const GASFnCall &fnArg)
 // FUNCTION: 0x00966C80
 void GFx_SpriteLineTo(const GASFnCall &fnArg)
 {
-    GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL)
+    GFxSprite *sprite = GFx_SpriteGetTarget(fnArg);
+    if (sprite == NULL)
         return;
 
     if (fnArg.NArgs >= 2)
     {
-        Float xVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
-        Float yVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env));
-        spriteVar->LineTo(xVar, yVar);
+        const Float x = fnArg.Arg(0).ToNumber(fnArg.Env);
+        const Float y = fnArg.Arg(1).ToNumber(fnArg.Env);
+        sprite->LineTo(x, y);
     }
 }
 
 // FUNCTION: 0x00966CF0
 void GFx_SpriteCurveTo(const GASFnCall &fnArg)
 {
-    GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL)
+    GFxSprite *sprite = GFx_SpriteGetTarget(fnArg);
+    if (sprite == NULL)
         return;
 
     if (fnArg.NArgs >= 4)
     {
-        Float cxVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
-        Float cyVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env));
-        Float axVar = Float(fnArg.Arg(2).ToNumber(fnArg.Env));
-        Float ayVar = Float(fnArg.Arg(3).ToNumber(fnArg.Env));
-        spriteVar->CurveTo(cxVar, cyVar, axVar, ayVar);
+        const Float controlX = fnArg.Arg(0).ToNumber(fnArg.Env);
+        const Float controlY = fnArg.Arg(1).ToNumber(fnArg.Env);
+        const Float anchorX = fnArg.Arg(2).ToNumber(fnArg.Env);
+        const Float anchorY = fnArg.Arg(3).ToNumber(fnArg.Env);
+        sprite->CurveTo(controlX, controlY, anchorX, anchorY);
     }
 }
 
@@ -1545,12 +1533,12 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObjectInfo(GFxCharPosInfo *posArg, 
 
             if (!posArg->HasMatrix && tagVar->Pos.HasMatrix)
             {
-                posArg->HasMatrix = 1;
+                posArg->HasMatrix = true;
                 posArg->Matrix_1 = tagVar->Pos.Matrix_1;
             }
             if (!posArg->HasCxform && tagVar->Pos.HasCxform)
             {
-                posArg->HasCxform = 1;
+                posArg->HasCxform = true;
                 posArg->ColorTransform = tagVar->Pos.ColorTransform;
             }
             if (!posArg->BlendMode && tagVar->Pos.BlendMode)
@@ -1616,12 +1604,12 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObjectInfo(GFxCharPosInfo *posArg, 
         if (!posArg->HasCxform && prevTagVar->Pos.HasCxform)
         {
             posArg->ColorTransform = prevTagVar->Pos.ColorTransform;
-            posArg->HasCxform = 1;
+            posArg->HasCxform = true;
         }
         if (!posArg->HasMatrix && prevTagVar->Pos.HasMatrix)
         {
             posArg->Matrix_1 = prevTagVar->Pos.Matrix_1;
-            posArg->HasMatrix = 1;
+            posArg->HasMatrix = true;
         }
         if (!posArg->BlendMode && prevTagVar->Pos.BlendMode)
         {
@@ -1634,9 +1622,9 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObjectInfo(GFxCharPosInfo *posArg, 
     }
 
     if (findPrevFlagsArg & FindPrev_NeedCXForm)
-        posArg->HasCxform = 1;
+        posArg->HasCxform = true;
     if (findPrevFlagsArg & FindPrev_NeedMatrix)
-        posArg->HasMatrix = 1;
+        posArg->HasMatrix = true;
     if ((findPrevFlagsArg & FindPrev_NeedBlend) && !posArg->BlendMode)
         posArg->BlendMode = GRenderer::Blend_Normal;
 
@@ -1647,7 +1635,7 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObjectInfo(GFxCharPosInfo *posArg, 
 void GFxSprite::GotoFrame(UInt targetFrameNumberArg)
 {
 
-    targetFrameNumberArg = UInt(GTL::gclamp<SInt>(targetFrameNumberArg, 0, SInt(GetLoadingFrame()) - 1));
+    targetFrameNumberArg = GTL::gclamp<SInt>(targetFrameNumberArg, 0, SInt(GetLoadingFrame()) - 1);
 
     if (targetFrameNumberArg < CurrentFrame)
     {
@@ -1830,7 +1818,7 @@ bool GFxSprite::GetStandardMember(StandardMember memberArg, GASValue *valArg, bo
             valArg->SetBool(FocusEnabled.IsTrue());
         else
             valArg->SetUndefined();
-        return 1;
+        return true;
     }
 
     case M_tabChildren: {
@@ -1838,7 +1826,7 @@ bool GFxSprite::GetStandardMember(StandardMember memberArg, GASValue *valArg, bo
             valArg->SetBool(TabChildren.IsTrue());
         else
             valArg->SetUndefined();
-        return 1;
+        return true;
     }
 
     case M_hitArea:
@@ -1875,7 +1863,7 @@ bool GFxSprite::GetStandardMember(StandardMember memberArg, GASValue *valArg, bo
         if (GetASEnvironment()->CheckExtensions())
         {
             valArg->SetBool(IsHitTestDisableFlagSet());
-            return 1;
+            return true;
         }
         break;
 
@@ -2208,10 +2196,10 @@ void GFx_SpriteGetBounds(const GASFnCall &fnArg)
 
     GPtr<GASObject> resultVar = *new GASObject;
     GASStringContext *scVar = fnArg.Env->GetSC();
-    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_xMin), TwipsToPixels(Double(bVar.Left)));
-    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_xMax), TwipsToPixels(Double(bVar.Right)));
-    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_yMin), TwipsToPixels(Double(bVar.Top)));
-    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_yMax), TwipsToPixels(Double(bVar.Bottom)));
+    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_xMin), TwipsToPixels<Double>(bVar.Left));
+    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_xMax), TwipsToPixels<Double>(bVar.Right));
+    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_yMin), TwipsToPixels<Double>(bVar.Top));
+    resultVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_yMax), TwipsToPixels<Double>(bVar.Bottom));
 
     fnArg.Result->SetAsObject(resultVar.GetPtr());
 }
@@ -2237,8 +2225,8 @@ void GFx_SpriteLocalToGlobal(const GASFnCall &fnArg)
 
     GPointF ptVar(GFC_PIXELS_TO_TWIPS(xvalVar.ToNumber(fnArg.Env)), GFC_PIXELS_TO_TWIPS(yvalVar.ToNumber(fnArg.Env)));
     ptVar = spriteVar->GetWorldMatrix().Transform(ptVar);
-    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_x), TwipsToPixels(Double(ptVar.x)));
-    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_y), TwipsToPixels(Double(ptVar.y)));
+    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_x), TwipsToPixels<Double>(ptVar.x));
+    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_y), TwipsToPixels<Double>(ptVar.y));
 }
 
 // FUNCTION: 0x00968A40
@@ -2262,8 +2250,8 @@ void GFx_SpriteGlobalToLocal(const GASFnCall &fnArg)
 
     GPointF ptVar(GFC_PIXELS_TO_TWIPS(xvalVar.ToNumber(fnArg.Env)), GFC_PIXELS_TO_TWIPS(yvalVar.ToNumber(fnArg.Env)));
     ptVar = spriteVar->GetWorldMatrix().TransformByInverse(ptVar);
-    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_x), TwipsToPixels(Double(ptVar.x)));
-    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_y), TwipsToPixels(Double(ptVar.y)));
+    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_x), TwipsToPixels<Double>(ptVar.x));
+    objVar->SetMemberRaw(scVar, scVar->GetBuiltin(GASBuiltin_y), TwipsToPixels<Double>(ptVar.y));
 }
 
 // FUNCTION: 0x00968C50
@@ -2505,15 +2493,15 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 Float hVar = 100;
                                 Float rVar = 0;
                                 if (argVar->GetConstMemberRaw(scVar, "x", &vVar))
-                                    xVar = Float(vVar.ToNumber(fnArg.Env));
+                                    xVar = vVar.ToNumber(fnArg.Env);
                                 if (argVar->GetConstMemberRaw(scVar, "y", &vVar))
-                                    yVar = Float(vVar.ToNumber(fnArg.Env));
+                                    yVar = vVar.ToNumber(fnArg.Env);
                                 if (argVar->GetConstMemberRaw(scVar, "w", &vVar))
-                                    wVar = Float(vVar.ToNumber(fnArg.Env));
+                                    wVar = vVar.ToNumber(fnArg.Env);
                                 if (argVar->GetConstMemberRaw(scVar, "h", &vVar))
-                                    hVar = Float(vVar.ToNumber(fnArg.Env));
+                                    hVar = vVar.ToNumber(fnArg.Env);
                                 if (argVar->GetConstMemberRaw(scVar, "r", &vVar))
-                                    rVar = Float(vVar.ToNumber(fnArg.Env));
+                                    rVar = vVar.ToNumber(fnArg.Env);
 
                                 xVar += wVar / 2;
                                 yVar += hVar / 2;
@@ -2532,13 +2520,13 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 if (argVar->GetConstMemberRaw(scVar, "d", &vVar))
                                     matrixVar.M_[0][1] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
                                 if (argVar->GetConstMemberRaw(scVar, "g", &vVar))
-                                    matrixVar.M_[0][2] = Float(vVar.ToNumber(fnArg.Env));
+                                    matrixVar.M_[0][2] = vVar.ToNumber(fnArg.Env);
                                 if (argVar->GetConstMemberRaw(scVar, "b", &vVar))
                                     matrixVar.M_[1][0] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
                                 if (argVar->GetConstMemberRaw(scVar, "e", &vVar))
                                     matrixVar.M_[1][1] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
                                 if (argVar->GetConstMemberRaw(scVar, "h", &vVar))
-                                    matrixVar.M_[1][2] = Float(vVar.ToNumber(fnArg.Env));
+                                    matrixVar.M_[1][2] = vVar.ToNumber(fnArg.Env);
                             }
                         }
 
@@ -2559,7 +2547,7 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 linearRGBVar = fnArg.Arg(6).ToString(fnArg.Env) == "linearRGB";
                                 if (fnArg.NArgs > 7)
                                 {
-                                    focalPointRatioVar = Float(fnArg.Arg(7).ToNumber(fnArg.Env));
+                                    focalPointRatioVar = fnArg.Arg(7).ToNumber(fnArg.Env);
                                     if (focalPointRatioVar < -1)
                                         focalPointRatioVar = -1;
                                     if (focalPointRatioVar > 1)
@@ -2592,7 +2580,7 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
                                 rgbaVar &= 0xFFFFFF;
                                 rgbaVar |= UInt(GTL::gclamp(alphaVar, 0.0f, 255.0f)) << 24;
 
-                                Float ratioVar = Float(ratiosVar->GetElementPtr(iVar)->ToNumber(fnArg.Env));
+                                Float ratioVar = ratiosVar->GetElementPtr(iVar)->ToNumber(fnArg.Env);
                                 ratioVar = GTL::gclamp(ratioVar, 0.0f, 255.0f);
 
                                 GFxGradientRecord &recordVar = (*gradientDataVar)[iVar];
@@ -2721,7 +2709,7 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 
     if (fnArg.NArgs > 0)
     {
-        Float lineWidthVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
+        Float lineWidthVar = fnArg.Arg(0).ToNumber(fnArg.Env);
         UInt rgbaVar = 0xFF000000;
         bool hintingVar = false;
         GFxLineStyle::LineStyle scalingVar = GFxLineStyle::LineScaling_Normal;
@@ -2772,7 +2760,7 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 
                                 if (fnArg.NArgs > 7)
                                 {
-                                    miterLimitVar = Float(fnArg.Arg(7).ToNumber(fnArg.Env));
+                                    miterLimitVar = fnArg.Arg(7).ToNumber(fnArg.Env);
                                     if (miterLimitVar < 1.0f)
                                         miterLimitVar = 1.0f;
                                     if (miterLimitVar > 255.0f)
@@ -2795,15 +2783,15 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 // FUNCTION: 0x0096A160
 void GFx_SpriteMoveTo(const GASFnCall &fnArg)
 {
-    GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
-    if (spriteVar == NULL)
+    GFxSprite *sprite = GFx_SpriteGetTarget(fnArg);
+    if (sprite == NULL)
         return;
 
     if (fnArg.NArgs >= 2)
     {
-        Float xVar = Float(fnArg.Arg(0).ToNumber(fnArg.Env));
-        Float yVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env));
-        spriteVar->MoveTo(xVar, yVar);
+        const Float x = fnArg.Arg(0).ToNumber(fnArg.Env);
+        const Float y = fnArg.Arg(1).ToNumber(fnArg.Env);
+        sprite->MoveTo(x, y);
     }
 }
 
@@ -2865,7 +2853,7 @@ bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &na
         if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererString))
             sprite->SetRendererString(val.ToString(sprite->GetASEnvironment()));
         else if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererFloat))
-            sprite->SetRendererFloat(Float(val.ToNumber(sprite->GetASEnvironment())));
+            sprite->SetRendererFloat(val.ToNumber(sprite->GetASEnvironment()));
     }
     return GASObject::SetMemberRaw(psc, name, val, flags);
 }
@@ -3586,10 +3574,10 @@ bool GFxSprite::SetStandardMember(StandardMember member, const GASValue &val, bo
             GASRect rect;
             static_cast<GASRectangleObject *>(obj)->GetProperties(env, rect);
             GFxScale9Grid grid;
-            grid.x = PixelsToTwips(Float(rect.Left));
-            grid.y = PixelsToTwips(Float(rect.Top));
-            grid.w = PixelsToTwips(Float(rect.Width()));
-            grid.h = PixelsToTwips(Float(rect.Height()));
+            grid.x = PixelsToTwips<Float>(rect.Left);
+            grid.y = PixelsToTwips<Float>(rect.Top);
+            grid.w = PixelsToTwips<Float>(rect.Width());
+            grid.h = PixelsToTwips<Float>(rect.Height());
             SetScale9Grid(&grid);
         }
         else
