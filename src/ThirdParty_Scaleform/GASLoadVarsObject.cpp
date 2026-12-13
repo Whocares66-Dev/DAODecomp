@@ -113,45 +113,44 @@ GASLoadVarsLoaderCtorFunction::GASLoadVarsLoaderCtorFunction(GASStringContext *)
 {
 }
 
+static inline void LogUnsupportedMethod(const GASFnCall &fn, const char *message)
+{
+    if (GFxLog *log = fn.GetLog())
+        log->LogScriptError(message);
+}
+
 // FUNCTION: 0x009BC8E0
 void GASLoadVarsProto::addRequestHeader(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
-    GFxLog *log = fn.GetLog();
-    if (log)
-        log->LogScriptError("LoadVars.addRequestHeader is not implemented.");
+    LogUnsupportedMethod(fn, "LoadVars.addRequestHeader is not implemented.");
 }
 
 // FUNCTION: 0x009BC920
 void GASLoadVarsProto::decode(const GASFnCall &fn)
 {
-    if (fn.NArgs > 0)
-    {
-        CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
-        GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
-        GASString encoded = fn.Arg(0).ToString(fn.Env);
-        GFxString decoded;
-        GASGlobalContext::Unescape(encoded.ToCStr(), encoded.GetLength(), &decoded);
-        LoadVariables(fn.Env, object, decoded);
-    }
+    if (fn.NArgs <= 0)
+        return;
+    CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
+    GASLoadVarsObject *object = static_cast<GASLoadVarsObject *>(fn.ThisPtr);
+    GASString encoded = fn.Arg(0).ToString(fn.Env);
+    GFxString decoded;
+    GASGlobalContext::Unescape(encoded.ToCStr(), encoded.GetLength(), &decoded);
+    LoadVariables(fn.Env, object, decoded);
 }
 
 // FUNCTION: 0x009BCA00
 void GASLoadVarsProto::send(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
-    GFxLog *log = fn.GetLog();
-    if (log)
-        log->LogScriptError("LoadVars.send is not implemented.");
+    LogUnsupportedMethod(fn, "LoadVars.send is not implemented.");
 }
 
 // FUNCTION: 0x009BCA40
 void GASLoadVarsProto::sendAndLoad(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, LoadVars, "LoadVars");
-    GFxLog *log = fn.GetLog();
-    if (log)
-        log->LogScriptError("LoadVars.sendAndLoad is not implemented.");
+    LogUnsupportedMethod(fn, "LoadVars.sendAndLoad is not implemented.");
 }
 
 // FUNCTION: 0x009BCA80
