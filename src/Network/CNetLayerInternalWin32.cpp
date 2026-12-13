@@ -37,18 +37,13 @@ void FormatLastWinSockError();
 // FUNCTION: 0x00A43760
 CNetLayerInternal::~CNetLayerInternal()
 {
-    unsigned int i = 0;
-    if ((unsigned int)DAT_00B58DE0 > 0)
+    for (unsigned int i = 0; i < static_cast<unsigned int>(DAT_00B58DE0); ++i)
     {
-        do
+        if (sockets[i] != INVALID_SOCKET)
         {
-            if (sockets[i] != INVALID_SOCKET)
-            {
-                closesocket(sockets[i]);
-                sockets[i] = INVALID_SOCKET;
-            }
-            ++i;
-        } while (i < (unsigned int)DAT_00B58DE0);
+            closesocket(sockets[i]);
+            sockets[i] = INVALID_SOCKET;
+        }
     }
     ReleaseTables();
     if (winsockStarted != 0)
@@ -326,23 +321,21 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
     static ECBase::ECString s_text;
     s_text.Assign(L"");
     int started = 0;
-    char buf[256];
+    char hostname[256];
     WSADATA wsa;
-    if (gethostname(buf, 0xff) != 0)
+    if (gethostname(hostname, sizeof(hostname) - 1) != 0)
     {
         if (WSAStartup(MAKEWORD(2, 0), &wsa) != 0)
             return &s_text;
         started = 1;
-        if (gethostname(buf, 0xff) != 0)
+        if (gethostname(hostname, sizeof(hostname) - 1) != 0)
             return &s_text;
     }
+    hostent *host = gethostbyname(hostname);
+    if (host != 0)
     {
-        hostent *h = gethostbyname(buf);
-        if (h != 0)
-        {
-            const ECBase::ECString addressText(inet_ntoa(*reinterpret_cast<const in_addr *>(h->h_addr_list[0])));
-            s_text = addressText;
-        }
+        const ECBase::ECString addressText(inet_ntoa(*reinterpret_cast<const in_addr *>(host->h_addr_list[0])));
+        s_text = addressText;
     }
     if (started)
         WSACleanup();
@@ -353,7 +346,7 @@ ECBase::ECString *CNetLayerInternal::GetLocalHostAddressString()
 // FUNCTION: 0x00A44180
 ECBase::ECString *CNetLayerInternal::GetLocalAddressString(int kind, unsigned int index)
 {
-    if (kind == DAT_00B58E00 && localAddressesFilled != 0 && index < (unsigned int)localAddressCount)
+    if (kind == DAT_00B58E00 && localAddressesFilled != 0 && index < static_cast<unsigned int>(localAddressCount))
     {
         unsigned char b0 = localAddresses[index].sin_addr.S_un.S_un_b.s_b1;
         unsigned char b1 = localAddresses[index].sin_addr.S_un.S_un_b.s_b2;
@@ -379,8 +372,7 @@ void CNetLayerInternal::BeginResolveHost(const ECBase::ECString &host)
         (*hostName.c_str() >= 'a' && *hostName.c_str() <= 'z'))
     {
         AddressTranslationTask *waiter = new AddressTranslationTask(owner, hostName);
-        bool ok = Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
-        if (!ok)
+        if (!Multithreading::ThreadManager::Get()->QueueTask(waiter, 0))
             resolving = 0;
     }
     else
