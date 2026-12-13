@@ -38,11 +38,10 @@ template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(M
 template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
     Map<int, AnimBase::ClipEventsEntry *>::Tree::_Nodeptr);
 
-static inline int NodeLength(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
+static inline int NodeLengthMs(const ECBase::ECString &tree, AnimBase *self, const ECBase::ECString *name)
 {
     Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
-    int r = (int)(node->GetClipLength(name, &tree) * 1000.0);
-    return r;
+    return static_cast<int>(node->GetClipLength(name, &tree) * 1000.0);
 }
 
 static inline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
@@ -457,11 +456,11 @@ bool AnimBase::AddModelByName(ECBase::ECString *name, TintBlock *tintBlock)
         if (name->Right(s_m1SuffixLength) == s_m1Suffix)
         {
             bool result = true;
-            for (int i = 1;; ++i)
+            for (long i = 1;; ++i)
             {
                 int n = name->size() - s_m1SuffixLength + 1;
                 ECBase::ECString s = name->Left(n);
-                s.append((long)i);
+                s.append(i);
                 Graphics::IRenderableNode *p = modelLods->currentModel->FindRenderableNodeByName(&s);
                 if (!p)
                     break;
@@ -647,7 +646,7 @@ float AnimBase::GetVoiceLength()
             unsigned __int64 lengthMs = 0;
             if (voiceEvent->GetLengthMs(&lengthMs, false))
             {
-                return (float)((double)lengthMs / 1000.0);
+                return static_cast<float>(lengthMs / 1000.0);
             }
         }
     }
@@ -817,17 +816,17 @@ unsigned int AnimBase::GetModelStateBits()
 // FUNCTION: 0x00A5D820
 void AnimBase::SetAnimationPaused(unsigned char paused)
 {
-    float f = paused ? 0.0f : 1.0f;
+    float speed = paused ? 0.0f : 1.0f;
     Graphics::IBaseObject *m = modelLods->currentModel;
     if (m != 0)
     {
         Graphics::IAnimatable *s = m->AsAnimatable();
         if (s != 0)
         {
-            s->SetAnimationSpeed((double)f);
+            s->SetAnimationSpeed(speed);
         }
     }
-    rootMotion.pauseFactor = f;
+    rootMotion.pauseFactor = speed;
 }
 
 // From src/Animation/0x00A5D870_AnimBase_ForwardModel37.cpp
@@ -1273,11 +1272,8 @@ int AnimBase::GetNodeLengthByName(const ECBase::ECString *name)
 {
     ECBase::ECString *tree = FindTreeNameForClip(name);
     if (tree != 0)
-    {
-        Graphics::IAnimatable *node = modelLods->currentModel->AsAnimatable();
-        return (int)(node->GetClipLength(name, tree) * 1000.0);
-    }
-    return NodeLength(L"", this, name);
+        return NodeLengthMs(*tree, this, name);
+    return NodeLengthMs(L"", this, name);
 }
 
 // FUNCTION: 0x00A5EF30
@@ -1410,9 +1406,9 @@ int AnimBase::GetAnimationTime(ECBase::ECString *name)
             ECBase::ECString *clip = FindTreeNameForClip(name);
             if (clip != 0)
             {
-                float t = tree->GetAnimationNodeTime(clip, name);
-                float ms = (float)(t * 1000.0);
-                result = (int)ms;
+                float seconds = tree->GetAnimationNodeTime(clip, name);
+                float milliseconds = seconds * 1000.0f;
+                result = static_cast<int>(milliseconds);
             }
         }
     }
@@ -1711,9 +1707,10 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
                         if (tree != 0)
                         {
                             float start = curve[6]; // Start time is at offset 0x18 in the blend curve.
-                            int len = GetNodeLengthById(currentAnimId);
-                            float t = (float)len * 0.0010000000474974513 - start;
-                            part->SetAnimationNodeNotifyTime(tree, name, t);
+                            const double secondsPerMillisecond = 0.001f;
+                            float lengthMs = GetNodeLengthById(currentAnimId);
+                            float notifyTime = lengthMs * secondsPerMillisecond - start;
+                            part->SetAnimationNodeNotifyTime(tree, name, notifyTime);
                         }
                     }
                 }
