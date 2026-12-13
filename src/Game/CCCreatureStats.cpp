@@ -1375,7 +1375,6 @@ void CCCreatureStats::TickCooldowns(float dt)
     cm->Tick(dt);
 }
 
-#pragma inline_depth(0)
 // FUNCTION: 0x0071CCD0
 void CCCreatureStats::EnsureCreatureAbilities()
 {
@@ -1383,31 +1382,20 @@ void CCCreatureStats::EnsureCreatureAbilities()
     {
         creatureAbilities = new CreatureAbilities();
         RegisterCreatureAbilitiesAttributes();
-        unsigned int i = 0;
-        ECBase::ECDynArray<unsigned int> *v = talents;
-        do
+        for (unsigned int i = 0; i < 4; ++i)
         {
-            unsigned int j = 0;
-            if (0 < v->size())
+            AbilityList &list = talents[i];
+            for (unsigned int j = 0; j < list.size(); ++j)
             {
-                do
-                {
-                    ECBase::ECString s;
-                    const unsigned int &ab = (*v)[j];
-                    CooldownEntry *cd = Cooldowns()->Find(ab, &s);
-                    const unsigned int &ability = (*v)[j];
-                    unsigned int type = i + 1;
-                    creatureAbilities->AddOrUpdateInstance(ability, type, 0, cd);
-                } while (++j < v->size());
+                ECBase::ECString tag;
+                CooldownEntry *cooldown = Cooldowns()->Find(list[j], &tag);
+                creatureAbilities->AddOrUpdateInstance(list[j], i + 1, 0, cooldown);
             }
-            ++i;
-            ++v;
-        } while (i < 4);
+        }
         properties.LoadHeroicDefinitions(creature->charType == 1);
     }
 }
 
-#pragma inline_depth()
 // FUNCTION: 0x0071CE60
 float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, ECBase::ECString *b)
 {
