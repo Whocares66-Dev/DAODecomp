@@ -27,12 +27,6 @@
 #include "Math/Vector3f.h"
 #pragma intrinsic(sqrt)
 
-static inline float StoreCost(volatile float *out, float value)
-{
-    *out = value;
-    return value;
-}
-
 const int g_modelLodOrder[4][4] = {
     {0, 1, 2, 3},
     {1, 0, 2, 3},
@@ -89,7 +83,7 @@ void LodManager::SetBandEdge(unsigned int band, float edge, float farEdge)
     if (band <= 2)
     {
         bands[band].f0 = edge;
-        bands[band].f4 = edge + (double)s_bandHysteresis;
+        bands[band].f4 = edge + s_bandHysteresis;
         bands[band].f8 = farEdge;
     }
 }
@@ -242,8 +236,7 @@ int LodManager::BandOfObject(CCObject *obj, bool flag)
 // FUNCTION: 0x006182F0
 void LodBand::RemoveObject(unsigned int id, unsigned char notify)
 {
-    double t = f10;
-    f10 = (float)(t - (double)entries.FindValue(id).cost);
+    f10 -= entries.FindValue(id).cost;
     entries.entries.erase(id);
     if (notify != 0)
     {
@@ -262,88 +255,45 @@ void LodBand::RemoveObject(unsigned int id, unsigned char notify)
 // FUNCTION: 0x00618370
 void LodBand::EvictOverBudget()
 {
-    LodBand *self = this;
-    float diff = self->f8 - self->fC;
-    double d = diff;
-    while (self->f10 > d)
+    float available = f8 - fC;
+    while (f10 > available)
     {
-        if (!(self->f10 > 0.0f))
+        if (!(f10 > 0.0f))
             return;
         LodEntry best;
         best.weight = -1.0f;
         Map<unsigned int, LodEntry>::Iterator it((Map<unsigned int, LodEntry>::Iterator::UninitTag()));
-        LodMap *map = &self->entries.entries;
-        if (map->size() != 0)
+        entries.Begin(it);
+        while (it.valid)
         {
-            bool valid = true;
-            it.it = map->begin();
-            it.valid = valid;
-            do
-            {
-                bool c = it.valid;
-                const LodEntry *entry;
-                if (c)
-                    entry = &it.it->second;
-                else
-                    entry = &self->entries.defaultValue;
-                LodEntry cur = *entry;
-                if (cur.weight > best.weight)
-                    best = *entry;
-                if (!c)
-                    goto done;
-                ++it.it;
-                if (it.it == map->end())
-                    goto exhausted;
-            } while (it.valid);
-            goto done;
+            const LodEntry cur = entries.Value(it);
+            if (cur.weight > best.weight)
+                best = cur;
+            entries.Next(it);
         }
-    exhausted:
-        it.valid = false;
-    done:
         if (best.IsIdSet())
-            self->RemoveObject(best.id, 1);
+            RemoveObject(best.id, 1);
     }
 }
 
 // FUNCTION: 0x006184E0
 void LodManager::PutInBand(DistanceEntry *entry, int band, CCObject *obj)
 {
-    int entryId = entry->first;
-    if (entryId == -1)
+    for (;; ++band)
     {
-        return;
-    }
-    do
-    {
-        if (obj == 0)
-        {
+        unsigned int entryId = entry->first;
+        if (entryId == ~0u || !obj || obj->CGameObject_data.Get() != entryId)
             return;
-        }
-        if (obj->CGameObject_data.Get() != entryId)
-        {
-            return;
-        }
-        float previousCost = bands[band].fC;
-        volatile float sum;
-        bands[band].fC = StoreCost(&sum, obj->lodCost + bands[band].fC);
+        const float previousCost = bands[band].fC;
+        const float sum = bands[band].fC = obj->lodCost + bands[band].fC;
         if (band == 3)
-        {
-            goto placed;
-        }
+            break;
         if (bands[band].f10 + sum > bands[band].f8)
-        {
             bands[band].EvictOverBudget();
-        }
         if (bands[band].fC <= bands[band].f8)
-        {
-            goto placed;
-        }
+            break;
         bands[band].fC = previousCost;
-        band++;
-        entryId = entry->first;
-    } while (entryId != -1);
-    return;
-placed:
+    }
     obj->SetModelLodLevel(band);
     obj->UpdateModelLoads();
     if (!updatePending)
@@ -368,7 +318,7 @@ placed:
             else
             {
                 visible = false;
-                if (entry->second < (double)s_defaultShowDistance &&
+                if (entry->second < s_defaultShowDistance &&
                     (creature = obj->GetCreature(), creature->combatData != 0) && g_clientExoApp->GetParty() != 0)
                 {
                     creature = obj->GetCreature();
