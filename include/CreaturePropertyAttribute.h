@@ -1,6 +1,9 @@
 #pragma once
 #include "CreaturePropertySimple.h"
-namespace Gff4 { class BlockRef; }
+namespace Gff4
+{
+class BlockRef;
+}
 class CreatureProperty;
 class CreatureProperties;
 class CreaturePropertyAttribute : public CreaturePropertySimple
@@ -25,9 +28,6 @@ class CreaturePropertyAttribute : public CreaturePropertySimple
     virtual void ClearModified();
     static int s_saveTemplate;
     static void DefineSaveStruct(Gff4::Template *, Gff4::RootedFile *);
-    union {
-        float modifier;
-        float unk54;
-    };
-    float modifierAsCleared;
+    float modifier;          // +0x54
+    float modifierAsCleared; // +0x58
 };
