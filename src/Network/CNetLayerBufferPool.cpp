@@ -5,13 +5,16 @@
 #include "CNetLayerBufferPage.h"
 #include <string.h>
 
-extern const unsigned int DAT_00B58DF4;
+extern const unsigned int DAT_00B58DF4; // Default endpoint ID
+extern const unsigned int DAT_00B58DFC; // Maximum reference count
+extern const unsigned int DAT_00B58E08; // Buffer size in bytes
 
-extern const unsigned int DAT_00B58DFC;
+static const int kSlotsPerPage = 64;
+static const int kMaxPages = 256;
+static const unsigned char kNoSlot = 0xff;
+static const unsigned short kNoId = 0xffff;
+static const unsigned int kNoPage = 0xffffffff;
 
-extern const unsigned int DAT_00B58E08;
-
-// From src/Network/0x00A42E70_CNetLayerBufferPool_Lock.cpp
 // FUNCTION: 0x00A42E70
 int CNetLayerBufferPool::Lock()
 {
@@ -32,46 +35,33 @@ inline unsigned short MakeId(unsigned short page, unsigned short slot)
     return page + slot;
 }
 
-// From src/Network/0x00A42EB0_CNetLayerBufferPool_GetFirstUsedId.cpp
 // FUNCTION: 0x00A42EB0
 unsigned short CNetLayerBufferPool::GetFirstUsedId(int noLock)
 {
     if (noLock == 0)
-    {
         Lock();
-    }
-    unsigned short id = 0xffff;
+    unsigned short id = kNoId;
     if (usedCount != 0)
-    {
         id = firstUsedId;
-    }
     if (noLock == 0)
-    {
         Unlock();
-    }
     return id;
 }
 
-// From src/Network/0x00A42EF0_CNetLayerBufferPage_CNetLayerBufferPage.cpp
 // FUNCTION: 0x00A42EF0
 CNetLayerBufferPage::CNetLayerBufferPage()
 {
     firstFreeSlot = 0;
     usedSlots = 0;
-    unsigned int *p = refCounts;
-    int n = 64;
-    do
+    for (int i = 0; i < kSlotsPerPage; ++i)
     {
-        p[-64] = DAT_00B58DF4;
-        *p = 0;
-        p[64] = 0;
-        ++p;
-        --n;
-    } while (n != 0);
-    buffers = new char[DAT_00B58E08 << 6];
+        endpointIds[i] = DAT_00B58DF4;
+        refCounts[i] = 0;
+        sizes[i] = 0;
+    }
+    buffers = new char[DAT_00B58E08 * kSlotsPerPage];
 }
 
-// From src/Network/0x00A42F50_CNetLayerBufferPage_CNetLayerBufferPage.cpp
 // FUNCTION: 0x00A42F50
 CNetLayerBufferPage::~CNetLayerBufferPage()
 {
@@ -81,63 +71,50 @@ CNetLayerBufferPage::~CNetLayerBufferPage()
 // FUNCTION: 0x00A42F60
 unsigned char CNetLayerBufferPage::GetFirstFreeSlot()
 {
-    unsigned char s = firstFreeSlot;
-    if (s >= 0x40)
-    {
-        return 0xff;
-    }
-    return s;
+    if (firstFreeSlot >= kSlotsPerPage)
+        return kNoSlot;
+    return firstFreeSlot;
 }
 
 // FUNCTION: 0x00A42F70
 unsigned char CNetLayerBufferPage::FindFirstUsedSlot()
 {
-    unsigned char s = 0;
-    do
+    for (unsigned char slot = 0; slot < kSlotsPerPage; ++slot)
     {
-        if (refCounts[s] > 0)
-        {
-            return s;
-        }
-        s = s + 1;
-    } while (s < 0x40);
-    return 0xff;
+        if (refCounts[slot] > 0)
+            return slot;
+    }
+    return kNoSlot;
 }
 
 // FUNCTION: 0x00A42F90
 unsigned int CNetLayerBufferPage::GetRefCount(unsigned char slot)
 {
-    if (slot < 0x40)
-    {
-        return refCounts[slot];
-    }
-    return 0;
+    return slot < kSlotsPerPage ? refCounts[slot] : 0;
 }
 
-// From src/Network/0x00A42FB0_CNetLayerBufferPage_ChangeRefCount.cpp
 // FUNCTION: 0x00A42FB0
 unsigned int CNetLayerBufferPage::ChangeRefCount(unsigned char slot, int delta)
 {
-    unsigned int uVar2;
-    if (slot < 0x40)
+    unsigned int count;
+    if (slot < kSlotsPerPage)
     {
-        unsigned int *count = &refCounts[slot];
-        uVar2 = *count;
-        unsigned int uVar1 = uVar2;
-        if (delta < 0 && -delta > (int)uVar2)
+        count = refCounts[slot];
+        int previous = count;
+        if (delta < 0 && -delta > previous)
         {
-            uVar2 = 0;
+            count = 0;
         }
         else
         {
-            uVar2 += delta;
-            if ((int)uVar2 > (int)DAT_00B58DFC)
-                uVar2 = DAT_00B58DFC;
+            count += delta;
+            if (static_cast<int>(count) > static_cast<int>(DAT_00B58DFC))
+                count = DAT_00B58DFC;
         }
-        *count = uVar2;
-        if (uVar1 != 0)
+        refCounts[slot] = count;
+        if (previous != 0)
         {
-            if (uVar2 == 0)
+            if (count == 0)
             {
                 --usedSlots;
                 if (firstFreeSlot > slot)
@@ -146,83 +123,61 @@ unsigned int CNetLayerBufferPage::ChangeRefCount(unsigned char slot, int delta)
                 }
             }
         }
-        else if (uVar2 != 0)
+        else if (count != 0)
         {
             ++usedSlots;
             if (firstFreeSlot == slot)
             {
                 do
-                {
                     ++firstFreeSlot;
-                    if (firstFreeSlot >= 0x40)
-                    {
-                        break;
-                    }
-                } while (refCounts[firstFreeSlot] != 0);
+                while (firstFreeSlot < kSlotsPerPage && refCounts[firstFreeSlot] != 0);
             }
         }
     }
     else
     {
-        uVar2 = 0;
+        count = 0;
     }
-    return uVar2;
+    return count;
 }
 
-// From src/Network/0x00A43040_CNetLayerBufferPage_GetBuffer.cpp
 // FUNCTION: 0x00A43040
 void *CNetLayerBufferPage::GetBuffer(unsigned char slot)
 {
-    if (slot < 0x40)
-    {
-        return buffers + slot * DAT_00B58E08;
-    }
-    return 0;
+    return slot < kSlotsPerPage ? buffers + slot * DAT_00B58E08 : 0;
 }
 
-// From src/Network/0x00A43060_CNetLayerBufferPage_GetSlot.cpp
 // FUNCTION: 0x00A43060
 int CNetLayerBufferPage::GetSlot(unsigned char slot, void **buffer, unsigned int *length, unsigned int *tag,
                                  unsigned char *next)
 {
     int ok;
-    if (slot < 0x40)
+    if (slot < kSlotsPerPage)
     {
-        unsigned int s = slot;
-        *buffer = buffers + (slot * DAT_00B58E08);
-        *length = sizes[s];
-        *tag = endpointIds[s];
+        *buffer = buffers + slot * DAT_00B58E08;
+        *length = sizes[slot];
+        *tag = endpointIds[slot];
         ok = 1;
     }
     else
     {
         ok = 0;
     }
-    unsigned int n = slot + 1;
-    *next = 0xff;
-    if (n < 0x40)
+    *next = kNoSlot;
+    for (unsigned int i = slot + 1; i < kSlotsPerPage && *next == kNoSlot; ++i)
     {
-        unsigned int *p = &refCounts[n];
-        do
-        {
-            if (*next != 0xff)
-                return ok;
-            if (*p > 0)
-                *next = (unsigned char)n;
-            ++n;
-            ++p;
-        } while (n < 0x40);
+        if (refCounts[i] > 0)
+            *next = i;
     }
     return ok;
 }
 
-// From src/Network/0x00A430E0_CNetLayerBufferPage_SetData.cpp
 // FUNCTION: 0x00A430E0
 int CNetLayerBufferPage::SetData(unsigned char slot, const void *data, unsigned int size, unsigned int aux, int unused)
 {
-    if (slot < 0x40 && size <= DAT_00B58E08)
+    if (slot < kSlotsPerPage && size <= DAT_00B58E08)
     {
-        memcpy(buffers + (unsigned int)slot * DAT_00B58E08, data, size);
+        memcpy(buffers + slot * DAT_00B58E08, data, size);
         sizes[slot] = size;
         endpointIds[slot] = aux;
         return 1;
@@ -230,14 +185,13 @@ int CNetLayerBufferPage::SetData(unsigned char slot, const void *data, unsigned 
     return 0;
 }
 
-// From src/Network/0x00A43140_CNetLayerBufferPool_CNetLayerBufferPool.cpp
 // FUNCTION: 0x00A43140
 CNetLayerBufferPool::CNetLayerBufferPool() : mutex(true, 0)
 {
     usedCount = 0;
     peakUsedCount = 0;
-    firstUsedId = 0xffff;
-    for (int i = 0; i < 0x100; ++i)
+    firstUsedId = kNoId;
+    for (int i = 0; i < kMaxPages; ++i)
     {
         pages[i] = 0;
     }
@@ -251,37 +205,33 @@ CNetLayerBufferPool::CNetLayerBufferPool() : mutex(true, 0)
 unsigned short CNetLayerBufferPool::AllocateId(int noLock)
 {
     if (noLock == 0)
-    {
         Lock();
-    }
-    if (currentPage < 0x100 && pages[currentPage] != 0)
+    if (currentPage < kMaxPages && pages[currentPage] != 0)
     {
         unsigned char slot = pages[currentPage]->GetFirstFreeSlot();
-        if (slot != 0xff)
+        if (slot != kNoSlot)
         {
             if (noLock == 0)
-            {
                 Unlock();
-            }
-            return (unsigned short)(((unsigned char)currentPage << 8) + slot);
+            unsigned char page = currentPage;
+            return (page << 8) + slot;
         }
     }
-    for (currentPage = 0; currentPage < 0x100; ++currentPage)
+    for (currentPage = 0; currentPage < kMaxPages; ++currentPage)
     {
         if (pages[currentPage] != 0)
         {
             unsigned char slot = pages[currentPage]->GetFirstFreeSlot();
-            if (slot != 0xff)
+            if (slot != kNoSlot)
             {
                 if (noLock == 0)
-                {
                     Unlock();
-                }
-                return (unsigned short)(((unsigned char)currentPage << 8) + slot);
+                unsigned char page = currentPage;
+                return (page << 8) + slot;
             }
         }
     }
-    for (currentPage = 0; currentPage < 0x100; ++currentPage)
+    for (currentPage = 0; currentPage < kMaxPages; ++currentPage)
     {
         if (pages[currentPage] == 0)
         {
@@ -289,66 +239,52 @@ unsigned short CNetLayerBufferPool::AllocateId(int noLock)
             if (pages[currentPage] != 0)
             {
                 if (noLock == 0)
-                {
                     Unlock();
-                }
-                return (unsigned short)((unsigned char)currentPage * 256);
+                unsigned char page = currentPage;
+                return page * 0x100;
             }
         }
     }
     if (noLock == 0)
-    {
         Unlock();
-    }
-    return 0xffff;
+    return kNoId;
 }
 
-// From src/Network/0x00A43370_CNetLayerBufferPool_SetData.cpp
 // FUNCTION: 0x00A43370
-int CNetLayerBufferPool::SetData(unsigned short id, const void *data, unsigned int size, unsigned int aux, int locked,
-                                 int unused)
+int CNetLayerBufferPool::SetData(unsigned short id, const void *data, unsigned int size, unsigned int aux, int unused,
+                                 int noLock)
 {
-    if (unused == 0)
-    {
+    if (noLock == 0)
         Lock();
-    }
-    if (pages[(unsigned char)(id >> 8)] != 0)
+    unsigned char pageIndex = id >> 8;
+    if (pages[pageIndex] != 0)
     {
-        int r = pages[(unsigned char)(id >> 8)]->SetData((unsigned char)id, data, size, aux, locked);
-        if (unused == 0)
-        {
+        int result = pages[pageIndex]->SetData(id & 0xff, data, size, aux, unused);
+        if (noLock == 0)
             Unlock();
-        }
-        return r;
+        return result;
     }
-    if (unused == 0)
-    {
+    if (noLock == 0)
         Unlock();
-    }
     return 0;
 }
 
-// From src/Network/0x00A433E0_CNetLayerBufferPool_GetData.cpp
 // FUNCTION: 0x00A433E0
 int CNetLayerBufferPool::GetData(unsigned short id, void **outData, unsigned int *outSize, unsigned int *outAux,
                                  unsigned short *outNextId, int locked)
 {
-    unsigned char idPage = id >> 8;
+    unsigned char page = id >> 8;
     if (locked == 0)
-    {
         Lock();
-    }
-    unsigned short *saved = outNextId;
-    unsigned int page = idPage;
-    *saved = 0xffff;
+    *outNextId = kNoId;
     int result;
     if (pages[page] != 0)
     {
         unsigned char nextSlot;
-        result = pages[page]->GetSlot((unsigned char)id, outData, outSize, outAux, &nextSlot);
-        if (nextSlot != 0xff)
+        result = pages[page]->GetSlot(id & 0xff, outData, outSize, outAux, &nextSlot);
+        if (nextSlot != kNoSlot)
         {
-            *saved = MakeId(idPage, nextSlot);
+            *outNextId = MakeId(page, nextSlot);
             goto done;
         }
     }
@@ -356,78 +292,62 @@ int CNetLayerBufferPool::GetData(unsigned short id, void **outData, unsigned int
     {
         result = 0;
     }
-    for (unsigned int i = page + 1; i < 0x100; i++)
+    for (unsigned int i = page + 1; i < kMaxPages; i++)
     {
         if (pages[i] != 0)
         {
-            unsigned char b = pages[i]->FindFirstUsedSlot();
-            if (b != 0xff)
+            unsigned char slot = pages[i]->FindFirstUsedSlot();
+            if (slot != kNoSlot)
             {
-                *saved = MakeId((unsigned char)i, b);
+                unsigned char nextPage = i;
+                *outNextId = MakeId(nextPage, slot);
                 goto done;
             }
         }
     }
-    *saved = 0xffff;
+    *outNextId = kNoId;
 done:
     if (locked == 0)
-    {
         Unlock();
-    }
     return result;
 }
 
-// From src/Network/0x00A434B0_CNetLayerBufferPool_GetBuffer.cpp
 // FUNCTION: 0x00A434B0
 void *CNetLayerBufferPool::GetBuffer(unsigned short id, int noLock)
 {
-    void *result;
-    unsigned char hi = (unsigned char)(id >> 8);
-    unsigned char lo = (unsigned char)id;
+    unsigned char pageIndex = id >> 8;
+    unsigned char slot = id & 0xff;
     if (noLock == 0)
-    {
         Lock();
-    }
-    CNetLayerBufferPage *page = pages[hi];
-    if (page != 0)
-    {
-        result = page->GetBuffer(lo);
-    }
-    else
-    {
-        result = 0;
-    }
+    CNetLayerBufferPage *page = pages[pageIndex];
+    void *result = page ? page->GetBuffer(slot) : 0;
     if (noLock == 0)
-    {
         Unlock();
-    }
     return result;
 }
 
-// From src/Network/0x00A43500_CNetLayerBufferPool_ChangeRefCount.cpp
 // FUNCTION: 0x00A43500
 unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, int noLock)
 {
     if (noLock == 0)
-    {
         Lock();
-    }
-    int before;
-    unsigned char pageIndex = (unsigned char)(id >> 8);
-    unsigned short *vid = &id;
+    unsigned int result;
+    unsigned char pageIndex = id >> 8;
+    unsigned char slotIndex = id & 0xff;
     if (pages[pageIndex] != 0)
     {
-        before = pages[pageIndex]->GetRefCount((unsigned char)id);
-        delta = pages[pageIndex]->ChangeRefCount((unsigned char)id, delta);
+        unsigned int before = pages[pageIndex]->GetRefCount(slotIndex);
+        result = pages[pageIndex]->ChangeRefCount(slotIndex, delta);
         if (before != 0)
         {
-            if (delta == 0)
+            if (result == 0)
             {
                 usedCount--;
-                unsigned char used = pages[pageIndex]->usedSlots;
-                if (used == 0)
+                unsigned char usedSlots = pages[pageIndex]->usedSlots;
+                if (usedSlots == 0)
                 {
-                    if (pageIndex != used)
+                    // Keep page zero allocated. VC8 compares against the zero already in AL.
+                    if (pageIndex != usedSlots)
                     {
                         delete pages[pageIndex];
                         pages[pageIndex] = 0;
@@ -435,100 +355,62 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
                     }
                     if (pageIndex == currentPage)
                     {
-                        currentPage = 0xffffffff;
-                        unsigned int i = 0;
-                        CNetLayerBufferPage **pp = pages;
-                        do
+                        currentPage = kNoPage;
+                        for (unsigned int i = 0; i < kMaxPages && currentPage >= kMaxPages; ++i)
                         {
-                            if (currentPage < 0x100)
-                            {
-                                break;
-                            }
-                            if (*pp != 0)
-                            {
-                                if ((*pp)->GetFirstFreeSlot() != 0xff)
-                                {
-                                    currentPage = i;
-                                }
-                            }
-                            i++;
-                            pp++;
-                        } while (i < 0x100);
+                            if (pages[i] != 0 && pages[i]->GetFirstFreeSlot() != kNoSlot)
+                                currentPage = i;
+                        }
                     }
                 }
                 unsigned int i = 0;
-                firstUsedId = 0xffff;
-                CNetLayerBufferPage **pp = pages;
-                do
+                firstUsedId = kNoId;
+                for (; i < kMaxPages && firstUsedId == kNoId; ++i)
                 {
-                    if (firstUsedId != 0xffff)
+                    if (pages[i] != 0)
                     {
-                        break;
-                    }
-                    if (*pp != 0)
-                    {
-                        unsigned short s = (*pp)->FindFirstUsedSlot();
-                        if (s != 0xff)
+                        unsigned short slot = pages[i]->FindFirstUsedSlot();
+                        if (slot != kNoSlot)
                         {
-                            firstUsedId = (unsigned short)(((unsigned short)(unsigned char)i << 8) + s);
+                            unsigned char usedPage = i;
+                            firstUsedId = MakeId(usedPage, slot);
                         }
                     }
-                    i++;
-                    pp++;
-                } while (i < 0x100);
+                }
             }
         }
-        else
+        else if (result != 0)
         {
-            if (delta != 0)
+            usedCount++;
+            if (peakUsedCount < usedCount)
             {
-                usedCount++;
-                if (peakUsedCount < usedCount)
+                peakUsedCount = usedCount;
+            }
+            if (firstUsedId > id)
+            {
+                firstUsedId = id;
+            }
+            if (pages[pageIndex]->usedSlots == kSlotsPerPage && pageIndex == currentPage)
+            {
+                currentPage = kNoPage;
+                unsigned int newPage = kNoPage;
+                for (unsigned int i = 0; i < kMaxPages && currentPage >= kMaxPages; ++i)
                 {
-                    peakUsedCount = usedCount;
-                }
-                if (firstUsedId > id)
-                {
-                    firstUsedId = id;
-                }
-                if (pages[pageIndex]->usedSlots == 0x40 && pageIndex == currentPage)
-                {
-                    currentPage = 0xffffffff;
-                    unsigned int newPage = 0xffffffff;
-                    unsigned int i = 0;
-                    CNetLayerBufferPage **pp = pages;
-                    do
+                    if (pages[i] == 0)
                     {
-                        if (currentPage < 0x100)
-                        {
-                            break;
-                        }
-                        if (*pp == 0)
-                        {
-                            if (newPage == 0xffffffff)
-                            {
-                                newPage = i;
-                            }
-                        }
-                        else
-                        {
-                            if ((*pp)->GetFirstFreeSlot() != 0xff)
-                            {
-                                currentPage = i;
-                            }
-                        }
-                        i++;
-                        pp++;
-                    } while (i < 0x100);
-                    if (currentPage == 0xffffffff && newPage != 0xffffffff)
+                        if (newPage == kNoPage)
+                            newPage = i;
+                    }
+                    else if (pages[i]->GetFirstFreeSlot() != kNoSlot)
+                        currentPage = i;
+                }
+                if (currentPage == kNoPage && newPage != kNoPage)
+                {
+                    pages[newPage] = new CNetLayerBufferPage;
+                    pageCount++;
+                    if (peakPageCount < pageCount)
                     {
-                        CNetLayerBufferPage *pg = new CNetLayerBufferPage;
-                        pages[newPage] = pg;
-                        pageCount++;
-                        if (peakPageCount < pageCount)
-                        {
-                            peakPageCount = pageCount;
-                        }
+                        peakPageCount = pageCount;
                     }
                 }
             }
@@ -536,27 +418,16 @@ unsigned int CNetLayerBufferPool::ChangeRefCount(unsigned short id, int delta, i
     }
     else
     {
-        delta = 0;
+        result = 0;
     }
     if (noLock == 0)
-    {
         Unlock();
-    }
-    return delta;
+    return result;
 }
 
-// From src/Network/0x00A43720_CNetLayerBufferPool_CNetLayerBufferPool.cpp
 // FUNCTION: 0x00A43720
 CNetLayerBufferPool::~CNetLayerBufferPool() throw()
 {
-    CNetLayerBufferPage **cur = pages;
-    int n = 0x100;
-    do
-    {
-        delete *cur;
-        ++cur;
-        --n;
-    } while (n != 0);
+    for (int i = 0; i < kMaxPages; ++i)
+        delete pages[i];
 }
-
-// From src/Network/0x00A43760_CNetLayerInternal_CNetLayerInternal.cpp
