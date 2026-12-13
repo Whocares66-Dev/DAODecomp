@@ -38,20 +38,14 @@ const unsigned int g_crc32Table[256] = {
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d};
 
 // FUNCTION: 0x004CA960
-unsigned int Crc32(const unsigned char *data, unsigned int len)
+unsigned int Crc32(const char *data, unsigned int len)
 {
     unsigned int crc = 0xffffffff;
-    unsigned int i = 0;
-    unsigned int n = len;
-    if (n > 0)
+    for (unsigned int i = 0; i < len; ++i)
     {
-        do
-        {
-            unsigned int low = crc & 0xff;
-            unsigned int idx = data[i] ^ low;
-            crc = (crc >> 8) ^ g_crc32Table[idx];
-            i = i + 1;
-        } while (i < n);
+        unsigned int low = crc & 0xff;
+        unsigned int idx = static_cast<unsigned char>(data[i]) ^ low;
+        crc = (crc >> 8) ^ g_crc32Table[idx];
     }
     return ~crc;
 }
@@ -60,10 +54,10 @@ unsigned int Crc32(const unsigned char *data, unsigned int len)
 unsigned int Crc32Wide(const void *data, int length)
 {
     unsigned int crc = 0xFFFFFFFFu;
-    unsigned int n = (unsigned int)(length * 2);
+    unsigned int n = length * 2u;
     if (n != 0)
     {
-        const unsigned char *p = (const unsigned char *)data + 1;
+        const unsigned char *p = static_cast<const unsigned char *>(data) + 1;
         unsigned int count = ((n - 1) >> 1) + 1;
         do
         {

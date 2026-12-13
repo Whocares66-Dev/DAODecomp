@@ -69,11 +69,6 @@ inline void PlayEvent(const ECBase::ECString &eventName)
     GUI::GUIManager::Get()->PlaySound(&eventName);
 }
 
-static __forceinline SmartData::IAttribute *FindAttribute(const char *name)
-{
-    return SmartData::TokenManager::Get()->Find(name, 0);
-}
-
 static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
 {
     movie->GetMovieView()->SetExternalInterfaceRetVal(value);
@@ -84,7 +79,7 @@ static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
 static inline unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
 {
     unsigned int length = name.length();
-    return Crc32((const unsigned char *)narrow.c_str(), length);
+    return Crc32(narrow.c_str(), length);
 }
 
 // LoadModule builds a temporary ECString for the add-in check.
@@ -182,15 +177,15 @@ void GuiFSCommand::Warning(GuiMovie *, const char *text)
 // FUNCTION: 0x0051B3E0
 void GuiFSCommand::AddTokenObserver(GuiMovie *movie, const char *name)
 {
-    ECBase::ECString whole(name);
-    unsigned p = whole.find(L' ', 0);
-    unsigned s = p + 1;
-    unsigned q = whole.find(L' ', s);
-    ECBase::ECString a = whole.CheckedSubstring(0, p);
-    ECBase::ECString b = whole.CheckedSubstring(s, q - p - 1);
-    ECBase::ECString c = whole.CheckedSubstring(q + 1, 0xffffffff);
-    unsigned int result = movie->AddTokenObserver(&a, &c, &b);
-    movie->SetFSCommandReturnValue(GFxValue((Double)result));
+    ECBase::ECString arguments(name);
+    unsigned firstSpace = arguments.find(L' ', 0);
+    unsigned extraStart = firstSpace + 1;
+    unsigned secondSpace = arguments.find(L' ', extraStart);
+    ECBase::ECString label = arguments.CheckedSubstring(0, firstSpace);
+    ECBase::ECString extra = arguments.CheckedSubstring(extraStart, secondSpace - firstSpace - 1);
+    ECBase::ECString tokenPath = arguments.CheckedSubstring(secondSpace + 1, ECBase::ECString::npos);
+    unsigned int id = movie->AddTokenObserver(&label, &tokenPath, &extra);
+    movie->SetFSCommandReturnValue(GFxValue(id));
 }
 
 // FUNCTION: 0x0051B570
@@ -271,7 +266,7 @@ void GuiFSCommand::PlayGUISound(GuiMovie *, const char *text)
     unsigned pos = full.find(L' ', 0);
     ECBase::ECString name = full.CheckedSubstring(0, pos);
     int row = name.WideToLongSigned();
-    ECBase::ECString column = full.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString column = full.CheckedSubstring(pos + 1, ECBase::ECString::npos);
     GUI::GUIManager::Get()->PlayGUISound(row, column);
 }
 
@@ -282,7 +277,7 @@ void GuiFSCommand::StopGUISound(GuiMovie *, const char *text)
     unsigned pos = str.find(L' ', 0);
     ECBase::ECString first = str.CheckedSubstring(0, pos);
     int row = first.WideToLongSigned();
-    ECBase::ECString column = str.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString column = str.CheckedSubstring(pos + 1, ECBase::ECString::npos);
     GUI::GUIManager::Get()->StopGUISound(row, column);
 }
 
@@ -292,7 +287,7 @@ void GuiFSCommand::SetValue(GuiMovie *, const char *text)
     ECBase::ECString s(text);
     unsigned pos = s.find(L' ', 0);
     ECBase::ECString name = s.CheckedSubstring(0, pos);
-    ECBase::ECString value = s.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString value = s.CheckedSubstring(pos + 1, ECBase::ECString::npos);
     SmartData::IAttribute *attr = SmartData::TokenManager::Get()->Find(name, 0);
     if (attr != 0 && attr != &SmartData::g_nullAttribute)
         attr->SetFromText(&value);
@@ -304,7 +299,7 @@ void GuiFSCommand::GetNumMembers(GuiMovie *movie, const char *name)
     SmartData::IAttribute *token = SmartData::TokenManager::Get()->Find(name, 0);
     if (token)
     {
-        movie->SetFSCommandReturnValue(GFxValue((Double)token->GetMemberCount()));
+        movie->SetFSCommandReturnValue(GFxValue(token->GetMemberCount()));
     }
 }
 
@@ -361,7 +356,7 @@ void GuiFSCommand::BlockGameMessage(GuiMovie *, const char *text)
     ECBase::ECString full(text);
     unsigned pos = full.find(L' ', 0);
     ECBase::ECString first = full.CheckedSubstring(0, pos);
-    ECBase::ECString second = full.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString second = full.CheckedSubstring(pos + 1, ECBase::ECString::npos);
     InputModes::Get()->Group(first).Bar(second);
 }
 
@@ -390,7 +385,7 @@ void GuiFSCommand::GetNum2DARows(GuiMovie *movie, const char *name)
     {
         count = table->vf14();
     }
-    movie->SetFSCommandReturnValue(GFxValue((Double)count));
+    movie->SetFSCommandReturnValue(GFxValue(count));
 }
 
 // From src/GUI/0x0051C580_Gui_Get2DACellAsString.cpp
@@ -590,21 +585,21 @@ void GuiExternal::AddTokenObserver(GuiMovie *movie, const GFxValue *args, unsign
     ECBase::ECString extra(args[1].GetString());
     ECBase::ECString tokenPath(args[2].GetString());
     unsigned int id = movie->AddTokenObserver(&label, &tokenPath, &extra);
-    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue((double)id));
+    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(id));
 }
 
 // FUNCTION: 0x0051CEA0
 void GuiExternal::AddTokenObserverWithID(GuiMovie *movie, const GFxValue *args, unsigned argc)
 {
-    unsigned int id = (unsigned int)args[0].GetNumber();
+    unsigned int id = static_cast<unsigned int>(args[0].GetNumber());
     ECBase::ECString tokenPath(args[1].GetString());
     float delay = 0.0f;
     if (argc > 2)
     {
-        delay = (float)args[2].GetNumber();
+        delay = static_cast<float>(args[2].GetNumber());
     }
     movie->AddTokenObserverWithID(id, &tokenPath, delay);
-    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue((double)id));
+    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(id));
 }
 
 // FUNCTION: 0x0051CFD0
@@ -612,7 +607,7 @@ void GuiExternal::GetNumber(GuiMovie *movie, const GFxValue *args, unsigned int 
 {
     if (argc == 1 && args->GetType() == GFxValue::VT_String)
     {
-        SmartData::IAttribute *attr = FindAttribute(args->GetString());
+        SmartData::IAttribute *attr = SmartData::TokenManager::Get()->Find(args->GetString(), 0);
         if (attr != 0 && attr != &SmartData::g_nullAttribute)
         {
             movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(attr->GetNumber()));
@@ -636,9 +631,9 @@ void GuiExternal::AbilityExists(GuiMovie *movie, const GFxValue *args, unsigned 
     bool found = false;
     if (count > 0)
     {
-        found = GuiAbilityRecords::Find((unsigned int)args->GetNumber()) != 0;
+        found = GuiAbilityRecords::Find(static_cast<unsigned int>(args->GetNumber())) != 0;
     }
-    SetReturnValue(movie, GFxValue((double)found));
+    SetReturnValue(movie, GFxValue(found));
 }
 
 // FUNCTION: 0x0051D200 std::basic_string<char,std::char_traits<char>,ECMemory::StringAllocator<char> >::find(const char *, unsigned int, unsigned int)
@@ -673,7 +668,7 @@ void GuiFSCommand::FormatFloat(GuiMovie *movie, const char *text)
     ECBase::ECString str(text);
     unsigned pos = str.find(L' ', 0);
     ECBase::ECString first = str.CheckedSubstring(0, pos);
-    ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString rest = str.CheckedSubstring(pos + 1, ECBase::ECString::npos);
     ECBase::ECString result;
     DateTimeLocalization::FormatNumber(&rest, &result, first.WideToLong());
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
@@ -836,7 +831,7 @@ void GuiFSCommand::Get2DAHash(GuiMovie *movie, const char *name)
 {
     ECBase::ECString key(name);
     unsigned crc = Hash(key.ToLowerAscii());
-    movie->SetFSCommandReturnValue(GFxValue((Double)crc));
+    movie->SetFSCommandReturnValue(GFxValue(crc));
 }
 
 // FUNCTION: 0x0051EAE0
@@ -845,7 +840,7 @@ void GuiFSCommand::GetTlkString(GuiMovie *movie, const char *text)
     ECBase::ECString str(text);
     unsigned pos = str.find(L' ', 0);
     int id = str.CheckedSubstring(0, pos).WideToLong();
-    ECBase::ECString rest = str.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString rest = str.CheckedSubstring(pos + 1, ECBase::ECString::npos);
     LocString loc(id);
     ECBase::ECString *t = loc.GetText();
     if (loc.EnsureResolved())
@@ -863,7 +858,7 @@ void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, unsigned int m
 {
     if (mode == 1 && args->GetType() == GFxValue::VT_String)
     {
-        SmartData::IAttribute *attr = FindAttribute(args->GetString());
+        SmartData::IAttribute *attr = SmartData::TokenManager::Get()->Find(args->GetString(), 0);
         if (attr != 0 && attr != &SmartData::g_nullAttribute)
         {
             movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(attr->GetText().c_str()));
@@ -893,26 +888,21 @@ void GuiExternal::GetCurrentModuleName(GuiMovie *movie, const GFxValue *, unsign
 }
 
 // FUNCTION: 0x0051EF50
-void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsigned int flag)
+void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsigned int argc)
 {
     ECBase::ECString name;
-    if (flag > 0)
+    if (argc > 0)
     {
-        double d = args->GetNumber();
-        if (d == 0.0)
+        if (args->GetNumber() == 0.0)
         {
             name = *LocString(0x63788).GetText();
         }
-        else
+        else if (args->GetNumber() == 1.0)
         {
-            double e = args->GetNumber();
-            if (e == 1.0)
+            AddInRecord *record = g_addInsManager.Find(L"DAO_PRC_EP_1");
+            if (record != 0 && record->enabled)
             {
-                AddInRecord *record = g_addInsManager.Find(L"DAO_PRC_EP_1");
-                if (record != 0 && record->enabled)
-                {
-                    name = *record->GetLocalizedText();
-                }
+                name = *record->GetLocalizedText();
             }
         }
     }
@@ -922,48 +912,33 @@ void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsig
 // FUNCTION: 0x0051F0D0 std::_Tree<std::_Tmap_traits<unsigned int,void (__cdecl*)(GuiMovie *,char const *),std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,void (__cdecl*)(GuiMovie *,char const *)> >,0> >::_Buynode()
 
 // FUNCTION: 0x0051F110
-void ReplaceDesignerTags(ECBase::ECString *param_1)
+void ReplaceDesignerTags(ECBase::ECString *text)
 {
-    ECBase::ECString *s = param_1;
     GdaStore *store = g_rules->gdaStore;
     C2DASource *table = store->FindTable(0x8f);
     if (table != 0)
     {
-        ECBase::ECString a;
-        ECBase::ECString b;
-        int count = table->vf14();
-        for (int i = 0; i < count; ++i)
+        ECBase::ECString pattern;
+        ECBase::ECString replacement;
+        int rowCount = table->vf14();
+        for (int i = 0; i < rowCount; ++i)
         {
-            table->GetStringByIndices(i, 1, &a);
-            table->GetStringByIndices(i, 2, &b);
-            s->ReplaceAll(a, b);
+            table->GetStringByIndices(i, 1, &pattern);
+            table->GetStringByIndices(i, 2, &replacement);
+            text->ReplaceAll(pattern, replacement);
         }
     }
-    unsigned i = 0;
-    if (i < s->size())
+    for (unsigned i = 0; i < text->size(); ++i)
     {
-        do
+        const wchar_t &ch = i <= text->size() ? (*text)[i] : (*text)[text->size()];
+        if (ch == L'<')
         {
-            const wchar_t *ch;
-            if (i <= s->size())
-            {
-                ch = &(*s)[i];
-            }
-            else
-            {
-                unsigned end = s->size();
-                ch = &(*s)[end];
-            }
-            if (*ch == L'<')
-            {
-                unsigned j = s->find(L'>', i);
-                if (j == (unsigned)-1)
-                    break;
-                ECBase::ECString tag = s->CheckedSubstring(i, j - i + 1);
-                s->replace(i, tag.size(), ExpandDesignerTag(tag));
-            }
-            ++i;
-        } while (i < s->size());
+            unsigned endTag = text->find(L'>', i);
+            if (endTag == ECBase::ECString::npos)
+                break;
+            ECBase::ECString tag = text->CheckedSubstring(i, endTag - i + 1);
+            text->replace(i, tag.size(), ExpandDesignerTag(tag));
+        }
     }
 }
 
@@ -999,7 +974,7 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
 // FUNCTION: 0x0051F5F0
 void GuiCommands::DispatchFSCommand(GuiMovie *movie, const char *name, const char *arg)
 {
-    unsigned int key = Crc32((const unsigned char *)name, strlen(name));
+    unsigned int key = Crc32(name, strlen(name));
     FSCommandFn handler = fsCommands.FindValue(key);
     if (handler)
         handler(movie, arg);
@@ -1009,7 +984,7 @@ void GuiCommands::DispatchFSCommand(GuiMovie *movie, const char *name, const cha
 // FUNCTION: 0x0051F640
 void GuiCommands::DispatchExternalInterface(GuiMovie *movie, const char *name, const GFxValue *args, unsigned int count)
 {
-    unsigned int key = Crc32((const unsigned char *)name, strlen(name));
+    unsigned int key = Crc32(name, strlen(name));
     ExternalInterfaceFn handler = externalInterfaceCommands.FindValue(key);
     if (handler)
         handler(movie, args, count);
@@ -1023,7 +998,7 @@ void GuiFSCommand::SetValueUnicode(GuiMovie *, const char *text)
     ECBase::PoolCharString s(text);
     unsigned sp = s.find(' ', 0);
     ECBase::PoolCharString name = s.substr(0, sp);
-    ECBase::PoolCharString value = s.substr(sp + 1, 0xffffffff);
+    ECBase::PoolCharString value = s.substr(sp + 1, ECBase::PoolCharString::npos);
     int len = GUTF8Util::GetLength(value.c_str(), -1);
     ECBase::ECString wv;
     wv.resize(len);
@@ -1164,96 +1139,105 @@ void GuiFSCommand::RemoveTokenObserverByID(GuiMovie *movie, const char *name)
     movie->RemoveTokenObserverByID(id);
 }
 
+// G2DA and M2DA return a single byte normalized to 0 or 1.
+// VC8 copies that byte directly to GFxValue without testing it again.
+static inline bool CellBoolean(unsigned char value)
+{
+    bool flag;
+    memcpy(&flag, &value, sizeof(flag));
+    return flag;
+}
+
 // FUNCTION: 0x00520870
 void GuiFSCommand::GetM2DAValueByIndex(GuiMovie *movie, const char *text)
 {
-    WideStringStream ss;
-    ss << text;
+    WideStringStream input;
+    input << text;
     int tableId = 0;
-    ss.stream >> tableId;
+    input.stream >> tableId;
     int rowIndex = 0;
-    ss.stream >> rowIndex;
-    unsigned col = 0;
-    ss.stream >> col;
-    ECBase::ECString s;
-    GFxValue ret(GFxValue::VT_Null);
+    input.stream >> rowIndex;
+    unsigned columnIndex = 0;
+    input.stream >> columnIndex;
+    ECBase::ECString stringValue;
+    GFxValue result(GFxValue::VT_Null);
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *src = store->FindTable(tableId);
-    if (src != 0)
+    C2DASource *table = store->FindTable(tableId);
+    if (table != 0)
     {
         int cellType = -1;
-        src->GetCellTypeByIndices(rowIndex, col, &cellType);
+        table->GetCellTypeByIndices(rowIndex, columnIndex, &cellType);
         if (cellType == 1)
         {
             int value = 0;
-            src->GetIntByIndices(rowIndex, col, &value);
-            ret.SetNumber((double)value);
+            table->GetIntByIndices(rowIndex, columnIndex, &value);
+            result.SetNumber(value);
         }
         else if (cellType == 2)
         {
             float value = 0.0f;
-            src->GetFloatByIndices(rowIndex, col, &value);
-            ret.SetNumber((double)value);
+            table->GetFloatByIndices(rowIndex, columnIndex, &value);
+            result.SetNumber(value);
         }
         else if (cellType == 3)
         {
-            bool b = false;
-            src->GetBoolByIndices(rowIndex, col, (unsigned char *)&b);
-            ret.SetBoolean(b);
+            unsigned char value = 0;
+            table->GetBoolByIndices(rowIndex, columnIndex, &value);
+            result.SetBoolean(CellBoolean(value));
         }
         else if (cellType == 0 || cellType == 4)
         {
-            src->GetStringByIndices(rowIndex, col, &s);
-            ret.SetStringW(s.c_str());
+            table->GetStringByIndices(rowIndex, columnIndex, &stringValue);
+            result.SetStringW(stringValue.c_str());
         }
     }
-    movie->SetFSCommandReturnValue(ret);
+    movie->SetFSCommandReturnValue(result);
 }
 
 // FUNCTION: 0x00520AD0
 void GuiFSCommand::GetM2DAValue(GuiMovie *movie, const char *text)
 {
-    WideStringStream ss;
-    ss << text;
+    WideStringStream input;
+    input << text;
     int tableId = 0;
-    ss.stream >> tableId;
+    input.stream >> tableId;
     int rowId = 0;
-    ss.stream >> rowId;
-    unsigned col = 0;
-    ss.stream >> col;
-    ECBase::ECString s;
-    GFxValue ret(GFxValue::VT_Null);
+    input.stream >> rowId;
+    unsigned columnHash = 0;
+    input.stream >> columnHash;
+    ECBase::ECString stringValue;
+    GFxValue result(GFxValue::VT_Null);
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *src = store->FindTable(tableId);
-    if (src != 0)
+    C2DASource *table = store->FindTable(tableId);
+    if (table != 0)
     {
         int cellType = -1;
-        src->GetCellTypeByRowId(rowId, col, &cellType);
+        table->GetCellTypeByRowId(rowId, columnHash, &cellType);
         if (cellType == 1)
         {
             int value = 0;
-            src->GetIntByRowId(rowId, col, &value);
-            ret.SetNumber((double)value);
+            table->GetIntByRowId(rowId, columnHash, &value);
+            result.SetNumber(value);
         }
         else if (cellType == 2)
         {
             float value = 0.0f;
-            src->GetFloatByRowId(rowId, col, &value);
-            ret.SetNumber((double)value);
+            table->GetFloatByRowId(rowId, columnHash, &value);
+            result.SetNumber(value);
         }
         else if (cellType == 3)
         {
-            bool b = false;
-            src->GetBoolByRowId(rowId, col, (unsigned char *)&b);
-            ret.SetBoolean(b);
+            unsigned char value = 0;
+            table->GetBoolByRowId(rowId, columnHash, &value);
+            result.SetBoolean(CellBoolean(value));
         }
         else if (cellType == 0 || cellType == 4)
         {
-            src->GetStringByRowId(rowId, col, &s);
-            ret.SetStringW(s.c_str());
+            table->GetStringByRowId(rowId, columnHash, &stringValue);
+            result.SetStringW(stringValue.c_str());
         }
     }
-    movie->SetFSCommandReturnValue(ret);
+    movie->SetFSCommandReturnValue(result);
 }
 
 // FUNCTION: 0x00520D30
@@ -1439,7 +1423,7 @@ void GuiFSCommand::EnableGameState(GuiMovie *, const char *text)
     ECBase::ECString name(text);
     unsigned idx = name.find(L' ', 0);
     ECBase::ECString group = name.CheckedSubstring(0, idx);
-    ECBase::ECString action = name.CheckedSubstring(idx + 1, 0xffffffff);
+    ECBase::ECString action = name.CheckedSubstring(idx + 1, ECBase::ECString::npos);
     int id = Input::InputNameTable::Get()->GetId(action);
     InputModes::Get()->Group(group).AllowInput(id);
 }
@@ -1450,7 +1434,7 @@ void GuiFSCommand::BlockGameState(GuiMovie *, const char *text)
     ECBase::ECString name(text);
     unsigned pos = name.find(L' ', 0);
     ECBase::ECString group = name.CheckedSubstring(0, pos);
-    ECBase::ECString action = name.CheckedSubstring(pos + 1, 0xffffffff);
+    ECBase::ECString action = name.CheckedSubstring(pos + 1, ECBase::ECString::npos);
     int input = Input::InputNameTable::Get()->GetId(action);
     InputModes::Get()->Group(group).BarInput(input);
 }
@@ -1460,7 +1444,7 @@ void GuiFSCommand::GetGameStateValue_Float(GuiMovie *movie, const char *name)
 {
     int id = Input::InputNameTable::Get()->GetId(name);
     float f = Input::Get()->FloatValue(&id);
-    movie->SetFSCommandReturnValue(GFxValue((Double)f));
+    movie->SetFSCommandReturnValue(GFxValue(f));
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

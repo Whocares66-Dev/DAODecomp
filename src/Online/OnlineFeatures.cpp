@@ -1891,14 +1891,14 @@ unsigned char OnlineFeatures::HasAchievementByIndex(unsigned int index)
 }
 
 // FUNCTION: 0x0047A610
-unsigned char OnlineFeatures::HasAchievementByName(const ECBase::ECString &name)
+bool OnlineFeatures::HasAchievementByName(const ECBase::ECString &name)
 {
     for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i)
     {
         if (vec6EF0[i].str00 == name)
             return vec6EF0[i].isUnlocked;
     }
-    return 0;
+    return false;
 }
 
 // FUNCTION: 0x0047A700

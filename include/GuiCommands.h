@@ -14,7 +14,7 @@
 #include "Map.h"
 #include "ECBase/ECString.h"
 
-unsigned int __cdecl Crc32(const unsigned char *data,
+unsigned int __cdecl Crc32(const char *data,
                            unsigned int len); // 0x004CA960
 
 class GuiMovie;

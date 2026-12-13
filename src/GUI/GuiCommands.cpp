@@ -26,7 +26,6 @@
 #include "SmartData/TokenManager.h"
 #include "WideStringStream.h"
 #include <stdlib.h>
-#include <string.h>
 
 extern CRules *g_rules;
 
@@ -42,7 +41,7 @@ void GuiExternal::IgnoreItemRequirements(GuiMovie *movie, const GFxValue *args, 
     {
         double number = args->GetNumber();
         CClientExoApp *app = g_clientExoApp;
-        unsigned int id = (unsigned int)number;
+        unsigned int id = static_cast<unsigned int>(number);
         CCItem *item = app->GetItemById(id);
         if (item)
         {
@@ -59,7 +58,7 @@ void GuiExternal::CanLevelUpFromCharacterSheet(GuiMovie *movie, const GFxValue *
     if (mode == 1)
     {
         CClientExoApp *app = g_clientExoApp;
-        unsigned int id = (unsigned int)(int)args->GetNumber();
+        unsigned int id = static_cast<unsigned int>(static_cast<int>(args->GetNumber()));
         CCCreature *creature = app->GetCreatureById(id);
         if (creature != 0)
         {
@@ -96,24 +95,24 @@ LocString CCItem::GetDescription()
 // FUNCTION: 0x007141F0
 void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args, unsigned int)
 {
-    CCItem *item = g_clientExoApp->GetItemById((unsigned int)args->GetNumber());
+    CCItem *item = g_clientExoApp->GetItemById(static_cast<unsigned int>(args->GetNumber()));
     if (item)
     {
         GFxValue values[17];
-        values[0].SetNumber((double)item->CGameObject_data.Get());
+        values[0].SetNumber(item->CGameObject_data.Get());
         values[1].SetStringW(item->tagText.c_str());
         values[2].SetStringW(item->nameAttribute.GetValueAddress()->GetText()->c_str());
         values[3].SetStringW(item->GetDescription().GetText()->c_str());
         values[4].SetStringW(item->iconName.c_str());
-        values[5].SetNumber((double)item->GetBaseItem());
-        values[6].SetNumber((double)item->GetEquippableSlots());
-        values[7].SetNumber((double)item->stackSize.Get());
-        values[8].SetNumber((double)item->abilityId.Get());
-        values[9].SetNumber((double)item->cost.Get());
-        values[10].SetNumber((double)item->storeFlag.Get());
+        values[5].SetNumber(item->GetBaseItem());
+        values[6].SetNumber(item->GetEquippableSlots());
+        values[7].SetNumber(item->stackSize.Get());
+        values[8].SetNumber(item->abilityId.Get());
+        values[9].SetNumber(item->cost.Get());
+        values[10].SetNumber(item->storeFlag.Get());
         values[11].SetBoolean(item->damaged.Get() != 0);
-        values[12].SetNumber((double)item->GetRuneSlotCount());
-        values[13].SetNumber((double)item->GetRuneSlotMask());
+        values[12].SetNumber(item->GetRuneSlotCount());
+        values[13].SetNumber(item->GetRuneSlotMask());
         values[14].SetBoolean(item->newlyAcquired.Get());
         values[15].SetBoolean(item->irremovable.Get());
         values[16].SetBoolean(item->indestructible.Get());
@@ -131,48 +130,48 @@ void GuiExternal::GetAbilityAttributes(GuiMovie *movie, const GFxValue *args, un
     {
         Ability *ability = instance->abilityTemplate.Get();
         GFxValue values[6];
-        values[0].SetNumber(static_cast<double>(ability->abilityId.Get()));
-        values[1].SetNumber(static_cast<double>(ability->useType.Get()));
+        values[0].SetNumber(ability->abilityId.Get());
+        values[1].SetNumber(ability->useType.Get());
         values[2].SetStringW(ability->icon.GetValueAddress()->c_str());
-        values[3].SetNumber(static_cast<double>(ability->guiType.Get()));
-        values[4].SetNumber(static_cast<double>(ability->prereqAbilityId.Get()));
-        values[5].SetNumber(static_cast<double>(static_cast<int>(instance->error.Get())));
+        values[3].SetNumber(ability->guiType.Get());
+        values[4].SetNumber(ability->prereqAbilityId.Get());
+        values[5].SetNumber(static_cast<int>(instance->error.Get()));
         movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedAbilityAttributes", 0, values, 6,
                                                 GFxMovie::SV_Sticky);
     }
 }
 
 // FUNCTION: 0x00714770
-void GuiFSCommand::ListTacticItems(GuiMovie *param_1, const char *param_2)
+void GuiFSCommand::ListTacticItems(GuiMovie *movie, const char *text)
 {
     ECBase::ECDynArray<int> items(0);
-    int target = atoi(param_2);
+    int target = atoi(text);
     PartyTactics::ListItems(target, &items);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
-                                              items.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
+                                            items.size(), GFxMovie::SV_Sticky);
 }
 
 // FUNCTION: 0x00714860
-void GuiFSCommand::ListTacticTargets(GuiMovie *param_1, const char *param_2)
+void GuiFSCommand::ListTacticTargets(GuiMovie *movie, const char *text)
 {
     ECBase::ECDynArray<unsigned int> ids(0);
     ECBase::ECDynArray<unsigned int> objects(0);
-    unsigned creature = atoi(param_2);
+    unsigned creature = atoi(text);
     PartyTactics::ListTargets(creature, &ids, &objects);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, ids.GetData(), ids.size(),
-                                              GFxMovie::SV_Sticky);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "_root.fsc_retval2", 0, objects.GetData(),
-                                              objects.size(), GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, ids.GetData(), ids.size(),
+                                            GFxMovie::SV_Sticky);
+    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "_root.fsc_retval2", 0, objects.GetData(), objects.size(),
+                                            GFxMovie::SV_Sticky);
 }
 
 // FUNCTION: 0x00714A00
-void GuiFSCommand::ListTacticBaseConditions(GuiMovie *param_1, const char *param_2)
+void GuiFSCommand::ListTacticBaseConditions(GuiMovie *movie, const char *text)
 {
-    ECBase::ECDynArray<unsigned int> items(0);
-    int n = atoi(param_2);
-    PartyTactics::ListBaseConditions(n, &items);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
-                                              items.size(), GFxMovie::SV_Sticky);
+    ECBase::ECDynArray<unsigned int> conditions(0);
+    int target = atoi(text);
+    PartyTactics::ListBaseConditions(target, &conditions);
+    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, conditions.GetData(),
+                                            conditions.size(), GFxMovie::SV_Sticky);
 }
 
 // FUNCTION: 0x00714AF0
@@ -182,9 +181,9 @@ void GuiFSCommand::ListTacticConditions(GuiMovie *movie, const char *text)
     ECBase::ECDynArray<unsigned int> objects(0);
     ECBase::ECString str(text);
     unsigned pos = str.find(L' ', 0);
-    int first = str.CheckedSubstring(0, pos).WideToLongSigned();
-    int second = str.CheckedSubstring(pos + 1, 0xffffffff).WideToLongSigned();
-    PartyTactics::ListConditions(first, second, &ids, &objects);
+    int conditionBase = str.CheckedSubstring(0, pos).WideToLongSigned();
+    int target = str.CheckedSubstring(pos + 1, 0xffffffff).WideToLongSigned();
+    PartyTactics::ListConditions(conditionBase, target, &ids, &objects);
     movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, ids.GetData(), ids.size(),
                                             GFxMovie::SV_Sticky);
     movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "_root.fsc_retval2", 0, objects.GetData(), objects.size(),
@@ -192,13 +191,13 @@ void GuiFSCommand::ListTacticConditions(GuiMovie *movie, const char *text)
 }
 
 // FUNCTION: 0x00714D30
-void GuiFSCommand::ListTacticModalAbilities(GuiMovie *param_1, const char *param_2)
+void GuiFSCommand::ListTacticModalAbilities(GuiMovie *movie, const char *text)
 {
-    ECBase::ECDynArray<unsigned int> items(0);
-    int n = atoi(param_2);
-    PartyTactics::ListModalAbilities(n, &items);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
-                                              items.size(), GFxMovie::SV_Sticky);
+    ECBase::ECDynArray<unsigned int> abilities(0);
+    unsigned int creatureId = atoi(text);
+    PartyTactics::ListModalAbilities(creatureId, &abilities);
+    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, abilities.GetData(),
+                                            abilities.size(), GFxMovie::SV_Sticky);
 }
 
 // FUNCTION: 0x00714E20
@@ -241,16 +240,16 @@ void GuiFSCommand::CreatureCanUseItem(GuiMovie *movie, const char *name)
     ECBase::ECString fallback(name);
     WideStringStream ss;
     ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int cid = 0xffffffff;
-    ss.stream >> cid;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-    CCItem *item = g_clientExoApp->GetItemById(cid);
+    unsigned int creatureId = 0xffffffff;
+    ss.stream >> creatureId;
+    unsigned int itemId = 0xffffffff;
+    ss.stream >> itemId;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
+    CCItem *item = g_clientExoApp->GetItemById(itemId);
     if (creature != 0 && item != 0)
     {
         int canUse = creature->ForScript_CanUseItem(item);
-        movie->SetFSCommandReturnValue(GFxValue((Double)canUse));
+        movie->SetFSCommandReturnValue(GFxValue(canUse));
     }
 }
 
@@ -267,7 +266,7 @@ void GuiFSCommand::GetItemStat(GuiMovie *movie, const char *name)
     CCItem *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
     {
-        movie->SetFSCommandReturnValue(GFxValue((Double)item->GetStat(stat)));
+        movie->SetFSCommandReturnValue(GFxValue(item->GetStat(stat)));
     }
 }
 
@@ -306,7 +305,7 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                     if (creature != 0)
                         meets = creature->MeetsItemRequirement(item, i);
                     int strref = 0;
-                    ECBase::ECString desc = prefix + ECBase::ECString((long)value, 0);
+                    ECBase::ECString desc = prefix + ECBase::ECString(static_cast<long>(value), 0);
                     C2DASource *table = g_rules->gdaStore->FindTable(0x62);
                     if (table != 0)
                     {
@@ -322,7 +321,7 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                             desc.append(L" " + *LocString(strref).GetText());
                         }
                     }
-                    result.append(ECBase::ECString((long)meets, 0) + L";" + desc + L";");
+                    result.append(ECBase::ECString(static_cast<long>(meets), 0) + L";" + desc + L";");
                 }
             }
         }
@@ -354,7 +353,7 @@ void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
                     {
                         meets = creature->MeetsItemPropertyCondition(item, i);
                     }
-                    result.append(ECBase::ECString((long)meets, 0) + L";" + desc + L";");
+                    result.append(ECBase::ECString(static_cast<long>(meets), 0) + L";" + desc + L";");
                 }
             }
         }
@@ -372,19 +371,18 @@ void GuiFSCommand::HasAbility(GuiMovie *movie, const char *name)
     ECBase::ECString text(name);
     WideStringStream ss;
     ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int ability = 0;
-    ss.stream >> ability;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+    unsigned int creatureId = 0xffffffff;
+    ss.stream >> creatureId;
+    unsigned int abilityId = 0;
+    ss.stream >> abilityId;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
     {
         CCCreatureStats *stats = creature->stats.Get();
         if (stats != 0)
         {
-            bool b = stats->HasAbility(ability, 0);
-            int value = (int)b;
-            movie->SetFSCommandReturnValue(GFxValue((Double)value));
+            Double hasAbility = stats->HasAbility(abilityId, 0);
+            movie->SetFSCommandReturnValue(GFxValue(hasAbility));
         }
     }
 }
@@ -421,9 +419,9 @@ void GuiFSCommand::FirstPrereqOf(GuiMovie *movie, const char *name)
     unsigned int id = 0;
     ss.stream >> id;
     unsigned int root = GuiAbilityRecords::FindPrereqRoot(id, 0x14);
-    Double d = (Double)root;
-    GFxValue v(d);
-    movie->SetFSCommandReturnValue(v);
+    Double prerequisite = root;
+    GFxValue result(prerequisite);
+    movie->SetFSCommandReturnValue(result);
 }
 
 // FUNCTION: 0x007160B0
@@ -438,7 +436,7 @@ void GuiFSCommand::GetObjectNameByID(GuiMovie *movie, const char *name)
     ECBase::ECString result(L"");
     if (obj != 0)
     {
-        result = *(obj->nameAttribute.GetValueAddress())->GetText();
+        result = *obj->nameAttribute.GetValueAddress()->GetText();
     }
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
@@ -457,9 +455,8 @@ void GuiFSCommand::IsModalAbilityActive(GuiMovie *movie, const char *name)
     if (creature)
     {
         CCCreatureStats *stats = creature->stats.Get();
-        unsigned value = abilityId;
-        value = stats->activeModalAbilities.VectorContains(value);
-        movie->SetFSCommandReturnValue(GFxValue((Double)(int)value));
+        Double isActive = stats->activeModalAbilities.VectorContains(abilityId);
+        movie->SetFSCommandReturnValue(GFxValue(isActive));
     }
     else
     {
@@ -478,10 +475,7 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
     ECBase::ECString s;
     s.ReadFrom(ss.stream);
     GFxValue ret;
-    unsigned char has = EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(s);
-    bool flag;
-    memcpy(&flag, &has, sizeof(flag));
-    ret.SetBoolean(flag);
+    ret.SetBoolean(EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(s));
     movie->SetFSCommandReturnValue(ret);
 }
 
