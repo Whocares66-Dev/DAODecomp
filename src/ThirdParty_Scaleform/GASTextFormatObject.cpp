@@ -246,16 +246,16 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
     }
 
     GASTextFormatObject *format = static_cast<GASTextFormatObject *>(fn.ThisPtr);
-    GFxASCharacter *target = fn.Env->GetTarget();
+    GPtr<GFxASCharacter> target = fn.Env->GetTarget();
     if (!target)
         return;
-    target->AddRef();
 
-    GASObject *result = new GASObject(fn.Env);
+    GPtr<GASObject> result(new GASObject(fn.Env), GPtr<GASObject>::Adopt);
     {
         GASString text = fn.Arg(0).ToString(fn.Env);
-        GFxTextDocView *doc =
-            new GFxTextDocView(fn.Env->GetMovieRoot()->GetTextAllocator(), target->GetFontManager(), 0);
+        GPtr<GFxTextDocView> doc(
+            new GFxTextDocView(fn.Env->GetMovieRoot()->GetTextAllocator(), target->GetFontManager(), 0),
+            GPtr<GFxTextDocView>::Adopt);
         doc->GetStyledText()->SetNewLine0D();
         doc->SetAutoSizeX();
         doc->SetAutoSizeY();
@@ -263,7 +263,7 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
         {
             if (fn.Env->GetVersion() >= 7 && fn.NArgs >= 2)
             {
-                GASNumber width = fn.Arg(1).ToNumber(fn.Env);
+                const GASNumber width = fn.Arg(1).ToNumber(fn.Env);
                 doc->ClearAutoSizeX();
                 doc->SetWordWrap();
                 GRectF rect(0.0f, 0.0f, GSizeF(PixelsToTwips(static_cast<Float>(width)), 0.0f));
@@ -284,16 +284,15 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
 
             result->SetConstMemberRaw(fn.Env->GetSC(), "textFieldWidth", TwipsToPixels(doc->GetTextWidth() + 80.0));
             result->SetConstMemberRaw(fn.Env->GetSC(), "textFieldHeight", TwipsToPixels(doc->GetTextHeight() + 80.0));
-            result->SetConstMemberRaw(fn.Env->GetSC(), "width",
-                                      TwipsToPixels(static_cast<double>(doc->GetTextWidth())));
-            result->SetConstMemberRaw(fn.Env->GetSC(), "height",
-                                      TwipsToPixels(static_cast<double>(doc->GetTextHeight())));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "width", TwipsToPixels<double>(doc->GetTextWidth()));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "height", TwipsToPixels<double>(doc->GetTextHeight()));
 
             const bool italic = textFormat.IsItalic();
             const bool bold = textFormat.IsBold();
             const char *fontName = textFormat.GetFontName().ToCStr();
             unsigned flags = (bold ? GFxFont::FF_Bold : 0) | (italic ? GFxFont::FF_Italic : 0) | GFxFont::FF_DeviceFont;
-            GFxFontHandle *font = doc->GetFontManager()->CreateFontHandle(fontName, flags, true, 0);
+            GPtr<GFxFontHandle> font(doc->GetFontManager()->CreateFontHandle(fontName, flags, true, 0),
+                                     GPtr<GFxFontHandle>::Adopt);
             GASNumber ascent = 0.0;
             GASNumber descent = 0.0;
             if (font)
@@ -306,21 +305,15 @@ void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
             if (descent == 0.0)
                 descent = 1024.0 - ascent;
 
-            const double size = PixelsToTwips(static_cast<double>(textFormat.GetFontSize())) * 0.0009765625;
+            const double size = PixelsToTwips<double>(textFormat.GetFontSize()) / 1024.0;
             unsigned descentPixels = static_cast<unsigned>(TwipsToPixels(size * descent));
             unsigned ascentPixels = static_cast<unsigned>(TwipsToPixels(size * ascent));
             result->SetConstMemberRaw(fn.Env->GetSC(), "ascent", static_cast<GASNumber>(ascentPixels));
             result->SetConstMemberRaw(fn.Env->GetSC(), "descent", static_cast<GASNumber>(descentPixels));
 
             fn.Result->SetAsObject(result);
-            if (font)
-                font->Release();
         }
-        doc->Release();
     }
-    if (result)
-        result->Release();
-    target->Release();
 }
 
 // FUNCTION: 0x009A2710
