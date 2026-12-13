@@ -23,8 +23,9 @@
 // Align the payload while keeping its prefix inside the original allocation.
 static inline UByte *AlignPayload(UByte *block, UPInt align, UPInt extra, UPInt prefix)
 {
-    const UPInt address = (UPInt(block + prefix) + align - 1) & ~(align - 1);
-    return block + (address - extra - UPInt(block));
+    const UPInt start = UPInt(block);
+    const UPInt address = (start + prefix + align - 1) & ~(align - 1);
+    return block + (address - extra - start);
 }
 
 // FUNCTION: 0x0041A9E0
@@ -46,7 +47,13 @@ void *GAllocator::AllocAligned(UPInt size, UPInt align, UPInt extra)
 void GAllocator::FreeAligned(void *pmemBlock)
 {
     if (pmemBlock)
-        Free(static_cast<UByte *>(pmemBlock) - *(static_cast<UInt16 *>(pmemBlock) - 1));
+    {
+        UByte *payload = static_cast<UByte *>(pmemBlock);
+        // The extra prefix can leave the offset word unaligned.
+        UInt16 offset = 0;
+        memcpy(&offset, payload - sizeof(offset), sizeof(offset));
+        Free(payload - offset);
+    }
 }
 
 // FUNCTION: 0x0041B2F0
