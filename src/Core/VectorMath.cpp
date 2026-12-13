@@ -187,12 +187,6 @@ Math::Vector4f *Vector3::FromSphericalVector(Math::Vector4f *out, const Math::Ve
     return out;
 }
 
-static inline float Inclination(double cosine)
-{
-    volatile float angle = acos(cosine);
-    return angle;
-}
-
 // FUNCTION: 0x004D4A40
 Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
 {
@@ -206,23 +200,9 @@ Vector3f __cdecl Vector3::ToSpherical(const Math::Vector4f *v)
     out.z = 0.0f;
     if (out.x > 0.0f)
     {
-        // Keep the original float rounding before comparing in double precision.
-        volatile float arg = z / out.x;
-        const double cosine = arg;
-        const float lo = -1.0 > cosine ? -1.0f : static_cast<float>(cosine);
-        if (1.0 < lo)
-        {
-            arg = 1.0f;
-            out.z = Inclination(arg);
-            return out;
-        }
-        if (-1.0 > cosine)
-        {
-            arg = -1.0f;
-            out.z = Inclination(arg);
-            return out;
-        }
-        out.z = Inclination(cosine);
+        float cosine = z / out.x;
+        cosine = __min(1.0f, __max(-1.0f, cosine));
+        out.z = acosf(cosine);
     }
     return out;
 }
