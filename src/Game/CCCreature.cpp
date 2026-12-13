@@ -8030,17 +8030,11 @@ bool CCCreature::ControllerOverlaps(const Math::Vector4f *position)
             {
                 float radius = ctrl->GetRadius();
                 float height = ctrl->GetHeight();
-                Math::Vector4f a;
-                Math::Vector4f b;
-                a.x = 0.0f;
-                a.y = 0.0f;
-                a.z = 0.0f;
-                b.x = 0.0f;
-                b.y = 0.0f;
-                std::vector<unsigned int> hits;
-                b.z = 0.0f;
-                unsigned int attr = CGameObject_data.Get();
-                hits.push_back(attr);
+                Math::Vector4f a(0.0f, 0.0f, 0.0f);
+                Math::Vector4f b(0.0f, 0.0f, 0.0f);
+                std::vector<unsigned int> filter;
+                const unsigned int objectId = CGameObject_data.Get();
+                filter.push_back(objectId);
 
                 if (position != 0)
                 {
@@ -8058,7 +8052,7 @@ bool CCCreature::ControllerOverlaps(const Math::Vector4f *position)
                 a.z = a.z + half;
                 b.z = b.z - half;
 
-                __pragma(inline_depth(0)) return scene->OverlapCapsule(&b, &a, radius, 0x2011134, 0, &hits);
+                __pragma(inline_depth(0)) return scene->OverlapCapsule(&b, &a, radius, 0x2011134, 0, &filter);
                 __pragma(inline_depth())
             }
         }
