@@ -30,6 +30,7 @@
 #include "GameModeLoading.h"
 #include "GameModeLoadingData.h"
 #include "GameModeController.h"
+#include "Game/ScriptConstants.h"
 #include "CCParty.h"
 #include "CCCreature.h"
 #include "SaveGame.h"
@@ -511,9 +512,9 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
         if (message.isLevelUp == 0)
         {
             GameModeController *controller = g_clientExoApp->gameModeController;
-            GameModeLoading *loading = static_cast<GameModeLoading *>(controller->modes[9]);
+            GameModeLoading *loading = GameModeLoading::FromController(*controller);
             GameModeLoadingData *data = new GameModeLoadingData(7, &loading->arrivalPoint);
-            g_clientExoApp->SetGameMode(9, 1, data);
+            g_clientExoApp->SetGameMode(ScriptConst::GM_LOADING, 1, data);
         }
         else
         {

@@ -369,8 +369,8 @@ struct SavePlacementString : private ECBase::ECString
         GameModeController *controller = g_clientExoApp->gameModeController;
         if (controller != 0 && controller->IsLoading() == 1)
         {
-            GameMode **modes = g_clientExoApp->gameModeController->modes;
-            GameModeLoading *mode = static_cast<GameModeLoading *>(modes[ScriptConst::GM_LOADING]);
+            controller = g_clientExoApp->gameModeController;
+            GameModeLoading *mode = GameModeLoading::FromController(*controller);
             if (mode && mode->state && mode->state->saveKind == 3)
             {
                 C2DASource *table = g_rules->gdaStore->FindTable(0x120);

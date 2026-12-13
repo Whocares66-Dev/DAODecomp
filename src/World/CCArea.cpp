@@ -4814,8 +4814,7 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     Gff4::BlockRef *saveStructPtr = save;
     ReadWaypointList(areStruct, saveStructPtr);
 
-    GameModeLoading *mode =
-        static_cast<GameModeLoading *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING]);
+    GameModeLoading *mode = GameModeLoading::FromController(*g_clientExoApp->gameModeController);
     if (tag == mode->arrivalPoint.areaTag)
     {
         unsigned tagLength = mode->arrivalPoint.waypointTag.size();

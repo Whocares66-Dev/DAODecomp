@@ -976,7 +976,7 @@ void CClientExoApp::SetGameMode(int mode, int force, GameModeData *data)
 // FUNCTION: 0x005D5EA0
 GameModeLoadingState *CClientExoApp::GetLoadingData()
 {
-    GameModeLoading *info = static_cast<GameModeLoading *>(gameModeController->modes[ScriptConst::GM_LOADING]);
+    GameModeLoading *info = GameModeLoading::FromController(*gameModeController);
     if (info != 0)
     {
         return info->state;

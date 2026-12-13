@@ -4,6 +4,8 @@
 // line is from what matched files prove.
 #include "ArrivalPoint.h"
 #include "GameMode.h"
+#include "GameModeController.h"
+#include "Game/ScriptConstants.h"
 #include "Messages/ClassInfo.h"
 #include "Resources.h"
 #include <stddef.h>
@@ -27,6 +29,11 @@ class ClassInfo;
 class GameModeLoading : public GameMode
 {
   public:
+    static GameModeLoading *FromController(GameModeController &controller)
+    {
+        return static_cast<GameModeLoading *>(controller.modes[ScriptConst::GM_LOADING]);
+    }
+
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo();   // override slot 0, 0x006C5920
     virtual SmartData::SmartObject *Clone();       // override slot 1, 0x006C6D00
