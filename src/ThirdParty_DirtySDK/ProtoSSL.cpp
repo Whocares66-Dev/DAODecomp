@@ -1,4 +1,5 @@
 // TOOLCHAIN: rtm
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #include <winsock2.h>
 #include "DirtySDK/ProtoSSLCertificate.h"
 #include "DirtySDK/SocketLookup.h"
@@ -1025,8 +1026,7 @@ int ProtoSSLDisconnect(ProtoSSLRef *ref)
 // FUNCTION: 0x0044DE20
 int ProtoSSLSendClientHello(ProtoSSLRef *ssl)
 {
-    unsigned int bufStorage[64];
-    unsigned char *buf = reinterpret_cast<unsigned char *>(bufStorage);
+    unsigned char buf[256];
     unsigned char hdr[4];
     ProtoSSLSession *s = ssl->session;
     unsigned char *p = buf;
@@ -1099,8 +1099,7 @@ int __cdecl ProtoSSLSendClientKeyExchange(ProtoSSLRef *ssl)
     ProtoSSLSession *s = ssl->session;
     int rsaStorage[0x614 / sizeof(int)];
     CryptRSA &rsa = *(CryptRSA *)rsaStorage;
-    unsigned int tmpBuf[64];
-    unsigned char *tmp = reinterpret_cast<unsigned char *>(tmpBuf);
+    unsigned char tmp[256];
     CryptMD5 md5;
     CryptSha1 sha1;
     unsigned char hdr[4];
