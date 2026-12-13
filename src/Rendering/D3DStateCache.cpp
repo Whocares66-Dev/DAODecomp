@@ -327,124 +327,101 @@ void D3DDriver::D3DStateCache::SetIndices(IDirect3DIndexBuffer9 *index_buffer, b
 // FUNCTION: 0x0086F030
 void D3DDriver::D3DStateCache::Flush(int unused)
 {
-    const D3DStateChange *p = stateChanges.GetData();
-    for (;;)
+    const D3DStateChange *change = stateChanges.GetData();
+    while (change != stateChanges.End())
     {
-        ECBase::ECDynArray<D3DStateChange> *vec = &stateChanges;
-        D3DStateChange *p2 = vec->End();
-        if (p == p2)
-        {
-            vec->resize(0);
-            changeCounter = 0;
-            return;
-        }
-        switch (p->type)
+        switch (change->type)
         {
         case D3DStateChange::VertexShader:
-            if (p->stamp == stamps.vs)
+            if (change->stamp == stamps.vs)
             {
                 device->SetVertexShader(second.shader);
                 first.shader = second.shader;
-                ++p;
-                continue;
             }
             break;
         case D3DStateChange::PixelShader:
-            if (p->stamp == stamps.ps)
+            if (change->stamp == stamps.ps)
             {
                 device->SetPixelShader(second.pixel);
                 first.pixel = second.pixel;
-                ++p;
-                continue;
             }
             break;
         case D3DStateChange::RenderState: {
-            int iVar3 = p->renderState;
-            if (p->stamp == stamps.rs[p->renderState])
+            int iVar3 = change->renderState;
+            if (change->stamp == stamps.rs[change->renderState])
             {
-                ApplyRenderState(device, p->renderState);
-                first.rs[p->renderState] = second.rs[p->renderState];
-                ++p;
-                continue;
+                ApplyRenderState(device, change->renderState);
+                first.rs[change->renderState] = second.rs[change->renderState];
             }
             break;
         }
         case D3DStateChange::Texture: {
-            int iVar3 = p->index;
-            if (p->stamp == stamps.tex[p->index])
+            int iVar3 = change->index;
+            if (change->stamp == stamps.tex[change->index])
             {
-                ApplyTexture(device, p->index);
-                first.tex[p->index] = second.tex[p->index];
-                ++p;
-                continue;
+                ApplyTexture(device, change->index);
+                first.tex[change->index] = second.tex[change->index];
             }
             break;
         }
         case D3DStateChange::TextureStage: {
-            if (p->stamp == stamps.tss[p->index][p->textureStageType])
+            if (change->stamp == stamps.tss[change->index][change->textureStageType])
             {
-                int stage = static_cast<const volatile D3DStateChange *>(p)->index;
-                D3DTEXTURESTAGESTATETYPE type = p->textureStageType;
+                int stage = static_cast<const volatile D3DStateChange *>(change)->index;
+                D3DTEXTURESTAGESTATETYPE type = change->textureStageType;
                 ApplyTextureStageState(device, stage, type);
-                SetTextureStageShadow(p->index, p->textureStageType, GetTextureStage(p->index, p->textureStageType));
-                ++p;
-                continue;
+                SetTextureStageShadow(change->index, change->textureStageType,
+                                      GetTextureStage(change->index, change->textureStageType));
             }
             break;
         }
         case D3DStateChange::Sampler: {
-            if (p->stamp == stamps.ss[p->index][p->samplerType])
+            if (change->stamp == stamps.ss[change->index][change->samplerType])
             {
-                int stage = static_cast<const volatile D3DStateChange *>(p)->index;
-                D3DSAMPLERSTATETYPE type = p->samplerType;
+                int stage = static_cast<const volatile D3DStateChange *>(change)->index;
+                D3DSAMPLERSTATETYPE type = change->samplerType;
                 ApplySamplerState(device, stage, type);
-                first.ss[p->index][p->samplerType] = second.ss[p->index][p->samplerType];
-                ++p;
-                continue;
+                first.ss[change->index][change->samplerType] = second.ss[change->index][change->samplerType];
             }
             break;
         }
         case D3DStateChange::VertexDeclaration:
-            if (p->stamp == stamps.decl)
+            if (change->stamp == stamps.decl)
             {
                 device->SetVertexDeclaration(second.decl);
                 first.decl = second.decl;
-                ++p;
-                continue;
             }
             break;
         case D3DStateChange::StreamSource: {
-            int iVar3 = p->index;
-            if (p->stamp == stamps.stream[p->index])
+            int iVar3 = change->index;
+            if (change->stamp == stamps.stream[change->index])
             {
-                ApplyStreamSource(device, p->index);
-                SetStreamShadow(p->index, GetStream(p->index));
-                ++p;
-                continue;
+                ApplyStreamSource(device, change->index);
+                SetStreamShadow(change->index, GetStream(change->index));
             }
             break;
         }
         case D3DStateChange::StreamFrequency: {
-            int iVar3 = p->index;
-            if (p->stamp != stamps.freq[p->index])
+            int iVar3 = change->index;
+            if (change->stamp == stamps.freq[change->index])
             {
-                break;
+                ApplyStreamSourceFreq(device, change->index);
+                first.freq[change->index] = second.freq[change->index];
             }
-            ApplyStreamSourceFreq(device, p->index);
-            first.freq[p->index] = second.freq[p->index];
-            ++p;
-            continue;
+            break;
         }
         case D3DStateChange::Indices:
-            if (p->stamp == stamps.serial)
+            if (change->stamp == stamps.serial)
             {
                 device->SetIndices(second.indices);
                 first.indices = second.indices;
             }
             break;
         }
-        ++p;
+        ++change;
     }
+    stateChanges.resize(0);
+    changeCounter = 0;
 }
 
 // Unbinds all sixteen texture stages.
