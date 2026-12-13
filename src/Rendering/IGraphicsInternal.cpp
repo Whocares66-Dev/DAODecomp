@@ -74,7 +74,7 @@ extern unsigned char g_gameRenderingEnabled;
 
 extern ECBase::ECString g_emptyString;
 
-unsigned int g_streamingThreadId = 0xffffffff;
+unsigned int g_streamingThreadId = UINT_MAX;
 
 Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
@@ -185,19 +185,20 @@ void Eclipse::IGraphicsInternal::BeginPillarbox()
 {
     if (scene58 != 0 && scene58->GetCamera() != 0)
     {
-        unsigned height = field54;
+        const unsigned height = field54;
         if (height > 0)
         {
-            unsigned w = field50;
-            float h = static_cast<float>(height);
-            float r = static_cast<float>(w) / h;
-            if (r > 1.7777778f)
+            const unsigned screenWidth = field50;
+            const float screenHeight = static_cast<float>(height);
+            const float aspectRatio = screenWidth / screenHeight;
+            if (aspectRatio > 16.0f / 9.0f)
             {
                 pillarboxOn = 1;
-                int width = static_cast<int>(h * 16.0 / 9.0);
-                int x = static_cast<int>(w >> 1) - width / 2;
-                Graphics::ICamera *t = scene58->GetCamera();
-                t->SetViewport(x, 0, width, height);
+                const int width = static_cast<int>(screenHeight * 16.0 / 9.0);
+                const int centerX = screenWidth >> 1;
+                const int x = centerX - width / 2;
+                Graphics::ICamera *camera = scene58->GetCamera();
+                camera->SetViewport(x, 0, width, height);
                 if (fieldF0 != 0)
                 {
                     fieldF0->useFixedViewport = 1;
@@ -224,8 +225,8 @@ void Eclipse::IGraphicsInternal::EndPillarbox()
         {
             if (scene58->GetCamera() != 0)
             {
-                Graphics::ICamera *t = scene58->GetCamera();
-                t->SetViewport(0, 0, field50, field54);
+                Graphics::ICamera *camera = scene58->GetCamera();
+                camera->SetViewport(0, 0, field50, field54);
             }
         }
         if (fieldF0 != 0)
@@ -258,14 +259,18 @@ void Eclipse::IGraphicsInternal::DestroyScene(Graphics::ISceneInstance *scene)
     Graphics::ISceneInstance::Destroy(scene);
 }
 
+static inline bool IsStreamingThread()
+{
+    return g_streamingThreadId != UINT_MAX && Multithreading::GetCurrentThreadId() == g_streamingThreadId;
+}
+
 // FUNCTION: 0x005275C0
 Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBase::ECString *name, ECBase::ECString *a2,
                                                                            Graphics::IBaseObject *a3, int a4, int a5,
                                                                            int a6)
 {
     Graphics::IBaseObject *result;
-    if (g_streamingThreadId != static_cast<unsigned int>(-1) &&
-        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
+    if (IsStreamingThread())
     {
         result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(name, a2, a3, GetMaxInt(), PoolIdTop(), a4,
                                                                            a5, a6);
@@ -276,8 +281,7 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromFile(ECBas
     }
     if (result != 0)
         return result;
-    if (g_streamingThreadId != static_cast<unsigned int>(-1) &&
-        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
+    if (IsStreamingThread())
     {
         result = GraphicsStructures::GetManager()->CreateCrustObjectDirect(&(*name + L".mmh"), a2, a3, GetMaxInt(),
                                                                            PoolIdTop(), a4, a5, a6);
@@ -654,13 +658,10 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateDebugMesh(std::vector<f
 Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase::ECString &model,
                                                                    const ECBase::ECString &name, int a3, int a4, int a5)
 {
-    if (g_streamingThreadId != static_cast<unsigned int>(-1))
+    if (IsStreamingThread())
     {
-        if (Multithreading::GetCurrentThreadId() == g_streamingThreadId)
-        {
-            return GraphicsStructures::GetManager()->CreateObjectDirect(&model, &name, GetMaxInt(), PoolIdTop(), a3, a4,
-                                                                        a5, &g_emptyString, &g_emptyString, 0);
-        }
+        return GraphicsStructures::GetManager()->CreateObjectDirect(&model, &name, GetMaxInt(), PoolIdTop(), a3, a4, a5,
+                                                                    &g_emptyString, &g_emptyString, 0);
     }
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
     return manager->CreateObjectFromArgs(&model, &name, a3, a4, a5, &g_emptyString, &g_emptyString);
@@ -747,8 +748,7 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(
         }
     }
     Graphics::IBaseObject *result;
-    if (g_streamingThreadId != static_cast<unsigned int>(-1) &&
-        Multithreading::GetCurrentThreadId() == g_streamingThreadId)
+    if (IsStreamingThread())
     {
         GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GetManager();
         result = mgr->CreateMergeObjectDirect(nameList, a2, GetMaxInt(), PoolIdTop(), a3, a4, a5);
@@ -1104,7 +1104,8 @@ template <> DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase
     {
         it.second = false;
         Set::iterator position;
-        static_cast<Set::const_iterator &>(position) = it.first;
+        Set::const_iterator &base = position;
+        base = it.first;
         result.first = set.erase(position);
         if (result.first != set.end())
             result.second = true;
@@ -1124,6 +1125,40 @@ void Eclipse::IGraphicsInternal::AddOffscreenScene(Graphics::ISceneInstance *val
     offscreenScenes.push_back(value);
 }
 
+namespace
+{
+struct ScreenQuadVertex
+{
+    float x, y, z, w;
+    float u, v;
+
+    void Set(float px, float py, float tu, float tv)
+    {
+        x = px;
+        y = py;
+        u = tu;
+        v = tv;
+    }
+};
+
+} // namespace
+
+static inline void SetScreenVertexElements(GraphicsStructures::VertexElement *elems)
+{
+    elems[0].type = D3DDECLTYPE_FLOAT4;
+    elems[0].usage = D3DDECLUSAGE_POSITION;
+    elems[0].method = D3DDECLMETHOD_DEFAULT;
+    elems[0].offset = 0;
+    elems[0].stream = 0;
+    elems[0].usageIndex = 0;
+    elems[1].type = D3DDECLTYPE_FLOAT2;
+    elems[1].usage = D3DDECLUSAGE_TEXCOORD;
+    elems[1].method = D3DDECLMETHOD_DEFAULT;
+    elems[1].offset = offsetof(ScreenQuadVertex, u);
+    elems[1].stream = 0;
+    elems[1].usageIndex = 0;
+}
+
 // FUNCTION: 0x00529530
 void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 {
@@ -1132,52 +1167,23 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 
     GraphicsStructures::VertexElement *elems = new GraphicsStructures::VertexElement[3];
     elems[2].stream = -1;
-    elems[0].type = 3;
-    elems[0].usage = 0;
-    elems[0].method = 0;
-    elems[0].offset = 0;
-    elems[0].stream = 0;
-    elems[0].usageIndex = 0;
-    elems[1].type = 1;
-    elems[1].usage = 5;
-    elems[1].method = 0;
-    elems[1].offset = 0x10;
-    elems[1].stream = 0;
-    elems[1].usageIndex = 0;
-
+    SetScreenVertexElements(elems);
     unsigned w = vf40();
-    float hx = 0.5f / static_cast<float>(w);
+    float hx = 0.5f / w;
     unsigned h = GetFrequency();
-    float hy = 0.5f / static_cast<float>(h);
+    float hy = 0.5f / h;
 
-    struct ScreenQuadVertex
-    {
-        float x, y, z, w;
-        float u, v;
-    };
     ScreenQuadVertex vertices[4];
     for (int i = 0; i < 4; ++i)
     {
         vertices[i].z = 0.0f;
         vertices[i].w = 1.0f;
     }
-    vertices[0].x = -1.0f;
-    vertices[0].y = -1.0f;
-    vertices[0].u = 0.0f + hx;
-    vertices[0].v = 1.0f + hy;
-    vertices[1].x = 1.0f;
-    vertices[1].y = -1.0f;
-    vertices[1].u = 1.0f + hx;
-    vertices[1].v = 1.0f + hy;
-    vertices[2].x = -1.0f;
-    vertices[2].y = 1.0f;
-    vertices[2].u = 0.0f + hx;
-    vertices[2].v = 0.0f + hy;
-    vertices[3].x = 1.0f;
-    vertices[3].y = 1.0f;
-    vertices[3].u = 1.0f + hx;
-    vertices[3].v = 0.0f + hy;
-    Graphics::VertexRenderStream *buffer = directDriver->CreateVertexStream(vertices, 0x60, 2, 1, 0, 0);
+    vertices[0].Set(-1.0f, -1.0f, 0.0f + hx, 1.0f + hy);
+    vertices[1].Set(1.0f, -1.0f, 1.0f + hx, 1.0f + hy);
+    vertices[2].Set(-1.0f, 1.0f, 0.0f + hx, 0.0f + hy);
+    vertices[3].Set(1.0f, 1.0f, 1.0f + hx, 0.0f + hy);
+    Graphics::VertexRenderStream *buffer = directDriver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
 
     Renderer::VertexStreamEntry entry;
     entry.offset = 0;
@@ -1199,72 +1205,27 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
     }
 
     GraphicsStructures::VertexElement *elements = new GraphicsStructures::VertexElement[3];
-    elements[0].type = 3;
-    elements[0].usage = 0;
-    elements[0].method = 0;
-    elements[0].offset = 0;
-    elements[0].stream = 0;
-    elements[0].usageIndex = 0;
-    elements[1].type = 1;
-    elements[1].usage = 5;
-    elements[1].method = 0;
-    elements[1].offset = 16;
-    elements[1].stream = 0;
-    elements[1].usageIndex = 0;
+    SetScreenVertexElements(elements);
     elements[2].stream = -1;
-    float vertices[48];
-    vertices[2] = 0.0f;
-    vertices[3] = 1.0f;
-    vertices[9] = 1.0f;
-    vertices[15] = 1.0f;
-    vertices[21] = 1.0f;
-    vertices[27] = 1.0f;
-    vertices[33] = 1.0f;
-    vertices[39] = 1.0f;
-    vertices[45] = 1.0f;
-    vertices[8] = 0.0f;
-    vertices[14] = 0.0f;
-    vertices[20] = 0.0f;
-    vertices[26] = 0.0f;
-    vertices[32] = 0.0f;
-    vertices[38] = 0.0f;
-    vertices[44] = 0.0f;
-    vertices[0] = -1.0f;
-    vertices[1] = 1.0f;
-    vertices[4] = 0.0f;
-    vertices[5] = 0.0f;
-    vertices[6] = -0.5f;
-    vertices[7] = 1.0f;
-    vertices[18] = -0.5f;
-    vertices[10] = 1.0f;
-    vertices[17] = 1.0f;
-    vertices[22] = 1.0f;
-    vertices[23] = 1.0f;
-    vertices[11] = 0.0f;
-    vertices[16] = 0.0f;
-    vertices[12] = -1.0f;
-    vertices[13] = -1.0f;
-    vertices[19] = -1.0f;
-    vertices[24] = 0.5f;
-    vertices[36] = 0.5f;
-    vertices[25] = 1.0f;
-    vertices[28] = 1.0f;
-    vertices[30] = 1.0f;
-    vertices[31] = 1.0f;
-    vertices[40] = 1.0f;
-    vertices[41] = 1.0f;
-    vertices[42] = 1.0f;
-    vertices[47] = 1.0f;
-    vertices[29] = 0.0f;
-    vertices[34] = 0.0f;
-    vertices[35] = 0.0f;
-    vertices[46] = 0.0f;
-    vertices[37] = -1.0f;
-    vertices[43] = -1.0f;
+    ScreenQuadVertex vertices[8];
+    for (int i = 0; i < 8; ++i)
+    {
+        vertices[i].z = 0.0f;
+        vertices[i].w = 1.0f;
+    }
+    vertices[0].Set(-1.0f, 1.0f, 0.0f, 0.0f);
+    vertices[1].Set(-0.5f, 1.0f, 1.0f, 0.0f);
+    vertices[2].Set(-1.0f, -1.0f, 0.0f, 1.0f);
+    vertices[3].Set(-0.5f, -1.0f, 1.0f, 1.0f);
+    vertices[4].Set(0.5f, 1.0f, 1.0f, 0.0f);
+    vertices[5].Set(1.0f, 1.0f, 0.0f, 0.0f);
+    vertices[6].Set(0.5f, -1.0f, 1.0f, 1.0f);
+    vertices[7].Set(1.0f, -1.0f, 0.0f, 1.0f);
 
-    Graphics::VertexRenderStream *verticesStream = directDriver->CreateVertexStream(vertices, 192, 2, 1, 0, 0);
+    Graphics::VertexRenderStream *verticesStream =
+        directDriver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
     unsigned short indices[12] = {0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7};
-    Graphics::IndexRenderStream *indexStream = directDriver->CreateIndexStream(indices, 24, 2, 0);
+    Graphics::IndexRenderStream *indexStream = directDriver->CreateIndexStream(indices, sizeof(indices), 2, 0);
 
     Renderer::VertexStreamEntry stream;
     stream.offset = 0;
@@ -1807,20 +1768,7 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
     set->Begin(it);
     while (it.second)
     {
-        const GuiMovieEntry *entry;
-        if (it.second)
-        {
-            // Validate the checked iterator's owner before reading its position.
-            typedef DefaultSet<GuiMovieEntry>::Set MovieSet;
-            const MovieSet::_Mybase *owner = static_cast<const MovieSet::_Mybase *>(it.first._Mycont);
-            if (owner == 0)
-                _invalid_parameter_noinfo();
-            __assume(owner != 0);
-            const MovieSet::const_iterator position(it.first._Mynode(), owner);
-            entry = &*position;
-        }
-        else
-            entry = guiMovies.defaultValue;
+        const GuiMovieEntry *entry = &CurrentGuiMovie(guiMovies, it, it.second);
         if (entry->safePtr.target)
         {
             set->Erase(it);
