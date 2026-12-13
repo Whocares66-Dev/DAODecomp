@@ -109,8 +109,6 @@ inline float LenSq(V4 &d)
 } // namespace EC
 
 extern template void std::vector<int>::resize(unsigned int);
-extern template std::vector<Graphics::IRenderableNode *>::size_type std::vector<Graphics::IRenderableNode *>::size()
-    const;
 
 extern float g_cutoffFade;
 
