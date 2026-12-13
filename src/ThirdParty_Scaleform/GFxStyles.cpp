@@ -888,8 +888,7 @@ bool GFxFillStyle::GetFillTexture(GRenderer::FillTexture *ftextureArg, const GFx
 
             if (imageResVar)
             {
-                GFxFillStyle *thisNonConstVar = const_cast<GFxFillStyle *>(this);
-                thisNonConstVar->pImage = imageResVar;
+                pImage = imageResVar;
 
                 imageResVar->Release();
             }

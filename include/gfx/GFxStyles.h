@@ -227,7 +227,7 @@ class GFxFillStyle : public GNewOverrideBase
         GFxGradientData *pGradientData;
     };
 
-    GFxResourcePtr<GFxImageResource> pImage;
+    mutable GFxResourcePtr<GFxImageResource> pImage; // Generated gradient image cached by GetFillTexture.
 
     GRenderer::Matrix ImageMatrix;
 };
