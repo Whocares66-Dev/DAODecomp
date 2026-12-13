@@ -160,13 +160,19 @@ static SocketNameMapEntry *SocketFindNameMapEntry(SocketState *state, const char
     return found;
 }
 
+static inline int SocketGetPort(const sockaddr *address)
+{
+    const unsigned char *port = (const unsigned char *)address->sa_data;
+    return (port[0] << 8) | port[1];
+}
+
 // FUNCTION: 0x00448310
 static const sockaddr *SocketTranslateAddress(const sockaddr *name, sockaddr *temp)
 {
     SocketState *state = g_socketState;
     const unsigned char *bytes = (const unsigned char *)name;
     unsigned int addr = (((((unsigned int)bytes[4] << 8) | bytes[5]) << 8) | bytes[6]) << 8 | bytes[7];
-    unsigned int port = ((unsigned int)bytes[2] << 8) | bytes[3];
+    unsigned int port = SocketGetPort(name);
     char buf[16];
     SocketFormatDottedQuad(bytes, buf, sizeof(buf));
     SocketNameMapEntry *nameEntry = SocketFindNameMapEntry(state, buf);
@@ -577,8 +583,7 @@ int SocketBind(SocketRec *sock, const sockaddr *name, int nameLength)
     }
     if (sock->type == SOCK_DGRAM)
     {
-        const unsigned char *portBytes = (const unsigned char *)name->sa_data;
-        unsigned short port = (unsigned short)(((unsigned int)portBytes[0] << 8) | portBytes[1]);
+        unsigned short port = SocketGetPort(name);
         if (port != 0)
         {
             int i;
@@ -612,6 +617,12 @@ int SocketBind(SocketRec *sock, const sockaddr *name, int nameLength)
     return err;
 }
 
+static inline void ClearSocketPadding(sockaddr_in &address)
+{
+    memset(address.sin_zero, 0, 4);
+    memset(address.sin_zero + 4, 0, 4);
+}
+
 // FUNCTION: 0x00448D80
 int SocketConnect(SocketRec *sock, const sockaddr *name, int nameLength)
 {
@@ -621,8 +632,7 @@ int SocketConnect(SocketRec *sock, const sockaddr *name, int nameLength)
     local.sin_family = AF_INET;
     local.sin_port = 0;
     local.sin_addr.s_addr = 0;
-    ((int *)local.sin_zero)[0] = 0;
-    ((int *)local.sin_zero)[1] = 0;
+    ClearSocketPadding(local);
     int err = SocketBind(sock, (sockaddr *)&local, sizeof(local));
     if (err < 0 && err != -11)
     {
@@ -774,8 +784,7 @@ int __cdecl SocketRecvfrom(SocketRec *sock, char *buffer, int length, int flags,
     return SocketTranslateError(result, err);
 }
 
-static __forceinline int SocketInfoGlobal(SocketState *state, timeval *tv, int selector, int value, void *buffer,
-                                          int &count)
+static __forceinline int SocketInfoGlobal(SocketState *state, int selector, int value, void *buffer, int &count)
 {
     if (selector == 'bind')
     {
@@ -783,8 +792,9 @@ static __forceinline int SocketInfoGlobal(SocketState *state, timeval *tv, int s
         NetCritEnter(0);
         for (SocketRec *sock = state->sockets; sock != 0; sock = sock->next)
         {
-            SocketInfo(sock, 'bind', 0, tv, 16);
-            if (((((unsigned char *)tv)[2] << 8) | ((unsigned char *)tv)[3]) == value)
+            sockaddr addr;
+            SocketInfo(sock, 'bind', 0, &addr, sizeof(addr));
+            if (SocketGetPort(&addr) == value)
             {
                 *(SocketRec **)buffer = sock;
                 result = 0;
@@ -825,12 +835,12 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
     int count = length;
     if (buffer)
         memset(buffer, 0, count);
-    timeval tv[2];
+
     sockaddr peer;
     fd_set ex;
     fd_set wr;
     if (!sock)
-        return SocketInfoGlobal(state, tv, selector, value, buffer, count);
+        return SocketInfoGlobal(state, selector, value, buffer, count);
 
     if (selector == 'bind')
     {
@@ -838,12 +848,12 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
         {
             sockaddr_in *a = (sockaddr_in *)buffer;
             a->sin_port = 0;
-            a->sin_family = 2;
+            a->sin_family = AF_INET;
             a->sin_addr.s_addr = 0;
-            ((int *)buffer)[2] = 0;
-            ((int *)buffer)[3] = 0;
-            ((unsigned char *)buffer)[2] = (unsigned char)(sock->virtualPort >> 8);
-            ((unsigned char *)buffer)[3] = (unsigned char)sock->virtualPort;
+            ClearSocketPadding(*a);
+            unsigned char *port = (unsigned char *)&a->sin_port;
+            port[0] = sock->virtualPort >> 8;
+            port[1] = sock->virtualPort;
             return 0;
         }
         getsockname(sock->sock, (sockaddr *)buffer, &length);
@@ -865,11 +875,12 @@ int __cdecl SocketInfo(SocketRec *sock, int selector, int value, void *buffer, i
         {
             wr.fd_count = 1;
             ex.fd_count = 1;
-            tv[0].tv_usec = 0;
-            tv[0].tv_sec = 0;
+            timeval tv;
+            tv.tv_usec = 0;
+            tv.tv_sec = 0;
             wr.fd_array[0] = s;
             ex.fd_array[0] = s;
-            int n = select(1, 0, &wr, &ex, tv);
+            int n = select(1, 0, &wr, &ex, &tv);
             if (n != 0)
             {
                 if (ex.fd_count > 0)
