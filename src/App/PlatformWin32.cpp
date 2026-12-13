@@ -451,12 +451,9 @@ void CommitOptionsMessage::vf20(int, int, int, int)
 ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
 {
     UINT valueLength;
-    LPVOID versionText;
     wchar_t modulePath[MAX_PATH];
     DWORD infoSize;
-    LPVOID info;
     BOOL success;
-    UINT index;
     DWORD translation;
 
     static ECBase::ECString s_version;
@@ -468,7 +465,7 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
     infoSize = GetFileVersionInfoSizeW(modulePath, &handle);
     if (infoSize == 0)
         return s_version;
-    info = new wchar_t[infoSize];
+    wchar_t *info = new wchar_t[infoSize];
     success = GetFileVersionInfoW(modulePath, handle, infoSize, info);
     if (success == 0)
     {
@@ -485,7 +482,7 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
         if (success != 0)
         {
             const DWORD *translations = static_cast<const DWORD *>(translationData);
-            for (index = 0; index < valueLength / sizeof(*translations); ++index)
+            for (UINT index = 0; index < valueLength / sizeof(*translations); ++index)
             {
                 if (LOWORD(translations[index]) == MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US))
                 {
@@ -503,7 +500,7 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
         ECBase::ECString::Format(&key, L"\\StringFileInfo\\%04X%04X\\FileVersion", LOWORD(translation),
                                  HIWORD(translation));
 
-        versionText = 0;
+        LPVOID versionText = 0;
         success = VerQueryValueW(info, key.c_str(), &versionText, &valueLength);
         if (success != 0)
         {
@@ -902,15 +899,12 @@ void Eclipse::PlatformWin32::SetCursorByName(const ECBase::ECString &name)
 {
     if (cursorInside && !cursorHeld)
     {
-        ECBase::ECString local_2c = name.ToLowerAscii();
-        char hasCur;
-        hasCur = local_2c.Right(4) != L".cur";
-        if (hasCur)
+        ECBase::ECString cursorName = name.ToLowerAscii();
+        if (cursorName.Right(4) != L".cur")
         {
-            local_2c.append(L".cur");
+            cursorName.append(L".cur");
         }
-        HICON__ **p = &cursors.GetOrDefault(local_2c);
-        HCURSOR hCursor = *p;
+        HCURSOR hCursor = cursors.GetOrDefault(cursorName);
         if (hCursor != 0 && hCursor != currentCursor)
         {
             SetCursor(hCursor);
@@ -1046,8 +1040,8 @@ bool Eclipse::PlatformWin32::CreateMainWindow()
 }
 
 // FUNCTION: 0x004168F0
-Eclipse::PlatformWin32::PlatformWin32(HINSTANCE__ *hInstance, HICON__ *arg2, int nCmdShow)
-    : instanceHandle(hInstance), windowIcon(arg2), mainWindow(0), displayWidth(0xdeadbeef), displayHeight(0xdeadbeef),
+Eclipse::PlatformWin32::PlatformWin32(HINSTANCE hInstance, HICON icon, int nCmdShow)
+    : instanceHandle(hInstance), windowIcon(icon), mainWindow(0), displayWidth(0xdeadbeef), displayHeight(0xdeadbeef),
       showCommand(nCmdShow), windowClassRegistered(false), cursorClipped(false), cursorHeld(false), fullscreen(false),
       displayModePending(false), windowActive(true), cursors(0), currentCursor(0), lastMousePosition()
 {
@@ -1058,7 +1052,7 @@ Eclipse::PlatformWin32::PlatformWin32(HINSTANCE__ *hInstance, HICON__ *arg2, int
 // FUNCTION: 0x004169B0
 Eclipse::PlatformWin32::~PlatformWin32()
 {
-    WStringMap<HICON__ *>::Iterator i;
+    WStringMap<HCURSOR>::Iterator i;
     for (cursors.Begin(i); i.valid; cursors.Next(i))
     {
         DestroyCursor(cursors.Value(i));
@@ -1066,7 +1060,7 @@ Eclipse::PlatformWin32::~PlatformWin32()
 }
 
 // folded in the exe with Stub::GetDword_0x48 (0x0081F0F0)
-HWND__ *Eclipse::PlatformWin32::vf10()
+HWND Eclipse::PlatformWin32::vf10()
 {
     return mainWindow;
 }
