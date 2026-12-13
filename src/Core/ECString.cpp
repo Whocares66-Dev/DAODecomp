@@ -333,14 +333,20 @@ void ECBase::ECString::Insert(const wchar_t *value, unsigned position)
         insert(position, value);
 }
 
+template <class T, size_t N>
+static inline void FormatNumber(wchar_t (&buf)[N], const wchar_t *format, const wchar_t *fallback, T value)
+{
+    if (format)
+        swprintf(buf, N - 1, format, value);
+    else
+        swprintf(buf, N - 1, fallback, value);
+}
+
 // FUNCTION: 0x004C2770
 ECBase::ECString::ECString(long value, const wchar_t *format)
 {
     wchar_t buf[32];
-    if (format)
-        swprintf(buf, _countof(buf) - 1, format, value);
-    else
-        swprintf(buf, _countof(buf) - 1, L"%ld", value);
+    FormatNumber(buf, format, L"%ld", value);
     assign(buf);
 }
 
@@ -348,10 +354,7 @@ ECBase::ECString::ECString(long value, const wchar_t *format)
 ECBase::ECString::ECString(unsigned long value, const wchar_t *format)
 {
     wchar_t buf[32];
-    if (format)
-        swprintf(buf, _countof(buf) - 1, format, value);
-    else
-        swprintf(buf, _countof(buf) - 1, L"%lu", value);
+    FormatNumber(buf, format, L"%lu", value);
     assign(buf);
 }
 
@@ -359,10 +362,7 @@ ECBase::ECString::ECString(unsigned long value, const wchar_t *format)
 ECBase::ECString::ECString(float value, const wchar_t *format)
 {
     wchar_t buf[32];
-    if (format)
-        swprintf(buf, _countof(buf) - 1, format, value);
-    else
-        swprintf(buf, _countof(buf) - 1, L"%f", value);
+    FormatNumber(buf, format, L"%f", value);
     assign(buf);
 }
 
@@ -370,10 +370,7 @@ ECBase::ECString::ECString(float value, const wchar_t *format)
 ECBase::ECString::ECString(double value, const wchar_t *format)
 {
     wchar_t buf[32];
-    if (format)
-        swprintf(buf, _countof(buf) - 1, format, value);
-    else
-        swprintf(buf, _countof(buf) - 1, L"%f", value);
+    FormatNumber(buf, format, L"%f", value);
     assign(buf);
 }
 
