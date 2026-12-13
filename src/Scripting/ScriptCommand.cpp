@@ -3285,7 +3285,6 @@ static inline int PlayerId(void *structure)
 // FUNCTION: 0x00652940
 int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, CResGFF *gff, unsigned int *gffStruct)
 {
-    Gff4::BlockRef buf;
     unsigned int index;
     gff->AddStructField(&index, gffStruct, "GameDefinedStrct", type);
     if (type == StructureKind::Event)
@@ -3298,25 +3297,18 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     }
     if (type == StructureKind::Command)
     {
-        buf.block = 0;
-        buf.blockOffset = 0;
-        buf.offset = 0;
-        return static_cast<Command *>(structure)->Write(gff, &index, buf);
+        return static_cast<Command *>(structure)->Write(gff, &index, Gff4::BlockRef(0, 0, 0));
     }
     if (type == StructureKind::Effect)
     {
-        buf.block = 0;
-        buf.blockOffset = 0;
-        buf.offset = 0;
-        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &buf);
+        Gff4::BlockRef block(0, 0, 0);
+        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &block);
         return 1;
     }
     if (type == StructureKind::ItemProperty)
     {
-        buf.block = 0;
-        buf.blockOffset = 0;
-        buf.offset = 0;
-        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &buf);
+        Gff4::BlockRef block(0, 0, 0);
+        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &block);
         return 1;
     }
     if (type == StructureKind::Player)
@@ -3330,7 +3322,6 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
 // FUNCTION: 0x00652A60
 int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CResGFF *gff, unsigned int *gffStruct)
 {
-    Gff4::BlockRef b;
     unsigned int index;
     int result;
     gff->GetStruct(&index, gffStruct, "GameDefinedStrct");
@@ -3354,10 +3345,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CRes
         {
             Command *c = handler->NewCommand();
             *out = c;
-            b.block = 0;
-            b.blockOffset = 0;
-            b.offset = 0;
-            result = c->Read(gff, &index, b);
+            result = c->Read(gff, &index, Gff4::BlockRef(0, 0, 0));
         }
         return result;
     }
@@ -3365,21 +3353,16 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CRes
     {
         CGameEffect *p = new CGameEffect(0);
         *out = p;
-        b.block = 0;
-        b.blockOffset = 0;
-        b.offset = 0;
-        p->ReadFromSave(gff, &index, &b);
+        Gff4::BlockRef block(0, 0, 0);
+        p->ReadFromSave(gff, &index, &block);
         return 1;
     }
     else if (type == StructureKind::ItemProperty)
     {
         CGameEffect *p = new CGameEffect(0);
         *out = p;
-        Gff4::BlockRef b;
-        b.block = 0;
-        b.blockOffset = 0;
-        b.offset = 0;
-        p->ReadFromSave(gff, &index, &b);
+        Gff4::BlockRef block(0, 0, 0);
+        p->ReadFromSave(gff, &index, &block);
         return 1;
     }
     else if (type == StructureKind::Player)
