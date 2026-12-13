@@ -219,11 +219,6 @@ enum LoadingScreen
     NoLoadingScreen = -1,
 };
 
-enum SaveKind
-{
-    SavePostCampaign = 3,
-};
-
 } // namespace
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -956,7 +951,7 @@ void GameModeLoading::Worker(float dt)
     case SaveWritePlayer:
         if (g_clientExoApp->player != 0)
         {
-            if (s->saveKind == SavePostCampaign && g_clientExoApp->GetParty() != 0)
+            if (s->saveKind == PostCampaignSave && g_clientExoApp->GetParty() != 0)
             {
                 CClientExoApp *app = g_clientExoApp;
                 CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
@@ -1055,7 +1050,7 @@ void GameModeLoading::Worker(float dt)
         break;
     case SaveRequestScreenshot: {
         int kind = s->saveKind;
-        if (kind != SavePostCampaign)
+        if (kind != PostCampaignSave)
         {
             int slot = s->saveSlot;
             SaveGame *save = g_clientExoApp->saveGame;
@@ -1109,7 +1104,7 @@ bool GameModeLoading::AcceptData(GameModeData *data)
     {
         GameModeController *gmc = g_clientExoApp->gameModeController;
         int count = gmc->requestQueue.size();
-        if (count != 0 && r->saveKind != SavePostCampaign)
+        if (count != 0 && r->saveKind != PostCampaignSave)
         {
             return false;
         }

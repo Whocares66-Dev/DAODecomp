@@ -52,14 +52,6 @@ Messages::ClassInfo SelectHeroMessage::s_classInfo = {-1, 0};
 
 namespace
 {
-enum SaveKind
-{
-    ManualSave = 0,
-    AutoSave = 1,
-    QuickSave = 2,
-    PostCampaignSave = 3,
-};
-
 enum SaveSlotCount
 {
     ManualSlotCount = 501,
@@ -450,14 +442,6 @@ void SaveLoadProxy::ReadMetaBackground(Gff4::StructReader reader, LocString *des
     }
 }
 
-static inline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name, SmartData::IAttribute *member,
-                                      int &id)
-{
-    id = Crc32Wide(name.c_str(), name.size());
-    info.AddMember(id, member);
-    info.SetMemberName(&name, id);
-}
-
 // FUNCTION: 0x006CC8C0
 bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
 {
@@ -481,12 +465,12 @@ bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
 }
 
 // FUNCTION: 0x006CCA00
-SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned __int64 keyValue,
+SaveFileInfo::SaveFileInfo(int slotValue, SaveKind saveTypeValue, unsigned __int64 keyValue,
                            const ECBase::ECString &screenshotValue)
-    : key(keyValue), slot(slotValue), saveType((slotValue = saveTypeValue, slotValue)), name(),
-      classID((slotValue = 0, slotValue)), area(), story(), screenshot(screenshotValue), timePlayed(), lastPlayed()
+    : key(keyValue), slot(slotValue), saveType(saveTypeValue), name(), classID(0), area(), story(),
+      screenshot(screenshotValue), timePlayed(), lastPlayed()
 {
-    RegisterSaveMember(*this, L"Slot", &slot, slotValue);
+    AddNamedMember(L"Slot", &slot);
     AddNamedMember(L"SaveType", &saveType);
     AddNamedMember(L"Name", &name);
     AddNamedMember(L"ClassID", &classID);
@@ -727,8 +711,9 @@ void SaveLoadProxy::ClearSaves()
 
 // From src/Save/0x006CF550_SaveLoadProxy_AddSaveFileInfo.cpp
 // FUNCTION: 0x006CF550
-void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString &fileName, unsigned __int64 timeVal,
-                                    Gff4::StructReader meta, const ECBase::ECString &screenshotPath)
+void SaveLoadProxy::AddSaveFileInfo(int number, SaveKind kind, const ECBase::ECString &fileName,
+                                    unsigned __int64 timeVal, Gff4::StructReader meta,
+                                    const ECBase::ECString &screenshotPath)
 {
     SaveFileInfo *info = new SaveFileInfo(number, kind, timeVal, screenshotPath);
 
@@ -1024,7 +1009,7 @@ bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
 }
 
 // FUNCTION: 0x006D0A50
-void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
+void SaveLoadProxy::GatherSaves(SaveKind kind, int *outSlot)
 {
     int maxSlot;
     switch (kind)

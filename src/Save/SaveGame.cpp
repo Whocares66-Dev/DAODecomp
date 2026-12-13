@@ -83,18 +83,6 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
     return false;
 }
 
-namespace
-{
-enum SaveKind
-{
-    ManualSave = 0,
-    AutoSave = 1,
-    QuickSave = 2,
-    PostCampaignSave = 3,
-};
-
-} // namespace
-
 namespace ECFileAccess
 {
 bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);

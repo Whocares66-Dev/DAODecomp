@@ -84,8 +84,8 @@ class SaveLoadProxy : public SmartData::SmartObject
     void RefreshHeroes(bool fromImport);                                 // 0x006CFB60
     void ClearSaves();                                                   // 0x006CF4E0
     void RefreshSaves();                                                 // 0x006D1160
-    void GatherSaves(int kind, int *outSlot);                            // 0x006D0A50
-    void AddSaveFileInfo(int number, int kind, const ECBase::ECString &fileName, unsigned __int64 time,
+    void GatherSaves(SaveKind kind, int *outSlot);                       // 0x006D0A50
+    void AddSaveFileInfo(int number, SaveKind kind, const ECBase::ECString &fileName, unsigned __int64 time,
                          Gff4::StructReader meta,
                          const ECBase::ECString &screenshotPath); // 0x006CF550
     bool ImportHeroFromSave(unsigned int heroIndex, unsigned int saveIndex, bool appearanceOnly,

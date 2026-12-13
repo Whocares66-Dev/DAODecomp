@@ -6,6 +6,14 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 
+enum SaveKind
+{
+    ManualSave = 0,
+    AutoSave = 1,
+    QuickSave = 2,
+    PostCampaignSave = 3,
+};
+
 class SaveFileInfo : public SmartData::SmartObject
 {
   public:
@@ -15,7 +23,7 @@ class SaveFileInfo : public SmartData::SmartObject
     // 1 of the table at +28, 0x006CBBF0 (not declared: secondary table) virtual
     // ~SaveFileInfo();  // override slot 0 of the table at +32, 0x006CBC00 (not
     // declared: secondary table)
-    SaveFileInfo(int slot, int saveType, unsigned __int64 key,
+    SaveFileInfo(int slot, SaveKind saveType, unsigned __int64 key,
                  const ECBase::ECString &name); // 0x006CCA00
 
     unsigned __int64 key;                              // +0x58
