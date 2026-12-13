@@ -129,7 +129,7 @@ void CCItem::Update()
     unsigned __int64 t = Clock::Microseconds();
     objectTimer->Update();
     UpdateEffects();
-    StepCommands((int)t, (int)(t >> 32));
+    StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
 }
 
 // FUNCTION: 0x00752B80
@@ -749,7 +749,7 @@ void CCItem::SaveToStruct(Gff4::BlockRef *saveBlock)
         unsigned int i = 0;
         if (i < count)
         {
-            ECBase::ECDynArray<SmartData::Attribute<int> > *powers = propertyPowers.GetValueAddress();
+            PropertyArray *powers = propertyPowers.GetValueAddress();
             do
             {
                 value = (*props)[i].Get();
@@ -946,36 +946,30 @@ void CCItem::RecalculateCost()
     t = g_rules->gdaStore->FindTable(0x9f);
     if (t)
         t->GetFloatByRowId(row, 0x74e8ea95, &scale);
-    SmartData::Attribute<int> *costAttr = &this->cost;
-    costAttr->Set((int)(baseCost * scale));
+    SmartData::Attribute<int> &itemCost = cost;
+    itemCost.Set(static_cast<int>(baseCost * scale));
     PropertyArray *props = properties.GetValueAddress();
     unsigned int n = props->InlineSize();
-    ECBase::ECDynArray<SmartData::Attribute<int> > *powers = propertyPowers.GetValueAddress();
+    PropertyArray *powers = propertyPowers.GetValueAddress();
     unsigned int m = powers->InlineSize();
     if (n == m)
     {
-        unsigned int i = 0;
-        if (i < n)
+        for (unsigned int i = 0; i < n; ++i)
         {
-            do
-            {
-                int mult = 0;
-                t = g_rules->gdaStore->FindTable(0x6b);
-                if (t)
-                    t->GetIntByRowId((*props)[i].Get(), 0xb28db889, &mult);
-                int amount = (*powers)[i].Get();
-                amount *= mult;
-                *costAttr += amount;
-            } while (++i < n);
+            int mult = 0;
+            t = g_rules->gdaStore->FindTable(0x6b);
+            if (t)
+                t->GetIntByRowId((*props)[i].Get(), 0xb28db889, &mult);
+            itemCost += (*powers)[i].Get() * mult;
         }
-        if (GetBaseItemType() == 7 && costAttr->Get() > 0)
+        if (GetBaseItemType() == 7 && itemCost.Get() > 0)
         {
-            int v = (int)(costAttr->Get() * 0.33);
+            int v = static_cast<int>(itemCost.Get() * 0.33);
             if (v > 1)
-                v = (int)(costAttr->Get() * 0.33);
+                v = static_cast<int>(itemCost.Get() * 0.33);
             else
                 v = 1;
-            costAttr->Set(v);
+            itemCost.Set(v);
         }
     }
     ECBase::ECDynArray<unsigned int> *runes = runeSlots.GetValueAddress();
@@ -987,7 +981,7 @@ void CCItem::RecalculateCost()
         {
             CCItem *item = g_clientExoApp->GetItemById(id);
             if (item)
-                *costAttr += item->cost.Get();
+                itemCost += item->cost.Get();
         }
     }
 }
@@ -1019,7 +1013,7 @@ int CCItem::LoadTemplate(const ResRef *resref, bool flag, ECBase::ECString *tagI
         SetTag(tagInfo);
     ECBase::ECString name;
     resref->ToString(&name);
-    if (!(char)ECFileAccess::Aliases::Get()->HasExtensionOfThree(&name))
+    if (!static_cast<char>(ECFileAccess::Aliases::Get()->HasExtensionOfThree(&name)))
     {
         name.append(L".");
         int type = 0x7e9;
