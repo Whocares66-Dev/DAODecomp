@@ -10,6 +10,7 @@
 #include "Gff4/FieldTypeCode.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
+#include "Gff4/StructReader.h"
 #include "Gff4/BlockRefScalarSetters.h"
 #include "ItemTemplate.h"
 #include "QuickslotEntry.h"
@@ -26,7 +27,7 @@ using ECBase::ECString;
 
 extern CRules *g_rules;
 
-extern const unsigned int g_quickbarFieldIds[5] = {
+extern const unsigned int g_quickbarFieldIds[] = {
     Gff4::FieldId::SavegameQuickslots, Gff4::FieldId::SavegameQuickslots1, Gff4::FieldId::SavegameQuickslots2,
     Gff4::FieldId::SavegameQuickslots3, Gff4::FieldId::SavegameQuickslots4};
 
@@ -105,11 +106,7 @@ QuickslotEntry::QuickslotEntry() : abilityId(0), resRef("")
 const wchar_t *__cdecl Gff4::Block::GetBlockData(const Block *block, unsigned int offset)
 {
     const Block *child = 0;
-    if (block->FindChild(offset, &child))
-    {
-        return reinterpret_cast<const wchar_t *>(child->data + sizeof(unsigned int));
-    }
-    return 0;
+    return block->FindChild(offset, &child) ? StructReader::ListPointer::EntriesAt<wchar_t>(child->data, 0) : 0;
 }
 
 // FUNCTION: 0x0062A090
@@ -147,7 +144,7 @@ template class Destroyer::DestroyerHelper<AbilityInstance>;
 // FUNCTION: 0x0062A180
 const wchar_t *Gff4::Block::GetBlockDataChecked(unsigned int offset, TypeWord typeWord) const
 {
-    if (offset + 4 <= this->size)
+    if (offset + sizeof(unsigned int) <= size)
     {
         return GetBlockData(this, offset);
     }
@@ -480,8 +477,7 @@ void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std:
 // FUNCTION: 0x0062B1E0
 void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
 {
-    char setting;
-    for (unsigned int barIndex = 0; barIndex < 5; ++barIndex)
+    for (unsigned int barIndex = 0; barIndex < _countof(g_quickbarFieldIds); ++barIndex)
     {
         QuickbarMap &bar = quickbars[barIndex];
         Gff4::BlockRef list;
@@ -516,8 +512,7 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
                     }
                     if (item.HasField(Gff4::FieldId::SavegameQuickslotNumber))
                     {
-                        setting = static_cast<char>(bar.Key(cursor));
-                        item.SetInt8(Gff4::FieldId::SavegameQuickslotNumber, setting);
+                        item.SetInt8(Gff4::FieldId::SavegameQuickslotNumber, bar.Key(cursor));
                     }
                 }
                 bar.Next(cursor);
@@ -527,18 +522,15 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
     }
     if (saveStruct->HasField(Gff4::FieldId::SavegameCurentQbar))
     {
-        unsigned int active = activeQuickbar;
-        saveStruct->SetUInt32(Gff4::FieldId::SavegameCurentQbar, active);
+        saveStruct->SetUInt32(Gff4::FieldId::SavegameCurentQbar, activeQuickbar);
     }
     if (saveStruct->HasField(Gff4::FieldId::SavegameLockQbar))
     {
-        setting = quickbarLocked.Get();
-        saveStruct->SetInt8(Gff4::FieldId::SavegameLockQbar, setting);
+        saveStruct->SetInt8(Gff4::FieldId::SavegameLockQbar, quickbarLocked.Get());
     }
     if (saveStruct->HasField(Gff4::FieldId::SavegameAutoLevelUp))
     {
-        setting = static_cast<char>(autoLevelUp.Get());
-        saveStruct->SetInt8(Gff4::FieldId::SavegameAutoLevelUp, setting);
+        saveStruct->SetInt8(Gff4::FieldId::SavegameAutoLevelUp, autoLevelUp.Get());
     }
     if (saveStruct->HasField(kModuleListField))
         saveStruct->SetStringById(kModuleListField, &GetModuleListWithCurrent());
@@ -708,7 +700,8 @@ void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
     if (saveStruct->HasField(Gff4::FieldId::SavegameCurentQbar))
     {
         int savedBar = saveStruct->GetRawDword(Gff4::FieldId::SavegameCurentQbar, activeQuickbar);
-        if (savedBar < 5)
+        const int barCount = _countof(quickbars);
+        if (savedBar < barCount)
             activeQuickbar = savedBar;
     }
 
@@ -922,7 +915,7 @@ CreatureAbilities::~CreatureAbilities()
     spellChains.GetValueAddress()->DestroyAll(0);
     skillChains.GetValueAddress()->DestroyAll(0);
     itemAbilities.GetValueAddress()->DestroyAll(0);
-    for (int i = 0; i < 5; ++i)
+    for (unsigned int i = 0; i < _countof(quickbars); ++i)
         DeleteAndClearMap(quickbars[i].entries);
 }
 
@@ -935,10 +928,10 @@ void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::Rooted
     AddField(local, Gff4::FieldId::SavegameQuickslotItemTag, Gff4::kFieldTypeString);
     AddField(local, Gff4::FieldId::SavegameQuickslotTemplate, Gff4::kFieldTypeString);
     AddField(local, Gff4::FieldId::SavegameQuickslotNumber, Gff4::kFieldTypeSint8);
-    unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
-    for (unsigned int i = 0; i < 5; ++i)
+    const unsigned int quickslotListType = file->AddTemplate(&local) | 0xc0000000;
+    for (unsigned int i = 0; i < _countof(g_quickbarFieldIds); ++i)
     {
-        AddField(*templateDef, g_quickbarFieldIds[i], ref);
+        AddField(*templateDef, g_quickbarFieldIds[i], quickslotListType);
     }
     AddField(*templateDef, Gff4::FieldId::SavegameCurentQbar, Gff4::kFieldTypeUint32);
     AddField(*templateDef, Gff4::FieldId::SavegameLockQbar, Gff4::kFieldTypeSint8);
