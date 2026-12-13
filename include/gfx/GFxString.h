@@ -343,12 +343,12 @@ template <int sz> class GFxWStringBufferReserve : GFxWString_Reserve<sz>, public
     GFxWStringBufferReserve(const char *putf8str)
         : GFxWString_Reserve<sz>(), GFxWStringBuffer(GFxWString_Reserve<sz>::Res)
     {
-        *(GFxWStringBuffer *)this = putf8str;
+        GFxWStringBuffer::operator=(putf8str);
     }
     GFxWStringBufferReserve(const GFxString &str)
         : GFxWString_Reserve<sz>(), GFxWStringBuffer(GFxWString_Reserve<sz>::Res)
     {
-        *(GFxWStringBuffer *)this = str;
+        GFxWStringBuffer::operator=(str);
     }
 };
 
