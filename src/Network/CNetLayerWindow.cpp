@@ -111,20 +111,15 @@ void CNetLayerWindow::StartIdleTimer()
     idleTimerActive = 1;
     unsigned int now = GetTickCount();
     idleTimerStart = now;
-    unsigned __int64 sum = (unsigned __int64)(unsigned int)idleTimeout + (unsigned __int64)now;
-    unsigned int hi = (unsigned int)(sum >> 32);
-    unsigned int lo = (unsigned int)sum;
-    if (hi != 0)
-    {
-        idleDeadline = 0xffffffffu;
-    }
-    else if (lo > 0xffffdfffu)
+    const unsigned int timeout = idleTimeout;
+    const unsigned __int64 start = now;
+    if (start + timeout > 0xffffdfffu)
     {
         idleDeadline = 0xffffffffu;
     }
     else
     {
-        idleDeadline = idleTimeout + now;
+        idleDeadline = timeout + now;
     }
 }
 
@@ -309,6 +304,11 @@ int CNetLayerWindow::FlushQueuedFrames()
     return 1;
 }
 
+static inline CNetLayerWindow::FrameHeader &GetFrameHeader(void *payload)
+{
+    return *static_cast<CNetLayerWindow::FrameHeader *>(payload);
+}
+
 // FUNCTION: 0x00A41D00
 void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, unsigned short frameBufferId)
 {
@@ -333,17 +333,17 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
     }
     if (payload != 0 && size > 0)
     {
-        static_cast<FrameHeader *>(payload)->moreQueued = !primaryQueue.ids.empty();
-        static_cast<FrameHeader *>(payload)->type = type;
-        FrameHeader *header = static_cast<FrameHeader *>(payload);
-        header->sequence[0] = static_cast<unsigned char>(sequence >> 8);
-        header->sequence[1] = static_cast<unsigned char>(sequence);
-        unsigned short dec = static_cast<unsigned short>(expectedRecvSeq - 1);
-        header = static_cast<FrameHeader *>(payload);
-        header->acknowledgement[0] = static_cast<unsigned char>(dec >> 8);
-        header->acknowledgement[1] = static_cast<unsigned char>(dec);
+        GetFrameHeader(payload).moreQueued = !primaryQueue.ids.empty();
+        GetFrameHeader(payload).type = type;
+        FrameHeader &outgoing = GetFrameHeader(payload);
+        outgoing.sequence[0] = sequence >> 8;
+        outgoing.sequence[1] = static_cast<unsigned char>(sequence);
+        const unsigned short lastReceived = expectedRecvSeq - 1;
+        FrameHeader &ack = GetFrameHeader(payload);
+        ack.acknowledgement[0] = lastReceived >> 8;
+        ack.acknowledgement[1] = static_cast<unsigned char>(lastReceived);
         layer->StampFrameChecksum(payload, size);
-        static_cast<FrameHeader *>(payload)->marker = 'R';
+        GetFrameHeader(payload).marker = 'R';
         if (kind == DAT_00B58E20)
         {
             unk30 = 0;
@@ -403,7 +403,7 @@ void CNetLayerWindow::SendQueuedFrame(unsigned short frameBufferId)
 {
     unk2C = unk2C + 1;
     slotFrameIds[unk20 % windowSize] = frameBufferId;
-    SendFrame((unsigned char)DAT_00B58E18, (unsigned short)unk20, frameBufferId);
+    SendFrame(DAT_00B58E18, static_cast<unsigned short>(unk20), frameBufferId);
     unk20 = unk20 + 1;
     if (unk20 > 0xffffu)
         unk20 = 0;
@@ -554,7 +554,7 @@ int CNetLayerWindow::Service(unsigned int code)
             {
                 shrinkPending = 1;
             }
-            SendFrame(static_cast<unsigned char>(DAT_00B58E18), seq, chosenId);
+            SendFrame(DAT_00B58E18, seq, chosenId);
         }
     }
     if (CanSendNow(now) == 1)
@@ -567,11 +567,11 @@ int CNetLayerWindow::Service(unsigned int code)
     }
     if (!IsBeforeIdleDeadline(now))
     {
-        if (code == (unsigned int)DAT_00B588C4)
+        if (code == DAT_00B588C4)
         {
             layer->RemovePlayer(connectionId, -1, 1, 1);
         }
-        if (code == (unsigned int)DAT_00B588C0)
+        if (code == DAT_00B588C0)
         {
             layer->hostWindowIndex = DAT_00B58904;
             layer->ReturnToStartMenu(0x10532);
@@ -771,7 +771,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
         unsigned int expected = expectedRecvSeq;
         if (IsInWrappedRange(expected, sequence, unk28) == 1 && sequence != expected && unk30 == 1)
         {
-            SendFrame(static_cast<unsigned char>(DAT_00B58E20), 0, 0);
+            SendFrame(DAT_00B58E20, 0, 0);
         }
         if (IsInWrappedRange(expectedRecvSeq, sequence, unk28) == 1)
         {
@@ -811,12 +811,12 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
                     e124[expectedRecvSeq % recvWindowSize] = 0;
                     d104[expectedRecvSeq % recvWindowSize] = 0;
                     ++expectedRecvSeq;
-                    if (static_cast<unsigned int>(expectedRecvSeq) > 0xffffU)
+                    if (expectedRecvSeq > 0xffffU)
                     {
                         expectedRecvSeq = 0;
                     }
                     ++unk28;
-                    if (static_cast<unsigned int>(unk28) > 0xffffU)
+                    if (unk28 > 0xffffU)
                     {
                         unk28 = 0;
                     }
@@ -829,9 +829,8 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
         sequence = (ack + 1) & 0xffff;
         if (IsInWrappedRange(unk1C, sequence, unk20) != 0)
         {
-            unsigned int frameId = slotFrameIds[sequence % windowSize];
-            SendFrame(static_cast<unsigned char>(dataType), static_cast<unsigned short>(sequence),
-                      static_cast<unsigned short>(frameId));
+            unsigned short frameId = slotFrameIds[sequence % windowSize];
+            SendFrame(dataType, static_cast<unsigned short>(sequence), frameId);
         }
     }
 
