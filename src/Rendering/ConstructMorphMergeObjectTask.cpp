@@ -1591,11 +1591,9 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::AddObjectMorphTarge
         {
             if (!g_graphics->IsGameRenderingEnabled() && p.target != 0)
             {
-                void *current = obj->GetMorphSafePointer()->Get();
-                void *previous = p.Get();
-                previous = &static_cast<Morph *>(previous)->name;
-                current = &static_cast<Morph *>(current)->name;
-                if (*static_cast<ECBase::ECString *>(previous) == *static_cast<ECBase::ECString *>(current))
+                Morph *current = obj->GetMorphSafePointer()->Get();
+                const ECBase::ECString &previousName = p.Get()->name;
+                if (previousName == current->name)
                 {
                     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
                 }
