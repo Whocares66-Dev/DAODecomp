@@ -11,6 +11,12 @@
 
 static const unsigned short g_gfxTextAlignTable[6] = {0, 1, 2, 2, 1, 3};
 
+// GFxEventId uses 0xff for an unspecified mouse. Text link and cursor handlers sign-extend it.
+static inline UInt MouseIndex(const GFxEventId &id)
+{
+    return static_cast<SInt8>(id.MouseIndex);
+}
+
 // FUNCTION: 0x0092A5A0 GASValue::SetInt
 
 // FUNCTION: 0x0092A5D0 GFxTextFilter::UpdateShadowOffset
@@ -174,7 +180,7 @@ bool GFxEditTextCharacter::IsTabable() const
             if (prototype)
             {
                 GASValue value;
-                GASEnvironment *environment = const_cast<GASEnvironment *>(GetASEnvironment());
+                const GASEnvironment *environment = GetASEnvironment();
                 if (prototype->GetMemberRaw(environment->GetSC(), environment->CreateConstString("tabEnabled"), &value))
                     return value.ToBool(environment);
             }
@@ -498,7 +504,7 @@ bool GFxEditTextCharacter::OnButtonEvent(const GFxEventId &id)
             UPInt pos = GFC_MAX_UPINT;
             {
                 GPointF p;
-                if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), &p))
+                if (IsUrlUnderMouseCursor(MouseIndex(id), &p))
                     pos = pDocument->GetCharIndexAtPoint(p.x, p.y);
             }
             if (pos != GFC_MAX_UPINT)
@@ -542,7 +548,7 @@ void GFxEditTextCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNe
         if (event == SetFocus)
         {
             if (!IsNoAutoSelection() && fmt != GFx_FocusMovedByMouse)
-                SetSelection(0, static_cast<SPInt>(pDocument->GetLength()));
+                SetSelection(0, pDocument->GetLength());
 
             if (pDocument->HasEditorKit())
             {
@@ -1102,14 +1108,14 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
     if (!movie)
         return;
 
-    const GFxMouseState *ms = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+    const GFxMouseState *ms = movie->GetMouseState(MouseIndex(id));
     GPtr<GFxASCharacter> topMost = ms->GetTopmostEntity();
     if (topMost.GetPtr() != this)
     {
         if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
         {
-            ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), 0);
-            ApplyLinkStyle(Leave, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
+            ApplyLinkStyle(Leave, MouseIndex(id), 0);
         }
         GFxTextEditorKit *editor = pDocument->GetEditorKit();
         if (!editor || !editor->IsMouseCaptured())
@@ -1124,16 +1130,16 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
     case GFxEventId::Event_MouseUp: {
         if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
         {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
             GRange range;
-            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+            if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
                 !(s->GetButtonsState() & 1))
-                ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), &range);
-            ApplyLinkStyle(Deactivate, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(Deactivate, MouseIndex(id), &range);
+            ApplyLinkStyle(Deactivate, MouseIndex(id), 0);
         }
         if (pDocument->GetEditorKit())
         {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
             GPointF p;
             Matrix m = GetWorldMatrix();
             m.TransformByInverse(&p, s->GetLastPosition());
@@ -1144,15 +1150,15 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
     case GFxEventId::Event_MouseDown: {
         if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
         {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
             GRange range;
-            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+            if (IsUrlUnderMouseCursor(MouseIndex(id), 0, &range) && pCSS && pCSS->pASStyleSheet &&
                 (s->GetButtonsState() & 1))
-                ApplyLinkStyle(Activate, static_cast<SInt8>(id.MouseIndex), &range);
+                ApplyLinkStyle(Activate, MouseIndex(id), &range);
         }
         if (pDocument->GetEditorKit())
         {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
             GPointF p;
             Matrix m = GetWorldMatrix();
             m.TransformByInverse(&p, s->GetLastPosition());
@@ -1161,7 +1167,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         break;
     }
     case GFxEventId::Event_MouseMove: {
-        const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+        const GFxMouseState *s = movie->GetMouseState(MouseIndex(id));
         if (pDocument->GetEditorKit())
         {
             GPointF p;
