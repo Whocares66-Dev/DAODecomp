@@ -1095,6 +1095,16 @@ static inline void CopyXYZ(Math::Vector4f &out, const Vector3f &in)
     out.z = in.z;
 }
 
+static inline void ReadJointVector(GraphicsStructures::XMLToGff4Converter *converter, const ECBase::ECString &text,
+                                   Math::Vector4f &vector, const Vector3f &(*DefaultVector)())
+{
+    SetXYZ(vector, 0.0f, 0.0f, 0.0f);
+    if (text.empty())
+        vector.v = DefaultVector().simd;
+    else
+        converter->ParseVector3Text(text, &vector.x);
+}
+
 // FUNCTION: 0x0059C110
 void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_Node *node, Gff4::FlatRef *ref)
 {
@@ -1142,11 +1152,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
         else
             distance = text.WideToFloat();
         text = node->GetAttribute(L"Spring", g_emptyString);
-        SetXYZ(spring, 0.0f, 0.0f, 0.0f);
-        if (text.empty())
-            spring.v = Vector3f::Zero().simd;
-        else
-            ParseVector3Text(text, &spring.x);
+        ReadJointVector(this, text, spring, Vector3f::Zero);
         mode = 0;
         int m = node->GetAttribute(L"PROJECTIONMODE", g_emptyString).WideToLong();
         switch (m)
@@ -1187,40 +1193,20 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
     unsigned int mode;
     float distance;
     text = node->GetAttribute(L"JointSpring", g_emptyString);
-    SetXYZ(jointSpring, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        jointSpring.v = Vector3f::Zero().simd;
-    else
-        ParseVector3Text(text, &jointSpring.x);
+    ReadJointVector(this, text, jointSpring, Vector3f::Zero);
     text = node->GetAttribute(L"ProjectionDistance", g_emptyString);
     if (text.empty())
         distance = 1.0f;
     else
         distance = text.WideToFloat();
     text = node->GetAttribute(L"SwingAxis", g_emptyString);
-    SetXYZ(swingAxis, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        swingAxis.v = Vector3f::UnitZ().simd;
-    else
-        ParseVector3Text(text, &swingAxis.x);
+    ReadJointVector(this, text, swingAxis, Vector3f::UnitZ);
     text = node->GetAttribute(L"SwingLimit", g_emptyString);
-    SetXYZ(swingLimit, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        swingLimit.v = Vector3f::UnitZ().simd;
-    else
-        ParseVector3Text(text, &swingLimit.x);
+    ReadJointVector(this, text, swingLimit, Vector3f::UnitZ);
     text = node->GetAttribute(L"SwingSpring", g_emptyString);
-    SetXYZ(swingSpring, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        swingSpring.v = Vector3f::Zero().simd;
-    else
-        ParseVector3Text(text, &swingSpring.x);
+    ReadJointVector(this, text, swingSpring, Vector3f::Zero);
     text = node->GetAttribute(L"TwistSpring", g_emptyString);
-    SetXYZ(twistSpring, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        twistSpring.v = Vector3f::Zero().simd;
-    else
-        ParseVector3Text(text, &twistSpring.x);
+    ReadJointVector(this, text, twistSpring, Vector3f::Zero);
     WideStringStream stream;
     Math::Vector4f twistLow;
     Math::Vector4f twistHigh;
@@ -2361,41 +2347,17 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
         Math::Vector4f normal1, axis1, normal2, axis2, anchor2, anchor1;
     } vectors;
     text = node->GetAttribute(L"LocalNormal1", g_emptyString);
-    SetXYZ(vectors.normal1, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        vectors.normal1.v = Vector3f::UnitX().simd;
-    else
-        ParseVector3Text(text, &vectors.normal1.x);
+    ReadJointVector(this, text, vectors.normal1, Vector3f::UnitX);
     text = node->GetAttribute(L"LocalNormal2", g_emptyString);
-    SetXYZ(vectors.normal2, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        vectors.normal2.v = Vector3f::UnitX().simd;
-    else
-        ParseVector3Text(text, &vectors.normal2.x);
+    ReadJointVector(this, text, vectors.normal2, Vector3f::UnitX);
     text = node->GetAttribute(L"LocalAnchor1", g_emptyString);
-    SetXYZ(vectors.anchor1, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        vectors.anchor1.v = Vector3f::Zero().simd;
-    else
-        ParseVector3Text(text, &vectors.anchor1.x);
+    ReadJointVector(this, text, vectors.anchor1, Vector3f::Zero);
     text = node->GetAttribute(L"LocalAnchor2", g_emptyString);
-    SetXYZ(vectors.anchor2, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        vectors.anchor2.v = Vector3f::Zero().simd;
-    else
-        ParseVector3Text(text, &vectors.anchor2.x);
+    ReadJointVector(this, text, vectors.anchor2, Vector3f::Zero);
     text = node->GetAttribute(L"LocalAxis1", g_emptyString);
-    SetXYZ(vectors.axis1, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        vectors.axis1.v = Vector3f::UnitZ().simd;
-    else
-        ParseVector3Text(text, &vectors.axis1.x);
+    ReadJointVector(this, text, vectors.axis1, Vector3f::UnitZ);
     text = node->GetAttribute(L"LocalAxis2", g_emptyString);
-    SetXYZ(vectors.axis2, 0.0f, 0.0f, 0.0f);
-    if (text.empty())
-        vectors.axis2.v = Vector3f::UnitZ().simd;
-    else
-        ParseVector3Text(text, &vectors.axis2.x);
+    ReadJointVector(this, text, vectors.axis2, Vector3f::UnitZ);
     text = node->GetAttribute(L"MaxForce", g_emptyString);
     if (text.empty())
         values.force = g_jointLimitInfinity;
