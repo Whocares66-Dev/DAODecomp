@@ -114,7 +114,8 @@ void Renderer::GTextureD3D9Impl::RemoveFromRenderer()
 }
 
 // FUNCTION: 0x00A27CB0
-bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void *textureHandle, int newWidth, int newHeight)
+bool Renderer::GTextureD3D9Impl::InitTextureFromResource(
+    const Multithreading::SynchSafePointer<Graphics::Texture> *textureHandle, int newWidth, int newHeight)
 {
     if (d3dTexture != 0)
     {
@@ -122,14 +123,12 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromResource(void *textureHandle, in
         height = 0;
         width = 0;
     }
-    Multithreading::SynchSafePointer<Graphics::Texture> &handle =
-        *static_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(textureHandle);
-    if (handle.target != 0)
+    if (textureHandle->target != 0)
     {
         width = newWidth;
         height = newHeight;
-        resource = handle;
-        d3dTexture = handle.Get()->GetNativeTexture();
+        resource = *textureHandle;
+        d3dTexture = textureHandle->Get()->GetNativeTexture();
     }
     CallOnChange(0);
     return true;
