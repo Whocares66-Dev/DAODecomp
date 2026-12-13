@@ -234,7 +234,7 @@ static UByte *GFx_WriteUInt(UByte *pArg, UInt valueArg, UInt szArg)
     UByte *dpVar = pArg;
     for (UInt iVar = 0, shiftVar = 0; iVar < szArg; ++iVar, shiftVar += 8)
     {
-        *dpVar++ = UByte((valueArg >> shiftVar) & 0xFF);
+        *dpVar++ = (valueArg >> shiftVar) & 0xFF;
     }
     return dpVar;
 }
@@ -2213,6 +2213,24 @@ void GFxConstShapeNoStyles::ComputeBound(GRectF *out) const
     ComputeBoundImpl(out);
 }
 
+static inline void WriteStyleCount(UByte *&out, UPInt count)
+{
+    GASSERT(count <= GFC_MAX_UINT16);
+    *out++ = count & 0xFF;
+    *out++ = (count >> 8) & 0x7F;
+}
+
+static inline UInt PackedUIntSize(UInt value)
+{
+    if (value < (1U << 8))
+        return 1;
+    if (value < (1U << 16))
+        return 2;
+    if (value < (1U << 24))
+        return 3;
+    return 4;
+}
+
 // FUNCTION: 0x00949740
 void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UInt lenInBytesArg, bool withStyleArg,
                                  GFxFillStyleArray *fillStylesArg, GFxLineStyleArray *lineStylesArg,
@@ -2272,15 +2290,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
     UInt geomCntInBytesVar = 4;
     memBlockSizeVar += geomCntInBytesVar * 2;
 
-    UInt memBlockSizeInBytesVar;
-    if (memBlockSizeVar < (1U << 8))
-        memBlockSizeInBytesVar = 1;
-    else if (memBlockSizeVar < (1U << 16))
-        memBlockSizeInBytesVar = 2;
-    else if (memBlockSizeVar < (1U << 24))
-        memBlockSizeInBytesVar = 3;
-    else
-        memBlockSizeInBytesVar = 4;
+    const UInt memBlockSizeInBytesVar = PackedUIntSize(memBlockSizeVar);
     memBlockSizeVar += memBlockSizeInBytesVar;
     pathFlags |= ((memBlockSizeInBytesVar - 1) << GFxSwfPathData::Shift_NumBytesInMemCnt) &
                  GFxSwfPathData::Mask_NumBytesInMemCnt;
@@ -2294,17 +2304,11 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
 
     if (pathFlags & GFxSwfPathData::Flags_HasFillStyles)
     {
-        UPInt fnVar = fillStylesArg->size();
-        GASSERT(fnVar <= GFC_MAX_UINT16);
-        *trVar++ = UInt8(fnVar & 0xFF);
-        *trVar++ = UInt8((fnVar >> 8) & 0x7F);
+        WriteStyleCount(trVar, fillStylesArg->size());
     }
     if (pathFlags & GFxSwfPathData::Flags_HasLineStyles)
     {
-        UPInt fnVar = lineStylesArg->size();
-        GASSERT(fnVar <= GFC_MAX_UINT16);
-        *trVar++ = UInt8(fnVar & 0xFF);
-        *trVar++ = UInt8((fnVar >> 8) & 0x7F);
+        WriteStyleCount(trVar, lineStylesArg->size());
     }
 
     inVar->Align();
@@ -2446,8 +2450,14 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
                     ++curPathsCountVar;
                 }
 
-                fillBaseVar = fillStylesArg ? static_cast<int>(fillStylesArg->size()) : 0;
-                lineBaseVar = lineStylesArg ? static_cast<int>(lineStylesArg->size()) : 0;
+                if (fillStylesArg)
+                    fillBaseVar = fillStylesArg->size();
+                else
+                    fillBaseVar = 0;
+                if (lineStylesArg)
+                    lineBaseVar = lineStylesArg->size();
+                else
+                    lineBaseVar = 0;
 
                 int foffVar = GFx_ReadFillStyles(fillStylesArg, pArg, tagTypeArg);
                 int moffVar = inVar->Tell();
@@ -2555,15 +2565,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
         UInt newMemBlockSizeVar = memBlockSizeVar - (originalShapeLenVar - shapeLenVar);
 
         UInt maxGeomCntVar = GTL::gmax(totalShapesCountVar, totalPathsCountVar);
-        if (maxGeomCntVar < (1U << 8))
-            geomCntInBytesVar = 1;
-        else if (maxGeomCntVar < (1U << 16))
-            geomCntInBytesVar = 2;
-        else if (maxGeomCntVar < (1U << 24))
-            geomCntInBytesVar = 3;
-        else
-            geomCntInBytesVar = 4;
-
+        geomCntInBytesVar = PackedUIntSize(maxGeomCntVar);
         newMemBlockSizeVar = newMemBlockSizeVar - 2 * 4 + 2 * geomCntInBytesVar;
         UByte *geomCntVar = memBlockVar + newMemBlockSizeVar - 2 * geomCntInBytesVar;
         geomCntVar = GFx_WriteUInt(geomCntVar, totalShapesCountVar, geomCntInBytesVar);
@@ -2589,7 +2591,7 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
         UInt offsetVar = 0;
         memBlockVar[offsetVar++] = 0;
 
-        UInt newMemBlockSizeVar = 1 + 1 + 1 + 1 + 1 + 1;
+        const UInt newMemBlockSizeVar = 6;
         memBlockVar[offsetVar++] = 0;
         memBlockVar[offsetVar++] = 0;
         memBlockVar[offsetVar++] = 0;
@@ -2643,7 +2645,8 @@ void GFxSwfPathData::PathsIterator::AddForTessellation(GCompoundShape *cs)
     Float x, y;
     EdgesIterator::Edge edge;
     reader.GetMoveXY(&x, &y);
-    cs->BeginPath(static_cast<int>(Fill0) - 1, static_cast<int>(Fill1) - 1, static_cast<int>(Line) - 1, x, y);
+    const int leftStyle = Fill0, rightStyle = Fill1, lineStyle = Line;
+    cs->BeginPath(leftStyle - 1, rightStyle - 1, lineStyle - 1, x, y);
     while (!reader.IsFinished())
     {
         reader.GetEdge(&edge, false);
@@ -3362,8 +3365,8 @@ void GFxShapeWithStyles::SetToImage(GFxImageResource *pimageRes, bool smoothed)
     Flags2C |= Flags_TexturedFill;
     r->Left = 0.0f;
     r->Top = 0.0f;
-    r->Right = Float(width * 20.0);
-    r->Bottom = Float(height * 20.0);
+    r->Right = width * 20.0f;
+    r->Bottom = height * 20.0f;
     SetRectBoundsLocal(*r);
     SetValidBoundsFlag(true);
     MaxStrokeExtent = 0.0f;
@@ -3376,9 +3379,9 @@ void GFxShapeWithStyles::SetToImage(GFxImageResource *pimageRes, bool smoothed)
     path.SetFill1(1);
     path.SetLine(0);
     path.SetMoveTo(0, 0);
-    int w = PixelsToTwips<int>(int(width));
+    int w = PixelsToTwips<int>(width);
     path.AddLineTo(w, 0);
-    int h = PixelsToTwips<int>(int(height));
+    int h = PixelsToTwips<int>(height);
     path.AddLineTo(0, h);
     path.AddLineTo(-w, 0);
     path.AddLineTo(0, -h);
