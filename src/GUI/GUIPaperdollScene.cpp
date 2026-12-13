@@ -9,6 +9,7 @@
 #include <tinyxml.h>
 #include <windows.h>
 
+#include "AnimBase/ModelObject.h"
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
 #include "CameraRig.h"
@@ -92,7 +93,7 @@ extern const float kPaperdollCameraBlendSeconds = 4.0f;       // 0x00B217EC
 
 __forceinline GraphicsStructures::Object *PaperdollModel(CCObject *c)
 {
-    return static_cast<GraphicsStructures::Object *>(c->CCObject::GetCurrentModel());
+    return Animation::ModelObject(c->CCObject::GetCurrentModel());
 }
 
 inline void SetPlaceXYZVal(GraphicsStructures::Object *m, const Math::Vector4f &pos)
@@ -1568,8 +1569,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
     if (paperCreature.Get()->HasAnimationModel())
         paperCreature.Get()->ResetVisualState();
 
-    GraphicsStructures::Object *previous =
-        static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel());
+    GraphicsStructures::Object *previous = Animation::ModelObject(paperCreature.Get()->CCObject::GetCurrentModel());
     if (previous)
         previous->ClearMorph();
 
@@ -1577,8 +1577,7 @@ void GUI::GUIPaperdoll::RefreshPaperCreature(CAppearance *appearance)
     paperCreature.Get()->SetModelLodLevel(0);
     paperCreature.Get()->LoadAppearance(appearance, false, false, true);
 
-    GraphicsStructures::Object *model =
-        static_cast<GraphicsStructures::Object *>(paperCreature.Get()->CCObject::GetCurrentModel());
+    GraphicsStructures::Object *model = Animation::ModelObject(paperCreature.Get()->CCObject::GetCurrentModel());
     if (p84)
         model->DetachFromPhysicsScene(p84->GetPhysicsScene(0));
     {
@@ -2917,8 +2916,8 @@ void GUI::GUIPaperdoll::CommandCreateCreature::Execute()
         AnimBase *b = paperdoll->paperCreature.Get()->GetAnimation();
         if (a && b)
         {
-            GraphicsStructures::Object *source = static_cast<GraphicsStructures::Object *>(a->modelLods->currentModel);
-            GraphicsStructures::Object *target = static_cast<GraphicsStructures::Object *>(b->modelLods->currentModel);
+            GraphicsStructures::Object *source = Animation::ModelObject(a->modelLods->currentModel);
+            GraphicsStructures::Object *target = Animation::ModelObject(b->modelLods->currentModel);
             GUI::CopyEquipmentToPaperCreature(source, target, paperdoll->paperCreature.Get());
         }
         else
