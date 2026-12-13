@@ -61,15 +61,14 @@ static inline unsigned short GridIndex(unsigned row, unsigned column, unsigned r
 GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int columns, unsigned int rows,
                                                                  unsigned int slots)
 {
-    unsigned capacity = slots;
-    slotCapacity = capacity;
+    slotCapacity = slots;
 
     vertexStride = sizeof(SplatVertex);
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     verticesPerSlot = columns * rows;
     indicesPerSlot = (rows - 1) * (columns - 1) * 6;
     lockedVertices = 0;
-    unsigned int indexCapacity = indicesPerSlot * capacity * 2;
+    unsigned int indexCapacity = indicesPerSlot * slots * 2;
     unsigned short *indices = new unsigned short[indexCapacity];
     unsigned short *p = indices;
     for (unsigned s = 0; s < slots; s++)
@@ -109,20 +108,20 @@ GraphicsStructures::SplatObjectVertexPool::SplatObjectVertexPool(unsigned int co
     {
         for (unsigned y = 0; y < rows; y++)
         {
-            float rowTexCoord = (float)y / (float)(rows - 1);
+            const float rowTexCoord = static_cast<float>(y) / (rows - 1);
             for (unsigned x = 0; x < columns; x++)
             {
-                v->u = (float)x / (float)(columns - 1);
+                v->u = static_cast<float>(x) / (columns - 1);
                 v->v = rowTexCoord;
                 v->u2 = 0;
                 v->v2 = 0;
-                v->color = -1;
+                v->color = 0xFFFFFFFFu;
                 ++v;
             }
         }
     }
     vertexBuffer = dev->CreateVertexStream(sourceVertices, vertexStride * total, 3, 1, false, false);
-    indexBuffer = dev->CreateIndexStream(indices, indicesPerSlot * slots * 2, 2, 0);
+    indexBuffer = dev->CreateIndexStream(indices, indicesPerSlot * slots * sizeof(*indices), 2, 0);
     usedSlotCount = 0;
     firstSlot = 0;
     nextSlot = 0;
@@ -193,12 +192,11 @@ GraphicsStructures::SplatVertex *GraphicsStructures::SplatObjectVertexPool::Allo
         nextSlot = usedSlotCount;
     }
     SplatVertex *base = SplatVerticesAt(sourceVertices, nextSlot * stride);
-    unsigned int &slot = slotById.entries[nextSlotId];
-    slot = nextSlot;
+    slotById.entries[nextSlotId] = nextSlot;
     *outId = nextSlotId;
     ++nextSlotId;
-    usedSlotCount = usedSlotCount + 1;
-    nextSlot = nextSlot + 1;
+    ++usedSlotCount;
+    ++nextSlot;
     return base;
 }
 
@@ -214,19 +212,19 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
     SplatVertex *verts = SplatVerticesAt(lockedVertices, offset);
     memcpy(verts, SplatBytesAt(sourceVertices, offset), bytes);
 
-    float red = (float)((argb >> 16) & 0xFF);
-    float green = (float)((argb >> 8) & 0xFF);
-    float blue = (float)(argb & 0xFF);
-    float alpha = (float)(argb >> 24);
+    const float red = (argb >> 16) & 0xFF;
+    const float green = (argb >> 8) & 0xFF;
+    const float blue = argb & 0xFF;
+    const float alpha = argb >> 24;
 
     for (unsigned int i = 0; i < verticesPerSlot; ++i)
     {
         float scaledAlpha = verts[i].v2 * alpha;
-        unsigned int a = DAO_FloatToInt(scaledAlpha);
+        const unsigned int a = DAO_FloatToInt(scaledAlpha);
         unsigned int r = DAO_FloatToInt(red);
         unsigned int g = DAO_FloatToInt(green);
         unsigned int b = DAO_FloatToInt(blue);
-        verts[i].color = (((((a << 8) | (r & 0xFF)) << 8) | (g & 0xFF)) << 8) | (b & 0xFF);
+        verts[i].color = D3DCOLOR_ARGB(a, r, g, b);
         verts[i].u2 = frame;
     }
 }
@@ -235,8 +233,8 @@ void GraphicsStructures::SplatObjectVertexPool::SetSlotColor(unsigned int id, un
 void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
 {
     slotById.entries[id];
-    firstSlot = firstSlot + 1;
-    usedSlotCount = usedSlotCount - 1;
+    ++firstSlot;
+    --usedSlotCount;
     slotById.entries.erase(id);
 }
 
