@@ -3,7 +3,6 @@
 #include "gfx/GFILEFile.h"
 #include "GSysFile.h"
 
-
 // Emitted with GSysFile's base GFile/GDelegatedFile and GUnopenedFile vftables.
 // FUNCTION: 0x0041B8F0 GFile::GFile
 // FUNCTION: 0x0041B910 GDelegatedFile::GetFilePath
@@ -37,7 +36,7 @@ bool GSysFile::IsValid()
 // FUNCTION: 0x0041BAA0
 GSysFile::GSysFile()
 {
-    pFile = *new GUnopenedFile;
+    pFile.AdoptPtr(new GUnopenedFile);
 }
 
 // Defined before Open() so VC8 emits it in pass 3 after 0x0041BCB0 (GDelegatedFile deleting dtor).
@@ -50,14 +49,14 @@ GSysFile::GSysFile(const char *path, SInt flags, SInt mode)
 // FUNCTION: 0x0041BB20
 bool GSysFile::Open(const char *path, SInt flags, SInt mode)
 {
-    pFile = *FUN_0041CA90(path, flags, mode);
+    pFile.AdoptPtr(FUN_0041CA90(path, flags, mode));
     if (pFile && pFile->IsValid())
     {
         if (flags & Open_NoFollow)
-            pFile = *new GBufferedFile(pFile);
+            pFile.AdoptPtr(new GBufferedFile(pFile));
         return true;
     }
-    pFile = *new GUnopenedFile;
+    pFile.AdoptPtr(new GUnopenedFile);
     return false;
 }
 
@@ -76,7 +75,7 @@ bool GSysFile::Close()
     if (IsValid())
     {
         pFile->Close();
-        pFile = *new GUnopenedFile;
+        pFile.AdoptPtr(new GUnopenedFile);
         return true;
     }
     return false;

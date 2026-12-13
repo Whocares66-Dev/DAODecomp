@@ -160,7 +160,7 @@ GFxLoader::GFxLoader(const GPtr<GFxFileOpener> &fileOpener, const GPtr<GFxZlibSu
     if (pImpl)
     {
         SetFileOpener(fileOpener);
-        SetParseControl(GPtr<GFxParseControl>(*new GFxParseControl));
+        SetParseControl(GPtr<GFxParseControl>(new GFxParseControl, GPtr<GFxParseControl>::Adopt));
         SetZlibSupport(zlibSupport);
         SetJpegSupport(jpegSupport);
     }
@@ -176,10 +176,10 @@ GImageInfoBase *GFxImageCreator::CreateImage(const GFxImageCreateInfo &ci)
     default:
         return new GImageInfo;
     case GFxImageCreateInfo::Input_File: {
-        GPtr<GFile> file = *ci.pFileOpener->OpenFile(ci.pFileInfo->FileName.ToCStr());
+        GPtr<GFile> file(ci.pFileOpener->OpenFile(ci.pFileInfo->FileName.ToCStr()), GPtr<GFile>::Adopt);
         if (!file)
             return 0;
-        image = *LoadBuiltinImage(file, ci.pFileInfo->Format, ci.Use, ci.pLog, ci.pJpegSupport, ci.pPngSupport);
+        image.AdoptPtr(LoadBuiltinImage(file, ci.pFileInfo->Format, ci.Use, ci.pLog, ci.pJpegSupport, ci.pPngSupport));
         if (!image)
             return 0;
         width = ci.pFileInfo->TargetWidth;
@@ -209,7 +209,7 @@ GImageInfoBase *GFxImageCreator::CreateImage(const GFxImageCreateInfo &ci)
     if (ci.ThreadedLoading && !(render->GetRendererCapBits() & GRenderer::Cap_ThreadedTextureCreation))
         return new GImageInfo(image, width, height, true);
 
-    GPtr<GTexture> texture = *renderer->CreateTexture();
+    GPtr<GTexture> texture(renderer->CreateTexture(), GPtr<GTexture>::Adopt);
     if (texture)
     {
         if (texture->InitTexture(image, width, height))

@@ -220,7 +220,7 @@ GImage *GImage::ConvertImage(ImageFormat destFormat)
         return this;
     }
 
-    GPtr<GImage> output = *GImage::Create(destFormat, width, height);
+    GPtr<GImage> output(GImage::Create(destFormat, width, height), GPtr<GImage>::Adopt);
     GASSERT(output);
 
     for (UInt y = 0; y < height; y++)
@@ -706,7 +706,7 @@ GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)
         }
     }
 
-    GPtr<GImage> image = *GImage::Create(destFormat, width, height);
+    GPtr<GImage> image(GImage::Create(destFormat, width, height), GPtr<GImage>::Adopt);
     if (image)
     {
         UByte *srcRow = 0;

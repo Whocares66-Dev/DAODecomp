@@ -67,7 +67,8 @@ GFxImageFileKeyInterface g_GFxImageFileKeyInterface;
 GFxResourceKey GFxImageResource::CreateImageFileKey(GFxImageFileInfo *fileInfo, GFxFileOpener *fileOpener,
                                                     GFxImageCreator *imageCreator)
 {
-    GPtr<GFxImageFileInfoKeyData> data = *new GFxImageFileInfoKeyData(fileInfo, fileOpener, imageCreator);
+    GPtr<GFxImageFileInfoKeyData> data(new GFxImageFileInfoKeyData(fileInfo, fileOpener, imageCreator),
+                                       GPtr<GFxImageFileInfoKeyData>::Adopt);
     return GFxResourceKey(&g_GFxImageFileKeyInterface, data);
 }
 

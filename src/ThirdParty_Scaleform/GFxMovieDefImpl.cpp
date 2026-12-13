@@ -52,7 +52,7 @@ GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg, MovieData
     : ResourceKey(creationKeyArg), MovieType(mtypeArg)
 {
 
-    pData = *new LoadTaskData(this, urlArg);
+    pData.AdoptPtr(new LoadTaskData(this, urlArg));
 }
 
 // FUNCTION: 0x009171E0
@@ -1233,14 +1233,14 @@ GFxMovieDefImpl::GFxMovieDefImpl(GFxMovieDataDef *dataDefArg, GFxMovieDefBindSta
                                  GFxSharedStateImpl *delegateStateArg, bool fullyLoadedArg)
 {
 
-    pBindData = *new BindTaskData(dataDefArg, this, loadConstantFlagsArg, fullyLoadedArg);
+    pBindData.AdoptPtr(new BindTaskData(dataDefArg, this, loadConstantFlagsArg, fullyLoadedArg));
 
     pLoaderImpl = loaderImplArg;
 
     GASSERT(statesArg);
     pBindStates = statesArg;
 
-    pSharedState = *new GFxSharedStateImpl(delegateStateArg);
+    pSharedState.AdoptPtr(new GFxSharedStateImpl(delegateStateArg));
 }
 
 // FUNCTION: 0x0091AB00
@@ -1770,7 +1770,7 @@ bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *p
         bindData.pBinding = &ResourceBinding;
         GPtr<GFxFontData> pfontData(new GFxFontData(symbol.SymbolName.ToCStr(), 0), GPtr<GFxFontData>::Adopt);
         pfontData->SetNotResolvedFlag();
-        bindData.pResource = *new GFxFontResource(pfontData, &ResourceBinding);
+        bindData.pResource.AdoptPtr(new GFxFontResource(pfontData, &ResourceBinding));
         SetResourceBindData(GFxResourceId(symbol.CharacterId), bindData, symbol.SymbolName.ToCStr());
     }
     GLock::Locker lock(&ImportSourceLock);
