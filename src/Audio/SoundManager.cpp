@@ -31,17 +31,6 @@ static inline const ECBase::ECString *StringArgument(const ECBase::ECString &val
 
 extern CRules *g_rules;
 
-template <class T> static inline T CheckedElementOrZero(ECBase::ECDynArray<T> &a, unsigned index)
-{
-    if (index < a.InlineSize())
-    {
-        if (!(index < a.InlineSize()))
-            _invalid_parameter_noinfo();
-        return a[index];
-    }
-    return 0;
-}
-
 typedef ECBase::ECDynArray<SoundEventInstance *> InstanceVec;
 
 class CCCreature;
@@ -1029,8 +1018,7 @@ template ProjectPair *ECBase::ECDynArray<ProjectPair>::At(unsigned int index);
 void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
 {
     static int s_testPercent = 100;
-    Math::Vector4f a;
-    Math::Vector4f c;
+
     float dist;
     float occ;
     float info;
@@ -1045,24 +1033,17 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         return;
     if (atStart)
     {
-        instance->GetPosition(&a);
+        Math::Vector4f source;
+        instance->GetPosition(&source);
         if (instance->headRelative & 1)
         {
-            dist = Vector3::Magnitude(a);
+            dist = Vector3::Magnitude(source);
         }
         else
         {
-            __m128 listenerV;
-            {
-                Math::Vector4f listener;
-                GetListenerPosition(&listener);
-                listenerV = listener.v;
-            }
-            {
-                Math::Vector4f diff;
-                diff.v = _mm_sub_ps(a.v, listenerV);
-                dist = Vector3::Magnitude(diff);
-            }
+            Math::Vector4f listener;
+            GetListenerPosition(&listener);
+            dist = Vector3::Magnitude(Math::Vector4f(_mm_sub_ps(source.v, listener.v)));
         }
 
         if (dist > instance->maxDistance * 1.25)
@@ -1076,22 +1057,24 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
             instance->occlusionSnap = 1;
             return;
         }
-        EclipsePrivate::CContentRenderer *r = renderer;
-        Math::Vector4f *p = &r->listenerPosition;
-        a.x = p->x;
-        a.y = p->y;
-        a.z = p->z;
-        Math::Vector4f b;
-        instance->GetPosition(&b);
-        __m128 right = a.v;
-        __m128 left = b.v;
+        const Math::Vector4f &position = renderer->listenerPosition;
+        Math::Vector4f listener;
+        listener.x = position.x;
+        listener.y = position.y;
+        listener.z = position.z;
+
+        Math::Vector4f source;
+        instance->GetPosition(&source);
+        __m128 listenerPosition = listener.v;
+        __m128 sourcePosition = source.v;
         _ReadWriteBarrier();
-        c.v = _mm_sub_ps(left, right);
-        if (Vector3::Magnitude(c) > 0.05f)
+        Math::Vector4f difference;
+        difference.v = _mm_sub_ps(sourcePosition, listenerPosition);
+        if (Vector3::Magnitude(difference) > 0.05f)
         {
             if (rand() % 100 > s_testPercent)
                 return;
-            occlusionCache.Query(&b, &a, &occ, &dist);
+            occlusionCache.Query(&source, &listener, &occ, &dist);
         }
         else
         {
@@ -1253,15 +1236,14 @@ void SoundManager::UnregisterInstance(SoundEventInstance *instance)
     for (unsigned i = 0; i < emitterCount; ++i)
     {
         SoundEmitter *emitter = emitters[i];
-        InstanceVec &instances = emitter->instances;
         unsigned instanceCount = emitter->instances.InlineSize();
         for (unsigned j = 0; j < instanceCount; ++j)
         {
-            SoundEventInstance *item = CheckedElementOrZero(instances, j);
+            SoundEventInstance *item = j < emitter->instances.InlineSize() ? emitter->instances[j] : 0;
             if (item == instance)
             {
                 SoundEventInstance *value = item;
-                instances.RemoveValue(value);
+                emitter->instances.RemoveValue(value);
             }
         }
     }
