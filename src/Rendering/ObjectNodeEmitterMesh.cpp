@@ -218,6 +218,23 @@ namespace GraphicsStructures
 unsigned ParticleRandomSeedMesh;
 } // namespace GraphicsStructures
 
+static inline void AdvanceParticleSeed(unsigned &seed)
+{
+    seed = seed * 0x343fd + 0x269ec3;
+}
+
+static inline float UnitSample(unsigned seed)
+{
+    const int sample = (seed >> 16) & 0x7fff;
+    return sample * (1.0f / 32767.0f);
+}
+
+static inline float SignedSample(unsigned seed)
+{
+    const int sample = (seed >> 16) & 0x7fff;
+    return sample * (2.0f / 32767.0f) - 1.0f;
+}
+
 // FUNCTION: 0x00583DC0
 template <class T>
 void GraphicsStructures::ObjectNodeEmitterMesh<T>::SpawnParticle(float *position, float *direction,
@@ -228,36 +245,31 @@ void GraphicsStructures::ObjectNodeEmitterMesh<T>::SpawnParticle(float *position
     {
         particles.SetSize(particles.size + 1);
         T *p = &particles[particles.size - 1];
-        unsigned seed = ParticleRandomSeedMesh * 0x343fd + 0x269ec3;
-        const double signedScale = 2.0f / 32767.0f;
-        const int lifeSample = (seed >> 16) & 0x7fff;
-        float lifeFactor = static_cast<float>(lifeSample * signedScale - 1.0);
+        unsigned seed = ParticleRandomSeedMesh;
+        AdvanceParticleSeed(seed);
+        const float lifeFactor = SignedSample(seed);
         float life = lifeFactor * params.lifeRange + params.life;
         if (life <= 0.0f)
             life = params.life;
-        seed = seed * 0x343fd + 0x269ec3;
+        AdvanceParticleSeed(seed);
         p->inverseLife = 1.0f / life;
         p->age = 0.0f;
-        const int spinSample = (seed >> 16) & 0x7fff;
-        seed = seed * 0x343fd + 0x269ec3;
+        const float spinFactor = SignedSample(seed);
+        AdvanceParticleSeed(seed);
         ParticleRandomSeedMesh = seed;
-        float spinFactor = static_cast<float>(spinSample * signedScale - 1.0);
         {
             const ObjectNodeEmitterMesh *__restrict emitter = this;
             T *__restrict particle = p;
             particle->rotationSpeed =
                 spinFactor * emitter->params.initialRotationSpeedRange + emitter->params.initialRotationSpeed;
         }
-        const int scaleSample = (seed >> 16) & 0x7fff;
-        float scaleFactor = static_cast<float>(scaleSample * signedScale - 1.0);
+        const float scaleFactor = SignedSample(seed);
         p->scale = scaleFactor * params.scaleRange + 1.0f;
         if (emitterBlueprint->flip.flag3 != 0)
         {
-            unsigned frameSeed = seed * 0x343fd + 0x269ec3;
-            ParticleRandomSeedMesh = frameSeed;
-            const double unitScale = 1.0f / 32767.0f;
-            const int frameSample = (frameSeed >> 16) & 0x7fff;
-            p->flipbookPosition = static_cast<float>(frameSample * unitScale);
+            AdvanceParticleSeed(seed);
+            ParticleRandomSeedMesh = seed;
+            p->flipbookPosition = UnitSample(seed);
         }
         else
         {
@@ -410,10 +422,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterMesh<T>::Update(boo
             Vector3f emitPosition;
             for (unsigned int i = 0; i < spawnCount; ++i)
             {
-                ParticleRandomSeedMesh = ParticleRandomSeedMesh * 0x343fd + 0x269ec3;
-                const double unitScale = 1.0f / 32767.0f;
-                const int sample = (ParticleRandomSeedMesh >> 16) & 0x7fff;
-                float fraction = static_cast<float>(sample * unitScale);
+                AdvanceParticleSeed(ParticleRandomSeedMesh);
+                float fraction = UnitSample(ParticleRandomSeedMesh);
                 emitPosition.simd = _mm_add_ps(movement.ScaledDirection(fraction).simd, previousWorldPosition.v);
                 SpawnParticle(&emitPosition.x, &spawnDirection.x, &context, false);
             }
@@ -499,18 +509,18 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(ECBase::ECStri
         Material *mat = handle->Get();
 
         ECBase::ECDynArray<MaterialSemantic *> *semantics = mat->GetSemantics();
-        int semCount = static_cast<int>(semantics->size());
+        const int semCount = semantics->size();
         for (int i = 0; i < semCount; ++i)
         {
             MaterialSemantic *semantic = (*semantics)[i];
             MaterialTechnique *tech = semantic->GetTechnique();
             ECBase::ECDynArray<MaterialPass *> *passes = tech->GetPasses();
-            int passCount = static_cast<int>(passes->size());
+            const int passCount = passes->size();
             for (int j = 0; j < passCount; ++j)
             {
                 MaterialPass *pass = (*passes)[j];
                 ECBase::ECDynArray<MaterialArtParameter *> *artParams = pass->GetArtParameters();
-                int paramCount = static_cast<int>(artParams->size());
+                const int paramCount = artParams->size();
                 for (int k = 0; k < paramCount; ++k)
                 {
                     ECBase::ECString *paramName = (*artParams)[k]->GetName();
