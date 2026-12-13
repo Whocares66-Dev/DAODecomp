@@ -47,7 +47,7 @@ static inline int NodeLengthMs(const ECBase::ECString &tree, AnimBase *self, con
 static inline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
                                    ECBase::ECDynArray<Math::VectorUA4f> *values)
 {
-    node->GetMaterialInstance()->SetVector4ArrayParameter(&name, values, false);
+    node->GetMaterialInstance()->SetVector4ArrayParameter(name, values, false);
 }
 
 extern CRules *g_rules;
@@ -2112,7 +2112,7 @@ bool AnimBase::ResetGore()
             {
                 mo->SetTextureParameter(L"mml_tGoreMap", L"Gore_Default");
                 zero = 0.0f;
-                SetGoreThreshold(mo, L"mml_fGoreThreshold", &zero);
+                mo->SetFloatParameter(L"mml_fGoreThreshold", &zero, false);
             }
         }
     }

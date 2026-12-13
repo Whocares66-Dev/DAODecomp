@@ -213,7 +213,7 @@ void __cdecl SetNodeTreeFloatParameter(ObjectNode *node, const ECBase::ECString 
 {
     if (node->materialInstance != 0)
     {
-        node->materialInstance->SetFloatParameter(&name, &value, false);
+        node->materialInstance->SetFloatParameter(name, &value, false);
     }
     for (unsigned i = 0; i < node->children.size(); ++i)
     {

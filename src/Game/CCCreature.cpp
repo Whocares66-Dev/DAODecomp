@@ -8172,7 +8172,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                         if (mo != 0)
                         {
                             float gore = app->ForScript_GetCreatureGoreLevel();
-                            SetGoreThreshold(mo, L"mml_fGoreThreshold", &gore);
+                            mo->SetFloatParameter(L"mml_fGoreThreshold", &gore, false);
                         }
                     }
                 }
@@ -8196,7 +8196,7 @@ static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, f
         Graphics::IRenderableNode *node = nodes[i];
         Graphics::MaterialObjectInstance *mo = node->GetMaterialInstance();
         if (mo != 0)
-            SetGoreThreshold(mo, L"mml_fGoreThreshold", goreLevel);
+            mo->SetFloatParameter(L"mml_fGoreThreshold", goreLevel, false);
     }
 }
 
@@ -9862,7 +9862,7 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
                         ECBase::ECDynArray<Math::VectorUA4f> tmp(0);
                         tmp = *defVal;
                         CopyTintBlockToTintMaskColors(&tmp, tintBlock);
-                        node->GetMaterialInstance()->SetVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName,
+                        node->GetMaterialInstance()->SetVector4ArrayParameter(CCCreature::s_tintMaskColoursParamName,
                                                                               &tmp, false);
                     }
                 }

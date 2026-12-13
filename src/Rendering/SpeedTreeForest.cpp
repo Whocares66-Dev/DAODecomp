@@ -1852,11 +1852,6 @@ void SpeedTreeModel::SetFrondMaterialMaps(CSpeedTreeRT::SMapBank *mapBank)
     }
 }
 
-static inline const ECBase::ECString *ParameterName(const ECBase::ECString &name)
-{
-    return &name;
-}
-
 // FUNCTION: 0x0052F9C0
 bool SpeedTreeModel::SetupMaterials()
 {
@@ -1876,61 +1871,61 @@ bool SpeedTreeModel::SetupMaterials()
         frondMaterial->SetTextureParameter(L"smpSelfShadowMap", path);
     }
     SetFrondMaterialMaps(&map);
-    branchMaterial->SetFloatParameter(ParameterName(L"g_fWindMatrixOffset"), &windMatrixOffset, true);
+    branchMaterial->SetFloatParameter(L"g_fWindMatrixOffset", &windMatrixOffset, true);
     branchMaterial->SetParameter(L"g_vLightDir", lightDirection, true);
     branchMaterial->SetParameter(L"g_vLightDiffuse", lightDiffuse, true);
-    branchMaterial->SetFloatParameter(ParameterName(L"g_fTreeScale"), &treeScale, true);
+    branchMaterial->SetFloatParameter(L"g_fTreeScale", &treeScale, true);
     branchMaterial->SetParameter(L"g_vTreePos", treePos, true);
-    branchMaterial->SetFloatParameter(ParameterName(L"g_fAlphaMultiplier"), &alphaMultiplier, true);
+    branchMaterial->SetFloatParameter(L"g_fAlphaMultiplier", &alphaMultiplier, true);
     branchMaterial->SetParameter(L"g_vRotationTrigValues", rotationTrigValues, true);
     branchMaterial->SetParameter(L"g_vColorMultiplier", colorMultiplier, true);
-    branchMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), &irradianceParams, true);
-    frondMaterial->SetFloatParameter(ParameterName(L"g_fWindMatrixOffset"), &windMatrixOffset, true);
+    branchMaterial->SetVector4ArrayParameter(L"g_mIrradianceParams", &irradianceParams, true);
+    frondMaterial->SetFloatParameter(L"g_fWindMatrixOffset", &windMatrixOffset, true);
     frondMaterial->SetParameter(L"g_vLightDir", lightDirection, true);
     frondMaterial->SetParameter(L"g_vLightDiffuse", lightDiffuse, true);
-    frondMaterial->SetFloatParameter(ParameterName(L"g_fTreeScale"), &treeScale, true);
+    frondMaterial->SetFloatParameter(L"g_fTreeScale", &treeScale, true);
     frondMaterial->SetParameter(L"g_vTreePos", treePos, true);
-    frondMaterial->SetFloatParameter(ParameterName(L"g_fAlphaMultiplier"), &alphaMultiplier, true);
+    frondMaterial->SetFloatParameter(L"g_fAlphaMultiplier", &alphaMultiplier, true);
     frondMaterial->SetParameter(L"g_vRotationTrigValues", rotationTrigValues, true);
     frondMaterial->SetParameter(L"g_vColorMultiplier", colorMultiplier, true);
-    frondMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), &irradianceParams, true);
-    leafMeshMaterial->SetFloatParameter(ParameterName(L"g_fWindMatrixOffset"), &windMatrixOffset, true);
+    frondMaterial->SetVector4ArrayParameter(L"g_mIrradianceParams", &irradianceParams, true);
+    leafMeshMaterial->SetFloatParameter(L"g_fWindMatrixOffset", &windMatrixOffset, true);
     leafMeshMaterial->SetParameter(L"g_vLightDir", lightDirection, true);
     leafMeshMaterial->SetParameter(L"g_vLightDiffuse", lightDiffuse, true);
-    leafMeshMaterial->SetFloatParameter(ParameterName(L"g_fTreeScale"), &treeScale, true);
+    leafMeshMaterial->SetFloatParameter(L"g_fTreeScale", &treeScale, true);
     leafMeshMaterial->SetParameter(L"g_vTreePos", treePos, true);
     leafMeshMaterial->SetParameter(L"g_vRotationTrigValues", rotationTrigValues, true);
-    leafMeshMaterial->SetFloatParameter(ParameterName(L"g_fAlphaMultiplier"), &alphaMultiplier, true);
-    leafMeshMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), &irradianceParams, true);
+    leafMeshMaterial->SetFloatParameter(L"g_fAlphaMultiplier", &alphaMultiplier, true);
+    leafMeshMaterial->SetVector4ArrayParameter(L"g_mIrradianceParams", &irradianceParams, true);
     leafMeshMaterial->SetParameter(L"g_vLeafAngleScalars", leafAngleScalars, true);
     leafMeshMaterial->SetParameter(L"g_vColorMultiplier", colorMultiplier, true);
-    leafCardMaterial->SetFloatParameter(ParameterName(L"g_fWindMatrixOffset"), &windMatrixOffset, true);
+    leafCardMaterial->SetFloatParameter(L"g_fWindMatrixOffset", &windMatrixOffset, true);
     leafCardMaterial->SetParameter(L"g_vCameraAngles", SpeedTree::CameraAngles, true);
     leafCardMaterial->SetParameter(L"g_vLightDir", lightDirection, true);
     leafCardMaterial->SetParameter(L"g_vLightDiffuse", lightDiffuse, true);
-    leafCardMaterial->SetFloatParameter(ParameterName(L"g_fTreeScale"), &treeScale, true);
+    leafCardMaterial->SetFloatParameter(L"g_fTreeScale", &treeScale, true);
     leafCardMaterial->SetParameter(L"g_vTreePos", treePos, true);
     leafCardMaterial->SetParameter(L"g_vRotationTrigValues", rotationTrigValues, true);
-    leafCardMaterial->SetFloatParameter(ParameterName(L"g_fAlphaMultiplier"), &alphaMultiplier, true);
-    leafCardMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), &irradianceParams, true);
+    leafCardMaterial->SetFloatParameter(L"g_fAlphaMultiplier", &alphaMultiplier, true);
+    leafCardMaterial->SetVector4ArrayParameter(L"g_mIrradianceParams", &irradianceParams, true);
     leafCardMaterial->SetParameter(L"g_vLeafAngleScalars", leafAngleScalars, true);
     leafCardMaterial->SetParameter(L"g_vColorMultiplier", colorMultiplier, true);
     branchMaterial->SetParameter(L"g_vMaterialAmbient", branchAmbient, true);
     branchMaterial->SetParameter(L"g_vMaterialDiffuse", branchDiffuse, true);
     branchMaterial->SetParameter(L"g_vDiffuseScale", branchDiffuseScale, true);
-    branchMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
+    branchMaterial->SetFloatParameter(L"g_fLeafLightingAdjust", &leafLightingAdjust, true);
     frondMaterial->SetParameter(L"g_vMaterialAmbient", frondAmbient, true);
     frondMaterial->SetParameter(L"g_vMaterialDiffuse", frondDiffuse, true);
     frondMaterial->SetParameter(L"g_vDiffuseScale", frondDiffuseScale, true);
-    frondMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
+    frondMaterial->SetFloatParameter(L"g_fLeafLightingAdjust", &leafLightingAdjust, true);
     leafMeshMaterial->SetParameter(L"g_vMaterialAmbient", leafMeshAmbient, true);
     leafMeshMaterial->SetParameter(L"g_vMaterialDiffuse", leafMeshDiffuse, true);
     leafMeshMaterial->SetParameter(L"g_vDiffuseScale", leafMeshDiffuseScale, true);
-    leafMeshMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
+    leafMeshMaterial->SetFloatParameter(L"g_fLeafLightingAdjust", &leafLightingAdjust, true);
     leafCardMaterial->SetParameter(L"g_vMaterialAmbient", leafCardAmbient, true);
     leafCardMaterial->SetParameter(L"g_vMaterialDiffuse", leafCardDiffuse, true);
     leafCardMaterial->SetParameter(L"g_vDiffuseScale", leafCardDiffuseScale, true);
-    leafCardMaterial->SetFloatParameter(ParameterName(L"g_fLeafLightingAdjust"), &leafLightingAdjust, true);
+    leafCardMaterial->SetFloatParameter(L"g_fLeafLightingAdjust", &leafLightingAdjust, true);
     return true;
 }
 
@@ -3573,13 +3568,12 @@ void SpeedTreeForest::BuildBillboards(bool all)
     billboardMaterial->SetParameter(L"g_vLightDiffuse", model->lightDiffuse, true);
     billboardMaterial->SetParameter(L"g_vCameraAngles", SpeedTree::CameraAngles, true);
     billboardMaterial->SetParameter(L"g_vLightDir", model->lightDirection, true);
-    billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBNormals"), model->billboardNormals, true);
-    billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBBinormals"), model->billboardBinormals, true);
-    billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBTangents"), model->billboardTangents, true);
-    billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_v360TexCoords"), &model->library->billboardTexCoords,
-                                                true);
+    billboardMaterial->SetMatrixParameter(L"g_amBBNormals", model->billboardNormals, true);
+    billboardMaterial->SetMatrixParameter(L"g_amBBBinormals", model->billboardBinormals, true);
+    billboardMaterial->SetMatrixParameter(L"g_amBBTangents", model->billboardTangents, true);
+    billboardMaterial->SetVector4ArrayParameter(L"g_v360TexCoords", &model->library->billboardTexCoords, true);
     ECBase::ECDynArray<Math::VectorUA4f> *irradiance = &modelGroups[0]->model->irradianceParams;
-    billboardMaterial->SetVector4ArrayParameter(ParameterName(L"g_mIrradianceParams"), irradiance, true);
+    billboardMaterial->SetVector4ArrayParameter(L"g_mIrradianceParams", irradiance, true);
     CSpeedTreeRT::SMapBank maps;
     first->model->GetMapBank(maps);
 

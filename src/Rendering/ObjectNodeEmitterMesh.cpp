@@ -449,7 +449,7 @@ bool GraphicsStructures::ObjectNodeEmitter::SetVector4ArrayParameter(ECBase::ECS
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetVector4ArrayParameter(name, array, false);
+        instance->SetVector4ArrayParameter(*name, array, false);
         return true;
     }
     return false;
@@ -460,7 +460,7 @@ unsigned char GraphicsStructures::ObjectNodeEmitter::SetFloatParameter(ECBase::E
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetFloatParameter(name, &value, false);
+        instance->SetFloatParameter(*name, &value, false);
         return 1;
     }
     return 0;

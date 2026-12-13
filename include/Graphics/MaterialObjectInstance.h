@@ -165,9 +165,9 @@ class MaterialObjectInstance : public IMemoryFootprint
     void RemoveMatrixParameter(const ECBase::ECString *name);                                     // 0x004F3EC0
     void RemoveVector4ArrayParameter(const ECBase::ECString *name);                               // 0x004F3E40
     void RemoveTextureParameter(const ECBase::ECString *name);                                    // 0x004F4CC0
-    void SetFloatParameter(const ECBase::ECString *name, float *value,
+    void SetFloatParameter(const ECBase::ECString &name, float *value,
                            bool byReference); // 0x004F3FE0
-    void SetMatrixParameter(const ECBase::ECString *name, const float *value,
+    void SetMatrixParameter(const ECBase::ECString &name, const float *value,
                             bool byReference); // 0x004F40B0
     void SetParameter(const ECBase::ECString &name, const Math::VectorUA4f &value,
                       bool byRef);                                                          // 0x004F3F40
@@ -176,7 +176,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     Multithreading::SynchSafePointer<MaterialObject> *GetMaterialObject(); // 0x006EF100 (folded Stub::GetAddress_0x4)
     void ClearParameters();                                                // 0x004F4A60
     ECBase::ECDynArray<Math::VectorUA4f> *GetVector4ArrayParameter(const ECBase::ECString *name); // 0x004F41D0
-    void SetVector4ArrayParameter(const ECBase::ECString *name, ECBase::ECDynArray<Math::VectorUA4f> *values,
+    void SetVector4ArrayParameter(const ECBase::ECString &name, ECBase::ECDynArray<Math::VectorUA4f> *values,
                                   bool byReference); // 0x004F4780
     bool RenderPasses(Batch *batch, Renderer::RenderContext *context, int instanceCount, MaterialPass *pass,
                       unsigned int index); // 0x004F4AC0 (pass: PreparePassBlock's and Apply's)
@@ -212,10 +212,3 @@ class MaterialObjectInstance : public IMemoryFootprint
 };
 
 } // namespace Graphics
-
-// A float material parameter set by name (the gore thresholds).
-__forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *instance, const ECBase::ECString &name,
-                                    float *value)
-{
-    instance->SetFloatParameter(&name, value, false);
-}

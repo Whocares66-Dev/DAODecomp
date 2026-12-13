@@ -283,7 +283,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
             if (remove)
                 instance->RemoveVector4ArrayParameter(name);
             else
-                instance->SetVector4ArrayParameter(name, it.valid ? m.ValuePtr(it) : &m.defaultValue, false);
+                instance->SetVector4ArrayParameter(*name, it.valid ? m.ValuePtr(it) : &m.defaultValue, false);
         }
     }
     {
@@ -307,7 +307,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
             if (remove)
                 instance->RemoveFloatParameter(name);
             else
-                instance->SetFloatParameter(name, it.valid ? m.ValuePtr(it) : &m.defaultValue, false);
+                instance->SetFloatParameter(*name, it.valid ? m.ValuePtr(it) : &m.defaultValue, false);
         }
     }
     {
@@ -319,7 +319,7 @@ void Morph::NodeInfo::ApplyMaterialParams(Graphics::MaterialObjectInstance *inst
             if (remove)
                 instance->RemoveMatrixParameter(name);
             else
-                instance->SetMatrixParameter(name, static_cast<const float *>(m.Value(it)), false);
+                instance->SetMatrixParameter(*name, static_cast<const float *>(m.Value(it)), false);
         }
     }
 }

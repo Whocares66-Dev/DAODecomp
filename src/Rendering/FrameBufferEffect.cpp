@@ -157,7 +157,7 @@ float *Renderer::FrameBufferFilter::SetFloatParameter(const ECBase::ECString *na
 {
     if (enabled && ownsMaterial)
     {
-        material->SetFloatParameter(name, &initial, false);
+        material->SetFloatParameter(*name, &initial, false);
         return material->GetFloatParameter(name);
     }
     return 0;

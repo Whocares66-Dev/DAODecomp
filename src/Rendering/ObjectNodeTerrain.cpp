@@ -57,7 +57,7 @@ unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(ECBase::E
 {
     if (materialInstance == 0)
         return false;
-    materialInstance->SetFloatParameter(name, &value, false);
+    materialInstance->SetFloatParameter(*name, &value, false);
     return true;
 }
 
@@ -76,7 +76,7 @@ bool GraphicsStructures::ObjectNodeTerrain::SetVector4ArrayParameter(ECBase::ECS
 {
     if (materialInstance == 0)
         return false;
-    materialInstance->SetVector4ArrayParameter(name, array, false);
+    materialInstance->SetVector4ArrayParameter(*name, array, false);
     return true;
 }
 
@@ -85,7 +85,7 @@ bool GraphicsStructures::ObjectNodeTerrain::SetMatrixParameter(ECBase::ECString 
 {
     if (materialInstance == 0)
         return false;
-    materialInstance->SetMatrixParameter(name, matrix, false);
+    materialInstance->SetMatrixParameter(*name, matrix, false);
     return true;
 }
 

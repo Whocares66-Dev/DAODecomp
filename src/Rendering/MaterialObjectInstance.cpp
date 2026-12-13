@@ -660,7 +660,7 @@ void Graphics::MaterialObjectInstance::SetParameter(const ECBase::ECString &name
 // From
 // src/Rendering/0x004F3FE0_Graphics_MaterialObjectInstance_SetFloatParameter.cpp
 // FUNCTION: 0x004F3FE0
-void Graphics::MaterialObjectInstance::SetFloatParameter(const ECBase::ECString *name, float *value, bool byReference)
+void Graphics::MaterialObjectInstance::SetFloatParameter(const ECBase::ECString &name, float *value, bool byReference)
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
     unsigned int id = names->GetOrAddId(name);
@@ -681,7 +681,7 @@ void Graphics::MaterialObjectInstance::SetFloatParameter(const ECBase::ECString 
 // From
 // src/Rendering/0x004F40B0_Graphics_MaterialObjectInstance_SetMatrixParameter.cpp
 // FUNCTION: 0x004F40B0
-void Graphics::MaterialObjectInstance::SetMatrixParameter(const ECBase::ECString *name, const float *value,
+void Graphics::MaterialObjectInstance::SetMatrixParameter(const ECBase::ECString &name, const float *value,
                                                           bool byReference)
 {
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
@@ -760,7 +760,7 @@ void Graphics::MaterialStateOverride::SetOpacity(float opacity)
         opacityValue = instance->GetFloatParameter(&s_opacityMultiplierName);
         if (opacityValue == 0)
         {
-            instance->SetFloatParameter(&s_opacityMultiplierName, &opacity, false);
+            instance->SetFloatParameter(s_opacityMultiplierName, &opacity, false);
             opacityValue = instance->GetFloatParameter(&s_opacityMultiplierName);
             return;
         }
@@ -846,7 +846,7 @@ void Graphics::MaterialObjectInstance::SetLightmapOffsetAndScale(const Math::Vec
 }
 
 // FUNCTION: 0x004F4780
-void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::ECString *name,
+void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::ECString &name,
                                                                 ECBase::ECDynArray<Math::VectorUA4f> *value,
                                                                 bool byReference)
 {
@@ -861,7 +861,7 @@ void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(const ECBase::EC
     }
     Vector4Array *val = value;
     Vector4ArrayProvider *provider = CreateVector4ArrayProvider(val, byReference);
-    Vector4Array *def = GetMaterialObjectHandle()->Get()->FindVector4ArrayParameter(name);
+    Vector4Array *def = GetMaterialObjectHandle()->Get()->FindVector4ArrayParameter(&name);
     if (def != 0)
     {
         unsigned int defSize = def->InlineSize();
@@ -1306,7 +1306,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 const ECBase::ECString *name = names->GetName(source->vector4ArrayProviders.Key(cursor));
-                SetVector4ArrayParameter(name, provider->Get(), false);
+                SetVector4ArrayParameter(*name, provider->Get(), false);
             }
             values.Next(cursor);
         }
@@ -1324,7 +1324,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 const ECBase::ECString *name = names->GetName(source->floatProviders.Key(cursor));
-                SetFloatParameter(name, provider->Get(), false);
+                SetFloatParameter(*name, provider->Get(), false);
             }
             values.Next(cursor);
         }
@@ -1342,7 +1342,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 const ECBase::ECString *name = names->GetName(source->matrixProviders.Key(cursor));
-                SetMatrixParameter(name, provider->Get()->m, false);
+                SetMatrixParameter(*name, provider->Get()->m, false);
             }
             values.Next(cursor);
         }

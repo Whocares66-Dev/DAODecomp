@@ -142,7 +142,7 @@ bool ObjectNodeMesh::SetVector4ArrayParameter(ECBase::ECString *name, ECBase::EC
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetVector4ArrayParameter(name, array, false);
+        instance->SetVector4ArrayParameter(*name, array, false);
         return true;
     }
     return false;
@@ -154,7 +154,7 @@ unsigned char ObjectNodeMesh::SetFloatParameter(ECBase::ECString *name, float va
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->SetFloatParameter(name, &value, false);
+        instance->SetFloatParameter(*name, &value, false);
         return 1;
     }
     return 0;
