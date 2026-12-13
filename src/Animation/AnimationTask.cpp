@@ -45,6 +45,13 @@ namespace Animation
 {
 static unsigned int g_randomWaveSeed;
 
+static inline float RandomWaveSample()
+{
+    g_randomWaveSeed = g_randomWaveSeed * 0x343fd + 0x269ec3;
+    const int sample = (g_randomWaveSeed >> 16) & 0x7fff;
+    return sample * (2.0f / 32767.0f) - 1.0f;
+}
+
 // FUNCTION: 0x008155D0 Animation::RandomWaveController<float>::`scalar deleting destructor'
 
 // FUNCTION: 0x008155F0
@@ -52,23 +59,15 @@ template <class T>
 RandomWaveController<T>::RandomWaveController(T *target, T *base, T variation, T period, T periodDelta)
 {
     this->base = *base;
-    unsigned int a = g_randomWaveSeed * 0x343fd + 0x269ec3;
     this->variation = variation;
     this->period = period;
     this->periodDelta = periodDelta;
     this->time = 0.0;
     this->target = target;
-    int r = (a >> 16) & 0x7fff;
-    a = a * 0x343fd + 0x269ec3;
-    double len = (float)(r * 6.103701889514923e-05 - 1.0) * periodDelta + period;
-    r = (a >> 16) & 0x7fff;
-    a = a * 0x343fd + 0x269ec3;
-    g_randomWaveSeed = a;
-    int r3 = (a >> 16) & 0x7fff;
-    this->length = len;
-    double amp = (double)variation * this->base;
-    this->fromValue = (float)(r * 6.103701889514923e-05 - 1.0) * amp + this->base;
-    this->toValue = (float)(6.103701889514923e-05 * (float)r3 - 1.0) * amp + this->base;
+    this->length = RandomWaveSample() * periodDelta + period;
+    double amplitude = variation * this->base;
+    this->fromValue = RandomWaveSample() * amplitude + this->base;
+    this->toValue = RandomWaveSample() * amplitude + this->base;
 }
 
 // From src/Animation/0x008156E0_Animation_RandomWaveController_Update.cpp
@@ -78,21 +77,15 @@ template <class T> void RandomWaveController<T>::Update(double delta)
     this->time = delta + this->time;
     if (this->time > this->length)
     {
-        unsigned int a = g_randomWaveSeed * 0x343fd + 0x269ec3;
         this->time = 0.0;
-        int r1 = (a >> 16) & 0x7fff;
-        a = a * 0x343fd + 0x269ec3;
-        g_randomWaveSeed = a;
-        int r2 = (a >> 16) & 0x7fff;
-        float f1 = (float)((double)r1 * 6.103701889514923e-05 - 1.0);
-        this->length = f1 * this->periodDelta + this->period;
+        this->length = RandomWaveSample() * this->periodDelta + this->period;
         this->fromValue = this->toValue;
-        float g = (float)(6.103701889514923e-05 * (float)r2 - 1.0);
-        this->toValue = this->variation * this->base * g + this->base;
+        this->toValue = this->variation * this->base * RandomWaveSample() + this->base;
         *this->target = this->fromValue;
         return;
     }
-    float f = (float)(this->time / this->length);
+    float f = this->time / this->length;
+    // The original tests both bounds in this order, so the interpolation fraction is always zero.
     f = (f > 1.0f && f < 0.0f) ? f : 0.0f;
     float s = f * f * (3.0 - 2.0 * f);
     float v = (1.0 - s) * this->fromValue + this->toValue * s;
