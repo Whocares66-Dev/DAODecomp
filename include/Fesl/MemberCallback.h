@@ -26,7 +26,7 @@ struct MemberCallback
 
     // A plain-function callback: the descriptor is cleared, then the function
     // goes in the first storage word (0x00424EC0, 0x00424F80).
-    __forceinline explicit MemberCallback(void(__cdecl *callback)(TxnPacket *, void *))
+    explicit MemberCallback(void(__cdecl *callback)(TxnPacket *, void *))
     {
         dispatch = 0;
         receiver = 0;
@@ -34,7 +34,7 @@ struct MemberCallback
         storage.contextPlain = callback;
     }
 
-    __forceinline void Clear()
+    void Clear()
     {
         dispatch = 0;
         receiver = 0;
@@ -42,13 +42,13 @@ struct MemberCallback
     }
 
     // Clears the bound receiver and member pointer as one block, then the whole descriptor (the slots of 0x0042FA30).
-    __forceinline void Reset()
+    void Reset()
     {
         memset(&receiver, 0, sizeof(receiver) + sizeof(storage));
         Clear();
     }
 
-    __forceinline void Init(Dispatch d, void *owner, const void *cb, size_t sz)
+    void Init(Dispatch d, void *owner, const void *cb, size_t sz)
     {
         MemberCallback temporary;
         memset(temporary.storage.words, 0, sizeof(temporary.storage.words));
@@ -60,7 +60,7 @@ struct MemberCallback
 
     // Builds the descriptor in place: dispatch thunk, receiver, cleared words, then the member pointer
     // (the error-queue callbacks of 0x00439640, the transactor's 0x00438420 and 0x00438470).
-    __forceinline MemberCallback(Dispatch d, void *owner, const void *cb, size_t sz)
+    MemberCallback(Dispatch d, void *owner, const void *cb, size_t sz)
     {
         dispatch = d;
         receiver = owner;
@@ -69,13 +69,12 @@ struct MemberCallback
     }
 
     template <class Receiver, class Context>
-    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(TxnPacket *, Context *))
+    MemberCallback(Receiver *owner, void (Receiver::*callback)(TxnPacket *, Context *))
     {
         Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }
 
-    template <class Receiver>
-    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(TxnPacket *, int))
+    template <class Receiver> MemberCallback(Receiver *owner, void (Receiver::*callback)(TxnPacket *, int))
     {
         Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }
