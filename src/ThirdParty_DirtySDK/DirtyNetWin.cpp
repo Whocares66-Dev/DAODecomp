@@ -351,24 +351,28 @@ void SocketIdle(SocketState *state)
     NetCritLeave(0);
 }
 
+static inline void SocketSetRecvTime(char *stamp, unsigned int tick)
+{
+    // DirtySDK stores the receive tick in the first four bytes of IPv4 sin_zero.
+    stamp[3] = tick;
+    tick >>= 8;
+    stamp[2] = tick;
+    tick >>= 8;
+    stamp[1] = tick;
+    tick >>= 8;
+    stamp[0] = tick;
+}
+
 // FUNCTION: 0x00448710
 static void SocketRecvDone(SocketRec *sock)
 {
     if (sock->type != SOCK_STREAM)
     {
-        unsigned int tick = NetTick();
-        unsigned char *stamp = (unsigned char *)((sockaddr_in *)&sock->recvAddr)->sin_zero;
-        stamp[3] = tick;
-        tick >>= 8;
-        stamp[2] = tick;
-        tick >>= 8;
-        stamp[1] = tick;
-        tick >>= 8;
-        stamp[0] = tick;
+        SocketSetRecvTime(((sockaddr_in *)&sock->recvAddr)->sin_zero, NetTick());
     }
-    if (sock->callLast != (unsigned int)-1 && sock->callback != 0 && (sock->callMask & 2) != 0)
+    if (sock->callLast != UINT_MAX && sock->callback != 0 && (sock->callMask & 2) != 0)
     {
-        sock->callLast = (unsigned int)-1;
+        sock->callLast = UINT_MAX;
         sock->callback(sock, 0, sock->callRef);
         sock->callLast = NetTick();
     }
@@ -729,15 +733,7 @@ int __cdecl SocketRecvfrom(SocketRec *sock, char *buffer, int length, int flags,
             result = recvfrom(s, buffer, length, 0, from, fromLength);
             if (result > 0)
             {
-                unsigned int tick = NetTick();
-                unsigned char *p = (unsigned char *)((sockaddr_in *)from)->sin_zero;
-                p[3] = tick;
-                tick >>= 8;
-                p[2] = tick;
-                tick >>= 8;
-                p[1] = tick;
-                tick >>= 8;
-                p[0] = tick;
+                SocketSetRecvTime(((sockaddr_in *)from)->sin_zero, NetTick());
             }
         }
         else
@@ -977,15 +973,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
                 pSocket->recvLen = iData1;
                 memcpy(pSocket->recvBuf, pData2, iData1);
                 memcpy(&pSocket->recvAddr, pData3, sizeof(pSocket->recvAddr));
-                unsigned int tick = NetTick();
-                unsigned char *p = (unsigned char *)((sockaddr_in *)&pSocket->recvAddr)->sin_zero;
-                p[3] = tick;
-                tick >>= 8;
-                p[2] = tick;
-                tick >>= 8;
-                p[1] = tick;
-                tick >>= 8;
-                p[0] = tick;
+                SocketSetRecvTime(((sockaddr_in *)&pSocket->recvAddr)->sin_zero, NetTick());
                 NetCritLeave(&pSocket->crit);
                 if (pSocket->callback != 0 && (pSocket->callMask & 2) != 0)
                 {
