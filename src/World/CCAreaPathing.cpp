@@ -42,8 +42,6 @@ extern const float kAreaPathingWalkMargin = 0.5f; // 0x00B1B7B8
 extern const float kAreaPathingZero = 0.0f;       // 0x00B1B7BC
 
 unsigned int g_randomSymmetricSeed;
-extern "C" void _ReadBarrier();
-#pragma intrinsic(_ReadBarrier)
 
 static inline int RandomRange(int low, int high)
 {
@@ -312,20 +310,17 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
 {
     if (!path)
     {
-        _ReadBarrier();
         return false;
     }
 
     float radialStep = GetGridCellSize() * 0.5;
-    float zero = 0.0f;
-    if (radialStep <= zero)
+    if (radialStep <= 0.0f)
     {
         result->v = start->v;
-        _ReadBarrier();
         return false;
     }
 
-    Vector3f forward = Vector3::Normalized(Vector3f(direction->x, direction->y, zero));
+    Vector3f forward = Vector3::Normalized(Vector3f(direction->x, direction->y, 0.0f));
     float initialRadius = maxDistance >= radialStep ? radialStep : maxDistance;
     float y = start->y;
     float x = start->x;
@@ -335,18 +330,10 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
     origin.y = y;
     origin.z = z;
 
-    float radius = initialRadius;
-    double limit = maxDistance;
-    if (!(radius <= maxDistance))
-    {
-        _ReadBarrier();
-        return false;
-    }
-
-    const double stepNumerator = radialStep * 360.0;
     const double degreesToRadians = 0.01745328f;
-    for (;;)
+    for (float radius = initialRadius; radius <= maxDistance; radius += radialStep)
     {
+        const double stepNumerator = radialStep * 360.0;
         int angularStep = __max(5, __min(120, static_cast<int>(stepNumerator / (radius * 8.0))));
         int jitter = RandomRange(-45, 14);
         int angle = 0;
@@ -394,12 +381,8 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Math::Vector4f *direct
             }
             angle += angularStep;
         } while (angle < 180);
-        radius += radialStep;
-        if (!(radius <= limit))
-        {
-            return false;
-        }
     }
+    return false;
 }
 
 // FUNCTION: 0x0073E370
