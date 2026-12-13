@@ -894,13 +894,9 @@ namespace Fesl
 int Fesl::TagFieldReader::Serialize(TagArchive *archive)
 {
     archive->WriteUInt16(GetCount());
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    AllocatorImpl *allocator = DAT_00C1D9E0;
+    AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     char *key = static_cast<char *>(allocator->vf07_Allocate(GetKeyBufferSize(), 2));
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    allocator = DAT_00C1D9E0;
+    allocator = Fesl::Allocator::GetInstance();
     char *value = static_cast<char *>(allocator->vf07_Allocate(GetValueBufferSize(), 2));
     const char *it = GetPrefix();
     while (ReadNextField(&it, key, GetKeyBufferSize()))
@@ -909,12 +905,8 @@ int Fesl::TagFieldReader::Serialize(TagArchive *archive)
         GetStringField(key, value, GetValueBufferSize());
         archive->WriteString(value);
     }
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(key, 2);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(value, 2);
+    Fesl::Allocator::GetInstance()->vf08_Free(key, 2);
+    Fesl::Allocator::GetInstance()->vf08_Free(value, 2);
     return archive->stream->error;
 }
 
@@ -923,13 +915,9 @@ int Fesl::TagFieldReader::Deserialize(TagArchive *archive)
 {
     unsigned short count = 0;
     archive->ReadUInt16(&count);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    AllocatorImpl *allocator = DAT_00C1D9E0;
+    AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     char *key = static_cast<char *>(allocator->vf07_Allocate(GetKeyBufferSize(), 2));
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    allocator = DAT_00C1D9E0;
+    allocator = Fesl::Allocator::GetInstance();
     char *value = static_cast<char *>(allocator->vf07_Allocate(GetValueBufferSize(), 2));
     for (unsigned short i = 0; i < count; ++i)
     {
@@ -937,12 +925,8 @@ int Fesl::TagFieldReader::Deserialize(TagArchive *archive)
         archive->ReadString(value, GetValueBufferSize());
         SetStringField(key, value);
     }
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(key, 2);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(value, 2);
+    Fesl::Allocator::GetInstance()->vf08_Free(key, 2);
+    Fesl::Allocator::GetInstance()->vf08_Free(value, 2);
     return archive->stream->error;
 }
 
@@ -1506,9 +1490,7 @@ void Fesl::DebugImpl::FUN_0041DDF0(unsigned size)
 {
     vf28();
     bufferSize = (size & ~7) + 128;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    buffer = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(bufferSize, 0));
+    buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(bufferSize, 0));
     memset(buffer, 0, bufferSize);
 }
 
@@ -1517,9 +1499,7 @@ bool Fesl::DebugImpl::vf28()
 {
     if (buffer)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(buffer, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(buffer, 0);
         buffer = 0;
         bufferSize = 0;
         return true;
@@ -2160,16 +2140,12 @@ __forceinline void ClubManagerParametersImpl::AttributeList::Assign(const char *
     typedef char AttributeName[64];
     if (storage && size != count)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(storage, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(storage, 0);
         storage = 0;
     }
     if (strings && size > 0)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        storage = DAT_00C1D9E0->vf07_Allocate(size * (sizeof(char *) + sizeof(AttributeName)), 0);
+        storage = Fesl::Allocator::GetInstance()->vf07_Allocate(size * (sizeof(char *) + sizeof(AttributeName)), 0);
         for (unsigned i = 0; i < size; ++i)
         {
             Names()[i] = static_cast<char *>(storage) + size * sizeof(char *) + i * sizeof(AttributeName);
@@ -2227,16 +2203,12 @@ ClubManagerParametersImpl::~ClubManagerParametersImpl() throw()
 {
     if (clubAttributes.storage)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(clubAttributes.storage, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(clubAttributes.storage, 0);
         clubAttributes.storage = 0;
     }
     if (clubMemberAttributes.storage)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(clubMemberAttributes.storage, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(clubMemberAttributes.storage, 0);
         clubMemberAttributes.storage = 0;
     }
 }
@@ -2688,9 +2660,7 @@ void TxnPacket::Reset()
             do
             {
                 Chunk *next = p->next;
-                if (!DAT_00C1D9E0)
-                    printf("no FESL allocator defined\n");
-                DAT_00C1D9E0->vf08_Free(p, 3);
+                Fesl::Allocator::GetInstance()->vf08_Free(p, 3);
                 p = next;
             } while (p);
         }
@@ -2726,16 +2696,14 @@ void TxnPacket::FUN_0041FA20(size_t size)
 {
     if (first)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        Chunk *node = static_cast<Chunk *>(DAT_00C1D9E0->vf07_Allocate(size + sizeof(Chunk), 3));
+        Chunk *node = ::new (Fesl::Allocator::GetInstance()->vf07_Allocate(size + sizeof(Chunk), 3)) Chunk;
         node->next = 0;
         node->size = size;
         node->used = 0;
         last->next = node;
         last = node;
         data = node->Data();
-        memset(node + 1, 0, size);
+        memset(node->Data(), 0, size);
         capacity += size;
         ++chunkCount;
     }
@@ -2748,9 +2716,7 @@ void TxnPacket::FUN_0041FA90(unsigned size)
         size = GetFragmentationSize();
     capacity = size;
     length = 0;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    first = static_cast<Chunk *>(DAT_00C1D9E0->vf07_Allocate(capacity + sizeof(Chunk), 3));
+    first = ::new (Fesl::Allocator::GetInstance()->vf07_Allocate(capacity + sizeof(Chunk), 3)) Chunk;
     last = first;
     first->next = 0;
     first->size = capacity;
@@ -2803,7 +2769,7 @@ char *TxnPacket::FUN_0041FB90(char *destination, int unused)
     while (chunk)
     {
         Chunk *next = chunk->next;
-        memcpy(destination + offset, chunk + 1, chunk->used);
+        memcpy(destination + offset, chunk->Data(), chunk->used);
         offset += chunk->used;
         chunk = next;
     }
@@ -2920,9 +2886,7 @@ void TxnPacket::Clear()
         while (n)
         {
             Chunk *nx = n->next;
-            if (!DAT_00C1D9E0)
-                printf("no FESL allocator defined\n");
-            DAT_00C1D9E0->vf08_Free(n, 3);
+            Fesl::Allocator::GetInstance()->vf08_Free(n, 3);
             n = nx;
         }
         capacity = first->size;
@@ -3064,9 +3028,7 @@ found:
 // FUNCTION: 0x00420170
 static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val, int valSize)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    char *tmp = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(valSize + 0x200, 2));
+    char *tmp = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(valSize + 0x200, 2));
     if (!val)
     {
         DirtySDK::TagFieldDelete(dst, key);
@@ -3119,9 +3081,7 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
         *p++ = '"';
     *p = '\0';
     int res = FUN_0041FEB0(dst, dstSize, tmp);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(tmp, 2);
+    Fesl::Allocator::GetInstance()->vf08_Free(tmp, 2);
     return res;
 }
 
@@ -3130,10 +3090,9 @@ namespace Fesl
 // FUNCTION: 0x004202F0
 bool TxnPacket::GetBinaryField(const char *key, char *out, int size)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
+    Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     unsigned n = ((size + 2u) / 3) * 4 + 1;
-    char *buf = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(n, 2));
+    char *buf = static_cast<char *>(allocator->vf07_Allocate(n, 2));
     if (!buf)
     {
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
@@ -3142,14 +3101,10 @@ bool TxnPacket::GetBinaryField(const char *key, char *out, int size)
     if (GetString(key, buf, n))
     {
         DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out);
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(buf, 2);
+        Fesl::Allocator::GetInstance()->vf08_Free(buf, 2);
         return true;
     }
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(buf, 2);
+    Fesl::Allocator::GetInstance()->vf08_Free(buf, 2);
     return false;
 }
 
@@ -3326,10 +3281,9 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
     if (source->first && source->first != source->last)
     {
         unsigned length = source->length;
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
+        Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
         unsigned size = length + 1;
-        out->payload = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 2));
+        out->payload = static_cast<char *>(allocator->vf07_Allocate(size, 2));
         source->GetTxnName(out->payload, length);
         out->payload[length] = 0;
         out->size = size;
@@ -3581,9 +3535,7 @@ void IntrusiveList::Clear()
     while (node)
     {
         Node *next = node->next;
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(node, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(node, 0);
         node = next;
     }
     count = 0;
@@ -3594,9 +3546,7 @@ void IntrusiveList::Clear()
 // FUNCTION: 0x00420DC0
 inline void *IntrusiveList::Append(unsigned payloadSize)
 {
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    Node *node = static_cast<Node *>(DAT_00C1D9E0->vf07_Allocate(payloadSize + sizeof(Node), 0));
+    Node *node = ::new (Fesl::Allocator::GetInstance()->vf07_Allocate(payloadSize + sizeof(Node), 0)) Node;
     node->next = 0;
     if (!tail)
         head = node;
@@ -3613,9 +3563,7 @@ void IntrusiveList::PopFront()
     if (head)
     {
         Node *next = head->next;
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(head, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(head, 0);
         head = next;
         if (!next)
             tail = 0;
@@ -4511,9 +4459,7 @@ Fesl::DebugImpl::DebugImpl()
     flushCallback = NoOp;
     unk0C = 0;
     bufferSize = 0x400;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    buffer = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(bufferSize, 0));
+    buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(bufferSize, 0));
     memset(buffer, 0, bufferSize);
     DirtySDK::NetCritInit(&crit, "PlasmaLoggingCrit");
     enabled = true;
@@ -4536,9 +4482,7 @@ Fesl::DebugImpl::~DebugImpl() throw()
 {
     if (buffer)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(buffer, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(buffer, 0);
         buffer = 0;
         bufferSize = 0;
     }
@@ -5704,10 +5648,9 @@ void TxnPacket::FUN_004248C0(const char *key, const char *value, int size)
 void TxnPacket::SetBinaryField(const char *key, const unsigned char *value, unsigned size)
 {
     unsigned encodedSize = ((size + 2) / 3) * 4;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
+    Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     unsigned capacity = encodedSize + 1;
-    char *encoded = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 2));
+    char *encoded = static_cast<char *>(allocator->vf07_Allocate(capacity, 2));
     if (!encoded)
     {
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
@@ -5715,9 +5658,7 @@ void TxnPacket::SetBinaryField(const char *key, const unsigned char *value, unsi
     }
     DirtySDK::Base64Encode(size, value, encoded);
     FUN_004248C0(key, encoded, capacity);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(encoded, 2);
+    Fesl::Allocator::GetInstance()->vf08_Free(encoded, 2);
 }
 
 } // namespace Fesl
@@ -5782,21 +5723,16 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
         block = memory ? new (memory) Fesl::TransactionPayload : 0;
         req->block = block;
         block->expectedSize = transactionTransport->vf24(msg);
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        block->data = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(block->expectedSize + 4, 1));
+        block->data = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(block->expectedSize + 4, 1));
     }
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
+    Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
     unsigned capacity = msg->capacity;
-    char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
+    char *text = static_cast<char *>(allocator->vf07_Allocate(capacity, 0));
     msg->GetString("data", text, msg->capacity);
     unsigned encodedLength = strlen(text);
     DirtySDK::Base64Decode(encodedLength, text, block->data + block->size);
     block->size += (encodedLength >> 2) * 3;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(text, 0);
+    Fesl::Allocator::GetInstance()->vf08_Free(text, 0);
     if (block->size < block->expectedSize)
         return false;
     Fesl::FeslAriesPacket result(msg->messageType, msg->flags & 0xdfffffff);
@@ -7784,11 +7720,9 @@ void Fesl::Debug::Init()
 {
     if (!DAT_00C1D9E8)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
+        if (Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance())
         {
-            void *p = DAT_00C1D9E0->vf07_Allocate(sizeof(DebugImpl), 0);
+            void *p = allocator->vf07_Allocate(sizeof(DebugImpl), 0);
             if (p)
                 DAT_00C1D9E8 = new (p) DebugImpl;
             else
@@ -8982,9 +8916,7 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
     using Fesl::TxnPacket;
     unsigned length = input->GetLength();
     unsigned encoded = ((length + 2) / 3) * 4;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    char *buf = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(encoded + 1, 0));
+    char *buf = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(encoded + 1, 0));
     if (input->HasChunks())
     {
         memset(buf, 0, encoded + 1);
@@ -8995,9 +8927,7 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
     TxnPacket fragment(*input);
     fragment.SetFlags(transactionTransport->vf18(&fragment, 1, 1));
     unsigned size = DAT_00C1DA08->GetFrameworkParameters()->GetPacketFragmentationSize();
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
+    char *text = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 0));
     fragment.AttachBuffer(text, size);
     unsigned pos = 0;
     unsigned limit = size - 32;
@@ -9016,12 +8946,8 @@ int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
         part[n] = saved;
         pos += n;
     }
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(buf, 0);
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->vf08_Free(text, 0);
+    Fesl::Allocator::GetInstance()->vf08_Free(buf, 0);
+    Fesl::Allocator::GetInstance()->vf08_Free(text, 0);
     return 0;
 }
 
@@ -10728,9 +10654,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
     {
         char *temp = buf;
         unsigned size = count * 35;
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        char *result = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
+        char *result = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 0));
         result[0] = 0;
         for (unsigned i = 0; i < count; i++)
         {
@@ -10744,9 +10668,7 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
         }
         out->SetString("RESERVE-IDS", result);
         out->SetNumber("RESERVE-TIMEOUT", p->timeout);
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(result, 0);
+        Fesl::Allocator::GetInstance()->vf08_Free(result, 0);
     }
     switch (p->join)
     {
@@ -11312,9 +11234,7 @@ int FUN_0042F420(Fesl::TxnPacket *request, const char *direction, Fesl::AriesCon
     int result = transport->Send(&packet);
     if (allocated)
     {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        DAT_00C1D9E0->vf08_Free(packet.payload, 2);
+        Fesl::Allocator::GetInstance()->vf08_Free(packet.payload, 2);
     }
     return result;
 }
@@ -11497,9 +11417,7 @@ int TransactorImpl::FUN_0042FB90(Fesl::TxnPacket *obj, const char *arg)
         FUN_0042F070(&data, arg);
         if (allocated)
         {
-            if (!DAT_00C1D9E0)
-                printf("no FESL allocator defined\n");
-            DAT_00C1D9E0->vf08_Free(data.payload, 2);
+            Fesl::Allocator::GetInstance()->vf08_Free(data.payload, 2);
         }
         return FUN_00429C00(obj);
     }
