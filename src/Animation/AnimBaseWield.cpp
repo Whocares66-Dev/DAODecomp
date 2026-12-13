@@ -245,8 +245,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                     Vector3::Scale3(&vectors.scaled.x,
                                                     &Quaternion::RotateVector(
                                                          &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
-                                                         GetOrientation(&vectors.orientation)
-                                                             ->GetYAxis(&vectors.axis))
+                                                         GetOrientation(&vectors.orientation)->GetYAxis(&vectors.axis))
                                                          ->x,
                                                     offset);
                                 memcpy(&translation.x, displacement, sizeof(Vector3));
@@ -522,7 +521,6 @@ bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot,
     unsigned char idx = (unsigned char)(slot - 3);
     if (idx <= 1)
     {
-        unsigned int i;
         {
             loaded = weaponLods[idx]->LoadModel(name, L"weapon", a, b, c, 0);
         }
@@ -537,7 +535,7 @@ bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot,
             weapon->GetNodesOfKind(1, &s_meshList);
 
             int count = s_meshList.InlineSize();
-            for (i = 0; (int)i < count; ++i)
+            for (int i = 0; i < count; ++i)
             {
                 Graphics::IRenderableNode **p;
                 if (s_meshList.RawFirst() != 0)
@@ -550,8 +548,7 @@ bool AnimBaseWield::LoadWeapon(const ECBase::ECString *name, unsigned char slot,
                 else
                     p = &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
                 Graphics::IRenderableNode *obj = *p;
-                Graphics::MaterialObjectInstance *mo =
-                    obj->GetMaterialInstance();
+                Graphics::MaterialObjectInstance *mo = obj->GetMaterialInstance();
                 if (mo != 0)
                 {
                     mo->SetTextureParameter(L"mml_tGoreMap", "Gore_Default");
@@ -619,8 +616,7 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
             {
                 static ECBase::ECDynArray<Graphics::IRenderableNode *> s_nodeList(0);
                 s_nodeList.resize(0);
-                Graphics::IBaseObject *host = weapon;
-                host->GetNodesOfKind(0x15, &s_nodeList);
+                weapon->GetNodesOfKind(0x15, &s_nodeList);
                 for (unsigned j = 0; j < s_nodeList.size(); ++j)
                 {
                     Graphics::IRenderableNode *elem = s_nodeList[j];
