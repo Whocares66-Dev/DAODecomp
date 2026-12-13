@@ -7,7 +7,6 @@
 #include <NxPhysics.h>
 #include <d3d9.h>
 #include "Quaternion.h"
-#include "dao_vc8_intrin.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <cloth/NxCloth.h>
 #include "GraphicsStructures/ObjectNodeCloth.h"
@@ -501,9 +500,8 @@ bool GraphicsStructures::ObjectNodeCloth::CopyParentVertexData()
 
 static inline void *GetShadowForUpload(Graphics::RenderStream *stream, unsigned int size)
 {
-    _ReadWriteBarrier();
-    stream->lockState.size = size;
     stream->lockState.offset = 0;
+    stream->lockState.size = size;
     stream->lockState.flags = 1;
     return stream->GetShadowCopy();
 }
