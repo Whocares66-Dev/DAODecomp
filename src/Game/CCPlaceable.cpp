@@ -739,12 +739,12 @@ void CCPlaceable::UpdateTurn(float dt)
 {
     if (turning != 0)
     {
-        float target = targetFacing;
-        float currentFacing = Vector3::ToAngle(orientation);
-        float difference = target - currentFacing;
-        float signedDelta = Angle::Wrap(difference, -180.0f, 180.0f);
+        const float target = targetFacing;
+        const float currentFacing = Vector3::ToAngle(orientation);
+        const float difference = target - currentFacing;
+        const float signedDelta = Angle::Wrap(difference, -180.0f, 180.0f);
         float newFacing = target;
-        float magnitude = (float)fabs((double)signedDelta);
+        float magnitude = fabs(static_cast<double>(signedDelta));
         if (!(magnitude > Math::EPSILON) || !(turnRate > 0.0f))
         {
             turning = 0;
@@ -759,7 +759,7 @@ void CCPlaceable::UpdateTurn(float dt)
         }
         Math::Vector4f direction;
         {
-            float radians = (float)(-newFacing * 0.017453279346227646);
+            const float radians = -newFacing * 0.017453279346227646;
             float sine, cosine;
             DAO_SinCos(radians, &sine, &cosine);
             direction.x = sine;
@@ -1364,7 +1364,7 @@ void CCPlaceable::UnstampTrapPatch()
 // Folded with CCCreature::SetPlotDestination (0x0069F1E0).
 void CCPlaceable::SetPlotDestination(bool value)
 {
-    if (isPlotDestination != static_cast<unsigned char>(value))
+    if (isPlotDestination != value)
     {
         isPlotDestination = value;
         UpdatePlotMarker();
@@ -1374,7 +1374,7 @@ void CCPlaceable::SetPlotDestination(bool value)
 // FUNCTION: 0x0074E6A0
 void CCPlaceable::SetPlotGiver(bool flag)
 {
-    if (static_cast<unsigned char>(flag) != isPlotGiver)
+    if (flag != isPlotGiver)
     {
         isPlotGiver = flag;
         Journal *journal = g_clientExoApp->GetJournal();
@@ -1727,7 +1727,7 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
             if (success)
                 return success;
         }
-        const float distance = static_cast<float>(sqrt(static_cast<double>(distanceSquared)));
+        const float distance = sqrt(static_cast<double>(distanceSquared));
         const float minimumDistance = 1.0 > distance ? 1.0f : distance;
         float fallbackRadius = minimumDistance + 0.5 + radius + GetInteractionRadius();
         return area->GetSafeLocation(&position, fallbackRadius, attacker->GetCreature()->Movement(), 0, out, false, 0,
