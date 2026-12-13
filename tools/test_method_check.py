@@ -8,6 +8,11 @@ from method_check import DECL, IncompleteParameter, declared_bytes
 
 
 class MethodDeclarationTests(unittest.TestCase):
+    def test_return_expression_with_caller_address(self):
+        self.assertIsNone(DECL.match("    return &ElementAt(n); // null check in 0x0060FDA0"))
+        decl = DECL.match("    T &ElementAt(unsigned int n); // 0x0060FDA0")
+        self.assertEqual(decl["name"], "ElementAt")
+
     def test_static_member_template(self):
         decl = DECL.match(
             "template <class V> static V *RotateVector(V *out, const Quaternion *q, const V *v); // 0x004CB6D0"

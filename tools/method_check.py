@@ -22,7 +22,9 @@ import header_spans  # noqa: E402
 DECL = re.compile(
     # A template prefix precedes the method specifiers. Treating it as
     # part of the return type loses static and incorrectly implies thiscall.
-    r"^\s*(?:template\s*<[^<>;()]*>\s*)?"
+    # A return expression such as "return &ElementAt(n);" can otherwise
+    # look like a method with a reference return type.
+    r"^(?!\s*return\b)\s*(?:template\s*<[^<>;()]*>\s*)?"
     r"(?P<pre>(?:(?:virtual|static|inline|explicit|__forceinline)\s+)*)(?P<ret>[\w:<>,\s\*&]*?)\s*"
     r"(?P<conv>__thiscall|__cdecl|__stdcall|__fastcall)?\s*(?P<qual>(?:\w+(?:<[^()]*?>)?::)*)(?P<name>~?\w+|operator\s*[^\s(]+)\s*"
     r"\((?P<params>[^;{]*)\)\s*(?:const)?\s*(?:=\s*0)?\s*[;{].*?//(?P<comment>.*)$"
