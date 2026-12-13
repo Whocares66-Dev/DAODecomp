@@ -49,9 +49,6 @@ extern const float kEffectsManagerMaxVisualParam = 80.0f;               // 0x00B
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 
-// HasSimulateDeath calls the vector specialization out of line.
-template __declspec(noinline) bool std::vector<CGameEffect *>::empty() const;
-
 // FUNCTION: 0x0075A0A0 SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 static inline bool IsUpkeepEffect(const CGameEffect *effect)
@@ -576,7 +573,7 @@ bool EffectsHolder::HasSimulateDeath(bool requireFlag4)
     EffectList *list = vf04();
     ECBase::ECDynArray<CGameEffect *> result(0);
     list->CollectEffectsMatchingPattern(&result, &matchers);
-    return !result.empty();
+    return !result.IsEmpty();
 }
 
 // From src/Game/0x0079FE90_EffectsManager_RaiseApplyEffect.cpp
