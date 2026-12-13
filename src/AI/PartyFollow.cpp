@@ -208,17 +208,18 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     separation.delta.z = follower->position.z;
     SetXYZ(target, leader->position.x, leader->position.y, leader->position.z);
 
-    MovementPath *mv = leader->Movement();
-    if (mv != 0)
+    MovementPath *movement = leader->Movement();
+    if (movement)
     {
-        if (static_cast<int>(mv->path->waypoints.size()) > 1)
+        const int waypointCount = movement->path->waypoints.size();
+        if (waypointCount > 1)
         {
             if (leader->movementController.driven == 0)
             {
-                int st = leader->movementController.state;
-                if (st != 0 && st != 4)
+                int state = leader->movementController.state;
+                if (state != 0 && state != 4)
                 {
-                    SetXYZ(target, mv->goal.position.x, mv->goal.position.y, mv->goal.position.z);
+                    SetXYZ(target, movement->goal.position.x, movement->goal.position.y, movement->goal.position.z);
                 }
             }
         }
@@ -229,9 +230,9 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     float sum = separation.delta.y * separation.delta.y + separation.delta.x * separation.delta.x + zero * zero;
     separation.distance = sqrt(sum);
 
-    float threshold = (follower->PersonalSpace() + this->slotLength[slot]) + s_followSlack;
-    int lstate = leader->movementController.state;
-    if (lstate == 0 || lstate == 4)
+    float threshold = (follower->PersonalSpace() + slotLength[slot]) + s_followSlack;
+    int leaderState = leader->movementController.state;
+    if (leaderState == 0 || leaderState == 4)
     {
         threshold += 2.0;
     }
@@ -241,14 +242,12 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
     }
 
     bool move = true;
-    int cmd = follower->GetCurrentCommandType();
-    if (cmd == 0)
+    int commandType = follower->GetCurrentCommandType();
+    if (commandType == 0)
     {
-        Command *const *e = &follower->commandQueue.front();
-        if (*e != 0)
-        {
-            cmd = (*e)->type;
-        }
+        Command *command = follower->commandQueue.front();
+        if (command)
+            commandType = command->type;
     }
     if (leader->GetCurrentCommandType() == 0x26)
     {
@@ -276,40 +275,35 @@ bool PartyFollow::ShouldMove(CCCreature *follower, CCCreature *leader, int slot)
         {
             move = false;
         }
-        else if (cmd != 0)
+        else if (commandType != 0)
         {
-            if (cmd == 0x14)
+            if (commandType == 0x14)
             {
-                CurrentActionQueue *rec = follower->currentActionQueue;
-                if (!rec)
-                    goto decided;
-                Core::ListQueue<SubAction *> *actions = &rec->subActions;
-                CDataArrays *arr;
-                if (!actions->empty())
+                CurrentActionQueue *queue = follower->currentActionQueue;
+                if (queue)
                 {
-                    SubAction *sub = actions->front();
-                    arr = sub->data;
-                    if (!arr)
-                        goto decided;
+                    Core::ListQueue<SubAction *> *actions = &queue->subActions;
+                    CDataArrays *commandData;
+                    if (!actions->empty())
+                    {
+                        SubAction *sub = actions->front();
+                        commandData = sub->data;
+                    }
+                    else
+                    {
+                        Command *command = follower->commandQueue.front();
+                        commandData = command ? command->data : 0;
+                    }
+                    if (commandData)
+                        move = !commandData->GetFlag(6);
                 }
-                else
-                {
-                    Command *command = follower->commandQueue.front();
-                    if (!command)
-                        goto decided;
-                    arr = command->data;
-                    if (!arr)
-                        goto decided;
-                }
-                move = !arr->GetFlag(6);
             }
-            else if (cmd != 0xe)
+            else if (commandType != 0xe)
             {
                 move = false;
             }
         }
     }
-decided:
     if (!move && !leader->IsInCombat() && !follower->IsInCombat() && follower->IsDead() == 0 &&
         !LeaderPerceives(leader, follower))
     {
@@ -321,20 +315,20 @@ decided:
 // FUNCTION: 0x00760C60
 void PartyFollow::ResetCatchUp(CCParty *party)
 {
-    ECBase::ECDynArray<unsigned int> a(0);
-    a = party->activePartyIds;
-    ECBase::ECDynArray<unsigned int> b(0);
-    b = party->nonPartyFollowerIds;
+    ECBase::ECDynArray<unsigned int> active(0);
+    active = party->activePartyIds;
+    ECBase::ECDynArray<unsigned int> followers(0);
+    followers = party->nonPartyFollowerIds;
 
-    unsigned n = a.size();
-    unsigned total = n + b.size();
+    unsigned activeCount = active.size();
+    unsigned total = activeCount + followers.size();
     for (unsigned i = 0; i < total; ++i)
     {
         CCCreature *c;
-        if (i < n)
-            c = g_clientExoApp->GetCreatureById(a[i]);
+        if (i < activeCount)
+            c = g_clientExoApp->GetCreatureById(active[i]);
         else
-            c = g_clientExoApp->GetCreatureById(b[i - n]);
+            c = g_clientExoApp->GetCreatureById(followers[i - activeCount]);
         if (c)
             c->movementController.speedOffset = 0.0f;
     }
@@ -359,15 +353,14 @@ void PartyFollow::Update(CCParty *party)
         if (leader != 0 && leader->IsDead() == 0)
         {
             leaderId = leader->CGameObject_data.Get();
-            this->ResetCatchUp(party);
+            ResetCatchUp(party);
             if (g_clientExoApp->gameModeController->GetGameMode() == 0 ||
                 g_clientExoApp->gameModeController->GetGameMode() == 1)
             {
                 unsigned int activeCount = party->activePartyIds.size();
                 unsigned int nonPartyFollowerCount = party->nonPartyFollowerIds.size();
                 unsigned int total = nonPartyFollowerCount + activeCount;
-                unsigned int i = 0;
-                for (; i < total; i++)
+                for (unsigned int i = 0; i < total; ++i)
                 {
                     CCCreature *follower;
                     if (i < activeCount)
@@ -384,16 +377,16 @@ void PartyFollow::Update(CCParty *party)
                             // Exe quirk (0x00760DC0): ShouldMove is evaluated before `slot < 0xb`,
                             // so slots >= 11 read slotLength[slot] out of bounds.
                             if (party->ForScript_GetFollowPartyLeader(followerId->Get()) &&
-                                !party->holdPositions.Get() && this->ShouldMove(follower, leader, slot) && slot < 0xb)
+                                !party->holdPositions.Get() && ShouldMove(follower, leader, slot) && slot < 0xb)
                             {
                                 Math::Vector4f dir;
                                 Math::Vector4f pos = WouldBeLocation(follower, leader, slot, false);
                                 SetXYZ(dir, leader->orientation.x, leader->orientation.y, leader->orientation.z);
                                 if (Math::Vector4f::Distance2D(&pos, &follower->position) > 1.0f)
                                 {
-                                    if (this->LeaderPerceives(leader, follower))
+                                    if (LeaderPerceives(leader, follower))
                                     {
-                                        this->SetCatchUp(leader, follower);
+                                        SetCatchUp(leader, follower);
                                         if (follower->GetCurrentCommandType() == 0x14)
                                         {
                                             Core::ListQueue<SubAction *> *commands =
