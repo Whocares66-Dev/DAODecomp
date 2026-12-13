@@ -827,8 +827,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
                         for (unsigned int j = 0; j < lineCount; ++j)
                         {
                             Gff4::BlockRef tmp2;
-                            const Gff4::BlockRef *__restrict source = lineList.GetStructListElement(&tmp2, j);
-                            Gff4::BlockRef line = *source;
+                            Gff4::BlockRef line = *lineList.GetStructListElement(&tmp2, j);
                             if (line.block != 0)
                             {
                                 unsigned int speaker = (*lines)[j]->attr58.Get();
@@ -2369,8 +2368,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                             for (unsigned int j = 0; j < lineCount; ++j)
                             {
                                 Gff4::BlockRef tmp2;
-                                const Gff4::BlockRef *__restrict source = lines.GetStructListElement(&tmp2, j);
-                                lineElem = *source;
+                                lineElem = *lines.GetStructListElement(&tmp2, j);
                                 if (lineElem.block != 0)
                                 {
                                     unsigned int lineStrRefDefault = 0;
