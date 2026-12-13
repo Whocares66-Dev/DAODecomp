@@ -3,7 +3,6 @@
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "PCH/GamePCH.h"
-#include "Store.h"
 #include "BuyItemMessage.h"
 #include "CCCreature.h"
 #include "CCItem.h"
@@ -19,11 +18,11 @@
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"
 #include "GUI/InvokeCallbackMessage.h"
-#include "Gff4/ZeroWordDefault.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "Gff4/ZeroWordDefault.h"
 #include "IGUISystem.h"
 #include "Inventory.h"
 #include "InventoryFlagsGuard.h"
@@ -48,6 +47,7 @@
 #include "SetFullScreenGUIMessage.h"
 #include "SmartData/IAttribute.h"
 #include "SmartData/TokenManager.h"
+#include "Store.h"
 
 extern const unsigned char DAT_00B59403;
 
