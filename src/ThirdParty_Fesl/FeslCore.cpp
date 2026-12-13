@@ -3171,6 +3171,26 @@ static int Base64Decode(int len, const char *str, char *out)
 
 } // namespace Fesl
 
+static inline char Base64First(unsigned char a)
+{
+    return s_base64EncodeTable[a >> 2];
+}
+
+static inline char Base64Second(char a, unsigned char b)
+{
+    return s_base64EncodeTable[((a & 3) << 4) | (b >> 4)];
+}
+
+static inline char Base64Third(char a, unsigned char b)
+{
+    return s_base64EncodeTable[((a & 0xf) << 2) | (b >> 6)];
+}
+
+static inline char Base64Fourth(char a)
+{
+    return s_base64EncodeTable[a & 0x3f];
+}
+
 // Appends the base64 encoding of the input to the output string.
 // FUNCTION: 0x00420510
 void FUN_00420510(int count, const char *input, char *output)
@@ -3189,45 +3209,43 @@ void FUN_00420510(int count, const char *input, char *output)
     {
         if (!temp[1])
         {
-            output[len - 4] = s_base64EncodeTable[static_cast<unsigned char>(temp[0]) >> 2];
-            output[len - 3] = s_base64EncodeTable[((temp[0] & 3) << 4) | (static_cast<unsigned char>(input[0]) >> 4)];
-            output[len - 2] =
-                s_base64EncodeTable[((input[0] & 0xf) << 2) | (static_cast<unsigned char>(input[1]) >> 6)];
-            output[len - 1] = s_base64EncodeTable[input[1] & 0x3f];
+            output[len - 4] = Base64First(temp[0]);
+            output[len - 3] = Base64Second(temp[0], input[0]);
+            output[len - 2] = Base64Third(input[0], input[1]);
+            output[len - 1] = Base64Fourth(input[1]);
             i = 2;
             count -= i;
         }
         else
         {
-            output[len - 4] = s_base64EncodeTable[static_cast<unsigned char>(temp[0]) >> 2];
-            output[len - 3] = s_base64EncodeTable[((temp[0] & 3) << 4) | (static_cast<unsigned char>(temp[1]) >> 4)];
-            output[len - 2] = s_base64EncodeTable[((temp[1] & 0xf) << 2) | (static_cast<unsigned char>(input[0]) >> 6)];
-            output[len - 1] = s_base64EncodeTable[input[0] & 0x3f];
+            output[len - 4] = Base64First(temp[0]);
+            output[len - 3] = Base64Second(temp[0], temp[1]);
+            output[len - 2] = Base64Third(temp[1], input[0]);
+            output[len - 1] = Base64Fourth(input[0]);
             i = 1;
             count -= i;
         }
     }
     for (; count >= 3; len += 4, i += 3, count -= 3)
     {
-        output[len] = s_base64EncodeTable[static_cast<unsigned char>(input[i]) >> 2];
-        output[len + 1] = s_base64EncodeTable[((input[i] & 3) << 4) | (static_cast<unsigned char>(input[i + 1]) >> 4)];
-        output[len + 2] =
-            s_base64EncodeTable[((input[i + 1] & 0xf) << 2) | (static_cast<unsigned char>(input[i + 2]) >> 6)];
-        output[len + 3] = s_base64EncodeTable[input[i + 2] & 0x3f];
+        output[len] = Base64First(input[i]);
+        output[len + 1] = Base64Second(input[i], input[i + 1]);
+        output[len + 2] = Base64Third(input[i + 1], input[i + 2]);
+        output[len + 3] = Base64Fourth(input[i + 2]);
     }
     switch (count)
     {
     case 1:
-        output[len] = s_base64EncodeTable[static_cast<unsigned char>(input[i]) >> 2];
-        output[len + 1] = s_base64EncodeTable[(input[i] & 3) << 4];
+        output[len] = Base64First(input[i]);
+        output[len + 1] = Base64Second(input[i], 0);
         output[len + 2] = '=';
         output[len + 3] = '=';
         len += 4;
         break;
     case 2:
-        output[len] = s_base64EncodeTable[static_cast<unsigned char>(input[i]) >> 2];
-        output[len + 1] = s_base64EncodeTable[((input[i] & 3) << 4) | (static_cast<unsigned char>(input[i + 1]) >> 4)];
-        output[len + 2] = s_base64EncodeTable[(input[i + 1] & 0xf) << 2];
+        output[len] = Base64First(input[i]);
+        output[len + 1] = Base64Second(input[i], input[i + 1]);
+        output[len + 2] = Base64Third(input[i + 1], 0);
         output[len + 3] = '=';
         len += 4;
         break;
