@@ -172,9 +172,10 @@ def environment(folder):
     if (folder / "include").is_dir():
         # VC8 prepends CL to its explicit arguments. /I precedes the checker's INCLUDE
         # and also reaches classcheck's nested daocheck and its independent sizeof probe.
-        env["CL"] = (
-            '/I"' + str((folder / "include").resolve()) + '" ' + env.get("CL", "")
-        ).strip()
+        overlay = str((folder / "include").resolve())
+        env["CL"] = ('/I"' + overlay + '" ' + env.get("CL", "")).strip()
+        # Keep the PCH dependency scan in sync with cl.exe's /I search path.
+        env["DAO_PCH_OVERLAY"] = overlay
     return env
 
 

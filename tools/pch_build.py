@@ -61,7 +61,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import daodb  # noqa: E402
 
-PCH_VERSION = "pch_v1"
+PCH_VERSION = "pch_v2"
 DEFAULT_FLAGS = os.environ.get("DAO_FLAGS", "/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR")
 DEFAULT_MSVC = Path(os.environ.get("DAO_MSVC8_ROOT", r"C:\toolchains\msvc8"))
 TOOLCHAINS = {
@@ -223,9 +223,12 @@ def file_lock(lock_path, timeout=600.0):
 class HeaderDeps:
     """Transitive project-header closure reader (cached per header path)."""
 
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, env=None):
         self.root = Path(root).resolve()
         self.inc = self.root / "include"
+        overlay = (os.environ if env is None else env).get("DAO_PCH_OVERLAY")
+        self.overlay = Path(overlay).resolve() if overlay else None
+        self.includes = [self.overlay, self.inc] if self.overlay else [self.inc]
         self.cache = {}
         self.text = {}
 
@@ -247,7 +250,8 @@ class HeaderDeps:
             self.read(p).decode("utf-8", "replace")
         ):
             name = raw_name.replace("\\", "/")
-            cands = ([p.parent / name] if quote == '"' else []) + [self.inc / name]
+            dirs = [p.parent, *self.includes] if quote == '"' else self.includes
+            cands = (d / name for d in dirs)
             for c in cands:
                 if c.is_file():
                     out.append(c.resolve())
@@ -268,10 +272,18 @@ class HeaderDeps:
     def digest(self, entry_paths):
         h = hashlib.sha1()
         all_files = set()
+        if self.overlay:
+            # Never publish a private /Yc build as a checkout PCH, even for identical files.
+            h.update(str(self.overlay).encode("utf-8") + b"\0")
         for ep in entry_paths:
             if ep is None:
                 continue
             rp = Path(ep).resolve()
+            # discover_pchs records the canonical header even when /I overrides it.
+            if self.overlay and rp.is_relative_to(self.inc):
+                private = self.overlay / rp.relative_to(self.inc)
+                if private.is_file():
+                    rp = private.resolve()
             all_files.add(rp)
             all_files.update(self.closure(rp))
         for d in sorted(all_files):
@@ -744,7 +756,7 @@ def _compile_build(plan, env, root):
                 f.unlink(missing_ok=True)
         time.sleep(0.5 * attempt)
     # The key promises this content: a header edited while cl.exe ran must not be committed under it.
-    now = HeaderDeps(root).digest(plan["entry_paths"])
+    now = HeaderDeps(root, run_env).digest(plan["entry_paths"])
     if now != plan["header_digest"]:
         return fail(
             f"{plan['header_rel']} or a header it includes changed while its PCH was built",
@@ -835,6 +847,8 @@ def ensure_pch(
        pch_path, obj_path, pdb_path, obj_sha1, yu_flags}
     """
     include_spelling = spec.get("include_spelling")
+    if deps is None:
+        deps = HeaderDeps(root, env)
     plan = compute_pch_plan(spec, flags, toolchain=toolchain, deps=deps, root=root)
     edits = 0
     waiting_since = None
@@ -863,7 +877,9 @@ def ensure_pch(
                     return _failure(plan, err)
                 # headers were edited while cl.exe ran: key and build again from the new content
                 edits += 1
-                plan = compute_pch_plan(spec, flags, toolchain=toolchain, root=root)
+                plan = compute_pch_plan(
+                    spec, flags, toolchain=toolchain, deps=HeaderDeps(root, env), root=root
+                )
                 continue
         if waiting_since is None:
             waiting_since = time.monotonic()

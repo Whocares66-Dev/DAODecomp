@@ -48,12 +48,14 @@ A consumer `.cpp` opts in simply by making `#include "PCH/<Name>PCH.h"` its **fi
 ### Cache Key & Layout
 
 Each unique PCH build is keyed by a 16-hex SHA-1 of:
-1. `PCH_VERSION` (`"pch_v1"`)
+1. `PCH_VERSION` (`"pch_v2"`)
 2. `pch_name` (e.g. `"CorePCH"`) and `header_rel` (`"PCH/CorePCH.h"`)
 3. `bucket` (`"A"` or `"B"`) and `debug_mode` (`"none"`, `"Z7"`, or `"Zi"`)
 4. Normalized compiler flags (per-file `/Fo`, `/Fa`, `/FA`, `/Fp`, `/Yc`, `/Yu`, `/Fd`, `/Yl`, `/c`, `/nologo`, `/showIncludes` stripped)
 5. Resolved toolchain root (VC8 SP1 vs VC8 RTM via `// TOOLCHAIN: rtm`)
 6. Full transitive project-header content digest of `include/PCH/<Name>PCH.h` and `src/<Subsys>/<Name>PCH.cpp`
+
+For jobs with a private `include/`, `class_edits.environment()` passes the same directory to VC8 through `/I` and to the dependency scan through `DAO_PCH_OVERLAY`. The digest includes that directory's path and resolves the PCH header and transitive includes against the job before falling back to the checkout. Quoted includes still search the including file's directory first.
 
 Each worktree has its own cache, `build/pch/` (`DAO_PCH_CACHE_ROOT` moves it; tests use that to stay isolated). An entry `build/pch/<hash>/` holds:
 - `<build>/` — one immutable build directory (`b<date>-<time>-<pid>-<thread>`) with:

@@ -16,12 +16,50 @@ from unittest.mock import Mock, patch
 import accept
 import class_edits as edits
 import daodb
+import pch_build
 import source_jobs as jobs
 
 ROOT = Path(__file__).resolve().parents[1]
 A, B, D = "0x00451990", "0x004519D0", "0x00461FA0"
 HEADER = "include/BuildVersion.h"
 CLASS = "src/App/BuildVersion.cpp"
+
+
+class OverlayPCH(unittest.TestCase):
+    def test_private_header_resolution(self):
+        tmp = tempfile.TemporaryDirectory(dir=ROOT / "scratch")
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        job = root / "job"
+        jobs.put(root / "include/PCH/TestPCH.h", b'#include "nested/A.h"\n')
+        jobs.put(root / "include/nested/A.h", b'#include "B.h"\n')
+        jobs.put(root / "include/nested/B.h", b"// sibling\n")
+        jobs.put(job / "include/B.h", b"// private\n")
+        spec = pch_build.discover_pchs(root)["TestPCH"]
+
+        def key(env):
+            deps = pch_build.HeaderDeps(root, env)
+            return pch_build.compute_pch_plan(spec, [], deps=deps, root=root)["hash"]
+
+        env = edits.environment(job)
+        original = key({})
+        self.assertNotEqual(key(env), original)
+        # The quoted sibling wins over a root-level /I file.
+        before = key(env)
+        jobs.put(job / "include/B.h", b"// ignored\n")
+        self.assertEqual(key(env), before)
+        jobs.put(job / "include/nested/A.h", b"#include <B.h>\n")
+        private = key(env)
+        self.assertNotEqual(private, before)
+        jobs.put(job / "include/B.h", b"// changed\n")
+        self.assertNotEqual(key(env), private)
+        jobs.put(job / "include/PCH/TestPCH.h", b"// private PCH\n")
+        replaced = key(env)
+        jobs.put(job / "include/B.h", b"// no longer used\n")
+        self.assertEqual(key(env), replaced)
+        jobs.put(job / "include/PCH/TestPCH.h", b"// changed PCH\n")
+        self.assertNotEqual(key(env), replaced)
+        self.assertEqual(key({}), original)
 
 
 class ClassEdits(unittest.TestCase):
