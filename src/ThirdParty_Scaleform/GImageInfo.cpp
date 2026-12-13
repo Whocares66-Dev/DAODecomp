@@ -59,7 +59,7 @@ GTexture *GImageInfoBaseImpl::GetTexture(GRenderer *prenderer)
 {
     if (pTexture)
         return pTexture;
-    pTexture = *prenderer->CreateTexture();
+    pTexture.AdoptPtr(prenderer->CreateTexture());
     if (pTexture)
     {
         if (Recreate(prenderer))
@@ -145,7 +145,7 @@ GTexture *GImageInfo::GetTexture(GRenderer *prenderer)
         return pTexture;
     if (!pImage)
         return pTexture;
-    pTexture = *prenderer->CreateTexture();
+    pTexture.AdoptPtr(prenderer->CreateTexture());
     if (pTexture)
     {
         if (Recreate(prenderer))

@@ -66,7 +66,7 @@ void GFxMorphCharacterDef::Path::AddForTessellation(GCompoundShape *pcompoundSha
 }
 
 // FUNCTION: 0x0095BB60
-void GFxMorphCharacterDef::vf12_0094C4A0(GCompoundShape * value, Float amount)
+void GFxMorphCharacterDef::vf12_0094C4A0(GCompoundShape *value, Float amount)
 {
     GCompoundShape *compound = value;
     compound->RemoveAll();
@@ -213,7 +213,7 @@ void GFxMorphCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
     Float screenPixelSize = (Float)(20.0 / mat.GetMaxScale() / pixelScale);
     GPtr<GFxScale9GridInfo> s9g;
     if (inst->DoesScale9GridExist())
-        s9g = *inst->GetScale9GridInfo(context.GetPixelScale());
+        s9g.AdoptPtr(inst->GetScale9GridInfo(context.GetPixelScale()));
 
     GFxMeshSet *pmesh = pMesh;
     const GFxRenderConfig &rconfig = *context.GetRenderConfig();
@@ -253,7 +253,7 @@ bool GFxMorphCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, 
     GPtr<GFxScale9GridInfo> s9g;
     if (pinst && pinst->DoesScale9GridExist())
     {
-        s9g = *pinst->GetScale9GridInfo(1.0f);
+        s9g.AdoptPtr(pinst->GetScale9GridInfo(1.0f));
         if (s9g)
             s9g->Compute();
     }

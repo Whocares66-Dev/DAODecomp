@@ -832,7 +832,7 @@ GFxImageResource *GFxGradientData::CreateImageResource(GFxResourceWeakLib *lib, 
             createInfo.ThreadedLoading = threadedLoading;
             GPtr<GImageInfoBase> imageInfo;
             if (imageCreator)
-                imageInfo.GetRawRef() = imageCreator->CreateImage(createInfo);
+                imageInfo.AdoptPtr(imageCreator->CreateImage(createInfo));
             resource = new GFxImageResource(imageInfo, gradientKey, GFxResource::Use_Gradient);
             if (resource)
                 binding.ResolveResource(resource);
@@ -856,8 +856,7 @@ bool GFxGradientImageResourceCreator::CreateResource(DataHandle hdata, GFxResour
         loadContext->GetLib(), loadContext->pBindStates->pGradientParams, loadContext->pBindStates->pImageCreator,
         loadContext->GetRenderConfig(), loadContext->GetLog(), loadContext->IsThreadedLoading());
     // Replace the old binding with the owned result, which may be null.
-    bindData->pResource.Clear();
-    bindData->pResource.GetRawRef() = result;
+    bindData->pResource.AdoptPtr(result);
     return result != 0;
 }
 

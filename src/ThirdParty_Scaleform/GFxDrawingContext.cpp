@@ -48,7 +48,7 @@ void GFxDrawingContext::CurveTo(Float cx, Float cy, Float ax, Float ay)
 void GFxDrawingContext::Clear()
 {
     PathPacker.Reset();
-    Shapes = *new GFxShapeWithStyles(GFxPathAllocator::Default_PageBufferSize);
+    Shapes.AdoptPtr(new GFxShapeWithStyles(GFxPathAllocator::Default_PageBufferSize));
     NewShapeFlag = false;
 }
 
@@ -155,8 +155,8 @@ void GFxDrawingContext::SetBitmapFill(GFxFillType fillType, GFxImageResource *pi
 
 // FUNCTION: 0x009DBBD0
 GFxDrawingContext::GFxDrawingContext()
-    : Shapes(*new GFxShapeWithStyles(GFxPathAllocator::Default_PageBufferSize)), NewShapeFlag(false),
-      FreshLineStyle(false)
+    : Shapes(new GFxShapeWithStyles(GFxPathAllocator::Default_PageBufferSize), GPtr<GFxShapeWithStyles>::Adopt),
+      NewShapeFlag(false), FreshLineStyle(false)
 {
 }
 

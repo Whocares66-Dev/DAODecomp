@@ -27,11 +27,11 @@ void GFxDisplayContext::Init(const GFxSharedState *pstate, GFxResourceWeakLib *p
 {
     GFxState *states[5] = {0, 0, 0, 0, 0};
     pstate->GetStatesAddRef(states, g_gfxDisplayStateTypes, 5);
-    pRenderConfig = *static_cast<GFxRenderConfig *>(states[0]);
-    pGradientParams = *static_cast<GFxGradientParams *>(states[1]);
-    pImageCreator = *static_cast<GFxImageCreator *>(states[2]);
-    pFontCacheManager = *static_cast<GFxFontCacheManager *>(states[3]);
-    pLog = *static_cast<GFxLog *>(states[4]);
+    pRenderConfig.AdoptPtr(static_cast<GFxRenderConfig *>(states[0]));
+    pGradientParams.AdoptPtr(static_cast<GFxGradientParams *>(states[1]));
+    pImageCreator.AdoptPtr(static_cast<GFxImageCreator *>(states[2]));
+    pFontCacheManager.AdoptPtr(static_cast<GFxFontCacheManager *>(states[3]));
+    pLog.AdoptPtr(static_cast<GFxLog *>(states[4]));
     pWeakLib = plib;
     PixelScale = pixelScale;
     pRenderStats = 0;
