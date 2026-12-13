@@ -30,6 +30,7 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECStringHashParams.h"
 #include <algorithm>
+#include <d3d9.h>
 #include <new>
 #include <string.h>
 #include <vector>
@@ -65,21 +66,24 @@ typedef Map<unsigned int, TexManager::TextureManager::TexturePtr> TextureParamet
 // MaterialObjectInstance emits the vector size used at both loop guards in WriteXML.
 extern template unsigned int std::vector<Math::VectorUA4f>::size() const;
 
-struct Float4ArrayView : VectorParameterArray
+// Keep the per-element byte stride alongside the bounds index. VC8 emits three LEAs
+// for w, z and y and a direct add for x when the first pointer is read by reference.
+static inline const Math::VectorUA4f &CheckedMorphVector(VectorParameterArray &values, unsigned int index,
+                                                         unsigned int byteOffset)
 {
-    const Math::VectorUA4f &CheckedAtOffset(unsigned int index, unsigned int byteOffset) const
-    {
-        if (!(index < InlineSize()))
-            _invalid_parameter_noinfo();
-        return *reinterpret_cast<const Math::VectorUA4f *>(reinterpret_cast<const char *>(this->_Myfirst) + byteOffset);
-    }
-    const Math::VectorUA4f &AtByteOffset(unsigned int index, unsigned int byteOffset) const
-    {
-        if (index < InlineSize())
-            return CheckedAtOffset(index, byteOffset);
-        return s_default;
-    }
-};
+    if (!(index < values.InlineSize()))
+        _invalid_parameter_noinfo();
+    return *reinterpret_cast<const Math::VectorUA4f *>(reinterpret_cast<const char *>(values.RawFirstRef()) +
+                                                       byteOffset);
+}
+
+static inline const Math::VectorUA4f &MorphVectorAt(VectorParameterArray &values, unsigned int index,
+                                                    unsigned int byteOffset)
+{
+    if (index < values.InlineSize())
+        return CheckedMorphVector(values, index, byteOffset);
+    return VectorParameterArray::s_default;
+}
 
 static __forceinline WideStringStream *WriteMorphXmlText(WideStringStream *s, const char *v)
 {
@@ -461,11 +465,13 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
         {
             for (VertexElement *element = vertexDeclaration; element->stream != -1; ++element)
             {
-                if (element->type == 3 && element->usage == 0 && element->usageIndex == 0)
+                if (element->type == D3DDECLTYPE_FLOAT4 && element->usage == D3DDECLUSAGE_POSITION &&
+                    element->usageIndex == 0)
                 {
                     unsigned int stride = GetVertexStride(element);
                     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-                    char *data = static_cast<char *>(driver->LockBuffer(vertexStream, 0, vertexCount * stride, 2));
+                    const char *data =
+                        static_cast<const char *>(driver->LockBuffer(vertexStream, 0, vertexCount * stride, 2));
                     if (data)
                     {
                         WriteMorphXmlText(stream, "<Data Semantic=\"POSITION\" Type=\"Float4\" ElementCount=\"");
@@ -494,7 +500,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
         }
         if (material)
         {
-            const Map<unsigned int, VectorParameterArray> &arrays = material->vector4ArrayDefaults;
+            Map<unsigned int, VectorParameterArray> &arrays = material->vector4ArrayDefaults;
             const Map<unsigned int, Math::VectorUA4f> &vectors = material->vector4Defaults;
             const Map<unsigned int, float> &floats = material->floatDefaults;
             const TextureParameterMap &textures = material->textureDefaults;
@@ -522,12 +528,12 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                     }
                 }
                 {
-                    Map<unsigned int, VectorParameterArray>::ConstIterator it;
+                    Map<unsigned int, VectorParameterArray>::Iterator it;
                     for (arrays.Begin(it); it.valid; arrays.Next(it))
                     {
                         const ECBase::ECString &key =
                             *(Graphics::MaterialParameterNames::Get()->GetName(arrays.Key(it)));
-                        const VectorParameterArray &value = arrays.Value(it);
+                        VectorParameterArray &value = it.valid ? *arrays.ValuePtr(it) : arrays.defaultValue;
                         WriteMorphXmlText(
                             WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
                             "\" value=\"");
@@ -537,14 +543,10 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                             unsigned int byteOffset = 0;
                             do
                             {
-                                const Math::VectorUA4f &elemW =
-                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                const Math::VectorUA4f &elemZ =
-                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                const Math::VectorUA4f &elemY =
-                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                const Math::VectorUA4f &elemX =
-                                    static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
+                                const Math::VectorUA4f &elemW = MorphVectorAt(value, i, byteOffset);
+                                const Math::VectorUA4f &elemZ = MorphVectorAt(value, i, byteOffset);
+                                const Math::VectorUA4f &elemY = MorphVectorAt(value, i, byteOffset);
+                                const Math::VectorUA4f &elemX = MorphVectorAt(value, i, byteOffset);
                                 WriteMorphXmlFloat(stream, elemX.x);
                                 WriteMorphXmlText(stream, " ");
                                 WriteMorphXmlFloat(stream, elemY.y);
@@ -734,7 +736,8 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
             VertexElement *element = vertexDeclaration;
             while (element->stream != -1)
             {
-                if (element->type == 3 && element->usage == 0 && element->usageIndex == 0)
+                if (element->type == D3DDECLTYPE_FLOAT4 && element->usage == D3DDECLUSAGE_POSITION &&
+                    element->usageIndex == 0)
                 {
                     unsigned int stride = GetVertexStride(element);
                     void *data = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver()->LockBuffer(
