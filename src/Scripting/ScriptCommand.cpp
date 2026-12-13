@@ -1219,7 +1219,7 @@ static __forceinline bool TryGetObjectProperty(CCObject *obj, int propertyId, in
     switch (propertyId)
     {
     case 0x8d:
-        result = static_cast<SEffectsHolder *>(obj)->IsActive() != 0;
+        result = obj->IsActive() != 0;
         return true;
     case 0xc0:
         result = obj->GetEffectsFlags();
@@ -1800,7 +1800,7 @@ int CVirtualMachineCommands::ASIN(int, int)
     float value;
     if (g_pVirtualMachine->StackPopFloat(&value) == 0)
         return VMError::StackUnderflow;
-    float result = asin(static_cast<float>(value * 0.017453279346227646));
+    float result = asin(value * 0.01745328f);
     return g_pVirtualMachine->StackPushFloat(result) != 0 ? 0 : VMError::StackOverflow;
 }
 
@@ -7638,17 +7638,17 @@ int CVirtualMachineCommands::CLEARCURRENTCOMMAND(int, int)
 int CVirtualMachineCommands::GETCOMMANDBYINDEX(int, int)
 {
     int objId;
-    Command *b = 0;
-    int idx = 0;
+    Command *command = 0;
+    int index = 0;
     CCObject *obj;
     if (g_pVirtualMachine->StackPopObject(&objId) == 0)
         return Scripting::VMError::StackUnderflow;
     obj = g_clientExoApp->GetObjectById(objId);
-    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return Scripting::VMError::StackUnderflow;
     if (obj != 0)
-        b = obj->GetCommandByIndex((unsigned short)idx);
-    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, b) != 0)
+        command = obj->GetCommandByIndex(index);
+    if (g_pVirtualMachine->StackPushEngineStructure(StructureKind::Command, command) != 0)
         return 0;
     return Scripting::VMError::StackOverflow;
 }
@@ -7668,7 +7668,7 @@ int CVirtualMachineCommands::REMOVECOMMANDBYINDEX(int, int)
         return Scripting::VMError::StackOverflow;
     CCObject *obj = g_clientExoApp->GetObjectById(objectId);
     if (obj != 0)
-        obj->ForScript_RemoveCommandByIndex((unsigned short)index);
+        obj->ForScript_RemoveCommandByIndex(index);
     return 0;
 }
 
@@ -13204,7 +13204,7 @@ int CVirtualMachineCommands::CHARTOINT(int, int)
     ECBase::ECString s;
     if (g_pVirtualMachine->StackPopString(&s) == 0)
         return Scripting::VMError::StackUnderflow;
-    int c = (unsigned short)*s.c_str();
+    const int c = *s.c_str();
     if (g_pVirtualMachine->StackPushInteger(c) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
@@ -13273,14 +13273,14 @@ static inline CCObject *CreateObjectAt(CCArea *area, int type, const ResRef &tem
 // FUNCTION: 0x00669550
 int CVirtualMachineCommands::CREATEOBJECT(int, int argc)
 {
-    int a = 0;
-    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+    int objectType = 0;
+    if (g_pVirtualMachine->StackPopInteger(&objectType) == 0)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString resource;
     if (g_pVirtualMachine->StackPopResource(&resource) == 0)
         return Scripting::VMError::StackUnderflow;
-    CScriptLocation *p = 0;
-    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Location, &p) == 0)
+    CScriptLocation *location = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(StructureKind::Location, &location) == 0)
         return Scripting::VMError::StackUnderflow;
     ECBase::ECString name;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
@@ -13288,48 +13288,47 @@ int CVirtualMachineCommands::CREATEOBJECT(int, int argc)
     int active = 1;
     if (g_pVirtualMachine->StackPopInteger(&active) == 0)
         return Scripting::VMError::StackUnderflow;
-    int c4 = 0;
+    int noPermanentDeath = 0;
     if (argc > 5)
     {
-        if (g_pVirtualMachine->StackPopInteger(&c4) == 0)
+        if (g_pVirtualMachine->StackPopInteger(&noPermanentDeath) == 0)
             return Scripting::VMError::StackUnderflow;
     }
     unsigned int result = 0xffffffff;
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area)
     {
-        a = static_cast<int>(log(static_cast<double>(a)) / log(2.0)) + 1;
-        CCObject *obj = CreateObjectAt(area, a, resource, p);
+        const double mask = objectType;
+        objectType = static_cast<int>(log(mask) / log(2.0)) + 1;
+        CCObject *obj = CreateObjectAt(area, objectType, resource, location);
         if (obj)
         {
             Math::Vector4f ori;
-            ori.x = p->orientation.x;
-            ori.y = p->orientation.y;
-            ori.z = p->orientation.z;
+            ori.x = location->orientation.x;
+            ori.y = location->orientation.y;
+            ori.z = location->orientation.z;
             obj->SetOrientation(&ori);
             obj->SetActive(active != 0);
             if (name.size() != 0)
                 obj->SetEventScript(&name);
-            CCCreature *c = obj->GetCreature();
-            if (c && c->creaturePoolRef.ptr != 0)
+            CCCreature *creature = obj->GetCreature();
+            if (creature && creature->creaturePoolRef.ptr != 0)
             {
-                c->ResetPooledCreature();
-                if (c4 != 0)
-                    c->noPermanentDeath = c4;
+                creature->ResetPooledCreature();
+                if (noPermanentDeath != 0)
+                    creature->noPermanentDeath = noPermanentDeath;
             }
             result = obj->CGameObject_data.Get();
         }
     }
     if (g_pVirtualMachine->StackPushObject(result) == 0)
         return Scripting::VMError::StackOverflow;
+    if (location)
     {
-        if (p)
-        {
-            delete p;
-            p = 0;
-        }
-        return 0;
+        delete location;
+        location = 0;
     }
+    return 0;
 }
 
 // From src/Scripting/0x00669850_ScriptCommand_GETMODULE.cpp
@@ -15670,7 +15669,8 @@ int CVirtualMachineCommands::GETTEAM(int, int argc)
     {
         if (g_pVirtualMachine->StackPopInteger(&teamType) == 0)
             return VMError::StackUnderflow;
-        teamType = static_cast<int>(log(static_cast<double>(teamType)) / log(2.0)) + 1;
+        const double mask = teamType;
+        teamType = static_cast<int>(log(mask) / log(2.0)) + 1;
     }
     ScriptArray *param = 0;
     if (team != g_invalidTeamId)
@@ -17985,17 +17985,15 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
 // FUNCTION: 0x00674C80 CVirtualMachineCommands::SETAPPEARANCETYPE
 int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
 {
-    int none = -1;
-    int zero = 0;
+    const int none = -1;
+    const int zero = 0;
     int objectId = none;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
         return Scripting::VMError::StackUnderflow;
-    CAppearance *newApp = 0;
     int type = zero;
     if (g_pVirtualMachine->StackPopInteger(&type) == 0)
         return Scripting::VMError::StackUnderflow;
-    int subType;
-    subType = 0;
+    int subType = 0;
     if (argc >= 3 && g_pVirtualMachine->StackPopInteger(&subType) == 0)
         return Scripting::VMError::StackUnderflow;
     if (type != none && type <= zero)
@@ -18007,10 +18005,10 @@ int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
     if (app == 0)
         return 0;
     if (subType != zero && type > zero)
-        app->SetOriginalType((unsigned short)type);
-    if ((unsigned short)type != app->GetAppearanceType())
+        app->SetOriginalType(type);
+    if (static_cast<unsigned short>(type) != app->GetAppearanceType())
     {
-        newApp = new CAppearance();
+        CAppearance *newApp = new CAppearance();
         newApp->CopyFrom(app);
         if (type == none)
         {
@@ -18018,7 +18016,7 @@ int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
         }
         else
         {
-            newApp->SizeFromAprBase((unsigned short)type);
+            newApp->SizeFromAprBase(type);
             Multithreading::SynchSafePointer<GraphicsStructures::Morph> ref(0);
             newApp->morphRef = ref;
         }
@@ -18042,8 +18040,7 @@ int CVirtualMachineCommands::SETAPPEARANCETYPE(int, int argc)
             }
         }
     cleanup:
-        if (newApp != 0)
-            delete newApp;
+        delete newApp;
     }
     return 0;
 }
