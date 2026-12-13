@@ -48,7 +48,8 @@ EffectList *EffectsHolder::vf04()
 CGameEffect *EffectList::FindTopAnimationEffect()
 {
     CGameEffect *held = 0;
-    for (int i = (int)effects.InlineSize() - 1; i >= 0; --i)
+    const int count = effects.InlineSize();
+    for (int i = count - 1; i >= 0; --i)
     {
         CGameEffect *e = effects[i];
         if (e && e->GetAnimationPriority() > 0)
@@ -149,10 +150,10 @@ void EffectList::AddEffect(CGameEffect *effect)
 }
 
 // FUNCTION: 0x00A64950
-void EffectList::CollectMatchingEffects(void *out, int type, unsigned char includeInvalid, int creator, int abilityId,
-                                        int effectId, int durationType)
+void EffectList::CollectMatchingEffects(ECBase::ECDynArray<CGameEffect *> *outEffects, int type,
+                                        unsigned char includeInvalid, int creator, int abilityId, int effectId,
+                                        int durationType)
 {
-    std::vector<CGameEffect *> *outEffects = static_cast<std::vector<CGameEffect *> *>(out);
     for (unsigned int i = 0; i < effects.InlineSize(); ++i)
     {
         CGameEffect *e = effects[i];
@@ -261,17 +262,17 @@ void __cdecl EffectsHolder::AddEffectListField(Gff4::Template *unused, Gff4::Roo
 
 // From src/Game/0x00A64D10_EffectsHolder_CollectMatchingEffects.cpp
 // FUNCTION: 0x00A64D10
-void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creator, int field44, int effectId,
+void EffectsHolder::CollectMatchingEffects(void *output, int type, int creator, int abilityId, int effectId,
                                            int durationType)
 {
     EffectList *list = this->GetEffectList();
     if (list != 0)
     {
-        list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
-        ECBase::ECDynArray<CGameEffect *> *v = static_cast<ECBase::ECDynArray<CGameEffect *> *>(outEffects);
-        for (unsigned int i = 0; i < v->size(); ++i)
+        ECBase::ECDynArray<CGameEffect *> *outEffects = static_cast<ECBase::ECDynArray<CGameEffect *> *>(output);
+        list->CollectMatchingEffects(outEffects, type, 0, creator, abilityId, effectId, durationType);
+        for (unsigned int i = 0; i < outEffects->size(); ++i)
         {
-            (*v)[i];
+            (*outEffects)[i];
         }
     }
 }
