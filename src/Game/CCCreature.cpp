@@ -3751,10 +3751,10 @@ bool __cdecl CAppearance::LoadFromCreatureTemplate(CAppearance *appearance, ECBa
                             slot != ScriptConst::INVENTORY_SLOT_INVALID)
                         {
                             appearance->SetSlotBaseItem(slot, item.baseItemRow);
-                            (appearance)->SetSlotVariation(slot, item.variation);
+                            appearance->SetSlotVariation(slot, item.variation);
                             appearance->SetSlotMaterialType(slot, item.materialType.Get());
                             appearance->SetSlotTintOverride(slot, item.tintOverride);
-                            (appearance)->SetSlotHeraldry(slot, item.heraldry);
+                            appearance->SetSlotHeraldry(slot, item.heraldry);
                         }
                     }
                 }
@@ -7069,8 +7069,7 @@ unsigned short Gff4::BlockRef::GetUInt16(int fieldId, const unsigned short &defa
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field != 0)
     {
-        return block->ReadUInt16Checked(blockOffset + GetFieldOffset(field),
-                                        Gff4::TypeWord(static_cast<int>(field->typeWord)));
+        return block->ReadUInt16Checked(blockOffset + GetFieldOffset(field), field->typeWord);
     }
     return defaultValue;
 }
@@ -8403,8 +8402,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         }
         if (block.HasField(Gff4::FieldId::SavegamePartyMembers))
         {
-            char value = static_cast<char>(state);
-            block.SetInt8(Gff4::FieldId::SavegamePartyMembers, value);
+            block.SetInt8(Gff4::FieldId::SavegamePartyMembers, state);
         }
         if (block.HasField(Gff4::FieldId::SavegamePartyMemberSubstate))
         {
@@ -8418,10 +8416,7 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
             }
             else
             {
-                {
-                    int zero = 0;
-                    block.SetInt32(Gff4::FieldId::SavegamePartyMemberSubstate, zero);
-                }
+                block.SetInt32(Gff4::FieldId::SavegamePartyMemberSubstate, 0);
                 WriteByte(block, Gff4::FieldId::SavegamePartyMemberLocked, 0);
                 WriteByte(block, Gff4::FieldId::SavegamePartyMemberFollow, 1);
             }
@@ -8429,15 +8424,13 @@ void CCCreature::SaveToStruct(Gff4::BlockRef *saveBlock)
         if (block.HasField(Gff4::FieldId::SavegameTacticsHasTable))
         {
             bool hasTactics = tactics.Get() != 0;
-            unsigned char value = hasTactics;
-            block.SetUInt8(Gff4::FieldId::SavegameTacticsHasTable, value);
+            block.SetUInt8(Gff4::FieldId::SavegameTacticsHasTable, hasTactics);
             if (hasTactics)
                 tactics.Get()->Save(&block);
         }
         if (block.HasField(Gff4::FieldId::SavegameNonPartyMembers))
         {
-            char value = static_cast<char>(follower);
-            block.SetInt8(Gff4::FieldId::SavegameNonPartyMembers, value);
+            block.SetInt8(Gff4::FieldId::SavegameNonPartyMembers, follower);
         }
         {
             unsigned group = groupId;
