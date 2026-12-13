@@ -460,6 +460,14 @@ static inline bool GetTextFieldReceiver(const GASFnCall &fn, GFxEditTextCharacte
     return true;
 }
 
+static inline bool AsTextFormat(GASObject &object, GASTextFormatObject *&format)
+{
+    if (object.GetObjectType() != GASObjectInterface::Object_TextFormat)
+        return false;
+    format = static_cast<GASTextFormatObject *>(&object);
+    return true;
+}
+
 // FUNCTION: 0x00920B20
 void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
 {
@@ -470,12 +478,12 @@ void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
     {
         if (fn.NArgs == 1)
         {
-            GASObject *obj = fn.Arg(0).ToObject(fn.Env);
-            if (obj && obj->GetObjectType() == GASObjectInterface::Object_TextFormat)
+            GASObject *object = fn.Arg(0).ToObject(fn.Env);
+            GASTextFormatObject *format;
+            if (object && AsTextFormat(*object, format))
             {
-                GASTextFormatObject *fmt = static_cast<GASTextFormatObject *>(obj);
-                field->pDocument->SetTextFormat(fmt->TextFormat);
-                field->pDocument->SetParagraphFormat(fmt->ParagraphFormat);
+                field->pDocument->SetTextFormat(format->TextFormat);
+                field->pDocument->SetParagraphFormat(format->ParagraphFormat);
                 field->SetDirtyFlag();
             }
         }
@@ -1930,9 +1938,9 @@ void GASTextFieldProto::setNewTextFormat(const GASFnCall &fn)
         if (!field->HasStyleSheet() && fn.NArgs >= 1)
         {
             GASObject *object = fn.Arg(0).ToObject(fn.Env);
-            if (object && object->GetObjectType() == GASObjectInterface::Object_TextFormat)
+            GASTextFormatObject *format;
+            if (object && AsTextFormat(*object, format))
             {
-                GASTextFormatObject *format = static_cast<GASTextFormatObject *>(object);
 
                 const GFxTextFormat *textFormat = field->pDocument->GetDefaultTextFormat();
                 const GFxTextParagraphFormat *paragraphFormat = field->pDocument->GetDefaultParagraphFormat();
