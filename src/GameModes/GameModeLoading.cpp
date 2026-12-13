@@ -1113,37 +1113,31 @@ bool GameModeLoading::AcceptData(GameModeData *data)
             return false;
         }
     }
-    // Both string destinations reload the current state pointer.
-    GameModeLoadingState *volatile &currentState = state;
     switch (kind)
     {
     case LoadFromSave:
     case LoadNewGame:
         SetLoadKind(kind);
         state->loadedFromSave = r->flag8;
-        {
-            ECBase::ECString &dst = currentState->moduleName;
-            dst = r->moduleName;
-        }
-        return true;
+        state->moduleName = r->moduleName;
+        break;
     case LoadAreaListSwap:
     case LoadLightAreaTransition:
     case LoadResolveArrival:
         SetLoadKind(kind);
         arrivalPoint = r->arrivalPoint;
-        return true;
+        break;
     case LoadWriteSave:
         SetLoadKind(kind);
         state->saveSlot = r->saveSlot;
         state->saveKind = r->saveKind;
         state->copyToPath = r->copyToPath;
-        {
-            ECBase::ECString &dst = currentState->saveName;
-            dst = r->saveName;
-        }
-        return true;
+        state->saveName = r->saveName;
+        break;
+    default:
+        return false;
     }
-    return false;
+    return true;
 }
 
 // From src/GameModes/0x006C6EE0_GameModeLoading_IsAnyObjectLoading.cpp
