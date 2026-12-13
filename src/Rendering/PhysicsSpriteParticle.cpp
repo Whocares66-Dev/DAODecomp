@@ -136,7 +136,8 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(const NxVec3 &contactP
     Vector3::Normalized(&axis, &scratch);
     float dot =
         surfaceNormal.y * particleNormal.y + surfaceNormal.x * particleNormal.x + surfaceNormal.z * particleNormal.z;
-    float angle = static_cast<float>(acos(static_cast<double>(dot)));
+    const double cosine = dot;
+    float angle = static_cast<float>(acos(cosine));
     Quaternion q;
     q.FromAxisAngle(&axis.x, angle);
     normal = surfaceNormal.v;
