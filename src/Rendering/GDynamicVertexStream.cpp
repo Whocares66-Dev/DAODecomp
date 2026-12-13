@@ -617,7 +617,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     ECBase::ECDynArray<VertexStreamEntry> streams(0);
     streams.resize(1);
     streams[0].byteOffset = 0;
-    streams[0].offset = 0;
+    streams[0].number = 0;
     streams[0].stream = vertexStream;
 
     GraphicsStructures::VertexElement elems[4];

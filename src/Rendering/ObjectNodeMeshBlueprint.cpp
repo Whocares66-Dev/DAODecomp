@@ -243,7 +243,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         int offset = chunk->vertexByteOffset;
         Renderer::VertexStreamEntry stream;
         stream.stream = buffer;
-        stream.offset = 0;
+        stream.number = 0;
         stream.stride = stride;
         stream.byteOffset = offset;
         ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);

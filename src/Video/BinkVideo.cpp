@@ -355,7 +355,7 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.resize(1);
     streams[0].byteOffset = 0;
-    streams[0].offset = 0;
+    streams[0].number = 0;
     streams[0].stride = 24;
     streams[0].stream = g_binkQuadVertexBuffer;
     GraphicsStructures::VertexElement elements[3];

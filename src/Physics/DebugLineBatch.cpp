@@ -84,7 +84,7 @@ void Physics::DebugLineBatch::AddStream(Graphics::VertexRenderStream *stream, un
     Renderer::VertexStreamEntry entry;
     entry.stream = stream;
     entry.stride = stride;
-    entry.offset = 0;
+    entry.number = 0;
     entry.byteOffset = 0;
     streams->push_back(entry);
 }

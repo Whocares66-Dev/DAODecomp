@@ -8,16 +8,16 @@
 #define NOMINMAX
 #endif
 
+#include "SpeedTree.h"
+#include "CSpeedTreeRT.h"
+#include "CSpeedWind.h"
+#include "ECSpeedTreeAllocator.h"
+
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "GraphicsStructures/SpeedTreeWorld.h"
-
-#include "SpeedTree.h"
-#include "CSpeedTreeRT.h"
-#include "CSpeedWind.h"
-#include "ECSpeedTreeAllocator.h"
 
 #include "CClientExoApp.h"
 #include "CInstancePhysicsNode.h"
@@ -3555,7 +3555,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
     }
     Renderer::VertexStreamEntry stream;
     stream.byteOffset = 0;
-    stream.offset = 0;
+    stream.number = 0;
     stream.stride = billboardVertexStride;
     stream.stream = billboardVertexStream;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
@@ -4360,7 +4360,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
     Mesh *targetMesh = mesh.Get();
     Renderer::VertexStreamEntry binding;
     binding.stream = targetMesh->deviceBuffer0;
-    binding.offset = 0;
+    binding.number = 0;
     binding.byteOffset = 0;
     binding.stride = stride;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> bindings(0);

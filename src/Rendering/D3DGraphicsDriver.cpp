@@ -1386,7 +1386,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(ECBase::ECDynArray<Re
     unsigned streamCount = streams.InlineSize();
     for (unsigned i = 0; i < streamCount; ++i)
     {
-        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].byteOffset, streams[i].stride, false);
+        batch->AddVertexStream(streams[i].stream, streams[i].number, streams[i].byteOffset, streams[i].stride, false);
     }
     return batch;
 }
@@ -1408,7 +1408,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(
     unsigned streamCount = streams.InlineSize();
     for (unsigned i = 0; i < streamCount; ++i)
     {
-        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].byteOffset, streams[i].stride, false);
+        batch->AddVertexStream(streams[i].stream, streams[i].number, streams[i].byteOffset, streams[i].stride, false);
     }
     return batch;
 }
@@ -1434,7 +1434,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(
     unsigned streamCount = streams.InlineSize();
     for (unsigned i = 0; i < streamCount; ++i)
     {
-        batch->AddVertexStream(streams[i].stream, streams[i].offset, streams[i].byteOffset, streams[i].stride, false);
+        batch->AddVertexStream(streams[i].stream, streams[i].number, streams[i].byteOffset, streams[i].stride, false);
     }
     batch->SetIndexStream(indexBuffer);
     return batch;

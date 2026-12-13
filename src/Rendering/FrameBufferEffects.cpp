@@ -1096,7 +1096,7 @@ void Renderer::CreateFullScreenQuad()
         VertexStreamEntry binding;
         binding.stream = FrameBufferEffects::s_fullScreenQuadVertexBuffer;
         binding.byteOffset = 0;
-        binding.offset = 0;
+        binding.number = 0;
         binding.stride = 20;
         streams.push_back(binding);
 

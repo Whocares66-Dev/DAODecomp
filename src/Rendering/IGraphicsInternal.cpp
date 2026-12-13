@@ -1186,7 +1186,7 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
     Graphics::VertexRenderStream *buffer = directDriver->CreateVertexStream(vertices, sizeof(vertices), 2, 1, 0, 0);
 
     Renderer::VertexStreamEntry entry;
-    entry.offset = 0;
+    entry.number = 0;
     entry.byteOffset = 0;
     entry.stride = GraphicsStructures::GetVertexStride(elems);
     entry.stream = buffer;
@@ -1228,7 +1228,7 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
     Graphics::IndexRenderStream *indexStream = directDriver->CreateIndexStream(indices, sizeof(indices), 2, 0);
 
     Renderer::VertexStreamEntry stream;
-    stream.offset = 0;
+    stream.number = 0;
     stream.byteOffset = 0;
     stream.stride = GraphicsStructures::GetVertexStride(elements);
     stream.stream = verticesStream;

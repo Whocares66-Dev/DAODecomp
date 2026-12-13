@@ -8,15 +8,13 @@ namespace Renderer
 // vector::resize(unsigned) 0x004D7340 and ECDynArray(unsigned) 0x00457690
 // zero-initializes all 16 bytes). Physics::DebugLineBatch::AddStream 0x0053BBE0 builds
 // {stream, 0, 0, stride} on its stack and appends it (push_back 0x0087EBD0).
-// Names of +0x4 and +0x8 INFERRED.
+// CreateBatch (0x0086A710) forwards the number and byte offset separately to
+// D3DBatch::AddVertexStream (0x00871110).
 struct VertexStreamEntry
 {
-    void *stream;
-    union {
-        unsigned int number;
-        unsigned int offset;
-    };
-    unsigned int byteOffset;
-    unsigned int stride;
+    void *stream;            // +0x0
+    unsigned int number;     // +0x4
+    unsigned int byteOffset; // +0x8
+    unsigned int stride;     // +0xC
 };
 } // namespace Renderer

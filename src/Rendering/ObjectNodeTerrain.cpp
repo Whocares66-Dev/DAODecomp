@@ -506,7 +506,7 @@ inline bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, un
 
     Renderer::VertexStreamEntry stream;
     stream.stream = mesh.Get()->deviceBuffer0;
-    stream.offset = 0;
+    stream.number = 0;
     stream.byteOffset = 0;
     stream.stride = stride;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
