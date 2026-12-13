@@ -5,6 +5,11 @@
 #include "GraphicsStructures/Splat.h"
 #include "Math/PointUA4f.h"
 
+namespace ECBase
+{
+class ECString;
+}
+
 namespace Graphics
 {
 class Batch;
