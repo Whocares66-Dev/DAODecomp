@@ -81,6 +81,7 @@
 #include "Fesl/ErrorContainerReader.h"
 #include "Fesl/FieldError.h"
 #include "Fesl/PersonaLoginReply.h"
+#include "Fesl/TermsOfServiceReply.h"
 #include "Fesl/ListenerList.h"
 #include "ErrorQueue.h"
 #include "Fesl/MemberCallback.h"
@@ -2162,19 +2163,20 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
     }
 }
 
-#include "Fesl/TermsOfServiceReply.h"
-
 // FUNCTION: 0x00434530
 void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
 {
     if (response->GetStatus() == 0)
     {
-        const TermsOfServiceReply reply(response);
-        const int len = reply.TextLength();
+        Fesl::TermsOfServiceReply reply;
+        reply.packet = response;
+        if (!response->GetString("version", reply.version, sizeof(reply.version)))
+            reply.version[0] = 0;
+        const int len = strlen(reply.packet->GetData());
         ConnectionSession *replySession = GetConnectionStateMachine()->session;
         char *text = replySession->AllocTermsOfService(len);
         if (text)
-            reply.ReadText(text, len);
+            reply.packet->GetString("tos", text, len);
         char *__restrict destination = GetConnectionStateMachine()->tosVersion;
         strncpy(destination, reply.version, sizeof(reply.version));
         ConnectionStateMachine *owner = GetConnectionStateMachine();

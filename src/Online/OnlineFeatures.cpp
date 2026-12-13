@@ -1437,10 +1437,13 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a
     {
         if (response->GetStatus() == FeslSuccess)
         {
-            const Fesl::TermsOfServiceReply reply(response);
-            const int len = reply.TextLength();
+            Fesl::TermsOfServiceReply reply;
+            reply.packet = response;
+            if (!response->GetString("version", reply.version, sizeof(reply.version)))
+                reply.version[0] = 0;
+            const int len = strlen(reply.packet->GetData());
             char *text = new char[len + 1];
-            reply.ReadText(text, len);
+            reply.packet->GetString("tos", text, len);
             text[len] = 0;
             GUI::GUILogin *login = GUI::GUILogin::FromSystem(*g_clientExoApp->guiSystem);
             if (login != 0)
