@@ -126,16 +126,6 @@ static inline float InlineGetModifier(CreatureProperties &props, unsigned int id
     return 0.0f;
 }
 
-static inline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
-{
-    return !(i < props.InlineSize()) || !props[i] ? 0.0f : (*props.GetProperty(i))->GetCurrent();
-}
-
-static inline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
-{
-    return !(i < props.InlineSize()) || !props[i] ? 0.0f : props[i]->GetCurrent();
-}
-
 static inline C2DASource *FindAbilityTable(GdaStore *s)
 {
     return s->FindTable(1);
@@ -928,8 +918,8 @@ void CCCreatureStats::ReapplyPassivesForCondition()
 // FUNCTION: 0x0071BA40
 void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
 {
-    float a = InlineSaveCurrent(properties, 7);
-    float b = InlineSaveCurrent(properties, 8);
+    float a = InlineGetCurrent(properties, 7);
+    float b = InlineGetCurrent(properties, 8);
     ECBase::ECDynArray<unsigned int> *p = talents;
     int n = 4;
     do
@@ -988,9 +978,9 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
         }
         ++p;
     } while (--n);
-    if (a != InlineSaveCurrentDirect(properties, 7))
+    if (a != InlineGetCurrentDirect(properties, 7))
         SetCurrent(7, a, 1);
-    if (b != InlineSaveCurrentDirect(properties, 8))
+    if (b != InlineGetCurrentDirect(properties, 8))
         SetCurrent(8, b, 1);
 }
 
@@ -1515,10 +1505,15 @@ int CCCreatureStats::CanUseAbility(unsigned int ability, int *out, const ECBase:
     return 0;
 }
 
+static inline Map<int, QuickslotEntry *> &ActiveQuickbar(CreatureAbilities &abilities)
+{
+    return abilities.quickbars[abilities.activeQuickbar];
+}
+
 // FUNCTION: 0x0071D1B0
 void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
 {
-    Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+    Map<int, QuickslotEntry *> &bar = ActiveQuickbar(*creatureAbilities);
     Map<int, QuickslotEntry *>::Iterator cursor;
     if (bar.entries.empty())
         cursor.valid = false;
@@ -1548,7 +1543,7 @@ void CCCreatureStats::RefreshQuickslotUsable(unsigned char all)
 // FUNCTION: 0x0071D2B0
 void CCCreatureStats::PublishQuickslotReasons()
 {
-    Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+    Map<int, QuickslotEntry *> &bar = ActiveQuickbar(*creatureAbilities);
     Map<int, QuickslotEntry *>::Iterator cursor;
     if (bar.entries.empty())
         cursor.valid = false;
@@ -1615,7 +1610,7 @@ void CCCreatureStats::UpdateQuickbarUsable()
         }
     }
     RefreshQuickslotUsable(0);
-    Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+    Map<int, QuickslotEntry *> &bar = ActiveQuickbar(*creatureAbilities);
     _ReadWriteBarrier();
     unsigned int last = bar.entries.size() - 1;
     _ReadWriteBarrier();
@@ -2352,7 +2347,7 @@ void CCCreatureStats::SetQuickslot(int slot, int ability, ECBase::ECString tag, 
                 tutorial->SendEvent(0x428, 0);
             }
 
-            Map<int, QuickslotEntry *> &bar = creatureAbilities->quickbars[creatureAbilities->activeQuickbar];
+            Map<int, QuickslotEntry *> &bar = ActiveQuickbar(*creatureAbilities);
             QuickslotEntry *entry = bar.FindValue(slot);
             unsigned int oldAbility = 0;
             ECBase::ECString oldTag;
