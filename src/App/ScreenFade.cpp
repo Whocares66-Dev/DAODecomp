@@ -28,6 +28,16 @@ ScreenFade::ScreenFade()
 
 namespace
 {
+static inline void SetFloat32Value(Renderer::FrameBufferResource &resource, float value)
+{
+    static_cast<Renderer::FBFloat32Resource &>(resource).SetValue(value);
+}
+
+static inline void SetEclipseValue(Renderer::FrameBufferResource &resource, float value)
+{
+    static_cast<Renderer::FBEclipseResource &>(resource).value = value;
+}
+
 static inline void SetFadeValue(Renderer::FrameBufferResource *resource, float value)
 {
     if (resource != 0)
@@ -35,10 +45,10 @@ static inline void SetFadeValue(Renderer::FrameBufferResource *resource, float v
         switch (resource->kind)
         {
         case Renderer::FrameBufferResource::KindFloat32:
-            static_cast<Renderer::FBFloat32Resource *>(resource)->SetValue(value);
+            SetFloat32Value(*resource, value);
             break;
         case Renderer::FrameBufferResource::KindEclipse:
-            static_cast<Renderer::FBEclipseResource *>(resource)->value = value;
+            SetEclipseValue(*resource, value);
             break;
         }
     }
@@ -92,10 +102,10 @@ void ScreenFade::SetBlurState(int mode)
                     switch (blurFadeOutStart->kind)
                     {
                     case Renderer::FrameBufferResource::KindFloat32:
-                        static_cast<Renderer::FBFloat32Resource *>(blurFadeOutStart)->SetValue(time);
+                        SetFloat32Value(*blurFadeOutStart, time);
                         break;
                     case Renderer::FrameBufferResource::KindEclipse:
-                        static_cast<Renderer::FBEclipseResource *>(blurFadeOutStart)->value = time;
+                        SetEclipseValue(*blurFadeOutStart, time);
                         break;
                     }
                 }
@@ -104,10 +114,10 @@ void ScreenFade::SetBlurState(int mode)
                     switch (blurDirection->kind)
                     {
                     case Renderer::FrameBufferResource::KindFloat32:
-                        static_cast<Renderer::FBFloat32Resource *>(blurDirection)->SetValue(1.0f);
+                        SetFloat32Value(*blurDirection, 1.0f);
                         break;
                     case Renderer::FrameBufferResource::KindEclipse:
-                        static_cast<Renderer::FBEclipseResource *>(blurDirection)->value = 1.0f;
+                        SetEclipseValue(*blurDirection, 1.0f);
                         break;
                     }
                 }
@@ -200,7 +210,7 @@ void ScreenFade::CreateEffects()
         {
             int resourceKind = fadeDuration->kind;
             if (resourceKind == Renderer::FrameBufferResource::KindFloat32)
-                static_cast<Renderer::FBFloat32Resource *>(fadeDuration)->SetValue(1.0f);
+                SetFloat32Value(*fadeDuration, 1.0f);
         }
         if (colorFadeTime != 0)
         {
