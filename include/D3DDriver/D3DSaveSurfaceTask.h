@@ -22,7 +22,6 @@ class D3DSaveSurfaceTask : public Multithreading::Task
     void Initialize(const wchar_t *fileName, int imageFormat, IDirect3DTexture9 *texture);
     D3DSaveSurfaceTask();
     virtual void ReleaseAndDelete();
-    virtual ~D3DSaveSurfaceTask();
     virtual int Execute(float unused);
 };
 } // namespace D3DDriver

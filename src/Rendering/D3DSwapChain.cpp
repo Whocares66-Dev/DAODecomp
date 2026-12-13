@@ -169,15 +169,7 @@ D3DDriver::D3DSaveSurfaceTask::D3DSaveSurfaceTask()
 {
 }
 
-namespace D3DDriver
-{
-class __declspec(novtable) D3DSaveSurfaceTask;
-}
-
-// FUNCTION: 0x00879510
-D3DDriver::D3DSaveSurfaceTask::~D3DSaveSurfaceTask()
-{
-}
+// FUNCTION: 0x00879510 D3DDriver::D3DSaveSurfaceTask::~D3DSaveSurfaceTask
 
 // FUNCTION: 0x00879580
 int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
