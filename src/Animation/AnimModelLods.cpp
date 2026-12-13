@@ -12,6 +12,7 @@
 #include "ECResMan/DeleteSourceTask.h"
 #include "ModelDeleteTask.h"
 #include "Animation/KeyedEntryList.h"
+#include "AnimBase/ModelObject.h"
 
 inline bool IsFlag1(const AnimModelLod *lod)
 {
@@ -252,8 +253,7 @@ static inline bool NextModel(ModelCollection &models, ModelCollection::Iterator 
     return position.valid;
 }
 
-static inline Graphics::IBaseObject *const &ModelAt(ModelCollection &models,
-                                                           const ModelCollection::Iterator &position)
+static inline Graphics::IBaseObject *const &ModelAt(ModelCollection &models, const ModelCollection::Iterator &position)
 {
     return models.Value(position);
 }
@@ -314,7 +314,7 @@ void AnimModelLods::ReleaseCurrentModel(bool recycle)
 {
     if (currentModel && pendingModel != currentModel)
     {
-        Graphics::ISceneInstance *scene = static_cast<GraphicsStructures::Object *>(currentModel)->GetScene();
+        Graphics::ISceneInstance *scene = Animation::ModelObject(currentModel)->GetScene();
         if (scene)
             scene->RemoveObject(currentModel, false);
 
@@ -506,11 +506,11 @@ bool AnimModelLods::LoadModels(const ECBase::ECDynArray<ECBase::ECString> *model
 
 // From src/Animation/0x00A68D50_AnimModelLods_LoadCrustModel.cpp
 // FUNCTION: 0x00A68D50
-bool AnimModelLods::LoadCrustModel(ECBase::ECString * a, ECBase::ECString * b, int c, int d, int e, Graphics::IBaseObject *crustTarget)
+bool AnimModelLods::LoadCrustModel(ECBase::ECString *a, ECBase::ECString *b, int c, int d, int e,
+                                   Graphics::IBaseObject *crustTarget)
 {
     ReleaseCurrentLod();
-    pendingModel =
-        g_graphics->CreateModelNodeFromFile(a, b, crustTarget, c, d, e);
+    pendingModel = g_graphics->CreateModelNodeFromFile(a, b, crustTarget, c, d, e);
     ActivatePendingModel(0, owner->ownerLodLevel);
     return true;
 }
@@ -518,7 +518,10 @@ bool AnimModelLods::LoadCrustModel(ECBase::ECString * a, ECBase::ECString * b, i
 // FUNCTION: 0x00A68DB0
 void AnimModelLods::ReloadModel(bool band)
 {
-    if (pendingModel || !currentModel || static_cast<GraphicsStructures::Object &>(*currentModel).slot32())
+    if (pendingModel || !currentModel)
+        return;
+    GraphicsStructures::Object &model = *Animation::ModelObject(currentModel);
+    if (model.slot32())
         return;
 
     int id = currentModel->slot15();
@@ -573,8 +576,7 @@ void AnimModelLods::ReloadModel(bool band)
                 if (lodHashes[level] != lodHashes[ownerLodLevel])
                 {
                     Eclipse::IGraphicsInternal *graphics = g_graphics;
-                    pendingModel = graphics->CreateModelNode(*names->At(0), *role, id,
-                                                             kind, columns);
+                    pendingModel = graphics->CreateModelNode(*names->At(0), *role, id, kind, columns);
                 }
                 else
                 {
@@ -596,8 +598,8 @@ bool AnimModelLods::ActivatePendingModel(int mode, int level)
     bool hadPending = pending != 0;
     if ((mode == 0 || mode == 1) && pending != 0 && currentModel != 0)
     {
-        GraphicsStructures::Object *pendingObj = static_cast<GraphicsStructures::Object *>(pending);
-        GraphicsStructures::Object *sourceObject = static_cast<GraphicsStructures::Object *>(currentModel);
+        GraphicsStructures::Object *pendingObj = Animation::ModelObject(pending);
+        GraphicsStructures::Object *sourceObject = Animation::ModelObject(currentModel);
         bool transferMorph = mode == 1;
         if (transferMorph && sourceObject->GetMorphSafePointer()->IsValid() &&
             !pendingObj->GetMorphSafePointer()->IsValid())
@@ -677,8 +679,7 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
             ECBase::ECDynArray<ECBase::ECString> *names = &lodNames[level];
             if (names->size() > 1)
             {
-                model =
-                    g_graphics->CreateModelNodeFromNames(names, name, b, c, d);
+                model = g_graphics->CreateModelNodeFromNames(names, name, b, c, d);
             }
             else if (names->size() > 0)
             {
@@ -725,7 +726,7 @@ void AnimModelLods::RequestLodModel(int level, int role, const ECBase::ECString 
         {
             if (lodHashes[level] != lodHashes[ownerLodLevel])
             {
-                GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(currentModel);
+                GraphicsStructures::Object *object = Animation::ModelObject(currentModel);
                 bool merged = level > 1;
                 Multithreading::SynchSafePointer<GraphicsStructures::Morph> noMorph(0);
                 lodSlots[level] =
