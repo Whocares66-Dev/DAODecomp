@@ -160,18 +160,18 @@ void ProtoAriesSecure(ProtoAriesRef *proto, int value)
 
 static inline void WriteBE32(unsigned char *p, unsigned int v)
 {
-    p[3] = (unsigned char)v;
-    p[2] = (unsigned char)(v >> 8);
-    p[1] = (unsigned char)(v >> 16);
-    p[0] = (unsigned char)(v >> 24);
+    p[3] = v & 0xff;
+    p[2] = (v >> 8) & 0xff;
+    p[1] = (v >> 16) & 0xff;
+    p[0] = v >> 24;
 }
 
 static __forceinline void WriteHeader12(unsigned char *p, unsigned int type, unsigned int stat)
 {
-    const unsigned char statusLow = (unsigned char)stat;
-    const unsigned char statusHigh = (unsigned char)(stat >> 24);
-    const unsigned char statusMidHigh = (unsigned char)(stat >> 16);
-    const unsigned char statusMidLow = (unsigned char)(stat >> 8);
+    const unsigned char statusLow = stat & 0xff;
+    const unsigned char statusHigh = stat >> 24;
+    const unsigned char statusMidHigh = (stat >> 16) & 0xff;
+    const unsigned char statusMidLow = (stat >> 8) & 0xff;
     WriteBE32(p, type);
     p[7] = statusLow;
     p[6] = statusMidLow;
@@ -389,18 +389,18 @@ int ProtoAriesSend(ProtoAriesRef *ref, int type, int subtype, const char *data, 
     if (length > 0)
         memcpy(out + 12, data, length);
     ref->sendLen += size;
-    out[8] = (char)(size >> 24);
-    out[9] = (char)(size >> 16);
-    out[10] = (char)(size >> 8);
-    out[11] = (char)size;
-    out[0] = (char)(type >> 24);
-    out[1] = (char)(type >> 16);
-    out[2] = (char)(type >> 8);
-    out[3] = (char)type;
-    out[4] = (char)(subtype >> 24);
-    out[5] = (char)(subtype >> 16);
-    out[6] = (char)(subtype >> 8);
-    out[7] = (char)subtype;
+    out[8] = (size >> 24) & 0xff;
+    out[9] = (size >> 16) & 0xff;
+    out[10] = (size >> 8) & 0xff;
+    out[11] = size & 0xff;
+    out[0] = (type >> 24) & 0xff;
+    out[1] = (type >> 16) & 0xff;
+    out[2] = (type >> 8) & 0xff;
+    out[3] = type & 0xff;
+    out[4] = (subtype >> 24) & 0xff;
+    out[5] = (subtype >> 16) & 0xff;
+    out[6] = (subtype >> 8) & 0xff;
+    out[7] = subtype & 0xff;
     ProtoAriesSecureSign(&ref->secureState, out, size);
     ProtoAriesSecureEncrypt(&ref->secureState, out, size);
     if (type == 0x40746963)
