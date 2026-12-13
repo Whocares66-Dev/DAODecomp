@@ -80,28 +80,34 @@ bool GraphicsStructures::ObjectNodePointLight::IsStatic() const
     return static_cast<ObjectNodePointLightBlueprint *>(blueprint)->isStatic;
 }
 
+static inline GraphicsStructures::ObjectNodeLightProbeBlueprint *ProbeBlueprint(
+    GraphicsStructures::ObjectNodeBlueprint *blueprint)
+{
+    return static_cast<GraphicsStructures::ObjectNodeLightProbeBlueprint *>(blueprint);
+}
+
 // FUNCTION: 0x0053C8E0
 Multithreading::SynchSafePointer<Graphics::Texture> *GraphicsStructures::ObjectNodeLightProbe::GetEnvMapHandle()
 {
-    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->envMapHandle;
+    return &ProbeBlueprint(blueprint)->envMapHandle;
 }
 
 // FUNCTION: 0x0053C8F0
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceRed()
 {
-    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceRed;
+    return &ProbeBlueprint(blueprint)->irradianceRed;
 }
 
 // FUNCTION: 0x0053C900
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceGreen()
 {
-    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceGreen;
+    return &ProbeBlueprint(blueprint)->irradianceGreen;
 }
 
 // FUNCTION: 0x0053C910
 Math::Matrix4x4f *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceBlue()
 {
-    return &static_cast<ObjectNodeLightProbeBlueprint *>(blueprint)->irradianceBlue;
+    return &ProbeBlueprint(blueprint)->irradianceBlue;
 }
 
 // FUNCTION: 0x0053C920
@@ -340,7 +346,7 @@ void GraphicsStructures::ObjectNodePointLight::RefreshBrightness()
     c[1] = 0.0f;
     c[2] = 0.0f;
     Color(c);
-    brightness = (float)((fabs(c[2]) + (fabs(c[0]) + fabs(c[1]))) / 3.0);
+    brightness = (fabs(c[2]) + AbsSum2(c[0], c[1])) / 3.0;
 }
 
 // FUNCTION: 0x0053CEC0
@@ -512,7 +518,7 @@ void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *cente
     float r;
     __m128 t = _mm_load_ss(&s);
     _mm_store_ss(&r, _mm_rcp_ss(t));
-    r = (float)((2.0 - r * s) * r);
+    r = (2.0 - r * s) * r;
     score = r;
 }
 
