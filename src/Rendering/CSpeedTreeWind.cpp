@@ -131,16 +131,24 @@ void GraphicsStructures::CSpeedTreeWind::SetFloat_0x20(float f)
     gustFrequency = f;
 }
 
+static inline void SetOscillationParameters(GraphicsStructures::CSpeedTreeWind::OscillationParameters &params,
+                                            float lowWindAmplitude, float highWindAmplitude, float lowWindFrequency,
+                                            float highWindFrequency)
+{
+    params.lowWindAmplitude = lowWindAmplitude;
+    params.highWindAmplitude = highWindAmplitude;
+    params.lowWindFrequency = lowWindFrequency;
+    params.highWindFrequency = highWindFrequency;
+}
+
 // From
 // src/Rendering/0x00A55D70_GraphicsStructures_CSpeedTreeWind_SetBranchOscillationX.cpp
 // FUNCTION: 0x00A55D70
 void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationX(float lowWindAmplitude, float highWindAmplitude,
                                                                float lowWindFrequency, float highWindFrequency)
 {
-    branchOscillationX.lowWindAmplitude = lowWindAmplitude;
-    branchOscillationX.highWindAmplitude = highWindAmplitude;
-    branchOscillationX.lowWindFrequency = lowWindFrequency;
-    branchOscillationX.highWindFrequency = highWindFrequency;
+    SetOscillationParameters(branchOscillationX, lowWindAmplitude, highWindAmplitude, lowWindFrequency,
+                             highWindFrequency);
 }
 
 // From
@@ -149,10 +157,8 @@ void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationX(float lowWindAmpl
 void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationY(float lowWindAmplitude, float highWindAmplitude,
                                                                float lowWindFrequency, float highWindFrequency)
 {
-    branchOscillationY.lowWindAmplitude = lowWindAmplitude;
-    branchOscillationY.highWindAmplitude = highWindAmplitude;
-    branchOscillationY.lowWindFrequency = lowWindFrequency;
-    branchOscillationY.highWindFrequency = highWindFrequency;
+    SetOscillationParameters(branchOscillationY, lowWindAmplitude, highWindAmplitude, lowWindFrequency,
+                             highWindFrequency);
 }
 
 // From
@@ -161,10 +167,7 @@ void GraphicsStructures::CSpeedTreeWind::SetBranchOscillationY(float lowWindAmpl
 void GraphicsStructures::CSpeedTreeWind::SetLeafRocking(float lowWindAmplitude, float highWindAmplitude,
                                                         float lowWindFrequency, float highWindFrequency)
 {
-    leafRocking.lowWindAmplitude = lowWindAmplitude;
-    leafRocking.highWindAmplitude = highWindAmplitude;
-    leafRocking.lowWindFrequency = lowWindFrequency;
-    leafRocking.highWindFrequency = highWindFrequency;
+    SetOscillationParameters(leafRocking, lowWindAmplitude, highWindAmplitude, lowWindFrequency, highWindFrequency);
 }
 
 // From
@@ -173,10 +176,7 @@ void GraphicsStructures::CSpeedTreeWind::SetLeafRocking(float lowWindAmplitude, 
 void GraphicsStructures::CSpeedTreeWind::SetLeafRustling(float lowWindAmplitude, float highWindAmplitude,
                                                          float lowWindFrequency, float highWindFrequency)
 {
-    leafRustling.lowWindAmplitude = lowWindAmplitude;
-    leafRustling.highWindAmplitude = highWindAmplitude;
-    leafRustling.lowWindFrequency = lowWindFrequency;
-    leafRustling.highWindFrequency = highWindFrequency;
+    SetOscillationParameters(leafRustling, lowWindAmplitude, highWindAmplitude, lowWindFrequency, highWindFrequency);
 }
 
 // Folded with EclipsePrivate::CContent::GetOcclusion at 0x005BDE40.
@@ -559,24 +559,23 @@ void Math::Matrix4x4fUA::RotateZ(float degrees)
     *this = m.Multiply3x3(*this);
 }
 
+static inline void ClampWindCounts(int &numWindMatrices, int &numLeafAngles)
+{
+    if (numWindMatrices < 1)
+        numWindMatrices = 1;
+    else if (numWindMatrices > 7)
+        numWindMatrices = 7;
+    if (numLeafAngles < 1)
+        numLeafAngles = 1;
+}
+
 // From
 // src/Rendering/0x00A56B10_GraphicsStructures_CSpeedTreeWind_WindInstance_SetMatrixAndLeafAngleCounts.cpp
 // FUNCTION: 0x00A56B10
 void GraphicsStructures::CSpeedTreeWind::WindInstance::SetMatrixAndLeafAngleCounts(int numWindMatrices,
                                                                                    int numLeafAngles)
 {
-    if (numWindMatrices < 1)
-    {
-        numWindMatrices = 1;
-    }
-    else if (numWindMatrices > 7)
-    {
-        numWindMatrices = 7;
-    }
-    if (numLeafAngles < 1)
-    {
-        numLeafAngles = 1;
-    }
+    ClampWindCounts(numWindMatrices, numLeafAngles);
     windMatrices.Clear();
     windMatrices.Resize(numWindMatrices);
     branchOscillationX.angles.Free();
@@ -687,18 +686,7 @@ GraphicsStructures::CSpeedTreeWind::~CSpeedTreeWind()
 // FUNCTION: 0x00A571F0
 void GraphicsStructures::CSpeedTreeWind::SetNumWindMatricesAndLeafAngles(int matrices, int leafAngles)
 {
-    if (matrices < 1)
-    {
-        matrices = 1;
-    }
-    else if (matrices > 7)
-    {
-        matrices = 7;
-    }
-    if (leafAngles < 1)
-    {
-        leafAngles = 1;
-    }
+    ClampWindCounts(matrices, leafAngles);
     const unsigned int count = windInstances.Size();
     windMatrixCount = matrices;
     leafAngleCount = leafAngles;
@@ -784,9 +772,7 @@ GraphicsStructures::CSpeedTreeWind *GraphicsStructures::CSpeedTreeWind::Create(i
 static inline void ReadOscillation(Gff4::StructReader &reader, Gff4::FieldId::Enum id, Math::Vector4f &value,
                                    Math::Vector4f &fallback)
 {
-    fallback.x = 0.0f;
-    fallback.y = 0.0f;
-    fallback.z = 0.0f;
+    SetXYZ(fallback, 0.0f, 0.0f, 0.0f);
     fallback.w = 1.0f;
     reader.ReadFloatVector4(&value, reader.GetTemplateView().FindFieldById(id), &fallback.x);
 }
