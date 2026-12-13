@@ -78,7 +78,6 @@
 #include "Fesl/FrameworkParametersImpl.h"
 #include "DirtySDK/Socket.h"
 #include "Fesl/StateMachine.h"
-#include "Fesl/ListenerSlot.h"
 #include "Fesl/ErrorContainerReader.h"
 #include "Fesl/FieldError.h"
 #include "Fesl/PersonaLoginReply.h"
@@ -1121,12 +1120,12 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
     }
     if (op == 6)
     {
-        GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, error, 0, static_cast<const FieldError *>(0));
+        GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, error, 0, 0);
         return;
     }
     if (op == 7)
     {
-        GetListeners()->Notify3(&ConnectionListener::OnAuthFailed, error, 0, static_cast<const FieldError *>(0));
+        GetListeners()->Notify3(&ConnectionListener::OnAuthFailed, error, 0, 0);
         return;
     }
     if (op == 8)
@@ -1419,24 +1418,7 @@ void DefaultConnectionManager::RegisterStates()
 } // namespace Fesl
 
 // Dispatches a callback to live entries and the extra entry.
-// FUNCTION: 0x00433210
-void Fesl::ListenerList::Notify(Callback callback)
-{
-    void **end = entries.end();
-    ++dispatchDepth;
-    for (void **entry = entries.begin(); entry != end; ++entry)
-    {
-        if (*entry)
-        {
-            callback(*entry);
-        }
-    }
-    if (extraEntry)
-    {
-        callback(extraEntry);
-    }
-    --dispatchDepth;
-}
+// FUNCTION: 0x00433210 Fesl::ListenerList::Notify<Fesl::ConnectionListener>
 
 // FUNCTION: 0x00433250
 unsigned Fesl::ListenerList::GetCount() const
@@ -2014,8 +1996,7 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     Fesl::ConnectionStateMachine *machine = GetConnectionStateMachine();
     Fesl::ListenerList *target = machine->GetListeners();
-    target->Notify3(Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), input->GetStatus(), count,
-                    reinterpret_cast<int>(pairs));
+    target->Notify3(&Fesl::ConnectionListener::OnAuthFailed, input->GetStatus(), count, pairs);
     for (int i = 0; i < count; ++i)
         Fesl::Allocator::GetInstance()->vf08_Free(names[i], 2);
     return 0x15;
@@ -2132,14 +2113,13 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         if (code == 160 || code == 163)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
         ListenerList *p = t->GetListeners();
-        p->Notify3(&ConnectionListener::OnAuthFailed, code, 0, static_cast<const FieldError *>(0));
+        p->Notify3(&ConnectionListener::OnAuthFailed, code, 0, 0);
     }
 }
 
 static void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, int code)
 {
-    owner->GetListeners()->Notify3(&Fesl::ConnectionListener::OnAuthFailed, code, 0,
-                                   static_cast<const Fesl::FieldError *>(0));
+    owner->GetListeners()->Notify3(&Fesl::ConnectionListener::OnAuthFailed, code, 0, 0);
 }
 
 static void NotifyLoginFailed(Fesl::ConnectionStateMachine *owner, int code, int count = 0,

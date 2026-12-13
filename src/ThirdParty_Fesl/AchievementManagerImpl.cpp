@@ -725,54 +725,15 @@ int Fesl::AchievementManagerImpl::GetLocalAchievementDataSize() const
     return 0;
 }
 
-// FUNCTION: 0x00437E20
-void Fesl::ListenerList::Notify2(Callback2 callback, int a, int b)
-{
-    void **end = entries.end();
-    ++dispatchDepth;
-    for (void **entry = entries.begin(); entry != end; ++entry)
-    {
-        if (*entry)
-            callback(*entry, a, b);
-    }
-    if (extraEntry)
-        callback(extraEntry, a, b);
-    --dispatchDepth;
-}
+// FUNCTION: 0x00437E20 Fesl::ListenerList::Notify2<Fesl::AchievementManagerListener,Fesl::AchievementAward *,int>
 
 // FUNCTION: 0x00437E70 eastl::insertion_sort
 
 // FUNCTION: 0x00437F20 eastl::insertion_sort
 
-// FUNCTION: 0x00438090
-void Fesl::ListenerList::Notify1(Callback1 callback, int arg)
-{
-    void **end = entries.end();
-    ++dispatchDepth;
-    for (void **entry = entries.begin(); entry != end; ++entry)
-    {
-        if (*entry)
-            callback(*entry, arg);
-    }
-    if (extraEntry)
-        callback(extraEntry, arg);
-    --dispatchDepth;
-}
+// FUNCTION: 0x00438090 Fesl::ListenerList::Notify1<Fesl::AchievementManagerListener,int>
 
-// FUNCTION: 0x004380E0
-void Fesl::ListenerList::Notify3(Callback3 callback, int a, int b, int c)
-{
-    void **end = entries.end();
-    ++dispatchDepth;
-    for (void **entry = entries.begin(); entry != end; ++entry)
-    {
-        if (*entry)
-            callback(*entry, a, b, c);
-    }
-    if (extraEntry)
-        callback(extraEntry, a, b, c);
-    --dispatchDepth;
-}
+// FUNCTION: 0x004380E0 Fesl::ListenerList::Notify3<Fesl::AchievementManagerListener,Fesl::AchievementGrantList *,int,Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *>
 
 // FUNCTION: 0x00438140 eastl::rbtree<Fesl::AchievementGrant *>::rbtree
 
