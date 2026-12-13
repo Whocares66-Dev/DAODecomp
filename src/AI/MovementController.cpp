@@ -754,25 +754,26 @@ void MovementController::FollowPath(MoveUpdateFrame *p)
     }
     if (distanceLeft > 0.0f)
     {
-        struct
-        {
-            Math::Vector4f direction, position;
-        } movement;
-        SetXYZ(movement.position, p->position.x, p->position.y, p->position.z);
-        SetXYZ(movement.direction, p->direction.x, p->direction.y, p->direction.z);
+        Math::Vector4f direction;
+        Math::Vector4f position(p->position.x, p->position.y, p->position.z);
+        SetXYZ(direction, p->direction.x, p->direction.y, p->direction.z);
         groundNormal.v = p->ground.v;
-        step = SlopeFactor(step, &movement.direction.x);
-        bool finished = AdvanceAlongPath(p->area, step, &movement.position, &movement.direction);
-        p->position.v = movement.position.v;
-        _mm_store_ps(&movementDirection.x, Vector3::Normalized(&movement.position, &movement.direction)->v);
+        step = SlopeFactor(step, &direction.x);
+        const bool finished = AdvanceAlongPath(p->area, step, &position, &direction);
+        p->position.v = position.v;
+        {
+            Math::Vector4f normalized;
+            _mm_store_ps(&movementDirection.x, Vector3::Normalized(&normalized, &direction)->v);
+        }
         if (hasMoveTarget)
         {
-            DirectionToTarget(&movement.position, p);
-            SetDesiredFacing(&movement.position.x);
+            Math::Vector4f targetDirection;
+            DirectionToTarget(&targetDirection, p);
+            SetDesiredFacing(&targetDirection.x);
         }
         else
         {
-            SetDesiredFacing(&movement.direction.x);
+            SetDesiredFacing(&direction.x);
         }
         if (finished)
         {
