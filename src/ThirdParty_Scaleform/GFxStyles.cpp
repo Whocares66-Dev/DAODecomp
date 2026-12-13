@@ -263,10 +263,15 @@ GFxResourceKey::KeyType GFxGradientImageResourceKey::GetKeyType(GFxResourceKey::
     return GFxResourceKey::Key_Gradient;
 }
 
+static inline GFxGradientData *GradientFromKey(GFxResourceKey::KeyHandle data)
+{
+    return static_cast<GFxGradientData *>(data);
+}
+
 // FUNCTION: 0x009CED50
 size_t GFxGradientImageResourceKey::GetHashCode(GFxResourceKey::KeyHandle hdata) const
 {
-    return static_cast<const GFxGradientData *>(hdata)->GetHashCode();
+    return GradientFromKey(hdata)->GetHashCode();
 }
 
 // FUNCTION: 0x009CED60
@@ -274,7 +279,7 @@ bool GFxGradientImageResourceKey::KeyEquals(GFxResourceKey::KeyHandle hdata, con
 {
     if (this != other.GetKeyInterface())
         return false;
-    return *static_cast<const GFxGradientData *>(hdata) == *static_cast<const GFxGradientData *>(other.GetKeyData());
+    return *GradientFromKey(hdata) == *GradientFromKey(other.GetKeyData());
 }
 
 // FUNCTION: 0x009CED80
@@ -369,13 +374,18 @@ GFxGradientData::GFxGradientData(GFxFillType type, UInt16 recordCount, bool line
     LinearRGB = linearRgb;
 }
 
+static inline UInt16 InterpolateChannel(UInt16 start, UInt16 end, int ratio, int maxRatio)
+{
+    return static_cast<UInt16>(start + (end - start) * ratio / maxRatio);
+}
+
 // FUNCTION: 0x009CF030
 GColor GFxGradientRamp::blendColors(const ColorType &from, const ColorType &to, int ratio, int maxRatio, Float gamma)
 {
     const int alphaScale = (maxRatio << 8) | maxRatio;
-    return GColor(applyGamma(UInt16(from.r + (to.r - from.r) * ratio / maxRatio), gamma),
-                  applyGamma(UInt16(from.g + (to.g - from.g) * ratio / maxRatio), gamma),
-                  applyGamma(UInt16(from.b + (to.b - from.b) * ratio / maxRatio), gamma),
+    return GColor(applyGamma(InterpolateChannel(from.r, to.r, ratio, maxRatio), gamma),
+                  applyGamma(InterpolateChannel(from.g, to.g, ratio, maxRatio), gamma),
+                  applyGamma(InterpolateChannel(from.b, to.b, ratio, maxRatio), gamma),
                   UByte(from.a + (to.a - from.a) * ratio / alphaScale));
 }
 
@@ -676,6 +686,11 @@ void GFxLineStyle::Read(GFxLoadProcess *load, GFxTagType tagType)
     }
 }
 
+static inline int RadialRampIndex(Float distance, Float radius)
+{
+    return static_cast<int>(floorf(distance * GFxGradientRamp::RampSize / radius + 0.5f));
+}
+
 // FUNCTION: 0x009CFC60
 GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
 {
@@ -683,115 +698,112 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
     GASSERT(Type == GFxFill_LinearGradient || Type == GFxFill_RadialGradient || Type == GFxFill_FocalPointGradient);
     GASSERT_ON_GRADIENT_BITMAP_GEN;
 
-    GImage *imVar = 0;
+    GImage *image = 0;
 
-    UInt iVar, jVar, sizeVar;
-    int ratioVar;
-    Float centerVar, radiusVar;
-    GColor sampleVar;
-    UByte rVar, gVar, bVar, aVar;
-    Float xVar, yVar;
-    UInt imgSizeVar;
+    UInt column, row, edge;
+    int index;
+    Float center, radius;
+    GColor sample;
+    UByte red, green, blue, alpha;
+    Float x, y;
+    UInt size;
 
-    GFxGradientRamp rampVar(pRecords, RecordCount, LinearRGB ? 2.17f : 1.0f);
+    GFxGradientRamp ramp(pRecords, RecordCount, LinearRGB ? 2.17f : 1.0f);
 
     switch (Type)
     {
     case GFxFill_LinearGradient:
-        if ((imVar = GImage::Create(GImage::Image_ARGB_8888, GFxGradientRamp::RampSize, 1)) != 0)
+        if ((image = GImage::Create(GImage::Image_ARGB_8888, GFxGradientRamp::RampSize, 1)) != 0)
         {
-            for (iVar = 0; iVar < imVar->Width; iVar++)
+            for (column = 0; column < image->Width; column++)
             {
-                sampleVar = rampVar.GetColor(iVar);
-                imVar->SetPixelRGBA(iVar, 0, sampleVar.GetRed(), sampleVar.GetGreen(), sampleVar.GetBlue(),
-                                    sampleVar.GetAlpha());
+                sample = ramp.GetColor(column);
+                image->SetPixelRGBA(column, 0, sample.GetRed(), sample.GetGreen(), sample.GetBlue(), sample.GetAlpha());
             }
         }
         break;
 
     case GFxFill_RadialGradient:
-        imgSizeVar = ComputeRadialGradientImageSize(paramsArg);
-        if ((imVar = GImage::Create(GImage::Image_ARGB_8888, imgSizeVar, imgSizeVar)) != 0)
+        size = ComputeRadialGradientImageSize(paramsArg);
+        if ((image = GImage::Create(GImage::Image_ARGB_8888, size, size)) != 0)
         {
-            centerVar = imVar->Height / 2.0f;
-            radiusVar = centerVar - 1;
-            sizeVar = imgSizeVar - 1;
+            center = image->Height / 2.0f;
+            radius = center - 1;
+            edge = size - 1;
 
-            for (jVar = 1; jVar < sizeVar; jVar++)
+            for (row = 1; row < edge; row++)
             {
-                for (iVar = 1; iVar < sizeVar; iVar++)
+                for (column = 1; column < edge; column++)
                 {
-                    yVar = jVar - centerVar + 0.5f;
-                    xVar = iVar - centerVar + 0.5f;
-                    ratioVar = static_cast<int>(
-                        floorf(sqrtf(xVar * xVar + yVar * yVar) * GFxGradientRamp::RampSize / radiusVar + 0.5f));
-                    if (ratioVar > GFxGradientRamp::RampSize - 1)
+                    y = row - center + 0.5f;
+                    x = column - center + 0.5f;
+                    index = RadialRampIndex(sqrtf(x * x + y * y), radius);
+                    if (index > GFxGradientRamp::RampSize - 1)
                     {
-                        ratioVar = GFxGradientRamp::RampSize - 1;
+                        index = GFxGradientRamp::RampSize - 1;
                     }
-                    sampleVar = rampVar.GetColor(ratioVar);
-                    imVar->SetPixelRGBA(iVar, jVar, sampleVar.GetRed(), sampleVar.GetGreen(), sampleVar.GetBlue(),
-                                        sampleVar.GetAlpha());
+                    sample = ramp.GetColor(index);
+                    image->SetPixelRGBA(column, row, sample.GetRed(), sample.GetGreen(), sample.GetBlue(),
+                                        sample.GetAlpha());
                 }
             }
-            sampleVar = rampVar.GetColor(GFxGradientRamp::RampSize - 1);
-            rVar = sampleVar.GetRed();
-            gVar = sampleVar.GetGreen();
-            bVar = sampleVar.GetBlue();
-            aVar = sampleVar.GetAlpha();
-            for (iVar = 1; iVar < imgSizeVar; iVar++)
+            sample = ramp.GetColor(GFxGradientRamp::RampSize - 1);
+            red = sample.GetRed();
+            green = sample.GetGreen();
+            blue = sample.GetBlue();
+            alpha = sample.GetAlpha();
+            for (column = 1; column < size; column++)
             {
-                imVar->SetPixelRGBA(iVar, 0, rVar, gVar, bVar, aVar);
-                imVar->SetPixelRGBA(imVar->Width - 1, iVar, rVar, gVar, bVar, aVar);
-                imVar->SetPixelRGBA(imVar->Width - iVar - 1, imVar->Height - 1, rVar, gVar, bVar, aVar);
-                imVar->SetPixelRGBA(0, imVar->Height - iVar - 1, rVar, gVar, bVar, aVar);
+                image->SetPixelRGBA(column, 0, red, green, blue, alpha);
+                image->SetPixelRGBA(image->Width - 1, column, red, green, blue, alpha);
+                image->SetPixelRGBA(image->Width - column - 1, image->Height - 1, red, green, blue, alpha);
+                image->SetPixelRGBA(0, image->Height - column - 1, red, green, blue, alpha);
             }
         }
         break;
 
     case GFxFill_FocalPointGradient:
-        imgSizeVar = ComputeRadialGradientImageSize(paramsArg);
-        if ((imVar = GImage::Create(GImage::Image_ARGB_8888, imgSizeVar, imgSizeVar)) != 0)
+        size = ComputeRadialGradientImageSize(paramsArg);
+        if ((image = GImage::Create(GImage::Image_ARGB_8888, size, size)) != 0)
         {
-            centerVar = imVar->Height / 2.0f;
-            radiusVar = centerVar - 1;
-            sizeVar = imgSizeVar - 1;
+            center = image->Height / 2.0f;
+            radius = center - 1;
+            edge = size - 1;
 
-            GFocalRadialGradient grVar(radiusVar, FocalRatio * radiusVar, 0);
+            GFocalRadialGradient focal(radius, FocalRatio * radius, 0);
 
-            for (jVar = 1; jVar < sizeVar; jVar++)
+            for (row = 1; row < edge; row++)
             {
-                for (iVar = 1; iVar < sizeVar; iVar++)
+                for (column = 1; column < edge; column++)
                 {
-                    yVar = jVar - centerVar + 0.5f;
-                    xVar = iVar - centerVar + 0.5f;
-                    ratioVar = static_cast<int>(
-                        floorf(grVar.Calculate(xVar, yVar) * GFxGradientRamp::RampSize / radiusVar + 0.5f));
-                    if (ratioVar > GFxGradientRamp::RampSize - 1)
+                    y = row - center + 0.5f;
+                    x = column - center + 0.5f;
+                    index = RadialRampIndex(focal.Calculate(x, y), radius);
+                    if (index > GFxGradientRamp::RampSize - 1)
                     {
-                        ratioVar = GFxGradientRamp::RampSize - 1;
+                        index = GFxGradientRamp::RampSize - 1;
                     }
-                    sampleVar = rampVar.GetColor(ratioVar);
-                    imVar->SetPixelRGBA(iVar, jVar, sampleVar.GetRed(), sampleVar.GetGreen(), sampleVar.GetBlue(),
-                                        sampleVar.GetAlpha());
+                    sample = ramp.GetColor(index);
+                    image->SetPixelRGBA(column, row, sample.GetRed(), sample.GetGreen(), sample.GetBlue(),
+                                        sample.GetAlpha());
                 }
             }
-            sampleVar = rampVar.GetColor(GFxGradientRamp::RampSize - 1);
-            rVar = sampleVar.GetRed();
-            gVar = sampleVar.GetGreen();
-            bVar = sampleVar.GetBlue();
-            aVar = sampleVar.GetAlpha();
-            for (iVar = 1; iVar < imgSizeVar; iVar++)
+            sample = ramp.GetColor(GFxGradientRamp::RampSize - 1);
+            red = sample.GetRed();
+            green = sample.GetGreen();
+            blue = sample.GetBlue();
+            alpha = sample.GetAlpha();
+            for (column = 1; column < size; column++)
             {
-                imVar->SetPixelRGBA(iVar, 0, rVar, gVar, bVar, aVar);
-                imVar->SetPixelRGBA(imVar->Width - 1, iVar, rVar, gVar, bVar, aVar);
-                imVar->SetPixelRGBA(imVar->Width - iVar - 1, imVar->Height - 1, rVar, gVar, bVar, aVar);
-                imVar->SetPixelRGBA(0, imVar->Height - iVar - 1, rVar, gVar, bVar, aVar);
+                image->SetPixelRGBA(column, 0, red, green, blue, alpha);
+                image->SetPixelRGBA(image->Width - 1, column, red, green, blue, alpha);
+                image->SetPixelRGBA(image->Width - column - 1, image->Height - 1, red, green, blue, alpha);
+                image->SetPixelRGBA(0, image->Height - column - 1, red, green, blue, alpha);
             }
         }
         break;
     }
-    return imVar;
+    return image;
 #else
     return 0;
 #endif
@@ -807,12 +819,12 @@ GFxLineStyle::GFxLineStyle(const GFxLineStyle &other)
 // The exe shares these two with the other key interfaces' (0x009CED30, 0x0095EB50).
 void GFxGradientImageResourceKey::AddRef(GFxResourceKey::KeyHandle hdata)
 {
-    static_cast<GFxGradientData *>(hdata)->AddRef();
+    GradientFromKey(hdata)->AddRef();
 }
 
 void GFxGradientImageResourceKey::Release(GFxResourceKey::KeyHandle hdata)
 {
-    static_cast<GFxGradientData *>(hdata)->Release();
+    GradientFromKey(hdata)->Release();
 }
 
 // FUNCTION: 0x009D0190
