@@ -2240,8 +2240,7 @@ void GFxMovieRoot::ASValue2GFxValue(GASEnvironment *penv, const GASValue &value,
     }
     case GFxValue::VT_StringW: {
         GASString text = value.ToString(penv);
-        wchar_t *pbuffer =
-            reinterpret_cast<wchar_t *>(pRetValHolder->PreAllocateBuffer((text.GetLength() + 1) * sizeof(wchar_t)));
+        wchar_t *pbuffer = pRetValHolder->PreAllocateBuffer((text.GetLength() + 1) * sizeof(wchar_t));
         GUTF8Util::DecodeString(pbuffer, text.ToCStr());
         pdestVal->SetStringW(pbuffer);
         break;
@@ -2373,8 +2372,7 @@ bool GFxMovieRoot::GetVariableArray(SetArrayType type, const char *ppathToVar, U
                         bufSize += str.GetLength() + 1;
                     }
                 }
-                wchar_t *pbuf =
-                    reinterpret_cast<wchar_t *>(pRetValHolder->PreAllocateBuffer(bufSize * sizeof(wchar_t)));
+                wchar_t *pbuf = pRetValHolder->PreAllocateBuffer(bufSize * sizeof(wchar_t));
                 for (UInt i = 0; i < n; ++i)
                 {
                     const char *pstr = pRetValHolder->StringArray[i].ToCStr();

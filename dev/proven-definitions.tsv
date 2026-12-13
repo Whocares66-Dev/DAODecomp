@@ -20681,7 +20681,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x0094D280		member	__thiscall	?vfunction1@GFxShapeWithStyles@@QAEPAV1@E@Z	GFxShapeWithStyles* GFxShapeWithStyles::vfunction1(unsigned char flags)	src/ThirdParty_Scaleform/0x0094D280_FUN_0094D280.cpp
 0x0094D2A0		member	__thiscall	?FUN_0094D2A0@Unknown94D2A0@@QAEX_N@Z	void Unknown94D2A0::FUN_0094D2A0(bool value)	src/ThirdParty_Scaleform/0x0094D2A0_FUN_0094D2A0.cpp
 0x0094D2C0		free	__fastcall	?FUN_0094D2C0@@YIPAXPAPAX@Z	void* __fastcall FUN_0094D2C0(void** p)	src/ThirdParty_Scaleform/0x0094D2C0_FUN_0094D2C0.cpp
-0x0094D360		member	__thiscall	?Resize@GMemoryBuffer@@QAEPAXI@Z	void* GMemoryBuffer::Resize(unsigned int requested)	src/ThirdParty_Scaleform/0x0094D360_FUN_0094D360.cpp
+0x0094D360		member	__thiscall	?PreAllocateBuffer@ReturnValueHolder@GFxMovieRoot@@QAEPA_WI@Z	wchar_t *GFxMovieRoot::ReturnValueHolder::PreAllocateBuffer(UInt sizeArg)	src/ThirdParty_Scaleform/GFxMovieRoot.cpp
 0x0094D3A0		member	__thiscall	?FUN_0094D3A0@Thing@@QAEPAU1@PAHPAXE@Z	Thing* Thing::FUN_0094D3A0(int* p, void* value, unsigned char flag)	src/ThirdParty_Scaleform/0x0094D3A0_FUN_0094D3A0.cpp
 0x0094D3D0		member	__thiscall	??0GFxLoadQueueEntryMT@@QAE@PAULoadRequest@@PAVGFxMovieRoot@@@Z	GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(LoadRequest* entry, GFxMovieRoot* movie) throw()	src/ThirdParty_Scaleform/GFxLoadQueueEntryMT.cpp
 0x0094D400		member	__thiscall	?FUN_0094D400@ScaleformOwner@@QAEHPAX@Z	int ScaleformOwner::FUN_0094D400(void* p)	src/ThirdParty_Scaleform/0x0094D400_FUN_0094D400.cpp

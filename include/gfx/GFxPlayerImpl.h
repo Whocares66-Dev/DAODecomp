@@ -448,13 +448,14 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     struct ReturnValueHolder : public GNewOverrideBase
     {
-        char *CharBuffer;
-        UInt CharBufferSize;
+        wchar_t *CharBuffer;
+        UInt CharBufferSizeInBytes;
         GTL::garray_cc<GASString> StringArray;
         UInt StringArrayPos;
 
         ReturnValueHolder(GASGlobalContext *mgrArg)
-            : CharBuffer(0), CharBufferSize(0), StringArray(mgrArg->GetBuiltin(GASBuiltin_empty_)), StringArrayPos(0)
+            : CharBuffer(0), CharBufferSizeInBytes(0), StringArray(mgrArg->GetBuiltin(GASBuiltin_empty_)),
+              StringArrayPos(0)
         {
         }
         ~ReturnValueHolder()
@@ -463,13 +464,14 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
                 GFREE(CharBuffer);
         }
 
-        inline char *PreAllocateBuffer(UInt sizeArg)
+        inline wchar_t *PreAllocateBuffer(UInt sizeArg)
         {
             sizeArg = (sizeArg + 4095) & (~(4095));
-            if (CharBufferSize < sizeArg || (CharBufferSize > sizeArg && (CharBufferSize - sizeArg) > 4096))
+            if (CharBufferSizeInBytes < sizeArg ||
+                (CharBufferSizeInBytes > sizeArg && (CharBufferSizeInBytes - sizeArg) > 4096))
             {
-                CharBuffer = (char *)GREALLOC(CharBuffer, sizeArg);
-                CharBufferSize = sizeArg;
+                CharBuffer = static_cast<wchar_t *>(GREALLOC(CharBuffer, sizeArg));
+                CharBufferSizeInBytes = sizeArg;
             }
             return CharBuffer;
         }
