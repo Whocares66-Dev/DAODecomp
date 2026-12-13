@@ -27,8 +27,8 @@ void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi)
         {
             UInt numScanlines = Rasterizer.GetMaxY() - Rasterizer.GetMinY() + 1;
             int offset = PackTextureConfig.PadPixels;
-            int x = (int)(float)floor((double)gi->PixBounds.Left) + offset;
-            int y = (int)(float)floor((double)gi->PixBounds.Top) + offset;
+            int x = int(floorf(gi->PixBounds.Left)) + offset;
+            int y = int(floorf(gi->PixBounds.Top)) + offset;
             for (UInt i = 0; i < numScanlines; ++i)
             {
                 Rasterizer.SweepScanline(i, texImage->pData + (i + y) * texImage->Pitch + x);
@@ -106,8 +106,8 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
                     rasterizeGlyph(pimage, &gi);
             }
 
-            xscale = 1.0f / Float(pimage->Width);
-            yscale = 1.0f / Float(pimage->Height);
+            xscale = 1.0f / pimage->Width;
+            yscale = 1.0f / pimage->Height;
 
             textureId = pTextureIdGen->GenerateNextId();
 
@@ -181,10 +181,9 @@ UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs, UInt sta
         GlyphInfo &gi = (*glyphs)[i];
         if (gi.GlyphReuse == ~0U)
         {
-            Float r = (Float)ceil(gi.PixBounds.Right);
-            Float x = gi.PixBounds.Left;
-            Float b = (Float)ceil(gi.PixBounds.Bottom);
-            Packer.AddRect((UInt)(r - (Float)floor(x)), (UInt)(b - (Float)floor(gi.PixBounds.Top)), i);
+            const UInt width = UInt(ceilf(gi.PixBounds.Right) - floorf(gi.PixBounds.Left));
+            const UInt height = UInt(ceilf(gi.PixBounds.Bottom) - floorf(gi.PixBounds.Top));
+            Packer.AddRect(width, height, i);
         }
     }
     Packer.Pack();
@@ -195,14 +194,14 @@ UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs, UInt sta
         {
             const GRectPacker::RectType &rect = Packer.GetRect(pack, j);
             GlyphInfo &gi = (*glyphs)[rect.Id];
-            Float r = (Float)ceil(gi.PixBounds.Right), x = gi.PixBounds.Left;
-            Float b = (Float)ceil(gi.PixBounds.Bottom), y = gi.PixBounds.Top;
-            gi.PixOrigin.x = (Float)rect.x - gi.PixBounds.Left;
-            gi.PixOrigin.y = (Float)rect.y - gi.PixBounds.Top;
+            const UInt width = UInt(ceilf(gi.PixBounds.Right) - floorf(gi.PixBounds.Left));
+            const UInt height = UInt(ceilf(gi.PixBounds.Bottom) - floorf(gi.PixBounds.Top));
+            gi.PixOrigin.x = rect.x - gi.PixBounds.Left;
+            gi.PixOrigin.y = rect.y - gi.PixBounds.Top;
             gi.PixBounds.Left = (Float)rect.x;
             gi.PixBounds.Top = (Float)rect.y;
-            gi.PixBounds.Right = (Float)(rect.x + (UInt)(r - (Float)floor(x)));
-            gi.PixBounds.Bottom = (Float)(rect.y + (UInt)(b - (Float)floor(y)));
+            gi.PixBounds.Right = (Float)(rect.x + width);
+            gi.PixBounds.Bottom = (Float)(rect.y + height);
             gi.TextureIdx = i + texIdx;
         }
     }
@@ -227,11 +226,11 @@ UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs)
                 start = i;
             }
         }
-        texIdx = packGlyphRects(glyphs, start, UInt(glyphs->size()), texIdx);
+        texIdx = packGlyphRects(glyphs, start, glyphs->size(), texIdx);
     }
     else
     {
-        texIdx = packGlyphRects(glyphs, 0, UInt(glyphs->size()), texIdx);
+        texIdx = packGlyphRects(glyphs, 0, glyphs->size(), texIdx);
     }
     return texIdx;
 }
@@ -289,7 +288,7 @@ void GFxFontGlyphPacker::CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, 
                     if (reuse)
                         gi.GlyphReuse = *reuse;
                     else
-                        GlyphGeometryHash.add(key, (UInt)glyphs->size());
+                        GlyphGeometryHash.add(key, glyphs->size());
                     glyphs->push_back(gi);
                 }
             }
