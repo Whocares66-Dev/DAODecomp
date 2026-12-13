@@ -23017,7 +23017,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009E6AD0		member	__thiscall	?FUN_009E6AD0@<unnamed-tag>@@QAEHPBUPoint@@@Z	__declspec(noinline) int FUN_009E6AD0(const Point* p)	src/ThirdParty_Scaleform/0x009E6AD0_FUN_009E6AD0.cpp
 0x009E6B60		member	__thiscall	?FUN_009E6B60@<unnamed-tag>@@QAEHPAUPath@@M_N@Z	__declspec(noinline) int FUN_009E6B60(Path* path, float y, bool force)	src/ThirdParty_Scaleform/0x009E6B60_FUN_009E6B60.cpp
 0x009E6D30		member	__thiscall	?FUN_009E6D30@<unnamed-tag>@@QAEXPAUCursor@@H@Z	__declspec(noinline) void FUN_009E6D30(Cursor* cursor, int value)	src/ThirdParty_Scaleform/0x009E6D30_FUN_009E6D30.cpp
-0x009E6EA0		member	__thiscall	?FUN_009E6EA0@Context@@QAEXPAULink@@PBD@Z	void Context::FUN_009E6EA0(Link* link, const char* text)	src/ThirdParty_Scaleform/0x009E6EA0_FUN_009E6EA0.cpp
+0x009E6EA0		member	__thiscall	??$replaceMonotone@UScanChainType@GTessellator@@@GTessellator@@AAEXPAUScanChainType@0@I@Z	void GTessellator::replaceMonotone(ScanChainType *chain, unsigned style)	src/ThirdParty_Scaleform/GTessellator.cpp
 0x009E6F30		member	__thiscall	?FUN_009E6F30@Object@@QAEXPAUArg@@PAUSource@@M@Z	void Object::FUN_009E6F30(Arg* arg, Source* source, float value)	src/ThirdParty_Scaleform/0x009E6F30_FUN_009E6F30.cpp
 0x009E7010		member	__thiscall	?FUN_009E7010@<unnamed-tag>@@QAEXPAUChain@@I@Z	void FUN_009E7010(Chain* chain, unsigned value)	src/ThirdParty_Scaleform/0x009E7010_FUN_009E7010.cpp
 0x009E7220		member	__thiscall	?FUN_009E7220@<unnamed-tag>@@QAEXPAUChain@@I@Z	void FUN_009E7220(Chain* chain, unsigned value)	src/ThirdParty_Scaleform/0x009E7220_FUN_009E7220.cpp

@@ -1013,24 +1013,24 @@ GTessellator::MonotoneType *GTessellator::startMonotone(unsigned styleArg)
     return &Monotones.last();
 }
 
-// FUNCTION: 0x009E6EA0
-void GTessellator::replaceMonotone(ScanChainType *scanArg, unsigned styleArg)
+// FUNCTION: 0x009E6EA0 GTessellator::replaceMonotone<GTessellator::ScanChainType>
+template <class Chain> void GTessellator::replaceMonotone(Chain *chain, unsigned style)
 {
-    if (VisibleStyles[styleArg])
+    if (VisibleStyles[style])
     {
-        if (scanArg->monotone == 0)
+        if (chain->monotone == 0)
         {
-            scanArg->monotone = startMonotone(styleArg);
+            chain->monotone = startMonotone(style);
             return;
         }
-        if (scanArg->monotone->style == styleArg || scanArg->monotone->start == 0)
+        if (chain->monotone->style == style || chain->monotone->start == 0)
         {
-            scanArg->monotone->style = styleArg;
+            chain->monotone->style = style;
             return;
         }
-        MonotoneType *monotoneVar = startMonotone(styleArg);
-        *monotoneVar = *scanArg->monotone;
-        resetMonotone(scanArg->monotone, styleArg);
+        MonotoneType *previous = startMonotone(style);
+        *previous = *chain->monotone;
+        resetMonotone(chain->monotone, style);
     }
 }
 
