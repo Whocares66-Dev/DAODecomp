@@ -1293,14 +1293,14 @@ EC::ModelPlacement::ModelPlacement(const ModelPlacement &src)
 
 // From src/World/0x005CEF40_EC_ModelPlacementArray_SetCapacity.cpp
 // FUNCTION: 0x005CEF40
-void EC::ModelPlacementArray::SetCapacity(unsigned int newCount)
+void EC::ModelPlacementArray::SetCapacity(unsigned int newCapacity)
 {
     EC::ModelPlacement *old = base;
-    unk8 = newCount;
-    base = new EC::ModelPlacement[newCount];
+    capacity = newCapacity;
+    base = new EC::ModelPlacement[newCapacity];
     for (unsigned int i = 0; i < count; ++i)
     {
-        base[i].operator=(old[i]);
+        base[i] = old[i];
     }
     if (old != 0)
     {
@@ -1445,14 +1445,14 @@ void EC::CExteriorChunk::CountModelUses(RoomModelCounts &counts)
 
 // From src/World/0x005CF760_EC_ModelPlacementArray_ModelPlacementArray.cpp
 // FUNCTION: 0x005CF760
-EC::ModelPlacementArray::ModelPlacementArray(int count)
+EC::ModelPlacementArray::ModelPlacementArray(int initialCapacity)
 {
-    unk4 = 0;
-    unk8 = 0;
+    count = 0;
+    capacity = 0;
     base = 0;
-    if (count != 0)
+    if (initialCapacity != 0)
     {
-        SetCapacity(count);
+        SetCapacity(initialCapacity);
     }
 }
 

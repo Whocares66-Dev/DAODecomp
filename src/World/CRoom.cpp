@@ -650,22 +650,22 @@ void CRoom::CountModelUses(RoomModelCounts &counts)
 }
 
 // FUNCTION: 0x005D3560
-void EC::ModelPlacementArray::SetSize(unsigned int count)
+void EC::ModelPlacementArray::SetSize(unsigned int newCount)
 {
-    if (count == 0)
+    if (newCount == 0)
     {
         if (base != 0)
         {
             delete[] base;
             base = 0;
-            unk8 = 0;
+            capacity = 0;
         }
     }
-    else if (count > (unsigned int)unk8)
+    else if (newCount > capacity)
     {
-        SetCapacity(count);
+        SetCapacity(newCount);
     }
-    unk4 = count;
+    count = newCount;
 }
 
 // FUNCTION: 0x005D35C0
