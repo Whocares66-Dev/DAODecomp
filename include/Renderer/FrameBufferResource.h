@@ -6,6 +6,16 @@ namespace Renderer
 class FrameBufferResource
 {
   public:
+    enum Kind
+    {
+        KindRenderTarget = 0,
+        KindBackbuffer = 1,
+        KindTexture = 2,
+        KindFloat32 = 3,
+        KindVector4f = 4,
+        KindEclipse = 5
+    };
+
     FrameBufferResource(const ECBase::ECString &name, int kind);
     virtual void SetAttribute(const wchar_t *name, const wchar_t *value) = 0;
     virtual bool Create() = 0;

@@ -1190,10 +1190,10 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(Gff4::StructReader *r
                             value.type = type;
                             switch (kind)
                             {
-                            case 3:
+                            case FrameBufferResource::KindFloat32:
                                 static_cast<FBFloat32Resource *>(resource)->SetValue(value.ReadFloat());
                                 break;
-                            case 4: {
+                            case FrameBufferResource::KindVector4f: {
                                 Math::VectorUA4f v(value.ReadVector4());
                                 static_cast<FBVector4fResource *>(resource)->value = v;
                                 break;
@@ -1304,7 +1304,7 @@ extern __declspec(selectany) void(__cdecl *const g_emit_String_FromFloat)(float 
 
 // FUNCTION: 0x00458620
 Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString &name)
-    : IFBGenericSurfaceResource(name, 0), textureHandle(0)
+    : IFBGenericSurfaceResource(name, FrameBufferResource::KindRenderTarget), textureHandle(0)
 {
     const Math::PointUA4f &o = Math::PointUA4f::GetOrigin();
     memcpy(&autoClearColor.color, &o, sizeof(autoClearColor.color));

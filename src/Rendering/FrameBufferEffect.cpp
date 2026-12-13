@@ -66,6 +66,13 @@ void __cdecl BindMainRenderTarget(unsigned char flag);
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
 
+static inline FBRenderTargetResource *AsRenderTarget(FrameBufferResource *resource)
+{
+    if (resource->kind == FrameBufferResource::KindRenderTarget)
+        return static_cast<FBRenderTargetResource *>(resource);
+    return 0;
+}
+
 static inline int BackbufferIndex(const FrameBufferResource *resource)
 {
     return static_cast<const FBBackbufferResource *>(resource)->sizeClass;
@@ -75,9 +82,9 @@ static inline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 {
     switch (r->kind)
     {
-    case 0:
+    case FrameBufferResource::KindRenderTarget:
         return r;
-    case 1: {
+    case FrameBufferResource::KindBackbuffer: {
         int index = BackbufferIndex(r);
         return GetPreallocatedResource(index);
     }
@@ -97,7 +104,8 @@ inline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 // From
 // src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
 // FUNCTION: 0x0045D080
-Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString &name) : ::Renderer::FrameBufferResource(name, 5)
+Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString &name)
+    : ::Renderer::FrameBufferResource(name, FrameBufferResource::KindEclipse)
 {
     this->value = 0.0f;
     this->held = false;
@@ -109,7 +117,7 @@ Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString &name) : :
 // src/Rendering/0x0045D0E0_Renderer_FBBackbufferResource_FBBackbufferResource.cpp
 // FUNCTION: 0x0045D0E0
 Renderer::FBBackbufferResource::FBBackbufferResource(const ECBase::ECString &name, int sizeClass)
-    : FrameBufferResource(name, 1)
+    : FrameBufferResource(name, FrameBufferResource::KindBackbuffer)
 {
     this->sizeClass = sizeClass;
 }
@@ -209,7 +217,7 @@ namespace Renderer
 // FUNCTION: 0x0045D2F0
 bool __cdecl BindTargetToFilter(FrameBufferFilter *filter, FBRenderTargetResource *resource, wchar_t *param)
 {
-    if (filter && resource && resource->dirty && param && resource->kind == 0)
+    if (filter && resource && resource->dirty && param && resource->kind == FrameBufferResource::KindRenderTarget)
     {
         ECBase::ECString s(param);
         if (filter->GetTextureParameter(&s) != 0)
@@ -231,7 +239,7 @@ bool __cdecl BindTargetToFilter(FrameBufferFilter *filter, FBRenderTargetResourc
 Renderer::FBIAssignFloat32ToResource::FBIAssignFloat32ToResource(FBFloat32Resource *resource, float value)
     : FrameBufferInstruction(AssignFloat32ToResource)
 {
-    if (resource->kind != 3)
+    if (resource->kind != FrameBufferResource::KindFloat32)
     {
         this->enabled = 0;
         return;
@@ -746,7 +754,8 @@ void FloatRamp::Begin(float *from, float *to, float duration)
 // From
 // src/Rendering/0x0045E110_Renderer_FBVector4fResource_FBVector4fResource.cpp
 // FUNCTION: 0x0045E110
-Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) : FrameBufferResource(name, 4)
+Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name)
+    : FrameBufferResource(name, FrameBufferResource::KindVector4f)
 {
     value = Math::VectorUA4f(0.0f, 0.0f, 0.0f, 0.0f);
 }
@@ -1006,7 +1015,7 @@ float Renderer::FBFloat32Resource::GetValue()
 // FUNCTION: 0x0045EDC0
 void Renderer::FBFloat32Resource::BlendFrom(FrameBufferResource *other, float duration)
 {
-    if (other != 0 && other->kind == 3)
+    if (other != 0 && other->kind == FrameBufferResource::KindFloat32)
     {
         float from = static_cast<FBFloat32Resource *>(other)->GetValue();
         float d = value - from;
@@ -1146,7 +1155,7 @@ void FloatRamp::Advance(float dt)
 // src/Rendering/0x0045F180_Renderer_FBFloat32Resource_FBFloat32Resource.cpp
 // FUNCTION: 0x0045F180
 Renderer::FBFloat32Resource::FBFloat32Resource(const ECBase::ECString &name)
-    : FrameBufferResource(name, 3), value(0.0f), rangeMin(0.0f), rangeMax(0.0f)
+    : FrameBufferResource(name, FrameBufferResource::KindFloat32), value(0.0f), rangeMin(0.0f), rangeMax(0.0f)
 {
     dirty = false;
 }
@@ -1695,18 +1704,18 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         FrameBufferInstruction *ins = 0;
         switch (resource->kind)
         {
-        case 3:
+        case FrameBufferResource::KindFloat32:
             ins = new FBIAssignFloat32FromResource(static_cast<FBFloat32Resource *>(resource), filter, lhs);
             break;
-        case 4:
+        case FrameBufferResource::KindVector4f:
             ins = new FBIAssignVector4fFromResource(static_cast<FBVector4fResource *>(resource), filter, lhs);
             break;
-        case 5:
+        case FrameBufferResource::KindEclipse:
             ins = new FBIAssignEclipseParameter(static_cast<FBEclipseResource *>(resource), filter, lhs);
             break;
-        case 0:
-            return BindTargetToFilter(filter, static_cast<FBRenderTargetResource *>(resource), lhs);
-        case 1: {
+        case FrameBufferResource::KindRenderTarget:
+            return BindTargetToFilter(filter, AsRenderTarget(resource), lhs);
+        case FrameBufferResource::KindBackbuffer: {
             int index = BackbufferIndex(resource);
             return BindTargetToFilter(filter, GetPreallocatedResource(index), lhs);
         }
@@ -1741,15 +1750,16 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     ECBase::ECString base = name.CheckedSubstring(0u, pos);
     ECBase::ECString field = name.CheckedSubstring(pos + 1, name.size() - pos - 1);
     resource = effect->FindResource(base);
-    if (!resource || (resource->kind != 0 && resource->kind != 1))
+    if (!resource || (resource->kind != FrameBufferResource::KindRenderTarget &&
+                      resource->kind != FrameBufferResource::KindBackbuffer))
         return false;
     FBRenderTargetResource *target = 0;
     switch (resource->kind)
     {
-    case 0:
-        target = static_cast<FBRenderTargetResource *>(resource);
+    case FrameBufferResource::KindRenderTarget:
+        target = AsRenderTarget(resource);
         break;
-    case 1: {
+    case FrameBufferResource::KindBackbuffer: {
         int index = BackbufferIndex(resource);
         target = GetPreallocatedResource(index);
         break;
@@ -1817,7 +1827,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
         FrameBufferResource *dst = effect->FindResource(dest);
         if (!dst)
             return false;
-        if (dst->kind != 0 && dst->kind != 1)
+        if (dst->kind != FrameBufferResource::KindRenderTarget && dst->kind != FrameBufferResource::KindBackbuffer)
             return false;
         // The lookup at 0x00460BCF leaves the original destination in ESI for the constructor at 0x00460BFB.
         ResolveTarget(dst);
@@ -1834,7 +1844,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
             return false;
         int srcKind = src->kind;
         int dstKind = dst->kind;
-        if (srcKind != 0 || dstKind != 0)
+        if (srcKind != FrameBufferResource::KindRenderTarget || dstKind != FrameBufferResource::KindRenderTarget)
             return false;
         instruction = new FBICopyTargetToTarget(static_cast<FBRenderTargetResource *>(src),
                                                 static_cast<FBRenderTargetResource *>(dst), mode);
@@ -1895,9 +1905,10 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
         case ReadTarget: {
             ECBase::ECString name(token);
             resource = effect->FindResource(name);
-            if (resource && resource->kind != 0 && resource->kind != 1)
+            if (resource && resource->kind != FrameBufferResource::KindRenderTarget &&
+                resource->kind != FrameBufferResource::KindBackbuffer)
                 return false;
-            if (resource && resource->kind == 1)
+            if (resource && resource->kind == FrameBufferResource::KindBackbuffer)
             {
                 slot = BackbufferIndex(resource);
                 state = AfterSlot;
@@ -1959,7 +1970,7 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
     FrameBufferInstruction *instruction = 0;
     if (resource)
     {
-        if (resource->kind == 1)
+        if (resource->kind == FrameBufferResource::KindBackbuffer)
         {
             FBRenderTargetResource *target = GetPreallocatedResource(slot);
             instruction = new FBIBindTarget(target, slot, viewport);
@@ -2071,9 +2082,9 @@ bool __cdecl Renderer::FBParseDump(FrameBufferFilter *filter, FrameBufferEffect 
     {
         path.Assign(tok);
     }
-    if (target->kind == 0)
+    if (FBRenderTargetResource *renderTarget = AsRenderTarget(target))
     {
-        FBIDumpRenderTarget *inst = new FBIDumpRenderTarget(static_cast<FBRenderTargetResource *>(target), &path);
+        FBIDumpRenderTarget *inst = new FBIDumpRenderTarget(renderTarget, &path);
         if (inst != 0)
         {
             if (inst->enabled != 0)
@@ -2229,7 +2240,8 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
 // From
 // src/Rendering/0x00461860_Renderer_FBTextureResource_FBTextureResource.cpp
 // FUNCTION: 0x00461860
-Renderer::FBTextureResource::FBTextureResource(const ECBase::ECString &name) : FrameBufferResource(name, 2), sp(0)
+Renderer::FBTextureResource::FBTextureResource(const ECBase::ECString &name)
+    : FrameBufferResource(name, FrameBufferResource::KindTexture), sp(0)
 {
     text = name;
 }
@@ -2253,22 +2265,22 @@ Renderer::FrameBufferResource *__cdecl Renderer::CreateFrameBufferResource(const
         ECBase::ECString resourceName(name);
         switch (kind)
         {
-        case 0:
+        case FrameBufferResource::KindRenderTarget:
             resource = new FBRenderTargetResource(resourceName);
             break;
-        case 2:
+        case FrameBufferResource::KindTexture:
             resource = new FBTextureResource(resourceName);
             break;
-        case 3:
+        case FrameBufferResource::KindFloat32:
             resource = new FBFloat32Resource(resourceName);
             break;
-        case 4:
+        case FrameBufferResource::KindVector4f:
             resource = new FBVector4fResource(resourceName);
             break;
-        case 5:
+        case FrameBufferResource::KindEclipse:
             resource = new FBEclipseResource(resourceName);
             break;
-        case 1:
+        case FrameBufferResource::KindBackbuffer:
             resource = new FBBackbufferResource(resourceName, 1);
             break;
         }
