@@ -310,13 +310,11 @@ void CDataArrays::SetVector(unsigned int index, const Math::Vector4f *value)
 {
     if (!vectors)
         vectors = new GraphicsStructures::Array<Vector3f>(0);
-    GraphicsStructures::Array<Vector3f> *array = vectors;
-    if (array)
+    if (vectors)
     {
-        if (index >= array->size)
-            array->SetSize(index + 1);
-        Vector3f &destination = (*vectors)[index];
-        destination.simd = value->v;
+        if (index >= vectors->size)
+            vectors->SetSize(index + 1);
+        (*vectors)[index].simd = value->v;
     }
 }
 
