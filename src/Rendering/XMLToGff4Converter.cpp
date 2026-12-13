@@ -39,7 +39,6 @@
 #include <istream>
 #include <limits>
 #include <list>
-#include <new>
 #include <stdlib.h>
 #include <string.h>
 #include <utility>
@@ -1420,7 +1419,8 @@ struct StringListRegistration
     RefMap::value_type entry;
     RefMap::Cursor result;
 
-    StringListRegistration(RefMap &refs, unsigned int offset) : entry(offset, 0x8000000e), result(refs.insert(entry))
+    StringListRegistration(RefMap &refs, unsigned int offset)
+        : entry(offset, 0x80000000u | Gff4::kFieldTypeString), result(refs.insert(entry))
     {
     }
 };
@@ -1454,11 +1454,10 @@ int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString 
     if (count == 0)
         return -1;
     int offset = AppendData(4, 4, 0, true, count);
-    StringListRegistration registration(refs, offset);
+    StringListRegistration(refs, offset);
     if (strings)
     {
-        // The insertion result is discarded. Reuse its stack storage for the list reference.
-        FlatListRef &ref = *::new (&registration) FlatListRef;
+        FlatListRef ref;
         ref.file = this;
         ref.offset = offset;
         for (unsigned int index = 0; index < count; ++index)
