@@ -172,13 +172,12 @@ static inline const Math::Vector4f &DivideCapsuleVec(const Math::Vector4f &v, fl
 // Out-of-line VC8 template members as the exe calls them.
 template __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::const_iterator, bool>::pair();
 
-template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(
-    const ECBase::ECString &key);
+template unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(const ECBase::ECString &key);
 
 // FUNCTION: 0x00823A00 ECBase::ECDynArray<NxGroupsMask>::Back
-template __declspec(noinline) NxGroupsMask &ECBase::ECDynArray<NxGroupsMask>::Back();
+template NxGroupsMask &ECBase::ECDynArray<NxGroupsMask>::Back();
 // FUNCTION: 0x00823A60 ECBase::ECDynArray<Physics::FilterOps>::Back
-template __declspec(noinline) Physics::FilterOps &ECBase::ECDynArray<Physics::FilterOps>::Back();
+template Physics::FilterOps &ECBase::ECDynArray<Physics::FilterOps>::Back();
 
 template __declspec(noinline) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
 
@@ -858,6 +857,11 @@ void Physics::PhysicsScene::RemoveVariableSetsOfCloth(NxCloth *nxCloth)
     }
 }
 
+static inline NxFilterOp ToNxFilterOp(int &op)
+{
+    return static_cast<NxFilterOp>(Physics::ToNxEnum(&op));
+}
+
 // FUNCTION: 0x008248A0
 void Physics::PhysicsScene::PopFilterOps()
 {
@@ -867,9 +871,9 @@ void Physics::PhysicsScene::PopFilterOps()
     {
         filterOps.pop_back();
         FilterOps &mode = filterOps.Back();
-        NxFilterOp e1 = (NxFilterOp)ToNxEnum(&mode.op0);
-        NxFilterOp e2 = (NxFilterOp)ToNxEnum(&mode.op1);
-        NxFilterOp e3 = (NxFilterOp)ToNxEnum(&mode.op2);
+        const NxFilterOp e1 = ToNxFilterOp(mode.op0);
+        const NxFilterOp e2 = ToNxFilterOp(mode.op1);
+        const NxFilterOp e3 = ToNxFilterOp(mode.op2);
         mutex.Lock(-1);
         PhysicsManager::Get()->Lock(true);
         nxScene->lockQueries();
@@ -1308,7 +1312,8 @@ void Physics::PhysicsScene::ReleaseMaterialAndPrototype(ECBase::ECString *name)
     lock.Lock(-1);
     std::map<ECBase::ECString, unsigned int> &names = materialNames.map;
     unsigned int handle = names[*name];
-    NxMaterial *material = nxScene->getMaterialFromIndex((NxMaterialIndex)handle);
+    const NxMaterialIndex index = handle & 0xffff;
+    NxMaterial *material = nxScene->getMaterialFromIndex(index);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     nxScene->releaseMaterial(*material);
@@ -1434,9 +1439,9 @@ void Physics::PhysicsScene::PushFilterOps(int a, int b, int c)
     binding.op1 = b;
     binding.op2 = c;
     filterOps.push_back(binding);
-    NxFilterOp e1 = (NxFilterOp)ToNxEnum(&a);
-    NxFilterOp e2 = (NxFilterOp)ToNxEnum(&b);
-    NxFilterOp e3 = (NxFilterOp)ToNxEnum(&c);
+    const NxFilterOp e1 = ToNxFilterOp(a);
+    const NxFilterOp e2 = ToNxFilterOp(b);
+    const NxFilterOp e3 = ToNxFilterOp(c);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     nxScene->lockQueries();
@@ -2269,7 +2274,8 @@ void Physics::PhysicsScene::ReleaseMaterial(ECBase::ECString *name)
     lock.Lock(-1);
     std::map<ECBase::ECString, unsigned int> &m = materialNames.map;
     unsigned int handle = m[*name];
-    NxMaterial *material = nxScene->getMaterialFromIndex((NxMaterialIndex)handle);
+    const NxMaterialIndex index = handle & 0xffff;
+    NxMaterial *material = nxScene->getMaterialFromIndex(index);
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     nxScene->releaseMaterial(*material);
@@ -2340,18 +2346,17 @@ Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool en
     nxScene->setActorGroupPairFlags(8, 4, NX_NOTIFY_ALL);
 
     {
-        MaterialPrototype *__restrict prototype = new MaterialPrototype;
+        MaterialPrototype *prototype = new MaterialPrototype;
         prototype->dynamicFriction = 0.5f;
         prototype->staticFriction = 0.5f;
         prototype->restitution = 0.7f;
-        MaterialPrototype *const storedMaterial = prototype;
         prototype->name.Assign(L"DefaultTest");
-        __assume(storedMaterial == prototype);
-        materialPrototypes.push_back(storedMaterial);
+        materialPrototypes.push_back(prototype);
         CreateMaterial(prototype);
     }
 
-    nxScene->setTiming(s_maxTimestep, s_maxIterations, (NxTimeStepMethod)(s_accumulateTimeSteps == 1));
+    nxScene->setTiming(s_maxTimestep, s_maxIterations,
+                       s_accumulateTimeSteps == 1 ? NX_TIMESTEP_VARIABLE : NX_TIMESTEP_FIXED);
     NxGroupsMask mask;
     mask.bits0 = 0;
     mask.bits1 = 0;
