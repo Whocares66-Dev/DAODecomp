@@ -1667,9 +1667,6 @@ void GraphicsStructures::Object::ApplyTintColor(Math::VectorUA4f *tint)
     tintColor = *tint;
 }
 
-static inline void RefreshBoundsBox(GraphicsStructures::Object *self, Graphics::ISceneInstance *scene);
-static inline void ReadTrackedWorldTranslation(GraphicsStructures::ObjectNode *node, float *out);
-
 // From src/Rendering/0x00545330_GraphicsStructures_Object_SetUniformScale.cpp
 // FUNCTION: 0x00545330
 void GraphicsStructures::Object::SetUniformScale(float scale)
@@ -1728,9 +1725,8 @@ void GraphicsStructures::Object::SetUniformScale(float scale)
             {
                 delete boundsBox;
             }
-            Object *__restrict self = this;
             boundsBox = 0;
-            RefreshBoundsBox(self, scene);
+            ShowBoundsBox(true, scene);
         }
         placeChanged = true;
         transformsPending = true;
@@ -1757,7 +1753,7 @@ bool GraphicsStructures::Object::GetWorldBoundingSphere(Math::Vector4f *outCente
         pos.y = 0.0;
         pos.z = 0.0;
         if (tracked && trackedNode)
-            ReadTrackedWorldTranslation(trackedNode, &pos.x);
+            trackedNode->GetWorldTranslationXYZ(&pos.x);
         else
         {
             pos.x = place.x;
@@ -2779,26 +2775,22 @@ bool GraphicsStructures::Object::DetachFromPhysicsScene(Physics::IPhysicsScene *
     return true;
 }
 
-static inline bool HasAttachedObjects(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects);
-
 // FUNCTION: 0x00547880
 void GraphicsStructures::Object::ReleaseNodePhysicsActor(Physics::PhysicsActor *actor)
 {
     physicsObject->ReleaseActor(actor);
-    while (HasAttachedObjects(attachedObjects))
+    while (attachedObjects.size() != 0)
     {
         Object *e = FirstAttachedObject(attachedObjects);
         UnbindEmittersFromPhysics(e);
     }
 }
 
-static inline bool HasAnyAnimationTrees(const ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees);
-
 // From src/Rendering/0x00547910_GraphicsStructures_Object_HasAnimationTrees.cpp
 // FUNCTION: 0x00547910
 bool GraphicsStructures::Object::HasAnimationTrees()
 {
-    return HasAnyAnimationTrees(animationTrees);
+    return animationTrees.size() > 0;
 }
 
 // From src/Rendering/0x00547940_GraphicsStructures_Object_SetPlaceTeleport.cpp
@@ -3817,34 +3809,6 @@ const wchar_t *GraphicsStructures::Object::GetAnimationNodeClipName(const ECBase
     return result;
 }
 
-static __forceinline void UpdateExportController(GraphicsStructures::ExportValue &value, Animation::BlendNode *nodes,
-                                                 unsigned int nodeCount, Animation::ClipContribution *overrides,
-                                                 unsigned int overrideCount, Animation::ClipContribution *additives,
-                                                 unsigned int additiveCount, Animation::TrackCursor *tracks,
-                                                 unsigned int trackCount, int trackStride,
-                                                 const Math::Vector4f &animationScale, unsigned int trackBase)
-{
-    switch (value.valueType)
-    {
-    case 0:
-        value.UpdateFloatController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                    trackCount, trackStride, &animationScale, trackBase);
-        break;
-    case 1:
-        value.UpdateVectorController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                     trackCount, trackStride, &animationScale, trackBase);
-        break;
-    case 2:
-        value.UpdateRotationController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                       trackCount, trackStride, &animationScale, trackBase);
-        break;
-    case 3:
-        value.UpdateVector4Controller(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                      trackCount, trackStride, &animationScale, trackBase);
-        break;
-    }
-}
-
 // FUNCTION: 0x00549E30
 void GraphicsStructures::Object::UpdateAnimationControllers(double)
 {
@@ -3859,9 +3823,32 @@ void GraphicsStructures::Object::UpdateAnimationControllers(double)
         const unsigned int exportCount = exportValues.InlineSize();
         for (unsigned int index = 0; index < exportCount; ++index)
         {
-            UpdateExportController(exportValues[index], blendNodes.Begin(), blendCount, overrideClips.Begin(),
-                                   overrideCount, additiveClips.Begin(), additiveCount, clipKeyCursors.Begin(),
-                                   trackRowsInUse.InlineSize(), exportCount, animationScale, index);
+            const Math::Vector4f &scale = animationScale;
+            const unsigned int trackCount = trackRowsInUse.InlineSize();
+            Animation::TrackCursor *tracks = clipKeyCursors.Begin();
+            Animation::ClipContribution *additives = additiveClips.Begin();
+            Animation::ClipContribution *overrides = overrideClips.Begin();
+            Animation::BlendNode *nodes = blendNodes.Begin();
+            ExportValue &value = exportValues[index];
+            switch (value.valueType)
+            {
+            case 0:
+                value.UpdateFloatController(nodes, blendCount, overrides, overrideCount, additives, additiveCount,
+                                            tracks, trackCount, exportCount, &scale, index);
+                break;
+            case 1:
+                value.UpdateVectorController(nodes, blendCount, overrides, overrideCount, additives, additiveCount,
+                                             tracks, trackCount, exportCount, &scale, index);
+                break;
+            case 2:
+                value.UpdateRotationController(nodes, blendCount, overrides, overrideCount, additives, additiveCount,
+                                               tracks, trackCount, exportCount, &scale, index);
+                break;
+            case 3:
+                value.UpdateVector4Controller(nodes, blendCount, overrides, overrideCount, additives, additiveCount,
+                                              tracks, trackCount, exportCount, &scale, index);
+                break;
+            }
         }
         placeChanged = true;
     }
@@ -4090,9 +4077,6 @@ static inline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player
     return player->BindBone(node->GetName(), faceNode, level);
 }
 
-static inline void PushObjectNode(Core::ListQueue<GraphicsStructures::ObjectNode *> &queue,
-                                  GraphicsStructures::ObjectNode *const &node);
-
 // FUNCTION: 0x0054BCC0
 bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::FacialAnimationPlayer *player)
 {
@@ -4112,7 +4096,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
         return false;
 
     for (ObjectNode **it = neck->children.Begin(); it != neck->children.End(); ++it)
-        PushObjectNode(queue, *it);
+        queue.push_back(*it);
 
     bool result = false;
     ObjectNode *head = 0;
@@ -4898,7 +4882,7 @@ bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer
         result = result & node->ApplyMorph(morphPointer->Get(), highLod, 0);
         for (ObjectNode **cur = node->children.Begin(); cur != node->children.End(); ++cur)
         {
-            PushObjectNode(pending, *cur);
+            pending.push_back(*cur);
         }
         node = pending.PopFront();
     }
@@ -4924,7 +4908,7 @@ bool GraphicsStructures::Object::ClearMorph()
         Multithreading::SynchSafePointer<Morph> &source = morph;
         ok &= node->ApplyMorph(source.Get(), 0, 2);
         for (ObjectNode **it = node->children.Begin(); it != node->children.End(); ++it)
-            PushObjectNode(pending, *it);
+            pending.push_back(*it);
         node = pending.PopFront();
     }
     rootNode->UpdateBindPose(Math::Matrix4x4f::GetIdentity());
@@ -5446,32 +5430,6 @@ void GraphicsStructures::Object::vf1C(unsigned int value)
 unsigned int GraphicsStructures::Object::GetColumnCount()
 {
     return groupsMask;
-}
-
-static inline void RefreshBoundsBox(GraphicsStructures::Object *self, Graphics::ISceneInstance *scene)
-{
-    self->ShowBoundsBox(true, scene);
-}
-
-static inline void ReadTrackedWorldTranslation(GraphicsStructures::ObjectNode *node, float *out)
-{
-    node->GetWorldTranslationXYZ(out);
-}
-
-static inline bool HasAttachedObjects(const ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
-{
-    return objects.size() != 0;
-}
-
-static inline bool HasAnyAnimationTrees(const ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees)
-{
-    return trees.size() > 0;
-}
-
-static inline void PushObjectNode(Core::ListQueue<GraphicsStructures::ObjectNode *> &queue,
-                                  GraphicsStructures::ObjectNode *const &node)
-{
-    queue.push_back(node);
 }
 
 const float GraphicsStructures::Object::s_triggerSegmentTolerance = 0.5f;
