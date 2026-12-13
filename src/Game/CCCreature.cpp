@@ -2155,6 +2155,14 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3,
     return changed;
 }
 
+static inline Physics::PhysicsObject *CoarseSelectionPhysics(Physics::ISimulatable *simulatable)
+{
+    GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
+    if (object)
+        return object->physicsObject;
+    return 0;
+}
+
 // FUNCTION: 0x006A1730
 void CCCreature::CreateCoarseSelectionActor()
 {
@@ -2168,46 +2176,41 @@ void CCCreature::CreateCoarseSelectionActor()
             Physics::ISimulatable *simulatable = model->AsSimulatable();
             if (simulatable != 0)
             {
-                GraphicsStructures::Object *object =
-                    static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
-                if (object != 0)
+                Physics::PhysicsObject *physicsObject = CoarseSelectionPhysics(simulatable);
+                if (physicsObject)
                 {
-                    Physics::PhysicsObject *physicsObject = object->physicsObject;
-                    if (physicsObject != 0)
+                    bool found = physicsObject->FindActorByLooseName(ECBase::ECString(s_actorName)) != 0;
+                    if (!found)
                     {
-                        bool found = physicsObject->FindActorByLooseName(ECBase::ECString(s_actorName)) != 0;
-                        if (!found)
+                        float radius = appearance->radius;
+                        Physics::RigidBodyPrototype *rb =
+                            Physics::MakeCapsuleBody(radius, GetHeight(false), Vector3f::Zero(), Quaternion(true));
+                        float h2 = GetHeight(false);
+                        Math::Vector4f offset(0.0f, 0.0f, h2);
+                        _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, offset.v));
+                        if (rb != 0)
                         {
-                            float radius = appearance->radius;
-                            Physics::RigidBodyPrototype *rb =
-                                Physics::MakeCapsuleBody(radius, GetHeight(false), Vector3f::Zero(), Quaternion(true));
-                            float h2 = GetHeight(false);
-                            Math::Vector4f offset(0.0f, 0.0f, h2);
-                            _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, offset.v));
-                            if (rb != 0)
+                            rb->SetName(s_actorName);
+                            rb->SetName(L"CoarseSelectionActor");
+                            rb->collisionGroup = 3;
+                            rb->bodyType = 1;
+                            rb->collisionResponseEnabled = 0;
+                            Physics::PhysicsActor *actor;
+                            actor = physicsObject->CreateActor(rb, L"", false);
+                            delete rb;
+                            if (actor != 0)
                             {
-                                rb->SetName(s_actorName);
-                                rb->SetName(L"CoarseSelectionActor");
-                                rb->collisionGroup = 3;
-                                rb->bodyType = 1;
-                                rb->collisionResponseEnabled = 0;
-                                Physics::PhysicsActor *actor;
-                                actor = physicsObject->CreateActor(rb, L"", false);
-                                delete rb;
-                                if (actor != 0)
+                                unsigned int id = simulatable->vf20();
+                                Physics::SetActorObjectId(actor->GetNxActor(0), id);
+                                actor->SetGroupsMask(0x20000);
+                                Physics::IPhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));
+                                Physics::ISimulatable *ownerSimulatable = owner->GetOwnerSimulatable();
+                                Physics::GetActorRoomId(actor->GetNxActor(0));
+                                if (ownerSimulatable != 0)
                                 {
-                                    unsigned int id = simulatable->vf20();
-                                    Physics::SetActorObjectId(actor->GetNxActor(0), id);
-                                    actor->SetGroupsMask(0x20000);
-                                    Physics::IPhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));
-                                    Physics::ISimulatable *ownerSimulatable = owner->GetOwnerSimulatable();
-                                    Physics::GetActorRoomId(actor->GetNxActor(0));
-                                    if (ownerSimulatable != 0)
-                                    {
-                                        ownerSimulatable->GetAnimatable();
-                                    }
-                                    UpdateCoarseSelectionActor();
+                                    ownerSimulatable->GetAnimatable();
                                 }
+                                UpdateCoarseSelectionActor();
                             }
                         }
                     }
@@ -2229,15 +2232,10 @@ Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
             Physics::ISimulatable *simulatable = model->AsSimulatable();
             if (simulatable != 0)
             {
-                GraphicsStructures::Object *object =
-                    static_cast<GraphicsStructures::Object *>(simulatable->GetAnimatable());
-                if (object != 0)
+                Physics::PhysicsObject *physicsObject = CoarseSelectionPhysics(simulatable);
+                if (physicsObject)
                 {
-                    Physics::PhysicsObject *physicsObject = object->physicsObject;
-                    if (physicsObject != 0)
-                    {
-                        return physicsObject->FindActorByName(s_coarseSelectionActorName);
-                    }
+                    return physicsObject->FindActorByName(s_coarseSelectionActorName);
                 }
             }
         }
