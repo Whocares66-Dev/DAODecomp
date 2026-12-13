@@ -9,8 +9,6 @@
 #include "Input.h"
 #include "MovementPath.h"
 
-typedef unsigned long DWORD;
-class CCCreature;
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
 inline bool KeyDown(const int &key)
 {
@@ -117,9 +115,9 @@ void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
         return;
     }
     float dot = v->y * direction->y + v->x * direction->x + direction->z * v->z;
-    float ang = s_snapAngleDegrees * 0.017453279346227646;
-    float cosv = (float)cos((double)ang);
-    if (!(dot > cosv))
+    const float snapRadians = s_snapAngleDegrees * 0.017453279346227646;
+    const float snapCosine = cosf(snapRadians);
+    if (!(dot > snapCosine))
     {
         return;
     }
@@ -255,10 +253,10 @@ void PlayerSteering::UpdateDirection(float dt)
         cameraTurning = 0;
         return;
     }
-    bool bVar1 = KeyDown(0x0e) && !KeyDown(0x19);
+    const bool steeringModifier = KeyDown(0x0e) && !KeyDown(0x19);
     bool moving = KeyIntValue(0x0b) != 0;
-    bool bVar2 = KeyDown(0x1a) || KeyDown(0x1b);
-    if ((!bVar1 || !moving) && !bVar2)
+    const bool turnKeyDown = KeyDown(0x1a) || KeyDown(0x1b);
+    if ((!steeringModifier || !moving) && !turnKeyDown)
     {
         if (cameraTurning == 0)
         {
@@ -279,10 +277,10 @@ void PlayerSteering::UpdateDirection(float dt)
         facing.x = creature->orientation.x;
         facing.y = creature->orientation.y;
         facing.z = creature->orientation.z;
-        float yaw = camera->GetYawDegrees();
-        float w = Angle::Wrap((float)((double)yaw - Vector3::ToAngle(facing)), -180.0f, 180.0f);
-        float a = (float)fabs((double)w);
-        if (!(a > 90.0f))
+        const float yaw = camera->GetYawDegrees();
+        const float relativeYaw = Angle::Wrap(yaw - Vector3::ToAngle(facing), -180.0f, 180.0f);
+        const float turnDegrees = fabsf(relativeYaw);
+        if (!(turnDegrees > 90.0f))
         {
             return;
         }
@@ -305,7 +303,7 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
 {
     Math::Vector4f v;
     _mm_store_ps(&v.x, _mm_sub_ps(lastMovePoint.v, position->v));
-    DWORD now = GetTickCount();
+    const unsigned long now = GetTickCount();
     float zero = 0.0f;
     float d2 = v.x * v.x + v.y * v.y + zero * zero;
     if (now - lastMoveTick >= 1000 || !(d2 < 0.01f))
@@ -322,9 +320,9 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
         v.y = mp->y;
         v.z = mp->z;
         _mm_store_ps(&v.x, _mm_sub_ps(position->v, v.v));
-        float len = v.x * v.x + v.y * v.y + v.z * v.z;
-        len = (float)sqrt((double)len);
-        if (0.10000000149011612 <= len)
+        const float distanceSquared = v.x * v.x + v.y * v.y + v.z * v.z;
+        const float distance = sqrtf(distanceSquared);
+        if (0.1f <= distance)
         {
             if (creature->GetParty() != 0)
             {
