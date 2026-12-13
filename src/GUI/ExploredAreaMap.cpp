@@ -21,16 +21,16 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientOptions *g_ClientOptions;
 
 // FUNCTION: 0x007C9580
-void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
+void ExploredAreaMap::Init(float worldLeft, float worldTop, float worldRight, float worldBottom)
 {
-    left = p1;
-    bottom = p4;
+    left = worldLeft;
+    bottom = worldBottom;
     lastCellX = -1;
     lastCellY = -1;
-    right = p3;
-    top = p2;
-    width = (int)((p3 - p1) / 6.0);
-    height = (int)((p2 - p4) / 6.0);
+    right = worldRight;
+    top = worldTop;
+    width = (worldRight - worldLeft) / 6.0;
+    height = (worldTop - worldBottom) / 6.0;
     bitsSize = (width * height) / 8 + 1;
     if (bits != 0)
     {
@@ -44,7 +44,7 @@ void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)
 // FUNCTION: 0x007C9620
 void ExploredAreaMap::SetBits(const unsigned char *data, unsigned int size)
 {
-    if ((int)size == bitsSize)
+    if (size == bitsSize)
     {
         memcpy(bits, data, size);
     }
@@ -55,15 +55,9 @@ void ExploredAreaMap::OrBits(const unsigned char *data, unsigned int size)
 {
     if (size == bitsSize)
     {
-        int i = 0;
-        if ((int)size > 0)
-        {
-            do
-            {
-                bits[i] = bits[i] | data[i];
-                i = i + 1;
-            } while (i < (int)size);
-        }
+        const int count = size;
+        for (int i = 0; i < count; ++i)
+            bits[i] |= data[i];
     }
 }
 
@@ -87,16 +81,18 @@ int ExploredAreaMap::IsCellInGrid(const int *cell)
 // FUNCTION: 0x007C96C0
 void ExploredAreaMap::CellToBit(const int *cell, int *outByte, int *outBit)
 {
-    int v = cell[1] * width + cell[0];
-    *outByte = v / 8;
-    *outBit = v % 8;
+    int cellIndex = cell[1] * width + cell[0];
+    *outByte = cellIndex / 8;
+    *outBit = cellIndex % 8;
 }
 
 // FUNCTION: 0x007C9700
 void ExploredAreaMap::CellToClip(const int *cell, Vector3f &clip)
 {
-    clip.x = (float)cell[0] / (float)width;
-    clip.y = (float)cell[1] / (float)height;
+    const float x = cell[0];
+    clip.x = x / width;
+    const float y = cell[1];
+    clip.y = y / height;
     clip.x = clip.x * 2.0 - 1.0;
     clip.y = clip.y * 2.0 - 1.0;
 }
@@ -109,8 +105,8 @@ void ExploredAreaMap::WorldToCell(const float *worldXY, int *cell)
 {
     float fx = (worldXY[0] - left) / (right - left);
     float fy = (worldXY[1] - bottom) / (top - bottom);
-    cell[0] = DMIN(DMAX((int)((float)width * fx + 0.5), 0), width);
-    cell[1] = DMIN(DMAX((int)((float)height * fy + 0.5), 0), height);
+    cell[0] = DMIN(DMAX((int)(width * fx + 0.5), 0), width);
+    cell[1] = DMIN(DMAX((int)(height * fy + 0.5), 0), height);
 }
 #undef DMAX
 #undef DMIN
@@ -118,8 +114,10 @@ void ExploredAreaMap::WorldToCell(const float *worldXY, int *cell)
 // FUNCTION: 0x007C9800
 void ExploredAreaMap::CellToWorld(const int *cell, Vector3f &out)
 {
-    float y = (float)cell[1] / (float)height;
-    float x = (float)cell[0] / (float)width;
+    float y = cell[1];
+    y /= height;
+    float x = cell[0];
+    x /= width;
     out.x = (right - left) * x + left;
     out.y = (top - bottom) * y + bottom;
 }
@@ -194,7 +192,7 @@ void ExploredAreaMap::MarkCell(const int *cell)
     if (static_cast<unsigned char>(IsCellInGrid(cell)))
     {
         CellToBit(cell, &byteIndex, &bitIndex);
-        bits[byteIndex] |= (unsigned char)(1 << bitIndex);
+        bits[byteIndex] |= 1 << bitIndex;
     }
 }
 
@@ -207,7 +205,8 @@ bool ExploredAreaMap::IsCellExplored(const int *cell)
     if (static_cast<unsigned char>(IsCellInGrid(cell)))
     {
         CellToBit(cell, &byteIndex, &bitIndex);
-        explored = (bits[byteIndex] & (unsigned char)(1 << bitIndex)) != 0;
+        const unsigned char bit = 1 << bitIndex;
+        explored = (bits[byteIndex] & bit) != 0;
     }
     return explored;
 }
@@ -327,7 +326,7 @@ void ExploredAreaMap::RequestMaskRepaint()
         GUI::GUIMap *scene = GetFullMapScene();
         if (scene != 0)
         {
-            float brush = (float)((s_exploreRadius / (right - left)) * 2.0 * 2.0 * 1.25);
+            float brush = (s_exploreRadius / (right - left)) * 2.0 * 2.0 * 1.25;
             refreshOperation->guiMap = scene;
             refreshOperation->exploredMap = this;
             refreshOperation->brushScale = brush;
@@ -371,41 +370,39 @@ void ExploredAreaMap::SetAllExplored(unsigned char explored)
 // FUNCTION: 0x007C9E30
 void ExploredAreaMap::UpdateMapNoteVisibility()
 {
-    ExploredAreaMap *savedThis = this;
-    ECBase::ECDynArray<CCWayPoint *> *v = MapNoteList::GetMapNotes()->GetValueAddress();
-    for (unsigned int i = 0; i < v->size(); ++i)
+    ECBase::ECDynArray<CCWayPoint *> *notes = MapNoteList::GetMapNotes()->GetValueAddress();
+    for (unsigned int i = 0; i < notes->size(); ++i)
     {
-        unsigned int id = (*v)[i]->CGameObject_data.Get();
+        unsigned int id = (*notes)[i]->CGameObject_data.Get();
         UpdateMapNoteVisible(id);
     }
-    Journal *__restrict journal = g_clientExoApp->GetJournal();
+    Journal *journal = g_clientExoApp->GetJournal();
     if (journal != 0)
     {
         int giverCount = journal->GetPlotGiverCount();
-        unsigned int i = 0;
-        for (; (int)i < giverCount; ++i)
+        for (int i = 0; i < giverCount; ++i)
         {
             unsigned int objectId = journal->GetPlotGiverId(i);
             UpdateMapNoteVisible(objectId);
         }
-        bool useObj = g_ClientOptions->plotAssist.Get() > 1;
+        bool useDestinationObject = g_ClientOptions->plotAssist.Get() > 1;
         int destCount = journal->GetPlotDestinationCount();
         for (int k = 0; k < destCount; ++k)
         {
-            if (useObj)
+            if (useDestinationObject)
             {
                 CClientExoApp *app = g_clientExoApp;
                 unsigned int id = journal->GetPlotDestinationObjectId(k);
-                CCObject *o = app->GetObjectById(id);
-                if (o != 0)
+                CCObject *destination = app->GetObjectById(id);
+                if (destination != 0)
                 {
-                    o->SetMapNoteVisible(1);
+                    destination->SetMapNoteVisible(1);
                 }
             }
             else
             {
                 unsigned int id = journal->GetPlotDestinationObjectId(k);
-                savedThis->UpdateMapNoteVisible(id);
+                UpdateMapNoteVisible(id);
             }
         }
     }

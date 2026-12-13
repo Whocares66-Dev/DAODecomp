@@ -16282,7 +16282,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x007C89F0	MapObject::MapObject	member	__thiscall	??0MapObject@@QAE@PAVECString@ECBase@@@Z	MapObject::MapObject(ECBase::ECString *)	src/World/MapObject.cpp
 0x007C8E40	MapObject::LoadFromResource	member	__thiscall	?LoadFromResource@MapObject@@QAEXPAVResources@@@Z	void MapObject::LoadFromResource(Resources *)	src/World/MapObject.cpp
 0x007C9440	MapObject::CopyPinsFrom	member	__thiscall	?CopyPinsFrom@MapObject@@QAEXPAV1@@Z	void MapObject::CopyPinsFrom(MapObject* other)	src/World/MapObject.cpp
-0x007C9580	ExploredAreaMap::Init	member	__thiscall	?Init@ExploredAreaMap@@QAEXMMMM@Z	void ExploredAreaMap::Init(float p1, float p2, float p3, float p4)	src/GUI/ExploredAreaMap.cpp
+0x007C9580	ExploredAreaMap::Init	member	__thiscall	?Init@ExploredAreaMap@@QAEXMMMM@Z	void ExploredAreaMap::Init(float worldLeft, float worldTop, float worldRight, float worldBottom)	src/GUI/ExploredAreaMap.cpp
 0x007C9620	ExploredAreaMap::SetBits	member	__thiscall	?SetBits@ExploredAreaMap@@QAEXPBEI@Z	void ExploredAreaMap::SetBits(const unsigned char *data, unsigned int size)	src/GUI/ExploredAreaMap.cpp
 0x007C9640	ExploredAreaMap::OrBits	member	__thiscall	?OrBits@ExploredAreaMap@@QAEXPBEI@Z	void ExploredAreaMap::OrBits(const unsigned char *data, unsigned int size)	src/GUI/ExploredAreaMap.cpp
 0x007C9680	ExploredAreaMap::GetBits	member	__thiscall	?GetBits@ExploredAreaMap@@QAEPAEPAI@Z	unsigned char *ExploredAreaMap::GetBits(unsigned int *outSize)	src/GUI/ExploredAreaMap.cpp

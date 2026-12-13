@@ -137,7 +137,7 @@ void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
     static int s_blendStates[45] = {46, 12, 13, 46, 12, 13, 46, 12, 13, 46, 16, 8,  46, 12, 13,
                                     50, 12, 9,  49, 12, 9,  46, 12, 13, 46, 12, 9,  48, 12, 9,
                                     46, 12, 13, 46, 14, 15, 46, 8,  9,  46, 12, 13, 46, 12, 13};
-    if ((unsigned)mode >= 0xf)
+    if (mode >= 15u)
     {
         mode = 0;
     }
@@ -198,7 +198,7 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
         driver->SetRenderState(0x16, 0x28);
         maxStencilRef++;
         stencilRef = maxStencilRef;
-        if ((unsigned)maxStencilRef > 0xc8u)
+        if (maxStencilRef > 200u)
         {
             stencilRef = 1;
             maxStencilRef = 1;
@@ -213,9 +213,9 @@ void Renderer::ScaleformRenderer::BeginSubmitMask(SubmitMaskMode mode)
         driver->SetRenderState(0x16, 0x2c);
         stencilRef++;
         {
-            int a = stencilRef;
-            int b = maxStencilRef;
-            maxStencilRef = ((unsigned)b > (unsigned)a) ? b : a;
+            unsigned current = stencilRef;
+            unsigned previous = maxStencilRef;
+            maxStencilRef = previous > current ? previous : current;
         }
         break;
     case Mask_Decrement:
@@ -291,14 +291,14 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
         texture->d3dTexture = resource->GetNativeTexture();
     }
     Graphics::TextureInternal *native;
-    if (texture->d3dTexture && (texture->d3dTexture)->HasDeviceTexture())
+    if (texture->d3dTexture && texture->d3dTexture->HasDeviceTexture())
     {
-        native = (texture->d3dTexture);
+        native = texture->d3dTexture;
     }
     else
     {
         texture->CallRecreate();
-        native = (texture->d3dTexture);
+        native = texture->d3dTexture;
     }
     if (!native)
         return;
@@ -398,21 +398,22 @@ void Renderer::ScaleformRenderer::SetUserMatrix(const Matrix &m)
 // FUNCTION: 0x00A203C0
 void Renderer::ScaleformRenderer::ApplyColor(GColor color)
 {
-    float f[5];
-    f[0] = (float)(int)(color.Raw >> 24) * 0.003921568859368563;
-    f[1] = (float)(int)(unsigned char)(color.Raw >> 16) * 0.003921568859368563;
-    f[2] = (float)(int)(unsigned char)(color.Raw >> 8) * 0.003921568859368563;
-    f[3] = (float)(int)(unsigned char)color.Raw * 0.003921568859368563;
-    f[4] = f[0];
+    const float channelScale = 1.0f / 255.0f;
+    float rgba[4];
+    const float alpha = color.Channels.Alpha * channelScale;
+    rgba[0] = color.Channels.Red * channelScale;
+    rgba[1] = color.Channels.Green * channelScale;
+    rgba[2] = color.Channels.Blue * channelScale;
+    rgba[3] = alpha;
     if (blendMode == 3 || blendMode == 6)
     {
-        f[1] = (f[1] - 1.0f) * f[0] + 1.0f;
-        f[2] = (f[2] - 1.0f) * f[0] + 1.0f;
-        f[3] = (f[3] - 1.0f) * f[0] + 1.0f;
+        rgba[0] = (rgba[0] - 1.0f) * alpha + 1.0f;
+        rgba[1] = (rgba[1] - 1.0f) * alpha + 1.0f;
+        rgba[2] = (rgba[2] - 1.0f) * alpha + 1.0f;
     }
     Graphics::GraphicsDriver *dev = driver;
     int idx = currentPixelShader;
-    dev->SetShaderParameterData(pixelShaders[idx].shader, pixelShaders[idx].primaryParam, &f[1], 0x10);
+    dev->SetShaderParameterData(pixelShaders[idx].shader, pixelShaders[idx].primaryParam, rgba, sizeof(rgba));
 }
 
 // From src/GUI/0x00A204B0_Renderer_ScaleformRenderer_FillStyleDisable.cpp
@@ -861,12 +862,10 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
         driver->SetRenderState(0x32, 0x32);
     }
 
-    float dx = x1 - x0;
-    frameRectWidth = fabs(dx);
-    float dy = y1 - y0;
-    frameRectHeight = fabs(dy);
+    frameRectWidth = fabs(x1 - x0);
+    frameRectHeight = fabs(y1 - y0);
     DisplaySettings display = driver->GetDisplaySettings();
-    float w = (volatile float &)dx, h = (volatile float &)dy;
+    float w = x1 - x0, h = y1 - y0;
     if (w < 1.0f)
         w = 1.0f;
     if (h < 1.0f)
@@ -877,8 +876,8 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     int left = v.Left, top = v.Top, width = v.Width, height = v.Height;
     if (left < 0)
     {
-        float clipped = (float)-left;
-        bx0 = clipped * w / (float)width + bx0;
+        float clipped = -left;
+        bx0 = clipped * w / width + bx0;
         if (-left >= width)
             v.Width = 0;
         else
@@ -887,13 +886,14 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     }
     if (left + width > display.width)
     {
-        bx1 = (float)(unsigned)(display.width - left) * w / (float)width + x0;
+        unsigned visibleWidth = display.width - left;
+        bx1 = visibleWidth * w / width + x0;
         v.Width = display.width - v.Left;
     }
     if (top < 0)
     {
-        float clipped = (float)-top;
-        by0 = clipped * h / (float)height + by0;
+        float clipped = -top;
+        by0 = clipped * h / height + by0;
         if (-top >= height)
             v.Height = 0;
         else
@@ -902,7 +902,8 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     }
     if (top + height > display.height)
     {
-        by1 = (float)(unsigned)(display.height - top) * h / (float)height + y0;
+        unsigned visibleHeight = display.height - top;
+        by1 = visibleHeight * h / height + y0;
         v.Height = display.height - v.Top;
     }
     w = bx1 - bx0;
@@ -940,14 +941,12 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
     driver->ApplyViewport(deviceViewport);
 
     matrix.SetIdentity();
-    matrix.M_[0][0] = (float)(2.0 / w);
-    matrix.M_[1][1] = (float)(-2.0 / h);
+    matrix.M_[0][0] = 2.0 / w;
+    matrix.M_[1][1] = -2.0 / h;
     float halfPixelX = deviceViewport->GetWidth() > 0 ? 1.0f / deviceViewport->GetWidth() : 0.0f;
     float halfPixelY = deviceViewport->GetHeight() > 0 ? 1.0f / deviceViewport->GetHeight() : 0.0f;
-    double x = bx0;
-    matrix.M_[0][2] = -1.0 - x * matrix.M_[0][0] - halfPixelX;
-    double m11 = (volatile float &)matrix.M_[1][1];
-    matrix.M_[1][2] = 1.0f - m11 * by0 + halfPixelY;
+    matrix.M_[0][2] = -1.0 - bx0 * matrix.M_[0][0] - halfPixelX;
+    matrix.M_[1][2] = 1.0f - matrix.M_[1][1] * by0 + halfPixelY;
     matrix.Prepend(userMatrix);
 
     blendStack.clear();
@@ -1001,7 +1000,7 @@ void Renderer::ScaleformRenderer::PopBlendMode()
     if (blendStack.size() != 0)
     {
         int mode = Blend_None;
-        int i = static_cast<int>(blendStack.size()) - 1;
+        int i = blendStack.size() - 1;
         if (i >= 0)
         {
             do
@@ -1076,54 +1075,53 @@ bool Renderer::ScaleformRenderer::LoadShaders()
                                                    L"scaleform_cxformmul.psh", L"scaleform_text.psh",
                                                    L"scaleform_textcolor.psh", L"scaleform_textcolormult.psh"};
 
-    bool flag = true;
-    Graphics::MaterialShaderManager *mgr;
+    bool loaded = true;
     ECBase::ECString name;
-    mgr = Graphics::MaterialShaderManager::Get();
-    const wchar_t **p = s_vertexShaderNames;
-    VertexShaderRecord *vslot = &vertexShaders[0];
-    do
+    Graphics::MaterialShaderManager *manager = Graphics::MaterialShaderManager::Get();
+    for (int i = 0; i < 5; ++i)
     {
-        name.Assign(*p);
-        vslot->handle = mgr->GetVertexShader(name);
-        if (vslot->handle.target == 0)
+        name.Assign(s_vertexShaderNames[i]);
+        vertexShaders[i].handle = manager->GetVertexShader(name);
+        if (vertexShaders[i].handle.target == 0)
         {
-            flag = false;
+            loaded = false;
             break;
         }
-        Graphics::MaterialVertexShader *vs = vslot->handle.Get();
-        vslot->shader = vs->GetDeviceShader();
-        vslot->texgenX[0] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgenx0", 8));
-        vslot->texgenY[0] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgeny0", 8));
-        vslot->texgenX[1] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgenx1", 8));
-        vslot->texgenY[1] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgeny1", 8));
-        vslot->primaryParam = driver->vfunction70(vslot->shader, ECBase::PoolCharString("mvp", 3));
-        p += 1;
-        vslot += 1;
-    } while ((int)p < (int)(s_vertexShaderNames + 5));
+        Graphics::MaterialVertexShader *vs = vertexShaders[i].handle.Get();
+        vertexShaders[i].shader = vs->GetDeviceShader();
+        vertexShaders[i].texgenX[0] =
+            driver->vfunction70(vertexShaders[i].shader, ECBase::PoolCharString("texgenx0", 8));
+        vertexShaders[i].texgenY[0] =
+            driver->vfunction70(vertexShaders[i].shader, ECBase::PoolCharString("texgeny0", 8));
+        vertexShaders[i].texgenX[1] =
+            driver->vfunction70(vertexShaders[i].shader, ECBase::PoolCharString("texgenx1", 8));
+        vertexShaders[i].texgenY[1] =
+            driver->vfunction70(vertexShaders[i].shader, ECBase::PoolCharString("texgeny1", 8));
+        vertexShaders[i].primaryParam = driver->vfunction70(vertexShaders[i].shader, ECBase::PoolCharString("mvp", 3));
+    }
 
-    p = s_pixelShaderNames;
-    PixelShaderRecord *pslot = &pixelShaders[1];
-    do
+    for (int i = 0; i < 6; ++i)
     {
-        name.Assign(*p);
-        pslot->handle = mgr->GetPixelShader(name);
-        if (pslot->handle.target == 0)
+        name.Assign(s_pixelShaderNames[i]);
+        pixelShaders[i + 1].handle = manager->GetPixelShader(name);
+        if (pixelShaders[i + 1].handle.target == 0)
         {
-            flag = false;
+            loaded = false;
             break;
         }
-        Graphics::MaterialPixelShader *ps = pslot->handle.Get();
-        pslot->shader = ps->GetDeviceShader();
-        pslot->primaryParam = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cmul", 4));
-        pslot->colorAddParam = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cadd", 4));
-        pslot->texture0 = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cAtlasOffsetScale0", 0x12));
-        pslot->texture1 = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cAtlasOffsetScale1", 0x12));
-        p += 1;
-        pslot += 1;
-    } while ((int)p < (int)(s_pixelShaderNames + 6));
+        Graphics::MaterialPixelShader *ps = pixelShaders[i + 1].handle.Get();
+        pixelShaders[i + 1].shader = ps->GetDeviceShader();
+        pixelShaders[i + 1].primaryParam =
+            driver->vfunction70(pixelShaders[i + 1].shader, ECBase::PoolCharString("cmul", 4));
+        pixelShaders[i + 1].colorAddParam =
+            driver->vfunction70(pixelShaders[i + 1].shader, ECBase::PoolCharString("cadd", 4));
+        pixelShaders[i + 1].texture0 =
+            driver->vfunction70(pixelShaders[i + 1].shader, ECBase::PoolCharString("cAtlasOffsetScale0", 0x12));
+        pixelShaders[i + 1].texture1 =
+            driver->vfunction70(pixelShaders[i + 1].shader, ECBase::PoolCharString("cAtlasOffsetScale1", 0x12));
+    }
 
-    if (!flag)
+    if (!loaded)
     {
         ReleaseShaders();
         return false;
