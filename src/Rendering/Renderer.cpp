@@ -517,11 +517,9 @@ void Renderer::Renderer::BeginRender(Graphics::ICamera *camera)
     {
         ApplyCamera(cam, GetViewState());
         savedFrameEffects = g_currentFrameBufferEffects;
-        FrameBufferEffects *fe = &frameEffects;
-        unsigned count = fe->effects.RawLast() - fe->effects.RawFirst();
-        if (fe->effects.RawFirst() != 0 && count > 0)
+        if (frameEffects.effects.InlineSize() > 0)
         {
-            g_currentFrameBufferEffects = fe;
+            g_currentFrameBufferEffects = &frameEffects;
         }
     }
 }
