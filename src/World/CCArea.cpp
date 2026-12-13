@@ -3482,15 +3482,14 @@ static inline int NextSearchOffset(int offset, int upperDone, int lowerDone)
 }
 
 // FUNCTION: 0x006849C0
-ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int typeMask, int count,
-                                                           ECBase::ECString *tag, int group, int hostility, int living,
-                                                           int perceived, int includeSource)
+AreaIdList CCArea::GetNearestObjects(CCObject *source, int typeMask, int count, ECBase::ECString *tag, int group,
+                                     int hostility, int living, int perceived, int includeSource)
 {
-    ECBase::ECDynArray<unsigned int> result(0);
+    AreaIdList result(0);
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     int center = 0;
     ECBase::ECDynArray<float> distances(0);
-    ECBase::ECDynArray<unsigned int> *ids = &objectIds;
+    AreaIdList *ids = &objectIds;
     CGameObject *found;
     if (source && source->AsObject())
     {
@@ -3534,6 +3533,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                         ObjectPassesSearchFilter(static_cast<CCObject *>(found), typeMask, tag, group, source,
                                                  hostility, living, perceived))
                     {
+                        // The executable reloads the lookup result after the filter call (0x00684C5C).
                         CCObject *object = static_cast<CCObject *>(found);
                         Math::Vector4f delta;
                         delta.v = _mm_sub_ps(object->position.v, origin);
@@ -3572,33 +3572,32 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
 }
 
 // FUNCTION: 0x00684DD0
-ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math::Vector4f *position, int typeMask,
-                                                                     int maxCount)
+AreaIdList CCArea::GetNearestObjectsToLocation(const Math::Vector4f *position, int typeMask, int maxCount)
 {
-    ECBase::ECDynArray<unsigned int> result(0);
-    const Math::Vector4f *origin = position;
+    AreaIdList result(0);
+    const Math::Vector4f &origin = *position;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     ECBase::ECDynArray<float> distances(0);
-    ECBase::ECDynArray<unsigned int> ids(0);
+    AreaIdList ids(0);
     ids = objectIds;
     unsigned int center;
-    float x = origin->x;
+    float x = origin.x;
     if (FindObjectIndexByX(&center, x))
     {
         int offset = 1;
-        int upper = 0, lower = 0;
-        while (!upper || !lower)
+        int upperDone = 0, lowerDone = 0;
+        while (!upperDone || !lowerDone)
         {
             int index = static_cast<int>(center) + offset;
             if (index < 0)
             {
-                lower = 1;
+                lowerDone = 1;
                 offset = abs(offset);
                 continue;
             }
             if (index >= static_cast<int>(ids.InlineSize()))
             {
-                upper = 1;
+                upperDone = 1;
                 offset = -abs(offset);
                 continue;
             }
@@ -3611,9 +3610,9 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math:
                 {
                     CCObject *object = static_cast<CCObject *>(found);
                     Math::Vector4f delta;
-                    delta.v = _mm_sub_ps(object->position.v, origin->v);
+                    delta.v = _mm_sub_ps(object->position.v, origin.v);
                     float squared = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
-                    float dx = object->position.x - origin->x;
+                    float dx = object->position.x - origin.x;
                     if (static_cast<int>(distances.InlineSize()) >= maxCount)
                     {
                         double xDistance = dx;
@@ -3621,12 +3620,12 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math:
                         {
                             if (offset > 0)
                             {
-                                upper = 1;
+                                upperDone = 1;
                                 offset = -abs(offset);
                             }
                             else
                             {
-                                lower = 1;
+                                lowerDone = 1;
                                 offset = abs(offset);
                             }
                         }
@@ -3638,7 +3637,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(const Math:
                     result.InsertAt(id, slot);
                 }
             }
-            offset = NextSearchOffset(offset, upper, lower);
+            offset = NextSearchOffset(offset, upperDone, lowerDone);
         }
     }
     return result;
