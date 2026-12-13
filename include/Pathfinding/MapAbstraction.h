@@ -60,15 +60,6 @@ class MapAbstraction
     MapAbstraction(Grid *g, int sectorSize, const Block *sectors, unsigned int sectorCount, const unsigned char *bytes,
                    unsigned int byteCount);
     void OverrideEntrancePlace(int block, int entrance, int column, int row);
-    void ToSub(int column, int row, int *outColumn, int *outRow)
-    {
-        *outColumn = (int)(column * 16.0 / (float)(blockSize + blockSize)),
-        *outRow = (int)((float)row * 16.0 / (float)(blockSize + blockSize));
-    }
-    void ToSub2(int *v)
-    {
-        *v = (int)((*v * 16.0) / (float)(this->blockSize << 1));
-    }
     void OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row);
     static MapAbstraction *Load(Gff4::StructReader *sr, Grid *grid);
     void Neighbours(int block, int k, std::vector<EdgeRef> *out);
@@ -78,7 +69,7 @@ class MapAbstraction
     int blockSize;
     int blockColumns;
     int blockRows;
-    int wrapIndex;
+    unsigned int wrapIndex; // First block after the 16-bit offset wraps.
     std::vector<Block> blocks;
     std::vector<unsigned char> memory;
     Grid *grid;

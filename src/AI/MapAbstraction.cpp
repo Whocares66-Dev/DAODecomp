@@ -70,7 +70,7 @@ unsigned int Pathfinding::MapAbstraction::GetMaskWordCount()
 unsigned int Pathfinding::MapAbstraction::BlockOffset(unsigned int index)
 {
     unsigned int result = blocks[index].offset;
-    if (index >= static_cast<unsigned int>(wrapIndex))
+    if (index >= wrapIndex)
     {
         result += 0x10000;
     }
@@ -272,20 +272,22 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
 void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row)
 {
     unsigned int index = blockRows * blockColumns + superBlock;
-    Pathfinding::SavedPlace b;
-    b.index = index;
-    b.entrance = superEntrance;
-    int twice = superEntrance * 2;
-    b.place = memory[BlockOffset(index) + twice];
-    savedSuperPlaces.push_back(b);
+    Pathfinding::SavedPlace place;
+    place.index = index;
+    place.entrance = superEntrance;
+    const int entranceOffset = superEntrance * 2;
+    place.place = memory[BlockOffset(index) + entranceOffset];
+    savedSuperPlaces.push_back(place);
 
-    int half = (blockColumns + 1) / 2;
-    int q = superBlock / half;
-    int r = superBlock % half;
-    column -= r * (blockSize + blockSize);
-    row -= q * (blockSize + blockSize);
-    ToSub(column, row, &column, &row);
-    memory[BlockOffset(index) + twice] = static_cast<unsigned char>((row & 0xf) | (column << 4));
+    const int superColumns = (blockColumns + 1) / 2;
+    const int superRow = superBlock / superColumns;
+    const int superColumn = superBlock % superColumns;
+    column -= superColumn * (blockSize + blockSize);
+    row -= superRow * (blockSize + blockSize);
+    // Each coordinate occupies four bits of the packed entrance cell.
+    column = static_cast<int>(column * 16.0 / static_cast<float>(blockSize + blockSize));
+    row = static_cast<int>(static_cast<float>(row) * 16.0 / static_cast<float>(blockSize + blockSize));
+    memory[BlockOffset(index) + entranceOffset] = static_cast<unsigned char>((row & 0xf) | (column << 4));
 }
 
 // From src/AI/0x00A4A9F0_Pathfinding_MapAbstraction_Load.cpp
