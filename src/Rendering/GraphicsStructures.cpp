@@ -442,6 +442,17 @@ void __cdecl ShutdownPrimitives()
     g_primitiveDebugScene = 0;
 }
 
+// These values index D3DGraphicsDriver::s_primitiveTypeToD3D.
+enum PrimitiveTopology
+{
+    TriangleList,
+    TriangleStrip,
+    TriangleFan,
+    LineList,
+    LineStrip,
+    PointList
+};
+
 // The primitive meshes use a FLOAT3 position followed by a packed D3DCOLOR.
 struct PrimitiveVertex
 {
@@ -465,6 +476,14 @@ static __forceinline void SetPrimitiveVertexElements(MeshChunk *chunk)
     chunk->vertexElements[1].usageIndex = 0;
     chunk->vertexElements[1].method = D3DDECLMETHOD_DEFAULT;
     chunk->vertexElements[2].stream = -1;
+}
+
+static inline void SetPrimitiveRoot(Multithreading::SynchSafePointer<ObjectBlueprint> &result,
+                                    ObjectNodeMeshBlueprint *node)
+{
+    result.Get()->rootNodeBlueprint = node;
+    result.Get()->driver = g_primitiveGraphicsDriver;
+    result.Get()->isReady = 1;
 }
 
 // FUNCTION: 0x00556D10 stdext::_Unchecked_move_backward<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *,Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *>
@@ -526,7 +545,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     fillChunk->vertexSize = sizeof(PrimitiveVertex);
     fillChunk->storedVertexCount = triCount;
     fillChunk->indexCount = triCount * 3;
-    fillChunk->primitiveType = 0;
+    fillChunk->primitiveType = TriangleList;
     fillChunk->indexFormat = Index32;
     fillChunk->baseVertex = 0;
     fillChunk->vertexByteOffset = 0;
@@ -540,7 +559,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     lineChunk->vertexSize = sizeof(PrimitiveVertex);
     lineChunk->storedVertexCount = lineVertCount;
     lineChunk->indexCount = lineVertCount;
-    lineChunk->primitiveType = 4;
+    lineChunk->primitiveType = LineStrip;
     lineChunk->indexFormat = Index32;
     lineChunk->baseVertex = 0;
     lineChunk->vertexByteOffset = 0;
@@ -573,9 +592,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     names.push_back(meshName);
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
     meshes.push_back(mesh);
-    result.Get()->rootNodeBlueprint = lineNode;
-    result.Get()->driver = g_primitiveGraphicsDriver;
-    result.Get()->isReady = 1;
+    SetPrimitiveRoot(result, lineNode);
     return result;
 }
 
@@ -700,7 +717,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     bottomChunk->vertexSize = sizeof(PrimitiveVertex);
     bottomChunk->storedVertexCount = g_primitiveSegments * rings;
     bottomChunk->indexCount = g_primitiveSegments * rings * 3;
-    bottomChunk->primitiveType = 0;
+    bottomChunk->primitiveType = TriangleList;
     bottomChunk->indexFormat = Index16;
     bottomChunk->baseVertex = 0;
     bottomChunk->vertexByteOffset = 0;
@@ -716,7 +733,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         topChunk->vertexSize = sizeof(PrimitiveVertex);
         topChunk->storedVertexCount = g_primitiveSegments * rings;
         topChunk->indexCount = g_primitiveSegments * rings * 3;
-        topChunk->primitiveType = 0;
+        topChunk->primitiveType = TriangleList;
         topChunk->indexFormat = Index16;
         topChunk->baseVertex = 0;
         topChunk->vertexByteOffset = 0;
@@ -734,7 +751,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
         tubeChunk->vertexSize = sizeof(PrimitiveVertex);
         tubeChunk->storedVertexCount = g_primitiveSegments * 2;
         tubeChunk->indexCount = g_primitiveSegments * 6;
-        tubeChunk->primitiveType = 0;
+        tubeChunk->primitiveType = TriangleList;
         tubeChunk->indexFormat = Index16;
         tubeChunk->baseVertex = 0;
         tubeChunk->vertexByteOffset = 0;
@@ -779,9 +796,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     meshNames.push_back(meshName);
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
     meshes.push_back(mesh);
-    result.Get()->rootNodeBlueprint = root;
-    result.Get()->driver = g_primitiveGraphicsDriver;
-    result.Get()->isReady = 1;
+    SetPrimitiveRoot(result, root);
     return result;
 }
 
@@ -802,20 +817,20 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     }
     switch (type)
     {
-    case 0:
+    case TriangleList:
         primitiveCount = indexCount / 3;
         break;
-    case 1:
-    case 2:
+    case TriangleStrip:
+    case TriangleFan:
         primitiveCount = indexCount - 2;
         break;
-    case 3:
+    case LineList:
         primitiveCount = indexCount / 2;
         break;
-    case 4:
+    case LineStrip:
         primitiveCount = indexCount - 1;
         break;
-    case 5:
+    case PointList:
         primitiveCount = indexCount;
         break;
     }
@@ -859,9 +874,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     names.push_back(meshName);
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes = result.Get()->meshes;
     meshes.push_back(mesh);
-    result.Get()->rootNodeBlueprint = node;
-    result.Get()->driver = g_primitiveGraphicsDriver;
-    result.Get()->isReady = 1;
+    SetPrimitiveRoot(result, node);
     return result;
 }
 
@@ -1024,7 +1037,7 @@ RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const
 namespace GraphicsStructures
 {
 unsigned short s_frameStamp = 1; // 0x00BF8510
-int s_primitiveTopologies[7] = {0, 1, 2, 3, 4, 4, 5};
+int s_primitiveTopologies[7] = {TriangleList, TriangleStrip, TriangleFan, LineList, LineStrip, LineStrip, PointList};
 float s_primitivePointSize = 100.0f;
 unsigned int ClothWindRandomSeed;
 
@@ -1092,7 +1105,12 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
     }
     else
         values = colours;
-    if (primitiveType == 5)
+    enum
+    {
+        LineLoop = 5,
+        UnindexedPoints = 6
+    };
+    if (primitiveType == LineLoop)
     {
         indexCount = count + 1;
         indices = new unsigned short[indexCount];
@@ -1100,7 +1118,7 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
             indices[i] = i;
         indices[count] = 0;
     }
-    else if (primitiveType != 6)
+    else if (primitiveType != UnindexedPoints)
     {
         indexCount = count;
         indices = new unsigned short[indexCount];
