@@ -140,6 +140,11 @@ void DADM::PacketBuffer::WriteWChars(const wchar_t *src, unsigned int count)
     consumed += n;
 }
 
+static inline const sockaddr *SocketAddress(const sockaddr_in *address)
+{
+    return reinterpret_cast<const sockaddr *>(address);
+}
+
 // FUNCTION: 0x004A4AD0
 void DADM::CloseHeartBeatSocket()
 {
@@ -164,7 +169,7 @@ bool DADM::ConnectControlSocket()
     sa.sin_family = AF_INET;
     sa.sin_port = htons(tcpPort);
     sa.sin_addr.s_addr = ip;
-    int r = connect(controlSocket, reinterpret_cast<const sockaddr *>(&sa), sizeof(sa));
+    int r = connect(controlSocket, SocketAddress(&sa), sizeof(sa));
     if (r != 0)
     {
         if (controlSocket != INVALID_SOCKET)
@@ -579,8 +584,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
             if (!IsLogSuppressed())
             {
                 if (EngineServices::Get())
-                    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x16c, 0xe,
-                               L"Service was not started!");
+                    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x16c, 0xe, L"Service was not started!");
             }
             connectFailureCount++;
         }
@@ -592,8 +596,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
                 if (EngineServices::Get())
                 {
                     int err = WSAGetLastError();
-                    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x176, 0xe, L"WSAStarup failed! [%d]",
-                               err);
+                    ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x176, 0xe, L"WSAStarup failed! [%d]", err);
                 }
             }
             return false;
@@ -927,8 +930,7 @@ void DADM::HandleDisconnect()
     disconnectCount = disconnectCount + 1;
     if (!IsLogSuppressed() && EngineServices::Get() != 0)
     {
-        ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x241, 0xe,
-                   L"Disconnected from DADM Control Server!");
+        ECLog::Log(EngineServices::GetLog(), L".\\DADM.cpp", 0x241, 0xe, L"Disconnected from DADM Control Server!");
     }
     CloseControlSocket();
     state = 3;
@@ -1298,7 +1300,7 @@ bool DADM::OpenHeartBeatSocket()
     memset(p, 0, sizeof(*p));
     p->sin_family = AF_INET;
     p->sin_port = htons(udpPort);
-    if (bind(heartBeatSocket, (sockaddr *)p, sizeof(*p)) == SOCKET_ERROR)
+    if (bind(heartBeatSocket, SocketAddress(p), sizeof(*p)) == SOCKET_ERROR)
     {
         free(p);
         return false;
@@ -1866,7 +1868,6 @@ double DAT_00c2b2d0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEAF0 `dynamic initializer for 'DAT_00c2b2d8''
 // FUNCTION: 0x00ACEB00 `dynamic initializer for 'DAT_00c2b2d0''
-
 
 // From src/Online/0x004A8F70_DADM_HandleOfferResponses.cpp
 // FUNCTION: 0x004A8F70
