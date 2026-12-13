@@ -160,7 +160,7 @@ static inline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::
 static __forceinline void WriteModelChildEntry(const Gff4::FlatBlockRef &entry, Gff4::FlatRef child)
 {
     unsigned offset = child.GetDataPtr() - entry.file->data.Begin();
-    memcpy(entry.file->data.Begin() + entry.offset + sizeof(unsigned), &offset, sizeof(offset));
+    memcpy(entry.file->data.Begin() + entry.offset + offsetof(Gff4::GenericListEntry, offset), &offset, sizeof(offset));
     // The first word identifies a struct reference and its template.
     unsigned tag = child.index | 0x40000000;
     memcpy(entry.file->data.Begin() + entry.offset, &tag, sizeof(tag));
@@ -816,18 +816,14 @@ void GraphicsStructures::XMLToGff4Converter::PopNodeType()
 // FUNCTION: 0x0059A2E0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    Math::Vector4f hi;
-    SetXYZ(hi, 0.0f, 0.0f, 0.0f);
-    hi.w = 1.0f;
-    Math::Vector4f lo;
-    lo.w = 1.0f;
-    SetXYZ(lo, 0.0f, 0.0f, 0.0f);
+    Math::Vector4f minimum(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f maximum(0.0f, 0.0f, 0.0f, 1.0f);
     WideStringStream stream;
     stream.ResetWideStringStream(xmlNode->GetText());
-    ReadVector4FromStream(&stream, &hi.x);
-    ReadVector4FromStream(&stream, &lo.x);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMin), hi);
-    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMax), lo);
+    ReadVector4FromStream(&stream, &minimum.x);
+    ReadVector4FromStream(&stream, &maximum.x);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMin), minimum);
+    flatRef->SetVector4Field(flatRef->GetTemplateView().FindFieldById(Gff4::FieldId::MMHBoundingBoxMax), maximum);
 }
 
 // FUNCTION: 0x0059A400
