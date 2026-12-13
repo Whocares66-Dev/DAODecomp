@@ -25,36 +25,26 @@ GASMatrixObject::GASMatrixArray *GASMatrixObject::GetMatrixAsValuesArray(GASStri
     return values;
 }
 
+static inline void ReadMatrixElement(GASMatrixObject *object, GASEnvironment *env, GASValue &value, const char *name,
+                                     Float &element, Float fallback)
+{
+    if (object->GetConstMemberRaw(env->GetSC(), name, &value))
+        element = static_cast<Float>(value.ToNumber(env));
+    else
+        element = fallback;
+}
+
 // FUNCTION: 0x009C4CB0
 GMatrix2D GASMatrixObject::GetMatrix(GASEnvironment *env)
 {
     GMatrix2D m;
-    GASStringContext *psc = env->GetSC();
-    GASValue v;
-    if (GetConstMemberRaw(psc, "a", &v))
-        m.M_[0][0] = (Float)v.ToNumber(env);
-    else
-        m.M_[0][0] = 1.0f;
-    if (GetConstMemberRaw(psc, "b", &v))
-        m.M_[1][0] = (Float)v.ToNumber(env);
-    else
-        m.M_[1][0] = 0.0f;
-    if (GetConstMemberRaw(psc, "c", &v))
-        m.M_[0][1] = (Float)v.ToNumber(env);
-    else
-        m.M_[0][1] = 0.0f;
-    if (GetConstMemberRaw(psc, "d", &v))
-        m.M_[1][1] = (Float)v.ToNumber(env);
-    else
-        m.M_[1][1] = 1.0f;
-    if (GetConstMemberRaw(psc, "tx", &v))
-        m.M_[0][2] = (Float)v.ToNumber(env);
-    else
-        m.M_[0][2] = 0.0f;
-    if (GetConstMemberRaw(psc, "ty", &v))
-        m.M_[1][2] = (Float)v.ToNumber(env);
-    else
-        m.M_[1][2] = 0.0f;
+    GASValue value;
+    ReadMatrixElement(this, env, value, "a", m.M_[0][0], 1.0f);
+    ReadMatrixElement(this, env, value, "b", m.M_[1][0], 0.0f);
+    ReadMatrixElement(this, env, value, "c", m.M_[0][1], 0.0f);
+    ReadMatrixElement(this, env, value, "d", m.M_[1][1], 1.0f);
+    ReadMatrixElement(this, env, value, "tx", m.M_[0][2], 0.0f);
+    ReadMatrixElement(this, env, value, "ty", m.M_[1][2], 0.0f);
     return m;
 }
 
@@ -81,11 +71,23 @@ void GASMatrixObject::SetMatrixTwips(GASStringContext *psc, const GMatrix2D &m)
     SetConstMemberRaw(psc, "ty", GASValue(TwipsToPixels(GASNumber(m.M_[1][2]))));
 }
 
+static inline bool GetMatrixReceiver(const GASFnCall &fn, GASMatrixObject *&receiver)
+{
+    if (!fn.CheckThisPtr(GASObjectInterface::Object_Matrix))
+    {
+        fn.ThisPtrError("Matrix", NULL, 0);
+        return false;
+    }
+    receiver = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    return true;
+}
+
 // FUNCTION: 0x009C5070
 void GASMatrixProto::ToString(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self)
     {
         GASMatrixObject::GASMatrixArray values;
@@ -116,8 +118,9 @@ void GASMatrixProto::ToString(const GASFnCall &fn)
 // FUNCTION: 0x009C5380
 void GASMatrixProto::Concat(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 0)
     {
         GASObject *other = fn.Arg(0).ToObject(fn.Env);
@@ -130,25 +133,32 @@ void GASMatrixProto::Concat(const GASFnCall &fn)
     }
 }
 
+// VC8 leaves calls to this helper out of line for the nested translation arguments in both box methods.
+static inline Float MatrixArgument(const GASFnCall &fn, int index)
+{
+    return static_cast<Float>(fn.Arg(index).ToNumber(fn.Env));
+}
+
 // FUNCTION: 0x009C5430
 void GASMatrixProto::CreateBox(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 1)
     {
         GMatrix2D matrix;
-        Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
-        Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
+        const Float sx = MatrixArgument(fn, 0);
+        const Float sy = MatrixArgument(fn, 1);
         Float angle = 0.0f, tx = 0.0f, ty = 0.0f;
         if (fn.NArgs > 2)
         {
-            angle = (Float)fn.Arg(2).ToNumber(fn.Env);
+            angle = MatrixArgument(fn, 2);
             if (fn.NArgs > 3)
             {
-                tx = (Float)fn.Arg(3).ToNumber(fn.Env);
+                tx = static_cast<Float>(fn.Arg(3).ToNumber(fn.Env));
                 if (fn.NArgs > 4)
-                    ty = (Float)fn.Arg(4).ToNumber(fn.Env);
+                    ty = static_cast<Float>(fn.Arg(4).ToNumber(fn.Env));
             }
         }
         matrix.AppendRotation(angle);
@@ -161,22 +171,23 @@ void GASMatrixProto::CreateBox(const GASFnCall &fn)
 // FUNCTION: 0x009C55F0
 void GASMatrixProto::CreateGradientBox(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 1)
     {
         GMatrix2D matrix;
-        Float width = (Float)fn.Arg(0).ToNumber(fn.Env);
-        Float height = (Float)fn.Arg(1).ToNumber(fn.Env);
+        Float width = MatrixArgument(fn, 0);
+        Float height = MatrixArgument(fn, 1);
         Float angle = 0.0f, tx = width * 0.5f, ty = height * 0.5f;
         if (fn.NArgs > 2)
         {
-            angle = (Float)fn.Arg(2).ToNumber(fn.Env);
+            angle = MatrixArgument(fn, 2);
             if (fn.NArgs > 3)
             {
-                tx += (Float)fn.Arg(3).ToNumber(fn.Env);
+                tx += static_cast<Float>(fn.Arg(3).ToNumber(fn.Env));
                 if (fn.NArgs > 4)
-                    ty += (Float)fn.Arg(4).ToNumber(fn.Env);
+                    ty += static_cast<Float>(fn.Arg(4).ToNumber(fn.Env));
             }
         }
         width *= GASGradientBoxMagicNumber;
@@ -191,8 +202,9 @@ void GASMatrixProto::CreateGradientBox(const GASFnCall &fn)
 // FUNCTION: 0x009C5800
 void GASMatrixProto::Identity(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self)
     {
         GMatrix2D matrix;
@@ -203,8 +215,9 @@ void GASMatrixProto::Identity(const GASFnCall &fn)
 // FUNCTION: 0x009C5860
 void GASMatrixProto::Invert(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self)
     {
         self->SetMatrix(fn.Env, self->GetMatrix(fn.Env).Invert());
@@ -214,11 +227,12 @@ void GASMatrixProto::Invert(const GASFnCall &fn)
 // FUNCTION: 0x009C5900
 void GASMatrixProto::Rotate(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 0)
     {
-        Float angle = (Float)fn.Arg(0).ToNumber(fn.Env);
+        const Float angle = MatrixArgument(fn, 0);
         GMatrix2D matrix = self->GetMatrix(fn.Env);
         matrix.AppendRotation(angle);
         self->SetMatrix(fn.Env, matrix);
@@ -228,12 +242,13 @@ void GASMatrixProto::Rotate(const GASFnCall &fn)
 // FUNCTION: 0x009C59F0
 void GASMatrixProto::Scale(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 1)
     {
-        Float sx = (Float)fn.Arg(0).ToNumber(fn.Env);
-        Float sy = (Float)fn.Arg(1).ToNumber(fn.Env);
+        const Float sx = MatrixArgument(fn, 0);
+        const Float sy = MatrixArgument(fn, 1);
         GMatrix2D matrix = self->GetMatrix(fn.Env);
         matrix.AppendScaling(sx, sy);
         self->SetMatrix(fn.Env, matrix);
@@ -243,12 +258,13 @@ void GASMatrixProto::Scale(const GASFnCall &fn)
 // FUNCTION: 0x009C5AE0
 void GASMatrixProto::Translate(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 1)
     {
-        Float tx = (Float)fn.Arg(0).ToNumber(fn.Env);
-        Float ty = (Float)fn.Arg(1).ToNumber(fn.Env);
+        const Float tx = MatrixArgument(fn, 0);
+        const Float ty = MatrixArgument(fn, 1);
         GMatrix2D matrix = self->GetMatrix(fn.Env);
         matrix.AppendTranslation(tx, ty);
         self->SetMatrix(fn.Env, matrix);
@@ -258,8 +274,9 @@ void GASMatrixProto::Translate(const GASFnCall &fn)
 // FUNCTION: 0x009C5B90
 void GASMatrixProto::TransformPoint(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 0)
     {
         GASObject *object = fn.Arg(0).ToObject(fn.Env);
@@ -295,8 +312,9 @@ void GASMatrixProto::TransformPoint(const GASFnCall &fn)
 // FUNCTION: 0x009C5E60
 void GASMatrixProto::DeltaTransformPoint(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (self && fn.NArgs > 0)
     {
         GASObject *object = fn.Arg(0).ToObject(fn.Env);
@@ -342,8 +360,9 @@ GASMatrixObject::GASMatrixObject(GASEnvironment *penv) : GASObject()
 // FUNCTION: 0x009C6130
 void GASMatrixProto::Clone(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Matrix, "Matrix");
-    GASMatrixObject *self = static_cast<GASMatrixObject *>(fn.ThisPtr);
+    GASMatrixObject *self;
+    if (!GetMatrixReceiver(fn, self))
+        return;
     if (!self)
     {
         fn.Result->SetUndefined();
