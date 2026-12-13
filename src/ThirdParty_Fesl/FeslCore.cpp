@@ -4612,13 +4612,14 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
     char buf[64];
     owner = p;
     gameId[0] = 0;
-    *(volatile char *)sessionId = 0;
-    if (!static_cast<TxnPacket *volatile &>(owner)->GetString("gameId", buf, sizeof(buf)))
+    char *session = sessionId;
+    session[0] = 0;
+    if (!owner->GetString("gameId", buf, sizeof(buf)))
         strcpy(buf, "<InvalidGameId>");
     strncpy(gameId, buf, sizeof(gameId));
     state = owner->GetNumber("state", -2);
     if (owner->GetString("sessionId", buf, sizeof(buf)))
-        strncpy(sessionId, buf, sizeof(sessionId));
+        strncpy(session, buf, sizeof(sessionId));
 
     return this;
 }
