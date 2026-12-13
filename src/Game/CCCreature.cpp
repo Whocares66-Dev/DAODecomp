@@ -2588,21 +2588,21 @@ void CCCreature::ChooseAmbientIdle()
             float animation = 0.0f;
             if (n > 0 && g_rules->GetFloat(0xaa, n, 0x52be3c5e, &animation) == true)
             {
-                int v = (int)animation;
-                if (v >= 0)
+                int animationId = animation;
+                if (animationId >= 0)
                 {
                     CCObject *obj = this;
                     int i = 0;
-                    unsigned char looping = obj->IsAnimationLooping(v);
+                    unsigned char looping = obj->IsAnimationLooping(animationId);
                     while (looping == 0 && i < 5)
                     {
-                        v = GdaTables::GetAnimTransitionTo(v);
+                        animationId = GdaTables::GetAnimTransitionTo(animationId);
                         i = i + 1;
-                        looping = obj->IsAnimationLooping(v);
+                        looping = obj->IsAnimationLooping(animationId);
                     }
-                    if (v != 0)
+                    if (animationId != 0)
                     {
-                        obj->SetNextAnimation(v);
+                        obj->SetNextAnimation(animationId);
                     }
                 }
             }
@@ -2998,7 +2998,7 @@ void CCCreature::ApplyRootMotion(float dt)
     vectors.orientation.x = orientation.x;
     vectors.orientation.y = orientation.y;
     vectors.orientation.z = orientation.z;
-    bool moved = rootMotion->Update(&motionPosition, &vectors.orientation, (int)(dt * 1000.0));
+    bool moved = rootMotion->Update(&motionPosition, &vectors.orientation, dt * 1000.0);
     if (moved)
         vectors.source.v = rootMotion->position.v;
     SyncAlign *alignment = &syncAlign;
@@ -3145,8 +3145,7 @@ void CCCreature::ResetStealthCheckCountdown(int otherId, bool force)
                 return;
             }
         }
-        float v = CRules::GetGlobalFloat(0xb, 0x3fc13de1, 0.0f);
-        stealthCheckCountdown = (int)v;
+        stealthCheckCountdown = CRules::GetGlobalFloat(0xb, 0x3fc13de1, 0.0f);
     }
 }
 
@@ -4039,20 +4038,20 @@ void CCCreature::ResetTwitchCountdown(int initial)
     {
         if (GetParty() != 0 && GetParty()->IsInParty(CGameObject_data.Get()))
         {
-            base = (int)CRules::GetGlobalFloat(0xc, 0x3fc13de1, 0.0f);
+            base = CRules::GetGlobalFloat(0xc, 0x3fc13de1, 0.0f);
         }
         else if (IsHostileTo(g_clientExoApp->GetControlledCreatureId()))
         {
-            base = (int)CRules::GetGlobalFloat(0xd, 0x3fc13de1, 0.0f);
+            base = CRules::GetGlobalFloat(0xd, 0x3fc13de1, 0.0f);
         }
         else
         {
-            base = (int)CRules::GetGlobalFloat(0xe, 0x3fc13de1, 0.0f);
+            base = CRules::GetGlobalFloat(0xe, 0x3fc13de1, 0.0f);
         }
     }
     else
     {
-        base = (int)CRules::GetGlobalFloat(0xf, 0x3fc13de1, 0.0f);
+        base = CRules::GetGlobalFloat(0xf, 0x3fc13de1, 0.0f);
     }
     if (base > 0)
         idleTwitchCountdown = rand() % static_cast<int>(base * s_twitchCountdownSpreadFraction) + base;
@@ -4310,7 +4309,7 @@ CCItem *CCCreature::FindAbilityItem(int abilityId, ECBase::ECString *tag, bool a
     for (unsigned int i = 0; i < count; ++i)
     {
         CCItem *item = loc->GetItemByIndex(i);
-        if (item != 0 && item->abilityId.Get() == (unsigned int)abilityId)
+        if (item != 0 && item->abilityId.Get() == abilityId)
         {
             if (tag->size() == 0)
                 return item;
@@ -6302,7 +6301,7 @@ int CCCreature::GetHealth()
             value = (*props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH))->GetCurrent();
         else
             value = 0.0f;
-        return (int)value;
+        return value;
     }
     return 0;
 }
@@ -6318,7 +6317,7 @@ int CCCreature::GetMaxHealth()
             value = (*props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH))->GetTotal();
         else
             value = 0.0f;
-        return (int)value;
+        return value;
     }
     return 0;
 }
@@ -7112,7 +7111,7 @@ void CCCreature::UpdateMovementSoundState(float dt)
         return;
     case 2: {
         // Keep the elapsed value in x87 before reading the current level.
-        double delta = static_cast<volatile float &>(dt);
+        double delta = dt;
         dt = delta + walkRunBlend;
         walkRunBlend = dt;
         if (dt > 1.0f)
@@ -8022,7 +8021,7 @@ int CCCreature::ForScript_GetClassRank(int classId)
     for (unsigned int i = 0; i < count; ++i)
     {
         ClassRank *p = list[i];
-        if (p != 0 && p->classId.Get() == (unsigned int)classId)
+        if (p != 0 && p->classId.Get() == classId)
         {
             return p->rank.Get();
         }
@@ -8266,12 +8265,12 @@ void CCCreature::CreatePhysicsController(float a, float b)
     radius = body < 0.1f ? 0.1f : body;
     controllerRadius = radius;
     double minHeight = radius + 0.1f;
-    double h = height - body * 2.0 - 0.20000000298023224;
-    if (h < minHeight)
-        h = minHeight;
-    float capsuleHeight = (float)h;
+    double availableHeight = height - body * 2.0 - 0.20000000298023224;
+    if (availableHeight < minHeight)
+        availableHeight = minHeight;
+    const float capsuleHeight = availableHeight;
     controllerHeight = capsuleHeight;
-    controllerCenterY = (float)(capsuleHeight * 0.5 + body + 0.1f);
+    controllerCenterY = capsuleHeight * 0.5 + body + 0.1f;
     Physics::SCtrlCapsuleDesc desc;
     desc.position.v = position.v;
     desc.upAxis = 2;
@@ -9247,7 +9246,7 @@ void CCCreature::ForScript_SetClassRank(int classId, unsigned int rank)
         ClassRank *cur = (*arr)[index];
         if (cur != 0)
         {
-            if ((int)cur->classId.Get() == classId)
+            if (cur->classId.Get() == classId)
             {
                 if (rank != 0)
                     cur->rank.Set(rank);
@@ -10998,7 +10997,7 @@ void CCCreature::UpdateMovement(float dt)
 {
     if (!IsDead())
     {
-        int ms = (int)(dt * 1000.0);
+        int ms = dt * 1000.0;
         MovementController *mc = &movementController;
         MovementPath *path = mc->path;
         if (path->inTheWayState == 4)
@@ -11715,7 +11714,7 @@ void CCCreature::AIUpdate(float arg)
     UpdateMovement(arg);
     UpdateBodyTilt(arg);
     UpdateLookAt(arg);
-    UpdateCorpseDecay((int)(arg * 1000.0));
+    UpdateCorpseDecay(arg * 1000.0);
     if (notHeldByCutscene)
     {
         SetShownInRoom(room != 0 && (room)->GetDarknessLevel() < DAT_00B58750);
@@ -12127,7 +12126,7 @@ void CCCreature::Update()
             heartbeatTimer = 0.0;
         }
     }
-    StepCommands((int)start, (int)(start >> 32));
+    StepCommands(start, start >> 32);
 }
 
 // FUNCTION: 0x006BE980
