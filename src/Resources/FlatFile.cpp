@@ -167,7 +167,7 @@ Gff4::FlatRef *Gff4::FlatRef::GetFieldRef(FlatRef *out, Field *field)
     if (field)
     {
         unsigned int off = field->offset + dataOffset;
-        out->Set(file, static_cast<unsigned short>(field->typeWord), off);
+        out->Set(file, field->typeWord & 0xffff, off);
         return out;
     }
     out->file = 0;
@@ -200,6 +200,11 @@ static inline bool IsReference(unsigned int typeWord)
     return ((typeWord >> 29) & 1) != 0;
 }
 
+static inline bool IsList(unsigned int typeWord)
+{
+    return (typeWord & 0x80000000u) != 0;
+}
+
 static inline bool IsStruct(unsigned int typeWord)
 {
     return ((typeWord >> 30) & 1) != 0;
@@ -210,10 +215,10 @@ void Gff4::FlatRef::SetOffsetField(Field *field, unsigned int value)
 {
     if (field)
     {
-        unsigned int flags = field->typeWord;
-        if (!IsReference(flags) && !static_cast<bool>((flags >> 31) & 1) && (flags & 0xffff) != Gff4::kFieldTypeString)
+        const unsigned int flags = field->typeWord;
+        if (!IsReference(flags) && !IsList(flags) && (flags & 0xffff) != Gff4::kFieldTypeString)
             return;
-        if ((flags & 0xffff) == 0xffff && !static_cast<bool>((flags >> 31) & 1))
+        if ((flags & 0xffff) == 0xffff && !IsList(flags))
             return;
         memcpy(GetFieldPtr(field), &value, sizeof(value));
     }
@@ -224,12 +229,12 @@ void Gff4::FlatRef::SetGenericRef(Field *field, TypeWord type, unsigned int offs
 {
     if (field != 0)
     {
-        unsigned int flags = field->typeWord;
+        const unsigned int flags = field->typeWord;
         if (IsReference(flags) && (flags & 0xffff) == 0xffff)
         {
-            unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
-            p[0] = type.value;
-            p[1] = offset;
+            unsigned int *entry = ::new (GetFieldPtr(field)) unsigned int[2];
+            entry[0] = type.value;
+            entry[1] = offset;
         }
     }
 }
@@ -242,14 +247,15 @@ void Gff4::FlatRef::SetStructRefField(Field *field, FlatRef *target)
         FlatFile *f = this->file;
         const unsigned char *base = f->data.GetData();
         unsigned int off = target->GetDataPtr() - base;
-        unsigned int w = field->typeWord;
-        if ((w & 0xffff) == 0xffff)
+        const unsigned int flags = field->typeWord;
+        if ((flags & 0xffff) == 0xffff)
         {
             TypeWord t(target->index | 0x40000000);
             this->SetGenericRef(field, t, off);
             return;
         }
-        if (IsStruct(w) && static_cast<unsigned short>(w) == target->index)
+        const unsigned short templateIndex = flags & 0xffff;
+        if (IsStruct(flags) && templateIndex == target->index)
         {
             this->SetOffsetField(field, off);
         }
@@ -276,21 +282,20 @@ Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
 {
     // the block's template index is the low word of the type word recorded when
     // it was appended
-    out->Set(this, static_cast<unsigned short>(*refs.Find(offset)), offset);
+    out->Set(this, *refs.Find(offset) & 0xffff, offset);
     return out;
 }
 
 // FUNCTION: 0x00A2AEE0
-Gff4::FlatListRef *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int offset)
+Gff4::FlatListRef *Gff4::FlatFile::GetOffsetFirstRefAt(FlatListRef *__restrict out, unsigned int offset)
 {
     unsigned int key = offset;
-    unsigned int *p = refs.Find(key);
-    unsigned int value = static_cast<unsigned short>(*p);
-    FlatListRef *list = static_cast<FlatListRef *>(out);
-    list->offset = offset;
-    list->file = this;
-    list->index = value;
-    return list;
+    const unsigned int *typeWord = refs.Find(key);
+    const unsigned int index = *typeWord & 0xffff;
+    out->offset = offset;
+    out->file = this;
+    out->index = index;
+    return out;
 }
 
 // FUNCTION: 0x00A2B020
@@ -302,7 +307,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
     char *field = FieldAt(image, offset);
     unsigned int target;
 
-    if (static_cast<bool>((type.value >> 31) & 1))
+    if (IsList(type))
     {
         target = ReadDword(field);
         TypeWord elementType(type.value & 0x7fffffff);
@@ -316,7 +321,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             Endian::SwapUInt32Array(list, 1);
             visited[target] = true;
 
-            if (static_cast<bool>((elementType.value >> 29) & 1))
+            if (IsReference(elementType))
             {
                 if ((elementType.value & 0xffff) == 0xffff)
                 {
@@ -329,7 +334,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
                         SwapStructEndian(image, elementType, target + 4 + i * 4, visited);
                 }
             }
-            else if (static_cast<bool>((elementType.value >> 30) & 1))
+            else if (IsStruct(elementType))
             {
                 unsigned int index = elementType.value & 0xffff;
                 TemplateView layout;
@@ -348,7 +353,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             }
         }
     }
-    else if (static_cast<bool>((type.value >> 29) & 1))
+    else if (IsReference(type))
     {
         TypeWord targetType(type);
         char *value;
@@ -366,7 +371,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
             targetType.value &= 0xdfffffff;
             value = field;
         }
-        if (!static_cast<bool>((targetType.value >> 30) & 1) && (targetType.value & 0xffff) == Gff4::kFieldTypeString)
+        if (!IsStruct(targetType) && (targetType.value & 0xffff) == Gff4::kFieldTypeString)
         {
             SwapStructEndian(image, TypeWord(Gff4::kFieldTypeString), valueOffset, visited);
         }
@@ -378,7 +383,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
                 SwapStructEndian(image, targetType, targetOffset, visited);
         }
     }
-    else if (static_cast<bool>((type.value >> 30) & 1))
+    else if (IsStruct(type))
     {
         StructReader reader(image.data, image.size, type.value & 0xffff, field);
         TemplateView layout = reader.GetTemplateView();
@@ -558,7 +563,7 @@ unsigned int Gff4::FlatFile::AllocStructArray(unsigned int templateIndex, int co
     }
     TemplateView view;
     GetTemplateView(&view, templateIndex);
-    unsigned int size = (unsigned int)view.GetStructSize();
+    unsigned int size = view.GetStructSize();
     unsigned int alignment = GetStructAlignment(&view);
     unsigned int r = AppendData(size, alignment, data, true, count);
     refs.insert(RefMap::value_type(r, templateIndex | 0xc0000000));
