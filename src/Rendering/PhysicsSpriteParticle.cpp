@@ -113,21 +113,16 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(const NxVec3 &contactP
 {
     touchedWorld = 1;
     const double offset = 0.01f;
-    const float *pointData = &contactPoint.x;
-    const float *normalData = &contactNormal.x;
-    const Vector3 *b = &axisBXYZ;
-    const Vector3 *a = &axisAXYZ;
     Math::Vector4f particleNormal;
     Math::Vector4f scratch;
+    const Vector3 &b = axisBXYZ;
+    const Vector3 &a = axisAXYZ;
 
-    particleNormal.x = a->y * b->z - a->z * b->y;
-    particleNormal.y = a->z * b->x - a->x * b->z;
-    particleNormal.z = a->x * b->y - a->y * b->x;
-    const float *normalComponents = scratch.CopyXYZ(normalData);
-    Math::Vector4f surfaceNormal;
-    surfaceNormal.x = -normalComponents[0];
-    surfaceNormal.y = -normalComponents[1];
-    surfaceNormal.z = -normalComponents[2];
+    particleNormal.x = a.y * b.z - a.z * b.y;
+    particleNormal.y = a.z * b.x - a.x * b.z;
+    particleNormal.z = a.x * b.y - a.y * b.x;
+    const float *normalComponents = scratch.CopyXYZ(contactNormal.get());
+    Math::Vector4f surfaceNormal(-normalComponents[0], -normalComponents[1], -normalComponents[2]);
 
     scratch.x = particleNormal.y * surfaceNormal.z - particleNormal.z * surfaceNormal.y;
     scratch.y = surfaceNormal.x * particleNormal.z - particleNormal.x * surfaceNormal.z;
@@ -141,11 +136,9 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(const NxVec3 &contactP
     Quaternion q;
     q.FromAxisAngle(&axis.x, angle);
     normal = surfaceNormal.v;
-    Math::Vector4f *rotated = Quaternion::RotateVector(&scratch, &q, a);
-    axisA = rotated->v;
-    rotated = Quaternion::RotateVector(&scratch, &q, b);
-    axisB = rotated->v;
-    particleNormal.CopyXYZ(pointData);
+    axisA = Quaternion::RotateVector(&scratch, &q, &a)->v;
+    axisB = Quaternion::RotateVector(&scratch, &q, &b)->v;
+    particleNormal.CopyXYZ(contactPoint.get());
     scratch.x = surfaceNormal.x * offset;
     scratch.y = surfaceNormal.y * offset;
     scratch.z = surfaceNormal.z * offset;
