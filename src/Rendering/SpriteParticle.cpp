@@ -136,27 +136,18 @@ inline Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
 // FUNCTION: 0x0057BF30
 void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, EmitterParameters *settings, float dt)
 {
-    float zero = 0.0f;
     struct
     {
         Vector3f delta;
         Math::Vector4f intermediateVelocity;
     } motion;
-    Math::Vector4f initialVelocity;
 
     if (frame->inheritsMotion && dt > Math::EPSILON)
     {
-        Vector3f rotatedPosition(Vector3f::Uninitialized);
-        Vector3f rotatedVelocity(Vector3f::Uninitialized);
-        Vector3f relativePosition(Vector3f::Uninitialized);
-        __m128 previousOrigin = frame->previousInheritPosition.v;
-        rotatedPosition.x = zero;
-        rotatedPosition.y = zero;
-        rotatedPosition.z = zero;
-        rotatedVelocity.x = zero;
-        rotatedVelocity.y = zero;
-        rotatedVelocity.z = zero;
-        relativePosition.simd = _mm_sub_ps(position.simd, previousOrigin);
+        const __m128 previousOrigin = frame->previousInheritPosition.v;
+        Vector3f rotatedPosition;
+        Vector3f rotatedVelocity;
+        Vector3f relativePosition(_mm_sub_ps(position.simd, previousOrigin));
         frame->previousInheritRotationConjugate.RotateTwoVectors(relativePosition.xyz, velocity.xyz,
                                                                  rotatedPosition.xyz, rotatedVelocity.xyz);
         frame->inheritRotation.RotateTwoVectors(rotatedPosition.xyz, rotatedVelocity.xyz, position.xyz, velocity.xyz);
@@ -165,9 +156,8 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
 
     {
         Math::Vector4f forceStep;
-        Math::Vector4f initialPosition;
 
-        initialVelocity.v = velocity.simd;
+        const Math::Vector4f initialVelocity(velocity.simd);
         float accelerationStep = settings->acceleration * dt;
         float halfAccelerationStep = accelerationStep * 0.5;
         forceStep.x = settings->worldAcceleration.x * dt;
@@ -176,9 +166,7 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         motion.intermediateVelocity.x = forceStep.x * 0.5;
         motion.intermediateVelocity.y = forceStep.y * 0.5;
         motion.intermediateVelocity.z = forceStep.z * 0.5;
-        initialPosition.x = position.x;
-        initialPosition.y = position.y;
-        initialPosition.z = position.z;
+        const Math::Vector4f initialPosition(position.x, position.y, position.z);
         ScaleXYZ(motion.delta, initialVelocity, accelerationStep);
 
         __m128 halfAcceleration = motion.intermediateVelocity.v;
@@ -193,11 +181,9 @@ void GraphicsStructures::SpriteParticle::Update(EmitterUpdateContext *frame, Emi
         position.simd = _mm_add_ps(initialPosition.v, motion.delta.simd);
 
         float previousAge = currentAge - dt;
-        Math::Vector4f gravityStep;
-        gravityStep.x = zero;
-        gravityStep.y = zero;
-        gravityStep.z = (currentAge * currentAge - previousAge * previousAge) * 0.5 * kParticleGravity *
-                        settings->gravityMultiplier;
+        const Math::Vector4f gravityStep(0.0f, 0.0f,
+                                         (currentAge * currentAge - previousAge * previousAge) * 0.5 *
+                                             kParticleGravity * settings->gravityMultiplier);
         position.simd = _mm_add_ps(position.simd, gravityStep.v);
     }
 
@@ -328,14 +314,11 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(EmitterParameters *
 void GraphicsStructures::SpriteParticle::InitOrientation(EmitterUpdateContext *context, EmitterParameters *params,
                                                          float base, float range, Quaternion *frame)
 {
-    struct OrientationVectors
+    struct
     {
         Vector3f axis;
         Vector3 negativeAxis;
-        OrientationVectors() : axis(Vector3f::Uninitialized)
-        {
-        }
-    } vectors;
+    } vectors = {Vector3f(Vector3f::Uninitialized), Vector3()};
     Vector3f axisDirection(Vector3f::Uninitialized);
     Vector3f rotatedAxis(Vector3f::Uninitialized);
     Vector3f velocityNormal(Vector3f::Uninitialized);
