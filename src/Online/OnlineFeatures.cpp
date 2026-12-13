@@ -128,6 +128,11 @@ extern MessageRegistry *g_messageRegistry;
 #undef DeleteFile
 #endif
 
+static inline GUI::GUILogin *LoginScene(IGUISystem *gui)
+{
+    return static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
+}
+
 namespace ECFileAccess
 {
 bool __cdecl DeleteFile(const ECBase::ECString &path);
@@ -478,7 +483,7 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
             IGUISystem *gui = g_clientExoApp->guiSystem;
             if (gui != 0)
             {
-                GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
+                GUI::GUILogin *login = LoginScene(gui);
                 if (login != 0)
                 {
                     login->HandleLoginState(GUI::GUILogin::LoginStateConnectionUnavailable);
@@ -512,8 +517,7 @@ void OnlineFeatures::OnAccountCreated(Fesl::AccountInfo *account)
         if (gui != 0)
         {
             gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
-            GUI::GUILogin *login =
-                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
             if (login != 0)
             {
                 login->StoreAccountCreationDetails();
@@ -1449,8 +1453,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a
             char *text = new char[len + 1];
             packet->GetString("tos", text, len);
             text[len] = 0;
-            GUI::GUILogin *login =
-                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
             if (login != 0)
             {
                 login->SetTOSText(text);
@@ -1507,7 +1510,7 @@ void OnlineFeatures::OnTermsOfServiceError(int code)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(gui);
             if (login != 0)
             {
                 login->ShowErrorResult(code, 0, 0);
@@ -1524,7 +1527,7 @@ void OnlineFeatures::OnLoginError(int code)
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(gs);
             if (login != 0)
             {
                 login->ShowErrorResult(code, 0, 0);
@@ -1866,7 +1869,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0 && hasLoggedIn.Get() == true)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(gui);
             if (login != 0)
             {
                 login->ShowErrorResult(errorCode, 0, 0);
@@ -2736,7 +2739,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
     if (errorCode == FeslInvalidFields)
     {
         ECBase::ECString dragon(L"DragonAge_");
-        dragon.append(ECBase::ECString((long)rand(), 0));
+        dragon.append(ECBase::ECString(static_cast<long>(rand()), 0));
         if (dragon.size() > 0x3f)
             dragon = dragon.Left(0x3f);
         Fesl::NameRequest text(dragon.ToNarrow().c_str(), true, 0, 0);
@@ -2747,7 +2750,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
         IGUISystem *system = g_clientExoApp->guiSystem;
         if (system)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(system->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(system);
             if (login)
                 login->ShowErrorResult(errorCode, 0, 0);
         }
@@ -2766,7 +2769,7 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
     }
     if (gs != 0)
     {
-        gui = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+        gui = LoginScene(gs);
     }
     if (gui != 0)
     {
@@ -2805,19 +2808,24 @@ void OnlineFeatures::OnPersonaListReceived(Fesl::TextList *personaList)
     isLoggedIn = 1;
     loggedIn.Set(true);
     loggingIn.Set(false);
-    if ((int)plist->GetCount() > 0)
+    if (static_cast<int>(plist->GetCount()) > 0)
     {
         FUN_0041E260()->vf22(plist->GetAt(0));
     }
     else
     {
         ECBase::ECString name(L"DragonAge_");
-        name.append(ECBase::ECString((long)rand(), 0));
+        name.append(ECBase::ECString(static_cast<long>(rand()), 0));
         if (name.size() > 0x3f)
             name = name.Left(0x3f);
         Fesl::NameRequest buffer(name.ToNarrow().c_str(), true, 0, 0);
         FUN_0041E260()->vf21(&buffer);
     }
+}
+
+static inline int AwardCount(Fesl::AchievementGrantList *list)
+{
+    return list->Count();
 }
 
 // FUNCTION: 0x0047E960
@@ -2827,7 +2835,7 @@ void OnlineFeatures::LogAwardList(Fesl::AchievementGrantList *awardList)
         return;
     Fesl::AchievementGrantList *list = awardList;
     int i = 0;
-    if ((int)list->Count() > 0)
+    if (AwardCount(list) > 0)
     {
         do
         {
@@ -2849,7 +2857,7 @@ void OnlineFeatures::LogAwardList(Fesl::AchievementGrantList *awardList)
                 }
             }
             ++i;
-        } while (i < (int)list->Count());
+        } while (i < AwardCount(list));
     }
 }
 
@@ -3261,7 +3269,7 @@ void OnlineFeatures::OnLoginFailed(int code, int count, const Fesl::FieldError *
         IGUISystem *sys = g_clientExoApp->guiSystem;
         if (sys != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(sys);
             if (login != 0)
             {
                 login->ShowErrorResult(code, count, errors);
@@ -3855,7 +3863,7 @@ void OnlineFeatures::OnConnectionLost(int code)
             IGUISystem *gs = g_clientExoApp->guiSystem;
             if (gs != 0)
             {
-                GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+                GUI::GUILogin *login = LoginScene(gs);
                 if (login != 0)
                 {
                     login->ShowErrorResult(code, 0, 0);
@@ -3922,8 +3930,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
         if (gui != 0)
         {
             gui->HideAndUnstack(ScriptConst::GUI_LOGIN);
-            GUI::GUILogin *login =
-                static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
             if (login != 0)
             {
                 login->SetTOSText(text);
@@ -3948,7 +3955,7 @@ void OnlineFeatures::OnAuthFailed(int code, int count, const Fesl::FieldError *e
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(gs);
             if (login != 0)
             {
                 login->ShowErrorResult(code, count, errors);
@@ -4166,7 +4173,8 @@ void OnlineFeatures::Update()
     if (httpManager)
     {
         httpManager->Update();
-        if ((int)httpManager->records.size() > 0)
+        const int responseCount = httpManager->records.size();
+        if (responseCount > 0)
             ProcessHttpResponses();
     }
     const ECBase::ECDynArray<int> &screens = queuedSceneIds;
@@ -4180,7 +4188,7 @@ void OnlineFeatures::Update()
         }
     }
     if (vec6B80.size() && CanShowOnlineScreen(OnlineSceneAchievementUnlocked) && g_clientExoApp &&
-        g_clientExoApp->guiSystem && *vec6B80.At(0) >= 0 && *vec6B80.At(0) < (int)vec6EF0.GetCount())
+        g_clientExoApp->guiSystem && *vec6B80.At(0) >= 0 && *vec6B80.At(0) < static_cast<int>(vec6EF0.GetCount()))
     {
         ECBase::ECString title(*LocString(0x5b89b).GetText());
         ECBase::ECString name((vec6EF0.At(*vec6B80.At(0)))->str48);
@@ -4407,6 +4415,12 @@ bool OnlineFeatures::Initialize(const char *locale)
     return result;
 }
 
+static inline bool HasLoginCharacter(const ECBase::ECString &name, const wchar_t *character)
+{
+    const int position = name.find_first_of(character);
+    return position >= 0;
+}
+
 // FUNCTION: 0x0048B940
 void OnlineFeatures::Login()
 {
@@ -4418,9 +4432,9 @@ void OnlineFeatures::Login()
         {
             if (strA.size() < 6 || strA.size() > 0x40 || str6BB0.size() == 0)
                 goto fail;
-            if ((int)strA.find_first_of(L"@", 0) < 0)
+            if (!HasLoginCharacter(strA, L"@"))
                 goto fail;
-            if ((int)strA.find_first_of(L".", 0) >= 0)
+            if (HasLoginCharacter(strA, L"."))
                 goto success;
         fail: {
             loggingIn.Set(false);
@@ -4429,7 +4443,7 @@ void OnlineFeatures::Login()
                 IGUISystem *gs = g_clientExoApp->guiSystem;
                 if (gs != 0)
                 {
-                    GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+                    GUI::GUILogin *login = LoginScene(gs);
                     if (login != 0)
                     {
                         login->ShowErrorResult(FeslInvalidPassword, 0, 0);
@@ -4480,7 +4494,7 @@ void OnlineFeatures::Logout()
             }
             lockerManager->Disconnect();
         }
-        GUI::GUILogin *login = static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
+        GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
         if (login != 0)
         {
             login->ResetAccountCreationChoices();
@@ -4520,7 +4534,7 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
         IGUISystem *gui;
         if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(gui);
             if (login)
                 login->HandleLoginState(GUI::GUILogin::LoginStateConnectionUnavailable);
         }
@@ -4578,7 +4592,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
+            GUI::GUILogin *login = LoginScene(gs);
             if (login != 0)
             {
                 login->SetEmail(strA);
@@ -4711,7 +4725,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list,
     if (result == FeslSuccess && list != 0)
     {
         int i = 0;
-        int count = list->Count();
+        int count = AwardCount(list);
         if (count > 0)
         {
             do
@@ -4744,9 +4758,9 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list,
                     }
                 }
                 ++i;
-            } while (i < static_cast<int>(list->Count()));
+            } while (i < AwardCount(list));
         }
-        if (static_cast<int>(list->Count()) > 0)
+        if (AwardCount(list) > 0)
         {
             LoadOrCreateProfile();
         }
@@ -5159,13 +5173,17 @@ void __cdecl OnlineFeatures::OnGameRecordCallback(Fesl::TxnPacket *response, voi
     }
 }
 
+static inline ECBase::ECString &ResultEntry(Online::TextTable &table, int key)
+{
+    return table.entries[key];
+}
+
 // FUNCTION: 0x004877D0
 ECBase::ECString OnlineFeatures::GetResultText(int key)
 {
-    ECBase::ECString &s = textTable.entries[(unsigned int)key];
-    if (s != static_cast<const wchar_t *>(0))
-        return textTable.entries[(unsigned int)key];
-    return textTable.entries[0];
+    if (ResultEntry(textTable, key) != static_cast<const wchar_t *>(0))
+        return ResultEntry(textTable, key);
+    return ResultEntry(textTable, 0);
 }
 
 // The obfuscated built-in passwords of the DLC archives, one per content id (100..150). Their bytes are not in the
