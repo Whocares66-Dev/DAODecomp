@@ -2017,21 +2017,22 @@ int Fesl::ConnectionStateHandler::CompleteLogin(Fesl::TxnPacket *input)
     return 0x15;
 }
 
-static __forceinline void NotifyConnectionReady(Fesl::ListenerList *l)
+static inline void DispatchConnectionEvent(void *entry, void (Fesl::ConnectionListener::*callback)())
+{
+    if (Fesl::ConnectionListener *listener = static_cast<Fesl::ConnectionListener *>(entry))
+        (listener->*callback)();
+}
+
+static __forceinline void NotifyConnectionReady(Fesl::ListenerList *list)
 {
     void (Fesl::ConnectionListener::*callback)() = &Fesl::ConnectionListener::vf08;
-    void **p = l->entries.begin();
-    void **end = l->entries.end();
-    ++l->dispatchDepth;
-    while (p != end)
-    {
-        if (*p)
-            (static_cast<Fesl::ConnectionListener *>(*p)->*callback)();
-        ++p;
-    }
-    if (l->extraEntry)
-        (static_cast<Fesl::ConnectionListener *>(l->extraEntry)->*callback)();
-    --l->dispatchDepth;
+    void **entry = list->entries.begin();
+    void **end = list->entries.end();
+    ++list->dispatchDepth;
+    for (; entry != end; ++entry)
+        DispatchConnectionEvent(*entry, callback);
+    DispatchConnectionEvent(list->extraEntry, callback);
+    --list->dispatchDepth;
 }
 
 // FUNCTION: 0x004340E0
@@ -2371,18 +2372,24 @@ void Fesl::ConnectionState14::OnStateChange(int value, TransactorImpl *connectio
 
 } // namespace Fesl
 
-static __forceinline void NotifyLoginSuccess(Fesl::ListenerList *l, Fesl::SessionNames *notice)
+static inline void DispatchConnectionEvent(void *entry,
+                                           void (Fesl::ConnectionListener::*callback)(Fesl::SessionNames *),
+                                           Fesl::SessionNames *notice)
+{
+    if (Fesl::ConnectionListener *listener = static_cast<Fesl::ConnectionListener *>(entry))
+        (listener->*callback)(notice);
+}
+
+static __forceinline void NotifyLoginSuccess(Fesl::ListenerList *list, Fesl::SessionNames *notice)
 {
     void (Fesl::ConnectionListener::*callback)(Fesl::SessionNames *) = &Fesl::ConnectionListener::OnLoginSuccess;
-    void **p = l->entries.begin();
-    void **end = l->entries.end();
-    ++l->dispatchDepth;
-    for (; p != end; ++p)
-        if (*p)
-            (static_cast<Fesl::ConnectionListener *>(*p)->*callback)(notice);
-    if (l->extraEntry)
-        (static_cast<Fesl::ConnectionListener *>(l->extraEntry)->*callback)(notice);
-    --l->dispatchDepth;
+    void **entry = list->entries.begin();
+    void **end = list->entries.end();
+    ++list->dispatchDepth;
+    for (; entry != end; ++entry)
+        DispatchConnectionEvent(*entry, callback, notice);
+    DispatchConnectionEvent(list->extraEntry, callback, notice);
+    --list->dispatchDepth;
 }
 
 Fesl::CriticalSection *FUN_0041E850();
