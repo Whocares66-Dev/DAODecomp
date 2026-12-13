@@ -231,7 +231,8 @@ void GFxTextEditorKit::CopyToClipboard(UPInt startPosArg, UPInt endPosArg, bool 
         pDocView->GetStyledText()->GetText(&wbufVar, startPosArg, endPosArg);
         if (useRichClipboardArg)
         {
-            GPtr<GFxStyledText> textVar = *pDocView->GetStyledText()->CopyStyledText(startPosArg, endPosArg);
+            GPtr<GFxStyledText> textVar(pDocView->GetStyledText()->CopyStyledText(startPosArg, endPosArg),
+                                        GPtr<GFxStyledText>::Adopt);
             pClipboard->SetTextAndStyledText(wbufVar.ToWStr(), wbufVar.GetLength(), textVar);
         }
         else
@@ -1408,7 +1409,7 @@ GFxTextCompositionString::GFxTextCompositionString(GFxTextEditorKit *peditorKit)
     const GFxTextFormat *pdefFmt = peditorKit->GetDocument()->GetDefaultTextFormat();
     if (!pdefFmt)
         pdefFmt = &fmt;
-    pDefaultFormat = *GetAllocator()->AllocateTextFormat(*pdefFmt);
+    pDefaultFormat.AdoptPtr(GetAllocator()->AllocateTextFormat(*pdefFmt));
 
     String.AppendTermNull(GetAllocator(), pDefaultFormat);
 
@@ -1446,7 +1447,7 @@ GFxTextCompositionString::~GFxTextCompositionString()
 // FUNCTION: 0x0099AD00
 GFxTextCompositionString *GFxTextEditorKit::CreateCompositionString()
 {
-    pComposStr = *new GFxTextCompositionString(this);
+    pComposStr.AdoptPtr(new GFxTextCompositionString(this));
     return pComposStr;
 }
 #endif

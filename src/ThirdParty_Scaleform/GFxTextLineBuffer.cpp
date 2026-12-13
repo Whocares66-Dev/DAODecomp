@@ -305,7 +305,7 @@ void GFxTextLineBuffer::DrawUnderline(Float offxArg, Float offyArg, Float single
     bottomRightVar.y = floorf(bottomRightVar.y + 0.5f);
 
     if (!pUnderlineDrawing)
-        pUnderlineDrawing = *new GFxDrawingContext;
+        pUnderlineDrawing.AdoptPtr(new GFxDrawingContext);
     pUnderlineDrawing->SetFill(colorArg);
     Float dashLenVar = (styleArg == GFxTextHighlightInfo::Underline_Dotted) ? 2.f : 1.f;
     switch (styleArg)
@@ -802,16 +802,16 @@ void GFxTextLineBuffer::Display(GFxDisplayContext &contextArg, const Matrix &mat
                     if (pCacheManager)
                     {
                         if (indexVar != ~0u)
-                            glyphShapeVar =
-                                *pCacheManager->GetGlyphShape(resolvedFontVar, indexVar, 0, glyphItVar.IsFauxBold(),
-                                                              glyphItVar.IsFauxItalic(), contextArg.pLog);
+                            glyphShapeVar.AdoptPtr(
+                                pCacheManager->GetGlyphShape(resolvedFontVar, indexVar, 0, glyphItVar.IsFauxBold(),
+                                                             glyphItVar.IsFauxItalic(), contextArg.pLog));
                         if (glyphShapeVar)
                             approxSymWVar = glyphShapeVar->Bound.Right * scaleVar;
                     }
                     else
                     {
                         if (indexVar != ~0u)
-                            glyphShapeVar = *resolvedFontVar->GetGlyphShape(indexVar, 0);
+                            glyphShapeVar.AdoptPtr(resolvedFontVar->GetGlyphShape(indexVar, 0));
 
                         if (!IsStaticText())
                         {
