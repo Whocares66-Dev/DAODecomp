@@ -155,13 +155,8 @@ class BlockRef
     Math::Vector4f *ReadVector3ById(Math::Vector4f *out, unsigned int label,
                                     const Math::Vector4f &defaultValue);            // 0x005FF7A0
     Quaternion GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue); // 0x00697C10
-#ifdef DAO_GFF4_GETSTRINGBYID_NOALIAS
-    __declspec(noalias) ECBase::ECString GetStringById(unsigned int id,
-                                                       const ECBase::ECString &defaultValue); // 0x00479960
-#else
     ECBase::ECString GetStringById(unsigned int id,
                                    const ECBase::ECString &defaultValue); // 0x00479960
-#endif
     const wchar_t *GetWideStringPointer(unsigned int fieldId,
                                         const wchar_t *const &defaultValue); // 0x0062A260
     LocString GetTlkString(unsigned int id,

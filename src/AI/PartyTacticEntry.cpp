@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AIPCH.h"
-#define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "ECBase/ECDynArray.h"
 #include "PartyTactics.h"
 #include "PartyTacticEntry.h"
@@ -779,10 +778,8 @@ void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *block)
 {
     if (block->block != 0)
     {
-        unsigned int defaultWord = 0;
-        enabled.Set(block->GetUInt8(Gff4::FieldId::SavegameTacticEntryEnabled, defaultWord) != 0);
-        defaultWord = 0;
-        target.Set(block->GetUInt8(Gff4::FieldId::SavegameTacticEntryTarget, defaultWord));
+        enabled.Set(block->GetUInt8(Gff4::FieldId::SavegameTacticEntryEnabled, 0u) != 0);
+        target.Set(block->GetUInt8(Gff4::FieldId::SavegameTacticEntryTarget, 0u));
         condition.Set(block->GetUInt16(Gff4::FieldId::SavegameTacticEntryCondition, 0));
         command.Set(block->GetRawDword(Gff4::FieldId::SavegameTacticEntryCommand, 0));
         commandParam.Set(block->GetRawDword(Gff4::FieldId::SavegameTacticEntryCommandParam, 0));
@@ -790,11 +787,10 @@ void PartyTacticEntry::ReadFromSave(Gff4::BlockRef *block)
         {
             // GOG passes one zero word at 0x007ADE70 and 0x007ADEAA. GetStringById
             // would copy a full ECString from it if the second field were absent.
-            defaultWord = 0;
-            const ECBase::ECString &defaultString = Gff4::ZeroWordDefault<ECBase::ECString>(defaultWord);
-            itemTag = block->GetStringById(Gff4::FieldId::SavegameTacticEntryCommandItemTag, defaultString);
-            defaultWord = 0;
-            itemResRef = block->GetStringById(Gff4::FieldId::SavegameTacticEntryCommandItemResRef, defaultString);
+            itemTag = block->GetStringById(Gff4::FieldId::SavegameTacticEntryCommandItemTag,
+                                           Gff4::ZeroWordDefault<ECBase::ECString>());
+            itemResRef = block->GetStringById(Gff4::FieldId::SavegameTacticEntryCommandItemResRef,
+                                              Gff4::ZeroWordDefault<ECBase::ECString>());
         }
         targetId.Set(block->GetRawDword(Gff4::FieldId::SavegameTacticEntryTargetObjectID, 0xffffffff));
         conditionId.Set(block->GetRawDword(Gff4::FieldId::SavegameTacticEntryConditionObjectID, 0xffffffff));
