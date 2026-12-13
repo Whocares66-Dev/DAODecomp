@@ -7,6 +7,7 @@
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "SmartData/Attribute.h"
+#include "SmartData/ObjectIDMemberLookup.h"
 #include "World/RaycastHit.h"
 #include "CursorTarget.h"
 #include "AIMaster.h"
