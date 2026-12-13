@@ -58,11 +58,11 @@ class ModelHierarchyReader
         kNodeEmitterSplatParams = 30
     };
 
-    ModelHierarchyReader(Graphics::GraphicsDriver *arg);                                 // 0x00590C80
+    ModelHierarchyReader(Graphics::GraphicsDriver *arg);                    // 0x00590C80
     ~ModelHierarchyReader();                                                // 0x00576060
     ObjectBlueprint *ReadObjectBlueprint(Gff4::StructReader *structReader); // 0x00595E90
-    bool ReadGff4(const void *image, unsigned int size);                    // 0x00596830
-    bool LoadModelHierarchy(ECBase::ECString *id);                                      // 0x005968B0
+    bool ReadGff4(void *image, unsigned int size);                          // 0x00596830
+    bool LoadModelHierarchy(ECBase::ECString *id);                          // 0x005968B0
     bool ReadExport(Gff4::StructReader *structReader,
                     ObjectNodeBlueprint *nodeBlueprint); // 0x0058F690
     bool ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
@@ -113,15 +113,15 @@ class ModelHierarchyReader
     Multithreading::SynchSafePointer<ObjectBlueprint> GetBlueprint();                // 0x0057A510: the pointer at +0x24
     bool FinishBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> *handle); // 0x00596540
     bool FinishOwnBlueprint();                                                       // 0x00596820
-    bool VisitNodeChildren(ObjectNodeBlueprint *node);                            // 0x0058CBD0
+    bool VisitNodeChildren(ObjectNodeBlueprint *node);                               // 0x0058CBD0
     bool VisitChildNode(ObjectNodeBlueprint *node);                                  // 0x0058C1C0
-    bool VisitChildNodeAndFinish(GraphicsStructures::ObjectNodeBlueprint *node);                                        // 0x0058C1A0
+    bool VisitChildNodeAndFinish(GraphicsStructures::ObjectNodeBlueprint *node);     // 0x0058C1A0
     bool VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode);              // 0x0058C940
-    bool VisitMeshNode(ObjectNodeMeshBlueprint *meshNode);                                              // 0x0058C850
+    bool VisitMeshNode(ObjectNodeMeshBlueprint *meshNode);                           // 0x0058C850
 
     ECBase::ECDynArray<ECBase::ECString> names;                  // +0x0 (0x10 bytes)
     ECBase::ECDynArray<NodeType> fieldIds;                       // +0x10 (0x10 bytes)
-    Graphics::GraphicsDriver *driver;                                                   // +0x20: the constructor's argument
+    Graphics::GraphicsDriver *driver;                            // +0x20: the constructor's argument
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x24 (8 bytes)
 };
 } // namespace GraphicsStructures

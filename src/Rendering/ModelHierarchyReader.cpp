@@ -3068,9 +3068,9 @@ bool GraphicsStructures::ModelHierarchyReader::FinishOwnBlueprint()
 }
 
 // FUNCTION: 0x00596830
-bool GraphicsStructures::ModelHierarchyReader::ReadGff4(const void *image, unsigned int size)
+bool GraphicsStructures::ModelHierarchyReader::ReadGff4(void *image, unsigned int size)
 {
-    Gff4::ImageView view(const_cast<void *>(image), size);
+    Gff4::ImageView view(image, size);
     if (!view.IsValid())
     {
         return false;
