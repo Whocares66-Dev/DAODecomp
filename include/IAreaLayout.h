@@ -27,6 +27,10 @@
 #include "IRoomLayout.h"
 #include <stddef.h>
 
+namespace Gff4
+{
+class StructReader;
+}
 namespace Graphics
 {
 class ISceneInstance;
@@ -41,14 +45,21 @@ class IAreaLayout
     // slot 2, 0x005D1E00 (ret 8): the room under the point (x, y, z read), else
     // the layout chunk
     virtual IRoomLayout *RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point);
-    virtual IRoomLayout *GetRoomAtIndex(int index); // slot 3, 0x005CFAC0
-    virtual IRoomLayout *GetRoomById(int id);              // slot 4, 0x005CFAF0
-    virtual IRoomLayout *GetLayoutChunk();                 // slot 5 (folded Stub::ReturnZero)
-    virtual bool Load(ECBase::ECString *name, int arg2);        // slot 6, 0x005D1290
-    virtual void Clear();                           // slot 7, 0x005CFA40
-    void UnloadRooms();                             // 0x005C81D0
-    int CountPendingRooms();                        // 0x005C84D0
-    IRoomLayout *FindRoomById(int id);                     // 0x005C8C50
+    virtual IRoomLayout *GetRoomAtIndex(int index);      // slot 3, 0x005CFAC0
+    virtual IRoomLayout *GetRoomById(int id);            // slot 4, 0x005CFAF0
+    virtual IRoomLayout *GetLayoutChunk();               // slot 5 (folded Stub::ReturnZero)
+    virtual bool Load(ECBase::ECString *name, int arg2); // slot 6, 0x005D1290
+    virtual void Clear();                                // slot 7, 0x005CFA40
+    void UnloadRooms();                                  // 0x005C81D0
+    int CountPendingRooms();                             // 0x005C84D0
+    IRoomLayout *FindRoomById(int id);                   // 0x005C8C50
+
+    // Load calls these helpers on the layout itself (0x005D13B4..0x005D13D8, 0x005D1767).
+    void ReadAtmosphere(Gff4::StructReader *gff);      // 0x005D00B0
+    void ReadGlobalWindName(Gff4::StructReader *gff);  // 0x005CFD60
+    void ReadLightSubsets(Gff4::StructReader *gff);    // 0x005D0950
+    void ReadTreeControllers(Gff4::StructReader *gff); // 0x005CFED0
+    void SetChunkSize(float width, float height);      // 0x005CF950
 
     // +0x04..+0x0F: the vfptr's slot is 16 bytes, the class being 16-aligned
     // (MSVC pads after the vfptr)
@@ -77,13 +88,13 @@ class IAreaLayout
                                       // 0x005D14E4; (0, 0, 1) here)
     unsigned char bf0;                // +0xF0
     char padf1[0xF];
-    Math::Vector4f v100;                // +0x100 (1, 1, 1)
-    Math::Vector4f v110;                // +0x110 (500, 0.1, 0)
-    AtmosphereSky liveAtmosphere;       // +0x120 (structs.csv; AtmosphereSky(0) 0x005C9DE1)
-    AtmosphereSky areaAtmosphere;       // +0x2A0 (structs.csv; 0x005C9DED)
-    Resources res420;                   // +0x420 (cleared 0x005C9DF8, released 0x005C9F71)
-    FixedArray<IRoomLayout *> rooms;    // +0x424 (FixedArray(0) 0x005C9E09; the
-                                        // count at +0x428 is GetRoomCount)
+    Math::Vector4f v100;             // +0x100 (1, 1, 1)
+    Math::Vector4f v110;             // +0x110 (500, 0.1, 0)
+    AtmosphereSky liveAtmosphere;    // +0x120 (structs.csv; AtmosphereSky(0) 0x005C9DE1)
+    AtmosphereSky areaAtmosphere;    // +0x2A0 (structs.csv; 0x005C9DED)
+    Resources res420;                // +0x420 (cleared 0x005C9DF8, released 0x005C9F71)
+    FixedArray<IRoomLayout *> rooms; // +0x424 (FixedArray(0) 0x005C9E09; the
+                                     // count at +0x428 is GetRoomCount)
     // +0x42C: the layout's name (CCArea::LoadStaticPhysicsFile 0x0067B210 opens
     // <name>.bin)
     ECBase::ECString layoutName;
@@ -91,7 +102,7 @@ class IAreaLayout
     // Map<int,?>::FindValue 0x005D0AB0 on it); a std::map of 0x18-byte nodes
     // (_Buynode 0x0051F0D0), the default value zeroed by the constructor
     Map<int, int> roomIdOfCell;
-    EC::RoomBoundsMap roomBounds; // +0x45C (RoomBoundsMap(RoomBounds()) 0x005C9E82)
+    EC::RoomBoundsMap roomBounds;  // +0x45C (RoomBoundsMap(RoomBounds()) 0x005C9E82)
     FixedArray<int> *lightSubsets; // +0x4A0: freed with operator delete by Clear (0x005CFA8A)
     int lightSubsetCount;          // +0x4A4
 };

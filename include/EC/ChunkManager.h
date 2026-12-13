@@ -18,10 +18,6 @@ namespace EC
 class CExteriorChunk;
 class ChunkViewer;
 } // namespace EC
-namespace Gff4
-{
-class StructReader;
-}
 namespace Graphics
 {
 class IBaseObject;
@@ -42,41 +38,36 @@ namespace EC
 class ChunkManager : public IAreaLayout
 {
   public:
-    virtual ~ChunkManager();                                 // override slot 0, 0x005CA570
-    virtual IRoomLayout *GetLayoutChunk();                          // override slot 5, 0x005CA100
-    void AddPendingRoom(IRoomLayout *room);                         // 0x005C9A50
-    void BuildRoomMasks();                                   // 0x005C87F0
-    ChunkManager();                                          // 0x005C9FD0
-    static void __cdecl ClearGlobalFlags(unsigned int bits); // 0x005C8420
-    Math::Vector4f *GetRoomBoundsMax(Math::Vector4f *outVec3, int roomId);       // 0x005D0D40
-    Math::Vector4f *GetRoomBoundsMin(Math::Vector4f *outVec3, int roomId);       // 0x005D0C80
-    int GetRoomIdOfCell(int key);                            // 0x005D0E20
-    ECBase::ECString &GetRoomName(int roomId);               // 0x005D0E00
-    ECBase::ECString *GetTreeController(int index);                      // 0x005CF920
-    unsigned int GetTreeControllerCount();                   // 0x005CF910 (folded Stub::GetDword_0x84: mov
-                                                             // eax,[ecx+0x84]; ret)
-    bool HasPendingRooms();                                  // 0x005C9170
-    void Initialize(Graphics::ISceneInstance *scene);        // 0x005C9690
-    void LoadExteriorChunks();                               // 0x005C8E50
-    void LoadInteriorRooms();                                // 0x005C8F90
-    void LoadLayoutChunk();                                  // 0x005C82C0
-    void LoadSkydome();                                      // 0x005C88E0
-    void LoadStatic(const Math::Vector4f &viewPoint);        // 0x005CA590
-    void LoadTrees();                                        // 0x005C89B0
-    void LoadWind();                                         // 0x005C8830
+    virtual ~ChunkManager();                                               // override slot 0, 0x005CA570
+    virtual IRoomLayout *GetLayoutChunk();                                 // override slot 5, 0x005CA100
+    void AddPendingRoom(IRoomLayout *room);                                // 0x005C9A50
+    void BuildRoomMasks();                                                 // 0x005C87F0
+    ChunkManager();                                                        // 0x005C9FD0
+    static void __cdecl ClearGlobalFlags(unsigned int bits);               // 0x005C8420
+    Math::Vector4f *GetRoomBoundsMax(Math::Vector4f *outVec3, int roomId); // 0x005D0D40
+    Math::Vector4f *GetRoomBoundsMin(Math::Vector4f *outVec3, int roomId); // 0x005D0C80
+    int GetRoomIdOfCell(int key);                                          // 0x005D0E20
+    ECBase::ECString &GetRoomName(int roomId);                             // 0x005D0E00
+    ECBase::ECString *GetTreeController(int index);                        // 0x005CF920
+    unsigned int GetTreeControllerCount();            // 0x005CF910 (folded Stub::GetDword_0x84: mov
+                                                      // eax,[ecx+0x84]; ret)
+    bool HasPendingRooms();                           // 0x005C9170
+    void Initialize(Graphics::ISceneInstance *scene); // 0x005C9690
+    void LoadExteriorChunks();                        // 0x005C8E50
+    void LoadInteriorRooms();                         // 0x005C8F90
+    void LoadLayoutChunk();                           // 0x005C82C0
+    void LoadSkydome();                               // 0x005C88E0
+    void LoadStatic(const Math::Vector4f &viewPoint); // 0x005CA590
+    void LoadTrees();                                 // 0x005C89B0
+    void LoadWind();                                  // 0x005C8830
     EC::CExteriorChunk *NewExteriorChunk(int id, int cellIndex,
                                          const ECBase::ECString &name); // 0x005C8210
     IRoomLayout *NewRoom(int index,
                          int roomId);                      // 0x005C8D10 (a CRoom: operator new(0x380), CRoom::CRoom)
-    void ReadAtmosphere(Gff4::StructReader *gff);          // 0x005D00B0
-    void ReadGlobalWindName(Gff4::StructReader *gff);      // 0x005CFD60
-    void ReadLightSubsets(Gff4::StructReader *gff);        // 0x005D0950
-    void ReadTreeControllers(Gff4::StructReader *gff);     // 0x005CFED0
     void RemakeTreeBounds();                               // 0x005C8520
-    void RemovePendingRoom(IRoomLayout *room);                    // 0x005C92B0
+    void RemovePendingRoom(IRoomLayout *room);             // 0x005C92B0
     void ResetAtmosphere();                                // 0x005CFBD0
     void SetAtmosphere(AtmosphereSky *src);                // 0x005CFB70
-    void SetChunkSize(float width, float height);          // 0x005CF950
     static void __cdecl SetGlobalFlags(unsigned int bits); // 0x005C8410
     void SetViewer(ChunkViewer *viewer);                   // 0x005C97F0
     __forceinline void SetViewer(void *viewer)
@@ -89,8 +80,8 @@ class ChunkManager : public IAreaLayout
     void UpdateRoomStates();               // 0x005C9900
     // 0x005C8480: never reads this; CCameraFixedPolicy::Decide calls it on its ChunkManager argument.
     float DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk);
-    void Update();                         // 0x005CA1B0 (the layout update: the streaming point from the
-                                           // viewers or the camera)
+    void Update(); // 0x005CA1B0 (the layout update: the streaming point from the
+                   // viewers or the camera)
 
     static ChunkManager *s_instance;
     static unsigned int s_globalFlags;

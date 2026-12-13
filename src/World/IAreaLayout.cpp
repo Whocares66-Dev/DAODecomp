@@ -36,7 +36,7 @@ ECBase::ECString *EC::ChunkManager::GetTreeController(int index)
 }
 
 // FUNCTION: 0x005CF950
-void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
+void __thiscall IAreaLayout::SetChunkSize(float width, float height)
 {
     static float s_minChunkExtent = 32.0f;
     fa8 = width;
@@ -122,7 +122,7 @@ EC::RoomBounds::RoomBounds(const float *min, const float *max, const wchar_t *n)
 // FUNCTION: 0x005CFD10 stdext::unchecked_copy<Math::CollisionOutputParameter *, Math::CollisionOutputParameter *>
 
 // FUNCTION: 0x005CFD60
-void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
+void IAreaLayout::ReadGlobalWindName(Gff4::StructReader *gff)
 {
     s2c = gff->ReadWStringById(Gff4::FieldId::EnvAreaGlobalwindResRef, ECBase::ECString());
 }
@@ -131,7 +131,7 @@ void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
 // FUNCTION: 0x005CFE60 std::_Tree_nod<std::_Tmap_traits<int, EC::RoomBounds>>::_Node::_Node
 
 // FUNCTION: 0x005CFED0
-void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
+void IAreaLayout::ReadTreeControllers(Gff4::StructReader *reader)
 {
     Gff4::ListReader list;
     reader->ReadList(&list, reader->GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaTreecontrollerList));
@@ -172,7 +172,7 @@ static inline float ReadFloatField(Gff4::StructReader &reader, unsigned int id)
 }
 
 // FUNCTION: 0x005D00B0
-void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
+void IAreaLayout::ReadAtmosphere(Gff4::StructReader *gff)
 {
     liveAtmosphere.SetDefaults(0);
     bool needsFallbackColor = true;
@@ -276,7 +276,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 }
 
 // FUNCTION: 0x005D0950
-void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
+void IAreaLayout::ReadLightSubsets(Gff4::StructReader *reader)
 {
     typedef FixedArray<int> Subset;
     typedef Gff4::StructReader::ListPointer ListPointer;
@@ -422,11 +422,10 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 
     Gff4::StructReader reader;
     image.GetRootStructReader(&reader);
-    EC::ChunkManager *chunks = static_cast<EC::ChunkManager *>(this);
-    chunks->ReadTreeControllers(&reader);
-    chunks->ReadGlobalWindName(&reader);
-    chunks->ReadAtmosphere(&reader);
-    chunks->ReadLightSubsets(&reader);
+    ReadTreeControllers(&reader);
+    ReadGlobalWindName(&reader);
+    ReadAtmosphere(&reader);
+    ReadLightSubsets(&reader);
 
     s10 = reader.ReadWStringById(Gff4::FieldId::EnvAreaSkydomeModel, ECBase::ECString());
     {
@@ -468,7 +467,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         ia4 = ReadDwordField(reader, Gff4::FieldId::EnvAreaChunkColCount);
         float width = ReadFloatField(reader, Gff4::FieldId::EnvAreaChunkWidth);
         float height = ReadFloatField(reader, Gff4::FieldId::EnvAreaChunkHeight);
-        chunks->SetChunkSize(width, height);
+        SetChunkSize(width, height);
         if (!ia0 || !ia4 || fa8 == 0.0f || fac == 0.0f)
             return false;
 
