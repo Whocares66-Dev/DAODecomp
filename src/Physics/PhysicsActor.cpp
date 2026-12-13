@@ -6,6 +6,7 @@
 #include "D3DDriver/D3DTexture2D.h"
 #include "ECBase/ECDynArray.h"
 #include "GeodesicSphere.h"
+#include "GraphicsStructures/PHYTypes.h"
 #include "Math/MathEpsilon.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3f.h"
@@ -1056,19 +1057,19 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
     bool ok = true;
     switch (proto->kind)
     {
-    case 2:
+    case GraphicsStructures::kBoxShape:
         ok = MakeBoxShapeDesc(out, proto);
         break;
-    case 3:
+    case GraphicsStructures::kCapsuleShape:
         ok = MakeCapsuleShapeDesc(out, proto);
         break;
-    case 1:
+    case GraphicsStructures::kSphereShape:
         ok = MakeSphereShapeDesc(out, proto);
         break;
-    case 5:
+    case GraphicsStructures::kMeshShape:
         MakeTriangleMeshShapeDesc(out, proto);
         break;
-    case 4:
+    case GraphicsStructures::kConvexShape:
         MakeConvexShapeDesc(out, proto);
         break;
     }
