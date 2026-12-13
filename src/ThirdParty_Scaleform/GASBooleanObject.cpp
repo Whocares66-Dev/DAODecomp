@@ -19,7 +19,12 @@ void GASBooleanObject::SetValue(GASEnvironment *env, const GASValue &value)
 // FUNCTION: 0x009B91B0
 GASValue GASBooleanObject::GetValue() const
 {
-    return GASValue(Value);
+    return Value;
+}
+
+static inline GASBooleanObject *BooleanReceiver(const GASFnCall &fn)
+{
+    return static_cast<GASBooleanObject *>(fn.ThisPtr);
 }
 
 // Boolean.prototype.toString
@@ -27,8 +32,7 @@ GASValue GASBooleanObject::GetValue() const
 void GAS_BooleanToString(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Boolean, "Boolean");
-    GASBooleanObject *pthis = (GASBooleanObject *)fn.ThisPtr;
-    fn.Result->SetString(pthis->GetValue().ToString(fn.Env));
+    fn.Result->SetString(BooleanReceiver(fn)->GetValue().ToString(fn.Env));
 }
 
 // Boolean.prototype.valueOf
@@ -36,8 +40,7 @@ void GAS_BooleanToString(const GASFnCall &fn)
 void GAS_BooleanValueOf(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, Boolean, "Boolean");
-    GASBooleanObject *pthis = (GASBooleanObject *)fn.ThisPtr;
-    fn.Result->SetBool(pthis->GetValue().ToBool(fn.Env));
+    fn.Result->SetBool(BooleanReceiver(fn)->GetValue().ToBool(fn.Env));
 }
 
 // FUNCTION: 0x009B92F0
@@ -45,9 +48,9 @@ void GASBooleanCtorFunction::GlobalCtor(const GASFnCall &fn)
 {
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_Boolean && !fn.ThisPtr->IsBuiltinPrototype())
     {
-        GASBooleanObject *nobj = static_cast<GASBooleanObject *>(fn.ThisPtr);
+        GASBooleanObject *receiver = BooleanReceiver(fn);
         GASValue retVal = (fn.NArgs > 0) ? fn.Arg(0) : GASValue();
-        nobj->SetValue(fn.Env, retVal);
+        receiver->SetValue(fn.Env, retVal);
         *fn.Result = retVal;
     }
     else
