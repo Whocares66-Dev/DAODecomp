@@ -263,7 +263,7 @@ bool SoundManager::SetCategory(const ECBase::ECString *name, float *gain, float 
 // FUNCTION: 0x005B6230
 void SoundDuck::OnStop()
 {
-    unk44 = true;
+    eventStopped = 1;
 }
 
 // From src/Audio/0x005B6240_SoundDuck_OnStart.cpp
