@@ -154,8 +154,8 @@ class GFxLineCursor
                 {
                     CharInfoHolder.Index = CharIter->Index + ComposStrCurPos;
                     CharInfoHolder.Character = pComposStr->GetText()[ComposStrCurPos];
-                    CharInfoHolder.pFormat = *pComposStr->GetAllocator()->AllocateTextFormat(
-                        CharIter->pFormat->Merge(*pComposStr->GetTextFormat(ComposStrCurPos)));
+                    CharInfoHolder.pFormat.AdoptPtr(pComposStr->GetAllocator()->AllocateTextFormat(
+                        CharIter->pFormat->Merge(*pComposStr->GetTextFormat(ComposStrCurPos))));
                     return CharInfoHolder;
                 }
                 else

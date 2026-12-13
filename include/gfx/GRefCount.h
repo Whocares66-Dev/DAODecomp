@@ -353,7 +353,7 @@ template <class C> class GWeakPtr
         pObject = ptr;
         if (pObject)
         {
-            pProxy = *pObject->CreateWeakProxy();
+            pProxy.AdoptPtr(pObject->CreateWeakProxy());
         }
         else
             pProxy = 0;
