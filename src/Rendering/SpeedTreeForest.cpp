@@ -1905,7 +1905,7 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(SpeedTreeInstance
     SpeedTreeInstance *instance = instancePtr;
     float yaw;
     float scale;
-    __declspec(align(16)) Math::Vector4f pos;
+    Math::Vector4f pos;
     Math::Vector4f tint;
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -2065,7 +2065,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     frondDiffuseScale.z *= frondScale;
     Vector3 cameraPosition, cameraDirection;
     CSpeedTreeRT::GetCamera(&cameraPosition.x, &cameraDirection.x);
-    __declspec(align(16)) Vector3 cameraVector;
+    Vector3f cameraVector(Vector3f::Uninitialized);
     cameraVector.x = cameraDirection.x;
     cameraVector.y = cameraDirection.y;
     cameraVector.z = cameraDirection.z;
@@ -2083,17 +2083,18 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     {
         cameraAzimuth = fmod(scale, 6.2831855f);
     }
-    __declspec(align(16)) Vector3 lightXY, cameraXY;
-    __declspec(align(16)) Vector3 normalized;
-    Vector3::Normalized(&cameraXY, &cameraVector);
+    Vector3f lightXY(Vector3f::Uninitialized);
+    Vector3f cameraXY(Vector3f::Uninitialized);
+    Vector3f normalized(Vector3f::Uninitialized);
+    Vector3::Normalized(&cameraXY.xyz, &cameraVector.xyz);
     lightXY.x = lightDirection.x;
     lightXY.y = lightDirection.y;
     lightXY.z = 0.0f;
     cameraXY.x = cameraVector.x;
     cameraXY.y = cameraVector.y;
     cameraXY.z = 0.0f;
-    Vector3::Normalized(&normalized, &lightXY);
-    Vector3::Normalized(&normalized, &cameraXY);
+    Vector3::Normalized(&normalized.xyz, &lightXY.xyz);
+    Vector3::Normalized(&normalized.xyz, &cameraXY.xyz);
     float zero = 0.0f;
     float dot = lightXY.x * cameraVector.x + lightXY.y * cameraVector.y + zero * zero;
     float half = (dot + 1.0f) * 0.5;
