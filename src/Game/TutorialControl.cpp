@@ -3,6 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "TutorialControl.h"
+#include "Game/ScriptConstants.h"
 #include "MapWithDescriptor.h"
 #include "CClientExoApp.h"
 #include "CScriptEvent.h"
@@ -53,6 +54,13 @@ void TutorialControl::SetEnabled(bool enabled)
     }
 }
 
+static inline void ClearTrainingHighlights()
+{
+    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    if (gui)
+        gui->SetAllGuiHighlights(false);
+}
+
 // FUNCTION: 0x00692E90
 void TutorialControl::ForScript_SetTrainingMode(int mode)
 {
@@ -68,6 +76,8 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
             mode = 0;
             break;
         }
+        // When tutorials are disabled, the original still tests mode zero here.
+        // VC8 emits SHL with a count of -1, which selects bit 31 on x86.
         unsigned bit = 1u << (mode - 1);
         if (!(bit & opt->completedTraining.Get()))
             break;
@@ -88,7 +98,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
     if (mode)
     {
         int gm = g_clientExoApp->GetGameMode();
-        if (gm == 0 || gm == 1)
+        if (gm == ScriptConst::GM_EXPLORE || gm == ScriptConst::GM_COMBAT)
         {
             g_clientExoApp->SetPaused(true, false);
             PushInputMode(L"TrainingTutorialMode");
@@ -98,7 +108,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
         if (creature)
         {
             CScriptEvent *ev = new CScriptEvent;
-            ev->type = 0x423;
+            ev->type = ScriptConst::EVENT_TYPE_TRAINING_BEGIN;
             ev->SetInteger(0, mode);
             DeliverNamedEvent(creature, ev, L"genev_tutorial");
         }
@@ -106,30 +116,30 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
     else
     {
         trainingMode = 0;
-        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-        if (gui)
-            gui->SetAllGuiHighlights(false);
+        ClearTrainingHighlights();
         InputModes::Get()->Pop(L"TrainingTutorialMode");
         int gm = g_clientExoApp->GetGameMode();
-        if (gm == 0 || gm == 1)
+        if (gm == ScriptConst::GM_EXPLORE || gm == ScriptConst::GM_COMBAT)
         {
             g_clientExoApp->SetPaused(false, false);
         }
-        else if (gm == 3)
+        else if (gm == ScriptConst::GM_GUI)
         {
-            GameModeGUI *m = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[3]);
+            GameModeGUI *m = static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI]);
             if (m)
                 m->wasPaused = false;
         }
-        else if (gm == 11)
+        else if (gm == ScriptConst::GM_CHARGEN)
         {
-            GameModeCharGen *m = static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[11]);
+            GameModeCharGen *m =
+                static_cast<GameModeCharGen *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_CHARGEN]);
             if (m)
                 m->wasPaused = false;
         }
-        else if (gm == 12)
+        else if (gm == ScriptConst::GM_PARTYPICKER)
         {
-            GUI::GUIPartyPicker *window = static_cast<GUI::GUIPartyPicker *>(g_clientExoApp->guiSystem->Scene(0x1b));
+            GUI::GUIPartyPicker *window =
+                static_cast<GUI::GUIPartyPicker *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_PARTY_PICKER));
             if (window)
                 window->wasPaused = 0;
         }
@@ -144,11 +154,7 @@ void TutorialControl::ForScript_BeginTrainingStep(int step, int eventType, int e
     waitEventKind = eventType;
     waitEventArg = eventArg;
     trainingStep.Set(step);
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-    if (gui != 0)
-    {
-        gui->SetAllGuiHighlights(false);
-    }
+    ClearTrainingHighlights();
 }
 
 // FUNCTION: 0x006931E0
@@ -157,7 +163,7 @@ void TutorialControl::RefreshPopup()
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        gui->InvokeOnScene(0x1e, L"PopupLayer.RefreshTrainingTutorial", L"");
+        gui->InvokeOnScene(ScriptConst::GUI_POPUP_LAYER, L"PopupLayer.RefreshTrainingTutorial", L"");
     }
 }
 
@@ -239,7 +245,7 @@ bool TutorialControl::HandleMessage(const ConsumeTutorialMessage &message)
         {
             pausedByTutorial = 0;
             int mode = g_clientExoApp->GetGameMode();
-            if (mode == 0 || mode == 1)
+            if (mode == ScriptConst::GM_EXPLORE || mode == ScriptConst::GM_COMBAT)
             {
                 g_clientExoApp->SetPaused(false, false);
             }
@@ -372,13 +378,13 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
         ECBase::ECString resRef = plotManager->GetPlotResRef(&guid);
         InsertTutorial(new Tutorial(&name, &text, &resRef), resRef, index);
         pendingList.NotifyObservers();
-        GUI::GUIScene *popup = g_clientExoApp->guiSystem->Scene(0x1e);
+        GUI::GUIScene *popup = g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_POPUP_LAYER);
         if (popup && !popup->shown)
             popup->OnShow();
         if (allowPausing)
         {
             int mode = g_clientExoApp->GetGameMode();
-            if (mode == 0 || mode == 1)
+            if (mode == ScriptConst::GM_EXPLORE || mode == ScriptConst::GM_COMBAT)
             {
                 pausedByTutorial = 1;
                 g_clientExoApp->SetPaused(true, false);
