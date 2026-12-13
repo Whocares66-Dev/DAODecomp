@@ -5568,10 +5568,7 @@ int CCCreature::GetDeathblowAttackAnimationId()
 // FUNCTION: 0x006A91C0
 int Pathfinding::Path::GetPointCount()
 {
-    Vector3 *f = waypoints.RawFirst();
-    if (f == 0)
-        return 0;
-    return (waypoints.RawLast() - f);
+    return waypoints.size();
 }
 
 // FUNCTION: 0x006A91E0
@@ -5716,10 +5713,7 @@ int MovementController::GetPathPointCount()
 // FUNCTION: 0x006A9600
 int CCItem::GetReservationCount()
 {
-    unsigned int *p = reservations.RawFirst();
-    if (p == 0)
-        return 0;
-    return (reservations.RawLast() - p);
+    return reservations.size();
 }
 
 // FUNCTION: 0x006A9640
@@ -6212,9 +6206,9 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
     {
         ECBase::ECDynArray<Math::VectorUA4f> *arr =
             node->GetMaterialInstance()->GetVector4ArrayParameter(&s_tattooParametersParamName);
-        if (arr != 0 && arr->RawFirst() != 0)
+        if (arr != 0)
         {
-            unsigned int n = arr->RawLast() - arr->RawFirst();
+            unsigned int n = arr->size();
             if (n > 1)
             {
                 *arr->At(1) = tintBlock->Colour(3);
@@ -6241,29 +6235,26 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
 static __declspec(noinline) void CopyTintBlockToTintMaskColors(ECBase::ECDynArray<Math::VectorUA4f> *dst,
                                                                TintBlock *tintBlock)
 {
-    if (dst->RawFirst() != 0)
+    unsigned int n = dst->size();
+    if (n > 0)
     {
-        unsigned int n = dst->InlineSize();
-        if (n > 0)
-        {
-            float w = tintBlock->Colour(0).w;
-            (*dst)[0].w = w;
-        }
-        if (n > 1)
-        {
-            float w = tintBlock->Colour(1).w;
-            (*dst)[1].w = w;
-        }
-        if (n > 8)
-        {
-            Math::VectorUA4f &target = (*dst)[8];
-            target = tintBlock->Colour(2);
-        }
-        if (n > 9)
-        {
-            Math::VectorUA4f &target = (*dst)[9];
-            target = tintBlock->Colour(6);
-        }
+        float w = tintBlock->Colour(0).w;
+        (*dst)[0].w = w;
+    }
+    if (n > 1)
+    {
+        float w = tintBlock->Colour(1).w;
+        (*dst)[1].w = w;
+    }
+    if (n > 8)
+    {
+        Math::VectorUA4f &target = (*dst)[8];
+        target = tintBlock->Colour(2);
+    }
+    if (n > 9)
+    {
+        Math::VectorUA4f &target = (*dst)[9];
+        target = tintBlock->Colour(6);
     }
 }
 
@@ -6783,12 +6774,9 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                         current = meleeRings.At(index);
                         current->corners[corner]->Add(&geometry.secondCorner, &current->centre);
                         FixedArray<MeleeRing::Place *> *__restrict placesPtr = &places;
-                        bool oob = i >= placesPtr->count;
                         int triangleArea = areaId;
                         endpoints.high.v = geometry.secondCorner.v;
-                        MeleeRing::Place *&place =
-                            oob ? FixedArray<MeleeRing::Place *>::s_default : placesPtr->Data()[i];
-                        place->nearOnly =
+                        (*placesPtr)[i]->nearOnly =
                             !world->TriangleClear(triangleArea, &geometry.centre, &endpoints.low, &endpoints.high);
                     }
                 }
@@ -10190,8 +10178,7 @@ void CCCreature::OnGroupChanged(unsigned int oldGroup, unsigned int newGroup)
         for (unsigned int i = 0; i < creatures.size(); ++i)
         {
             CCCreature *observer = g_clientExoApp->GetCreatureById(creatures[i]);
-            if (observer != 0 &&
-                PerceivedSetContains(observer->perceivedIds, static_cast<unsigned long>(CGameObject_data.Get())))
+            if (observer != 0 && PerceivedSetContains(observer->perceivedIds, CGameObject_data.Get()))
             {
                 unsigned int group = observer->groupId;
                 int oldHostility = hostility->ForScript_GetGroupHostility(group, oldGroup);
