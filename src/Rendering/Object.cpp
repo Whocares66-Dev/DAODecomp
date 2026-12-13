@@ -1868,6 +1868,23 @@ void GraphicsStructures::Object::ShowBoundsBox(bool show, Graphics::ISceneInstan
     }
 }
 
+static inline bool GetMeshNode(Graphics::IRenderableNode *const &node, ObjectNodeMesh *&mesh)
+{
+    if (node->GetKind() != 1)
+        return false;
+    mesh = static_cast<ObjectNodeMesh *>(node);
+    return true;
+}
+
+static inline bool GetMeshNodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes, unsigned int index,
+                                 ObjectNodeMesh *&mesh)
+{
+    if (nodes[index]->GetKind() != 1)
+        return false;
+    mesh = static_cast<ObjectNodeMesh *>(nodes[index]);
+    return true;
+}
+
 // From src/Rendering/0x005459E0_GraphicsStructures_Object_SetTextureVariant.cpp
 // FUNCTION: 0x005459E0
 void GraphicsStructures::Object::SetTextureVariant(ECBase::ECString *variantName)
@@ -1899,9 +1916,9 @@ void GraphicsStructures::Object::SetLightmapOnMeshNodes(wchar_t *textures, const
     unsigned count = renderableNodes.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (renderableNodes[i]->GetKind() != 1)
+        ObjectNodeMesh *mesh;
+        if (!GetMeshNodeAt(renderableNodes, i, mesh))
             continue;
-        ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(renderableNodes[i]);
         unsigned char has = mesh->GetMaterialInstance()->HasTextureParameters();
         if (has && emptyName)
         {
@@ -2177,9 +2194,10 @@ void GraphicsStructures::Object::SetEnvModelCutAwayOverride(bool override)
     unsigned int count = renderableNodes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        if (renderableNodes[i]->GetKind() == 1)
+        ObjectNodeMesh *mesh;
+        if (GetMeshNodeAt(renderableNodes, i, mesh))
         {
-            static_cast<ObjectNodeMesh *>(renderableNodes[i])->byte1C9 = override;
+            mesh->byte1C9 = override;
         }
     }
     if (override)
@@ -2854,9 +2872,9 @@ bool GraphicsStructures::Object::GetTexturedMeshNames(wchar_t *out, unsigned int
     for (; i < count;)
     {
         {
-            if (renderableNodes[i]->GetKind() == 1)
+            ObjectNodeMesh *mesh;
+            if (GetMeshNodeAt(renderableNodes, i, mesh))
             {
-                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(renderableNodes[i]);
                 bool hasTex = mesh->GetMaterialInstance()->HasTextureParameters();
                 if (hasTex)
                 {
@@ -3238,9 +3256,9 @@ void GraphicsStructures::Object::ApplyLightmapRecords(ECBase::ECDynArray<MeshLig
         do
         {
             Graphics::IRenderableNode *node = renderableNodes[idx];
-            if (node->GetKind() == 1)
+            ObjectNodeMesh *mesh;
+            if (GetMeshNode(node, mesh))
             {
-                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(node);
                 if (mesh->GetMaterialInstance()->HasTextureParameters())
                 {
                     ECBase::ECString *meshName = mesh->GetMeshName();
@@ -3539,9 +3557,9 @@ void GraphicsStructures::Object::ComputeBoundsFromMeshNodes(float *minOut, float
     for (unsigned int i = 0; i < count; ++i)
     {
         Graphics::IRenderableNode *rnode = data[i];
-        if (rnode->GetKind() == 1)
+        ObjectNodeMesh *objNode;
+        if (GetMeshNode(rnode, objNode))
         {
-            ObjectNodeMesh *objNode = static_cast<ObjectNodeMesh *>(rnode);
             if (objNode->GetMeshChunkFlag_0x1D0())
             {
                 objNode->GetBounds(&sphere, &aabb);
@@ -4280,9 +4298,9 @@ ECBase::ECDynArray<Graphics::IBaseObject *> *GraphicsStructures::Object::GetBoun
     {
         for (int i = 0; i < count; ++i)
         {
-            if (data[i]->GetKind() == 1)
+            ObjectNodeMesh *mesh;
+            if (GetMeshNode(data[i], mesh))
             {
-                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(data[i]);
                 if (!mesh->GetMeshChunkFlag_0x1D0())
                 {
                     boundingShapeObjects.push_back(0);
@@ -4307,9 +4325,9 @@ ECBase::ECDynArray<Graphics::IBaseObject *> *GraphicsStructures::Object::GetBoun
     {
         for (int i = 0; i < count; ++i)
         {
-            if (data[i]->GetKind() == 1)
+            ObjectNodeMesh *mesh;
+            if (GetMeshNode(data[i], mesh))
             {
-                ObjectNodeMesh *mesh = static_cast<ObjectNodeMesh *>(data[i]);
                 if (mesh->GetMeshChunkFlag_0x1D0())
                 {
                     ReadPlacement(mesh, this, place, orientation);
