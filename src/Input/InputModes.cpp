@@ -9,6 +9,12 @@
 
 InputModes *g_inputModes;
 
+// Group queries return an int, but the mode checks only its low byte.
+static inline bool InputFlagSet(unsigned char flag)
+{
+    return flag != 0;
+}
+
 // FUNCTION: 0x0088E690
 void InputModeGroup::SetAllowAllText(bool value)
 {
@@ -52,7 +58,7 @@ bool InputModes::AllowsInput(const int *input)
         if (*slot)
         {
             found = found || (*slot)->AllowsInput(input);
-            if ((unsigned char)(*slot)->BarsInput(input))
+            if (InputFlagSet((*slot)->BarsInput(input)))
                 return false;
         }
     }
@@ -61,7 +67,7 @@ bool InputModes::AllowsInput(const int *input)
     for (map.Begin(iter); iter.valid; map.Next(iter))
     {
         found = found || map.Value(iter)->AllowsInput(input);
-        if ((unsigned char)map.Value(iter)->BarsInput(input))
+        if (InputFlagSet(map.Value(iter)->BarsInput(input)))
             return false;
     }
     return found;
@@ -83,7 +89,7 @@ int InputModeGroup::AllowsText(const ECBase::ECString &text)
 // FUNCTION: 0x0088F220
 int InputModeGroup::BarsText(const ECBase::ECString &text)
 {
-    if (!barUnlistedText || (unsigned char)AllowsText(text))
+    if (!barUnlistedText || InputFlagSet(AllowsText(text)))
     {
         if (barredText.map.find(text) == barredText.map.end())
         {
@@ -103,8 +109,8 @@ bool InputModes::AllowsText(const ECBase::ECString &text)
     {
         if (*slot)
         {
-            found = found || (unsigned char)(*slot)->AllowsText(text);
-            if ((unsigned char)(*slot)->BarsText(text))
+            found = found || InputFlagSet((*slot)->AllowsText(text));
+            if (InputFlagSet((*slot)->BarsText(text)))
                 return false;
         }
     }
@@ -112,8 +118,8 @@ bool InputModes::AllowsText(const ECBase::ECString &text)
     WStringMap<InputModeGroup *>::Iterator iter;
     for (map.Begin(iter); iter.valid; map.Next(iter))
     {
-        found = found || (unsigned char)map.Value(iter)->AllowsText(text);
-        if ((unsigned char)map.Value(iter)->BarsText(text))
+        found = found || InputFlagSet(map.Value(iter)->AllowsText(text));
+        if (InputFlagSet(map.Value(iter)->BarsText(text)))
             return false;
     }
     return found;
@@ -124,20 +130,18 @@ bool InputModes::AllowsText(const ECBase::ECString &text)
 // FUNCTION: 0x0088F750
 void InputModeGroup::AllowInput(const int &input)
 {
-    const int &key = input;
-    if (p1.entries.find(key) == p1.entries.end())
+    if (p1.entries.find(input) == p1.entries.end())
     {
-        p1.entries.insert(std::pair<const int, bool>(key, true));
+        p1.entries.insert(std::pair<const int, bool>(input, true));
     }
 }
 
 // FUNCTION: 0x0088F7B0
 void InputModeGroup::BarInput(const int &input)
 {
-    const int &key = input;
-    if (p2.entries.find(key) == p2.entries.end())
+    if (p2.entries.find(input) == p2.entries.end())
     {
-        p2.entries.insert(std::pair<const int, bool>(key, true));
+        p2.entries.insert(std::pair<const int, bool>(input, true));
     }
 }
 
