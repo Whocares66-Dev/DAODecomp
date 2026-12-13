@@ -193,23 +193,13 @@ bool G2DA::GetBoolByRowId(int rowId, unsigned int columnHash, unsigned char *out
     return false;
 }
 
-static __forceinline int FindTableEntry(Gff4::ListReader &entries, unsigned int fieldId, unsigned int key)
+static inline unsigned int ReadTableKey(Gff4::ListReader &entries, unsigned int index, unsigned int fieldId)
 {
-    unsigned int count = ListCount(entries);
-    unsigned int i = 0;
-    if (i < count)
-    {
-        unsigned int defaultValue = 0;
-        for (; i < count; ++i)
-        {
-            Gff4::StructReader row = entries.GetStructElement(i);
-            Gff4::TemplateView layout;
-            Gff4::Field *keyField = row.GetTemplateView(&layout)->FindFieldById(fieldId);
-            if (row.ReadDword(keyField, &defaultValue) == key)
-                return i;
-        }
-    }
-    return -1;
+    Gff4::StructReader row = entries.GetStructElement(index);
+    Gff4::TemplateView layout;
+    Gff4::Field *keyField = row.GetTemplateView(&layout)->FindFieldById(fieldId);
+    unsigned int defaultValue = 0;
+    return row.ReadDword(keyField, &defaultValue);
 }
 
 // FUNCTION: 0x004ED140 G2DA::`scalar deleting destructor'
@@ -217,21 +207,36 @@ static __forceinline int FindTableEntry(Gff4::ListReader &entries, unsigned int 
 // FUNCTION: 0x004ED160
 int G2DA::FindColumn(unsigned int columnHash)
 {
-    Gff4::ListReader entries;
+    Gff4::ListReader columns;
     Gff4::StructReader root;
     imageData->GetRootStructReader(&root);
-    Gff4::ReadListField(entries, root, FindField(root, Gff4::FieldId::G2DAColumnList));
-    return FindTableEntry(entries, Gff4::FieldId::G2DAColumnHash, columnHash);
+    Gff4::ReadListField(columns, root, FindField(root, Gff4::FieldId::G2DAColumnList));
+
+    const unsigned int count = ListCount(columns);
+    for (unsigned int column = 0; column < count; ++column)
+    {
+        if (ReadTableKey(columns, column, Gff4::FieldId::G2DAColumnHash) == columnHash)
+            return column;
+    }
+    return -1;
 }
 
 // FUNCTION: 0x004ED250
 int G2DA::FindRow(int rowId)
 {
-    Gff4::ListReader entries;
+    Gff4::ListReader rows;
     Gff4::StructReader root;
     imageData->GetRootStructReader(&root);
-    Gff4::ReadListField(entries, root, FindField(root, Gff4::FieldId::G2DARowList));
-    return FindTableEntry(entries, Gff4::FieldId::G2DAColumn1, rowId);
+    Gff4::ReadListField(rows, root, FindField(root, Gff4::FieldId::G2DARowList));
+
+    const unsigned int key = rowId;
+    const unsigned int count = ListCount(rows);
+    for (unsigned int row = 0; row < count; ++row)
+    {
+        if (ReadTableKey(rows, row, Gff4::FieldId::G2DAColumn1) == key)
+            return row;
+    }
+    return -1;
 }
 
 // FUNCTION: 0x004ED340
