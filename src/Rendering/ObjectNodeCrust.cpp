@@ -142,18 +142,18 @@ void Quaternion::RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector
     float zy = z * y;
     float wy = w * y;
     float zw = z * w;
-    __declspec(align(16)) Vector3 a, b;
-    __declspec(align(16)) Vector3 r0(1.0 - (yy + zz) * 2.0, (yx - zw) * 2.0, (wy + zx) * 2.0);
-    __declspec(align(16)) Vector3 r1;
-    r1.SetX((zw + yx) * 2.0);
+    Vector3f a, b;
+    Vector3f r0(1.0 - (yy + zz) * 2.0, (yx - zw) * 2.0, (wy + zx) * 2.0);
+    Vector3f r1;
+    r1.xyz.SetX((zw + yx) * 2.0);
     r1.y = 1.0 - (xx + zz) * 2.0;
     r1.z = (zy - wx) * 2.0;
-    __declspec(align(16)) Vector3 r2((zx - wy) * 2.0, (wx + zy) * 2.0, 1.0 - (yy + xx) * 2.0);
+    Vector3f r2((zx - wy) * 2.0, (wx + zy) * 2.0, 1.0 - (yy + xx) * 2.0);
 
     a.x = in0.x;
-    a.SetYZ(in0.y, in0.z);
+    a.xyz.SetYZ(in0.y, in0.z);
     b.x = in1.x;
-    b.SetYZ(in1.y, in1.z);
+    b.xyz.SetYZ(in1.y, in1.z);
 
     out0.x = r0.y * a.y + r0.x * a.x + r0.z * a.z;
     const double yProduct0 = static_cast<double>(a.y) * r1.y;
