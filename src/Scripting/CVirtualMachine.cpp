@@ -1521,13 +1521,13 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
     delete script;
 }
 
+// VC8 sign-extends the first byte and assembles the operand in unsigned arithmetic.
 #define ReadBE32(p, o)                                                                                                 \
     static_cast<int>(                                                                                                  \
-        (((((static_cast<unsigned int>(static_cast<char>((p)[o])) << 8) + (static_cast<char>((p)[(o) + 1]) & 0xff))    \
-           << 8) +                                                                                                     \
-          (static_cast<char>((p)[(o) + 2]) & 0xff))                                                                    \
-         << 8) +                                                                                                       \
-        (static_cast<char>((p)[(o) + 3]) & 0xff))
+        (((static_cast<signed char>((p)[o]) * 256u + (static_cast<signed char>((p)[(o) + 1]) & 0xff)) * 256u +         \
+          (p)[(o) + 2]) *                                                                                              \
+         256u) +                                                                                                       \
+        (p)[(o) + 3])
 #define ReadBE16(p, o) static_cast<short>(((p)[o] << 8) ^ (p)[(o) + 1])
 
 static inline bool SingleStepping(const ResumeRecord *state)
@@ -1631,10 +1631,11 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             else if (subtype == Scripting::ScriptType::String || subtype == Scripting::ScriptType::Resource)
             {
                 short len = ReadBE16(codeBytes + *pc, 2);
-                stringScratch.ReserveIfAboveSize(len + 1);
-                if (stringScratch.size() < static_cast<unsigned int>(len + 1))
+                const unsigned int capacity = len + 1;
+                stringScratch.ReserveIfAboveSize(capacity);
+                if (stringScratch.size() < capacity)
                 {
-                    stringScratch.resize(len + 1);
+                    stringScratch.resize(capacity);
                 }
                 int i = 0;
                 for (; i < len; i++)
@@ -1914,7 +1915,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::Equal:
         case Scripting::VMOpcode::NotEqual: {
             if (subtype != 0x20 && subtype != 0x21 && subtype != 0x22 && subtype != 0x23 && subtype != 0x24 &&
-                static_cast<unsigned int>(subtype - 0x30) > 9)
+                (subtype < 0x30 || subtype > 0x39))
             {
                 return Scripting::VMError::InvalidAuxCode;
             }
@@ -1923,7 +1924,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             {
                 byteSize = ReadBE16(codeBytes + *pc, 2);
             }
-            unsigned char eq = 1;
+            unsigned char equal = 1;
             int sp = stack.GetDword_0x0();
             if (sp < (byteSize >> 1))
             {
@@ -1931,32 +1932,36 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             }
             byteSize >>= 2;
             int idx = sp;
-            for (int i = 0; i < byteSize && eq == 1; i++)
+            for (int i = 0; i < byteSize && equal == 1; i++)
             {
                 idx--;
                 int tag = stack.tags[idx];
                 if (tag == Scripting::ScriptType::Int)
                 {
-                    eq &= static_cast<unsigned char>(stack.values[idx].i == stack.values[idx - byteSize].i);
+                    const int cellsMatch = stack.values[idx].i == stack.values[idx - byteSize].i;
+                    equal &= cellsMatch;
                 }
                 else if (tag == Scripting::ScriptType::Float)
                 {
-                    eq &= static_cast<int>(stack.values[idx].f == stack.values[idx - byteSize].f);
+                    const int cellsMatch = stack.values[idx].f == stack.values[idx - byteSize].f;
+                    equal &= cellsMatch;
                 }
                 else if (tag == Scripting::ScriptType::Object)
                 {
-                    eq &= static_cast<unsigned char>(stack.values[idx].i == stack.values[idx - byteSize].i);
+                    const int cellsMatch = stack.values[idx].i == stack.values[idx - byteSize].i;
+                    equal &= cellsMatch;
                 }
                 else if (tag == Scripting::ScriptType::String || tag == Scripting::ScriptType::Resource)
                 {
                     ECBase::ECString *left = stack.values[idx].str;
                     ECBase::ECString *right = stack.values[idx - byteSize].str;
-                    eq &= static_cast<unsigned char>(left->EqualsNoCase(*right));
+                    const int cellsMatch = left->EqualsNoCase(*right);
+                    equal &= cellsMatch;
                 }
                 else
                 {
-                    unsigned int st = tag - 0x10;
-                    if (st > 9)
+                    const unsigned int structureType = tag - Scripting::ScriptType::EngineStructure;
+                    if (structureType > 9)
                     {
                         return Scripting::VMError::UnknownTypeOnRunTimeStack;
                     }
@@ -1966,11 +1971,12 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                     {
                         return Scripting::VMError::CommandImplementerNotSet;
                     }
-                    eq &= static_cast<unsigned char>(implementer->CompareGameDefinedStructure(st, left, right) != 0);
+                    const int cellsMatch = implementer->CompareGameDefinedStructure(structureType, left, right) != 0;
+                    equal &= cellsMatch;
                 }
             }
             stack.Truncate(stack.GetDword_0x0() - byteSize * 2);
-            StackPushInteger(opcode == Scripting::VMOpcode::Equal ? eq : !eq);
+            StackPushInteger(opcode == Scripting::VMOpcode::Equal ? equal : !equal);
             if (subtype == 0x24)
             {
                 *pc += 4;
