@@ -45,6 +45,13 @@ bool GASAsBroadcaster::InitializeInstance(GASStringContext *psc, GASObjectInterf
     return true;
 }
 
+static inline GASArrayObject *AsListenerArray(GASObject &object)
+{
+    if (object.GetObjectType() != GASObjectInterface::Object_Array)
+        return 0;
+    return static_cast<GASArrayObject *>(&object);
+}
+
 // FUNCTION: 0x009A42A0
 bool GASAsBroadcaster::AddListener(GASEnvironment *penv, GASObjectInterface *pthis, GASObjectInterface *plistener)
 {
@@ -54,19 +61,20 @@ bool GASAsBroadcaster::AddListener(GASEnvironment *penv, GASObjectInterface *pth
     GASValue listenersVal;
     if (pthis->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin__listeners), &listenersVal))
     {
-        GASObject *pobj = listenersVal.ToObject(penv);
-        if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array)
+        GASObject *object = listenersVal.ToObject(penv);
+        GASArrayObject *array;
+        if (object && (array = AsListenerArray(*object)))
         {
-            GPtr<GASArrayObject> plistenerArr = static_cast<GASArrayObject *>(pobj);
-            for (UInt i = 0, n = (UInt)plistenerArr->GetSize(); i < n; ++i)
+            GPtr<GASArrayObject> listeners = array;
+            for (UInt i = 0, n = (UInt)listeners->GetSize(); i < n; ++i)
             {
-                GASValue *pelem = plistenerArr->GetElementPtr(i);
-                if (pelem && pelem->ToObjectInterface(penv) == plistener)
+                GASValue *element = listeners->GetElementPtr(i);
+                if (element && element->ToObjectInterface(penv) == plistener)
                     return false;
             }
-            GASValue newElem;
-            newElem.SetAsObjectInterface(plistener);
-            plistenerArr->PushBack(newElem);
+            GASValue newListener;
+            newListener.SetAsObjectInterface(plistener);
+            listeners->PushBack(newListener);
         }
     }
     return true;
@@ -81,16 +89,17 @@ bool GASAsBroadcaster::RemoveListener(GASEnvironment *penv, GASObjectInterface *
     GASValue listenersVal;
     if (pthis->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin__listeners), &listenersVal))
     {
-        GASObject *pobj = listenersVal.ToObject(penv);
-        if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array)
+        GASObject *object = listenersVal.ToObject(penv);
+        GASArrayObject *array;
+        if (object && (array = AsListenerArray(*object)))
         {
-            GPtr<GASArrayObject> plistenerArr = static_cast<GASArrayObject *>(pobj);
-            for (int i = plistenerArr->GetSize() - 1; i >= 0; --i)
+            GPtr<GASArrayObject> listeners = array;
+            for (int i = listeners->GetSize() - 1; i >= 0; --i)
             {
-                GASValue *pelem = plistenerArr->GetElementPtr(i);
-                if (pelem && pelem->ToObjectInterface(penv) == plistener)
+                GASValue *element = listeners->GetElementPtr(i);
+                if (element && element->ToObjectInterface(penv) == plistener)
                 {
-                    plistenerArr->RemoveElements(i, 1);
+                    listeners->RemoveElements(i, 1);
                     return false;
                 }
             }
@@ -109,24 +118,25 @@ bool GASAsBroadcaster::BroadcastMessage(GASEnvironment *penv, GASObjectInterface
     GASValue listenersVal;
     if (pthis->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin__listeners), &listenersVal))
     {
-        GASObject *pobj = listenersVal.ToObject(penv);
-        if (pobj && pobj->GetObjectType() == GASObjectInterface::Object_Array)
+        GASObject *object = listenersVal.ToObject(penv);
+        GASArrayObject *array;
+        if (object && (array = AsListenerArray(*object)))
         {
-            GPtr<GASArrayObject> plistenerArr = static_cast<GASArrayObject *>(pobj);
-            for (UInt i = 0, n = (UInt)plistenerArr->GetSize(); i < n; ++i)
+            GPtr<GASArrayObject> listeners = array;
+            for (UInt i = 0, n = (UInt)listeners->GetSize(); i < n; ++i)
             {
-                GASValue *pelem = plistenerArr->GetElementPtr(i);
-                if (pelem)
+                GASValue *element = listeners->GetElementPtr(i);
+                if (element)
                 {
-                    GASObjectInterface *plistener = pelem->ToObjectInterface(penv);
+                    GASObjectInterface *plistener = element->ToObjectInterface(penv);
                     if (plistener)
                     {
                         GPtr<GASObject> pobj;
                         GPtr<GFxASCharacter> pchar;
-                        if (pelem->IsCharacter())
-                            pchar = pelem->ToASCharacter(penv);
+                        if (element->IsCharacter())
+                            pchar = element->ToASCharacter(penv);
                         else
-                            pobj = pelem->ToObject(penv);
+                            pobj = element->ToObject(penv);
 
                         GASValue methodVal;
                         if (plistener->GetMemberRaw(penv->GetSC(), eventName, &methodVal))
