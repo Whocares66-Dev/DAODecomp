@@ -4,11 +4,8 @@
 
 #include <xmmintrin.h>
 #include <stdlib.h>
-namespace GraphicsStructures { class ObjectNode; }
 
 using Math::Vector4f;
-
-class ProbeSource;
 
 namespace Graphics
 {
@@ -16,8 +13,9 @@ class IRenderableNode;
 }
 namespace GraphicsStructures
 {
+class ObjectNode;
 class SpeedTreeInstance;
-}
+} // namespace GraphicsStructures
 
 namespace Renderer
 {
@@ -34,22 +32,18 @@ class RenderContext
     ~RenderContext()
     {
     }
-    Math::Matrix4x4f projection; // +0x0
-    Math::Matrix4x4f objectMatrix; // +0x40
-    Math::Matrix4x4f partMatrix; // +0x80
-    float ambientColor[4];  // +0xC0
-    Vector4f externalColor; // +0xD0
-    float flipbookCoord;    // +0xE0
-    GraphicsStructures::ObjectNode *drawnObject;      // +0xE4
-    union {
-        ProbeSource *probe;
-        Graphics::IRenderableNode *currentNode; // the node being drawn (SubmissionQueueNULL::Render 0x00469530)
-    }; // +0xE8
+    Math::Matrix4x4f projection;                              // +0x0
+    Math::Matrix4x4f objectMatrix;                            // +0x40
+    Math::Matrix4x4f partMatrix;                              // +0x80
+    float ambientColor[4];                                    // +0xC0
+    Vector4f externalColor;                                   // +0xD0
+    float flipbookCoord;                                      // +0xE0
+    GraphicsStructures::ObjectNode *drawnObject;              // +0xE4
+    Graphics::IRenderableNode *currentNode;                   // +0xE8 (SubmissionQueueNULL::Render, 0x00469530)
     GraphicsStructures::SpeedTreeInstance *speedTreeInstance; // +0xEC
-    Math::Matrix4x4f viewMatrix; // +0xF0
-    Math::Vector4f cameraPos; // +0x130
-    bool cameraPositionValid; // +0x140
-    char pad_0141[0x3];       // +0x141 unproven
-    void *currentShaderParam; // +0x144
+    Math::Matrix4x4f viewMatrix;                              // +0xF0
+    Math::Vector4f cameraPos;                                 // +0x130
+    bool cameraPositionValid;                                 // +0x140
+    void *currentShaderParam;                                 // +0x144
 };
 } // namespace Renderer

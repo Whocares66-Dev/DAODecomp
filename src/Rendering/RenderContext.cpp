@@ -96,7 +96,7 @@ Renderer::RenderContext::RenderContext()
 
     flipbookCoord = 0.0f;
     drawnObject = 0;
-    probe = 0;
+    currentNode = 0;
     speedTreeInstance = 0;
 
     viewMatrix = *Math::Matrix4x4f::GetIdentity();
