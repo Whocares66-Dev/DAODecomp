@@ -181,16 +181,21 @@ Gff4::StructReader *Gff4::ImageView::GetRootStructReader(StructReader *out) cons
     return out;
 }
 
+// Template and field tables both use offsets from the start of the GFF4 image.
+template <class T> static inline T *ImageTable(Gff4::FileHeader *header, unsigned int offset)
+{
+    return reinterpret_cast<T *>(header->Bytes() + offset);
+}
+
 // FUNCTION: 0x004D53A0
 Gff4::TemplateView *Gff4::ImageView::GetTemplateView(TemplateView *out, unsigned int index) const
 {
-    char *base = data->Bytes();
     // The template records immediately follow the fixed file header.
-    TemplateRecord *record = reinterpret_cast<TemplateRecord *>(data + 1) + index;
+    TemplateRecord *record = ImageTable<TemplateRecord>(data, sizeof(FileHeader)) + index;
     Field *fields = 0;
     if (record)
-        fields = reinterpret_cast<Field *>(base + record->fieldOffset);
-    out->Init(base, size, record, fields);
+        fields = ImageTable<Field>(data, record->fieldOffset);
+    out->Init(data->Bytes(), size, record, fields);
     return out;
 }
 
