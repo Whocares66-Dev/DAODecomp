@@ -1010,7 +1010,6 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
     static float s_pitchDegrees = -10.0f, s_fovChargen = 45.0f, s_fovOutsideChargen = 40.0f, s_headSideOffset = -0.19f,
                  s_headHeightOffset = -0.05f, s_headDistance = 0.65f, s_yawDegrees = 180.0f, s_bodyShiftScale = -0.7f,
                  s_fitMargin = 1.1f;
-    static float *const s_cameraHeightOffsetPtr = &s_cameraHeightOffset;
     static const float s_cameraFarDistance = 200.0f, s_charGenSubjectHeight = 1.9f, s_shaleSubjectHeight = 2.1f;
 
     struct CameraWorkspace
@@ -1018,14 +1017,16 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         Math::Vector4f origin;
         Math::Vector4f ignored;
         Math::Vector4f bottom;
-        __declspec(align(16)) Vector3 bodyDir, headDir;
+        Vector3 bodyDir;
+        __declspec(align(16)) Vector3 headDir;
         __declspec(align(16)) Math::Float4 axisStorage;
         Math::Vector4f bodyRotated;
-        __declspec(align(16)) Vector3 depthDirection, widthDirection, headAxis;
+        Vector3 depthDirection;
+        __declspec(align(16)) Vector3 widthDirection, headAxis;
         __declspec(align(16)) Quaternion bodyRotation;
         Math::Vector4f widthDifference;
         Quaternion conjugate;
-        __declspec(align(16)) Quaternion headRotation;
+        Quaternion headRotation;
         Math::Vector4f depthDifference;
 
         // The bounding-box query has finished with this corner when the fit calculation begins.
@@ -1165,7 +1166,8 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         cameraTargetOrientation =
             *::new (&work.bodyRotation) Quaternion(Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0));
         CopyCameraVector(cameraTargetPosition, creaturePosition);
-        cameraTargetPosition.z = *s_cameraHeightOffsetPtr + work.HalfHeight() + view.offset + cameraTargetPosition.z;
+        const float &cameraHeightOffset = s_cameraHeightOffset;
+        cameraTargetPosition.z = cameraHeightOffset + work.HalfHeight() + view.offset + cameraTargetPosition.z;
         work.bodyDir.x = 0;
         work.bodyDir.y = height;
         work.bodyDir.z = 0;
