@@ -126,80 +126,49 @@ void __cdecl Graphics::MaterialPass::ResetFrameStat()
 // FUNCTION: 0x005039C0
 bool Graphics::MaterialPassParameterLess::operator()(MaterialParam *a, MaterialParam *b) const
 {
-    bool aOn;
-    bool bOn;
-    if (stage)
+    const bool aBound = stage ? a->vertexShaderHandle != 0 : a->pixelShaderHandle != 0;
+    const bool bBound = stage ? b->vertexShaderHandle != 0 : b->pixelShaderHandle != 0;
+    if (aBound != bBound)
     {
-        aOn = a->vertexShaderHandle != 0;
+        return aBound;
     }
-    else
+    if (aBound)
     {
-        aOn = a->pixelShaderHandle != 0;
+        const int aType = a->GetType();
+        const int bType = b->GetType();
+        const bool aIsType6 = aType == 6;
+        const bool bIsType6 = bType == 6;
+        const bool aConstant = !aIsType6 && (aType == 1 || aType == 2 || aType == 3 || aType == 4 || aType == 5);
+        const bool bConstant = !bIsType6 && (bType == 1 || bType == 2 || bType == 3 || bType == 4 || bType == 5);
+        // The register tests matter only when both constant flags agree.
+        const bool aUsesRegister = aIsType6 || bConstant;
+        const bool bUsesRegister = bIsType6 || bConstant;
+        if (aConstant != bConstant)
+        {
+            return aConstant;
+        }
+        if (aUsesRegister != bUsesRegister)
+        {
+            return aUsesRegister;
+        }
+        if (aUsesRegister)
+        {
+            unsigned aRegister;
+            if (stage)
+                aRegister = a->vertexRegister;
+            else
+                aRegister = a->pixelRegister;
+            unsigned bRegister;
+            if (stage)
+                bRegister = b->vertexRegister;
+            else
+                bRegister = b->pixelRegister;
+            return aRegister < bRegister;
+        }
     }
-    if (stage)
-    {
-        bOn = b->vertexShaderHandle != 0;
-    }
-    else
-    {
-        bOn = b->pixelShaderHandle != 0;
-    }
-    if (aOn != bOn)
-    {
-        return aOn;
-    }
-    if (!aOn)
-    {
-        goto fallback;
-    }
-    int ka = a->GetType();
-    int kb = b->GetType();
-    bool a6 = ka == 6;
-    bool b6 = kb == 6;
-    bool x;
-    if (a6 || ka != 1 && ka != 2 && ka != 3 && ka != 4 && ka != 5)
-    {
-        x = false;
-    }
-    else
-    {
-        x = true;
-    }
-    bool y;
-    if (b6 || kb != 1 && kb != 2 && kb != 3 && kb != 4 && kb != 5)
-    {
-        y = false;
-    }
-    else
-    {
-        y = true;
-    }
-    bool p = a6 || y;
-    bool q = b6 || y;
-    if (x != y)
-    {
-        return x;
-    }
-    if (p != q)
-    {
-        return p;
-    }
-    if (p)
-    {
-        unsigned aw;
-        if (stage)
-            aw = a->vertexRegister;
-        else
-            aw = a->pixelRegister;
-        unsigned bw;
-        if (stage)
-            bw = b->vertexRegister;
-        else
-            bw = b->pixelRegister;
-        return aw < bw;
-    }
-fallback:
-    return (int)a < (int)b;
+
+    // GOG uses a signed address comparison (setl at 0x00503AE5).
+    return (intptr_t)a < (intptr_t)b;
 }
 
 // FUNCTION: 0x00503B50
@@ -1239,47 +1208,39 @@ bool Graphics::MaterialPass::Apply(Graphics::Batch *batch, Renderer::RenderConte
 {
     MaterialParam **begin;
     MaterialParam **end;
-    bool notSame = this != g_lastAppliedMaterialPass;
+    bool passChanged = this != g_lastAppliedMaterialPass;
     fieldA8.GetRange(&begin, &end);
-    VertexShader *local4C = deviceVertexShader;
-    PixelShader *local50 = devicePixelShader;
+    VertexShader *vertex = deviceVertexShader;
+    PixelShader *pixel = devicePixelShader;
     GraphicsDriver *device = GetCurrentDriver();
+    for (MaterialParam **it = begin; it < end; ++it)
     {
-        MaterialParam **it = begin;
-        for (; it < end; ++it)
-        {
-            (*it)->Apply(local4C, local50, block, device);
-        }
+        (*it)->Apply(vertex, pixel, block, device);
     }
-    g_materialApplyGeneration = g_materialApplyGeneration + 1;
+    ++g_materialApplyGeneration;
     if (g_materialApplyGeneration == 0xffffffff)
     {
         g_materialApplyGeneration = 0;
     }
     ApplyParameters(context, block);
-    if (notSame)
+    if (passChanged)
     {
-        bool b1 = pixelShader.Get()->Bind();
-        bool b2 = vertexShader.Get()->Bind();
-        if (!(b1 && b2))
+        bool pixelBound = pixelShader.Get()->Bind();
+        bool vertexBound = vertexShader.Get()->Bind();
+        if (!(pixelBound && vertexBound))
             return false;
     }
-    else
-    {
-        if (((unkEC | force) & 1) == 0)
-            goto done;
-    }
+    if (passChanged || ((unkEC | force) & 1) != 0)
     {
         if (!ApplyState())
             return false;
-        unsigned int v = unkEC;
-        if (v & 1)
-            v = v & 0xfffffffe;
+        unsigned int stateFlags = unkEC;
+        if (stateFlags & 1)
+            stateFlags &= ~1u;
         else
-            v = v | 1;
-        unkEC = v;
+            stateFlags |= 1u;
+        unkEC = stateFlags;
     }
-done:
     block->UploadConstantRanges(device);
     device->DrawBatch(batch, instanceCount, 0xffffffff, 0, 0);
     return true;
