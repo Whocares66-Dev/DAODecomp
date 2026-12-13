@@ -217,8 +217,6 @@ Messages::ClassInfo Messages::Message::s_classInfo = {-1, 0};
 
 Messages::ClassInfo SetFullScreenGUIMessage::s_classInfo = {-1, 0};
 
-template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
-
 extern template void std::vector<float>::resize(size_type);
 
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
@@ -3243,7 +3241,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StartDraggingMessage &m
 {
     attr194.Set(true);
     ECBase::ECDynArray<GuiMovie *> &movies = scaleformManager->hoveredMovies;
-    tooltipMovie = movies.empty() ? 0 : movies.Back();
+    tooltipMovie = movies.IsEmpty() ? 0 : movies.Back();
 
     GuiMovie *movie = scaleformManager->FindMovie(L"Tooltips");
     if (movie != 0)
@@ -3285,7 +3283,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     ScaleformManager *mgr = scaleformManager;
     ECBase::ECDynArray<GuiMovie *> &movies = mgr->hoveredMovies;
     GuiMovie *m = 0;
-    if (!movies.empty())
+    if (!movies.IsEmpty())
         m = movies.Back();
     if (!m)
         m = tooltipMovie;

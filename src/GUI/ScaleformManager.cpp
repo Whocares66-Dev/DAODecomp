@@ -76,8 +76,6 @@ ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
 
-extern template bool std::vector<GuiMovie *>::empty() const;
-
 // Out of line in the exe: the result pairs' constructor (0x005389F0).
 template __declspec(noinline) std::pair<DefaultSet<GuiMovie *, LayerLess>::Set::const_iterator, bool>::pair();
 
@@ -430,7 +428,7 @@ bool GUI::ScaleformManager::MouseOverInterface()
 {
     if (running)
     {
-        return !hoveredMovies.empty() || pressedMovie != 0;
+        return !hoveredMovies.IsEmpty() || pressedMovie != 0;
     }
     return false;
 }
@@ -652,7 +650,7 @@ void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
         return;
     }
     GuiMovie *hovered;
-    if (hoveredMovies.empty())
+    if (hoveredMovies.IsEmpty())
     {
         hovered = 0;
     }
@@ -662,7 +660,7 @@ void GUI::ScaleformManager::DispatchMouseDown(int button, bool dblclick)
     }
     if (hovered == 0)
     {
-        if (draggedMovies.empty() && pressedMovie == 0)
+        if (draggedMovies.IsEmpty() && pressedMovie == 0)
         {
             return;
         }
@@ -703,7 +701,7 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
         return;
     }
     GuiMovie *hovered;
-    if (hoveredMovies.empty())
+    if (hoveredMovies.IsEmpty())
     {
         hovered = 0;
     }
@@ -713,7 +711,7 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
     }
     if (hovered == 0)
     {
-        if (draggedMovies.empty() && pressedMovie == 0)
+        if (draggedMovies.IsEmpty() && pressedMovie == 0)
         {
             return;
         }
@@ -755,7 +753,7 @@ void GUI::ScaleformManager::DispatchMouseUp(int button)
 // FUNCTION: 0x005125E0
 bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollUpMessage &message)
 {
-    if (!running || hoveredMovies.empty())
+    if (!running || hoveredMovies.IsEmpty())
         return false;
     GuiMovie *movie = hoveredMovies.Back();
     if (!movie)
@@ -780,7 +778,7 @@ bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollUpMessage &mess
 // FUNCTION: 0x005126F0
 bool GUI::ScaleformManager::HandleMessage(const ::GUICursorScrollDownMessage &message)
 {
-    if (!running || hoveredMovies.empty())
+    if (!running || hoveredMovies.IsEmpty())
         return false;
     GuiMovie *movie = hoveredMovies.Back();
     if (!movie)
@@ -1064,7 +1062,7 @@ static inline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::T
 // FUNCTION: 0x00514C90
 void GUI::ScaleformManager::SendKeysAndText()
 {
-    if (hoveredMovies.empty())
+    if (hoveredMovies.IsEmpty())
         return;
     GuiMovie *movie = hoveredMovies.Back();
     if (!movie)
@@ -1486,14 +1484,13 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
     if (over && app->guiSystem != 0)
     {
         GuiMovie *cursor;
-        ECBase::ECDynArray<GuiMovie *> &hoveredArr = hoveredMovies;
-        if (hoveredArr.empty())
+        if (hoveredMovies.IsEmpty())
         {
             cursor = 0;
         }
         else
         {
-            cursor = hoveredArr.Back();
+            cursor = hoveredMovies.Back();
             app = g_clientExoApp;
         }
         GuiMovie *pressed = pressedMovie;

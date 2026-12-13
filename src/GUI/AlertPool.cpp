@@ -17,7 +17,6 @@
 extern CRules *g_rules;
 
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type); // 0x0063D330
-extern template bool std::vector<unsigned int>::empty() const;
 
 // FUNCTION: 0x00627D50
 void Alert::SetQuest(const ECBase::ECString &questResRef, const ECBase::ECString &questName, bool questCompleted)
@@ -270,7 +269,7 @@ void Notifications::SetLevelUp(unsigned int id, bool on)
     else
     {
         levelUpIds.RemoveValue(id);
-        if (!levelUpIds.empty())
+        if (!levelUpIds.IsEmpty())
         {
             int index = FindByType(4);
             if (index != -1)

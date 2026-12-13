@@ -15,8 +15,6 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/ImageView.h"
 
-template __declspec(noinline) bool std::vector<RIMTree *>::empty() const;
-
 // The executable calls the out-of-line resize at 0x00616F20.
 extern template void std::vector<ECBase::ECString>::resize(unsigned int);
 
@@ -223,23 +221,17 @@ RIMTree *RIMTree::FindNode(const ECBase::ECString &key)
     return 0;
 }
 
-// FindNode calls empty() out of line (0x0086BEE0, folded with
-// std::vector<void*>::empty).
 // From src/Resources/0x00A58F30_RIMTreeManager_FindNode.cpp
 // FUNCTION: 0x00A58F30
 RIMTree *RIMTreeManager::FindNode(const ECBase::ECString &name)
 {
     RIMTree *found = rootTree->FindNode(name);
-    if (!found)
+    if (!found && !childTrees.IsEmpty())
     {
-        const ECBase::ECDynArray<RIMTree *> *children = &childTrees;
-        if (!children->empty())
+        unsigned count = childTrees.size();
+        for (unsigned i = 0; i < count && !found; ++i)
         {
-            unsigned count = children->size();
-            for (unsigned i = 0; i < count && !found; ++i)
-            {
-                found = (*children)[i]->FindNode(name);
-            }
+            found = childTrees[i]->FindNode(name);
         }
     }
     return found;
