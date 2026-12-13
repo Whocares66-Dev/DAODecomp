@@ -765,69 +765,55 @@ GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
     return shape.Bound;
 }
 
+static inline GFxFontResource *MatchFontResource(GFxResource *resource, UInt styleFlags)
+{
+    if (!resource || resource->GetResourceType() != GFxResource::RT_Font)
+        return 0;
+    GFxFontResource *font = static_cast<GFxFontResource *>(resource);
+    if (!font->GetFont()->MatchFontFlags(styleFlags))
+        return 0;
+    return font;
+}
+
 // FUNCTION: 0x00918390 GFxMovieHeaderData::operator=
 
-GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontNameArg, UInt styleFlagsArg)
+GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt styleFlags)
 {
-    GFxMovieDataDef *dataDefVar = GetDataDef();
+    GFxMovieDataDef *dataDef = GetDataDef();
 
-    GFxFontDataUseNode *fontVar = dataDefVar->GetFirstFont();
-
-    for (; fontVar != 0; fontVar = fontVar->pNext)
+    for (GFxFontDataUseNode *pfont = dataDef->GetFirstFont(); pfont; pfont = pfont->pNext)
     {
-        if (fontVar->pFontData->MatchFont(fontNameArg, styleFlagsArg))
+        if (pfont->pFontData->MatchFont(fontName, styleFlags))
         {
-
-            GFxResourceBindData rbdVar;
-            pBindData->ResourceBinding.GetResourceData(&rbdVar, fontVar->BindIndex);
-            if (rbdVar.pResource)
+            GFxResourceBindData rbd;
+            pBindData->ResourceBinding.GetResourceData(&rbd, pfont->BindIndex);
+            if (rbd.pResource)
             {
-                GASSERT(rbdVar.pResource->GetResourceType() == GFxResource::RT_Font);
+                GASSERT(rbd.pResource->GetResourceType() == GFxResource::RT_Font);
             }
-            return static_cast<GFxFontResource *>(rbdVar.pResource.GetPtr());
+            return static_cast<GFxFontResource *>(rbd.pResource.GetPtr());
         }
     }
 
-    GFxImportData *importVar = dataDefVar->GetFirstImport();
-
-    for (; importVar != 0; importVar = importVar->pNext)
+    for (GFxImportData *pimport = dataDef->GetFirstImport(); pimport; pimport = pimport->pNext)
     {
-        for (UInt jVar = 0; jVar < importVar->Imports.size(); jVar++)
+        for (UInt j = 0; j < pimport->Imports.size(); j++)
         {
-
-            GFxResourceHandle rhVar;
-            if (dataDefVar->GetResourceHandle(&rhVar, GFxResourceId(importVar->Imports[jVar].CharacterId)))
+            GFxResourceHandle rh;
+            if (dataDef->GetResourceHandle(&rh, GFxResourceId(pimport->Imports[j].CharacterId)))
             {
-                GFxResource *resVar = rhVar.GetResource(&pBindData->ResourceBinding);
-
-                if (resVar && (resVar->GetResourceType() == GFxResource::RT_Font))
+                GFxFontResource *pfontRes = MatchFontResource(rh.GetResource(&pBindData->ResourceBinding), styleFlags);
+                if (pfontRes && (!pimport->Imports[j].SymbolName.CompareNoCase(fontName) ||
+                                 !GFxString::CompareNoCase(pfontRes->GetName(), fontName)))
                 {
-                    GFxFontResource *fontResVar = static_cast<GFxFontResource *>(resVar);
-                    if (fontResVar->GetFont()->MatchFontFlags(styleFlagsArg))
-                    {
-
-                        if (!importVar->Imports[jVar].SymbolName.CompareNoCase(fontNameArg) ||
-                            !GFxString::CompareNoCase(fontResVar->GetName(), fontNameArg))
-                        {
-
-                            return fontResVar;
-                        }
-                    }
+                    return pfontRes;
                 }
             }
         }
     }
 
-    GFxResource *resVar = GetResource(fontNameArg);
-    if (resVar && (resVar->GetResourceType() == GFxResource::RT_Font))
-    {
-        GFxFontResource *fontResVar = static_cast<GFxFontResource *>(resVar);
-        if (fontResVar->GetFont()->MatchFontFlags(styleFlagsArg))
-        {
-
-            return fontResVar;
-        }
-    }
+    if (GFxFontResource *pfontRes = MatchFontResource(GetResource(fontName), styleFlags))
+        return pfontRes;
     return 0;
 }
 
@@ -1829,9 +1815,7 @@ GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt sty
 {
     GFxMovieDataDef *dataDef = GetDataDef();
 
-    GFxFontDataUseNode *pfont = dataDef->GetFirstFont();
-
-    for (; pfont != 0; pfont = pfont->pNext)
+    for (GFxFontDataUseNode *pfont = dataDef->GetFirstFont(); pfont; pfont = pfont->pNext)
     {
         if (pfont->pFontData->MatchFont(fontName, styleFlags))
         {
@@ -1859,9 +1843,7 @@ GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt sty
         }
     }
 
-    GFxImportData *pimport = dataDef->GetFirstImport();
-
-    for (; pimport != 0; pimport = pimport->pNext)
+    for (GFxImportData *pimport = dataDef->GetFirstImport(); pimport; pimport = pimport->pNext)
     {
         for (UInt j = 0; j < pimport->Imports.size(); j++)
         {
@@ -1869,61 +1851,43 @@ GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt sty
             {
                 psearchInfo->ImportSearchUrls.set(pimport->SourceUrl);
             }
-
             GFxResourceHandle rh;
             if (dataDef->GetResourceHandle(&rh, GFxResourceId(pimport->Imports[j].CharacterId)))
             {
-                GFxResource *pres = rh.GetResource(&pBindData->ResourceBinding);
-
-                if (pres && (pres->GetResourceType() == GFxResource::RT_Font))
+                GFxFontResource *pfontRes = MatchFontResource(rh.GetResource(&pBindData->ResourceBinding), styleFlags);
+                if (pfontRes && (!pimport->Imports[j].SymbolName.CompareNoCase(fontName) ||
+                                 !GFxString::CompareNoCase(pfontRes->GetName(), fontName)))
                 {
-                    GFxFontResource *pfontRes = static_cast<GFxFontResource *>(pres);
-                    if (pfontRes->GetFont()->MatchFontFlags(styleFlags))
+                    if (psearchInfo)
                     {
-                        if (!pimport->Imports[j].SymbolName.CompareNoCase(fontName) ||
-                            !GFxString::CompareNoCase(pfontRes->GetName(), fontName))
+                        if (pimport->SourceUrl.GetSize() >= sizeof(GFX_FONTLIB_IMPORT_KEY) - 1 &&
+                            !GFxString::CompareNoCase(pimport->SourceUrl.ToCStr() + pimport->SourceUrl.GetSize() -
+                                                          (sizeof(GFX_FONTLIB_IMPORT_KEY) - 1),
+                                                      GFX_FONTLIB_IMPORT_KEY))
                         {
-                            if (psearchInfo)
-                            {
-                                if (pimport->SourceUrl.GetSize() >= sizeof(GFX_FONTLIB_IMPORT_KEY) - 1 &&
-                                    !GFxString::CompareNoCase(pimport->SourceUrl.ToCStr() +
-                                                                  pimport->SourceUrl.GetSize() -
-                                                                  (sizeof(GFX_FONTLIB_IMPORT_KEY) - 1),
-                                                              GFX_FONTLIB_IMPORT_KEY))
-                                {
-                                    psearchInfo->Status = SearchInfo::FoundInImportsFontLib;
-                                }
-                                else
-                                {
-                                    psearchInfo->Status = SearchInfo::FoundInImports;
-                                }
-                                psearchInfo->ImportSearchName = pimport->SourceUrl;
-                            }
-                            return pfontRes;
+                            psearchInfo->Status = SearchInfo::FoundInImportsFontLib;
                         }
+                        else
+                        {
+                            psearchInfo->Status = SearchInfo::FoundInImports;
+                        }
+                        psearchInfo->ImportSearchName = pimport->SourceUrl;
                     }
+                    return pfontRes;
                 }
             }
         }
     }
 
-    GFxResource *pres = GetResource(fontName);
-    if (pres && (pres->GetResourceType() == GFxResource::RT_Font))
+    GFxFontResource *pfontRes = MatchFontResource(GetResource(fontName), styleFlags);
+    if (pfontRes)
     {
-        GFxFontResource *pfontRes = static_cast<GFxFontResource *>(pres);
-        if (pfontRes->GetFont()->MatchFontFlags(styleFlags))
-        {
-            if (psearchInfo)
-            {
-                psearchInfo->Status = SearchInfo::FoundInExports;
-            }
-            return pfontRes;
-        }
+        if (psearchInfo)
+            psearchInfo->Status = SearchInfo::FoundInExports;
+        return pfontRes;
     }
     if (psearchInfo)
-    {
         psearchInfo->Status = SearchInfo::NotFound;
-    }
     return 0;
 }
 
