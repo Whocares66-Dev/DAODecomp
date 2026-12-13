@@ -194,11 +194,16 @@ using namespace OC3Ent::Face;
 
 static inline float FxSqr(float x)
 {
-    return x * x;
+    return (float)((double)x * x);
+}
+
+static inline float FxSin(float x)
+{
+    return sin(static_cast<double>(x));
 }
 
 // Flips from to the hemisphere of to, so the blend takes the shorter arc.
-static inline void MakeClosest(FxQuat &from, const FxQuat &to)
+static __forceinline void MakeClosest(FxQuat &from, const FxQuat &to)
 {
     float sx = from.x - to.x;
     float sy = from.y - to.y;
@@ -219,7 +224,7 @@ static inline void MakeClosest(FxQuat &from, const FxQuat &to)
     }
 }
 
-static inline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
+static __forceinline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
 {
     FxQuat result;
     float cosOmega = from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w;
@@ -234,9 +239,9 @@ static inline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
     else
     {
         float omega = acosf(cosOmega);
-        float invSin = 1.0f / sinf(omega);
-        float s0 = sinf((1.0f - t) * omega) * invSin;
-        float s1 = sinf(t * omega) * invSin;
+        float invSin = 1.0f / FxSin(omega);
+        float s0 = FxSin((1.0f - t) * omega) * invSin;
+        float s1 = FxSin(t * omega) * invSin;
         result.w = s1 * to.w + s0 * from.w;
         result.x = s1 * to.x + s0 * from.x;
         result.y = s1 * to.y + s0 * from.y;
@@ -245,9 +250,9 @@ static inline FxQuat Slerp(const FxQuat &from, const FxQuat &to, float t)
     return result;
 }
 
-static inline void BlendBonePoses(FxActor *actor, unsigned int weightCount, const FxMasterBoneListEntry *masterBone,
-                                  const FxMasterBonePose *poseData, FxVec3 &pos, FxQuat &rot, FxQuat &refRot,
-                                  FxVec3 &scale)
+static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCount,
+                                         const FxMasterBoneListEntry *masterBone, const FxMasterBonePose *poseData,
+                                         FxVec3 &pos, FxQuat &rot, FxQuat &refRot, FxVec3 &scale)
 {
     FxCompiledFaceGraphNode *nodes = actor->compiled.nodes.data;
     const FxMasterBonePose *weightData = masterBone->poses.data;
@@ -268,7 +273,7 @@ static inline void BlendBonePoses(FxActor *actor, unsigned int weightCount, cons
     }
 }
 
-static inline void EvaluateBone(FxActor *actor, unsigned int i, FxVec3 &pos, FxQuat &rot, FxVec3 &scale)
+static __forceinline void EvaluateBone(FxActor *actor, unsigned int i, FxVec3 &pos, FxQuat &rot, FxVec3 &scale)
 {
     const FxMasterBoneListEntry *masterBone = &actor->bones.bones[i];
     pos = masterBone->bone.position;
@@ -412,9 +417,9 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 __declspec(align(16)) Quaternion rotation;
                 ToEngineRotation(rotation, rot);
 
-                Math::Vector4f position((pos.x - reference.position.x) / 100.0f,
-                                        (pos.z - reference.position.z) / 100.0f,
-                                        (pos.y - reference.position.y) / 100.0f);
+                Math::Vector4f position((float)((pos.x - reference.position.x) / 100.0),
+                                        (float)((pos.z - reference.position.z) / 100.0),
+                                        (float)((pos.y - reference.position.y) / 100.0));
                 Math::Vector4f scaling;
                 ToEngineScale(scaling, scale);
 
