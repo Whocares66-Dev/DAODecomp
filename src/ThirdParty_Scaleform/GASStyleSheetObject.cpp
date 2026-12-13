@@ -61,7 +61,7 @@ GFxCSSFileLoaderAndParserImpl::~GFxCSSFileLoaderAndParserImpl()
 // FUNCTION: 0x009AC640
 void GFxCSSFileLoaderAndParserImpl::Load(const char *filename, GFxFileOpener *pfo)
 {
-    GPtr<GFile> pfile = *pfo->OpenFile(filename);
+    GPtr<GFile> pfile(pfo->OpenFile(filename), GPtr<GFile>::Adopt);
     if (pfile)
     {
         if (pfile->IsValid())
@@ -69,7 +69,7 @@ void GFxCSSFileLoaderAndParserImpl::Load(const char *filename, GFxFileOpener *pf
             FileSize = pfile->GetLength();
             if (FileSize)
             {
-                pData = (UByte *)GALLOC(FileSize);
+                pData = static_cast<UByte *>(GALLOC(FileSize));
                 pfile->Read(pData, FileSize);
             }
         }
@@ -80,7 +80,7 @@ void GFxCSSFileLoaderAndParserImpl::Load(const char *filename, GFxFileOpener *pf
 void GASStyleSheetProto::getStyle(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
-    GASStyleSheetObject *pthis = (GASStyleSheetObject *)fn.ThisPtr;
+    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     if (!pthis)
         return;
 
@@ -105,7 +105,7 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
         return;
     }
 
-    GPtr<GASObject> pobj = *new GASObject(fn.Env);
+    GPtr<GASObject> pobj(new GASObject(fn.Env), GPtr<GASObject>::Adopt);
     GASStringContext *psc = fn.Env->GetSC();
     const GFxTextFormat &tf = pstyle->TextFormat;
     const GFxTextParagraphFormat &pf = pstyle->ParagraphFormat;
@@ -156,11 +156,13 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
     }
     if (pf.IsLeftMarginSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateString("marginLeft"), (GASNumber)(SInt)pf.GetLeftMargin());
+        const GASNumber marginLeft = pf.GetLeftMargin();
+        pobj->SetMember(fn.Env, psc->CreateString("marginLeft"), marginLeft);
     }
     if (pf.IsRightMarginSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateString("marginRight"), (GASNumber)(SInt)pf.GetRightMargin());
+        const GASNumber marginRight = pf.GetRightMargin();
+        pobj->SetMember(fn.Env, psc->CreateString("marginRight"), marginRight);
     }
     if (pf.IsAlignmentSet())
     {
@@ -177,7 +179,8 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
     }
     if (pf.IsIndentSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateString("textIndent"), (GASNumber)pf.GetIndent());
+        const GASNumber textIndent = pf.GetIndent();
+        pobj->SetMember(fn.Env, psc->CreateString("textIndent"), textIndent);
     }
 
     fn.Result->SetAsObject(pobj);
@@ -196,7 +199,7 @@ void GASStyleSheetProto::load(const GASFnCall &fn)
         return;
     }
     GASString urlStr = fn.Arg(0).ToString(fn.Env);
-    GPtr<GFxASCSSFileLoader> pcssloader = *new GFxCSSFileLoaderAndParserImpl();
+    GPtr<GFxASCSSFileLoader> pcssloader(new GFxCSSFileLoaderAndParserImpl(), GPtr<GFxASCSSFileLoader>::Adopt);
     fn.Env->GetMovieRoot()->AddCssLoadQueueEntry(pthis, pcssloader, urlStr.ToCStr());
     fn.Result->SetBool(true);
 }
@@ -358,7 +361,7 @@ void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByt
 void GASStyleSheetProto::transform(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
-    GASStyleSheetObject *pthis = (GASStyleSheetObject *)fn.ThisPtr;
+    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     if (!pthis)
         return;
 
@@ -378,22 +381,17 @@ void GASStyleSheetProto::transform(const GASFnCall &fn)
 
 // FUNCTION: 0x009ADD10 GFxCSSFileLoaderAndParserImpl::`scalar deleting destructor'
 
-static inline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
-{
-    return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
-}
-
 // FUNCTION: 0x009ADD30 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::begin
 
 // FUNCTION: 0x009ADD70
 void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
-    GASStyleSheetObject *pthis = (GASStyleSheetObject *)fn.ThisPtr;
+    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     if (!pthis)
         return;
 
-    GPtr<GASArrayObject> parr = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
+    GPtr<GASObject> parr = fn.Env->OperatorNew(fn.Env->GetBuiltin(GASBuiltin_Array));
     GASStringContext *psc = fn.Env->GetSC();
     GFxString keystr;
     const GFxTextStyleManager::StyleHash &styles = pthis->GetTextStyleManager()->GetStyles();
@@ -404,7 +402,7 @@ void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)
         if (iter->first.Type == GFxTextStyleKey::CSS_Class)
             keystr.AppendChar('.');
         keystr += iter->first.Value;
-        parr->PushBack(psc->CreateString(keystr));
+        static_cast<GASArrayObject *>(parr.GetPtr())->PushBack(psc->CreateString(keystr));
     }
     fn.Result->SetAsObject(parr);
 }
@@ -428,38 +426,50 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
     }
     int len = FileSize;
     const void *pbuff = pData;
-    UInt16 *pwide = (UInt16 *)pData;
-    if (pwide[0] == 0xFEFF)
+    UByte *pwide = pData;
+    UInt16 bom;
+    memcpy(&bom, pwide, sizeof(bom));
+    if (bom == 0xFEFF)
     {
-        pwide++;
+        pwide += sizeof(UInt16);
         pbuff = pwide;
         len = len / 2 - 1;
         Encoding = UTF16;
         for (int i = 0; i < len; i++)
-            pwide[i] = GByteUtil::LEToSystem(pwide[i]);
+        {
+            UInt16 unit;
+            memcpy(&unit, pwide + i * sizeof(unit), sizeof(unit));
+            unit = GByteUtil::LEToSystem(unit);
+            memcpy(pwide + i * sizeof(unit), &unit, sizeof(unit));
+        }
     }
-    else if (pwide[0] == 0xFFFE)
+    else if (bom == 0xFFFE)
     {
-        pwide++;
+        pwide += sizeof(UInt16);
         len = len / 2 - 1;
         pbuff = pwide;
         Encoding = UTF16;
         for (int i = 0; i < len; i++)
-            pwide[i] = GByteUtil::BEToSystem(pwide[i]);
+        {
+            UInt16 unit;
+            memcpy(&unit, pwide + i * sizeof(unit), sizeof(unit));
+            unit = GByteUtil::BEToSystem(unit);
+            memcpy(pwide + i * sizeof(unit), &unit, sizeof(unit));
+        }
     }
     else if (len > 2 && pData[0] == 0xEF && pData[1] == 0xBB && pData[2] == 0xBF)
     {
-        pbuff = (const UByte *)pbuff + 3;
+        pbuff = static_cast<const UByte *>(pbuff) + 3;
         len -= 3;
     }
     bool ret;
     switch (Encoding)
     {
     case UTF16:
-        ret = pstyle->GetTextStyleManager()->ParseCSS((const wchar_t *)pbuff, len);
+        ret = pstyle->GetTextStyleManager()->ParseCSS(static_cast<const wchar_t *>(pbuff), len);
         break;
     default:
-        ret = pstyle->GetTextStyleManager()->ParseCSS((const char *)pbuff, len);
+        ret = pstyle->GetTextStyleManager()->ParseCSS(static_cast<const char *>(pbuff), len);
     }
     GFREE(pData);
     pData = 0;
@@ -525,7 +535,8 @@ GASFunctionRef GASStyleSheetCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASStyleSheetCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASStyleSheetProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASStyleSheetProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_StyleSheet, proto);
     GASFunctionRef textFieldCtor =
         static_cast<GASTextFieldProto *>(pgc->GetPrototype(GASBuiltin_TextField).GetPtr())->GetConstructor();
