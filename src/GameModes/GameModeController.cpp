@@ -500,10 +500,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             if (*fromQueue)
             {
                 *out = queue.Back();
-                if (queue.InlineSize() != 0)
-                {
-                    queue.RawLastRef() = queue.RawLastRef() - 1;
-                }
+                queue.pop_back();
             }
             else
             {
