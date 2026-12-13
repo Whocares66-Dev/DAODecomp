@@ -1,6 +1,9 @@
 #pragma once
 #include "Messages/Message.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class UpdateLanguageSelectionMessage : public Messages::Message
 {
   public:
@@ -17,7 +20,6 @@ class UpdateLanguageSelectionMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(Messages::DataStream *stream);
     virtual ECBase::ECString *GetName();
-    void *GetType2();
     static Messages::Message *Create();
     DAO_DECLARE_CLASS_INFO_FORCED(Messages::Message::StaticClassInfo())
     int languageIndex;
