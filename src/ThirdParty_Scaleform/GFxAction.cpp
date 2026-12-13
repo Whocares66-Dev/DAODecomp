@@ -360,7 +360,7 @@ void GAS_GlobalIfFrameLoaded(const GASFnCall &fnArg)
     {
 
         SInt frameVar = fnArg.Arg(0).ToInt32(fnArg.Env);
-        if (frameVar < (SInt)spriteVar->GetLoadingFrame())
+        if (frameVar < static_cast<SInt>(spriteVar->GetLoadingFrame()))
             fnArg.Result->SetBool(true);
     }
 }
@@ -1671,7 +1671,7 @@ bool GASEnvironment::FindOwnerOfMember(const GASString &varnameArg, GASValue *re
     if (withStackArg)
     {
 
-        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        for (int iVar = withStackArg->size(); --iVar >= 0;)
         {
             GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
             if (objVar && objVar->HasMember(GetSC(), varnameArg, false))
@@ -2066,7 +2066,8 @@ GASValue *GASEnvironment::LocalRegisterPtr(UInt regArg)
 
     if (regArg >= LocalRegister.size())
     {
-        LogError("Invalid local register %d, stack only has %d entries\n", regArg, (int)LocalRegister.size());
+        LogError("Invalid local register %d, stack only has %d entries\n", static_cast<int>(regArg),
+                 static_cast<int>(LocalRegister.size()));
 
         return &GlobalRegister[0];
     }
@@ -2181,12 +2182,9 @@ bool GASActionBuffer::ResolveFrameNumber(GASEnvironment *env, const GASValue &fr
                 success = true;
         }
     }
-    else if (frameValue.IsObject())
+    else if (!frameValue.IsObject() && frameValue.IsNumber())
     {
-    }
-    else if (frameValue.IsNumber())
-    {
-        *pframeNumber = (UInt)(frameValue.ToNumber(env) - 1.0);
+        *pframeNumber = static_cast<UInt>(frameValue.ToNumber(env) - 1.0);
         success = true;
     }
     if (success && pptarget)
@@ -2237,7 +2235,7 @@ GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt exclude
         else if (nextSlashVar)
         {
 
-            subpartVar = CreateString(pVar, (size_t)(nextSlashVar - pVar));
+            subpartVar = CreateString(pVar, nextSlashVar - pVar);
         }
         else
         {
@@ -2337,7 +2335,7 @@ GASString GASGlobalContext::FindClassName(GASEnvironment *penv, GASObjectInterfa
 void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt stopPc, GFxActionLogger &logger)
 {
     const UByte *buffer = GetBufferPtr();
-    if (DeclDictProcessedAt == (int)startPc)
+    if (DeclDictProcessedAt == static_cast<int>(startPc))
         return;
     if (DeclDictProcessedAt != -1)
     {
@@ -2418,7 +2416,8 @@ void GASEnvironment::UnwindTryBlocks(UInt pc, int *ptryBlocksCount)
         for (; TryBlocks.size() > 0 && n >= 0; --n)
         {
             const GASTryBlock &tb = TryBlocks[TryBlocks.size() - 1];
-            if (pc >= (UInt)tb.StartPc && pc < tb.StartPc + TryData(tb.pActionData).GetTrySize())
+            const UInt start = tb.StartPc;
+            if (pc >= start && pc < start + TryData(tb.pActionData).GetTrySize())
                 return;
             --(*ptryBlocksCount);
             TryBlocks.resize(TryBlocks.size() - 1);
@@ -2464,41 +2463,29 @@ void GASActionBufferData::Read(GFxStream *inArg)
 
     for (;;)
     {
-        UPInt instructionStartVar = Buffer.size();
-        UPInt pcVar = Buffer.size();
-        UByte actionIdVar = inArg->ReadU8();
-
-        Buffer.push_back(actionIdVar);
-
-        if (actionIdVar & 0x80)
+        const int pc = Buffer.size();
+        const UByte actionId = inArg->ReadU8();
+        Buffer.push_back(actionId);
+        if (actionId & 0x80)
         {
-
-            int lengthVar = inArg->ReadU16();
-            Buffer.push_back(UByte(lengthVar & 0x0FF));
-            Buffer.push_back(UByte((lengthVar >> 8) & 0x0FF));
-            for (int iVar = 0; iVar < lengthVar; iVar++)
-            {
-                UByte bVar = inArg->ReadU8();
-                Buffer.push_back(bVar);
-            }
+            const int length = inArg->ReadU16();
+            Buffer.push_back(UByte(length));
+            Buffer.push_back(UByte(length >> 8));
+            for (int i = 0; i < length; ++i)
+                Buffer.push_back(inArg->ReadU8());
         }
-
 #ifndef GFC_NO_FXPLAYER_VERBOSE_PARSE_ACTION
         if (inArg->IsVerboseParseAction())
         {
-            inArg->LogParseAction("%4d\t", (int)pcVar);
-            GFxDisasm daVar(inArg->GetLog(), GFxLog::Log_ParseAction);
-            daVar.LogDisasm(&Buffer[instructionStartVar]);
+            inArg->LogParseAction("%4d\t", pc);
+            GFxDisasm disasm(inArg->GetLog(), GFxLog::Log_ParseAction);
+            disasm.LogDisasm(&Buffer[pc]);
         }
 #else
-        GUNUSED2(instructionStartVar, pcVar);
+        GUNUSED(pc);
 #endif
-
-        if (actionIdVar == 0)
-        {
-
+        if (!actionId)
             break;
-        }
     }
 
     GASSERT(Buffer[Buffer.size() - 1] == 0);
@@ -2552,7 +2539,7 @@ void GASEnvironment::PushTryBlock(const GASTryBlock &block)
 bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterface *pthisPtr, GASEnvironment *penv,
                       const char *pmethodArgFmt, va_list args, const char *pmethodName)
 {
-    UInt nargs = 0;
+    int nargs = 0;
     double number;
 
     if (pmethodArgFmt)
@@ -2632,7 +2619,7 @@ bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterf
         }
 
         nargs = penv->GetTopIndex() - base;
-        int half = (int)nargs >> 1;
+        const int half = nargs >> 1;
         UInt low = 0, high = nargs;
         for (int i = 0; i < half; ++i, ++low, --high)
         {
@@ -2649,7 +2636,7 @@ bool GAS_InvokeParsed(const GASValue &method, GASValue *presult, GASObjectInterf
 // FUNCTION: 0x00937A90
 void GASKeyAsObject::CleanupListeners()
 {
-    for (int iVar = (int)ListenerWeakRefs.size() - 1; iVar >= 0; iVar--)
+    for (int iVar = ListenerWeakRefs.size(); --iVar >= 0;)
     {
         if (ListenerWeakRefs[iVar] == NULL)
         {
@@ -2679,7 +2666,7 @@ void GASKeyAsObject::RemoveListener(GRefCountBaseImpl *refArg, GASObjectInterfac
 
     CleanupListeners();
 
-    for (int iVar = (int)Listeners.size() - 1; iVar >= 0; iVar--)
+    for (int iVar = Listeners.size(); --iVar >= 0;)
     {
         if (Listeners[iVar] == listenerArg)
         {
@@ -3282,8 +3269,7 @@ class StringTokenizer
 
         if (pTokenVar != Str && Str <= EndStr)
         {
-            size_t lastTokenSizeVar = (size_t)(Str - pTokenVar);
-            Token = Token.GetManager()->CreateString(pTokenVar, lastTokenSizeVar);
+            Token = Token.GetManager()->CreateString(pTokenVar, Str - pTokenVar);
         }
         else
         {
@@ -3330,7 +3316,7 @@ bool GASEnvironment::IsAvailable(const GASString &varnameArg, const GTL::garray<
 
     if (withStackArg)
     {
-        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        for (int iVar = withStackArg->size(); --iVar >= 0;)
         {
             GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
 
@@ -3384,7 +3370,7 @@ void GASEnvironment::SetVariableRaw(const GASString &varnameArg, const GASValue 
     if (withStackArg)
     {
 
-        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
+        for (int iVar = withStackArg->size(); --iVar >= 0;)
         {
             GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
             GASValue dummyVar;
@@ -3770,7 +3756,7 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
         GASStringContext *psc;
 
         // FUNCTION: 0x00933270
-        __declspec(noinline) MemberVisitor(GASStringContext *context, GASObject *object) : obj(object), psc(context)
+        MemberVisitor(GASStringContext *context, GASObject *object) : obj(object), psc(context)
         {
         }
 
@@ -3843,7 +3829,7 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
     GASEnvironment *env = const_cast<GASEnvironment *>(this);
     if (pparams->pWithStack)
     {
-        for (int i = (int)pparams->pWithStack->size() - 1; i >= 0; i--)
+        for (int i = pparams->pWithStack->size(); --i >= 0;)
         {
             GASObjectInterface *obj = (*pparams->pWithStack)[i].GetObjectInterface();
 
@@ -4383,6 +4369,12 @@ void GASActionBuffer::Execute(GASEnvironment *penv)
     Execute(penv, 0, pBufferData->GetLength(), 0, withStack, ExecuteType(0));
 }
 
+// Action counts truncate ToNumber directly, without the wrapping semantics of ToInt32.
+static inline int ActionCount(GASNumber number)
+{
+    return static_cast<int>(number);
+}
+
 // FUNCTION: 0x0093DF70
 void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, GASValue *retval,
                               const GTL::garray<GASWithStackEntry> &InitialWithStack, ExecuteType execType)
@@ -4887,7 +4879,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x33: {
                 char buf[2];
-                buf[0] = (char)env->Top().ToInt32(env);
+                buf[0] = static_cast<char>(env->Top().ToInt32(env));
                 buf[1] = 0;
                 env->Top().SetString(env->CreateString(buf));
                 break;
@@ -5020,7 +5012,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     function = env->Top();
                 }
 
-                int nargs = (int)env->Top1().ToNumber(env);
+                int nargs = ActionCount(env->Top1().ToNumber(env));
                 GASValue result;
                 if (invokeFunction)
                 {
@@ -5064,7 +5056,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x40: {
                 GASString classname(env->Top().ToString(env));
-                int nargs = (int)env->Top1().ToNumber(env);
+                int nargs = ActionCount(env->Top1().ToNumber(env));
                 env->Drop2();
 
                 if (verboseAction)
@@ -5117,7 +5109,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x42: {
-                int arraySize = (int)env->Top().ToNumber(env);
+                int arraySize = ActionCount(env->Top().ToNumber(env));
                 env->Drop1();
 
                 GASValue result;
@@ -5130,7 +5122,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x43: {
-                int argCount = (int)env->Top().ToNumber(env);
+                int argCount = ActionCount(env->Top().ToNumber(env));
                 GPtr<GASObject> pobj = *env->OperatorNewRaw(env->GetBuiltin(GASBuiltin_Object));
                 env->Drop1();
 
@@ -5409,7 +5401,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 break;
 
             case 0x52: {
-                int nargs = (int)env->Top(2).ToNumber(env);
+                int nargs = ActionCount(env->Top(2).ToNumber(env));
                 GASValue result;
 
                 GASString methodName(env->Top().ToString(env));
@@ -5554,7 +5546,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             case 0x53: {
                 GASValue constructorName(env->Top());
                 GASValue object(env->Top1());
-                int nargs = (int)env->Top(2).ToNumber(env);
+                int nargs = ActionCount(env->Top(2).ToNumber(env));
                 env->Drop3();
 
                 GASValue constructor;
@@ -5978,7 +5970,8 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x94: {
                 if (verboseAction)
-                    log.LogAction("-------------- with block start: stack size is %d\n", (int)WithStack.size());
+                    log.LogAction("-------------- with block start: stack size is %d\n",
+                                  static_cast<int>(WithStack.size()));
                 if (WithStack.size() < 8)
                 {
                     const GASValue &withObjVal = env->Top();
@@ -6165,7 +6158,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             case 0x99: {
                 SInt16 offset = (Buffer[pc + 3]) | (Buffer[pc + 4] << 8);
                 NextPc += offset;
-                if ((UInt)NextPc >= GetLength())
+                if (static_cast<UInt>(NextPc) >= GetLength())
                 {
                     env->SetTarget(poriginalTarget);
                     if (verboseActionErrors)
