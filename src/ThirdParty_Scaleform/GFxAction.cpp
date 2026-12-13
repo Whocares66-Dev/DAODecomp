@@ -394,40 +394,53 @@ void GAS_GlobalIsFinite(const GASFnCall &fnArg)
     }
 }
 
-// FUNCTION: 0x009309B0
-void GASGlobalContext::EscapeWithMask(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg,
-                                      const UInt *escapeMaskArg)
+static inline void FlushEscapeBuffer(GFxString *output, char *buffer, char *end)
 {
-    GASSERT(escapedStrArg);
+    *end = '\0';
+    *output += buffer;
+}
 
-    char bufVar[100];
-    char *bufPtrVar = bufVar;
-    char *const endpVar = bufPtrVar + sizeof(bufVar) - 1;
+static inline char HexDigit(int digit)
+{
+    return digit + (digit <= 9 ? '0' : 'A' - 10);
+}
 
-    for (UInt iVar = 0; iVar < lengthArg; ++iVar)
+static inline int DecodeHexDigit(int ch)
+{
+    return (ch - '0' > 9) ? ch - 'A' + 10 : ch - '0';
+}
+
+// FUNCTION: 0x009309B0
+void GASGlobalContext::EscapeWithMask(const char *source, UPInt length, GFxString *output, const UInt *mask)
+{
+    GASSERT(output);
+
+    char buffer[100];
+    char *next = buffer;
+    char *const end = next + sizeof(buffer) - 1;
+
+    for (UInt i = 0; i < length; ++i)
     {
-        int chVar = (unsigned char)srcArg[iVar];
-        if (bufPtrVar + 4 >= endpVar)
+        const UByte byte = source[i];
+        const int ch = byte;
+        if (next + 4 >= end)
         {
-
-            *bufPtrVar = '\0';
-            *escapedStrArg += bufVar;
-            bufPtrVar = bufVar;
+            FlushEscapeBuffer(output, buffer, next);
+            next = buffer;
         }
-        if (chVar < 128 && (escapeMaskArg[chVar / 32] & (1u << (chVar % 32))))
+        if (ch < 128 && (mask[ch / 32] & (1u << (ch % 32))))
         {
-            *bufPtrVar++ = char(chVar);
+            *next++ = ch;
         }
         else
         {
-            *bufPtrVar++ = '%';
-            *bufPtrVar++ = char(chVar / 16 + ((chVar / 16 <= 9) ? '0' : 'A' - 10));
-            *bufPtrVar++ = char(chVar % 16 + ((chVar % 16 <= 9) ? '0' : 'A' - 10));
+            *next++ = '%';
+            *next++ = HexDigit(ch / 16);
+            *next++ = HexDigit(ch % 16);
         }
     }
 
-    *bufPtrVar = '\0';
-    *escapedStrArg += bufVar;
+    FlushEscapeBuffer(output, buffer, next);
 }
 
 static const UInt s_escapeMask[] = {0x00000000, 0x03FF0000, 0x07FFFFFE, 0x07FFFFFE};
@@ -435,56 +448,53 @@ static const UInt s_escapeMask[] = {0x00000000, 0x03FF0000, 0x07FFFFFE, 0x07FFFF
 static const UInt s_escapePathMask[] = {0x00000000, 0x07FFC000, 0x17FFFFFE, 0x07FFFFFE};
 
 // FUNCTION: 0x00930AD0
-void GASGlobalContext::Escape(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
+void GASGlobalContext::Escape(const char *source, UPInt length, GFxString *output)
 {
-    EscapeWithMask(srcArg, lengthArg, escapedStrArg, s_escapeMask);
+    EscapeWithMask(source, length, output, s_escapeMask);
 }
 
 // FUNCTION: 0x00930AF0
-void GASGlobalContext::EscapePath(const char *srcArg, UPInt lengthArg, GFxString *escapedStrArg)
+void GASGlobalContext::EscapePath(const char *source, UPInt length, GFxString *output)
 {
-    EscapeWithMask(srcArg, lengthArg, escapedStrArg, s_escapePathMask);
+    EscapeWithMask(source, length, output, s_escapePathMask);
 }
 
 // FUNCTION: 0x00930B10
-void GASGlobalContext::Unescape(const char *srcArg, UPInt lengthArg, GFxString *unescapedStrArg)
+void GASGlobalContext::Unescape(const char *source, UPInt length, GFxString *output)
 {
-    GASSERT(unescapedStrArg);
+    GASSERT(output);
 
-    char bufVar[100];
-    const char *const endcstrVar = srcArg + lengthArg;
-    char *bufPtrVar = bufVar;
-    char *const endpVar = bufPtrVar + sizeof(bufVar) - 1;
+    char buffer[100];
+    const char *const last = source + length;
+    char *next = buffer;
+    char *const end = next + sizeof(buffer) - 1;
 
-    while (srcArg < endcstrVar)
+    while (source < last)
     {
-        int chVar = (unsigned char)*srcArg++;
-        if (bufPtrVar + 1 >= endpVar)
+        const int ch = static_cast<unsigned char>(*source++);
+        if (next + 1 >= end)
         {
-
-            *bufPtrVar = '\0';
-            *unescapedStrArg += bufVar;
-            bufPtrVar = bufVar;
+            FlushEscapeBuffer(output, buffer, next);
+            next = buffer;
         }
-        if (chVar == '%')
+        if (ch == '%')
         {
-            int fdVar = toupper((unsigned char)*srcArg++);
-            int sdVar = toupper((unsigned char)*srcArg++);
-            fdVar = (fdVar - '0' > 9) ? fdVar - 'A' + 10 : fdVar - '0';
-            sdVar = (sdVar - '0' > 9) ? sdVar - 'A' + 10 : sdVar - '0';
-            if (fdVar < 16 && sdVar < 16)
+            int high = toupper(static_cast<unsigned char>(*source++));
+            int low = toupper(static_cast<unsigned char>(*source++));
+            high = DecodeHexDigit(high);
+            low = DecodeHexDigit(low);
+            if (high < 16 && low < 16)
             {
-                *bufPtrVar++ = char(fdVar * 16 + sdVar);
+                *next++ = high * 16 + low;
             }
         }
         else
         {
-            *bufPtrVar++ = char(chVar);
+            *next++ = ch;
         }
     }
 
-    *bufPtrVar = '\0';
-    *unescapedStrArg += bufVar;
+    FlushEscapeBuffer(output, buffer, next);
 }
 
 // FUNCTION: 0x00930BF0
@@ -691,6 +701,11 @@ int GFxEventId::ConvertToButtonKeyCode() const
 static inline const char *ActionString(const UByte *data)
 {
     return reinterpret_cast<const char *>(data);
+}
+
+static inline UInt ActionWord(const UByte *bytes)
+{
+    return bytes[0] | (bytes[1] << 8);
 }
 
 // FUNCTION: 0x009310B0
@@ -1598,12 +1613,12 @@ GASWithStackEntry::GASWithStackEntry(GFxASCharacter *characterArg, int endArg)
     BlockEndPc = endArg;
 }
 
-GASObject *GASWithStackEntry::GetObject() const
+inline GASObject *GASWithStackEntry::GetObject() const
 {
     return IsObject ? static_cast<GASObject *>(pObjectOrChar.GetPtr()) : 0;
 }
 
-GFxASCharacter *GASWithStackEntry::GetCharacter() const
+inline GFxASCharacter *GASWithStackEntry::GetCharacter() const
 {
     return IsObject ? 0 : static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
 }
@@ -1612,8 +1627,8 @@ GFxASCharacter *GASWithStackEntry::GetCharacter() const
 GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
 {
     if (IsObject)
-        return static_cast<GASObject *>(pObjectOrChar.GetPtr());
-    return static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
+        return GetObject();
+    return GetCharacter();
 }
 
 // FUNCTION: 0x00933510
@@ -1662,29 +1677,27 @@ bool GASEnvironment::GetVariable(const GetVarParams *pparams) const
 }
 
 // FUNCTION: 0x00933730
-bool GASEnvironment::FindOwnerOfMember(const GASString &varnameArg, GASValue *resultArg,
-                                       const GTL::garray<GASWithStackEntry> *withStackArg) const
+bool GASEnvironment::FindOwnerOfMember(const GASString &name, GASValue *result,
+                                       const GTL::garray<GASWithStackEntry> *withStack) const
 {
-    GASSERT(strchr(varnameArg.ToCStr(), ':') == NULL);
-    GASSERT(strchr(varnameArg.ToCStr(), '/') == NULL);
-    GASSERT(strchr(varnameArg.ToCStr(), '.') == NULL);
+    GASSERT(strchr(name.ToCStr(), ':') == NULL);
+    GASSERT(strchr(name.ToCStr(), '/') == NULL);
+    GASSERT(strchr(name.ToCStr(), '.') == NULL);
 
-    if (!resultArg)
+    if (!result)
         return false;
 
-    if (withStackArg)
+    if (withStack)
     {
-
-        for (int iVar = withStackArg->size(); --iVar >= 0;)
+        for (int i = withStack->size(); --i >= 0;)
         {
-            GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
-            if (objVar && objVar->HasMember(GetSC(), varnameArg, false))
+            GASObjectInterface *object = (*withStack)[i].GetObjectInterface();
+            if (object && object->HasMember(GetSC(), name, false))
             {
-
-                if (objVar->IsASCharacter())
-                    resultArg->SetAsCharacter(static_cast<GFxASCharacter *>(objVar));
+                if (object->IsASCharacter())
+                    result->SetAsCharacter(static_cast<GFxASCharacter *>(object));
                 else
-                    resultArg->SetAsObject(static_cast<GASObject *>(objVar));
+                    result->SetAsObject(static_cast<GASObject *>(object));
                 return true;
             }
         }
@@ -1692,16 +1705,16 @@ bool GASEnvironment::FindOwnerOfMember(const GASString &varnameArg, GASValue *re
 
     if (!Target)
         return false;
-    if (Target->HasMember(GetSC(), varnameArg, false))
+    if (Target->HasMember(GetSC(), name, false))
     {
-        resultArg->SetAsCharacter(Target);
+        result->SetAsCharacter(Target);
         return true;
     }
 
-    GASObject *globalVar = GetGC()->pGlobal;
-    if (globalVar && globalVar->HasMember(GetSC(), varnameArg, false))
+    GASObject *global = GetGC()->pGlobal;
+    if (global && global->HasMember(GetSC(), name, false))
     {
-        resultArg->SetAsObject(globalVar);
+        result->SetAsObject(global);
         return true;
     }
     return false;
@@ -2013,55 +2026,53 @@ void GASEnvironment::Reset()
 }
 
 // FUNCTION: 0x009346C0
-GASObject *GASGlobalContext::AddPackage(GASStringContext *scArg, GASObject *parentArg, GASObject *objProtoArg,
-                                        const char *const ackageNameArg)
+GASObject *GASGlobalContext::AddPackage(GASStringContext *sc, GASObject *parentArg, GASObject *objectProto,
+                                        const char *const packageName)
 {
-    char bufVar[256];
-    size_t nameSzVar = strlen(ackageNameArg) + 1;
-    const char *nameVar = ackageNameArg;
-    GPtr<GASObject> arentVar = parentArg;
+    char buffer[256];
+    size_t nameSize = strlen(packageName) + 1;
+    const char *name = packageName;
+    GPtr<GASObject> parent = parentArg;
 
-    while (nameVar)
+    while (name)
     {
-        const char *pVar = strchr(nameVar, '.');
-        size_t szVar;
-        if (pVar)
-            szVar = pVar++ - nameVar + 1;
+        const char *dot = strchr(name, '.');
+        size_t segmentSize;
+        if (dot)
+            segmentSize = dot++ - name + 1;
         else
-            szVar = nameSzVar - (nameVar - ackageNameArg);
+            segmentSize = nameSize - (name - packageName);
 
-        GASSERT(szVar <= sizeof(bufVar));
-        if (szVar > sizeof(bufVar))
-            szVar = sizeof(bufVar);
+        GASSERT(segmentSize <= sizeof(buffer));
+        if (segmentSize > sizeof(buffer))
+            segmentSize = sizeof(buffer);
 
-        memcpy(bufVar, nameVar, szVar - 1);
-        bufVar[szVar - 1] = '\0';
+        memcpy(buffer, name, segmentSize - 1);
+        buffer[segmentSize - 1] = '\0';
 
-        nameVar = pVar;
+        name = dot;
 
-        GASValue kgObjValVar;
-        GPtr<GASObject> kgObjVar;
-        GASString memberNameVar(scArg->CreateString(bufVar));
+        GASValue member;
+        GPtr<GASObject> child;
+        GASString memberName(sc->CreateString(buffer));
 
-        if (arentVar->GetMemberRaw(scArg, memberNameVar, &kgObjValVar))
+        if (parent->GetMemberRaw(sc, memberName, &member))
         {
-            kgObjVar = kgObjValVar.ToObject();
+            child = member.ToObject();
         }
         else
         {
-            kgObjVar.AdoptPtr(new GASObject(scArg, objProtoArg));
-            arentVar->SetMemberRaw(scArg, memberNameVar, GASValue(kgObjVar));
+            child.AdoptPtr(new GASObject(sc, objectProto));
+            parent->SetMemberRaw(sc, memberName, GASValue(child));
         }
-        arentVar = kgObjVar;
+        parent = child;
     }
-    return arentVar;
+    return parent;
 }
 
 // FUNCTION: 0x009348F0
 GASValue *GASEnvironment::LocalRegisterPtr(UInt regArg)
-
 {
-
     if (regArg >= LocalRegister.size())
     {
         LogError("Invalid local register %d, stack only has %d entries\n", static_cast<int>(regArg),
@@ -2341,7 +2352,7 @@ void GASActionBuffer::ProcessDeclDict(GASStringContext *psc, UInt startPc, UInt 
         return;
     }
     DeclDictProcessedAt = position;
-    UInt count = buffer[startPc + 3] | (buffer[startPc + 4] << 8);
+    UInt count = ActionWord(&buffer[startPc + 3]);
     UInt i = startPc + 2;
     Dictionary.resize(count);
     for (UInt ct = 0; ct < count; ct++)
@@ -3045,7 +3056,8 @@ GASLocalFrame *GASEnvironment::CreateNewLocalFrame()
 // FUNCTION: 0x00939400
 bool GASEnvironment::RecursionGuardStart(RecursionType typeArg, const void *trArg, int maxRecursionAllowedArg)
 {
-    if (int(typeArg) >= int(RecursionGuards.size()))
+    const int guardCount = RecursionGuards.size();
+    if (typeArg >= guardCount)
     {
         RecursionGuards.resize(typeArg + 1);
     }
@@ -4875,14 +4887,14 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x33: {
                 char buf[2];
-                buf[0] = static_cast<char>(env->Top().ToInt32(env));
+                buf[0] = env->Top().ToInt32(env);
                 buf[1] = 0;
                 env->Top().SetString(env->CreateString(buf));
                 break;
             }
 
             case 0x34:
-                env->Push(static_cast<GASNumber>(env->GetTarget()->GetMovieRoot()->GetASTimerMs()));
+                env->Push<GASNumber>(env->GetTarget()->GetMovieRoot()->GetASTimerMs());
                 break;
 
             case 0x35: {
@@ -5729,7 +5741,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 break;
 
             case 0x81: {
-                int frame = Buffer[pc + 3] | (Buffer[pc + 4] << 8);
+                int frame = ActionWord(&Buffer[pc + 3]);
                 if (env->IsTargetValid())
                 {
                     if (env->GetTarget())
@@ -5807,7 +5819,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 bool result;
                 if (actionId == 0x8A)
                 {
-                    frame = Buffer[pc + 3] | (Buffer[pc + 4] << 8);
+                    frame = ActionWord(&Buffer[pc + 3]);
                     skip = Buffer[pc + 5];
                     result = true;
                 }
@@ -5968,12 +5980,14 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x94: {
                 if (verboseAction)
-                    log.LogAction("-------------- with block start: stack size is %d\n",
-                                  static_cast<int>(WithStack.size()));
+                {
+                    const int depth = WithStack.size();
+                    log.LogAction("-------------- with block start: stack size is %d\n", depth);
+                }
                 if (WithStack.size() < 8)
                 {
                     const GASValue &withObjVal = env->Top();
-                    int blockLength = Buffer[pc + 3] | (Buffer[pc + 4] << 8);
+                    int blockLength = ActionWord(&Buffer[pc + 3]);
                     int blockEnd = NextPc + blockLength;
                     if (withObjVal.IsCharacter())
                     {
@@ -6129,7 +6143,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                     }
                     else if (type == 9)
                     {
-                        UInt id = Buffer[i + 3] | (Buffer[i + 4] << 8);
+                        UInt id = ActionWord(&Buffer[i + 3]);
                         i += 2;
                         if (id < Dictionary.size())
                         {
@@ -6154,7 +6168,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x99: {
-                SInt16 offset = (Buffer[pc + 3]) | (Buffer[pc + 4] << 8);
+                SInt16 offset = ActionWord(&Buffer[pc + 3]);
                 NextPc += offset;
                 if (static_cast<UInt>(NextPc) >= GetLength())
                 {
@@ -6263,7 +6277,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
             }
 
             case 0x9D: {
-                SInt16 offset = Buffer[pc + 3] | (SInt16(Buffer[pc + 4]) << 8);
+                SInt16 offset = ActionWord(&Buffer[pc + 3]);
                 bool test = env->Top().ToBool(env);
                 env->Drop1();
                 if (test)
