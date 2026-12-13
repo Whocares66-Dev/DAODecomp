@@ -2643,47 +2643,43 @@ template __declspec(noinline) void GTL::garray_base<
 
 // FUNCTION: 0x0098C350 std::garray_base<GFxStyledText::ParagraphPtrWrapper,std::garray<GFxStyledText::ParagraphPtrWrapper> >::remove
 
+static inline UPInt ParagraphStartIndex(const GFxStyledText::ParagraphArrayType &paragraphs, UPInt index)
+{
+    UPInt pos = 0;
+    if (index > 0)
+    {
+        const GFxTextParagraph *previous = paragraphs[index - 1];
+        GASSERT(previous);
+        pos = previous->GetNextIndex();
+    }
+    return pos;
+}
+
 // FUNCTION: 0x0098C3D0
 GFxTextParagraph *GFxStyledText::AppendNewParagraph(const GFxTextParagraphFormat *defParaFmtArg)
 {
-    UPInt szVar = Paragraphs.size();
-    UPInt nextPosVar = 0;
-    if (szVar > 0)
-    {
-        GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
-        GASSERT(paraVar);
-        nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
-    }
+    const UPInt nextPos = ParagraphStartIndex(Paragraphs, Paragraphs.size());
 
     Paragraphs.append(GetAllocator()->AllocateParagraph());
 
-    szVar = Paragraphs.size();
-    GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
-    GASSERT(paraVar);
-    paraVar->SetFormat(pTextAllocator, (defParaFmtArg == NULL) ? *pDefaultParagraphFormat : *defParaFmtArg);
-    paraVar->SetStartIndex(nextPosVar);
-    return paraVar;
+    GFxTextParagraph *para = Paragraphs[Paragraphs.size() - 1];
+    GASSERT(para);
+    para->SetFormat(pTextAllocator, (defParaFmtArg == NULL) ? *pDefaultParagraphFormat : *defParaFmtArg);
+    para->SetStartIndex(nextPos);
+    return para;
 }
 
 // FUNCTION: 0x0098C4A0
 GFxTextParagraph *GFxStyledText::AppendCopyOfParagraph(const GFxTextParagraph &srcParaArg)
 {
-    UPInt szVar = Paragraphs.size();
-    UPInt nextPosVar = 0;
-    if (szVar > 0)
-    {
-        GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
-        GASSERT(paraVar);
-        nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
-    }
+    const UPInt nextPos = ParagraphStartIndex(Paragraphs, Paragraphs.size());
 
     Paragraphs.append(GetAllocator()->AllocateParagraph(srcParaArg));
 
-    szVar = Paragraphs.size();
-    GFxTextParagraph *paraVar = Paragraphs[szVar - 1];
-    GASSERT(paraVar);
-    paraVar->SetStartIndex(nextPosVar);
-    return paraVar;
+    GFxTextParagraph *para = Paragraphs[Paragraphs.size() - 1];
+    GASSERT(para);
+    para->SetStartIndex(nextPos);
+    return para;
 }
 
 // FUNCTION: 0x0098C550
@@ -2692,28 +2688,20 @@ GFxTextParagraph *GFxStyledText::InsertNewParagraph(GFxStyledText::ParagraphsIte
 {
     if (iterArg.IsFinished())
         return AppendNewParagraph(defParaFmtArg);
-    else
+
+    const UPInt index = iterArg.get_index();
+    const UPInt nextPos = ParagraphStartIndex(Paragraphs, index);
+
     {
-        const UPInt indexVar = iterArg.get_index();
-        UPInt nextPosVar = 0;
-        if (indexVar > 0)
-        {
-            GFxTextParagraph *paraVar = Paragraphs[indexVar - 1];
-            GASSERT(paraVar);
-            nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
-        }
-
-        {
-            const ParagraphPtrWrapper paragraph(GetAllocator()->AllocateParagraph());
-            Paragraphs.insert(indexVar, paragraph);
-        }
-
-        GFxTextParagraph *paraVar = Paragraphs[indexVar];
-        GASSERT(paraVar);
-        paraVar->SetFormat(pTextAllocator, (defParaFmtArg == NULL) ? *pDefaultParagraphFormat : *defParaFmtArg);
-        paraVar->SetStartIndex(nextPosVar);
-        return paraVar;
+        const ParagraphPtrWrapper paragraph(GetAllocator()->AllocateParagraph());
+        Paragraphs.insert(index, paragraph);
     }
+
+    GFxTextParagraph *para = Paragraphs[index];
+    GASSERT(para);
+    para->SetFormat(pTextAllocator, (defParaFmtArg == NULL) ? *pDefaultParagraphFormat : *defParaFmtArg);
+    para->SetStartIndex(nextPos);
+    return para;
 }
 
 // FUNCTION: 0x0098C630
@@ -2722,24 +2710,16 @@ GFxTextParagraph *GFxStyledText::InsertCopyOfParagraph(GFxStyledText::Paragraphs
 {
     if (iterArg.IsFinished())
         return AppendCopyOfParagraph(srcParaArg);
-    else
-    {
-        const UPInt indexVar = iterArg.get_index();
-        UPInt nextPosVar = 0;
-        if (indexVar > 0)
-        {
-            GFxTextParagraph *paraVar = Paragraphs[indexVar - 1];
-            GASSERT(paraVar);
-            nextPosVar = paraVar->GetStartIndex() + paraVar->GetLength();
-        }
 
-        Paragraphs.insert(indexVar, GetAllocator()->AllocateParagraph(srcParaArg));
+    const UPInt index = iterArg.get_index();
+    const UPInt nextPos = ParagraphStartIndex(Paragraphs, index);
 
-        GFxTextParagraph *paraVar = Paragraphs[indexVar];
-        GASSERT(paraVar);
-        paraVar->SetStartIndex(nextPosVar);
-        return paraVar;
-    }
+    Paragraphs.insert(index, GetAllocator()->AllocateParagraph(srcParaArg));
+
+    GFxTextParagraph *para = Paragraphs[index];
+    GASSERT(para);
+    para->SetStartIndex(nextPos);
+    return para;
 }
 
 // FUNCTION: 0x0098C6F0
