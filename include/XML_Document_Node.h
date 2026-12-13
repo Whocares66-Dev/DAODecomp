@@ -12,7 +12,7 @@ class XML_Document_Node : public XMLParser3000::XMLNodeBuilder
     XML_Document_Node();
     virtual ~XML_Document_Node();
     virtual void ReadAttributes(Online::NameValueMap *);
-    virtual void *StartChildElement(const wchar_t *, Online::NameValueMap *);
+    virtual XMLParser3000::XMLNodeBuilder *StartChildElement(const wchar_t *, Online::NameValueMap *);
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     virtual void AppendText(const wchar_t *, int);
     ECBase::ECString GetName(); // 0x00596940: returns the name by value

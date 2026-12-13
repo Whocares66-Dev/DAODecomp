@@ -24,7 +24,7 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     virtual MeshChunk *TakeMeshChunk();                   // 0x0057F640
     virtual void AddStream(StreamDataXMLBuilder *stream); // 0x00580250
     virtual void ReadAttributes(Online::NameValueMap *);
-    virtual void *StartChildElement(const wchar_t *, Online::NameValueMap *);
+    virtual XMLParser3000::XMLNodeBuilder *StartChildElement(const wchar_t *, Online::NameValueMap *);
     virtual bool EndChildElement(const wchar_t *, XMLParser3000::XMLNodeBuilder *, bool *);
     bool LogOptimization();
     void WriteBounds(const Math::Vector4f &boxMin, const Math::Vector4f &boxMax, const Math::Vector4f &sphere);
@@ -32,8 +32,8 @@ class MeshChunkXMLBuilder : public XMLBuilder, public XMLParser3000::XMLNodeBuil
     MeshChunkXMLBuilder(MeshChunk *meshChunk, Gff4::FlatRef flatRef, int chunkIndex, int indexBytes,
                         int vertexByteOffset, int startIndex); // 0x005800F0
     void WriteChunkHeader();
-    MeshChunk *meshChunk;  // +18
-    ECBase::ECString name; // +1C
+    MeshChunk *meshChunk;                        // +18
+    ECBase::ECString name;                       // +1C
     unsigned int indexFormat;                    // +0x38
     std::vector<StreamDataXMLBuilder *> streams; // +0x3C
     unsigned int indexCount, vertexCount;

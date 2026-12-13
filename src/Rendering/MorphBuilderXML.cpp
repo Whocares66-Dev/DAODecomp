@@ -199,8 +199,8 @@ Math::Vector4f *Gff4::StructReader::ReadFloatVector3ById(Math::Vector4f *outVect
 }
 
 // FUNCTION: 0x005882D0
-void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t *name,
-                                                                                     Online::NameValueMap *attributeMap)
+XMLParser3000::XMLNodeBuilder *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(
+    const wchar_t *name, Online::NameValueMap *attributeMap)
 {
     if (materialObject != 0)
     {
@@ -516,7 +516,8 @@ bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reade
 }
 
 // FUNCTION: 0x005890F0
-void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, Online::NameValueMap *attributeMap)
+XMLParser3000::XMLNodeBuilder *GraphicsStructures::MorphBuilderXML::StartChildElement(
+    const wchar_t *name, Online::NameValueMap *attributeMap)
 {
     if (_wcsicmp(name, L"Morph") == 0)
     {
@@ -567,8 +568,8 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
 }
 
 // FUNCTION: 0x005892C0
-void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name,
-                                                                 Online::NameValueMap *attributeMap)
+XMLParser3000::XMLNodeBuilder *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(
+    const wchar_t *name, Online::NameValueMap *attributeMap)
 {
     XMLParser3000::XMLNodeBuilder *obj = 0;
     if (_wcsicmp(name, L"Data") == 0)

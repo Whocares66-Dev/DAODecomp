@@ -67,7 +67,7 @@ XMLParser3000::XMLNodeBuilder::~XMLNodeBuilder()
 
 // FUNCTION: 0x00852830 XMLParser3000::XMLNodeBuilder::`scalar deleting destructor'
 
-void *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, Online::NameValueMap *)
+XMLParser3000::XMLNodeBuilder *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, Online::NameValueMap *)
 {
     return 0;
 }

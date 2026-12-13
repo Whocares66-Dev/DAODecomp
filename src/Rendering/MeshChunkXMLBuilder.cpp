@@ -75,7 +75,8 @@ static int s_additionalStreamTemplate = 0;
 typedef std::vector<GraphicsStructures::StreamDataXMLBuilder *>::iterator StreamIterator;
 
 // FUNCTION: 0x0057F410
-void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, Online::NameValueMap *attrs)
+XMLParser3000::XMLNodeBuilder *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name,
+                                                                                          Online::NameValueMap *attrs)
 {
     if (_wcsicmp(name, L"Data") == 0)
     {

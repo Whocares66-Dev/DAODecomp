@@ -19,7 +19,7 @@ class XMLNodeBuilder
     XMLNodeBuilder();
     virtual ~XMLNodeBuilder();
     virtual void ReadAttributes(Online::NameValueMap *attributeMap);
-    virtual void *StartChildElement(const wchar_t *name, Online::NameValueMap *attributeMap);
+    virtual XMLNodeBuilder *StartChildElement(const wchar_t *name, Online::NameValueMap *attributeMap);
     virtual bool EndChildElement(const wchar_t *name, XMLParser3000::XMLNodeBuilder *child, bool *handled);
     virtual void AppendText(const wchar_t *text, int count);
     virtual void EndElement(const wchar_t *name);

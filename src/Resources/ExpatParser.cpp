@@ -223,7 +223,7 @@ void XMLParser3000::ExpatParser::StartElement(const wchar_t *name, const wchar_t
         XMLNodeBuilder *current = *stack.GetOrDefault(count);
         if (current != 0)
         {
-            builder = static_cast<XMLNodeBuilder *>(current->StartChildElement(name, &map));
+            builder = current->StartChildElement(name, &map);
         }
     }
     if (builder == 0)

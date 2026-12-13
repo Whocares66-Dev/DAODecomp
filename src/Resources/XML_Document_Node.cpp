@@ -110,7 +110,8 @@ void XML_Document_Node::ReadAttributes(Online::NameValueMap *attributeList)
 
 // From src/Resources/0x005B5BF0_XML_Document_Node_StartChildElement.cpp
 // FUNCTION: 0x005B5BF0
-void *XML_Document_Node::StartChildElement(const wchar_t *name, Online::NameValueMap *attributeList)
+XMLParser3000::XMLNodeBuilder *XML_Document_Node::StartChildElement(const wchar_t *name,
+                                                                    Online::NameValueMap *attributeList)
 {
     XML_Document_Node *child = new XML_Document_Node();
     child->XML_Document_Node_data = name;
