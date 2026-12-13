@@ -13,13 +13,18 @@ extern const GASNameFunction g_gasStyleSheetFunctionTable[];
 
 extern const char g_gasStyleSheetWhiteSpace[];
 
+static inline GASStyleSheetObject *StyleSheetReceiver(const GASFnCall &fn)
+{
+    return static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+}
+
 // FUNCTION: 0x009AC2F0 GFxTextParagraphFormat::IsLeftAlignment
 
 // FUNCTION: 0x009AC310
 void GASStyleSheetProto::clear(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
-    GASStyleSheetObject *object = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+    GASStyleSheetObject *object = StyleSheetReceiver(fn);
     if (object)
         object->GetTextStyleManager()->ClearStyles();
 }
@@ -28,7 +33,7 @@ void GASStyleSheetProto::clear(const GASFnCall &fn)
 void GASStyleSheetProto::parseCSS(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
-    GASStyleSheetObject *object = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+    GASStyleSheetObject *object = StyleSheetReceiver(fn);
     if (object)
     {
         if (fn.NArgs < 1)
@@ -80,8 +85,8 @@ void GFxCSSFileLoaderAndParserImpl::Load(const char *filename, GFxFileOpener *pf
 void GASStyleSheetProto::getStyle(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
-    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
-    if (!pthis)
+    GASStyleSheetObject *sheet = StyleSheetReceiver(fn);
+    if (!sheet)
         return;
 
     if (fn.NArgs < 1)
@@ -93,11 +98,11 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
     GASString styleName = fn.Arg(0).ToString(fn.Env);
     const GFxTextStyle *pstyle = NULL;
     if (styleName.GetSize() > 0 && styleName.ToCStr()[0] == '.')
-        pstyle = pthis->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Class, styleName.ToCStr() + 1,
+        pstyle = sheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Class, styleName.ToCStr() + 1,
                                                         styleName.GetSize() - 1);
     else
         pstyle =
-            pthis->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, styleName.ToCStr(), styleName.GetSize());
+            sheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, styleName.ToCStr(), styleName.GetSize());
 
     if (!pstyle)
     {
@@ -190,8 +195,8 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
 void GASStyleSheetProto::load(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
-    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
-    if (!pthis)
+    GASStyleSheetObject *sheet = StyleSheetReceiver(fn);
+    if (!sheet)
         return;
     if (fn.NArgs == 0)
     {
@@ -200,7 +205,7 @@ void GASStyleSheetProto::load(const GASFnCall &fn)
     }
     GASString urlStr = fn.Arg(0).ToString(fn.Env);
     GPtr<GFxASCSSFileLoader> pcssloader(new GFxCSSFileLoaderAndParserImpl(), GPtr<GFxASCSSFileLoader>::Adopt);
-    fn.Env->GetMovieRoot()->AddCssLoadQueueEntry(pthis, pcssloader, urlStr.ToCStr());
+    fn.Env->GetMovieRoot()->AddCssLoadQueueEntry(sheet, pcssloader, urlStr.ToCStr());
     fn.Result->SetBool(true);
 }
 
@@ -239,8 +244,8 @@ void CSSStringBuilder::Visit(const GASString &name, const GASValue &val, UByte f
 void GASStyleSheetProto::setStyle(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
-    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
-    if (!pthis || fn.NArgs < 1)
+    GASStyleSheetObject *sheet = StyleSheetReceiver(fn);
+    if (!sheet || fn.NArgs < 1)
         return;
     if (fn.NArgs >= 2 && !fn.Arg(1).IsNull())
     {
@@ -254,7 +259,7 @@ void GASStyleSheetProto::setStyle(const GASFnCall &fn)
         CSSStringBuilder visitor(fn.Env, &css);
         pobj->VisitMembers(fn.Env->GetSC(), &visitor, 0);
         css.AppendChar('}');
-        pthis->GetTextStyleManager()->ParseCSS(css.ToCStr(), css.GetSize());
+        sheet->GetTextStyleManager()->ParseCSS(css.ToCStr(), css.GetSize());
     }
     else
     {
@@ -262,9 +267,9 @@ void GASStyleSheetProto::setStyle(const GASFnCall &fn)
         if (styleName.GetSize() > 0)
         {
             if (styleName.ToCStr()[0] == '.')
-                pthis->GetTextStyleManager()->ClearStyle(GFxTextStyleKey::CSS_Class, styleName.ToCStr());
+                sheet->GetTextStyleManager()->ClearStyle(GFxTextStyleKey::CSS_Class, styleName.ToCStr());
             else
-                pthis->GetTextStyleManager()->ClearStyle(GFxTextStyleKey::CSS_Tag, styleName.ToCStr());
+                sheet->GetTextStyleManager()->ClearStyle(GFxTextStyleKey::CSS_Tag, styleName.ToCStr());
         }
     }
 }
@@ -279,6 +284,11 @@ const GASNameFunction g_gasStyleSheetFunctionTable[] = {{"clear", &GASStyleSheet
                                                         {"setStyle", &GASStyleSheetProto::setStyle},
                                                         {"transform", &GASStyleSheetProto::transform},
                                                         {0, 0}};
+
+static inline Float ParseCSSNumber(const char *text, char **end)
+{
+    return static_cast<Float>(strtod(text, end));
+}
 
 // FUNCTION: 0x009AD710
 void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByte flags)
@@ -298,7 +308,7 @@ void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByt
     else if (name == "fontFamily")
         pTextFormatObj->TextFormat.SetFontList(pstr, len);
     else if (name == "fontSize")
-        pTextFormatObj->TextFormat.SetFontSize((Float)strtod(pstr, &pendptr));
+        pTextFormatObj->TextFormat.SetFontSize(ParseCSSNumber(pstr, &pendptr));
     else if (name == "fontStyle")
     {
         if (!strncmp("normal", pstr, len < 4 ? len : 4))
@@ -321,16 +331,16 @@ void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByt
             pTextFormatObj->TextFormat.SetKerning(true);
     }
     else if (name == "letterSpacing")
-        pTextFormatObj->TextFormat.SetLetterSpacing((Float)strtod(pstr, &pendptr));
+        pTextFormatObj->TextFormat.SetLetterSpacing(ParseCSSNumber(pstr, &pendptr));
     else if (name == "marginLeft")
     {
-        Float val = (Float)strtod(pstr, &pendptr);
-        pTextFormatObj->ParagraphFormat.SetLeftMargin((UInt)val);
+        const Float number = ParseCSSNumber(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetLeftMargin(static_cast<UInt>(number));
     }
     else if (name == "marginRight")
     {
-        Float val = (Float)strtod(pstr, &pendptr);
-        pTextFormatObj->ParagraphFormat.SetRightMargin((UInt)val);
+        const Float number = ParseCSSNumber(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetRightMargin(static_cast<UInt>(number));
     }
     else if (name == "textAlign")
     {
@@ -352,8 +362,8 @@ void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByt
     }
     else if (name == "textIndent")
     {
-        Float val = (Float)strtod(pstr, &pendptr);
-        pTextFormatObj->ParagraphFormat.SetIndent((SInt)val);
+        const Float number = ParseCSSNumber(pstr, &pendptr);
+        pTextFormatObj->ParagraphFormat.SetIndent(static_cast<SInt>(number));
     }
 }
 
@@ -361,8 +371,8 @@ void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByt
 void GASStyleSheetProto::transform(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
-    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
-    if (!pthis)
+    GASStyleSheetObject *sheet = StyleSheetReceiver(fn);
+    if (!sheet)
         return;
 
     if (fn.NArgs < 1)
@@ -387,16 +397,16 @@ void GASStyleSheetProto::transform(const GASFnCall &fn)
 void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)
 {
     CHECK_THIS_PTR(fn, StyleSheet, "StyleSheet");
-    GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
-    if (!pthis)
+    GASStyleSheetObject *sheet = StyleSheetReceiver(fn);
+    if (!sheet)
         return;
 
     GPtr<GASObject> parr = fn.Env->OperatorNew(fn.Env->GetBuiltin(GASBuiltin_Array));
     GASStringContext *psc = fn.Env->GetSC();
     GFxString keystr;
-    const GFxTextStyleManager::StyleHash &styles = pthis->GetTextStyleManager()->GetStyles();
+    const GFxTextStyleManager::StyleHash &styles = sheet->GetTextStyleManager()->GetStyles();
     for (GFxTextStyleManager::StyleHash::const_iterator iter = styles.begin();
-         iter != pthis->GetTextStyleManager()->GetStyles().end(); ++iter)
+         iter != sheet->GetTextStyleManager()->GetStyles().end(); ++iter)
     {
         keystr.Clear();
         if (iter->first.Type == GFxTextStyleKey::CSS_Class)
@@ -425,14 +435,14 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
         return;
     }
     int len = FileSize;
-    const void *pbuff = pData;
+    const UByte *css = pData;
     UByte *pwide = pData;
     UInt16 bom;
     memcpy(&bom, pwide, sizeof(bom));
     if (bom == 0xFEFF)
     {
         pwide += sizeof(UInt16);
-        pbuff = pwide;
+        css = pwide;
         len = len / 2 - 1;
         Encoding = UTF16;
         for (int i = 0; i < len; i++)
@@ -447,7 +457,7 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
     {
         pwide += sizeof(UInt16);
         len = len / 2 - 1;
-        pbuff = pwide;
+        css = pwide;
         Encoding = UTF16;
         for (int i = 0; i < len; i++)
         {
@@ -459,9 +469,10 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
     }
     else if (len > 2 && pData[0] == 0xEF && pData[1] == 0xBB && pData[2] == 0xBF)
     {
-        pbuff = static_cast<const UByte *>(pbuff) + 3;
+        css += 3;
         len -= 3;
     }
+    const void *pbuff = css;
     bool ret;
     switch (Encoding)
     {
@@ -501,7 +512,7 @@ void GASStyleSheetProto::GlobalCtor(const GASFnCall &fn)
     GPtr<GASStyleSheetObject> sheet;
     if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_StyleSheet &&
         !fn.ThisPtr->IsBuiltinPrototype())
-        sheet = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
+        sheet = StyleSheetReceiver(fn);
     else
         sheet.AdoptPtr(new GASStyleSheetObject(fn.Env));
     fn.Result->SetAsObject(sheet);
