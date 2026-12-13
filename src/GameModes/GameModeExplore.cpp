@@ -472,15 +472,7 @@ SetQuickslotMessage::SetQuickslotMessage(const SetQuickslotMessage &other)
 {
 }
 
-// Retain constructor vftable initialization, but omit the unused destructor
-// store.
-class __declspec(novtable) SetQuickslotMessage;
-
-// From src/Messaging/0x0070AF80_SetQuickslotMessage_SetQuickslotMessage.cpp
-// FUNCTION: 0x0070AF80
-SetQuickslotMessage::~SetQuickslotMessage()
-{
-}
+// FUNCTION: 0x0070AF80 SetQuickslotMessage::~SetQuickslotMessage
 
 // From src/Messaging/0x0070AFF0_EnableObjectGlowMessage_GetType.cpp
 // FUNCTION: 0x0070AFF0

@@ -420,15 +420,7 @@ GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, const ECBase::E
     saveName = name;
 }
 
-// Preserve the original destructor's omitted derived vftable store.  The
-// constructors above still emit their normal vftable initialization.
-class __declspec(novtable) GameModeLoadingData;
-
-// From src/GameModes/0x006C55C0_GameModeLoadingData_GameModeLoadingData.cpp
-// FUNCTION: 0x006C55C0
-GameModeLoadingData::~GameModeLoadingData()
-{
-}
+// FUNCTION: 0x006C55C0 GameModeLoadingData::~GameModeLoadingData
 
 void GameModeLoadingState::SetListSwapStep(int value)
 {

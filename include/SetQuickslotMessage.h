@@ -1,7 +1,10 @@
 #pragma once
 #include "Messages/GameMessage.h"
 #include "ECBase/ECString.h"
-namespace Messages { struct ClassInfo; }
+namespace Messages
+{
+struct ClassInfo;
+}
 class SetQuickslotMessage : public Messages::GameMessage
 {
   public:
@@ -11,7 +14,6 @@ class SetQuickslotMessage : public Messages::GameMessage
     virtual Messages::Message *Clone();
     virtual void InitType();
     virtual void vf0C();
-    virtual ~SetQuickslotMessage();
     virtual void Read(Messages::DataStream *);
     virtual ECBase::ECString *GetName();
     virtual void vf1C(int, int);

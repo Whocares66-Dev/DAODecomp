@@ -6,7 +6,6 @@
 class GameModeLoadingData : public GameModeData
 {
   public:
-    virtual ~GameModeLoadingData();
     virtual GameModeLoadingData *vf14();
     void InitDefaults();
     GameModeLoadingData(int kind, unsigned char flag, ECBase::ECString *name);
