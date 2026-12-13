@@ -17,7 +17,8 @@ static inline __m128 SubtractPosition(__m128 target, __m128 start)
 RootMotion::RootMotion()
     : position(0.0f, 0.0f, 0.0f), baseOrientation(0.0f, 0.0f, 0.0f, 1.0f), currentOrientation(0.0f, 0.0f, 0.0f, 1.0f),
       playRate(0.0f), translationScale(1.0f), yawScale(1.0f), clipTimeMs(0), clip(0), targetPosition(0.0f, 0.0f, 0.0f),
-      targetYaw(0.0f), endTimeMs(0), hasTargetPosition(false), hasTargetYaw(false), runWithoutClip(false), pauseFactor(1.0f)
+      targetYaw(0.0f), endTimeMs(0), hasTargetPosition(false), hasTargetYaw(false), runWithoutClip(false),
+      pauseFactor(1.0f)
 {
 }
 
@@ -71,18 +72,17 @@ void RootMotion::Reset()
 void RootMotion::SetYawScale(float scale)
 {
     yawScale = scale;
-    scale = (float)(scale - 1.0);
-    scale = fabs(scale);
-    if (scale > Math::EPSILON)
+    const float offset = scale - 1.0;
+    if (fabsf(offset) > Math::EPSILON)
     {
         if (clip != 0)
         {
             Quaternion local(0.0f, 0.0f, 0.0f, 1.0f);
             clip->GetGobRotation(clip->GetLengthMs(), &local);
-            float yawT = (float)((yawScale - 1.0) * Quaternion::Yaw(&local));
-            float pitchT = (float)((yawScale - 1.0) * Quaternion::Pitch(&local));
-            float rollT = (float)((yawScale - 1.0) * Quaternion::Roll(local));
-            Quaternion q = Quaternion::FromYawPitchRoll(yawT, pitchT, rollT);
+            const float yawOffset = (yawScale - 1.0) * Quaternion::Yaw(&local);
+            const float pitchOffset = (yawScale - 1.0) * Quaternion::Pitch(&local);
+            const float rollOffset = (yawScale - 1.0) * Quaternion::Roll(local);
+            Quaternion q = Quaternion::FromYawPitchRoll(yawOffset, pitchOffset, rollOffset);
             Quaternion m;
             currentOrientation = *Quaternion::Multiply(&m, q, baseOrientation);
         }
@@ -107,10 +107,10 @@ void RootMotion::AddRotation(const Quaternion *rot)
 bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int dt)
 {
     float ratio;
-    float t = (float)dt;
+    const float elapsedMs = dt;
     bool result = false;
-    int step = (int)(playRate * t * pauseFactor);
-    if (!(step > 0))
+    const int step = static_cast<int>(playRate * elapsedMs * pauseFactor);
+    if (step <= 0)
     {
         return false;
     }
@@ -120,7 +120,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
     {
         if (clipTimeMs < endTimeMs)
         {
-            ratio = (t / (float)(endTimeMs - clipTimeMs));
+            ratio = elapsedMs / (endTimeMs - clipTimeMs);
             if (1.0 < ratio)
             {
                 ratio = 1.0f;
@@ -154,7 +154,8 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
                 float deltaYaw = Quaternion::Yaw(&delta);
                 if (fabs(deltaYaw) > Math::EPSILON)
                 {
-                    baseYaw += (float)(deltaYaw * ratio);
+                    const float yawStep = deltaYaw * ratio;
+                    baseYaw += yawStep;
                     baseOrientation = Quaternion::FromYawPitchRoll(baseYaw, 0.0f, 0.0f);
                 }
             }
