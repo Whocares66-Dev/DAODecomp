@@ -13061,7 +13061,7 @@ bool CCCreature::SetAppearance(CAppearance *requested, bool async, bool flag, bo
                 AddWeaponAnimationTrees(2);
         }
 
-        CAppearance *modelAppearance = (CAppearance *volatile &)requested;
+        CAppearance *modelAppearance = requested;
         if (async)
         {
             pendingAppearance = new CAppearance;
@@ -13071,7 +13071,8 @@ bool CCCreature::SetAppearance(CAppearance *requested, bool async, bool flag, bo
             pendingModelRebuild = rebuild;
             pendingModelPreserve = flag;
         }
-        if (!BuildAppearanceModel(modelAppearance, anim, async, CGameObject_data.Get()))
+        const unsigned int id = CGameObject_data.Get();
+        if (!BuildAppearanceModel(modelAppearance, anim, async, id))
         {
             if (pendingAppearance)
             {
