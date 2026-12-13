@@ -70,9 +70,7 @@ bool Plane::IntersectSegment(const Math::Vector4f *start, const Math::Vector4f *
     {
         endCopy = static_cast<const Math::Vector4f *volatile &>(end);
     }
-    __m128 finish = _mm_load_ps(&endCopy->x);
-    __m128 origin = startCopy->v;
-    s_segmentDir = _mm_sub_ps(finish, origin);
+    s_segmentDir = _mm_sub_ps(_mm_load_ps(&endCopy->x), startCopy->v);
 
     const float *dir = s_segmentDir.m128_f32;
     const double normalY = normal.y;
