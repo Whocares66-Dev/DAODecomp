@@ -18,6 +18,7 @@
 #include "Core/PointerArrayOps.h"
 #include "IRoomLayout.h"
 #include <vector>
+#include <new>
 
 extern template std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 extern template void std::list<unsigned int>::push_back(const unsigned int &);
@@ -362,10 +363,11 @@ void MeleeRing::BuildPlaces()
     {
         do
         {
-            MeleeRing::Place *pl = static_cast<MeleeRing::Place *>(::operator new(sizeof(MeleeRing::Place)));
-            if (pl != 0)
+            Place *pl;
+            void *memory = ::operator new(sizeof(Place));
+            if (memory != 0)
             {
-                pl->slot.Slot::Slot();
+                pl = new (memory) Place;
                 pl->lowCorner = j;
                 pl->highCorner = j + 1;
                 pl->disabled = false;
@@ -381,10 +383,11 @@ void MeleeRing::BuildPlaces()
             places[j++] = pl;
         } while (j < last);
     }
-    MeleeRing::Place *__restrict pl = static_cast<MeleeRing::Place *>(::operator new(sizeof(MeleeRing::Place)));
-    if (pl != 0)
+    Place *pl;
+    void *__restrict memory = ::operator new(sizeof(Place));
+    if (memory != 0)
     {
-        pl->slot.Slot::Slot();
+        pl = new (memory) Place;
         pl->lowCorner = (volatile unsigned int &)count + pl->slot.id;
         pl->highCorner = 0;
         pl->disabled = false;
@@ -777,7 +780,7 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
         unsigned int span = width - 1;
         int direction = 1;
         unsigned int step = 0;
-        unsigned int index;
+        int index;
         volatile unsigned int iteration;
         do
         {
@@ -792,17 +795,11 @@ bool MeleeRing::Claim(Math::Vector4f *out, unsigned int id, unsigned int areaId,
                     return false;
                 if (claim)
                 {
-                    unsigned int half = span >> 1;
-                    index = -(int)half;
-                    if ((int)index <= (int)half)
+                    int half = span >> 1;
+                    for (index = -half; index <= half; ++index)
                     {
-                        do
-                        {
-                            unsigned int slot = WrapPlaceIndex(index + width);
-                            Place *claimedPlace = places[slot];
-                            ++index;
-                            claimedPlace->claimId = id;
-                        } while ((int)index <= (int)half);
+                        unsigned int slot = WrapPlaceIndex(index + width);
+                        places[slot]->claimId = id;
                     }
                     MarkClaimMargin((width - half) - 1, half + 1 + width, id);
                     claimants.push_back(id);
