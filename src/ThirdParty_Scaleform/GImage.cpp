@@ -20,10 +20,11 @@ struct GImageColorMap
 };
 
 // FUNCTION: 0x00419270
-void GImageBase::SetPixelRGBA(SInt xArg, SInt yArg, UInt32 colorArg)
+void GImageBase::SetPixelRGBA(SInt x, SInt y, UInt32 color)
 {
-
-    if ((((UInt)xArg) >= Width) || (((UInt)yArg) >= Height))
+    const UInt column = static_cast<UInt>(x);
+    const UInt line = static_cast<UInt>(y);
+    if (column >= Width || line >= Height)
         return;
     if (Format >= Image_DXT1)
     {
@@ -31,24 +32,24 @@ void GImageBase::SetPixelRGBA(SInt xArg, SInt yArg, UInt32 colorArg)
         return;
     }
 
-    UByte *lineVar = GetScanline(yArg);
-
+    UByte *row = GetScanline(line);
     switch (Format)
     {
-    case Image_ARGB_8888:
-        *(((UInt32 *)lineVar) + xArg) = GByteUtil::LEToSystem(colorArg);
+    case Image_ARGB_8888: {
+        const UInt32 rgba = GByteUtil::LEToSystem(color);
+        memcpy(row + column * sizeof(rgba), &rgba, sizeof(rgba));
         break;
+    }
     case Image_RGB_888:
-
-        *(lineVar + xArg * 3) = (UByte)colorArg & 0xFF;
-        *(lineVar + xArg * 3 + 1) = (UByte)(colorArg >> 8) & 0xFF;
-        *(lineVar + xArg * 3 + 2) = (UByte)(colorArg >> 16) & 0xFF;
+        row[column * 3] = static_cast<UByte>(color);
+        row[column * 3 + 1] = static_cast<UByte>(color >> 8);
+        row[column * 3 + 2] = static_cast<UByte>(color >> 16);
         break;
     case Image_A_8:
-        *(lineVar + xArg) = (UByte)(colorArg >> 24);
+        row[column] = static_cast<UByte>(color >> 24);
         break;
     case Image_L_8:
-        *(lineVar + xArg) = (UByte)colorArg & 0xFF;
+        row[column] = static_cast<UByte>(color);
         break;
     default:
         break;
@@ -60,13 +61,13 @@ UInt GSTDCALL GImageBase::GetBytesPerPixel(ImageFormat format)
 {
     switch (format)
     {
-    case 8:
-    case 9:
-    case 100:
+    case Image_L_8:
+    case Image_A_8:
+    case Image_P_8:
         return 1;
-    case 1:
-        return 4;
-    case 2:
+    case Image_ARGB_8888:
+        return sizeof(UInt32);
+    case Image_RGB_888:
         return 3;
     default:
         return 0;
@@ -74,18 +75,18 @@ UInt GSTDCALL GImageBase::GetBytesPerPixel(ImageFormat format)
 }
 
 // FUNCTION: 0x004193C0
-UInt GImageBase::GetPitch(ImageFormat fmtArg, UInt widthArg)
+UInt GImageBase::GetPitch(ImageFormat format, UInt width)
 {
-    switch (fmtArg)
+    switch (format)
     {
     case Image_A_8:
     case Image_L_8:
     case Image_P_8:
-        return widthArg;
+        return width;
     case Image_ARGB_8888:
-        return widthArg * 4;
+        return width * sizeof(UInt32);
     case Image_RGB_888:
-        return (widthArg * 3 + 3) & ~3;
+        return (width * 3 + 3) & ~3u;
     default:
         break;
     }
@@ -93,119 +94,114 @@ UInt GImageBase::GetPitch(ImageFormat fmtArg, UInt widthArg)
 }
 
 // FUNCTION: 0x00419480
-static bool ConvertScanline(const UByte *srcScanlineArg, UInt srcBitsPerPixelArg, GImage::ImageFormat srcFormatArg,
-                            UInt srcScanlineSizeArg, UByte *dstScanlineArg, UInt dstBitsPerPixelArg,
-                            GImage::ImageFormat dstFormatArg, UInt dstScanlineSizeArg, GImageColorMap *extraInfoArg)
+static bool ConvertScanline(const UByte *src, UInt srcBitsPerPixel, GImage::ImageFormat srcFormat, UInt srcSize,
+                            UByte *dst, UInt dstBitsPerPixel, GImage::ImageFormat dstFormat, UInt dstSize,
+                            GImageColorMap *colorMap)
 {
-    GUNUSED(extraInfoArg);
-
-    UInt srcDeltaVar = srcBitsPerPixelArg / 8;
-    UInt dstDeltaVar = dstBitsPerPixelArg / 8;
-    if (srcFormatArg == GImage::Image_ARGB_8888)
+    const UInt srcStride = srcBitsPerPixel / 8;
+    const UInt dstStride = dstBitsPerPixel / 8;
+    if (srcFormat == GImage::Image_ARGB_8888)
     {
-        if (dstFormatArg == GImage::Image_A_8)
+        if (dstFormat == GImage::Image_A_8)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                dstScanlineArg[jVar] = srcScanlineArg[iVar + 3];
+                dst[dstOffset] = src[srcOffset + 3];
             }
             return true;
         }
-        else if (dstFormatArg == GImage::Image_RGB_888)
+        else if (dstFormat == GImage::Image_RGB_888)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                dstScanlineArg[jVar] = srcScanlineArg[iVar];
-                dstScanlineArg[jVar + 1] = srcScanlineArg[iVar + 1];
-                dstScanlineArg[jVar + 2] = srcScanlineArg[iVar + 2];
+                dst[dstOffset] = src[srcOffset];
+                dst[dstOffset + 1] = src[srcOffset + 1];
+                dst[dstOffset + 2] = src[srcOffset + 2];
             }
             return true;
         }
     }
-    else if (srcFormatArg == GImage::Image_RGB_888)
+    else if (srcFormat == GImage::Image_RGB_888)
     {
-        if (dstFormatArg == GImage::Image_A_8)
+        if (dstFormat == GImage::Image_A_8)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                UByte alphaVar =
-                    UByte((UInt(srcScanlineArg[iVar]) + srcScanlineArg[iVar + 1] + srcScanlineArg[iVar + 2]) / 3);
-                dstScanlineArg[jVar] = alphaVar;
+                UByte alpha = static_cast<UByte>((src[srcOffset] + src[srcOffset + 1] + src[srcOffset + 2]) / 3u);
+                dst[dstOffset] = alpha;
             }
             return true;
         }
-        else if (dstFormatArg == GImage::Image_ARGB_8888)
+        else if (dstFormat == GImage::Image_ARGB_8888)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                dstScanlineArg[jVar] = srcScanlineArg[iVar];
-                dstScanlineArg[jVar + 1] = srcScanlineArg[iVar + 1];
-                dstScanlineArg[jVar + 2] = srcScanlineArg[iVar + 2];
-                dstScanlineArg[jVar + 3] = 0xFF;
+                dst[dstOffset] = src[srcOffset];
+                dst[dstOffset + 1] = src[srcOffset + 1];
+                dst[dstOffset + 2] = src[srcOffset + 2];
+                dst[dstOffset + 3] = 0xFF;
             }
             return true;
         }
     }
-    else if (srcFormatArg == GImage::Image_P_8)
+    else if (srcFormat == GImage::Image_P_8)
     {
-
-        const GImageColorMap *colorMapVar = extraInfoArg;
-        if (dstFormatArg == GImage::Image_A_8)
+        if (dstFormat == GImage::Image_A_8)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                const GImageColorMap::Entry &cmEntryVar = colorMapVar->Entries[srcScanlineArg[iVar]];
-                UByte alphaVar;
-                if (colorMapVar->HasAlpha)
-                    alphaVar = cmEntryVar.A;
+                const GImageColorMap::Entry &entry = colorMap->Entries[src[srcOffset]];
+                UByte alpha;
+                if (colorMap->HasAlpha)
+                    alpha = entry.A;
                 else
-                    alphaVar = UByte((UInt(cmEntryVar.R) + cmEntryVar.G + cmEntryVar.B) / 3);
-                dstScanlineArg[jVar] = alphaVar;
+                    alpha = static_cast<UByte>((entry.R + entry.G + entry.B) / 3u);
+                dst[dstOffset] = alpha;
             }
             return true;
         }
-        else if (dstFormatArg == GImage::Image_RGB_888 || dstFormatArg == GImage::Image_ARGB_8888)
+        else if (dstFormat == GImage::Image_RGB_888 || dstFormat == GImage::Image_ARGB_8888)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                const GImageColorMap::Entry &cmEntryVar = colorMapVar->Entries[srcScanlineArg[iVar]];
-                dstScanlineArg[jVar] = cmEntryVar.R;
-                dstScanlineArg[jVar + 1] = cmEntryVar.G;
-                dstScanlineArg[jVar + 2] = cmEntryVar.B;
-                if (dstFormatArg == GImage::Image_ARGB_8888)
-                    dstScanlineArg[jVar + 3] = cmEntryVar.A;
+                const GImageColorMap::Entry &entry = colorMap->Entries[src[srcOffset]];
+                dst[dstOffset] = entry.R;
+                dst[dstOffset + 1] = entry.G;
+                dst[dstOffset + 2] = entry.B;
+                if (dstFormat == GImage::Image_ARGB_8888)
+                    dst[dstOffset + 3] = entry.A;
             }
             return true;
         }
     }
-    else if (srcFormatArg == GImage::Image_A_8)
+    else if (srcFormat == GImage::Image_A_8)
     {
-        if (dstFormatArg == GImage::Image_RGB_888)
+        if (dstFormat == GImage::Image_RGB_888)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                dstScanlineArg[jVar] = srcScanlineArg[iVar];
-                dstScanlineArg[jVar + 1] = srcScanlineArg[iVar];
-                dstScanlineArg[jVar + 2] = srcScanlineArg[iVar];
+                dst[dstOffset] = src[srcOffset];
+                dst[dstOffset + 1] = src[srcOffset];
+                dst[dstOffset + 2] = src[srcOffset];
             }
             return true;
         }
-        else if (dstFormatArg == GImage::Image_ARGB_8888)
+        else if (dstFormat == GImage::Image_ARGB_8888)
         {
-            for (UInt iVar = 0, jVar = 0; iVar < srcScanlineSizeArg && jVar < dstScanlineSizeArg;
-                 iVar += srcDeltaVar, jVar += dstDeltaVar)
+            for (UInt srcOffset = 0, dstOffset = 0; srcOffset < srcSize && dstOffset < dstSize;
+                 srcOffset += srcStride, dstOffset += dstStride)
             {
-                dstScanlineArg[jVar] = 0xFF;
-                dstScanlineArg[jVar + 1] = 0xFF;
-                dstScanlineArg[jVar + 2] = 0xFF;
-                dstScanlineArg[jVar + 3] = srcScanlineArg[iVar];
+                dst[dstOffset] = 0xFF;
+                dst[dstOffset + 1] = 0xFF;
+                dst[dstOffset + 2] = 0xFF;
+                dst[dstOffset + 3] = src[srcOffset];
             }
             return true;
         }
@@ -213,39 +209,41 @@ static bool ConvertScanline(const UByte *srcScanlineArg, UInt srcBitsPerPixelArg
     return false;
 }
 
-GImage *GImage::ConvertImage(ImageFormat destFormatArg)
+GImage *GImage::ConvertImage(ImageFormat destFormat)
 {
-    UInt wVar = Width;
-    UInt hVar = Height;
+    const UInt width = Width;
+    const UInt height = Height;
 
-    if (Format == destFormatArg)
+    if (Format == destFormat)
     {
         AddRef();
         return this;
     }
 
-    GPtr<GImage> dstImageVar = *GImage::Create(destFormatArg, wVar, hVar);
-    GASSERT(dstImageVar);
+    GPtr<GImage> output = *GImage::Create(destFormat, width, height);
+    GASSERT(output);
 
-    for (UInt yVar = 0; yVar < hVar; yVar++)
+    for (UInt y = 0; y < height; y++)
     {
-        const UByte *srcScanlineVar = GetScanline(yVar);
-        UByte *dstScanlineVar = dstImageVar->GetScanline(yVar);
+        const UByte *src = GetScanline(y);
+        UByte *dst = output->GetScanline(y);
 
-        if (!ConvertScanline(srcScanlineVar, GetBytesPerPixel() * 8, Format, GetPitch(), dstScanlineVar,
-                             dstImageVar->GetBytesPerPixel() * 8, destFormatArg, dstImageVar->GetPitch(), NULL))
+        if (!ConvertScanline(src, GetBytesPerPixel() * 8, Format, GetPitch(), dst, output->GetBytesPerPixel() * 8,
+                             destFormat, output->GetPitch(), NULL))
             return 0;
     }
 
-    dstImageVar->AddRef();
-    return dstImageVar;
+    output->AddRef();
+    return output;
 }
 
 // FUNCTION: 0x00419730
-static const UByte *ParseUInt32(const UByte *bufArg, UInt32 *valArg)
+static const UByte *ParseUInt32(const UByte *cursor, UInt32 *value)
 {
-    *valArg = GByteUtil::LEToSystem(*(UInt32 *)bufArg);
-    return bufArg + 4;
+    UInt32 raw;
+    memcpy(&raw, cursor, sizeof(raw));
+    *value = GByteUtil::LEToSystem(raw);
+    return cursor + sizeof(raw);
 }
 
 struct GImage_DDSFormatDescr
@@ -265,8 +263,8 @@ struct GImage_DDSFormatDescr
 };
 
 // FUNCTION: 0x00419740
-static bool GImage_ParseDDSHeader(GImageBase *imageArg, const UByte *bufArg, const UByte **dataArg,
-                                  GImage_DDSFormatDescr *pDDSFmtArg)
+static bool GImage_ParseDDSHeader(GImageBase *image, const UByte *cursor, const UByte **pixelData,
+                                  GImage_DDSFormatDescr *ddsFormat)
 {
     enum
     {
@@ -291,34 +289,33 @@ static bool GImage_ParseDDSHeader(GImageBase *imageArg, const UByte *bufArg, con
         GFx_DDSD_SRCVBHANDLE = 0x00400000l,
         GFx_DDSD_DEPTH = 0x00800000l
     };
-    UInt32 flagsVar;
-    UInt32 vVar;
-    bufArg = ParseUInt32(bufArg, &flagsVar);
+    UInt32 flags;
+    UInt32 field;
+    cursor = ParseUInt32(cursor, &flags);
 
-    bufArg = ParseUInt32(bufArg, &vVar);
-    if (flagsVar & GFx_DDSD_HEIGHT)
-        imageArg->Height = vVar;
+    cursor = ParseUInt32(cursor, &field);
+    if (flags & GFx_DDSD_HEIGHT)
+        image->Height = field;
 
-    bufArg = ParseUInt32(bufArg, &vVar);
-    if (flagsVar & GFx_DDSD_WIDTH)
-        imageArg->Width = vVar;
-    bufArg = ParseUInt32(bufArg, &vVar);
-    if (flagsVar & GFx_DDSD_PITCH)
-        imageArg->Pitch = vVar;
+    cursor = ParseUInt32(cursor, &field);
+    if (flags & GFx_DDSD_WIDTH)
+        image->Width = field;
+    cursor = ParseUInt32(cursor, &field);
+    if (flags & GFx_DDSD_PITCH)
+        image->Pitch = field;
 
-    bufArg = ParseUInt32(bufArg, &vVar);
+    cursor = ParseUInt32(cursor, &field);
 
-    bufArg = ParseUInt32(bufArg, &vVar);
-    if (flagsVar & GFx_DDSD_MIPMAPCOUNT)
-        imageArg->MipMapCount = vVar;
+    cursor = ParseUInt32(cursor, &field);
+    if (flags & GFx_DDSD_MIPMAPCOUNT)
+        image->MipMapCount = field;
 
-    bufArg += 11 * 4;
+    cursor += 11 * sizeof(UInt32); // reserved header words
 
-    if (flagsVar & GFx_DDSD_PIXELFORMAT)
+    if (flags & GFx_DDSD_PIXELFORMAT)
     {
-
-        bufArg = ParseUInt32(bufArg, &vVar);
-        if (vVar != 32)
+        cursor = ParseUInt32(cursor, &field);
+        if (field != 8 * sizeof(UInt32))
         {
             GASSERT(0);
             return false;
@@ -334,208 +331,206 @@ static bool GImage_ParseDDSHeader(GImageBase *imageArg, const UByte *bufArg, con
             GFx_DDPF_RGB = 0x00000040l,
             GFx_DDPF_COMPRESSED = 0x00000080l
         };
-        UInt32 fflagsVar;
-        bufArg = ParseUInt32(bufArg, &fflagsVar);
-        bufArg = ParseUInt32(bufArg, &vVar);
-        if (fflagsVar & GFx_DDPF_FOURCC)
+        UInt32 pixelFlags;
+        cursor = ParseUInt32(cursor, &pixelFlags);
+        cursor = ParseUInt32(cursor, &field);
+        if (pixelFlags & GFx_DDPF_FOURCC)
         {
-            if (vVar == 0x35545844)
-                imageArg->Format = GImage::Image_DXT5;
-            else if (vVar == 0x33545844)
-                imageArg->Format = GImage::Image_DXT3;
-            else if (vVar == 0x31545844)
-                imageArg->Format = GImage::Image_DXT1;
-            bufArg += 20;
+            if (field == 0x35545844) // DXT5
+                image->Format = GImage::Image_DXT5;
+            else if (field == 0x33545844) // DXT3
+                image->Format = GImage::Image_DXT3;
+            else if (field == 0x31545844) // DXT1
+                image->Format = GImage::Image_DXT1;
+            cursor += 5 * sizeof(UInt32); // RGB bit count and four channel masks
         }
-        else if ((fflagsVar & GFx_DDPF_RGB) || (fflagsVar & GFx_DDPF_ALPHA))
+        else if ((pixelFlags & GFx_DDPF_RGB) || (pixelFlags & GFx_DDPF_ALPHA))
         {
-
-            UInt32 bitCountVar;
-            bufArg = ParseUInt32(bufArg, &bitCountVar);
-            if (pDDSFmtArg)
-                pDDSFmtArg->RGBBitCount = bitCountVar;
-            switch (bitCountVar)
+            UInt32 bitCount;
+            cursor = ParseUInt32(cursor, &bitCount);
+            if (ddsFormat)
+                ddsFormat->RGBBitCount = bitCount;
+            switch (bitCount)
             {
             case 32:
-                imageArg->Format = GImage::Image_ARGB_8888;
+                image->Format = GImage::Image_ARGB_8888;
                 break;
             case 24:
-                imageArg->Format = GImage::Image_RGB_888;
+                image->Format = GImage::Image_RGB_888;
                 break;
             case 8:
-                if (fflagsVar & GFx_DDPF_ALPHA)
+                if (pixelFlags & GFx_DDPF_ALPHA)
                 {
-                    imageArg->Format = GImage::Image_A_8;
+                    image->Format = GImage::Image_A_8;
                     break;
                 }
             default:
                 GASSERT(0);
             }
-            if (!(flagsVar & GFx_DDSD_PITCH))
-                imageArg->Pitch = imageArg->Width * (bitCountVar / 8);
+            if (!(flags & GFx_DDSD_PITCH))
+                image->Pitch = image->Width * (bitCount / 8);
 
-            bufArg = ParseUInt32(bufArg, &vVar);
-            if (pDDSFmtArg)
-                pDDSFmtArg->RBitMask = vVar;
-            bufArg = ParseUInt32(bufArg, &vVar);
-            if (pDDSFmtArg)
-                pDDSFmtArg->GBitMask = vVar;
-            bufArg = ParseUInt32(bufArg, &vVar);
-            if (pDDSFmtArg)
-                pDDSFmtArg->BBitMask = vVar;
-            bufArg = ParseUInt32(bufArg, &vVar);
-            if (pDDSFmtArg && (fflagsVar & GFx_DDPF_ALPHAPIXELS))
+            cursor = ParseUInt32(cursor, &field);
+            if (ddsFormat)
+                ddsFormat->RBitMask = field;
+            cursor = ParseUInt32(cursor, &field);
+            if (ddsFormat)
+                ddsFormat->GBitMask = field;
+            cursor = ParseUInt32(cursor, &field);
+            if (ddsFormat)
+                ddsFormat->BBitMask = field;
+            cursor = ParseUInt32(cursor, &field);
+            if (ddsFormat && (pixelFlags & GFx_DDPF_ALPHAPIXELS))
             {
-                pDDSFmtArg->ABitMask = vVar;
-                pDDSFmtArg->HasAlpha = true;
+                ddsFormat->ABitMask = field;
+                ddsFormat->HasAlpha = true;
             }
 
-            if (vVar == 0 && bitCountVar == 32)
+            if (field == 0 && bitCount == 32)
             {
                 GASSERT(0);
             }
         }
-        GASSERT(imageArg->Format != GImage::Image_None);
-        if (imageArg->Format == GImage::Image_None)
+        GASSERT(image->Format != GImage::Image_None);
+        if (image->Format == GImage::Image_None)
             return false;
     }
     else
-        bufArg += 32;
-    bufArg += 16;
-    bufArg += 4;
-    if (dataArg)
-        *dataArg = bufArg;
+        cursor += 8 * sizeof(UInt32); // pixel format
+    cursor += 5 * sizeof(UInt32);     // capabilities and the reserved word
+    if (pixelData)
+        *pixelData = cursor;
     return true;
 }
 
 // FUNCTION: 0x00419920
-UByte GFASTCALL GFx_CalcShiftByMask(UInt32 maskArg)
+UByte GFASTCALL GFx_CalcShiftByMask(UInt32 mask)
 {
-    UInt shiftsVar = 0;
+    UInt shift = 0;
 
-    if (maskArg == 0)
+    if (mask == 0)
         return 0;
 
-    if ((maskArg & 0xFFFFFFu) == 0)
+    if ((mask & 0xFFFFFFu) == 0)
     {
-        maskArg >>= 24;
-        shiftsVar += 24;
+        mask >>= 24;
+        shift += 24;
     }
-    else if ((maskArg & 0xFFFFu) == 0)
+    else if ((mask & 0xFFFFu) == 0)
     {
-        maskArg >>= 16;
-        shiftsVar += 16;
+        mask >>= 16;
+        shift += 16;
     }
-    else if ((maskArg & 0xFFu) == 0)
+    else if ((mask & 0xFFu) == 0)
     {
-        maskArg >>= 8;
-        shiftsVar += 8;
+        mask >>= 8;
+        shift += 8;
     }
-    while ((maskArg & 1) == 0)
+    while ((mask & 1) == 0)
     {
-        maskArg >>= 1;
-        ++shiftsVar;
+        mask >>= 1;
+        ++shift;
     }
-    return UByte(shiftsVar);
+    return static_cast<UByte>(shift);
 }
 
 // Computes the byte size of a mipmap level for the given image format and
 // dimensions.
 // FUNCTION: 0x00419970
-UInt GImageBase::GetMipMapLevelSize(ImageFormat formatArg, UInt wArg, UInt hArg)
+UInt GImageBase::GetMipMapLevelSize(ImageFormat format, UInt width, UInt height)
 {
-    UInt levelSizeVar;
-    if (formatArg == Image_DXT1)
-        levelSizeVar = GTL::gmax(1u, (wArg + 3) / 4) * GTL::gmax(1u, (hArg + 3) / 4) * 8;
-    else if (formatArg >= Image_DXT3 && formatArg <= Image_DXT5)
-        levelSizeVar = GTL::gmax(1u, (wArg + 3) / 4) * GTL::gmax(1u, (hArg + 3) / 4) * 16;
+    UInt levelSize;
+    if (format == Image_DXT1)
+        levelSize = GTL::gmax(1u, (width + 3) / 4) * GTL::gmax(1u, (height + 3) / 4) * 8;
+    else if (format >= Image_DXT3 && format <= Image_DXT5)
+        levelSize = GTL::gmax(1u, (width + 3) / 4) * GTL::gmax(1u, (height + 3) / 4) * 16;
     else
-        levelSizeVar = GetPitch(formatArg, wArg) * hArg;
-    return levelSizeVar;
+        levelSize = GetPitch(format, width) * height;
+    return levelSize;
 }
 
 // FUNCTION: 0x00419A00
-UByte *GImageBase::GetMipLevelData(UInt levelArg, UInt *widthArg, UInt *heightArg, UInt *pitchArg)
+UByte *GImageBase::GetMipLevelData(UInt level, UInt *outWidth, UInt *outHeight, UInt *outPitch)
 {
-    if (levelArg > MipMapCount)
+    if (level > MipMapCount)
         return 0;
-    if (levelArg == 0)
+    if (level == 0)
     {
-        if (widthArg)
-            *widthArg = UInt(Width);
-        if (heightArg)
-            *heightArg = UInt(Height);
-        if (pitchArg)
-            *pitchArg = UInt(Pitch);
+        if (outWidth)
+            *outWidth = Width;
+        if (outHeight)
+            *outHeight = Height;
+        if (outPitch)
+            *outPitch = Pitch;
         return pData;
     }
 
-    UInt32 wVar = Width;
-    UInt32 hVar = Height;
-    UByte *levelDataVar = pData;
-    for (UInt iVar = 0; iVar < levelArg; ++iVar)
+    UInt32 width = Width;
+    UInt32 height = Height;
+    UByte *levelData = pData;
+    for (UInt i = 0; i < level; ++i)
     {
-        levelDataVar += GetMipMapLevelSize(Format, wVar, hVar);
-        wVar = GTL::gmax(UInt32(1), wVar / 2);
-        hVar = GTL::gmax(UInt32(1), hVar / 2);
+        levelData += GetMipMapLevelSize(Format, width, height);
+        width = GTL::gmax(UInt32(1), width / 2);
+        height = GTL::gmax(UInt32(1), height / 2);
     }
-    if (widthArg)
-        *widthArg = UInt(wVar);
-    if (heightArg)
-        *heightArg = UInt(hVar);
-    if (pitchArg)
-        *pitchArg = UInt(GetPitch(Format, wVar));
-    GASSERT(levelDataVar < (pData + DataSize));
-    if (levelDataVar < (pData + DataSize))
-        return levelDataVar;
-    return NULL;
+    if (outWidth)
+        *outWidth = width;
+    if (outHeight)
+        *outHeight = height;
+    if (outPitch)
+        *outPitch = GetPitch(Format, width);
+    GASSERT(levelData < (pData + DataSize));
+    return levelData < pData + DataSize ? levelData : 0;
 }
 
 // FUNCTION: 0x00419AD0
-bool PostProcessUDDSData(GImage *imageArg, const GImage_DDSFormatDescr &ddsFmtArg)
+bool PostProcessUDDSData(GImage *image, const GImage_DDSFormatDescr &ddsFormat)
 {
-    if (!imageArg->IsDataCompressed() &&
-        (imageArg->Format == GImage::Image_ARGB_8888 || imageArg->Format == GImage::Image_RGB_888))
+    if (!image->IsDataCompressed() &&
+        (image->Format == GImage::Image_ARGB_8888 || image->Format == GImage::Image_RGB_888))
     {
-        UByte shiftRVar = UByte(GFx_CalcShiftByMask(ddsFmtArg.RBitMask));
-        UByte shiftGVar = UByte(GFx_CalcShiftByMask(ddsFmtArg.GBitMask));
-        UByte shiftBVar = UByte(GFx_CalcShiftByMask(ddsFmtArg.BBitMask));
-        UByte shiftAVar = UByte(GFx_CalcShiftByMask(ddsFmtArg.ABitMask));
+        const UByte redShift = GFx_CalcShiftByMask(ddsFormat.RBitMask);
+        const UByte greenShift = GFx_CalcShiftByMask(ddsFormat.GBitMask);
+        const UByte blueShift = GFx_CalcShiftByMask(ddsFormat.BBitMask);
+        const UByte alphaShift = GFx_CalcShiftByMask(ddsFormat.ABitMask);
 
-        for (UInt curlevelVar = 0; curlevelVar < imageArg->MipMapCount; ++curlevelVar)
+        for (UInt level = 0; level < image->MipMapCount; ++level)
         {
-            UInt wVar, hVar;
-            UInt itchVar;
-            UByte *imgDataVar = imageArg->GetMipLevelData(curlevelVar, &wVar, &hVar, &itchVar);
-            GASSERT(imgDataVar);
-            if (!imgDataVar)
+            UInt width, height;
+            UInt pitch;
+            UByte *levelData = image->GetMipLevelData(level, &width, &height, &pitch);
+            GASSERT(levelData);
+            if (!levelData)
                 return false;
-            for (UInt yVar = 0; yVar < hVar; yVar++)
+            for (UInt y = 0; y < height; y++)
             {
-                UByte *pVar = imgDataVar + itchVar * yVar;
-                if (imageArg->Format == GImage::Image_RGB_888)
+                UByte *row = levelData + pitch * y;
+                if (image->Format == GImage::Image_RGB_888)
                 {
-                    for (UInt xVar = 0, wxVar = wVar * 3; xVar < wxVar; xVar += 3)
+                    for (UInt offset = 0, rowBytes = width * 3; offset < rowBytes; offset += 3)
                     {
-                        UInt32 valVar = pVar[xVar + 0] | (UInt32(pVar[xVar + 1]) << 8) | (UInt32(pVar[xVar + 2]) << 16);
-                        pVar[xVar + 2] = UByte((valVar >> shiftBVar) & 0xFF);
-                        pVar[xVar + 1] = UByte((valVar >> shiftGVar) & 0xFF);
-                        pVar[xVar + 0] = UByte((valVar >> shiftRVar) & 0xFF);
+                        const UInt32 pixel = row[offset] | (static_cast<UInt32>(row[offset + 1]) << 8) |
+                                             (static_cast<UInt32>(row[offset + 2]) << 16);
+                        row[offset + 2] = static_cast<UByte>(pixel >> blueShift);
+                        row[offset + 1] = static_cast<UByte>(pixel >> greenShift);
+                        row[offset] = static_cast<UByte>(pixel >> redShift);
                     }
                 }
-                else if (imageArg->Format == GImage::Image_ARGB_8888)
+                else if (image->Format == GImage::Image_ARGB_8888)
                 {
-                    for (UInt xVar = 0, wxVar = wVar * 4; xVar < wxVar; xVar += 4)
+                    for (UInt offset = 0, rowBytes = width * 4; offset < rowBytes; offset += 4)
                     {
-                        UInt32 valVar = pVar[xVar + 0] | (UInt32(pVar[xVar + 1]) << 8) |
-                                        (UInt32(pVar[xVar + 2]) << 16) | (UInt32(pVar[xVar + 3]) << 24);
-                        pVar[xVar + 2] = UByte((valVar >> shiftBVar) & 0xFF);
-                        pVar[xVar + 1] = UByte((valVar >> shiftGVar) & 0xFF);
-                        pVar[xVar + 0] = UByte((valVar >> shiftRVar) & 0xFF);
-                        if (ddsFmtArg.HasAlpha)
-                            pVar[xVar + 3] = UByte((valVar >> shiftAVar) & 0xFF);
+                        const UInt32 pixel = row[offset] | (static_cast<UInt32>(row[offset + 1]) << 8) |
+                                             (static_cast<UInt32>(row[offset + 2]) << 16) |
+                                             (static_cast<UInt32>(row[offset + 3]) << 24);
+                        row[offset + 2] = static_cast<UByte>(pixel >> blueShift);
+                        row[offset + 1] = static_cast<UByte>(pixel >> greenShift);
+                        row[offset] = static_cast<UByte>(pixel >> redShift);
+                        if (ddsFormat.HasAlpha)
+                            row[offset + 3] = static_cast<UByte>(pixel >> alphaShift);
                         else
-                            pVar[xVar + 3] = 0xFF;
+                            row[offset + 3] = 0xFF;
                     }
                 }
             }
@@ -554,7 +549,7 @@ GImageBase::GImageBase(const GImageBase &src)
 {
     if (src.pData)
     {
-        pData = (UByte *)GMemory::Alloc(src.DataSize);
+        pData = static_cast<UByte *>(GMemory::Alloc(src.DataSize));
         if (pData)
         {
             DataSize = src.DataSize;
@@ -582,13 +577,13 @@ GImageBase::GImageBase(const GImageBase &src)
 // FUNCTION: 0x00419F20
 GImage *__stdcall GImage::Create(ImageFormat format, UInt32 width, UInt32 height)
 {
-    GImage *p = new GImage(format, width, height);
-    if (!p->pData || !width || !height)
+    GImage *image = new GImage(format, width, height);
+    if (!image->pData || !width || !height)
     {
-        p->Release();
-        p = 0;
+        image->Release();
+        return 0;
     }
-    return p;
+    return image;
 }
 
 // FUNCTION: 0x00419F80
@@ -711,69 +706,69 @@ GImage *__stdcall GImage::ReadTga(GFile *in, ImageFormat destFormat)
         }
     }
 
-    GPtr<GImage> pimage = *GImage::Create(destFormat, width, height);
-    if (pimage)
+    GPtr<GImage> image = *GImage::Create(destFormat, width, height);
+    if (image)
     {
-        UByte *pscanline = 0;
-        UByte scanlineBuf[16384];
-        if (UInt(srcScanlineSize) > sizeof(scanlineBuf))
-            pscanline = (UByte *)GALLOC(srcScanlineSize);
+        UByte *srcRow = 0;
+        UByte rowBuffer[16384];
+        if (static_cast<UInt>(srcScanlineSize) > sizeof(rowBuffer))
+            srcRow = static_cast<UByte *>(GALLOC(srcScanlineSize));
         else
-            pscanline = scanlineBuf;
+            srcRow = rowBuffer;
 
         int dstY = (imageDescriptor & 0x20) ? 0 : height - 1;
         UInt y;
         for (y = 0; y < height; y++)
         {
-            UByte *pdstScanline = pimage->GetScanline(GTL::gabs(dstY));
-            UByte *pbuf;
+            UByte *dstRow = image->GetScanline(GTL::gabs(dstY));
+            UByte *row;
             if (srcFormat == destFormat)
-                pbuf = pdstScanline;
+                row = dstRow;
             else
-                pbuf = pscanline;
-            if (in->Read(pbuf, srcScanlineSize) != srcScanlineSize)
+                row = srcRow;
+            if (in->Read(row, srcScanlineSize) != srcScanlineSize)
                 break;
 
             if (srcFormat == Image_ARGB_8888)
             {
                 for (UInt x = 0, end = width * 4; x < end; x += 4)
                 {
-                    UByte tmp = pbuf[x];
-                    pbuf[x] = pbuf[x + 2];
-                    pbuf[x + 2] = tmp;
+                    UByte blue = row[x];
+                    row[x] = row[x + 2];
+                    row[x + 2] = blue;
                 }
             }
             else if (srcFormat == Image_RGB_888)
             {
                 for (UInt x = 0, end = width * 3; x < end; x += 3)
                 {
-                    UByte tmp = pbuf[x];
-                    pbuf[x] = pbuf[x + 2];
-                    pbuf[x + 2] = tmp;
+                    UByte blue = row[x];
+                    row[x] = row[x + 2];
+                    row[x + 2] = blue;
                 }
             }
             else if (destFormat == Image_P_8)
             {
-                pimage->ColorMap.resize(colorMap.NumEntries);
+                image->ColorMap.resize(colorMap.NumEntries);
                 for (UInt i = 0; i < colorMap.NumEntries; ++i)
-                    pimage->ColorMap[i].SetRGBA(colorMap.Entries[i].R, colorMap.Entries[i].G, colorMap.Entries[i].B,
-                                                colorMap.Entries[i].A);
+                    image->ColorMap[i].SetRGBA(colorMap.Entries[i].R, colorMap.Entries[i].G, colorMap.Entries[i].B,
+                                               colorMap.Entries[i].A);
             }
             if (srcFormat != destFormat)
             {
-                if (!ConvertScanline(pscanline, bitsPerPixel, srcFormat, srcScanlineSize, pdstScanline, dstBitsPerPixel,
+                if (!ConvertScanline(srcRow, bitsPerPixel, srcFormat, srcScanlineSize, dstRow, dstBitsPerPixel,
                                      destFormat, dstScanlineSize, &colorMap))
                     break;
             }
             --dstY;
         }
-        if (pscanline && pscanline != scanlineBuf)
-            GFREE(pscanline);
+        if (srcRow && srcRow != rowBuffer)
+            GFREE(srcRow);
         if (y < height)
             return 0;
     }
-    pimage->AddRef();
-    return pimage;
+    image->AddRef();
+    return image;
 }
 
 // FUNCTION: 0x0041A5B0
@@ -808,64 +803,64 @@ GImage *GSTDCALL GImage::ReadJpeg(GFile *in)
 }
 
 // FUNCTION: 0x0041A660
-GImage *GImage::ReadDDS(GFile *inArg)
+GImage *GImage::ReadDDS(GFile *in)
 {
-    if (!inArg->IsValid())
-        return false;
-
-    GImageBase imageBaseVar;
-    GImage *imageVar = 0;
-
-    SInt fileSizeVar = inArg->GetLength();
-    UInt32 fourccVar = inArg->ReadUInt32();
-    if (fourccVar != 0x20534444)
+    if (!in->IsValid())
         return 0;
 
-    UInt32 szVar = inArg->ReadUInt32();
-    if (szVar != 124)
-        return 0;
-    UByte bufVar[256];
-    if (inArg->Read(bufVar, 120) != 120)
-        return 0;
-
-    imageBaseVar.ClearImageBase();
-    GImage_DDSFormatDescr ddsFmtVar;
-    if (!GImage_ParseDDSHeader(&imageBaseVar, bufVar, 0, &ddsFmtVar))
+    GImageBase header;
+    const SInt fileSize = in->GetLength();
+    const UInt32 signature = in->ReadUInt32();
+    if (signature != 0x20534444) // "DDS "
         return 0;
 
-    if ((imageVar = new GImage()) == 0)
+    const UInt32 headerSize = in->ReadUInt32();
+    if (headerSize != 124)
         return 0;
-    imageVar->Format = imageBaseVar.Format;
-    imageVar->Height = imageBaseVar.Height;
-    imageVar->Width = imageBaseVar.Width;
-    imageVar->Pitch = imageBaseVar.Pitch;
-    imageVar->MipMapCount = imageBaseVar.MipMapCount;
+    UByte buffer[256];
+    const SInt remaining = headerSize - sizeof(headerSize);
+    if (in->Read(buffer, remaining) != remaining)
+        return 0;
 
-    SInt dataSizeVar = fileSizeVar - inArg->Tell();
-    UByte *dataVar = (UByte *)GALLOC(dataSizeVar);
-    if (!dataVar)
+    header.ClearImageBase();
+    GImage_DDSFormatDescr ddsFormat;
+    if (!GImage_ParseDDSHeader(&header, buffer, 0, &ddsFormat))
+        return 0;
+
+    GImage *image = new GImage();
+    if (!image)
+        return 0;
+    image->Format = header.Format;
+    image->Height = header.Height;
+    image->Width = header.Width;
+    image->Pitch = header.Pitch;
+    image->MipMapCount = header.MipMapCount;
+
+    const SInt dataSize = fileSize - in->Tell();
+    UByte *data = static_cast<UByte *>(GALLOC(dataSize));
+    if (!data)
     {
-        imageVar->Release();
+        image->Release();
         return 0;
     }
 
-    if (inArg->Read(dataVar, dataSizeVar) != dataSizeVar)
+    if (in->Read(data, dataSize) != dataSize)
     {
-        imageVar->Release();
-        GFREE(dataVar);
+        image->Release();
+        GFREE(data);
         return 0;
     }
 
-    imageVar->pData = dataVar;
-    imageVar->DataSize = dataSizeVar;
+    image->pData = data;
+    image->DataSize = dataSize;
 
-    if (!PostProcessUDDSData(imageVar, ddsFmtVar))
+    if (!PostProcessUDDSData(image, ddsFormat))
     {
-        imageVar->Release();
+        image->Release();
         return 0;
     }
 
-    return imageVar;
+    return image;
 }
 
 // From src/ThirdParty_Scaleform/0x00419E20_GImage_GImage.cpp
@@ -887,7 +882,7 @@ GImage::GImage(ImageFormat format, UInt32 width, UInt32 height)
 {
     Pitch = GetPitch(format, width);
     DataSize = GetMipMapLevelSize(format, width, height);
-    pData = (UByte *)GMemory::Alloc(DataSize);
+    pData = static_cast<UByte *>(GMemory::Alloc(DataSize));
     if (pData)
     {
         Format = format;
