@@ -181,8 +181,7 @@ float g_debugSpeedTreeWorldTime;
 
 using namespace SpeedTree;
 
-// VC8 calls these vector members out of line.
-template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
+// VC8 calls resize out of line.
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
 extern template void std::vector<Math::VectorUA4f>::resize(size_type); // 0x0046C420
 
@@ -2721,7 +2720,7 @@ bool SpeedTreeForest::HasNoInstances()
             ModelGroup *g = GetModelGroupAt(index);
             if (g != 0)
             {
-                if (!g->instances.empty())
+                if (!g->instances.IsEmpty())
                     return false;
             }
             index = index + 1;
@@ -4050,7 +4049,7 @@ void SpeedTreeForest::UpdateLods()
     {
         batch = arr[i];
         UpdateGroupLods(batch);
-        if (!batch->pendingInstances.empty())
+        if (!batch->pendingInstances.IsEmpty())
             allEmpty = false;
     }
     if (!allEmpty)

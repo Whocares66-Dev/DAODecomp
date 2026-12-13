@@ -45,8 +45,6 @@ extern unsigned int g_materialApplyGeneration;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
-template __declspec(noinline) bool std::vector<char *>::empty() const;
-
 typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
 
 // The vector's size and checked start as the exe's inline code computes them.
@@ -981,7 +979,7 @@ unsigned int __cdecl Graphics::MaterialPass::AllocParameterBytes(unsigned int by
 void __cdecl Graphics::MaterialPass::ResetParameterPool()
 {
     s_parameterPoolUsed = 0;
-    if (!s_parameterPoolFullBlocks.empty())
+    if (!s_parameterPoolFullBlocks.IsEmpty())
     {
         unsigned int n = s_parameterPoolFullBlocks.InlineSize();
         for (unsigned int i = 0; i < n; ++i)
