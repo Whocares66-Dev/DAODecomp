@@ -230,6 +230,7 @@ void GuiFSCommand::LoadModule(GuiMovie *movie, const char *text)
     {
         ECBase::ECString moduleName(text);
         ECBase::ECString screenName(movie->name);
+        bool sendTelemetry;
         if (screenName.EqualsNoCase(L"startmenu2"))
         {
             if (moduleName.EqualsNoCase(L"single player") && LoadModule_IsAddInEnabled(L"DAO_PRC_EP_1"))
@@ -237,12 +238,13 @@ void GuiFSCommand::LoadModule(GuiMovie *movie, const char *text)
                 Messages::Send(&PushGUIScreenMessage(L"NewGame"), g_clientExoApp->GetGUISystem());
                 return;
             }
-            goto sendTelemetry;
+            sendTelemetry = true;
         }
-        else if (screenName.EqualsNoCase(L"ep1_NewGame"))
+        else
+            sendTelemetry = screenName.EqualsNoCase(L"ep1_NewGame");
+        if (sendTelemetry)
         {
-        sendTelemetry:
-            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MCOP', text, false);
+            EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MCOP', text, 0);
         }
     }
     g_clientExoApp->LoadModule(text, false);
@@ -418,25 +420,23 @@ void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, i
 }
 
 // FUNCTION: 0x0051C660
-void GuiExternal::SendTelemetryInfo(GuiMovie *, const GFxValue *args, unsigned int mode)
+void GuiExternal::SendTelemetryInfo(GuiMovie *, const GFxValue *args, unsigned int argc)
 {
-    if (mode == 3 && EclipseGame::Get() != 0)
+    if (argc == 3 && EclipseGame::Get() != 0)
     {
-        unsigned int x;
-        unsigned int y;
-        char bufA[sizeof(x)];
-        char bufB[sizeof(y)];
-        const char *pa = args[0].GetString();
-        strncpy(bufA, pa, sizeof(bufA));
-        const char *pb = args[1].GetString();
-        strncpy(bufB, pb, sizeof(bufB));
-        memcpy(&x, bufA, sizeof(x));
-        memcpy(&y, bufB, sizeof(y));
-        Endian::SwapUInt32(&x);
-        Endian::SwapUInt32(&y);
-        const char *pc = args[2].GetString();
-        ECBase::ECString s(pc);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(x, y, s, 0);
+        // Telemetry tags are big-endian four-character codes, padded with zeros.
+        unsigned int category;
+        unsigned int event;
+        char categoryBytes[sizeof(category)];
+        char eventBytes[sizeof(event)];
+        strncpy(categoryBytes, args[0].GetString(), sizeof(categoryBytes));
+        strncpy(eventBytes, args[1].GetString(), sizeof(eventBytes));
+        memcpy(&category, categoryBytes, sizeof(category));
+        memcpy(&event, eventBytes, sizeof(event));
+        Endian::SwapUInt32(&category);
+        Endian::SwapUInt32(&event);
+        ECBase::ECString text(args[2].GetString());
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(category, event, text, 0);
     }
 }
 
