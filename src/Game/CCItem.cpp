@@ -42,6 +42,7 @@
 #include "CAppearance.h"
 #include "CExoGFF.h"
 #include "Gff4/FieldIds.h"
+#include "Gff4/FieldTypeCode.h"
 #include "Game/ScriptConstants.h"
 #include "SaveSchema.h"
 #include "NoWinClassMacros.h"
@@ -1769,7 +1770,7 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
         }
 
         Gff4::Field *field = source->GetField(Gff4::FieldId::ItemSubitemsResRefs);
-        if (field && (field->typeWord & 0xFFFF) == 14)
+        if (field && (field->typeWord & 0xffffu) == Gff4::kFieldTypeString)
         {
             Gff4::BlockRef runeList;
             source->GetStructFieldRef(&runeList, Gff4::FieldId::ItemSubitemsResRefs);
@@ -1777,23 +1778,14 @@ int CCItem::LoadFromStruct(Gff4::BlockRef *source)
             {
                 unsigned count = runeList.GetListCount();
                 ECBase::ECDynArray<unsigned> *slots = runeSlots.GetValueAddress();
-                unsigned size;
-                if (!slots->RawFirst())
-                {
-                    size = 0;
-                }
-                else
-                {
-                    size = slots->InlineSize();
-                }
-                if (count > size)
+                if (count > slots->size())
                 {
                     slots->Resize(count, ~0u);
                 }
                 for (unsigned i = 0; i < count; ++i)
                 {
                     ECBase::ECString name = runeList.GetListElementString(i);
-                    if (name.size())
+                    if (!name.empty())
                     {
                         CCItem *rune = CreateFromTemplate(ResRef(name), "");
                         if (rune)
