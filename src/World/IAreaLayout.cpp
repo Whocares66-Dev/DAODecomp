@@ -406,6 +406,13 @@ static inline float ReadFloatId(Gff4::StructReader &reader, unsigned int id)
 
 // FUNCTION: 0x005D11B0 std::vector<Math::CollisionOutputParameter>::resize(unsigned int, Math::CollisionOutputParameter)
 
+static inline Gff4::ListReader ReadRoomList(Gff4::StructReader &reader)
+{
+    Gff4::ListReader list;
+    reader.ReadListById(&list, Gff4::FieldId::EnvAreaRoomList);
+    return list;
+}
+
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
 {
@@ -471,8 +478,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
         if (!ia0 || !ia4 || fa8 == 0.0f || fac == 0.0f)
             return false;
 
-        Gff4::ListReader list;
-        reader.ReadListById(&list, Gff4::FieldId::EnvAreaRoomList);
+        Gff4::ListReader list = ReadRoomList(reader);
         int cells = ia0 * ia4;
         int count = Gff4::ListCount(list);
         int i = 0;
@@ -520,8 +526,7 @@ bool IAreaLayout::Load(ECBase::ECString *name, int arg2)
     else
     {
         layoutType = 2;
-        Gff4::ListReader list;
-        reader.ReadListById(&list, Gff4::FieldId::EnvAreaRoomList);
+        Gff4::ListReader list = ReadRoomList(reader);
         unsigned int count = Gff4::ListCount(list);
         if (rooms.Size() > 0)
             rooms.DeleteAll();
