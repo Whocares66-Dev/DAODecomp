@@ -17,7 +17,7 @@ class FeslAriesConnectionListener
     FeslAriesConnectionListener()
     {
     }
-    virtual __forceinline ~FeslAriesConnectionListener()
+    virtual ~FeslAriesConnectionListener()
     {
     }
     virtual void OnConnected() = 0;
@@ -29,11 +29,10 @@ class FeslAriesConnectionListener
 struct FeslAriesPacket
 {
     // The inline construction in 0x0042F420: the scalars, then the field list.
-    __forceinline FeslAriesPacket() : type(0), subtype(0), payload(0), size(0), encrypted(0)
+    FeslAriesPacket() : type(0), subtype(0), payload(0), size(0), encrypted(0)
     {
     }
-    __forceinline FeslAriesPacket(unsigned type, unsigned subtype)
-        : type(type), subtype(subtype), payload(0), size(0), encrypted(0)
+    FeslAriesPacket(unsigned type, unsigned subtype) : type(type), subtype(subtype), payload(0), size(0), encrypted(0)
     {
     }
     ~FeslAriesPacket()
@@ -76,7 +75,7 @@ class AriesConnection : public AriesTransport
     virtual void FUN_00426AD0();                             // 0x00426AD0
 
     // The deleting destructor (0x00426CF0) frees through the FESL allocator.
-    static __forceinline void operator delete(void *memory)
+    static void operator delete(void *memory)
     {
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
