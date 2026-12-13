@@ -388,18 +388,17 @@ void GameModeCutscene::Enter()
     ActivateInputMode(0, L"GameModeCutscene");
 }
 
-inline unsigned int &ArrayAt(ECBase::ECDynArray<unsigned int> &a, unsigned int i)
+inline ObjectId &ArrayAt(ECBase::ECDynArray<ObjectId> &ids, unsigned int index)
 {
-    if (i < a.size())
+    if (index < ids.size())
     {
-        if (!(i < a.size()))
+        if (!(index < ids.size()))
             _invalid_parameter_noinfo();
-        unsigned int *result = a.RawFirst();
+        ObjectId *first = ids.RawFirst();
         _ReadWriteBarrier();
-        result += i;
-        return *result;
+        return first[index];
     }
-    return ECBase::ECDynArray<unsigned int>::s_default;
+    return ECBase::ECDynArray<ObjectId>::s_default;
 }
 
 // FUNCTION: 0x00692C60
@@ -421,20 +420,12 @@ void GameModeCutscene::Update(float dt)
                     {
                         scene->SetFocusObject(obj);
                     }
-                    unsigned int count = area->soundObjectIds.size();
-                    unsigned int i = 0;
-                    if (i < count)
+                    const unsigned int count = area->soundObjectIds.size();
+                    for (unsigned int i = 0; i < count; ++i)
                     {
-                        do
-                        {
-                            unsigned int *q = &ArrayAt(area->soundObjectIds, i);
-                            CCObject *o = g_clientExoApp->GetObjectById(*q);
-                            if (o != 0 && o->AsSoundObject() != 0)
-                            {
-                                o->AIUpdate(dt);
-                            }
-                            ++i;
-                        } while (i < count);
+                        CCObject *object = g_clientExoApp->GetObjectById(ArrayAt(area->soundObjectIds, i));
+                        if (object && object->AsSoundObject())
+                            object->AIUpdate(dt);
                     }
                 }
             }
