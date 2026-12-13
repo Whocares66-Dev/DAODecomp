@@ -1309,6 +1309,19 @@ void GFxMovieRoot::UpdateViewport()
         DirtyFlag = true;
 }
 
+static inline const GFxKeyEvent &UpdateKeyboardState(const GFxEvent &event, GFxKeyboardState *keyboard, bool down)
+{
+    const GFxKeyEvent &key = static_cast<const GFxKeyEvent &>(event);
+    if (keyboard)
+    {
+        if (down)
+            keyboard->SetKeyDown(key.KeyCode, key.AsciiCode, key.SpecialKeysState);
+        else
+            keyboard->SetKeyUp(key.KeyCode, key.AsciiCode, key.SpecialKeysState);
+    }
+    return key;
+}
+
 // FUNCTION: 0x009503F0
 UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
 {
@@ -1322,7 +1335,7 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
         pKeyboardState->SetKeyToggled(GFxKey::ScrollLock, event.SpecialKeysState.IsScrollToggled());
     }
 
-    int type = event.Type;
+    const GFxEvent::EventType type = event.Type;
     if (type == GFxEvent::SetFocus)
     {
         OnMovieFocus(true);
@@ -1370,19 +1383,15 @@ UInt GFxMovieRoot::HandleEvent(const GFxEvent &event)
         break;
     }
     case GFxEvent::KeyDown: {
-        const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
-        if (pKeyboardState)
-            pKeyboardState->SetKeyDown(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
-        InputEventsQueue.PushKeyDown(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
-        if (ke.WcharCode >= 32 && ke.WcharCode != 127)
-            InputEventsQueue.PushCharacter(ke.WcharCode);
+        const GFxKeyEvent &key = UpdateKeyboardState(event, pKeyboardState, true);
+        InputEventsQueue.PushKeyDown(key.KeyCode, key.AsciiCode, key.SpecialKeysState);
+        if (key.WcharCode >= 32 && key.WcharCode != 127)
+            InputEventsQueue.PushCharacter(key.WcharCode);
         return HE_Completed;
     }
     case GFxEvent::KeyUp: {
-        const GFxKeyEvent &ke = static_cast<const GFxKeyEvent &>(event);
-        if (pKeyboardState)
-            pKeyboardState->SetKeyUp(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
-        InputEventsQueue.PushKeyUp(ke.KeyCode, ke.AsciiCode, ke.SpecialKeysState);
+        const GFxKeyEvent &key = UpdateKeyboardState(event, pKeyboardState, false);
+        InputEventsQueue.PushKeyUp(key.KeyCode, key.AsciiCode, key.SpecialKeysState);
         return HE_Completed;
     }
     case GFxEvent::CharEvent:
@@ -3765,6 +3774,11 @@ static inline GFxSprite *GetLoadMovieTarget(GFxMovieRoot *root, SInt level, GFxA
     return root->GetLevelMovie(level);
 }
 
+static inline GASMovieClipLoader *GetMovieClipLoader(GFxLoadQueueEntry *const &entry, GASEnvironment *env)
+{
+    return static_cast<GASMovieClipLoader *>(entry->MovieClipLoaderHolder.ToObject(env));
+}
+
 // FUNCTION: 0x00958780
 bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
 {
@@ -3782,8 +3796,7 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
         return true;
 
     GASEnvironment *penv = prootMovie->GetASEnvironment();
-    GASMovieClipLoader *pmovieClipLoader =
-        static_cast<GASMovieClipLoader *>(pQueueEntry->MovieClipLoaderHolder.ToObject(penv));
+    GASMovieClipLoader *pmovieClipLoader = GetMovieClipLoader(pQueueEntry, penv);
     bool checkExtensions = penv->CheckExtensions();
 
     GFxMovieDefImpl *pmovieDef = pPreloadTask->GetMoiveDefImpl();
@@ -4062,7 +4075,7 @@ void GFxMovieRoot::ProcessLoadMovieClip(GFxLoadQueueEntry *pentry, GFxLoadStates
     }
 
     GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-    GASMovieClipLoader *pmcl = static_cast<GASMovieClipLoader *>(pentry->MovieClipLoaderHolder.ToObject(penv));
+    GASMovieClipLoader *pmcl = GetMovieClipLoader(pentry, penv);
     if (loadSuccess)
     {
         if (pmcl)
