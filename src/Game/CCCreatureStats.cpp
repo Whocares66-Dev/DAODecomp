@@ -1295,10 +1295,8 @@ CooldownManager::~CooldownManager()
 void CooldownManager::Remove(int ability, ECBase::ECString *tag)
 {
     CooldownEntry *entry = Find(ability, tag);
-    CooldownEntry *removed = entry;
-    known.ListRemoveValue(&removed);
-    bool inRunning = running.Contains(&removed);
-    if (!inRunning)
+    known.ListRemoveValue(&entry);
+    if (!running.Contains(&entry))
     {
         delete entry;
     }
@@ -1308,9 +1306,8 @@ void CooldownManager::Remove(int ability, ECBase::ECString *tag)
 void CooldownManager::Tick(float dt)
 {
     ListCursor pos;
-    CooldownEntry *__restrict current = *running.GetFirst(&pos);
+    CooldownEntry *current = *running.GetFirst(&pos);
     bool more = pos.second;
-    CooldownEntry *entry = current;
     while (more == true)
     {
         float remaining = current->timeLeft.Get();
@@ -1324,26 +1321,21 @@ void CooldownManager::Tick(float dt)
         {
             current->fractionLeft.Set(0.0f);
         }
-        CooldownEntry **next;
         if (remaining > 0.0f)
         {
-            next = running.GetNext_0xC(&pos);
+            current = *running.GetNext_0xC(&pos);
             more = pos.second;
-            entry = current = *next;
-            continue;
         }
         else
         {
             ECBase::AssignCursor(pos, running.erase(&pos));
             more = pos.second;
-            if (!known.Contains(&entry))
+            if (!known.Contains(&current))
             {
                 delete current;
             }
-            next = &Current(running, pos);
+            current = Current(running, pos);
         }
-        current = *next;
-        entry = current;
     }
 }
 
@@ -1619,22 +1611,18 @@ void CCCreatureStats::UpdateQuickbarUsable()
 void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float duration)
 {
     CooldownEntry *entry = Find(ability, tag);
-    CooldownEntry *value = entry;
-    if (entry != 0)
+    if (entry && known.Contains(&entry))
     {
-        if (known.Contains(&value))
+        if (0.0 > duration)
         {
-            if (0.0 > duration)
-            {
-                duration = 0.0f;
-            }
-            entry->duration = duration;
-            entry->timeLeft.Set(duration);
-            entry->fractionLeft.Set(1.0f);
-            if (!running.Contains(&value))
-            {
-                running.push_back(value);
-            }
+            duration = 0.0f;
+        }
+        entry->duration = duration;
+        entry->timeLeft.Set(duration);
+        entry->fractionLeft.Set(1.0f);
+        if (!running.Contains(&entry))
+        {
+            running.push_back(entry);
         }
     }
 }
@@ -1645,21 +1633,18 @@ template __declspec(noinline) void std::list<CooldownEntry *>::push_back(Cooldow
 CooldownEntry *CooldownManager::FindOrCreate(int ability, ECBase::ECString *tag)
 {
     CooldownEntry *entry = Find(ability, tag);
-    CooldownEntry *value = entry;
     const bool missing = entry == 0;
     if (missing)
     {
-        CooldownEntry *__restrict created = new CooldownEntry(ability, tag, 0.0f);
-        entry = created;
-        value = created;
-        created->timeLeft.Set(0.0f);
-        created->fractionLeft.Set(0.0f);
+        entry = new CooldownEntry(ability, tag, 0.0f);
+        entry->timeLeft.Set(0.0f);
+        entry->fractionLeft.Set(0.0f);
     }
-    else if (known.Contains(&value))
+    else if (known.Contains(&entry))
     {
         return entry;
     }
-    known.push_back(value);
+    known.push_back(entry);
     return entry;
 }
 
