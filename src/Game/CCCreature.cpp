@@ -5818,7 +5818,8 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
     {
         heightOffset = GetHeight(false) * 0.5f;
     }
-    local.z = (volatile float &)local.z + heightOffset;
+    const double groundZ = local.z;
+    local.z = static_cast<float>(heightOffset + groundZ);
     soundEmitter.SetPosition(local);
 
     Math::Vector4f local2;
@@ -6883,7 +6884,8 @@ bool CCCreature::CanLevelUp()
     scratch.unspentPoints += scratch.statValue;
     scratch.statValue = ReadStatValue(&stats, 0x24);
     scratch.hasUnspentPoints = true;
-    scratch.unspentPoints = (volatile float &)scratch.statValue + scratch.unspentPoints;
+    const double additionalPoints = scratch.statValue;
+    scratch.unspentPoints = static_cast<float>(scratch.unspentPoints + additionalPoints);
     if (!(scratch.unspentPoints > 0.0f))
         scratch.hasUnspentPoints = false;
     scratch.statValue = ReadStatValue(&stats, 0x26);
