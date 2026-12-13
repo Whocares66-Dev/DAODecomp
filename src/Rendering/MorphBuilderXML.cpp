@@ -33,24 +33,12 @@
 
 inline void StoreVector(Math::Vector4f &out, const float &x, const float &y, const float &z)
 {
-    Math::Vector4f v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
+    Math::Vector4f v(x, y, z);
     out.v = v.v;
 }
 
 // WideStringStream.cpp owns the out-of-line get(wchar_t &) at 0x004D29A0.
 extern template std::wistream &std::wistream::get(wchar_t &ch);
-
-// The end iterator names the VC8 list that owns the attribute nodes.
-// Its sentinel links to the first entry when the map is nonempty.
-typedef Online::NameValueMap::_Mylist AttributeList;
-template <class Node> static inline Online::NameValueMap::Cursor FirstAttribute(Node *head, const AttributeList *list)
-{
-    Online::NameValueMap::iterator first(static_cast<Node *>(head->_Next), list);
-    return Online::NameValueMap::Cursor(first, true);
-}
 
 ECBase::ECString g_morphBuilderMorExtension(L".mor");
 
@@ -220,9 +208,12 @@ void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
         list[attributeMap->size() * 2] = 0;
         if (!attributeMap->empty())
         {
+            // The end iterator points to the VC8 list sentinel. Its successor is the first attribute.
             Online::NameValueMap::iterator end = attributeMap->end();
-            Online::NameValueMap::Cursor cursor =
-                FirstAttribute(end._Mynode(), static_cast<const AttributeList *>(end._Mycont));
+            const Online::NameValueMap::_Mylist *listOwner =
+                static_cast<const Online::NameValueMap::_Mylist *>(end._Mycont);
+            Online::NameValueMap::iterator first(end._Mynode()->_Next, listOwner);
+            Online::NameValueMap::Cursor cursor(first, true);
             const wchar_t **output = list;
             do
             {
@@ -251,8 +242,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     if (_wcsicmp(name, L"Data") == 0)
     {
         StreamDataXMLBuilder *sb = static_cast<StreamDataXMLBuilder *>(child);
-        bool flag = sb->isEmpty;
-        if (!flag && sb->HasSemantic())
+        if (!sb->isEmpty && sb->HasSemantic())
         {
             list.push_back(sb);
             *done = false;
@@ -268,10 +258,7 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     {
         Math::Matrix4x4f matrix;
         Math::Vector4f rotation;
-        Math::Vector4f translation;
-        translation.x = 0.0f;
-        translation.y = 0.0f;
-        translation.z = 0.0f;
+        Math::Vector4f translation(0.0f, 0.0f, 0.0f);
         Math::Vector4f scale;
         static_cast<TransformBuilder *>(child)->ApplyToMatrix(matrix, rotation, translation, scale);
         nodeInfo.translation.x = translation.x;
@@ -336,13 +323,11 @@ void GraphicsStructures::MorphNodeXMLBuilder::EndElement(const wchar_t *unused)
             nodeInfo.Release(owner);
             return;
         }
-        unsigned int j = 0;
-        for (; j < list.InlineSize(); ++j)
+        for (unsigned int j = 0; j < list.InlineSize(); ++j)
         {
             StreamDataXMLBuilder *s = list[j];
             int k = 0;
-            int cnt = s->GetElementCount();
-            if (0 < cnt)
+            if (s->GetElementCount() > 0)
             {
                 int dst = 0;
                 do
@@ -428,11 +413,7 @@ static inline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned i
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
     Gff4::TemplateView view;
     reader->ReadFloatVector3(&read, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
-    Vector3 result;
-    result.x = read.x;
-    result.y = read.y;
-    result.z = read.z;
-    return result;
+    return Vector3(read.x, read.y, read.z);
 }
 
 static inline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
@@ -780,16 +761,12 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, X
         if (_wcsicmp(name, L"MeshHierarchy") == 0)
         {
             *done = true;
-            MorphNodeXMLBuilder *c = static_cast<MorphNodeXMLBuilder *>(child);
-            if (c->flag64)
+            MorphNodeXMLBuilder *node = static_cast<MorphNodeXMLBuilder *>(child);
+            if (node->flag64 && !morph->nodes.Contains(node->morphName))
             {
-                if (!morph->nodes.Contains(c->morphName))
-                {
-                    Morph::NodeMap *m = &morph->nodes;
-                    Morph::NodeInfo &n = m->operator[](c->morphName);
-                    Morph::NodeInfo *other = c->vf18();
-                    n = *other;
-                }
+                Morph::NodeMap &nodes = morph->nodes;
+                Morph::NodeInfo &info = nodes[node->morphName];
+                info = *node->vf18();
             }
             return true;
         }
