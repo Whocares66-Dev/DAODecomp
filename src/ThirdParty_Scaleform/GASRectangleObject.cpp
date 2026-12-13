@@ -661,7 +661,7 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
 {
     GPtr<GASRectangleObject> object;
     if (!fn.ThisPtr || fn.ThisPtr->GetObjectType() != Object_Rectangle || fn.ThisPtr->IsBuiltinPrototype())
-        object = *new GASRectangleObject(fn.Env);
+        object.AdoptPtr(new GASRectangleObject(fn.Env));
     else
         object = static_cast<GASRectangleObject *>(fn.ThisPtr);
     fn.Result->SetAsObject(object);

@@ -152,8 +152,9 @@ static GINLINE GFxMovieView::AlignType ParseAlign(const GASString &align)
 GASValue GFxStage_CreateRectangle(GASEnvironment *penv, const GRectF &rect)
 {
     GASValue result;
-    GPtr<GASRectangleObject> prect = *static_cast<GASRectangleObject *>(
-        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle)));
+    GPtr<GASRectangleObject> prect(static_cast<GASRectangleObject *>(penv->OperatorNew(
+                                       penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle))),
+                                   GPtr<GASRectangleObject>::Adopt);
     prect->SetProperties(penv, GASRect(rect.Left, rect.Top, rect.Right, rect.Bottom));
     result.SetAsObject(prect);
     return result;
@@ -265,7 +266,7 @@ GASFunctionRef GASStageCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASStageCtorFunction(&sc, pgc->GetMovieRoot()));
-    GPtr<GASObject> proto = *new GASStageProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASStageProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_Stage, proto);
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Stage), GASValue(ctor));
     return ctor;

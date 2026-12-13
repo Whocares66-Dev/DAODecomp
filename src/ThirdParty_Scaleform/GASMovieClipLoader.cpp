@@ -115,7 +115,7 @@ void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn)
         if (fn.ThisPtr->GetObjectType() != Object_MovieClipLoader)
             return;
         GASMovieClipLoader *loader = static_cast<GASMovieClipLoader *>(fn.ThisPtr);
-        GPtr<GASObject> progress = *new GASObject(fn.Env);
+        GPtr<GASObject> progress(new GASObject(fn.Env), GPtr<GASObject>::Adopt);
         GASString path = fn.Arg(0).ToString(fn.Env);
         const GASMovieClipLoader::ProgressDesc *desc = loader->ProgressInfo.get(path.ToCStr());
         if (desc)
@@ -209,7 +209,8 @@ GASFunctionRef GASMovieClipLoaderCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASMovieClipLoaderCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASMovieClipLoaderProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASMovieClipLoaderProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_MovieClipLoader, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_MovieClipLoader), GASValue(ctor));
     return ctor;

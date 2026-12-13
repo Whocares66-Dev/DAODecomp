@@ -179,7 +179,7 @@ void GASMouseCtorFunction::GetPosition(const GASFnCall &call)
     {
         const GFxMouseState *state = root->GetMouseState(mouse);
         GPointF position = state->GetLastPosition();
-        GPtr<GASPointObject> pointObject = *new GASPointObject(call.Env);
+        GPtr<GASPointObject> pointObject(new GASPointObject(call.Env), GPtr<GASPointObject>::Adopt);
         GASPoint point(TwipsToPixels(floor(position.x + 0.5)), TwipsToPixels(floor(position.y + 0.5)));
         pointObject->SetProperties(call.Env, point);
         call.Result->SetAsObject(pointObject.GetPtr());
@@ -530,7 +530,7 @@ GASFunctionRef GASMouseCtorFunction::Register(GASGlobalContext *pgc)
 {
     GASStringContext sc(pgc, 8);
     GASFunctionRef ctor(*new GASMouseCtorFunction(&sc, pgc->GetMovieRoot()));
-    GPtr<GASObject> proto = *new GASMouseProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASMouseProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor), GPtr<GASObject>::Adopt);
     pgc->SetPrototype(GASBuiltin_Mouse, proto);
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Mouse), GASValue(ctor));
     return ctor;

@@ -48,8 +48,9 @@ void GASBitmapData::SetImage(GASEnvironment *penv, GFxImageResource *pimg)
     params[GFxRectangle_Width] = GASValue((Float)pimg->GetWidth());
     params[GFxRectangle_Height] = GASValue((Float)pimg->GetHeight());
 
-    GPtr<GASRectangleObject> prect = *static_cast<GASRectangleObject *>(
-        penv->OperatorNew(penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle)));
+    GPtr<GASRectangleObject> prect(static_cast<GASRectangleObject *>(penv->OperatorNew(
+                                       penv->GetGC()->FlashGeomPackage, penv->GetBuiltin(GASBuiltin_Rectangle))),
+                                   GPtr<GASRectangleObject>::Adopt);
     prect->SetProperties(penv->GetSC(), params);
     SetMemberRaw(penv->GetSC(), penv->GetGC()->GetStringManager()->CreateConstString("rectangle"), GASValue(prect),
                  GASPropFlags(GASPropFlags::PropFlag_ReadOnly));
@@ -88,7 +89,7 @@ GASBitmapData::GASBitmapData(GASEnvironment *env)
 // FUNCTION: 0x009A5380
 void GASBitmapDataCtorFunction::GlobalCtor(const GASFnCall &fn)
 {
-    GPtr<GASBitmapData> bitmap = *new GASBitmapData(fn.Env);
+    GPtr<GASBitmapData> bitmap(new GASBitmapData(fn.Env), GPtr<GASBitmapData>::Adopt);
     fn.Result->SetAsObject(bitmap);
 }
 
@@ -118,8 +119,9 @@ GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GFxString &
         if (userImageProtocol)
         {
             GFxSharedState *pshared = penv->GetMovieRoot()->pSharedState.GetPtr();
-            GPtr<GFxImageResource> pimageRes =
-                *GFxLoaderImpl::LoadMovieImage(pidStr, pshared->GetImageLoader(), pshared->GetLog());
+            GPtr<GFxImageResource> pimageRes(
+                GFxLoaderImpl::LoadMovieImage(pidStr, pshared->GetImageLoader(), pshared->GetLog()),
+                GPtr<GFxImageResource>::Adopt);
             if (pimageRes)
             {
                 pobj = new GASBitmapData(penv);
@@ -176,8 +178,9 @@ GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GASString &
         if (isImage)
         {
             GFxSharedState *pshared = penv->GetMovieRoot()->pSharedState;
-            GPtr<GFxImageResource> pimageRes =
-                *GFxLoaderImpl::LoadMovieImage(str, pshared->GetImageLoader(), pshared->GetLog());
+            GPtr<GFxImageResource> pimageRes(
+                GFxLoaderImpl::LoadMovieImage(str, pshared->GetImageLoader(), pshared->GetLog()),
+                GPtr<GFxImageResource>::Adopt);
             if (pimageRes)
             {
                 pobj = new GASBitmapData(penv);
@@ -244,7 +247,7 @@ void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn)
     if (fn.NArgs >= 1)
     {
         GASString linkageId(fn.Arg(0).ToString(fn.Env));
-        GPtr<GASBitmapData> bitmap = *GASBitmapData::LoadBitmap(fn.Env, linkageId);
+        GPtr<GASBitmapData> bitmap(GASBitmapData::LoadBitmap(fn.Env, linkageId), GPtr<GASBitmapData>::Adopt);
         if (bitmap)
             fn.Result->SetAsObject(bitmap);
     }
@@ -258,7 +261,8 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
 {
     GASStringContext sc(gc, 8);
     GASFunctionRef ctor(*new GASBitmapDataCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASBitmapDataProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    GPtr<GASObject> proto(new GASBitmapDataProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor),
+                          GPtr<GASObject>::Adopt);
     gc->SetPrototype(GASBuiltin_BitmapData, proto);
     gc->FlashDisplayPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_BitmapData), GASValue(ctor));
     return ctor;
