@@ -22285,17 +22285,18 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009B5D30		member	__thiscall	?FUN_009B5D30@Outer@@QAEPAU1@XZ	Outer* Outer::FUN_009B5D30()	src/ThirdParty_Scaleform/0x009B5D30_FUN_009B5D30.cpp
 0x009B5D50		member	__thiscall	??1FUN_0091DA20@@QAE@XZ	FUN_0091DA20::~FUN_0091DA20()	src/ThirdParty_Scaleform/0x009B5D50_FUN_009B5D50.cpp
 0x009B5D70		member	__thiscall	??0FUN_009B5D70@@QAE@PAURefCounted@@@Z	FUN_009B5D70::FUN_009B5D70(RefCounted* value)	src/ThirdParty_Scaleform/0x009B5D70_FUN_009B5D70.cpp
-0x009B5DE0		free	__cdecl	?FUN_009B5DE0@@YAHPAPAPAD@Z	int FUN_009B5DE0(char*** param)	src/ThirdParty_Scaleform/0x009B5DE0_FUN_009B5DE0.cpp
+0x009B5D90	GAS_ParseNumber	free	__cdecl	?GAS_ParseNumber@@YA_NPBDPAN@Z	static bool GAS_ParseNumber(const char *str, GASNumber *result)	src/ThirdParty_Scaleform/GASArrayObject.cpp
+0x009B5DE0	GASArrayObject::ParseIndex	static	__cdecl	?ParseIndex@GASArrayObject@@SAHABVGASString@@@Z	int GASArrayObject::ParseIndex(const GASString &name)	src/ThirdParty_Scaleform/GASArrayObject.cpp
 0x009B5E20		free	__fastcall	?FUN_009B5E20@@YIXPAUObject@@PAXPAUState@@@Z	void __fastcall FUN_009B5E20(Object* self, void*, State* args)	src/ThirdParty_Scaleform/0x009B5E20_FUN_009B5E20.cpp
 0x009B5ED0		member	__thiscall	?FUN_009B5ED0@Owner@@QAEXXZ	void Owner::FUN_009B5ED0()	src/ThirdParty_Scaleform/0x009B5ED0_FUN_009B5ED0.cpp
 0x009B5F30		member	__thiscall	?FUN_009B5F30@FUN_009B5F30_Class@@QAEPBDPAVGASEnvironment@@PBD@Z	const char* FUN_009B5F30_Class::FUN_009B5F30(GASEnvironment* env, const char* separator)	src/ThirdParty_Scaleform/0x009B5F30_FUN_009B5F30.cpp
-0x009B6000		member	__thiscall	?FUN_009B6000@FUN_009B6000_Obj@@QAEXHPAE@Z	void FUN_009B6000_Obj::FUN_009B6000(int index, unsigned char* data)	src/ThirdParty_Scaleform/0x009B6000_FUN_009B6000.cpp
+0x009B6000	GASArrayObject::SetElement	member	__thiscall	?SetElement@GASArrayObject@@QAEXHABVGASValue@@@Z	void GASArrayObject::SetElement(int index, const GASValue &value)	src/ThirdParty_Scaleform/GASArrayObject.cpp
 0x009B6160	GASArrayProto::reverse	static	__cdecl	?reverse@GASArrayProto@@SAXPAVGASFnCall@@@Z	void GASArrayProto::reverse(GASFnCall* fn)	src/ThirdParty_Scaleform/0x009B6160_GASArrayProto_reverse.cpp
 0x009B61B0		member	__thiscall	?FUN_009B61B0@GASArrayObject@@QAE_NHPAVRef@@0@Z	bool GASArrayObject::FUN_009B61B0(int context, Ref* key, Ref* out)	src/ThirdParty_Scaleform/0x009B61B0_FUN_009B61B0.cpp
 0x009B6230		virtual	__thiscall	?vfunction14@GASArrayObject@@UAE_NPAUGASValueContext@@PAUGASString@@PAUValue@@@Z	bool GASArrayObject::vfunction14(GASValueContext* context, GASString* name, Value* result)	src/ThirdParty_Scaleform/0x009B6230_FUN_009B6230.cpp
 0x009B6310		member	__thiscall	?FUN_009B6310@GASArrayObject@@QAE_NPAUValue@@PAPAPAD@Z	bool GASArrayObject::FUN_009B6310(Value* value, char*** key)	src/ThirdParty_Scaleform/0x009B6310_FUN_009B6310.cpp
-0x009B6390		member	__thiscall	?FUN_009B6390@GASArrayObject@@QAEXPAUContext@@PAUVisitor@@I@Z	void GASArrayObject::FUN_009B6390(Context* context, Visitor* visitor, unsigned flags)	src/ThirdParty_Scaleform/0x009B6390_FUN_009B6390.cpp
-0x009B64C0		member	__thiscall	?FUN_009B64C0@GASArrayObject@@QAE_NPAXPAPAPADH@Z	bool GASArrayObject::FUN_009B64C0(void* a, char*** b, int c)	src/ThirdParty_Scaleform/0x009B64C0_FUN_009B64C0.cpp
+0x009B6390	GASArrayObject::VisitMembers	virtual	__thiscall	?VisitMembers@GASArrayObject@@UBEXPAVGASStringContext@@PAUMemberVisitor@GASObjectInterface@@I@Z	void GASArrayObject::VisitMembers(GASStringContext *psc, MemberVisitor *visitor, UInt visitFlags) const	src/ThirdParty_Scaleform/GASArrayObject.cpp
+0x009B64C0	GASArrayObject::HasMember	virtual	__thiscall	?HasMember@GASArrayObject@@UAE_NPAVGASStringContext@@ABVGASString@@_N@Z	bool GASArrayObject::HasMember(GASStringContext *context, const GASString &name, bool includePrototypes)	src/ThirdParty_Scaleform/GASArrayObject.cpp
 0x009B6520		free	__fastcall	?FUN_009B6520@@YI_NH@Z	bool __fastcall FUN_009B6520(int param_1)	src/ThirdParty_Scaleform/0x009B6520_FUN_009B6520.cpp
 0x009B6550	GASArrayProto::toString	static	__cdecl	?toString@GASArrayProto@@SAXPAVGASFnCall@@@Z	void GASArrayProto::toString(GASFnCall* fn)	src/ThirdParty_Scaleform/0x009B6550_GASArrayProto_toString.cpp
 0x009B6640		member	__thiscall	?vfunction2@GASArrayObject@@QAEPADPAH@Z	char* GASArrayObject::vfunction2(int* param)	src/ThirdParty_Scaleform/0x009B6640_FUN_009B6640.cpp
@@ -22304,7 +22305,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009B67F0		member	__thiscall	?FUN_009B67F0@Object@@QAEXH@Z	void Object::FUN_009B67F0(int n)	src/ThirdParty_Scaleform/0x009B67F0_FUN_009B67F0.cpp
 0x009B6870		member	__thiscall	?CopyFrom@FUN_009B6870_Class@@QAEXABUSourceArray@@@Z	void FUN_009B6870_Class::CopyFrom(const SourceArray& source)	src/ThirdParty_Scaleform/0x009B6870_FUN_009B6870.cpp
 0x009B68B0		member	__thiscall	?FUN_009B68B0@ScaleformThing@@QAEXXZ	void ScaleformThing::FUN_009B68B0()	src/ThirdParty_Scaleform/0x009B68B0_FUN_009B68B0.cpp
-0x009B68D0		member	__thiscall	?FUN_009B68D0@GASArrayObject@@QAEXHH@Z	void GASArrayObject::FUN_009B68D0(int start, int count)	src/ThirdParty_Scaleform/0x009B68D0_FUN_009B68D0.cpp
+0x009B68D0	GASArrayObject::RemoveElements	member	__thiscall	?RemoveElements@GASArrayObject@@QAEXHH@Z	void GASArrayObject::RemoveElements(int start, int count)	src/ThirdParty_Scaleform/GASArrayObject.cpp
 0x009B69D0		free	__fastcall	?FUN_009B69D0@@YIXPAUArrayStorage@@PAXHH@Z	void __fastcall FUN_009B69D0(ArrayStorage* self, void*, int index, int count)	src/ThirdParty_Scaleform/0x009B69D0_FUN_009B69D0.cpp
 0x009B6A50		member	__thiscall	?FUN_009B6A50@GArrayOwner@@QAEXXZ	void GArrayOwner::FUN_009B6A50()	src/ThirdParty_Scaleform/0x009B6A50_FUN_009B6A50.cpp
 0x009B6AC0	GASArrayProto::pop	static	__cdecl	?pop@GASArrayProto@@SAXPAVGASFnCall@@@Z	void GASArrayProto::pop(GASFnCall* fn)	src/ThirdParty_Scaleform/0x009B6AC0_GASArrayProto_pop.cpp
@@ -22321,6 +22322,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x009B70B0	GASArrayProto::push	static	__cdecl	?push@GASArrayProto@@SAXPAVGASFnCall@@@Z	void GASArrayProto::push(GASFnCall* fn)	src/ThirdParty_Scaleform/0x009B70B0_GASArrayProto_push.cpp
 0x009B7130	GASArrayProto::slice	static	__cdecl	?slice@GASArrayProto@@SAXPAVGASFnCall@@@Z	void GASArrayProto::slice(GASFnCall* fn)	src/ThirdParty_Scaleform/0x009B7130_GASArrayProto_slice.cpp
 0x009B7250	GASArrayProto::splice	static	__cdecl	?splice@GASArrayProto@@SAXPAVGASFnCall@@@Z	void GASArrayProto::splice(GASFnCall* fn)	src/ThirdParty_Scaleform/0x009B7250_GASArrayProto_splice.cpp
+0x009B73F0	GASArraySortFunctor::Compare	member	__thiscall	?Compare@GASArraySortFunctor@@QBEHPBVGASValue@@0@Z	int GASArraySortFunctor::Compare(const GASValue *a, const GASValue *b) const	src/ThirdParty_Scaleform/GASArrayObject.cpp
 0x009B7790		member	__thiscall	?FUN_009B7790@FUN_009B7790_owner@@QAEPAU1@HHPAUInput@@HH@Z	FUN_009B7790_owner* FUN_009B7790_owner::FUN_009B7790(int p1, int p2, Input* p3, int p4, int p5)	src/ThirdParty_Scaleform/0x009B7790_FUN_009B7790.cpp
 0x009B7880		member	__thiscall	?FUN_009B7880@Context@@QAEHPAURefThingCtor@@0@Z	int Context::FUN_009B7880(RefThingCtor* a, RefThingCtor* b)	src/ThirdParty_Scaleform/0x009B7880_FUN_009B7880.cpp
 0x009B79E0		free	__cdecl	?FUN_009B79E0@@YAXPAUArray@@UCompare@@H@Z	void FUN_009B79E0(Array* a, Compare context, int end)	src/ThirdParty_Scaleform/0x009B79E0_FUN_009B79E0.cpp

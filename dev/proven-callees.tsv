@@ -4666,7 +4666,6 @@ address	library_name	subsystem	decorated_symbol	kind	convention	callers_agreeing
 0x009B5C10	GASPrototype<GASStringObject,GASEnvironment>::`scalar deleting destructor'	ThirdParty:Scaleform	??_G?$GASPrototype@VGASStringObject@@UGASEnvironment@@@@UAEPAXI@Z	virtual	__cdecl	1	
 0x009B5D80		ThirdParty:Scaleform	?FUN_009B5D80@FUN_009B5D70@@QAEXXZ	member	__thiscall	2	?FUN_009B5D80@@YIXPAUFUN_009B5D70@@@Z
 0x009B6050		ThirdParty:Scaleform	?FUN_009B6050@GASArrayObject@@QAEXXZ	member	__thiscall	1	
-0x009B73F0		ThirdParty:Scaleform	?FUN_009B73F0@Compare@@QAEHPAUGASValue@@0@Z	member	__thiscall	2	?FUN_009B73F0@Compare@@QAEHPAUValue@@0@Z ?FUN_009B73F0@Comparator@@QAEHPAUGASValue@@0@Z
 0x009B85F0	GASArrayObject::`scalar deleting destructor'`adjustor{16}'	ThirdParty:Scaleform	??_EGASArrayObject@@WBA@AEPAXI@Z	?	?	4	
 0x009B8E00	GASArrayObject::`scalar deleting destructor'	ThirdParty:Scaleform	??_GGASArrayObject@@UAEPAXI@Z	virtual	__thiscall	4	
 0x009B8E60	GASPrototype<GASArrayObject,GASEnvironment>::`scalar deleting destructor'`adjustor{16}'	ThirdParty:Scaleform	??_E?$GASPrototype@VGASArrayObject@@UGASEnvironment@@@@WBA@AEPAXI@Z	virtual	__cdecl	1	
