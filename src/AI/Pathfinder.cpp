@@ -13,6 +13,11 @@ extern template void std::vector<unsigned int>::push_back(const unsigned int &);
 namespace
 {
 
+inline int WaypointCount(const Pathfinding::Path *path)
+{
+    return path->waypoints.InlineSize();
+}
+
 inline float Length(__m128 direction)
 {
     Math::Vector4f point(direction);
@@ -202,20 +207,17 @@ bool Pathfinding::Pathfinder::CanWalkStraight(const Math::Vector4f &from, const 
 float Pathfinding::Pathfinder::Distance2D(const Vector3 *a, const Vector3 *b)
 {
     static float s_sqrt2 = sqrt(2.0f);
-    float d0 = a->x - b->x;
-    float dx = fabs(d0);
-    float d1 = a->y - b->y;
-    float dy = fabs(d1);
+    const float dx = fabs(a->x - b->x);
+    const float dy = fabs(a->y - b->y);
     if (!(dy > dx + 9.999999974752427e-07) && dx - 9.999999974752427e-07 <= dy)
         return dx * s_sqrt2;
     if (!(0.0 > dx + 9.999999974752427e-07) && dx - 9.999999974752427e-07 <= 0.0)
         return dy;
     if (!(0.0 > dy + 9.999999974752427e-07) && dy - 9.999999974752427e-07 <= 0.0)
         return dx;
-    double s = dy;
-    s *= s;
-    s += static_cast<double>(dx) * dx;
-    return sqrt(static_cast<float>(s));
+    const double x = dx, y = dy;
+    const float lengthSquared = y * y + x * x;
+    return sqrtf(lengthSquared);
 }
 
 // FUNCTION: 0x00A4C020
@@ -242,9 +244,9 @@ float Pathfinding::Pathfinder::OctileDistance2D(const Vector3 *a, const Vector3 
 // FUNCTION: 0x00A4C140
 int Pathfinding::Pathfinder::IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3)
 {
-    Vector3 start(static_cast<float>(x1), static_cast<float>(y1), 0.0f);
-    Vector3 center(static_cast<float>(x2), static_cast<float>(y2), 0.0f);
-    Vector3 end(static_cast<float>(x3), static_cast<float>(y3), 0.0f);
+    Vector3 start(x1, y1, 0.0f);
+    Vector3 center(x2, y2, 0.0f);
+    Vector3 end(x3, y3, 0.0f);
 
     AssignXYZ(start,
               Vector3::Normalized(Vector3f(DifferenceFromLanes(AlignedWaypoint(start), AlignedWaypoint(center)))));
@@ -321,9 +323,9 @@ bool Pathfinding::Pathfinder::IsSmoothingDone(Path *pathSearch, Path **pathSearc
         Path *path = *pathSearchHolder;
         if (path->farGoal == 0)
         {
-            if (pathSearch->smoothedThroughIndex >= static_cast<int>(path->waypoints.size()) - 1)
+            if (pathSearch->smoothedThroughIndex >= WaypointCount(path) - 1)
             {
-                if (pathSearch->cornersCutThroughIndex >= static_cast<int>(path->waypoints.size()) - 1)
+                if (pathSearch->cornersCutThroughIndex >= WaypointCount(path) - 1)
                 {
                     return true;
                 }
@@ -344,7 +346,7 @@ bool Pathfinding::Pathfinder::NeedsSmoothing(Path *self, Path **data)
     {
         return true;
     }
-    int n = (*data)->waypoints.InlineSize();
+    const int n = WaypointCount(*data);
     if (n - self->smoothingStartIndex >= 2)
     {
         return true;
@@ -357,7 +359,7 @@ int Pathfinding::Pathfinder::CanCornerPass(Path *self, Path **data)
 {
     if (self->smoothedThroughIndex - self->smoothingStartIndex <= 2)
     {
-        int n = (*data)->waypoints.InlineSize();
+        const int n = WaypointCount(*data);
         if (self->smoothedThroughIndex < n - 1)
         {
             return 0;
@@ -438,7 +440,7 @@ int Pathfinding::Pathfinder::Smooth(Path *path, int first, int last)
 void Pathfinding::Pathfinder::ComputeTailLength(Path *state, Pathfinding::Path *path)
 {
     int i = state->smoothedThroughIndex;
-    int count = path->waypoints.InlineSize();
+    const int count = WaypointCount(path);
     int last = count - 1;
     float total = 0.0f;
     i = i + 1;
@@ -453,7 +455,7 @@ void Pathfinding::Pathfinder::ComputeTailLength(Path *state, Pathfinding::Path *
 // FUNCTION: 0x00A4C930
 void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, float size, int *outAdded, int *outChanged)
 {
-    int count = path->waypoints.InlineSize();
+    const int count = WaypointCount(path);
     if (i0 < 0 || i1 < 0 || i2 < 0 || i0 >= count || i1 >= count || i2 >= count)
     {
         return;
@@ -595,12 +597,12 @@ void Pathfinding::Pathfinder::CutCorner(Path *path, int i0, int i1, int i2, floa
 int Pathfinding::Pathfinder::SmoothWindow(Path *s, Path **holder)
 {
     Pathfinding::Path *path = *holder;
-    int n = static_cast<int>(path->waypoints.size());
+    const int n = path->waypoints.size();
     int first = s->smoothedThroughIndex;
     int last = first + 10;
     if (last >= n - 1)
     {
-        last = static_cast<int>(path->waypoints.size()) - 1;
+        last = WaypointCount(path) - 1;
     }
     int removed = Smooth(path, first, last);
     s->tailLength = -1.0f;
@@ -616,19 +618,19 @@ bool Pathfinding::Pathfinder::TailCollapsible(Path *s, Path **holder)
     if (s->routeSearchDone)
     {
         Path *p = *holder;
-        if (s->smoothedThroughIndex < static_cast<int>(p->waypoints.InlineSize()) - 1)
+        if (s->smoothedThroughIndex < WaypointCount(p) - 1)
         {
-            s->collapseEndIndex = static_cast<int>(p->waypoints.InlineSize()) - 1;
+            s->collapseEndIndex = WaypointCount(p) - 1;
             return true;
         }
     }
     ComputeTailLength(s, *holder);
     float d = OctileDistance2D((*holder)->GetWaypoint(s->smoothedThroughIndex),
-                               (*holder)->GetWaypoint(static_cast<int>((*holder)->waypoints.InlineSize()) - 1));
+                               (*holder)->GetWaypoint(WaypointCount(*holder) - 1));
     float t = s->tailLength;
     if (!(t + 0.25 < d) && d >= t - 0.25)
     {
-        s->collapseEndIndex = static_cast<int>((*holder)->waypoints.InlineSize()) - 1;
+        s->collapseEndIndex = WaypointCount(*holder) - 1;
         return false;
     }
     return true;
@@ -638,11 +640,11 @@ bool Pathfinding::Pathfinder::TailCollapsible(Path *s, Path **holder)
 int Pathfinding::Pathfinder::CutCornersInWindow(Path *state, Path *path, float size, unsigned char *outMore)
 {
     int total = 0;
-    int count = path->waypoints.InlineSize();
+    const int count = WaypointCount(path);
     int endIdx = state->smoothedThroughIndex;
     if (count < endIdx)
     {
-        endIdx = path->waypoints.InlineSize();
+        endIdx = WaypointCount(path);
     }
     if (endIdx - state->smoothingStartIndex - 1 > 10)
     {
@@ -668,13 +670,13 @@ int Pathfinding::Pathfinder::CutCornersInWindow(Path *state, Path *path, float s
 // FUNCTION: 0x00A4D110
 int Pathfinding::Pathfinder::CornerPass(Path *s, Path **holder)
 {
-    int before = static_cast<int>((*holder)->waypoints.InlineSize());
+    const int before = WaypointCount(*holder);
     static const float s_cutCornerSize = 1.5f;
     unsigned char more;
     int changes = CutCornersInWindow(s, *holder, s_cutCornerSize, &more);
-    s->cornerPassCount = s->cornerPassCount + 1;
-    s->smoothedThroughIndex = s->smoothedThroughIndex + (static_cast<int>((*holder)->waypoints.InlineSize()) - before);
-    s->collapseEndIndex = s->collapseEndIndex + (static_cast<int>((*holder)->waypoints.InlineSize()) - before);
+    ++s->cornerPassCount;
+    s->smoothedThroughIndex += WaypointCount(*holder) - before;
+    s->collapseEndIndex += WaypointCount(*holder) - before;
     if (changes == 0 || 10 < s->cornerPassCount)
     {
         s->cornersCutThroughIndex = s->cornersCutThroughIndex + 5;
@@ -695,7 +697,7 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
     if (!state->hasValidSearch)
         return 5;
     const std::vector<unsigned> &route = state->abstractRoute;
-    int count = static_cast<int>(route.size());
+    int count = route.size();
     if (state->abstractRouteIndex == count - 1)
     {
         state->routeSearchDone = true;
@@ -708,9 +710,10 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
         return 5;
     MapSearchEnvironment env(grid, this);
     int endCol = -1, endRow = -1;
-    int last = static_cast<int>(route.size()) - 1;
+    const int routeLength = route.size();
+    const int last = routeLength - 1;
     MapAbstraction *map = grid->abstraction;
-    count = static_cast<int>(state->abstractRoute.size());
+    count = state->abstractRoute.size();
     int col, row;
     if (!count)
     {
@@ -778,7 +781,8 @@ int Pathfinding::Pathfinder::RunLeg(Path *state, Path *path)
     }
     const std::vector<unsigned> &cellPath = cells;
     unsigned cut = 0;
-    if (state->abstractRouteIndex + 1 < static_cast<int>(route.size()) && !path->farGoal && success)
+    const int routeSize = route.size();
+    if (state->abstractRouteIndex + 1 < routeSize && !path->farGoal && success)
     {
         int nextColumn;
         int nextRow;
@@ -902,7 +906,8 @@ int Pathfinding::Pathfinder::Setup(const Vector4f &startPosition, const Vector4f
         env.SetRouteMask(&path->superRoute);
     if (path->superRoute.size() > 25)
     {
-        int mid = static_cast<int>(path->superRoute.size()) / 2;
+        const int count = path->superRoute.size();
+        int mid = count / 2;
         unsigned int *node = &path->superRoute[mid];
         unsigned int *superBlock = &path->superRoute[mid];
         map->FindChildEntrance(*superBlock >> 16, *node & 0xffff, &goalBlock, &goalRegion);
