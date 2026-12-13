@@ -467,6 +467,14 @@ void GFxFontCompactor::AddKerningPair(UInt char1, UInt char2, int adjustment)
     }
 }
 
+template <class T>
+static inline void WriteFontWord(GFxPathDataEncoder<GFxFontCompactor::ContainerType> &encoder, T value)
+{
+    encoder.WriteChar(UByte(value));
+    value >>= 8;
+    encoder.WriteChar(UByte(value));
+}
+
 // Serializes the glyph info table and sorted kerning table at the end of a compacted font.
 // FUNCTION: 0x009DA220
 void GFxFontCompactor::EndFont()
@@ -475,14 +483,8 @@ void GFxFontCompactor::EndFont()
     for (i = 0; i < GlyphInfoTable.size(); ++i)
     {
         const GlyphInfoType &gi = GlyphInfoTable[i];
-        UInt a = gi.GlyphCode;
-        Encoder.WriteChar(UByte(a));
-        a >>= 8;
-        Encoder.WriteChar(UByte(a));
-        SInt b = (SInt16)gi.AdvanceX;
-        Encoder.WriteChar(UByte(b));
-        b >>= 8;
-        Encoder.WriteChar(UByte(b));
+        WriteFontWord<UInt>(Encoder, gi.GlyphCode);
+        WriteFontWord<SInt>(Encoder, SInt16(gi.AdvanceX));
         Encoder.WriteUInt32fixlen(gi.GlobalOffset);
     }
     GAlg::QuickSort(KerningTable, GFxPairLess);
@@ -490,18 +492,9 @@ void GFxFontCompactor::EndFont()
     for (i = 0; i < KerningTable.size(); ++i)
     {
         const KerningPairType &kp = KerningTable[i];
-        UInt a = kp.Char1;
-        Encoder.WriteChar(UByte(a));
-        a >>= 8;
-        Encoder.WriteChar(UByte(a));
-        UInt b = kp.Char2;
-        Encoder.WriteChar(UByte(b));
-        b >>= 8;
-        Encoder.WriteChar(UByte(b));
-        SInt c = kp.Adjustment;
-        Encoder.WriteChar(UByte(c));
-        c >>= 8;
-        Encoder.WriteChar(UByte(c));
+        WriteFontWord<UInt>(Encoder, kp.Char1);
+        WriteFontWord<UInt>(Encoder, kp.Char2);
+        WriteFontWord<SInt>(Encoder, kp.Adjustment);
     }
 }
 
