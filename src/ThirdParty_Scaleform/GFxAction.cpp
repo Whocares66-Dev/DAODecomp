@@ -1496,56 +1496,56 @@ void GAS_GetIMECandidateListStyle(const GASFnCall &fnArg)
             GPtr<GASObject> properties(new GASObject(fnArg.Env), GPtr<GASObject>::Adopt);
             if (style.HasTextColor())
             {
-                GASNumber number = style.GetTextColor() & 0xFFFFFFu;
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "textColor", GASValue(number));
+                const GASNumber number = style.GetTextColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "textColor", number);
             }
             if (style.HasBackgroundColor())
             {
-                GASNumber number = style.GetBackgroundColor() & 0xFFFFFFu;
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "backgroundColor", GASValue(number));
+                const GASNumber number = style.GetBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "backgroundColor", number);
             }
             if (style.HasIndexBackgroundColor())
             {
-                GASNumber number = style.GetIndexBackgroundColor() & 0xFFFFFFu;
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "indexBackgroundColor", GASValue(number));
+                const GASNumber number = style.GetIndexBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "indexBackgroundColor", number);
             }
             if (style.HasSelectedTextColor())
             {
-                GASNumber number = style.GetSelectedTextColor() & 0xFFFFFFu;
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextColor", GASValue(number));
+                const GASNumber number = style.GetSelectedTextColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextColor", number);
             }
             if (style.HasSelectedBackgroundColor())
             {
-                GASNumber number = style.GetSelectedBackgroundColor() & 0xFFFFFFu;
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextBackgroundColor", GASValue(number));
+                const GASNumber number = style.GetSelectedBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedTextBackgroundColor", number);
             }
             if (style.HasSelectedIndexBackgroundColor())
             {
-                GASNumber number = style.GetSelectedIndexBackgroundColor() & 0xFFFFFFu;
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedIndexBackgroundColor", GASValue(number));
+                const GASNumber number = style.GetSelectedIndexBackgroundColor() & 0xFFFFFFu;
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "selectedIndexBackgroundColor", number);
             }
             if (style.HasFontSize())
             {
-                GASNumber number = style.GetFontSize();
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "fontSize", GASValue(number));
+                const GASNumber number = style.GetFontSize();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "fontSize", number);
             }
 
             if (style.HasReadingWindowTextColor())
             {
-                GASNumber number = style.GetReadingWindowTextColor();
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowTextColor", GASValue(number));
+                const GASNumber number = style.GetReadingWindowTextColor();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowTextColor", number);
             }
 
             if (style.HasReadingWindowBackgroundColor())
             {
-                GASNumber number = style.GetReadingWindowBackgroundColor();
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowBackgroundColor", GASValue(number));
+                const GASNumber number = style.GetReadingWindowBackgroundColor();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowBackgroundColor", number);
             }
 
             if (style.HasReadingWindowFontSize())
             {
-                GASNumber number = style.GetReadingWindowFontSize();
-                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowFontSize", GASValue(number));
+                const GASNumber number = style.GetReadingWindowFontSize();
+                properties->SetConstMemberRaw(fnArg.Env->GetSC(), "readingWindowFontSize", number);
             }
 
             fnArg.Result->SetAsObject(properties);
@@ -4871,7 +4871,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 int max = env->Top().ToInt32(env);
                 if (max < 1)
                     max = 1;
-                env->Top().SetInt(GAS_GetRandomNumber(env->GetMovieRoot()) % UInt(max));
+                env->Top().SetInt(GAS_GetRandomNumber(env->GetMovieRoot()) % max);
                 break;
             }
 

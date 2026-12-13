@@ -504,7 +504,7 @@ void GASArrayObject::Concat(GASEnvironment *penv, const GASValue &val)
         if (pArray->Elements.size())
         {
             const UPInt oldSize = Elements.size();
-            Resize(static_cast<int>(oldSize + pArray->Elements.size()));
+            Resize(oldSize + pArray->Elements.size());
             for (UPInt i = 0; i < pArray->Elements.size(); i++)
                 Elements[oldSize + i] = new GASValue(*pArray->Elements[i]);
         }
@@ -967,7 +967,7 @@ void GASArrayCtorFunction::GlobalCtor(const GASFnCall &fn)
         ao = static_cast<GASArrayObject *>(fn.ThisPtr);
     else
         ao.AdoptPtr(new GASArrayObject(fn.Env));
-    ao->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0), GASPropFlags::PropFlag_DontEnum);
+    ao->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), 0, GASPropFlags::PropFlag_DontEnum);
     if (fn.NArgs != 0)
     {
         if (fn.NArgs == 1 && fn.Arg(0).IsNumber())
@@ -982,7 +982,7 @@ void GASArrayCtorFunction::GlobalCtor(const GASFnCall &fn)
 void GASArrayProto::GlobalCtor(const GASFnCall &fn)
 {
     GPtr<GASArrayObject> obj(new GASArrayObject(fn.Env), GPtr<GASArrayObject>::Adopt);
-    obj->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), GASValue(0), GASPropFlags::PropFlag_DontEnum);
+    obj->SetMember(fn.Env, fn.Env->GetBuiltin(GASBuiltin_length), 0, GASPropFlags::PropFlag_DontEnum);
     GASFunctionRef ctor = fn.Env->GetConstructor(GASBuiltin_Array);
     obj->Set_constructor(fn.Env->GetSC(), ctor);
     if (fn.NArgs != 0)
@@ -1009,7 +1009,7 @@ GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype, const 
 GASArrayCtorFunction::GASArrayCtorFunction(GASStringContext *psc) : GASCFunctionObject(GlobalCtor)
 {
     for (int i = 0; g_gasArraySortFlags[i].Name; i++)
-        SetConstMemberRaw(psc, g_gasArraySortFlags[i].Name, GASValue(g_gasArraySortFlags[i].Number),
+        SetConstMemberRaw(psc, g_gasArraySortFlags[i].Name, g_gasArraySortFlags[i].Number,
                           GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
 
