@@ -3280,6 +3280,17 @@ static inline int PlayerId(void *structure)
     return reinterpret_cast<int>(structure);
 }
 
+// Both effects and item properties use the VM's CGameEffect representation.
+static inline CGameEffect *EffectStructure(void *structure)
+{
+    return static_cast<CGameEffect *>(structure);
+}
+
+static inline const CGameEffect *EffectStructure(const void *structure)
+{
+    return static_cast<const CGameEffect *>(structure);
+}
+
 // From
 // src/Scripting/0x00652940_CVirtualMachineCommands_SaveGameDefinedStructure.cpp
 // FUNCTION: 0x00652940
@@ -3302,13 +3313,13 @@ int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure,
     if (type == StructureKind::Effect)
     {
         Gff4::BlockRef block(0, 0, 0);
-        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &block);
+        EffectStructure(structure)->WriteToSave(gff, &index, &block);
         return 1;
     }
     if (type == StructureKind::ItemProperty)
     {
         Gff4::BlockRef block(0, 0, 0);
-        static_cast<CGameEffect *>(structure)->WriteToSave(gff, &index, &block);
+        EffectStructure(structure)->WriteToSave(gff, &index, &block);
         return 1;
     }
     if (type == StructureKind::Player)
@@ -3375,7 +3386,7 @@ int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, CRes
 
 static inline bool SameEffectId(const void *a, const void *b)
 {
-    return static_cast<const CGameEffect *>(a)->id == static_cast<const CGameEffect *>(b)->id;
+    return EffectStructure(a)->id == EffectStructure(b)->id;
 }
 
 // From
@@ -12839,7 +12850,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
     }
     else if (type == StructureKind::Effect)
     {
-        CGameEffect *data = static_cast<CGameEffect *>(structure);
+        CGameEffect *data = EffectStructure(structure);
         label = new ECString;
         value = new ECString;
         ECString::Format(label, L"Type");
@@ -15460,7 +15471,7 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
     {
         if (obj != 0)
         {
-            delete static_cast<CGameEffect *>(obj);
+            delete EffectStructure(obj);
             return;
         }
         return;
@@ -17951,7 +17962,7 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
         }
         if (source != 0)
         {
-            return new CGameEffect(*static_cast<CGameEffect *>(source));
+            return new CGameEffect(*EffectStructure(source));
         }
     }
     return 0;
