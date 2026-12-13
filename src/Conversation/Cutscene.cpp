@@ -120,7 +120,6 @@ template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(E
 typedef std::vector<float *> NoiseVector;
 template __declspec(noinline) void NoiseVector::resize(size_type);
 template __declspec(noinline) void CurveVector::resize(size_type);
-template __declspec(noinline) bool std::vector<float>::empty() const;
 
 namespace
 {
@@ -4789,7 +4788,7 @@ void CutscenePlayer::CollectStepTimes(float prevTime, ECBase::ECDynArray<float> 
         actors[i]->CollectStepTimes(clock - prevTime, clock, outTimes);
     std::sort(outTimes.begin(), outTimes.end(), std::less<float>());
 
-    bool append = outTimes.empty();
+    bool append = outTimes.IsEmpty();
     if (append)
     {
         outTimes.push_back(clock);

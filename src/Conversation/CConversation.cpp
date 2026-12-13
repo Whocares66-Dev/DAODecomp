@@ -45,8 +45,6 @@
 #include "SmartData/Attribute.h"
 #include "Diagnostics.h"
 
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
 extern const unsigned int DAT_00AF046C;
 
 // The engine takes mutable pointers to temporary strings. Keep each implicit
@@ -1403,7 +1401,7 @@ bool Conversation::OfferReplies(int line)
         }
     }
     bool waits = false;
-    if (replies.empty())
+    if (replies.IsEmpty())
     {
         if (!SkipLine(dlgImage, line) && (file->GetLineText(line).GetText()->size() != 0 ||
                                           LineValue(dlgImage, line, Gff4::FieldId::ConversationLineCut) != ~0u))
