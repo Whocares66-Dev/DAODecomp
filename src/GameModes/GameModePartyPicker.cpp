@@ -461,7 +461,7 @@ CCCreature *GameModePartyPicker::CreateStageClone(CCCreature *sourceCreature)
     creature->CreateAnimBase(src->appearance->GetModelKind(0));
     creature->SetUnavailableLevels(0xe);
     creature->SetModelLodLevel(0);
-    __declspec(align(16)) CAppearance copy;
+    CAppearance copy;
     CAppearance *appearance = src->appearance;
     copy.CopyFrom(appearance);
     if (copy.originalAppearanceType != 0)

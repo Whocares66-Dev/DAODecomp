@@ -1695,7 +1695,7 @@ void Conversation::BindObjectForScene(CCObject *object)
                 anim->StopAll();
             }
             creature->StopAllSounds();
-            __declspec(align(16)) CAppearance saved;
+            CAppearance saved;
             {
                 CAppearance *ap = creature->appearance;
                 saved.CopyFrom(ap);
