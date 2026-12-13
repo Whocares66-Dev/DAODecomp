@@ -1098,13 +1098,9 @@ Conversation::~Conversation()
     LeaveDialogueMode(false);
 }
 
-static inline Gff4::GenericRef MakeLineRef(Gff4::FileHeader *image, unsigned size, unsigned offset, unsigned type)
+static inline Gff4::GenericRef MakeLineRef(const Gff4::ListPtr &list, const Gff4::GenericListEntry &entry)
 {
-    Gff4::GenericRef ref;
-    ref.imageSize = size;
-    ref.image = image;
-    ref.a = offset;
-    ref.typeIndex = static_cast<unsigned short>(type);
+    Gff4::GenericRef ref = {list.image, list.imageSize, entry.offset, entry.type};
     return ref;
 }
 
@@ -1140,7 +1136,7 @@ static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int in
 {
     Gff4::ListPtr list = LineList(image);
     const Gff4::GenericListEntry entry = list.Entries()[index];
-    Gff4::GenericRef ref = MakeLineRef(list.image, list.imageSize, entry.offset, entry.type);
+    Gff4::GenericRef ref = MakeLineRef(list, entry);
     ref.GetStructReader(&out);
 }
 
@@ -1164,18 +1160,11 @@ static __forceinline unsigned int LineLabel(ConversationFile &dlgImage, unsigned
 // FUNCTION: 0x007F1100
 int Conversation::FirstAvailable(unsigned int count, const unsigned int *lines)
 {
-    unsigned int i = 0;
-    if (count > 0)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
-        {
-            unsigned int line = lines[i];
-            if (LineLabel(dlgImage, line) == 0x5952544e && IsLineAvailable(line))
-            {
-                return static_cast<int>(line);
-            }
-            i++;
-        } while (i < count);
+        unsigned int line = lines[i];
+        if (LineLabel(dlgImage, line) == 0x5952544e && IsLineAvailable(line))
+            return line;
     }
     return -1;
 }
@@ -1184,18 +1173,11 @@ int Conversation::FirstAvailable(unsigned int count, const unsigned int *lines)
 // FUNCTION: 0x007F11F0
 int Conversation::FirstAvailableReply(unsigned int count, const unsigned int *lines)
 {
-    unsigned int i = 0;
-    if (count > 0)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
-        {
-            unsigned int line = lines[i];
-            if (LineLabel(dlgImage, line) == 0x594c5052 && IsLineAvailable(line))
-            {
-                return static_cast<int>(line);
-            }
-            i++;
-        } while (i < count);
+        unsigned int line = lines[i];
+        if (LineLabel(dlgImage, line) == 0x594c5052 && IsLineAvailable(line))
+            return line;
     }
     return -1;
 }
