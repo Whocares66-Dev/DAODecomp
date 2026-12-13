@@ -65,9 +65,9 @@ template <typename Char> class GFxSGMLCharIter
     {
         return pCurChar;
     }
-    UInt GetCurCharLength() const
+    size_t GetCurCharLength() const
     {
-        return (UInt)(pNextChar - pCurChar);
+        return static_cast<size_t>(pNextChar - pCurChar);
     }
     bool IsEscapedChar() const
     {
@@ -85,7 +85,7 @@ template <typename Char> class GFxSGMLCharIter
         DoContentParsing = false;
     }
 
-    static int EncodeCharTo(UInt32 uniChar, Char *pdestBuf)
+    static SPInt EncodeCharTo(UInt32 uniChar, Char *pdestBuf)
     {
         GUNUSED2(uniChar, pdestBuf);
         return 0;
@@ -241,26 +241,20 @@ template <class Char> int GFxSGMLCharIter<Char>::StrCompare(const Char *wstr, co
 {
     if (len)
     {
-        int f, l;
-        SPInt slen = (SPInt)len;
-        const char *s = str;
+        const int length = static_cast<int>(len);
+        const char *start = str;
+        int left, right;
         do
         {
-            f = (int)ToLower((UInt32)(*(wstr++)));
-            l = (int)ToLower((UInt32)(*(str++)));
-        } while (--len && f && (f == l) && *str != 0);
+            left = ToLower(*wstr++);
+            right = ToLower(*str++);
+        } while (--len && left && left == right && *str);
 
-        if (f == l && (len != 0 || *str != 0))
-        {
-            f = (int)slen;
-            l = (int)gfc_strlen(s);
-            return f - l;
-        }
-
-        return f - l;
+        if (left == right && (len || *str))
+            return length - static_cast<int>(gfc_strlen(start));
+        return left - right;
     }
-    else
-        return (0 - (int)gfc_strlen(str));
+    return -static_cast<int>(gfc_strlen(str));
 }
 
 template <class Char>
@@ -268,22 +262,20 @@ int GFxSGMLCharIter<Char>::StrCompare(const Char *dst, size_t dstlen, const Char
 {
     if (dstlen)
     {
-        int f, l;
-        SPInt slen = (SPInt)srclen, dlen = (SPInt)dstlen;
+        int left, right;
+        const int srcLength = static_cast<int>(srclen);
+        const int dstLength = static_cast<int>(dstlen);
         do
         {
-            f = (int)ToLower((UInt32)(*(dst++)));
-            l = (int)ToLower((UInt32)(*(src++)));
-        } while (--dstlen && f && (f == l) && --srclen);
+            left = ToLower(*dst++);
+            right = ToLower(*src++);
+        } while (--dstlen && left && left == right && --srclen);
 
-        if (f == l && (dstlen != 0 || srclen != 0))
-        {
-            return (int)(dlen - slen);
-        }
-        return f - l;
+        if (left == right && (dstlen || srclen))
+            return dstLength - srcLength;
+        return left - right;
     }
-    else
-        return 0 - (int)srclen;
+    return -static_cast<int>(srclen);
 }
 
 template <> inline UInt32 GFxSGMLCharIter<wchar_t>::DecodeCurrentChar()
@@ -297,7 +289,7 @@ template <> inline UInt32 GFxSGMLCharIter<wchar_t>::DecodeCurrentChar()
     return 0;
 }
 
-template <> inline int GFxSGMLCharIter<wchar_t>::EncodeCharTo(UInt32 uniCharArg, wchar_t *destBufArg)
+template <> inline SPInt GFxSGMLCharIter<wchar_t>::EncodeCharTo(UInt32 uniCharArg, wchar_t *destBufArg)
 {
     *destBufArg = (wchar_t)uniCharArg;
     return 1;
@@ -314,11 +306,11 @@ template <> inline UInt32 GFxSGMLCharIter<char>::DecodeCurrentChar()
     return 0;
 }
 
-template <> inline int GFxSGMLCharIter<char>::EncodeCharTo(UInt32 uniCharArg, char *destBufArg)
+template <> inline SPInt GFxSGMLCharIter<char>::EncodeCharTo(UInt32 uniCharArg, char *destBufArg)
 {
-    SPInt offVar = 0;
-    GUTF8Util::EncodeChar(destBufArg, &offVar, uniCharArg);
-    return (int)offVar;
+    SPInt length = 0;
+    GUTF8Util::EncodeChar(destBufArg, &length, uniCharArg);
+    return length;
 }
 
 template <class Char> class GFxSGMLParser
@@ -331,6 +323,15 @@ template <class Char> class GFxSGMLParser
     size_t BufSize;
     size_t BufPos;
     bool CondenseWhite;
+
+    void EnsureBufferSpace(size_t count)
+    {
+        if (BufPos + count > BufSize)
+        {
+            BufSize += count;
+            pBuffer = static_cast<Char *>(GREALLOC(pBuffer, BufSize * sizeof(Char)));
+        }
+    }
 
     void SkipName();
     void SkipSpaces();
@@ -386,22 +387,14 @@ template <class Char> class GFxSGMLParser
 
 template <class Char> void GFxSGMLParser<Char>::AppendToBuf(const Char *pstr, size_t sz)
 {
-    if (BufPos + sz > BufSize)
-    {
-        BufSize += sz;
-        pBuffer = (Char *)GREALLOC(pBuffer, BufSize * sizeof(Char));
-    }
+    EnsureBufferSpace(sz);
     memcpy(pBuffer + BufPos, pstr, sz * sizeof(Char));
     BufPos += sz;
 }
 
 template <class Char> void GFxSGMLParser<Char>::AppendCharToBuf(UInt32 uniChar)
 {
-    if (BufPos + 6 > BufSize)
-    {
-        BufSize += 6;
-        pBuffer = (Char *)GREALLOC(pBuffer, BufSize * sizeof(Char));
-    }
+    EnsureBufferSpace(6);
     BufPos += Iter.EncodeCharTo(uniChar, pBuffer + BufPos);
 }
 
@@ -889,20 +882,17 @@ template <class Char> bool GFxSGMLParser<Char>::ParseInt(int *pdestVal, const Ch
         ++p;
         --len;
     }
-    else
+    else if (*p == '+')
     {
-        if (*p == '+')
-        {
-            ++p;
-            --len;
-        }
+        ++p;
+        --len;
     }
     for (size_t i = 0; i < len; ++i, ++p)
     {
         if (!GFxSGMLCharIter<Char>::IsDigit(*p))
             return false;
         v *= 10;
-        v += (*p - '0');
+        v += *p - '0';
     }
     *pdestVal = v * sign;
     return true;
@@ -941,18 +931,15 @@ template <class Char> bool GFxSGMLParser<Char>::ParseFloat(Float *pdestVal, cons
         sign = -1;
         ++p;
     }
-    else
-    {
-        if (*p == '+')
-            ++p;
-    }
+    else if (*p == '+')
+        ++p;
 
     for (; p < pend && *p != '.' && *p != ','; ++p)
     {
         if (!GFxSGMLCharIter<Char>::IsDigit(*p))
             return false;
         v *= 10;
-        v += (*p - '0');
+        v += *p - '0';
     }
     if (p < pend && (*p == '.' || *p == ','))
     {
