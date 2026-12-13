@@ -128,6 +128,11 @@ extern MessageRegistry *g_messageRegistry;
 #undef DeleteFile
 #endif
 
+static inline GUI::DragonAgeGUISystem *GetOnlineGUI()
+{
+    return static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem());
+}
+
 static inline GUI::GUILogin *LoginScene(IGUISystem *gui)
 {
     return static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
@@ -1804,11 +1809,9 @@ void OnlineFeatures::ClearAchievementStatus(int index)
 {
     if (index >= 0)
     {
-        if (index < static_cast<int>(vec6EF0.InlineSize()))
-        {
-            Achievement *p = vec6EF0.At(index);
-            p->isNew = 0;
-        }
+        const int count = vec6EF0.InlineSize();
+        if (index < count)
+            vec6EF0.At(index)->isNew = 0;
     }
 }
 
@@ -2909,8 +2912,8 @@ void OnlineFeatures::LoadAchievementDefinitions(Fesl::AchievementManagerParamete
                 do
                 {
                     if (table->GetIntByIndices(i, 0, &rowId) && table->GetStringByRowId(rowId, 0xbb263395, &name) &&
-                        table->GetStringByRowId(rowId, 0x781b98a7, &description) &&
-                        static_cast<unsigned>(rowId) <= 399 && name.size() < 32)
+                        table->GetStringByRowId(rowId, 0x781b98a7, &description) && rowId >= 0 && rowId < 400 &&
+                        name.size() < 32)
                     {
                         row->SetId(name.ToNarrow().c_str());
                         row->SetGroup(description.ToNarrow().c_str());
@@ -3926,7 +3929,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
 {
     if (g_clientExoApp != 0)
     {
-        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+        GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
         if (gui != 0)
         {
             gui->HideAndUnstack(ScriptConst::GUI_LOGIN);
@@ -4180,7 +4183,7 @@ void OnlineFeatures::Update()
     const ECBase::ECDynArray<int> &screens = queuedSceneIds;
     if (queuedSceneIds.size() && CanShowOnlineScreen(screens[0]) && g_clientExoApp)
     {
-        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+        GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
         if (gui)
         {
             gui->ShowAndPushScene(*queuedSceneIds.At(0));
@@ -4621,7 +4624,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         }
         else if (!str6C58.empty())
         {
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
             if (gui != 0)
             {
                 ECBase::ECString text(*LocString(0x6071d).GetText());
@@ -4636,7 +4639,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         if (profileName.EqualsNoCase(L"default"))
         {
             BindDefaultProfileToAccount(&strA);
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
             if (gui != 0)
             {
                 ECBase::ECString text(*LocString(0x6071c).GetText());
@@ -5030,8 +5033,7 @@ void OnlineFeatures::ProcessHttpResponses()
                             {
                                 opt->Set(true);
                                 g_ClientOptions->SaveToDragonAgeIni();
-                                GUI::DragonAgeGUISystem *gui =
-                                    static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                                GUI::DragonAgeGUISystem *gui = GetOnlineGUI();
                                 if (gui != 0)
                                 {
                                     PopupData pop;
