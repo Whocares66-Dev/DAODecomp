@@ -11533,11 +11533,13 @@ int CVirtualMachineCommands::SETATMOSPHERE(int, int)
     return 0;
 }
 
-// The script's colour vector into one of the atmosphere's colours, component by component.
 inline void SetAtmosphereColor(AtmosphereSky::Rgb &target, const Vector3 &color)
 {
-    for (int i = 0; i < 3; ++i)
-        (&target.r)[i] = (&color.x)[i];
+    target.r = color.x;
+    target.g = color.y;
+    // VC8 keeps the last colour store before the dirty flag when using a reference.
+    float &blue = target.b;
+    blue = color.z;
 }
 
 // From src/Scripting/0x00664D60_ScriptCommand_SETATMOSPHERE_RGB.cpp
