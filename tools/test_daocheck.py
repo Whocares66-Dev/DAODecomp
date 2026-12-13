@@ -211,7 +211,18 @@ class CheckerTests(unittest.TestCase):
     def test_near_misses(self):
         for suffix in NEAR_MISSES:
             with self.subTest(address=suffix):
-                rc, (result,) = self.check(self.attempt("0x" + suffix))
+                source = self.attempt("0x" + suffix)
+                if suffix == "0073D780":
+                    # SEffectsHolder.h now brings in the engine array. Replace the
+                    # archived one-line copy without changing the attempted body.
+                    lines = source.read_text(encoding="utf-8").splitlines(keepends=True)
+                    for i, line in enumerate(lines):
+                        if line.startswith("namespace ECBase { template<class T> struct ECDynArray "):
+                            lines[i] = '#include "ECBase/ECDynArray.h"\n'
+                            source = self.work / source.name
+                            source.write_text("".join(lines), encoding="utf-8")
+                            break
+                rc, (result,) = self.check(source)
                 self.assertEqual(int(result["address"], 16), int(suffix, 16))
                 self.assertEqual((rc, result["match"]), (1, False))
                 self.assertGreater(result["byte_diffs"], 0)
