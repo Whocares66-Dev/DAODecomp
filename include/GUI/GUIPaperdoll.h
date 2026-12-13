@@ -203,7 +203,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     void RefreshTokens();                                             // 0x007B1720
     void UnregisterToken();                                           // 0x007B21B0
     void RemovePaperCreature();                                       // 0x007B2230
-    void SetOrientation(float *quaternion);                           // 0x007B22A0
+    void SetOrientation(const Quaternion *quaternion);                // 0x007B22A0
     void UpdateCharacterPortrait();                                   // 0x007B2AF0
     void SetModelParts3And4Flag(bool flag);                           // 0x007B2D80
     void LoadHeadFromCharFile(ECBase::ECString *fileName);            // 0x007B4210

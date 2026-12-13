@@ -696,13 +696,9 @@ void GUI::GUIPaperdoll::RemovePaperCreature()
 }
 
 // FUNCTION: 0x007B22A0
-void GUI::GUIPaperdoll::SetOrientation(float *quaternion)
+void GUI::GUIPaperdoll::SetOrientation(const Quaternion *quaternion)
 {
-    float *dst = &creatureOrientation.x;
-    dst[0] = quaternion[0];
-    dst[1] = quaternion[1];
-    dst[2] = quaternion[2];
-    dst[3] = quaternion[3];
+    creatureOrientation = *quaternion;
     if (paperCreature.Get() != 0)
     {
         GraphicsStructures::Object *model = PaperdollModel(paperCreature.Get());
@@ -718,7 +714,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollLeftMessage &msg)
     Quaternion product;
     creatureOrientation =
         *Quaternion::Multiply(&product, creatureOrientation, Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));
-    SetOrientation(&creatureOrientation.x);
+    SetOrientation(&creatureOrientation);
     return true;
 }
 
@@ -730,7 +726,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollRightMessage &msg)
     Quaternion product;
     creatureOrientation =
         *Quaternion::Multiply(&product, creatureOrientation, Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));
-    SetOrientation(&creatureOrientation.x);
+    SetOrientation(&creatureOrientation);
     return true;
 }
 
@@ -750,7 +746,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const RotatePaperdollCameraMessage &msg)
         creatureOrientation = *Quaternion::Multiply(&orientation, creatureOrientation,
                                                     Quaternion::FromYawPitchRoll(-msg.yawDelta, 0.0f, 0.0f));
     }
-    SetOrientation(&creatureOrientation.x);
+    SetOrientation(&creatureOrientation);
     if (attr144.Get() == 1)
     {
         float pitchDelta = msg.pitchDelta;
