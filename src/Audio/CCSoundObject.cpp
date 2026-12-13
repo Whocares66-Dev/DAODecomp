@@ -1,6 +1,5 @@
 #include "PCH/GamePCH.h"
 #include "ResRef.h"
-#define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "SoundEventInstance.h"
 #include "CCSoundObjectPannable.h"
 #include "CCTriggerAudioVolume.h"
