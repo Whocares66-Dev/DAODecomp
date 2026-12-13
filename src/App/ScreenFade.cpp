@@ -26,6 +26,42 @@ ScreenFade::ScreenFade()
     colorFadeTime = 0;
 }
 
+namespace
+{
+enum ResourceKind
+{
+    KindFloat32 = 3,
+    KindVector4f = 4,
+    KindEclipse = 5
+};
+
+static inline void SetFadeValue(Renderer::FrameBufferResource *resource, float value)
+{
+    if (resource != 0)
+    {
+        switch (resource->kind)
+        {
+        case KindFloat32:
+            static_cast<Renderer::FBFloat32Resource *>(resource)->SetValue(value);
+            break;
+        case KindEclipse:
+            static_cast<Renderer::FBEclipseResource *>(resource)->value = value;
+            break;
+        }
+    }
+}
+
+static inline void SetFadeColour(Renderer::FrameBufferResource *resource, const Math::VectorUA4f &colour)
+{
+    if (resource != 0)
+    {
+        int resourceKind = resource->kind;
+        if (resourceKind == KindVector4f)
+            static_cast<Renderer::FBVector4fResource *>(resource)->value = colour;
+    }
+}
+} // namespace
+
 // From src/GUI/0x0064C420_ScreenFade_SetBlurState.cpp
 // FUNCTION: 0x0064C420
 void ScreenFade::SetBlurState(int mode)
@@ -37,33 +73,23 @@ void ScreenFade::SetBlurState(int mode)
             if (blurState != 0)
             {
                 blurEffect->SetEnabled(true);
-                if (blurDirection != 0)
-                {
-                    switch (blurDirection->kind)
-                    {
-                    case 3:
-                        static_cast<Renderer::FBFloat32Resource *>(blurDirection)->SetValue(0.0f);
-                        break;
-                    case 5:
-                        static_cast<Renderer::FBEclipseResource *>(blurDirection)->value = 0.0f;
-                        break;
-                    }
-                }
+                SetFadeValue(blurDirection, 0.0f);
             }
         }
         else if (mode == 1)
         {
             if (blurState != 1)
             {
+                // VC8 leaves calls to SetFadeValue out of line in this branch.
                 float time = 0.0f;
                 if (blurTime != 0)
                 {
                     switch (blurTime->kind)
                     {
-                    case 3:
+                    case KindFloat32:
                         time = static_cast<Renderer::FBFloat32Resource *>(blurTime)->GetValue();
                         break;
-                    case 5:
+                    case KindEclipse:
                         time = static_cast<Renderer::FBEclipseResource *>(blurTime)->value;
                         break;
                     }
@@ -72,10 +98,10 @@ void ScreenFade::SetBlurState(int mode)
                 {
                     switch (blurFadeOutStart->kind)
                     {
-                    case 3:
+                    case KindFloat32:
                         static_cast<Renderer::FBFloat32Resource *>(blurFadeOutStart)->SetValue(time);
                         break;
-                    case 5:
+                    case KindEclipse:
                         static_cast<Renderer::FBEclipseResource *>(blurFadeOutStart)->value = time;
                         break;
                     }
@@ -84,10 +110,10 @@ void ScreenFade::SetBlurState(int mode)
                 {
                     switch (blurDirection->kind)
                     {
-                    case 3:
+                    case KindFloat32:
                         static_cast<Renderer::FBFloat32Resource *>(blurDirection)->SetValue(1.0f);
                         break;
-                    case 5:
+                    case KindEclipse:
                         static_cast<Renderer::FBEclipseResource *>(blurDirection)->value = 1.0f;
                         break;
                     }
@@ -145,18 +171,8 @@ void ScreenFade::SetColorFade(float value)
                 g_screenFrameBufferEffects.effects.RemoveValue(effect);
             }
         }
-        if (colorFadeEffect != 0 && colorFadeTime != 0)
-        {
-            switch (colorFadeTime->kind)
-            {
-            case 3:
-                static_cast<Renderer::FBFloat32Resource *>(colorFadeTime)->SetValue(value);
-                break;
-            case 5:
-                static_cast<Renderer::FBEclipseResource *>(colorFadeTime)->value = value;
-                break;
-            }
-        }
+        if (colorFadeEffect != 0)
+            SetFadeValue(colorFadeTime, value);
     }
     colorFadeValue = value;
 }
@@ -182,33 +198,21 @@ void ScreenFade::CreateEffects()
         colorFadeValue = 0.0f;
         Math::VectorUA4f startColour(0.0f, 0.0f, 0.0f, 0.0f);
         Math::VectorUA4f endColour(0.0f, 0.0f, 0.0f, 1.0f);
-        Renderer::FrameBufferResource *p;
-        p = colorFadeEffect->FindResource(L"StartColour");
-        if (p != 0)
+        Renderer::FrameBufferResource *start = colorFadeEffect->FindResource(L"StartColour");
+        SetFadeColour(start, startColour);
+        Renderer::FrameBufferResource *end = colorFadeEffect->FindResource(L"EndColour");
+        SetFadeColour(end, endColour);
+        Renderer::FrameBufferResource *fadeDuration = colorFadeEffect->FindResource(L"TimeToFade");
+        if (fadeDuration != 0)
         {
-            int resourceKind = p->kind;
-            if (resourceKind == 4)
-                static_cast<Renderer::FBVector4fResource *>(p)->value = startColour;
-        }
-        p = colorFadeEffect->FindResource(L"EndColour");
-        if (p != 0)
-        {
-            int resourceKind = p->kind;
-            if (resourceKind == 4)
-                static_cast<Renderer::FBVector4fResource *>(p)->value = endColour;
-        }
-        Renderer::FrameBufferResource *f;
-        f = colorFadeEffect->FindResource(L"TimeToFade");
-        if (f != 0)
-        {
-            int resourceKind = f->kind;
-            if (resourceKind == 3)
-                static_cast<Renderer::FBFloat32Resource *>(f)->SetValue(1.0f);
+            int resourceKind = fadeDuration->kind;
+            if (resourceKind == KindFloat32)
+                static_cast<Renderer::FBFloat32Resource *>(fadeDuration)->SetValue(1.0f);
         }
         if (colorFadeTime != 0)
         {
             int resourceKind = colorFadeTime->kind;
-            if (resourceKind == 5)
+            if (resourceKind == KindEclipse)
                 static_cast<Renderer::FBEclipseResource *>(colorFadeTime)->held = 1;
         }
         colorFadeEffect->SetEnabled(true);
@@ -237,5 +241,3 @@ void ScreenFade::CreateEffects()
 ScreenFade::~ScreenFade()
 {
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
