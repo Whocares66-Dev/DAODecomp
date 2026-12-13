@@ -2753,7 +2753,9 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
         return -1;
     }
     unsigned int mask = subAction->data->GetInteger(2);
-    if (mask & ((CCObject *volatile &)owner)->GetEffectsFlags())
+    SEffectsHolder &effects = *owner;
+    unsigned int flags = effects.GetEffectsFlags();
+    if (flags & mask)
     {
         return -8;
     }
