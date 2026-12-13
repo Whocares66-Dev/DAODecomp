@@ -782,11 +782,11 @@ GASNumber GASValue::ToNumber(GASEnvironment *environment) const
     }
 }
 
-static const GASNumber s_gasInt32Max = GASNumber(1UL << 31) - 1;
-static const GASNumber s_gasUInt32Max = GASNumber(~0u);
+static const GASNumber s_gasInt32Max = GFC_MAX_SINT32;
+static const GASNumber s_gasUInt32Max = GFC_MAX_UINT32;
 
 // FUNCTION: 0x00983C00
-SInt32 GASValue::ToInt32(GASEnvironment *envArg) const
+SInt32 GASValue::ToInt32(GASEnvironment *env) const
 {
     if (T.Type == INTEGER)
     {
@@ -794,27 +794,25 @@ SInt32 GASValue::ToInt32(GASEnvironment *envArg) const
     }
     else
     {
-        static const GASNumber INT32MIN = -GASNumber(1UL << 31);
+        static const GASNumber INT32MIN = GFC_MIN_SINT32;
 
-        GASNumber vVar = ToNumber(envArg);
-        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
+        const GASNumber number = ToNumber(env);
+        if (number == 0 || GASNumberUtil::IsNaNOrInfinity(number))
             return 0;
-        if (vVar >= INT32MIN && vVar <= s_gasInt32Max)
-            return (SInt32)vVar;
+        if (number >= INT32MIN && number <= s_gasInt32Max)
+            return (SInt32)number;
 
-        GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, s_gasUInt32Max + 1);
+        const GASNumber magnitude = floor(GTL::gabs(number));
+        UInt32 wrapped = (UInt32)fmod(magnitude, s_gasUInt32Max + 1);
 
-        SInt32 rvVar = -SInt32(~0u - uvVar + 1);
-        if (vVar < 0)
-            rvVar = -rvVar;
-
-        return rvVar;
+        if (number < 0)
+            wrapped = 0u - wrapped;
+        return SInt32(wrapped);
     }
 }
 
 // FUNCTION: 0x00983CF0
-UInt32 GASValue::ToUInt32(GASEnvironment *envArg) const
+UInt32 GASValue::ToUInt32(GASEnvironment *env) const
 {
     if (T.Type == INTEGER)
     {
@@ -822,17 +820,17 @@ UInt32 GASValue::ToUInt32(GASEnvironment *envArg) const
     }
     else
     {
-        GASNumber vVar = ToNumber(envArg);
-        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
+        const GASNumber number = ToNumber(env);
+        if (number == 0 || GASNumberUtil::IsNaNOrInfinity(number))
             return 0;
-        if (vVar >= 0 && vVar <= s_gasUInt32Max)
-            return (UInt32)vVar;
+        if (number >= 0 && number <= s_gasUInt32Max)
+            return (UInt32)number;
 
-        GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, s_gasUInt32Max + 1);
-        if (vVar < 0)
-            uvVar = 0u - uvVar;
-        return uvVar;
+        const GASNumber magnitude = floor(GTL::gabs(number));
+        UInt32 wrapped = (UInt32)fmod(magnitude, s_gasUInt32Max + 1);
+        if (number < 0)
+            wrapped = 0u - wrapped;
+        return wrapped;
     }
 }
 
