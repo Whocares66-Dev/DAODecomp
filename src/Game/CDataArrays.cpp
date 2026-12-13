@@ -117,7 +117,7 @@ template <> template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBac
 {
     if (size == capacity)
     {
-        double grown = capacity != 0 ? static_cast<float>(capacity) * 1.414f : 16.0;
+        double grown = capacity != 0 ? capacity * 1.414f : 16.0;
         SetCapacity(static_cast<unsigned int>(grown));
     }
     Math::PointUA4f *dest = data + size;
@@ -311,7 +311,7 @@ Gff4::BlockRef *Gff4::BlockRef::GetStructFieldRef(Gff4::BlockRef *outBlockRef, u
     Gff4::Field *field = view.FindFieldById(fieldId);
     if (field)
     {
-        unsigned char listFlag = static_cast<unsigned char>((field->typeWord >> 31) & 1);
+        unsigned char listFlag = (field->typeWord >> 31) & 1;
         if (listFlag)
         {
             unsigned int tw = field->typeWord & 0x7fffffff;
@@ -456,8 +456,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
-                    int *v = &(*p)[i];
-                    res->WriteFieldBYTE(&element, static_cast<unsigned char>(*v), "Value");
+                    res->WriteFieldBYTE(&element, static_cast<unsigned char>((*p)[i]), "Value");
                 }
             }
         }
@@ -469,8 +468,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
-                    float *v = &(*p)[i];
-                    res->WriteFieldFLOAT(&element, *v, "Value");
+                    res->WriteFieldFLOAT(&element, (*p)[i], "Value");
                 }
             }
         }
@@ -482,8 +480,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
-                    int *v = &(*p)[i];
-                    res->WriteFieldINT(&element, *v, "Value");
+                    res->WriteFieldINT(&element, (*p)[i], "Value");
                 }
             }
         }
@@ -495,8 +492,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
-                    unsigned *v = &(*p)[i];
-                    res->WriteFieldDWORD(&element, *v, "Value");
+                    res->WriteFieldDWORD(&element, (*p)[i], "Value");
                 }
             }
         }
@@ -523,8 +519,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
-                    ECString *v = &(*p)[i];
-                    res->WriteFieldCExoString(&element, *v, "Value");
+                    res->WriteFieldCExoString(&element, (*p)[i], "Value");
                 }
             }
         }
