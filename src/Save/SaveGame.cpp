@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/DataPCH.h"
+#include "Gff4/ReadAtOffset.h"
 #include "Gff4/ZeroWordDefault.h"
 #include "SaveGame.h"
 #include "Gff4/FieldIds.h"
@@ -61,14 +62,14 @@ static inline BlockRef AppendEntry(BlockRef &list)
     return entry;
 }
 
-static __forceinline float PropertyValue(CreatureProperties &properties, unsigned id, bool current)
+static __forceinline int StoryPropertyValue(CreatureProperties &properties, unsigned id, bool current)
 {
     float value;
     if (id < properties.size() && properties[id] != 0)
         value = current ? (*properties.At(id))->GetCurrent() : (*properties.At(id))->GetTotal();
     else
         value = 0.0f;
-    return value;
+    return static_cast<int>(value);
 }
 
 static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
@@ -461,7 +462,7 @@ void Gff4::BlockRef::SetUInt64(unsigned int fieldId, const unsigned long long &v
 // FUNCTION: 0x00643400
 unsigned long long Gff4::Block::ReadUInt64(Gff4::Block *file, int offset)
 {
-    return *reinterpret_cast<const unsigned long long *>(file->data + offset);
+    return Data::ReadAtOffset<unsigned long long>(file, offset);
 }
 
 // FUNCTION: 0x00643420
@@ -1441,14 +1442,11 @@ void SaveGame::RecordStorySoFarLevelUp()
         entry.SetInt32(Gff4::FieldId::SavegameStorySoFarMoney, total);
     }
     CreatureProperties &properties = stats->properties;
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentHealth,
-                   static_cast<int>(PropertyValue(properties, 7, true)));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalHealth, static_cast<int>(PropertyValue(properties, 7, false)));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentStamina,
-                   static_cast<int>(PropertyValue(properties, 8, true)));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalStamina,
-                   static_cast<int>(PropertyValue(properties, 8, false)));
-    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentXP, static_cast<int>(PropertyValue(properties, 19, false)));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentHealth, StoryPropertyValue(properties, 7, true));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalHealth, StoryPropertyValue(properties, 7, false));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentStamina, StoryPropertyValue(properties, 8, true));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarTotalStamina, StoryPropertyValue(properties, 8, false));
+    entry.SetInt32(Gff4::FieldId::SavegameStorySoFarCurrentXP, StoryPropertyValue(properties, 19, false));
     BlockRef spells;
     entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
     if (spells.block)
