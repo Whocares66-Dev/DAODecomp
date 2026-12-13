@@ -82,6 +82,13 @@ __int64 EC::WorldTimer::TotalMicroseconds()
     return worldMicroseconds;
 }
 
+static inline void SplitWorldTime(__int64 microseconds, const int &millisecondsPerDay, int &days, int &remainder)
+{
+    const __int64 total = microseconds / 1000;
+    days = static_cast<int>(total / millisecondsPerDay);
+    remainder = static_cast<int>(total % millisecondsPerDay);
+}
+
 // FUNCTION: 0x00A35A80
 void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
 {
@@ -89,11 +96,10 @@ void EC::WorldTimer::SetWorldTime(int day, int ms, bool update)
     {
         Advance();
     }
-    const __int64 total = TotalMicroseconds() / 1000;
-    const int days = static_cast<int>(total / millisecondsPerDay);
-    const int rem = static_cast<int>(total % millisecondsPerDay);
+    int days, remainder;
+    SplitWorldTime(TotalMicroseconds(), millisecondsPerDay, days, remainder);
     dayOffset = day - days;
-    millisecondOffset = ms - rem;
+    millisecondOffset = ms - remainder;
     if (frozen)
     {
         frozenDay = day;
@@ -111,11 +117,10 @@ void EC::WorldTimer::WorldTime(int *day, int *ms)
         *ms = frozenMilliseconds;
         return;
     }
-    const __int64 total = now / 1000;
-    const int days = static_cast<int>(total / millisecondsPerDay);
-    const int rem = static_cast<int>(total % millisecondsPerDay);
+    int days, remainder;
+    SplitWorldTime(now, millisecondsPerDay, days, remainder);
     int currentDay = dayOffset + days;
-    unsigned int elapsed = millisecondOffset + rem;
+    unsigned int elapsed = millisecondOffset + remainder;
     const unsigned int dayLength = millisecondsPerDay;
     // Negative offsets within one day wrap into the top of the unsigned range.
     while (elapsed > 0xffffffffu - dayLength)
@@ -164,7 +169,7 @@ int EC::WorldTimer::CompareTimes(int day1, int ms1, int day2, int ms2)
         {
             return 1;
         }
-        return (ms1 >= ms2) - 1;
+        return ms1 < ms2 ? -1 : 0;
     }
     return day1 > day2 ? 1 : -1;
 }
