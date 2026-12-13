@@ -30,21 +30,19 @@ template <typename T> static inline void LookupValue(CreatureProperties &props, 
         out = 0.0f;
 }
 
-static inline float PropertyValue(CreatureProperties *properties, unsigned int id, volatile float &result)
+static inline double AttributeDelta(CreatureProperties *properties, unsigned int id, volatile float &result)
 {
     LookupValue(*properties, id, result);
-    return result;
+    return result - 10.0;
 }
 
 // From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x0079C330
 CreatureProperty::CreatureProperty(CreatureProperty *source)
+    : minimum(source->minimum), minimumAsCleared(source->minimumAsCleared), maximum(source->maximum),
+      maximumAsCleared(source->maximumAsCleared)
 {
-    minimum = source->minimum;
-    minimumAsCleared = source->minimumAsCleared;
-    maximum = source->maximum;
-    maximumAsCleared = source->maximumAsCleared;
-    wcsncpy(name, source->name, 0x14);
+    wcsncpy(name, source->name, _countof(name));
 }
 
 // From src/Game/0x0079C370_CreatureProperty_SetLimits.cpp
@@ -171,18 +169,14 @@ void CreaturePropertyDepletable::ClearModified()
 
 // FUNCTION: 0x0079C560
 DerivedFunctionality::DerivedFunctionality(CreatureProperties *stats, int linkIndex)
+    : engineLink(linkIndex), owner(stats), evaluating(false)
 {
-    engineLink = linkIndex;
-    owner = stats;
-    evaluating = false;
 }
 
 // FUNCTION: 0x0079C580
 DerivedFunctionality::DerivedFunctionality(DerivedFunctionality *source, CreatureProperties *stats)
+    : engineLink(source->engineLink), owner(source->owner), evaluating(source->evaluating)
 {
-    engineLink = source->engineLink;
-    owner = source->owner;
-    evaluating = source->evaluating;
     if (stats != 0)
     {
         owner = stats;
@@ -194,19 +188,20 @@ DerivedFunctionality::DerivedFunctionality(DerivedFunctionality *source, Creatur
 float DerivedFunctionality::Evaluate()
 {
     typedef float(__cdecl * FormulaFn)(CreatureProperties *);
-    static FormulaFn s_engineLinkFunctions[12] = {&DerivedFunctionality::Formula_Zero,
-                                                  &DerivedFunctionality::Formula_Attack,
-                                                  &DerivedFunctionality::Formula_Defense,
-                                                  &DerivedFunctionality::Formula_Zero,
-                                                  &DerivedFunctionality::Formula_ApBonus,
-                                                  &DerivedFunctionality::Formula_SpellPower,
-                                                  &DerivedFunctionality::Formula_Health,
-                                                  &DerivedFunctionality::Formula_ManaStamina,
-                                                  &DerivedFunctionality::Formula_ResistanceMind,
-                                                  &DerivedFunctionality::Formula_ResistancePhysical,
-                                                  0,
-                                                  0};
-    if (owner != 0 && engineLink < 12 && s_engineLinkFunctions[engineLink] != 0 && !evaluating)
+    const int FormulaCount = 12;
+    static FormulaFn s_engineLinkFunctions[FormulaCount] = {&DerivedFunctionality::Formula_Zero,
+                                                            &DerivedFunctionality::Formula_Attack,
+                                                            &DerivedFunctionality::Formula_Defense,
+                                                            &DerivedFunctionality::Formula_Zero,
+                                                            &DerivedFunctionality::Formula_ApBonus,
+                                                            &DerivedFunctionality::Formula_SpellPower,
+                                                            &DerivedFunctionality::Formula_Health,
+                                                            &DerivedFunctionality::Formula_ManaStamina,
+                                                            &DerivedFunctionality::Formula_ResistanceMind,
+                                                            &DerivedFunctionality::Formula_ResistancePhysical,
+                                                            0,
+                                                            0};
+    if (owner != 0 && engineLink < FormulaCount && s_engineLinkFunctions[engineLink] != 0 && !evaluating)
     {
         evaluating = true;
         float result = s_engineLinkFunctions[engineLink](owner);
@@ -224,10 +219,9 @@ int CreaturePropertySimple::GetSaveStructType()
 
 // FUNCTION: 0x0079C610
 CreaturePropertySimple::CreaturePropertySimple(CreaturePropertySimple *source, CreatureProperties *stats)
-    : CreatureProperty(source), DerivedFunctionality(source, stats)
+    : CreatureProperty(source), DerivedFunctionality(source, stats), base(source->base),
+      baseAsCleared(source->baseAsCleared)
 {
-    base = source->base;
-    baseAsCleared = source->baseAsCleared;
 }
 
 // FUNCTION: 0x0079C660
@@ -258,10 +252,8 @@ float CreaturePropertySimple::GetTotal()
 // src/Game/0x0079C720_CreaturePropertyAttribute_CreaturePropertyAttribute_constCreaturePropertyAttribu.cpp
 // FUNCTION: 0x0079C720
 CreaturePropertyAttribute::CreaturePropertyAttribute(CreaturePropertyAttribute *source, CreatureProperties *stats)
-    : CreaturePropertySimple(source, stats)
+    : CreaturePropertySimple(source, stats), modifier(source->modifier), modifierAsCleared(source->modifierAsCleared)
 {
-    modifier = source->modifier;
-    modifierAsCleared = source->modifierAsCleared;
 }
 
 // From src/Game/0x0079C760_CreaturePropertyAttribute_GetTotal.cpp
@@ -409,24 +401,23 @@ void CreaturePropertyDepletable::WriteToSave(Gff4::BlockRef *save)
 void CreaturePropertyDepletable::Regenerate(int mode)
 {
     CreatureProperties *props = owner;
-    if (props != 0 && !noRegeneration)
+    if (!props || noRegeneration)
+        return;
+    if (mode == 0)
     {
-        if (mode == 0)
+        int propertyId = regenerationPropertyNonCombat;
+        if (propertyId > 0)
         {
-            int propertyId = regenerationPropertyNonCombat;
-            if (propertyId > 0)
-            {
-                AddCurrent(props->GetTotal(propertyId));
-                return;
-            }
+            AddCurrent(props->GetTotal(propertyId));
+            return;
         }
-        else if (mode == 1)
+    }
+    else if (mode == 1)
+    {
+        int propertyId = regenerationPropertyCombat;
+        if (propertyId > 0)
         {
-            int propertyId = regenerationPropertyCombat;
-            if (propertyId > 0)
-            {
-                AddCurrent(props->GetTotal(propertyId));
-            }
+            AddCurrent(props->GetTotal(propertyId));
         }
     }
 }
@@ -438,11 +429,12 @@ float DerivedFunctionality::Formula_Attack(CreatureProperties *volatile properti
     const unsigned int strengthId = ScriptConst::PROPERTY_ATTRIBUTE_STRENGTH;
     const unsigned int dexterityId = ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY;
     float bonus;
-    double strengthBonus = (PropertyValue(properties, strengthId, bonus) - 10.0) * 0.5 > 0.0
-                               ? (PropertyValue((CreatureProperties *&)properties, strengthId, bonus) - 10.0) * 0.5
+    // Each positive test reads the property a second time to compute the bonus.
+    double strengthBonus = AttributeDelta(properties, strengthId, bonus) * 0.5 > 0.0
+                               ? AttributeDelta((CreatureProperties *&)properties, strengthId, bonus) * 0.5
                                : 0.0;
-    double dexterityBonus = (PropertyValue((CreatureProperties *&)properties, dexterityId, bonus) - 10.0) * 0.5 > 0.0
-                                ? (PropertyValue((CreatureProperties *&)properties, dexterityId, bonus) - 10.0) * 0.5
+    double dexterityBonus = AttributeDelta((CreatureProperties *&)properties, dexterityId, bonus) * 0.5 > 0.0
+                                ? AttributeDelta((CreatureProperties *&)properties, dexterityId, bonus) * 0.5
                                 : 0.0;
     bonus = strengthBonus + dexterityBonus;
     return bonus;
@@ -454,8 +446,8 @@ float DerivedFunctionality::Formula_Defense(CreatureProperties *volatile propert
 {
     const unsigned int dexterityId = ScriptConst::PROPERTY_ATTRIBUTE_DEXTERITY;
     float bonus;
-    bonus = (PropertyValue(properties, dexterityId, bonus) - 10.0) > 0.0
-                ? (PropertyValue((CreatureProperties *&)properties, dexterityId, bonus) - 10.0)
+    bonus = AttributeDelta(properties, dexterityId, bonus) > 0.0
+                ? AttributeDelta((CreatureProperties *&)properties, dexterityId, bonus)
                 : 0.0;
     return bonus;
 }
@@ -466,8 +458,8 @@ float DerivedFunctionality::Formula_ApBonus(CreatureProperties *volatile propert
 {
     const unsigned int intelligenceId = ScriptConst::PROPERTY_ATTRIBUTE_INTELLIGENCE;
     volatile float bonus;
-    bonus = (PropertyValue(properties, intelligenceId, bonus) - 10.0) > 0.0
-                ? (PropertyValue((CreatureProperties *&)properties, intelligenceId, bonus) - 10.0)
+    bonus = AttributeDelta(properties, intelligenceId, bonus) > 0.0
+                ? AttributeDelta((CreatureProperties *&)properties, intelligenceId, bonus)
                 : 0.0;
     bonus /= 7.0;
     return bonus;
@@ -479,8 +471,8 @@ float __cdecl DerivedFunctionality::Formula_SpellPower(CreatureProperties *volat
 {
     const unsigned int magicId = ScriptConst::PROPERTY_ATTRIBUTE_MAGIC;
     float bonus;
-    bonus = (PropertyValue(properties, magicId, bonus) - 10.0) > 0.0
-                ? (PropertyValue((CreatureProperties *&)properties, magicId, bonus) - 10.0)
+    bonus = AttributeDelta(properties, magicId, bonus) > 0.0
+                ? AttributeDelta((CreatureProperties *&)properties, magicId, bonus)
                 : 0.0;
     return bonus;
 }
@@ -491,8 +483,8 @@ float DerivedFunctionality::Formula_Health(CreatureProperties *volatile properti
 {
     const unsigned int constitutionId = ScriptConst::PROPERTY_ATTRIBUTE_CONSTITUTION;
     volatile float bonus;
-    bonus = (PropertyValue(properties, constitutionId, bonus) - 10.0) > 0.0
-                ? (PropertyValue((CreatureProperties *&)properties, constitutionId, bonus) - 10.0)
+    bonus = AttributeDelta(properties, constitutionId, bonus) > 0.0
+                ? AttributeDelta((CreatureProperties *&)properties, constitutionId, bonus)
                 : 0.0;
     bonus *= 5.0;
     return bonus;
@@ -504,8 +496,8 @@ float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile pro
 {
     const unsigned int willpowerId = ScriptConst::PROPERTY_ATTRIBUTE_WILLPOWER;
     volatile float bonus;
-    bonus = (PropertyValue(properties, willpowerId, bonus) - 10.0) > 0.0
-                ? (PropertyValue((CreatureProperties *&)properties, willpowerId, bonus) - 10.0)
+    bonus = AttributeDelta(properties, willpowerId, bonus) > 0.0
+                ? AttributeDelta((CreatureProperties *&)properties, willpowerId, bonus)
                 : 0.0;
     bonus *= 5.0;
     return bonus;
