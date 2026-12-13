@@ -1633,7 +1633,7 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
         if (found)
         {
             NxActorDesc_Template<PhysicsAllocator> desc;
-            __declspec(align(16)) ECBase::ECDynArray<NxShapeDesc *> savedShapes;
+            ECBase::ECDynArray<NxShapeDesc *> savedShapes;
             actor->saveToDesc(desc);
             n = actor->getNbShapes();
             NxShape *const *shapeList = actor->getShapes();
@@ -1872,17 +1872,23 @@ Physics::PhysicsObject *Physics::PhysicsScene::CreatePhysicsObject(const float *
     return new PhysicsObject(this, owner);
 }
 
+template <class T>
+static inline void InitializeActorChange(Physics::PhysicsNxActorVariableSet<T> *change, NxActor *actor, const T &value,
+                                         bool muteErrors, bool moveGlobalPose)
+{
+    change->nxActor = actor;
+    change->value = value;
+    change->moveGlobalPose = moveGlobalPose;
+    change->muteErrors = muteErrors;
+}
+
 // FUNCTION: 0x0082C480
 void Physics::PhysicsScene::MoveActorGlobalPose(NxActor *actor, const NxMat34 &pose)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     PhysicsNxActorVariableSet<NxMat34> *v = s_nxMat34VariableSetPool.AcquireAndInit();
-    __declspec(align(4)) bool mute = muteActorPoseErrors;
-    v->nxActor = actor;
-    v->value = pose;
-    v->moveGlobalPose = true;
-    v->muteErrors = mute;
+    InitializeActorChange(v, actor, pose, muteActorPoseErrors, true);
     if (resultsPending == false)
     {
         v->Apply();
@@ -1900,11 +1906,7 @@ void Physics::PhysicsScene::SetActorGlobalPose(NxActor *actor, const NxMat34 &po
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     PhysicsNxActorVariableSet<NxMat34> *v = s_nxMat34VariableSetPool.AcquireAndInit();
-    __declspec(align(4)) bool mute = muteActorPoseErrors;
-    v->nxActor = actor;
-    v->value = pose;
-    v->moveGlobalPose = false;
-    v->muteErrors = mute;
+    InitializeActorChange(v, actor, pose, muteActorPoseErrors, false);
     if (!resultsPending)
     {
         v->Apply();
@@ -1923,12 +1925,7 @@ void Physics::PhysicsScene::SetActorGlobalOrientation(NxActor *actor, const NxQu
     lock.Lock(-1);
     // 0x0082BFC0 calls this pool's Acquire and constructs the set it returns.
     PhysicsNxActorVariableSet<NxQuat> *set = s_nxQuatVariableSetPool.AcquireAndInit();
-    bool a = simulationEnabled;
-    bool b = muteActorPoseErrors;
-    set->nxActor = actor;
-    set->value = orientation;
-    set->moveGlobalPose = a;
-    set->muteErrors = b;
+    InitializeActorChange(set, actor, orientation, muteActorPoseErrors, simulationEnabled);
     if (!resultsPending)
     {
         set->Apply();
@@ -1946,12 +1943,7 @@ void Physics::PhysicsScene::SetActorGlobalPosition(NxActor *actor, const NxVec3 
     Multithreading::ScopedLock guard(&mutex, false);
     guard.Lock(-1);
     PhysicsNxActorVariableSet<NxVec3> *set = s_nxVec3VariableSetPool.AcquireAndInit();
-    bool a = simulationEnabled;
-    bool b = muteActorPoseErrors;
-    set->nxActor = actor;
-    set->value = position;
-    set->moveGlobalPose = a;
-    set->muteErrors = b;
+    InitializeActorChange(set, actor, position, muteActorPoseErrors, simulationEnabled);
     if (!resultsPending)
     {
         set->Apply();
