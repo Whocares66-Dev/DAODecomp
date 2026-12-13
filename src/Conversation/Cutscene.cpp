@@ -2701,16 +2701,6 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
     return false;
 }
 
-// Initialize the position components without changing the homogeneous
-// component.
-inline float InitializePosition(Math::Vector4f &position)
-{
-    position.x = 0;
-    position.y = 0;
-    position.z = 0;
-    return 0;
-}
-
 static inline void ClearActions(Gff4::ListPtr &actions)
 {
     actions.list = 0;
@@ -6787,14 +6777,13 @@ bool EC::Cutscene::Actor::FindFollowerAniHackEntry(FollowerAniHackEntry **outEnt
 CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
     : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
       savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), name(), stageResRef(),
-      viewOrientation(InitializePosition(viewPosition), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
-      stageOrientation(InitializePosition(stagePosition), 0, 0, 1), stageResource(), stage(0, 0), endScript(),
-      speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false), yieldWhileBinding(true),
-      seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true), periodicRealignment(false),
-      animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
-      skipMarkers((unsigned int)InitializePosition(conversationTurnOffset)), soundProjects(), jumpTarget(0.0f),
-      skipped(false), preloads(), actors(), cameraActor(0), lodCurves(),
-      lodOriginOri(InitializePosition(lodOriginPos), 0, 0, 1), henchmanTag(), henchmanActor(0)
+      viewPosition(0, 0, 0), viewOrientation(0, 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
+      stagePosition(0, 0, 0), stageOrientation(0, 0, 0, 1), stageResource(), stage(0, 0), endScript(), speakingLines(0),
+      bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false), yieldWhileBinding(true), seekMode(false),
+      playedThrough(false), showLoadingScene(true), animSoundEvents(true), periodicRealignment(false), animatic(),
+      blendtree(), blendtreeName(), unk178(0), henchmanCounter(0), conversationTurnOffset(0, 0, 0), skipMarkers(0),
+      soundProjects(), jumpTarget(0.0f), skipped(false), preloads(), actors(), cameraActor(0), lodCurves(),
+      lodOriginPos(0, 0, 0), lodOriginOri(0, 0, 0, 1), henchmanTag(), henchmanActor(0)
 {
     ClearActions(henchmanActions);
     conversation = 0;
