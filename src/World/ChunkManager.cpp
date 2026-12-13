@@ -60,16 +60,6 @@ extern ECBase::ECString g_emptyString;
 
 int g_chunkTeleportLoading;
 
-namespace SpeedTree
-{
-
-}
-
-namespace EC
-{
-
-}
-
 EC::ChunkManager *EC::ChunkManager::s_instance;
 
 unsigned int EC::ChunkManager::s_globalFlags;
@@ -193,14 +183,8 @@ void EC::ChunkManager::UpdateRoomState(IRoomLayout *room, ChunkViewer **, int)
 // FUNCTION: 0x005C8480
 float EC::ChunkManager::DistanceXY(const Math::Vector4f *pos, IRoomLayout *chunk)
 {
-    Math::Vector4f p;
-    p.x = pos->x;
-    p.y = pos->y;
-    p.z = 0.0f;
-    float squared = chunk->bounds.DistanceSquared(&p);
-    double d = sqrt(squared);
-    float r = (float)d;
-    return r;
+    Math::Vector4f p(pos->x, pos->y, 0.0f);
+    return sqrt(chunk->bounds.DistanceSquared(&p));
 }
 
 // From src/World/0x005C84D0_IAreaLayout_CountPendingRooms.cpp
@@ -245,10 +229,12 @@ void EC::ChunkManager::RemakeTreeBounds()
 // FUNCTION: 0x005C8600
 void Core::PointerArray::DeleteAll()
 {
+    // All four callers pass IAreaLayout::rooms. The destructor can change the data pointer.
+    FixedArray<IRoomLayout *> &rooms = static_cast<FixedArray<IRoomLayout *> &>(*this);
     for (unsigned int index = 0; index < count; ++index)
     {
-        delete static_cast<IRoomLayout **>(data)[index];
-        static_cast<IRoomLayout **>(data)[index] = 0;
+        delete rooms.Data()[index];
+        rooms.Data()[index] = 0;
     }
 }
 
@@ -320,12 +306,12 @@ void EC::ChunkManager::Unload()
 // FUNCTION: 0x005C87F0
 void EC::ChunkManager::BuildRoomMasks()
 {
-    int n = rooms.count;
-    for (unsigned int i = 0; (int)i < n; ++i)
+    const int count = rooms.count;
+    for (int i = 0; i < count; ++i)
     {
-        IRoomLayout **slot = &rooms[i];
-        if (*slot)
-            (*slot)->BuildVisibilityMasks(this);
+        IRoomLayout *room = rooms[i];
+        if (room)
+            room->BuildVisibilityMasks(this);
     }
 }
 
@@ -384,7 +370,7 @@ void EC::ChunkManager::LoadTrees()
     {
         return;
     }
-    unsigned int count = GetTreeControllerCount();
+    const int count = GetTreeControllerCount();
     if (f534 == 0)
     {
         f534 = new GraphicsStructures::SpeedTreeLibrary();
@@ -412,14 +398,14 @@ void EC::ChunkManager::LoadTrees()
     f534->LoadWinds(&settings);
     ProfileLoadTag(10);
     int i = 0;
-    if (0 < (int)count)
+    if (count > 0)
     {
         do
         {
             ECBase::ECString *tree = GetTreeController(i);
             f534->AddTree(*tree, -1.0f, -1.0f);
             ++i;
-        } while (i < (int)count);
+        } while (i < count);
     }
     ProfileLoadTag(10);
     f534->FinishLoading();
@@ -917,9 +903,16 @@ void EC::ChunkManager::Update()
             g_lodManager.Update(1000.0f);
             f584 = true;
         }
-        const unsigned char lodPending = static_cast<unsigned char>(g_lodManager.updatePending);
-        const int pending = lodPending > CountPendingRooms() ? static_cast<unsigned char>(g_lodManager.updatePending)
-                                                             : CountPendingRooms();
+        // CountPendingRooms calls virtuals, so read the selected value again.
+        const unsigned char lodPending = g_lodManager.updatePending;
+        int pending;
+        if (lodPending > CountPendingRooms())
+        {
+            const unsigned char current = g_lodManager.updatePending;
+            pending = current;
+        }
+        else
+            pending = CountPendingRooms();
         if (!f583 && pending > 0)
         {
             g_clientExoApp->guiSystem->ShowScene(0x21);
@@ -968,7 +961,6 @@ void EC::ChunkManager::LoadStatic(const Math::Vector4f &viewPoint)
     }
 }
 
-// Reuse aligned storage across the vector and view phases.
 // folded in the exe with Stub::GetDword_0x84 (0x005CF910)
 unsigned int EC::ChunkManager::GetTreeControllerCount()
 {
