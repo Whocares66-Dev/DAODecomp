@@ -96,14 +96,14 @@ class PHYToBlueprintBuilder : public PHYBuilder
     virtual void SetD6Flags(int value);               // override slot 55, matched, 0x005AF020
     virtual void SetDistanceLimits(float a, float b); // override slot 56, matched, 0x005AF040
     virtual void SetDistanceFlags(unsigned int flags);
-    virtual void SetDistanceSpring(const Math::Vector4f &desc); // override slot 58, matched, 0x005AFF30
+    virtual void SetDistanceSpring(const Math::Vector4f &desc);         // override slot 58, matched, 0x005AFF30
     virtual void SetPulleyPoints(const Vector3f *a, const Vector3f *b); // override slot 59, matched, 0x005AFDE0
-    virtual void SetPulleyDistance(float distance); // override slot 60, matched, 0x005AF070
-    virtual void SetPulleyStiffness(float v);       // override slot 61, matched, 0x005AF090
-    virtual void SetPulleyRatio(float ratio);       // override slot 62, matched, 0x005AF0B0
+    virtual void SetPulleyDistance(float distance);                     // override slot 60, matched, 0x005AF070
+    virtual void SetPulleyStiffness(float v);                           // override slot 61, matched, 0x005AF090
+    virtual void SetPulleyRatio(float ratio);                           // override slot 62, matched, 0x005AF0B0
     virtual void SetPulleyMotor(float velocityTarget, float maxForce,
-                                bool freeSpin);      // override slot 63, matched, 0x005AF0D0
-    virtual void SetPulleyFlags(unsigned int flags); // override slot 64, matched, 0x005AF100
+                                bool freeSpin);                                // override slot 63, matched, 0x005AF0D0
+    virtual void SetPulleyFlags(unsigned int flags);                           // override slot 64, matched, 0x005AF100
     virtual void SetRevoluteLimits(const Vector3f *low, const Vector3f *high); // override slot 65, matched, 0x005AFF50
     virtual void SetRevoluteProjection(int mode, float a,
                                        float b);                // override slot 66, matched, 0x005AF120
@@ -134,6 +134,10 @@ class PHYToBlueprintBuilder : public PHYBuilder
 
   private:
     void CopyJointLimitSoftDesc(Physics::D6JointPrototype::SoftLimit &dest, const Math::Vector4f &src);
-    void CopyJointSpringDesc(float *dest, const float *src);
+    void CopyJointSpringDesc(Vector3 &dest, const Math::Vector4f &src);
+    void CopyJointSpringDesc(Physics::RevoluteJointPrototype::Limit &dest, const Vector3f &src);
+    void CopyJointSpringDesc(Physics::SphericalJointPrototype::Limit &dest, const Vector3f &src);
+    void CopyJointSpringDesc(Physics::SphericalJointPrototype::Limit &dest, const Math::Vector4f &src);
+    void CopyJointSpringDesc(Physics::SphericalJointPrototype::Spring &dest, const Math::Vector4f &src);
 };
 } // namespace GraphicsStructures
