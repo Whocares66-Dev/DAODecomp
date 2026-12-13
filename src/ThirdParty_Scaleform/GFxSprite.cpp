@@ -2915,81 +2915,73 @@ void GFxSprite::ExecuteFrame0Events()
 }
 
 // FUNCTION: 0x0096A660
-GRectF GFxSprite::GetBounds(const Matrix &transformArg) const
+GRectF GFxSprite::GetBounds(const Matrix &transform) const
 {
-    GFxCharacter *chVar;
-    UInt iVar, nVar = DisplayList.GetCharacterCount();
-    GRectF rVar(0);
-    GRectF tempRectVar;
-    Matrix mVar;
+    const UInt count = DisplayList.GetCharacterCount();
+    GRectF bounds(0);
+    GRectF childBounds;
+    Matrix matrix;
 
-    for (iVar = 0; iVar < nVar; iVar++)
+    for (UInt i = 0; i < count; ++i)
     {
-        chVar = DisplayList.GetCharacter(iVar);
-        if (chVar != NULL && chVar->GetVisible())
-        {
+        const GFxCharacter *child = DisplayList.GetCharacter(i);
+        if (!child || !child->GetVisible())
+            continue;
+        matrix = transform;
+        matrix *= child->GetMatrix();
 
-            mVar = transformArg;
-            mVar *= chVar->GetMatrix();
+        childBounds = child->GetBounds(matrix);
 
-            tempRectVar = chVar->GetBounds(mVar);
-
-            if (!tempRectVar.IsEmpty())
-            {
-                if (!rVar.IsEmpty())
-                    rVar.Union(tempRectVar);
-                else
-                    rVar = tempRectVar;
-            }
-        }
+        if (childBounds.IsEmpty())
+            continue;
+        if (!bounds.IsEmpty())
+            bounds.Union(childBounds);
+        else
+            bounds = childBounds;
     }
 
     if (pDrawingAPI)
     {
-        pDrawingAPI->ComputeBound(&tempRectVar);
-        if (!tempRectVar.IsEmpty())
+        pDrawingAPI->ComputeBound(&childBounds);
+        if (!childBounds.IsEmpty())
         {
-            tempRectVar = transformArg.EncloseTransform(tempRectVar);
-            if (!rVar.IsEmpty())
-                rVar.Union(tempRectVar);
+            childBounds = transform.EncloseTransform(childBounds);
+            if (!bounds.IsEmpty())
+                bounds.Union(childBounds);
             else
-                rVar = tempRectVar;
+                bounds = childBounds;
         }
     }
 
-    return rVar;
+    return bounds;
 }
 
 // FUNCTION: 0x0096A960
-GRectF GFxSprite::GetRectBounds(const Matrix &transformArg) const
+GRectF GFxSprite::GetRectBounds(const Matrix &transform) const
 {
-    GFxCharacter *chVar;
-    UInt iVar, nVar = DisplayList.GetCharacterCount();
-    GRectF rVar(0);
-    GRectF tempRectVar;
-    Matrix mVar;
+    const UInt count = DisplayList.GetCharacterCount();
+    GRectF bounds(0);
+    GRectF childBounds;
+    Matrix matrix;
 
-    for (iVar = 0; iVar < nVar; iVar++)
+    for (UInt i = 0; i < count; ++i)
     {
-        chVar = DisplayList.GetCharacter(iVar);
-        if (chVar != NULL)
-        {
+        const GFxCharacter *child = DisplayList.GetCharacter(i);
+        if (!child)
+            continue;
+        matrix = transform;
+        matrix *= child->GetMatrix();
 
-            mVar = transformArg;
-            mVar *= chVar->GetMatrix();
+        childBounds = child->GetRectBounds(matrix);
 
-            tempRectVar = chVar->GetRectBounds(mVar);
-
-            if (!tempRectVar.IsEmpty())
-            {
-                if (!rVar.IsEmpty())
-                    rVar.Union(tempRectVar);
-                else
-                    rVar = tempRectVar;
-            }
-        }
+        if (childBounds.IsEmpty())
+            continue;
+        if (!bounds.IsEmpty())
+            bounds.Union(childBounds);
+        else
+            bounds = childBounds;
     }
-    return rVar;
+    return bounds;
 }
 
 // FUNCTION: 0x0096AB20
