@@ -696,10 +696,13 @@ void Graphics::MaterialPass::BuildConstantRanges(ECBase::ECDynArray<MaterialPara
 }
 
 static inline unsigned short ResolveSamplerStage(Graphics::GraphicsDriver *driver, Graphics::MaterialPass *pass,
-                                                 const ECBase::PoolCharString &samplerName)
+                                                 const ECBase::PoolCharString &samplerName,
+                                                 unsigned short stage = 0xFFFF)
 {
-    const int stage = driver->vfunction69(pass->GetPixelShaderHandle(), samplerName);
-    return static_cast<unsigned short>(stage);
+    if (stage != 0xFFFF)
+        return stage;
+    const int resolved = driver->vfunction69(pass->GetPixelShaderHandle(), samplerName);
+    return static_cast<unsigned short>(resolved);
 }
 
 static inline void SetShaderRegisters(unsigned short &first, unsigned short &count,
@@ -830,14 +833,9 @@ void Graphics::MaterialPass::ResolveParameters()
             MaterialArtTexture *texParam = static_cast<MaterialArtTexture *>(artParam);
             unsigned short stage = texParam->GetStage();
             ECBase::PoolCharString *samplerName = texParam->GetSamplerName();
+            stage = ResolveSamplerStage(driver, this, *samplerName, stage);
             if (stage == 0xFFFF)
-            {
-                stage = ResolveSamplerStage(driver, this, *samplerName);
-                if (stage == 0xFFFF)
-                {
-                    continue;
-                }
-            }
+                continue;
             created = MaterialTextureParam::Create(texParam->GetName(), samplerName, stage);
         }
         else if (artType == 8)
@@ -855,14 +853,9 @@ void Graphics::MaterialPass::ResolveParameters()
             }
             ECBase::PoolCharString *samplerName = effParam->GetSamplerName();
             unsigned short stage = effParam->GetStage();
+            stage = ResolveSamplerStage(driver, this, *samplerName, stage);
             if (stage == 0xFFFF)
-            {
-                stage = ResolveSamplerStage(driver, this, *samplerName);
-                if (stage == 0xFFFF)
-                {
-                    continue;
-                }
-            }
+                continue;
             created = MaterialTextureParamRef::Create(effParam->GetName(), samplerName, stage);
             Renderer::FBRenderTargetResource *target = 0;
             switch (res->kind)
