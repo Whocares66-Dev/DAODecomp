@@ -561,9 +561,10 @@ void StatsFloaty::Update(float dt)
 void MessageFloaty::SetMessage(const ECBase::ECString *text, int style, unsigned int colour, float duration)
 {
     messageStyle = style;
-    if (static_cast<unsigned int>(style) > ScriptConst::FLOATY_MESSAGE)
+    const unsigned int styleCode = style;
+    if (styleCode > ScriptConst::FLOATY_MESSAGE)
     {
-        if (static_cast<unsigned int>(style) > ScriptConst::FLOATY_CRITICAL_HIT)
+        if (styleCode > ScriptConst::FLOATY_CRITICAL_HIT)
         {
             if (style == 3)
             {
