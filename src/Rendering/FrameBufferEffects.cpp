@@ -660,30 +660,8 @@ void ::Renderer::FrameBufferEffects::SendEvent(int event)
     {
         return;
     }
-    FrameBufferEffect **cur = effects.RawFirst();
-    int n = 0;
-    if (cur != 0)
-    {
-        n = effects.RawLast() - cur;
-    }
-    FrameBufferEffect **begin;
-    if (cur != 0 && n != 0)
-    {
-        if (cur > effects.RawLast())
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (cur >= effects.RawLast())
-        {
-            _invalid_parameter_noinfo();
-        }
-        begin = cur;
-    }
-    else
-    {
-        begin = 0;
-    }
-    unsigned int count = effects.RawFirst() == 0 ? 0 : effects.RawLast() - effects.RawFirst();
+    FrameBufferEffect *const *begin = effects.GetData();
+    unsigned int count = effects.InlineSize();
     unsigned char on = g_frameEffectsEnabled;
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -698,8 +676,8 @@ void ::Renderer::FrameBufferEffects::SendEvent(int event)
 // FUNCTION: 0x00456CA0
 ::Renderer::FrameBufferEffect * ::Renderer::FrameBufferEffects::Find(const ECBase::ECString &name)
 {
-    unsigned count = Size();
-    FrameBufferEffect **arr = Data();
+    unsigned count = effects.InlineSize();
+    FrameBufferEffect *const *arr = effects.GetData();
     unsigned i = 0;
     if (count > 0)
     {
@@ -787,38 +765,12 @@ void ::Renderer::FrameBufferEffects::BlendValuesFrom(FrameBufferEffects *other, 
     {
         return;
     }
-    FrameBufferEffects *o = other;
-    FrameBufferEffects *self = this;
-    FrameBufferEffect **first = self->effects.RawFirst();
-    unsigned count = (first == 0) ? 0 : self->effects.RawLast() - first;
-    FrameBufferEffect **f;
-    if (first != 0)
-    {
-        if (self->Size() != 0)
-        {
-            if (first > self->effects.RawLast())
-            {
-                _invalid_parameter_noinfo();
-            }
-            if (first >= self->effects.RawLast())
-            {
-                _invalid_parameter_noinfo();
-            }
-            f = first;
-        }
-        else
-        {
-            f = 0;
-        }
-    }
-    else
-    {
-        f = 0;
-    }
+    unsigned count = effects.InlineSize();
+    FrameBufferEffect *const *f = effects.GetData();
     for (unsigned i = 0; i < count; ++i)
     {
         FrameBufferEffect *e = f[i];
-        FrameBufferEffect *found = o->Find(e->name);
+        FrameBufferEffect *found = other->Find(e->name);
         if (found != 0)
         {
             f[i]->BlendFrom(found, t);

@@ -51,23 +51,6 @@ class FrameBufferEffects
     static void SetAreaColorCurve(ECBase::ECString *name);
     static void ClearAreaColorCurve();
     static void Startup(Graphics::GraphicsDriver *device, ECBase::ECString *initialEffects);
-    __forceinline unsigned Size() const
-    {
-        return (unsigned)effects.size();
-    }
-    __forceinline FrameBufferEffect **Data()
-    {
-        FrameBufferEffect **p = effects.RawFirst();
-        if (Size() != 0)
-        {
-            if (p > effects.RawLast())
-                _invalid_parameter_noinfo();
-            if (p >= effects.RawLast())
-                _invalid_parameter_noinfo();
-            return p;
-        }
-        return 0;
-    }
     static Graphics::Batch *s_fullScreenQuad;
     static Graphics::RenderStream *s_fullScreenQuadVertexBuffer;
     static int s_mainWidth, s_mainHeight;
