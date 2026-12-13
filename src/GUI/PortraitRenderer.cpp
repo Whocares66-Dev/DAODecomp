@@ -361,31 +361,7 @@ void PortraitRenderer::Setup()
     }
 }
 
-static __forceinline void CopyPartState(CAppearance &dst, const CAppearance &src)
-{
-    memcpy(dst.slotBaseItem, src.slotBaseItem, sizeof(dst.slotBaseItem));
-    memcpy(dst.slotVariation, src.slotVariation, sizeof(dst.slotVariation));
-    memcpy(dst.slotHeraldry, src.slotHeraldry, sizeof(dst.slotHeraldry));
-    memcpy(dst.slotMaterialType, src.slotMaterialType, sizeof(dst.slotMaterialType));
-    memcpy(dst.slotTintOverride, src.slotTintOverride, sizeof(dst.slotTintOverride));
-    memcpy(dst.gore, src.gore, sizeof(dst.gore));
-    memcpy(dst.headPartId, src.headPartId, sizeof(dst.headPartId));
-    memcpy(dst.headPartVariation, src.headPartVariation, sizeof(dst.headPartVariation));
-    memcpy(dst.headPartGore, src.headPartGore, sizeof(dst.headPartGore));
-}
-
-// FUNCTION: 0x007F41D0
-CAppearance::CAppearance(const CAppearance &src)
-    : bodyTintMask(src.bodyTintMask), originalBodyTintMask(src.originalBodyTintMask), tattoo(src.tattoo),
-      skinTint(src.skinTint), bodyTint(src.bodyTint), originalBodyTint(src.originalBodyTint),
-      tattooTint(src.tattooTint), hairColor(src.hairColor), eyesColor(src.eyesColor), f40(src.f40), gender(src.gender),
-      dw54(src.dw54), appearanceType(src.appearanceType), originalAppearanceType(src.originalAppearanceType),
-      loaded(src.loaded), decapitated(src.decapitated), helmetFullFace(src.helmetFullFace), radius(src.radius),
-      height(src.height), sizeExtent(src.sizeExtent), eyeTint(src.eyeTint), hasEyeTint(src.hasEyeTint),
-      headMorphName((CopyPartState(*this, src), src.headMorphName)), morphRef(src.morphRef)
-{
-}
-
+// FUNCTION: 0x007F41D0 CAppearance::CAppearance(const CAppearance &)
 // FUNCTION: 0x007F4440
 void PortraitRenderer::RefreshClone(CAppearance *appearance)
 {
