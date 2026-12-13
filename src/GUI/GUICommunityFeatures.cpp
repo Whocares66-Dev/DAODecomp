@@ -735,21 +735,15 @@ bool GUI::GUICommunityFeatures::HandleMessage(const ::DeleteSelectedScreenshotsM
 // FUNCTION: 0x00622010
 bool GUI::GUICommunityFeatures::HandleMessage(const ::ClearAchievementStatusMessage &message)
 {
-    int index;
     if (EclipseGame::Get() != 0)
     {
-        index = message.achievementIndex;
-        if (index >= 0)
+        const int index = message.achievementIndex;
+        if (index >= 0 && index < static_cast<int>(achievementIds.InlineSize()))
         {
-            ECBase::ECDynArray<int> *arr = &achievementIds;
-            if (index < static_cast<int>(arr->InlineSize()))
-            {
-                EclipseGame::Get()->GetOnlineFeatures()->ClearAchievementStatus(
-                    static_cast<unsigned int>(*arr->At(index)));
-                GUIAchievementInfo *obj = *attr0e8.GetValueAddress();
-                obj->isNew.Set(false);
-                return true;
-            }
+            EclipseGame::Get()->GetOnlineFeatures()->ClearAchievementStatus(*achievementIds.At(index));
+            GUIAchievementInfo *obj = *attr0e8.GetValueAddress();
+            obj->isNew.Set(false);
+            return true;
         }
     }
     return false;
@@ -991,7 +985,7 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
     if (filter < 0)
         return;
     ECBase::ECDynArray<tagFilterData *> *filters = attr154.GetValueAddress();
-    if (filter >= (int)filters->InlineSize())
+    if (filter >= static_cast<int>(filters->InlineSize()))
         return;
     ShotFilter predicate = (*filters)[filter]->filter;
     ShotFilter volatile savedPredicate = predicate;
@@ -999,7 +993,7 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
         return;
     unsigned int i = 0;
     ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddressForChange();
-    ECBase::ECDynArray<GUIScreenshotInfo *> *volatile savedScreenshots = screenshots;
+    ECBase::ECDynArray<GUIScreenshotInfo *> *const savedScreenshots = screenshots;
     for (; i < screenshots->InlineSize(); ++i)
     {
         GUIScreenshotInfo *shot = (*attr128.GetValueAddressForChange())[i];
@@ -1067,26 +1061,20 @@ GUI::GUICommunityFeatures::GUIAchievementInfo::GUIAchievementInfo(OnlineFeatures
 // FUNCTION: 0x006246F0
 bool GUI::GUICommunityFeatures::HandleMessage(const ::RetrieveAchievementInfoMessage &message)
 {
-    GUICommunityFeatures *self = this;
     if (EclipseGame::Get() != 0)
     {
-        register int index = message.achievementIndex;
-        if (index >= 0)
+        const int index = message.achievementIndex;
+        if (index >= 0 && index < static_cast<int>(achievementIds.InlineSize()))
         {
-            ECBase::ECDynArray<int> *arr = &achievementIds;
-            int count = static_cast<int>(arr->InlineSize());
-            if (index < count)
+            OnlineFeatures::Achievement ach =
+                EclipseGame::Get()->GetOnlineFeatures()->GetAchievement(*achievementIds.At(index));
+            if (attr0e8.Get() != 0)
             {
-                OnlineFeatures::Achievement ach =
-                    EclipseGame::Get()->GetOnlineFeatures()->GetAchievement(static_cast<unsigned int>(*arr->At(index)));
-                if (self->attr0e8.Get() != 0)
-                {
-                    delete self->attr0e8.Get();
-                    self->attr0e8.Set(0);
-                }
-                self->attr0e8.Set(new GUIAchievementInfo(&ach));
-                return true;
+                delete attr0e8.Get();
+                attr0e8.Set(0);
             }
+            attr0e8.Set(new GUIAchievementInfo(&ach));
+            return true;
         }
     }
     return false;
