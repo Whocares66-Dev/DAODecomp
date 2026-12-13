@@ -330,93 +330,87 @@ void PartyFollow::ResetCatchUp(CCParty *party)
 void PartyFollow::Update(CCParty *party)
 {
     static const float s_followMoveDistance = 1e-6f;
-    if (party != 0)
+    if (!party)
+        return;
+
+    unsigned int leaderId;
+    if (g_clientExoApp == 0)
     {
-        unsigned int leaderId;
-        if (g_clientExoApp == 0)
+        leaderId = 0xffffffff;
+    }
+    else
+    {
+        leaderId = g_clientExoApp->GetControlledCreatureId();
+    }
+    CCCreature *leader = g_clientExoApp->GetCreatureById(leaderId);
+    if (!leader || leader->IsDead())
+        return;
+    leaderId = leader->CGameObject_data.Get();
+
+    ResetCatchUp(party);
+    if (g_clientExoApp->gameModeController->GetGameMode() != 0 &&
+        g_clientExoApp->gameModeController->GetGameMode() != 1)
+        return;
+
+    const unsigned int activeCount = party->activePartyIds.size();
+    const unsigned int total = activeCount + party->nonPartyFollowerIds.size();
+    for (unsigned int i = 0; i < total; ++i)
+    {
+        CCCreature *follower;
+        if (i < activeCount)
+            follower = g_clientExoApp->GetCreatureById(party->activePartyIds[i]);
+        else
+            follower = g_clientExoApp->GetCreatureById(party->nonPartyFollowerIds[i - activeCount]);
+        if (!follower || !follower->appearance)
+            continue;
+        if (follower->CGameObject_data.Get() == leaderId)
+            continue;
+
+        const unsigned int followerObjectId = follower->CGameObject_data.Get();
+        const int slot = party->GetFollowerSlot(followerObjectId, leaderId);
+        // Exe quirk (0x00760DC0): ShouldMove is evaluated before the slot limit check,
+        // so slots >= 11 read slotLength[slot] out of bounds.
+        if (!party->ForScript_GetFollowPartyLeader(follower->CGameObject_data.Get()) || party->holdPositions.Get() ||
+            !ShouldMove(follower, leader, slot) || slot >= 0xb)
+            continue;
+
+        Math::Vector4f pos = WouldBeLocation(follower, leader, slot, false);
+        Math::Vector4f dir(leader->orientation.x, leader->orientation.y, leader->orientation.z);
+        if (!(Math::Vector4f::Distance2D(&pos, &follower->position) > 1.0f))
+            continue;
+
+        if (LeaderPerceives(leader, follower))
         {
-            leaderId = 0xffffffff;
+            SetCatchUp(leader, follower);
+            if (follower->GetCurrentCommandType() == 0x14)
+            {
+                Core::ListQueue<SubAction *> *commands = &follower->currentActionQueue->subActions;
+                if (!commands->empty())
+                {
+                    SubAction *node = commands->front();
+                    CDataArrays *commandData = node->data;
+                    commandData->SetVector(0, &pos);
+                    commandData->SetVector(1, &pos);
+                    commandData->SetFlag(3, true);
+                    commandData->SetFlag(1, true);
+                    commandData->SetFlag(6, false);
+                    node->data = commandData;
+                }
+            }
+            else
+            {
+                follower->ForScript_RemoveCommand(0x14);
+                follower->QueueMoveToLocation(&pos, 1, s_followMoveDistance, 0, 0, 0, 0, 0, -1, 0, 1);
+            }
         }
         else
         {
-            leaderId = g_clientExoApp->GetControlledCreatureId();
-        }
-        CCCreature *leader = g_clientExoApp->GetCreatureById(leaderId);
-        if (leader != 0 && leader->IsDead() == 0)
-        {
-            leaderId = leader->CGameObject_data.Get();
-            ResetCatchUp(party);
-            if (g_clientExoApp->gameModeController->GetGameMode() == 0 ||
-                g_clientExoApp->gameModeController->GetGameMode() == 1)
-            {
-                unsigned int activeCount = party->activePartyIds.size();
-                unsigned int nonPartyFollowerCount = party->nonPartyFollowerIds.size();
-                unsigned int total = nonPartyFollowerCount + activeCount;
-                for (unsigned int i = 0; i < total; ++i)
-                {
-                    CCCreature *follower;
-                    if (i < activeCount)
-                        follower = g_clientExoApp->GetCreatureById(party->activePartyIds[i]);
-                    else
-                        follower = g_clientExoApp->GetCreatureById(party->nonPartyFollowerIds[i - activeCount]);
-                    if (follower != 0 && follower->appearance != 0)
-                    {
-                        SmartData::Attribute<unsigned int> *followerId = &follower->CGameObject_data;
-                        if (followerId->Get() != leaderId)
-                        {
-                            unsigned int followerObjectId = followerId->Get();
-                            int slot = party->GetFollowerSlot(followerObjectId, leaderId);
-                            // Exe quirk (0x00760DC0): ShouldMove is evaluated before `slot < 0xb`,
-                            // so slots >= 11 read slotLength[slot] out of bounds.
-                            if (party->ForScript_GetFollowPartyLeader(followerId->Get()) &&
-                                !party->holdPositions.Get() && ShouldMove(follower, leader, slot) && slot < 0xb)
-                            {
-                                Math::Vector4f pos = WouldBeLocation(follower, leader, slot, false);
-                                Math::Vector4f dir(leader->orientation.x, leader->orientation.y, leader->orientation.z);
-                                if (Math::Vector4f::Distance2D(&pos, &follower->position) > 1.0f)
-                                {
-                                    if (LeaderPerceives(leader, follower))
-                                    {
-                                        SetCatchUp(leader, follower);
-                                        if (follower->GetCurrentCommandType() == 0x14)
-                                        {
-                                            Core::ListQueue<SubAction *> *commands =
-                                                &follower->currentActionQueue->subActions;
-                                            if (!commands->empty())
-                                            {
-                                                SubAction *node = commands->front();
-                                                CDataArrays *commandData = node->data;
-                                                commandData->SetVector(0, &pos);
-                                                commandData->SetVector(1, &pos);
-                                                commandData->SetFlag(3, true);
-                                                commandData->SetFlag(1, true);
-                                                commandData->SetFlag(6, false);
-                                                node->data = commandData;
-                                            }
-                                        }
-                                        else
-                                        {
-                                            follower->ForScript_RemoveCommand(0x14);
-                                            follower->QueueMoveToLocation(&pos, 1, s_followMoveDistance, 0, 0, 0, 0, 0,
-                                                                          -1, 0, 1);
-                                        }
-                                    }
-                                    else
-                                    {
-                                        int jumpArea = leader->areaId;
-                                        pos.v = WouldBeLocation(follower, leader, slot, true).v;
-                                        follower->ForScript_ClearAllCommands(1, 0);
-                                        Math::Vector4f facing;
-                                        follower->SetOrientation(Vector3::Normalized(&facing, &dir));
-                                        follower->QueueJumpToLocation(&pos, static_cast<volatile int &>(jumpArea), 1, 1,
-                                                                      0);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            int jumpArea = leader->areaId;
+            pos.v = WouldBeLocation(follower, leader, slot, true).v;
+            follower->ForScript_ClearAllCommands(1, 0);
+            Math::Vector4f facing;
+            follower->SetOrientation(Vector3::Normalized(&facing, &dir));
+            follower->QueueJumpToLocation(&pos, static_cast<volatile int &>(jumpArea), 1, 1, 0);
         }
     }
 }
