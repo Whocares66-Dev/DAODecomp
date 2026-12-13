@@ -50,19 +50,18 @@ UInt GFxFontCacheManagerImpl::snapFontSizeToRamp(UInt fontSize) const
 }
 
 // FUNCTION: 0x009726A0
-bool GFxFontCacheManagerImpl::GlyphFits(const GRectF &boundsArg, UInt fontSizeArg, Float heightRatioArg,
-                                        const GFxGlyphParam &aramArg, Float maxRasterScaleArg) const
+bool GFxFontCacheManagerImpl::GlyphFits(const GRectF &bounds, UInt fontSize, Float heightRatio,
+                                        const GFxGlyphParam &params, Float maxRasterScale) const
 {
-    if (aramArg.BlurX || aramArg.BlurY || aramArg.Outline)
+    if (params.BlurX || params.BlurY || params.Outline)
         return true;
 
-    fontSizeArg = UInt(heightRatioArg * fontSizeArg + 0.5f);
-    if (!aramArg.IsOptRead())
-        fontSizeArg = snapFontSizeToRamp(fontSizeArg);
+    fontSize = UInt(heightRatio * fontSize + 0.5f);
+    if (!params.IsOptRead())
+        fontSize = snapFontSizeToRamp(fontSize);
 
-    UInt hVar =
-        UInt(ceilf(boundsArg.Bottom * fontSizeArg / 1024.0f)) - UInt(floorf(boundsArg.Top * fontSizeArg / 1024.0f)) + 1;
-    return hVar < GetTextureGlyphMaxHeight() * maxRasterScaleArg;
+    UInt height = UInt(ceilf(bounds.Bottom * fontSize / 1024.0f)) - UInt(floorf(bounds.Top * fontSize / 1024.0f)) + 1;
+    return height < GetTextureGlyphMaxHeight() * maxRasterScale;
 }
 
 // FUNCTION: 0x00972830 std::ghash_set<GFxFontResource *,GFxFontHashOp,GFxFontHashOp,std::ghashset_cached_entry<GFxFontResource *,GFxFontHashOp> >::find_index_core<GFxFontResource *>
@@ -832,6 +831,14 @@ const GRectF &GFxFontCacheManagerImpl::AdjustBounds(GRectF *boundsArg, bool faux
 }
 
 // Collects glyph textures and builds clipped bitmap batches for text and shadows.
+static inline void OffsetShadow(GRectF &rect, const GFxTextFieldParam &params)
+{
+    rect.Left += params.ShadowOffsetX;
+    rect.Top += params.ShadowOffsetY;
+    rect.Right += params.ShadowOffsetX;
+    rect.Bottom += params.ShadowOffsetY;
+}
+
 // FUNCTION: 0x00975B90
 void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
                                                const GFxTextLineBuffer::Iterator &linesIterArg,
@@ -1070,18 +1077,15 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
     {
         layerVar = firstPass;
 
-        GRectF visibleRectVar = geomArg->VisibleRect;
+        GRectF visibleRect = geomArg->VisibleRect;
         if (pass == PassShadow && textFieldParamArg.ShadowColor.GetAlpha() != 0)
         {
 
-            visibleRectVar.Left -= geomArg->BlurX * 20;
-            visibleRectVar.Top -= geomArg->BlurY * 20;
-            visibleRectVar.Right += geomArg->BlurX * 20;
-            visibleRectVar.Bottom += geomArg->BlurY * 20;
-            visibleRectVar.Left += Float(textFieldParamArg.ShadowOffsetX);
-            visibleRectVar.Top += Float(textFieldParamArg.ShadowOffsetY);
-            visibleRectVar.Right += Float(textFieldParamArg.ShadowOffsetX);
-            visibleRectVar.Bottom += Float(textFieldParamArg.ShadowOffsetY);
+            visibleRect.Left -= geomArg->BlurX * 20;
+            visibleRect.Top -= geomArg->BlurY * 20;
+            visibleRect.Right += geomArg->BlurX * 20;
+            visibleRect.Bottom += geomArg->BlurY * 20;
+            OffsetShadow(visibleRect, textFieldParamArg);
         }
 
 #ifndef GFC_NO_GLYPH_CACHE
@@ -1098,7 +1102,7 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
             GPointF offsetVar = lineVar.GetOffset();
 
             offsetVar += lnOffsetArg;
-            offsetVar.x -= Float(geomArg->HScrollOffset);
+            offsetVar.x -= geomArg->HScrollOffset;
             offsetVar.y += lineVar.GetBaseLineOffset();
             SInt advanceVar = 0;
 
@@ -1147,7 +1151,7 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
                 GASSERT(biVar != NULL);
 
                 GFxBatchPackageData::BitmapDesc &bdVar = pdArg->Batch[biVar->Index + biVar->Count];
-                Float scaleVar;
+                Float glyphScale;
 
 #ifndef GFC_NO_GLYPH_CACHE
                 bool snapXVar = false;
@@ -1173,25 +1177,23 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
 
                     if (gvVar.GlyphParam.IsOptRead())
                     {
-                        scaleVar = 1.0f / (Float(gvVar.GlyphScale) * geomArg->HeightRatio / 256.0f);
+                        glyphScale = 1.0f / (gvVar.GlyphScale * geomArg->HeightRatio / 256.0f);
                     }
                     else
                     {
-                        scaleVar = Float(glyphVar.GetFontSize() * SubpixelSizeScale) / Float(gvVar.FontSize);
+                        const Float subpixelSize = glyphVar.GetFontSize() * SubpixelSizeScale;
+                        glyphScale = subpixelSize / gvVar.FontSize;
                         snapXVar = false;
                     }
 
-                    bdVar.Coords.Left *= scaleVar;
-                    bdVar.Coords.Top *= scaleVar;
-                    bdVar.Coords.Right *= scaleVar;
-                    bdVar.Coords.Bottom *= scaleVar;
+                    bdVar.Coords.Left *= glyphScale;
+                    bdVar.Coords.Top *= glyphScale;
+                    bdVar.Coords.Right *= glyphScale;
+                    bdVar.Coords.Bottom *= glyphScale;
 
                     if (pass == PassShadow)
                     {
-                        bdVar.Coords.Left += Float(textFieldParamArg.ShadowOffsetX);
-                        bdVar.Coords.Top += Float(textFieldParamArg.ShadowOffsetY);
-                        bdVar.Coords.Right += Float(textFieldParamArg.ShadowOffsetX);
-                        bdVar.Coords.Bottom += Float(textFieldParamArg.ShadowOffsetY);
+                        OffsetShadow(bdVar.Coords, textFieldParamArg);
                     }
                     gvVar.FontSize = UInt16(glyphVar.GetFontSize());
                 }
@@ -1201,16 +1203,16 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
                     const GFxTextureGlyphData *gdVar = gvVar.GlyphParam.pFont->GetTextureGlyphData();
                     const GFxTextureGlyph &tgVar = gdVar->GetTextureGlyph(glyphVar.GetIndex());
 
-                    scaleVar = PixelsToTwips(glyphVar.GetFontSize()) / 1024.0f;
-                    Float textureXScaleVar = gdVar->GetTextureGlyphScale() * scaleVar * gvVar.TextureWidth;
-                    Float textureYScaleVar = gdVar->GetTextureGlyphScale() * scaleVar * gvVar.TextureHeight;
+                    glyphScale = PixelsToTwips(glyphVar.GetFontSize()) / 1024.0f;
+                    Float textureScaleX = gdVar->GetTextureGlyphScale() * glyphScale * gvVar.TextureWidth;
+                    Float textureScaleY = gdVar->GetTextureGlyphScale() * glyphScale * gvVar.TextureHeight;
                     bdVar.Coords = tgVar.UvBounds;
                     bdVar.TextureCoords = tgVar.UvBounds;
                     bdVar.Coords -= tgVar.UvOrigin;
-                    bdVar.Coords.Left *= textureXScaleVar;
-                    bdVar.Coords.Top *= textureYScaleVar;
-                    bdVar.Coords.Right *= textureXScaleVar;
-                    bdVar.Coords.Bottom *= textureYScaleVar;
+                    bdVar.Coords.Left *= textureScaleX;
+                    bdVar.Coords.Top *= textureScaleY;
+                    bdVar.Coords.Right *= textureScaleX;
+                    bdVar.Coords.Bottom *= textureScaleY;
                 }
 
                 GPointF pVar(offsetVar);
@@ -1227,7 +1229,7 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
 
                 if (pass == PassText)
                 {
-                    GFx_ClipBitmapDesc(&bdVar, visibleRectVar);
+                    GFx_ClipBitmapDesc(&bdVar, visibleRect);
                 }
                 else
                 {
@@ -1235,7 +1237,7 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
                     GFx_ClipBitmapDesc(&tmpVar, geomArg->VisibleRect);
                     if (tmpVar.Coords.Width() * 2 > bdVar.Coords.Width())
                     {
-                        GFx_ClipBitmapDesc(&bdVar, visibleRectVar);
+                        GFx_ClipBitmapDesc(&bdVar, visibleRect);
                     }
                     else
                     {
