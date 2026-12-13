@@ -33,28 +33,31 @@ class GFxMovieDataDefFileKeyData : public GRefCountBase<GFxMovieDataDefFileKeyDa
 
     size_t GetHashCode() const
     {
-        size_t fileHashCodeVar = GFxString::BernsteinHashFunction(FileName.ToCStr(), FileName.GetSize());
-        return fileHashCodeVar ^ ((size_t)ModifyTime) ^ ((size_t)pFileOpener.GetPtr()) ^
-               (((size_t)pFileOpener.GetPtr()) >> 7) ^ ((size_t)pImageCreator.GetPtr()) ^
-               (((size_t)pImageCreator.GetPtr()) >> 7) ^ ((size_t)pPreprocessParams.GetPtr()) ^
-               (((size_t)pPreprocessParams.GetPtr()) >> 7);
+        const size_t nameHash = GFxString::HashFunctor()(FileName);
+        const UPInt stateHash =
+            UPInt(pFileOpener.GetPtr()) ^ UPInt(pImageCreator.GetPtr()) ^ UPInt(pPreprocessParams.GetPtr());
+        return nameHash ^ size_t(ModifyTime) ^ stateHash ^ (stateHash >> 7);
     }
 };
 
 class GFxMovieDataDefFileKeyInterface : public GFxResourceKey::KeyInterface
 {
+    static GFxMovieDataDefFileKeyData &GetKeyData(GFxResourceKey::KeyHandle handle)
+    {
+        GASSERT(handle);
+        return *static_cast<GFxMovieDataDefFileKeyData *>(handle);
+    }
+
   public:
     typedef GFxResourceKey::KeyHandle KeyHandle;
 
     virtual void AddRef(KeyHandle hdataArg)
     {
-        GASSERT(hdataArg);
-        ((GFxMovieDataDefFileKeyData *)hdataArg)->AddRef();
+        GetKeyData(hdataArg).AddRef();
     }
     virtual void Release(KeyHandle hdataArg)
     {
-        GASSERT(hdataArg);
-        ((GFxMovieDataDefFileKeyData *)hdataArg)->Release();
+        GetKeyData(hdataArg).Release();
     }
 
     virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdataArg) const
@@ -65,22 +68,19 @@ class GFxMovieDataDefFileKeyInterface : public GFxResourceKey::KeyInterface
 
     virtual size_t GetHashCode(KeyHandle hdataArg) const
     {
-        GASSERT(hdataArg);
-        return ((GFxMovieDataDefFileKeyData *)hdataArg)->GetHashCode();
+        return GetKeyData(hdataArg).GetHashCode();
     }
 
     virtual bool KeyEquals(KeyHandle hdataArg, const GFxResourceKey &otherArg)
     {
         if (this != otherArg.GetKeyInterface())
-            return 0;
-        return *((GFxMovieDataDefFileKeyData *)hdataArg) == *((GFxMovieDataDefFileKeyData *)otherArg.GetKeyData());
+            return false;
+        return GetKeyData(hdataArg) == GetKeyData(otherArg.GetKeyData());
     }
 
     const char *GetFileURL(KeyHandle hdataArg) const
     {
-        GFxMovieDataDefFileKeyData *dataVar = (GFxMovieDataDefFileKeyData *)hdataArg;
-        GASSERT(dataVar);
-        return dataVar->FileName.ToCStr();
+        return GetKeyData(hdataArg).FileName.ToCStr();
     }
 };
 
@@ -106,18 +106,22 @@ class GFxMovieDefImplKey : public GRefCountBase<GFxMovieDefImplKey>
 
 class GFxMovieDefImplKeyInterface : public GFxResourceKey::KeyInterface
 {
+    static GFxMovieDefImplKey &GetKeyData(GFxResourceKey::KeyHandle handle)
+    {
+        GASSERT(handle);
+        return *static_cast<GFxMovieDefImplKey *>(handle);
+    }
+
   public:
     typedef GFxResourceKey::KeyHandle KeyHandle;
 
     virtual void AddRef(KeyHandle hdataArg)
     {
-        GASSERT(hdataArg);
-        ((GFxMovieDefImplKey *)hdataArg)->AddRef();
+        GetKeyData(hdataArg).AddRef();
     }
     virtual void Release(KeyHandle hdataArg)
     {
-        GASSERT(hdataArg);
-        ((GFxMovieDefImplKey *)hdataArg)->Release();
+        GetKeyData(hdataArg).Release();
     }
     virtual GFxResourceKey::KeyType GetKeyType(KeyHandle hdataArg) const
     {

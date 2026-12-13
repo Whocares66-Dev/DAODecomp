@@ -294,7 +294,7 @@ bool GFxMovieDataDef::LoadTaskData::GetInitActions(Frame *frameArg, int frameNum
 UInt GFxMovieDataDef::LoadTaskData::GetInitActionListSize() const
 {
     GLock::Locker lockVar(&PlaylistLock);
-    return UInt(InitActionList.size());
+    return InitActionList.size();
 }
 
 // FUNCTION: 0x009178E0
@@ -329,8 +329,9 @@ GFxResourceKey GFxMovieDataDef::CreateMovieFileKey(const char *filenameArg, SInt
                                                    GFxFileOpener *fileOpenerArg, GFxImageCreator *imageCreatorArg,
                                                    GFxPreprocessParams *preprocessParamsArg)
 {
-    GPtr<GFxMovieDataDefFileKeyData> dataVar = *new GFxMovieDataDefFileKeyData(
-        filenameArg, modifyTimeArg, fileOpenerArg, imageCreatorArg, preprocessParamsArg);
+    GPtr<GFxMovieDataDefFileKeyData> dataVar(
+        new GFxMovieDataDefFileKeyData(filenameArg, modifyTimeArg, fileOpenerArg, imageCreatorArg, preprocessParamsArg),
+        GPtr<GFxMovieDataDefFileKeyData>::Adopt);
 
     return GFxResourceKey(&GFxMovieDataDefFileKeyInterface_Instance, dataVar.GetPtr());
 }
@@ -372,7 +373,7 @@ GFxMovieView *GFxMovieDefImpl::CreateInstance(bool initFirstFrame)
     GFxMovieRoot *proot = new GFxMovieRoot;
     if (!proot)
         return 0;
-    GPtr<GFxSprite> prootMovie = *new GFxSprite(GetDataDef(), this, proot, 0, GFxResourceId());
+    GPtr<GFxSprite> prootMovie(new GFxSprite(GetDataDef(), this, proot, 0, GFxResourceId()), GPtr<GFxSprite>::Adopt);
     if (!prootMovie)
     {
         proot->Release();
@@ -446,8 +447,7 @@ inline bool GFxMovieDefImplKey::operator==(GFxMovieDefImplKey &otherArg) const
 // FUNCTION: 0x00917E60
 size_t GFxMovieDefImplKeyInterface::GetHashCode(KeyHandle hdataArg) const
 {
-    GASSERT(hdataArg);
-    return static_cast<GFxMovieDefImplKey *>(hdataArg)->GetHashCode();
+    return GetKeyData(hdataArg).GetHashCode();
 }
 
 // FUNCTION: 0x00AD4520 `dynamic initializer for 'GFxMovieDefImplKeyInterface_Instance''
@@ -458,14 +458,14 @@ static GFxMovieDefImplKeyInterface GFxMovieDefImplKeyInterface_Instance;
 bool GFxMovieDefImplKeyInterface::KeyEquals(KeyHandle hdataArg, const GFxResourceKey &otherArg)
 {
     if (this != otherArg.GetKeyInterface())
-        return 0;
-    return *static_cast<GFxMovieDefImplKey *>(hdataArg) == *static_cast<GFxMovieDefImplKey *>(otherArg.GetKeyData());
+        return false;
+    return GetKeyData(hdataArg) == GetKeyData(otherArg.GetKeyData());
 }
 
 // FUNCTION: 0x00917EC0
 GFxResourceKey GFxMovieDefImpl::CreateMovieKey(GFxMovieDataDef *dataDefArg, GFxMovieDefBindStates *bindStatesArg)
 {
-    GPtr<GFxMovieDefImplKey> keyVar = *new GFxMovieDefImplKey(dataDefArg, bindStatesArg);
+    GPtr<GFxMovieDefImplKey> keyVar(new GFxMovieDefImplKey(dataDefArg, bindStatesArg), GPtr<GFxMovieDefImplKey>::Adopt);
 
     return GFxResourceKey(&GFxMovieDefImplKeyInterface_Instance, keyVar.GetPtr());
 }
@@ -530,11 +530,11 @@ GFxMovieDataDef::LoadTaskData::LoadTaskData(GFxMovieDataDef *dataDefArg, const c
     ResIndexCounter = 0;
     InitActionsCnt = 0;
 
-    GPtr<GFxSpriteDef> defVar = *new GFxSpriteDef(dataDefArg);
+    GPtr<GFxSpriteDef> defVar(new GFxSpriteDef(dataDefArg), GPtr<GFxSpriteDef>::Adopt);
     defVar->InitEmptyClipDef();
     AddResource(GFxResourceId(GFxCharacterDef::CharId_EmptyMovieClip), defVar);
 
-    GPtr<GFxEditTextCharacterDef> textDefVar = *new GFxEditTextCharacterDef();
+    GPtr<GFxEditTextCharacterDef> textDefVar(new GFxEditTextCharacterDef(), GPtr<GFxEditTextCharacterDef>::Adopt);
     textDefVar->InitEmptyTextDef();
     AddResource(GFxResourceId(GFxCharacterDef::CharId_EmptyTextField), textDefVar);
 }
@@ -1487,7 +1487,7 @@ GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
                 (GFxString::CompareNoCase(sourceURLVar.ToCStr() + (sourceURLVar.GetSize() - fontlibKeySizeVar),
                                           fontlibKey) == 0))
             {
-                GPtr<GFxMovieDefImpl> defImplVar = *pBindData->GetMovieDefImplAddRef();
+                GPtr<GFxMovieDefImpl> defImplVar(pBindData->GetMovieDefImplAddRef(), GPtr<GFxMovieDefImpl>::Adopt);
                 if (!defImplVar)
                     continue;
                 GPtr<GFxFontLib> fontLibVar = defImplVar->GetFontLib();
@@ -1500,7 +1500,7 @@ GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
 
             GFxMovieDefImpl *defVar = 0;
 
-            GPtr<GFxLoadStates> importLoadStatesVar = *lsVar->CloneForImport();
+            GPtr<GFxLoadStates> importLoadStatesVar(lsVar->CloneForImport(), GPtr<GFxLoadStates>::Adopt);
 
             UInt importLoadFlagsVar = loadFlagsVar | GFxLoader::LoadWaitCompletion;
 
@@ -1568,7 +1568,7 @@ GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
                 GFxImportVisitor *importVistorVar = lsVar->GetBindStates()->pImportVisitor;
                 if (importVistorVar)
                 {
-                    GPtr<GFxMovieDefImpl> defImplVar = *pBindData->GetMovieDefImplAddRef();
+                    GPtr<GFxMovieDefImpl> defImplVar(pBindData->GetMovieDefImplAddRef(), GPtr<GFxMovieDefImpl>::Adopt);
                     if (defImplVar)
                         importVistorVar->Visit(defImplVar, defVar, sourceURLVar.ToCStr());
                 }
@@ -1768,7 +1768,7 @@ bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *p
         GFxImportData::Symbol &symbol = pimport->Imports[i];
         GFxResourceBindData bindData;
         bindData.pBinding = &ResourceBinding;
-        GPtr<GFxFontData> pfontData = *new GFxFontData(symbol.SymbolName.ToCStr(), 0);
+        GPtr<GFxFontData> pfontData(new GFxFontData(symbol.SymbolName.ToCStr(), 0), GPtr<GFxFontData>::Adopt);
         pfontData->SetNotResolvedFlag();
         bindData.pResource = *new GFxFontResource(pfontData, &ResourceBinding);
         SetResourceBindData(GFxResourceId(symbol.CharacterId), bindData, symbol.SymbolName.ToCStr());
@@ -1841,8 +1841,7 @@ GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt sty
             if (psearchInfo)
             {
                 GFxFont *pf = pfontRes->GetFont();
-                // FF_NotResolved is bit 6 of the font flags.
-                const bool resolved = (UByte(~(pf->GetFontFlags() >> 6)) & 1) != 0;
+                const bool resolved = (pf->GetFontFlags() & GFxFont::FF_NotResolved) == 0;
                 if (!resolved)
                 {
                     psearchInfo->Status = SearchInfo::FoundInResourcesNeedFaux;
@@ -1940,7 +1939,7 @@ void GFxMovieDataDef::LoadTaskData::InitImageFileMovieDef(UInt fileLengthArg, GF
 
     AddResource(GFxResourceId(CharId_ImageMovieDef_ImageResource), imageResourceArg);
 
-    GPtr<GFxShapeCharacterDef> shapeDefVar = *new GFxShapeCharacterDef();
+    GPtr<GFxShapeCharacterDef> shapeDefVar(new GFxShapeCharacterDef(), GPtr<GFxShapeCharacterDef>::Adopt);
     shapeDefVar->SetToImage(imageResourceArg, bilinearArg);
     AddCharacter(GFxResourceId(CharId_ImageMovieDef_ShapeDef), shapeDefVar);
 
