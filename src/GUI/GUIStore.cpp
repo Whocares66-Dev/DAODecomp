@@ -165,6 +165,12 @@ void GUI::GUIStore::OnShow()
     GUIScene::OnShow();
 }
 
+static inline void ReleaseItemView(GUI::GUIStore::ItemViewAttribute &view)
+{
+    delete view.Get();
+    view.Set(0);
+}
+
 // FUNCTION: 0x00729820
 void GUI::GUIStore::Close()
 {
@@ -173,49 +179,49 @@ void GUI::GUIStore::Close()
     ClearTokenObject(L"Store");
 
     notif0.StopObservingAll();
-    delete backpackView.Get();
-    backpackView.Set(0);
+    ReleaseItemView(backpackView);
 
     notif1.StopObservingAll();
-    delete storeView.Get();
-    storeView.Set(0);
+    ReleaseItemView(storeView);
+}
+
+static inline void RefreshItemView(GUI::GUIStore::ItemViewAttribute &view)
+{
+    if (view.Get() != 0)
+    {
+        (*view.GetValueAddress())->Refresh(0);
+        view.NotifyObservers();
+    }
 }
 
 // FUNCTION: 0x00729980
 bool GUI::GUIStore::HandleMessage(const ::PartyBackpackChangedMessage &)
 {
-    if (backpackView.Get() != 0)
-    {
-        (*backpackView.GetValueAddress())->Refresh(0);
-        backpackView.NotifyObservers();
-    }
+    RefreshItemView(backpackView);
     return true;
 }
 
 // FUNCTION: 0x007299C0
 bool GUI::GUIStore::HandleMessage(const ::StoreChangedMessage &)
 {
-    if (storeView.Get() != 0)
-    {
-        (*storeView.GetValueAddress())->Refresh(0);
-        storeView.NotifyObservers();
-    }
+    RefreshItemView(storeView);
     return true;
+}
+
+static inline void FilterItemView(GUI::GUIStore::ItemViewAttribute &view, const SetItemListFilterMessage &message)
+{
+    if (view.Get() != 0)
+    {
+        (*view.GetValueAddress())->SetFilterByKey(message.filterKey);
+        view.NotifyObservers();
+    }
 }
 
 // FUNCTION: 0x00729A00
 bool GUI::GUIStore::HandleMessage(const ::SetItemListFilterMessage &message)
 {
-    if (backpackView.Get() != 0)
-    {
-        (*backpackView.GetValueAddress())->SetFilterByKey(message.filterKey);
-        backpackView.NotifyObservers();
-    }
-    if (storeView.Get() != 0)
-    {
-        (*storeView.GetValueAddress())->SetFilterByKey(message.filterKey);
-        storeView.NotifyObservers();
-    }
+    FilterItemView(backpackView, message);
+    FilterItemView(storeView, message);
     return true;
 }
 
