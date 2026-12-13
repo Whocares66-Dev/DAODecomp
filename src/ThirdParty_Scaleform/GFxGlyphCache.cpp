@@ -199,7 +199,7 @@ void GFxGlyphSlotQueue::UnlockAllGlyphs()
 void GFxGlyphRasterCache::makeKnockOutCopy(const GImage &img, UInt sx, UInt sy, UInt w, UInt h)
 {
     if (KnockOutCopy.GetPtr() == 0 || KnockOutCopy->Width < w || KnockOutCopy->Height < h)
-        KnockOutCopy = *new GImage(GImageBase::Image_A_8, w + 16, h + 16);
+        KnockOutCopy.AdoptPtr(new GImage(GImageBase::Image_A_8, w + 16, h + 16));
 
     UInt y;
     for (y = 0; y < h; ++y)
@@ -787,7 +787,7 @@ void GFxGlyphRasterCache::Init(UInt texWidth, UInt texHeight, UInt maxNumTexture
     ScaleV = 1.0f / TextureHeight;
 
     // The update buffer rows are padded to a multiple of four bytes.
-    TexUpdBuffer = *new GImage(GImageBase::Image_A_8, (texUpdWidth + 3) & ~3, texUpdHeight);
+    TexUpdBuffer.AdoptPtr(new GImage(GImageBase::Image_A_8, (texUpdWidth + 3) & ~3, texUpdHeight));
     TexUpdPacker = GFxTextureUpdatePacker(texUpdWidth, texUpdHeight);
     SlotQueue.Init(0, maxNumTextures, texWidth, texHeight, maxSlotHeight);
 }

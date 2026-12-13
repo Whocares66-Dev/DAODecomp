@@ -385,7 +385,8 @@ bool GFxSystemFontResourceKeyInterface::KeyEquals(GFxResourceKey::KeyHandle hdat
 GFxResourceKey GFxFontResource::CreateFontResourceKey(const char *nameArg, UInt fontFlagsArg,
                                                       GFxFontProvider *fontProviderArg)
 {
-    GPtr<GFxSystemFontResourceKey> dataVar = *new GFxSystemFontResourceKey(nameArg, fontFlagsArg, fontProviderArg);
+    GPtr<GFxSystemFontResourceKey> dataVar(new GFxSystemFontResourceKey(nameArg, fontFlagsArg, fontProviderArg),
+                                           GPtr<GFxSystemFontResourceKey>::Adopt);
 
     return GFxResourceKey(&g_GFxSystemFontResourceKeyInterface, dataVar.GetPtr());
 }
@@ -515,7 +516,7 @@ GFxFontResource *GFxFontResource::CreateFontResource(const char *nameArg, UInt f
     if (libArg->BindResourceKey(&bhVar, fontKeyVar) == GFxResourceLib::RS_NeedsResolve)
     {
 
-        GPtr<GFxFont> externalFontVar = *providerArg->CreateFont(nameArg, fontFlagsArg);
+        GPtr<GFxFont> externalFontVar(providerArg->CreateFont(nameArg, fontFlagsArg), GPtr<GFxFont>::Adopt);
         if (externalFontVar)
             fontResVar = new GFxFontResource(externalFontVar, fontKeyVar);
 
@@ -1321,7 +1322,7 @@ void GFxFontData::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
                 else
                     shapeLength = tag.TagDataOffset + tag.TagLength - position;
 
-                GPtr<GFxConstShapeNoStyles> shape = *new GFxConstShapeNoStyles;
+                GPtr<GFxConstShapeNoStyles> shape(new GFxConstShapeNoStyles, GPtr<GFxConstShapeNoStyles>::Adopt);
                 shape->Read(load, GFxTag_DefineShape, UInt(shapeLength), false);
 
                 Glyphs[i] = shape;
@@ -1433,7 +1434,7 @@ void GFxFontData::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
                 else
                     shapeLength = codeTableOffset - offsets[i];
 
-                GPtr<GFxConstShapeNoStyles> shape = *new GFxConstShapeNoStyles;
+                GPtr<GFxConstShapeNoStyles> shape(new GFxConstShapeNoStyles, GPtr<GFxConstShapeNoStyles>::Adopt);
                 shape->Read(load, shapeTag, UInt(shapeLength), false);
 
                 Glyphs[i] = shape;

@@ -69,9 +69,11 @@ bool GFxFontLib::FindFont(FontResult *presult, const char *name, UInt fontFlags,
         return false;
 
     GFxMovieDefImpl *puserDefImpl = static_cast<GFxMovieDefImpl *>(puserDef);
-    GPtr<GFxLoadStates> pls = *new GFxLoadStates(puserDefImpl->pLoaderImpl, psharedStates, puserDefImpl->pBindStates);
-    GPtr<GFxMovieDefImpl> pfontMovieDef =
-        *GFxLoaderImpl::CreateMovie_LoadState(pls, pdef, puserDefImpl->GetLoadFlags() | GFxLoader::LoadWaitCompletion);
+    GPtr<GFxLoadStates> pls(new GFxLoadStates(puserDefImpl->pLoaderImpl, psharedStates, puserDefImpl->pBindStates),
+                            GPtr<GFxLoadStates>::Adopt);
+    GPtr<GFxMovieDefImpl> pfontMovieDef(
+        GFxLoaderImpl::CreateMovie_LoadState(pls, pdef, puserDefImpl->GetLoadFlags() | GFxLoader::LoadWaitCompletion),
+        GPtr<GFxMovieDefImpl>::Adopt);
 
     if (!pfontMovieDef)
         return false;

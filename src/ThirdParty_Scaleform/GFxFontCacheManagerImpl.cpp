@@ -634,7 +634,7 @@ void GFxFontCacheManagerImpl::copyAndTransformShape(GFxShapeNoStyles *dstArg, co
     GPtr<GFxShapeNoStyles> fauxBoldShapeVar;
     if (fauxBoldArg)
     {
-        fauxBoldShapeVar = *new GFxShapeNoStyles(ShapePageSize * 4);
+        fauxBoldShapeVar.AdoptPtr(new GFxShapeNoStyles(ShapePageSize * 4));
         srcArg->MakeCompoundShape(&TmpShape1, 10.0f);
         TmpShape1.ScaleAndTranslate(1.0f, 1000.0f, 0.0f, 0.0f);
         Stroker.SetWidth(isOuterContourCW(TmpShape1) ? fauxBoldWidthVar : -fauxBoldWidthVar);
@@ -663,7 +663,7 @@ void GFxFontCacheManagerImpl::copyAndTransformShape(GFxShapeNoStyles *dstArg, co
         srcArg = fauxBoldShapeVar;
     }
 
-    GPtr<GFxShapeBase::PathsIterator> pathsItVar = *srcArg->GetPathsIterator();
+    GPtr<GFxShapeBase::PathsIterator> pathsItVar(srcArg->GetPathsIterator(), GPtr<GFxShapeBase::PathsIterator>::Adopt);
     GFxShapeBase::PathsIterator::StateInfo infoVar;
 
     GPointF p1Var, p2Var;
@@ -753,7 +753,7 @@ GFxShapeNoStyles *GFxFontCacheManagerImpl::GetGlyphShape_NoLock(GFxFontResource 
         return (*shapePtrVar)->pShape;
     }
 
-    GPtr<GFxShapeBase> srcShapePtrVar = *fontArg->GetGlyphShape(indexArg, sizeArg);
+    GPtr<GFxShapeBase> srcShapePtrVar(fontArg->GetGlyphShape(indexArg, sizeArg), GPtr<GFxShapeBase>::Adopt);
     if (!srcShapePtrVar)
         return 0;
 
@@ -970,7 +970,7 @@ void GFxFontCacheManagerImpl::fillBatchPackage(GFxBatchPackageData *pdArg,
                         GetGlyphShape_NoLock(glyphParamVar.pFont, glyphParamVar.GlyphIndex,
                                              (textParamVar.IsOptRead() && pass == PassText) ? snappedFontSizeVar : 0,
                                              glyphItVar.IsFauxBold(), glyphItVar.IsFauxItalic(), contextArg.pLog);
-                    shape.GetRawRef() = result;
+                    shape.AdoptPtr(result);
                 }
 
                 if (shape)
