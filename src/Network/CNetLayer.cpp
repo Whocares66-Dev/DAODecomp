@@ -331,7 +331,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     if (size >= sizeof(bufferB))
         out = new unsigned char[size];
     else
-        out = (unsigned char *)bufferB;
+        out = bufferB;
     if (out == 0)
         return 0;
 
@@ -378,7 +378,7 @@ decoded:
         if (size >= sizeof(bufferB))
             out = new unsigned char[size];
         else
-            out = (unsigned char *)bufferB;
+            out = bufferB;
         if (out != 0)
         {
             if (!usingStream)
@@ -1563,7 +1563,7 @@ int CNetLayer::SendMessage(int targetId, unsigned char *data, unsigned int size,
     if (capacity >= sizeof(bufferA))
         output = new unsigned char[capacity];
     else
-        output = (unsigned char *)bufferA;
+        output = bufferA;
 
     if (targetId != -2)
     {
@@ -1598,7 +1598,7 @@ compressed:
         if (capacity >= sizeof(bufferA))
             output = new unsigned char[capacity];
         else
-            output = (unsigned char *)bufferA;
+            output = bufferA;
         if (!usingStream)
         {
             result = compress2(output + 4, &compressedSize, data, size, 7);
