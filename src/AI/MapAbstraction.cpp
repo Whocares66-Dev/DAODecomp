@@ -308,7 +308,7 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
 
     Gff4::ListReader *list = new (&storage) Gff4::ListReader;
     sr->ReadList(list, FindField(*sr, Gff4::FieldId::AreaGridAbstractSectors));
-    const char *sectors = static_cast<const char *>(list->base);
+    const char *sectors = list->base;
     if (!sectors)
         return 0;
     const unsigned char *memory = ListPointer::EntriesAt<unsigned char>(base, offset);

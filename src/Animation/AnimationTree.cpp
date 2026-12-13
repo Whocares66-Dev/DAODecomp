@@ -269,7 +269,7 @@ void Animation::AnimationTree::Load(Gff4::StructReader *gff)
 
     Gff4::ListReader list;
     gff->ReadList(&list, FindField(*gff, Gff4::FieldId::AnimationTree));
-    const char *data = static_cast<const char *>(list.base);
+    const char *data = list.base;
     nodes = Gff4::StructReader::ListPointer::EntriesAt<Node>(data, 0);
     nodeCount = Gff4::ListCount(list);
 

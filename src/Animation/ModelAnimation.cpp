@@ -359,7 +359,7 @@ void Animation::ModelAnimation::Load()
                 keyTrack.count = keyCount;
                 keyTrack.stride = keySize;
                 keyTrack.duration = duration;
-                keyTrack.data = static_cast<unsigned char *>(keys.base) + sizeof(unsigned int);
+                keyTrack.data = Gff4::StructReader::ListPointer::EntriesAt<unsigned char>(keys.base, 0);
             }
         }
         tracks.count = count;
