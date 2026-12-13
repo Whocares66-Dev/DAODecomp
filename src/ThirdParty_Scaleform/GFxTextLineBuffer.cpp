@@ -238,6 +238,12 @@ void GFx_RecalculateRectToFit16Bit(GRenderer::Matrix &matrixArg, const GRectF &s
 
 // FUNCTION: 0x009AF880 GFxLineBufferGeometry::GFxLineBufferGeometry
 
+static inline void SetMaskVertex(GRenderer::VertexXY16i &vertex, const GPointF &corner)
+{
+    vertex.x = SInt16(corner.x);
+    vertex.y = SInt16(corner.y);
+}
+
 // FUNCTION: 0x009AF8E0
 bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &context, const GRenderer::Matrix &matrix, const GRectF &rect,
                                  GRenderer::SubmitMaskMode maskMode)
@@ -266,11 +272,11 @@ bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &context, const GRenderer::Ma
     GFx_RecalculateRectToFit16Bit(maskMatrix, rect, &maskRect);
     renderer->SetMatrix(maskMatrix);
 
-    const GPointF corners[] = {maskRect.TopLeft(), maskRect.TopRight(), maskRect.BottomLeft(), maskRect.BottomRight()};
-    const GRenderer::VertexXY16i vertices[] = {{SInt16(corners[0].x), SInt16(corners[0].y)},
-                                               {SInt16(corners[1].x), SInt16(corners[1].y)},
-                                               {SInt16(corners[2].x), SInt16(corners[2].y)},
-                                               {SInt16(corners[3].x), SInt16(corners[3].y)}};
+    GRenderer::VertexXY16i vertices[4];
+    SetMaskVertex(vertices[0], maskRect.TopLeft());
+    SetMaskVertex(vertices[1], maskRect.TopRight());
+    SetMaskVertex(vertices[2], maskRect.BottomLeft());
+    SetMaskVertex(vertices[3], maskRect.BottomRight());
 
     renderer->FillStyleColor(GColor(255, 255, 255, 255));
     renderer->SetVertexData(vertices, 4, GRenderer::Vertex_XY16i);
@@ -287,84 +293,82 @@ bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &context, const GRenderer::Ma
     return true;
 }
 
-// FUNCTION: 0x009AFA30
-void GFxTextLineBuffer::DrawUnderline(Float offxArg, Float offyArg, Float singleUnderlineHeightArg,
-                                      Float singlePointWidthArg, const GRectF &hscrolledViewRectArg, SInt lineLengthArg,
-                                      GFxTextHighlightInfo::UnderlineStyle styleArg, UInt32 colorArg,
-                                      const Matrix &globalMatrixDirArg, const Matrix &globalMatrixInvArg)
+static inline void RoundUnderlinePoint(GPointF &point)
 {
-    GPointF topLeftVar = hscrolledViewRectArg.ClampPoint(GPointF(offxArg, offyArg));
-    GPointF bottomRightVar;
-    if (styleArg != GFxTextHighlightInfo::Underline_Thick)
-        bottomRightVar =
-            hscrolledViewRectArg.ClampPoint(GPointF(offxArg + lineLengthArg, offyArg + singleUnderlineHeightArg));
+    point.x = floorf(point.x + 0.5f);
+    point.y = floorf(point.y + 0.5f);
+}
+
+// FUNCTION: 0x009AFA30
+void GFxTextLineBuffer::DrawUnderline(Float offsetX, Float offsetY, Float singleUnderlineHeight, Float singlePointWidth,
+                                      const GRectF &scrolledView, SInt lineLength,
+                                      GFxTextHighlightInfo::UnderlineStyle style, UInt32 color, const Matrix &toScreen,
+                                      const Matrix &fromScreen)
+{
+    GPointF topLeft = scrolledView.ClampPoint(GPointF(offsetX, offsetY));
+    GPointF bottomRight;
+    if (style != GFxTextHighlightInfo::Underline_Thick)
+        bottomRight = scrolledView.ClampPoint(GPointF(offsetX + lineLength, offsetY + singleUnderlineHeight));
     else
-        bottomRightVar =
-            hscrolledViewRectArg.ClampPoint(GPointF(offxArg + lineLengthArg, offyArg + singleUnderlineHeightArg * 2));
-    bottomRightVar.x = floorf(bottomRightVar.x + 0.5f);
-    bottomRightVar.y = floorf(bottomRightVar.y + 0.5f);
+        bottomRight = scrolledView.ClampPoint(GPointF(offsetX + lineLength, offsetY + singleUnderlineHeight * 2));
+    RoundUnderlinePoint(bottomRight);
 
     if (!pUnderlineDrawing)
         pUnderlineDrawing.AdoptPtr(new GFxDrawingContext);
-    pUnderlineDrawing->SetFill(colorArg);
-    Float dashLenVar = (styleArg == GFxTextHighlightInfo::Underline_Dotted) ? 2.f : 1.f;
-    switch (styleArg)
+    pUnderlineDrawing->SetFill(color);
+    Float dashLength = (style == GFxTextHighlightInfo::Underline_Dotted) ? 2.f : 1.f;
+    switch (style)
     {
     case GFxTextHighlightInfo::Underline_Single:
     case GFxTextHighlightInfo::Underline_Thick:
-        pUnderlineDrawing->MoveTo(topLeftVar.x, topLeftVar.y);
-        pUnderlineDrawing->LineTo(bottomRightVar.x, topLeftVar.y);
-        pUnderlineDrawing->LineTo(bottomRightVar.x, bottomRightVar.y);
-        pUnderlineDrawing->LineTo(topLeftVar.x, bottomRightVar.y);
-        pUnderlineDrawing->LineTo(topLeftVar.x, topLeftVar.y);
+        pUnderlineDrawing->MoveTo(topLeft.x, topLeft.y);
+        pUnderlineDrawing->LineTo(bottomRight.x, topLeft.y);
+        pUnderlineDrawing->LineTo(bottomRight.x, bottomRight.y);
+        pUnderlineDrawing->LineTo(topLeft.x, bottomRight.y);
+        pUnderlineDrawing->LineTo(topLeft.x, topLeft.y);
         pUnderlineDrawing->AddPath();
         break;
     case GFxTextHighlightInfo::Underline_Dotted:
     case GFxTextHighlightInfo::Underline_DitheredSingle: {
-        for (Float xVar = topLeftVar.x; xVar < bottomRightVar.x; xVar += singlePointWidthArg * dashLenVar * 2)
+        for (Float x = topLeft.x; x < bottomRight.x; x += singlePointWidth * dashLength * 2)
         {
-            GPointF pVar(xVar, bottomRightVar.y);
-            pVar = globalMatrixDirArg.Transform(pVar);
-            pVar.x = floorf(pVar.x + 0.5f);
-            pVar.y = floorf(pVar.y + 0.5f);
-            pVar = globalMatrixInvArg.Transform(pVar);
-            pVar.x = floorf(pVar.x + 0.5f);
-            pVar.y = floorf(pVar.y + 0.5f);
-            xVar = pVar.x;
+            GPointF point(x, bottomRight.y);
+            point = toScreen.Transform(point);
+            RoundUnderlinePoint(point);
+            point = fromScreen.Transform(point);
+            RoundUnderlinePoint(point);
+            x = point.x;
 
-            pUnderlineDrawing->MoveTo(pVar.x, topLeftVar.y);
-            pUnderlineDrawing->LineTo(pVar.x + singlePointWidthArg * dashLenVar, topLeftVar.y);
-            pUnderlineDrawing->LineTo(pVar.x + singlePointWidthArg * dashLenVar, bottomRightVar.y);
-            pUnderlineDrawing->LineTo(pVar.x, bottomRightVar.y);
-            pUnderlineDrawing->LineTo(pVar.x, topLeftVar.y);
+            pUnderlineDrawing->MoveTo(point.x, topLeft.y);
+            pUnderlineDrawing->LineTo(point.x + singlePointWidth * dashLength, topLeft.y);
+            pUnderlineDrawing->LineTo(point.x + singlePointWidth * dashLength, bottomRight.y);
+            pUnderlineDrawing->LineTo(point.x, bottomRight.y);
+            pUnderlineDrawing->LineTo(point.x, topLeft.y);
             pUnderlineDrawing->AddPath();
         }
         break;
     }
     case GFxTextHighlightInfo::Underline_DitheredThick:
 
-        for (int iVar = 0; iVar < 2; ++iVar)
+        for (int row = 0; row < 2; ++row)
         {
-            for (Float xVar = topLeftVar.x + iVar * singlePointWidthArg; xVar < bottomRightVar.x;
-                 xVar += singlePointWidthArg * 2)
+            for (Float x = topLeft.x + row * singlePointWidth; x < bottomRight.x; x += singlePointWidth * 2)
             {
-                GPointF pVar(xVar, topLeftVar.y);
-                pVar = globalMatrixDirArg.Transform(pVar);
-                pVar.x = floorf(pVar.x + 0.5f);
-                pVar.y = floorf(pVar.y + 0.5f);
-                pVar = globalMatrixInvArg.Transform(pVar);
-                pVar.x = floorf(pVar.x + 0.5f);
-                pVar.y = floorf(pVar.y + 0.5f);
-                xVar = pVar.x;
+                GPointF point(x, topLeft.y);
+                point = toScreen.Transform(point);
+                RoundUnderlinePoint(point);
+                point = fromScreen.Transform(point);
+                RoundUnderlinePoint(point);
+                x = point.x;
 
-                pUnderlineDrawing->MoveTo(pVar.x, pVar.y);
-                pUnderlineDrawing->LineTo(pVar.x + singlePointWidthArg, pVar.y);
-                pUnderlineDrawing->LineTo(pVar.x + singlePointWidthArg, pVar.y + singleUnderlineHeightArg);
-                pUnderlineDrawing->LineTo(pVar.x, pVar.y + singleUnderlineHeightArg);
-                pUnderlineDrawing->LineTo(pVar.x, pVar.y);
+                pUnderlineDrawing->MoveTo(point.x, point.y);
+                pUnderlineDrawing->LineTo(point.x + singlePointWidth, point.y);
+                pUnderlineDrawing->LineTo(point.x + singlePointWidth, point.y + singleUnderlineHeight);
+                pUnderlineDrawing->LineTo(point.x, point.y + singleUnderlineHeight);
+                pUnderlineDrawing->LineTo(point.x, point.y);
                 pUnderlineDrawing->AddPath();
             }
-            topLeftVar.y += singleUnderlineHeightArg;
+            topLeft.y += singleUnderlineHeight;
         }
         break;
     default:
