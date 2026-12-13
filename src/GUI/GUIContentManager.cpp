@@ -387,8 +387,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInEnableMessage &message)
                         popup.slots[0].Assign(L"PRCContentManager.GUIPRCDialogResult");
                         popup.locs28[1].SetStringId(0x590bd);
                         popup.slots[1] = command;
-                        GUI::DragonAgeGUISystem *gui =
-                            static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                        GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
                         if (gui != 0)
                         {
                             gui->ShowPopup(&popup);
@@ -432,8 +431,7 @@ bool GUI::GUIContentManager::HandleMessage(const ::AddInDisableMessage &message)
                         popup.slots[0].Assign(L"PRCContentManager.GUIPRCDialogResult");
                         popup.locs28[1].SetStringId(0x590bd);
                         popup.slots[1] = command;
-                        GUI::DragonAgeGUISystem *gui =
-                            static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                        GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
                         if (gui != 0)
                         {
                             gui->ShowPopup(&popup);

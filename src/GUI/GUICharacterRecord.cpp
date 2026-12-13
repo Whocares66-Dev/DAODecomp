@@ -68,7 +68,7 @@ GUI::GUICharacterRecord::~GUICharacterRecord()
 // FUNCTION: 0x0073C1D0
 void GUI::GUICharacterRecord::OnShow()
 {
-    DragonAgeGUISystem *gui = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    DragonAgeGUISystem *gui = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     unsigned int id = (gui ? gui->selectedChar : SelectedCharAttribute(-1)).Get();
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (g_clientExoApp != 0)

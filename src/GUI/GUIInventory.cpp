@@ -353,8 +353,7 @@ void GUI::GUIInventory::OnShow()
     CClientExoApp *app = g_clientExoApp;
     if (app->guiSystem != 0)
     {
-        CCCreature *creature =
-            app->GetCreatureById(static_cast<DragonAgeGUISystem *>(app->guiSystem)->selectedChar.Get());
+        CCCreature *creature = app->GetCreatureById(DragonAgeGUISystem::FromClient(*app)->selectedChar.Get());
         if (paperdoll != 0)
         {
             paperdoll->Refresh(creature, false, true);
@@ -373,7 +372,7 @@ void GUI::GUIInventory::Close()
         CCCreature *creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
         if (creature != 0)
         {
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             if (gui != 0)
             {
                 unsigned int a = creature->CGameObject_data.Get();
@@ -504,7 +503,7 @@ bool GUI::GUIInventory::HandleMessage(const SelectedGUICharacterChangedMessage &
     ItemViewAttribute *view = &backpackView;
     if (view->Get() != 0)
     {
-        DragonAgeGUISystem *system = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+        DragonAgeGUISystem *system = DragonAgeGUISystem::FromClient(*g_clientExoApp);
         if (g_clientExoApp->GetParty() != 0)
         {
             CCCreature *creature = GetHeroCreature(g_clientExoApp);

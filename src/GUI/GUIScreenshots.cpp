@@ -236,7 +236,7 @@ bool GUI::GUIScreenshots::HandleMessage(const UploadScreenshotsMessage &m)
                 popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUIScreenshots.GUIDialogResult");
-                GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                GUI::DragonAgeGUISystem *gs = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
                 if (gs)
                     gs->ShowPopup(&popup);
             }

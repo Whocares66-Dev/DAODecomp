@@ -46,7 +46,7 @@ void GUI::GUISpellsTalents::RegisterClass()
 // FUNCTION: 0x0072FF10
 void GUI::GUISpellsTalents::OnShow()
 {
-    DragonAgeGUISystem *system = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    DragonAgeGUISystem *system = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     g_clientExoApp->GetParty();
     int id;
     if (g_clientExoApp == 0)

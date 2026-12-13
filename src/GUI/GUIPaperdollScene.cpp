@@ -992,7 +992,7 @@ void UploadCharacterInfo(bool silent)
             popup.showInputBox = queued;
             popup.locs28[0].SetStringId(0x4f76b);
             popup.slots[0].Assign(L"GUI.DialogBoxClosed");
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             if (gui != 0)
             {
                 gui->ShowPopup(&popup);
@@ -1618,7 +1618,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const EquipmentChangedMessage &msg)
     typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup, SmartData::InternalStorage,
                                  SmartData::ObserverNotification>
         SelAttr;
-    DragonAgeGUISystem *gui = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    DragonAgeGUISystem *gui = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     unsigned int id = (gui != 0 ? &gui->selectedChar : &SelAttr(0xffffffffu))->Get();
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)

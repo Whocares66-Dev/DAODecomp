@@ -80,7 +80,7 @@ bool GUIItemExamine::HandleMessage(const ShowItemExamineMessage &message)
     itemToken.Set(message.name);
     rightSide.Set(message.flag20);
     checkRequirements.Set(message.flag21);
-    DragonAgeGUISystem *guiSystem = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    DragonAgeGUISystem *guiSystem = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (guiSystem)
     {
         guiSystem->ShowAndPushScene(0x3a);

@@ -37,7 +37,7 @@ Messages::ClassInfo *GUISkills::GetClassInfo()
 void GUISkills::OnShow()
 {
     filename.Set("abilities");
-    DragonAgeGUISystem *system = static_cast<DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem());
+    DragonAgeGUISystem *system = DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (system != 0)
     {
         system->attr248.Set(3);
