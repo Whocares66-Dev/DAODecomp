@@ -117,9 +117,11 @@ size_t GFxTextFormat::HashFunctor::operator()(const GFxTextFormat &format) const
     if (format.IsLetterSpacingSet())
         words[1] = format.LetterSpacing;
     if (format.IsFontSizeSet())
-        words[1] |= static_cast<UInt>(format.FontSize) << 16;
-    words[0] |= static_cast<UInt>(format.FormatFlags) << 24;
-    words[1] |= static_cast<UInt>(format.PresentMask) << 24;
+        words[1] |= format.GetFontSizeInTwips() << 16;
+    const UInt flags = format.FormatFlags;
+    const UInt mask = format.PresentMask;
+    words[0] |= flags << 24;
+    words[1] |= mask << 24;
     if (format.pFontHandle)
         words[2] = 1;
     if (format.IsImageDescSet() && format.pImageDesc)
@@ -143,9 +145,9 @@ void GFxTextParagraphFormat::InitByDefaultValues()
     Leading = 0;
     LeftMargin = 0;
     RightMargin = 0;
-    PresentMask = (UInt16)((PresentMask & ~(PresentMask_BlockIndent | PresentMask_Indent | PresentMask_Leading |
-                                            PresentMask_LeftMargin | PresentMask_RightMargin | PresentMask_Bullet)) |
-                           PresentMask_Alignment);
+    PresentMask &= ~(PresentMask_BlockIndent | PresentMask_Indent | PresentMask_Leading | PresentMask_LeftMargin |
+                     PresentMask_RightMargin | PresentMask_Bullet);
+    PresentMask |= PresentMask_Alignment;
     FreeTabStops();
     PresentMask &= ~PresentMask_TabStops;
 }
@@ -197,14 +199,20 @@ size_t GFxTextParagraphFormat::HashFunctor::operator()(const GFxTextParagraphFor
     if (fmt.IsBlockIndentSet())
         h ^= fmt.BlockIndent;
     if (fmt.IsIndentSet())
-        h ^= static_cast<size_t>(fmt.Indent) << 8;
+    {
+        const size_t indent = fmt.Indent;
+        h ^= indent << 8;
+    }
     if (fmt.IsLeadingSet())
-        h ^= static_cast<size_t>(fmt.Leading) << 12;
+    {
+        const size_t leading = fmt.Leading;
+        h ^= leading << 12;
+    }
     if (fmt.IsLeftMarginSet())
-        h ^= static_cast<size_t>(fmt.LeftMargin) << 16;
+        h ^= fmt.GetLeftMargin() << 16;
     if (fmt.IsRightMarginSet())
-        h ^= static_cast<size_t>(fmt.RightMargin) << 18;
-    size_t bits = (((fmt.PresentMask << 8) | fmt.GetAlignment()) << 1) | static_cast<size_t>(fmt.IsBullet());
+        h ^= fmt.GetRightMargin() << 18;
+    const size_t bits = (((fmt.PresentMask << 8) | fmt.GetAlignment()) << 1) | static_cast<size_t>(fmt.IsBullet());
     return bits ^ (fmt.Display << 10) ^ h;
 }
 
