@@ -49,7 +49,6 @@
 #include "ECBase/ECStringHashParams.h"
 #include "Gff4/FieldIds.h"
 #include "Math/Vector3f.h"
-#include "EffectVectorStorage.h"
 #include "Graphics/IRenderableNode.h"
 #include "Math/MathEpsilon.h"
 #include "GdaTables.h"

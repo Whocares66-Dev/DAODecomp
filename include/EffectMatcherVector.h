@@ -1,6 +1,5 @@
 #pragma once
 #include "ECBase/ECDynArray.h"
-#include "EffectVectorStorage.h"
 
 class CGameEffect;
 // The predicates are __thiscall members of the vector (MatchesAll calls them with the vector in ecx; none reads it).
@@ -24,18 +23,18 @@ class EffectMatcher
 class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
 {
   public:
-    bool MatchesAll(CGameEffect *effect); // 0x00A64770
-    bool DurationTypeIs(CGameEffect *, int); // 0x00695400
-    bool IdIs(CGameEffect *, int);           // 0x006517B0
-    bool CreatorIs(CGameEffect *, int);      // 0x006517D0: ret 8, compares the effect's +0x40 with the argument
-    bool InvalidWordIs(CGameEffect *, int);  // 0x006953E0
-    bool IsSync(CGameEffect *, int);         // 0x0079F2C0
-    bool EngineFlagIs(CGameEffect *, int);   // 0x0079F2E0
-    bool IgnoreDeathIs(CGameEffect *, int);  // 0x00651830
+    bool MatchesAll(CGameEffect *effect);     // 0x00A64770
+    bool DurationTypeIs(CGameEffect *, int);  // 0x00695400
+    bool IdIs(CGameEffect *, int);            // 0x006517B0
+    bool CreatorIs(CGameEffect *, int);       // 0x006517D0: ret 8, compares the effect's +0x40 with the argument
+    bool InvalidWordIs(CGameEffect *, int);   // 0x006953E0
+    bool IsSync(CGameEffect *, int);          // 0x0079F2C0
+    bool EngineFlagIs(CGameEffect *, int);    // 0x0079F2E0
+    bool IgnoreDeathIs(CGameEffect *, int);   // 0x00651830
     bool AbilityIsInjury(CGameEffect *, int); // 0x00651850
-    bool TypeIs(CGameEffect *, int);         // 0x00651810
-    bool AbilityIs(CGameEffect *, int);      // 0x006517F0
-    bool VfxIs(CGameEffect *, int);          // 0x00742D10
+    bool TypeIs(CGameEffect *, int);          // 0x00651810
+    bool AbilityIs(CGameEffect *, int);       // 0x006517F0
+    bool VfxIs(CGameEffect *, int);           // 0x00742D10
     using std::vector<EffectMatcher>::_Tidy;
     __forceinline EffectMatcherVector(unsigned int count) : ECBase::ECDynArray<EffectMatcher>(count)
     {
@@ -49,7 +48,7 @@ class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
         matcher.flag = inverted;
         push_back(matcher);
     }
-    EffectMatcherVector(EffectMatcher::Predicate, int, bool);       // 0x006741E0
+    EffectMatcherVector(EffectMatcher::Predicate, int, bool);                          // 0x006741E0
     void PushBackMatcher(EffectMatcher::Predicate testFunction, int value, bool flag); // 0x00672E70
     void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)
 };

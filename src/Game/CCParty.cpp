@@ -31,7 +31,6 @@
 #include "PlayerSteering.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include "EffectVectorStorage.h"
 #include "LodManager.h"
 #include "PlotManager.h"
 #include "PartyFollow.h"
