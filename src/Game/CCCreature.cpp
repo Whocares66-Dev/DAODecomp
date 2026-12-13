@@ -1388,7 +1388,7 @@ void CCCreature::SetHighlighted(bool value)
 // FUNCTION: 0x0069FFF0
 void CCCreature::SetMouseOver(int value)
 {
-    mouseOver = (unsigned char)value;
+    mouseOver = value;
     UpdateGlow();
     CCPlaceable *bag = g_clientExoApp->GetPlaceableById(bodyBagId);
     if (bag != 0 && bag->isBodyBag != 0)
@@ -1710,7 +1710,7 @@ void CCCreature::MakeAmmunition(int ammoBaseItem, CCItem *launcher, int weaponSe
             unsigned char app = launcher->variation;
             int variation = 1;
             table->GetIntByRowId(app, 0xefce6d44, &variation);
-            item->SetVariation((unsigned char)variation);
+            item->SetVariation(variation);
         }
         Equip(item, 2, weaponSet);
     }
@@ -2273,8 +2273,8 @@ float CCCreature::GetHeight(bool a)
                 vec.w = 1.0f;
                 e->EnsureTransformsUpdated();
                 e->GetWorldTranslation(&vec.x);
-                double z = vec.z;
-                return (float)(z - n->GetPlace().z);
+                float z = vec.z;
+                return z - n->GetPlace().z;
             }
         }
     }
@@ -2452,7 +2452,7 @@ int CCCreature::QueueTurnCommand(float angle)
     unsigned char result = 0;
     if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_INVALID)
     {
-        float rad = (float)(-angle * 0.017453279346227646);
+        float rad = -angle * (3.14159f / 180.0f);
         float s, c;
         DAO_SinCos(rad, &s, &c);
         Math::Vector4f v(s, c, 0.0f);
@@ -2689,10 +2689,10 @@ void CCCreature::SetupMovementPath()
     MovementPath *path = Movement();
     if (path != 0)
     {
-        double radius = appearance->radius * 0.6000000238418579;
-        if (radius < 0.10000000149011612)
-            radius = 0.10000000149011612;
-        path->SetRadius(static_cast<float>(radius), areaId);
+        double radius = appearance->radius * 0.6f;
+        if (radius < 0.1f)
+            radius = 0.1f;
+        path->SetRadius(radius, areaId);
         float height = GetHeight(false);
         path->parameters->height = height;
         path->parameters->modelLodLevel = GetModelLodLevel();
@@ -3004,7 +3004,7 @@ void CCCreature::ApplyRootMotion(float dt)
     SyncAlign *alignment = &syncAlign;
     SyncRecord *record = alignment->record;
     bool updateModel;
-    if (record == 0 || !((absRate = (float)fabs((double)record->rate)) > 1e-06f))
+    if (record == 0 || !((absRate = fabs((double)record->rate)) > 1e-06f))
     {
         updateModel = false;
         if (!moved)
@@ -3205,13 +3205,14 @@ int CCCreature::FindDeathblowSyncPlacement(CCCreature *target)
         Math::Vector4f off;
         off.v = _mm_sub_ps(_mm_add_ps(target->position.v, scaled.v), position.v);
         float d = off.x * off.x + off.y * off.y + off.z * off.z;
-        if (d < (float)(s_deathblowSyncMaxDistance * s_deathblowSyncMaxDistance) && best > d)
+        float maxDistanceSquared = s_deathblowSyncMaxDistance * s_deathblowSyncMaxDistance;
+        if (d < maxDistanceSquared && best > d)
         {
             best = d;
             chosen = i;
             double a = PersonalSpace();
             double b = PersonalSpace();
-            float prod = (float)(b * a);
+            float prod = b * a;
             if (d < prod)
                 break;
         }
@@ -3391,7 +3392,8 @@ bool CCCreature::InStrikingReach(CCObject *target)
         float zero = 0.0f;
         float d = out.y * out.y + out.x * out.x + zero * zero;
         d = sqrtf(d);
-        if (d > (float)(reach + 1.0))
+        float maxReach = reach + 1.0f;
+        if (d > maxReach)
         {
             result = false;
         }
@@ -4735,7 +4737,7 @@ static inline Math::Vector4f AddVectors(const Math::Vector4f &a, const Math::Vec
 
 static inline float DegreesToRadians(float degrees)
 {
-    return degrees * 0.017453279346227646;
+    return degrees * (3.14159f / 180.0f);
 }
 
 // By reference: the rates are reloaded at each use, not kept across the stores
@@ -4879,7 +4881,7 @@ void CCCreature::UpdateBodyTilt(float dt)
     {
         float step = bodyTiltRateA * rate * dt < diff ? bodyTiltRateA * rate * dt : diff;
         if (bodyTiltA < pitch)
-            step = (float)(step * -1.0);
+            step *= -1.0f;
         newPitch = step + pitch;
     }
     float newRoll;
@@ -4890,7 +4892,7 @@ void CCCreature::UpdateBodyTilt(float dt)
     {
         float step = bodyTiltRateB * rate * dt < diff ? bodyTiltRateB * rate * dt : diff;
         if (bodyTiltB < roll)
-            step = (float)(step * -1.0);
+            step *= -1.0f;
         newRoll = step + roll;
     }
     if (newPitch == pitch && newRoll == roll)
@@ -4940,7 +4942,7 @@ void CCCreature::SetCurrentHealth(int value, bool playEffects)
 {
     if (stats.Get())
     {
-        (*stats.GetValueAddress())->SetCurrent(7, (float)value, playEffects);
+        (*stats.GetValueAddress())->SetCurrent(7, value, playEffects);
     }
 }
 
@@ -6326,13 +6328,13 @@ void CCCreature::SetMaxHealth(int value)
 {
     if (stats.Get() != 0)
     {
-        float fv = (float)value;
+        float current = value;
         CreatureProperties *props = &(*stats.GetValueAddress())->properties;
         if (props->size() > 7 && (*props)[7] != 0)
         {
             CreatureProperty **pp = props->GetProperty(ScriptConst::PROPERTY_DEPLETABLE_HEALTH);
             CreatureProperty *o = *pp;
-            o->SetCurrent(fv);
+            o->SetCurrent(current);
         }
         props->dirty = 1;
     }
@@ -6603,7 +6605,7 @@ bool CCCreature::PushAside(CCCreature *other, const Math::Vector4f *dir)
         n2.v = _mm_add_ps(n1.v, n2.v);
     }
     double ps1 = PersonalSpace();
-    float radius = (float)(other->PersonalSpace() + ps1);
+    float radius = other->PersonalSpace() + ps1;
     Math::Vector4f *nn = Vector3::Normalized(&n3, &n2);
     Math::Vector4f prod;
     prod.x = nn->x * radius;
@@ -7111,7 +7113,7 @@ void CCCreature::UpdateMovementSoundState(float dt)
     case 2: {
         // Keep the elapsed value in x87 before reading the current level.
         double delta = static_cast<volatile float &>(dt);
-        dt = (float)(delta + walkRunBlend);
+        dt = delta + walkRunBlend;
         walkRunBlend = dt;
         if (dt > 1.0f)
             walkRunBlend = 1.0f;
@@ -7273,7 +7275,7 @@ void CCCreature::SteerDrive(float heading, float a, float b, bool flag)
 // FUNCTION: 0x006ADE40
 void CCCreature::TurnToAngle(float angle)
 {
-    float rad = (float)(-angle * 0.017453279346227646);
+    float rad = DegreesToRadians(-angle);
     float s, c;
     DAO_SinCos(rad, &s, &c);
     Math::Vector4f v(s, c, 0.0f);
@@ -7948,18 +7950,18 @@ void CCCreature::UpdateControllerExtents()
                     {
                         if (controllerRadius > radius)
                         {
-                            double next = radius + 0.10000000149011612;
+                            double next = radius + 0.1f;
                             if (controllerRadius < next)
                                 next = controllerRadius;
-                            radius = (float)next;
+                            radius = next;
                             changed = true;
                         }
                         else if (controllerRadius < radius)
                         {
-                            double next = radius - 0.10000000149011612;
+                            double next = radius - 0.1f;
                             if (controllerRadius > next)
                                 next = controllerRadius;
-                            radius = (float)next;
+                            radius = next;
                             changed = true;
                         }
                     }
@@ -7967,18 +7969,18 @@ void CCCreature::UpdateControllerExtents()
                     {
                         if (controllerHeight > height)
                         {
-                            double next = height + 0.10000000149011612;
+                            double next = height + 0.1f;
                             if (controllerHeight < next)
                                 next = controllerHeight;
-                            height = (float)next;
+                            height = next;
                             changed = true;
                         }
                         else if (controllerHeight < height)
                         {
-                            double next = height - 0.10000000149011612;
+                            double next = height - 0.1f;
                             if (controllerHeight > next)
                                 next = controllerHeight;
-                            height = (float)next;
+                            height = next;
                             changed = true;
                         }
                     }
@@ -8313,7 +8315,7 @@ void CCCreature::SyncPositionFromController()
         if (controllerHeight != -1.0f)
         {
             double h = controllerHeight;
-            p.z = (float)((h - physicsController->GetHeight()) * 0.5 + p.z);
+            p.z = (h - physicsController->GetHeight()) * 0.5f + p.z;
         }
         if (!physicsController->IsCollidingDown())
         {
@@ -9011,7 +9013,7 @@ void CCCreature::PlaySoundSet(int entry, float chance, bool force)
                     }
                     if (chance > 0.0f)
                     {
-                        float random = static_cast<float>(RandomBelow(100) + 1) / 100.0;
+                        float random = (RandomBelow(100) + 1) / 100.0f;
                         if (random <= chance)
                             PlaySoundSetVoice(selected, force);
                         else
@@ -11349,7 +11351,7 @@ void CCCreature::RefreshHandItemStealth()
 void CCCreature::OnHealthChanged(float oldHealth, bool playEffects)
 {
     float zero = 0.0f;
-    float health = (float)GetHealth();
+    float health = GetHealth();
     if (oldHealth > zero && health <= zero)
     {
         if (playEffects && !IsImmortal())
@@ -12032,7 +12034,7 @@ void CCCreature::Update()
 
     objectTimer->Update();
     int delta = objectTimer->deltaMilliseconds;
-    float ms = (float)delta;
+    float ms = delta;
     float dt = ms * 0.001f;
     bool ambient = false;
     ScriptVariableTable *table = &scriptVariables;
@@ -12209,7 +12211,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
                 }
             }
             {
-                unsigned char def = (unsigned char)stealthMode;
+                unsigned char def = stealthMode;
                 SetStealthEnabled(block->GetUInt8(Gff4::FieldId::SavegameCreatureStealth, def));
             }
             {
@@ -12221,7 +12223,7 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
                 SetPlotGiver(block->GetUInt8(Gff4::FieldId::SavegameIsPlotGiver, def) != 0);
             }
             {
-                unsigned char def = (unsigned char)ghost;
+                unsigned char def = ghost;
                 ghost = block->GetUInt8(Gff4::FieldId::SavegameCreatureIsGhost, def);
             }
             if (block->HasField(Gff4::FieldId::SavegameCreatureIsStatue))
@@ -12235,12 +12237,12 @@ int CCCreature::LoadFromStruct(Gff4::BlockRef *block)
                 equippedItemsScaled = block->GetUInt8(Gff4::FieldId::SavegameCreatureItemsScaled, def) != 0;
             }
             {
-                unsigned char def = (unsigned char)trackable;
+                unsigned char def = trackable;
                 trackable = block->GetUInt8(Gff4::FieldId::SavegameCreatureTrackable, def);
             }
             if (block->HasField(Gff4::FieldId::SavegameCreatureRace))
             {
-                unsigned char def = (unsigned char)GetRacialType();
+                unsigned char def = GetRacialType();
                 SetRacialType(block->GetUInt8(Gff4::FieldId::SavegameCreatureRace, def));
             }
             if (block->HasField(Gff4::FieldId::SavegameCreatureInteractive))
@@ -12768,7 +12770,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
         }
     }
     int oldNoPerm = noPermanentDeath;
-    noPermanentDeath = gff->ReadFieldBYTE(structHandle, "NoPermDeath", &success, (unsigned char)oldNoPerm);
+    noPermanentDeath = gff->ReadFieldBYTE(structHandle, "NoPermDeath", &success, oldNoPerm);
     unsigned char ct = charType;
     SetIsPlayerCharacter(gff->ReadFieldBYTE(structHandle, "CharType", &success, ct));
     unsigned char selectable = interactive;
@@ -12778,7 +12780,7 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
     trackable = gff->ReadFieldINT(structHandle, "Trackable", &success, trackable);
     unsigned char wd = combatData->templateWeaponsDrawn;
     combatData->templateWeaponsDrawn = gff->ReadFieldBYTE(structHandle, "WeaponsDrawn", &success, wd) != 0;
-    int sm = gff->ReadFieldBYTE(structHandle, "StealthMode", &success, (unsigned char)stealthMode);
+    int sm = gff->ReadFieldBYTE(structHandle, "StealthMode", &success, stealthMode);
     SetStealthEnabled(sm);
     stealthRadius = gff->ReadFieldFLOAT(structHandle, "StealthRadius", &success, stealthRadius);
     LoadEquipItemList(gff, structHandle, true);
