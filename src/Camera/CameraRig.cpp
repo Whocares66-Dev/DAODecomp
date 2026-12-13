@@ -586,11 +586,10 @@ bool CameraRig::UpdateLookAt(float dt, CameraRigBehaviour *record)
         else
             base = record->startOrFocus.v;
     }
-    __declspec(align(16)) Vector3 diff;
-    __declspec(align(16)) Vector3 dir;
-    _mm_store_ps(&diff.x, _mm_sub_ps(_mm_add_ps(record->targetOrOffset.v, base), rawPosition.v));
-    Vector3::Normalized(&dir, &diff);
-    Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
+    const Vector3f diff(_mm_sub_ps(_mm_add_ps(record->targetOrOffset.v, base), rawPosition.v));
+    Vector3f dir(Vector3f::Uninitialized);
+    Vector3::Normalized(&dir.xyz, &diff.xyz);
+    Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir.xyz), Vector3::Elevation(&dir.xyz), 0.0f);
     q.Normalize();
     orientation = q;
     return false;

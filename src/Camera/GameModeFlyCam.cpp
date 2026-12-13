@@ -4,6 +4,7 @@
 #include "CClientExoApp.h"
 #include "MapWithDescriptor.h"
 #include "CameraRig.h"
+#include "Math/Vector3f.h"
 #include "Input.h"
 #include "InputModes.h"
 #include "EclipseGame.h"
@@ -255,10 +256,7 @@ void GameModeFlyCam::Update(float dt)
     {
         int key = 0x22;
         float speed = 1.0f;
-        __declspec(align(16)) Vector3 move;
-        move.x = 0.0f;
-        move.y = 0.0f;
-        move.z = 0.0f;
+        Vector3f move;
         if (Input::Get()->IsDown(&key))
         {
             speed = s_fastSpeedFactor;
@@ -291,14 +289,14 @@ void GameModeFlyCam::Update(float dt)
         bool moving;
         {
             const Vector3 origin(0.0f, 0.0f, 0.0f);
-            moving = Vector3::NotEquals(&move, &origin);
+            moving = Vector3::NotEquals(&move.xyz, &origin);
         }
         if (moving)
         {
             CameraRig *rig = cameraRig;
             const Quaternion *__restrict orientation = &rig->orientation;
             Math::Vector4f rot;
-            const Math::Vector4f *rotated = Quaternion::RotateVector(&rot, orientation, &move);
+            const Math::Vector4f *rotated = Quaternion::RotateVector(&rot, orientation, &move.xyz);
             Math::Vector4f pos;
             pos.v = _mm_add_ps(rig->finalPosition.v, rotated->v);
             cameraRig->SetPosition(&pos, 0.0f, 0);
