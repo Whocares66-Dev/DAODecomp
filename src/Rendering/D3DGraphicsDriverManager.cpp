@@ -28,9 +28,6 @@ double DAT_00c3a0c0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00AD3B90 `dynamic initializer for 'ECBase::ECDynArray<_D3DDISPLAYMODE>::s_default''
 
-// CD3DEnumeration.cpp instantiates the shared empty() used by FitCreationParametersToMode (0x00866F95).
-extern template bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
-
 namespace D3DDriver
 {
 // FUNCTION: 0x00865230
@@ -1056,7 +1053,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
 
     D3DMULTISAMPLE_TYPE samples;
     unsigned quality;
-    if (!combo->multiSampleTypeList.empty())
+    if (!combo->multiSampleTypeList.IsEmpty())
     {
         const D3DMULTISAMPLE_TYPE limit = combo->multiSampleTypeList[combo->multiSampleTypeList.size() - 1];
         g_multisampleLimit = limit;
