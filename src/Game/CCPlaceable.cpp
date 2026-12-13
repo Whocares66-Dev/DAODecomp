@@ -342,7 +342,7 @@ bool CCPlaceable::CanGlow()
 }
 
 // FUNCTION: 0x0074BD00
-void CCPlaceable::SetGlow(int param_1)
+void CCPlaceable::SetGlow(int mode)
 {
     enum GlowMode
     {
@@ -355,7 +355,7 @@ void CCPlaceable::SetGlow(int param_1)
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
-        switch (param_1)
+        switch (mode)
         {
         case GlowOff:
             anim->SetTintColor(&Vector3::Zero(), false);
@@ -1068,20 +1068,19 @@ void CCPlaceable::AIUpdate(float dt)
 // FUNCTION: 0x0074DA40
 void CCPlaceable::Update()
 {
-    unsigned __int64 t = Clock::Microseconds();
+    unsigned __int64 now = Clock::Microseconds();
     objectTimer->Update();
     if (roomId == -1)
         CCObject::UpdateRoom();
     UpdateEffects();
-    CCObject::StepCommands((int)t, (int)(t >> 32));
-    ItemRepository *repo = *inventory.GetValueAddress();
-    repo->UpdateIfDirty();
+    CCObject::StepCommands(static_cast<int>(now), static_cast<int>(now >> 32));
+    (*inventory.GetValueAddress())->UpdateIfDirty();
 }
 
 // FUNCTION: 0x0074DAA0
 void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
 {
-    if (creatureId == (unsigned int)g_clientExoApp->GetControlledCreatureId() && collisionEventRaised == 0)
+    if (creatureId == static_cast<unsigned int>(g_clientExoApp->GetControlledCreatureId()) && collisionEventRaised == 0)
     {
         CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
         if (creature != 0 && creature->movementController.state != 0)
@@ -1101,19 +1100,18 @@ void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
 }
 
 // FUNCTION: 0x0074DBA0
-void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
+void CCPlaceable::ApplyWalkPatch(unsigned short patchIndex, int mode)
 {
-    unsigned int idx = param_1;
-    if (idx < walkPatches.count && ((collisionMask & 1) == 0 || baseType == ScriptConst::PLACEABLE_TYPE_DOOR))
+    if (patchIndex < walkPatches.count && ((collisionMask & 1) == 0 || baseType == ScriptConst::PLACEABLE_TYPE_DOOR))
     {
         if (health <= 0 && IsRemovedWhenDead())
             return;
-        Pathfinding::AreaGridEntry *entry = *walkPatches.At(idx);
+        Pathfinding::AreaGridEntry *entry = *walkPatches.At(patchIndex);
         Pathfinding::Grid *grid;
         if (entry != 0 && (grid = entry->grid) != 0)
         {
             g_clientExoApp->pathfindingWorld->StampPatch(CGameObject_data.Get(), areaId, &position, &orientation, grid,
-                                                         param_2);
+                                                         mode);
         }
     }
 }
@@ -1335,7 +1333,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
 // FUNCTION: 0x0074E5E0
 void CCPlaceable::StampTrapPatch()
 {
-    if ((unsigned int)state < walkPatches.count)
+    if (state < walkPatches.count)
     {
         Pathfinding::AreaGridEntry *&entry = walkPatches.Data()[state];
         if (entry != 0)
@@ -1432,7 +1430,7 @@ void CCPlaceable::HandleEmptiedContainer()
 }
 
 // FUNCTION: 0x0074E850
-void CCPlaceable::UpdateDoorCollision(bool param_1)
+void CCPlaceable::UpdateDoorCollision(bool forceOpenFade)
 {
     static float s_doorOpenModelValue = 0.6f;
     if (baseType == ScriptConst::PLACEABLE_TYPE_DOOR)
@@ -1440,7 +1438,7 @@ void CCPlaceable::UpdateDoorCollision(bool param_1)
         bool blocks = DoorBlocks();
         SetCollisionBlocking(blocks);
         int mode = g_clientExoApp->GetGameMode();
-        if (!blocks && (param_1 || (mode != ScriptConst::GM_DIALOG && mode != ScriptConst::GM_CUTSCENE)))
+        if (!blocks && (forceOpenFade || (mode != ScriptConst::GM_DIALOG && mode != ScriptConst::GM_CUTSCENE)))
         {
             SetFadeScale(s_doorOpenModelValue);
             return;
@@ -2561,22 +2559,17 @@ void CCPlaceable::CollectNodePoints()
     AnimModelLods *holder = anim->modelLods;
     if (holder->currentModel == 0)
         return;
-    Math::Vector4f v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    v.w = 1.0f;
-    int n = (int)holder->currentModel->GetUsePointCount();
-    int i = 0;
-    if (n > 0)
+    Math::Vector4f point;
+    point.x = 0.0f;
+    point.y = 0.0f;
+    point.z = 0.0f;
+    point.w = 1.0f;
+    const int count = holder->currentModel->GetUsePointCount();
+    for (int i = 0; i < count; ++i)
     {
-        do
-        {
-            GraphicsStructures::ObjectNode *pt = anim->modelLods->currentModel->GetUsePointNode(i);
-            pt->UpdateAndGetWorldTranslation(&v.x);
-            positionList.push_back(ProjectUsePoint(v));
-            i++;
-        } while (i < n);
+        GraphicsStructures::ObjectNode *node = anim->modelLods->currentModel->GetUsePointNode(i);
+        node->UpdateAndGetWorldTranslation(&point.x);
+        positionList.push_back(ProjectUsePoint(point));
     }
 }
 

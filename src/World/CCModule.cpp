@@ -515,6 +515,8 @@ void CCModule::ReadRimTreesFromCifs(Gff4::StructReader *reader)
     }
 }
 
+static const unsigned int MaxTagLength = 64;
+
 // From src/World/0x005FF370_CCModule_FindTagIndex.cpp
 // FUNCTION: 0x005FF370
 unsigned int CCModule::FindTagIndex(const wchar_t *tag)
@@ -544,15 +546,14 @@ unsigned int CCModule::FindTagIndex(const wchar_t *tag)
 // FUNCTION: 0x005FF450
 int CCModule::ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset)
 {
-    ECBase::ECString s = tag->Left(0x40);
-    const wchar_t *p = s.c_str();
-    unsigned idx = FindTagIndex(p);
-    idx += offset;
-    if (idx < tagIndex.InlineSize())
+    ECBase::ECString shortTag = tag->Left(MaxTagLength);
+    unsigned index = FindTagIndex(shortTag.c_str());
+    index += offset;
+    if (index < tagIndex.InlineSize())
     {
-        if (s == tagIndex[idx].name)
+        if (shortTag == tagIndex[index].name)
         {
-            return (tagIndex.At(idx))->objectId;
+            return tagIndex.At(index)->objectId;
         }
     }
     return -1;
@@ -562,23 +563,23 @@ int CCModule::ForScript_GetObjectByTag(const ECBase::ECString *tag, int offset)
 // FUNCTION: 0x005FF580
 int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsigned skip)
 {
-    ECBase::ECString s = tag->Left(0x40);
-    const wchar_t *p = s.c_str();
-    unsigned index = FindTagIndex(p);
+    ECBase::ECString shortTag = tag->Left(MaxTagLength);
+    unsigned index = FindTagIndex(shortTag.c_str());
     CGameObjectArray *objects = 0;
-    unsigned skipLeft = skip;
+    unsigned remaining = skip;
     for (; index < tagIndex.InlineSize(); ++index)
     {
-        if (!s.EqualsNoCase(tagIndex[index].name))
+        if (!shortTag.EqualsNoCase(tagIndex[index].name))
             break;
         if (!objects)
             objects = g_clientExoApp->objectArray;
-        CGameObject *obj;
-        if (objects->GetGameObject(tagIndex[index].objectId, &obj) == DAT_00B59409 && objectType == obj->objectType)
+        CGameObject *object;
+        if (objects->GetGameObject(tagIndex[index].objectId, &object) == DAT_00B59409 &&
+            objectType == object->objectType)
         {
-            if (!skipLeft)
-                return (tagIndex.At(index))->objectId;
-            --skipLeft;
+            if (!remaining)
+                return tagIndex.At(index)->objectId;
+            --remaining;
         }
     }
     return -1;
@@ -721,13 +722,13 @@ int CCModule::IsEventEnabled(int eventType)
 int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
 {
     unsigned index;
-    if (tag->size() <= 0x40)
+    if (tag->size() <= MaxTagLength)
     {
         index = FindTagIndex(tag->c_str());
     }
     else
     {
-        index = FindTagIndex(tag->Left(0x40).c_str());
+        index = FindTagIndex(tag->Left(MaxTagLength).c_str());
     }
 
     for (; index < tagIndex.size(); ++index)
@@ -738,7 +739,7 @@ int CCModule::RemoveNamedSlot(ECBase::ECString *tag, unsigned objectId)
     if (index < tagIndex.size())
     {
         TagIndexEntry *entry = &tagIndex[index];
-        if (!wcsncmp(tag->c_str(), entry->name, 0x40))
+        if (!wcsncmp(tag->c_str(), entry->name, MaxTagLength))
         {
             tagIndex.RemoveAt(index);
             return 1;
@@ -828,20 +829,16 @@ void CCModule::SetEventEnabled(int eventId, int bEnable)
 // FUNCTION: 0x00601860
 void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::vector<unsigned int> *out)
 {
-    ECBase::ECString *savedTag = tag;
-    std::vector<unsigned int> *savedOut = out;
-    ECBase::ECString s = savedTag->Left(0x40);
-    const wchar_t *str = s.c_str();
-    unsigned i = FindTagIndex(str);
-    while (i < tagIndex.InlineSize() && (ECBase::ECString(tagIndex[i].name)) == *tag)
+    ECBase::ECString shortTag = tag->Left(MaxTagLength);
+    unsigned index = FindTagIndex(shortTag.c_str());
+    while (index < tagIndex.InlineSize() && ECBase::ECString(tagIndex[index].name) == *tag)
     {
-        TagIndexEntry *e = &tagIndex[i];
-        CCObject *obj = g_clientExoApp->GetObjectById(e->objectId);
-        if (obj && obj->GetArea() == area)
+        CCObject *object = g_clientExoApp->GetObjectById(tagIndex[index].objectId);
+        if (object && object->GetArea() == area)
         {
-            out->push_back(tagIndex[i].objectId);
+            out->push_back(tagIndex[index].objectId);
         }
-        ++i;
+        ++index;
     }
 }
 
@@ -941,7 +938,7 @@ int CCModule::LoadModuleIFO()
 
     GetStruct(&eventStruct, &root, "EventScripts");
     GetList(&list, &eventStruct, "EnabledEvents");
-    for (int i = 0; i < (int)GetListCount(&list); ++i)
+    for (int i = 0; i < static_cast<int>(GetListCount(&list)); ++i)
     {
         GetListElement(&element, &list, i);
         int id = ReadFieldINT(&element, "EventId", &success, 0);
@@ -949,7 +946,7 @@ int CCModule::LoadModuleIFO()
     }
 
     GetList(&list, &eventStruct, "EventListeners");
-    for (int j = 0; j < (int)GetListCount(&list); ++j)
+    for (int j = 0; j < static_cast<int>(GetListCount(&list)); ++j)
     {
         GetListElement(&element, &list, j);
         ReadListener(this, new EventListener, element);
@@ -963,7 +960,7 @@ int CCModule::LoadModuleIFO()
 
     GetList(&list, &root, "Mod_CacheNSSList");
     ECBase::ECString script;
-    for (int k = 0; k < (int)GetListCount(&list); ++k)
+    for (int k = 0; k < static_cast<int>(GetListCount(&list)); ++k)
     {
         GetListElement(&eventStruct, &list, k);
         ReadFieldCResRef(&eventStruct, "ResRef", &success, ResRef("")).ToString(&script);
@@ -975,31 +972,18 @@ int CCModule::LoadModuleIFO()
 }
 
 // FUNCTION: 0x00602650
-int CCModule::SetNamedSlot(ECBase::ECString *a, int b)
+int CCModule::SetNamedSlot(ECBase::ECString *tag, int objectId)
 {
-    ECBase::ECString s = a->Left(0x40);
-    const wchar_t *tag = s.c_str();
-    unsigned int index = FindTagIndex(tag);
-    TagIndexEntry e;
-    e.objectId = b;
-    const wchar_t *p = s.c_str();
-    wchar_t *d = e.name;
-    wchar_t c;
-    do
-    {
-        c = *p;
-        *d = c;
-        ++p;
-        ++d;
-    } while (c != 0);
-    if ((int)index < (int)tagIndex.size())
-    {
-        tagIndex.InsertAt(e, index);
-    }
+    ECBase::ECString shortTag = tag->Left(MaxTagLength);
+    int index = FindTagIndex(shortTag.c_str());
+    TagIndexEntry entry;
+    entry.objectId = objectId;
+    wcscpy(entry.name, shortTag.c_str());
+    int count = tagIndex.size();
+    if (index < count)
+        tagIndex.InsertAt(entry, index);
     else
-    {
-        tagIndex.push_back(e);
-    }
+        tagIndex.push_back(entry);
     return 1;
 }
 
@@ -1009,35 +993,31 @@ void CCModule::PreloadCifResources(const ECBase::ECString *name)
     ECBase::ECDynArray<ECBase::ECString> unused;
     if (GetEclipseGame())
     {
-        ECBase::ECDynArray<ECBase::ECString> names;
-        GetEclipseGame()->GetAddInManager()->CollectEnabledAddInNames(*name, 1, names);
-        unsigned i = 0;
-        while (i < names.size())
+        ECBase::ECDynArray<ECBase::ECString> addInNames;
+        GetEclipseGame()->GetAddInManager()->CollectEnabledAddInNames(*name, 1, addInNames);
+        for (unsigned i = 0; i < addInNames.size(); ++i)
         {
-            {
-                Resources r;
-                ECBase::ECString str(names[i]);
-                str.append(L".cif");
-                r = Resources::FindNoWait(str, DAT_00AF0468);
-                if (r.resource)
-                    cifs.push_back(r);
-            }
-            ++i;
+            Resources cif;
+            ECBase::ECString filename(addInNames[i]);
+            filename.append(L".cif");
+            cif = Resources::FindNoWait(filename, DAT_00AF0468);
+            if (cif.resource)
+                cifs.push_back(cif);
         }
         if (GetEclipseGame()->GetOnlineFeatures()->offerMgr)
         {
-            ECBase::ECDynArray<ECBase::ECString> offers;
+            ECBase::ECDynArray<ECBase::ECString> addInUids;
             OnlineFeatures *online = GetEclipseGame()->GetOnlineFeatures();
             OfferManager *manager = online->offerMgr;
-            manager->GetAddInUidsForModule(name, true, &offers);
-            for (unsigned i = 0; i < offers.size(); ++i)
+            manager->GetAddInUidsForModule(name, true, &addInUids);
+            for (unsigned i = 0; i < addInUids.size(); ++i)
             {
-                Resources r;
-                ECBase::ECString str(offers[i]);
-                str.append(L".cif");
-                r = Resources::FindNoWait(str, DAT_00AF0468);
-                if (r.resource)
-                    cifs.push_back(r);
+                Resources cif;
+                ECBase::ECString filename(addInUids[i]);
+                filename.append(L".cif");
+                cif = Resources::FindNoWait(filename, DAT_00AF0468);
+                if (cif.resource)
+                    cifs.push_back(cif);
             }
         }
     }
@@ -1055,33 +1035,33 @@ bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBas
 // FUNCTION: 0x00602B70
 unsigned char CCModule::ReloadModelInstances(ECBase::ECString *resource)
 {
-    ECBase::ECDynArray<Graphics::IBaseObject *> ids(0);
-    if (!GraphicsStructures::GetManager()->FindObjectsByModelName(resource, &ids))
+    ECBase::ECDynArray<Graphics::IBaseObject *> models(0);
+    if (!GraphicsStructures::GetManager()->FindObjectsByModelName(resource, &models))
     {
         return 0;
     }
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    int count = ids.InlineSize();
+    int count = models.InlineSize();
     Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
-    Math::Vector4f pos(0.0f, 0.0f, 0.0f, 1.0f);
+    Math::Vector4f position(0.0f, 0.0f, 0.0f, 1.0f);
     ECBase::ECString name;
     for (int i = 0; i < count; ++i)
     {
-        Graphics::IBaseObject *obj = ids[i];
-        pos = obj->GetPlace();
-        orientation = obj->GetOrientation();
-        name = *(obj->slot02());
+        Graphics::IBaseObject *object = models[i];
+        position = object->GetPlace();
+        orientation = object->GetOrientation();
+        name = *(object->slot02());
         if (scene)
-            scene->RemoveObject(obj, false);
-        GraphicsStructures::GetManager()->UnregisterObject(obj);
-        delete obj;
-        Graphics::IBaseObject *n = GraphicsStructures::GetManager()->CreateObjectFromArgs(
+            scene->RemoveObject(object, false);
+        GraphicsStructures::GetManager()->UnregisterObject(object);
+        delete object;
+        Graphics::IBaseObject *replacement = GraphicsStructures::GetManager()->CreateObjectFromArgs(
             resource, &name, -1, -1, 0, &g_emptyString, &g_emptyString);
-        if (n)
+        if (replacement)
         {
-            n->SetPlace(&pos);
-            n->SetOrientation(&orientation);
-            scene->AddObject(n, true);
+            replacement->SetPlace(&position);
+            replacement->SetOrientation(&orientation);
+            scene->AddObject(replacement, true);
         }
     }
     return 1;
@@ -1120,15 +1100,15 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 // FUNCTION: 0x00603090
 void CCModule::OpenCampaignCif(const ECBase::ECString &name)
 {
-    ECBase::ECString local2c(name);
-    local2c.RemoveInvalidCharacters(true, false, false);
-    local2c.append(L".cif");
-    res = Resources::FindNoWait(local2c, DAT_00AF0468);
+    ECBase::ECString filename(name);
+    filename.RemoveInvalidCharacters(true, false, false);
+    filename.append(L".cif");
+    res = Resources::FindNoWait(filename, DAT_00AF0468);
     if (res.resource == 0)
     {
-        local2c.Assign(L"campaign.cif");
+        filename.Assign(L"campaign.cif");
         res.Release();
-        res = Resources::FindNoWait(local2c, DAT_00AF0468);
+        res = Resources::FindNoWait(filename, DAT_00AF0468);
     }
     PreloadCifResources(&name);
 }

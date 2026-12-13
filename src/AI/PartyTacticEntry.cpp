@@ -44,13 +44,13 @@ template __declspec(noinline) void std::vector<PartyTacticEntry *>::resize(unsig
 
 #pragma intrinsic(_ReadBarrier)
 
-static inline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int i)
+static inline IntAttr &PresetIdAt(PresetIds &ids, unsigned int i)
 {
     IntAttr *first = ids.RawFirst();
     _ReadBarrier();
     if (i < (first ? (ids.RawLast() - first) : 0))
         return first[i];
-    return ECBase::ECDynArray<IntAttr>::s_default;
+    return PresetIds::s_default;
 }
 
 extern CRules *g_rules;
@@ -546,7 +546,7 @@ void PartyTacticEntry::RefreshItem(bool flag)
     if (command.Get() == 7)
     {
         SmartData::Attribute<unsigned int> *cmdItem = &commandItem;
-        if (cmdItem->Get() != (unsigned int)-1)
+        if (cmdItem->Get() != 0xffffffffu)
         {
             CCItem *item = g_clientExoApp->GetItemById(cmdItem->Get());
             if (item != 0)
@@ -560,7 +560,7 @@ void PartyTacticEntry::RefreshItem(bool flag)
             }
             else
             {
-                cmdItem->Set((unsigned int)-1);
+                cmdItem->Set(0xffffffffu);
             }
         }
         else if (flag)
@@ -573,7 +573,7 @@ void PartyTacticEntry::RefreshItem(bool flag)
     }
     else
     {
-        commandItem.Set((unsigned int)-1);
+        commandItem.Set(0xffffffffu);
         itemName.Set(L"");
         itemIcon.Set(L"");
         itemResRef.Assign(L"");
@@ -616,7 +616,7 @@ bool PartyTactics::HandleMessage(const SetBehaviourMessage &message)
     CCCreature *creature = g_clientExoApp->GetCreatureById(ownerId);
     if (creature != 0)
     {
-        creature->stats.Get()->SetBase(0x12, (float)message.behaviour, 1);
+        creature->stats.Get()->SetBase(0x12, message.behaviour, 1);
         creature->stats.Get()->RefreshCreatureAttributes();
     }
     return true;
@@ -726,10 +726,10 @@ int PartyTactics::GetPresetId()
 void PartyTactics::SetPresetId(int presetId)
 {
     int presetIndexFound = 0;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *ids = presetIdList.GetValueAddress();
+    PresetIds *ids = presetIdList.GetValueAddress();
     for (;;)
     {
-        if ((unsigned int)presetIndexFound >= ids->InlineSize())
+        if (static_cast<unsigned int>(presetIndexFound) >= ids->InlineSize())
         {
             presetIndexFound = -1;
             break;
@@ -745,7 +745,7 @@ void PartyTactics::SetPresetId(int presetId)
         return;
     }
 
-    ECBase::ECDynArray<PartyTacticEntry *> *entries = tacticsList.GetValueAddress();
+    TacticArray *entries = tacticsList.GetValueAddress();
     for (unsigned int j = 0; j < entries->size(); ++j)
     {
         (*entries)[j]->Reset();
@@ -827,7 +827,7 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
                 tactics.GetStructFieldRef(&presetIds, Gff4::FieldId::SavegameTacticsPresetList);
                 if (presetIds.block)
                 {
-                    ECBase::ECDynArray<SmartData::Attribute<int> > *pv = presetIdList.GetValueAddress();
+                    PresetIds *pv = presetIdList.GetValueAddress();
                     count = pv->InlineSize();
                     presetIds.ResizeList(count);
                     j = 0;
@@ -864,20 +864,20 @@ void PartyTactics::Save(Gff4::BlockRef *gffStruct)
 // FUNCTION: 0x007AE160
 void PartyTactics::CopyEntryValues(TacticArray *destination, TacticArray *source)
 {
-    TacticArray *const &d = destination;
-    TacticArray *const &s = source;
-    unsigned int n = d->InlineSize();
-    if (n == s->InlineSize())
+    TacticArray *const &destEntries = destination;
+    TacticArray *const &sourceEntries = source;
+    unsigned int n = destEntries->InlineSize();
+    if (n == sourceEntries->InlineSize())
     {
         for (unsigned i = 0; i < n; ++i)
         {
-            (*d)[i]->command = (*s)[i]->command;
-            (*d)[i]->commandParam = (*s)[i]->commandParam;
-            (*d)[i]->condition = (*s)[i]->condition;
-            (*d)[i]->conditionId = (*s)[i]->conditionId;
-            (*d)[i]->enabled = (*s)[i]->enabled;
-            (*d)[i]->target = (*s)[i]->target;
-            (*d)[i]->targetId = (*s)[i]->targetId;
+            (*destEntries)[i]->command = (*sourceEntries)[i]->command;
+            (*destEntries)[i]->commandParam = (*sourceEntries)[i]->commandParam;
+            (*destEntries)[i]->condition = (*sourceEntries)[i]->condition;
+            (*destEntries)[i]->conditionId = (*sourceEntries)[i]->conditionId;
+            (*destEntries)[i]->enabled = (*sourceEntries)[i]->enabled;
+            (*destEntries)[i]->target = (*sourceEntries)[i]->target;
+            (*destEntries)[i]->targetId = (*sourceEntries)[i]->targetId;
         }
     }
 }
@@ -885,21 +885,19 @@ void PartyTactics::CopyEntryValues(TacticArray *destination, TacticArray *source
 // FUNCTION: 0x007AE4B0
 bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
 {
-    const LoadPresetMessage *msg = &message;
     *dirty.GetValueAddress() = false;
-    if (msg->presetType == 2)
+    if (message.presetType == 2)
     {
         *enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
-        int index = msg->presetIndex;
+        int index = message.presetIndex;
         if (index >= 0)
         {
-            ECBase::ECDynArray<SmartData::Attribute<int> > *ids = presetIdList.GetValueAddress();
+            PresetIds *ids = presetIdList.GetValueAddress();
             int count = ids->InlineSize();
             if (index < count)
             {
-                SmartData::Attribute<int> *a = ids->GetAt(index);
-                int presetId = a->Get();
+                int presetId = ids->GetAt(index)->Get();
                 if (presetId != 0)
                 {
                     SetPresetId(presetId);
@@ -912,19 +910,19 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
             }
         }
     }
-    else if (msg->presetType == 1)
+    else if (message.presetType == 1)
     {
         *enabled.GetValueAddress() = true;
         enabled.NotifyObservers();
-        int index = msg->presetIndex;
+        int index = message.presetIndex;
         if (index >= 0)
         {
             int count = customPresets.InlineSize();
             if (index < count)
             {
-                ECBase::ECDynArray<PartyTacticEntry *> *src = customPresets.At(index);
+                TacticArray *src = customPresets.At(index);
                 CopyEntryValues(tacticsList.GetValueAddress(), src);
-                *presetIndex.GetValueAddress() = msg->presetIndex;
+                *presetIndex.GetValueAddress() = message.presetIndex;
                 *presetType.GetValueAddress() = 1;
                 presetType.NotifyObservers();
                 presetIndex.NotifyObservers();
@@ -961,21 +959,16 @@ bool PartyTactics::HandleMessage(const LoadPresetMessage &message)
 // FUNCTION: 0x007AE780
 bool PartyTactics::HandleMessage(const SavePresetMessage &message)
 {
-    ECBase::ECDynArray<PartyTacticEntry *> *src;
-    const SavePresetMessage *m = &message;
-    int index = m->presetIndex;
+    int index = message.presetIndex;
     if (index >= 0)
     {
-        if (index < (int)customPresets.size())
+        if (index < static_cast<int>(customPresets.size()))
         {
-            src = &customPresets[index];
+            TacticArray *src = &customPresets[index];
             CopyEntryValues(src, tacticsList.GetValueAddress());
-            int *pi = presetIndex.GetValueAddress();
-            *pi = m->presetIndex;
-            int *pt = presetType.GetValueAddress();
-            *pt = 1;
-            bool *pd = dirty.GetValueAddress();
-            *pd = false;
+            *presetIndex.GetValueAddress() = message.presetIndex;
+            *presetType.GetValueAddress() = 1;
+            *dirty.GetValueAddress() = false;
             dirty.NotifyObservers();
             presetType.NotifyObservers();
             presetIndex.NotifyObservers();
@@ -993,6 +986,12 @@ bool PartyTactics::HandleMessage(const SavePresetMessage &message)
 // FUNCTION: 0x007AEA70 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> >::GetValue
 
 // FUNCTION: 0x007AEAD0 SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
+
+// GOG passes the same 32-bit ID to the signed table reader and unsigned result vector.
+static inline void ReadTacticRowId(C2DASource *table, int index, unsigned int &id)
+{
+    table->GetIntByRowIndex(index, 0x66fbc936, (int *)&id);
+}
 
 // FUNCTION: 0x007AEB50
 bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<unsigned int> *ids,
@@ -1013,7 +1012,7 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
                 int baseCondition;
                 unsigned char generatePerFollower;
                 unsigned char showOnSelf;
-                table->GetIntByRowIndex(row, 0x66fbc936, (int *)&rowId);
+                ReadTacticRowId(table, row, rowId);
                 bool ok = table->GetIntByRowId(rowId, 0x2a1af533, &followerAI);
                 ok = ok & table->GetIntByRowId(rowId, 0x56bb2ec7, &baseCondition);
                 ok = ok & table->GetBoolByRowId(rowId, 0x1f36ea4e, &generatePerFollower);
@@ -1245,25 +1244,24 @@ void PartyTactics::AddPresetId(int presetId)
 bool PartyTactics::ListBaseConditions(int target, std::vector<unsigned int> *out)
 {
     bool result = false;
-    C2DASource *a = g_rules->gdaStore->FindTable(0x8b);
-    C2DASource *b = g_rules->gdaStore->FindTable(0x8c);
-    if (a != 0 && b != 0)
+    C2DASource *conditions = g_rules->gdaStore->FindTable(0x8b);
+    C2DASource *targets = g_rules->gdaStore->FindTable(0x8c);
+    if (conditions != 0 && targets != 0)
     {
-        int baseMask;
-        baseMask = 0;
-        if (b->GetIntByRowId(target, 0x12a02374, &baseMask) && baseMask != 0)
+        int baseMask = 0;
+        if (targets->GetIntByRowId(target, 0x12a02374, &baseMask) && baseMask != 0)
         {
-            int count = a->vf14();
+            int count = conditions->vf14();
             for (int i = 0; i < count; ++i)
             {
-                unsigned int rowId;
-                rowId = 0;
-                a->GetIntByRowIndex(i, 0x66fbc936, (int *)&rowId);
-                int c;
-                int m;
-                bool ok1 = a->GetIntByRowId(rowId, 0x2a1af533, &c);
-                bool ok2 = a->GetIntByRowId(rowId, 0x77485db5, &m);
-                if ((ok1 & ok2) && c != 0 && (baseMask & m) != 0 && PartyTactics::ListConditions(rowId, target, 0, 0))
+                unsigned int rowId = 0;
+                ReadTacticRowId(conditions, i, rowId);
+                int followerAI;
+                int validForTarget;
+                bool readFollowerAI = conditions->GetIntByRowId(rowId, 0x2a1af533, &followerAI);
+                bool readTargetMask = conditions->GetIntByRowId(rowId, 0x77485db5, &validForTarget);
+                if ((readFollowerAI & readTargetMask) && followerAI != 0 && (baseMask & validForTarget) != 0 &&
+                    PartyTactics::ListConditions(rowId, target, 0, 0))
                 {
                     result = true;
                     if (out == 0)
@@ -1376,7 +1374,7 @@ void PartyTactics::Load(Gff4::BlockRef *root)
                 if (presetIds.block != 0)
                 {
                     unsigned int count = presetIds.GetListCount();
-                    ECBase::ECDynArray<IntAttr> *ids = presetIdList.GetValueAddress();
+                    PresetIds *ids = presetIdList.GetValueAddress();
                     ids->Resize(count);
                     unsigned int i = 0;
                     if (count > 0)
@@ -1438,7 +1436,7 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
             for (int i = 0; i < count; ++i)
             {
                 unsigned int rowId = 0;
-                commands->GetIntByRowIndex(i, 0x66fbc936, (int *)&rowId);
+                ReadTacticRowId(commands, i, rowId);
                 int followerAI;
                 int validForTarget;
                 int useType;
@@ -1582,12 +1580,12 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
         const int count = table->vf14();
         for (int i = 0; i < count; ++i)
         {
-            unsigned int row = 0;
+            unsigned int rowId = 0;
             int active;
             unsigned char perMember;
-            table->GetIntByRowIndex(i, 0x66fbc936, (int *)&row);
-            bool hasActive = table->GetIntByRowId(row, 0x2a1af533, &active);
-            bool hasPerMember = table->GetBoolByRowId(row, 0x1f36ea4e, &perMember);
+            ReadTacticRowId(table, i, rowId);
+            bool hasActive = table->GetIntByRowId(rowId, 0x2a1af533, &active);
+            bool hasPerMember = table->GetBoolByRowId(rowId, 0x1f36ea4e, &perMember);
             if ((hasActive & hasPerMember) && active != 0)
             {
                 if (perMember != 0)
@@ -1600,14 +1598,14 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
                         {
                             unsigned int memberId = pool[memberIndex];
                             if (memberId != hero && memberId != creature &&
-                                PartyTactics::ListCommands(creature, row, 0, 0))
+                                PartyTactics::ListCommands(creature, rowId, 0, 0))
                             {
                                 found = true;
                                 if (ids == 0)
                                 {
                                     return true;
                                 }
-                                ids->push_back(row);
+                                ids->push_back(rowId);
                                 if (objects != 0)
                                 {
                                     const unsigned int objectId = memberId;
@@ -1620,14 +1618,14 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
                 }
                 else
                 {
-                    if ((creature != hero || row != 5) && PartyTactics::ListCommands(creature, row, 0, 0))
+                    if ((creature != hero || rowId != 5) && PartyTactics::ListCommands(creature, rowId, 0, 0))
                     {
                         found = true;
                         if (ids == 0)
                         {
                             return true;
                         }
-                        ids->push_back(row);
+                        ids->push_back(rowId);
                         if (objects != 0)
                         {
                             objects->push_back(0xffffffff);

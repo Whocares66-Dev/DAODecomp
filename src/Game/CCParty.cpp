@@ -1055,26 +1055,29 @@ PartyPickerEntry::PartyPickerEntry()
 // FUNCTION: 0x00630F60
 void CCParty::Update(float dt)
 {
-    float fVar2 = dt + this->followAccumulator;
-    this->followAccumulator = fVar2;
-    this->sideFlipTimer = this->sideFlipTimer + dt;
-    if (fVar2 > 0.5f)
+    float elapsed = dt + followAccumulator;
+    followAccumulator = elapsed;
+    sideFlipTimer += dt;
+    if (elapsed > s_replanSeconds)
     {
-        this->followAccumulator = 0.0f;
-        int iVar3 = this->GetActiveCount();
-        if (iVar3 > 1 || this->nonPartyFollowerIds.InlineSize() >= 1)
+        followAccumulator = 0.0f;
+        int activeCount = GetActiveCount();
+        if (activeCount > 1 || nonPartyFollowerIds.InlineSize() >= 1)
         {
-            this->partyFollow->Update(this);
+            partyFollow->Update(this);
         }
-        if (this->inventoryFullFlag != 0 && (this->inventoryFullFlag = 0, g_clientExoApp != 0) &&
-            g_clientExoApp->GetModule() != 0 && g_clientExoApp->aiMaster != 0)
+        if (inventoryFullFlag)
         {
-            CCModule *m = g_clientExoApp->GetModule();
-            unsigned int uVar5 = m->CGameObject_data.Get();
-            CScriptEvent *ev = new CScriptEvent();
-            ev->type = 0x55;
-            ev->creator = uVar5;
-            g_clientExoApp->aiMaster->DeliverNow(uVar5, uVar5, 10, ev);
+            inventoryFullFlag = 0;
+            if (g_clientExoApp && g_clientExoApp->GetModule() && g_clientExoApp->aiMaster)
+            {
+                CCModule *module = g_clientExoApp->GetModule();
+                unsigned int moduleId = module->CGameObject_data.Get();
+                CScriptEvent *ev = new CScriptEvent();
+                ev->type = 0x55;
+                ev->creator = moduleId;
+                g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, ev);
+            }
         }
     }
     g_clientExoApp->keyboard.UpdateCharacterInfo(this, dt, 0);
@@ -1504,7 +1507,7 @@ void CCParty::UpdateSurvival()
     {
         int trackRange;
         table->GetIntByRowId(1, 0x81f2a384, &trackRange);
-        range = (double)trackRange * scale;
+        range = static_cast<double>(trackRange) * scale;
     }
     else
     {
@@ -1515,11 +1518,11 @@ void CCParty::UpdateSurvival()
         table->GetBoolByRowId(n, 0x59cc31ed, &c);
         table->GetBoolByRowId(n, 0xa891ef11, &d);
         table->GetBoolByRowId(n, 0x7d392386, &e);
-        range = (double)skillRange * scale;
+        range = static_cast<double>(skillRange) * scale;
         survival.survivalTotal = bonusValue + total;
         survival.survivalFlags.low5 = ((e & 1) << 4) | ((d & 1) << 3) | ((c & 1) << 2) | ((b & 1) << 1) | (a & 1);
     }
-    survival.survivalRangeScaled = (float)(range / 100.0);
+    survival.survivalRangeScaled = static_cast<float>(range / 100.0);
 }
 
 // FUNCTION: 0x00632250 std::vector<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >::_Ufill
@@ -2959,10 +2962,7 @@ void CCParty::Load()
     saveGame->GetPartyListStruct(&root);
     if (root.block)
     {
-        Gff4::BlockRef entry;
-        entry.block = 0;
-        entry.blockOffset = 0;
-        entry.offset = 0;
+        Gff4::BlockRef entry(0, 0, 0);
         Gff4::BlockRef creatures;
         root.GetStructListField(&creatures, Gff4::FieldId::SavegamePartyPoolMembers);
         if (creatures.block)
@@ -3074,16 +3074,13 @@ void CCParty::Load()
             root.GetStructListField(&list, Gff4::FieldId::SavegamePartyApprovalList);
             if (list.block)
             {
-                Gff4::BlockRef approvalEntry;
-                approvalEntry.block = 0;
-                approvalEntry.blockOffset = 0;
-                approvalEntry.offset = 0;
+                Gff4::BlockRef approvalEntry(0, 0, 0);
                 unsigned int count = list.GetListCount();
                 unsigned int i = 0;
                 if (i < count)
                 {
                     unsigned int noFollower = 0;
-                    unsigned int noApproval = 0;
+                    int noApproval = 0;
                     do
                     {
                         Gff4::BlockRef element;
@@ -3092,10 +3089,11 @@ void CCParty::Load()
                         unsigned int follower =
                             approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalID, noFollower);
                         int approvalValue =
-                            approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalLevel, noApproval);
+                            approvalEntry.GetInt32(Gff4::FieldId::SavegamePartyApprovalLevel, noApproval);
                         if (approvalEntry.HasField(Gff4::FieldId::SavegamePartyApprovalDesc) &&
                             !approvalEntry.IsFieldUnset(Gff4::FieldId::SavegamePartyApprovalDesc))
                         {
+                            // GOG passes one zero word as the fallback. HasField above guards the read.
                             unsigned int noText = 0;
                             approvalEntry
                                 .GetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc,
@@ -3537,15 +3535,10 @@ bool CCParty::Deselect(unsigned int id)
 // FUNCTION: 0x00639E50
 void CCParty::Select(unsigned int id, bool add)
 {
-    bool bVar2 = false;
+    bool canSelect = false;
     CCCreature *obj = g_clientExoApp->GetCreatureById(id);
-    if (obj != 0 && obj->controllable != 0)
-    {
-        if (obj->IsDead() == 0)
-        {
-            bVar2 = true;
-        }
-    }
+    if (obj && obj->controllable && !obj->IsDead())
+        canSelect = true;
     if (add)
     {
         if (IsSelected(id))
@@ -3553,24 +3546,18 @@ void CCParty::Select(unsigned int id, bool add)
             if (selectedIds.InlineSize() > 1)
                 Deselect(id);
         }
-        else if (bVar2)
+        else if (canSelect)
         {
             AppendToSelection(id, 1);
         }
     }
-    else
+    else if (canSelect && SetSelection(id, 1, 1))
     {
-        if (bVar2)
-        {
-            if (SetSelection(id, 1, 1) != 0)
-            {
-                CScriptEvent *ev = new CScriptEvent();
-                ev->type = 0x59;
-                ev->creator = id;
-                ev->target = id;
-                obj->RunEventScript(ev);
-            }
-        }
+        CScriptEvent *ev = new CScriptEvent();
+        ev->type = 0x59;
+        ev->creator = id;
+        ev->target = id;
+        obj->RunEventScript(ev);
     }
 }
 
