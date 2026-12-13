@@ -31,7 +31,6 @@ class ConstructCrustObjectTask : public ConstructTask
     void SetParameters(Multithreading::Event *doneEvent, const ECBase::ECString &name,
                        const ECBase::ECString &effectName, Graphics::IBaseObject *target, int maxInt, int pool, int a4,
                        int a5, int groupsMask); // 0x005724A0
-    virtual ~ConstructCrustObjectTask();
     virtual int Execute(float timeout);
 };
 } // namespace GraphicsStructures

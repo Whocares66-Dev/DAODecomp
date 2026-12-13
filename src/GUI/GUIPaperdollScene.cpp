@@ -2823,12 +2823,7 @@ ComposeMorphTask::ComposeMorphTask(GraphicsStructures::Object **model,
 {
 }
 
-class __declspec(novtable) ComposeMorphTask;
-
-// FUNCTION: 0x007C0B60
-ComposeMorphTask::~ComposeMorphTask()
-{
-}
+// FUNCTION: 0x007C0B60 GUI::ComposeMorphTask::~ComposeMorphTask
 
 } // namespace GUI
 // From src/GUI/0x007C0BF0_GUI_GUIPaperdoll_CommandCreateCreature_Execute.cpp

@@ -176,19 +176,7 @@ GraphicsStructures::ConstructCrustObjectTask::ConstructCrustObjectTask() : Graph
 {
 }
 
-// The original destructor omits the vftable store; keep constructor emission
-// above.
-
-namespace GraphicsStructures
-{
-class __declspec(novtable) ConstructCrustObjectTask;
-
-}
-
-// FUNCTION: 0x00572B40
-GraphicsStructures::ConstructCrustObjectTask::~ConstructCrustObjectTask()
-{
-}
+// FUNCTION: 0x00572B40 GraphicsStructures::ConstructCrustObjectTask::~ConstructCrustObjectTask
 
 // FUNCTION: 0x00572BA0 std::_Copy_opt<MeshLightmapRecord *,MeshLightmapRecord *,std::forward_iterator_tag>
 

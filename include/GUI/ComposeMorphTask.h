@@ -27,7 +27,6 @@ class ComposeMorphTask : public Multithreading::Task
   public:
     ComposeMorphTask(GraphicsStructures::Object **model,
                      ECBase::ECDynArray<ECBase::ECString> *storedPartNames); // 0x007C0AC0 (ret 8)
-    virtual ~ComposeMorphTask();                                             // 0x007C0B60
     virtual int Execute(float unused);                                       // slot 2, 0x00802E60 (ret 4, returns 3)
     // 0x00800670 (cdecl): when the model is missing or the part names differ from
     // the stored ones, deletes the model, builds a new one with
