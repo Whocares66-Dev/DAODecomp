@@ -2429,15 +2429,15 @@ void GFxEditTextCharacter::RebuildUrlZones()
     {
         memset(pCSS->MouseSlots, 0, sizeof(pCSS->MouseSlots));
         pCSS->UrlZones.RemoveAll();
-        GFxStyledText *ptext;
-        static_cast<GFxStyledText *volatile &>(ptext) = pDocument->GetStyledText();
+        GFxStyledText *ptext = pDocument->GetStyledText();
         GFxString curUrl;
+        SPInt start = 0;
+        UPInt length = 0;
         UInt count = ptext->GetParagraphsCount();
         // InsertRange takes a copy of the zone and its reference. The local GPtr owns
         // the original text while the zone in this storage borrows it.
         UInt32 storage[sizeof(CSSHolder::UrlZone) / sizeof(UInt32)];
-        SPInt start = 0;
-        UPInt length = 0;
+
         for (UInt i = 0; i < count; ++i)
         {
             const GFxTextParagraph *ppara = ptext->GetParagraph(i);
