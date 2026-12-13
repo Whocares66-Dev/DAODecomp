@@ -1528,7 +1528,11 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
           (p)[(o) + 2]) *                                                                                              \
          256u) +                                                                                                       \
         (p)[(o) + 3])
-#define ReadBE16(p, o) static_cast<short>(((p)[o] << 8) ^ (p)[(o) + 1])
+
+static inline short ReadBE16(const unsigned char *code, const int &pc, int offset)
+{
+    return static_cast<short>(((code + pc)[offset] << 8) ^ (code + pc)[offset + 1]);
+}
 
 static inline bool SingleStepping(const ResumeRecord *state)
 {
@@ -1630,7 +1634,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             }
             else if (subtype == Scripting::ScriptType::String || subtype == Scripting::ScriptType::Resource)
             {
-                short len = ReadBE16(codeBytes + *pc, 2);
+                short len = ReadBE16(codeBytes, *pc, 2);
                 const unsigned int capacity = len + 1;
                 stringScratch.ReserveIfAboveSize(capacity);
                 if (stringScratch.size() < capacity)
@@ -1678,7 +1682,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::CopyDownSP:
         case Scripting::VMOpcode::CopyDownBP: {
             int offset = ReadBE32(codeBytes + *pc, 2);
-            short size = ReadBE16(codeBytes + *pc, 6);
+            short size = ReadBE16(codeBytes, *pc, 6);
             int i = 0;
             int dst = 0;
             if (opcode == Scripting::VMOpcode::CopyDownSP)
@@ -1707,7 +1711,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::WriteArray:
         case Scripting::VMOpcode::WriteArrayBP: {
             int offset = ReadBE32(codeBytes + *pc, 2);
-            short size = ReadBE16(codeBytes + *pc, 6);
+            short size = ReadBE16(codeBytes, *pc, 6);
             int idx = 0;
             if (opcode == Scripting::VMOpcode::WriteArray)
             {
@@ -1786,7 +1790,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::CopyTopSP:
         case Scripting::VMOpcode::CopyTopBP: {
             int offset = ReadBE32(codeBytes + *pc, 2);
-            short size = ReadBE16(codeBytes + *pc, 6);
+            short size = ReadBE16(codeBytes, *pc, 6);
             int src = 0;
             if (opcode == Scripting::VMOpcode::CopyTopSP)
             {
@@ -1814,7 +1818,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
         case Scripting::VMOpcode::ReadArray:
         case Scripting::VMOpcode::ReadArrayBP: {
             int offset = ReadBE32(codeBytes + *pc, 2);
-            short size = ReadBE16(codeBytes + *pc, 6);
+            short size = ReadBE16(codeBytes, *pc, 6);
             int idx = 0;
             if (opcode == Scripting::VMOpcode::ReadArray)
             {
@@ -1846,7 +1850,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
 
         // Dispatch an engine command.
         case Scripting::VMOpcode::Action: {
-            short cmdId = ReadBE16(codeBytes + *pc, 2);
+            short cmdId = ReadBE16(codeBytes, *pc, 2);
             unsigned char paramCount = codeBytes[*pc + 4];
             if (!implementer)
             {
@@ -1922,7 +1926,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             short byteSize = 4;
             if (subtype == 0x24)
             {
-                byteSize = ReadBE16(codeBytes + *pc, 2);
+                byteSize = ReadBE16(codeBytes, *pc, 2);
             }
             unsigned char equal = 1;
             int sp = stack.GetDword_0x0();
@@ -1935,26 +1939,27 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
             for (int i = 0; i < byteSize && equal == 1; i++)
             {
                 idx--;
+                const int otherIndex = idx - byteSize;
                 int tag = stack.tags[idx];
                 if (tag == Scripting::ScriptType::Int)
                 {
-                    const int cellsMatch = stack.values[idx].i == stack.values[idx - byteSize].i;
+                    const int cellsMatch = stack.values[idx].i == stack.values[otherIndex].i;
                     equal &= cellsMatch;
                 }
                 else if (tag == Scripting::ScriptType::Float)
                 {
-                    const int cellsMatch = stack.values[idx].f == stack.values[idx - byteSize].f;
+                    const int cellsMatch = stack.values[idx].f == stack.values[otherIndex].f;
                     equal &= cellsMatch;
                 }
                 else if (tag == Scripting::ScriptType::Object)
                 {
-                    const int cellsMatch = stack.values[idx].i == stack.values[idx - byteSize].i;
+                    const int cellsMatch = stack.values[idx].i == stack.values[otherIndex].i;
                     equal &= cellsMatch;
                 }
                 else if (tag == Scripting::ScriptType::String || tag == Scripting::ScriptType::Resource)
                 {
                     ECBase::ECString *left = stack.values[idx].str;
-                    ECBase::ECString *right = stack.values[idx - byteSize].str;
+                    ECBase::ECString *right = stack.values[otherIndex].str;
                     const int cellsMatch = left->EqualsNoCase(*right);
                     equal &= cellsMatch;
                 }
@@ -1966,7 +1971,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                         return Scripting::VMError::UnknownTypeOnRunTimeStack;
                     }
                     void *left = stack.values[idx].p;
-                    void *right = stack.values[idx - byteSize].p;
+                    void *right = stack.values[otherIndex].p;
                     if (!implementer)
                     {
                         return Scripting::VMError::CommandImplementerNotSet;
@@ -2580,9 +2585,9 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
 
         // Discard part of the stack while retaining a span of cells.
         case Scripting::VMOpcode::Destruct: {
-            short destroy = ReadBE16(codeBytes + *pc, 2) >> 2;
-            short offset = ReadBE16(codeBytes + *pc, 4) >> 2;
-            short save = ReadBE16(codeBytes + *pc, 6) >> 2;
+            short destroy = ReadBE16(codeBytes, *pc, 2) >> 2;
+            short offset = ReadBE16(codeBytes, *pc, 4) >> 2;
+            short save = ReadBE16(codeBytes, *pc, 6) >> 2;
             int sp = stack.GetDword_0x0();
             if (offset + save < destroy)
             {
