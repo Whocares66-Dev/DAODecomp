@@ -946,12 +946,6 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesMessage &)
     return true;
 }
 
-static inline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
-{
-    _ReadWriteBarrier();
-    return arr[n];
-}
-
 // From
 // src/Save/0x006D08A0_SaveLoadProxy_HandleMessage_RefreshHeroesForImportMessage.cpp
 // FUNCTION: 0x006D08A0
@@ -1072,16 +1066,16 @@ void SaveLoadProxy::GatherSaves(SaveKind kind, int *outSlot)
 
     if ((kind == AutoSave || kind == QuickSave || kind == PostCampaignSave) && !foundSlot)
     {
-        ECBase::ECDynArray<SaveFileInfo *> &saves = *saveFileList.GetValueAddress();
-        unsigned int count = saves.InlineSize();
+        unsigned int count = saveFileList.GetValueAddress()->size();
         if (count != 0)
         {
             unsigned int idx = count - 1;
-            while (AtIndex(saves, idx)->saveType.Get() != kind || AtIndex(saves, idx)->slot.Get() <= 0)
+            while ((*saveFileList.GetValueAddress())[idx]->saveType.Get() != kind ||
+                   (*saveFileList.GetValueAddress())[idx]->slot.Get() <= 0)
             {
                 --idx;
             }
-            *outSlot = AtIndex(saves, idx)->slot.Get();
+            *outSlot = (*saveFileList.GetValueAddress())[idx]->slot.Get();
         }
     }
 }
@@ -1344,12 +1338,12 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
         GUI::GUIManager::Get()->PlayGUISound(0x47, L"Click");
         ChooseHeroAndRefreshSaves();
         slot = nextQuickSlot.Get();
-        canSave = slot - 1u <= 0 && savingEnabled.Get();
+        canSave = slot >= 1 && slot < QuickSlotCount && savingEnabled.Get();
         break;
     case PostCampaignSave:
         ChooseHeroAndRefreshSaves();
         slot = nextPostCampaignSlot.Get();
-        if (slot - 1u <= 0)
+        if (slot >= 1 && slot < PostCampaignSlotCount)
             canSave = true;
         break;
     default:
