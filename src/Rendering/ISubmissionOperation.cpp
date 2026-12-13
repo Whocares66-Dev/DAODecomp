@@ -29,8 +29,6 @@
 #include "SmartData/Attribute.h"
 #include "Renderer/SSFBEffectsEnabled.h"
 
-template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
-
 template <class T> static inline T *CheckedData(ECBase::ECDynArray<T> &items)
 {
     T *first = items.RawFirst();
@@ -417,7 +415,7 @@ Graphics::MaterialTechnique *Graphics::MaterialObjectInstance::ResolveShader()
 // FUNCTION: 0x0046F700
 bool Renderer::SubmissionStage::GetFirstObjectMaterial(Graphics::MaterialSemantic **out)
 {
-    if (!items10.empty())
+    if (!items10.IsEmpty())
     {
         Graphics::IRenderableNode *o = items10[0];
         Graphics::MaterialObjectInstance *m = o->GetMaterialInstance();

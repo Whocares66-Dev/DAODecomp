@@ -10,15 +10,6 @@
 #include "D3DDeviceInfo.h"
 #include "ECBase/ECDynArray.h"
 
-// out of line in the exe (one folded body per element size)
-template __declspec(noinline) bool std::vector<D3DDISPLAYMODE>::empty() const;
-
-template __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
-
-template __declspec(noinline) bool std::vector<D3DDeviceCombo *>::empty() const;
-
-template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
-
 // the display-mode order EnumerateAdapters sorts by: wider, then taller, then
 // the higher format, then the higher refresh rate first (DXUT's
 // SortModesCallback tests, each answering true/false; std::_Med3 0x0086BF10
@@ -271,7 +262,7 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDevi
             D3DFORMAT backBufferFormat = backBufferFormats[backBufferIndex];
             for (int windowed = 0; windowed < 2; ++windowed)
             {
-                if ((windowed != 0 || !adapter_info->displayModeList.empty()) &&
+                if ((windowed != 0 || !adapter_info->displayModeList.IsEmpty()) &&
                     SUCCEEDED(d3d->CheckDeviceType(adapter_info->AdapterOrdinal, device_info->DevType, adapterFormat,
                                                    backBufferFormat, windowed)) &&
                     (!requirePostPixelShaderBlending ||
@@ -291,7 +282,7 @@ int CD3DEnumeration::EnumerateDeviceCombos(D3DAdapterInfo *adapter_info, D3DDevi
                     combo->Windowed = (windowed != 0);
                     BuildDepthStencilFormatList(combo);
                     BuildMultiSampleTypeList(combo);
-                    if (combo->multiSampleTypeList.empty())
+                    if (combo->multiSampleTypeList.IsEmpty())
                     {
                         delete combo;
                     }
@@ -351,7 +342,7 @@ int CD3DEnumeration::EnumerateDevices(D3DAdapterInfo *pAdapterInfo, ECBase::ECDy
             delete pDeviceInfo;
             continue;
         }
-        if (!pDeviceInfo->combos.empty())
+        if (!pDeviceInfo->combos.IsEmpty())
             pAdapterInfo->deviceInfoList.push_back(pDeviceInfo);
     }
     return 0;
@@ -414,7 +405,7 @@ int CD3DEnumeration::EnumerateAdapters(IDirect3D9 *pD3D, bool(__stdcall *pConfir
         std::sort(modes.begin(), modes.end(), DisplayModeLess());
         if (SUCCEEDED(EnumerateDevices(pAdapterInfo, &adapterFormatList)))
         {
-            if (!pAdapterInfo->deviceInfoList.empty())
+            if (!pAdapterInfo->deviceInfoList.IsEmpty())
                 adapterInfoList.push_back(pAdapterInfo);
             else
                 delete pAdapterInfo;
