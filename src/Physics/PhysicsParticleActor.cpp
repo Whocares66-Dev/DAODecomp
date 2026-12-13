@@ -420,6 +420,23 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInside(Vector3f *out)
     return out;
 }
 
+// PhysX retains the name pointer. Allocate a writable array before converting the
+// source string, and keep that allocation after the temporary string is destroyed.
+static inline const char *AllocateDescriptorName(const char *&destination, const ECBase::ECString &source)
+{
+    const int length = source.size();
+    if (length <= 0)
+        return 0;
+    destination = new char[length + 1u];
+    return destination;
+}
+
+template <typename Descriptor>
+static inline void CopyDescriptorName(Descriptor &desc, const ECBase::PoolCharString &source)
+{
+    strcpy(const_cast<char *>(desc.name), source.c_str());
+}
+
 // FUNCTION: 0x0081A880
 bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePrototype *proto)
 {
@@ -427,14 +444,8 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
     if (!(dims.x <= 0.0f) && !(dims.y <= 0.0f) && !(dims.z <= 0.0f))
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
-        if (static_cast<int>(proto->name8.size()) > 0)
-        {
-            p->name = new char[proto->name8.size() + 1];
-            if (p->name)
-            {
-                strcpy(const_cast<char *>(p->name), proto->name8.ToNarrow().c_str());
-            }
-        }
+        if (AllocateDescriptorName(p->name, proto->name8))
+            CopyDescriptorName(*p, proto->name8.ToNarrow());
         p->dimensions = ToNxVec3(&dims.x);
         Math::Matrix4x4f pose;
         p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
@@ -453,14 +464,8 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
         return false;
     }
     NxSphereShapeDesc *p = new NxSphereShapeDesc;
-    if (static_cast<int>(proto->name8.size()) > 0)
-    {
-        p->name = new char[proto->name8.size() + 1];
-        if (p->name)
-        {
-            strcpy(const_cast<char *>(p->name), proto->name8.ToNarrow().c_str());
-        }
-    }
+    if (AllocateDescriptorName(p->name, proto->name8))
+        CopyDescriptorName(*p, proto->name8.ToNarrow());
     p->radius = sphereProto->radius;
     Math::Matrix4x4f pose;
     p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
@@ -546,15 +551,8 @@ bool Physics::PhysicsParticleActor::Create(const float *position, const float *v
     desc.globalPose = ToNxMat34(&matrix.m00);
     desc.group = static_cast<NxActorGroup>(group);
     actorGroup = group;
-    int nameSize = static_cast<int>(prototype->GetName().size());
-    if (nameSize > 0)
-    {
-        desc.name = new char[nameSize + 1];
-        if (desc.name)
-        {
-            strcpy(const_cast<char *>(desc.name), prototype->GetName().ToNarrow().c_str());
-        }
-    }
+    if (AllocateDescriptorName(desc.name, prototype->GetName()))
+        CopyDescriptorName(desc, prototype->GetName().ToNarrow());
     PhysicsScene *s0 = scene;
     s0->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
