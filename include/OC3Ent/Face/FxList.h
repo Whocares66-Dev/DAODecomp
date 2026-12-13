@@ -27,23 +27,23 @@ template <class T> class FxList
     struct Iterator
     {
         FxListNode<T> *node;
-        __forceinline Iterator(FxListNode<T> *n) : node(n)
+        Iterator(FxListNode<T> *n) : node(n)
         {
         }
-        __forceinline T &operator*()
+        T &operator*()
         {
             return node->element;
         }
-        __forceinline Iterator &operator++()
+        Iterator &operator++()
         {
             node = node->next;
             return *this;
         }
-        __forceinline bool operator!=(const Iterator &other) const
+        bool operator!=(const Iterator &other) const
         {
             return node != other.node;
         }
-        __forceinline bool operator==(const Iterator &other) const
+        bool operator==(const Iterator &other) const
         {
             return node == other.node;
         }
@@ -57,7 +57,7 @@ template <class T> class FxList
     {
     }
 
-    __forceinline void AllocHead()
+    void AllocHead()
     {
         FxListNode<T> *n = static_cast<FxListNode<T> *>(FxAlloc(sizeof(FxListNode<T>)));
         head = n;
@@ -82,7 +82,7 @@ template <class T> class FxList
         return Iterator(head);
     }
 
-    inline void RemoveAll() // FxList<FxActor*> 0x00A0A5A0
+    void RemoveAll() // FxList<FxActor*> 0x00A0A5A0
     {
         if (head)
         {
@@ -99,7 +99,7 @@ template <class T> class FxList
         }
     }
 
-    inline ~FxList() // FxList<FxActorInstance*> 0x00A0A870
+    ~FxList() // FxList<FxActorInstance*> 0x00A0A870
     {
         RemoveAll();
         if (head)

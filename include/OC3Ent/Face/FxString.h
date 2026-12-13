@@ -10,7 +10,7 @@ class FxArchive;
 class FxString;
 void *__cdecl FxAlloc(unsigned int);
 void __cdecl FxFree(void *, unsigned int);
-template <class T> __forceinline void FxSwap(T &a, T &b)
+template <class T> inline void FxSwap(T &a, T &b)
 {
     T t = a;
     a = b;
@@ -28,42 +28,23 @@ template <class T> struct FxArrayBase
     struct EmptyString
     {
     };
-    __forceinline FxArrayBase(EmptyString) : data(0), size(0)
+    FxArrayBase(EmptyString) : data(0), size(0)
     {
         if (size)
             FxFree(data, size);
         length = 0;
     }
-    __forceinline FxArrayBase(unsigned int n)
-        : data(!n ? 0 : static_cast<T *>(FxAlloc(n * sizeof(T)))), size(n), length(0)
+    FxArrayBase(unsigned int n) : data(!n ? 0 : static_cast<T *>(FxAlloc(n * sizeof(T)))), size(n), length(0)
     {
     }
-    __forceinline FxArrayBase(unsigned int n, bool terminated)
-    {
-        T *p;
-        if (!n)
-            p = 0;
-        else
-        {
-            if (terminated)
-                ++n;
-            if (!n)
-                p = 0;
-            else
-                p = static_cast<T *>(FxAlloc(n * sizeof(T)));
-        }
-        data = p;
-        size = n;
-        length = 0;
-    }
-    __forceinline ~FxArrayBase()
+    ~FxArrayBase()
     {
         FxFree(data, size);
         data = 0;
         length = 0;
         size = 0;
     }
-    __forceinline void Swap(FxArrayBase &other)
+    void Swap(FxArrayBase &other)
     {
         FxSwap(data, other.data);
         FxSwap(size, other.size);
@@ -81,7 +62,7 @@ class FxString
 {
   public:
     mutable FxArrayBase<char> buf;
-    __forceinline FxString() : buf(FxArrayBase<char>::EmptyString())
+    FxString() : buf(FxArrayBase<char>::EmptyString())
     {
     }
     __forceinline const char *c_str() const
@@ -99,7 +80,7 @@ class FxString
         buf.data[buf.length] = 0;
         return buf.data;
     }
-    __forceinline const char *GetData() const
+    const char *GetData() const
     {
         return c_str();
     }
@@ -108,7 +89,7 @@ class FxString
     struct CopyBuffer
     {
     };
-    __forceinline FxString(const FxString &source, CopyBuffer) : buf(source.buf)
+    FxString(const FxString &source, CopyBuffer) : buf(source.buf)
     {
     }
 
@@ -120,7 +101,7 @@ class FxString
         if (buf.length)
             buf.data[buf.length] = 0;
     }
-    static __forceinline unsigned Copy(char *dst, const char *src, unsigned n, const FxString &other)
+    static unsigned Copy(char *dst, const char *src, unsigned n, const FxString &other)
     {
         memcpy(dst, src, n);
         return other.buf.length;
