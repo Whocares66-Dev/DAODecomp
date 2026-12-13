@@ -974,74 +974,66 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 {
     UpdateSplats(dt);
     float rate = 0.0f;
-    ObjectNodeEmitterBlueprint *prm = emitterBlueprint;
-    if (prm->flip.flag0)
+    ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
+    if (blueprint->flip.flag0)
     {
-        const unsigned int frameCount = prm->flip.flag2 * prm->flip.flag1;
-        rate = (prm->flip.framesPerSecond * dt) / frameCount;
+        const unsigned int frameCount = blueprint->flip.flag2 * blueprint->flip.flag1;
+        rate = (blueprint->flip.framesPerSecond * dt) / frameCount;
     }
     unsigned int count = GetParticleCount();
     unsigned int index = 0;
-    if (index < count)
-    {
-        Array<SpriteParticle> *arr = &particles;
-        do
-        {
-            SpriteParticle *p = &(*arr)[index];
-            if (p->age >= 0.0f)
-            {
-                p->age += dt;
-            }
+    if (index >= count)
+        return;
 
-            bool dead = true;
-            if (p->touchedWorld == 1)
+    Array<SpriteParticle> &arr = particles;
+    do
+    {
+        SpriteParticle &particle = arr[index];
+        if (particle.age >= 0.0f)
+        {
+            particle.age += dt;
+        }
+
+        bool dead = true;
+        if (particle.touchedWorld == 1)
+        {
+            SpawnSplat(&particle);
+            const unsigned size = arr.size;
+            const unsigned last = size - 1;
+            if (index != last)
             {
-                SpawnSplat(p);
-                const unsigned num = static_cast<const volatile unsigned int &>(arr->size);
-                unsigned last = num - 1;
+                memcpy(&arr[index], &arr[last], sizeof(SpriteParticle));
+            }
+            arr[index].~SpriteParticle();
+            arr.SetSize(size - 1);
+            --index;
+            --count;
+        }
+        else
+        {
+            dead = particle.age < 0.0f || 1.0 <= particle.inverseLife * particle.age;
+            if (dead)
+            {
+                const unsigned size = arr.size;
+                const unsigned last = size - 1;
                 if (index != last)
                 {
-                    memcpy(&(*arr)[index], &(*arr)[last], sizeof(SpriteParticle));
+                    memcpy(&arr[index], &arr[last], sizeof(SpriteParticle));
                 }
-                (*arr)[index].~SpriteParticle();
-                arr->SetSize(last);
+                arr[index].~SpriteParticle();
+                arr.SetSize(size - 1);
                 --index;
                 --count;
             }
-            else
-            {
-                if (!(p->age < 0.0f))
-                    dead = 1.0 <= p->inverseLife * p->age;
-                if (dead)
-                {
-                    const unsigned num = static_cast<const volatile unsigned int &>(arr->size);
-                    unsigned last = num - 1;
-                    if (index != last)
-                    {
-                        SpriteParticle *from = &(*arr)[last];
-                        SpriteParticle *to = &(*arr)[index];
-                        memcpy(to, from, sizeof(*to));
-                        last = static_cast<const volatile unsigned &>(last);
-                        _ReadWriteBarrier();
-                    }
-                    (*arr)[index].~SpriteParticle();
-                    arr->SetSize(last);
-                    --index;
-                    --count;
-                }
-                else
-                {
-                    p->Update(updateContext, &params, dt);
-                }
-            }
-            if (!dead)
-            {
-                p->UpdateOrientation(updateContext, &params, dt);
-                p->flipbookPosition += rate;
-            }
-            ++index;
-        } while (index < count);
-    }
+        }
+
+        if (!dead)
+        {
+            particle.Update(updateContext, &params, dt);
+            particle.UpdateOrientation(updateContext, &params, dt);
+            particle.flipbookPosition += rate;
+        }
+    } while (++index < count);
 }
 
 // FUNCTION: 0x00552A90 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Clear
