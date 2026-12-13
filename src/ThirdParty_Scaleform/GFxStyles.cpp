@@ -12,6 +12,7 @@
 #include "gfx/GFxGradientRamp.h"
 #include "GFxImageCreator.h"
 #include "gfx/GRefCount.h"
+#include <new>
 
 #ifdef GFC_ASSERT_ON_GRADIENT_BITMAP_GEN
 #define GASSERT_ON_GRADIENT_BITMAP_GEN GASSERT(0)
@@ -393,16 +394,32 @@ GColor GFxGradientRamp::blendColors(const ColorType &from, const ColorType &to, 
 void GFxGradientRamp::Init(const GFxGradientRecord *colorStopsArg, unsigned numColorsArg, Float gammaArg)
 {
     unsigned iVar;
-    if (numColorsArg == 0 || colorStopsArg == 0)
+    const GFxGradientRecord *stops;
     {
-        GFxGradientRecord fakeColorVar;
-        fakeColorVar.Ratio = 0;
-        fakeColorVar.Color = 0xFF000000;
-        numColorsArg = 1;
-        colorStopsArg = &fakeColorVar;
-    }
+        // Construct the fallback only for empty input and keep it alive through the solid fill.
+        UInt32 storage[sizeof(GFxGradientRecord) / sizeof(UInt32)];
+        if (numColorsArg == 0 || colorStopsArg == 0)
+        {
+            void *memory = storage;
+            GFxGradientRecord *fallback = static_cast<GFxGradientRecord *>(memory);
+            ::new (fallback) GFxGradientRecord;
+            fallback->Ratio = 0;
+            fallback->Color = 0xFF000000;
+            numColorsArg = 1;
+            colorStopsArg = fallback;
+        }
 
-    if (numColorsArg > 1)
+        if (numColorsArg > 1)
+            stops = colorStopsArg;
+        else
+        {
+            for (iVar = 0; iVar < RampSize; iVar++)
+            {
+                Ramp[iVar] = colorStopsArg[0].Color;
+            }
+            return;
+        }
+    }
     {
         UInt16 gammaDirVar[RampSize];
         Float gammaInvVar = 1;
@@ -423,21 +440,21 @@ void GFxGradientRamp::Init(const GFxGradientRecord *colorStopsArg, unsigned numC
             gammaInvVar = 1 / gammaArg;
         }
 
-        unsigned startVar = colorStopsArg[0].Ratio;
+        unsigned startVar = stops[0].Ratio;
         unsigned endVar = 0;
-        GColor cVar = colorStopsArg[0].Color;
+        GColor cVar = stops[0].Color;
         for (iVar = 0; iVar < startVar; iVar++)
         {
             Ramp[iVar] = cVar;
         }
         for (iVar = 1; iVar < numColorsArg; iVar++)
         {
-            endVar = colorStopsArg[iVar].Ratio;
+            endVar = stops[iVar].Ratio;
             if (endVar < startVar)
                 endVar = startVar;
 
-            ColorType c1Var = applyGamma(colorStopsArg[iVar - 1].Color, gammaDirVar);
-            ColorType c2Var = applyGamma(colorStopsArg[iVar].Color, gammaDirVar);
+            ColorType c1Var = applyGamma(stops[iVar - 1].Color, gammaDirVar);
+            ColorType c2Var = applyGamma(stops[iVar].Color, gammaDirVar);
 
             unsigned x0Var = startVar;
             unsigned dxVar = endVar - startVar;
@@ -462,13 +479,6 @@ void GFxGradientRamp::Init(const GFxGradientRecord *colorStopsArg, unsigned numC
         for (; endVar < RampSize; endVar++)
         {
             Ramp[endVar] = cVar;
-        }
-    }
-    else
-    {
-        for (iVar = 0; iVar < RampSize; iVar++)
-        {
-            Ramp[iVar] = colorStopsArg[0].Color;
         }
     }
 }
