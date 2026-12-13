@@ -1735,13 +1735,14 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
     if (mode == 2)
         draw = false;
     unsigned char drawn = creature->combatData->WeaponsDrawn();
-    if (drawn != static_cast<unsigned char>(draw))
+    const unsigned char desired = draw;
+    if (drawn != desired)
     {
         if (overlay != 0)
         {
-            int id = 0x6c;
+            int id = DrawOverlay;
             if (!draw)
-                id = 0x6d;
+                id = SheatheOverlay;
             if (creature->HasAnimation(id))
             {
                 creature->PlayOverlayAnimation(id, 0, 3.0f);
@@ -2704,6 +2705,11 @@ void __cdecl CSSubActionHandler::PlayEffectOneShotPlaced(CCObject *self, SubActi
     PlayClipTimed(self, subAction, effect->GetAnimation(), &buf);
 }
 
+static inline bool TracksProgress(ECBase::ECDynArray<CSSubActionHandler::ProgressType> &types, int id)
+{
+    return types.VectorContains(static_cast<CSSubActionHandler::ProgressType>(id));
+}
+
 // FUNCTION: 0x007A7300
 int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
 {
@@ -2717,7 +2723,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
             if (st != 0 && subAction->elapsedMs == 0)
             {
                 if (st->subActionType == 0 || st->progress.Get() == 0.0f || st->progress.Get() == 1.0f ||
-                    progressTypes.VectorContains(static_cast<ProgressType>(id)))
+                    TracksProgress(progressTypes, id))
                 {
                     st->subActionType = id;
                     st->SetValue(0.0f);
@@ -2728,7 +2734,7 @@ int CSSubActionHandler::Execute(CCObject *owner, SubAction *subAction)
                 }
             }
             result = (this->*handlers[id])(subAction, owner);
-            if (st != 0 && progressTypes.VectorContains(static_cast<ProgressType>(id)) == true)
+            if (st != 0 && TracksProgress(progressTypes, id) == true)
             {
                 StoreProgress(st, subAction, result);
             }
@@ -2871,7 +2877,7 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *actor)
                 creature->MoveLootToBag(placeable);
         }
 
-        short action = static_cast<short>(data->GetInteger(0));
+        const short action = static_cast<short>(data->GetInteger(0));
         if (action != placeable->GetAction(0) && action != placeable->GetAction(1))
             return -1;
         placeable->action = action;
@@ -3720,6 +3726,13 @@ done:
     return result;
 }
 
+static inline void StartApproachTimer(CCCreature *creature, const float &seconds)
+{
+    const int milliseconds = static_cast<int>(seconds * 1000.0);
+    creature->approachTimer = milliseconds;
+    creature->approachTimerActive = milliseconds > 0;
+}
+
 // FUNCTION: 0x007AA200
 int CSSubActionHandler::ApproachRanged(SubAction *subAction, CCObject *owner)
 {
@@ -3757,9 +3770,7 @@ int CSSubActionHandler::ApproachRanged(SubAction *subAction, CCObject *owner)
         float seconds = data->GetFloat(5);
         if (seconds > zero)
         {
-            int durationMs = static_cast<int>(seconds * 1000.0);
-            creature->approachTimer = durationMs;
-            creature->approachTimerActive = durationMs > 0;
+            StartApproachTimer(creature, seconds);
         }
         Math::Vector4f creaturePosition;
         creaturePosition.x = creature->position.x;
@@ -3822,7 +3833,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
     CDataArrays *data = action->data;
     if (!HasData(data, creature))
         return -3;
-    unsigned id = data->GetObject(0);
+    const int id = data->GetObject(0);
     CCObject *target = g_clientExoApp->GetObjectById(id);
     if (!ApproachTargetValid(target, creature, 0.0f, 0))
         return -7;
@@ -3848,9 +3859,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
         float seconds = data->GetFloat(5);
         if (seconds > 0.0f)
         {
-            int ms = static_cast<int>(seconds * 1000.0);
-            creature->approachTimer = ms;
-            creature->approachTimerActive = ms > 0;
+            StartApproachTimer(creature, seconds);
         }
         if (isCreature)
         {
@@ -3929,7 +3938,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
             return -10;
     }
     int result = MoveUpdate(creature, data, 0.05f, 7);
-    if (result == -9 && creature->PathBlocker() == static_cast<int>(id) && !isCreature)
+    if (result == -9 && creature->PathBlocker() == id && !isCreature)
     {
         unsigned int targetId = creature->CGameObject_data.Get();
         if (!target->MeleeRingSpot(targetId, &spot, distance, true, 1))
