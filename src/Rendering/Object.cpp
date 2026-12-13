@@ -2143,9 +2143,8 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(RemoteMaterial *param)
 // FUNCTION: 0x00546490
 void GraphicsStructures::Object::RemoveRemoteMaterial(Graphics::IBaseObject *material)
 {
-    Object *other;
-    if (material != 0 && (other = static_cast<Object *>(material)) != 0 && appliedRemoteMaterial != 0 &&
-        other->remoteMaterial == appliedRemoteMaterial)
+    Object *other = static_cast<Object *>(material);
+    if (other != 0 && appliedRemoteMaterial != 0 && other->remoteMaterial == appliedRemoteMaterial)
     {
         unsigned count = renderableNodes.InlineSize();
         for (unsigned i = 0; i < count; ++i)
@@ -3404,7 +3403,7 @@ void GraphicsStructures::Object::InvalidateDependencies()
 bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::IRenderableNode *> **out)
 {
 
-    unsigned char anyPending;
+    bool anyPending;
     bool result = false;
 
     if (GetFlags() & 2)
@@ -3414,7 +3413,7 @@ bool GraphicsStructures::Object::UpdateTransforms(ECBase::ECDynArray<Graphics::I
 
     GraphicsStructures::Dependency **end;
     GraphicsStructures::Dependency **begin;
-    anyPending = 0;
+    anyPending = false;
     dependencies.GetRange(&begin, &end);
     {
         GraphicsStructures::Dependency **it = begin;
@@ -4014,7 +4013,7 @@ bool GraphicsStructures::Object::BindCrustEmittersToPhysics(Object *effectObject
                             ObjectNode *parent = dep->targetNode->parent;
                             if (parent != 0)
                             {
-                                actor = static_cast<Physics::ISimulatableNode *>(parent)->GetPhysicsActor();
+                                actor = parent->GetPhysicsActor();
                             }
                         }
                         unsigned int n = nodes.size();
