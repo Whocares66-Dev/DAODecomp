@@ -93,13 +93,18 @@ Physics::PhysicsControllerCapsule::~PhysicsControllerCapsule()
 {
 }
 
+static inline Physics::ControllerHitReportBlock &GetHitReportBlock(const NxController *controller)
+{
+    return *static_cast<Physics::ControllerHitReportBlock *>(controller->getUserData());
+}
+
 // From
 // src/Physics/0x00837D60_Physics_PhysicsControllerCapsule_PhysicsControllerCapsule.cpp
 // FUNCTION: 0x00837D60
 Physics::PhysicsControllerCapsule::PhysicsControllerCapsule(PhysicsScene *s, NxCapsuleController *sh)
     : scene(s), shape(sh), collidingDown(true), collidingSides(false), collidingUp(false), collisionEnabled(true)
 {
-    static_cast<ControllerHitReportBlock *>(sh->getUserData())->controller = this;
+    GetHitReportBlock(sh).controller = this;
 }
 
 // From
@@ -197,7 +202,7 @@ void Physics::PhysicsControllerCapsule::SetUserObject(IControllerHitHandler *use
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    static_cast<ControllerHitReportBlock *>(shape->getUserData())->report.SetUserObject(userObject);
+    GetHitReportBlock(shape).report.SetUserObject(userObject);
     PhysicsScene *sc = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -212,8 +217,7 @@ Physics::IControllerHitHandler *Physics::PhysicsControllerCapsule::GetUserObject
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    ControllerHitReportBlock *h = static_cast<ControllerHitReportBlock *>(shape->getUserData());
-    IControllerHitHandler *result = h->report.GetUserObject();
+    IControllerHitHandler *result = GetHitReportBlock(shape).report.GetUserObject();
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
     mgr2->Unlock();
@@ -277,7 +281,7 @@ Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxBox
     : scene(scene), shape(controller), collidingDown(true), collidingSides(false), collidingUp(false),
       collisionEnabled(true)
 {
-    static_cast<ControllerHitReportBlock *>(controller->getUserData())->controller = this;
+    GetHitReportBlock(controller).controller = this;
 }
 
 // From
@@ -552,7 +556,7 @@ void Physics::PhysicsControllerBox::SetUserObject(IControllerHitHandler *userObj
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    static_cast<ControllerHitReportBlock *>(shape->getUserData())->report.SetUserObject(userObject);
+    GetHitReportBlock(shape).report.SetUserObject(userObject);
     PhysicsScene *sc = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -564,8 +568,7 @@ Physics::IControllerHitHandler *Physics::PhysicsControllerBox::GetUserObject()
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    ControllerHitReportBlock *h = static_cast<ControllerHitReportBlock *>(shape->getUserData());
-    IControllerHitHandler *result = h->report.GetUserObject();
+    IControllerHitHandler *result = GetHitReportBlock(shape).report.GetUserObject();
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
     mgr2->Unlock();
