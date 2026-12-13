@@ -238,16 +238,12 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
         SourceTypeMap::Cursor found = typeMap.FindCursor(lowered.Right(3));
         if (found.second)
         {
-            // Preserve VC8's load order for the checked iterator's owner.
-            const std::_Container_base *container =
-                static_cast<const volatile SourceTypeMap::Iterator &>(found.first)._Mycont;
-            SourceTypeMap::Iterator entry = found.first;
-            entry._Mycont = container;
-            SourceList *sources = (*entry).second;
+            SourceList *sources = found.first->second;
             ResourceSource *source = *sources->GetFirst(&cursor);
             while (cursor.second)
             {
-                if (!source->closed)
+                const bool closed = source->closed;
+                if (!closed)
                 {
                     resource = source->Find(&lowered);
                     if (resource)
