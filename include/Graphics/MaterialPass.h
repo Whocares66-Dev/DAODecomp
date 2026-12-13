@@ -8,9 +8,18 @@
 #include "Multithreading/SynchSafePointer.h"
 #include <string>
 #include <vector>
-namespace Graphics { struct DeviceStatePair; }
-namespace Renderer { class RenderContext; }
-namespace Graphics { class Batch; }
+namespace Graphics
+{
+struct DeviceStatePair;
+}
+namespace Renderer
+{
+class RenderContext;
+}
+namespace Graphics
+{
+class Batch;
+}
 
 namespace Graphics
 {
@@ -40,43 +49,44 @@ class MaterialPass : public IMemoryFootprint
     virtual bool Load();                                     // 0x00506520
     // slot 3 (vftable 0x00AF434C: 0x00506550, ret 0x14, al result;
     // MaterialObjectInstance::Render 0x004F5840 calls it per pass)
-    virtual bool Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount, MaterialParameterBlock *block,
-                       unsigned int force);                  // 0x00506550
-    virtual bool Validate();                                 // 0x005040F0
-    virtual void Rebind();                                   // 0x00505ED0
+    virtual bool Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount,
+                       MaterialParameterBlock *block,
+                       unsigned int force);                                             // 0x00506550
+    virtual bool Validate();                                                            // 0x005040F0
+    virtual void Rebind();                                                              // 0x00505ED0
     virtual void ApplyParameter(MaterialParam *binding, MaterialParameterBlock *block); // 0x00503D40
     virtual bool vf1C();
 
-    bool IsValid();                                                      // 0x00503970
-    Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950
-    DeviceStatePair *FindStateBlockEntry(int state);                                // 0x00503B50
-    void SetStateOverride(void *);                                       // 0x005060B0
-    VertexStreamMask *GetVertexStreamMask();                             // 0x00503960
-    bool HasVertexStream(int usage);                                     // 0x005039A0
-    void VisitShaders(MemoryFootprintTally *tally);                      // 0x00503B70
-    VertexShader *GetVertexShaderHandle();                                // 0x00503BB0
-    PixelShader *GetPixelShaderHandle();                                  // 0x00503BC0
-    void ResolveParameters();                                            // 0x00505150
+    bool IsValid();                                                                            // 0x00503970
+    Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef();                       // 0x00503950
+    DeviceStatePair *FindStateBlockEntry(int state);                                           // 0x00503B50
+    void SetStateOverride(const Multithreading::SynchSafePointer<MaterialState> &stateHandle); // 0x005060B0
+    VertexStreamMask *GetVertexStreamMask();                                                   // 0x00503960
+    bool HasVertexStream(int usage);                                                           // 0x005039A0
+    void VisitShaders(MemoryFootprintTally *tally);                                            // 0x00503B70
+    VertexShader *GetVertexShaderHandle();                                                     // 0x00503BB0
+    PixelShader *GetPixelShaderHandle();                                                       // 0x00503BC0
+    void ResolveParameters();                                                                  // 0x00505150
     void AssignParameterRegisters(ECBase::ECDynArray<MaterialParam *> *parameters, unsigned int *offset,
                                   bool vertex); // 0x005043B0
     void BuildConstantRanges(ECBase::ECDynArray<MaterialParam *> *parameters,
-                             bool vertex);            // 0x00504F10
+                             bool vertex);                                                 // 0x00504F10
     void ApplyParameters(Renderer::RenderContext *context, MaterialParameterBlock *block); // 0x005049B0
-    bool ApplyState();                                // 0x005060C0
-    bool LoadVertexShader();                          // 0x00506110
-    bool LoadPixelShader();                           // 0x00506200
+    bool ApplyState();                                                                     // 0x005060C0
+    bool LoadVertexShader();                                                               // 0x00506110
+    bool LoadPixelShader();                                                                // 0x00506200
 
     // Called by MaterialPassTemp::BuildPass at 0x0050AF10.
-    MaterialPass();                                                 // the builder allocates 0x114 bytes for it
-    void SetVertexShaderName(const ECBase::ECString &name);         // 0x00503980
-    void SetPixelShaderName(const ECBase::ECString &name);          // 0x00503990
-    void LoadStateBlock(const ECBase::ECString &name);                  // 0x005062F0
-    void SetRequiredStreams(ECBase::ECDynArray<ECBase::ECString> *streams);                         // 0x00503D80
-    void AddParameter(MaterialArtParameter *parameter);             // 0x00504D80
-    void AddBinding(MaterialParam *parameter);                      // 0x00504DA0
-    void SetName(const void *name);                                 // the folded empty 0x00455850
-    void InitParameterBlock(MaterialParameterBlock *block);         // 0x005063B0 (ret 4)
-    ECBase::ECDynArray<MaterialArtParameter *> *GetArtParameters(); // 0x00439320 (folded get address 0x68)
+    MaterialPass();                                                         // the builder allocates 0x114 bytes for it
+    void SetVertexShaderName(const ECBase::ECString &name);                 // 0x00503980
+    void SetPixelShaderName(const ECBase::ECString &name);                  // 0x00503990
+    void LoadStateBlock(const ECBase::ECString &name);                      // 0x005062F0
+    void SetRequiredStreams(ECBase::ECDynArray<ECBase::ECString> *streams); // 0x00503D80
+    void AddParameter(MaterialArtParameter *parameter);                     // 0x00504D80
+    void AddBinding(MaterialParam *parameter);                              // 0x00504DA0
+    void SetName(const ECBase::ECString &name);                             // the folded empty 0x00455850
+    void InitParameterBlock(MaterialParameterBlock *block);                 // 0x005063B0 (ret 4)
+    ECBase::ECDynArray<MaterialArtParameter *> *GetArtParameters();         // 0x00439320 (folded get address 0x68)
 
     static void __cdecl ResetFrameStat();                                // 0x005039B0
     static unsigned int __cdecl AllocParameterBytes(unsigned int bytes); // 0x00505C10

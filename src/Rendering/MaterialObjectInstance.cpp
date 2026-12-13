@@ -1131,7 +1131,7 @@ void Graphics::MaterialStateOverride::Apply()
             MaterialPassStateArray::PassBinding *binding = first;
             do
             {
-                binding->pass->SetStateOverride(&binding->states);
+                binding->pass->SetStateOverride(binding->states);
                 ++binding;
                 --n;
             } while (n != 0);

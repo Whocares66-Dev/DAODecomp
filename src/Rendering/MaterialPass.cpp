@@ -327,8 +327,7 @@ bool Graphics::MaterialPass::Validate()
                 if (*a->GetName() == *b->GetName())
                     valid = false;
                 if (a->GetType() == 0 && b->GetType() == 0 &&
-                    static_cast<unsigned char>(
-                        static_cast<MaterialArtTexture *>(a)->HasSameStage(static_cast<MaterialArtTexture *>(b))))
+                    static_cast<MaterialArtTexture *>(a)->HasSameStage(static_cast<MaterialArtTexture *>(b)))
                     valid = false;
             }
         }
@@ -1113,9 +1112,9 @@ Graphics::MaterialPass::MaterialPass() : registers(0)
 }
 
 // FUNCTION: 0x005060B0
-void Graphics::MaterialPass::SetStateOverride(void *stateHandle)
+void Graphics::MaterialPass::SetStateOverride(const Multithreading::SynchSafePointer<MaterialState> &stateHandle)
 {
-    stateOverride = *static_cast<const Multithreading::SynchSafePointer<MaterialState> *>(stateHandle);
+    stateOverride = stateHandle;
 }
 
 // FUNCTION: 0x005060C0
@@ -1293,12 +1292,7 @@ bool Graphics::MaterialPass::vf1C()
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialPass::SetName(const void *)
-{
-}
-
-// folded in the exe with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialEffectPass::SetName(const ECBase::ECString &)
+void Graphics::MaterialPass::SetName(const ECBase::ECString &)
 {
 }
 

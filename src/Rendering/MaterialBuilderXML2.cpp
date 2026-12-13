@@ -911,7 +911,7 @@ void Graphics::MaterialLogicTemp::Build()
 void Graphics::MaterialPassTemp::BuildPass()
 {
     this->pass = new MaterialPass();
-    this->pass->SetName(&name);
+    this->pass->SetName(name);
     this->pass->SetVertexShaderName(vertexShader);
     this->pass->SetPixelShaderName(pixelShader);
     this->pass->LoadStateBlock(state);

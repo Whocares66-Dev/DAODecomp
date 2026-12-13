@@ -70,13 +70,9 @@ unsigned short Graphics::MaterialArtTexture::GetStage()
 }
 
 // FUNCTION: 0x0050F130
-int Graphics::MaterialArtTexture::HasSameStage(Graphics::MaterialArtTexture *other)
+bool Graphics::MaterialArtTexture::HasSameStage(Graphics::MaterialArtTexture *other)
 {
-    if (this->stage != 0xffff && this->stage == other->stage)
-    {
-        return 1;
-    }
-    return 0;
+    return stage != 0xffff && stage == other->stage;
 }
 
 // FUNCTION: 0x0050F160

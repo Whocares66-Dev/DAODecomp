@@ -2,8 +2,14 @@
 #include "Graphics/MaterialPass.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-namespace Renderer { class RenderContext; }
-namespace Graphics { class Batch; }
+namespace Renderer
+{
+class RenderContext;
+}
+namespace Graphics
+{
+class Batch;
+}
 
 namespace Renderer
 {
@@ -21,7 +27,8 @@ class MaterialEffectPass : public MaterialPass
     MaterialEffectPass();          // 0x005064B0
     virtual ~MaterialEffectPass(); // 0x00504E30
     virtual bool Load();           // 0x00505EC0
-    virtual bool Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount, MaterialParameterBlock *block,
+    virtual bool Apply(Graphics::Batch *batch, Renderer::RenderContext *context, int instanceCount,
+                       MaterialParameterBlock *block,
                        unsigned int force); // 0x00504AE0
     virtual bool Validate();                // 0x00503970
     virtual void Rebind()
@@ -35,7 +42,6 @@ class MaterialEffectPass : public MaterialPass
     bool AddStage(const ECBase::ECString &stage);               // 0x00504EB0
     bool AddAllStages();                                        // 0x00505E50
     bool LoadFrameBufferEffect(const ECBase::ECString &effect); // 0x00505D40
-    void SetName(const ECBase::ECString &name);                 // the folded empty 0x00455850
 
     Renderer::FrameBufferEffect *effect;                     // +0x114 (0x00505D40)
     ECBase::ECDynArray<Renderer::FrameBufferStage *> stages; // +0x118 (first +0x11C: 0x00504AE0)
