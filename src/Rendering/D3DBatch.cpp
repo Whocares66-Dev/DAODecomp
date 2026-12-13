@@ -221,7 +221,8 @@ D3DDriver::D3DBatch::D3DBatch(int typeTag, unsigned elementCount, D3DPRIMITIVETY
 }
 
 // FUNCTION: 0x00871110
-void D3DDriver::D3DBatch::AddVertexStream(void *stream, int number, int offset, int stride, bool clear)
+void D3DDriver::D3DBatch::AddVertexStream(Graphics::RenderStream *stream, int number, int offset, int stride,
+                                          bool clear)
 {
     if (clear)
     {
@@ -293,7 +294,7 @@ void Graphics::Batch::SetIndexStream(Graphics::RenderStream *)
 }
 
 // folded in the exe with 0x0041CB20
-void Graphics::Batch::AddVertexStream(void *, int, int, int, bool)
+void Graphics::Batch::AddVertexStream(Graphics::RenderStream *, int, int, int, bool)
 {
 }
 

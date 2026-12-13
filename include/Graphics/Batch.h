@@ -2,11 +2,11 @@
 #include "General/Token.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/VertexStreamMask.h"
-namespace Graphics { class RenderStream; }
-namespace Graphics { class IndexRenderStream; }
 
 namespace Graphics
 {
+class RenderStream;
+class IndexRenderStream;
 class MemoryFootprintTally;
 class Batch : public General::Token, public Graphics::IMemoryFootprint
 {
@@ -31,9 +31,8 @@ class Batch : public General::Token, public Graphics::IMemoryFootprint
     virtual void SetMinVertexIndex(unsigned int index); // slot 10
     virtual int GetResourceContext();                   /* new slot 11, not yet matched, named after
                                                            Graphics::MaterialObject::GetResourceContext */
-    virtual void AddVertexStream(void *stream, int number, int offset, int stride,
-                                 bool clear);  /* new slot 12, not yet matched, named after
-                                                  D3DDriver::D3DBatch::AddVertexStream */
+    virtual void AddVertexStream(Graphics::RenderStream *stream, int number, int offset, int stride,
+                                 bool clear);                    // slot 12, folded no-op 0x0041CB20
     virtual void SetIndexStream(Graphics::RenderStream *stream); /* new slot 13: D3DBatchIndex keeps it at +0x6C
                                                   (folded set dword 0x6C 0x0089AF90;
                                                   D3DGraphicsDriver::CreateIndexedBatch 0x0086AB90) */

@@ -3,7 +3,10 @@
 #include "ECBase/ECDynArray.h"
 #include "Graphics/Batch.h"
 #include "D3DDriver/D3DVertexDeclaration.h"
-namespace Graphics { class IndexRenderStream; }
+namespace Graphics
+{
+class IndexRenderStream;
+}
 
 namespace D3DDriver
 {
@@ -41,7 +44,7 @@ class D3DBatch : public Graphics::Batch
     {
         return primitiveCount;
     }
-    virtual void AddVertexStream(void *stream, int number, int offset, int stride,
+    virtual void AddVertexStream(Graphics::RenderStream *stream, int number, int offset, int stride,
                                  bool clear);                                     // 0x00871110
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // slot 14, 0x00870AE0
     virtual void GetMemoryFootprint(int *bytes,
@@ -55,12 +58,13 @@ class D3DBatch : public Graphics::Batch
 
     // Binds the given stream, or every stream of the batch; offset -1 means each
     // stream's own.
-    void BindVertexStreams(D3DStateCache *cache, unsigned int instances, unsigned int offset, const VertexStreamBinding *single,
-                           Graphics::IndexRenderStream * unused); // 0x00870B50
+    void BindVertexStreams(D3DStateCache *cache, unsigned int instances, unsigned int offset,
+                           const VertexStreamBinding *single,
+                           Graphics::IndexRenderStream *unused); // 0x00870B50
     void DrawRange(D3DStateCache *cache, unsigned startVertex, unsigned primitiveCount, unsigned instances,
                    unsigned offset, const VertexStreamBinding *single,
-                   Graphics::IndexRenderStream * unused); // 0x00870D90 (ret 0x1C): BindVertexStreams with
-                                     // the last four, DrawPrimitive with the first two
+                   Graphics::IndexRenderStream *unused); // 0x00870D90 (ret 0x1C): BindVertexStreams with
+                                                         // the last four, DrawPrimitive with the first two
 
     D3DVertexDeclaration *vertexDeclaration;                   // +0x1C (constructor argument 5; ~D3DBatch 0x00870F40
                                                                // deletes it, Draw calls its slot 6 Bind)
@@ -68,9 +72,9 @@ class D3DBatch : public Graphics::Batch
     ECBase::ECDynArray<int> streamNumbers;                     // +0x30
     ECBase::ECDynArray<int> streamOffsets;                     // +0x40
     ECBase::ECDynArray<int> streamStrides;                     // +0x50
-    unsigned firstVertex;    // +0x60 (structs.csv: DrawPrimitive StartVertex 0x00870D72)
-    unsigned primitiveCount; // +0x64 (structs.csv: DrawPrimitive PrimitiveCount
-                             // 0x00870D6F)
+    unsigned firstVertex;           // +0x60 (structs.csv: DrawPrimitive StartVertex 0x00870D72)
+    unsigned primitiveCount;        // +0x64 (structs.csv: DrawPrimitive PrimitiveCount
+                                    // 0x00870D6F)
     D3DPRIMITIVETYPE primitiveType; // +0x68 (structs.csv: constructor 0x008710E8)
 };
 } // namespace D3DDriver
