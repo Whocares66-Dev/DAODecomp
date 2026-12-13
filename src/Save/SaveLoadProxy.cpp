@@ -998,7 +998,7 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesForImportMessage &message)
     {
         return true;
     }
-    GUI::GUICharGen *cg = static_cast<GUI::GUICharGen *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_CHAR_GEN));
+    GUI::GUICharGen *cg = GUI::GUICharGen::FromSystem(*g_clientExoApp->guiSystem);
     if (cg != 0)
     {
         cg->importEnabled.Set(false);

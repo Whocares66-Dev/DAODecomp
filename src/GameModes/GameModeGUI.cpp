@@ -155,7 +155,7 @@ void GameModeGUI::Update(float dt)
         {
             inventory->UpdatePaperdoll(dt);
         }
-        GUI::GUICharGen *characterGeneration = static_cast<GUI::GUICharGen *>(gui->Scene(ScriptConst::GUI_CHAR_GEN));
+        GUI::GUICharGen *characterGeneration = GUI::GUICharGen::FromSystem(*gui);
         if (characterGeneration != 0 && characterGeneration->shown)
         {
             characterGeneration->UpdatePaperdoll(dt);

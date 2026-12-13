@@ -1957,7 +1957,7 @@ bool GUI::GUIPaperdoll::HandleMessage(const LoadSeededCharactersMessage &message
 {
     ECBase::ECDynArray<CharData *> *characters = attr100.GetValueAddress();
     characters->DestroyAll(false);
-    GUICharGen *scene = static_cast<GUICharGen *>(g_clientExoApp->guiSystem->Scene(1));
+    GUICharGen *scene = GUICharGen::FromSystem(*g_clientExoApp->guiSystem);
     if (scene && scene->paperdoll110)
     {
         DirectoryList files((ECFileAccess::DirectoryEntry()));
@@ -2279,7 +2279,7 @@ void GUI::GUIPaperdoll::Shutdown()
     IGUISystem *gs = g_clientExoApp->guiSystem;
     if (gs != 0)
     {
-        GUICharGen *p = static_cast<GUICharGen *>(gs->Scene(1));
+        GUICharGen *p = GUICharGen::FromSystem(*gs);
         if (p != 0 && p->paperdoll110 != 0)
         {
             p->paperdoll110->RemovePaperCreature();

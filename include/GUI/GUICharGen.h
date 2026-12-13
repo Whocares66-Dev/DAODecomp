@@ -16,6 +16,8 @@
 #include <stddef.h>
 #include "GUI/AppearanceSlider.h"
 #include "GUI/AppearanceSliderGroup.h"
+#include "Game/ScriptConstants.h"
+#include "IGUISystem.h"
 class ImportHeroMessage;
 class CharGenResetCreatureMessage;
 class CharGenSaveInfoMessage;
@@ -63,6 +65,10 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     virtual void OnShow();                   // override slot 5, 0x007354D0
     virtual void Close();                    // override slot 6, 0x007355D0
     virtual void _purecall();                // IPaperdollLister slot 1 override (OnPaperdollChanged)
+    static GUICharGen *FromSystem(IGUISystem &gui)
+    {
+        return static_cast<GUICharGen *>(gui.Scene(ScriptConst::GUI_CHAR_GEN));
+    }
     void AddAppearanceSlider(int sliderId, int group,
                              ECBase::ECDynArray<GUIPaperdoll::SliderEntry> *sliderDefs); // 0x00739B10
     GUICharGen(const GUICharGen &other);                                                 // 0x007399D0

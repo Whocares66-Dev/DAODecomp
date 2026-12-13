@@ -135,7 +135,7 @@ void GameModeCharGen::Update(float dt)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUICharGen *charGen = static_cast<GUI::GUICharGen *>(gui->Scene(1));
+        GUI::GUICharGen *charGen = GUI::GUICharGen::FromSystem(*gui);
         if (charGen != 0 && charGen->shown)
         {
             charGen->UpdatePaperdoll(dt);
@@ -169,7 +169,7 @@ void GameModeCharGen::RefreshPaperdoll()
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
-        GUI::GUICharGen *charGen = static_cast<GUI::GUICharGen *>(gui->Scene(1));
+        GUI::GUICharGen *charGen = GUI::GUICharGen::FromSystem(*gui);
         if (charGen != 0 && charGen->shown)
         {
             charGen->paperdoll110->UpdateCharacterPortrait();

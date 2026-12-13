@@ -14190,7 +14190,7 @@ int CVirtualMachineCommands::STARTCHARGEN(int, int)
             {
                 GUI::GUICharGenBase *scene = 0;
                 if (mode == 0)
-                    scene = static_cast<GUI::GUICharGen *>(gui->Scene(ScriptConst::GUI_CHAR_GEN));
+                    scene = GUI::GUICharGen::FromSystem(*gui);
                 else if (mode == 1)
                     scene = static_cast<GUI::GUILevelUp *>(gui->Scene(ScriptConst::GUI_LEVEL_UP));
                 if (scene != 0)
