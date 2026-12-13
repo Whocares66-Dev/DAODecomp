@@ -52,36 +52,40 @@ template <class Vertex> static inline Vertex &VertexData(GFxVertexType *vertex)
     return *reinterpret_cast<Vertex *>(vertex);
 }
 
+template <class Vertex> static inline void SetVertexXY16(Vertex &v, Float x, Float y)
+{
+    v.x = SInt16(x);
+    v.y = SInt16(y);
+}
+
+template <class Vertex> static inline void GetVertexXY(const Vertex &v, Float *px, Float *py)
+{
+    *px = v.x;
+    *py = v.y;
+}
+
 // FUNCTION: 0x009E3230
 void GFxVertexInterface_XY16i::InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color)
 {
     GUNUSED(color);
-    Vertex &v = VertexData<Vertex>(vertex);
-    v.x = SInt16(x);
-    v.y = SInt16(y);
+    SetVertexXY16(VertexData<Vertex>(vertex), x, y);
 }
 
 // FUNCTION: 0x009E3260
 void GFxVertexInterface_XY16i::SetXY(GFxVertexType *vertex, Float x, Float y)
 {
-    Vertex &v = VertexData<Vertex>(vertex);
-    v.x = SInt16(x);
-    v.y = SInt16(y);
+    SetVertexXY16(VertexData<Vertex>(vertex), x, y);
 }
 
 void GFxVertexInterface_XY16i::GetXY(GFxVertexType *vertex, Float *px, Float *py)
 {
-    const Vertex &v = VertexData<Vertex>(vertex);
-    *px = v.x;
-    *py = v.y;
+    GetVertexXY(VertexData<Vertex>(vertex), px, py);
 }
 
 // FUNCTION: 0x009E3290
 void GFxVertexInterface_XY16iCF32::GetXY(GFxVertexType *vertex, Float *px, Float *py)
 {
-    const Vertex &v = VertexData<Vertex>(vertex);
-    *px = v.x;
-    *py = v.y;
+    GetVertexXY(VertexData<Vertex>(vertex), px, py);
 }
 
 // FUNCTION: 0x009E32C0
@@ -104,32 +108,25 @@ void GFxVertexInterface_XY32f::SetXY(GFxVertexType *vertex, Float x, Float y)
 // FUNCTION: 0x009E3300
 void GFxVertexInterface_XY32f::GetXY(GFxVertexType *vertex, Float *px, Float *py)
 {
-    const Vertex &v = VertexData<Vertex>(vertex);
-    *px = v.x;
-    *py = v.y;
+    GetVertexXY(VertexData<Vertex>(vertex), px, py);
 }
 
 // FUNCTION: 0x009E3320
 void GFxVertexInterface_XY16iC32::InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color)
 {
     Vertex &v = VertexData<Vertex>(vertex);
-    v.x = SInt16(x);
-    v.y = SInt16(y);
+    SetVertexXY16(v, x, y);
     v.Color = color;
 }
 
 void GFxVertexInterface_XY16iC32::SetXY(GFxVertexType *vertex, Float x, Float y)
 {
-    Vertex &v = VertexData<Vertex>(vertex);
-    v.x = SInt16(x);
-    v.y = SInt16(y);
+    SetVertexXY16(VertexData<Vertex>(vertex), x, y);
 }
 
 void GFxVertexInterface_XY16iC32::GetXY(GFxVertexType *vertex, Float *px, Float *py)
 {
-    const Vertex &v = VertexData<Vertex>(vertex);
-    *px = v.x;
-    *py = v.y;
+    GetVertexXY(VertexData<Vertex>(vertex), px, py);
 }
 
 void GFxVertexInterface_XY16iC32::SetColor(GFxVertexType *vertex, UInt32 color)
@@ -146,17 +143,14 @@ UInt32 GFxVertexInterface_XY16iC32::GetColor(GFxVertexType *vertex)
 void GFxVertexInterface_XY16iCF32::InitVertex(GFxVertexType *vertex, Float x, Float y, UInt32 color)
 {
     Vertex &v = VertexData<Vertex>(vertex);
-    v.x = SInt16(x);
-    v.y = SInt16(y);
+    SetVertexXY16(v, x, y);
     v.Color = color;
     v.Factors = 0;
 }
 
 void GFxVertexInterface_XY16iCF32::SetXY(GFxVertexType *vertex, Float x, Float y)
 {
-    Vertex &v = VertexData<Vertex>(vertex);
-    v.x = SInt16(x);
-    v.y = SInt16(y);
+    SetVertexXY16(VertexData<Vertex>(vertex), x, y);
 }
 
 // FUNCTION: 0x009E3380
