@@ -196,7 +196,7 @@ class GFxTextFormat : public GRefCountBase<GFxTextFormat>
     }
     Float GetLetterSpacing() const
     {
-        return TwipsToPixels(Float(LetterSpacing));
+        return TwipsToPixels<Float>(LetterSpacing);
     }
     void SetLetterSpacingInTwips(SInt letterSpacingArg)
     {
@@ -216,7 +216,7 @@ class GFxTextFormat : public GRefCountBase<GFxTextFormat>
 
     void SetFontSizeInTwips(UInt fontSizeArg)
     {
-        FontSize = (fontSizeArg <= 65536) ? (UInt16)fontSizeArg : (UInt16)65535u;
+        FontSize = (fontSizeArg <= 65536) ? (UInt16)fontSizeArg : GFC_MAX_UINT16;
         PresentMask |= PresentMask_FontSize;
     }
     UInt GetFontSizeInTwips() const
@@ -225,16 +225,16 @@ class GFxTextFormat : public GRefCountBase<GFxTextFormat>
     }
     void SetFontSize(Float fontSizeArg)
     {
-        FontSize = (fontSizeArg < TwipsToPixels(65536.0)) ? (UInt16)PixelsToTwips(fontSizeArg) : (UInt16)65535u;
+        FontSize = (fontSizeArg < TwipsToPixels(65536.0)) ? (UInt16)PixelsToTwips(fontSizeArg) : GFC_MAX_UINT16;
         PresentMask |= PresentMask_FontSize;
     }
     Float GetFontSize(Float scaleFactorArg) const
     {
-        return TwipsToPixels((Float)FontSize) * scaleFactorArg;
+        return TwipsToPixels<Float>(FontSize) * scaleFactorArg;
     }
     Float GetFontSize() const
     {
-        return TwipsToPixels((Float)FontSize);
+        return TwipsToPixels<Float>(FontSize);
     }
     void ClearFontSize()
     {
