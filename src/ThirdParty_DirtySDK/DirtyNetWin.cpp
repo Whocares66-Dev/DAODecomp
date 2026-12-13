@@ -2,6 +2,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT
 #define WINSOCK_API_LINKAGE
 #include <winsock2.h>
+#include <ws2tcpip.h>
 #include "Fesl/FeslAlloc.h"
 #include "DirtySDK/SocketLookup.h"
 #include "DirtySDK/Socket.h"
@@ -166,6 +167,11 @@ static inline int SocketGetPort(const sockaddr *address)
     return (port[0] << 8) | port[1];
 }
 
+template <class T> static inline int SocketSetOption(const SOCKET &sock, int level, int option, const T &value)
+{
+    return setsockopt(sock, level, option, (const char *)&value, sizeof(T));
+}
+
 // FUNCTION: 0x00448310
 static const sockaddr *SocketTranslateAddress(const sockaddr *name, sockaddr *temp)
 {
@@ -267,7 +273,7 @@ static SocketRec *SocketOpenFromHandle(SOCKET s, int family, int type, int proto
     rec->sock = s;
     ioctlsocket(s, FIONBIO, &arg);
     if (type == 2)
-        setsockopt(s, SOL_SOCKET, SO_BROADCAST, (char *)&arg, sizeof(arg));
+        SocketSetOption(s, SOL_SOCKET, SO_BROADCAST, arg);
     rec->family = family;
     rec->type = type;
     rec->protocol = protocol;
@@ -535,7 +541,7 @@ SocketRec *SocketOpen(int family, int type, int protocol)
     rec->sock = s;
     ioctlsocket(s, FIONBIO, &arg);
     if (type == 2)
-        setsockopt(s, SOL_SOCKET, SO_BROADCAST, (char *)&arg, sizeof(arg));
+        SocketSetOption(s, SOL_SOCKET, SO_BROADCAST, arg);
     rec->family = family;
     rec->type = type;
     rec->protocol = protocol;
@@ -693,7 +699,7 @@ int SocketSendto(SocketRec *sock, const char *buffer, int length, int flags, con
     if (sock->type == 3)
     {
         unsigned int ttl = (unsigned char)buffer[8];
-        setsockopt(sock->sock, 0, 4, (const char *)&ttl, sizeof(ttl));
+        SocketSetOption(sock->sock, IPPROTO_IP, IP_TTL, ttl);
         int hdrLen = (buffer[0] & 0x0f) * 4;
         length -= hdrLen;
         buffer += hdrLen;
@@ -920,7 +926,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
     {
         if (pSocket != 0 && pSocket->type == SOCK_STREAM)
         {
-            int res = setsockopt(pSocket->sock, IPPROTO_TCP, TCP_NODELAY, (const char *)&iData1, sizeof(iData1));
+            int res = SocketSetOption(pSocket->sock, IPPROTO_TCP, TCP_NODELAY, iData1);
             return SocketTranslateError(res, WSAGetLastError());
         }
     }
@@ -985,7 +991,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
     }
     else if (iOption == 'radr')
     {
-        int res = setsockopt(pSocket->sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&iData1, sizeof(iData1));
+        int res = SocketSetOption(pSocket->sock, SOL_SOCKET, SO_REUSEADDR, iData1);
         return SocketTranslateError(res, WSAGetLastError());
     }
     else if (iOption == 'sdcb')
