@@ -110,8 +110,7 @@ template <> template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBac
 {
     if (size == capacity)
     {
-        double grown = capacity != 0 ? capacity * 1.414f : 16.0;
-        SetCapacity(static_cast<unsigned int>(grown));
+        SetCapacity(capacity != 0 ? capacity * 1.414f : 16.0);
     }
     Math::PointUA4f &dest = data[size++];
     dest.x = value.x;
