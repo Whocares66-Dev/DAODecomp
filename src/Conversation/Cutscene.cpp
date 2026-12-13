@@ -3411,18 +3411,18 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
     }
     Graphics::IBaseObject *self = actor->GetModelHandle();
-    Graphics::IAnimatable *b = 0;
-    GraphicsStructures::ObjectNode *c = 0;
-    Graphics::IBaseObject *th = target->GetModelHandle();
-    if (th != 0 && th->AsAnimatable() != 0)
+    GraphicsStructures::Object *targetModel = 0;
+    GraphicsStructures::ObjectNode *targetNode = 0;
+    Graphics::IBaseObject *targetHandle = target->GetModelHandle();
+    if (targetHandle != 0 && targetHandle->AsAnimatable() != 0)
     {
-        b = th->AsAnimatable();
+        targetModel = static_cast<GraphicsStructures::Object *>(targetHandle->AsAnimatable());
         if (name.empty())
-            c = b->slot26();
+            targetNode = targetModel->slot26();
         else
-            c = b->FindNodeByName(&name);
+            targetNode = targetModel->FindNodeByName(&name);
     }
-    if (self != 0 && c != 0)
+    if (self != 0 && targetNode != 0)
     {
         if (flag48)
         {
@@ -3444,15 +3444,14 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             }
             Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
                                  rotations.rot.Quaternion::Quaternion(actor->GetStageLocalOrientation()));
-            self->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(b), c, c->GetName(), &pos,
-                                     &rotations.ori);
+            self->AttachToObjectNode(targetModel, targetNode, targetNode->GetName(), &pos, &rotations.ori);
             if (actor->player->state == 5)
             {
-                b->UpdateAnimationNow();
+                targetModel->UpdateAnimationNow();
                 Math::Vector4f p(0, 0, 0, 1);
                 Quaternion q(0, 0, 0, 1);
-                c->UpdateAndGetWorldTranslation(&p.x);
-                c->UpdateAndGetWorldRotation(&q);
+                targetNode->UpdateAndGetWorldTranslation(&p.x);
+                targetNode->UpdateAndGetWorldRotation(&q);
                 {
                     Math::Vector4f tmp3;
                     actor->SetModelPlace(tmp3.FromHomogeneous(Math::Vector4f::AddHomogeneous(
@@ -3472,10 +3471,10 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
         else
         {
-            self->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(b), c, c->GetName(), 0, 0);
+            self->AttachToObjectNode(targetModel, targetNode, targetNode->GetName(), 0, 0);
         }
         if (tLocal >= stop - start)
-            self->DetachFromNode(c);
+            self->DetachFromNode(targetNode);
     }
 }
 
