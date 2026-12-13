@@ -105,12 +105,23 @@ void GASArrayObject::Reverse()
         GTL::gswap(Elements[lo], Elements[hi]);
 }
 
+static inline bool GetArrayReceiver(const GASFnCall &fn, GASArrayObject *&array)
+{
+    if (!fn.CheckThisPtr(GASObjectInterface::Object_Array))
+    {
+        fn.ThisPtrError("Array", NULL, 0);
+        return false;
+    }
+    array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    return true;
+}
+
 // FUNCTION: 0x009B6080
 void GASArrayProto::join(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *pThis = static_cast<GASArrayObject *>(fn.ThisPtr);
-    GASSERT(pThis);
+    GASArrayObject *pThis;
+    if (!GetArrayReceiver(fn, pThis))
+        return;
 
     const char *retVal;
     if (fn.NArgs == 0)
@@ -126,12 +137,18 @@ void GASArrayProto::join(const GASFnCall &fn)
 // FUNCTION: 0x009B6160
 void GASArrayProto::reverse(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *pThis = static_cast<GASArrayObject *>(fn.ThisPtr);
-    GASSERT(pThis);
+    GASArrayObject *pThis;
+    if (!GetArrayReceiver(fn, pThis))
+        return;
 
     pThis->Reverse();
     fn.Result->SetAsObject(pThis);
+}
+
+// Array indices and sort flags truncate the number directly, without ToInt32's modulo conversion.
+static inline int TruncateNumber(GASNumber number)
+{
+    return static_cast<int>(number);
 }
 
 // FUNCTION: 0x009B61B0
@@ -139,7 +156,7 @@ bool GASArrayObject::GetMember(GASEnvironment *penv, const GASValue &name, GASVa
 {
     if (name.IsNumber())
     {
-        int index = static_cast<int>(name.ToNumber(penv));
+        int index = TruncateNumber(name.ToNumber(penv));
         if (index >= 0)
         {
             if (index < GetSize() && Elements[index])
@@ -249,8 +266,9 @@ bool GASArrayObject::RecursionLimitReached() const
 // FUNCTION: 0x009B6550
 void GASArrayProto::toString(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     GASRecursionGuard guard(array);
     if (array->RecursionLimitReached())
         fn.Result->SetString(fn.Env->GetBuiltin(GASBuiltin_empty_));
@@ -370,8 +388,9 @@ void GASArrayObject::PopFront()
 // FUNCTION: 0x009B6AC0
 void GASArrayProto::pop(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     if (array->GetSize() != 0)
     {
         GASValue *value = array->GetElementPtr(array->GetSize() - 1);
@@ -388,8 +407,9 @@ void GASArrayProto::pop(const GASFnCall &fn)
 // FUNCTION: 0x009B6B40
 void GASArrayProto::shift(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     if (array->GetSize() == 0)
     {
         fn.Result->SetUndefined();
@@ -407,8 +427,9 @@ void GASArrayProto::shift(const GASFnCall &fn)
 // FUNCTION: 0x009B6BC0
 void GASArrayProto::unshift(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     if (fn.NArgs > 0)
     {
         array->InsertEmpty(0, fn.NArgs);
@@ -424,7 +445,7 @@ bool GASArrayObject::SetMember(GASEnvironment *penv, const GASString &name, cons
 {
     if (penv->GetBuiltin(GASBuiltin_length).CompareBuiltIn_CaseCheck(name, penv->IsCaseSensitive()))
     {
-        int newLength = static_cast<int>(val.ToNumber(0));
+        int newLength = TruncateNumber(val.ToNumber(0));
         Resize(newLength < 0 ? 0 : newLength);
         return GASObject::SetMember(penv, name, val, flags);
     }
@@ -447,7 +468,7 @@ bool GASArrayObject::SetMember(GASEnvironment *penv, const GASValue &name, const
 {
     if (name.IsNumber())
     {
-        int index = static_cast<int>(name.ToNumber(penv));
+        int index = TruncateNumber(name.ToNumber(penv));
         if (index >= 0)
         {
             if (index >= GetSize())
@@ -513,8 +534,9 @@ static inline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString
 // FUNCTION: 0x009B6FD0
 void GASArrayProto::concat(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     GPtr<GASArrayObject> result = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
     if (result)
     {
@@ -531,43 +553,43 @@ void GASArrayProto::concat(const GASFnCall &fn)
 // FUNCTION: 0x009B70B0
 void GASArrayProto::push(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     for (int i = 0; i < fn.NArgs; ++i)
         array->PushBack(fn.Arg(i));
     fn.Result->SetUInt(array->GetSize());
 }
 
+static inline void ClampRelativeIndex(const GASArrayObject &array, int &index)
+{
+    if (index < 0)
+    {
+        index += array.GetSize();
+        if (index < 0)
+            index = 0;
+    }
+    if (index > array.GetSize())
+        index = array.GetSize();
+}
+
 // FUNCTION: 0x009B7130
 void GASArrayProto::slice(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     int start = 0;
     int end = array->GetSize();
     if (fn.NArgs >= 1)
     {
-        start = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
-        if (start < 0)
-        {
-            start += array->GetSize();
-            if (start < 0)
-                start = 0;
-        }
-        if (start > array->GetSize())
-            start = array->GetSize();
+        start = TruncateNumber(fn.Arg(0).ToNumber(fn.Env));
+        ClampRelativeIndex(*array, start);
     }
     if (fn.NArgs >= 2)
     {
-        end = static_cast<int>(fn.Arg(1).ToNumber(fn.Env));
-        if (end < 0)
-        {
-            end += array->GetSize();
-            if (end < 0)
-                end = 0;
-        }
-        if (end > array->GetSize())
-            end = array->GetSize();
+        end = TruncateNumber(fn.Arg(1).ToNumber(fn.Env));
+        ClampRelativeIndex(*array, end);
     }
     GPtr<GASArrayObject> result = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
     if (result)
@@ -587,28 +609,22 @@ void GASArrayProto::slice(const GASFnCall &fn)
 // FUNCTION: 0x009B7250
 void GASArrayProto::splice(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     if (fn.NArgs == 0)
     {
         fn.Result->SetUndefined();
         return;
     }
 
-    int start = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
-    if (start < 0)
-    {
-        start += array->GetSize();
-        if (start < 0)
-            start = 0;
-    }
-    if (start > array->GetSize())
-        start = array->GetSize();
+    int start = TruncateNumber(fn.Arg(0).ToNumber(fn.Env));
+    ClampRelativeIndex(*array, start);
 
     int count = array->GetSize() - start;
     if (fn.NArgs >= 2)
     {
-        count = static_cast<int>(fn.Arg(1).ToNumber(fn.Env));
+        count = TruncateNumber(fn.Arg(1).ToNumber(fn.Env));
         if (count < 0)
             count = 0;
         if (start + count >= array->GetSize())
@@ -660,7 +676,7 @@ int GASArraySortFunctor::Compare(const GASValue *a, const GASValue *b) const
         Env->Drop(2);
         if (call.Result)
         {
-            comparison = static_cast<int>(call.Result->ToNumber(Env));
+            comparison = TruncateNumber(call.Result->ToNumber(Env));
             return (Flags & GASArrayObject::SortFlags_Descending) ? -comparison : comparison;
         }
     }
@@ -771,8 +787,9 @@ int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const
 // FUNCTION: 0x009B7F60
 void GASArrayProto::sort(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *array = static_cast<GASArrayObject *>(fn.ThisPtr);
+    GASArrayObject *array;
+    if (!GetArrayReceiver(fn, array))
+        return;
     GASFunctionRef comparator;
     int flags = 0;
     if (fn.NArgs >= 1)
@@ -780,10 +797,10 @@ void GASArrayProto::sort(const GASFnCall &fn)
         if (fn.Arg(0).IsFunction())
             comparator = fn.Arg(0).ToFunction(fn.Env);
         else
-            flags = static_cast<int>(fn.Arg(0).ToNumber(fn.Env));
+            flags = TruncateNumber(fn.Arg(0).ToNumber(fn.Env));
     }
     if (comparator != NULL && fn.NArgs >= 2)
-        flags = static_cast<int>(fn.Arg(1).ToNumber(fn.Env));
+        flags = TruncateNumber(fn.Arg(1).ToNumber(fn.Env));
 
     GPtr<GASArrayObject> sorted = NewArray(fn.Env, fn.Env->GetBuiltin(GASBuiltin_Array));
     if (!sorted)
@@ -820,9 +837,9 @@ void GASArrayProto::sort(const GASFnCall &fn)
 // FUNCTION: 0x009B8160
 void GASArrayProto::sortOn(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Array, "Array");
-    GASArrayObject *pThis = static_cast<GASArrayObject *>(fn.ThisPtr);
-    GASSERT(pThis);
+    GASArrayObject *pThis;
+    if (!GetArrayReceiver(fn, pThis))
+        return;
 
     GTL::garray_cc<GASString> fieldNames(fn.Env->GetBuiltin(GASBuiltin_empty_));
     GTL::garray<int> flagsArray;
@@ -868,12 +885,12 @@ void GASArrayProto::sortOn(const GASFnCall &fn)
             {
                 GASValue *pVal = pFlagsArray->GetElementPtr(i);
                 if (pVal)
-                    flagsArray[i] = static_cast<int>(pVal->ToNumber(fn.Env));
+                    flagsArray[i] = TruncateNumber(pVal->ToNumber(fn.Env));
             }
         }
         else
         {
-            flags = static_cast<int>(fn.Arg(1).ToNumber(fn.Env));
+            flags = TruncateNumber(fn.Arg(1).ToNumber(fn.Env));
             for (int i = 0; i < static_cast<int>(fieldNames.size()); ++i)
             {
                 flagsArray[i] = flags;
@@ -954,7 +971,7 @@ void GASArrayCtorFunction::GlobalCtor(const GASFnCall &fn)
     if (fn.NArgs != 0)
     {
         if (fn.NArgs == 1 && fn.Arg(0).IsNumber())
-            ao->Resize(static_cast<int>(fn.Arg(0).ToNumber(fn.Env)));
+            ao->Resize(TruncateNumber(fn.Arg(0).ToNumber(fn.Env)));
         else
             ao->InitArray(fn);
     }
