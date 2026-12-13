@@ -4746,9 +4746,9 @@ void CCCreature::UpdateTerrainTilt()
     int gameMode = g_clientExoApp->GetGameMode();
     if (gameMode == 5 || gameMode == 4 || !placementDirty)
         return;
-    unsigned int type = appearance->appearanceType;
-    AppearanceCache::AppearanceEntry::TerrainTilt tilt =
-        static_cast<AppearanceCache::AppearanceEntry *>(g_appearanceCache.GetEntry(type))->terrainTilt;
+    typedef AppearanceCache::AppearanceEntry::TerrainTilt TerrainTilt;
+    const TerrainTilt &cachedTilt = AppearanceRow(appearance)->terrainTilt;
+    TerrainTilt tilt = cachedTilt;
     if (GdaTables::GetAnimState(GetPlayingAnimation()) == 1)
     {
         if (!(tilt.pitchLimit > s_terrainTiltMinLimitDegrees))
