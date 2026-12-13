@@ -31,14 +31,8 @@ bool Renderer::SubmissionGroup::RemoveObject(Graphics::IRenderableNode *obj)
     SubmissionStage **begin;
     SubmissionStage **end;
     GetRange(&begin, &end);
-    SubmissionStage **it = begin;
-    SubmissionStage **last = end;
-    while (it != last)
-    {
-        SubmissionStage *s = *it;
-        s->RemoveNode(obj);
-        ++it;
-    }
+    for (SubmissionStage **it = begin; it != end; ++it)
+        (*it)->RemoveNode(obj);
     return false;
 }
 
@@ -46,15 +40,9 @@ bool Renderer::SubmissionGroup::RemoveObject(Graphics::IRenderableNode *obj)
 void Renderer::SubmissionGroup::ClearObjects()
 {
     unsigned count = this->size();
-    SubmissionStage **base;
-    if (!this->empty())
-        base = &*this->begin();
-    else
-        base = 0;
+    SubmissionStage **base = Begin();
     for (unsigned i = 0; i < count; ++i)
-    {
         base[i]->ClearQueue();
-    }
 }
 
 // FUNCTION: 0x0046EAA0
@@ -63,11 +51,7 @@ void Renderer::SubmissionGroup::Render(RenderContext *ctx)
     if (!unk3c)
         return;
     unsigned count = this->size();
-    SubmissionStage **begin;
-    if (!this->empty())
-        begin = &*this->begin();
-    else
-        begin = 0;
+    SubmissionStage **begin = Begin();
     for (unsigned i = 0; i < count; ++i)
         begin[i]->Submit(ctx);
 }
@@ -76,7 +60,7 @@ void Renderer::SubmissionGroup::Render(RenderContext *ctx)
 Renderer::SubmissionStage *Renderer::SubmissionGroup::FindClass(const wchar_t *name)
 {
     unsigned count = this->size();
-    SubmissionStage **__restrict base = this->Begin();
+    SubmissionStage **base = Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         SubmissionStage *stage = base[i];
@@ -90,11 +74,7 @@ Renderer::SubmissionStage *Renderer::SubmissionGroup::FindClass(const wchar_t *n
 bool Renderer::SubmissionGroup::HasIncludes()
 {
     unsigned count = this->size();
-    SubmissionStage **begin;
-    if (!this->empty())
-        begin = &*this->begin();
-    else
-        begin = 0;
+    SubmissionStage **begin = Begin();
     for (unsigned i = 0; i < count; ++i)
     {
         if (begin[i]->HasIncludes())
@@ -108,14 +88,7 @@ void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
 {
     unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)
-    {
-        SubmissionStage *s = ElementAt(i);
-        if (s != 0)
-        {
-            s->~SubmissionStage();
-            operator delete(s);
-        }
-    }
+        delete ElementAt(i);
     if (freeStorage)
     {
         this->clear();
@@ -160,15 +133,11 @@ Renderer::SubmissionStage *Renderer::SubmissionGroup::AddClass()
     return s;
 }
 
-#pragma inline_depth(0)
-
 // FUNCTION: 0x0046EED0
 Renderer::SubmissionGroup::~SubmissionGroup()
 {
     DeleteAll();
 }
-
-#pragma inline_depth(255)
 
 // From src/Rendering/0x0046EF40_Renderer_SubmissionGroup_Classify.cpp
 // FUNCTION: 0x0046EF40
@@ -177,10 +146,9 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
     IAffinityDirective **begin;
     IAffinityDirective **end;
     exclusions.GetRange(&begin, &end);
-    Graphics::IRenderableNode *item = node;
     for (IAffinityDirective **it = begin; it != end; ++it)
     {
-        if ((*it)->Matches(item) == true)
+        if ((*it)->Matches(node) == true)
         {
             return false;
         }
@@ -191,9 +159,9 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
     for (; stageBegin != stageEnd; ++stageBegin)
     {
         SubmissionStage *stage = *stageBegin;
-        if (stage->AcceptsNode(item))
+        if (stage->AcceptsNode(node))
         {
-            item->items.push_back(stage);
+            node->items.push_back(stage);
             if (!stage->KeepsCopy())
             {
                 return true;
@@ -206,13 +174,11 @@ bool Renderer::SubmissionGroup::Classify(Graphics::IRenderableNode *node)
 // FUNCTION: 0x0046F040
 void Renderer::SubmissionGroup::AddExclusion(IAffinityDirective *directive)
 {
-    IAffinityDirective *copy = directive;
-    if (copy != 0)
+    if (directive != 0)
     {
-        IAffinityDirective *d = copy;
-        if (d->vf08())
+        if (directive->vf08())
         {
-            MergeExclusion(d);
+            MergeExclusion(directive);
             return;
         }
         exclusions.push_back(directive);

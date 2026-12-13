@@ -86,8 +86,7 @@ void Renderer::SubmissionStage::SetKeepCopy(bool keep)
 // FUNCTION: 0x0046F0A0
 bool Renderer::SubmissionStage::KeepsCopy() const
 {
-    unsigned char keep = (stageFlags >> 3) & 1;
-    return keep;
+    return (stageFlags & 0x08) ? true : false;
 }
 
 // From src/Rendering/0x0046F0B0_Renderer_SubmissionStage_SetForceDraw.cpp
@@ -106,8 +105,7 @@ void Renderer::SubmissionStage::SetForceDraw(bool force)
 // FUNCTION: 0x0046F0D0
 bool Renderer::SubmissionStage::HasIncludes()
 {
-    unsigned char includes = (stageFlags >> 4) & 1;
-    return includes;
+    return (stageFlags & 0x10) ? true : false;
 }
 
 // From
@@ -713,76 +711,52 @@ void Renderer::SubmissionStage::SubmitDisabled()
 // FUNCTION: 0x00471440
 void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
 {
-    unsigned count20;
-    count20 = items20.size();
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *v0 = &items10;
-    unsigned count10 = v0->size();
-    ISubmissionOperation **f20 = CheckedData(items20);
-    ISubmissionOperation **f30 = CheckedData(items30);
-    Graphics::IRenderableNode **f10 = v0->size() ? &*v0->begin() : 0;
-    SubmissionStage *self = this;
+    unsigned preCount = items20.size();
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *list = &items10;
+    unsigned nodeCount = list->size();
+    ISubmissionOperation **preOps = CheckedData(items20);
+    ISubmissionOperation **postOps = CheckedData(items30);
+    Graphics::IRenderableNode **nodes = list->size() ? &*list->begin() : 0;
 
-    unsigned i = 0;
-    if (i < count20)
+    for (unsigned i = 0; i < preCount; ++i)
     {
-        do
-        {
-            f20[i]->Execute(v0);
-            i++;
-        } while (i < count20);
+        preOps[i]->Execute(list);
     }
 
-    i = 0;
-    if (i < count10)
+    for (unsigned i = 0; i < nodeCount; ++i)
     {
-        do
-        {
-            f10[i]->UpdateBonePalette();
-            i++;
-        } while (i < count10);
+        nodes[i]->UpdateBonePalette();
     }
 
-    i = 0;
-    if (i < count10)
+    for (unsigned i = 0; i < nodeCount; ++i)
     {
-        do
+        Graphics::IRenderableNode *item = nodes[i];
+        Graphics::MaterialObjectInstance *material = item->GetMaterialInstance();
+        if (material != 0)
         {
-            Graphics::IRenderableNode *item = f10[i];
-            Graphics::MaterialObjectInstance *attr = item->GetMaterialInstance();
-            if (attr != 0)
-            {
-                Graphics::MaterialSemantic *ms = attr->GetSemantic();
-                Graphics::MaterialTechnique *tech = ms->GetTechnique();
-                Graphics::MaterialPass *pass = tech->GetPass(self->passIndex);
-                ctx->currentNode = f10[i];
-                ctx->objectMatrix = *f10[i]->GetModelWorldMatrix();
-                ctx->partMatrix = *f10[i]->GetWorldMatrix();
-                f10[i]->RenderPasses(ctx, pass, self->passIndex);
-            }
-            i++;
-        } while (i < count10);
+            Graphics::MaterialSemantic *semantic = material->GetSemantic();
+            Graphics::MaterialTechnique *technique = semantic->GetTechnique();
+            Graphics::MaterialPass *pass = technique->GetPass(passIndex);
+            ctx->currentNode = nodes[i];
+            ctx->objectMatrix = *nodes[i]->GetModelWorldMatrix();
+            ctx->partMatrix = *nodes[i]->GetWorldMatrix();
+            nodes[i]->RenderPasses(ctx, pass, passIndex);
+        }
     }
 
-    unsigned count30 = self->items30.size();
-
-    i = 0;
-    if (i < count30)
+    unsigned postCount = items30.size();
+    for (unsigned i = 0; i < postCount; ++i)
     {
-        do
-        {
-            f30[i]->Execute(v0);
-            i++;
-        } while (i < count30);
+        postOps[i]->Execute(list);
     }
 }
 
 // FUNCTION: 0x00471670
 bool Renderer::SubmissionStage::RemoveNode(Graphics::IRenderableNode *item)
 {
-    Graphics::IRenderableNode *const &node = item;
-    if (items10.VectorContains(node))
+    if (items10.VectorContains(item))
     {
-        items10.RemoveValue(node);
+        items10.RemoveValue(item);
         return true;
     }
     return false;
@@ -960,8 +934,7 @@ void Renderer::SubmissionStage::MergeAffinityDirective(IAffinityDirective *direc
     int key = directive->GetKind();
     unsigned n = items0.size();
     IAffinityDirective **b = items0.size() ? &*items0.begin() : 0;
-    unsigned i;
-    for (i = 0; i < n; ++i)
+    for (unsigned i = 0; i < n; ++i)
     {
         if (b[i]->GetKind() == key)
         {
@@ -1041,23 +1014,18 @@ void Renderer::SubmissionStage::AddOperation(ISubmissionOperation *op)
     }
 }
 
-#pragma inline_depth(0)
-
 // FUNCTION: 0x004723D0
 void Renderer::SubmissionStage::AddAffinityDirective(IAffinityDirective *directive)
 {
-    IAffinityDirective *entry = directive;
-    if (entry != 0)
+    if (directive != 0)
     {
         stageFlags |= 0x10;
-        if (entry->vf08())
-            MergeAffinityDirective(entry);
+        if (directive->vf08())
+            MergeAffinityDirective(directive);
         else
             items0.push_back(directive);
     }
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x00472410
 Renderer::SubmissionStage::~SubmissionStage()
