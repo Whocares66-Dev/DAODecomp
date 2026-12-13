@@ -19,8 +19,8 @@ class MapAbstractionBuilder
         int toRegion;
     };
 
-    int AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int a4, int a5, int a6,
-                    int a7);                                                                        // 0x00A4F500
+    int AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int fromBlock, int fromEntrance,
+                    int toBlock, int toEntrance);                                                   // 0x00A4F500
     void AddEdgeRecord(unsigned int fromBlock, unsigned int toBlock, int fromRegion, int toRegion); // 0x00A4FE30
     MapAbstraction *Build();                                                                        // 0x00A52110
     void BuildSuperLevel(MapAbstraction *abstraction, std::vector<Block> *table, std::vector<unsigned char> *bytes,
@@ -34,15 +34,14 @@ class MapAbstractionBuilder
                          int stepB);                 // 0x00A504A0
     void ConnectBlockToNeighbours(int col, int row); // 0x00A50E20
     int CountConnectedEntrances(MapAbstraction *abstraction, unsigned int block, unsigned int entrance,
-                                std::vector<unsigned int> *visited); // 0x00A4F3C0
-    void CountEntrancesPerBlock();                                            // 0x00A50400
-    unsigned char EncodeEdgeByte(const EdgeRecord &record);                   // 0x00A4E420
-    unsigned char EncodeEdgeByte(int blockA, int blockB,
-                                 unsigned int lowBits);   // 0x00A4E4B0
+                                std::vector<unsigned int> *visited);                     // 0x00A4F3C0
+    void CountEntrancesPerBlock();                                                       // 0x00A50400
+    unsigned char EncodeEdgeByte(const EdgeRecord &record);                              // 0x00A4E420
+    unsigned char EncodeEdgeByte(int fromBlock, int toBlock, unsigned int entrance);     // 0x00A4E4B0
     void EncodeFirstLevel(std::vector<Block> *table, std::vector<unsigned char> *bytes); // 0x00A4EFB0
     int EncodeSuperEntrance(MapAbstraction *map, std::vector<Block> *offsets, std::vector<unsigned char> *bytes,
                             int offset, int start, int superBlock, int index); // 0x00A4FF50
-    void EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts, std::vector<Block> *__restrict table,
+    void EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts, std::vector<Block> *table,
                           std::vector<unsigned char> *bytes); // 0x00A50AC0
     int FindRegionCentreCell(int block, int label);           // 0x00A4E890
     int Half() const
@@ -58,22 +57,24 @@ class MapAbstractionBuilder
                        int k);                            // 0x00A4EBD0: __thiscall (EncodeSuperEntrance 0x00A4FF50+0xEF
                                                           // loads ecx = this before the call; ret 0x10)
     int RemoveInteriorRegions(unsigned int col, int row); // 0x00A4F9A0
-    void SetParentEntrance(const std::vector<Block> &offsets, std::vector<unsigned char> *bytes, unsigned int block, int k, int unused,
+    void SetParentEntrance(const std::vector<Block> &offsets, std::vector<unsigned char> *bytes, unsigned int block,
+                           int k, int unused,
                            int value); // 0x00A4ECA0
     int SuperBlockCount();             // 0x00A4E580
     void WriteByte(unsigned int index, unsigned char value,
                    std::vector<unsigned char> *bytes); // 0x00A4EC30: __thiscall (SetParentEntrance 0x00A4ECA0
-                                 // loads ecx = this before the call; ret 0xC)
-    ~MapAbstractionBuilder();    // 0x00A48870
+                                                       // loads ecx = this before the call; ret 0xC)
+    ~MapAbstractionBuilder();                          // 0x00A48870
 
-    std::vector<int> counts;                     // +0x0
-    std::vector<std::vector<int> > listB;        // +0x10
+    std::vector<int> counts; // +0x0
+    std::vector<std::vector<int> >
+        regionLabels; // +0x10, per block and cell. -1 blocked, 0 unvisited, positive labels start at 1.
     std::vector<std::vector<EdgeRecord> > edges; // +0x20
     int blocksX;                                 // +0x30
     int blocksY;                                 // +0x34
     int blockSide;                               // +0x38
     int blockArea;                               // +0x3C
-    int superBlockSide;                                   // +0x40
+    int superBlockSide;                          // +0x40
     Grid *gridPtr;                               // +0x44
 };
 } // namespace Pathfinding

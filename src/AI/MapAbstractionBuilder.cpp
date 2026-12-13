@@ -34,50 +34,51 @@ template __declspec(noinline) void std::vector<int>::resize(unsigned);
 
 // FUNCTION: 0x00474F20 std::vector<unsigned char>::size
 
+// The upper three bits select a neighbour. The low five identify its entrance.
 // FUNCTION: 0x00A4E420
 unsigned char MapAbstractionBuilder::EncodeEdgeByte(const EdgeRecord &record)
 {
-    int d = record.fromBlock - record.toBlock;
-    if (d == 1)
-        return (unsigned char)(record.toRegion | 0x60);
-    if (d == -1)
-        return (unsigned char)(record.toRegion | 0x20);
-    if (d == blocksX)
-        return (unsigned char)record.toRegion;
-    if (d == -blocksX)
-        return (unsigned char)(record.toRegion | 0x40);
-    if (d == blocksX + 1)
-        return (unsigned char)(record.toRegion | 0xe0);
-    if (d == blocksX - 1)
-        return (unsigned char)(record.toRegion | 0x80);
-    if (d == 1 - blocksX)
-        return (unsigned char)(record.toRegion | 0xc0);
-    if (d == -1 - blocksX)
-        return (unsigned char)(record.toRegion | 0xa0);
+    int delta = record.fromBlock - record.toBlock;
+    if (delta == 1)
+        return record.toRegion | 0x60;
+    if (delta == -1)
+        return record.toRegion | 0x20;
+    if (delta == blocksX)
+        return record.toRegion;
+    if (delta == -blocksX)
+        return record.toRegion | 0x40;
+    if (delta == blocksX + 1)
+        return record.toRegion | 0xe0;
+    if (delta == blocksX - 1)
+        return record.toRegion | 0x80;
+    if (delta == 1 - blocksX)
+        return record.toRegion | 0xc0;
+    if (delta == -1 - blocksX)
+        return record.toRegion | 0xa0;
     return 0;
 }
 
 // FUNCTION: 0x00A4E4B0
-unsigned char MapAbstractionBuilder::EncodeEdgeByte(int blockA, int blockB, unsigned int lowBits)
+unsigned char MapAbstractionBuilder::EncodeEdgeByte(int fromBlock, int toBlock, unsigned int entrance)
 {
-    int half = Half();
-    int d = blockA - blockB;
-    if (d == 1)
-        return (unsigned char)(lowBits | 0x60);
-    if (d == -1)
-        return (unsigned char)(lowBits | 0x20);
-    if (d == half)
-        return (unsigned char)lowBits;
-    if (d == -half)
-        return (unsigned char)(lowBits | 0x40);
-    if (d == half + 1)
-        return (unsigned char)(lowBits | 0xe0);
-    if (d == half - 1)
-        return (unsigned char)(lowBits | 0x80);
-    if (d == 1 - half)
-        return (unsigned char)(lowBits | 0xc0);
-    if (d == -1 - half)
-        return (unsigned char)(lowBits | 0xa0);
+    int columns = Half();
+    int delta = fromBlock - toBlock;
+    if (delta == 1)
+        return entrance | 0x60;
+    if (delta == -1)
+        return entrance | 0x20;
+    if (delta == columns)
+        return entrance;
+    if (delta == -columns)
+        return entrance | 0x40;
+    if (delta == columns + 1)
+        return entrance | 0xe0;
+    if (delta == columns - 1)
+        return entrance | 0x80;
+    if (delta == 1 - columns)
+        return entrance | 0xc0;
+    if (delta == -1 - columns)
+        return entrance | 0xa0;
     return 0;
 }
 
@@ -113,9 +114,9 @@ void MapAbstractionBuilder::FloodFillRegion(int block, int cell, int label)
         int row = cell / blockSide + rowBase;
         if (gridPtr->CellKind(row, cell % blockSide + colBase) >= 8)
             break;
-        if (listB[block][cell] != 0)
+        if (regionLabels[block][cell] != 0)
             return;
-        listB[block][cell] = label;
+        regionLabels[block][cell] = label;
         if (cell + blockSide < blockArea)
         {
             int col = cell % blockSide + colBase;
@@ -147,7 +148,7 @@ void MapAbstractionBuilder::FloodFillRegion(int block, int cell, int label)
         }
         cell--;
     }
-    listB[block][cell] = -1;
+    regionLabels[block][cell] = -1;
 }
 
 // FUNCTION: 0x00A4E890
@@ -156,74 +157,52 @@ int MapAbstractionBuilder::FindRegionCentreCell(int block, int label)
     int centreColumn = 0;
     int centreRow = 0;
     int count = 0;
-    int offset = 0;
-    int row;
-
-    if (blockSide > 0)
+    for (int column = 0; column < blockSide; ++column)
     {
-        do
+        for (int row = 0; row < blockSide; ++row)
         {
-            row = 0;
-            if (blockSide > 0)
+            if (regionLabels[block][blockSide * row + column] == label)
             {
-                do
-                {
-                    if (listB[block][blockSide * row + offset] == label)
-                    {
-                        centreColumn += offset;
-                        centreRow += row;
-                        ++count;
-                    }
-                    ++row;
-                } while (row < blockSide);
+                centreColumn += column;
+                centreRow += row;
+                ++count;
             }
-            ++offset;
-        } while (offset < blockSide);
-        if (count != 0)
-        {
-            centreColumn /= count;
-            centreRow /= count;
         }
+    }
+    if (count != 0)
+    {
+        centreColumn /= count;
+        centreRow /= count;
     }
 
     int bestDistance = blockArea;
     int bestCell = -1;
-    int column = 0;
-    if (blockSide > 0)
+    for (int column = 0; column < blockSide; ++column)
     {
-        do
+        for (int row = 0; row < blockSide; ++row)
         {
-            offset = 0;
-            if (blockSide > 0)
+            if (regionLabels[block][blockSide * row + column] == label)
             {
-                do
+                int distance = abs(column - centreColumn) + abs(row - centreRow);
+                if (distance < bestDistance)
                 {
-                    if (listB[block][blockSide * offset + column] == label)
+                    int gridCol = blockSide * (block % blocksX) + column;
+                    int gridRow = blockSide * (block / blocksX) + row;
+                    Grid *grid = gridPtr;
+                    unsigned char kind = grid->CellKind(gridRow, gridCol);
+                    if (kind < 8)
                     {
-                        int dist = abs(column - centreColumn) + abs(offset - centreRow);
-                        if (dist < bestDistance)
-                        {
-                            int gridCol = blockSide * (block % blocksX) + column;
-                            int gridRow = blockSide * (block / blocksX) + offset;
-                            Grid *grid = gridPtr;
-                            unsigned char kind = grid->CellKind(gridRow, gridCol);
-                            if (kind < 8)
-                            {
-                                bestDistance = dist;
-                                bestCell = blockSide * offset + column;
-                            }
-                            else if (bestCell == -1)
-                            {
-                                // Keep the first fallback until a preferred cell is found.
-                                bestCell = blockSide * offset + column;
-                            }
-                        }
+                        bestDistance = distance;
+                        bestCell = blockSide * row + column;
                     }
-                    ++offset;
-                } while (offset < blockSide);
+                    else if (bestCell == -1)
+                    {
+                        // Keep the first fallback until a preferred cell is found.
+                        bestCell = blockSide * row + column;
+                    }
+                }
             }
-            ++column;
-        } while (column < blockSide);
+        }
     }
     return bestCell;
 }
@@ -233,27 +212,16 @@ int MapAbstractionBuilder::LabelBlockRegions(int blockColumn, int blockRow)
 {
     int block = blocksX * blockRow + blockColumn;
     int label = 1;
-    int cell = 0;
-    if (blockArea > 0)
+    for (int cell = 0; cell < blockArea; ++cell)
     {
-        do
+        unsigned char kind = CellKindAt(gridPtr, CellPosition(blockSide, blockRow, blockColumn, cell));
+        if (kind >= 8)
+            regionLabels[block][cell] = -1;
+        else if (regionLabels[block][cell] == 0)
         {
-            int side = blockSide;
-            unsigned char kind = CellKindAt(gridPtr, CellPosition(side, blockRow, blockColumn, cell));
-            if (kind >= 8)
-            {
-                listB[block][cell] = -1;
-            }
-            else
-            {
-                if (listB[block][cell] == 0)
-                {
-                    FloodFillRegion(block, cell, label);
-                    label = label + 1;
-                }
-            }
-            cell = cell + 1;
-        } while (cell < blockArea);
+            FloodFillRegion(block, cell, label);
+            ++label;
+        }
     }
     return label - 1;
 }
@@ -286,24 +254,24 @@ void MapAbstractionBuilder::EncodeFirstLevel(std::vector<Block> *table, std::vec
     table->clear();
     bytes->clear();
 
-    table->resize(listB.size());
+    table->resize(regionLabels.size());
     unsigned offset = 0;
-    for (unsigned block = 0; block < listB.size(); ++block)
+    for (unsigned block = 0; block < regionLabels.size(); ++block)
     {
         unsigned edgeTotal = edges[block].size();
         bytes->resize(bytes->size() + counts[block] * 2 + edgeTotal + counts[block], 0);
 
         unsigned edgeCount = 0;
-        (*table)[block].entranceCount = (unsigned char)counts[block];
+        (*table)[block].entranceCount = static_cast<unsigned char>(counts[block]);
         offset += counts[block];
-        (*table)[block].offset = (unsigned short)offset;
+        (*table)[block].offset = static_cast<unsigned short>(offset);
 
         int region = 0;
         unsigned centre = offset, back = centre - 1;
         for (; region < counts[block]; ++region)
         {
             WriteByte(back, 255, bytes);
-            WriteByte(centre, (unsigned char)FindRegionCentreCell(block, region + 1), bytes);
+            WriteByte(centre, FindRegionCentreCell(block, region + 1), bytes);
             for (unsigned j = 0; j < edges[block].size(); ++j)
             {
                 if (edges[block][j].fromRegion == region)
@@ -312,7 +280,7 @@ void MapAbstractionBuilder::EncodeFirstLevel(std::vector<Block> *table, std::vec
                     ++edgeCount;
                 }
             }
-            WriteByte(centre + 1, (unsigned char)edgeCount, bytes);
+            WriteByte(centre + 1, edgeCount, bytes);
             --back;
             centre += 2;
         }
@@ -339,24 +307,19 @@ int MapAbstractionBuilder::CountConnectedEntrances(MapAbstraction *abstraction, 
 }
 
 // FUNCTION: 0x00A4F500
-int MapAbstractionBuilder::AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int a4, int a5, int a6,
-                                       int a7)
+int MapAbstractionBuilder::AddEdgeByte(std::vector<unsigned char> *bytes, int start, int count, int fromBlock,
+                                       int fromEntrance, int toBlock, int toEntrance)
 {
-    unsigned char enc = EncodeEdgeByte(a4, a6, a7);
-    int index = start + count;
-    if (start < index)
+    unsigned char edge = EncodeEdgeByte(fromBlock, toBlock, toEntrance);
+    int end = start + count;
+    // GOG sign-extends the encoded byte for the duplicate check.
+    for (; start < end; ++start)
     {
-        do
-        {
-            if ((*bytes)[start] == static_cast<signed char>(enc))
-            {
-                return 0;
-            }
-            start = start + 1;
-        } while (start < index);
+        if ((*bytes)[start] == static_cast<signed char>(edge))
+            return 0;
     }
-    bytes->resize(index + 1);
-    WriteByte(index, enc, bytes);
+    bytes->resize(end + 1);
+    WriteByte(end, edge, bytes);
     return 1;
 }
 
@@ -367,26 +330,26 @@ int MapAbstractionBuilder::RemoveInteriorRegions(unsigned int col, int row)
     ECBase::ECDynArray<int> used;
     int i;
     for (i = 0; i < blockArea; ++i)
-        if ((int)used.InlineSize() <= listB[block][i])
-            used.resize(listB[block][i] + 1);
+        if (static_cast<int>(used.InlineSize()) <= regionLabels[block][i])
+            used.resize(regionLabels[block][i] + 1);
     for (i = 0; i < blockArea; ++i)
-        if (listB[block][i] > 0 &&
+        if (regionLabels[block][i] > 0 &&
             (i < blockSide || i >= blockArea - blockSide || i % blockSide == 0 || i % blockSide == blockSide - 1))
-            used[listB[block][i]] = 1;
+            used[regionLabels[block][i]] = 1;
     int removed = 0;
     for (i = 0; i < blockArea; ++i)
     {
-        if (listB[block][i] > 0 && used[listB[block][i]] == 0)
+        if (regionLabels[block][i] > 0 && used[regionLabels[block][i]] == 0)
         {
             ++removed;
-            unsigned int label = listB[block][i];
+            int label = regionLabels[block][i];
             used.RemoveAt(label);
             for (int j = 0; j < blockArea; ++j)
             {
-                if (listB[block][j] == label)
-                    listB[block][j] = -1;
-                else if (listB[block][j] > (int)label)
-                    --listB[block][j];
+                if (regionLabels[block][j] == label)
+                    regionLabels[block][j] = -1;
+                else if (regionLabels[block][j] > label)
+                    --regionLabels[block][j];
             }
         }
     }
@@ -419,8 +382,8 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
     int edgeCount = 0;
     int childOffsets[4] = {0, blocksX, 1, blocksX + 1};
     int firstChild = FirstChildBlock(superBlock);
-    int totalColumn;
-    int totalRow = totalColumn = 0;
+    int totalColumn, totalRow;
+    totalRow = totalColumn = 0;
     int entranceCount = 0;
     int childCount = 4;
     if (blocksX % 2 == 1 && firstChild % blocksX == blocksX - 1)
@@ -451,19 +414,20 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
         }
     }
 
-    if ((int)bytes->size() < offset + 2)
+    if (static_cast<int>(bytes->size()) < offset + 2)
         bytes->resize(offset + 2);
     if (index > 0)
         WriteByte(offset + 1, (*bytes)[offset - 1] + edgeCount, bytes);
     else
         WriteByte(offset + 1, edgeCount, bytes);
 
-    int width = (blocksX + 1) / 2;
-    int column = totalColumn / entranceCount - superBlockSide * (superBlock % width);
-    int row = totalRow / entranceCount - superBlockSide * (superBlock / width);
-    column = (int)(16.0 * (float)column / (float)superBlockSide);
-    row = (int)((float)row * 16.0 / (float)superBlockSide);
-    WriteByte(offset, (row & 15) | (column << 4), bytes);
+    int width = Half();
+    // Average each coordinate in whole cells before packing the two 4-bit positions.
+    float column = totalColumn / entranceCount - superBlockSide * (superBlock % width);
+    float row = totalRow / entranceCount - superBlockSide * (superBlock / width);
+    int subColumn = static_cast<int>(16.0 * column / static_cast<float>(superBlockSide));
+    int subRow = static_cast<int>(row * 16.0 / static_cast<float>(superBlockSide));
+    WriteByte(offset, (subRow & 15) | (subColumn << 4), bytes);
     return edgeCount;
 }
 
@@ -475,12 +439,8 @@ void MapAbstractionBuilder::CountEntrancesPerBlock()
     {
         for (int row = 0; row < blocksY; ++row)
         {
-            int idx = blocksX * row + col;
-            int *slot = &counts[idx];
-            *slot = LabelBlockRegions(col, row);
-            idx = blocksX * row + col;
-            int *count = &counts[idx];
-            *count -= RemoveInteriorRegions(col, row);
+            counts[blocksX * row + col] = LabelBlockRegions(col, row);
+            counts[blocksX * row + col] -= RemoveInteriorRegions(col, row);
         }
     }
 }
@@ -489,85 +449,87 @@ void MapAbstractionBuilder::CountEntrancesPerBlock()
 int MapAbstractionBuilder::ConnectBlockSide(unsigned blockA, unsigned cellA, int stepA, unsigned blockB, unsigned cellB,
                                             int stepB)
 {
-    unsigned a = cellA;
-    cellA = cellB;
-    cellB = 0;
-    int i = 0;
-    while (i < blockSide)
+    int fromBlock = blockA;
+    int toBlock = blockB;
+    int fromCell = cellA;
+    int toCell = cellB;
+    int connected = 0;
+    for (int i = 0; i < blockSide; ++i)
     {
-        if (listB[blockA][a] != -1 && listB[blockB][cellA] != -1)
+        if (regionLabels[blockA][fromCell] != -1 && regionLabels[blockB][toCell] != -1)
         {
-            if ((unsigned char)gridPtr->CanStep(blockSide * ((int)blockA / blocksX) + (int)a / blockSide,
-                                                blockSide * ((int)blockA % blocksX) + (int)a % blockSide,
-                                                blockSide * ((int)blockB / blocksX) + (int)cellA / blockSide,
-                                                blockSide * ((int)blockB % blocksX) + (int)cellA % blockSide))
+            if (gridPtr->CanStep(blockSide * (fromBlock / blocksX) + fromCell / blockSide,
+                                 blockSide * (fromBlock % blocksX) + fromCell % blockSide,
+                                 blockSide * (toBlock / blocksX) + toCell / blockSide,
+                                 blockSide * (toBlock % blocksX) + toCell % blockSide))
             {
-                int *cb = &listB[blockB][cellA];
-                AddEdgeRecord(blockA, blockB, listB[blockA][a], *cb);
-                ++cellB;
+                AddEdgeRecord(blockA, blockB, regionLabels[blockA][fromCell], regionLabels[blockB][toCell]);
+                ++connected;
             }
         }
-        a += stepA;
-        cellA += stepB;
-        ++i;
+        fromCell += stepA;
+        toCell += stepB;
     }
-    return cellB;
+    return connected;
 }
 
 // FUNCTION: 0x00A506C0
 void MapAbstractionBuilder::ConnectBlockCorner(unsigned blockA, unsigned blockB, int direction)
 {
-    unsigned int fromColumn = blockSide * ((int)blockA % blocksX);
-    unsigned int fromRow = blockSide * ((int)blockA / blocksX);
-    unsigned int toColumn = blockSide * ((int)blockB % blocksX);
-    unsigned int toRow = blockSide * ((int)blockB / blocksX);
+    int fromBlock = blockA;
+    int toBlock = blockB;
+    unsigned int fromColumn = blockSide * (fromBlock % blocksX);
+    unsigned int fromRow = blockSide * (fromBlock / blocksX);
+    unsigned int toColumn = blockSide * (toBlock % blocksX);
+    unsigned int toRow = blockSide * (toBlock / blocksX);
 
     switch (direction)
     {
     case 4:
-        if (listB[blockA][blockSide - 1] != -1 && listB[blockA - blocksX][blockArea - 1] != -1 &&
-            listB[blockA + 1][0] != -1 && listB[blockA - blocksX + 1][blockArea - blockSide] != -1 &&
-            (unsigned char)gridPtr->CanStep(fromRow, blockSide - 1 + fromColumn, blockSide - 1 + toRow, toColumn))
+        if (regionLabels[blockA][blockSide - 1] != -1 && regionLabels[blockA - blocksX][blockArea - 1] != -1 &&
+            regionLabels[blockA + 1][0] != -1 && regionLabels[blockA - blocksX + 1][blockArea - blockSide] != -1 &&
+            gridPtr->CanStep(fromRow, blockSide - 1 + fromColumn, blockSide - 1 + toRow, toColumn))
         {
-            AddEdgeRecord(blockA, blockB, listB[blockA][blockSide - 1],
-                          listB[blockA - blocksX + 1][blockArea - blockSide]);
+            AddEdgeRecord(blockA, blockB, regionLabels[blockA][blockSide - 1],
+                          regionLabels[blockA - blocksX + 1][blockArea - blockSide]);
         }
         break;
     case 5:
-        if (listB[blockA][blockArea - 1] != -1 && listB[blockA + blocksX][blockSide - 1] != -1 &&
-            listB[blockA + 1][blockArea - blockSide] != -1 && listB[blockA + blocksX + 1][0] != -1 &&
-            (unsigned char)gridPtr->CanStep(fromRow + blockSide - 1, fromColumn + blockSide - 1, toRow, toColumn))
+        if (regionLabels[blockA][blockArea - 1] != -1 && regionLabels[blockA + blocksX][blockSide - 1] != -1 &&
+            regionLabels[blockA + 1][blockArea - blockSide] != -1 && regionLabels[blockA + blocksX + 1][0] != -1 &&
+            gridPtr->CanStep(fromRow + blockSide - 1, fromColumn + blockSide - 1, toRow, toColumn))
         {
-            AddEdgeRecord(blockA, blockB, listB[blockA][blockArea - 1], listB[blockA + blocksX + 1][0]);
+            AddEdgeRecord(blockA, blockB, regionLabels[blockA][blockArea - 1], regionLabels[blockA + blocksX + 1][0]);
         }
         break;
     case 6:
-        if (listB[blockA][blockArea - blockSide] != -1 && listB[blocksX + blockA][0] != -1 &&
-            listB[blockA - 1][blockArea - 1] != -1 && listB[blockA - 1 + blocksX][blockSide - 1] != -1 &&
-            (unsigned char)gridPtr->CanStep(fromRow + blockSide - 1, fromColumn, toRow, toColumn + blockSide - 1))
+        if (regionLabels[blockA][blockArea - blockSide] != -1 && regionLabels[blocksX + blockA][0] != -1 &&
+            regionLabels[blockA - 1][blockArea - 1] != -1 && regionLabels[blockA - 1 + blocksX][blockSide - 1] != -1 &&
+            gridPtr->CanStep(fromRow + blockSide - 1, fromColumn, toRow, toColumn + blockSide - 1))
         {
-            AddEdgeRecord(blockA, blockB, listB[blockA][blockArea - blockSide],
-                          listB[blockA - 1 + blocksX][blockSide - 1]);
+            AddEdgeRecord(blockA, blockB, regionLabels[blockA][blockArea - blockSide],
+                          regionLabels[blockA - 1 + blocksX][blockSide - 1]);
         }
         break;
     case 7:
-        if (listB[blockA][0] != -1 && listB[blockA - blocksX][blockArea - blockSide] != -1 &&
-            listB[blockA - 1][blockSide - 1] != -1 && listB[blockA - blocksX - 1][blockArea - 1] != -1 &&
-            (unsigned char)gridPtr->CanStep(fromRow, fromColumn, blockSide - 1 + toRow, blockSide - 1 + toColumn))
+        if (regionLabels[blockA][0] != -1 && regionLabels[blockA - blocksX][blockArea - blockSide] != -1 &&
+            regionLabels[blockA - 1][blockSide - 1] != -1 && regionLabels[blockA - blocksX - 1][blockArea - 1] != -1 &&
+            gridPtr->CanStep(fromRow, fromColumn, blockSide - 1 + toRow, blockSide - 1 + toColumn))
         {
-            AddEdgeRecord(blockA, blockB, listB[blockA][0], listB[blockA - blocksX - 1][blockArea - 1]);
+            AddEdgeRecord(blockA, blockB, regionLabels[blockA][0], regionLabels[blockA - blocksX - 1][blockArea - 1]);
         }
         break;
     }
 }
 
 // FUNCTION: 0x00A50AC0
-void MapAbstractionBuilder::EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts,
-                                             std::vector<Block> *__restrict table, std::vector<unsigned char> *bytes)
+void MapAbstractionBuilder::EncodeSuperLevel(MapAbstraction *map, std::vector<int> *counts, std::vector<Block> *table,
+                                             std::vector<unsigned char> *bytes)
 {
     int tableCount = table->size();
-    int cursor;
-    static_cast<volatile int &>(cursor) = bytes->size();
+    // Keeping the unsigned byte count separate preserves VC8's cursor initialization.
+    const unsigned initialSize = bytes->size();
+    int cursor = initialSize;
 
     table->resize(SuperBlockCount() + table->size());
     counts->resize(SuperBlockCount(), 0);
@@ -577,8 +539,8 @@ void MapAbstractionBuilder::EncodeSuperLevel(MapAbstraction *map, std::vector<in
         int start = cursor;
         int count = (*counts)[block];
         cursor += count * 2;
-        (*table)[block + tableCount].offset = (unsigned short)start;
-        (*table)[block + tableCount].entranceCount = (unsigned char)(*counts)[block];
+        (*table)[block + tableCount].offset = static_cast<unsigned short>(start);
+        (*table)[block + tableCount].entranceCount = static_cast<unsigned char>((*counts)[block]);
 
         int pos = start;
         for (int i = 0; i < (*counts)[block]; ++i, pos += 2)
@@ -597,26 +559,22 @@ void MapAbstractionBuilder::ConnectBlockToNeighbours(int col, int row)
     bool right = false;
     if (col + 1 < blocksX)
     {
-        if ((unsigned)ConnectBlockSide(blocksX * row + col, blockSide - 1, blockSide, blocksX * row + col + 1, 0,
-                                       blockSide) > 0)
+        if (ConnectBlockSide(blocksX * row + col, blockSide - 1, blockSide, blocksX * row + col + 1, 0, blockSide) > 0u)
             right = true;
     }
     if (col > 0)
     {
-        if ((unsigned)ConnectBlockSide(blocksX * row + col, 0, blockSide, blocksX * row + col - 1, blockSide - 1,
-                                       blockSide) > 0)
+        if (ConnectBlockSide(blocksX * row + col, 0, blockSide, blocksX * row + col - 1, blockSide - 1, blockSide) > 0u)
             left = true;
     }
     if (row + 1 < blocksY)
     {
-        if ((unsigned)ConnectBlockSide(blocksX * row + col, blockArea - blockSide, 1, blocksX * (row + 1) + col, 0, 1) >
-            0)
+        if (ConnectBlockSide(blocksX * row + col, blockArea - blockSide, 1, blocksX * (row + 1) + col, 0, 1) > 0u)
             down = true;
     }
     if (row > 0)
     {
-        if ((unsigned)ConnectBlockSide(blocksX * row + col, 0, 1, blocksX * (row - 1) + col, blockArea - blockSide, 1) >
-            0)
+        if (ConnectBlockSide(blocksX * row + col, 0, 1, blocksX * (row - 1) + col, blockArea - blockSide, 1) > 0u)
             up = true;
     }
     if (left && up)
@@ -690,7 +648,7 @@ MapAbstractionBuilder::MapAbstractionBuilder(Grid *grid, int blockSize)
     if (blockSize == -1)
     {
         int area = grid->rows * grid->columns;
-        int side = (int)(pow((double)area, 0.25) * 0.5 + 1.0);
+        int side = static_cast<int>(pow(area, 0.25) * 0.5 + 1.0);
         blockSide = side;
         blockArea = side * side;
     }
@@ -751,27 +709,22 @@ void MapAbstractionBuilder::BuildSuperLevelFromComponents(std::vector<Block> *ta
 // FUNCTION: 0x00A52110
 MapAbstraction *MapAbstractionBuilder::Build()
 {
-    Grid *g = gridPtr;
-    int h24 = g->rows;
-    int h20 = g->columns;
-    int bs = blockSide;
-    int y = (bs + h24 - 1) / bs;
-    int x = (bs + h20 - 1) / bs;
-    blocksY = y;
-    blocksX = x;
-    int n = blocksX * blocksY;
-    listB.resize(n, std::vector<int>());
-    n = blocksX * blocksY;
-    edges.resize(n, std::vector<EdgeRecord>());
-    unsigned int i = 0;
-    for (; i < listB.size();)
+    Grid *grid = gridPtr;
+    int rows = grid->rows;
+    int columns = grid->columns;
+    int side = blockSide;
+    int blockRows = (side + rows - 1) / side;
+    int blockColumns = (side + columns - 1) / side;
+    blocksY = blockRows;
+    blocksX = blockColumns;
+    int blockCount = blocksX * blocksY;
+    regionLabels.resize(blockCount, std::vector<int>());
+    blockCount = blocksX * blocksY;
+    edges.resize(blockCount, std::vector<EdgeRecord>());
+    for (unsigned int i = 0; i < regionLabels.size(); ++i)
     {
-        std::vector<int> &region = listB[i];
-        std::vector<int>::iterator last = region.end();
-        std::vector<int>::iterator first = region.begin();
-        region.erase(first, last);
-        listB[i].resize(blockArea, 0);
-        ++i;
+        regionLabels[i].clear();
+        regionLabels[i].resize(blockArea, 0);
     }
     CountEntrancesPerBlock();
     ConnectAllBlocks();
