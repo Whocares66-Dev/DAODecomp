@@ -846,7 +846,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
                                   chunk->startIndex, declaration, mesh->vertexCount);
     instanceCount = count;
     if (umbraBlock)
-        umbraBlock->object->set(7, true);
+        umbraBlock->object->set(Umbra::Object::Unbounded, true);
     return true;
 }
 

@@ -975,15 +975,15 @@ void GraphicsStructures::Object::SyncUmbraProxyVisibility()
     }
     bool visible = (flags & 1) != 0 && (flags & 2) == 0;
     bool shadow = (flags & 0x4000) == 0x4000;
-    p->object->set(0, visible);
+    p->object->set(Umbra::Object::Enabled, visible);
     if (p->enabled != 0)
     {
-        p->object->set(8, shadow);
+        p->object->set(Umbra::Object::Occluder, shadow);
     }
     if (p->shadowObject != 0)
     {
         bool both = visible && shadow;
-        p->shadowObject->set(0, both);
+        p->shadowObject->set(Umbra::Object::Enabled, both);
     }
 }
 

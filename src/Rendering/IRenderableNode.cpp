@@ -31,10 +31,10 @@ void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
             {
                 visible = false;
             }
-            object->set(0, visible);
+            object->set(Umbra::Object::Enabled, visible);
             if (secondary != 0)
             {
-                secondary->set(0, visible);
+                secondary->set(Umbra::Object::Enabled, visible);
             }
         }
         if (binding->enabled)
@@ -42,7 +42,7 @@ void IRenderableNode::SyncUmbraProperties(unsigned int oldFlags)
             newFlags = flags;
             if (MaskedFlagsDiffer(0x10, oldFlags, newFlags))
             {
-                object->set(8, (bool)(~(newFlags >> 4) & 1));
+                object->set(Umbra::Object::Occluder, (newFlags & 0x10) == 0);
             }
         }
     }

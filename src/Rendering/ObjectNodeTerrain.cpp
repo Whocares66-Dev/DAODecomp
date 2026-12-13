@@ -165,7 +165,7 @@ void GraphicsStructures::ObjectNodeTerrain::SetTransform(Math::Sphere *sphere)
     if (block != 0)
     {
         Umbra::Object *umbraObject = block->object;
-        umbraObject->set(7, false);
+        umbraObject->set(Umbra::Object::Unbounded, false);
         Math::Matrix4x4f transform;
         Math::Matrix4x4f scaled;
         Math::Vector4f scale;

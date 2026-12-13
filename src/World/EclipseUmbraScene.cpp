@@ -420,8 +420,7 @@ void EclipseUmbraScene::SetCutoff(float value, bool force)
                 UmbraBinding *binding = node->umbraBlock;
                 if (binding != 0 && binding->enabled)
                 {
-                    binding->object->set(static_cast<Umbra::Object::Property>(8),
-                                         !(node->flags & 1) && !(node->flags & 0x10));
+                    binding->object->set(Umbra::Object::Occluder, !(node->flags & 1) && !(node->flags & 0x10));
                 }
             }
         }
@@ -449,7 +448,7 @@ void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
                     UmbraBinding *binding = (*begin)->umbraBlock;
                     if (binding != 0 && binding->enabled)
                     {
-                        binding->object->set(0, value);
+                        binding->object->set(Umbra::Object::Enabled, value);
                     }
                 }
             }
@@ -506,7 +505,7 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
         if (node->boundsComputed && (bounds = &node->collision) != 0)
         {
             bool visible = true;
-            if (!object->test(7))
+            if (!object->test(Umbra::Object::Unbounded))
             {
                 float distanceSquared = bounds->DistanceSquared(&viewPosition);
                 int lod = node->index;
@@ -520,7 +519,7 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
                 const Math::Vector4f &lower = bounds->min;
                 if (Vector3::NotEquals(&upper, &lower))
                 {
-                    object->set(7, false);
+                    object->set(Umbra::Object::Unbounded, false);
                     __declspec(align(16)) Umbra::Matrix4x4 matrix;
                     memset(&matrix, 0, sizeof(matrix));
 
@@ -561,7 +560,7 @@ void Renderer::EclipseUmbraScene::UpdateEmitters()
         }
         else
         {
-            object->set(7, true);
+            object->set(Umbra::Object::Unbounded, true);
         }
     }
 }
@@ -731,25 +730,25 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         else
         {
             object = Umbra::Object::create(unitSphereModel);
-            object->set(7, true);
+            object->set(Umbra::Object::Unbounded, true);
         }
         break;
     }
     case 8:
         object = Umbra::Object::create(unitSphereModel);
-        object->set(7, true);
+        object->set(Umbra::Object::Unbounded, true);
         enabled = true;
         break;
     case 10:
         object = Umbra::Object::create(unitSphereModel);
-        object->set(7, true);
+        object->set(Umbra::Object::Unbounded, true);
         enabled = true;
         break;
     case 0x13:
     case 0x14:
         enabled = false;
         object = Umbra::Object::create(unitSphereModel);
-        object->set(7, true);
+        object->set(Umbra::Object::Unbounded, true);
         break;
     case 6:
     case 7: {
@@ -763,13 +762,13 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         Math::Matrix4x4f transposed;
         Umbra::Matrix4x4 transform = ToUmbraMatrix(*world.Transpose(&transposed));
         object->setObjectToCellMatrix(transform);
-        object->set(7, true);
+        object->set(Umbra::Object::Unbounded, true);
         enabled = false;
         break;
     }
     case 0xC:
         object = Umbra::Object::create(unitSphereModel);
-        object->set(7, true);
+        object->set(Umbra::Object::Unbounded, true);
         break;
     case 0xB: {
         GraphicsStructures::SpeedTreeForest *forest = static_cast<GraphicsStructures::SpeedTreeForest *>(node);
@@ -788,7 +787,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         object = Umbra::Object::create(unitSphereModel);
         Umbra::Matrix4x4 identity = ToUmbraMatrix(*Math::Matrix4x4f::GetIdentity());
         object->setObjectToCellMatrix(identity);
-        object->set(7, true);
+        object->set(Umbra::Object::Unbounded, true);
         enabled = false;
         break;
     }
@@ -814,7 +813,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         {
             Umbra::Matrix4x4 identity = ToUmbraMatrix(*Math::Matrix4x4f::GetIdentity());
             object->setObjectToCellMatrix(identity);
-            object->set(7, true);
+            object->set(Umbra::Object::Unbounded, true);
         }
         break;
     }
@@ -823,29 +822,29 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     if (node->GetOwnerRenderable() && ((AsObject(node->GetOwnerRenderable())->GetFlags() & 0x1000) ||
                                        (AsObject(node->GetOwnerRenderable())->GetFlags() & 0x200)))
     {
-        object->set(7, true);
+        object->set(Umbra::Object::Unbounded, true);
         enabled = false;
     }
     BindNode(object, node);
     object->setCell(cameraCell);
-    object->set(8, enabled);
+    object->set(Umbra::Object::Occluder, enabled);
     if (secondary)
     {
         BindNode(secondary, node);
         secondary->setCell(shadowCell);
-        secondary->set(8, false);
+        secondary->set(Umbra::Object::Occluder, false);
     }
     if (node->flags & 0x600)
     {
-        object->set(0, false);
+        object->set(Umbra::Object::Enabled, false);
         if (secondary)
         {
-            secondary->set(0, false);
+            secondary->set(Umbra::Object::Enabled, false);
         }
     }
     if (node->flags & 0x10)
     {
-        object->set(8, false);
+        object->set(Umbra::Object::Occluder, false);
     }
     if (node->umbraBlock)
     {
@@ -880,8 +879,8 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         binding->object = first;
         binding->shadowObject = second;
         binding->model = 0;
-        first->set(8, true);
-        second->set(8, false);
+        first->set(Umbra::Object::Occluder, true);
+        second->set(Umbra::Object::Occluder, false);
         binding->enabled = true;
         object->umbraProxy = binding;
         object->SyncUmbraProxyVisibility();

@@ -297,7 +297,7 @@ void GraphicsStructures::ObjectNode::UpdateUmbraObjectBounds(Umbra::Object **umb
         Umbra::Object *obj = *umbraObjectRef;
         if (obj != 0)
         {
-            obj->set(7, false);
+            obj->set(Umbra::Object::Unbounded, false);
             Math::Sphere *s = boundSphere;
             float scale = s->radius;
             if (scale > 0.0f)
