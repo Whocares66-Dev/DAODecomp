@@ -296,18 +296,7 @@ void ContentManager::MarkStatusDirty()
 // FUNCTION: 0x004AA9A0
 template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
 {
-    const AddInItem *result;
-    if (index < InlineSize())
-    {
-        if (!(index < InlineSize()))
-            _invalid_parameter_noinfo();
-        result = this->_Myfirst + index;
-    }
-    else
-    {
-        result = &s_default;
-    }
-    return result;
+    return &(*this)[index];
 }
 
 // FUNCTION: 0x004AA9F0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::FindMember
@@ -316,14 +305,9 @@ template <> const AddInItem *ECBase::ECDynArray<AddInItem>::At(unsigned int inde
 PRCInstalledContent *ContentManager::ContentIdAt(unsigned index)
 {
     PRCInstalledContent *result = 0;
-    ECDynArray<PRCInstalledContent *> *a = installedContentList.GetValueAddress();
-    if (index < a->InlineSize())
-    {
-        if (index < a->InlineSize())
-            result = ContentIndex(a, index);
-        else
-            result = ECDynArray<PRCInstalledContent *>::s_default;
-    }
+    ECDynArray<PRCInstalledContent *> *contents = installedContentList.GetValueAddress();
+    if (index < contents->InlineSize())
+        result = ContentIndex(contents, index);
     return result;
 }
 
@@ -896,10 +880,12 @@ PRCOffer::PRCOffer(AddInItem *record)
 ContentManager::ContentManager()
     : SmartData::SmartObject(), dirtyOfferCount(0), dirtyProgressCount(0), dirtyStatusCount(0),
       installedContentList(ECBase::ECDynArray<PRCInstalledContent *>(0)),
-      downloadingContentList(ECBase::ECDynArray<PRCDownloadingContent *>(0)), offersList(ECBase::ECDynArray<PRCOffer *>(0)),
-      purchaseOfferId(ECBase::ECString()), purchaseOfferTitle(ECBase::ECString()), purchaseOfferImage(ECBase::ECString()),
-      purchaseOfferDescription(ECBase::ECString()), purchaseAlreadyOwn(false), walletBalance(0), purchasePrice(0), entitlementQueryActive(false),
-      journalOfferListVisible(false), journalProgressListVisible(false), journalEnabledListVisible(false), field_0x1F0(0)
+      downloadingContentList(ECBase::ECDynArray<PRCDownloadingContent *>(0)),
+      offersList(ECBase::ECDynArray<PRCOffer *>(0)), purchaseOfferId(ECBase::ECString()),
+      purchaseOfferTitle(ECBase::ECString()), purchaseOfferImage(ECBase::ECString()),
+      purchaseOfferDescription(ECBase::ECString()), purchaseAlreadyOwn(false), walletBalance(0), purchasePrice(0),
+      entitlementQueryActive(false), journalOfferListVisible(false), journalProgressListVisible(false),
+      journalEnabledListVisible(false), field_0x1F0(0)
 {
     dirtyOfferCount.Set(0);
     dirtyProgressCount.Set(0);
@@ -974,13 +960,17 @@ void ContentManager::RegisterClass()
 
 // FUNCTION: 0x004AF720
 ContentManager::ContentManager(const ContentManager &other)
-    : SmartData::SmartObject(other), dirtyOfferCount(other.dirtyOfferCount), dirtyProgressCount(other.dirtyProgressCount),
-      dirtyStatusCount(other.dirtyStatusCount), installedContentList(other.installedContentList), downloadingContentList(other.downloadingContentList),
-      offersList(other.offersList), purchaseOfferId(other.purchaseOfferId), purchaseOfferTitle(other.purchaseOfferTitle),
-      purchaseOfferImage(other.purchaseOfferImage), purchaseOfferDescription(other.purchaseOfferDescription), purchaseAlreadyOwn(other.purchaseAlreadyOwn),
-      walletBalance(other.walletBalance), purchasePrice(other.purchasePrice), entitlementQueryActive(other.entitlementQueryActive),
-      journalOfferListVisible(other.journalOfferListVisible), journalProgressListVisible(other.journalProgressListVisible), journalEnabledListVisible(other.journalEnabledListVisible),
-      field_0x1EC(other.field_0x1EC), field_0x1F0(other.field_0x1F0)
+    : SmartData::SmartObject(other), dirtyOfferCount(other.dirtyOfferCount),
+      dirtyProgressCount(other.dirtyProgressCount), dirtyStatusCount(other.dirtyStatusCount),
+      installedContentList(other.installedContentList), downloadingContentList(other.downloadingContentList),
+      offersList(other.offersList), purchaseOfferId(other.purchaseOfferId),
+      purchaseOfferTitle(other.purchaseOfferTitle), purchaseOfferImage(other.purchaseOfferImage),
+      purchaseOfferDescription(other.purchaseOfferDescription), purchaseAlreadyOwn(other.purchaseAlreadyOwn),
+      walletBalance(other.walletBalance), purchasePrice(other.purchasePrice),
+      entitlementQueryActive(other.entitlementQueryActive), journalOfferListVisible(other.journalOfferListVisible),
+      journalProgressListVisible(other.journalProgressListVisible),
+      journalEnabledListVisible(other.journalEnabledListVisible), field_0x1EC(other.field_0x1EC),
+      field_0x1F0(other.field_0x1F0)
 {
 }
 
@@ -1371,7 +1361,7 @@ int ContentManager::ValidatePurchase()
         return 7;
     AddInsManager *addIns = GetEclipseGame()->GetAddInManager();
     ECDynArray<int> productIds(0);
-    __declspec(align(8)) AddInItem item;
+    AddInItem item;
     bool foundItem = false;
     for (unsigned i = 0; i < items->GetCount(); ++i)
     {
@@ -1509,8 +1499,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
 // FUNCTION: 0x004B1BC0 SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
 
 // FUNCTION: 0x004B1BF0
-template <>
-inline ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
+template <> inline ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     unsigned int value = Get();
