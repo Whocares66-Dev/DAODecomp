@@ -1390,9 +1390,9 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
     int count = data->GetInteger(2);
     int next = data->GetInteger(4);
     bool transition = data->GetFlag(4) == 1 || next != 0;
-    int length;
     if (!started)
     {
+        int length;
         if (!transition)
             length = owner->AnimationStepLength(anim);
         else
@@ -1456,10 +1456,9 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
     {
         switch (state)
         {
-        case 2: {
+        case 2:
             result = 1;
             return 1;
-        }
         case 1:
             if (count >= 0)
             {
@@ -1472,17 +1471,13 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                     data->SetInteger(3, 2);
                     data->SetInteger(0, target);
                     owner->Play(target, 1.0f, -2.0f, true);
-                    return result;
+                    break;
                 }
-                {
-                    (volatile int &)length = 1;
-                    return 1;
-                }
+                result = 1;
+                return 1;
             }
-            {
-                length = 2;
-                return (volatile int &)length;
-            }
+            result = 2;
+            break;
         case 0:
             if (!owner->deactivationPending)
             {
@@ -1500,7 +1495,7 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                         action->durationMs = action->elapsedMs + length * count;
                         data->SetInteger(0, next);
                         data->SetInteger(3, 1);
-                        return result;
+                        break;
                     }
                 }
                 else if (transition)
@@ -1508,14 +1503,14 @@ int CSSubActionHandler::PlayAnimation(SubAction *action, CCObject *owner)
                     data->SetInteger(0, next);
                     action->durationMs = action->elapsedMs + length;
                     data->SetInteger(3, 2);
-                    return result;
+                    break;
                 }
             }
             result = 1;
             break;
         default:
             result = -3;
-            return result;
+            break;
         }
     }
     return result;
