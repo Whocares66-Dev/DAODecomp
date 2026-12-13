@@ -314,7 +314,6 @@ template <> FixedArray<double>::FixedArray(unsigned int count)
 void MeleeRing::BuildPlaces()
 {
     static const unsigned int s_placesPerRing[1] = {40};
-    unsigned int i = 0;
     ClampRadius();
     ValidateCountIndex();
     radius = radius + 0.1f;
@@ -322,66 +321,53 @@ void MeleeRing::BuildPlaces()
     degreesPerPlace = 360.0f / count;
     corners.DeleteAllRaw();
     corners.Resize(count);
-    i = 0;
-    if (count > 0)
+    for (unsigned int i = 0; i < count; ++i)
     {
-        do
-        {
-            Vector3 *unit = &Vector3::UnitY()->xyz;
-            float r = radius;
+        Vector3 *unit = &Vector3::UnitY()->xyz;
+        float r = radius;
 
-            Math::Vector4f out;
-            Math::Vector4f *v =
-                Quaternion::RotateVector(&out, &Quaternion::FromYawPitchRoll(i * -degreesPerPlace, 0.0f, 0.0f), unit);
-            float vx = v->x;
-            float vy = v->y;
-            float vz = v->z;
-            Math::Vector4f tmp;
-            tmp.x = vx * r;
-            tmp.y = vy * r;
-            tmp.z = r * vz;
-            Math::Vector4f *p = new Math::Vector4f;
-            if (p != 0)
-            {
-                p->x = 0.0f;
-                p->y = 0.0f;
-                p->z = 0.0f;
-                p->v = tmp.v;
-            }
-            else
-            {
-                p = 0;
-            }
-            corners[i++] = p;
-        } while (i < count);
+        Math::Vector4f out;
+        Math::Vector4f *v =
+            Quaternion::RotateVector(&out, &Quaternion::FromYawPitchRoll(i * -degreesPerPlace, 0.0f, 0.0f), unit);
+        Math::Vector4f tmp(v->x * r, v->y * r, r * v->z);
+        Math::Vector4f *p = new Math::Vector4f;
+        if (p != 0)
+        {
+            p->x = 0.0f;
+            p->y = 0.0f;
+            p->z = 0.0f;
+            p->v = tmp.v;
+        }
+        else
+        {
+            p = 0;
+        }
+        corners[i] = p;
     }
     places.DeleteAllRaw();
     places.Resize(count);
     unsigned int j = 0;
-    unsigned int last = count - 1;
-    if (last != 0)
+    const unsigned int last = count - 1;
+    for (; j < last; ++j)
     {
-        do
+        Place *pl;
+        void *memory = ::operator new(sizeof(Place));
+        if (memory != 0)
         {
-            Place *pl;
-            void *memory = ::operator new(sizeof(Place));
-            if (memory != 0)
-            {
-                pl = new (memory) Place;
-                pl->lowCorner = j;
-                pl->highCorner = j + 1;
-                pl->disabled = false;
-                pl->nearOnly = false;
-                pl->bodyMarginId = 0xffffffff;
-                pl->claimId = 0xffffffff;
-                pl->claimMarginId = 0xffffffff;
-            }
-            else
-            {
-                pl = 0;
-            }
-            places[j++] = pl;
-        } while (j < last);
+            pl = new (memory) Place;
+            pl->lowCorner = j;
+            pl->highCorner = j + 1;
+            pl->disabled = false;
+            pl->nearOnly = false;
+            pl->bodyMarginId = 0xffffffff;
+            pl->claimId = 0xffffffff;
+            pl->claimMarginId = 0xffffffff;
+        }
+        else
+        {
+            pl = 0;
+        }
+        places[j] = pl;
     }
     Place *pl;
     void *__restrict memory = ::operator new(sizeof(Place));
