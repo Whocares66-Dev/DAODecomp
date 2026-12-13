@@ -9,6 +9,7 @@
 #include "SaveGame.h"
 #include "Gff4/Block.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 #include "M2DA.h"
 #include "ECResMan/NameList.h"
 #include "ECResMan/ResMan.h"
@@ -193,7 +194,7 @@ int CSAreaList::LoadAreas()
     Gff4::BlockRef block = save->GetAreaStruct(name, false);
     if (block.block != 0)
     {
-        id = block.GetRawDword(0x17, id);
+        id = block.GetRawDword(Gff4::FieldId::ObjectID, id);
     }
     CCArea *area = g_clientExoApp->GetAreaById(id);
     if (area != 0)
@@ -240,10 +241,9 @@ static inline void ResolveListElement(Gff4::GenericBlockRef &element, Gff4::Bloc
 // written through its out pointer), copied into a BlockRef.
 static inline void CopyRef(Gff4::BlockRef &to, const Gff4::BlockRef *from)
 {
-    const Gff4::BlockRef &source = *from;
-    Gff4::Block *block = source.block;
-    unsigned int blockOffset = source.blockOffset;
-    unsigned int offset = source.offset;
+    Gff4::Block *block = from->block;
+    unsigned int blockOffset = from->blockOffset;
+    unsigned int offset = from->offset;
     to.block = block;
     to.blockOffset = blockOffset;
     to.offset = offset;
@@ -258,15 +258,14 @@ void CSAreaList::PrepareSaveStructs()
     SaveGame *saveGame = g_clientExoApp->saveGame;
     BlockRef root = saveGame->GetRootStruct();
     BlockRef genericList;
-    root.GetGenericListField(&genericList, 0x3e81);
+    root.GetGenericListField(&genericList, Gff4::FieldId::SavegameAreaList);
     BlockRef structList;
-    root.GetStructListField(&structList, 0x3e81);
+    root.GetStructListField(&structList, Gff4::FieldId::SavegameAreaList);
     ECBase::ECDynArray<ECString> saved(0);
     ECBase::ECDynArray<ECString> added(0);
     for (unsigned i = 0; i < entries.size(); ++i)
     {
-        Entry *entry = &entries[i];
-        CCArea *area = g_clientExoApp->GetAreaById(entry->id);
+        CCArea *area = g_clientExoApp->GetAreaById(entries[i].id);
         if (area)
         {
             ECString name(area->GetResRef().ToCString());
@@ -278,11 +277,11 @@ void CSAreaList::PrepareSaveStructs()
         }
     }
 
-    unsigned savedCount = saved.size();
-    unsigned addedCount = added.size();
+    const unsigned savedCount = saved.size();
+    const unsigned addedCount = added.size();
     for (unsigned i = 0; i < savedCount; ++i)
     {
-        ECString name(i < saved.size() ? saved[i] : ECBase::ECDynArray<ECString>::s_default);
+        ECString name(saved[i]);
         if (genericList.block)
         {
             unsigned j = 0;
@@ -294,7 +293,7 @@ void CSAreaList::PrepareSaveStructs()
                 {
                     Gff4::GenericBlockRef element = genericList.GetGenericListElement(j);
                     ResolveListElement(element, record);
-                    if (record.block && name == record.GetWideStringPointer(1, 0))
+                    if (record.block && name == record.GetWideStringPointer(Gff4::FieldId::Tag, 0))
                     {
                         genericList.RemoveListElement(j);
                         --j;
@@ -308,7 +307,7 @@ void CSAreaList::PrepareSaveStructs()
             {
                 BlockRef record;
                 structList.GetStructListElement(&record, j);
-                if (record.block && name == record.GetWideStringPointer(1, 0))
+                if (record.block && name == record.GetWideStringPointer(Gff4::FieldId::Tag, 0))
                 {
                     structList.RemoveListElement(j);
                     --j;
@@ -330,8 +329,7 @@ void CSAreaList::PrepareSaveStructs()
     }
     for (unsigned i = 0; i < entries.size(); ++i)
     {
-        Entry *entry = &entries[i];
-        CCArea *area = g_clientExoApp->GetAreaById(entry->id);
+        CCArea *area = g_clientExoApp->GetAreaById(entries[i].id);
         if (area)
         {
             BlockRef record(0, 0, 0);
@@ -349,7 +347,7 @@ void CSAreaList::PrepareSaveStructs()
             }
             ECString name(area->GetResRef().ToCString());
             const wchar_t *text = name.c_str();
-            record.SetWideString(1, &text);
+            record.SetWideString(Gff4::FieldId::Tag, &text);
         }
     }
 }
