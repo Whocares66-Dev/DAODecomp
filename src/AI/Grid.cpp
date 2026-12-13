@@ -350,14 +350,12 @@ void Pathfinding::Grid::SetCellKind(int row, int column, unsigned char kind)
 bool Pathfinding::Grid::HasOpenCellInBox(Math::Vector4f *boxMin, Math::Vector4f *boxMax, float margin,
                                          float heightTolerance)
 {
-    Math::Vector4f lo;
-    lo.v = boxMin->v;
-    lo.x = lo.x - margin;
-    lo.y = lo.y - margin;
-    Math::Vector4f hi;
-    hi.v = boxMax->v;
-    hi.x = hi.x + margin;
-    hi.y = hi.y + margin;
+    Math::Vector4f lo(boxMin->v);
+    lo.x -= margin;
+    lo.y -= margin;
+    Math::Vector4f hi(boxMax->v);
+    hi.x += margin;
+    hi.y += margin;
 
     int row = RowOfPoint(lo);
     int maxRow = rows;
