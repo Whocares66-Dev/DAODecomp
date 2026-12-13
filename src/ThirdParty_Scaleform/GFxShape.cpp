@@ -143,64 +143,64 @@ GFxPathAllocator::GFxPathAllocator(UInt pageSizeArg)
 // FUNCTION: 0x00944880
 GFxPathAllocator::~GFxPathAllocator()
 {
-    for (Page *curPageVar = pFirstPage; curPageVar;)
+    for (Page *page = pFirstPage; page;)
     {
-        Page *nextPageVar = curPageVar->pNext;
-        GFREE(curPageVar);
-        curPageVar = nextPageVar;
+        Page *next = page->pNext;
+        GFREE(page);
+        page = next;
     }
 }
 
 // FUNCTION: 0x009448A0
 UByte *GFxPathAllocator::AllocMemoryBlock(UInt32 sizeForCurrentPageArg, UInt32 sizeInNewPageArg)
 {
-    UInt sizeVar = sizeInNewPageArg;
-    UInt freeBytesVar = FreeBytes;
+    UInt size = sizeInNewPageArg;
+    UInt freeBytes = FreeBytes;
     if (pLastPage == NULL || FreeBytes < sizeForCurrentPageArg)
     {
-        freeBytesVar = sizeVar > DefaultPageSize ? sizeVar : DefaultPageSize;
-        Page *newPageVar = static_cast<Page *>(GALLOC(sizeof(Page) + freeBytesVar));
+        freeBytes = size > DefaultPageSize ? size : DefaultPageSize;
+        Page *newPage = static_cast<Page *>(GALLOC(sizeof(Page) + freeBytes));
 #ifdef GFC_BUILD_DEBUG
-        memset(newPageVar, 0xba, sizeof(Page) + freeBytesVar);
+        memset(newPage, 0xba, sizeof(Page) + freeBytes);
 #endif
-        newPageVar->pNext = NULL;
-        newPageVar->PageSize = freeBytesVar;
+        newPage->pNext = NULL;
+        newPage->PageSize = freeBytes;
         if (pLastPage)
         {
-            pLastPage->pNext = newPageVar;
+            pLastPage->pNext = newPage;
 
-            pLastPage->PageSize = pLastPage->PageSize - FreeBytes;
+            pLastPage->PageSize -= FreeBytes;
         }
-        pLastPage = newPageVar;
+        pLastPage = newPage;
         if (!pFirstPage)
-            pFirstPage = newPageVar;
+            pFirstPage = newPage;
     }
     else
     {
-        sizeVar = sizeForCurrentPageArg;
+        size = sizeForCurrentPageArg;
     }
 
-    UByte *trVar = pLastPage->GetBufferPtr(freeBytesVar);
+    UByte *block = pLastPage->GetBufferPtr(freeBytes);
 #ifdef GFC_BUILD_DEBUG
-    memset(trVar, 0xcc, sizeVar);
+    memset(block, 0xcc, size);
 #endif
-    FreeBytes = (UInt16)(freeBytesVar - sizeVar);
+    FreeBytes = UInt16(freeBytes - size);
 
-    return trVar;
+    return block;
 }
 
 // FUNCTION: 0x00944920
 bool GFxPathAllocator::ReallocLastBlock(UByte *trArg, UInt32 oldSizeArg, UInt32 newSizeArg)
 {
     GASSERT(newSizeArg <= oldSizeArg);
-    if (newSizeArg < oldSizeArg && pLastPage && IsInPage(pLastPage, trArg))
+    if (newSizeArg < oldSizeArg && pLastPage && pLastPage->Contains(trArg))
     {
-        UPInt offVar = trArg - pLastPage->GetBufferPtr();
-        if (pLastPage->PageSize - (offVar + oldSizeArg) == FreeBytes)
+        UPInt offset = trArg - pLastPage->GetBufferPtr();
+        if (pLastPage->PageSize - (offset + oldSizeArg) == FreeBytes)
         {
-            UPInt newFreeBytesVar = pLastPage->PageSize - (offVar + newSizeArg);
-            if (newFreeBytesVar < 65536)
-                FreeBytes = UInt16(newFreeBytesVar);
+            UPInt newFreeBytes = pLastPage->PageSize - (offset + newSizeArg);
+            if (newFreeBytes < 65536)
+                FreeBytes = UInt16(newFreeBytes);
         }
     }
     return false;
@@ -877,14 +877,14 @@ GFxPathData::PathsIterator::PathsIterator(const GFxShapeBase *pdef)
 // FUNCTION: 0x00945E70
 void GFxPathData::PathsIterator::CheckPage()
 {
-    const void *pageVar = GFxPathAllocator::GetPagePtr(Paths.pPaths, Paths.PathsPageOffset);
-    if (!GFxPathAllocator::IsInPage(pageVar, CurPathsPtr))
+    const GFxPathAllocator::Page *page = GFxPathAllocator::GetPagePtr(Paths.pPaths, Paths.PathsPageOffset);
+    if (!page->Contains(CurPathsPtr))
     {
-        const void *nextPageVar;
-        if ((nextPageVar = GFxPathAllocator::GetNextPage(pageVar, &CurPathsPtr)) != NULL)
+        const GFxPathAllocator::Page *next = page->NextPage(&CurPathsPtr);
+        if (next)
         {
             Paths.pPaths = CurPathsPtr;
-            Paths.PathsPageOffset = GFxPathAllocator::GetPageOffset(nextPageVar, CurPathsPtr);
+            Paths.PathsPageOffset = next->GetOffset(CurPathsPtr);
         }
     }
 }

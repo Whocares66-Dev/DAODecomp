@@ -94,31 +94,57 @@ class GFxPathAllocator : public GNewOverrideBase
     };
 
   private:
+    friend class GFxPathData;
+
     struct Page
     {
         Page *pNext;
         UInt32 PageSize;
 
+        // Each allocation stores its path bytes immediately after the page header.
         UByte *GetBufferPtr()
         {
-            return ((UByte *)(&PageSize + 1));
-        }
-        UByte *GetBufferPtr(UInt freeBytesArg)
-        {
-            return ((UByte *)(&PageSize + 1)) + PageSize - freeBytesArg;
+            return reinterpret_cast<UByte *>(this + 1);
         }
         const UByte *GetBufferPtr() const
         {
-            return ((UByte *)(&PageSize + 1));
+            return reinterpret_cast<const UByte *>(this + 1);
         }
-        const UByte *GetBufferPtr(UInt freeBytesArg) const
+        UByte *GetBufferPtr(UInt freeBytes)
         {
-            return ((UByte *)(&PageSize + 1)) + PageSize - freeBytesArg;
+            return GetBufferPtr() + PageSize - freeBytes;
+        }
+        // PathsPageOffset is measured from the start of the page header.
+        UInt16 GetOffset(const UByte *path) const
+        {
+            GASSERT(path - GetBufferPtr() + sizeof(Page) < 65536);
+            return UInt16(path - GetBufferPtr() + sizeof(Page));
+        }
+        const Page *NextPage(const UByte **path) const
+        {
+            GASSERT(path);
+            const Page *next = pNext;
+            if (next)
+                *path = next->GetBufferPtr();
+            else
+                *path = NULL;
+            return next;
+        }
+        bool Contains(const UByte *path) const
+        {
+            GASSERT(path);
+            return path - GetBufferPtr() < SInt(PageSize);
         }
     };
+
     Page *pFirstPage, *pLastPage;
     UInt16 FreeBytes;
     UInt16 DefaultPageSize;
+
+    static const Page *GetPagePtr(const UByte *path, UInt16 offset)
+    {
+        return reinterpret_cast<const Page *>(path - offset);
+    }
 
   public:
     GFxPathAllocator(UInt pageSize = Default_PageBufferSize);
@@ -129,38 +155,9 @@ class GFxPathAllocator : public GNewOverrideBase
     UByte *AllocMemoryBlock(UInt32 sizeForCurrentPage, UInt32 sizeInNewPage);
     bool ReallocLastBlock(UByte *ptr, UInt32 oldSize, UInt32 newSize);
     void SetDefaultPageSize(UInt dps);
-    UInt16 GetPageOffset(const UByte *trArg) const
+    UInt16 GetPageOffset(const UByte *path) const
     {
-        GASSERT(trArg - (const UByte *)pLastPage >= 0 && trArg - (const UByte *)pLastPage < 65536);
-        return (UInt16)(trArg - (const UByte *)pLastPage);
-    }
-
-    static UInt16 GetPageOffset(const void *pageArg, const UByte *trArg)
-    {
-        const Page *pVar = (const Page *)pageArg;
-        GASSERT(trArg - (const UByte *)pVar >= 0 && trArg - (const UByte *)pVar < 65536);
-        return (UInt16)(trArg - (const UByte *)pVar);
-    }
-    static const void *GetPagePtr(const UByte *initialPtrArg, UInt16 offtopageArg)
-    {
-        return initialPtrArg - offtopageArg;
-    }
-    static bool IsInPage(const void *pageArg, const UByte *trArg)
-    {
-        GASSERT(pageArg && trArg);
-        const Page *pVar = (const Page *)pageArg;
-        return (trArg - (const UByte *)(&pVar->PageSize + 1)) < (SInt)pVar->PageSize;
-    }
-    static const void *GetNextPage(const void *pageArg, const UByte **dataArg)
-    {
-        GASSERT(pageArg && dataArg);
-        const Page *pVar = (const Page *)pageArg;
-        pVar = pVar->pNext;
-        if (pVar)
-            *dataArg = pVar->GetBufferPtr();
-        else
-            *dataArg = NULL;
-        return pVar;
+        return pLastPage->GetOffset(path);
     }
 };
 
