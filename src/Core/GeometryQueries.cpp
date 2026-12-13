@@ -70,8 +70,7 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
     Math::Vector4f direction(_mm_sub_ps(_mm_load_ps(&end->x), start->v));
     Math::Vector4f offset;
     offset.v = _mm_sub_ps(start->v, center->v);
-    Math::Vector4f startOrScaled;
-    startOrScaled.v = start->v;
+    Math::Vector4f startOrScaled(start->v);
 
     float a = direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
     float b = offset.y * direction.y + offset.x * direction.x + offset.z * direction.z;
@@ -100,13 +99,9 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
     if (discriminant > zero)
     {
         int hitCount = 2;
-        struct
-        {
-            float parameter;
-        } roots;
-        const float squareRoot = (sqrt(static_cast<double>(discriminant)));
-        roots.parameter = (squareRoot - b) / (2.0f * a);
-        if (!(roots.parameter >= zero && roots.parameter <= one))
+        const float squareRoot = sqrt(static_cast<double>(discriminant));
+        float parameter = (squareRoot - b) / (2.0f * a);
+        if (!(parameter >= zero && parameter <= one))
         {
             hitCount = 1;
         }
@@ -115,22 +110,22 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
             Vector3f product;
             const F32vec4 base = _mm_load_ps(&startOrScaled.x);
             const volatile Math::Vector4f &step = direction;
-            product.x = step.x * roots.parameter;
-            product.y = step.y * roots.parameter;
-            product.z = direction.z * roots.parameter;
+            product.x = step.x * parameter;
+            product.y = step.y * parameter;
+            product.z = direction.z * parameter;
             out1->v = _mm_add_ps(base, product.simd);
         }
-        roots.parameter = (-b - squareRoot) / (2.0f * a);
-        if (roots.parameter >= zero && roots.parameter <= one)
+        parameter = (-b - squareRoot) / (2.0f * a);
+        if (parameter >= zero && parameter <= one)
         {
             if (hitCount == 2)
             {
-                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, roots.parameter);
+                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, parameter);
                 out2->v = _mm_add_ps(start->v, scaled->v);
             }
             else
             {
-                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, roots.parameter);
+                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, parameter);
                 out1->v = _mm_add_ps(scaled->v, start->v);
             }
         }
