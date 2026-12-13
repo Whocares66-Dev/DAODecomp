@@ -191,6 +191,11 @@ EC::TileFade::~TileFade() throw()
 
 namespace EC
 {
+static inline float MinimumDetailDistance(double distance, float minimum)
+{
+    return static_cast<float>(distance < minimum ? minimum : distance);
+}
+
 // FUNCTION: 0x005CBD00
 void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
 {
@@ -199,27 +204,19 @@ void ChunkTile::SetBounds(const Math::Vector4f *sphere, float radius)
     radiusSq = radius * radius;
 
     const double switchRatio = 0.777f;
-    double switchDistance = radius / switchRatio;
-    if (switchDistance < 80.0f)
-    {
-        switchDistance = 80.0f;
-    }
-    detailSwitchDistance = static_cast<float>(switchDistance);
+    const double switchDistance = radius / switchRatio;
+    detailSwitchDistance = MinimumDetailDistance(switchDistance, 80.0f);
 
     const float blockingDistance = radius / 0.577f;
     blockingDetailDistanceSq = Sq(blockingDistance > 15.0f ? 15.0f : blockingDistance);
 
     const double hysteresisRatio = 0.1f;
-    double hysteresis = radius * hysteresisRatio;
-    if (10.0f < hysteresis)
-    {
-        hysteresis = 10.0f;
-    }
-    detailSwitchHysteresis = static_cast<float>(hysteresis);
+    const double hysteresis = radius * hysteresisRatio;
+    detailSwitchHysteresis = static_cast<float>(hysteresis > 10.0f ? 10.0f : hysteresis);
 
     const double farRatio = 0.05241f;
     const double farDistance = radius / farRatio;
-    unk2B4 = static_cast<float>(farDistance < 160.0f ? 160.0f : farDistance);
+    unk2B4 = MinimumDetailDistance(farDistance, 160.0f);
 }
 
 } // namespace EC
@@ -471,30 +468,25 @@ namespace EC
 // FUNCTION: 0x005CC770
 void ChunkTile::RemoveOtherDetailModels(ChunkManager *layout)
 {
-    ChunkManager *lay = layout;
-    int level = 0;
-    Graphics::IBaseObject **slot = detail;
-    for (; level < 2; ++level)
+    for (int level = 0; level < 2; ++level)
     {
-        if (level != currentDetail && *slot != 0)
+        Graphics::IBaseObject *&model = detail[level];
+        if (level != currentDetail && model != 0)
         {
-            Graphics::ISceneInstance *scene = lay->scene;
-            scene->RemoveObject(*slot, 0);
-            if (*slot != 0)
-            {
-                delete *slot;
-            }
-            *slot = 0;
+            Graphics::ISceneInstance *scene = layout->scene;
+            scene->RemoveObject(model, 0);
+            ReleaseModel(model);
+            model = 0;
             ownerChunk->ReleaseDetailRef(level);
         }
-        ++slot;
     }
 }
 
-} // namespace EC
-
-namespace EC
+static inline bool CanFadeNode(Graphics::IRenderableNode *node)
 {
+    return node->GetMaterialInstance() != 0 && node->GetKind() == 1;
+}
+
 // FUNCTION: 0x005CC7D0
 void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, bool depthBias)
 {
@@ -504,23 +496,25 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
     }
     ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes =
         *static_cast<GraphicsStructures::Object *>(model)->GetRenderableNodes();
+    const int fadeMode = 5;
+    const unsigned fadeFlag = 0x20;
     const float bias = depthBias ? -0.00001f : 0.0f;
-    const float distance = fabsf(opacity - 1.0f);
-    if (!(distance < 0.001f))
+    const float distanceFromOpaque = fabsf(opacity - 1.0f);
+    if (!(distanceFromOpaque < 0.001f))
     {
         for (unsigned index = 0; index < nodes.size(); index = static_cast<volatile unsigned &>(index) + 1)
         {
             Graphics::IRenderableNode *node = nodes[index];
-            if (node->GetMaterialInstance() != 0 && node->GetKind() == 1)
+            if (CanFadeNode(node))
             {
                 Graphics::MaterialStateOverride &state = node->GetMaterialInstance()->stateOverride;
-                if (!state.SetMaterialOpacity(5, opacity))
+                if (!state.SetMaterialOpacity(fadeMode, opacity))
                 {
                     if (!state.IsIdle())
                     {
                         continue;
                     }
-                    state.Reset(5);
+                    state.Reset(fadeMode);
                     state.AddState(0xb, 1);
                     int biasBits;
                     memcpy(&biasBits, &bias, sizeof(biasBits));
@@ -529,9 +523,9 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
                     state.AddState(6, 0xd);
                     state.AddState(0, 1);
                     state.AddState(3, 0);
-                    state.SetMaterialOpacity(5, opacity);
+                    state.SetMaterialOpacity(fadeMode, opacity);
                 }
-                node->SetRenderFlag(0x20, true);
+                node->SetRenderFlag(fadeFlag, true);
             }
         }
     }
@@ -540,14 +534,14 @@ void ChunkTile::SetModelOpacity(Graphics::IBaseObject *model, float opacity, boo
         for (unsigned index = 0; index < nodes.size(); ++index)
         {
             Graphics::IRenderableNode *node = nodes[index];
-            if (node->GetMaterialInstance() != 0 && node->GetKind() == 1)
+            if (CanFadeNode(node))
             {
                 Graphics::MaterialStateOverride &state = node->GetMaterialInstance()->stateOverride;
-                if (state.mode == 5)
+                if (state.mode == fadeMode)
                 {
                     state.End();
                 }
-                node->SetRenderFlag(0x20, false);
+                node->SetRenderFlag(fadeFlag, false);
             }
         }
     }
@@ -579,7 +573,7 @@ void ChunkTile::PlaceModel(Graphics::IBaseObject *model, ChunkManager *layout, b
             // VC8 compares at x87 precision and squares a single-precision distance.
             const double distance = farDistance;
             const double scaled = distance * 1.1f;
-            detailSwitchDistance = static_cast<float>(scaled < minimum ? minimum : scaled);
+            detailSwitchDistance = MinimumDetailDistance(scaled, minimum);
             blockingDetailDistanceSq = Sq(static_cast<float>(distance));
         }
     }
@@ -1084,30 +1078,25 @@ inline void EC::CExteriorChunk::Update(float dt, IAreaLayout *layout)
     ChunkTile **begin;
     ChunkTile **end;
     chunks.GetRange(&begin, &end);
-    ChunkTile **tile = begin;
-    if (tile < end)
+    for (ChunkTile **tile = begin; tile < end; ++tile)
     {
-        do
-        {
-            (*tile)->Update(dt, &position, manager);
-            (*tile)->CollectModels(objects);
-            ++tile;
-        } while (tile < end);
+        (*tile)->Update(dt, &position, manager);
+        (*tile)->CollectModels(objects);
     }
 }
 
 // FUNCTION: 0x005CE4C0
-inline void EC::CExteriorChunk::Unload(IAreaLayout *layout, int flag)
+inline void EC::CExteriorChunk::Unload(IAreaLayout *layout, int coarseOnly)
 {
     ChunkManager *area = static_cast<ChunkManager *>(layout);
-    if (static_cast<unsigned char>(flag))
+    if ((coarseOnly & 0xff) != 0)
     {
         for (unsigned i = 0; i < chunks.size(); ++i)
         {
             chunks[i]->DropToCoarseDetail(area);
         }
-        goto done;
     }
+    else
     {
         for (unsigned i = 0; i < chunks.size(); ++i)
         {
@@ -1115,50 +1104,46 @@ inline void EC::CExteriorChunk::Unload(IAreaLayout *layout, int flag)
             chunks[i]->RemoveOtherDetailModels(area);
             delete chunks[i];
         }
-    }
-    chunks.Clear(false);
-    loadState = 2;
-    if (roomId == -3)
-    {
-        for (unsigned i = 0; i < sceneObjects.size(); ++i)
+        chunks.Clear(false);
+        loadState = 2;
+        if (roomId == -3)
         {
-            area->scene->RemoveObject(sceneObjects[i], false);
-            delete sceneObjects[i];
+            for (unsigned i = 0; i < sceneObjects.size(); ++i)
+            {
+                area->scene->RemoveObject(sceneObjects[i], false);
+                delete sceneObjects[i];
+            }
+            sceneObjects.Clear(false);
         }
-        sceneObjects.Clear(false);
         if (roomId != -3)
-            goto rim;
-    }
-    else
-    {
-    rim:
-        for (int k = 0; k < 2; k++)
         {
-            ECResMan::Manager()->ReleaseRim(detailNames[k] + L".rim");
+            for (int k = 0; k < 2; k++)
+            {
+                ECResMan::Manager()->ReleaseRim(detailNames[k] + L".rim");
+            }
         }
-    }
-    if (collisionTreeForest != 0)
-    {
-        Renderer::EclipseUmbraScene *sc = area->scene->umbraScene;
-        sc->RemoveNode(collisionTreeForest);
-        area->scene->umbraScene->RemoveNode(plainTreeForest);
-        collisionTreeForest->DeleteAllInstances();
         if (collisionTreeForest != 0)
         {
-            delete collisionTreeForest;
+            Renderer::EclipseUmbraScene *sc = area->scene->umbraScene;
+            sc->RemoveNode(collisionTreeForest);
+            area->scene->umbraScene->RemoveNode(plainTreeForest);
+            collisionTreeForest->DeleteAllInstances();
+            if (collisionTreeForest != 0)
+            {
+                delete collisionTreeForest;
+            }
+            collisionTreeForest = 0;
         }
-        collisionTreeForest = 0;
-    }
-    if (plainTreeForest != 0)
-    {
-        plainTreeForest->DeleteAllInstances();
         if (plainTreeForest != 0)
         {
-            delete plainTreeForest;
+            plainTreeForest->DeleteAllInstances();
+            if (plainTreeForest != 0)
+            {
+                delete plainTreeForest;
+            }
+            plainTreeForest = 0;
         }
-        plainTreeForest = 0;
     }
-done:
     sceneObjects.Clear(false);
 }
 
