@@ -83,6 +83,11 @@ static inline void SetByteFieldById(Gff4::FlatRef *out, unsigned int id, const u
     out->SetByteField(FindTemplateField(out, id), &v);
 }
 
+static inline void SetNumericByteFieldById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
+{
+    SetByteFieldById(out, id, static_cast<unsigned char>(value));
+}
+
 static inline void SetVectorFieldById(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
 {
     out->SetVector4Field(FindTemplateField(out, id), v);
@@ -94,24 +99,24 @@ static inline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBase::ECSt
 }
 
 // Points a prototype at the parsed vertex (xyz floats) and triangle (3 indices) lists for cooking.
-static __forceinline void SetCookSource(Physics::ConvexShapePrototype &shape, std::vector<float> *vertices,
-                                        std::vector<unsigned> *indices)
+static __forceinline void SetCookSource(Physics::ConvexShapePrototype &shape, std::vector<float> &vertices,
+                                        std::vector<unsigned> &indices)
 {
-    shape.triangles = &(*indices)[0];
-    shape.points = &(*vertices)[0];
-    shape.numVertices = vertices->size() / 3;
-    shape.numTriangles = indices->size() / 3;
+    shape.triangles = &indices[0];
+    shape.points = &vertices[0];
+    shape.numVertices = vertices.size() / 3;
+    shape.numTriangles = indices.size() / 3;
     shape.pointStrideBytes = 3 * sizeof(float);
     shape.triangleIndexStride = sizeof(unsigned);
 }
 
-static __forceinline void SetCookSource(Physics::MeshShapePrototype &shape, std::vector<float> *vertices,
-                                        std::vector<unsigned> *indices)
+static __forceinline void SetCookSource(Physics::MeshShapePrototype &shape, std::vector<float> &vertices,
+                                        std::vector<unsigned> &indices)
 {
-    shape.triangleIndices = &(*indices)[0];
-    shape.vertices = &(*vertices)[0];
-    shape.vertexCount = vertices->size() / 3;
-    shape.triangleCount = indices->size() / 3;
+    shape.triangleIndices = &indices[0];
+    shape.vertices = &vertices[0];
+    shape.vertexCount = vertices.size() / 3;
+    shape.triangleCount = indices.size() / 3;
     shape.vertexStrideBytes = 3 * sizeof(float);
     shape.indexSizeBytes = sizeof(unsigned);
 }
@@ -771,8 +776,6 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
                                                                                 float heightFieldExtent)
 {
     using namespace Physics;
-    std::vector<float> *vertices = vertexList;
-    std::vector<unsigned> *indices = indexList;
     MemoryStream *stream = new MemoryStream;
     if (!stream)
         return 0;
@@ -780,7 +783,7 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
     if (convex)
     {
         ConvexShapePrototype shape;
-        SetCookSource(shape, vertices, indices);
+        SetCookSource(shape, *vertexList, *indexList);
         PhysicsManager::Get()->CookConvexMesh(&shape, stream);
         shape.triangles = 0;
         shape.points = 0;
@@ -791,7 +794,7 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
     else
     {
         MeshShapePrototype shape;
-        SetCookSource(shape, vertices, indices);
+        SetCookSource(shape, *vertexList, *indexList);
         if (heightFieldAxis)
         {
             shape.hasHeightFieldAxis = true;
@@ -1657,24 +1660,24 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node
 {
     out->SetStringField(Gff4::FieldId::MMHName, &node->GetAttribute(L"Name", g_emptyString));
     ECBase::ECString material(node->GetAttribute(L"SoundMaterialType", g_emptyString));
-    unsigned char value = static_cast<unsigned char>(material.WideToLong());
-    SetByteFieldById(out, Gff4::FieldId::MMHNodeSoundMaterial, value);
+    const int value = material.WideToLong();
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeSoundMaterial, value);
     if (flag)
     {
-        ECBase::ECString *indexAttr = &node->GetAttribute(L"Index", g_emptyString);
-        ECBase::ECString *boneAttr = &node->GetAttribute(L"BoneIndex", g_emptyString);
+        const ECBase::ECString &indexAttr = node->GetAttribute(L"Index", g_emptyString);
+        const ECBase::ECString &boneAttr = node->GetAttribute(L"BoneIndex", g_emptyString);
         unsigned int idx = -1;
-        if (!indexAttr->empty())
+        if (!indexAttr.empty())
         {
-            idx = indexAttr->WideToLongSigned();
+            idx = indexAttr.WideToLongSigned();
             unsigned int n = idx + 1;
             if (n <= boneIndexCount)
                 n = boneIndexCount;
             boneIndexCount = n;
         }
-        if (!boneAttr->empty())
+        if (!boneAttr.empty())
         {
-            idx = boneAttr->WideToLongSigned();
+            idx = boneAttr.WideToLongSigned();
             unsigned int n = idx + 1;
             if (n <= boneIndexCount)
                 n = boneIndexCount;
@@ -1723,13 +1726,12 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeLight(XML_Document_Node 
                       node->GetAttribute(L"IntensityPeriodDelta", g_emptyString).WideToFloat());
     SetByteFieldById(out, Gff4::FieldId::MMHNodePointLightIsStatic,
                      flag ? true : node->GetAttribute(L"IsStatic", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(
-        out, Gff4::FieldId::MMHNodeLightAffectDomain,
-        static_cast<unsigned char>(node->GetAttribute(L"AffectsDomain", g_emptyString).WideToLongSigned()));
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeLightAffectDomain,
+                            node->GetAttribute(L"AffectsDomain", g_emptyString).WideToLongSigned());
     SetByteFieldById(out, Gff4::FieldId::MMHUseVariationTint,
                      node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, Gff4::FieldId::MMHNodeLightVersion,
-                     static_cast<unsigned char>(node->GetAttribute(L"Version", g_emptyString).WideToLongSigned()));
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeLightVersion,
+                            node->GetAttribute(L"Version", g_emptyString).WideToLongSigned());
     ECBase::ECString *occ = &node->GetAttribute(L"CanBeOccluded", g_emptyString);
     if (occ->size() == 0)
     {
@@ -1830,8 +1832,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
                       ParseOrientationBehavior(&node->GetAttribute(L"OrientationBehaviour", g_emptyString)));
     SetDwordFieldById(out, Gff4::FieldId::MMHNodeEmitParticleInheritance,
                       ParseParticleInheritance(&node->GetAttribute(L"ParticleInheritance", g_emptyString)));
-    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitType,
-                     static_cast<unsigned char>(ParseEmitterType(&node->GetAttribute(L"EmitterType", g_emptyString))));
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeEmitType,
+                            ParseEmitterType(&node->GetAttribute(L"EmitterType", g_emptyString)));
 
     SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitOptionsBirthrateInParticlesPerMeter,
                      node->GetAttribute(L"BirthrateInParticlesPerMeter", g_emptyString).WideToLongSigned() != 0);
@@ -1872,8 +1874,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
                      node->GetAttribute(L"IgnoreDistortion", g_emptyString).WideToLongSigned() != 0);
     SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitCanParticlesSplat,
                      node->GetAttribute(L"SplatEmitter", g_emptyString).WideToLongSigned() != 0);
-    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitLod,
-                     static_cast<unsigned char>(node->GetAttribute(L"LOD", g_emptyString).WideToLongSigned()));
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeEmitLod,
+                            node->GetAttribute(L"LOD", g_emptyString).WideToLongSigned());
 
     Math::Vector4f axis(0.0f, 0.0f, 0.0f);
     ParseVector3Text(GetAttr(node, L"MeshParticleUpAxis", L"0 0 1"), &axis.x);
@@ -1923,9 +1925,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
 
     SetFloatFieldById(out, Gff4::FieldId::MMHFlipbookFramesPerSecond,
                       node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat());
-    SetByteFieldById(out, Gff4::FieldId::MMHEmitterFlipbookType, static_cast<unsigned char>(flipType));
-    SetByteFieldById(out, Gff4::FieldId::MMHFlipbookRows, static_cast<unsigned char>(rows));
-    SetByteFieldById(out, Gff4::FieldId::MMHFlipbookColumns, static_cast<unsigned char>(columns));
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHEmitterFlipbookType, flipType);
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHFlipbookRows, rows);
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHFlipbookColumns, columns);
     SetByteFieldById(out, Gff4::FieldId::MMHFlipbookRandomStartFrame,
                      node->GetAttribute(L"RandomStartFrame", g_emptyString).WideToLong() != 0);
     out->SetStringField(Gff4::FieldId::MMHNodeEmitUserParamName, &node->GetAttribute(L"UserParamName", g_emptyString));
@@ -1959,11 +1961,11 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle(XML_Document_N
             out->GetTemplateView(&t)->FindFieldById(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier), color);
     }
     unsigned int flip = ParseFlipbookType(&node->GetAttribute(L"FlipbookType", g_emptyString));
-    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType, static_cast<unsigned char>(flip));
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookType, flip);
     int rows = node->GetAttribute(L"FlipbookRows", g_emptyString).WideToLong();
     int cols = node->GetAttribute(L"FlipbookColumns", g_emptyString).WideToLong();
-    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows, static_cast<unsigned char>(rows));
-    SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookColumns, static_cast<unsigned char>(cols));
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRows, rows);
+    SetNumericByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookColumns, cols);
     SetFloatFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookFramesPerSecond,
                       node->GetAttribute(L"FramesPerSecond", g_emptyString).WideToFloat());
     SetByteFieldById(out, Gff4::FieldId::MMHNodeEmitSplatParamsFlipbookRandomStartFrame,
@@ -2028,8 +2030,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCrustHierarchy(XML_Docum
                                                                        Gff4::FlatRef *flatRef)
 {
     flatRef->SetStringField(Gff4::FieldId::MMHName, &xmlNode->GetAttribute(L"Name", g_emptyString));
-    SetByteFieldById(flatRef, Gff4::FieldId::MMHNodeCrustHookID,
-                     static_cast<unsigned char>(xmlNode->GetAttribute(L"HookID", g_emptyString).WideToLong()));
+    SetNumericByteFieldById(flatRef, Gff4::FieldId::MMHNodeCrustHookID,
+                            xmlNode->GetAttribute(L"HookID", g_emptyString).WideToLong());
 }
 
 static inline void WriteClothFlag(XML_Document_Node *node, Gff4::FlatRef *out, unsigned int field,
