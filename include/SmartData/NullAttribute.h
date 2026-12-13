@@ -14,7 +14,6 @@ class NullAttribute : public IAttribute
     virtual void SetMemberName(const ECBase::ECString *name, unsigned int key);
     virtual unsigned int GetMemberId(const ECBase::ECString *name);
     virtual ECBase::ECString *GetMemberName(unsigned int key);
-    void GetMemberName();
     virtual bool vf20();
     virtual void NotifyObservers();
     virtual void SetFromText(const ECBase::ECString *text);
