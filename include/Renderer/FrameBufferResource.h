@@ -1,5 +1,4 @@
 #pragma once
-#include "Renderer/ClearColor.h"
 #include "ECBase/ECString.h"
 
 namespace Renderer
@@ -19,7 +18,6 @@ class FrameBufferResource
     virtual void BlendFrom(FrameBufferResource *other, float duration)
     {
     }
-    ClearColor GetClearColor() const;
     bool IsValid();
 
     int kind;

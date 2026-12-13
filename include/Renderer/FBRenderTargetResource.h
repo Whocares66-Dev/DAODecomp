@@ -1,5 +1,5 @@
 #pragma once
-#include "Renderer/FrameBufferResource.h"
+#include "Renderer/ClearColor.h"
 #include "Renderer/IFBGenericSurfaceResource.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "TexManager/TextureManager.h"
@@ -45,6 +45,7 @@ class FBRenderTargetResource : public IFBGenericSurfaceResource
     void SetTextureParam8(float);
     void SetTextureParamC(float);
     void SetAutoClear(float *);
+    ClearColor GetClearColor() const;
     void AdoptShared(Multithreading::SynchSafePointer<Graphics::Texture> *);
 
     __forceinline ECBase::ECString &GetName()

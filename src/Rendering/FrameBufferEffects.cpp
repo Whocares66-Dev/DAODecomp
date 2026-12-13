@@ -221,7 +221,7 @@ int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
 Renderer::FBRenderTargetResource *__cdecl Renderer::GetPreallocatedResource(int index)
 {
     FBRenderTargetResource *r = 0;
-    if (index > 0 && static_cast<unsigned>(index) <= 1)
+    if (index > 0 && index <= 1u)
         r = ::Renderer::FrameBufferEffects::s_preallocatedResources[index - 1];
     return r;
 }
@@ -492,9 +492,9 @@ unsigned int Gff4::ListReader::GetCount()
 }
 
 // FUNCTION: 0x00456240
-Renderer::ClearColor Renderer::FrameBufferResource::GetClearColor() const
+Renderer::ClearColor Renderer::FBRenderTargetResource::GetClearColor() const
 {
-    return static_cast<const FBRenderTargetResource *>(this)->autoClearColor.color;
+    return autoClearColor.color;
 }
 
 namespace Renderer
@@ -564,8 +564,10 @@ void __cdecl ::Renderer::FrameBufferEffects::OnResize(int width, int height, int
     bool same = (s_mainWidth == width) & (s_mainHeight == height);
     if (rt != 0)
     {
-        scaleX = static_cast<float>(static_cast<unsigned>(targetWidth)) / rt->GetWidth();
-        scaleY = static_cast<float>(static_cast<unsigned>(targetHeight)) / g_mainRenderTarget->GetHeight();
+        const float viewportWidth = static_cast<unsigned>(targetWidth);
+        scaleX = viewportWidth / rt->GetWidth();
+        const float viewportHeight = static_cast<unsigned>(targetHeight);
+        scaleY = viewportHeight / g_mainRenderTarget->GetHeight();
         same = same & (s_viewportScaleX == scaleX);
         same = same & (s_viewportScaleY == scaleY);
     }
@@ -613,11 +615,11 @@ inline Gff4::ListReader *Gff4::StructReader::ReadList(ListReader *out, Field *fi
         memcpy(&idx, dataPtr + field->offset, sizeof(idx));
         if (idx != -1)
         {
-            unsigned int count = static_cast<unsigned short>(field->typeWord);
+            unsigned int elementType = field->typeWord & 0xffffu;
             FileHeader *img = image;
             unsigned int size = imageSize;
             out->base = img->Data() + idx;
-            out->elementType = count;
+            out->elementType = elementType;
             out->image = img;
             out->imageSize = size;
             return out;
@@ -1282,7 +1284,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                 if (listOffset != -1)
                 {
                     SetList(list, reader.image->Data() + listOffset, reader.image, reader.imageSize,
-                            static_cast<unsigned short>(listField->typeWord));
+                            listField->typeWord & 0xffffu);
                     if (list.base != 0)
                     {
                         unsigned int count = Gff4::ListCount(list);
