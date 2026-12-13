@@ -120,12 +120,11 @@ template <> template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBac
         double grown = capacity != 0 ? capacity * 1.414f : 16.0;
         SetCapacity(static_cast<unsigned int>(grown));
     }
-    Math::PointUA4f *dest = data + size;
-    ++size;
-    dest->x = value.x;
-    dest->y = value.y;
-    dest->z = value.z;
-    dest->w = value.w;
+    Math::PointUA4f &dest = data[size++];
+    dest.x = value.x;
+    dest.y = value.y;
+    dest.z = value.z;
+    dest.w = value.w;
 }
 
 // FUNCTION: 0x00A5A140 GraphicsStructures::Array<Math::PointUA4f>::operator=
@@ -400,7 +399,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
             temporary.flags.ResizeList(n);
             for (unsigned i = 0; i < n; ++i)
             {
-                temporary.byteValue = static_cast<unsigned char>((*flagValues)[i]);
+                temporary.byteValue = (*flagValues)[i];
                 temporary.flags.SetListUInt8(i, temporary.byteValue);
             }
         }
@@ -456,7 +455,7 @@ void CDataArrays::WriteToSave(CResGFF *res, unsigned int *parent, Gff4::BlockRef
                 for (unsigned i = 0; i < p->size(); ++i)
                 {
                     res->AddListElement(&element, &list, 0x3434);
-                    res->WriteFieldBYTE(&element, static_cast<unsigned char>((*p)[i]), "Value");
+                    res->WriteFieldBYTE(&element, (*p)[i], "Value");
                 }
             }
         }
