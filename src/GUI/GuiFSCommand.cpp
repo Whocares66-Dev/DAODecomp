@@ -245,7 +245,7 @@ void GuiFSCommand::LoadModule(GuiMovie *movie, const char *text)
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'MCOP', text, false);
         }
     }
-    g_clientExoApp->LoadModule(text, 0);
+    g_clientExoApp->LoadModule(text, false);
 }
 
 // FUNCTION: 0x0051BB50

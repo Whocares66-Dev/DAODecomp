@@ -130,38 +130,38 @@ class CClientExoApp : public SmartData::SmartObject
         return gameModeController;
     } // inline in the exe's callers
 
-    CCModule *GetModule();                                // 0x005D4FC0: looks up +0x2B8 (moduleId)
-    CameraRig *GetCamera();                                  // 0x005D5000: [[+0x114]+0x74]+0x58
-    Math::Vector4f GetCameraPosition();                   // 0x005D5020: its one caller, FrameUpdate, hands the
-                                                          // result to a movaps (PhysicsManager slot 18)
-    CCParty *GetParty();                                  // 0x005D57C0: the player's (+0xD0) +0x58
-    Journal *GetJournal();                                // 0x005D5810
-    WorldMap *GetWorldMap();                              // 0x005D57E0
-    CGameObject *GetGameObjectById(unsigned int id);      // 0x005D5840
-    CCItem *GetItemById(unsigned int id);                 // 0x005D5870 (the item object by id)
-    CCCreature *GetCreatureById(unsigned int id);         // 0x005D58C0
-    CCModule *GetModuleById(unsigned int id);             // 0x005D5910
-    CCArea *GetAreaById(unsigned int id);                 // 0x005D5960
-    CCSoundObject *GetSoundObjectById(unsigned int id);   // 0x005D59B0
-    MapObject *GetMapObjectById(unsigned int id);           // 0x005D5A00
-    MapLocation *GetMapLocationById(unsigned int id);            // 0x005D5A50
-    CCTrigger *GetTriggerById(unsigned int id);           // 0x005D5AA0
-    CProjectile *GetProjectileById(unsigned int id);      // 0x005D5AF0
-    CCPlaceable *GetPlaceableById(unsigned int id);       // 0x005D5B40
-    CCAreaOfEffectObject *GetAreaOfEffectObjectById(unsigned int id);     // 0x005D5B90
-    CCObject *GetObjectById(unsigned int id);             // 0x005D5BE0
-    ItemPossessor *GetItemPossessorById(unsigned int id); // 0x005D5C20
-    CCWayPoint *GetWayPointById(unsigned int id);           // 0x005D5C60
-    int GetControlledCreatureId();                        // 0x005D5CA0: the player's (+0xD0) +0x5C, or
-                                                          // -1
-    CCCreature *GetControlledCreature();                  // 0x005D5CC0: the controlled creature
-                                                          // (+0xD0 player, +0x5C id), or 0
-    unsigned int GetControlledCreatureAreaId();           // 0x005D5CD0
-    CCArea *GetControlledCreatureArea();                  // 0x005D6B30
-    int GetGameMode();                                    // 0x005D5E70: the game mode controller's (+0x114) mode, or
-                                                          // -1
-    void SetGameMode(int mode, int force, GameModeData *data);    // 0x005D5E90
-    GameModeLoadingState *GetLoadingData();                               // 0x005D5EA0
+    CCModule *GetModule();                              // 0x005D4FC0: looks up +0x2B8 (moduleId)
+    CameraRig *GetCamera();                             // 0x005D5000: [[+0x114]+0x74]+0x58
+    Math::Vector4f GetCameraPosition();                 // 0x005D5020: its one caller, FrameUpdate, hands the
+                                                        // result to a movaps (PhysicsManager slot 18)
+    CCParty *GetParty();                                // 0x005D57C0: the player's (+0xD0) +0x58
+    Journal *GetJournal();                              // 0x005D5810
+    WorldMap *GetWorldMap();                            // 0x005D57E0
+    CGameObject *GetGameObjectById(unsigned int id);    // 0x005D5840
+    CCItem *GetItemById(unsigned int id);               // 0x005D5870 (the item object by id)
+    CCCreature *GetCreatureById(unsigned int id);       // 0x005D58C0
+    CCModule *GetModuleById(unsigned int id);           // 0x005D5910
+    CCArea *GetAreaById(unsigned int id);               // 0x005D5960
+    CCSoundObject *GetSoundObjectById(unsigned int id); // 0x005D59B0
+    MapObject *GetMapObjectById(unsigned int id);       // 0x005D5A00
+    MapLocation *GetMapLocationById(unsigned int id);   // 0x005D5A50
+    CCTrigger *GetTriggerById(unsigned int id);         // 0x005D5AA0
+    CProjectile *GetProjectileById(unsigned int id);    // 0x005D5AF0
+    CCPlaceable *GetPlaceableById(unsigned int id);     // 0x005D5B40
+    CCAreaOfEffectObject *GetAreaOfEffectObjectById(unsigned int id); // 0x005D5B90
+    CCObject *GetObjectById(unsigned int id);                         // 0x005D5BE0
+    ItemPossessor *GetItemPossessorById(unsigned int id);             // 0x005D5C20
+    CCWayPoint *GetWayPointById(unsigned int id);                     // 0x005D5C60
+    int GetControlledCreatureId();                                    // 0x005D5CA0: the player's (+0xD0) +0x5C, or
+                                                                      // -1
+    CCCreature *GetControlledCreature();                              // 0x005D5CC0: the controlled creature
+                                                                      // (+0xD0 player, +0x5C id), or 0
+    unsigned int GetControlledCreatureAreaId();                       // 0x005D5CD0
+    CCArea *GetControlledCreatureArea();                              // 0x005D6B30
+    int GetGameMode(); // 0x005D5E70: the game mode controller's (+0x114) mode, or
+                       // -1
+    void SetGameMode(int mode, int force, GameModeData *data); // 0x005D5E90
+    GameModeLoadingState *GetLoadingData();                    // 0x005D5EA0
 
     ECBase::ECString BuildModulePath(const ECBase::ECString &name, unsigned char forWrite); // 0x005D4550
     int LoadModuleResources(const ECBase::ECString &moduleName); // 0x005D5080 (the argument is unused)
@@ -176,27 +176,27 @@ class CClientExoApp : public SmartData::SmartObject
     void SetWorldClocksStopped(bool paused);                            // 0x005D5540
     void SetPaused(bool paused, bool param2);                           // 0x005D6740
     void SetTimeScale(float target, float duration,
-                      unsigned int id);                               // 0x005D81C0
-    void ReleaseTimeScale(unsigned int id);                           // 0x005D8240
-    void ResetTimeScale();                                            // 0x005D8E50
-    void AcquireTimeScale(unsigned int creatureId);                   // 0x00745DF0
-    void RemakeTreeBounds();                                          // 0x005D6C20
-    void RaiseModulePresave();                                        // 0x005D6C40
-    void RefreshAreaCreatureLightSubsets(CCArea *area);               // 0x005D6D10
-    bool RunScriptOnControlledCreature(ECBase::ECString *scriptName); // 0x005D6B50
-    void NewSaveGame();                                               // 0x005D4770
-    void DeleteSaveGame();                                            // 0x005D4810
-    void AutosaveAndWaitForLoading();                                 // 0x005D5EC0
+                      unsigned int id);                                                             // 0x005D81C0
+    void ReleaseTimeScale(unsigned int id);                                                         // 0x005D8240
+    void ResetTimeScale();                                                                          // 0x005D8E50
+    void AcquireTimeScale(unsigned int creatureId);                                                 // 0x00745DF0
+    void RemakeTreeBounds();                                                                        // 0x005D6C20
+    void RaiseModulePresave();                                                                      // 0x005D6C40
+    void RefreshAreaCreatureLightSubsets(CCArea *area);                                             // 0x005D6D10
+    bool RunScriptOnControlledCreature(ECBase::ECString *scriptName);                               // 0x005D6B50
+    void NewSaveGame();                                                                             // 0x005D4770
+    void DeleteSaveGame();                                                                          // 0x005D4810
+    void AutosaveAndWaitForLoading();                                                               // 0x005D5EC0
     bool BeginSave(int slot, int kind, const ECBase::ECString &path, const ECBase::ECString &name); // 0x005D7FC0
     bool LoadGameFromSlot(ECBase::ECString *path, unsigned int a2,
                           unsigned int a3);                                                 // 0x005DA500
     bool LoadGameFromFile(const ECBase::ECString &path);                                    // 0x005DA7B0
-    int LoadModule(ECBase::ECString name, unsigned int a8);                                 // 0x005D95C0
+    int LoadModule(ECBase::ECString name, bool fromSave);                                   // 0x005D95C0
     void ReturnToStartMenu(int showCredits);                                                // 0x005DD310
     void PlayStartupMoviesOrReturnToStartMenu();                                            // 0x005DD5A0
     void SendResumeGame();                                                                  // 0x005D5FD0
     ModuleInfo *LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name); // 0x005D7840
-    void RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modules);                                       // 0x005DCD00
+    void RefreshModuleInfoList(ECBase::ECDynArray<ModuleInfo *> *modules);                  // 0x005DCD00
 
     // fields: data/structs.csv (CClientExoApp), each with the instruction that
     // reaches it

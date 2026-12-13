@@ -1941,9 +1941,8 @@ Messages::ClassInfo *CClientExoApp::GetClassInfo()
 
 // From src/App/0x005D95C0_CClientExoApp_LoadModule.cpp
 // FUNCTION: 0x005D95C0
-int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int loadFromSave)
+int CClientExoApp::LoadModule(ECBase::ECString name, bool fromSave)
 {
-    const unsigned char fromSave = static_cast<unsigned char>(loadFromSave);
     ECBase::ECString originalName(name);
     if (EclipseGame::Get() != 0)
     {
@@ -1991,7 +1990,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int loadFromSave)
 
     if (file == 0 || file->handle == INVALID_HANDLE_VALUE)
     {
-        if (fromSave != 0)
+        if (fromSave)
         {
             ECBase::ECDynArray<SaveGame::AddInNames> addIns(0);
             SaveGame *save = g_clientExoApp->saveGame;
@@ -2024,7 +2023,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int loadFromSave)
         return 0;
     }
 
-    if (fromSave != 0)
+    if (fromSave)
     {
         if (!addInWarningAccepted)
         {
@@ -2122,7 +2121,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int loadFromSave)
     }
 
     delete file;
-    GameModeLoadingData *data = new GameModeLoadingData((fromSave != 0) ? 2 : 8, fromSave, &name);
+    GameModeLoadingData *data = new GameModeLoadingData(fromSave ? 2 : 8, fromSave, &name);
     SetGameMode(ScriptConst::GM_LOADING, 1, data);
     if (addInWarningAccepted && EclipseGame::Get() != 0)
     {
@@ -2153,7 +2152,7 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *character, unsigned int s
     {
         SaveGame *oldSave = this->saveGame;
         this->saveGame = loadedSave;
-        if (LoadModule(campaign, 1) == 0)
+        if (LoadModule(campaign, true) == 0)
         {
             if (this->saveGame)
             {
@@ -2212,7 +2211,7 @@ bool CClientExoApp::LoadGameFromFile(const ECBase::ECString &path)
     {
         SaveGame *oldSave = saveGame;
         saveGame = newSave;
-        if (LoadModule(localName, 1) == 0)
+        if (LoadModule(localName, true) == 0)
         {
             SaveGame *cur = saveGame;
             delete cur;
@@ -2313,7 +2312,7 @@ bool CClientExoApp::HandleMessage(const ::LoadModuleSkipUnauthorizedMessage &mes
     if (moduleName.size() != 0)
     {
         field_0x299 = true;
-        LoadModule(moduleName, 0);
+        LoadModule(moduleName, false);
     }
     return true;
 }
@@ -2628,7 +2627,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
         EclipseGame *g = GetEclipseGame();
         GameModeLoadingState *ld = GetLoadingData();
         ld->moduleName = g->GetAutoLoginModule();
-        ok = LoadModule(GetEclipseGame()->GetAutoLoginModule(), 0) == 1;
+        ok = LoadModule(GetEclipseGame()->GetAutoLoginModule(), false) == 1;
         GetEclipseGame()->GetAutoLoginModule() = g_emptyString;
     }
     if (!ok)
