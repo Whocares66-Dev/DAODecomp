@@ -135,10 +135,7 @@ GFxASCharacter *GFxSprite::GetASRootMovie() const
 {
 
     if (!GetParent() || (IsLoadedSeparately() && IsLockRoot()))
-    {
-
         return const_cast<GFxSprite *>(this);
-    }
 
     if (IsUnloaded())
     {
@@ -221,13 +218,12 @@ GFxResourceId GFxSprite::GetIdAtDepth(int depthArg)
 UInt32 GFxSprite::GetStandardMemberBitMask() const
 {
 
-    return UInt32(M_BitMask_PhysicalMembers | M_BitMask_CommonMembers | (1 << M_target) | (1 << M_droptarget) |
-                  (1 << M_url) | (1 << M_blendMode) | (1 << M_cacheAsBitmap) | (1 << M_filters) | (1 << M_focusrect) |
-                  (1 << M_enabled) | (1 << M_trackAsMenu) | (1 << M_lockroot) | (1 << M_tabEnabled) |
-                  (1 << M_tabIndex) | (1 << M_useHandCursor) | (1 << M_quality) | (1 << M_highquality) |
-                  (1 << M_soundbuftime) | (1 << M_xmouse) | (1 << M_ymouse) |
+    return M_BitMask_PhysicalMembers | M_BitMask_CommonMembers | (1 << M_target) | (1 << M_droptarget) | (1 << M_url) |
+           (1 << M_blendMode) | (1 << M_cacheAsBitmap) | (1 << M_filters) | (1 << M_focusrect) | (1 << M_enabled) |
+           (1 << M_trackAsMenu) | (1 << M_lockroot) | (1 << M_tabEnabled) | (1 << M_tabIndex) | (1 << M_useHandCursor) |
+           (1 << M_quality) | (1 << M_highquality) | (1 << M_soundbuftime) | (1 << M_xmouse) | (1 << M_ymouse) |
 
-                  (1 << M_currentframe) | (1 << M_totalframes) | (1 << M_framesloaded));
+           (1 << M_currentframe) | (1 << M_totalframes) | (1 << M_framesloaded);
 }
 
 // FUNCTION: 0x00965070
@@ -808,17 +804,17 @@ void GFxSprite::ExecuteImportedInitActions(GFxMovieDefImpl *sourceMovieArg)
 void GFxSprite::ExecuteFrameTagsReverse(UInt frameArg)
 {
 
-    GPtr<GFxSprite> thisPtrVar(this);
+    GPtr<GFxSprite> keepAlive(this);
 
     GASSERT(frameArg != GFC_MAX_UINT);
     GASSERT(frameArg < GetLoadingFrame());
 
-    const Frame playlistVar = pDef->GetPlaylist(frameArg);
+    const Frame playlist = pDef->GetPlaylist(frameArg);
 
-    for (int iVar = int(playlistVar.GetTagCount()) - 1; iVar >= 0; iVar--)
+    const int count = playlist.GetTagCount();
+    for (int i = count - 1; i >= 0; --i)
     {
-        GASExecuteTag *eVar = playlistVar.GetTag(iVar);
-        eVar->ExecuteStateReverse(this, frameArg);
+        playlist.GetTag(i)->ExecuteStateReverse(this, frameArg);
     }
     SetDirtyFlag();
 }
@@ -1635,7 +1631,8 @@ GFxPlaceObject2 *GFxSprite::FindPreviousPlaceObjectInfo(GFxCharPosInfo *posArg, 
 void GFxSprite::GotoFrame(UInt targetFrameNumberArg)
 {
 
-    targetFrameNumberArg = GTL::gclamp<SInt>(targetFrameNumberArg, 0, SInt(GetLoadingFrame()) - 1);
+    const SInt loadedFrames = GetLoadingFrame();
+    targetFrameNumberArg = GTL::gclamp<SInt>(targetFrameNumberArg, 0, loadedFrames - 1);
 
     if (targetFrameNumberArg < CurrentFrame)
     {
@@ -2083,11 +2080,9 @@ UInt GFxSprite::GetCursorType() const
         GASValue valVar;
 
         if (const_cast<GFxSprite *>(this)->GetMemberRaw(envVar->GetSC(), envVar->GetBuiltin(GASBuiltin_useHandCursor),
-                                                        &valVar))
-        {
-            if (!valVar.ToBool(envVar))
-                return GFxASCharacter::GetCursorType();
-        }
+                                                        &valVar) &&
+            !valVar.ToBool(envVar))
+            return GFxASCharacter::GetCursorType();
         return GFxMouseCursorEvent::HAND;
     }
     return GFxASCharacter::GetCursorType();
@@ -2421,6 +2416,11 @@ bool GFxSprite::AcquirePath(bool newShapeFlagArg)
     return pDrawingAPI->AcquirePath(newShapeFlagArg);
 }
 
+static inline Float SpriteAlphaFromPercent(Float percent)
+{
+    return percent * 255.0f / 100.0f;
+}
+
 // FUNCTION: 0x009692A0
 void GFx_SpriteBeginFill(const GASFnCall &fnArg)
 {
@@ -2433,10 +2433,9 @@ void GFx_SpriteBeginFill(const GASFnCall &fnArg)
         UInt rgbaVar = UInt(fnArg.Arg(0).ToNumber(fnArg.Env)) | 0xFF000000;
         if (fnArg.NArgs > 1)
         {
-
-            Float alphaVar = Float(fnArg.Arg(1).ToNumber(fnArg.Env)) * 255.0f / 100.0f;
+            const Float alpha = SpriteAlphaFromPercent(fnArg.Arg(1).ToNumber(fnArg.Env));
             rgbaVar &= 0xFFFFFF;
-            rgbaVar |= UInt(GTL::gclamp(alphaVar, 0.0f, 255.0f)) << 24;
+            rgbaVar |= UInt(GTL::gclamp(alpha, 0.0f, 255.0f)) << 24;
         }
         spriteVar->BeginFill(rgbaVar);
     }
@@ -2446,149 +2445,154 @@ void GFx_SpriteBeginFill(const GASFnCall &fnArg)
     }
 }
 
+static inline Float SpriteGradientScale(Float value)
+{
+    return value * GASGradientBoxMagicNumber;
+}
+
 // FUNCTION: 0x009693C0
 static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillStyleArg)
 {
 
-    GASObject *argVar = 0;
+    GASObject *argument = 0;
     if (fnArg.NArgs > 0)
     {
-        GASString fillTypeStrVar(fnArg.Arg(0).ToString(fnArg.Env));
+        GASString fillTypeName(fnArg.Arg(0).ToString(fnArg.Env));
 
-        if (fnArg.NArgs > 1 && (argVar = fnArg.Arg(1).ToObject(fnArg.Env)) &&
-            argVar->GetObjectType() == GASObjectInterface::Object_Array)
+        if (fnArg.NArgs > 1 && (argument = fnArg.Arg(1).ToObject(fnArg.Env)) &&
+            argument->GetObjectType() == GASObjectInterface::Object_Array)
         {
-            const GASArrayObject *colorsVar = static_cast<const GASArrayObject *>(argVar);
-            if (fnArg.NArgs > 2 && (argVar = fnArg.Arg(2).ToObject(fnArg.Env)) &&
-                argVar->GetObjectType() == GASObjectInterface::Object_Array)
+            const GASArrayObject *colors = static_cast<const GASArrayObject *>(argument);
+            if (fnArg.NArgs > 2 && (argument = fnArg.Arg(2).ToObject(fnArg.Env)) &&
+                argument->GetObjectType() == GASObjectInterface::Object_Array)
             {
-                const GASArrayObject *alphasVar = static_cast<const GASArrayObject *>(argVar);
-                if (fnArg.NArgs > 3 && (argVar = fnArg.Arg(3).ToObject(fnArg.Env)) &&
-                    argVar->GetObjectType() == GASObjectInterface::Object_Array)
+                const GASArrayObject *alphas = static_cast<const GASArrayObject *>(argument);
+                if (fnArg.NArgs > 3 && (argument = fnArg.Arg(3).ToObject(fnArg.Env)) &&
+                    argument->GetObjectType() == GASObjectInterface::Object_Array)
                 {
-                    const GASArrayObject *ratiosVar = static_cast<const GASArrayObject *>(argVar);
-                    if (fnArg.NArgs > 4 && colorsVar->GetSize() > 0 && colorsVar->GetSize() == alphasVar->GetSize() &&
-                        colorsVar->GetSize() == ratiosVar->GetSize())
+                    const GASArrayObject *ratios = static_cast<const GASArrayObject *>(argument);
+                    if (fnArg.NArgs > 4 && colors->GetSize() > 0 && colors->GetSize() == alphas->GetSize() &&
+                        colors->GetSize() == ratios->GetSize())
                     {
-                        GMatrix2D matrixVar;
-                        GASValue vVar;
-                        GASStringContext *scVar = fnArg.Env->GetSC();
+                        GMatrix2D matrix;
+                        GASValue value;
+                        GASStringContext *sc = fnArg.Env->GetSC();
 
-                        argVar = fnArg.Arg(4).ToObject(fnArg.Env);
+                        argument = fnArg.Arg(4).ToObject(fnArg.Env);
 
 #ifndef GFC_NO_FXPLAYER_AS_MATRIX
-                        if (argVar->GetObjectType() == GASObjectInterface::Object_Matrix)
+                        if (argument->GetObjectType() == GASObjectInterface::Object_Matrix)
                         {
-                            matrixVar = static_cast<GASMatrixObject *>(argVar)->GetMatrix(fnArg.Env);
+                            matrix = static_cast<GASMatrixObject *>(argument)->GetMatrix(fnArg.Env);
                         }
                         else
 #endif
                         {
-                            if (argVar->GetConstMemberRaw(scVar, "matrixType", &vVar) &&
-                                vVar.ToString(fnArg.Env) == "box")
+                            if (argument->GetConstMemberRaw(sc, "matrixType", &value) &&
+                                value.ToString(fnArg.Env) == "box")
                             {
-                                Float xVar = 0;
-                                Float yVar = 0;
-                                Float wVar = 100;
-                                Float hVar = 100;
-                                Float rVar = 0;
-                                if (argVar->GetConstMemberRaw(scVar, "x", &vVar))
-                                    xVar = vVar.ToNumber(fnArg.Env);
-                                if (argVar->GetConstMemberRaw(scVar, "y", &vVar))
-                                    yVar = vVar.ToNumber(fnArg.Env);
-                                if (argVar->GetConstMemberRaw(scVar, "w", &vVar))
-                                    wVar = vVar.ToNumber(fnArg.Env);
-                                if (argVar->GetConstMemberRaw(scVar, "h", &vVar))
-                                    hVar = vVar.ToNumber(fnArg.Env);
-                                if (argVar->GetConstMemberRaw(scVar, "r", &vVar))
-                                    rVar = vVar.ToNumber(fnArg.Env);
+                                Float x = 0;
+                                Float y = 0;
+                                Float width = 100;
+                                Float height = 100;
+                                Float rotation = 0;
+                                if (argument->GetConstMemberRaw(sc, "x", &value))
+                                    x = value.ToNumber(fnArg.Env);
+                                if (argument->GetConstMemberRaw(sc, "y", &value))
+                                    y = value.ToNumber(fnArg.Env);
+                                if (argument->GetConstMemberRaw(sc, "w", &value))
+                                    width = value.ToNumber(fnArg.Env);
+                                if (argument->GetConstMemberRaw(sc, "h", &value))
+                                    height = value.ToNumber(fnArg.Env);
+                                if (argument->GetConstMemberRaw(sc, "r", &value))
+                                    rotation = value.ToNumber(fnArg.Env);
 
-                                xVar += wVar / 2;
-                                yVar += hVar / 2;
-                                wVar *= GASGradientBoxMagicNumber;
-                                hVar *= GASGradientBoxMagicNumber;
+                                x += width / 2;
+                                y += height / 2;
+                                width = SpriteGradientScale(width);
+                                height = SpriteGradientScale(height);
 
-                                matrixVar.AppendRotation(rVar);
-                                matrixVar.AppendScaling(wVar, hVar);
-                                matrixVar.AppendTranslation(xVar, yVar);
+                                matrix.AppendRotation(rotation);
+                                matrix.AppendScaling(width, height);
+                                matrix.AppendTranslation(x, y);
                             }
                             else
                             {
 
-                                if (argVar->GetConstMemberRaw(scVar, "a", &vVar))
-                                    matrixVar.M_[0][0] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
-                                if (argVar->GetConstMemberRaw(scVar, "d", &vVar))
-                                    matrixVar.M_[0][1] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
-                                if (argVar->GetConstMemberRaw(scVar, "g", &vVar))
-                                    matrixVar.M_[0][2] = vVar.ToNumber(fnArg.Env);
-                                if (argVar->GetConstMemberRaw(scVar, "b", &vVar))
-                                    matrixVar.M_[1][0] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
-                                if (argVar->GetConstMemberRaw(scVar, "e", &vVar))
-                                    matrixVar.M_[1][1] = Float(vVar.ToNumber(fnArg.Env)) * GASGradientBoxMagicNumber;
-                                if (argVar->GetConstMemberRaw(scVar, "h", &vVar))
-                                    matrixVar.M_[1][2] = vVar.ToNumber(fnArg.Env);
+                                if (argument->GetConstMemberRaw(sc, "a", &value))
+                                    matrix.M_[0][0] = SpriteGradientScale(value.ToNumber(fnArg.Env));
+                                if (argument->GetConstMemberRaw(sc, "d", &value))
+                                    matrix.M_[0][1] = SpriteGradientScale(value.ToNumber(fnArg.Env));
+                                if (argument->GetConstMemberRaw(sc, "g", &value))
+                                    matrix.M_[0][2] = value.ToNumber(fnArg.Env);
+                                if (argument->GetConstMemberRaw(sc, "b", &value))
+                                    matrix.M_[1][0] = SpriteGradientScale(value.ToNumber(fnArg.Env));
+                                if (argument->GetConstMemberRaw(sc, "e", &value))
+                                    matrix.M_[1][1] = SpriteGradientScale(value.ToNumber(fnArg.Env));
+                                if (argument->GetConstMemberRaw(sc, "h", &value))
+                                    matrix.M_[1][2] = value.ToNumber(fnArg.Env);
                             }
                         }
 
-                        int spreadMethodVar = 0;
-                        bool linearRGBVar = false;
-                        Float focalPointRatioVar = 0;
+                        int spreadMode = 0;
+                        bool linearRGB = false;
+                        Float focalRatio = 0;
                         if (fnArg.NArgs > 5)
                         {
-                            GASString strVar(fnArg.Arg(5).ToString(fnArg.Env));
+                            GASString spreadMethod(fnArg.Arg(5).ToString(fnArg.Env));
 
-                            if (strVar == "reflect")
-                                spreadMethodVar = 1;
-                            else if (strVar == "repeat")
-                                spreadMethodVar = 2;
+                            if (spreadMethod == "reflect")
+                                spreadMode = 1;
+                            else if (spreadMethod == "repeat")
+                                spreadMode = 2;
 
                             if (fnArg.NArgs > 6)
                             {
-                                linearRGBVar = fnArg.Arg(6).ToString(fnArg.Env) == "linearRGB";
+                                linearRGB = fnArg.Arg(6).ToString(fnArg.Env) == "linearRGB";
                                 if (fnArg.NArgs > 7)
                                 {
-                                    focalPointRatioVar = fnArg.Arg(7).ToNumber(fnArg.Env);
-                                    if (focalPointRatioVar < -1)
-                                        focalPointRatioVar = -1;
-                                    if (focalPointRatioVar > 1)
-                                        focalPointRatioVar = 1;
+                                    focalRatio = fnArg.Arg(7).ToNumber(fnArg.Env);
+                                    if (focalRatio < -1)
+                                        focalRatio = -1;
+                                    if (focalRatio > 1)
+                                        focalRatio = 1;
                                 }
                             }
                         }
 
-                        GFxFillType fillTypeVar = GFxFill_LinearGradient;
-                        if (fillTypeStrVar == "radial")
+                        GFxFillType fillType = GFxFill_LinearGradient;
+                        if (fillTypeName == "radial")
                         {
-                            fillTypeVar = GFxFill_RadialGradient;
-                            if (focalPointRatioVar != 0)
-                                fillTypeVar = GFxFill_FocalPointGradient;
+                            fillType = GFxFill_RadialGradient;
+                            if (focalRatio != 0)
+                                fillType = GFxFill_FocalPointGradient;
                         }
 
-                        GPtr<GFxGradientData> gradientDataVar =
-                            *new GFxGradientData(fillTypeVar, UInt16(colorsVar->GetSize()), linearRGBVar);
+                        GPtr<GFxGradientData> gradient =
+                            *new GFxGradientData(fillType, UInt16(colors->GetSize()), linearRGB);
 
-                        if (gradientDataVar)
+                        if (gradient)
                         {
-                            gradientDataVar->SetFocalRatio(focalPointRatioVar);
+                            gradient->SetFocalRatio(focalRatio);
 
-                            for (int iVar = 0; iVar < colorsVar->GetSize(); iVar++)
+                            for (int i = 0; i < colors->GetSize(); i++)
                             {
-                                UInt rgbaVar = UInt(colorsVar->GetElementPtr(iVar)->ToNumber(fnArg.Env)) | 0xFF000000;
+                                UInt rgba = UInt(colors->GetElementPtr(i)->ToNumber(fnArg.Env)) | 0xFF000000;
 
-                                Float alphaVar =
-                                    Float(alphasVar->GetElementPtr(iVar)->ToNumber(fnArg.Env)) * 255.0f / 100.0f;
-                                rgbaVar &= 0xFFFFFF;
-                                rgbaVar |= UInt(GTL::gclamp(alphaVar, 0.0f, 255.0f)) << 24;
+                                const Float alpha =
+                                    SpriteAlphaFromPercent(alphas->GetElementPtr(i)->ToNumber(fnArg.Env));
+                                rgba &= 0xFFFFFF;
+                                rgba |= UInt(GTL::gclamp(alpha, 0.0f, 255.0f)) << 24;
 
-                                Float ratioVar = ratiosVar->GetElementPtr(iVar)->ToNumber(fnArg.Env);
-                                ratioVar = GTL::gclamp(ratioVar, 0.0f, 255.0f);
+                                Float ratio = ratios->GetElementPtr(i)->ToNumber(fnArg.Env);
+                                ratio = GTL::gclamp(ratio, 0.0f, 255.0f);
 
-                                GFxGradientRecord &recordVar = (*gradientDataVar)[iVar];
-                                recordVar.Ratio = UByte(ratioVar);
-                                recordVar.Color = rgbaVar;
+                                GFxGradientRecord &record = (*gradient)[i];
+                                record.Ratio = UByte(ratio);
+                                record.Color = rgba;
                             }
 
-                            fillStyleArg->SetGradientFill(fillTypeVar, gradientDataVar, matrixVar);
+                            fillStyleArg->SetGradientFill(fillType, gradient, matrix);
                         }
                     }
                 }
@@ -2723,10 +2727,10 @@ void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 
             if (fnArg.NArgs > 2)
             {
-                Float alphaVar = Float(fnArg.Arg(2).ToNumber(fnArg.Env)) * 255.0f / 100.0f;
+                const Float alpha = SpriteAlphaFromPercent(fnArg.Arg(2).ToNumber(fnArg.Env));
 
                 rgbaVar &= 0xFFFFFF;
-                rgbaVar |= UInt(GTL::gclamp(alphaVar, 0.0f, 255.0f)) << 24;
+                rgbaVar |= UInt(GTL::gclamp(alpha, 0.0f, 255.0f)) << 24;
 
                 if (fnArg.NArgs > 3)
                 {
