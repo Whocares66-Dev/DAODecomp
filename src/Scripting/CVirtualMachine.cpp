@@ -2431,7 +2431,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, unsigned char *code, int codeSize, 
                 if (opcode == Scripting::VMOpcode::Mul)
                 {
                     Math::Vector4f res;
-                    StackPushVector(static_cast<const float *>(Vector3::Scale3(&res.x, &v.x, s)));
+                    StackPushVector(&Vector3::Scale3(&res, &v, s)->x);
                 }
                 else if (opcode == Scripting::VMOpcode::Div)
                 {

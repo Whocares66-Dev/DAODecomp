@@ -2991,9 +2991,7 @@ bool GameModeExplore::HandleMessage(const PerformAbilityOnTargetUnderCursorMessa
                 Math::Vector4f diff(_mm_sub_ps(point.v, p->v));
                 Math::Vector4f norm;
                 point.v = _mm_add_ps(
-                    p->v, _mm_load_ps(&static_cast<Math::Vector4f *>(
-                                           Vector3::Scale3(&diff, &Vector3::Normalized(&norm, &diff)->x, radius))
-                                           ->x));
+                    p->v, _mm_load_ps(&Vector3::Scale3(&diff, Vector3::Normalized(&norm, &diff), radius)->x));
             }
         }
     }

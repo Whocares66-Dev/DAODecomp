@@ -787,7 +787,7 @@ void CameraRig::ReleasePullIn(float dt)
                 Math::Vector4f direction;
                 GetOrbitDirection(&direction);
                 Math::Vector4f candidate;
-                candidate.v = _mm_add_ps(rawPosition.v, Vector3::Scale3(&direction.x, nextPullIn).v);
+                candidate.v = _mm_add_ps(rawPosition.v, Vector3::Scale3(direction, nextPullIn).v);
                 World::RaycastHit hit;
                 if (w->SweepCapsuleNearest(&hit, &finalPosition, &candidate, 0.25f, 0x1024, 0))
                 {

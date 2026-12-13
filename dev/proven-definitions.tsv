@@ -19369,7 +19369,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x008D8A30	NXU::InitCooking	free	__cdecl	?InitCooking@NXU@@YA_NXZ	bool InitCooking()	src/ThirdParty_PhysX/0x008D8A30_NXU_InitCooking.cpp
 0x008D8A50	NXU::CloseCooking	free	__cdecl	?CloseCooking@NXU@@YAXXZ	void NXU::CloseCooking(void)	src/ThirdParty_PhysX/0x008D8A50_NXU_CloseCooking.cpp
 0x008D8A70	NXU::sqr	free	__cdecl	?sqr@NXU@@YAMM@Z	float NXU::sqr(float x)	src/ThirdParty_PhysX/0x008D8A70_NXU_sqr.cpp
-0x008D8B00	Vector3::Scale3	static	__cdecl	?Scale3@Vector3@@SAPAXPAXPBMM@Z	void* Vector3::Scale3(void* out, const float* v, float s)	src/Core/0x008D8B00_Vector3_Scale3.cpp
+0x008D8B00	Vector3::Scale3	static	__cdecl	??$Scale3@UVector3@@@Vector3@@SAPAU0@PAU0@PBU0@M@Z	template <class V> V *Vector3::Scale3(V *out, const V *v, float s)	src/Core/Vector3.cpp
 0x008D8B60	Vector3::Dot3	static	__cdecl	?Dot3@Vector3@@SAMPBM0@Z	float Vector3::Dot3(const float* a, const float* b)	src/Core/0x008D8B60_Vector3_Dot3.cpp
 0x008D8C50	NXU::normalize	free	__cdecl	?normalize@NXU@@YAXPAM0@Z	void normalize(float* out, float* v)	src/ThirdParty_PhysX/0x008D8C50_NXU_normalize.cpp
 0x008D91A0		free	__fastcall	?FUN_008D91A0@@YIPAHPAHPAXHH@Z	int* __fastcall FUN_008D91A0(int* values, void*, int a, int b)	src/ThirdParty_PhysX/0x008D91A0_FUN_008D91A0.cpp

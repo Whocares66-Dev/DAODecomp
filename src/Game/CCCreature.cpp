@@ -4787,7 +4787,7 @@ void CCCreature::UpdateTerrainTilt()
     else if (tilt.mode == 1)
     {
         // Sample the ground one personal space ahead and behind, average the tilts
-        Math::Vector4f front(AddVectors(position, Vector3::Scale3(&direction.x, PersonalSpace())));
+        Math::Vector4f front(AddVectors(position, Vector3::Scale3(direction, PersonalSpace())));
         Math::Vector4f back(
             AddVectors(position, Vector3::Scale3(Vector3f(-direction.x, -direction.y, -direction.z), PersonalSpace())));
         bool found = false;
@@ -9476,9 +9476,9 @@ void CCCreature::UpdateController(float dt, const Math::Vector4f *pos)
                 ground.z = 0.0f;
                 Math::Vector4f normal;
                 ground.v = Vector3::Normalized(&normal, &ground)->v;
-                void *slide =
-                    Vector3::Scale3(&ground, (const float *)Vector3::Scale3(&normal, &ground.x, dt), slopeSlideSpeed);
-                diff.v = _mm_add_ps(_mm_load_ps((float *)slide), diff.v);
+                const Math::Vector4f *slide =
+                    Vector3::Scale3(&ground, Vector3::Scale3(&normal, &ground, dt), slopeSlideSpeed);
+                diff.v = _mm_add_ps(_mm_load_ps(&slide->x), diff.v);
             }
         }
         else

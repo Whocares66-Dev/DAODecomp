@@ -677,8 +677,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
         {
             if (distance > 0.0f)
             {
-                Vec *displacement = static_cast<Vec *>(
-                    Vector3::Scale3(&delta, &Vector3::Normalized(&result, &delta)->x, travelDistance));
+                Vec *displacement = Vector3::Scale3(&delta, Vector3::Normalized(&result, &delta), travelDistance);
                 currentPosition.v = _mm_add_ps(displacement->v, currentPosition.v);
                 if (distance < kMovementWaypointAdvanceDist && path->NextWaypoint() < count - 1)
                 {

@@ -1213,7 +1213,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
         switch (ty)
         {
         default:
-            rhs = Vector3::Scale3(&target->orientation.x, creature->PersonalSpace()).v;
+            rhs = Vector3::Scale3(target->orientation, creature->PersonalSpace()).v;
             lhs = target->position.v;
             _ReadWriteBarrier();
             posValue = _mm_add_ps(lhs, rhs);
@@ -1245,7 +1245,7 @@ int CSSubActionHandler::JumpToObject(SubAction *subAction, CCObject *owner)
             Vector3::RotateAboutAxis(&direction, &Vector3f::UnitX(), &Vector3f::UnitZ(), angle);
             float ts = target->PersonalSpace();
             float s = creature->PersonalSpace() + ts;
-            lhs = Vector3::Scale3(&direction.x, s).v;
+            lhs = Vector3::Scale3(direction, s).v;
             rhs = target->position.v;
         }
         }

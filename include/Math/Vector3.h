@@ -74,11 +74,11 @@ struct Vector3
     static Out *Cross(Out *out, const Left *a, const Right *b); // 0x00451AF0 (plain ret; returns out in eax)
     Vector3 *FromHomogeneous(const Math::Vector4f *v);          // 0x004CB4D0
     static Math::Vector4f *DivideScalar(Math::Vector4f *out, const Math::Vector4f *v, float s); // 0x004D47E0
-    static void *Scale3(void *out, const float *v, float s);                                    // 0x008D8B00
+    template <class V> static V *Scale3(V *out, const V *v, float s);                           // 0x008D8B00
     // The same, return-by-value ABI, its result a 16-aligned vector read with movaps
     // (CCCreature::UpdateTerrainTilt 0x006A7520: the result temporaries share the
     // slots of dead locals, which an explicit out cannot reproduce)
-    static Math::Vector4f __cdecl Scale3(const float *v, float s);                            // 0x008D8B00
+    static Math::Vector4f __cdecl Scale3(const Math::Vector4f &v, float s);                   // 0x008D8B00
     static Math::Vector4f __cdecl Scale3(const Vector3f &v, float s);                         // 0x008D8B00
     static float __cdecl Dot3(const float *a, const float *b);                                // 0x008D8B60
     static Math::Vector4f *FromSpherical(Math::Vector4f *out, float r, float a, float b);     // 0x004D4990

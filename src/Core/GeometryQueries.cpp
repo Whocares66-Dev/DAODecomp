@@ -125,14 +125,12 @@ int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float rad
         {
             if (hitCount == 2)
             {
-                Math::Vector4f *scaled =
-                    static_cast<Math::Vector4f *>(Vector3::Scale3(&startOrScaled, &direction.x, roots.parameter));
+                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, roots.parameter);
                 out2->v = _mm_add_ps(start->v, scaled->v);
             }
             else
             {
-                Math::Vector4f *scaled =
-                    static_cast<Math::Vector4f *>(Vector3::Scale3(&startOrScaled, &direction.x, roots.parameter));
+                Math::Vector4f *scaled = Vector3::Scale3(&startOrScaled, &direction, roots.parameter);
                 out1->v = _mm_add_ps(scaled->v, start->v);
             }
         }

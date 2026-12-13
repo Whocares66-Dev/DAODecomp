@@ -1303,11 +1303,9 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
                 dot = dot * -1.0;
             }
             double offset = dot + 0.5 + radius;
-            const Vector4f *scaledResult =
-                static_cast<const Vector4f *>(Vector3::Scale3(&temp, &direction.x, GetInteractionRadius() + offset));
+            const Vector4f *scaledResult = Vector3::Scale3(&temp, &direction, GetInteractionRadius() + offset);
             first->v = _mm_add_ps(scaledResult->v, center.v);
-            scaledResult =
-                static_cast<const Vector4f *>(Vector3::Scale3(&temp, &direction.x, -(GetInteractionRadius() + offset)));
+            scaledResult = Vector3::Scale3(&temp, &direction, -(GetInteractionRadius() + offset));
             second->v = _mm_add_ps(scaledResult->v, center.v);
         }
     }

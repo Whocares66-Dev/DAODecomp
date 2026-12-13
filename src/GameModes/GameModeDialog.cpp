@@ -456,9 +456,7 @@ void GameModeDialog::PlaceDialogueCamera()
         delta.v = _mm_sub_ps(_mm_sub_ps(planar.v, scratch.v), delta.v);
         if (creature)
         {
-            offset.v =
-                static_cast<Math::Vector4f *>(Vector3::Scale3(&delta, &Vector3::Normalized(&scratch, &delta)->x, 0.9f))
-                    ->v;
+            offset.v = Vector3::Scale3(&delta, Vector3::Normalized(&scratch, &delta), 0.9f)->v;
         }
         else
         {
