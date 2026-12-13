@@ -114,7 +114,7 @@ class SoundManager
     bool SetListenerPosition(const Math::Vector4f *camera, const Math::Vector4f *player); // 0x005B6390
     bool FlushListenerPosition();                                                         // 0x005B6440
     void SetListenerOrientation(const Math::Vector4f *forward, const Math::Vector4f *up); // 0x005B64A0
-    void SetListenerOrientationFromQuat(const Quaternion *quat); // 0x005B64C0
+    void SetListenerOrientationFromQuat(const Quaternion *quat);                          // 0x005B64C0
     bool GetProjectEventNames(const ECBase::ECString &project,
                               ECBase::ECDynArray<ECBase::ECString> *names); // 0x005B6B60
     void SetReverbPresets(ECBase::ECDynArray<ECBase::ECString> *names);     // 0x005B6B80
@@ -123,23 +123,23 @@ class SoundManager
     // pauses or resumes the live instances of the category when it is ambient or
     // voice-over, then the renderer's
     bool SetCategoryPaused(const ECBase::ECString &categoryName,
-                           bool paused);                                       // 0x005B7540 (callers pass literals)
-    void UnregisterInstance(SoundEventInstance *instance);                     // 0x005B7AC0
-    unsigned char UnloadProject(const ECBase::ECString *name, unsigned char force); // 0x005B8630
-    void StopAllEmitters();                                                    // 0x005BA090
-    unsigned char LoadProject(const ECBase::ECString *name, unsigned char precache); // 0x005BA220
-    bool SyncProjects();                                                       // 0x005BB040
-    bool EventExists(ECBase::ECString *name);                                  // 0x005BBBD0
-    void Shutdown();                                                           // 0x005BBF60
-    void UpdatePlaybackLimits();                                               // 0x005BBFF0
-    void ApplyVolumeOptions(const SoundOptions *options);                      // 0x005BC2F0
+                           bool paused);                   // 0x005B7540 (callers pass literals)
+    void UnregisterInstance(SoundEventInstance *instance); // 0x005B7AC0
+    unsigned char UnloadProject(const ECBase::ECString *name, unsigned char force);             // 0x005B8630
+    void StopAllEmitters();                                                                     // 0x005BA090
+    unsigned char LoadProject(const ECBase::ECString *name, unsigned char precache);            // 0x005BA220
+    bool SyncProjects();                                                                        // 0x005BB040
+    bool EventExists(ECBase::ECString *name);                                                   // 0x005BBBD0
+    void Shutdown();                                                                            // 0x005BBF60
+    void UpdatePlaybackLimits();                                                                // 0x005BBFF0
+    void ApplyVolumeOptions(const SoundOptions *options);                                       // 0x005BC2F0
     bool PlayOnEmitter(ECBase::ECString *path, SoundEmitter *emitter, SoundPlayParams *params); // 0x005BC940
     bool PlayWeaponHitSound(int soundMatType, int surfaceMaterial,
-                            Math::Vector4f *position); // 0x005BCAB0
-    void LoadCategoryDuckingEvents();                  // 0x005BCF60
-    void UpdateDucking(float dt);                      // 0x005BD220
-    bool Initialize(bool a, bool b, void *c);          // 0x005BD660
-    void Update(int mode, float dt);                   // 0x005BD880
+                            Math::Vector4f *position);                          // 0x005BCAB0
+    void LoadCategoryDuckingEvents();                                           // 0x005BCF60
+    void UpdateDucking(float dt);                                               // 0x005BD220
+    bool Initialize(bool loadMusicProject, bool forceStereo, void *outputData); // 0x005BD660
+    void Update(int mode, float dt);                                            // 0x005BD880
 
     Math::Vector4f listenerPosition; // +0x00
     struct DuckingSettings

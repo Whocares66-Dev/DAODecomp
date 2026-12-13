@@ -124,7 +124,7 @@ EclipsePrivate::CContent::~CContent()
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
 bool EclipsePrivate::CContent::vf3C(int, int, int)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 83c8ffc20400 (0x00401E40)
@@ -142,13 +142,13 @@ FMOD::Event *EclipsePrivate::CContent::GetEvent()
 // the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
 bool EclipsePrivate::CContent::GetInfo(float *, int *, int *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
 bool EclipsePrivate::CContent::SetParameter(const ECBase::ECString *, float, bool)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes c20400cccccc (0x00455850)
@@ -169,49 +169,49 @@ void EclipsePrivate::CContent::SetVolume(float)
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::ApplyReverbInstance()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::ApplyVolumeAndPitch()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::EnsureEventLoaded()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::FreeEvent()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::IsReady()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::IsValid()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::Pause()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
 bool EclipsePrivate::CContent::Resume()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes c20800cccccc (0x00738C90)
@@ -227,79 +227,79 @@ void EclipsePrivate::CContent::SetSoundDefIndex(int, ECBase::ECString const &)
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::GetGroupName(ECBase::ECString *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
-bool EclipsePrivate::CContent::GetPlaybackPositionMs(unsigned __int64 *)
+bool EclipsePrivate::CContent::GetPlaybackPositionMs(unsigned long long *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::GetPositionMs(unsigned int *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::IsAmbientVO(const ECBase::ECString *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::IsPlaying(bool)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::Play(bool)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::SetCustomRolloffMaxDistance(float)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::SetEventProperties(EventProperties *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20400cc (0x0091FC50)
 bool EclipsePrivate::CContent::Stop(bool)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
 bool EclipsePrivate::CContent::GetEventProperties(EventProperties *, bool)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool EclipsePrivate::CContent::GetLengthMs(unsigned __int64 *, bool)
+bool EclipsePrivate::CContent::GetLengthMs(unsigned long long *, bool)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
 bool EclipsePrivate::CContent::GetParameterInfoByIndex(int, EclipsePrivate::ParamInfo *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
 bool EclipsePrivate::CContent::GetProperty(ECBase::ECString *, void *)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -322,13 +322,13 @@ float EclipsePrivate::CContent::GetVolume()
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
 bool EclipsePrivate::CContent::SetPlaybackPositionMs(unsigned long long)
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
 bool EclipsePrivate::CContent::SetParameterByIndex(int, const EclipsePrivate::ParamInfo *)
 {
-    return 0;
+    return false;
 }
 
 bool EclipsePrivate::CContentRenderer::Init(SoundSettings *, bool, void *)
