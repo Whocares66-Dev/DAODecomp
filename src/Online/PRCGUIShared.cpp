@@ -341,7 +341,7 @@ void PRCGUIShared::ShowDialogBoxOk(unsigned int stringId)
     popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
-    GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
     if (gui != 0)
     {
         gui->ShowPopup(&popup);
@@ -364,7 +364,7 @@ bool PRCGUIShared::ShowInstallContentPopup()
         popup.slots[1].Assign(L"PRCGUIShared.InstallContent 0");
         if (g_clientExoApp != 0)
         {
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
             if (gui != 0)
             {
                 result = gui->ShowPopup(&popup);
@@ -388,7 +388,7 @@ void __fastcall DADM::ShowDownloadFailedPopup(PRCGUIShared *)
     popup.slots[1].Assign(L"GUI.DialogBoxClosed");
     if (g_clientExoApp != 0)
     {
-        GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+        GUI::DragonAgeGUISystem *gui = GUI::DragonAgeGUISystem::FromClient(*g_clientExoApp);
         if (gui != 0)
         {
             gui->ShowPopup(&popup);
