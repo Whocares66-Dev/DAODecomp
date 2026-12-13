@@ -175,11 +175,11 @@ int Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vect
     return 0;
 }
 
-static inline void ScaleDirection(Math::Vector4f &result, const float *direction, float reach)
+static inline void ScaleDirection(Math::Vector4f &result, const Math::Vector4f *direction, float reach)
 {
-    result.x = direction[0] * reach;
-    result.y = direction[1] * reach;
-    result.z = direction[2] * reach;
+    result.x = direction->x * reach;
+    result.y = direction->y * reach;
+    result.z = direction->z * reach;
 }
 
 // Which side of the edge start->end the point lies on (2D cross product).
@@ -204,13 +204,13 @@ bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::V
         float heading = Vector3::ToAngle(*facing);
         float halfAngle = angle * 0.5f;
         Math::Vector4f leftEnd;
-        const float *leftDirection = Vector3::FromAngle(&leftEnd.x, halfAngle + heading);
+        const Math::Vector4f *leftDirection = Vector3::FromAngle(&leftEnd, halfAngle + heading);
         Math::Vector4f rightEnd;
         ScaleDirection(rightEnd, leftDirection, reach);
         leftEnd.v = _mm_add_ps(origin->v, rightEnd.v);
 
         Math::Vector4f rightVector;
-        const float *rightDirection = Vector3::FromAngle(&rightVector.x, heading - halfAngle);
+        const Math::Vector4f *rightDirection = Vector3::FromAngle(&rightVector, heading - halfAngle);
         ScaleDirection(rightEnd, rightDirection, reach);
         rightEnd.v = _mm_add_ps(origin->v, rightEnd.v);
 

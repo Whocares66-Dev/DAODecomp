@@ -2,6 +2,7 @@
 #include "Math/Vector3.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "Quaternion.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
 
@@ -45,14 +46,19 @@ float __cdecl Math::Vector4f::DistanceSquaredXY(const Vector4f *a, const Vector4
     return d.x * d.x + d.y * d.y + d.z * d.z;
 }
 
-// FUNCTION: 0x004EAE30
-float *Vector3::FromAngle(float *out, float angle)
+// The three destinations share the same xyz writes. ApplyRootMotion reuses its aligned rotation temporary.
+template <class V> V *Vector3::FromAngle(V *out, float angle)
 {
     float c;
     float t = -angle * 0.017453279346227646;
     DAO_SinCos(t, &angle, &c);
-    out[0] = angle;
-    out[1] = c;
-    out[2] = 0.0f;
+    out->x = angle;
+    out->y = c;
+    out->z = 0.0f;
     return out;
 }
+
+// FUNCTION: 0x004EAE30 Vector3::FromAngle
+template Math::Vector4f *Vector3::FromAngle(Math::Vector4f *, float);
+template Vector3 *Vector3::FromAngle(Vector3 *, float);
+template Quaternion *Vector3::FromAngle(Quaternion *, float);

@@ -3937,7 +3937,7 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x004EAD30	Math::HomogeneousLength	free	__cdecl	?HomogeneousLength@Math@@YAMPAM@Z	float __cdecl HomogeneousLength(float* v)	src/Core/0x004EAD30_Math_HomogeneousLength.cpp
 0x004EADB0	Vector3::LengthSquared2D	static	__cdecl	?LengthSquared2D@Vector3@@SAMPBVVector4f@Math@@@Z	float Vector3::LengthSquared2D(const Math::Vector4f *vec)	src/Core/Vector3.cpp
 0x004EADF0	Math::Vector4f::DistanceSquaredXY	static	__cdecl	?DistanceSquaredXY@Vector4f@Math@@SAMPBV12@0@Z	float __cdecl Math::Vector4f::DistanceSquaredXY(const Vector4f *a, const Vector4f *b)	src/Core/Vector3.cpp
-0x004EAE30	Vector3::FromAngle	static	__cdecl	?FromAngle@Vector3@@SAPAMPAMM@Z	float *Vector3::FromAngle(float *out, float angle)	src/Core/Vector3.cpp
+0x004EAE30	Vector3::FromAngle	static	__cdecl	??$FromAngle@VVector4f@Math@@@Vector3@@SAPAVVector4f@Math@@PAV12@M@Z	template <class V> V *Vector3::FromAngle(V *out, float angle)	src/Core/Vector3.cpp
 0x004EAE80	Geometry::ComputeOutcode	static	__cdecl	?ComputeOutcode@Geometry@@SAEPBUVec4f@@00@Z	unsigned char Geometry::ComputeOutcode(const Vec4f* point, const Vec4f* boxMax, const Vec4f* boxMin)	src/Core/0x004EAE80_Geometry_ComputeOutcode.cpp
 0x004EAF10	Geometry::FootOnSegment	free	__cdecl	?FootOnSegment@Geometry@@YAHPBVVector4f@Math@@00PAM@Z	int Geometry::FootOnSegment(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c, float *outDist2)	src/Core/Geometry.cpp
 0x004EB010	Geometry::PointWithinRadius2D	static	__cdecl	?PointWithinRadius2D@Geometry@@SAHPBUVec4f@@0M@Z	int Geometry::PointWithinRadius2D(const Vec4f* a, const Vec4f* b, float r)	src/Core/0x004EB010_Geometry_PointWithinRadius2D.cpp

@@ -140,8 +140,7 @@ void PlayerSteering::LimitTurnRate(Math::Vector4f *direction, float dt)
         angle = ((a1 - s_maxTurnDegreesPerSecond * dt) > (a1 + w)) ? (a1 - s_maxTurnDegreesPerSecond * dt) : (a1 + w);
     }
     Math::Vector4f tmp;
-    float *result = Vector3::FromAngle(&tmp.x, angle);
-    direction->v = *(__m128 *)result;
+    direction->v = Vector3::FromAngle(&tmp, angle)->v;
 }
 
 // From src/Input/0x00763A00_PlayerSteering_ReadInput.cpp

@@ -3187,8 +3187,8 @@ int CSSubActionHandler::Drive(SubAction *subAction, CCObject *owner)
                     }
                     if (steer)
                     {
-                        Vector3::FromAngle(&direction.x, movementAngle);
-                        Vector3::FromAngle(&facing.x, facingAngle);
+                        Vector3::FromAngle(&direction, movementAngle);
+                        Vector3::FromAngle(&facing, facingAngle);
                         controller->SetDesiredDirection(&direction);
                         controller->SetDesiredFacing(&facing.x);
                         controller->driven = true;
@@ -3212,9 +3212,7 @@ int CSSubActionHandler::Drive(SubAction *subAction, CCObject *owner)
                     }
                     CreatureList list(0);
                     Math::Vector4f dir;
-                    HandleCreaturesInTheWay(
-                        arrays, creature, reinterpret_cast<Math::Vector4f *>(Vector3::FromAngle(&dir.x, movementAngle)),
-                        &list);
+                    HandleCreaturesInTheWay(arrays, creature, Vector3::FromAngle(&dir, movementAngle), &list);
                     arrays->SetVector(0, &position);
                     if (controller->state == 0)
                     {

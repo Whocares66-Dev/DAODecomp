@@ -3037,8 +3037,7 @@ void CCCreature::ApplyRootMotion(float dt)
                                   &angles.Quaternion::Quaternion(
                                       Quaternion::FromYawPitchRoll(Vector3::ToAngle(vectors.orientation), 0.0f, 0.0f)),
                                   -1.0f, &goalPos, &goalRot);
-            float *fp = Vector3::FromAngle(&angles.x, Quaternion::Yaw(&goalRot));
-            direction.v = _mm_load_ps(fp);
+            direction.v = _mm_load_ps(&Vector3::FromAngle(&angles, Quaternion::Yaw(&goalRot))->x);
             destination.NormalizedW(goalPos);
         }
         else
@@ -3050,8 +3049,7 @@ void CCCreature::ApplyRootMotion(float dt)
     else
     {
         alignment->AdjustRootMotion(dt, &model.position, &model.rotation, &vectors.adjusted, &adjustedRotation);
-        float *fp = Vector3::FromAngle(&stepPosition.x, Quaternion::Yaw(&adjustedRotation));
-        direction.v = _mm_load_ps(fp);
+        direction.v = Vector3::FromAngle(&stepPosition, Quaternion::Yaw(&adjustedRotation))->v;
         destination.NormalizedW(vectors.adjusted);
     }
     RefreshGroundCache();

@@ -4247,7 +4247,7 @@ int CVirtualMachineCommands::SETFACING(int, int argc)
     flag = 1;
     if (argc > 2 && g_pVirtualMachine->StackPopInteger(&flag) == 0)
         return VMError::StackUnderflow;
-    Vector3::FromAngle(&v.x, angle);
+    Vector3::FromAngle(&v, angle);
     if (flag == 1)
         v.y = v.y * -1.0;
     CCObject *o = g_clientExoApp->GetObjectById(obj);
@@ -7041,7 +7041,7 @@ int CVirtualMachineCommands::LOCATION(int, int)
     CScriptLocation *p = new CScriptLocation;
     p->area = objId;
     p->position.simd = pos.v;
-    Vector3::FromAngle(&dir.x, angle);
+    Vector3::FromAngle(&dir, angle);
     dir.y = dir.y * -1.0;
     p->orientation.simd = dir.v;
     if (g_pVirtualMachine->StackPushEngineStructure(1, p) == 0)
@@ -7295,7 +7295,7 @@ int CVirtualMachineCommands::SETLOCATIONFACING(int, int)
         return VMError::StackUnderflow;
     if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
         return VMError::StackUnderflow;
-    Vector3::FromAngle(&v.x, angle);
+    Vector3::FromAngle(&v, angle);
     v.y = v.y * -1.0;
     obj->orientation.simd = v.v;
     if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure, obj) == 0)
@@ -15765,7 +15765,7 @@ int CVirtualMachineCommands::COMMANDTURN(int, int)
         {
             CDataArrays *d = new CDataArrays();
             Math::Vector4f v;
-            Vector3::FromAngle(&v.x, angle);
+            Vector3::FromAngle(&v, angle);
             v.y = v.y * -1.0;
             d->SetVector(0, &v);
             cmd->data = d;
