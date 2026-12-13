@@ -293,38 +293,34 @@ void Fesl::AccountInfo::SetLanguage(const char *text)
 // FUNCTION: 0x00431710
 void NameRequest::SetStrings(const char *const *source, int count)
 {
-    NameRequest *self = this;
-    int i = 0;
-    int zero = i;
-    if (self->stringCount > i)
+    if (stringCount > 0)
     {
-        for (int j = i; j < self->stringCount; ++j)
-            Allocator::GetInstance()->vf08_Free(self->strings[j], zero);
-        Allocator::GetInstance()->vf08_Free(self->strings, 2);
-        self->strings = 0;
-        self->stringCount = zero;
+        for (int i = 0; i < stringCount; ++i)
+            Allocator::GetInstance()->vf08_Free(strings[i], 0);
+        Allocator::GetInstance()->vf08_Free(strings, 2);
+        strings = 0;
+        stringCount = 0;
     }
-    if (count > i)
+    if (count > 0)
     {
         if (count > 4)
             count = 4;
-        self->strings =
-            static_cast<char **>(Allocator::GetInstance()->vf07_Allocate(count * sizeof(*self->strings), zero));
-        for (; i < count; ++i)
+        strings = static_cast<char **>(Allocator::GetInstance()->vf07_Allocate(count * sizeof(*strings), 0));
+        for (int i = 0; i < count; ++i)
         {
-            const char *s = source[i];
-            char *p;
-            if (!s)
-                p = 0;
+            const char *text = source[i];
+            char *copy;
+            if (!text)
+                copy = 0;
             else
             {
-                unsigned len = strlen(s);
-                p = static_cast<char *>(Allocator::GetInstance()->vf07_Allocate(len + 1, 0));
-                strcpy(p, s);
+                unsigned len = strlen(text);
+                copy = static_cast<char *>(Allocator::GetInstance()->vf07_Allocate(len + 1, 0));
+                strcpy(copy, text);
             }
-            self->strings[i] = p;
+            strings[i] = copy;
         }
-        self->stringCount = count;
+        stringCount = count;
     }
 }
 
@@ -1152,8 +1148,7 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
 namespace Fesl
 {
 // FUNCTION: 0x00432860 Fesl::ConnectionState7::`scalar deleting destructor'
-ConnectionState7::ConnectionState7(StateMachine *owner)
-    : ConnectionStateHandler(owner), pendingRequestId(0)
+ConnectionState7::ConnectionState7(StateMachine *owner) : ConnectionStateHandler(owner), pendingRequestId(0)
 {
 }
 
@@ -2088,10 +2083,10 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         strncpy(dst, msg.encryptedLoginInfo, 1024);
         UserManagerImpl *users = static_cast<UserManagerImpl *>(FUN_0041E250()->GetManager5());
         users->SetCurrentUser(msg.nuid, msg.userId);
-        char *dst2 = static_cast<ConnectionStateMachine *>(dispatcher)->sessionText;
-        __assume(dst2 != 0);
-        strncpy(dst2, msg.lkey, 128);
-        if (!static_cast<ConnectionStateMachine *>(dispatcher)->authBypassed)
+        char *sessionText = GetConnectionStateMachine()->sessionText;
+        __assume(sessionText != 0);
+        strncpy(sessionText, msg.lkey, 128);
+        if (!GetConnectionStateMachine()->authBypassed)
         {
             if (settings->names.shortText[0])
             {
@@ -2584,9 +2579,8 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
             static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])
                 ->vf48(&request, nuid, password, encrypted, 0, tos);
         void (ConnectionState7::*method)(TxnPacket *, int) = &ConnectionState7::FUN_004341F0;
-        int zero = 0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
-        account->vf00()->SendRequest(&request, this, method, zero, 20000);
+        account->vf00()->SendRequest(&request, this, method, 0, 20000);
         pendingRequestId = request.GetTransactionId();
         data = LoginCredentials(nuid, password, info, encrypted);
     }
@@ -2610,9 +2604,8 @@ void Fesl::ConnectionState8::vf3C(const char *value)
             static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])
                 ->vf90(&request, data.text04, data.text84, 0, value, 0);
         void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::FUN_00434480;
-        int zero = 0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
-        account->vf00()->SendRequest(&request, this, method, zero, 10000);
+        account->vf00()->SendRequest(&request, this, method, 0, 10000);
     }
     else
     {
@@ -2708,9 +2701,8 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
         TxnPacket request(buffer, 256);
         static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf4C(&request, text);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434950;
-        int zero = 0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
-        account->vf00()->SendRequest(&request, this, method, zero, 10000);
+        account->vf00()->SendRequest(&request, this, method, 0, 10000);
         nameTransaction = request.GetTransactionId();
     }
 }
@@ -2726,9 +2718,8 @@ void ConnectionState12::vf48(char *value)
         TxnPacket request(buffer, 0x100);
         static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf58(&request, value);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434A70;
-        int zero = 0;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
-        account->vf00()->SendRequest(&request, this, method, zero, 10000);
+        account->vf00()->SendRequest(&request, this, method, 0, 10000);
         valueTransaction = request.GetTransactionId();
     }
 }
@@ -2829,7 +2820,8 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
     }
     if (index < GetCount())
     {
-        if (entries && (int)index < (int)entries->size() && (int)index >= 0)
+        const int position = static_cast<int>(index);
+        if (entries && position < static_cast<int>(entries->size()) && position >= 0)
         {
             Entries &v = *entries;
             Entries::iterator it = v.begin() + index;
@@ -2946,9 +2938,8 @@ void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
                       &dob, 0, 0, 1, 0, 0, 0, 0, account->text128, account->country, account->language,
                       GetConnectionStateMachine()->tosVersion[0] ? GetConnectionStateMachine()->tosVersion : 0);
         void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
-        int zero = 0;
         AccountService *accountService = static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0]);
-        accountService->vf00()->SendRequest(&request, this, method, zero, 20000);
+        accountService->vf00()->SendRequest(&request, this, method, 0, 20000);
         pendingRequestId = request.GetTransactionId();
     }
 }
@@ -3151,11 +3142,10 @@ void ConnectionState9::OnActivate(const void *value)
 // FUNCTION: 0x00436840
 void ConnectionState12::OnActivate(const void *value)
 {
-    int zero = 0;
     const Activation *input = static_cast<const Activation *>(value);
     const Activation *p = input ? (input->type == 6 ? input : 0) : 0;
-    int kind = p ? p->kind : zero;
-    name[0] = zero;
+    int kind = p ? p->kind : 0;
+    name[0] = 0;
     switch (kind)
     {
     case 0: {
@@ -3164,7 +3154,7 @@ void ConnectionState12::OnActivate(const void *value)
         static_cast<AccountService *>(GetConnectionStateMachine()->hub->services[0])->vf64(&fields);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00436410;
         AccountService *account = GetConnectionStateMachine()->hub->GetService0();
-        account->vf00()->SendRequest(&fields, this, method, zero, 10000);
+        account->vf00()->SendRequest(&fields, this, method, 0, 10000);
         break;
     }
     case 1:
