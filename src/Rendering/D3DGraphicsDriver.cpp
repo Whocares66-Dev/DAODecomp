@@ -1682,9 +1682,9 @@ static inline bool ReadVertexElement(const D3DVERTEXELEMENT9 *decl, unsigned int
     return element.Stream != 0xff || element.Type != D3DDECLTYPE_UNUSED;
 }
 
-static inline float ReadVertexFloat(const void *attribute, unsigned int component)
+template <class T> static inline T ReadMeshValue(const void *data, unsigned int index)
 {
-    return static_cast<const float *>(attribute)[component];
+    return static_cast<const T *>(data)[index];
 }
 
 // FUNCTION: 0x0086B610
@@ -1726,13 +1726,13 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
                 switch (element.Type)
                 {
                 case D3DDECLTYPE_FLOAT4:
-                    value.w = ReadVertexFloat(vertexData + element.Offset, 3);
+                    value.w = ReadMeshValue<float>(vertexData + element.Offset, 3);
                 case D3DDECLTYPE_FLOAT3:
-                    value.z = ReadVertexFloat(vertexData + element.Offset, 2);
+                    value.z = ReadMeshValue<float>(vertexData + element.Offset, 2);
                 case D3DDECLTYPE_FLOAT2:
-                    value.y = ReadVertexFloat(vertexData + element.Offset, 1);
+                    value.y = ReadMeshValue<float>(vertexData + element.Offset, 1);
                 case D3DDECLTYPE_FLOAT1:
-                    value.x = ReadVertexFloat(vertexData + element.Offset, 0);
+                    value.x = ReadMeshValue<float>(vertexData + element.Offset, 0);
                 }
                 switch (element.Usage)
                 {
@@ -1777,11 +1777,11 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(const ECBase::ECString *fil
         unsigned int index;
         if (indexDesc.Format == D3DFMT_INDEX16)
         {
-            index = static_cast<const WORD *>(data)[k];
+            index = ReadMeshValue<WORD>(data, k);
         }
         else if (indexDesc.Format == D3DFMT_INDEX32)
         {
-            index = static_cast<const DWORD *>(data)[k];
+            index = ReadMeshValue<DWORD>(data, k);
         }
         indexValues->push_back(index);
     }
