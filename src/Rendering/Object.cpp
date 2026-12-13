@@ -52,7 +52,6 @@
 #include "Physics/IPhysicsScene.h"
 #include "Core/ListQueue.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "dao_vc8_intrin.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IBaseObject.h"
@@ -199,8 +198,6 @@ static inline const ECBase::ECString *NameArgument(const ECBase::ECString &name)
 {
     return &name;
 }
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
 
@@ -4946,14 +4943,12 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, GUI::HeadPreset *pres
         morphRef.Get()->AddTargets(preset);
         existing = 0;
     }
-    Morph *morph = morphRef.Get();
-    _ReadWriteBarrier();
-    morph->name = *name;
-    morph = morphRef.Get();
-    _ReadWriteBarrier();
-    morph->partNames = preset->names;
-    morph = morphRef.Get();
-    morph->tintFileNames = preset->names2;
+    Morph &nameTarget = *morphRef.Get();
+    nameTarget.name = *name;
+    Morph &partNamesTarget = *morphRef.Get();
+    partNamesTarget.partNames = preset->names;
+    Morph &tintNamesTarget = *morphRef.Get();
+    tintNamesTarget.tintFileNames = preset->names2;
     morphRef.Get()->ApplyMaterialParameters(preset);
     transformsPending = true;
     placeChanged = true;
