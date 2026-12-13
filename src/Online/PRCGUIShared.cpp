@@ -763,8 +763,7 @@ bool PRCGUIShared::HandleMessage(const BuyDownloadMessage &message)
                     sceneId = ScriptConst::GUI_LOGIN;
                     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
                     features->queuedSceneIds.push_back(sceneId);
-                    GUI::GUILogin *login =
-                        static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
+                    GUI::GUILogin *login = GUI::GUILogin::FromSystem(*g_clientExoApp->guiSystem);
                     if (login != 0)
                     {
                         login->forwardingPurchaseId.Set(message.name);

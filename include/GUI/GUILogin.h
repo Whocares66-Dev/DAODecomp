@@ -5,6 +5,8 @@
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "ECBase/ECDynArray.h"
 #include "GUIISOEntry.h"
+#include "IGUISystem.h"
+#include "Game/ScriptConstants.h"
 
 namespace Fesl
 {
@@ -31,6 +33,11 @@ namespace GUI
 class GUILogin : public GUI::GUIScene
 {
   public:
+    static GUILogin *FromSystem(IGUISystem &gui)
+    {
+        return static_cast<GUILogin *>(gui.Scene(ScriptConst::GUI_LOGIN));
+    }
+
     enum LoginState
     {
         LoginStateSuccess = 1,
@@ -105,7 +112,7 @@ class GUILogin : public GUI::GUIScene
     SmartData::Attribute<ECBase::ECString> forwardingPurchaseId; // +0x2E0
     bool accountCreationFlow; // +0x308, inferred from OnCountryListReceived and the new-account scene
     bool tosAcceptanceSent;   // +0x309, guards AcceptTermsOfService in DoCreateAccount
-    unsigned char flag30a; // +0x30A
+    unsigned char flag30a;    // +0x30A
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

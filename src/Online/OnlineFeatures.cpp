@@ -133,11 +133,6 @@ static inline GUI::DragonAgeGUISystem *GetOnlineGUI()
     return static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->GetGUISystem());
 }
 
-static inline GUI::GUILogin *LoginScene(IGUISystem *gui)
-{
-    return static_cast<GUI::GUILogin *>(gui->Scene(ScriptConst::GUI_LOGIN));
-}
-
 namespace ECFileAccess
 {
 bool __cdecl DeleteFile(const ECBase::ECString &path);
@@ -488,7 +483,7 @@ void OnlineFeatures::AcceptTermsOfService(bool termsAccepted)
             IGUISystem *gui = g_clientExoApp->guiSystem;
             if (gui != 0)
             {
-                GUI::GUILogin *login = LoginScene(gui);
+                GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gui);
                 if (login != 0)
                 {
                     login->HandleLoginState(GUI::GUILogin::LoginStateConnectionUnavailable);
@@ -522,7 +517,7 @@ void OnlineFeatures::OnAccountCreated(Fesl::AccountInfo *account)
         if (gui != 0)
         {
             gui->CloseScene(ScriptConst::GUI_LOGIN_CONNECTING);
-            GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*g_clientExoApp->guiSystem);
             if (login != 0)
             {
                 login->StoreAccountCreationDetails();
@@ -1458,7 +1453,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(Fesl::TxnPacket *response, int a
             char *text = new char[len + 1];
             packet->GetString("tos", text, len);
             text[len] = 0;
-            GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*g_clientExoApp->guiSystem);
             if (login != 0)
             {
                 login->SetTOSText(text);
@@ -1515,7 +1510,7 @@ void OnlineFeatures::OnTermsOfServiceError(int code)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0)
         {
-            GUI::GUILogin *login = LoginScene(gui);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gui);
             if (login != 0)
             {
                 login->ShowErrorResult(code, 0, 0);
@@ -1532,7 +1527,7 @@ void OnlineFeatures::OnLoginError(int code)
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = LoginScene(gs);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gs);
             if (login != 0)
             {
                 login->ShowErrorResult(code, 0, 0);
@@ -1872,7 +1867,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
         IGUISystem *gui = g_clientExoApp->guiSystem;
         if (gui != 0 && hasLoggedIn.Get() == true)
         {
-            GUI::GUILogin *login = LoginScene(gui);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gui);
             if (login != 0)
             {
                 login->ShowErrorResult(errorCode, 0, 0);
@@ -2759,7 +2754,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
         IGUISystem *system = g_clientExoApp->guiSystem;
         if (system)
         {
-            GUI::GUILogin *login = LoginScene(system);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*system);
             if (login)
                 login->ShowErrorResult(errorCode, 0, 0);
         }
@@ -2777,7 +2772,7 @@ void OnlineFeatures::OnCountryListReceived(Fesl::CountryTable *countryList)
     }
     if (gs != 0)
     {
-        gui = LoginScene(gs);
+        gui = GUI::GUILogin::FromSystem(*gs);
     }
     if (gui != 0)
     {
@@ -3275,7 +3270,7 @@ void OnlineFeatures::OnLoginFailed(int code, int count, const Fesl::FieldError *
         IGUISystem *sys = g_clientExoApp->guiSystem;
         if (sys != 0)
         {
-            GUI::GUILogin *login = LoginScene(sys);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*sys);
             if (login != 0)
             {
                 login->ShowErrorResult(code, count, errors);
@@ -3869,7 +3864,7 @@ void OnlineFeatures::OnConnectionLost(int code)
             IGUISystem *gs = g_clientExoApp->guiSystem;
             if (gs != 0)
             {
-                GUI::GUILogin *login = LoginScene(gs);
+                GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gs);
                 if (login != 0)
                 {
                     login->ShowErrorResult(code, 0, 0);
@@ -3936,7 +3931,7 @@ void OnlineFeatures::OnTermsOfServiceReceived(char *text)
         if (gui != 0)
         {
             gui->HideAndUnstack(ScriptConst::GUI_LOGIN);
-            GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*g_clientExoApp->guiSystem);
             if (login != 0)
             {
                 login->SetTOSText(text);
@@ -3961,7 +3956,7 @@ void OnlineFeatures::OnAuthFailed(int code, int count, const Fesl::FieldError *e
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = LoginScene(gs);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gs);
             if (login != 0)
             {
                 login->ShowErrorResult(code, count, errors);
@@ -4445,7 +4440,7 @@ void OnlineFeatures::Login()
                     IGUISystem *gs = g_clientExoApp->guiSystem;
                     if (gs != 0)
                     {
-                        GUI::GUILogin *login = LoginScene(gs);
+                        GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gs);
                         if (login != 0)
                         {
                             login->ShowErrorResult(FeslInvalidPassword, 0, 0);
@@ -4495,7 +4490,7 @@ void OnlineFeatures::Logout()
             }
             lockerManager->Disconnect();
         }
-        GUI::GUILogin *login = LoginScene(g_clientExoApp->guiSystem);
+        GUI::GUILogin *login = GUI::GUILogin::FromSystem(*g_clientExoApp->guiSystem);
         if (login != 0)
         {
             login->ResetAccountCreationChoices();
@@ -4535,7 +4530,7 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
         IGUISystem *gui;
         if (g_clientExoApp && (gui = g_clientExoApp->guiSystem))
         {
-            GUI::GUILogin *login = LoginScene(gui);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gui);
             if (login)
                 login->HandleLoginState(GUI::GUILogin::LoginStateConnectionUnavailable);
         }
@@ -4593,7 +4588,7 @@ void OnlineFeatures::OnLoginSuccess(Fesl::SessionNames *names)
         IGUISystem *gs = g_clientExoApp->guiSystem;
         if (gs != 0)
         {
-            GUI::GUILogin *login = LoginScene(gs);
+            GUI::GUILogin *login = GUI::GUILogin::FromSystem(*gs);
             if (login != 0)
             {
                 login->SetEmail(strA);
