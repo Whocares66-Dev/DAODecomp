@@ -525,6 +525,26 @@ class TemplateArgsTests(unittest.TestCase):
             self.assertIn("compiled only with other template arguments", errors[0])
 
 
+class MethodOwnerTests(unittest.TestCase):
+    def test_stage_owner_corrections_are_address_and_name_specific(self):
+        methods = {
+            0x00707020: "RestorePreviousActive",
+            0x00707040: "ActivateSavingPrevious",
+        }
+        # Model the old library names even after the library adopts the new owner.
+        for address, method in methods.items():
+            with self.subTest(method=method):
+                old = dict(dc.daodb.table()[address], name="CCArea::" + method)
+                symbol = f"?{method}@SharedCharacterStage@@QAEXXZ"
+                other = f"?{method}@CCModule@@QAEXXZ"
+                rows = dict.fromkeys(methods, old)
+                with patch.object(dc.daodb, "table", return_value=rows):
+                    self.assertIs(dc.daodb.names_agree(symbol, address), True)
+                    self.assertIs(dc.daodb.names_agree(other, address), False)
+                    for wrong_address in methods.keys() - {address}:
+                        self.assertIs(dc.daodb.names_agree(symbol, wrong_address), False)
+
+
 class OverloadTests(unittest.TestCase):
     def test_annotation_params(self):
         for named, want in [

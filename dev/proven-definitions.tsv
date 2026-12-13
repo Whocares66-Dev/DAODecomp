@@ -12362,8 +12362,8 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00706EF0	SpellRimSlots::ReleaseById	free	__cdecl	?ReleaseById@SpellRimSlots@@YAXI@Z	void __cdecl SpellRimSlots::ReleaseById(unsigned int id)	src/Resources/SpellRimSlots.cpp
 0x00706F30	FormPackage::ReleaseForCreatureTemplate	free	__cdecl	?ReleaseForCreatureTemplate@FormPackage@@YAXPAVCCObject@@@Z	void __cdecl FormPackage::ReleaseForCreatureTemplate(CCObject *creature)	src/Resources/SpellRimSlots.cpp
 0x00707000	SpellRimSlots::OnScriptEvent	free	__cdecl	?OnScriptEvent@SpellRimSlots@@YAXPAVCScriptEvent@@@Z	void __cdecl SpellRimSlots::OnScriptEvent(CScriptEvent *event)	src/Resources/SpellRimSlots.cpp
-0x00707020	CCArea::RestorePreviousActive	member	__thiscall	?RestorePreviousActive@CCArea@@QAEXXZ	void CCArea::RestorePreviousActive()	src/World/0x00707020_CCArea_RestorePreviousActive.cpp
-0x00707040	CCArea::ActivateSavingPrevious	member	__thiscall	?ActivateSavingPrevious@CCArea@@QAEXXZ	void CCArea::ActivateSavingPrevious()	src/World/0x00707040_CCArea_ActivateSavingPrevious.cpp
+0x00707020	CCArea::RestorePreviousActive	member	__thiscall	?RestorePreviousActive@SharedCharacterStage@@QAEXXZ	void SharedCharacterStage::RestorePreviousActive()	src/GUI/SharedCharacterStage.cpp
+0x00707040	CCArea::ActivateSavingPrevious	member	__thiscall	?ActivateSavingPrevious@SharedCharacterStage@@QAEXXZ	void SharedCharacterStage::ActivateSavingPrevious()	src/GUI/SharedCharacterStage.cpp
 0x007070F0	SharedCharacterStage::~SharedCharacterStage	virtual	__thiscall	??1SharedCharacterStage@@UAE@XZ	SharedCharacterStage::~SharedCharacterStage()	src/GUI/0x007070F0_SharedCharacterStage_SharedCharacterStage.cpp
 0x00707240	SharedCharacterStage::GatherWaypoints	member	__thiscall	?GatherWaypoints@SharedCharacterStage@@QAEXXZ	void SharedCharacterStage::GatherWaypoints()	src/GUI/0x00707240_SharedCharacterStage_GatherWaypoints.cpp
 0x007072E0	SharedCharacterStage::SharedCharacterStage	member	__thiscall	??0SharedCharacterStage@@QAE@PAX@Z	SharedCharacterStage::SharedCharacterStage(void* name)	src/GUI/0x007072E0_SharedCharacterStage_SharedCharacterStage.cpp

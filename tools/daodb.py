@@ -972,6 +972,16 @@ def names_agree(symbol, address):
         "LightState_Complete",
     ]:
         return True  # 0x0046C440: derived LightStateOwner (0x220B) ctor calling base LightState::LightState (0x0046B920, 0x210B)
+    # CCModule::Load stores a 0x6FC SharedCharacterStage at +0x388. Both
+    # methods access +0x6E8, beyond the CCArea named by IDs 16077 and 16078.
+    if (
+        (address, want) in (
+            (0x00707020, ["CCArea", "RestorePreviousActive"]),
+            (0x00707040, ["CCArea", "ActivateSavingPrevious"]),
+        )
+        and got == ["SharedCharacterStage", want[1]]
+    ):
+        return True
     if (
         address == 0x007F93A0
         and got == ["Map", "DeleteValues"]

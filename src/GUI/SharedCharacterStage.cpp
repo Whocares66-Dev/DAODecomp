@@ -8,14 +8,11 @@
 
 extern CClientExoApp *g_clientExoApp;
 
-// NOTE: 0x00707020 and 0x00707040 are actually SharedCharacterStage methods
-// (accessing SharedCharacterStage::previousActiveArea at +0x6E8, past
-// sizeof(CCArea) == 0x6E8); kept on CCArea to match DAOAddressLibrary.
 // FUNCTION: 0x00707020
-void CCArea::RestorePreviousActive()
+void SharedCharacterStage::RestorePreviousActive()
 {
     sceneActive = 0;
-    CCArea *prev = static_cast<SharedCharacterStage *>(this)->previousActiveArea;
+    CCArea *prev = previousActiveArea;
     if (prev != 0)
     {
         prev->SetSceneActive(true);
@@ -23,9 +20,9 @@ void CCArea::RestorePreviousActive()
 }
 
 // FUNCTION: 0x00707040
-void CCArea::ActivateSavingPrevious()
+void SharedCharacterStage::ActivateSavingPrevious()
 {
-    static_cast<SharedCharacterStage *>(this)->previousActiveArea = g_clientExoApp->GetControlledCreatureArea();
+    previousActiveArea = g_clientExoApp->GetControlledCreatureArea();
     SetSceneActive(true);
     Math::Vector4f p;
     p.x = 0.0f;
