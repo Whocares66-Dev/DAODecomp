@@ -176,10 +176,7 @@ void PlayerSteering::ReadInput(Math::Vector4f *out, unsigned char *unused)
 // FUNCTION: 0x00763C10
 Math::Vector4f *PlayerSteering::ReadAnalogAxes(Math::Vector4f *out)
 {
-    Math::Vector4f v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
+    const Math::Vector4f v(0.0f, 0.0f, 0.0f);
     out->x = v.x;
     out->y = v.y;
     out->z = v.z;
@@ -212,10 +209,7 @@ void PlayerSteering::UpdateDirection(float dt)
 {
     static unsigned char s_skipRamp;
     CameraRig *cam = g_clientExoApp->GetCamera();
-    Math::Vector4f vec;
-    vec.x = 0.0f;
-    vec.y = 0.0f;
-    vec.z = 0.0f;
+    Math::Vector4f vec(0.0f, 0.0f, 0.0f);
     {
         unsigned char flag;
         ReadInput(&vec, &flag);
@@ -301,8 +295,7 @@ void PlayerSteering::UpdateDirection(float dt)
 // FUNCTION: 0x00764020
 bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
 {
-    Math::Vector4f v;
-    _mm_store_ps(&v.x, _mm_sub_ps(lastMovePoint.v, position->v));
+    Math::Vector4f v(_mm_sub_ps(lastMovePoint.v, position->v));
     const unsigned long now = GetTickCount();
     float zero = 0.0f;
     float d2 = v.x * v.x + v.y * v.y + zero * zero;
@@ -315,11 +308,9 @@ bool PlayerSteering::MoveToPoint(Math::Vector4f *position, int unused)
             m->CurrentArea();
         }
         MovementPath *mv = creature->Movement();
-        Math::Vector4f *mp = &mv->goal.position;
-        v.x = mp->x;
-        v.y = mp->y;
-        v.z = mp->z;
-        _mm_store_ps(&v.x, _mm_sub_ps(position->v, v.v));
+        const Math::Vector4f &goal = mv->goal.position;
+        SetXYZ(v, goal.x, goal.y, goal.z);
+        v.v = _mm_sub_ps(position->v, v.v);
         const float distanceSquared = v.x * v.x + v.y * v.y + v.z * v.z;
         const float distance = sqrtf(distanceSquared);
         if (0.1f <= distance)
