@@ -32,9 +32,9 @@ bool World::AddAreaGrid(unsigned int areaId, unsigned int gridFlags, Gff4::Struc
 
 // From src/AI/0x00A46670_Pathfinding_World_RemoveAreaGrid.cpp
 // FUNCTION: 0x00A46670
-bool Pathfinding::World::RemoveAreaGrid(int a0)
+bool Pathfinding::World::RemoveAreaGrid(int areaId)
 {
-    return areaGrids->RemoveAreaGrid(a0);
+    return areaGrids->RemoveAreaGrid(areaId);
 }
 
 // From src/AI/0x00A46680_Pathfinding_World_World.cpp
@@ -93,12 +93,12 @@ int Pathfinding::World::StepPath(const PathEnd &start, const PathEnd &goal, unsi
     int result = 8;
     pathfinder.BeginStep(timer, timeLimit);
     pathfinder.moverSize = (*pathPtr)->waypointExtra->moverRadius;
-    AreaGridEntry *e = areaGrids->Find(start.areaId);
-    if (e != 0)
+    AreaGridEntry *entry = areaGrids->Find(start.areaId);
+    if (entry != 0)
     {
-        pathfinder.areaGrid = e;
-        Grid *g = e->grid;
-        if (g != 0 && 0 < g->columns && 0 < g->rows)
+        pathfinder.areaGrid = entry;
+        Grid *grid = entry->grid;
+        if (grid != 0 && 0 < grid->columns && 0 < grid->rows)
         {
             result = pathfinder.Step(start.position, goal.position, pathPtr);
         }
@@ -170,19 +170,19 @@ bool Pathfinding::World::GetCellData(::Location *location, unsigned char *soundO
 // FUNCTION: 0x00A468F0
 int Pathfinding::World::GetStampRecordSize(int areaId, float radius)
 {
-    AreaGridEntry *grid = areaGrids->Find(areaId);
-    if (grid != 0)
+    AreaGridEntry *entry = areaGrids->Find(areaId);
+    if (entry != 0)
     {
-        Grid *g = grid->grid;
-        if (g != 0 && g->columns > 0 && g->rows > 0)
+        Grid *grid = entry->grid;
+        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
         {
-            volatile float d = g->cellSize;
-            float q = (radius + radius) / d;
-            float a = (float)ceil((double)q);
-            int n = (int)a;
-            float c = (float)((double)(n * n) * 0.125);
-            float b = (float)ceil((double)c);
-            return (int)b;
+            volatile float cellSize = grid->cellSize;
+            const float diameter = (radius + radius) / cellSize;
+            const float roundedDiameter = static_cast<float>(ceil(static_cast<double>(diameter)));
+            const int cells = static_cast<int>(roundedDiameter);
+            const float bytes = cells * cells * 0.125f;
+            const float roundedBytes = static_cast<float>(ceil(static_cast<double>(bytes)));
+            return static_cast<int>(roundedBytes);
         }
     }
     return -1;
@@ -209,106 +209,94 @@ float Pathfinding::World::GetCellSize(int areaId)
 void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float radius, unsigned char ghost,
                                        unsigned char soft, unsigned char *record)
 {
-    float radiusPadding = soft ? 0.5f : 1.0f;
+    const float radiusPadding = soft ? 0.5f : 1.0f;
     const Math::Vector4f &position = stamp.position;
-    unsigned char *bits = record;
-    AreaGridEntry *slot = areaGrids->Find(stamp.areaId);
-    if (slot == 0)
+    AreaGridEntry *entry = areaGrids->Find(stamp.areaId);
+    if (entry == 0)
     {
         return;
     }
-    Pathfinding::Grid *grid = slot->grid;
+    Pathfinding::Grid *grid = entry->grid;
     if (grid == 0 || grid->columns <= 0 || grid->rows <= 0)
     {
         return;
     }
-    float cellSize = grid->cellSize;
-    double dr = radiusPadding + (double)radius;
+    const float cellSize = grid->cellSize;
+    const double paddedRadius = radiusPadding + static_cast<double>(radius);
     Math::Vector4f lo;
     Math::Vector4f hi;
-    lo.x = (float)(position.x - dr);
-    lo.y = (float)(position.y - dr);
+    lo.x = position.x - paddedRadius;
+    lo.y = position.y - paddedRadius;
     lo.z = 0.0f;
-    hi.x = (float)(position.x + dr);
-    hi.y = (float)(position.y + dr);
+    hi.x = position.x + paddedRadius;
+    hi.y = position.y + paddedRadius;
     hi.z = 0.0f;
     int minCol = grid->ColumnOfPoint(lo);
     int minRow = grid->RowOfPoint(lo);
     int maxCol = grid->ColumnOfPoint(hi);
     int maxRow = grid->RowOfPoint(hi);
-    int cCol = grid->ColumnOfPoint(position);
-    int cRow = grid->RowOfPoint(position);
-    int idx = -1;
+    int centerCol = grid->ColumnOfPoint(position);
+    int centerRow = grid->RowOfPoint(position);
+    int bitIndex = -1;
 
-    float r2 = radius * radius;
-    float sq = (float)(dr * dr);
-    float thr = (float)(cellSize * cellSize * 0.5);
+    const float radiusSquared = radius * radius;
+    const float paddedRadiusSquared = static_cast<float>(paddedRadius * paddedRadius);
+    const float halfCellDiagonalSquared = cellSize * cellSize * 0.5f;
     int lastCol = -1;
     int lastRow = -1;
-    float zero = 0.0f;
+    const float zero = 0.0f;
     for (int row = minRow; row <= maxRow; ++row)
     {
         for (int col = minCol; col <= maxCol; ++col)
         {
             bool isRing = false;
-            if (row == cRow && col == cCol)
+            if (row != centerRow || col != centerCol)
             {
-                goto cell;
-            }
-            {
-                Math::Vector4f c;
-                grid->CellCentreXY(&c, row, col);
-                __m128 dv = _mm_sub_ps(c.v, position.v);
-                Math::Vector4f d;
-                d.v = dv;
-                float distanceSquared = d.x * d.x + d.y * d.y + zero * zero;
-                if (!(distanceSquared > r2) || distanceSquared - r2 < thr)
+                Math::Vector4f center;
+                grid->CellCentreXY(&center, row, col);
+                const Math::Vector4f delta(_mm_sub_ps(center.v, position.v));
+                float distanceSquared = delta.x * delta.x + delta.y * delta.y + zero * zero;
+                if (distanceSquared > radiusSquared && !(distanceSquared - radiusSquared < halfCellDiagonalSquared))
                 {
-                    goto cell;
-                }
-                if (!(distanceSquared > sq) && !ghost)
-                {
+                    if (distanceSquared > paddedRadiusSquared || ghost)
+                        continue;
                     isRing = true;
-                    goto cell;
                 }
-                continue;
             }
-        cell:
-            if (row != lastRow || col != lastCol)
+            if (row == lastRow && col == lastCol)
+                continue;
+            lastRow = row;
+            lastCol = col;
+            int kind = grid->CellKind(row, col);
+            ++bitIndex;
+            if (!lift)
             {
-                lastRow = row;
-                lastCol = col;
-                int kind = grid->CellKind(row, col);
-                idx = idx + 1;
-                if (!lift)
+                if (kind < 7 && kind != 6 && (!isRing || static_cast<unsigned>(grid->CellRingCounter(row, col)) < 3u))
                 {
-                    if (kind < 7 && kind != 6 && (!isRing || (unsigned)grid->CellRingCounter(row, col) < 3u))
+                    record[bitIndex >> 3] |= 1 << (bitIndex & 7);
+                    if (isRing || soft)
                     {
-                        bits[idx >> 3] = (unsigned char)(bits[idx >> 3] | (1 << (idx & 7)));
-                        if (isRing || soft)
-                        {
-                            grid->AddRingCounter(row, col);
-                        }
-                        else
-                        {
-                            grid->SetCellKind(row, col, !ghost + 5);
-                        }
+                        grid->AddRingCounter(row, col);
+                    }
+                    else
+                    {
+                        grid->SetCellKind(row, col, ghost ? 5 : 6);
                     }
                 }
-                else
+            }
+            else
+            {
+                unsigned char stamped = record[bitIndex >> 3] & 1;
+                record[bitIndex >> 3] >>= 1;
+                if (stamped)
                 {
-                    unsigned char stamped = bits[idx >> 3] & 1;
-                    bits[idx >> 3] >>= 1;
-                    if (stamped)
+                    if (isRing || soft)
                     {
-                        if (isRing || soft)
-                        {
-                            grid->RemoveRingCounter(row, col);
-                        }
-                        else if (kind == 6 || kind == 5)
-                        {
-                            grid->SetCellKind(row, col, 1);
-                        }
+                        grid->RemoveRingCounter(row, col);
+                    }
+                    else if (kind == 6 || kind == 5)
+                    {
+                        grid->SetCellKind(row, col, 1);
                     }
                 }
             }
@@ -318,123 +306,86 @@ void Pathfinding::World::StampCreature(bool lift, const PathEnd &stamp, float ra
 
 // From src/AI/0x00A46CC0_Pathfinding_World_StampPatch.cpp
 // FUNCTION: 0x00A46CC0
-void Pathfinding::World::StampPatch(int a1, unsigned int areaId, Math::Vector4f *position, void *facing,
-                                    Pathfinding::Grid *extra, int mode)
+void Pathfinding::World::StampPatch(int objectId, unsigned int areaId, Math::Vector4f *position, void *facing,
+                                    Pathfinding::Grid *patch, int mode)
 {
-    AreaGridEntry *slot = areaGrids->Find((int)areaId);
-    if (slot == 0)
+    AreaGridEntry *entry = areaGrids->Find(areaId);
+    if (entry == 0)
     {
         return;
     }
-    Pathfinding::Grid *g = slot->grid;
-    if (g == 0 || g->columns <= 0 || g->rows <= 0)
+    Pathfinding::Grid *grid = entry->grid;
+    if (grid == 0 || grid->columns <= 0 || grid->rows <= 0)
     {
         return;
     }
-    Quaternion dir(0.0f, 0.0f, 0.0f, 1.0f);
-    dir = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(facing));
-    int outer = 0;
-    if (extra->columns > 0)
+    Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
+    rotation = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(facing));
+    for (int patchColumn = 0; patchColumn < patch->columns; ++patchColumn)
     {
-        int inner = 0;
-
-        do
+        for (int patchRow = 0; patchRow < patch->rows; ++patchRow)
         {
-            inner = 0;
-            if (extra->rows > 0)
-            {
-                do
-                {
-                    Math::Vector4f tmp;
-                    Math::Vector4f sum;
-                    const Math::Vector4f *pos = extra->CellPosition(&tmp, inner, outer, false, 0);
+            Math::Vector4f cell;
+            Math::Vector4f worldPosition;
+            const Math::Vector4f *localPosition = patch->CellPosition(&cell, patchRow, patchColumn, false, 0);
 
-                    Quaternion::RotateVector(&sum, &dir, pos);
-                    sum.v = _mm_add_ps(position->v, sum.v);
-                    int row = g->RowOfPoint(sum);
-                    int column = g->ColumnOfPoint(sum);
-                    switch (mode)
-                    {
-                    case 0:
-                        if (g->CellKind(row, column) < 8)
-                        {
-                            g->SetCellKind(row, column, extra->CellKind(inner, outer));
-                        }
-                        break;
-                    case 1:
-                        if (g->CellKind(row, column) != 8)
-                        {
-                            if (g->CellKind(row, column) != 7)
-                            {
-                                break;
-                            }
-                        }
-                        g->SetCellKind(row, column, 1);
-                        break;
-                    }
-                    ++inner;
-                } while (inner < extra->rows);
+            Quaternion::RotateVector(&worldPosition, &rotation, localPosition);
+            worldPosition.v = _mm_add_ps(position->v, worldPosition.v);
+            int row = grid->RowOfPoint(worldPosition);
+            int column = grid->ColumnOfPoint(worldPosition);
+            switch (mode)
+            {
+            case 0:
+                if (grid->CellKind(row, column) < 8)
+                {
+                    grid->SetCellKind(row, column, patch->CellKind(patchRow, patchColumn));
+                }
+                break;
+            case 1:
+                if (grid->CellKind(row, column) == 8 || grid->CellKind(row, column) == 7)
+                    grid->SetCellKind(row, column, 1);
+                break;
             }
-            ++outer;
-        } while (outer < extra->columns);
+        }
     }
 }
 
 // From src/AI/0x00A46E60_Pathfinding_World_StampPlaceablePatch.cpp
 // FUNCTION: 0x00A46E60
-void Pathfinding::World::StampPlaceablePatch(int a1, int areaId, Math::Vector4f *position, void *orientation,
+void Pathfinding::World::StampPlaceablePatch(int objectId, int areaId, Math::Vector4f *position, void *orientation,
                                              Pathfinding::Grid *patch, int mode)
 {
-    AreaGridEntry *found = areaGrids->Find(areaId);
-    if (found == 0)
+    AreaGridEntry *entry = areaGrids->Find(areaId);
+    if (entry == 0)
         return;
-    Grid *grid = found->grid;
-    if (grid == 0)
-        return;
-    if (grid->columns <= 0)
-        return;
-    if (grid->rows <= 0)
+    Grid *grid = entry->grid;
+    if (grid == 0 || grid->columns <= 0 || grid->rows <= 0)
         return;
 
-    Quaternion q;
-    q.x = 0;
-    q.y = 0;
-    q.z = 0;
-    q.w = 1;
-    q = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(orientation));
+    Quaternion rotation(0.0f, 0.0f, 0.0f, 1.0f);
+    rotation = Quaternion::FromTo(&Vector3::UnitY()->x, static_cast<const float *>(orientation));
 
-    int j = 0;
-    int i = 0;
-    if (patch->columns > 0)
+    for (int patchColumn = 0; patchColumn < patch->columns; ++patchColumn)
     {
-        do
+        for (int patchRow = 0; patchRow < patch->rows; ++patchRow)
         {
-            j = 0;
-            if (patch->rows > 0)
+            Math::Vector4f cell;
+            Math::Vector4f worldPosition;
+            const Math::Vector4f *localPosition = patch->CellPosition(&cell, patchRow, patchColumn, false, 0);
+            Quaternion::RotateVector(&worldPosition, &rotation, localPosition);
+            worldPosition.v = _mm_add_ps(position->v, worldPosition.v);
+            int row = grid->RowOfPoint(worldPosition);
+            int column = grid->ColumnOfPoint(worldPosition);
+            switch (mode)
             {
-                do
-                {
-                    Math::Vector4f cell;
-                    Math::Vector4f rot;
-                    const Math::Vector4f *pc = patch->CellPosition(&cell, j, i, false, 0);
-                    Quaternion::RotateVector(&rot, &q, pc);
-                    rot.v = _mm_add_ps(position->v, rot.v);
-                    int row = grid->RowOfPoint(rot);
-                    int column = grid->ColumnOfPoint(rot);
-                    switch (mode)
-                    {
-                    case 0:
-                        grid->AddPlaceableCounter(row, column);
-                        break;
-                    case 1:
-                        grid->RemovePlaceableCounter(row, column);
-                        break;
-                    }
-                    ++j;
-                } while (j < patch->rows);
+            case 0:
+                grid->AddPlaceableCounter(row, column);
+                break;
+            case 1:
+                grid->RemovePlaceableCounter(row, column);
+                break;
             }
-            ++i;
-        } while (i < patch->columns);
+        }
     }
 }
 
@@ -453,7 +404,7 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
     {
         return false;
     }
-    float cellSize = grid->cellSize;
+    const float cellSize = grid->cellSize;
 
     Math::Vector4f lo;
     Math::Vector4f hi;
@@ -484,20 +435,20 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
                 if (kind >= 8 || kind == 7 || (flagA && kind == 6) || (flagB && grid->CellCounter(row, col) > 0))
                 {
                     Math::Vector4f delta;
-                    Math::Vector4f tmp;
+                    Math::Vector4f cellPosition;
 
-                    cell.v = grid->CellPosition(&tmp, row, col, false, 0)->v;
-                    if ((char)Geometry::PointWithinRadius2D(&cell, position, radius))
+                    cell.v = grid->CellPosition(&cellPosition, row, col, false, 0)->v;
+                    if (static_cast<char>(Geometry::PointWithinRadius2D(&cell, position, radius)))
                     {
                         return false;
                     }
                     delta.v = _mm_sub_ps(cell.v, position->v);
                     float dx = delta.x;
                     float dy = delta.y;
-                    float zero = 0.0f;
-                    float d2 = (dy * dy + dx * dx) + zero * zero;
-                    float dist = (float)sqrt((double)d2);
-                    if (dist < cellSize)
+                    const float zero = 0.0f;
+                    float distanceSquared = (dy * dy + dx * dx) + zero * zero;
+                    float distance = sqrtf(distanceSquared);
+                    if (distance < cellSize)
                     {
                         return false;
                     }
@@ -512,52 +463,51 @@ bool Pathfinding::World::CircleClear(int areaId, const Math::Vector4f *position,
 // FUNCTION: 0x00A471E0
 bool Pathfinding::World::TriangleClear(int areaId, Math::Vector4f *p0, Math::Vector4f *p1, Math::Vector4f *p2)
 {
-    AreaGridEntry *slot = areaGrids->Find(areaId);
-    if (slot == 0)
+    AreaGridEntry *entry = areaGrids->Find(areaId);
+    if (entry == 0)
     {
         return false;
     }
-    Pathfinding::Grid *grid = slot->grid;
+    Pathfinding::Grid *grid = entry->grid;
     if (grid == 0)
     {
         return false;
     }
-    if (!(0 < grid->columns) || !(0 < grid->rows))
+    if (grid->columns <= 0 || grid->rows <= 0)
     {
         return false;
     }
-    Math::Vector4f mnv;
-    mnv.x = p0->x;
-    mnv.y = p0->y;
-    mnv.z = p0->z;
-    _mm_store_ps(&mnv.x, _mm_min_ps(_mm_min_ps(mnv.v, p1->v), p2->v));
-    Math::Vector4f mxv;
-    mxv.x = p0->x;
-    mxv.y = p0->y;
-    mxv.z = p0->z;
-    _mm_store_ps(&mxv.x, _mm_max_ps(_mm_max_ps(mxv.v, p1->v), p2->v));
+    Math::Vector4f minimum;
+    minimum.x = p0->x;
+    minimum.y = p0->y;
+    minimum.z = p0->z;
+    _mm_store_ps(&minimum.x, _mm_min_ps(_mm_min_ps(minimum.v, p1->v), p2->v));
+    Math::Vector4f maximum;
+    maximum.x = p0->x;
+    maximum.y = p0->y;
+    maximum.z = p0->z;
+    _mm_store_ps(&maximum.x, _mm_max_ps(_mm_max_ps(maximum.v, p1->v), p2->v));
 
-    if (mnv.x < Pathfinding::Grid::s_infinityClear && mxv.x > -Pathfinding::Grid::s_infinityClear)
+    if (minimum.x < Pathfinding::Grid::s_infinityClear && maximum.x > -Pathfinding::Grid::s_infinityClear)
     {
-        Math::Vector4f pt;
-        pt.z = 0.0f;
-        pt.x = mxv.x;
-        pt.y = mnv.y;
-        int row = grid->RowOfPoint(pt);
-        int rowMax = grid->RowOfPoint(mxv);
-        int colMax = grid->ColumnOfPoint(mnv);
-        int colMin = grid->ColumnOfPoint(pt);
+        Math::Vector4f point;
+        point.z = 0.0f;
+        point.x = maximum.x;
+        point.y = minimum.y;
+        int row = grid->RowOfPoint(point);
+        int rowMax = grid->RowOfPoint(maximum);
+        int colMin = grid->ColumnOfPoint(minimum);
+        int colMax = grid->ColumnOfPoint(point);
         for (int rowIndex = row; rowIndex <= rowMax; ++rowIndex)
         {
-            for (int column = colMax; column <= colMin; ++column)
+            for (int column = colMin; column <= colMax; ++column)
             {
                 unsigned char kind = grid->CellKind(rowIndex, column);
                 if (kind >= 8 || kind == 7)
                 {
-                    Math::Vector4f buf;
-                    const Math::Vector4f *r = grid->CellPosition(&buf, rowIndex, column, false, 0);
-                    pt.v = r->v;
-                    if (Geometry::PointInTriangle(&pt, p0, p1, p2))
+                    Math::Vector4f cellPosition;
+                    point.v = grid->CellPosition(&cellPosition, rowIndex, column, false, 0)->v;
+                    if (Geometry::PointInTriangle(&point, p0, p1, p2))
                         return false;
                 }
             }
