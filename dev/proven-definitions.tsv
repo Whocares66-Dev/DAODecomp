@@ -21308,17 +21308,17 @@ address	library_name	kind	convention	symbol	proven_definition	file
 0x00977FE0		member	__thiscall	?FUN_00977FE0@FUN_00977FE0_Context@@QAEXMMMMPAM@Z	void FUN_00977FE0_Context::FUN_00977FE0(float param1, float param2, float param3, float param4, float* param5)	src/ThirdParty_Scaleform/0x00977FE0_FUN_00977FE0.cpp
 0x00978020	GMatrix2D::EncloseTransform	member	__thiscall	?EncloseTransform@GMatrix2D@@QBEXPAU?$GRect@M@@ABU2@@Z	void GMatrix2D::EncloseTransform(GRect<float>* out, const GRect<float>& r) const	src/ThirdParty_Scaleform/0x00978020_GMatrix2D_EncloseTransform.cpp
 0x00978290	GColor::Format	member	__thiscall	?Format@GColor@@QBEXPAD@Z	void GColor::Format(char* buffer) const	src/ThirdParty_Scaleform/GColor.cpp
-0x009782C0	GColor::SetHSV	member	__thiscall	?SetHSV@GColor@@QAEXHHH@Z	void GColor::SetHSV(int hue, int saturation, int value)	src/ThirdParty_Scaleform/GColor.cpp
-0x00978420	GColor::SetHSV	member	__thiscall	?SetHSV@GColor@@QAEXMMM@Z	void GColor::SetHSV(float hue, float saturation, float value)	src/ThirdParty_Scaleform/GColor.cpp
-0x009785E0	GColor::GetHSV	member	__thiscall	?GetHSV@GColor@@QBEXPAH00@Z	void GColor::GetHSV(int* h, int* s, int* v) const	src/ThirdParty_Scaleform/GColor.cpp
-0x00978760	GColor::ConvertHSIToRGB	static	__stdcall	?ConvertHSIToRGB@GColor@@SGXNNNPAN00@Z	void __stdcall GColor::ConvertHSIToRGB(double h, double s, double i, double* r, double* g, double* b)	src/ThirdParty_Scaleform/GColor.cpp
-0x00978900	GColor::Blend	static	__stdcall	?Blend@GColor@@SG?AV1@V1@0M@Z	GColor __stdcall GColor::Blend(GColor a, GColor b, float t)	src/ThirdParty_Scaleform/GColor.cpp
-0x00978AA0	GColor::GetHSV	member	__thiscall	?GetHSV@GColor@@QBEXPAM00@Z	void GColor::GetHSV(float* h, float* s, float* v) const	src/ThirdParty_Scaleform/GColor.cpp
-0x00978C80	GColor::SetHSI	member	__thiscall	?SetHSI@GColor@@QAEXMMM@Z	void GColor::SetHSI(float hue, float saturation, float intensity)	src/ThirdParty_Scaleform/GColor.cpp
-0x00978D60	GColor::ConvertRGBToHSI	static	__stdcall	?ConvertRGBToHSI@GColor@@SGXNNNPAN00@Z	void __stdcall GColor::ConvertRGBToHSI(double r, double g, double b, double* h, double* s, double* i)	src/ThirdParty_Scaleform/GColor.cpp
-0x00978E50	GColor::SetHSI	member	__thiscall	?SetHSI@GColor@@QAEXHHH@Z	void GColor::SetHSI(int hue, int saturation, int intensity)	src/ThirdParty_Scaleform/GColor.cpp
-0x00978EA0	GColor::GetHSI	member	__thiscall	?GetHSI@GColor@@QBEXPAM00@Z	void GColor::GetHSI(float* hue, float* saturation, float* intensity) const	src/ThirdParty_Scaleform/GColor.cpp
-0x00978F60	GColor::GetHSI	member	__thiscall	?GetHSI@GColor@@QBEXPAH00@Z	void GColor::GetHSI(int* hue, int* saturation, int* intensity) const	src/ThirdParty_Scaleform/GColor.cpp
+0x009782C0	GColor::SetHSV	member	__thiscall	?SetHSV@GColor@@QAEXHHH@Z	void GColor::SetHSV(SInt hue, SInt saturation, SInt value)	src/ThirdParty_Scaleform/GColor.cpp
+0x00978420	GColor::SetHSV	member	__thiscall	?SetHSV@GColor@@QAEXMMM@Z	void GColor::SetHSV(Float hue, Float saturation, Float value)	src/ThirdParty_Scaleform/GColor.cpp
+0x009785E0	GColor::GetHSV	member	__thiscall	?GetHSV@GColor@@QBEXPAH00@Z	void GColor::GetHSV(SInt *hue, SInt *saturation, SInt *value) const	src/ThirdParty_Scaleform/GColor.cpp
+0x00978760	GColor::ConvertHSIToRGB	static	__stdcall	?ConvertHSIToRGB@GColor@@SGXNNNPAN00@Z	void __stdcall GColor::ConvertHSIToRGB(Double hue, Double saturation, Double intensity, Double *outRed, Double *outGreen, Double *outBlue)	src/ThirdParty_Scaleform/GColor.cpp
+0x00978900	GColor::Blend	static	__stdcall	?Blend@GColor@@SG?AV1@V1@0M@Z	GColor __stdcall GColor::Blend(GColor from, GColor to, Float factor)	src/ThirdParty_Scaleform/GColor.cpp
+0x00978AA0	GColor::GetHSV	member	__thiscall	?GetHSV@GColor@@QBEXPAM00@Z	void GColor::GetHSV(Float *hue, Float *saturation, Float *value) const	src/ThirdParty_Scaleform/GColor.cpp
+0x00978C80	GColor::SetHSI	member	__thiscall	?SetHSI@GColor@@QAEXMMM@Z	void GColor::SetHSI(Float hue, Float saturation, Float intensity)	src/ThirdParty_Scaleform/GColor.cpp
+0x00978D60	GColor::ConvertRGBToHSI	static	__stdcall	?ConvertRGBToHSI@GColor@@SGXNNNPAN00@Z	void __stdcall GColor::ConvertRGBToHSI(Double red, Double green, Double blue, Double *outHue, Double *outSaturation, Double *outIntensity)	src/ThirdParty_Scaleform/GColor.cpp
+0x00978E50	GColor::SetHSI	member	__thiscall	?SetHSI@GColor@@QAEXHHH@Z	void GColor::SetHSI(SInt hue, SInt saturation, SInt intensity)	src/ThirdParty_Scaleform/GColor.cpp
+0x00978EA0	GColor::GetHSI	member	__thiscall	?GetHSI@GColor@@QBEXPAM00@Z	void GColor::GetHSI(Float *hue, Float *saturation, Float *intensity) const	src/ThirdParty_Scaleform/GColor.cpp
+0x00978F60	GColor::GetHSI	member	__thiscall	?GetHSI@GColor@@QBEXPAH00@Z	void GColor::GetHSI(SInt *hue, SInt *saturation, SInt *intensity) const	src/ThirdParty_Scaleform/GColor.cpp
 0x00978FC0		member	__thiscall	?Update@Unknown@@QAEXPAM@Z	void Unknown::Update(float* p)	src/ThirdParty_Scaleform/0x00978FC0_FUN_00978FC0.cpp
 0x00979020		member	__thiscall	?FUN_00979020@MatrixLike@@QAEXPAD@Z	void MatrixLike::FUN_00979020(char* dst)	src/ThirdParty_Scaleform/0x00979020_FUN_00979020.cpp
 0x00979080		member	__thiscall	?Init@FUN_00979080_Stand@@QAEXXZ	void FUN_00979080_Stand::Init()	src/ThirdParty_Scaleform/0x00979080_FUN_00979080.cpp
