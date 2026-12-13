@@ -197,11 +197,7 @@ unsigned int IRoomLayout::GetSceneObjectCount()
 void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
 {
     Gff4::ListReader list;
-    {
-        Gff4::TemplateView listTemplate;
-        reader->ReadList(&list,
-                         reader->GetTemplateView(&listTemplate)->FindFieldById(Gff4::FieldId::EnvRoomTreenodeList));
-    }
+    reader->ReadList(&list, FindField(*reader, Gff4::FieldId::EnvRoomTreenodeList));
     unsigned int n = Gff4::ListCount(list);
     if (n != 0 && treeInstances.count == 0)
     {
@@ -216,35 +212,24 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
             const Math::Vector4f tintDefault(1.0f, 1.0f, 1.0f, 1.0f);
             for (unsigned int i = 0; i < n; ++i)
             {
-                Gff4::TemplateView idTemplate;
-                Gff4::TemplateView positionTemplate;
-                Gff4::TemplateView scaleTemplate;
-                Gff4::TemplateView tintTemplate;
-                Gff4::TemplateView flagsTemplate;
                 Gff4::StructReader elem = list.GetStructElement(i);
                 TreeInstance &tree =
                     i >= static_cast<unsigned int>(arr->count) ? TreeInstanceArray::s_default : arr->data[i];
-                Gff4::Field *idField =
-                    elem.GetTemplateView(&idTemplate)->FindFieldById(Gff4::FieldId::EnvAreaTreecontrollerID);
+                Gff4::Field *idField = FindField(elem, Gff4::FieldId::EnvAreaTreecontrollerID);
                 tree.id = elem.ReadDword(idField, &idDefault);
 
                 Math::Vector4f position;
-                elem.ReadFloatVector3(&position,
-                                      elem.GetTemplateView(&positionTemplate)->FindFieldById(Gff4::FieldId::Position),
-                                      Vector3f().simd.m128_f32);
+                elem.ReadFloatVector3(&position, FindField(elem, Gff4::FieldId::Position), Vector3f().simd.m128_f32);
                 tree.position = position.v;
 
                 Quaternion rotation;
                 tree.orientation = *elem.ReadFloatVector4ById(&rotation, Gff4::FieldId::Orientation, &rotationDefault);
 
-                Gff4::Field *scaleField =
-                    elem.GetTemplateView(&scaleTemplate)->FindFieldById(Gff4::FieldId::EnvTreeScale);
+                Gff4::Field *scaleField = FindField(elem, Gff4::FieldId::EnvTreeScale);
                 tree.scale = elem.ReadFloat(scaleField, &scaleDefault);
 
                 Math::Vector4f tint;
-                elem.ReadFloatVector4(
-                    &tint, elem.GetTemplateView(&tintTemplate)->FindFieldById(Gff4::FieldId::EnvTreeColorTint),
-                    &tintDefault.x);
+                elem.ReadFloatVector4(&tint, FindField(elem, Gff4::FieldId::EnvTreeColorTint), &tintDefault.x);
                 Math::Color4f color;
                 color.r = tint.x;
                 color.g = tint.y;
@@ -252,8 +237,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 color.a = tint.w;
                 tree.tint = color;
 
-                Gff4::Field *flagsField =
-                    elem.GetTemplateView(&flagsTemplate)->FindFieldById(Gff4::FieldId::EnvTreeDrawDistance);
+                Gff4::Field *flagsField = FindField(elem, Gff4::FieldId::EnvTreeDrawDistance);
                 tree.drawDistance = elem.ReadByte(flagsField, &flagDefault);
             }
         }
@@ -432,14 +416,11 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
         {
             Gff4::StructReader element = list.GetStructElement(i);
             Gff4::TemplateView stringViews[2];
-            Gff4::TemplateView transformView;
             Gff4::Field *textureField =
                 element.GetTemplateView(&stringViews[0])->FindFieldById(Gff4::FieldId::EnvModelLightmapAtlas);
             ECBase::ECString textureName(element.ReadStringPtr(textureField, &stringDefaults[0]));
-            element.ReadFloatVector4(
-                transform,
-                element.GetTemplateView(&transformView)->FindFieldById(Gff4::FieldId::EnvModelLightmapOffsetScale),
-                &defaultTransform.x);
+            element.ReadFloatVector4(transform, FindField(element, Gff4::FieldId::EnvModelLightmapOffsetScale),
+                                     &defaultTransform.x);
             Math::VectorUA4f offsetScale(&transform->x);
             Gff4::Field *meshField =
                 element.GetTemplateView(&stringViews[1])->FindFieldById(Gff4::FieldId::EnvModelLightmapPartID);
