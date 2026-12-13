@@ -70,7 +70,6 @@ class SoundEventInstance
     bool ParseEventParameters();                                                                   // 0x005B9750
     SoundEventInstance();                                                                          // 0x005BA240
     ~SoundEventInstance();                                                                         // 0x005BA350
-    bool Resolve(const std::wstring &path, bool a, bool b, bool c);                                // 0x005BA530
     bool Resolve(const ECBase::ECString &path, bool loadProject, bool precache, bool nonblocking); // 0x005BA530
     bool Start(bool startPaused, bool cutsceneScale);                                              // 0x005BAC80
     void PinProject(bool pin);                                                                     // 0x005BAF30
