@@ -258,17 +258,17 @@ static __forceinline void BlendBonePoses(FxActor *actor, unsigned int weightCoun
     const FxMasterBonePose *weightData = masterBone->poses.data;
     for (unsigned j = 0; j < weightCount; ++j)
     {
-        const FxMasterBonePose *target = &poseData[j];
+        const FxMasterBonePose &target = poseData[j];
         float boneWeight = nodes[weightData[j].index].finalValue;
         if (!FxRealEquality(boneWeight, 0.0))
         {
-            pos += target->bone.position * boneWeight;
+            pos += target.bone.position * boneWeight;
 
-            const FxQuat &targetRotation = target->bone.rotation;
+            const FxQuat &targetRotation = target.bone.rotation;
             MakeClosest(refRot, targetRotation);
             rot *= masterBone->inverseRotation * Slerp(refRot, targetRotation, boneWeight);
 
-            scale += target->bone.scale * boneWeight;
+            scale += target.bone.scale * boneWeight;
         }
     }
 }
@@ -414,7 +414,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                 rot *= reference.rotation.GetInverse();
 
                 // Convert the reference-relative transform to engine axes and metres.
-                __declspec(align(16)) Quaternion rotation;
+                Quaternion rotation;
                 ToEngineRotation(rotation, rot);
 
                 Math::Vector4f position((float)((pos.x - reference.position.x) / 100.0),
