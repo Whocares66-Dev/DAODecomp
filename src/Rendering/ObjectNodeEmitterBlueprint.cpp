@@ -427,16 +427,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     return CreateStandardEmitter(cursor, a2, owner, a4, a5, a6);
 }
 
-// Emit the callable copy of the destructor, which also inlines into its owners.
-#pragma inline_depth(0)
-
 // FUNCTION: 0x00561960 GraphicsStructures::EmitterSplatParameters::~EmitterSplatParameters
-void DestroyEmitterSplatParameters(GraphicsStructures::EmitterSplatParameters *parameters)
-{
-    parameters->~EmitterSplatParameters();
-}
-
-#pragma inline_depth()
 
 // FUNCTION: 0x00561980
 GraphicsStructures::ObjectNodeEmitterBlueprint::~ObjectNodeEmitterBlueprint()
