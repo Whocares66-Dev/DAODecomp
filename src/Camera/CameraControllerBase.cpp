@@ -43,11 +43,6 @@ static inline void ReleaseCursor(EclipseGame *game)
     game->platform->ReleaseCursor();
 }
 
-static inline void ReadClientRect(EclipseGame *game, Rect &rect)
-{
-    game->platform->GetClientRect(&rect);
-}
-
 // FUNCTION: 0x007EDB60
 void CameraControllerBase::AddWheelZoomIn()
 {
@@ -274,7 +269,8 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
             __declspec(align(16)) Rect rect;
             Input::AxisPoint cursor;
             InputAxisPair(&cursor, 43);
-            ReadClientRect(EclipseGame::Get(), rect);
+            EclipseGame *game = EclipseGame::Get();
+            game->platform->GetClientRect(&rect);
             if (cursor.x != -1 && cursor.y != -1)
             {
                 bool top = cursor.y < rect.y + width;
