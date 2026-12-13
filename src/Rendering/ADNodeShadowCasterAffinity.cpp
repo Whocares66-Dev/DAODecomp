@@ -74,7 +74,7 @@ bool Renderer::ADMaterialNameAffinity::Matches(Graphics::IRenderableNode *node)
 // FUNCTION: 0x0046E350
 bool Renderer::ADSemanticNameAffinity::Matches(Graphics::IRenderableNode *node)
 {
-    if (node->GetMaterialInstance()->GetSemantic()->GetId() == unk4)
+    if (node->GetMaterialInstance()->GetSemantic()->GetId() == semanticId)
         return true;
     return false;
 }
@@ -87,10 +87,10 @@ bool Renderer::ADIncludesSemanticAffinity::Matches(Graphics::IRenderableNode *no
     if (material)
     {
         const int serial = material->GetMaterialSerial();
-        if (serial != cachedSlot)
+        if (serial != cachedMaterialSerial)
         {
-            cachedSlot = serial;
-            cachedResult = material->HasSemanticAffinity(affinity);
+            cachedMaterialSerial = serial;
+            cachedResult = material->HasSemanticAffinity(semanticId);
         }
         result = cachedResult;
     }
@@ -138,7 +138,7 @@ bool Renderer::ADMaterialNameAffinity::vf08()
 Renderer::ADSemanticNameAffinity::ADSemanticNameAffinity(const wchar_t *name)
 {
     ECBase::ECString local(name);
-    unk4 = Graphics::MaterialSemantic::NameToId(local);
+    semanticId = Graphics::MaterialSemantic::NameToId(local);
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
@@ -149,10 +149,10 @@ bool Renderer::ADSemanticNameAffinity::vf08()
 
 // FUNCTION: 0x0046E5A0
 Renderer::ADIncludesSemanticAffinity::ADIncludesSemanticAffinity(const wchar_t *name)
-    : cachedSlot(-1), cachedResult(false)
+    : cachedMaterialSerial(-1), cachedResult(false)
 {
     ECBase::ECString s(name);
-    affinity = Graphics::MaterialSemantic::NameToId(s);
+    semanticId = Graphics::MaterialSemantic::NameToId(s);
 }
 
 int Renderer::ADIncludesSemanticAffinity::GetKind()
