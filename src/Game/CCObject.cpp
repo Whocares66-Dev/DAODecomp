@@ -87,8 +87,7 @@ extern const int g_invalidTeamId;
 extern const unsigned char DAT_00B59407;
 extern unsigned char g_objectGlowEnabled;
 
-// VC8 calls these STL members out of line in AddInteractiveEffect and PopFront.
-template __declspec(noinline) bool std::vector<CGameEffect *>::empty() const;
+// VC8 calls these list members out of line in PopFront.
 template __declspec(noinline) void std::list<unsigned int>::pop_front();
 template __declspec(noinline) std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
 
@@ -3534,7 +3533,7 @@ void CCObject::AddInteractiveEffect()
         EffectList *list = holder->GetEffectList();
         ECBase::ECDynArray<CGameEffect *> found(0);
         list->CollectEffectsMatchingPattern(&found, &matchers);
-        if (found.empty())
+        if (found.IsEmpty())
         {
             CGameEffect *effect = new CGameEffect(2);
             if (effect != 0)

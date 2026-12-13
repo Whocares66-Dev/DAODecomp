@@ -107,8 +107,6 @@ template <class T> static inline typename std::vector<T>::size_type CallVectorSi
 }
 
 extern template void std::vector<unsigned int>::resize(size_type);
-extern template bool std::vector<unsigned int>::empty() const;
-template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
 
 extern LodManager g_lodManager;
 
@@ -2160,7 +2158,7 @@ template <class T>
 ECBase::ECDynArray<T> CCParty::VectorUniqueDifference(ECBase::ECDynArray<T> *exclude, ECBase::ECDynArray<T> *source)
 {
     ECBase::ECDynArray<T> o(0);
-    if (!source->empty())
+    if (!source->IsEmpty())
     {
         unsigned int n = source->InlineSize();
         o.ReserveIfAboveSize(n);
@@ -2545,7 +2543,7 @@ bool CCParty::CycleSelection(int step)
     {
         return false;
     }
-    if (!members.GetValueAddress()->empty())
+    if (!members.GetValueAddress()->IsEmpty())
     {
         const unsigned int controlledId = app->GetControlledCreatureId();
         unsigned int count = members.GetValueAddress()->InlineSize();
@@ -2701,7 +2699,7 @@ void CCParty::OnSelectionChanged()
             creature->userSelected.Set(false);
     }
     unsigned controlledId = -1;
-    if (!selectedCreatures.GetValueAddress()->empty())
+    if (!selectedCreatures.GetValueAddress()->IsEmpty())
     {
         CCCreature *first = (*selectedCreatures.GetValueAddress())[0];
         if (first)

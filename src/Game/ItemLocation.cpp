@@ -17,8 +17,6 @@
 #include "Gff4/RootedFile.h"
 #include "SaveLoadProxy.h"
 
-extern template bool std::vector<CCItem *>::empty() const;
-
 template __declspec(noinline) void std::vector<CCItem *>::push_back(CCItem *const &value);
 
 static inline bool IterValid(const ItemIteratorHandle &it)
@@ -616,7 +614,7 @@ void ItemLocation::LoadItemList(Gff4::BlockRef *structReader, unsigned int listI
                         p.z = item->position.z;
                         ItemLocationKey key = PositionToLocation(&p);
                         ItemMove move = Add(item, key);
-                        if (!move.displaced.empty())
+                        if (!move.displaced.IsEmpty())
                         {
                             move.DestroyDisplacedItems();
                         }
@@ -697,7 +695,7 @@ ItemMove ItemLocation::MoveItemList(ECBase::ECDynArray<CCItem *> &list, ItemLoca
         {
             result.success = 0;
         }
-        if (!local.displaced.empty())
+        if (!local.displaced.IsEmpty())
         {
             result.displaced.append(&local.displaced);
         }

@@ -173,7 +173,6 @@ extern const unsigned char DAT_00B59400;
 
 // Out-of-line STL/engine specializations present in the game binary.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
-template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 template __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 template std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
@@ -1944,7 +1943,7 @@ bool CCPlaceable::HandleMessage(const AcquireItemMessage &msg)
         ItemLocation *holder = item->location;
         InventoryFlagsGuard restore(0x400);
         ItemMove result = MoveItemIn(item);
-        if (!result.success && !result.displaced.empty())
+        if (!result.success && !result.displaced.IsEmpty())
             result.MoveItemsTo(holder);
         return true;
     }
