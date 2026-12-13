@@ -1280,7 +1280,7 @@ static inline const ECBase::ECString &NamedCreatureTag(const ECBase::ECString &t
     return tag;
 }
 
-static __forceinline float ReadManaOrStamina(CreatureProperties &properties, bool total)
+static inline float ReadManaOrStamina(CreatureProperties &properties, bool total)
 {
     const unsigned int property = ScriptConst::PROPERTY_DEPLETABLE_MANA_STAMINA;
     if (properties.InlineSize() > property && properties[property] != 0)
