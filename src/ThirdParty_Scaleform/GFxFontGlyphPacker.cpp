@@ -97,7 +97,7 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
         GFxResourceId textureId;
         Float xscale, yscale;
         {
-            GPtr<GImage> pimage = *new GImage(GImage::Image_A_8, texWidth, texHeight);
+            GPtr<GImage> pimage(new GImage(GImage::Image_A_8, texWidth, texHeight), GPtr<GImage>::Adopt);
             memset(pimage->pData, 0, texWidth * texHeight);
             for (j = 0; j < glyphs->size(); ++j)
             {
@@ -113,8 +113,8 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
 
             GFxImageCreateInfo info(pimage, GFxResource::Use_FontTexture, pRenderConfig, pLog);
             info.ThreadedLoading = ThreadedLoading;
-            pimageInfo = *pImageCreator->CreateImage(info);
-            pimageRes = *new GFxImageResource(pimageInfo, GFxResource::Use_FontTexture);
+            pimageInfo.AdoptPtr(pImageCreator->CreateImage(info));
+            pimageRes.AdoptPtr(new GFxImageResource(pimageInfo, GFxResource::Use_FontTexture));
         }
 
         for (j = 0; j < glyphs->size(); ++j)
@@ -129,7 +129,7 @@ void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt n
             }
             if (gi.TextureIdx == i)
             {
-                GPtr<GFxTextureGlyph> tg = *new GFxTextureGlyph;
+                GPtr<GFxTextureGlyph> tg(new GFxTextureGlyph, GPtr<GFxTextureGlyph>::Adopt);
                 tg->SetImageResource(pimageRes);
                 tg->UvBounds.Left = gi.PixBounds.Left * xscale;
                 tg->UvBounds.Top = gi.PixBounds.Top * yscale;
@@ -249,7 +249,8 @@ void GFxFontGlyphPacker::CreateTextureGlyphData(GTL::garray<GlyphInfo> *glyphs, 
 {
     if (f->GetGlyphShapeCount())
     {
-        GPtr<GFxTextureGlyphData> tgd = *new GFxTextureGlyphData(f->GetGlyphShapeCount(), false);
+        GPtr<GFxTextureGlyphData> tgd(new GFxTextureGlyphData(f->GetGlyphShapeCount(), false),
+                                      GPtr<GFxTextureGlyphData>::Adopt);
         tgd->SetTextureConfig(PackTextureConfig);
         f->SetTextureGlyphData(tgd);
 

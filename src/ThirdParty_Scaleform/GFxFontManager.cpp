@@ -428,8 +428,9 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
 
         if (!pfontHandle && pfontProvider)
         {
-            GPtr<GFxFontResource> pfont = *GFxFontResource::CreateFontResource(
-                plookupFontName, lookupFlags, pfontProvider, pDefImpl ? pDefImpl->GetWeakLib() : pUnk18);
+            GPtr<GFxFontResource> pfont(GFxFontResource::CreateFontResource(plookupFontName, lookupFlags, pfontProvider,
+                                                                            pDefImpl ? pDefImpl->GetWeakLib() : pUnk18),
+                                        GPtr<GFxFontResource>::Adopt);
             if (pfont)
             {
                 Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags, " found.");
@@ -504,9 +505,9 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
 // FUNCTION: 0x0099FD60
 void GFxFontManager::CommonInit()
 {
-    GPtr<GFxFontData> pfontData = *new GFxFontData;
-    GPtr<GFxFontResource> pfont = *new GFxFontResource(pfontData, 0);
-    pEmptyFont = *new GFxFontHandle(0, pfont);
+    GPtr<GFxFontData> pfontData(new GFxFontData, GPtr<GFxFontData>::Adopt);
+    GPtr<GFxFontResource> pfont(new GFxFontResource(pfontData, 0), GPtr<GFxFontResource>::Adopt);
+    pEmptyFont.AdoptPtr(new GFxFontHandle(0, pfont));
 }
 
 // FUNCTION: 0x0099FE30
