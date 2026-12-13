@@ -275,7 +275,7 @@ static inline void SetTexgenRow(float *row, const float *src, const float &scale
 {
     row[0] = scale * src[0];
     row[1] = src[1] * scale;
-    static_cast<volatile float &>(row[3]) = scale * src[2];
+    row[3] = scale * src[2];
 }
 
 // FUNCTION: 0x00A20020
@@ -328,22 +328,17 @@ void Renderer::ScaleformRenderer::ApplyFillTexture(const FillTexture *fill, int 
         driver->SetSamplerState(stage, 1, 0);
     }
 
-    const int shaderIndex = currentShader;
-    Graphics::GraphicsDriver *shaderDriver = driver;
-    float invWidth = 1.0f / texture->width;
-    float invHeight = 1.0f / texture->height;
+    const float invWidth = 1.0f / texture->width;
+    const float invHeight = 1.0f / texture->height;
+    const GMatrix2D &matrix = fill->TextureMatrix;
     float row[4];
     row[2] = 0.0f;
 
-    SetTexgenRow(row, fill->TextureMatrix.M_[0], invWidth);
-    shaderDriver->SetShaderParameterData(
-        vertexShaders[shaderIndex].shader,
-        static_cast<D3DDriver::ShaderParameter *const volatile &>(vertexShaders[shaderIndex].texgenX[stage]), row,
-        sizeof(row));
+    SetTexgenRow(row, matrix.M_[0], invWidth);
+    driver->SetShaderParameterData(vertexShaders[currentShader].shader, vertexShaders[currentShader].texgenX[stage],
+                                   row, sizeof(row));
 
-    row[0] = invHeight * fill->TextureMatrix.M_[1][0];
-    row[1] = fill->TextureMatrix.M_[1][1] * invHeight;
-    row[3] = invHeight * fill->TextureMatrix.M_[1][2];
+    SetTexgenRow(row, matrix.M_[1], invHeight);
     driver->SetShaderParameterData(vertexShaders[currentShader].shader, vertexShaders[currentShader].texgenY[stage],
                                    row, sizeof(row));
 }
